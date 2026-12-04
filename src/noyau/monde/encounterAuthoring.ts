@@ -26,6 +26,7 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   pos: { x: number; y: number };
   appearance?: EntityAppearance;
   inventaire?: SceneEntity['inventaire'];
+  objetsLibres?: SceneEntity['objetsLibres'];
   facing?: Dir8;
   label?: string;
   anim?: SceneEntity['anim'];
@@ -41,9 +42,14 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   optionals?: OptionalDeScene[];
   spells?: string[];
   randomChars?: boolean;
+  graineDuTirage?: number;
   /** Compétences d'AUTEUR ajoutées (réfs `SkillRefDesignee`) — fusionnées au spawn (servant de pièce : Projectiles
    *  du Groupe de son engin, AA 10 l.142-146). */
   skills?: SkillRefDesignee[];
+  /** Talents d'AUTEUR posés par-dessus ceux du profil (LDB 10 l.9). MyEdO/game#5815 */
+  talents?: NonNullable<SceneEntity['combat']>['talents'];
+  /** Augmentations d'AUTEUR de Caractéristiques (LDB 05 l.463). MyEdO/game#5815 */
+  charAdvances?: NonNullable<SceneEntity['combat']>['charAdvances'];
   /** Coque/navire (`vehicule`) : `id`s d'entités d'ÉQUIPAGE exposées (MDG 14).
    *  Les ids des ennemis de la rencontre sont déterministes : `enemy-<idRencontre>-<index>`. */
   crewIds?: string[];
@@ -90,14 +96,15 @@ export interface BuiltEncounter {
 
 /** Les champs qu'un ennemi authoré partage avec son entité, recopiés tels quels dans les deux sens. MyEdO/game#5786 */
 export const CHAMPS_DE_L_ENTITE = [
-  'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'postes', 'upgrades', 'appearance', 'inventaire',
+  'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
   'facing', 'label', 'anim', 'carrieres', 'talentsDeCarriere', 'competencesDeCarriere', 'dotationsDeCarriere', 'mutations',
 ] as const satisfies readonly (keyof AuthoredEnemy & keyof SceneEntity)[];
 
 /** Les champs qu'un ennemi authoré range sous le rôle de combat de son entité (`SceneEntity.combat`), chacun vers sa
  *  clé. MyEdO/game#5786 */
 export const CHAMPS_DU_COMBAT = {
-  hidden: 'hiddenUntilCombat', optionals: 'optionals', spells: 'spells', randomChars: 'randomChars', skills: 'skills',
+  hidden: 'hiddenUntilCombat', optionals: 'optionals', spells: 'spells', randomChars: 'randomChars', graineDuTirage: 'graineDuTirage', skills: 'skills', talents: 'talents',
+  charAdvances: 'charAdvances',
 } as const satisfies { [K in keyof AuthoredEnemy]?: keyof NonNullable<SceneEntity['combat']> };
 
 /** Un ennemi authoré sans sa position, variante par variante de `AuMoinsUnPorteurDeFiche`. */

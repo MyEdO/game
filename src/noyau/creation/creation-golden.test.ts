@@ -2,11 +2,16 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from '../../engine/types';
 import { createHero, competencesDeCarriere, repartitionDeCarriere } from '../../engine/character';
-import { firstLevel } from '../../data';
+import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../banc.testkit';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { groupesDe } from '../../engine/groups';
 import { newDraft, withSpecies, withCareer, buildHero, careerSkillEntries, careerAdvTotal, evenCareerSkillAdvances, type CreatorDraft } from './brouillon';
 import { blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const firstLevel = (id: string) => levelsForCareer(id, cat)[0];
 
 /** Ce que la création produit — la forme des choix (clés, désignations) n'y figure pas : seules leurs
  *  conséquences sur le héros. */
@@ -26,15 +31,15 @@ function empreinte(h: Combatant) {
     resilience: h.resilience,
     xp: h.xp,
     size: h.size,
-    groups: groupesDe(h),
+    groups: groupesDe(h, cat),
     designations: Object.fromEntries(Object.entries(h.careerSlotChoices ?? {}).map(([c, m]) => [c, Object.values(m).sort()])),
   });
 }
 
 /** Un témoin sans `skillAdvances` porte la répartition par défaut (`evenCareerSkillAdvances`). */
 const brouillon = (seed: number, speciesId: string, careerId: string, choix: Partial<CreatorDraft>): CreatorDraft => {
-  const d: CreatorDraft = { ...withCareer(withSpecies(newDraft(seed), speciesId), careerId), charsRolled: true, talentsRolled: true, label: 'Témoin', ...choix };
-  return choix.skillAdvances ? d : { ...d, skillAdvances: evenCareerSkillAdvances(d) };
+  const d: CreatorDraft = { ...withCareer(withSpecies(newDraft(seed, cat), speciesId), careerId), charsRolled: true, talentsRolled: true, label: 'Témoin', ...choix };
+  return choix.skillAdvances ? d : { ...d, skillAdvances: evenCareerSkillAdvances(d, cat) };
 };
 
 /** Témoins du créateur : un choix « A ou B » d'espèce, un joker de Métier partagé espèce × carrière,
@@ -82,7 +87,7 @@ const TEMOINS: Record<string, () => CreatorDraft> = {
 
 describe('création de personnage — golden (6 témoins du créateur)', () => {
   it('les témoins du créateur', async () => {
-    const out = Object.fromEntries(Object.entries(TEMOINS).map(([nom, d]) => [nom, empreinte(buildHero(d(), idsDeTest, 'temoin'))]));
+    const out = Object.fromEntries(Object.entries(TEMOINS).map(([nom, d]) => [nom, empreinte(buildHero(d(), idsDeTest, 'temoin', cat))]));
     await expect(JSON.stringify(out, null, 1)).toMatchFileSnapshot('./__golden__/temoins.json');
   });
 });
@@ -94,25 +99,25 @@ describe('40 Augmentations de carrière — plafond PAR Compétence (LDB 05 l.53
   const choixVoyageur = { [adresseDeCreation.especeTalent(4)]: { id: 'voyageur-aguerri' } };
   it('10 Augmentations allouées à une Compétence donnent 10, même si un Talent l\'ajoute aussi', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'halflings-basseronce', careerId: 'intendant', label: 'x', seed: 1,
-      speciesTalentChoices: choixVoyageur, skillAdvances: { 'savoir|region': 10 } });
+      speciesTalentChoices: choixVoyageur, skillAdvances: { 'savoir|region': 10 } }, cat);
     expect(hero.skills.find((s) => s.id === 'savoir' && s.spec === 'region')?.advances).toBe(10);
   });
   it('le brouillon compte cette Compétence UNE fois', () => {
-    const d = { ...withCareer(withSpecies(newDraft(1), 'halflings-basseronce'), 'intendant'), speciesTalentChoices: choixVoyageur, skillAdvances: { 'savoir|region': 10 } };
-    expect(careerSkillEntries(d).filter((c) => c.designee?.id === 'savoir')).toHaveLength(1);
-    expect(careerAdvTotal(d)).toBe(10);
+    const d = { ...withCareer(withSpecies(newDraft(1, cat), 'halflings-basseronce'), 'intendant'), speciesTalentChoices: choixVoyageur, skillAdvances: { 'savoir|region': 10 } };
+    expect(careerSkillEntries(d, cat).filter((c) => c.designee?.id === 'savoir')).toHaveLength(1);
+    expect(careerAdvTotal(d, cat)).toBe(10);
   });
   it('une Compétence AJOUTÉE par un Talent est acquise hors des 40 Augmentations (LDB 05 l.535)', () => {
     const base = { speciesId: 'halflings-basseronce', careerId: 'artisan', label: 'x', speciesTalentChoices: choixVoyageur };
-    const entrees = competencesDeCarriere(firstLevel('artisan'), createHero({ idNeuf: idsDeTest, ...base, seed: 1 }), {});
+    const entrees = competencesDeCarriere(firstLevel('artisan'), createHero({ idNeuf: idsDeTest, ...base, seed: 1 }, cat), {}, cat);
     const ajout = entrees.filter((c) => c.ajout);
     expect(ajout.map((c) => c.ref.id)).toContain('savoir');
     const allocation = Object.fromEntries(ajout.map((c) => [c.cle, 10]));
-    const d = { ...withCareer(withSpecies(newDraft(1), 'halflings-basseronce'), 'artisan'), speciesTalentChoices: choixVoyageur, skillAdvances: allocation };
-    expect(careerSkillEntries(d).some((c) => c.ajout)).toBe(false);
-    expect(careerAdvTotal(d)).toBe(0);
-    const sans = createHero({ idNeuf: idsDeTest, ...base, seed: 1 });
-    const avec = createHero({ idNeuf: idsDeTest, ...base, seed: 1, skillAdvances: { ...repartitionDeCarriere(entrees), ...allocation } });
+    const d = { ...withCareer(withSpecies(newDraft(1, cat), 'halflings-basseronce'), 'artisan'), speciesTalentChoices: choixVoyageur, skillAdvances: allocation };
+    expect(careerSkillEntries(d, cat).some((c) => c.ajout)).toBe(false);
+    expect(careerAdvTotal(d, cat)).toBe(0);
+    const sans = createHero({ idNeuf: idsDeTest, ...base, seed: 1 }, cat);
+    const avec = createHero({ idNeuf: idsDeTest, ...base, seed: 1, skillAdvances: { ...repartitionDeCarriere(entrees), ...allocation } }, cat);
     expect(avec.skills).toEqual(sans.skills);
   });
 });

@@ -7,7 +7,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { traumaById, dechirureFractureFicheId, avecSequelles } from './trauma';
 import type { HitLocation } from './types';
-const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, opts?: { be?: number; d10?: number }) => traumaById(dechirureFractureFicheId(k, s, loc), opts, loc);
+const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, opts?: { be?: number; d10?: number }) => traumaById(dechirureFractureFicheId(k, s, loc), opts, loc, cat);
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
@@ -108,7 +108,7 @@ describe('persistence — un État dont le verrou tient sort de la rencontre (LD
   it('Sonné jusqu’à l’Aide médicale tient, puis tombe une fois l’Aide reçue (LDB 18 l.120)', () => {
     const c = baseCombatant({ conditions: [{ id: 'sonne', value: 1, unlockBy: 'medicalAid' }] });
     auxDeuxCoutures(c, 'sonne', true);
-    releaseConditionLocks(c, 'medicalAid');
+    releaseConditionLocks(c, 'medicalAid', cat);
     auxDeuxCoutures(c, 'sonne', false);
   });
   it('Aveuglé jusqu’à l’Aide médicale tient (LDB 18 l.70)', () => {
