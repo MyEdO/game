@@ -10,7 +10,7 @@
 import type { Coup, IssueDuCombat, Pas } from '../../src/hote/combat';
 import { redigerLEntree } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
-import { cadre, esc, picto, plaque, portrait } from '../kit/kit';
+import { cadre, esc, picto, plaque, portrait, ruban } from '../kit/kit';
 import { calqueDEffets, mouvementReduit, PROJECTILES, secouer, VISUELS, type CalqueDEffets, type Dessin, type Point } from '../kit/effets';
 import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion, type Habillage, type Plateau } from './plateau';
@@ -164,7 +164,7 @@ export function ouvrirLeRejeu(ecran: HTMLElement, o: RejeuDuProjet) {
     <div class="tour" id="tour" aria-live="polite"></div>
     <div class="champ"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     <div class="combat-pied">
-      ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(o.icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', balise: 'div', classe: 'panneau-journal' })}
+      ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(o.icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', classe: 'panneau-journal' })}
       <div class="rang-heros vivant"></div>
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
@@ -449,7 +449,7 @@ function annoncerLesCoupsSurUnAllie(coups: readonly Coup[]) {
     const annonce = annonceDuCoupSurUnAllie(c, de.classList.contains('camp-ennemi') === vers.classList.contains('camp-ennemi'));
     if (!annonce) continue;
     if (annonce.flash) flotter(de, annonce.flash, 'sur-allie');
-    $('#tour').innerHTML = `<span class="ruban gothique">${esc(annonce.ruban)}</span>`;
+    $('#tour').innerHTML = ruban(esc(annonce.ruban));
   }
 }
 
@@ -465,7 +465,7 @@ function poserLePasDuRejeu(p: Pas, anime = true) {
     champ.scrollTo({ left: (Number(figureDe(actif.id)!.dataset.px) - plateau.cadrage.x) * k - champ.clientWidth / 2, behavior: anime ? 'smooth' : 'auto' });
   }
   $('#round').textContent = `Round ${p.round}`;
-  $('#tour').innerHTML = actif ? `<span class="ruban gothique">${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${esc(actif.label)}</span>` : '';
+  $('#tour').innerHTML = actif ? ruban(`${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${esc(actif.label)}`) : '';
   $('#tour').className = `tour ${actif?.camp ?? ''}`;
   if (anime) {
     jouerLesEffets(p.effets);
