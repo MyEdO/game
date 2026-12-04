@@ -90,7 +90,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     expect(zones[0]).toMatchObject({ de: 'lanceur', centre: { x: 9, y: 5 }, sort: 'comete-de-cassandora' });
     expect(zones[0].tiles).toHaveLength(9);
     const domaine = findDomainById(findSpellById('comete-de-cassandora')!.domainId?.id)!;
-    expect(laZone()).toMatchObject({ couleur: domaine.couleur, trajet: { projectile: 'trait-magique' } });
+    expect(laZone()).toMatchObject({ couleur: domaine.couleur, trajet: { projectile: 'eclair' } });
   });
 
   it('la zone persistante d’un sort (Mur de feu) : le sort la nomme, sa nappe est celle de son Domaine', () => {

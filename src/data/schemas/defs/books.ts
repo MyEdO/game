@@ -61,6 +61,8 @@ const doc = document(
     /** Niveau de heading qui porte les SUJETS de ce livre ; absent = 2 (`niveauDeSectionDe`). */
     niveauDeSection: z.number().int().min(2).max(6).nullable().optional(),
     folder: z.string().nullable(),
+    /** Livre sans folio imprimé (livre d'un projet de jeu) : ses réfs de source n'ont pas de `page` (`sourceRefSchema`). */
+    sansFolio: z.literal(true).optional(),
   },
   {
     abbr: { label: 'Acronyme', hint: 'Acronyme d’affichage du livre (Compendium et Atlas RAW)' },
@@ -71,6 +73,7 @@ const doc = document(
     teneur: { label: 'Teneur', hint: 'Ce que contiennent les chapitres non couverts par une fiche ; vide = livre de règles' },
     niveauDeSection: { label: 'Niveau de section', hint: 'Niveau de heading qui porte les sujets de ce livre (2 à 6) ; vide = 2' },
     folder: { label: 'Rayon de classement', hint: 'Catégorie de rangement du livre (Livre de Règle, Cadre de campagne…) — le RAYON de bibliothèque, jamais la teneur' },
+    sansFolio: { label: 'Sans folio', hint: 'Livre sans folio imprimé : ses sources se citent sans page' },
   },
   {
     codex: { keys: ['books'] },

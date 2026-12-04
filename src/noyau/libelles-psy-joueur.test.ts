@@ -1,25 +1,22 @@
 /**
- * Le joueur lit un Trait psy par son LIBELLÉ, jamais par son id (fiche
- * `user-doctrine-ids-stables-labels-affichage`) : issue d'un Test de Psychologie de rencontre.
- * Le verrou de la classe est le paramètre typé de `t()` (`i18n.test.ts`) ; ici, le rendu réel.
+ * Le joueur lit un état psychologique par son LIBELLÉ, jamais par son id (fiche
+ * `user-doctrine-ids-stables-labels-affichage`) : le fait `psychologie` d'une affliction où l'on tombe ou dont on
+ * sort, tel que l'hôte le rédige. Le verrou de la classe est le paramètre typé de `t()` (`i18n.test.ts`) ; ici, le
+ * rendu réel, joué sur toutes les entrées.
  */
 import { describe, it, expect } from 'vitest';
-import { describeEncounterPsych } from './flowOutcomes';
 import { psychologies, psychologyLabel } from '../data';
-import { fixtureText } from '../i18n/fixtureText';
+import { entreeDeFait } from '../engine/faits';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { redigerLEntree } from '../hote/journal';
 
-const cible = psychologies.find((p) => p.cibles && !p.label.includes(p.id));
-
-describe('issue d’un Trait ciblé à la rencontre : le libellé, jamais l’id', () => {
-  it('précondition : un Trait ciblé dont le libellé ne contient pas l’id', () => {
-    expect(cible).toBeDefined();
-  });
-
-  it.each([true, false])('réussite %s', (success) => {
-    const texte = describeEncounterPsych({
-      heroId: 'h', kind: cible!.id, sourceId: 's', sourceName: fixtureText('S'), indice: 0, result: { success },
-    }, 'H');
-    expect(texte).toContain(psychologyLabel(cible!.id));
-    expect(texte).not.toContain(cible!.id);
-  });
+describe('fait `psychologie` rédigé : le libellé, jamais l’id', () => {
+  const h = combattantDeTest({ id: 'h', label: 'H' });
+  for (const p of psychologies.filter((x) => !x.label.includes(x.id))) {
+    it.each([1, -1] as const)(`${p.id} (%s)`, (valeur) => {
+      const texte = redigerLEntree(entreeDeFait(h, { genre: 'psychologie', cible: 'h', camp: 'groupe', id: p.id, valeur })) ?? '';
+      expect(texte).toContain(psychologyLabel(p.id));
+      expect(texte).not.toContain(p.id);
+    });
+  }
 });

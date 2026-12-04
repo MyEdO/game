@@ -178,7 +178,7 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaiss
   const ambiance = cat['ambiance.json'];
   const { pov } = ambiance;
   const depuisLOeil = regard === 'immersion';
-  const dedans = interieur || (depuisLOeil && shelterSectionAt(shelterField(scene), etat.partyPos.x, etat.partyPos.y) !== null);
+  const dedans = interieur || (depuisLOeil && shelterSectionAt(shelterField(scene, cat), etat.partyPos.x, etat.partyPos.y) !== null);
   const profondeur = dedans ? pov.depth.indoor : pov.depth.outdoor;
   const resserrement = depuisLOeil && !dedans ? sceneBrume(scene, cat)?.povTightenK ?? 1 : 1;
   const sol = solDuPourtour(scene, cat);

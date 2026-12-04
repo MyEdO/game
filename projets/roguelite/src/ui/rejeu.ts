@@ -1,9 +1,8 @@
 /**
  * Le rejeu d'un combat du roguelite, joué par l'écran des pions (`hotes/pions/rejeu.ts`) : le roguelite lui donne la
- * scène `#combat` de sa page, l'habillage de la destination (`./habillage`), ses pictogrammes, ses libellés d'État et de
- * sort, et son glossaire.
+ * scène `#combat` de sa page, l'habillage de la destination (`./habillage`), ses pictogrammes et son glossaire.
  */
-import { refLabel, texteDeLEtat, type IssueDuCombat } from '../noyau';
+import type { IssueDuCombat } from '../noyau';
 import { ouvrirLeRejeu as ouvrirLeRejeuDesPions } from '../../../../hotes/pions/rejeu';
 import { gloserDans } from './bulles';
 import { icone } from './pieces';
@@ -15,5 +14,5 @@ export const ouvrirLeRejeu = (issue: IssueDuCombat, suite: string, fin: () => vo
   ouvrirLeRejeuDesPions(document.querySelector<HTMLElement>('#combat')!, {
     issue, suite, fin, habillage: habillageDe(destination),
     icones: { combat: icone('action/attaquer'), journal: icone('navigation/compendium') },
-    libelleDEtat: texteDeLEtat, nomDeSort: (id) => refLabel('spells', { id }), gloser: gloserDans,
+    gloser: gloserDans,
   });

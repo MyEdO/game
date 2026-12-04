@@ -29,6 +29,7 @@ import { choiceStep, surfaceOf } from './rollSeam';
 import { revealPurpose } from './combatEffects';
 import { nomDIndividu } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
+import { faitsDe, type Applique } from '../engine/faits';
 
 /** Pose sur `c` le Trait acquis envers `cible` (`traitAcquis`, `grantPsychTrait`), en retire ceux qu'il remplace
  *  de sa fiche comme des suspensions de ses effets, désactive leur affliction (`desactiverLAfflictionSansTrait`),
@@ -80,15 +81,16 @@ export function ouvrirLeTrauma(set: Set, c: Combatant, cat: Catalogue): void {
   }), revealPurpose('sequence', false));
 }
 
-/** SEUL point d'écriture d'une Terreur subie, appelé par chaque site qui applique l'État d'échec d'une Terreur
- *  (`inflige` : l'État et son nombre) : mémorise sur `c`, s'il suit les règles de Personnage (`followsCharacterRules`), les États Brisé
- *  infligés et les Groupes perçus de sa `cause` (aucun sans cause), règle `psycho-acquisition-optionnelle` allumée,
- *  puis acquiert la Phobie du noir qu'offre la mémoire (`ciblesDePhobieDuNoir`), qui vide les Terreurs subies ;
+/** SEUL point d'écriture d'une Terreur subie, appelé par chaque site qui applique la branche d'une Terreur
+ *  (`applique` : ce que l'application a fait) : mémorise sur `c`, s'il suit les règles de Personnage (`followsCharacterRules`), les États
+ *  Brisé que l'application lui a posés et les Groupes perçus de sa `cause` (aucun sans cause), règle `psycho-acquisition-optionnelle`
+ *  allumée, puis acquiert la Phobie du noir qu'offre la mémoire (`ciblesDePhobieDuNoir`), qui vide les Terreurs subies ;
  *  rend la ligne d'une Phobie posée d'office. ADE II 09 l.5, l.9, l.11 ; #3045 */
-export function subirLaTerreur(get: Get, set: Set, c: Combatant, inflige: { etat?: string; nombre: number }, cause: PorteurDeGroupes | undefined): string | null {
+export function subirLaTerreur(get: Get, set: Set, c: Combatant, applique: Applique, cause: PorteurDeGroupes | undefined): string | null {
   const cat = get().catalogue;
-  if (inflige.etat !== COND.brise || inflige.nombre <= 0 || !followsCharacterRules(c) || !acquisitionPsychoActive(cat)) return null;
-  c.terreursSubies = [...(c.terreursSubies ?? []), { brise: inflige.nombre, groupes: cause ? groupesPercus(cause, cat) : [] }];
+  const brise = faitsDe(applique).reduce((n, f) => (f.genre === 'etat' && f.id === COND.brise && f.cible === c.id && !f.porte && f.valeur > 0 ? n + f.valeur : n), 0);
+  if (brise <= 0 || !followsCharacterRules(c) || !acquisitionPsychoActive(cat)) return null;
+  c.terreursSubies = [...(c.terreursSubies ?? []), { brise, groupes: cause ? groupesPercus(cause, cat) : [] }];
   const cibles = ciblesDePhobieDuNoir(c, c.terreursSubies, cat);
   if (!cibles) return null;
   c.terreursSubies = [];

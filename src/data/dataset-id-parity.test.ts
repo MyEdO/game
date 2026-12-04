@@ -11,14 +11,14 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  eyes, hairs, calendarMonths, calendarIntercalary, calendarWeekdays,
+  names, calendarMonths, calendarIntercalary, calendarWeekdays,
   oups, peripeties, pregens, massBattleHazards,
 } from './index';
 
 /** Chaque catalogue normalisé en `{ id, label }[]`. */
 const CATALOGS: Record<string, { id: string; label: string }[]> = {
-  eyes: eyes.map((e) => ({ id: e.id, label: e.label })),
-  hairs: hairs.map((e) => ({ id: e.id, label: e.label })),
+  eyes: names.flatMap((r) => r.eyes.entries.map((e) => ({ id: e.id, label: e.label }))),
+  hairs: names.flatMap((r) => r.hairs.entries.map((e) => ({ id: e.id, label: e.label }))),
   calendarMonths: calendarMonths.map((e) => ({ id: e.id, label: e.label })),
   calendarIntercalary: calendarIntercalary.map((e) => ({ id: e.id, label: e.label })),
   calendarWeekdays: calendarWeekdays.map((e) => ({ id: e.id, label: e.label })),

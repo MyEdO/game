@@ -1,21 +1,15 @@
-/** LDB 05 l.742-754 ; NADJ 15 l.82-104 ; ADE II 02 l.284-311. */
-import { document } from '../grammaire/document';
-import { couvertureDeLaTableDeCouleur, rangeeDeCouleurSchema } from '../grammaire/valeurs';
+/** LDB 05 l.744 */
+import { document, sousTirage } from '../grammaire/document';
 
 export const file = 'eyes.json';
 export const famille = 'config';
 
-export const rangee = rangeeDeCouleurSchema;
-
 const doc = document(
   'eyes',
   famille,
-  {},
-  {},
-  {
-    edit: { niche: { categories: { eyes: 'entries' } } },
-  },
-  { rangee, deDeTirage: true, affinerDataset: couvertureDeLaTableDeCouleur(file) },
+  { tirage: sousTirage },
+  { tirage: { label: 'Tirage', hint: 'Dé du tableau de couleur des yeux, commun aux races ; les rangées vivent dans le document de chaque race' } },
+  { codex: { keys: ['eyes'] }, edit: { object: 'unique' } },
 );
 
 export const schema = doc.schema;

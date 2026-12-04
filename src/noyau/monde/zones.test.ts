@@ -19,15 +19,19 @@ import {
   type BattleZone,
 } from './zones';
 import type { SceneEffectZone } from './scene';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { deFixe } from '../../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteDe } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
+import { catalogueDuBanc } from '../banc.testkit';
 
 const rng: RNG = deFixe(5) as RNG;
 const SORT_DE_ZONE = 'sort-de-zone-du-catalogue-de-test';
 const CAT = catalogueDeTest({
+  'etats.json': collectionDuCatalogue('etats', catalogueDuBanc())
+    .filter(({ id }) => id === 'brise' || id === 'en-flammes'),
   'spells.json': [{
     id: SORT_DE_ZONE, type: 'spells', label: 'Zone de test', family: 'arcane', ecole: 'Arcanes',
     subType: null, domainId: { id: 'bete' }, cn: null, range: null, target: null, duration: null,

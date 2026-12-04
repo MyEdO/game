@@ -82,7 +82,7 @@ import {
 import { t as tr, type MsgKey } from '../i18n';
 import { nextEntityId } from '../lib/entityId';
 import { idDEntiteNeuf, idsDesAutresScenes, type IdsDesAutresScenes } from './monde/idsDEntites';
-import { creatures, findCreatureById, findPropById, findSiegeEngineById, refEstVolumique, semencesDeScene } from '../data';
+import { creatures, findCreatureById, findSiegeEngineById, semencesDeScene } from '../data';
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import { stairFlightCells, interiorCells } from './planDefects';
 import { estAbsent, terrainAbsent, terrainsAvecGlyphe } from './monde/terrain';
@@ -170,7 +170,8 @@ import {
   ficheDePersonnage,
 } from './sceneEditLecture';
 import { tableTotale } from '../lib/tableTotale';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -411,11 +412,11 @@ export function addFacadeSection(scene: Scene, bodyId: string, edge: Architectur
   return { scene: updateArchitectureBody(scene, bodyId, (candidate) => ({ ...candidate, facades: [...candidate.facades, section] })), id };
 }
 
-export function addBuildingMass(scene: Scene, bodyId: string, foot: RectDeCases, z: number): { scene: Scene; id: string } | null {
+export function addBuildingMass(scene: Scene, bodyId: string, foot: RectDeCases, z: number, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } | null {
   const body = scene.architecture?.find((candidate) => candidate.id === bodyId);
   if (!body) return null;
   const id = nextEntityId('masse', body.masses.map((mass) => mass.id));
-  const toiture = toitureEffective(scene, body);
+  const toiture = toitureEffective(scene, body, cat);
   const mass: BuildingMass = {
     id,
     z,
@@ -894,8 +895,8 @@ export function placeEntity(scene: Scene, autres: IdsDesAutresScenes, outil: Ent
   const base: SceneEntity = { id, kind: outil.kind, pos: borneALaCarte(scene, p, outil.kind === 'heroStart') };
   // #1463 S3 · #1882 : `nomDEntite`.
   const decor = (ref: string): SceneEntity => {
-    const ent: SceneEntity = { ...base, ...propRefPatch(ref, undefined), label: findPropById(ref)?.label, ...(z ? { z } : {}) };
-    return { ...ent, ...poseAuPoint(scene, ent, point) };
+    const ent: SceneEntity = { ...base, ...propRefPatch(ref, undefined, cat), label: entreeDe('props', ref, cat)?.label, ...(z ? { z } : {}) };
+    return { ...ent, ...poseAuPoint(scene, ent, point, cat) };
   };
   const personnage = (ref: string | null): SceneEntity => {
     if (ref === null || !ficheDePersonnage(ref, cat))
@@ -920,11 +921,11 @@ const aimante = (c: number): number => (Math.abs(c) < AIMANT_DU_CALAGE ? 0 : Mat
  *  dont le centre est le plus proche du point, son calage dans son jeu libre (`calageDuDecalage`, aimanté, absent au
  *  centre) et le décor sur le dessus duquel elle tombe alors (`appuiSous`, jamais `ent` ni ce qu'il porte). La règle
  *  unique de la pose au point : la palette et le glissé la partagent. */
-function poseAuPoint(scene: Scene, ent: SceneEntity, a: Pt): { pos: Pt; calage?: Calage; sur?: string } {
-  const brut = poseDeLAncre(scene, ent, a);
+function poseAuPoint(scene: Scene, ent: SceneEntity, a: Pt, cat: Catalogue = catalogueDuProcessus()): { pos: Pt; calage?: Calage; sur?: string } {
+  const brut = poseDeLAncre(scene, ent, a, cat);
   const calage: Calage = { x: aimante(brut.calage.x), y: aimante(brut.calage.y) };
   const pose = { pos: brut.pos, calage: calage.x || calage.y ? calage : undefined };
-  const support = appuiSous(scene, ancreDuDecor({ ...ent, ...pose }, sceneMetresPerTile(scene)), ent.z ?? 0, ent.id);
+  const support = appuiSous(scene, ancreDuDecor({ ...ent, ...pose }, sceneMetresPerTile(scene), cat), ent.z ?? 0, ent.id, cat);
   return { ...pose, sur: support?.id };
 }
 
@@ -945,10 +946,10 @@ export function poserLeDecorAuPoint(scene: Scene, id: string, a: Pt): Scene {
  *  existante. L'empreinte n'est PAS patchée : elle vient du catalogue (`PropData.foot`) et suit la ref
  *  au rendu. Un cap que le nouveau type refuse (`capDecorAdmis`) retombe au cap d'identité dans le
  *  MÊME patch : le geste ne crée pas de faute. PUR. */
-export function propRefPatch(ref: string, avant: Pick<SceneEntity, 'usable' | 'facing'> | undefined): Partial<SceneEntity> {
+export function propRefPatch(ref: string, avant: Pick<SceneEntity, 'usable' | 'facing'> | undefined, cat: Catalogue = catalogueDuProcessus()): Partial<SceneEntity> {
   const usable = avant?.usable;
-  const cap = capDecorAdmis(refEstVolumique(ref), avant?.facing) ? {} : { facing: CAP_IDENTITE_PROP };
-  if (findPropById(ref)?.searchable && !usable?.actions?.length)
+  const cap = capDecorAdmis(porteLeMarqueur('prop', 'volume', ref, cat), avant?.facing) ? {} : { facing: CAP_IDENTITE_PROP };
+  if (entreeDe('props', ref, cat)?.searchable && !usable?.actions?.length)
     return { decor: { id: ref }, ...cap, usable: { ...usable, actions: [actionNeuve([])] } };
   return { decor: { id: ref }, ...cap };
 }
@@ -2300,7 +2301,7 @@ export function roofExclusionsByZ(body: ArchitectureBody): Map<number, Set<strin
  * rendus tels que le corps les porte — absents, ils restent des CHOIX du socle : le profil se lit sur
  * la PORTÉE, la pente se dérive.
  */
-export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: ArchitectureBody): {
+export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: ArchitectureBody, cat: Catalogue = catalogueDuProcessus()): {
   material: SceneRoofDefaults['material'];
   riseMaxStoreys: number;
   penteReference: number;
@@ -2311,7 +2312,7 @@ export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: Archi
   const corps = body.roofDefaults;
   const scenique: SceneRoofDefaults = scene.roofDefaults;
   return {
-    material: corps?.material ?? buildingRoofMaterial(body.style) ?? scenique.material,
+    material: corps?.material ?? buildingRoofMaterial(body.style, cat) ?? scenique.material,
     riseMaxStoreys: corps?.riseMaxStoreys ?? scenique.riseMaxStoreys,
     penteReference: scenique.pitchDeg,
     ...(corps?.profile !== undefined ? { profile: corps.profile } : {}),
@@ -2674,7 +2675,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
 
   return bodies.map((body) => {
     const overrides = body.masses.filter((mass) => !mass.derived);
-    const defaults = toitureEffective(scene, body);
+    const defaults = toitureEffective(scene, body, cat);
     // BORNE d'emprise : un corps ne dérive que SUR SON PROPRE plancher (`bodyFootCells`), jamais sur
     // celui d'un voisin — `floorAt` rend le plancher de la scène ENTIÈRE, tous corps confondus.
     // Emprise vide (corps sans volume déclaré) = aucune borne : le pool partagé `claimed` reste le

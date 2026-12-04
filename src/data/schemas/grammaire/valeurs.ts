@@ -16,6 +16,7 @@ import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable, type PorteurDeDe } from '../../../engine/tables';
 import { messageDApparenceDObjet } from '../catalogue/apparences';
 import { estObjet } from '../../../lib/objet.mjs';
+import { structureDuDomaine } from './interne/domaine';
 import type { TrappingData, TrappingResolver } from '../trappings.types';
 
 import {
@@ -38,6 +39,7 @@ import type { Sexe as SexeDApparence } from '../../../lib/sexe';
 import { ARCADES_MARQUEES, JOUES_CREUSES, NEZ_FORT, VISAGE_INVERSE, VISAGE_LONG, type FormeDeTete } from '../../../lib/formesDeTete';
 import {
   affinerAvecCatalogues,
+  raffinementDeCatalogue,
   ref,
   refOuSpec,
   idDe,
@@ -367,23 +369,37 @@ export type TypeDeFoyer = z.infer<typeof typeDeFoyerSchema>;
 export const foyerDeRegleSchema = refTypee(typeDeFoyerSchema);
 export type FoyerDeRegle = RefTypee<TypeDeFoyer>;
 
+/** `page` est absente si et seulement si le livre `book` porte `sansFolio` (`books.json`) : une réf
+ *  sous un livre imprimé cite son folio, une réf sous un livre sans folio n'en invente aucun (#5216). */
+const folioSelonLeLivre = raffinementDeCatalogue<{ book: string; page?: number }>((lire) => {
+  const cat = lire.catalogueLu('book');
+  const sansFolio = (book: string): boolean => entreeDe('books', book, cat())?.sansFolio === true;
+  return ({ book, page }, ctx) => {
+    if (page === undefined && !sansFolio(book))
+      ctx.addIssue({ code: 'custom', path: ['page'], message: `source : le livre « ${book} » a des folios imprimés — la \`page\` est requise.` });
+    if (page !== undefined && sansFolio(book))
+      ctx.addIssue({ code: 'custom', path: ['page'], message: `source : le livre « ${book} » n’a aucun folio imprimé (\`sansFolio\`) — la \`page\` ${page} n’a pas lieu d’être.` });
+  };
+});
+
 /**
  * Réf de source récurrente `{ book, page }` — vue sur 2-3 datasets (`characteristics.json`,
  * `species.json`/`SpeciesData.source`, `careers.json`/`CareerData.source` dans `src/data/index.ts`) :
  * même forme partout. `book` = id de `books.json` (id-pur, cf. commit `21aa4881`) ; `page` = folio
  * IMPRIMÉ du livre, JAMAIS l'index de la ré-extraction Marker (piège prouvé par la garde
- * `scripts/guards/lib/folioIntegrity.mjs`, qui recoupe la `desc` verbatim et les `data-folio`).
+ * `scripts/guards/lib/folioIntegrity.mjs`, qui recoupe la `desc` verbatim et les `data-folio`), absente
+ * sous un livre `sansFolio` (`folioSelonLeLivre`).
  */
 export const sourceRefSchema = nommerChamps(z.strictObject({
   book: idDe('book', undefined, { nue: true }),
-  page: z.number().int(),
+  page: z.number().int().optional(),
   /** Précision optionnelle (ch./l. du passage, portée VERBATIM…). Aucune LOGIQUE DE JEU ne la lit ;
    *  une GARDE la lit : quand elle est de la forme `<ABRÉV> <ch> l.<ligne>`,
    *  `scripts/guards/lib/folioLineAlign.mjs` la confronte au marqueur `data-folio` qui gouverne cette
    *  ligne — `page` et `note` doivent désigner le même endroit (#1318). Toute autre forme est
    *  ignorée par la garde (aucune contrainte de saisie ajoutée). */
   note: z.string().optional(),
-}), { book: { label: "livre" }, page: { label: "page" }, note: { label: "note" } });
+}).check(folioSelonLeLivre), { book: { label: "livre" }, page: { label: "page" }, note: { label: "note" } });
 
 /** Vue TS de `sourceRefSchema` — SEULE forme à importer côté `src/data/index.ts` (jamais `{ book:
  *  string; page: number }` inline, F20). Réf de source UNIQUE du repo (#278) : posée par ENTRÉE sur
@@ -410,11 +426,12 @@ export const maisonSchema = z.string().min(1);
  * où le `label` de l'entrée n'apparaît pas tel quel dans ce span (ex. une TABLE imprime un nom
  * différent — `zweihander-flamberge`) : charge de la preuve sur l'auteur, comme `desc` pour l'ancre.
  */
-export const secondarySourceRefSchema = nommerChamps(sourceRefSchema.extend({
+export const secondarySourceRefSchema = nommerChamps(z.strictObject({
+  ...sourceRefSchema.shape,
   /** Preuve verbatim authorée que l'entrée est bien à cet emplacement (ligne de stats d'une table,
    *  phrase distinctive…) — distinct de `note` (display-only, jamais vérifié). */
   quote: z.string().optional(),
-}), { ...metaDesChamps(sourceRefSchema, { exigees: true }), quote: { label: 'citation' } });
+}).check(folioSelonLeLivre), { ...metaDesChamps(sourceRefSchema, { exigees: true }), quote: { label: 'citation' } });
 /** Vue TS de `secondarySourceRefSchema` — porté par le champ `alsoIn?: SecondaryRef[]` de toute
  *  entrée multi-emplacement. Accesseurs `allLocations`/`sourceBooks` (`src/data/index.ts`). */
 export type SecondaryRef = z.infer<typeof secondarySourceRefSchema>;
@@ -1128,9 +1145,7 @@ export const pointDuPlanSchema = nommerChamps(z.strictObject({ x: z.number(), y:
 
 /**
  * `raceKey` — id STABLE des 7 espèces jouables (LDB + suppléments), patron `defs/characteristics`
- * (#310). Clé de `species.json.refChar`, `hairs.json`/`eyes.json.color`, `details.json.age`/
- * `taille` (#313). `names.json` en
- * reste EXCLU par exception documentée (`defs/names.ts`) : le label EST la donnée affichée.
+ * (#310). Id des documents de race de `names.json`, clé de `species.json.refChar` (#313).
  */
 export const raceKeySchema = z.enum(['humain', 'halfling', 'nain', 'gnome', 'ogre', 'haut-elfe', 'elfe-sylvain']);
 export type RaceKey = z.infer<typeof raceKeySchema>;
@@ -1556,49 +1571,11 @@ export const plageEntiereSchema = nommerChamps(z.strictObject({
   max: plageSchema.shape.max.int(),
 }), metaDesChamps(plageSchema, { exigees: true }));
 
-/** Tableau de couleur par espèce : LDB 05 l.742-768 ; NADJ 15 l.82-104 ; ADE II 02 l.284-311. */
-export const rangeeDeCouleurSchema = nommerChamps(z.strictObject({
-  ...plageEntiereSchema.shape,
-  id: z.string(),
-  label: z.string(),
-  plageParRace: z.partialRecord(raceKeySchema, plageEntiereSchema).optional(),
-  choixLibrePour: z.array(raceKeySchema).optional(),
-  color: z.record(raceKeySchema, z.string().min(1)),
-}), {
-  ...metaDesChamps(plageEntiereSchema, { exigees: true }),
-  id: { label: 'identifiant' },
-  label: { label: 'libellé' },
-  plageParRace: { label: 'Fourchette par race', hint: 'Fourchette propre à une colonne du tableau' },
-  choixLibrePour: { label: 'Couleur au choix', hint: 'Colonnes où la rangée laisse choisir la couleur' },
-  color: { label: 'Couleur par race', hint: 'Couleur affichée, par race (colonne du tableau)' },
-});
-
-type RangeeDeCouleur = z.output<typeof rangeeDeCouleurSchema>;
-
-export function plageDeCouleur(rangee: RangeeDeCouleur, race: RaceKey): { min: number; max: number } {
-  return rangee.plageParRace?.[race] ?? rangee;
-}
-
-export function couvertureDeLaTableDeCouleur(fichier: string): (dataset: z.ZodType<unknown>) => z.ZodType<unknown> {
-  return (dataset) => dataset.superRefine((v, ctx) => {
-    const table = v as PorteurDeDe & { id: string; entries: RangeeDeCouleur[] };
-    refuserLaCouverture(fichier, table, (r) => `la rangée « ${r.id} »`, ctx, ['entries']);
-    for (const race of raceKeySchema.options) {
-      if (!table.entries.some((r) => r.plageParRace?.[race])) continue;
-      const colonne = table.entries.map((r) => {
-        const { min, max } = plageDeCouleur(r, race);
-        return { min, max, id: r.id };
-      });
-      const ecarts = ecartsDuDeDeLaTable(table, colonne, (r) => `la rangée « ${r.id} »`);
-      if (ecarts.length) {
-        ctx.addIssue({
-          code: 'custom', path: ['entries'],
-          message: `${fichier} › ${race} : la colonne ne couvre pas le ${formatDice(table.die)} d'un seul tenant — ${ecarts.join(' ; ')}.`,
-        });
-      }
-    }
-  });
-}
+/** Fourchette du sous-tirage d'une rangée, au dé du sous-tirage de sa table. ADE II 03 l.63 */
+export const plageDeSousTirageSchema = structureDuDomaine(
+  nommerChamps(z.strictObject({ ...plageEntiereSchema.shape }), metaDesChamps(plageEntiereSchema, { exigees: true })),
+  { raison: 'la fourchette du sous-tirage d’un signe (Étoile du Sorcier), que seul le tableau des signes astrologiques compose', ticket: 5892 },
+);
 
 /**
  * FOURCHETTE À BORNE EXTRÊME OUVERTE — même concept `plage`, une seule divergence : la DERNIÈRE bande

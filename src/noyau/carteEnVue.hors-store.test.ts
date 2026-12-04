@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
-import { carteEnVue, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
+import { boitesAuNiveau, carteEnVue, coupe, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet } from './etat';
 import { placeById, type MapPlace, type WorldMap } from './worldMap';
@@ -15,7 +15,7 @@ import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDe
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
-import { boitesAuNiveau, coupe, fautesDuPlan } from './carteEnVue.testkit';
+import { fautesDuPlan } from './carteEnVue.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDuBanc();
@@ -243,7 +243,7 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
 
   it('un lieu dont le symbole couperait un nom déjà posé à un niveau n’y est pas nommé : il y reste son symbole réduit (#5728)', () => {
     const p = capitaleCernee();
-    const { symboles, textes } = boitesAuNiveau(p, 0);
+    const { symboles, textes } = boitesAuNiveau(p, 0, 1);
     const nomDeLaCapitale = textes.find((t) => t.id === p.lieux[0].id)!.boites;
     const sousLeNom = p.lieux.filter((_, j) => j > 0 && nomDeLaCapitale.some((b) => coupe(b, symboles[j])));
     expect(sousLeNom.length, 'le nom de la capitale couvre le symbole d’un hameau').toBeGreaterThan(0);

@@ -629,24 +629,6 @@ const BLOCS_LINT = [
   },
   {
 
-    files: ['src/state/**/*.ts', 'src/state/**/*.tsx', 'src/noyau/**/*.ts', 'src/noyau/**/*.tsx'],
-    excludeFiles: [
-      'src/noyau/flowOutcomes.ts',
-      'src/noyau/encounterPsychFlow.ts',
-      'src/state/**/*.test.ts', 'src/state/**/*.test.tsx',
-      'src/noyau/**/*.test.ts', 'src/noyau/**/*.test.tsx',
-    ],
-    rules: {
-      'murs/canal-issue': ['error', {
-        patterns: [{
-          group: ['**/flowOutcomes'],
-          message: 'Canal d’issue (#1262 V3 Lj) : seule la conséquence d’étape du Test de Psychologie de rencontre (`encounterPsychFlow.ts`) rédige son issue — un site ne rédige pas de ligne d’issue (#4574).',
-        }],
-      }],
-    },
-  },
-  {
-
     files: ['scripts/**'],
     excludeFiles: ['scripts/guards/lib/dialecte.mjs'],
     rules: {

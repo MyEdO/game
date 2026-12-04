@@ -15,6 +15,8 @@
  * (comparaison `DR ≥ NI`) et son miroir déterministe `castLandProbability`.
  */
 
+import type { SourceRef } from '../data/schemas/grammaire/valeurs';
+
 /** Sens d'arrondi d'une division — le RAW le CHIFFRE à chaque fois, et il DIVERGE d'un porteur à
  *  l'autre (`VDM 12` folio 162 : au supérieur ; `VDM 14 l.437` et l.489 : à l'inférieur). */
 export type CastingNumberRounding = 'inferieur' | 'superieur';
@@ -63,7 +65,7 @@ export interface CastingNumberMod {
   /** Valeur maison ÉDITABLE portant sa justification (AGENTS.md règle 7) — le sens d'arrondi que le
    *  RAW n'imprime pas se pose ici, jamais en silence. */
   maison?: string;
-  source: { book: string; page: number };
+  source: SourceRef;
   /** Passage RAW VERBATIM qui porte le modificateur (règle stricte 5). */
   desc: string;
 }

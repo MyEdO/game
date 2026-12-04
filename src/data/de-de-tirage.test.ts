@@ -22,6 +22,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { composer } from './schemas/catalogue/catalogue';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
+import { deDuTableauDeCouleur } from './schemas/catalogue/creation';
 
 /** Le dé IMPRIMÉ par le livre pour chaque document-table, à sa réf. */
 const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
@@ -133,8 +134,6 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'tableau-des-evenements': { die: { n: 1, sides: 100 }, ref: 'LDB 22 l.5' },
   'panne-de-vapeur': { die: { n: 1, sides: 100 }, ref: 'MDG 12 l.323' },
   'signes-astrologiques': { die: { n: 1, sides: 100 }, ref: 'ADE II 03 l.42' },
-  'couleur-des-yeux': { die: { n: 2, sides: 10 }, ref: 'LDB 05 l.744' },
-  'couleur-des-cheveux': { die: { n: 2, sides: 10 }, ref: 'LDB 05 l.758' },
   peripeties: { die: { n: 1, sides: 10 }, ref: 'LDB 51 l.210' },
 };
 
@@ -215,6 +214,8 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
     expect(starSubDie(), 'stars.json › sub (ADE II 03 l.63)').toEqual({ n: 1, sides: 10 });
     expect(peripetieSeuilDie(catalogueDeTest(BIBLIOTHEQUE)), 'peripeties.json › tirageQuotidien (LDB 51 l.208)').toEqual({ n: 1, sides: 10 });
     expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 08 l.311)').toEqual({ n: 1, sides: 10 });
+    expect(deDuTableauDeCouleur('eyes', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 05 l.744)').toEqual({ n: 2, sides: 10 });
+    expect(deDuTableauDeCouleur('hairs', catalogueDeTest(BIBLIOTHEQUE)), 'hairs.json › tirage (LDB 05 l.758)').toEqual({ n: 2, sides: 10 });
   });
 
   it('les trois tables de Rencontres EDOC couvrent chaque bande et portent les suites du livre', () => {

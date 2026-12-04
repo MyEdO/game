@@ -60,10 +60,10 @@ describe('cureDisease — Amère catharsis (LDB 42)', () => {
     const c = dummy({ diseases: [sick('infection-mineure'), sick('blessure-purulente')] });
     // Les deux Malaises PORTENT chacun leur État *Exténué* (LDB 20 l.188) : la réconciliation les pose.
     syncDerivedConditions(c, catalogue);
-    expect(stacks(c, 'extenue')).toBe(2);
+    expect(stacks(c, 'extenue', catalogue)).toBe(2);
     applyOps(c, [{ op: 'cureDisease', count: 1, countPerSL: { every: 2, amount: 1 } }], { ...contexte, sl: 2 });
     expect(c.diseases).toHaveLength(0); // 1 + ⌊2/2⌋ = 2 purges
-    expect(stacks(c, 'extenue')).toBe(0); // malaise levé → Exténué rendu
+    expect(stacks(c, 'extenue', catalogue)).toBe(0); // malaise levé → Exténué rendu
   });
 
   it('immunité post-guérison préservée (Vérole Urticante)', () => {

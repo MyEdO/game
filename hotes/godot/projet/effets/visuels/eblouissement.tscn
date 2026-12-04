@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_lumineuse.tres" id="1_lum"]
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="2_mat"]
+
+[sub_resource type="Gradient" id="Gradient_eblou1"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_eblou2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.45, 0), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_eblou3"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_eblou4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.25, 0.3), 0.0, 0.0, 0, 0, Vector2(0.3, 0), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_eblou5"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_eblou6"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_eblou7"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.4, 0.2), 0.0, 0.0, 0, 0, Vector2(0.6, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Animation" id="Animation_eblou8"]
+length = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Rayons:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Coeur:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Anneau:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Scintilles:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Eclair:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [8.0, 0.0]
+}
+tracks/5/type = "method"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath(".")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_eblou9"]
+_data = {
+&"eclat": SubResource("Animation_eblou8")
+}
+
+[node name="eblouissement" type="Node3D" unique_id=753242162]
+
+[node name="Rayons" type="CPUParticles3D" parent="." unique_id=953964650 groups=["teinte"]]
+cast_shadow = 0
+amount = 119
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.2
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 4
+emission_points = PackedVector3Array(0.125, 0.2182, 0, 0.1812, 0.3164, 0, 0.2374, 0.4145, 0, 0.2937, 0.5127, 0, 0.3499, 0.6109, 0, 0.4062, 0.709, 0, 0.4624, 0.8072, 0, 0.5186, 0.9054, 0, 0.5749, 1.0036, 0, 0.6311, 1.1017, 0, 0.6873, 1.1999, 0, 0.7436, 1.2981, 0, -0.1518, 0.1745, 0.1391, -0.2225, 0.2558, 0.2039, -0.2932, 0.3371, 0.2686, -0.3639, 0.4184, 0.3334, -0.4346, 0.4997, 0.3981, -0.5053, 0.5809, 0.4629, -0.576, 0.6622, 0.5277, 0.022, 0.1309, -0.2505, 0.0307, 0.1828, -0.3498, 0.0394, 0.2347, -0.449, 0.0481, 0.2866, -0.5483, 0.0568, 0.3385, -0.6476, 0.0655, 0.3903, -0.7469, 0.0743, 0.4422, -0.8461, 0.083, 0.4941, -0.9454, 0.0917, 0.546, -1.0447, 0.1004, 0.5979, -1.144, 0.1091, 0.6498, -1.2433, 0.1178, 0.7017, -1.3425, 0.17, 0.0873, 0.2218, 0.2346, 0.1204, 0.306, 0.2991, 0.1535, 0.3901, 0.3637, 0.1867, 0.4743, 0.4282, 0.2198, 0.5585, 0.4927, 0.2529, 0.6427, 0.5573, 0.286, 0.7269, 0.6218, 0.3192, 0.811, 0.6864, 0.3523, 0.8952, 0.7509, 0.3854, 0.9794, 0.8154, 0.4185, 1.0636, -0.2905, 0.0436, -0.0514, -0.3992, 0.06, -0.0706, -0.5079, 0.0763, -0.0898, -0.6166, 0.0926, -0.1091, -0.7252, 0.1089, -0.1283, -0.8339, 0.1253, -0.1475, -0.9426, 0.1416, -0.1667, -1.0513, 0.1579, -0.1859, -1.16, 0.1743, -0.2052, -1.2687, 0.1906, -0.2244, -1.3774, 0.2069, -0.2436, -1.4861, 0.2232, -0.2628, -1.5948, 0.2396, -0.2821, -1.7034, 0.2559, -0.3013, 0.2531, 0, -0.161, 0.3548, 0, -0.2257, 0.4565, 0, -0.2904, 0.5582, 0, -0.3551, 0.6599, 0, -0.4198, 0.7616, 0, -0.4845, 0.8633, 0, -0.5492, 0.965, 0, -0.6139, 1.0667, 0, -0.6786, 1.1684, 0, -0.7433, -0.0766, -0.0436, 0.2849, -0.1049, -0.0598, 0.3903, -0.1333, -0.0759, 0.4958, -0.1616, -0.0921, 0.6012, -0.1899, -0.1082, 0.7067, -0.2183, -0.1244, 0.8121, -0.2466, -0.1405, 0.9175, -0.275, -0.1567, 1.023, -0.3033, -0.1728, 1.1284, -0.3317, -0.189, 1.2339, -0.36, -0.2051, 1.3393, -0.3884, -0.2213, 1.4448, -0.4167, -0.2374, 1.5502, -0.445, -0.2536, 1.6556, -0.1288, -0.0873, -0.248, -0.1777, -0.1204, -0.3422, -0.2266, -0.1536, -0.4364, -0.2756, -0.1867, -0.5305, -0.3245, -0.2198, -0.6247, -0.3734, -0.253, -0.7189, -0.4223, -0.2861, -0.8131, -0.4712, -0.3193, -0.9073, -0.5201, -0.3524, -1.0014, 0.2362, -0.1309, 0.0862, 0.3344, -0.1853, 0.1221, 0.4325, -0.2397, 0.1579, 0.5307, -0.2941, 0.1938, 0.6289, -0.3486, 0.2296, 0.727, -0.403, 0.2655, 0.8252, -0.4574, 0.3013, 0.9234, -0.5118, 0.3372, 1.0216, -0.5662, 0.373, 1.1197, -0.6206, 0.4089, 1.2179, -0.675, 0.4447, 1.3161, -0.7294, 0.4806, 1.4142, -0.7839, 0.5164, -0.1903, -0.1745, 0.0786, -0.2767, -0.2538, 0.1142, -0.3631, -0.333, 0.1499, -0.4494, -0.4122, 0.1855, -0.5358, -0.4914, 0.2212, -0.6222, -0.5706, 0.2568, -0.7085, -0.6498, 0.2925, -0.7949, -0.729, 0.3281, -0.8813, -0.8082, 0.3638, 0.053, -0.2182, -0.1132, 0.0764, -0.3146, -0.1632, 0.0998, -0.4111, -0.2133, 0.1232, -0.5075, -0.2633, 0.1466, -0.6039, -0.3133, 0.17, -0.7004, -0.3634, 0.1934, -0.7968, -0.4134, 0.2169, -0.8932, -0.4634)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.13
+scale_amount_max = 0.18
+scale_amount_curve = SubResource("Curve_eblou2")
+color_ramp = SubResource("Gradient_eblou1")
+
+[node name="Coeur" type="CPUParticles3D" parent="." unique_id=1364623830]
+cast_shadow = 0
+amount = 1
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_lum")
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 1.1
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("Curve_eblou4")
+color_ramp = SubResource("Gradient_eblou3")
+
+[node name="Anneau" type="CPUParticles3D" parent="." unique_id=12428783 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+cast_shadow = 0
+amount = 36
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.45
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+radial_accel_min = 5.0
+radial_accel_max = 6.0
+scale_amount_min = 0.16
+scale_amount_max = 0.24
+color_ramp = SubResource("Gradient_eblou5")
+
+[node name="Scintilles" type="CPUParticles3D" parent="." unique_id=83431506 groups=["teinte"]]
+cast_shadow = 0
+amount = 18
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.6
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 1
+emission_sphere_radius = 1.4
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.2
+scale_amount_min = 0.04
+scale_amount_max = 0.09
+scale_amount_curve = SubResource("Curve_eblou7")
+color_ramp = SubResource("Gradient_eblou6")
+
+[node name="Eclair" type="OmniLight3D" parent="." unique_id=1178521861 groups=["teinte"]]
+light_energy = 8.0
+omni_range = 6.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=841471315]
+libraries/ = SubResource("AnimationLibrary_eblou9")
+autoplay = &"eclat"

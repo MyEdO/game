@@ -801,8 +801,6 @@ export const findStructureById: (id: string) => StructureData | undefined = stru
 export const structureAppearances = datasetDe<typeof structureAppearanceDef>(structureAppearanceJson);
 /** Apparence PARTAGÉE d'une structure d'arête (mur/porte), au type de son schéma (`schemas/defs/structureAppearance.ts`). */
 export type StructureAppearanceDef = EntreeDe<typeof structureAppearanceDef>;
-/** Les familles de kit 3D des arêtes, une par modèle `arete--<famille>` (`kitSchema`). */
-export type FamilleDuKit = StructureAppearanceDef['kit'];
 
 /** ADE II 08 l.13-321. */
 const massBattle = datasetDe<typeof massBattleDef>(massBattleJson);
@@ -1012,15 +1010,10 @@ export type AxisData = EntreeDe<typeof axesDef>;
  *  `skills.json`/`talents.json` — résolus par `axisScore` (`src/engine/axes.ts`). Intégrité des ids
  *  vérifiée par `axes-integrity.test.ts` (patron `book-source-integrity.test.ts`). */
 export const allAxes = datasetDe<typeof axesDef>(axesJson);
-/** Le Tableau de couleur des yeux (`eyes.json`, LDB 05 l.742-754), document à rangées tiré à son dé. */
-export const tableDesYeux = datasetDe<typeof couleurDesYeux>(eyesJson);
-/** Le Tableau de couleur des cheveux (`hairs.json`, LDB 05 l.756-768), document à rangées tiré à son dé. */
-export const tableDesCheveux = datasetDe<typeof couleurDesCheveux>(hairsJson);
-/** Les rangées du Tableau de couleur des yeux. */
-export const eyes = rangeesDe<typeof couleurDesYeux>(tableDesYeux);
-/** Les rangées du Tableau de couleur des cheveux. */
-type CouleurDeCheveux = RangeeDe<typeof couleurDesCheveux>;
-export const hairs: CouleurDeCheveux[] = rangeesDe<typeof couleurDesCheveux>(tableDesCheveux);
+/** Le dé du Tableau de couleur des yeux (`eyes.json`, LDB 05 l.744) ; les rangées vivent dans le document de chaque race. */
+export const tableauDesYeux = datasetDe<typeof couleurDesYeux>(eyesJson);
+/** Le dé du Tableau de couleur des cheveux (`hairs.json`, LDB 05 l.758) ; les rangées vivent dans le document de chaque race. */
+export const tableauDesCheveux = datasetDe<typeof couleurDesCheveux>(hairsJson);
 
 /** Calendrier impérial — tables de CONTENU éditables au Codex (cf. `engine/clock.ts` pour la mécanique). */
 export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonthsJson);
@@ -1046,8 +1039,8 @@ export function seasonLabel(id: string): PlayerText {
 export const weatherConditions = weatherData.conditions;
 /** Caractéristiques réputées « physiques » (liste MAISON, EDOC 8 l.82 non chiffrée), lues à l'appel. */
 export const weatherPhysicalTestChars = (): CharKey[] => weatherData.physicalTestChars;
-/** Jets d'Âge/Taille (LDB 05 l.705-728), un `DiceSpec` par colonne `RaceKey` (#313) — + textes
- *  d'aide (conventions de noms, espérance de vie, tailles moyennes, Ambitions). */
+/** Textes d'aide de la création (conventions de noms, espérance de vie, tailles moyennes, Ambitions), LDB 05 l.596-787 ;
+ *  les jets d'Âge et de Taille vivent dans le document de chaque race (`names.json`). */
 export const details = datasetDe<typeof detailsDef>(detailsJson);
 /** Semences d'une scène NEUVE (#1716) — lues par `emptyScene` (`noyau/monde/scene.ts`), éditables au Codex. */
 export const semencesDeScene = datasetDe<typeof semencesDeSceneDef>(semencesDeSceneJson);

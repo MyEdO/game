@@ -20,7 +20,7 @@ import {
   domainWindDR,
 } from './domainAttributes';
 import { resolveFocus, resolveCasting, castLandProbability } from './magic';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { evaluateMissile } from './magic';
@@ -62,6 +62,8 @@ const chant = {
 const sourceArmure = { book: 'livre-de-base', page: 300 } as const;
 const CATALOGUE = catalogueDeTest({
   ...LIVRE_D_INCANTATION,
+  'etats.json': collectionDuCatalogue('etats', catalogueDuBanc())
+    .filter(({ id }) => ['aveugle', 'en-flammes', 'extenue', 'hemorragique'].includes(id)),
   'weaponGroups.json': [
     { id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', material: 'metal', couche: 2, source: sourceArmure },
     { id: 'cuir-souple', type: 'weaponGroups', label: 'Cuir souple', kind: 'armour', material: 'leather', couche: 0, source: sourceArmure },
@@ -220,19 +222,19 @@ describe('Riders « à la touche » data-driven (Feu / Lumière / Mort / Vie) �
     const w = mk({ id: 'w', kind: 'heros' });
     const t = mk({ id: 't', kind: 'ennemi' });
     applyDomain(w, t, 'feu');
-    expect(hasCondition(t, 'en-flammes')).toBe(true);
+    expect(hasCondition(t, 'en-flammes', CATALOGUE)).toBe(true);
     const immune = mk({ id: 'i', kind: 'ennemi', talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as Combatant['talents'] });
     applyDomain(w, immune, 'feu');
-    expect(hasCondition(immune, 'en-flammes')).toBe(false);
+    expect(hasCondition(immune, 'en-flammes', CATALOGUE)).toBe(false);
     const ally = mk({ id: 'a', kind: 'heros' }); // même camp que le lanceur → pas adversaire
     applyDomain(w, ally, 'feu');
-    expect(hasCondition(ally, 'en-flammes')).toBe(false);
+    expect(hasCondition(ally, 'en-flammes', CATALOGUE)).toBe(false);
   });
   it('Lumière : Aveuglé + frappe BInt ignorant BE/PA sur un Mort-vivant', () => {
     const w = mk({ id: 'w', kind: 'heros' }); // BInt 4
     const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
     applyDomain(w, z, 'lumiere');
-    expect(hasCondition(z, 'aveugle')).toBe(true);
+    expect(hasCondition(z, 'aveugle', CATALOGUE)).toBe(true);
     expect(z.wounds.current).toBe(6); // 4 = BInt, ignore BE+PA
   });
   it('Mort : +1 Exténué aux vivants adverses, UNE seule fois (pas déjà Exténué)', () => {
@@ -240,12 +242,12 @@ describe('Riders « à la touche » data-driven (Feu / Lumière / Mort / Vie) �
     const t = mk({ id: 't', kind: 'ennemi' });
     applyDomain(w, t, 'mort');
     applyDomain(w, t, 'mort');
-    expect(stacks(t, 'extenue')).toBe(1);
+    expect(stacks(t, 'extenue', CATALOGUE)).toBe(1);
     // `isUndead`/`isLiving` lisent les Groupes effectifs (`groupesDe`) : le Trait porté suffit.
     const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }] });
     expect(isLiving(z)).toBe(false);
     applyDomain(w, z, 'mort');
-    expect(stacks(z, 'extenue')).toBe(0); // « cible vivante » seulement
+    expect(stacks(z, 'extenue', CATALOGUE)).toBe(0); // « cible vivante » seulement
   });
   it('Vie : purge Exténué/Hémorragique des vivants ; +BFM ignore BE/PA aux Morts-vivants', () => {
     const w = mk({ id: 'w', kind: 'heros' }); // BFM 4
@@ -254,8 +256,8 @@ describe('Riders « à la touche » data-driven (Feu / Lumière / Mort / Vie) �
       conditions: [{ id: 'extenue', value: 2 }, { id: 'hemorragique', value: 3 }],
     });
     applyDomain(w, ally, 'vie');
-    expect(stacks(ally, 'extenue')).toBe(0);
-    expect(stacks(ally, 'hemorragique')).toBe(0);
+    expect(stacks(ally, 'extenue', CATALOGUE)).toBe(0);
+    expect(stacks(ally, 'hemorragique', CATALOGUE)).toBe(0);
     const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }], wounds: blessuresDeBase(10) });
     applyDomain(w, z, 'vie');
     expect(z.wounds.current).toBe(6);
