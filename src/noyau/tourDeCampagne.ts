@@ -256,7 +256,7 @@ function refusDeResoudreLeTour(s: Jeu): string | null {
 export const gesteDeResoudreLeTour = (s: Jeu): GesteFermable =>
   ({ geste: { verbe: 'resoudreLeTour', args: [] }, refus: refusDeResoudreLeTour(s) });
 
-/** L'ordre que l'IA donne à la compagnie `id` sous son profil : retenue au travail (`retenueAuTravail`), tenir ; sans
+/** L'ordre que l'IA donne à la compagnie `id` sous son profil : au travail hors borne de semaine (`retenueAuTravail`), tenir ; sans
  *  `ordres`, tenir ; sous `conquerir`, marcher par la
  *  route du premier pas vers le lieu le plus proche (Dijkstra en km sur les routes ouvertes, `routesOuvertes`, égalité par id) dont le tenant
  *  n'est pas sa faction, à l'allure du profil (`ordres.heuresParJour`) ; tenir sur un tel lieu, ou s'il n'en est aucun.

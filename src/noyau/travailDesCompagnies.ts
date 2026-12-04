@@ -1,7 +1,7 @@
 /**
- * LE TRAVAIL DES COMPAGNIES PILOTÉES (MyEdO/game#5906), valeur maison du tour de campagne : une compagnie pilotée posée
- * dans une agglomération à hébergement, dont les bourses ne couvrent pas une semaine de logement, s'arrête et travaille
- * (`Compagnie.travail`). Chaque semaine complète au travail, chaque membre vivant qui y travaille depuis son début fait ses Revenus (`payerLeTravail`), nets
+ * LE TRAVAIL DES COMPAGNIES PILOTÉES (MyEdO/game#5906), valeur maison du tour de campagne : une compagnie pilotée qui tient
+ * dans une agglomération à hébergement, dont les bourses ne couvrent pas une nuit de logement, se met au travail
+ * (`seMettreAuTravail`, `Compagnie.travail`) ; une compagnie qui marche n'y entre pas. Chaque semaine complète au travail, chaque membre vivant qui y travaille depuis son début fait ses Revenus (`payerLeTravail`), nets
  * de sa subsistance : l'entretien ne lui débite ni la nuit ni la pitance d'une semaine où il travaille (`runDailyUpkeep`). Elle ne
  * repart qu'au premier jour d'une semaine (`retenueAuTravail`). LDB 08 l.105-112 ; CRB 048 l.143-153
  */
@@ -29,24 +29,26 @@ import { porteurParId } from './monde/combatants';
 const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
 
 /** La compagnie pilotée `id` de `s`, posée à un lieu à `taille` (`tailleDuLieu`) qui a un hébergement ouvert à elle
- *  (`hebergementDuLieu`), est-elle sans le sou : les bourses de ses membres vivants ne couvrent pas `joursParSemaine` jours
- *  de leur note à cet hébergement (`noteDuJour`) ? Sans hébergement, jamais. PUR. LDB 08 l.107 */
+ *  (`hebergementDuLieu`), est-elle sans le sou : les bourses de ses membres vivants ne couvrent pas une nuit de leur note
+ *  à cet hébergement (`noteDuJour`) ? Sans hébergement, jamais. PUR. LDB 08 l.107 */
 export function sansLeSou(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): boolean {
   const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
   const hebergement = lieu && tailleDuLieu(lieu) !== undefined ? hebergementDuLieu(s, lieu, id) : undefined;
   if (!lieu || !hebergement) return false;
   const vivants = effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
   const ref = { lieu: lieu.id, etablissement: hebergement.id };
-  const semaine = joursParSemaine(s.catalogue) * vivants.reduce((n, h) => n + noteDuJour(h, ref, s.worldMap, s.catalogue), 0);
-  return !canAfford(totalDesBourses(vivants), fromBrass(semaine));
+  const nuit = vivants.reduce((n, h) => n + noteDuJour(h, ref, s.worldMap, s.catalogue), 0);
+  return !canAfford(totalDesBourses(vivants), fromBrass(nuit));
 }
 
-/** La compagnie `id` de `s` doit-elle tenir pour travailler : sans le sou (`sansLeSou`), ou au travail hors du premier jour
- *  d'une semaine dont les précédentes sont payées (`Compagnie.travail`). PUR. */
+/** La compagnie `id` de `s` doit-elle tenir pour travailler : au travail (`Compagnie.travail`), hors du premier jour d'une
+ *  semaine dont les précédentes sont payées et qui suit au moins une semaine payée depuis sa première semaine de travail
+ *  (`travail.depuis`). PUR. */
 export function retenueAuTravail(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): boolean {
   const travail = compagnieParId(s, id)?.travail;
-  const aLaBorne = dayIndex(s.gameTime) % joursParSemaine(s.catalogue) === 0 && travail?.semaine === semaineCourante(s);
-  return sansLeSou(s, id) || (travail !== undefined && !aLaBorne);
+  const aLaBorne = dayIndex(s.gameTime) % joursParSemaine(s.catalogue) === 0 && travail?.semaine === semaineCourante(s)
+    && travail.semaine > Math.min(...Object.values(travail.depuis));
+  return travail !== undefined && !aLaBorne;
 }
 
 /** La compagnie `id` qui tient : sans le sou et sans travail, elle se met au travail à la semaine qui suit
