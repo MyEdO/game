@@ -68,7 +68,6 @@ import {
   weaponFromItem,
 } from '../../engine/items';
 import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
-import { compteDeLaDotation } from '../../engine/possessionGrants';
 import { doterLePorteur } from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
 import { lierLesComposants } from '../../engine/magic';
@@ -80,11 +79,11 @@ import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { parsePsychTraits } from '../../engine/psychology';
 import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
 import { rollMutation, mutationById } from '../../data/schemas/catalogue/mutations';
-import { makeRNG, rollDice, type RNG } from '../../engine/dice';
+import { makeRNG, type RNG } from '../../engine/dice';
 import type { Mutation } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { partDeLaFiche, possessionsAuxDes, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
+import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
 import { weaponsFromTraits, ajusterTraitsDuProfil } from '../../engine/creatureEquip';
 import { hashSeed } from '../../engine/dice';
@@ -631,11 +630,10 @@ function equiperDeLInventaire(
 type ObjetLibre = ObjetsLibres[number];
 
 /** Les objets sans stats (`customTrapping`) des objets hors catalogue `libres` du porteur `id`, chacun autant de fois que
- *  son nombre (`compteDeLaDotation`), tiré sur la graine de `id`. MyEdO/game#5816 */
+ *  son nombre fixé (`quantiteImprimee` ; un nombre tiré aux dés est refusé, `refusDeLEntite`). MyEdO/game#5816 */
 function objetsLibresDe(libres: readonly ObjetLibre[], id: string): ItemInstance[] {
-  const rng = makeRNG(hashSeed(`objets-libres:${id}`));
   let n = 0;
-  return libres.flatMap((l) => Array.from({ length: compteDeLaDotation(l, (de) => rollDice(de, rng)) }, () => customTrapping(l.text, () => `${id}-libre-${n++}`)));
+  return libres.flatMap((l) => Array.from({ length: quantiteImprimee(l.count) }, () => customTrapping(l.text, () => `${id}-libre-${n++}`)));
 }
 
 /** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeFiche`) : il n'est pas un héros (`porteurDeFiche`, `kind`). Son nom
