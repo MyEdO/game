@@ -13,7 +13,8 @@
  * Les Éclats (Indice → équipage) et les Critiques de Coque supplémentaires sont RENDUS (l'équipage et la
  * récursion de Coque relèvent de la boucle de combat naval, qui connaît l'équipage du navire).
  */
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import type { EntreeDuJournal } from './journal';
+import type { Applique } from './faits';
 import type { FabriqueDId } from './fabriqueDId';
 import { d100, rollDice, tirer, type RNG } from './dice';
 import { findTableEntry } from './tables';
@@ -86,12 +87,24 @@ function coupDeRangee(hit: ShipCrewHit | undefined, rangee: CodexTarget, cat: Ca
 
 /** Un Critique de coque tel que le journal le dit : sa Localisation et sa rangée désignée au Codex dans la table du
  *  jeu qui l'a tiré (#4574). `eclats` : l'Indice d'Éclats, posé sur le seul Critique dont les Éclats s'appliquent
- *  (`appliquerCritiqueDeNavire`). MDG 13 l.664/696 ; MSRC 07 l.72-94 */
-export interface CritiqueDuNavire { localisation: ShipCritKey; rangee: CodexTarget; eclats?: number }
+ *  (`appliquerCritiqueDeNavire`). `repliSansExpose` : le coup à l'Équipage retombé sur cette Localisation, faute de marin
+ *  exposé (MDG 13 l.584 ; MSRC 07 l.70). `stationsFermees` : les stations visées que la coque n'a pas (MSRC 07 l.94).
+ *  MDG 13 l.664/696 ; MSRC 07 l.72-94 */
+export interface CritiqueDeCoque {
+  localisation: ShipCritKey;
+  rangee: CodexTarget;
+  eclats?: number;
+  repliSansExpose?: true;
+  stationsFermees?: readonly string[];
+}
+
+/** Un Critique de navire au journal : celui de la coque, ou le marin exposé qui encaisse le coup à l'Équipage
+ *  (MDG 13 l.584). */
+export type CritiqueDuNavire = CritiqueDeCoque | { localisation: 'equipage'; marin: PlayerText };
 
 export interface ShipCriticalResolved {
   /** Sans `eclats` : l'Indice ne se dit que sur l'entrée du Critique dont les Éclats s'appliquent (`appliquerCritiqueDeNavire`). */
-  critique: Omit<CritiqueDuNavire, 'eclats'>;
+  critique: Pick<CritiqueDeCoque, 'localisation' | 'rangee'>;
   label: string;
   /** MDG 13 l.696 ; MSRC 07 l.72-94 */
   roll: number | null;
@@ -104,8 +117,6 @@ export interface ShipCriticalResolved {
   extraHullCrits: number;
   /** « Canon détaché » : ce que la rangée fait à l'ÉQUIPAGE (DATA — cible, épreuve ou ops certaines). */
   crewHit?: ShipCrewHit;
-  /** Effets LONG TERME / narratifs verbatim (réductions de Man/Mouvement, réparations, chutes du gréement). */
-  note: string;
 }
 
 const PREFIXE_CRITIQUE_NAVAL = 'critique-navire';
@@ -226,7 +237,6 @@ export function rollShipCritical(
     shrapnel: entry.shrapnel ?? 0,
     extraHullCrits,
     crewHit: coupDeRangee(entry.crewHit, rangee, cat),
-    note: entry.note,
   };
 }
 
@@ -307,8 +317,10 @@ export interface CrewHitOutcome {
   testFlow?: FlowTestNode;
   /** Marins ayant réellement encaissé la conséquence CERTAINE (`ops`, déjà appliquée). */
   hits: { crewId: string }[];
+  /** Ce que la conséquence CERTAINE a fait, marin par marin (sorties d'`applyOps`) : l'appelant le journalise. */
+  applique: Applique;
   /** Stations VISÉES que cette coque n'a pas (`requiresTrait` non tenu — `MSRC 07 l.94` « Si le bateau
-   *  dispose d'une cale ») : personne n'y est touché, et l'appelant le DIT au journal. */
+   *  dispose d'une cale ») : personne n'y est touché, et l'entrée du Critique les porte (`appliquerCritiqueDeNavire`). */
   stationsFermees: string[];
 }
 
@@ -364,14 +376,15 @@ function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarg
 export function applyCrewHit(hull: Combatant, crew: Combatant[], crewHit: ShipCrewHit, rng: RNG, idNeuf: FabriqueDId, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): CrewHitOutcome {
   const { victims, fermees } = crewHitVictims(hull, crew, crewHit.crewTarget, rng, cat);
   const ids = victims.map((c) => c.id);
-  if (crewHit.test) return { victims: ids, testFlow: crewHit.test, hits: [], stationsFermees: fermees };
+  if (crewHit.test) return { victims: ids, testFlow: crewHit.test, hits: [], applique: [], stationsFermees: fermees };
   const ops = crewHit.ops ?? [];
   const hits: { crewId: string }[] = [];
+  const applique: Applique = [];
   for (const sailor of victims) {
-    applyOps(sailor, ops, { rng, idNeuf, hull, auteurId: auteur, catalogue: cat });
+    applique.push(...applyOps(sailor, ops, { rng, idNeuf, hull, auteurId: auteur, catalogue: cat }));
     hits.push({ crewId: sailor.id });
   }
-  return { victims: ids, hits, stationsFermees: fermees };
+  return { victims: ids, hits, applique, stationsFermees: fermees };
 }
 
 /**
@@ -389,32 +402,31 @@ export function applyHullCritical(
 ): HullCriticalOutcome {
   const set = jeuDeCritiquesParId(opts?.criticalTable, cat);
   let hit = resolveShipCriticalHit(rig, rng, forcedLocRoll, forcedCritRoll, opts, cat);
-  const lines: EntreeDuJournal[] = [];
   const exposed = exposedCrew(crew);
+  let repliSansExpose = false;
 
   // Aucun marin exposé : le coup NE SE PERD PAS — il retombe sur la Localisation que le jeu de tables
   // AUTHORE (`replisSansExpose`). MDG 13 l.584 l'imprime ; MSRC 07 l.70 le laissait au MJ, et il n'y a
   // pas de MJ (AGENTS.md règle 7) : l'arbitrage vit en donnée, éditable.
   if (hit.crewHit && !exposed.length) {
     const cible = set.replisSansExpose.cible;
-    lines.push(ligneDeTexte(t('shipCrit.crewNoneExposed', { loc: shipLocationLabel(cible) })));
+    repliSansExpose = true;
     hit = { location: cible, crewHit: false, crit: rollShipCritical(cible, rng, forcedCritRoll, set, cat) };
   }
 
   if (hit.crewHit) {
     const marin = exposed[0]!;
-    lines.push(ligneDeTexte(t('shipCrit.crewExpose', { name: nomDe(marin) }))); // MDG 13 l.584
+    const lines: EntreeDuJournal[] = [{ sorte: 'critiqueDeNavire', critique: { localisation: 'equipage', marin: nomDe(marin) } }]; // MDG 13 l.584
     return { location: 'equipage', hullOps: [], shrapnel: [], extraHullCrits: [], marinId: marin.id, lines };
   }
 
-  const outcome = appliquerCritiqueDeNavire(hull, crew, hit.crit!, rng, idNeuf, auteur, { set }, cat);
-  return { ...outcome, lines: [...lines, ...outcome.lines] };
+  return appliquerCritiqueDeNavire(hull, crew, hit.crit!, rng, idNeuf, auteur, { set, ...(repliSansExpose ? { repliSansExpose } : {}) }, cat);
 }
 
 /** MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
   hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, rng: RNG, idNeuf: FabriqueDId, auteur: string | null,
-  { set: jeu, equipageEpargne }: { set?: ShipCritSet; equipageEpargne?: boolean } = {},
+  { set: jeu, equipageEpargne, repliSansExpose }: { set?: ShipCritSet; equipageEpargne?: boolean; repliSansExpose?: true } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const set: ShipCritSet = jeu ?? jeuDesCritiquesMaritimes(cat);
@@ -430,7 +442,8 @@ export function appliquerCritiqueDeNavire(
     hull.critEntriesSuffered = [...cles, avecVoileDeSecours ? marquerLaVoileImprovisee(cle) : cle];
   };
   memoriser(crit);
-  lines.push({ sorte: 'critiqueDeNavire', critique: { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}) } });
+  const tete: CritiqueDeCoque = { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}), ...(repliSansExpose ? { repliSansExpose } : {}) };
+  const rangDeTete = lines.push({ sorte: 'critiqueDeNavire', critique: tete }) - 1;
   // Effets de coque en `GameOp` : États navals (Voie d'eau / En flammes) ET « Canon perdu » (op
   // `removeShipPoste`, qui démancipe le chef via `crew`). On capte leurs lignes de journal.
   lines.push(...applyOps(hull, crit.ops, { rng, idNeuf, crew, auteurId: auteur, catalogue: cat }));
@@ -444,8 +457,8 @@ export function appliquerCritiqueDeNavire(
   if (crit.crewHit && !equipageEpargne) {
     const out = applyCrewHit(hull, crew, crit.crewHit, rng, idNeuf, auteur, cat);
     crewHitOut = { ...out, label: crit.label };
-    for (const id of out.stationsFermees) lines.push(ligneDeTexte(t('shipCrit.stationFermee', { loc: entreeDe('shipStations', id, cat)?.label ?? id })));
-    if (out.hits.length) lines.push(ligneDeTexte(t('shipCrit.crewTakes', { n: out.hits.length, label: crit.label })));
+    if (out.stationsFermees.length) lines[rangDeTete] = { sorte: 'critiqueDeNavire', critique: { ...tete, stationsFermees: out.stationsFermees } };
+    lines.push(...out.applique);
   }
 
   // Éclats → effet data `set.shrapnelHit` (op `wounds` : 9 Dégâts en mer MDG / +5 en fleuve MSRC) à autant de
@@ -461,10 +474,7 @@ export function appliquerCritiqueDeNavire(
     shrapnelLines.push(...applyOps(sailor, set.shrapnelHit!, { rng, idNeuf, auteurId: auteur, catalogue: cat }));
     shrapnel.push({ crewId: sailor.id });
   }
-  if (shrapnel.length) {
-    lines.push(ligneDeTexte(t('shipCrit.shrapnelHits', { indice: crit.shrapnel, n: shrapnel.length })));
-    lines.push(...shrapnelLines);
-  }
+  lines.push(...shrapnelLines);
 
   // Critiques de Coque supplémentaires (1d10…) — résolus sur la Coque (ops seulement, pas de récursion d'Éclats) ;
   // chacun se dit par sa rangée, suivi de ses États, comme le Critique principal.

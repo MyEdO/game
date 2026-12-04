@@ -7,7 +7,7 @@ import { makeRNG } from './dice';
 import { usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, hasCondition, COND, poserEtatAAuteur } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { critiquesDeNavireDe } from './journal.testkit';
 
 /** Marin minimal (Combattant de personnage) — assez pour les Éclats (`applyOps`). */
 const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
@@ -34,7 +34,7 @@ describe('applyHullCritical — l’équipage encaisse réellement (pas qu’un 
     expect(r.shrapnel).toEqual([]);
     expect(crew[1].wounds.current).toBe(13);
     expect(crew[1].conditions).toEqual([]);
-    expect(r.lines.map((e) => texteDe(e)).join(' ')).toMatch(/Équipage touché : Marin encaisse le coup/);
+    expect(r.lines, 'le journal nomme le marin qui encaisse').toEqual([{ sorte: 'critiqueDeNavire', critique: { localisation: 'equipage', marin: 'Marin' } }]);
   });
 
   it('hors Équipage : aucun marin désigné', () => {
@@ -70,7 +70,7 @@ describe('applyHullCritical — l’équipage encaisse réellement (pas qu’un 
     expect(exposedCrew(dead)).toHaveLength(0);
     const r = applyHullCritical(ship, dead, 'voile', makeRNG(2), idsDeTest, null, 5);
     expect(r.marinId).toBeUndefined();
-    expect(r.lines.map((e) => texteDe(e)).join(' ')).toMatch(/aucun marin exposé/);
+    expect(critiquesDeNavireDe(r.lines)[0], 'le Critique dit son repli').toMatchObject({ localisation: 'coque', repliSansExpose: true });
   });
 });
 

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte } from './ecranDeLaCarte';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
-import { MOTIFS } from './carte.testkit';
+import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
 /** Le modèle de fixture, la ligne du cartouche à `sous`. */
 const modele = (sous: string): EcranDeLaCarte => ({
@@ -102,5 +102,22 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
     ecran.redessiner({ anime: true });
     expect([$('.cartouche .sous-titre')!.textContent, $('svg.carte-du-monde')!.getAttribute('data-niveau'), $('.panneau-de-la-carte .nom-propre')!.textContent])
       .toEqual(['Second jour', '1', 'Les Lanciers Gris']);
+  });
+});
+
+describe('les emblèmes sur l’écran de la carte (#5638)', () => {
+  it('seules les deux couches de la carte prennent la vue ; un emblème de lieu ou de pion garde son propre cadre, à chaque cran', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    const monde = {
+      ...MONDE,
+      lieux: MONDE.lieux.map((l) => (l.id === 'cite' ? { ...l, embleme: EMBLEME_DE_FIXTURE } : l)),
+      compagnies: MONDE.compagnies.map((c) => (c.id === 'lanciers' ? { ...c, faction: { ...c.faction!, embleme: EMBLEME_DE_FIXTURE } } : c)),
+    };
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde }));
+    autre.querySelector('[data-zoom="1"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const cadres = [...autre.querySelectorAll('.carte-du-monde symbol > svg, .pion-de-compagnie svg.embleme > svg')].map((e) => e.getAttribute('viewBox'));
+    expect([autre.querySelectorAll('.plan-de-la-carte > svg').length, cadres]).toEqual([2, ['0 0 10 10', '0 0 10 10']]);
+    autre.remove();
   });
 });

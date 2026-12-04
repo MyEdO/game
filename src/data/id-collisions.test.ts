@@ -40,6 +40,8 @@
  *       • décor↔trapping : un DÉCOR homonyme d'une POSSESSION ordinaire (le sac PORTE l'objet, la scène
  *           POSE le décor — deux entités, même mot) — rocher, tonneau, marmite, tente, hamac, coffre, etendard, bourse (la
  *           Bourse de sac, LDB folio 301, vs la bourse POSÉE au sol — #1680 ligne 14).
+ *       • décor↔sort : girouette — le Sort du Domaine des Cieux (ISS 12 l.23, folio 9) vs la girouette
+ *           posée en décor (`props.json`) : même mot, deux entités.
  *       • décor↔qualité : siege — la qualité d'arme « Siège » (ADE II folio 89) vs le FAUTEUIL d'opéra
  *           (#1680 ligne 14). Même patron que `belier`,
  *           déjà listé : le vocabulaire de siège (au sens militaire) et le mobilier partagent le mot.
@@ -69,7 +71,7 @@ const CATEGORIES: Record<string, { id: string }[]> = {
 const KNOWN_CROSS = [
   'arme', 'beni', 'bourse', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'chute', 'coffre',
   'cornes', 'corruption', 'effrayant', 'etendard', 'etreinte-glaciale',
-  'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
+  'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'marmite', 'maudit', 'mauvais-oeil',
   'morsure', 'mouvement', 'ogre', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',
   'protection', 'rapide', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',

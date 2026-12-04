@@ -8,7 +8,9 @@
 import { tableTotale } from '../lib/tableTotale';
 import { EMPTY_FLOW, type Condition } from '../engine/flowCore';
 import type { CustomStatblock } from '../engine/statblock';
-import { factionSemee, objetSeme, semencesDeScene, type PregenDef } from './index';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import type { Catalogue, EntreeDuDataset } from './schemas/catalogue/catalogue';
+import { factionSemee, objetSeme } from './schemas/catalogue/semences';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from './schemas/grammaire/ficheDeHeros';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema } from './schemas/grammaire/mecanique';
@@ -24,13 +26,20 @@ const ACTEUR = actorRefSchema.options[0];
 /** Héros visé par une Condition de groupe neuve : le premier de `partyWhoSchema`. */
 const HEROS = partyWhoSchema.options[0];
 
-/** Préserve le travail en CHANGEANT de type : composer (ET/OU/NON) ENVELOPPE la condition courante. */
+/** La conversion historique attend une semence lorsque la condition exige une faction. */
 export function recast(cond: Condition, kind: Condition['kind']): Condition {
+  const neuve = recastSousCatalogue(cond, kind, catalogueDuProcessus());
+  if (!neuve) throw new Error(`Condition « ${kind} » : le catalogue ne fournit aucune faction.`);
+  return neuve;
+}
+
+/** ET, OU et NON enveloppent la condition courante. Une variante exigeant une faction n'est offerte que si le livre en fournit. */
+export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], cat: Catalogue): Condition | undefined {
   switch (kind) {
     case 'always': return CONDITION_TOUJOURS;
     case 'flag': return { kind: 'flag', expr: cond.kind === 'flag' ? cond.expr : '' };
     case 'time': return { kind: 'time', window: cond.kind === 'time' ? cond.window : {} };
-    case 'hasItem': return cond.kind === 'hasItem' ? cond : { kind: 'hasItem', objet: { id: objetSeme() } };
+    case 'hasItem': return cond.kind === 'hasItem' ? cond : { kind: 'hasItem', objet: { id: objetSeme(cat) } };
     case 'money': return { kind: 'money', atLeast: cond.kind === 'money' ? cond.atLeast : { gold: 1 } };
     case 'activitesDuGroupe': return { kind: 'activitesDuGroupe', atLeast: cond.kind === 'activitesDuGroupe' ? cond.atLeast : 1 };
     case 'partyDead': return { kind: 'partyDead', who: cond.kind === 'partyDead' ? cond.who : HEROS };
@@ -62,9 +71,21 @@ export function recast(cond: Condition, kind: Condition['kind']): Condition {
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
     case 'status': return cond.kind === 'status' ? cond : { kind: 'status', atLeast: { tier: 'bronze', standing: 1 }, who: HEROS };
-    case 'tenant': return cond.kind === 'tenant' ? cond : { kind: 'tenant', lieu: { lieu: { id: LIEU_NEUF } }, tenant: { faction: { id: factionSemee() } } };
-    case 'presente': return cond.kind === 'presente' ? cond : { kind: 'presente', lieu: { lieu: { id: LIEU_NEUF } }, faction: { id: factionSemee() } };
-    case 'attitude': return cond.kind === 'attitude' ? cond : { kind: 'attitude', faction: { id: factionSemee() }, relation: { faction: { id: factionSemee() }, attitude: attitudeSchema.options[0] } };
+    case 'tenant': {
+      if (cond.kind === kind) return cond;
+      const id = factionSemee(cat);
+      return id === undefined ? undefined : { kind, lieu: { lieu: { id: LIEU_NEUF } }, tenant: { faction: { id } } };
+    }
+    case 'presente': {
+      if (cond.kind === kind) return cond;
+      const id = factionSemee(cat);
+      return id === undefined ? undefined : { kind, lieu: { lieu: { id: LIEU_NEUF } }, faction: { id } };
+    }
+    case 'attitude': {
+      if (cond.kind === kind) return cond;
+      const id = factionSemee(cat);
+      return id === undefined ? undefined : { kind, faction: { id }, relation: { faction: { id }, attitude: attitudeSchema.options[0] } };
+    }
     case 'position': return cond.kind === 'position' ? cond : { kind: 'position', lieu: { lieu: { id: LIEU_NEUF } } };
     case 'all': return { kind: 'all', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'any': return { kind: 'any', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
@@ -75,12 +96,12 @@ export function recast(cond: Condition, kind: Condition['kind']): Condition {
 /** Statbloc personnalisé NEUF (humain de base), au libellé de la fiche qui le porte (sans nom : celui de
  *  la semence, `semences-de-scene.json › profil`). Blessures NON fixées → dérivées par la formule de
  *  Taille au spawn (LDB 85 ; `B` rempli = surcharge). */
-export function emptyStatblock(label = semencesDeScene.profil): CustomStatblock {
-  return { type: 'statblock', label, char: { M: 4 } };
+export function emptyStatblock(label: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CustomStatblock {
+  return { type: 'statblock', label: label === undefined ? cat['semences-de-scene.json'].profil : label, char: { M: 4 } };
 }
 
 /** Fiche de héros COPIÉE du prétiré `p` : chacun des champs de `ficheDeHerosSchema`, sans son identité. #5704 */
-export function ficheDeHerosDuPretire(p: PregenDef): FicheDeHerosEcrite {
+export function ficheDeHerosDuPretire(p: EntreeDuDataset<'pregens'>): FicheDeHerosEcrite {
   return tableTotale(Object.keys(ficheDeHerosSchema.shape) as (keyof FicheDeHerosEcrite)[], (k) => p[k]) as FicheDeHerosEcrite;
 }
 

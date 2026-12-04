@@ -69,6 +69,9 @@ import {
   refKey,
   locationLabel,
   refLabel,
+  libelleDeSequelle,
+  traumaFicheById,
+  codexLookupById,
   TITRE_DE_LA_NUIT,
   toneOf,
   nomEnVue,
@@ -93,6 +96,7 @@ import {
   type FenetreDIncantation,
   type IssueDuLancer,
   type EntreeDuCoup,
+  type EntreeDuJournal,
   type Jeu,
   type JetEnVue,
   type LigneDeJet,
@@ -104,7 +108,7 @@ import {
   ordreDuRoundSuivant,
   type Renvoyable,
 } from '../noyau/index';
-import { elision, estUneCle, pluriel, t } from '../i18n';
+import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
@@ -813,7 +817,7 @@ function recitDuVoyage(p: Projection): Element[] {
     ...(r.issue === 'arrivee' ? [] : r.journees.map((j, i): Entite => ({
       type: 'entite', id: `recit/jour/${i}`, ton: 'neutre',
       nom: t('trm.jour', { n: i + 1, distance: libelleDeDistance({ valeur: j.jusqua - j.depuis, unite: r.distance.unite }), heures: Math.round(j.heures) }),
-      elements: j.lignes.flatMap((l, k) => { const texte = redigerLEntree(l.entree); return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree))]; }),
+      elements: j.lignes.flatMap((l, k) => { const texte = redigerLEntree(l.entree); return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree), proseDeLaRangee(l.entree))]; }),
     }))),
     ...(suite ? [ligne('recit/suite', t(suite))] : []),
   ];
@@ -1115,6 +1119,11 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'avantage': return puce(`${cle}/avantage/${i}`, t('ecran.avantage'), avecSigne(f.valeur), null, ton);
     case 'etat': return puce(`${cle}/etat/${f.id}/${i}`, conditionLabel(f.id), avecSigne(f.valeur), null, ton);
     case 'psychologie': return puce(`${cle}/psychologie/${f.id}/${i}`, refLabel('psychologies', { id: f.id }), avecSigne(f.valeur), null, ton);
+    case 'sequelle': {
+      const fiches = f.fiches.map(({ fiche }) => traumaFicheById(fiche));
+      const detail = fiches.flatMap((x) => (x.desc ? [x.desc] : [])).join('\n\n');
+      return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), detail || null, ton);
+    }
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
     case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), `${f.valeur < 0 ? '−' : '+'}${formatMoney(fromBrass(Math.abs(f.valeur)))}`, null, ton);
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
@@ -1133,9 +1142,8 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
 }
 
 /** Ce que l'étape courante de la cascade révèle (fin de round, entrée de scène, mutation, Coup Critique…) : chacun de
- *  ses faits en puce (`faitsDeLEtape` : appliqués, ou prévus par sa fenêtre), puis ses lignes, qu'aucun fait ne lit, et
- *  chacun de ses effets, son explication au détail. Une Blessure critique ne montre pas ses lignes : son en-tête dit sa
- *  ligne de table, et ses effets disent le reste. */
+ *  ses faits en puce (`faitsDeLEtape` : appliqués, ou prévus par sa fenêtre), puis ses lignes, qu'aucun fait ne lit. Un
+ *  Critique désigné dit la prose de sa rangée, lue au Codex, sa rédaction au détail (AGENTS.md règle 5). */
 function revelationDeLEtape(etat: Jeu): Element[] {
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
@@ -1143,9 +1151,28 @@ function revelationDeLEtape(etat: Jeu): Element[] {
   if (!etape || !r) return [];
   return [
     ...faitsDeLEtape(etat, etape).map((f, i) => puceDuFait(etat, r.kind, f, i)),
-    ...(r.kind === 'critique' ? [] : r.lines.flatMap((l, i) => { const texte = redigerLEntree(l); return texte === null ? [] : [ligne(`revelation/${i}`, texte, tonDeLEntree(l))]; })),
-    ...(r.details ?? []).map((d, i) => ligne(`${r.kind}/effet/${i}`, d.text, 'neutre', d.note ?? null)),
+    ...r.lines.flatMap((l, i) => {
+      const rangee = rangeeDuCritique(l);
+      if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(codexLookupById(rangee.category, rangee.id)?.desc, rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l))];
+      const texte = redigerSansRattache(l);
+      return texte === null ? [] : [ligne(`revelation/${i}`, texte, tonDeLEntree(l))];
+    }),
   ];
+}
+
+/** La prose de la rangée qu'une entrée de Critique désigne, lue au Codex (AGENTS.md règle 5) ; le journal et le récit ne lèvent jamais. */
+const proseDeLaRangee = (l: EntreeDuJournal): string | null => {
+  const r = rangeeDuCritique(l);
+  return r ? codexLookupById(r.category, r.id)?.desc ?? null : null;
+};
+
+/** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 13 l.584). */
+function rangeeDuCritique(l: EntreeDuJournal) {
+  switch (l.sorte) {
+    case 'critique': case 'critiqueDeStructure': return l.critique.rangee;
+    case 'critiqueDeNavire': return 'rangee' in l.critique ? l.critique.rangee : null;
+    default: return null;
+  }
 }
 
 /** Ce que l'étape courante de la cascade dit sans le révéler (`outcome` posé par son monteur : un affichage, le contexte
@@ -1725,7 +1752,7 @@ export function lignesDuJournal(etat: Jeu, avant: number, journal: readonly Lign
     const date = ce === jour ? [] : [ligne(`journal/jour/${ce}`, formatJourImperial(l.heure), 'alerte')];
     jour = ce;
     const id = `journal/${avant + i}`;
-    return [...lignes, ...date, l.de === 'journal' ? ligne(id, texte) : ligne(id, texte, tonDeLEvenement(etat, l.evenement))];
+    return [...lignes, ...date, ligne(id, texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), proseDeLaRangee(entree))];
   }, []);
   return { lignes, jour };
 }

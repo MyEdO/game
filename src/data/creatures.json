@@ -4544,6 +4544,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "cultiste"
+    ],
+    "alsoIn": [
+      {
+        "book": "nuit-de-sang",
+        "page": 4,
+        "quote": "MUTANTS DU CHAOS"
+      }
     ]
   },
   {
@@ -32827,7 +32834,8 @@
       "fureur-d-ulric",
       "peau-de-loup-d-hiver",
       "morsure-de-l-hiver",
-      "courage-du-loup"
+      "courage-du-loup",
+      "aneantissement-des-faibles"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53630,7 +53638,9 @@
       "choc",
       "consentement",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "regard-lubrique",
+      "caresse-maudite"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53798,7 +53808,10 @@
       "consentement",
       "pouvoir-du-chaos",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "regard-lubrique",
+      "caresse-maudite",
+      "engeance-du-chaos"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -53966,7 +53979,10 @@
       "consentement",
       "pouvoir-du-chaos",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "regard-lubrique",
+      "caresse-maudite",
+      "engeance-du-chaos"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -54581,11 +54597,13 @@
       "choc",
       "pouvoir-du-chaos",
       "arme-souillee",
-      "nuee-de-mouches"
+      "nuee-de-mouches",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 304
+      "page": 304,
+      "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "demon"
@@ -54743,11 +54761,13 @@
       "pouvoir-du-chaos",
       "arme-souillee",
       "nuee-de-mouches",
-      "haleine-fetide"
+      "haleine-fetide",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 307
+      "page": 307,
+      "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "demon"
@@ -54905,11 +54925,13 @@
       "pouvoir-du-chaos",
       "arme-souillee",
       "nuee-de-mouches",
-      "haleine-fetide"
+      "haleine-fetide",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 312
+      "page": 312,
+      "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "demon"
@@ -59195,7 +59217,8 @@
       "crepitement-funeste",
       "depecage",
       "bouclier-hcvm",
-      "rafale-hurlante"
+      "rafale-hurlante",
+      "appel-fissurant"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -59575,7 +59598,8 @@
     ],
     "spells": [
       "rage-meurtriere-hcvm",
-      "poudre-d-escampette"
+      "poudre-d-escampette",
+      "bond-sournois"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -59832,7 +59856,8 @@
     "spells": [
       "armure-d-obscurite",
       "rage-meurtriere-hcvm",
-      "poudre-d-escampette"
+      "poudre-d-escampette",
+      "bond-sournois"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -60118,7 +60143,8 @@
       "armure-d-obscurite",
       "rage-meurtriere-hcvm",
       "pattes-gluantes",
-      "poudre-d-escampette"
+      "poudre-d-escampette",
+      "bond-sournois"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -60453,7 +60479,8 @@
     "spells": [
       "flamme-verdatre",
       "hebetement",
-      "immuno-deficience"
+      "immuno-deficience",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -60657,7 +60684,8 @@
       "flamme-verdatre",
       "hebetement",
       "immuno-deficience",
-      "nuee-de-mouches"
+      "nuee-de-mouches",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -60879,7 +60907,8 @@
       "flamme-verdatre",
       "hebetement",
       "immuno-deficience",
-      "nuee-de-mouches"
+      "nuee-de-mouches",
+      "pustule-toxique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -62711,11 +62740,16 @@
       "depecage",
       "immuno-deficience",
       "nuee-de-mouches",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "appel-fissurant",
+      "bond-sournois",
+      "marque-du-rat-cornu",
+      "faveur-du-rat-cornu"
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 415
+      "page": 415,
+      "note": "Écart du guide au RAW : sorts des trois Domaines skavens, LRCC 23 l.19 en ouvre un (étalon LRCC 10 l.145-155) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "skaven"
@@ -62986,11 +63020,16 @@
       "depecage",
       "immuno-deficience",
       "nuee-de-mouches",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "appel-fissurant",
+      "bond-sournois",
+      "marque-du-rat-cornu",
+      "faveur-du-rat-cornu"
     ],
     "source": {
       "book": "guide-frenchy",
-      "page": 420
+      "page": 420,
+      "note": "Écart du guide au RAW : sorts des trois Domaines skavens, LRCC 23 l.19 en ouvre un (étalon LRCC 10 l.145-155) ; MyEdO/game#5884"
     },
     "appearance": {
       "species": "skaven"
@@ -73844,7 +73883,8 @@
       "armure-aethyrique",
       "relever-les-morts",
       "reanimation",
-      "forme-spectrale"
+      "forme-spectrale",
+      "mouchard"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -74157,7 +74197,8 @@
       "relever-les-morts",
       "reanimation",
       "l-appel-de-vanhel",
-      "forme-spectrale"
+      "forme-spectrale",
+      "mouchard"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -74530,7 +74571,8 @@
       "reanimation",
       "l-appel-de-vanhel",
       "forme-spectrale",
-      "perturber-la-magie"
+      "perturber-la-magie",
+      "mouchard"
     ],
     "source": {
       "book": "guide-frenchy",

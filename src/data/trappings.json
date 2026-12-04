@@ -9443,7 +9443,14 @@
           "factor": 10
         }
       }
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "aventures-a-ubersreik-2",
+        "page": 25,
+        "quote": "Des plants de mystracine ont poussé près de l'un des murs de l'auberge."
+      }
+    ]
   },
   {
     "id": "racine-de-mandragore",

@@ -14,7 +14,10 @@ import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee } from '../../src/hote/tour';
 import { MOTIFS_DES_PLANS, traceDeLIcone } from '../../src/hote/elements';
-import { placeById, type EntreeDuJournal } from '../../src/noyau';
+import {
+  placeById,
+  type EntreeDuJournal,
+} from '../../src/noyau';
 import { jouerLeTour, ouvrir, projeterLaPartie } from './partie';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */

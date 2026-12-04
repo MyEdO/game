@@ -82,7 +82,7 @@ function armeDuTrait(t: TraitInstance, dmg: WeaponDamageSpec, resolveTrapping: T
     return buildWeapon({ label: t.arg || 'Attaque à distance', type: 'distance', damage: dmg, natural: t.natural, shape: t.shape, uid });
   }
   if (source === 'weaponsMelee') {
-    if (t.natural) return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, natural: true, uid });
+    if (t.natural) return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, natural: true, attackKind: t.id, uid });
     const it = catalogItem(t.arg, source, resolveTrapping, cat);
     if (it) return weaponFromItem({ ...it, uid }, undefined, undefined, undefined, cat);
     // ADE II 02 l.604-710 ; LDB 85 l.33
