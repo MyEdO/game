@@ -15,7 +15,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "embleme": {
+      "id": "symbole-de-la-main-pourpre"
+    }
   },
   {
     "id": "couronne-rouge",
@@ -33,6 +36,9 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "embleme": {
+      "id": "symbole-de-la-couronne-rouge"
+    }
   }
 ]

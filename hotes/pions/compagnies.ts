@@ -1,11 +1,12 @@
 /**
  * LES COMPAGNIES SUR LA CARTE DU MONDE DES PIONS (MyEdO/game#5858) : chaque compagnie du plan (`PlanMisEnPage.compagnies`)
- * en pion, un écu à la teinte de sa faction marqué de son effectif, planté à son lieu (les compagnies d'un même lieu
+ * en pion, un écu à la teinte de sa faction marqué de son effectif, et de l'emblème de sa faction quand elle en a un
+ * (MyEdO/game#5638), planté à son lieu (les compagnies d'un même lieu
  * côte à côte au-dessus de son symbole) ou au point de sa marche sur sa route, à côté quand il y couvrirait un nom ; le trajet qui lui reste, en pointillés
  * jusqu'au lieu qu'elle vise, fléché ; les rencontres marquées à leur lieu ou au milieu de leur route. Chaque marque
  * garde sa taille à l'écran : sa taille au plan divisée par le zoom du niveau, comme le symbole d'un lieu.
  */
-import type { MondeAMontrer } from './carte';
+import { poseDeLEmbleme, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
 import { horsDesNoms } from '../../src/hote/projection';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
@@ -76,14 +77,29 @@ const ecu = (l: number) => {
   return `M${-a} ${-h}H${a}V${-h * 0.45}Q${a} ${-h * 0.12} 0 0Q${-a} ${-h * 0.12} ${-a} ${-h * 0.45}Z`;
 };
 
-/** L'écu seul, en `<svg>` complet de `taille` pixels, à la teinte `teinte` : le portrait d'une compagnie. */
-export const ecuDeLaCompagnie = (teinte: string, effectif: number, taille = 56): string =>
-  `<svg class="ecu-de-compagnie ${teinte}" width="${taille}" height="${taille}" viewBox="-12 -26 24 28" aria-hidden="true"><path class="ecu" d="${ecu(20)}"/><text class="effectif" x="0" y="-13">${effectif}</text></svg>`;
+/** Le contenu d'un écu large de `l`, sa pointe à l'origine : l'écu, et son effectif ; sous l'emblème `embleme` (document
+ *  SVG), sur son disque, quand la faction en a un, l'effectif plus petit vers la pointe. */
+const contenuDeLEcu = (l: number, effectif: number, embleme: string | undefined): string =>
+  `<path class="ecu" d="${ecu(l)}"/>`
+  + (embleme
+    ? `<circle class="fond-d-embleme" cx="0" cy="${-l * 0.78}" r="${l * 0.3}"/>${poseDeLEmbleme(embleme, 0, -l * 0.78, l * 0.46)}<text class="effectif" x="0" y="${-l * 0.32}" style="font-size:${l * 0.34}px">${effectif}</text>`
+    : `<text class="effectif" x="0" y="${-l * 0.68}" style="font-size:${l * 0.62}px">${effectif}</text>`);
+
+/** L'emblème de la faction de `c`, son document SVG parmi `emblemes`, `undefined` sans lui. */
+export const emblemeDeLaCompagnie = (c: CompagnieAMontrer, emblemes: DessinsDeLaCarte['emblemes']): string | undefined =>
+  c.faction?.embleme === undefined ? undefined : emblemes[c.faction.embleme];
+
+/** L'écu seul, en `<svg>` complet de `taille` pixels, à la teinte `teinte`, marqué de l'emblème `embleme` (document SVG,
+ *  absent sans lui) : le portrait d'une compagnie. */
+export const ecuDeLaCompagnie = (teinte: string, effectif: number, taille = 56, embleme?: string): string =>
+  `<svg class="ecu-de-compagnie ${teinte}" width="${taille}" height="${taille}" viewBox="-12 -26 24 28" aria-hidden="true">${contenuDeLEcu(20, effectif, embleme)}</svg>`;
 
 /** Ce que les marques des compagnies disent d'elles et des rencontres : l'aperçu de chaque compagnie et la compagnie
- *  choisie, les rencontres et l'aperçu de chacune. */
+ *  choisie, les rencontres et l'aperçu de chacune, et le document SVG de chaque emblème par son id
+ *  (`DessinsDeLaCarte.emblemes`). */
 export interface MarquesDesCompagnies {
   apercu: (c: CompagnieAMontrer) => Apercu;
+  emblemes: DessinsDeLaCarte['emblemes'];
   choisie: string | null;
   rencontres: readonly RencontreAMarquer[];
 }
@@ -133,7 +149,7 @@ export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, eche
     const choisie = c.id === m.choisie;
     return `<g class="pion-de-compagnie ${teinte(c)}${choisie ? ' choisie' : ''}" data-compagnie="${esc(c.id)}" transform="translate(${p.x} ${p.y})" role="button" tabindex="-1"${apercuDe(m.apercu(c))}>`
       + (choisie ? `<ellipse class="anneau" cx="0" cy="0" rx="${largeur * 0.75}" ry="${largeur * 0.3}"/>` : '')
-      + `<path class="ecu" d="${ecu(largeur)}"/><text class="effectif" x="0" y="${-largeur * 0.68}" style="font-size:${largeur * 0.62}px">${c.membres.length}</text></g>`;
+      + `${contenuDeLEcu(largeur, c.membres.length, emblemeDeLaCompagnie(c, m.emblemes))}</g>`;
   });
   return `<g class="compagnies"><g class="rencontres">${rencontres.join('')}</g><g class="trajets">${trajets.join('')}</g><g class="pions">${pions.join('')}</g></g>`;
 }
