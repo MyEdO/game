@@ -4,7 +4,7 @@
  *  écartée avec sa faute. MyEdO/game#5705 */
 import { z } from 'zod';
 import { stockageWeb } from '../../src/hote/stockageWeb';
-import { cheminLisible, fautesDuPersonnage, lireLeBrouillon, type ChoixDuBrouillon, type SceneEntity } from './atelier';
+import { cheminLisible, fautesDuPersonnage, lireLeBrouillon, type CampsDeLaRencontre, type ChoixDuBrouillon, type SceneEntity } from './atelier';
 import { LONGUEURS, SORTES_DE_DESCRIPTIONS, type Descriptions } from './fiche';
 
 /** La marque du document de l'atelier. */
@@ -20,10 +20,12 @@ export type Cadenas = (typeof CADENAS)[number];
 /** Un PNJ gardé : son entité, ses notes, la rencontre qui le range ; ce que l'encadré imprime au-dessus de sa fiche, son
  *  sous-titre s'il l'écrit, sa description d'accroche et, si l'auteur les y met, son apparence et ses notes
  *  (MyEdO/game#5815), sa bourse s'il l'y met (MyEdO/game#5816, MyEdO/game#5817), les descriptions qu'il y imprime et les
- *  champs qu'il fige au hasard (MyEdO/game#5817) ; créé façon PJ, les choix du brouillon que sa fiche suit. */
+ *  champs qu'il fige au hasard, le camp de la rencontre où Mes PNJ le rangent et combien de fois (MyEdO/game#5817) ; créé
+ *  façon PJ, les choix du brouillon que sa fiche suit. */
 export interface PnjGarde {
   entite: SceneEntity; notes?: string; rencontre?: string; sousTitre?: string;
   apparence?: string; description?: string; apparenceDansLEncadre?: true; notesDansLEncadre?: true; bourseDansLEncadre?: true; descriptions?: Descriptions; cadenas?: Cadenas[]; brouillon?: ChoixDuBrouillon;
+  dansLeCamp?: { camp: keyof CampsDeLaRencontre; fois: number };
 }
 
 /** L'enveloppe d'un PNJ, l'entité jugée à part. */
@@ -33,6 +35,7 @@ const enveloppeSchema = z.strictObject({
   bourseDansLEncadre: z.literal(true).optional(), brouillon: z.unknown().optional(),
   descriptions: z.strictObject({ sortes: z.array(z.enum(SORTES_DE_DESCRIPTIONS.map(([k]) => k))), longueur: z.enum(LONGUEURS.map(([k]) => k)) }).optional(),
   cadenas: z.array(z.enum(CADENAS)).optional(),
+  dansLeCamp: z.strictObject({ camp: z.enum(['allies', 'ennemis']), fois: z.number().int().positive() }).optional(),
 });
 /** Le document : sa marque, sa version, ses PNJ. */
 const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(2), pnj: z.array(z.unknown()) });

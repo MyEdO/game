@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 /** L'encadré et les gestes de l'atelier : les Attaques de toutes les armes du PNJ, les descriptions des termes à la
  *  longueur choisie, l'aperçu et la fiche d'un terme, le PNJ au hasard sous ses cadenas, le PNJ en cours rouvert au
- *  rechargement, la troupe aux noms différents, la sélection de Mes PNJ rangée dans une rencontre. MyEdO/game#5817 */
+ *  rechargement, la troupe aux noms différents, ses homonymes numérotés, la sélection de Mes PNJ
+ *  rangée dans une rencontre. MyEdO/game#5817 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../../../src/noyau';
+import { nomTire, personnageDuProfil } from '../atelier';
 import { coupe, LONGUEURS } from '../fiche';
 import { ficheDuCodex, termeDuCodex } from '../listes';
 import { cat, choisir, cles, ecrite, ficheDuNoyau, gardes, garderEnTroupe, montreLaFiche, page, presser, recharger } from './page.testkit';
@@ -108,6 +110,19 @@ describe('Mes PNJ et la troupe', () => {
     choisir(autre, 'nom', 'Nom de test');
     garderEnTroupe(autre, 3, { nomsDifferents: false });
     expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test 1', 'Nom de test 2', 'Nom de test 3']);
+  });
+
+  it('deux PNJ gardés sous un même nom : chacun son numéro, la troupe aux noms tirés comprise', () => {
+    const racine = page();
+    const sansNoms = cles(racine, 'profil').find((id) => new Set([1, 2, 3].map((g) => nomTire(personnageDuProfil(id, `t-${g}`), g))).size === 1)!;
+    choisir(racine, 'profil', sansNoms);
+    choisir(racine, 'nom', 'Nom de test');
+    garderEnTroupe(racine, 2, { nomsDifferents: false });
+    garderEnTroupe(racine, 2, { nomsDifferents: false });
+    expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test 1', 'Nom de test 2', 'Nom de test 3', 'Nom de test 4']);
+    garderEnTroupe(racine, 3);
+    expect(gardes().slice(4).map((p) => p.entite.label), 'le seul nom tirable pris : le nom du PNJ numéroté à la suite')
+      .toEqual([nomTire(personnageDuProfil(sansNoms, 'pnj-0'), 1), 'Nom de test 5', 'Nom de test 6']);
   });
 
   it('« Ranger » met la seule sélection dans la rencontre, « Retirer de la rencontre » l’en sort ; chaque geste dit son compte', () => {

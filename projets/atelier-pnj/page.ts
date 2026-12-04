@@ -271,9 +271,6 @@ interface Etat {
   aSpecialiser?: { sorte: 'skills' | 'talents'; id: string };
   /** Le brouillon de création du PNJ créé façon PJ, tant que sa fiche le suit (MyEdO/game#5815). */
   brouillon?: BrouillonSuivi;
-  /** Les deux camps de la rencontre, composés de Mes PNJ, un même PNJ pouvant y entrer plusieurs fois ; non gardés au
-   *  document. */
-  camps: { allies: SceneEntity[]; ennemis: SceneEntity[] };
 }
 
 /** Les ordres de Mes PNJ, et leur titre. MyEdO/game#5817 */
@@ -288,6 +285,14 @@ const HAUTEUR_D_UN_ENCADRE_HAUT = 1000;
 
 /** Les camps d'une rencontre et leur titre. */
 const CAMPS: [keyof CampsDeLaRencontre, string][] = [['allies', 'Alliés'], ['ennemis', 'Ennemis']];
+
+/** Le premier `<base> <n>` que `noms` ne porte pas, `n` compté depuis 1 : le nom d'un homonyme de Mes PNJ.
+ *  MyEdO/game#5817 */
+function numerote(base: string, noms: ReadonlySet<string>): string {
+  let n = 1;
+  while (noms.has(`${base} ${n}`)) n += 1;
+  return `${base} ${n}`;
+}
 
 /** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
  *  (`survivantsDeLaRencontre`) : nom, Blessures restantes sur leur maximum, États. */
@@ -368,7 +373,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     ent: personnageDuProfil(premier, 'pnj-0'), onglet: 'profil', mode: 'profil', profil: premier, ignorer: false, tirage: 0,
     notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, reserves: new Set(),
     descriptions: DESCRIPTIONS_D_OFFICE, optionsOuvertes: false, cadenas: new Set(), mes: lu.pnj, recherche: '', tri: 'ajout', rangement: '', troupe: { nombre: 5, rencontre: '', nomsDifferents: true, varies: true }, bilan: '',
-    choisis: new Set(), message: lu.refus.join('\n'), aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1, camps: { allies: [], ennemis: [] },
+    choisis: new Set(), message: lu.refus.join('\n'), aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 
   /** Le parcours `p` écrit dans le mode courant : le PNJ de carrière le porte, la façon PJ en tire sa fiche. */
@@ -429,12 +434,12 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     if (e.mode === 'heros') auParcours(parcoursDe(e.ent));
   }
 
-  /** Garde `pnj` dans Mes PNJ, chacun remplaçant le gardé de même id. */
+  /** Garde `pnj` dans Mes PNJ, chacun remplaçant le gardé de même id, dont il garde le camp s'il n'en dit aucun. */
   function garder(pnj: readonly PnjGarde[]): void {
     for (const p of pnj) {
       const i = e.mes.findIndex((m) => m.entite.id === p.entite.id);
-      if (i >= 0) e.mes[i] = p;
-      else e.mes.push(p);
+      if (i < 0) e.mes.push(p);
+      else e.mes[i] = p.dansLeCamp || !e.mes[i].dansLeCamp ? p : { ...p, dansLeCamp: e.mes[i].dansLeCamp };
     }
     e.choisis.clear();
     if (!garderMesPnj(e.mes)) e.message = 'Le stockage du navigateur est indisponible : exportez vos PNJ pour les garder.';
@@ -865,9 +870,15 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     for (const c of dialogues.querySelectorAll<HTMLInputElement>('[data-partiel]')) c.indeterminate = true;
   }
 
+  /** Les PNJ de Mes PNJ rangés au camp `camp` (`dansLeCamp`), chacun autant de fois qu'il y entre, avec son rang. */
+  const engages = (camp: keyof CampsDeLaRencontre): [number, SceneEntity][] =>
+    e.mes.flatMap((p, i) => (p.dansLeCamp?.camp === camp ? Array.from({ length: p.dansLeCamp.fois }, (): [number, SceneEntity] => [i, p.entite]) : []));
+  /** Les deux camps de la rencontre, composés de Mes PNJ. */
+  const camps = (): CampsDeLaRencontre => ({ allies: engages('allies').map(([, ent]) => ent), ennemis: engages('ennemis').map(([, ent]) => ent) });
+
   /** Pourquoi la rencontre ne se lance pas, `undefined` si elle se lance : chaque camp a au moins un PNJ. */
   const refusDeLancer = (): string | undefined => {
-    const vides = CAMPS.filter(([camp]) => !e.camps[camp].length).map(([, titre]) => titre.toLowerCase());
+    const vides = CAMPS.filter(([camp]) => !engages(camp).length).map(([, titre]) => titre.toLowerCase());
     return vides.length ? `Ajoutez au moins un PNJ ${vides.length === 2 ? 'à chaque camp' : `aux ${vides[0]}`} pour lancer la rencontre.` : undefined;
   };
 
@@ -875,9 +886,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
    *  ne la lance pas. */
   function rencontre(): string {
     const refus = refusDeLancer();
-    const camps = CAMPS.map(([camp, titre]) => `<div class="camp" data-camp="${camp}">${rubrique({ texte: esc(titre) })}${
-      e.camps[camp].map((ent, r) => `<div class="engage">${esc(nomDe(ent))} ${plaque('Retirer', `data-a="retirerDuCamp" data-camp="${camp}" data-r="${r}"`, { taille: 'petite' })}</div>`).join('') || '<p class="message">Aucun PNJ.</p>'}</div>`).join('');
-    return `<section class="camps">${rubrique({ texte: 'Rencontre' })}<div class="les-camps">${camps}</div>${
+    const colonnes = CAMPS.map(([camp, titre]) => `<div class="camp" data-camp="${camp}">${rubrique({ texte: esc(titre) })}${
+      engages(camp).map(([, ent], r) => `<div class="engage">${esc(nomDe(ent))} ${plaque('Retirer', `data-a="retirerDuCamp" data-camp="${camp}" data-r="${r}"`, { taille: 'petite' })}</div>`).join('') || '<p class="message">Aucun PNJ.</p>'}</div>`).join('');
+    return `<section class="camps">${rubrique({ texte: 'Rencontre' })}<div class="les-camps">${colonnes}</div>${
       plaque('Lancer la rencontre', 'data-a="lancer"', { armee: true, fermee: !!refus })}${refus ? `<p class="message refus-de-lancer">${esc(refus)}</p>` : ''}${
       e.bilan ? `<p class="message bilan">${esc(e.bilan)}</p>` : ''}</section>`;
   }
@@ -885,7 +896,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   /** Joue la rencontre des camps à une graine tirée et la rejoue par les pions, la main rendue à l'atelier à sa fin ;
    *  une impasse se dit sans rejeu. */
   function lancer(): void {
-    const issue = jouerLaRencontre(e.camps, tirerUneGraine());
+    const issue = jouerLaRencontre(camps(), tirerUneGraine());
     if (issue.issue === 'impasse') {
       e.message = 'La rencontre s’est enlisée sans issue : aucun rejeu à montrer.';
       return montrer();
@@ -1295,12 +1306,18 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         return montrerLeDialogue();
       case 'auCamp': {
         const camp = el.dataset.camp as keyof CampsDeLaRencontre;
-        const autre: keyof CampsDeLaRencontre = camp === 'allies' ? 'ennemis' : 'allies';
-        e.camps[autre] = e.camps[autre].filter((x) => x.id !== e.mes[i].entite.id);
-        e.camps[camp].push(e.mes[i].entite);
+        const deja = e.mes[i].dansLeCamp;
+        e.mes[i] = { ...e.mes[i], dansLeCamp: { camp, fois: deja?.camp === camp ? deja.fois + 1 : 1 } };
+        garderMesPnj(e.mes);
         return montrerLeDialogue();
       }
-      case 'retirerDuCamp': e.camps[el.dataset.camp as keyof CampsDeLaRencontre].splice(Number(el.dataset.r), 1); return montrerLeDialogue();
+      case 'retirerDuCamp': {
+        const [k] = engages(el.dataset.camp as keyof CampsDeLaRencontre)[Number(el.dataset.r)];
+        const { dansLeCamp, ...reste } = e.mes[k];
+        e.mes[k] = dansLeCamp!.fois > 1 ? { ...reste, dansLeCamp: { ...dansLeCamp!, fois: dansLeCamp!.fois - 1 } } : reste;
+        garderMesPnj(e.mes);
+        return montrerLeDialogue();
+      }
       case 'lancer': return lancer();
       case 'ouvrir': ouvrir(e.mes[i]); e.dialogue = undefined; break;
       case 'supprimer': e.aSupprimer = i; return montrerLeDialogue();
@@ -1339,8 +1356,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   }
 
   /** Garde la troupe du PNJ courant (`e.troupe`) : son Nombre de PNJ d'ids libres, rangés dans sa Rencontre, chacun son
-   *  nom tiré par le noyau (`nomTire`) et distinct si « Noms différents », sinon le nom du PNJ numéroté, son profil varié
-   *  si « Profils variés » ; Mes PNJ s'ouvre sur elle, choisie. MyEdO/game#5817 */
+   *  nom tiré par le noyau (`nomTire`) si « Noms différents », sinon, ou si chaque tirage est déjà gardé, le
+   *  nom du PNJ numéroté (`numerote`), son profil varié si « Profils variés » ; Mes PNJ s'ouvre sur elle, choisie.
+   *  MyEdO/game#5817 */
   function garderLaTroupe(): void {
     const { nombre, rencontre, nomsDifferents, varies } = e.troupe;
     const base = auNomFixe(e.ent);
@@ -1349,11 +1367,12 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     for (let k = 1; ids.length < nombre; k++) if (!deja.has(`${e.ent.id}-${k}`)) ids.push(`${e.ent.id}-${k}`);
     const noms = new Set(e.mes.map((p) => nomDe(p.entite)));
     const { rencontre: _r, ...enveloppe } = courant();
-    const troupe = ids.map((id, k): PnjGarde => {
+    const troupe = ids.map((id): PnjGarde => {
       const graine = tirerUneGraine();
       const ent = varies ? varie(aLIdentifiant(base, id), true, graine) : aLIdentifiant(base, id);
-      let nom = nomsDifferents ? nomTire(ent, graine) : `${nomDe(base)} ${k + 1}`;
-      for (let essai = 1; nomsDifferents && essai < 10 && noms.has(nom); essai++) nom = nomTire(ent, graine + essai);
+      let nom = nomsDifferents ? nomTire(ent, graine) : undefined;
+      for (let essai = 1; nom !== undefined && essai < 10 && noms.has(nom); essai++) nom = nomTire(ent, graine + essai);
+      if (nom === undefined || noms.has(nom)) nom = numerote(nomDe(base), noms);
       noms.add(nom);
       return { ...enveloppe, entite: nomme(ent, nom), ...(rencontre ? { rencontre } : {}) };
     });
