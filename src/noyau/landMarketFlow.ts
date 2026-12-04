@@ -336,10 +336,10 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, 
   const refus = a.want > offre.enc ? t('lm.offreAbsente')
     : !carrierCanLoad(porteur, a.want) ? t('lm.contenance', { porteur: porteur.label, libre: carrierFreeEnc(porteur), capacite: porteur.capacity }) : null;
   if (!refus && refusDuPrix) return refusDuNegoce([refusDuPrix.entree]);
-  if (refus) return refusDuNegoce([ligneDeTexte(refus)]);
-  if (!canAfford(totalDesBourses(s.party), prix)) return refusDuNegoce([...ligneDuPrixTelQuel(issue), ligneDeTexte(t('cargo.purseShort', { price: formatMoney(prix), label: offre.label })), ...entreesDuNegoce(issue, 'achat', prixAu)]);
-  const lignes = [...ligneDuPrixTelQuel(issue), ligneDeTexte(t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
-  return { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
+  const motif = refus ?? (!canAfford(totalDesBourses(s.party), prix) ? t('cargo.purseShort', { price: formatMoney(prix), label: offre.label }) : null);
+  const lignes = [...(refus ? [] : ligneDuPrixTelQuel(issue)), ligneDeTexte(motif ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
+  if (refus) return refusDuNegoce(lignes);
+  return motif ? refusDuNegoce([...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)]) : { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné, offre

@@ -271,23 +271,27 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
   });
 
   /** La bourse ramenée entre le plancher et le prix affiché du devis `devis`, le marchand l'emporte (dés bas contre un
-   *  dé 100) : la fenêtre ne prévoit rien, la validation ne tire aucun dé et n'applique rien. */
+   *  dé 100) : la fenêtre prévoit la hausse que la validation applique au refus, sans tirer de dé ni toucher la bourse. */
   function refusApresLeJet(devis: { plancherGold: number; estimationGold: number }, acheter: () => void, genre: string): void {
     payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { motif: 'perte' });
     lesDesA(1, 1, acheter);
+    const j0 = get().journal.length;
     const r = validerLeNegoce(genre, 100);
-    expect(r.prevus).toEqual([]);
+    expect(r.prevus).toHaveLength(1);
+    expect(r.prevus[0]).toMatchObject({ genre: 'prix', detail: { sens: 'achat' } });
+    const prixAuJournal = get().journal.slice(j0).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait] : []));
+    expect(prixAuJournal, 'le refus dit la hausse prévue, une fois').toEqual([expect.objectContaining({ sens: 'achat', valeur: r.prevus[0].valeur })]);
     expect(r.desALaValidation).toBe(0);
     expect(r.varie).toBe(0);
   }
 
-  it('port, bourse entre le plancher et le prix, Marchandage perdu : rien de prévu, rien d’appliqué', () => {
+  it('port, bourse entre le plancher et le prix, Marchandage perdu : la hausse prévue est celle du refus, la bourse ne bouge pas', () => {
     auPort(negociateur());
     refusApresLeJet(devisDAchatEnPort(get(), 'vessel', 'bois-mer', 20), () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20), 'port-achat-marchandage');
     expect(get().port!.offers[0].enc).toBe(40);
   });
 
-  it('halle, bourse entre le plancher et le prix, Marchandage perdu : rien de prévu, rien d’appliqué', () => {
+  it('halle, bourse entre le plancher et le prix, Marchandage perdu : la hausse prévue est celle du refus, la bourse ne bouge pas', () => {
     aLaHalle(negociateur());
     refusApresLeJet(devisDAchatDeCargaison(get(), CONVOI_DE_TEST, 'vin-eau-de-vie', 20), () => acheterAuMarche(get, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 20), 'halle-achat-marchandage');
     expect(get().landMarket!.offers[0].enc).toBe(20);
