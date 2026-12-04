@@ -708,7 +708,10 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             que le projet donne, `RejeuDuProjet`), `combatTenu.ts` (`ouvrirLeCombatTenu` : la
                             rencontre ouverte jouée à la main au clic, en cadence `manuel` ou `rapide`, ses pas posés
                             par `poserLePas`, ses cases atteignables et ses combattants désignés portant leur `Jeu`,
-                            l'issue rendue au projet, `CombatTenuDuProjet`), `bande.ts` (`ecranDeLaBande` : la composition d'une
+                            la main rendue au projet à sa fin, `CombatTenuDuProjet`), `cadence.ts`
+                            (`dessinerLaCadence`, `brancherLaCadence` : le choix de la cadence de combat, dessiné et
+                            joué par les réglages communs, dans le combat tenu comme sur la page d'un projet hors
+                            combat), `bande.ts` (`ecranDeLaBande` : la composition d'une
                             bande, la bourse et les séquelles de chaque membre, pour les porteurs que le projet lit au
                             noyau), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import, l'union du kit du

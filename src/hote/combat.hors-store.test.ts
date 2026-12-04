@@ -10,8 +10,7 @@ import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from './jouerLeJeu';
 import { elementsDesZones, zonesDeLEtat } from './ecran.testkit';
 import { jouerUnReglage } from './reglages';
-import { reglerUnePreference } from './preferences';
-import { preferenceDef } from '../noyau/preferences';
+import { sousLaCadence } from './cadence.testkit';
 import type { Bouton } from './elements';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
@@ -105,6 +104,8 @@ function jeuPresse(o: PartieDeLHote): Bouton['jeu'] | null {
 }
 
 describe('le combat tenu en cadence manuel, par les gestes communs (#5209)', () => {
+  sousLaCadence();
+
   it('le relevé des pas (`releveDesPas`) nourri des résultats de `jouerLeJeu` relève les pas de chaque geste', () => {
     const o = salleEtReduit(1, 'manuel');
     try {
@@ -126,7 +127,6 @@ describe('le combat tenu en cadence manuel, par les gestes communs (#5209)', () 
 
   it('basculer de manuel à auto au tour d’un héros (`jouerUnReglage`) : la reprise rendue, remise à l’hôte, mène la rencontre à son issue', () => {
     const o = salleEtReduit(1, 'manuel');
-    const cadence = preferenceDef('combat-cadence')!.get();
     try {
       jouerLeResultat(o, o.lancement, null);
       const debut = jeuPresse(o);
@@ -139,7 +139,6 @@ describe('le combat tenu en cadence manuel, par les gestes communs (#5209)', () 
       jouerLeResultat(o, reprise!, null);
       expect(o.partie.etat().battle?.over, 'la rencontre ne va pas à son issue').toBe('victoire');
     } finally {
-      reglerUnePreference(null, 'combat-cadence', cadence);
       o.partie.fermer();
     }
   });

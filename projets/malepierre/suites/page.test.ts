@@ -10,7 +10,7 @@ import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { garder, leverLaBande, ouvrir, reprendre } from '../partie';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
-import { sousLaCadence } from './bandes.testkit';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -235,5 +235,38 @@ describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5
     const adverses = apres.compagnies.filter((c) => c.id !== apres.compagnieDuGroupe);
     expect(adverses.length, 'aucune bande adverse levée').toBeGreaterThan(0);
     expect(adverses.flatMap((c) => effectifDeLaCompagnie(apres, c.id)), 'la bande adverse quitte le monde').toEqual([]);
+  }, 120_000);
+
+  it('pendant la bataille tenue, Recharger pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
+    const p = page(stockageDUneBande(11, 2));
+    p.geste('recharger');
+    const avant = p.gardee();
+    p.geste('bataille');
+    const combat = p.$('.combat')!;
+    p.geste('recharger');
+    expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'l’écran tenu reste ouvert').toEqual([false, true]);
+    const compte = jouerAuClic(combat, () => combat.hidden === true);
+    expect(combat.querySelector('.zones-tenues > .refus')?.textContent ?? null, 'un geste du combat tenu refusé').toBeNull();
+    expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
+    const apres = p.gardee();
+    const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
+    expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
+  }, 120_000);
+
+  it('Auto pressé dans la bataille tenue la finit seule ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre tenue', () => {
+    const p = page(stockageDUneBande(11, 2));
+    p.geste('recharger');
+    p.geste('bataille');
+    const combat = p.$('.combat')!;
+    expect(!!combat.querySelector('.combat-tenu'), 'l’écran tenu ouvert').toBe(true);
+    p.cliquer(combat.querySelector<HTMLElement>('.cadence [data-id="preference/combat-cadence/auto"]'));
+    for (let n = 0; n < 10 && !combat.hidden; n++) p.cliquer(combat.querySelector<HTMLElement>('[data-zone^="fenetre."] .plaque.armee[data-jeu]'));
+    expect(combat.hidden, 'la bataille ne finit pas seule en auto').toBe(true);
+    const choix = () => p.racine.querySelector<HTMLElement>(':scope > .cadence [data-id="preference/combat-cadence/manuel"]');
+    expect(choix()?.getAttribute('aria-pressed'), 'la page n’offre pas le choix de la cadence').toBe('false');
+    p.cliquer(choix());
+    expect(choix()?.getAttribute('aria-pressed'), 'manuel non tenu').toBe('true');
+    p.geste('bataille');
+    expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'la bataille suivante s’ouvre tenue').toEqual([false, true]);
   }, 120_000);
 });

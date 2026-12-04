@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import type { Combatant } from '../../../src/engine/types';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { livrerBataille, solderLaBataille } from '../bataille';
-import { deuxBandes, sousLaCadence } from './bandes.testkit';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { deuxBandes } from './bandes.testkit';
 
 /** Les PX de chaque héros des deux bandes de `o`, par id. */
 const pxDes = (o: PartieAuGroupe): Map<string, number> => {

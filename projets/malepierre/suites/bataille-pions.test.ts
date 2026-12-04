@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { gisant, pionsDu, poserLePas } from '../../../hotes/pions/rejeu';
 import { livrerBataille } from '../bataille';
-import { deuxBandes, sousLaCadence } from './bandes.testkit';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { deuxBandes } from './bandes.testkit';
 
 describe('la bataille des ruines posée pas à pas sur le plateau des pions', () => {
   sousLaCadence('auto');
