@@ -27,6 +27,7 @@ import { evaluateMissile } from './magic';
 import { hasCondition, stacks } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
 import { applyTriggeredEffects } from '../noyau/triggeredEffects';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import type { Get } from '../noyau/flowTypes';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
@@ -286,8 +287,9 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
     const farFoe = at({ id: 'f', kind: 'ennemi' }, 9, 5); // >2 m → hors arc
 
     const all = [caster, victim, nearMail, nearLeather, nearTalent, farFoe];
-    const get = (() => ({ battle: { combatants: all }, catalogue: CATALOGUE })) as unknown as Get;
-    applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, CATALOGUE), 'onHit', { rng: desDuTest, victim });
+    const cat = catalogueDeTest({ ...livreDe(CATALOGUE), 'sizes.json': catalogueDuBanc()['sizes.json'] });
+    const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
+    applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, cat), 'onHit', { rng: desDuTest, victim });
 
     expect(nearMail.wounds.current).toBe(10);   // 12 − 2 : métal percé
     expect(nearLeather.wounds.current).toBe(12); // armure non-métal intacte
