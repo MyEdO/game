@@ -42,7 +42,8 @@ export interface JeuQuiSauvegarde extends Pick<JeuOuvert, 'formatDuContenu'> {
   readonly id: string;
 }
 
-type JeuQuiRelitSesSauvegardes = JeuQuiSauvegarde & Partial<Pick<JeuOuvert, 'composition'>>;
+/** Le jeu qui relit ses sauvegardes, et sa composition, sous laquelle il les lit (`composerLeJeu`, MyEdO/game#5081). */
+export type JeuQuiRelitSesSauvegardes = JeuQuiSauvegarde & Pick<JeuOuvert, 'composition'>;
 
 /** La clé de stockage de l'emplacement `slot` du jeu `jeu` (#898). */
 export const cleDEmplacement = (jeu: JeuQuiSauvegarde, slot: AnySlot): string => `wfrp4.save.${jeu.id}.${slot}`;
@@ -84,12 +85,12 @@ export function ecrireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvega
   }
 }
 
-/** La save de l'emplacement `slot` du jeu `jeu` dans `stockage`, au `FORMAT_SAVE` et au format du contenu du jeu, ou
- *  `null`. Tout contenu d'une AUTRE forme ou illisible est RETIRÉ, et son retrait témoigné. */
+/** La save de l'emplacement `slot` du jeu `jeu` dans `stockage`, au `FORMAT_SAVE` et au format du contenu du jeu, lue
+ *  sous sa composition, ou `null`. Tout contenu d'une AUTRE forme ou illisible est RETIRÉ, et son retrait témoigné. */
 export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, slot: AnySlot): SaveGame | null {
   const brut = lireLeTexte(stockage, cleDEmplacement(jeu, slot));
   if (brut == null) return null;
-  const catalogue = composerLeJeu(jeu.composition ?? { regles: {} });
+  const catalogue = composerLeJeu(jeu.composition);
   const lu = lireSave(brut, jeu.formatDuContenu, catalogue);
   if (typeof lu !== 'string') return lu;
   retirerLaSauvegarde(stockage, jeu, slot);
@@ -141,7 +142,7 @@ const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], refus: string |
 
 /** Les zones des sauvegardes du jeu `jeu` dans `stockage` ; `etat` : la partie ouverte, `null` sans partie. */
 export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Partie | null): ZonesDesSauvegardes {
-  const catalogue = composerLeJeu(jeu.composition ?? { regles: {} });
+  const catalogue = composerLeJeu(jeu.composition);
   const refus = etat ? refusDeSauvegarde(etat, etat.net.mySeat) : null;
   const emplacements = [AUTO_SLOT, ...SAVE_SLOTS].map((slot): Entite => {
     const save = lireLaSauvegarde(stockage, jeu, slot);

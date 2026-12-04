@@ -8,7 +8,7 @@ import { sousLeBanc } from '../noyau/persistance/save.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, prendreLesRetraitsDeSauvegardes,
-  retirerLaSauvegarde, type JeuQuiSauvegarde,
+  retirerLaSauvegarde, type JeuQuiRelitSesSauvegardes,
 } from './sauvegardes';
 import { etatInitialDuJeu, snapshotSave, type SaveGame } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
@@ -17,8 +17,8 @@ import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 /** Un `Stockage` plein : l'écriture ne prend pas, sans lever. */
 const plein: Stockage = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
 
-/** Le jeu des tests, sans contenu de projet. */
-const JEU: JeuQuiSauvegarde = { id: 'jeu-de-test', formatDuContenu: null };
+/** Le jeu des tests, sans contenu de projet, de composition nue. */
+const JEU: JeuQuiRelitSesSauvegardes = { id: 'jeu-de-test', formatDuContenu: null, composition: { regles: {} } };
 
 const save = (): SaveGame => snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-10-27T00:00:00.000Z');
 const autreFormat = (): string => JSON.stringify({ ...save(), version: 'autre-format' });
@@ -79,9 +79,9 @@ describe('les emplacements de sauvegarde sur un stockage', () => {
 });
 
 describe('deux jeux sur un même stockage (MyEdO/game#5306)', () => {
-  const ROLE: JeuQuiSauvegarde = { id: 'jeu-de-role', formatDuContenu: null };
+  const ROLE: JeuQuiRelitSesSauvegardes = { id: 'jeu-de-role', formatDuContenu: null, composition: { regles: {} } };
   const FORMAT_DE_LA_BANDE = 'format-de-la-bande';
-  const BANDE: JeuQuiSauvegarde = { id: 'roguelite', formatDuContenu: FORMAT_DE_LA_BANDE };
+  const BANDE: JeuQuiRelitSesSauvegardes = { id: 'roguelite', formatDuContenu: FORMAT_DE_LA_BANDE, composition: { regles: {} } };
   const saveDeLaBande = (): SaveGame => snapshotSave(
     sousLeBanc({ ...etatInitialDuJeu(), contenuDuProjet: { format: FORMAT_DE_LA_BANDE, donnees: { jour: 3 } } }), '2026-11-29T00:00:00.000Z');
 
@@ -98,7 +98,7 @@ describe('deux jeux sur un même stockage (MyEdO/game#5306)', () => {
     const s = stockageEnMemoire();
     ecrireLaSauvegarde(s, ROLE, AUTO_SLOT, save());
     ecrireLaSauvegarde(s, BANDE, AUTO_SLOT, saveDeLaBande());
-    const bandeSuivante: JeuQuiSauvegarde = { ...BANDE, formatDuContenu: 'format-suivant' };
+    const bandeSuivante: JeuQuiRelitSesSauvegardes = { ...BANDE, formatDuContenu: 'format-suivant' };
     expect(lireLaSauvegarde(s, bandeSuivante, AUTO_SLOT)).toBeNull();
     expect(s.contenu.has(cleDEmplacement(BANDE, AUTO_SLOT))).toBe(false);
     expect(prendreLesRetraitsDeSauvegardes(s, ROLE)).toEqual([]);

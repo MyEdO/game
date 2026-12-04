@@ -9,8 +9,8 @@
  *
  * FORMAT (#2404, `.claude/memory/user-arbitrage-saves-reset-pas-migration.md`, #3041) : l'écriture prend
  * `FORMAT_SAVE`, dérivé du type `SaveGame` (`scripts/gen-formats.mjs`) ; la lecture n'admet que lui. Une save
- * qui nomme une règle, un État ou la Cible d'un Trait psychologique hors du registre courant se charge
- * élaguée de ces ids (`elaguerSave`, #1463 LD.1).
+ * qui nomme une règle, un État, la Cible d'un Trait psychologique ou une entrée de dataset hors du catalogue de la
+ * partie qui la reprend se charge élaguée de ces ids (`elaguerSave`, #1463 LD.1, MyEdO/game#5081).
  */
 import type { RuleValue } from '../../engine/policy';
 import { weeklyCrewWageBrass } from '../../engine/crewMorale';
@@ -341,11 +341,11 @@ export function exporterLaSauvegarde(save: SaveGame): string {
   return JSON.stringify(save, null, 2);
 }
 
-/** La save prête à charger : ses surcharges de règles, les États et Traits psychologiques portés par son groupe, par
+/** La save prête à charger sous `cat` : ses surcharges de règles, les États et Traits psychologiques portés par son groupe, par
  *  les réserves de ses compagnies (MyEdO/game#5251), par les fiches gardées des PNJ de scène (#2333) et par les PNJ
- *  hébergés (#5350), élagués de ce que le registre courant ne connaît plus (`elaguerLePersiste`), et les ids retirés, à
- *  nommer au joueur. */
-function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElagage } {
+ *  hébergés (#5350), élagués de ce que `cat` ne connaît pas (`elaguerLePersiste`), et les ids retirés, à nommer au
+ *  joueur. */
+function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits: RetraitsDElagage } {
   const party = Array.isArray(save.data.party) ? save.data.party : undefined;
   const compagnies = Array.isArray(save.data.compagnies) ? save.data.compagnies : undefined;
   const reserves = (compagnies ?? []).map((c) => c.reserve.map((m) => m.heros));
@@ -354,7 +354,7 @@ function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElaga
   const { regles, porteurs, retraits } = elaguerLePersiste({
     regles: save.rules ?? {},
     porteurs: [...(party ?? []), ...reserves.flat(), ...fichesDesPnj.map((g) => g.fiche), ...pnjsHeberges.map((h) => h.fiche)],
-  });
+  }, cat);
   const restants = porteurs.slice((party ?? []).length);
   const elaguees = compagnies?.map((c) => {
     const heros = restants.splice(0, c.reserve.length);
@@ -396,7 +396,7 @@ export interface SaveChargee {
  * à l'ouverture de la partie sur l'état chargé (`ouvrirLeProprietaire`).
  */
 export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcessus()): SaveChargee {
-  const { save, retraits } = elaguerSave(lue);
+  const { save, retraits } = elaguerSave(lue, cat);
   const data = save.data;
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length, cat) }
