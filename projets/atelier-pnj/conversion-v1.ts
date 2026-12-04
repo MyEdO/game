@@ -89,6 +89,11 @@ const SORTS_V1: Readonly<Record<string, string>> = {
   'guide-spirit-walk': 'forme-spectrale',
   'guide-tremor': 'tremblement',
   'guide-mystic-mist': 'brume-mystique-magie-du-marais',
+  'guide-crack-s-call': 'appel-fissurant',
+  'guide-mark-of-the-horned-rat': 'marque-du-rat-cornu',
+  'guide-poisonous-pustule': 'pustule-toxique',
+  'guide-skitterleap': 'bond-sournois',
+  'guide-favour-of-the-horned-rat': 'faveur-du-rat-cornu',
 };
 
 /** Les libellés que l'atelier d'origine montrait pour ses Traits et sorts du guide de Frenchy absents du catalogue
@@ -98,13 +103,9 @@ const LIBELLES_V1: Readonly<Record<string, string>> = {
   'guide-charnier': 'Charnier',
   'guide-aura-de-dhar-slaanesh': 'Aura de Dhar (Slaanesh)',
   'guide-buoyant-passage': 'Poids Plume',
-  'guide-crack-s-call': 'Crevasse',
   'guide-mantle-of-contagion': 'Contamination',
-  'guide-mark-of-the-horned-rat': 'Marque du Rat Cornu',
-  'guide-poisonous-pustule': 'Furoncle Infecté',
   'guide-putrefy': 'Putréfaction',
   'guide-rat-thrall': 'Rat Esclave',
-  'guide-skitterleap': 'Bond Furtif',
   'guide-toxic-rain': 'Brume Acide',
   'guide-warp-star-infusion': 'Shurikens Enchantés',
   'guide-chaos-spawn': 'Rejeton de Slaanesh',
@@ -129,7 +130,6 @@ const LIBELLES_V1: Readonly<Record<string, string>> = {
   'guide-itchy-nuisance': 'Démangeaison Agaçante',
   'guide-the-great-green-spite': 'Malveillance Absolue',
   'guide-bash-em-lads': 'Cogne-Fort',
-  'guide-favour-of-the-horned-rat': 'Faveur du Rat Cornu',
   'guide-bonesnapper': 'Pierre de Souffrance',
 };
 

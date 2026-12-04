@@ -126,6 +126,13 @@ describe('convertisseur v1', () => {
     expect(lu.rapport).toEqual([]);
   });
 
+  /** LRCC 23 l.51, l.71, l.109, l.187, l.351. MyEdO/game#5924 */
+  it('apparie au catalogue les sorts skavens du guide entrés depuis le Compagnon du Rat Cornu', () => {
+    const lu = converti([{ ...NU, sp: ['guide-favour-of-the-horned-rat', 'guide-mark-of-the-horned-rat', 'guide-skitterleap', 'guide-crack-s-call', 'guide-poisonous-pustule'] }]);
+    expect(lu.pnj[0].entite.combat).toEqual({ spells: ['faveur-du-rat-cornu', 'marque-du-rat-cornu', 'bond-sournois', 'appel-fissurant', 'pustule-toxique'] });
+    expect(lu.rapport).toEqual([]);
+  });
+
   it('résout par la porte la spécialisation ou l’argument écrit en libellé ou en id, et retire seul ce qui ne se résout pas ni ne se désigne, le PNJ restant', () => {
     const valeur = (adv: number) => NU.base[CHAR_KEYS.indexOf(caracteristiqueDeLaCompetence(aSpecs)) + 1]! + adv;
     const lu = converti([{

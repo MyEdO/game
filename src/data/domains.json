@@ -1175,7 +1175,8 @@
     ],
     "extraSpells": [
       "rage-meurtriere-hcvm",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "bond-sournois"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -1234,7 +1235,8 @@
     ],
     "extraSpells": [
       "rage-meurtriere-hcvm",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "bond-sournois"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -1283,7 +1285,8 @@
     ],
     "extraSpells": [
       "rage-meurtriere-hcvm",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "bond-sournois"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
