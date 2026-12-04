@@ -144,43 +144,33 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
       b.classList.add(nom);
     });
   };
-  /* le contenu de chaque place d'un cadre (`cadre/place`), que `rendu.js` pose au rect de sa ligne (`PLACES`) ; une
-     place sans contenu n'est pas posée */
-  const places = (cadre, contenus) => Object.entries(contenus).filter(([, html]) => html).map(([nom, html]) => `<div class="place" data-primitive="places" data-emplacement="place" data-place="${cadre}/${nom}">${html}</div>`).join('');
-  /* la grille d'une colonne (`cadre` : son rôle) : sa tête, son corps qui défile, ses entrées à écarts uniformes, ce
-     qui décide au pied du corps (`pied` : une place fixe entre le corps et le geste, que le corps laisse dans tous les
-     états), son geste au pied fixe et la note sous lui, chacun à sa place (`cadre/tete`, `cadre/corps`, `cadre/pied`,
-     `cadre/geste`, `cadre/note`) ; sans tête, le corps prend aussi sa bande (`cadre/plein`, qu'aucun état ne porte avec
-     la tête) ; `liste` : le corps est une liste longue par nature (`defile`) */
-  const colonne = (cadre, { tete = '', corps = '', pied = '', geste = '', note = '', liste = false }) => `<div class="colonne" data-primitive="colonne">${places(cadre, { tete, [tete ? 'corps' : 'plein']: corps && defile(corps, 'corps', { liste }), pied, geste, note })}</div>`;
-  /* les sections d'un panneau en onglets, sur son bord haut : l'active est le ruban, les autres des plaques ; `cadre` :
-     chaque onglet à sa place `cadre/onglet-k`, de même largeur, une section absente (`null`) laisse la sienne vide */
-  const onglets = (noms, active, cadre = '') => {
-    const onglet = (s) => (s === active ? Kit.ruban(s) : Kit.plaque(s, '', { taille: 'petite' }));
-    return `<div class="onglets" data-primitive="onglets">${cadre ? places(cadre, Object.fromEntries(noms.map((s, k) => [`onglet-${k + 1}`, s && onglet(s)]))) : noms.map(onglet).join('')}</div>`;
-  };
-  /* les sections d'un panneau en signets, au bord droit de son registre : `sections` = [{ nom, compte, marque }], le
-     signet `ouverte` est de laiton ; `marque` : une règle de la section est modifiée */
-  const signets = (sections, ouverte) => `<div class="signets" data-primitive="signets" data-piece="signets">${sections.map(({ nom, compte = null, marque = false }) => `<div class="signet${nom === ouverte ? ` ouvert${nom.length > 12 ? ' serre' : ''}` : ''}"><span class="rubrique">${nom}</span>${marque ? '<i class="cire"></i>' : ''}${compte == null ? '' : `<em class="chiffres">${compte}</em>`}</div>`).join('')}</div>`;
+  /* la place `nom` d'un cadre (`cadre/nom`), que `rendu.js` pose au rect de sa ligne (`PLACES`) */
+  const aLaPlace = (cadre, nom) => `data-primitive="places" data-emplacement="place" data-place="${cadre}/${nom}"`;
+  /* le contenu de chaque place d'un cadre ; une place sans contenu n'est pas posée */
+  const places = (cadre, contenus) => Object.entries(contenus).filter(([, html]) => html).map(([nom, html]) => `<div class="place" ${aLaPlace(cadre, nom)}>${html}</div>`).join('');
+  /* la colonne du kit (`Kit.colonne`) au rôle `cadre` : chaque part au rect de sa place (`cadre/tete`, `cadre/corps`,
+     `cadre/pied`, `cadre/geste`, `cadre/note`) ; sans tête, le corps prend aussi sa bande (`cadre/plein`, qu'aucun état
+     ne porte avec la tête) */
+  const colonneAuxPlaces = (cadre, parts) => Kit.colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom === 'corps' && !parts.tete ? 'plein' : nom) });
+  /* les onglets du kit (`Kit.onglets`) d'un panneau, l'actif par son nom : chaque onglet à sa place `cadre/onglet-k`, de
+     même largeur, une section absente (`null`) laissant la sienne vide */
+  const ongletsAuxPlaces = (noms, active, cadre) => Kit.onglets(noms.flatMap((s, k) => (s ? [[`onglet-${k + 1}`, s]] : [])), `onglet-${noms.indexOf(active) + 1}`, { place: (id) => aLaPlace(cadre, id) });
   /* ce qui suit ce qu'il désigne, hors de la table des cadres (`../rendu.js`) : `ancre` survol (aperçu, bulle de refus),
      scene (marque, pastille, poste) ou ancre (liste déroulée, fiche d'un combattant) */
   const mobile = (ancre) => ` data-mobile data-ancre="${ancre}"`;
   /* l'aperçu au survol : son nom, à droite ce qu'il est, son corps ; `vers` : le bord dont la pointe montre l'élément
      survolé (gauche, droite, haut, bas) ; `style` le place */
   /* la table d'un aperçu, à hauteur fixe, qui défile si elle déborde */
-  const tableDApercu = (lignes) => defile(`<table>${lignes}</table>`, 'table');
+  const tableDApercu = (lignes) => Kit.defile(`<table>${lignes}</table>`, { classe: 'table' });
   const apercu = ({ nom: nomme, sous = '', corps = '', vers = 'gauche', style = '' }) => `<div class="apercu parchemin vers-${vers}" data-primitive="apercu" data-piece="apercu"${mobile('survol')} style="${style}"><div class="tete">${Kit.nom({ texte: nomme, taille: 'grand' })}${sous ? Kit.sousTitre({ texte: sous }) : ''}</div>${corps}</div>`;
-  /* la bannière d'issue d'un combat, et sous elle, chacun à sa place (`issue/suite`, `issue/geste`), ce que l'issue
-     laisse (`suite`) et sa sortie, une plaque d'appel */
-  const issue = (texte, { action = '', suite = '' } = {}) => `<div class="issue-du-combat" data-primitive="issue" data-piece="issue"><div class="banniere"><span class="gothique" data-texte="issue">${texte}</span></div>${places('issue', { suite: suite && `<p class="ombre" data-texte="suite de l'issue">${suite}</p>`, geste: action && Kit.plaque(action, '', { armee: true, taille: 'appel' }) })}</div>`;
+  /* la bannière d'issue du kit (`Kit.issue`) à sa place (`issue`), et sous elle, chacun au rect de sa place
+     (`issue/suite`, `issue/geste`), ce que l'issue laisse (`suite`) et sa sortie (`geste`, une plaque d'appel) */
+  const issueAuxPlaces = (texte, { suite = '', geste = '' } = {}) => Kit.issue(texte, { cle: 'issue', attrs: 'data-piece="issue"', geste: places('issue', { suite: suite && `<p class="ombre" data-texte="suite de l'issue">${suite}</p>`, geste }) });
   /* le choix entre non et oui, en cases égales */
   const ouiNon = (v) => Kit.segments([['non', 'Non'], ['oui', 'Oui']], v ? 'oui' : 'non', '', { egaux: true });
-  /* ce qui défile dans son cadre, qui garde sa taille : `data-defile` au relevé du rendu ; la suite cachée s'annonce
-     par un fondu au pied, ce qui a défilé par un fondu en tête (`suites`), hors ce qui se pagine ; `au-pied` : il montre
-     sa fin ; sinon, sa dernière action principale (plaque armée, étape en cours) vient au-dessus du fondu du pied ;
-     `liste` : une liste longue par nature (`data-defile="liste"`), la seule que le relevé `masque` laisse déborder ; `cle` : l'id
-     stable de ce qu'il porte, sa clé au relevé `contenu` */
-  const defile = (contenu, classe = '', { liste = false, cle = '' } = {}) => `<div class="defile ${classe}" data-primitive="defile" data-emplacement="contenu" data-defile${liste ? '="liste"' : ''}${cle ? ` data-cle="${cle}"` : ''}>${contenu}</div>`;
+  /* ce qui défile (`Kit.defile`) annonce sa suite cachée par un fondu au pied, ce qui a défilé par un fondu en tête,
+     hors ce qui se pagine ; `au-pied` : il montre sa fin ; sinon, sa dernière action principale (plaque armée, étape en
+     cours) vient au-dessus du fondu du pied */
   const suites = () => document.querySelectorAll('.defile:not(.pages)').forEach((d) => {
     const action = [...d.querySelectorAll('.plaque.armee, .en-cours')].at(-1);
     if (d.classList.contains('au-pied')) d.scrollTop = d.scrollHeight;
@@ -188,7 +178,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
     d.classList.toggle('suite', d.scrollTop + d.clientHeight < d.scrollHeight - 1);
     d.classList.toggle('avant', d.scrollTop > 1);
   });
-  /* ce qui se pagine (`defile(contenu, 'pages')`) : sa page tient un nombre entier de ses lignes, la suite est aux pages
+  /* ce qui se pagine (`Kit.defile(contenu, { classe: 'pages' })`) : sa page tient un nombre entier de ses lignes, la suite est aux pages
      suivantes ; le folio de son cadre dit la page lue et leur nombre, à partir de deux */
   const paginer = () => document.querySelectorAll('.defile.pages').forEach((d) => {
     const interligne = parseFloat(getComputedStyle(d).lineHeight), hauteur = Math.floor(d.clientHeight / interligne) * interligne;
@@ -238,7 +228,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
 
   Object.assign(globalThis, {
     W, H, alea, melange, pose, AU_TITRE,
-    dessin, portraitDuBuste, places, colonne, onglets, signets, apercu, tableDApercu, issue,
-    ouiNon, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
+    dessin, portraitDuBuste, places, colonneAuxPlaces, ongletsAuxPlaces, apercu, tableDApercu, issueAuxPlaces,
+    ouiNon, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, de,
   });
 }

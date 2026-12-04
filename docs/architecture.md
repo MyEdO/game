@@ -725,13 +725,15 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `lignes.css` (la ligne libellé-valeur et sa mesure, la note, l'étiquette, le filet, la
                             puce, la ligne de liste, le séparateur), `jauges.css` (la jauge, le rang de pas, la réglette,
                             les segments), `portraits.css` (le portrait à ses camps et ses tailles, le rang),
+                            `pages.css` (le défilé, la colonne d'un panneau, la bannière d'issue), `onglets.css`
+                            (les onglets et les signets, en boutons),
                             `kit.css` (qui les importe, puis les pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
-                            `kit.css` : pièces en flux, signets en boutons, case d'objet,
+                            `kit.css` : pièces en flux, case d'objet,
                             carton, survols). Les primitives, en chaînes HTML dont chaque racine porte
                             `data-primitive` : `kit.ts` (matières, pictogramme, cadre et ruban, plaque, rond et ses
                             gestes, médaillon, jauge, portrait, onglets et signets, case d'objet, carton),
                             `textes.ts`, `listes.ts`, `marques.ts`, `figures.ts` (cartouche, rang, carte de choix,
-                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue) ; leur pictogramme est le
+                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue, et la place de chaque part) ; leur pictogramme est le
                             dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que le projet passe, leur
                             buste celui que le projet rend, ou l'un de `bustes.ts` (`BUSTES`, ceux de la planche et
                             des maquettes). `survols.ts` (la bulle, l'aperçu et le glossaire au

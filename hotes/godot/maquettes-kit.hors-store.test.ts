@@ -92,13 +92,13 @@ describe('la tête du kit', () => {
     const importe = (chemin: string) => [...readFileSync(join(RACINE, chemin), 'utf8').matchAll(/@import url\(([^)]+)\)/g)]
       .map(([, url]) => relative(RACINE, join(RACINE, chemin, '..', url ?? '')).split('\\').join('/'));
     expect(importe('hotes/kit/kit.css')).toEqual([JETONS, 'hotes/kit/ronds.css', 'hotes/kit/plaques.css', 'hotes/kit/titres.css', 'hotes/kit/cadres.css', 'hotes/kit/lignes.css',
-      'hotes/kit/jauges.css', 'hotes/kit/portraits.css']);
+      'hotes/kit/jauges.css', 'hotes/kit/portraits.css', 'hotes/kit/pages.css', 'hotes/kit/onglets.css']);
     expect(importe(`${SOURCES}gestes.css`)).toEqual(importe('hotes/kit/kit.css'));
   });
 });
 
 /** Les primitives que le kit des maquettes définit à côté du kit commun ; chaque lot de #5236 en retire sa famille. */
-const DEUX_SOURCES = ['bourse', 'champ', 'colonne', 'defile', 'issue', 'onglets', 'rangeeDeBourses', 'signets'];
+const DEUX_SOURCES = ['bourse', 'champ', 'rangeeDeBourses'];
 /** Les noms d'export de `exports` que `fichiers` définissent (`const`, `let`, `function`), triés. PURE. */
 const redefinis = (fichiers: { texte: string }[], exports: string[]) => [...new Set(fichiers
   .flatMap(({ texte }) => [...texte.matchAll(/\b(?:const|let|function)\s+(\w+)/g)].map(([, n]) => n ?? '')))]

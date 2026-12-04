@@ -71,7 +71,7 @@
 #pied{display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:3px;box-shadow:0 0 0 1px #0c0705,inset 0 0 0 1px rgba(226,192,106,.25);font-size:13.5px;color:#f0e2c2;white-space:nowrap}
 #pied .v{margin-left:auto;color:var(--creme-2)}
 #inspecteur .fond{height:100%;box-sizing:border-box}
-#inspecteur .defile.corps{gap:0}
+#inspecteur .colonne-de-panneau>.place>.defile{gap:0}
 #inspecteur .sous-titre{white-space:nowrap}
 #inspecteur .filet{margin:9px 0 3px}
 /* les propriétés de l'inspecteur, une par rangée, au centre de sa hauteur ; la grisée n'a pas cours ici */

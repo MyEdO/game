@@ -6,6 +6,8 @@
  * (`src/data/schemas/icons`), que l'appelant passe. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
  * `data-primitive`, le nom de sa primitive.
  */
+import type { Place } from './pages';
+
 const NS = 'http://www.w3.org/2000/svg';
 
 /** Un pictogramme : un dessin du catalogue d'icônes (`IconDef.svg`, `src/data/schemas/icons`), intérieur d'un `viewBox`
@@ -128,14 +130,19 @@ export function caseObjet(o: { icone?: string; nom: string; apercu: Apercu; comp
   return `<div class="case-objet ${o.taille ?? 'petite'}${vide ? ' vide' : ''}" data-primitive="caseObjet">${boite}<span class="nom-objet">${esc(o.nom)}</span></div>`;
 }
 
-/** Les onglets du kit sur le bord haut d'un cadre : l'actif est le ruban, les autres des plaques. */
-export const onglets = (noms: [string, string][], actif: string) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme]) => (id === actif ? ruban(nomme) : plaque(nomme, `data-a="onglet" data-k="${id}"`, { taille: 'petite' }))).join('')}</div>`;
+/** Les onglets du kit sur le bord haut d'un cadre : l'actif est le ruban, les autres des plaques ; `place`, chacun dans
+ *  sa place, nommée par son id. */
+export const onglets = (noms: [string, string][], actif: string, { place }: { place?: Place } = {}) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme]) => {
+  const onglet = id === actif ? ruban(nomme) : plaque(nomme, `data-a="onglet" data-k="${id}"`, { taille: 'petite' });
+  return place ? `<div class="place" ${place(id)}>${onglet}</div>` : onglet;
+}).join('')}</div>`;
 
 /** Une section d'un registre en signets : sa clé, son nom, son compte, et `marque` : une de ses règles est modifiée. */
 export interface Signet { id: string; nom: string; compte?: number; marque?: boolean }
-/** Les sections d'un registre en signets, la forme verticale des onglets au bord droit : l'ouverte est de laiton. */
-export const signets = (sections: Signet[], ouverte: string) =>
-  `<div class="signets" data-primitive="signets">${sections.map(({ id, nom, compte, marque = false }) => `<button type="button" class="signet${id === ouverte ? ` ouvert${nom.length > 12 ? ' serre' : ''}` : ''}" data-a="onglet" data-k="${id}" aria-pressed="${id === ouverte}"><span class="rubrique">${nom}</span>${marque ? '<i class="cire"></i>' : ''}${compte == null ? '' : `<em class="chiffres">${compte}</em>`}</button>`).join('')}</div>`;
+/** Les sections d'un registre en signets, la forme verticale des onglets au bord droit : l'ouverte est de laiton ;
+ *  `attrs` les nomme à leur place. */
+export const signets = (sections: Signet[], ouverte: string, { attrs = '' } = {}) =>
+  `<div class="signets"${attrs ? ` ${attrs}` : ''} data-primitive="signets">${sections.map(({ id, nom, compte, marque = false }) => `<button type="button" class="signet${id === ouverte ? ` ouvert${nom.length > 12 ? ' serre' : ''}` : ''}" data-a="onglet" data-k="${id}" aria-pressed="${id === ouverte}"><span class="rubrique">${nom}</span>${marque ? '<i class="cire"></i>' : ''}${compte == null ? '' : `<em class="chiffres">${compte}</em>`}</button>`).join('')}</div>`;
 
 /** Les places du carton, relatives à son fond (`carton/*` de `rendu.js`). Sans sceau à droite, le texte prend la
  *  largeur du titre ; les gestes, au pied, se centrent sur toute la largeur du carton. */

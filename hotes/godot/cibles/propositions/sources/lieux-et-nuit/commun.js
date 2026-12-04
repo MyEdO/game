@@ -66,12 +66,12 @@ const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban: titre = ''
    `piece` : son nom au relevé du rendu, celui d'un hôte qui suit la personne du décor qu'il désigne ; son corps défile
    sous le cartouche (`liste` : une liste longue par nature, `defile`), ses gestes (`pied`) au pied */
 const hote = ({ id, classe = '', x, y, l, icone, nom, sous, marque, corps = '', liste = false, pied = '', pointe = 60, piece = '' }) => Kit.cadre(`
-  ${Kit.cartouche({ icone: dessin(icone), nom, sous, marque, cle: id })}${corps ? defile(corps, '', { liste, cle: id }) : ''}${pied}`, { fond: 'bois', classe: `hote ${classe}`, tete: `<i class="pointe" style="left:${pointe}px;bottom:-8px"></i>`, attrs: `${piece ? `data-piece="${piece}"${mobile('scene')} ` : ''}style="left:${x}px;top:${y}px;width:${l}px"` });
+  ${Kit.cartouche({ icone: dessin(icone), nom, sous, marque, cle: id })}${corps ? Kit.defile(corps, { liste, cle: id }) : ''}${pied}`, { fond: 'bois', classe: `hote ${classe}`, tete: `<i class="pointe" style="left:${pointe}px;bottom:-8px"></i>`, attrs: `${piece ? `data-piece="${piece}"${mobile('scene')} ` : ''}style="left:${x}px;top:${y}px;width:${l}px"` });
 /* le rail des services d'un lieu : services = [icône, nom, armé, compte à droite] ; `piece` : la colonne qu'il tient,
    sur sa grille (`colonne`) : les services en plein, qui défilent, `pied` en note sous eux, quel qu'en soit le nombre ;
    `suite` : ce qui suit la note dans le même panneau, à sa place */
 const rail = (titre, services, pied, piece = 'colonne-gauche', suite = '') => Kit.cadre(`
-  ${colonne(piece, { corps: services.map(([i, n, a, compte = null]) => Kit.plaque(n, '', { icone: dessin(i), armee: !!a, prix: compte })).join(''), note: Kit.glose({ texte: pied }) })}${suite}
+  ${colonneAuxPlaces(piece, { corps: services.map(([i, n, a, compte = null]) => Kit.plaque(n, '', { icone: dessin(i), armee: !!a, prix: compte })).join(''), note: Kit.glose({ texte: pied }) })}${suite}
 `, { fond: 'bois', tete: Kit.ruban(titre), attrs: pose('rail', { piece }) });
 /* un poste dans la scène : cx = centre, y = haut ; `heros` : son titulaire, ou ses titulaires ; `plus` : il offre une place de plus ;
    `piece` : son nom au relevé du rendu ; `pointe` : le décalage de sa pointe depuis le centre */
