@@ -26,7 +26,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
-import { TOUCHE_DE_TEST, texteDe } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 
 let banc: Banc;
@@ -203,8 +203,8 @@ describe('les séquelles d’une Blessure critique sont des faits', () => {
     const revelee = etapes()[etapes().length - 1];
     expect(revelee.faits?.slice(0, 2)).toEqual([{ genre: 'localisation', cible: 'hilda', camp: 'groupe', valeur: 'brasD' }, sequelle]);
     expect(log.slice(0, 2)).toEqual([{ sorte: 'critique', critique: crit.critique }, { ...entreeDeFait(hilda, sequelle), rattache: true }]);
-    expect(log.filter((l) => l.sorte === 'ligne').map((l) => texteDe(l)), 'la seule ligne est l’effet de la rangée').toEqual([crit.desc]);
-    expect(revelee.reveal!.details, 'le détail ne dit que l’effet de la rangée').toEqual([{ text: crit.desc }]);
+    expect(log.filter((l) => l.sorte === 'ligne'), 'aucune ligne : la prose de la rangée se lit au Codex').toEqual([]);
+    expect(revelee.reveal!.lines, 'la révélation ne dit que le Critique').toEqual([{ sorte: 'critique', critique: crit.critique }]);
   });
 
   // LDB 18 l.171

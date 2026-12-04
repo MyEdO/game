@@ -36,7 +36,6 @@
         ]
       }
     ],
-    "desc": "Le coup endommage votre oreille, causant une perte auditive permanente. Vous\nsubissez une pénalité de -20 à tout Test ayant un rapport avec l'audition. Si vous\ntombez une seconde fois sur cette blessure, vous perdez totalement l'audition, car votre\ndeuxième oreille devient elle aussi silencieuse. Ne peut être guéri que par la magie.",
     "roll": 63
   },
   "aa|1|tete|0": {
@@ -181,7 +180,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Un coup vous déchire l'oreille. Vous recevez 3 États Assourdi et 2 États Hémorragique. Vous perdez votre oreille – Amputation (Accessible).",
     "roll": 63
   },
   "ldb|1|brasG|0": {
@@ -267,7 +265,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Gagnez 2 États Hémorragique alors que votre bras subit une forte mutilation. Gagnez\n1 État Sonné et subissez un traumatisme Déchirure musculaire (Mineur). Réussissez un\nTest de Résistance Difficile (-20) ou gagnez l'État Inconscient",
     "roll": 63
   },
   "aa|1|brasG|0": {
@@ -341,7 +338,6 @@
         "recoveryTotal": 31
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 63
   },
   "ldb|1|brasD|0": {
@@ -427,7 +423,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Gagnez 2 États Hémorragique alors que votre bras subit une forte mutilation. Gagnez\n1 État Sonné et subissez un traumatisme Déchirure musculaire (Mineur). Réussissez un\nTest de Résistance Difficile (-20) ou gagnez l'État Inconscient",
     "roll": 63
   },
   "aa|1|brasD|0": {
@@ -501,7 +496,6 @@
         "recoveryTotal": 31
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 63
   },
   "ldb|1|corps|0": {
@@ -576,7 +570,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 2 États Hémorragique et 1 État Sonné. Réussissez un Test de Résistance\nDifficile (-20) ou gagnez 1 État Inconscient, vous évanouissant sous la douleur. Et si\nvous n'obtenez pas au moins DR 4, vous hurlez de douleur.",
     "roll": 63
   },
   "aa|1|corps|0": {
@@ -651,7 +644,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 2 États Hémorragique et 1 État Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient car vous perdez connaissance à cause de la douleur. Et si vous n'obtenez pas au moins 4 DR, vous hurlez de douleur.",
     "roll": 63
   },
   "ldb|1|jambeG|0": {
@@ -750,7 +742,6 @@
         "recoveryTotal": 31
       }
     ],
-    "desc": "Blessure profonde au niveau de la hanche. Gagnez 2 États Hémorragique et 1 État À\nTerre, puis subissez un Traumatisme Fracture (Mineure). De plus, réussissez un Test de\nRésistance Difficile (-20) ou gagnez l'État Sonné à cause de la douleur.",
     "roll": 63
   },
   "aa|1|jambeG|0": {
@@ -817,7 +808,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 2 États Hémorragique. Vous devez réussir un Test de Résistance Intermédiaire (+0) sous peine de subir l'État À Terre.",
     "roll": 63
   },
   "ldb|1|jambeD|0": {
@@ -916,7 +906,6 @@
         "recoveryTotal": 31
       }
     ],
-    "desc": "Blessure profonde au niveau de la hanche. Gagnez 2 États Hémorragique et 1 État À\nTerre, puis subissez un Traumatisme Fracture (Mineure). De plus, réussissez un Test de\nRésistance Difficile (-20) ou gagnez l'État Sonné à cause de la douleur.",
     "roll": 63
   },
   "aa|1|jambeD|0": {
@@ -983,7 +972,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 2 États Hémorragique. Vous devez réussir un Test de Résistance Intermédiaire (+0) sous peine de subir l'État À Terre.",
     "roll": 63
   },
   "ldb|2|tete|2": {
@@ -1024,7 +1012,6 @@
         "recoveryTotal": 34
       }
     ],
-    "desc": "Le coup reçu vous fracture la mâchoire avec un bruit dégoûtant. Les vagues de douleur\ndéferlent instantanément. Gagnez 2 États Sonné. Subissez le traumatisme Fracture\n(Mineure).",
     "roll": 54
   },
   "aa|2|tete|8": {
@@ -1040,7 +1027,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 154
   },
   "ldb|2|brasG|2": {
@@ -1114,7 +1100,6 @@
         "recoveryTotal": 34
       }
     ],
-    "desc": "Un craquement significatif se fait entendre au moment ou le coup s'abat sur votre bras. Lâchez tout objet tenu par la main correspondante et subissez un Traumatisme Fracture (Mineure). Réussissez un Test de Résistance Complexe (-10) ou gagnez 1 État Sonné.",
     "roll": 54
   },
   "aa|2|brasG|8": {
@@ -1130,7 +1115,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 154
   },
   "ldb|2|brasD|2": {
@@ -1204,7 +1188,6 @@
         "recoveryTotal": 34
       }
     ],
-    "desc": "Un craquement significatif se fait entendre au moment ou le coup s'abat sur votre bras. Lâchez tout objet tenu par la main correspondante et subissez un Traumatisme Fracture (Mineure). Réussissez un Test de Résistance Complexe (-10) ou gagnez 1 État Sonné.",
     "roll": 54
   },
   "aa|2|brasD|8": {
@@ -1220,7 +1203,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 154
   },
   "ldb|2|corps|2": {
@@ -1278,7 +1260,6 @@
         "recoveryTotal": 34
       }
     ],
-    "desc": "Le coup fracture une ou plusieurs côtes. Gagnez 1 État Sonné. Subissez un\nTraumatisme Fracture (Mineure).",
     "roll": 54
   },
   "aa|2|corps|8": {
@@ -1294,7 +1275,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 154
   },
   "ldb|2|jambeG|2": {
@@ -1361,7 +1341,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 2 États Hémorragique à cause de la profonde blessure au niveau de votre\ntibia. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre",
     "roll": 54
   },
   "aa|2|jambeG|8": {
@@ -1377,7 +1356,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 154
   },
   "ldb|2|jambeD|2": {
@@ -1444,7 +1422,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 2 États Hémorragique à cause de la profonde blessure au niveau de votre\ntibia. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre",
     "roll": 54
   },
   "aa|2|jambeD|8": {
@@ -1460,7 +1437,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 154
   },
   "ldb|3|tete|0": {
@@ -1540,7 +1516,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup qui vous brise la mâchoire est accompagné d'un bruit ignoble. Gagnez 3\nÉtats Sonné. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État\nInconscient. Subissez le Traumatisme Fracture (Majeure)",
     "roll": 73
   },
   "aa|3|tete|0": {
@@ -1684,7 +1659,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup vous déchausse plusieurs dents. Vous recevez 2 États Hémorragique. Vous perdez 1d10 dents – Amputation (Facile).",
     "roll": 73
   },
   "ldb|3|brasG|0": {
@@ -1722,7 +1696,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup fracasse votre coude, faisant voler en éclat l'os et le cartilage. Vous lâchez\nimmédiatement ce que vous teniez dans la main correspondante et subissez un\nTraumatisme Fracture (Majeure)",
     "roll": 73
   },
   "aa|3|brasG|0": {
@@ -1796,7 +1769,6 @@
         "recoveryTotal": 31
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 73
   },
   "ldb|3|brasD|0": {
@@ -1834,7 +1806,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup fracasse votre coude, faisant voler en éclat l'os et le cartilage. Vous lâchez\nimmédiatement ce que vous teniez dans la main correspondante et subissez un\nTraumatisme Fracture (Majeure)",
     "roll": 73
   },
   "aa|3|brasD|0": {
@@ -1908,7 +1879,6 @@
         "recoveryTotal": 31
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 73
   },
   "ldb|3|corps|0": {
@@ -1942,7 +1912,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Une douleur irradiante vous assaille alors que vous faites jouer vos muscles. Subissez\nun Traumatisme Déchirure musculaire (Majeur).",
     "roll": 73
   },
   "aa|3|corps|0": {
@@ -1976,7 +1945,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Une douleur irradiante vous assaille alors que vous faites usage de vos muscles. Subissez un Traumatisme Déchirure musculaire (Majeure).",
     "roll": 73
   },
   "ldb|3|jambeG|0": {
@@ -2106,7 +2074,6 @@
         ]
       }
     ],
-    "desc": "Gagnez les États À Terre et Sonné au moment où votre tendon cède. Réussissez un\nTest de Résistance Difficile (-20) ou gagnez 1 État Inconscient. Votre jambe devient\ninutilisable (voir Membres Amputés). Subissez un Traumatisme Déchirure musculaire\n(Majeur)",
     "roll": 73
   },
   "aa|3|jambeG|0": {
@@ -2168,7 +2135,6 @@
         "recoveryTotal": 31
       }
     ],
-    "desc": "Vous recevez 1 État À Terre et 2 États Hémorragique et vous subissez un Traumatisme Fracture (Mineure).",
     "roll": 73
   },
   "ldb|3|jambeD|0": {
@@ -2298,7 +2264,6 @@
         ]
       }
     ],
-    "desc": "Gagnez les États À Terre et Sonné au moment où votre tendon cède. Réussissez un\nTest de Résistance Difficile (-20) ou gagnez 1 État Inconscient. Votre jambe devient\ninutilisable (voir Membres Amputés). Subissez un Traumatisme Déchirure musculaire\n(Majeur)",
     "roll": 73
   },
   "aa|3|jambeD|0": {
@@ -2360,7 +2325,6 @@
         "recoveryTotal": 31
       }
     ],
-    "desc": "Vous recevez 1 État À Terre et 2 États Hémorragique et vous subissez un Traumatisme Fracture (Mineure).",
     "roll": 73
   },
   "ldb|4|tete|2": {
@@ -2440,7 +2404,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup qui vous brise la mâchoire est accompagné d'un bruit ignoble. Gagnez 3\nÉtats Sonné. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État\nInconscient. Subissez le Traumatisme Fracture (Majeure)",
     "roll": 73
   },
   "aa|4|tete|8": {
@@ -2456,7 +2419,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 173
   },
   "ldb|4|brasG|2": {
@@ -2494,7 +2456,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup fracasse votre coude, faisant voler en éclat l'os et le cartilage. Vous lâchez\nimmédiatement ce que vous teniez dans la main correspondante et subissez un\nTraumatisme Fracture (Majeure)",
     "roll": 73
   },
   "aa|4|brasG|8": {
@@ -2510,7 +2471,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 173
   },
   "ldb|4|brasD|2": {
@@ -2548,7 +2508,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup fracasse votre coude, faisant voler en éclat l'os et le cartilage. Vous lâchez\nimmédiatement ce que vous teniez dans la main correspondante et subissez un\nTraumatisme Fracture (Majeure)",
     "roll": 73
   },
   "aa|4|brasD|8": {
@@ -2564,7 +2523,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 173
   },
   "ldb|4|corps|2": {
@@ -2598,7 +2556,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Une douleur irradiante vous assaille alors que vous faites jouer vos muscles. Subissez\nun Traumatisme Déchirure musculaire (Majeur).",
     "roll": 73
   },
   "aa|4|corps|8": {
@@ -2614,7 +2571,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 173
   },
   "ldb|4|jambeG|2": {
@@ -2744,7 +2700,6 @@
         ]
       }
     ],
-    "desc": "Gagnez les États À Terre et Sonné au moment où votre tendon cède. Réussissez un\nTest de Résistance Difficile (-20) ou gagnez 1 État Inconscient. Votre jambe devient\ninutilisable (voir Membres Amputés). Subissez un Traumatisme Déchirure musculaire\n(Majeur)",
     "roll": 73
   },
   "aa|4|jambeG|8": {
@@ -2760,7 +2715,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 173
   },
   "ldb|4|jambeD|2": {
@@ -2890,7 +2844,6 @@
         ]
       }
     ],
-    "desc": "Gagnez les États À Terre et Sonné au moment où votre tendon cède. Réussissez un\nTest de Résistance Difficile (-20) ou gagnez 1 État Inconscient. Votre jambe devient\ninutilisable (voir Membres Amputés). Subissez un Traumatisme Déchirure musculaire\n(Majeur)",
     "roll": 73
   },
   "aa|4|jambeD|8": {
@@ -2906,7 +2859,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 173
   },
   "ldb|5|tete|0": {
@@ -2985,7 +2937,6 @@
         }
       }
     ],
-    "desc": "Un coup violent porté au centre de votre visage déverse des flots de sang. Gagnez 2\nÉtats Hémorragique. Réussissez un Test de Résistance Intermédiaire (+0), ou gagnez 1'État\nSonné. Une fois cette blessure guérie, gagnez DR +1/-1 aux Tests sociaux, en fonction\ndu contexte, jusqu'à ce que Chirurgie soit utilisée sur le nez pour le réparer.",
     "roll": 69
   },
   "aa|5|tete|0": {
@@ -3129,7 +3080,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup vous déchausse plusieurs dents. Vous recevez 2 États Hémorragique. Vous perdez 1d10 dents – Amputation (Facile).",
     "roll": 69
   },
   "ldb|5|brasG|0": {
@@ -3166,7 +3116,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie, à\nchaque fois que vous subissez des Dégâts à cette Localisation, vous gagnez 2 États\nHémorragique",
     "roll": 69
   },
   "aa|5|brasG|0": {
@@ -3240,7 +3189,6 @@
         "recoveryTotal": 38
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 69
   },
   "ldb|5|brasD|0": {
@@ -3277,7 +3225,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie, à\nchaque fois que vous subissez des Dégâts à cette Localisation, vous gagnez 2 États\nHémorragique",
     "roll": 69
   },
   "aa|5|brasD|0": {
@@ -3351,7 +3298,6 @@
         "recoveryTotal": 38
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 69
   },
   "ldb|5|corps|0": {
@@ -3388,7 +3334,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'aurez pas été soigné par Chirurgie,\nchaque nouvelle Blessure à cette Localisation vous fera gagner 2 États Hémorragique.",
     "roll": 69
   },
   "aa|5|corps|0": {
@@ -3425,7 +3370,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 4 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie, chaque nouvelle Blessure à cette Localisation vous fait subir 2 États Hémorragique supplémentaires.",
     "roll": 69
   },
   "ldb|5|jambeG|0": {
@@ -3499,7 +3443,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique alors que l'arme entaille profondément votre cuisse.\nRéussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre. Tant que\nvous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que\nvous subirez des Dégâts à cette Jambe, gagnez 1 État Hémorragique",
     "roll": 69
   },
   "aa|5|jambeG|0": {
@@ -3547,7 +3490,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous subissez un Traumatisme Déchirure musculaire (Majeure).",
     "roll": 69
   },
   "ldb|5|jambeD|0": {
@@ -3621,7 +3563,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique alors que l'arme entaille profondément votre cuisse.\nRéussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre. Tant que\nvous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que\nvous subirez des Dégâts à cette Jambe, gagnez 1 État Hémorragique",
     "roll": 69
   },
   "aa|5|jambeD|0": {
@@ -3669,7 +3610,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous subissez un Traumatisme Déchirure musculaire (Majeure).",
     "roll": 69
   },
   "ldb|6|tete|2": {
@@ -3699,7 +3639,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le sang obscurcit votre vision, et vous percevez des points blancs et des flashs de\nlumière. Vous obtenez 1 État Sonné.",
     "roll": 33
   },
   "aa|6|tete|8": {
@@ -3715,7 +3654,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 133
   },
   "ldb|6|brasG|2": {
@@ -3756,7 +3694,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez l'État Hémorragique et un traumatisme\nDéchirure musculaire (Mineur).",
     "roll": 33
   },
   "aa|6|brasG|8": {
@@ -3945,7 +3882,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup rend votre bras inutilisable de manière permanente – Amputation (Très Difficile). Vous recevez 3 États Hémorragique et 1 État Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient.",
     "roll": 133
   },
   "ldb|6|brasD|2": {
@@ -3986,7 +3922,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez l'État Hémorragique et un traumatisme\nDéchirure musculaire (Mineur).",
     "roll": 33
   },
   "aa|6|brasD|8": {
@@ -4175,7 +4110,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup rend votre bras inutilisable de manière permanente – Amputation (Très Difficile). Vous recevez 3 États Hémorragique et 1 État Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient.",
     "roll": 133
   },
   "ldb|6|corps|2": {
@@ -4253,7 +4187,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez l'État Sonné. Réussissez un Test de Résistance Accessible (+20) ou gagnez\nl'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds, le temps\nque vous récupériez votre souffle.",
     "roll": 33
   },
   "aa|6|corps|8": {
@@ -4269,7 +4202,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 133
   },
   "ldb|6|jambeG|2": {
@@ -4336,7 +4268,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Gagnez 1 État Hémorragique et réussissez un\nTest de Résistance Accessible (+20) sous peine de trébucher et de gagner l'État À Terre.",
     "roll": 33
   },
   "aa|6|jambeG|8": {
@@ -4352,7 +4283,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 133
   },
   "ldb|6|jambeD|2": {
@@ -4419,7 +4349,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Gagnez 1 État Hémorragique et réussissez un\nTest de Résistance Accessible (+20) sous peine de trébucher et de gagner l'État À Terre.",
     "roll": 33
   },
   "aa|6|jambeD|8": {
@@ -4435,7 +4364,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 133
   },
   "ldb|7|tete|0": {
@@ -4476,7 +4404,6 @@
         }
       }
     ],
-    "desc": "Une fine entaille qui va du front jusqu'à la joue. Gagnez 1 État Hémorragique. Une\nfois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR\n+1 à certains Tests sociaux.",
     "roll": 2
   },
   "aa|7|tete|0": {
@@ -4500,7 +4427,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Une entaille sur la joue. Vous recevez 1 État Hémorragique. Une fois la blessure guérie, la cicatrice fournit un bonus de +1 DR sur les Tests sociaux appropriés. Vous ne pouvez gagner ce bénéfice qu'une seule fois.",
     "roll": 2
   },
   "ldb|7|brasG|0": {
@@ -4526,7 +4452,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 2
   },
   "aa|7|brasG|0": {
@@ -4546,7 +4471,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 2
   },
   "ldb|7|brasD|0": {
@@ -4572,7 +4496,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 2
   },
   "aa|7|brasD|0": {
@@ -4592,7 +4515,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 2
   },
   "ldb|7|corps|0": {
@@ -4622,7 +4544,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique",
     "roll": 2
   },
   "aa|7|corps|0": {
@@ -4683,7 +4604,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 1 État Sonné. Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds le temps de reprendre votre souffle.",
     "roll": 2
   },
   "ldb|7|jambeG|0": {
@@ -4742,7 +4662,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 2
   },
   "aa|7|jambeG|0": {
@@ -4794,7 +4713,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 2
   },
   "ldb|7|jambeD|0": {
@@ -4853,7 +4771,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 2
   },
   "aa|7|jambeD|0": {
@@ -4905,7 +4822,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 2
   },
   "ldb|8|tete|2": {
@@ -4946,7 +4862,6 @@
         }
       }
     ],
-    "desc": "Une fine entaille qui va du front jusqu'à la joue. Gagnez 1 État Hémorragique. Une\nfois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR\n+1 à certains Tests sociaux.",
     "roll": 1
   },
   "aa|8|tete|8": {
@@ -5110,7 +5025,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup vous fracasse totalement la mâchoire : il vous détruit la langue et fait voler vos dents. Vous recevez 4 États Hémorragique et 3 États Sonné. Vous subissez le Traumatisme Fracture (Majeure) et vous perdez votre langue et 1d10 dents – Amputation (Difficile).",
     "roll": 96
   },
   "ldb|8|brasG|2": {
@@ -5136,7 +5050,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 1
   },
   "aa|8|brasG|8": {
@@ -5187,7 +5100,6 @@
         ]
       }
     ],
-    "desc": "Le bras est considéré comme perdu (voir Amputation en page 180 de WFJDR). Vous subissez 1 État Sonné jusqu'à ce que vous receviez de l'Aide Médicale. Après ce traitement initial, il faut obtenir 6 DR sur un Test étendu de Guérison Accessible (+20) pour que vous récupériez l'usage de ce bras, après quoi les Tests effectués avec ce bras subissent une pénalité de –10 pendant 1d10 jours.",
     "roll": 96
   },
   "ldb|8|brasD|2": {
@@ -5213,7 +5125,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 1
   },
   "aa|8|brasD|8": {
@@ -5264,7 +5175,6 @@
         ]
       }
     ],
-    "desc": "Le bras est considéré comme perdu (voir Amputation en page 180 de WFJDR). Vous subissez 1 État Sonné jusqu'à ce que vous receviez de l'Aide Médicale. Après ce traitement initial, il faut obtenir 6 DR sur un Test étendu de Guérison Accessible (+20) pour que vous récupériez l'usage de ce bras, après quoi les Tests effectués avec ce bras subissent une pénalité de –10 pendant 1d10 jours.",
     "roll": 96
   },
   "ldb|8|corps|2": {
@@ -5294,7 +5204,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique",
     "roll": 1
   },
   "aa|8|corps|8": {
@@ -5354,7 +5263,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 1 État Inconscient jusqu'à ce que vous soyez soigné par Aide Médicale et subissez un Traumatisme Fracture (Majeure).",
     "roll": 96
   },
   "ldb|8|jambeG|2": {
@@ -5413,7 +5321,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 1
   },
   "aa|8|jambeG|8": {
@@ -5508,7 +5415,6 @@
         ]
       }
     ],
-    "desc": "Vous subissez 1 État À Terre. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir 1 État Sonné, qui n'est retiré qu'une fois que vous avez reçu de l'Aide Médicale. Après cette Aide Médicale, il faut obtenir 6 DR sur un Test étendu de Guérison Accessible (+20) pour que vous récupériez l'usage de cette jambe, après quoi votre Mouvement est réduit de moitié et les Tests effectués avec cette jambe subissent une pénalité de -10 pendant 1d10 jours.",
     "roll": 96
   },
   "ldb|8|jambeD|2": {
@@ -5567,7 +5473,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 1
   },
   "aa|8|jambeD|8": {
@@ -5662,7 +5567,6 @@
         ]
       }
     ],
-    "desc": "Vous subissez 1 État À Terre. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir 1 État Sonné, qui n'est retiré qu'une fois que vous avez reçu de l'Aide Médicale. Après cette Aide Médicale, il faut obtenir 6 DR sur un Test étendu de Guérison Accessible (+20) pour que vous récupériez l'usage de cette jambe, après quoi votre Mouvement est réduit de moitié et les Tests effectués avec cette jambe subissent une pénalité de -10 pendant 1d10 jours.",
     "roll": 96
   },
   "ldb|9|tete|0": {
@@ -5692,7 +5596,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous entaille la joue et le sang dégouline partout. Gagnez 1 État Hémorragique",
     "roll": 20
   },
   "aa|9|tete|0": {
@@ -5722,7 +5625,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous ouvre la joue. Vous recevez 1 État Hémorragique.",
     "roll": 20
   },
   "ldb|9|brasG|0": {
@@ -5752,7 +5654,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
     "roll": 20
   },
   "aa|9|brasG|0": {
@@ -5797,7 +5698,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et cette dernière devient inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1). Pendant ce temps, considérez votre main comme perdue (voir Amputation en page 180 de WFJDR).",
     "roll": 20
   },
   "ldb|9|brasD|0": {
@@ -5827,7 +5727,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
     "roll": 20
   },
   "aa|9|brasD|0": {
@@ -5872,7 +5771,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et cette dernière devient inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1). Pendant ce temps, considérez votre main comme perdue (voir Amputation en page 180 de WFJDR).",
     "roll": 20
   },
   "ldb|9|corps|0": {
@@ -5939,7 +5837,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 1 État Sonné. Réussissez un Test de Résistance Facile (+40), ou vomissez et\ngagnez l'État À Terre",
     "roll": 20
   },
   "aa|9|corps|0": {
@@ -5969,7 +5866,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous subissez 1 État Hémorragique.",
     "roll": 20
   },
   "ldb|9|jambeG|0": {
@@ -6003,7 +5899,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous vous tordez la cheville, vous blessant au passage. Tous vos Tests d'Agilité\nsubissent une pénalité de -10 pendant 1d10 Rounds.",
     "roll": 20
   },
   "aa|9|jambeG|0": {
@@ -6056,7 +5951,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de subir l'État À Terre.",
     "roll": 20
   },
   "ldb|9|jambeD|0": {
@@ -6090,7 +5984,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous vous tordez la cheville, vous blessant au passage. Tous vos Tests d'Agilité\nsubissent une pénalité de -10 pendant 1d10 Rounds.",
     "roll": 20
   },
   "aa|9|jambeD|0": {
@@ -6143,7 +6036,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de subir l'État À Terre.",
     "roll": 20
   },
   "ldb|10|tete|2": {
@@ -6173,7 +6065,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le sang obscurcit votre vision, et vous percevez des points blancs et des flashs de\nlumière. Vous obtenez 1 État Sonné.",
     "roll": 31
   },
   "aa|10|tete|8": {
@@ -6189,7 +6080,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 131
   },
   "ldb|10|brasG|2": {
@@ -6230,7 +6120,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez l'État Hémorragique et un traumatisme\nDéchirure musculaire (Mineur).",
     "roll": 31
   },
   "aa|10|brasG|8": {
@@ -6419,7 +6308,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup rend votre bras inutilisable de manière permanente – Amputation (Très Difficile). Vous recevez 3 États Hémorragique et 1 État Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient.",
     "roll": 131
   },
   "ldb|10|brasD|2": {
@@ -6460,7 +6348,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez l'État Hémorragique et un traumatisme\nDéchirure musculaire (Mineur).",
     "roll": 31
   },
   "aa|10|brasD|8": {
@@ -6649,7 +6536,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup rend votre bras inutilisable de manière permanente – Amputation (Très Difficile). Vous recevez 3 États Hémorragique et 1 État Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient.",
     "roll": 131
   },
   "ldb|10|corps|2": {
@@ -6727,7 +6613,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez l'État Sonné. Réussissez un Test de Résistance Accessible (+20) ou gagnez\nl'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds, le temps\nque vous récupériez votre souffle.",
     "roll": 31
   },
   "aa|10|corps|8": {
@@ -6743,7 +6628,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 131
   },
   "ldb|10|jambeG|2": {
@@ -6810,7 +6694,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Gagnez 1 État Hémorragique et réussissez un\nTest de Résistance Accessible (+20) sous peine de trébucher et de gagner l'État À Terre.",
     "roll": 31
   },
   "aa|10|jambeG|8": {
@@ -6826,7 +6709,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 131
   },
   "ldb|10|jambeD|2": {
@@ -6893,7 +6775,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Gagnez 1 État Hémorragique et réussissez un\nTest de Résistance Accessible (+20) sous peine de trébucher et de gagner l'État À Terre.",
     "roll": 31
   },
   "aa|10|jambeD|8": {
@@ -6909,7 +6790,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 131
   },
   "ldb|11|tete|0": {
@@ -6950,7 +6830,6 @@
         "recoveryTotal": 36
       }
     ],
-    "desc": "Le coup reçu vous fracture la mâchoire avec un bruit dégoûtant. Les vagues de douleur\ndéferlent instantanément. Gagnez 2 États Sonné. Subissez le traumatisme Fracture\n(Mineure).",
     "roll": 52
   },
   "aa|11|tete|0": {
@@ -7017,7 +6896,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup très violent sur le nez. Vous recevez 2 États Hémorragique et vous devez réussir un Test de Résistance Intermédiaire (+0) sous peine de recevoir aussi 1 État Sonné.",
     "roll": 52
   },
   "ldb|11|brasG|0": {
@@ -7091,7 +6969,6 @@
         "recoveryTotal": 36
       }
     ],
-    "desc": "Un craquement significatif se fait entendre au moment ou le coup s'abat sur votre bras. Lâchez tout objet tenu par la main correspondante et subissez un Traumatisme Fracture (Mineure). Réussissez un Test de Résistance Complexe (-10) ou gagnez 1 État Sonné.",
     "roll": 52
   },
   "aa|11|brasG|0": {
@@ -7127,7 +7004,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main. Le bras est inutilisable pendant 1d10 Rounds (voir Amputation en page 180 de WFJDR).",
     "roll": 52
   },
   "ldb|11|brasD|0": {
@@ -7201,7 +7077,6 @@
         "recoveryTotal": 36
       }
     ],
-    "desc": "Un craquement significatif se fait entendre au moment ou le coup s'abat sur votre bras. Lâchez tout objet tenu par la main correspondante et subissez un Traumatisme Fracture (Mineure). Réussissez un Test de Résistance Complexe (-10) ou gagnez 1 État Sonné.",
     "roll": 52
   },
   "aa|11|brasD|0": {
@@ -7237,7 +7112,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main. Le bras est inutilisable pendant 1d10 Rounds (voir Amputation en page 180 de WFJDR).",
     "roll": 52
   },
   "ldb|11|corps|0": {
@@ -7295,7 +7169,6 @@
         "recoveryTotal": 36
       }
     ],
-    "desc": "Le coup fracture une ou plusieurs côtes. Gagnez 1 État Sonné. Subissez un\nTraumatisme Fracture (Mineure).",
     "roll": 52
   },
   "aa|11|corps|0": {
@@ -7353,7 +7226,6 @@
         "recoveryTotal": 36
       }
     ],
-    "desc": "Le coup fracture une ou plusieurs côtes. Vous recevez 1 État Sonné et vous subissez un Traumatisme Fracture (Mineure).",
     "roll": 52
   },
   "ldb|11|jambeG|0": {
@@ -7420,7 +7292,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 2 États Hémorragique à cause de la profonde blessure au niveau de votre\ntibia. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre",
     "roll": 52
   },
   "aa|11|jambeG|0": {
@@ -7454,7 +7325,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop. Vous subissez une pénalité de -20 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
     "roll": 52
   },
   "ldb|11|jambeD|0": {
@@ -7521,7 +7391,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 2 États Hémorragique à cause de la profonde blessure au niveau de votre\ntibia. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre",
     "roll": 52
   },
   "aa|11|jambeD|0": {
@@ -7555,7 +7424,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop. Vous subissez une pénalité de -20 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
     "roll": 52
   },
   "ldb|12|tete|2": {
@@ -7596,7 +7464,6 @@
         }
       }
     ],
-    "desc": "Une fine entaille qui va du front jusqu'à la joue. Gagnez 1 État Hémorragique. Une\nfois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR\n+1 à certains Tests sociaux.",
     "roll": 9
   },
   "aa|12|tete|8": {
@@ -7612,7 +7479,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 109
   },
   "ldb|12|brasG|2": {
@@ -7638,7 +7504,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 9
   },
   "aa|12|brasG|8": {
@@ -7689,7 +7554,6 @@
         ]
       }
     ],
-    "desc": "Le bras est considéré comme perdu (voir Amputation en page 180 de WFJDR). Vous subissez 1 État Sonné jusqu'à ce que vous receviez de l'Aide Médicale. Après ce traitement initial, il faut obtenir 6 DR sur un Test étendu de Guérison Accessible (+20) pour que vous récupériez l'usage de ce bras, après quoi les Tests effectués avec ce bras subissent une pénalité de –10 pendant 1d10 jours.",
     "roll": 109
   },
   "ldb|12|brasD|2": {
@@ -7715,7 +7579,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 9
   },
   "aa|12|brasD|8": {
@@ -7766,7 +7629,6 @@
         ]
       }
     ],
-    "desc": "Le bras est considéré comme perdu (voir Amputation en page 180 de WFJDR). Vous subissez 1 État Sonné jusqu'à ce que vous receviez de l'Aide Médicale. Après ce traitement initial, il faut obtenir 6 DR sur un Test étendu de Guérison Accessible (+20) pour que vous récupériez l'usage de ce bras, après quoi les Tests effectués avec ce bras subissent une pénalité de –10 pendant 1d10 jours.",
     "roll": 109
   },
   "ldb|12|corps|2": {
@@ -7796,7 +7658,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique",
     "roll": 9
   },
   "aa|12|corps|8": {
@@ -7856,7 +7717,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 1 État Inconscient jusqu'à ce que vous soyez soigné par Aide Médicale et subissez un Traumatisme Fracture (Majeure).",
     "roll": 109
   },
   "ldb|12|jambeG|2": {
@@ -7915,7 +7775,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 9
   },
   "aa|12|jambeG|8": {
@@ -8098,7 +7957,6 @@
         "amputateSequel": "membre-inferieur-ampute"
       }
     ],
-    "desc": "Effectuez un Test de Résistance Accessible (+20) ; sur un Échec, vous gagnez l'État À Terre et perdez un orteil, plus un orteil par DR en dessous de 0 – Amputation (Accessible). Gagnez 2 États Hémorragique. Si vous n'êtes pas soigné par Chirurgie au cours des 1d10 jours suivants, vous perdez votre pied.",
     "roll": 109
   },
   "ldb|12|jambeD|2": {
@@ -8157,7 +8015,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 9
   },
   "aa|12|jambeD|8": {
@@ -8340,7 +8197,6 @@
         "amputateSequel": "membre-inferieur-ampute"
       }
     ],
-    "desc": "Effectuez un Test de Résistance Accessible (+20) ; sur un Échec, vous gagnez l'État À Terre et perdez un orteil, plus un orteil par DR en dessous de 0 – Amputation (Accessible). Gagnez 2 États Hémorragique. Si vous n'êtes pas soigné par Chirurgie au cours des 1d10 jours suivants, vous perdez votre pied.",
     "roll": 109
   },
   "ldb|13|tete|0": {
@@ -8378,7 +8234,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup lézarde votre orbite. Gagnez 1'État Hémorragique. Gagnez également 1'État\nAveuglé qui ne pourra être soigné que lorsqu'on vous appliquera Aide Médicale.",
     "roll": 57
   },
   "aa|13|tete|0": {
@@ -8458,7 +8313,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup vous brise la mâchoire. Vous recevez 3 États Sonné. Vous devez faire un Test de Résistance Intermédiaire (+0) ou subir un État Inconscient. Vous subissez le Traumatisme Fracture (Majeure).",
     "roll": 57
   },
   "ldb|13|brasG|0": {
@@ -8495,7 +8349,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous lâchez immédiatement ce que vous teniez dans la main correspondante. Subissez un Traumatisme Déchirure musculaire (Majeur).",
     "roll": 57
   },
   "aa|13|brasG|0": {
@@ -8532,7 +8385,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 2 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie afin de recoudre la blessure, toute Blessure que vous subissez à votre bras blessé vous inflige un État Hémorragique supplémentaire.",
     "roll": 57
   },
   "ldb|13|brasD|0": {
@@ -8569,7 +8421,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous lâchez immédiatement ce que vous teniez dans la main correspondante. Subissez un Traumatisme Déchirure musculaire (Majeur).",
     "roll": 57
   },
   "aa|13|brasD|0": {
@@ -8606,7 +8457,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 2 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie afin de recoudre la blessure, toute Blessure que vous subissez à votre bras blessé vous inflige un État Hémorragique supplémentaire.",
     "roll": 57
   },
   "ldb|13|corps|0": {
@@ -8643,7 +8493,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie,\npour chaque Blessure supplémentaire que vous recevrez à cette Localisation, vous\ngagnerez 1 État Hémorragique, car la blessure se sera réouverte.",
     "roll": 57
   },
   "aa|13|corps|0": {
@@ -8680,7 +8529,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 3 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie, toute Blessure que vous perdez au torse vous inflige un État Hémorragique supplémentaire car la plaie se rouvre.",
     "roll": 57
   },
   "ldb|13|jambeG|0": {
@@ -8728,7 +8576,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous vous tordez méchamment le genou en tentant d'éviter votre adversaire. Subissez\nun Traumatisme Déchirure musculaire (Majeur)",
     "roll": 57
   },
   "aa|13|jambeG|0": {
@@ -8894,7 +8741,6 @@
         }
       }
     ],
-    "desc": "Vous recevez 1 État Hémorragique. Une fois la rencontre terminée, effectuez un Test de Résistance Intermédiaire (+0). Sur un Échec, vous perdez un orteil – Amputation (Accessible).",
     "roll": 57
   },
   "ldb|13|jambeD|0": {
@@ -8942,7 +8788,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous vous tordez méchamment le genou en tentant d'éviter votre adversaire. Subissez\nun Traumatisme Déchirure musculaire (Majeur)",
     "roll": 57
   },
   "aa|13|jambeD|0": {
@@ -9108,7 +8953,6 @@
         }
       }
     ],
-    "desc": "Vous recevez 1 État Hémorragique. Une fois la rencontre terminée, effectuez un Test de Résistance Intermédiaire (+0). Sur un Échec, vous perdez un orteil – Amputation (Accessible).",
     "roll": 57
   },
   "ldb|14|tete|2": {
@@ -9138,7 +8982,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous touche à l'orbite de l'œil. Gagnez 1 État Aveuglé.",
     "roll": 25
   },
   "aa|14|tete|8": {
@@ -9154,7 +8997,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 125
   },
   "ldb|14|brasG|2": {
@@ -9188,7 +9030,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Vous vous tordez le bras, vous occasionnant un traumatisme Déchirure musculaire\n(Mineur).",
     "roll": 25
   },
   "aa|14|brasG|8": {
@@ -9239,7 +9080,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Le coup sépare le biceps de l'os. Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Déchirure musculaire (Majeure), 2 États Hémorragique et 1 État Sonné.",
     "roll": 125
   },
   "ldb|14|brasD|2": {
@@ -9273,7 +9113,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Vous vous tordez le bras, vous occasionnant un traumatisme Déchirure musculaire\n(Mineur).",
     "roll": 25
   },
   "aa|14|brasD|8": {
@@ -9324,7 +9163,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Le coup sépare le biceps de l'os. Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Déchirure musculaire (Majeure), 2 États Hémorragique et 1 État Sonné.",
     "roll": 125
   },
   "ldb|14|corps|2": {
@@ -9384,7 +9222,6 @@
       }
     },
     "traumas": [],
-    "desc": "Réussissez un Test de Résistance Difficile (-20) ou gagnez 3 États Sonné.",
     "roll": 25
   },
   "aa|14|corps|8": {
@@ -9400,7 +9237,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 125
   },
   "ldb|14|jambeG|2": {
@@ -9430,7 +9266,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique.",
     "roll": 25
   },
   "aa|14|jambeG|8": {
@@ -9582,7 +9417,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Votre jambe cède sous le poids de votre corps. Vous gagnez 2 États Hémorragique, 2 États Sonné et 1 État À Terre et vous perdez l'usage de votre jambe – Amputation (Très Difficile).",
     "roll": 125
   },
   "ldb|14|jambeD|2": {
@@ -9612,7 +9446,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique.",
     "roll": 25
   },
   "aa|14|jambeD|8": {
@@ -9764,7 +9597,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Votre jambe cède sous le poids de votre corps. Vous gagnez 2 États Hémorragique, 2 États Sonné et 1 État À Terre et vous perdez l'usage de votre jambe – Amputation (Très Difficile).",
     "roll": 125
   },
   "ldb|15|tete|0": {
@@ -9794,7 +9626,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous touche à l'orbite de l'œil. Gagnez 1 État Aveuglé.",
     "roll": 24
   },
   "aa|15|tete|0": {
@@ -9824,7 +9655,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Un coup s'abat sur votre œil. Vous recevez 2 États Aveuglé.",
     "roll": 24
   },
   "ldb|15|brasG|0": {
@@ -9858,7 +9688,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Vous vous tordez le bras, vous occasionnant un traumatisme Déchirure musculaire\n(Mineur).",
     "roll": 24
   },
   "aa|15|brasG|0": {
@@ -9888,7 +9717,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous prenez une coupure sur le haut du bras. Vous recevez 1 État Hémorragique.",
     "roll": 24
   },
   "ldb|15|brasD|0": {
@@ -9922,7 +9750,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Vous vous tordez le bras, vous occasionnant un traumatisme Déchirure musculaire\n(Mineur).",
     "roll": 24
   },
   "aa|15|brasD|0": {
@@ -9952,7 +9779,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous prenez une coupure sur le haut du bras. Vous recevez 1 État Hémorragique.",
     "roll": 24
   },
   "ldb|15|corps|0": {
@@ -10012,7 +9838,6 @@
       }
     },
     "traumas": [],
-    "desc": "Réussissez un Test de Résistance Difficile (-20) ou gagnez 3 États Sonné.",
     "roll": 24
   },
   "aa|15|corps|0": {
@@ -10079,7 +9904,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 1 État Sonné et vous devez réussir un Test de Résistance Facile (+40) sous peine de vomir et de subir l'État À Terre.",
     "roll": 24
   },
   "ldb|15|jambeG|0": {
@@ -10109,7 +9933,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique.",
     "roll": 24
   },
   "aa|15|jambeG|0": {
@@ -10143,7 +9966,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous subissez une pénalité de -10 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
     "roll": 24
   },
   "ldb|15|jambeD|0": {
@@ -10173,7 +9995,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique.",
     "roll": 24
   },
   "aa|15|jambeD|0": {
@@ -10207,7 +10028,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous subissez une pénalité de -10 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
     "roll": 24
   },
   "ldb|16|tete|2": {
@@ -10244,7 +10064,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous recevez un coup très violent sur le côté de la tête qui vous entaille profondément\nl'oreille. Gagnez 2 États Assourdi et 1 État Hémorragique",
     "roll": 44
   },
   "aa|16|tete|8": {
@@ -10260,7 +10079,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 144
   },
   "ldb|16|brasG|2": {
@@ -10296,7 +10114,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 44
   },
   "aa|16|brasG|8": {
@@ -10312,7 +10129,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 144
   },
   "ldb|16|brasD|2": {
@@ -10348,7 +10164,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 44
   },
   "aa|16|brasD|8": {
@@ -10364,7 +10179,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 144
   },
   "ldb|16|corps|2": {
@@ -10400,7 +10214,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Choisissez un bras au hasard. Lâchez ce que la main correspondante tenait ; le bras\nest inutilisable pendant 1d10 Rounds (voir Membres Amputés).",
     "roll": 44
   },
   "aa|16|corps|8": {
@@ -10416,7 +10229,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 144
   },
   "ldb|16|jambeG|2": {
@@ -10450,7 +10262,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 44
   },
   "aa|16|jambeG|8": {
@@ -10466,7 +10277,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 144
   },
   "ldb|16|jambeD|2": {
@@ -10500,7 +10310,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 44
   },
   "aa|16|jambeD|8": {
@@ -10516,7 +10325,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 144
   },
   "ldb|17|tete|0": {
@@ -10595,7 +10403,6 @@
         }
       }
     ],
-    "desc": "Un coup violent porté au centre de votre visage déverse des flots de sang. Gagnez 2\nÉtats Hémorragique. Réussissez un Test de Résistance Intermédiaire (+0), ou gagnez 1'État\nSonné. Une fois cette blessure guérie, gagnez DR +1/-1 aux Tests sociaux, en fonction\ndu contexte, jusqu'à ce que Chirurgie soit utilisée sur le nez pour le réparer.",
     "roll": 68
   },
   "aa|17|tete|0": {
@@ -10739,7 +10546,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup vous déchausse plusieurs dents. Vous recevez 2 États Hémorragique. Vous perdez 1d10 dents – Amputation (Facile).",
     "roll": 68
   },
   "ldb|17|brasG|0": {
@@ -10776,7 +10582,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie, à\nchaque fois que vous subissez des Dégâts à cette Localisation, vous gagnez 2 États\nHémorragique",
     "roll": 68
   },
   "aa|17|brasG|0": {
@@ -10850,7 +10655,6 @@
         "recoveryTotal": 32
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 68
   },
   "ldb|17|brasD|0": {
@@ -10887,7 +10691,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie, à\nchaque fois que vous subissez des Dégâts à cette Localisation, vous gagnez 2 États\nHémorragique",
     "roll": 68
   },
   "aa|17|brasD|0": {
@@ -10961,7 +10764,6 @@
         "recoveryTotal": 32
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 68
   },
   "ldb|17|corps|0": {
@@ -10998,7 +10800,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'aurez pas été soigné par Chirurgie,\nchaque nouvelle Blessure à cette Localisation vous fera gagner 2 États Hémorragique.",
     "roll": 68
   },
   "aa|17|corps|0": {
@@ -11035,7 +10836,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 4 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie, chaque nouvelle Blessure à cette Localisation vous fait subir 2 États Hémorragique supplémentaires.",
     "roll": 68
   },
   "ldb|17|jambeG|0": {
@@ -11109,7 +10909,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique alors que l'arme entaille profondément votre cuisse.\nRéussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre. Tant que\nvous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que\nvous subirez des Dégâts à cette Jambe, gagnez 1 État Hémorragique",
     "roll": 68
   },
   "aa|17|jambeG|0": {
@@ -11157,7 +10956,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous subissez un Traumatisme Déchirure musculaire (Majeure).",
     "roll": 68
   },
   "ldb|17|jambeD|0": {
@@ -11231,7 +11029,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique alors que l'arme entaille profondément votre cuisse.\nRéussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre. Tant que\nvous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que\nvous subirez des Dégâts à cette Jambe, gagnez 1 État Hémorragique",
     "roll": 68
   },
   "aa|17|jambeD|0": {
@@ -11279,7 +11076,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous subissez un Traumatisme Déchirure musculaire (Majeure).",
     "roll": 68
   },
   "ldb|18|tete|2": {
@@ -11309,7 +11105,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous entaille la joue et le sang dégouline partout. Gagnez 1 État Hémorragique",
     "roll": 20
   },
   "aa|18|tete|8": {
@@ -11325,7 +11120,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 120
   },
   "ldb|18|brasG|2": {
@@ -11355,7 +11149,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
     "roll": 20
   },
   "aa|18|brasG|8": {
@@ -11512,7 +11305,6 @@
         "awaitingMedicalAid": true
       }
     ],
-    "desc": "Votre main s'ouvre. Perdez 1 doigt – Amputation (Complexe). Gagnez 2 États Hémorragique et 1 État Sonné. Pour chaque Round au cours duquel vous ne recevez pas d'Aide Médicale, vous perdez un autre doigt. Si vous perdez tous vos doigts, vous perdez votre main – Amputation (Complexe).",
     "roll": 120
   },
   "ldb|18|brasD|2": {
@@ -11542,7 +11334,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
     "roll": 20
   },
   "aa|18|brasD|8": {
@@ -11699,7 +11490,6 @@
         "awaitingMedicalAid": true
       }
     ],
-    "desc": "Votre main s'ouvre. Perdez 1 doigt – Amputation (Complexe). Gagnez 2 États Hémorragique et 1 État Sonné. Pour chaque Round au cours duquel vous ne recevez pas d'Aide Médicale, vous perdez un autre doigt. Si vous perdez tous vos doigts, vous perdez votre main – Amputation (Complexe).",
     "roll": 120
   },
   "ldb|18|corps|2": {
@@ -11766,7 +11556,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 1 État Sonné. Réussissez un Test de Résistance Facile (+40), ou vomissez et\ngagnez l'État À Terre",
     "roll": 20
   },
   "aa|18|corps|8": {
@@ -11782,7 +11571,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 120
   },
   "ldb|18|jambeG|2": {
@@ -11816,7 +11604,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous vous tordez la cheville, vous blessant au passage. Tous vos Tests d'Agilité\nsubissent une pénalité de -10 pendant 1d10 Rounds.",
     "roll": 20
   },
   "aa|18|jambeG|8": {
@@ -11968,7 +11755,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Votre pied est sectionné – Amputation (Difficile). Vous gagnez les États suivants : 3 États Hémorragique, 2 États Sonné et 1 État À Terre.",
     "roll": 120
   },
   "ldb|18|jambeD|2": {
@@ -12002,7 +11788,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous vous tordez la cheville, vous blessant au passage. Tous vos Tests d'Agilité\nsubissent une pénalité de -10 pendant 1d10 Rounds.",
     "roll": 20
   },
   "aa|18|jambeD|8": {
@@ -12154,7 +11939,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Votre pied est sectionné – Amputation (Difficile). Vous gagnez les États suivants : 3 États Hémorragique, 2 États Sonné et 1 État À Terre.",
     "roll": 120
   },
   "ldb|19|tete|0": {
@@ -12195,7 +11979,6 @@
         }
       }
     ],
-    "desc": "Une fine entaille qui va du front jusqu'à la joue. Gagnez 1 État Hémorragique. Une\nfois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR\n+1 à certains Tests sociaux.",
     "roll": 6
   },
   "aa|19|tete|0": {
@@ -12225,7 +12008,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous fait voir trente-six chandelles. Vous recevez 1 État Sonné.",
     "roll": 6
   },
   "ldb|19|brasG|0": {
@@ -12251,7 +12033,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 6
   },
   "aa|19|brasG|0": {
@@ -12271,7 +12052,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 6
   },
   "ldb|19|brasD|0": {
@@ -12297,7 +12077,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 6
   },
   "aa|19|brasD|0": {
@@ -12317,7 +12096,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 6
   },
   "ldb|19|corps|0": {
@@ -12347,7 +12125,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique",
     "roll": 6
   },
   "aa|19|corps|0": {
@@ -12408,7 +12185,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 1 État Sonné. Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds le temps de reprendre votre souffle.",
     "roll": 6
   },
   "ldb|19|jambeG|0": {
@@ -12467,7 +12243,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 6
   },
   "aa|19|jambeG|0": {
@@ -12519,7 +12294,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 6
   },
   "ldb|19|jambeD|0": {
@@ -12578,7 +12352,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 6
   },
   "aa|19|jambeD|0": {
@@ -12630,7 +12403,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 6
   },
   "ldb|20|tete|2": {
@@ -12668,7 +12440,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup lézarde votre orbite. Gagnez 1'État Hémorragique. Gagnez également 1'État\nAveuglé qui ne pourra être soigné que lorsqu'on vous appliquera Aide Médicale.",
     "roll": 56
   },
   "aa|20|tete|8": {
@@ -12684,7 +12455,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 156
   },
   "ldb|20|brasG|2": {
@@ -12721,7 +12491,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous lâchez immédiatement ce que vous teniez dans la main correspondante. Subissez un Traumatisme Déchirure musculaire (Majeur).",
     "roll": 56
   },
   "aa|20|brasG|8": {
@@ -12737,7 +12506,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 156
   },
   "ldb|20|brasD|2": {
@@ -12774,7 +12542,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous lâchez immédiatement ce que vous teniez dans la main correspondante. Subissez un Traumatisme Déchirure musculaire (Majeur).",
     "roll": 56
   },
   "aa|20|brasD|8": {
@@ -12790,7 +12557,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 156
   },
   "ldb|20|corps|2": {
@@ -12827,7 +12593,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie,\npour chaque Blessure supplémentaire que vous recevrez à cette Localisation, vous\ngagnerez 1 État Hémorragique, car la blessure se sera réouverte.",
     "roll": 56
   },
   "aa|20|corps|8": {
@@ -12843,7 +12608,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 156
   },
   "ldb|20|jambeG|2": {
@@ -12891,7 +12655,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous vous tordez méchamment le genou en tentant d'éviter votre adversaire. Subissez\nun Traumatisme Déchirure musculaire (Majeur)",
     "roll": 56
   },
   "aa|20|jambeG|8": {
@@ -12907,7 +12670,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 156
   },
   "ldb|20|jambeD|2": {
@@ -12955,7 +12717,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous vous tordez méchamment le genou en tentant d'éviter votre adversaire. Subissez\nun Traumatisme Déchirure musculaire (Majeur)",
     "roll": 56
   },
   "aa|20|jambeD|8": {
@@ -12971,7 +12732,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 156
   },
   "ldb|21|tete|0": {
@@ -13008,7 +12768,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous recevez un coup très violent sur le côté de la tête qui vous entaille profondément\nl'oreille. Gagnez 2 États Assourdi et 1 État Hémorragique",
     "roll": 44
   },
   "aa|21|tete|0": {
@@ -13046,7 +12805,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Un coup touche votre orbite. Vous recevez 1 État Hémorragique. Vous recevez également 1 État Aveuglé qui ne pourra être soigné que lorsque vous recevrez de l'Aide Médicale.",
     "roll": 44
   },
   "ldb|21|brasG|0": {
@@ -13082,7 +12840,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 44
   },
   "aa|21|brasG|0": {
@@ -13123,7 +12880,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez 1 État Hémorragique et un Traumatisme Déchirure musculaire (Mineure).",
     "roll": 44
   },
   "ldb|21|brasD|0": {
@@ -13159,7 +12915,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 44
   },
   "aa|21|brasD|0": {
@@ -13200,7 +12955,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez 1 État Hémorragique et un Traumatisme Déchirure musculaire (Mineure).",
     "roll": 44
   },
   "ldb|21|corps|0": {
@@ -13236,7 +12990,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Choisissez un bras au hasard. Lâchez ce que la main correspondante tenait ; le bras\nest inutilisable pendant 1d10 Rounds (voir Membres Amputés).",
     "roll": 44
   },
   "aa|21|corps|0": {
@@ -13272,7 +13025,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Choisissez au hasard l'un de vos deux bras. Vous lâchez ce que vous teniez dans cette main et le bras est inutilisable pendant 1d10 Rounds (voir Amputation en page 180 de WFJDR).",
     "roll": 44
   },
   "ldb|21|jambeG|0": {
@@ -13306,7 +13058,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 44
   },
   "aa|21|jambeG|0": {
@@ -13373,7 +13124,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Vous recevez 1 État Hémorragique et vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre.",
     "roll": 44
   },
   "ldb|21|jambeD|0": {
@@ -13407,7 +13157,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 44
   },
   "aa|21|jambeD|0": {
@@ -13474,7 +13223,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Vous recevez 1 État Hémorragique et vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre.",
     "roll": 44
   },
   "ldb|22|tete|2": {
@@ -13511,7 +13259,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous recevez un coup très violent sur le côté de la tête qui vous entaille profondément\nl'oreille. Gagnez 2 États Assourdi et 1 État Hémorragique",
     "roll": 43
   },
   "aa|22|tete|8": {
@@ -13527,7 +13274,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 143
   },
   "ldb|22|brasG|2": {
@@ -13563,7 +13309,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 43
   },
   "aa|22|brasG|8": {
@@ -13579,7 +13324,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 143
   },
   "ldb|22|brasD|2": {
@@ -13615,7 +13359,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 43
   },
   "aa|22|brasD|8": {
@@ -13631,7 +13374,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 143
   },
   "ldb|22|corps|2": {
@@ -13667,7 +13409,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Choisissez un bras au hasard. Lâchez ce que la main correspondante tenait ; le bras\nest inutilisable pendant 1d10 Rounds (voir Membres Amputés).",
     "roll": 43
   },
   "aa|22|corps|8": {
@@ -13683,7 +13424,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 143
   },
   "ldb|22|jambeG|2": {
@@ -13717,7 +13457,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 43
   },
   "aa|22|jambeG|8": {
@@ -13733,7 +13472,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 143
   },
   "ldb|22|jambeD|2": {
@@ -13767,7 +13505,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 43
   },
   "aa|22|jambeD|8": {
@@ -13783,7 +13520,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 143
   },
   "ldb|23|tete|0": {
@@ -13824,7 +13560,6 @@
         }
       }
     ],
-    "desc": "Une fine entaille qui va du front jusqu'à la joue. Gagnez 1 État Hémorragique. Une\nfois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR\n+1 à certains Tests sociaux.",
     "roll": 10
   },
   "aa|23|tete|0": {
@@ -13854,7 +13589,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre oreille siffle. Vous recevez 1 État Assourdi.",
     "roll": 10
   },
   "ldb|23|brasG|0": {
@@ -13880,7 +13614,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 10
   },
   "aa|23|brasG|0": {
@@ -13900,7 +13633,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 10
   },
   "ldb|23|brasD|0": {
@@ -13926,7 +13658,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 10
   },
   "aa|23|brasD|0": {
@@ -13946,7 +13677,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 10
   },
   "ldb|23|corps|0": {
@@ -13976,7 +13706,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique",
     "roll": 10
   },
   "aa|23|corps|0": {
@@ -14037,7 +13766,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 1 État Sonné. Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds le temps de reprendre votre souffle.",
     "roll": 10
   },
   "ldb|23|jambeG|0": {
@@ -14096,7 +13824,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 10
   },
   "aa|23|jambeG|0": {
@@ -14148,7 +13875,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 10
   },
   "ldb|23|jambeD|0": {
@@ -14207,7 +13933,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 10
   },
   "aa|23|jambeD|0": {
@@ -14259,7 +13984,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 10
   },
   "ldb|24|tete|2": {
@@ -14289,7 +14013,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous entaille la joue et le sang dégouline partout. Gagnez 1 État Hémorragique",
     "roll": 14
   },
   "aa|24|tete|8": {
@@ -14305,7 +14028,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 114
   },
   "ldb|24|brasG|2": {
@@ -14335,7 +14057,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
     "roll": 14
   },
   "aa|24|brasG|8": {
@@ -14473,7 +14194,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Vous perdez un doigt – Amputation (Accessible). Vous subissez 1 État Hémorragique.",
     "roll": 114
   },
   "ldb|24|brasD|2": {
@@ -14503,7 +14223,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
     "roll": 14
   },
   "aa|24|brasD|8": {
@@ -14641,7 +14360,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Vous perdez un doigt – Amputation (Accessible). Vous subissez 1 État Hémorragique.",
     "roll": 114
   },
   "ldb|24|corps|2": {
@@ -14708,7 +14426,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 1 État Sonné. Réussissez un Test de Résistance Facile (+40), ou vomissez et\ngagnez l'État À Terre",
     "roll": 14
   },
   "aa|24|corps|8": {
@@ -14739,7 +14456,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique qui ne peut être retiré que par Chirurgie. Vous contractez une Infection du sang (voir Maladies et Infections en page 186 de WFJDR).",
     "roll": 114
   },
   "ldb|24|jambeG|2": {
@@ -14773,7 +14489,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous vous tordez la cheville, vous blessant au passage. Tous vos Tests d'Agilité\nsubissent une pénalité de -10 pendant 1d10 Rounds.",
     "roll": 14
   },
   "aa|24|jambeG|8": {
@@ -14956,7 +14671,6 @@
         "amputateSequel": "membre-inferieur-ampute"
       }
     ],
-    "desc": "Effectuez un Test de Résistance Accessible (+20) ; sur un Échec, vous gagnez l'État À Terre et perdez un orteil, plus un orteil par DR en dessous de 0 – Amputation (Accessible). Gagnez 2 États Hémorragique. Si vous n'êtes pas soigné par Chirurgie au cours des 1d10 jours suivants, vous perdez votre pied.",
     "roll": 114
   },
   "ldb|24|jambeD|2": {
@@ -14990,7 +14704,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous vous tordez la cheville, vous blessant au passage. Tous vos Tests d'Agilité\nsubissent une pénalité de -10 pendant 1d10 Rounds.",
     "roll": 14
   },
   "aa|24|jambeD|8": {
@@ -15173,7 +14886,6 @@
         "amputateSequel": "membre-inferieur-ampute"
       }
     ],
-    "desc": "Effectuez un Test de Résistance Accessible (+20) ; sur un Échec, vous gagnez l'État À Terre et perdez un orteil, plus un orteil par DR en dessous de 0 – Amputation (Accessible). Gagnez 2 États Hémorragique. Si vous n'êtes pas soigné par Chirurgie au cours des 1d10 jours suivants, vous perdez votre pied.",
     "roll": 114
   },
   "ldb|25|tete|0": {
@@ -15211,7 +14923,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup lézarde votre orbite. Gagnez 1'État Hémorragique. Gagnez également 1'État\nAveuglé qui ne pourra être soigné que lorsqu'on vous appliquera Aide Médicale.",
     "roll": 60
   },
   "aa|25|tete|0": {
@@ -15291,7 +15002,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup vous brise la mâchoire. Vous recevez 3 États Sonné. Vous devez faire un Test de Résistance Intermédiaire (+0) ou subir un État Inconscient. Vous subissez le Traumatisme Fracture (Majeure).",
     "roll": 60
   },
   "ldb|25|brasG|0": {
@@ -15328,7 +15038,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous lâchez immédiatement ce que vous teniez dans la main correspondante. Subissez un Traumatisme Déchirure musculaire (Majeur).",
     "roll": 60
   },
   "aa|25|brasG|0": {
@@ -15365,7 +15074,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 2 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie afin de recoudre la blessure, toute Blessure que vous subissez à votre bras blessé vous inflige un État Hémorragique supplémentaire.",
     "roll": 60
   },
   "ldb|25|brasD|0": {
@@ -15402,7 +15110,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous lâchez immédiatement ce que vous teniez dans la main correspondante. Subissez un Traumatisme Déchirure musculaire (Majeur).",
     "roll": 60
   },
   "aa|25|brasD|0": {
@@ -15439,7 +15146,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 2 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie afin de recoudre la blessure, toute Blessure que vous subissez à votre bras blessé vous inflige un État Hémorragique supplémentaire.",
     "roll": 60
   },
   "ldb|25|corps|0": {
@@ -15476,7 +15182,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie,\npour chaque Blessure supplémentaire que vous recevrez à cette Localisation, vous\ngagnerez 1 État Hémorragique, car la blessure se sera réouverte.",
     "roll": 60
   },
   "aa|25|corps|0": {
@@ -15513,7 +15218,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 3 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie, toute Blessure que vous perdez au torse vous inflige un État Hémorragique supplémentaire car la plaie se rouvre.",
     "roll": 60
   },
   "ldb|25|jambeG|0": {
@@ -15561,7 +15265,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous vous tordez méchamment le genou en tentant d'éviter votre adversaire. Subissez\nun Traumatisme Déchirure musculaire (Majeur)",
     "roll": 60
   },
   "aa|25|jambeG|0": {
@@ -15727,7 +15430,6 @@
         }
       }
     ],
-    "desc": "Vous recevez 1 État Hémorragique. Une fois la rencontre terminée, effectuez un Test de Résistance Intermédiaire (+0). Sur un Échec, vous perdez un orteil – Amputation (Accessible).",
     "roll": 60
   },
   "ldb|25|jambeD|0": {
@@ -15775,7 +15477,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous vous tordez méchamment le genou en tentant d'éviter votre adversaire. Subissez\nun Traumatisme Déchirure musculaire (Majeur)",
     "roll": 60
   },
   "aa|25|jambeD|0": {
@@ -15941,7 +15642,6 @@
         }
       }
     ],
-    "desc": "Vous recevez 1 État Hémorragique. Une fois la rencontre terminée, effectuez un Test de Résistance Intermédiaire (+0). Sur un Échec, vous perdez un orteil – Amputation (Accessible).",
     "roll": 60
   },
   "ldb|26|tete|2": {
@@ -15971,7 +15671,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le sang obscurcit votre vision, et vous percevez des points blancs et des flashs de\nlumière. Vous obtenez 1 État Sonné.",
     "roll": 32
   },
   "aa|26|tete|8": {
@@ -15987,7 +15686,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 132
   },
   "ldb|26|brasG|2": {
@@ -16028,7 +15726,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez l'État Hémorragique et un traumatisme\nDéchirure musculaire (Mineur).",
     "roll": 32
   },
   "aa|26|brasG|8": {
@@ -16217,7 +15914,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup rend votre bras inutilisable de manière permanente – Amputation (Très Difficile). Vous recevez 3 États Hémorragique et 1 État Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient.",
     "roll": 132
   },
   "ldb|26|brasD|2": {
@@ -16258,7 +15954,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez l'État Hémorragique et un traumatisme\nDéchirure musculaire (Mineur).",
     "roll": 32
   },
   "aa|26|brasD|8": {
@@ -16447,7 +16142,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup rend votre bras inutilisable de manière permanente – Amputation (Très Difficile). Vous recevez 3 États Hémorragique et 1 État Sonné. Vous devez réussir un Test de Résistance Difficile (–20) sous peine de subir l'État Inconscient.",
     "roll": 132
   },
   "ldb|26|corps|2": {
@@ -16525,7 +16219,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez l'État Sonné. Réussissez un Test de Résistance Accessible (+20) ou gagnez\nl'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds, le temps\nque vous récupériez votre souffle.",
     "roll": 32
   },
   "aa|26|corps|8": {
@@ -16541,7 +16234,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 132
   },
   "ldb|26|jambeG|2": {
@@ -16608,7 +16300,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Gagnez 1 État Hémorragique et réussissez un\nTest de Résistance Accessible (+20) sous peine de trébucher et de gagner l'État À Terre.",
     "roll": 32
   },
   "aa|26|jambeG|8": {
@@ -16624,7 +16315,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 132
   },
   "ldb|26|jambeD|2": {
@@ -16691,7 +16381,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Gagnez 1 État Hémorragique et réussissez un\nTest de Résistance Accessible (+20) sous peine de trébucher et de gagner l'État À Terre.",
     "roll": 32
   },
   "aa|26|jambeD|8": {
@@ -16707,7 +16396,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 132
   },
   "ldb|27|tete|0": {
@@ -16744,7 +16432,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous recevez un coup très violent sur le côté de la tête qui vous entaille profondément\nl'oreille. Gagnez 2 États Assourdi et 1 État Hémorragique",
     "roll": 41
   },
   "aa|27|tete|0": {
@@ -16782,7 +16469,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Un coup touche votre orbite. Vous recevez 1 État Hémorragique. Vous recevez également 1 État Aveuglé qui ne pourra être soigné que lorsque vous recevrez de l'Aide Médicale.",
     "roll": 41
   },
   "ldb|27|brasG|0": {
@@ -16818,7 +16504,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 41
   },
   "aa|27|brasG|0": {
@@ -16859,7 +16544,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez 1 État Hémorragique et un Traumatisme Déchirure musculaire (Mineure).",
     "roll": 41
   },
   "ldb|27|brasD|0": {
@@ -16895,7 +16579,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 41
   },
   "aa|27|brasD|0": {
@@ -16936,7 +16619,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Le coup écrase votre avant-bras. Gagnez 1 État Hémorragique et un Traumatisme Déchirure musculaire (Mineure).",
     "roll": 41
   },
   "ldb|27|corps|0": {
@@ -16972,7 +16654,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Choisissez un bras au hasard. Lâchez ce que la main correspondante tenait ; le bras\nest inutilisable pendant 1d10 Rounds (voir Membres Amputés).",
     "roll": 41
   },
   "aa|27|corps|0": {
@@ -17008,7 +16689,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Choisissez au hasard l'un de vos deux bras. Vous lâchez ce que vous teniez dans cette main et le bras est inutilisable pendant 1d10 Rounds (voir Amputation en page 180 de WFJDR).",
     "roll": 41
   },
   "ldb|27|jambeG|0": {
@@ -17042,7 +16722,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 41
   },
   "aa|27|jambeG|0": {
@@ -17109,7 +16788,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Vous recevez 1 État Hémorragique et vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre.",
     "roll": 41
   },
   "ldb|27|jambeD|0": {
@@ -17143,7 +16821,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 41
   },
   "aa|27|jambeD|0": {
@@ -17210,7 +16887,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup violent sur le haut de la cuisse. Vous recevez 1 État Hémorragique et vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre.",
     "roll": 41
   },
   "ldb|28|tete|2": {
@@ -17240,7 +16916,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous touche à l'orbite de l'œil. Gagnez 1 État Aveuglé.",
     "roll": 23
   },
   "aa|28|tete|8": {
@@ -17256,7 +16931,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 123
   },
   "ldb|28|brasG|2": {
@@ -17290,7 +16964,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Vous vous tordez le bras, vous occasionnant un traumatisme Déchirure musculaire\n(Mineur).",
     "roll": 23
   },
   "aa|28|brasG|8": {
@@ -17341,7 +17014,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Le coup sépare le biceps de l'os. Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Déchirure musculaire (Majeure), 2 États Hémorragique et 1 État Sonné.",
     "roll": 123
   },
   "ldb|28|brasD|2": {
@@ -17375,7 +17047,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Vous vous tordez le bras, vous occasionnant un traumatisme Déchirure musculaire\n(Mineur).",
     "roll": 23
   },
   "aa|28|brasD|8": {
@@ -17426,7 +17097,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Le coup sépare le biceps de l'os. Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Déchirure musculaire (Majeure), 2 États Hémorragique et 1 État Sonné.",
     "roll": 123
   },
   "ldb|28|corps|2": {
@@ -17486,7 +17156,6 @@
       }
     },
     "traumas": [],
-    "desc": "Réussissez un Test de Résistance Difficile (-20) ou gagnez 3 États Sonné.",
     "roll": 23
   },
   "aa|28|corps|8": {
@@ -17502,7 +17171,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 123
   },
   "ldb|28|jambeG|2": {
@@ -17532,7 +17200,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique.",
     "roll": 23
   },
   "aa|28|jambeG|8": {
@@ -17684,7 +17351,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Votre jambe cède sous le poids de votre corps. Vous gagnez 2 États Hémorragique, 2 États Sonné et 1 État À Terre et vous perdez l'usage de votre jambe – Amputation (Très Difficile).",
     "roll": 123
   },
   "ldb|28|jambeD|2": {
@@ -17714,7 +17380,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique.",
     "roll": 23
   },
   "aa|28|jambeD|8": {
@@ -17866,7 +17531,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Votre jambe cède sous le poids de votre corps. Vous gagnez 2 États Hémorragique, 2 États Sonné et 1 État À Terre et vous perdez l'usage de votre jambe – Amputation (Très Difficile).",
     "roll": 123
   },
   "ldb|29|tete|0": {
@@ -17896,7 +17560,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous touche à l'orbite de l'œil. Gagnez 1 État Aveuglé.",
     "roll": 22
   },
   "aa|29|tete|0": {
@@ -17926,7 +17589,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Un coup s'abat sur votre œil. Vous recevez 2 États Aveuglé.",
     "roll": 22
   },
   "ldb|29|brasG|0": {
@@ -17960,7 +17622,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Vous vous tordez le bras, vous occasionnant un traumatisme Déchirure musculaire\n(Mineur).",
     "roll": 22
   },
   "aa|29|brasG|0": {
@@ -17990,7 +17651,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous prenez une coupure sur le haut du bras. Vous recevez 1 État Hémorragique.",
     "roll": 22
   },
   "ldb|29|brasD|0": {
@@ -18024,7 +17684,6 @@
         "recoveryTotal": 27
       }
     ],
-    "desc": "Vous vous tordez le bras, vous occasionnant un traumatisme Déchirure musculaire\n(Mineur).",
     "roll": 22
   },
   "aa|29|brasD|0": {
@@ -18054,7 +17713,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous prenez une coupure sur le haut du bras. Vous recevez 1 État Hémorragique.",
     "roll": 22
   },
   "ldb|29|corps|0": {
@@ -18114,7 +17772,6 @@
       }
     },
     "traumas": [],
-    "desc": "Réussissez un Test de Résistance Difficile (-20) ou gagnez 3 États Sonné.",
     "roll": 22
   },
   "aa|29|corps|0": {
@@ -18181,7 +17838,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 1 État Sonné et vous devez réussir un Test de Résistance Facile (+40) sous peine de vomir et de subir l'État À Terre.",
     "roll": 22
   },
   "ldb|29|jambeG|0": {
@@ -18211,7 +17867,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique.",
     "roll": 22
   },
   "aa|29|jambeG|0": {
@@ -18245,7 +17900,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous subissez une pénalité de -10 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
     "roll": 22
   },
   "ldb|29|jambeD|0": {
@@ -18275,7 +17929,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique.",
     "roll": 22
   },
   "aa|29|jambeD|0": {
@@ -18309,7 +17962,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous subissez une pénalité de -10 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
     "roll": 22
   },
   "ldb|30|tete|2": {
@@ -18388,7 +18040,6 @@
         }
       }
     ],
-    "desc": "Un coup violent porté au centre de votre visage déverse des flots de sang. Gagnez 2\nÉtats Hémorragique. Réussissez un Test de Résistance Intermédiaire (+0), ou gagnez 1'État\nSonné. Une fois cette blessure guérie, gagnez DR +1/-1 aux Tests sociaux, en fonction\ndu contexte, jusqu'à ce que Chirurgie soit utilisée sur le nez pour le réparer.",
     "roll": 67
   },
   "aa|30|tete|8": {
@@ -18404,7 +18055,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 167
   },
   "ldb|30|brasG|2": {
@@ -18441,7 +18091,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie, à\nchaque fois que vous subissez des Dégâts à cette Localisation, vous gagnez 2 États\nHémorragique",
     "roll": 67
   },
   "aa|30|brasG|8": {
@@ -18457,7 +18106,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 167
   },
   "ldb|30|brasD|2": {
@@ -18494,7 +18142,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie, à\nchaque fois que vous subissez des Dégâts à cette Localisation, vous gagnez 2 États\nHémorragique",
     "roll": 67
   },
   "aa|30|brasD|8": {
@@ -18510,7 +18157,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 167
   },
   "ldb|30|corps|2": {
@@ -18547,7 +18193,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'aurez pas été soigné par Chirurgie,\nchaque nouvelle Blessure à cette Localisation vous fera gagner 2 États Hémorragique.",
     "roll": 67
   },
   "aa|30|corps|8": {
@@ -18563,7 +18208,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 167
   },
   "ldb|30|jambeG|2": {
@@ -18637,7 +18281,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique alors que l'arme entaille profondément votre cuisse.\nRéussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre. Tant que\nvous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que\nvous subirez des Dégâts à cette Jambe, gagnez 1 État Hémorragique",
     "roll": 67
   },
   "aa|30|jambeG|8": {
@@ -18653,7 +18296,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 167
   },
   "ldb|30|jambeD|2": {
@@ -18727,7 +18369,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique alors que l'arme entaille profondément votre cuisse.\nRéussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre. Tant que\nvous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que\nvous subirez des Dégâts à cette Jambe, gagnez 1 État Hémorragique",
     "roll": 67
   },
   "aa|30|jambeD|8": {
@@ -18743,7 +18384,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 167
   },
   "ldb|31|tete|0": {
@@ -18822,7 +18462,6 @@
         }
       }
     ],
-    "desc": "Un coup violent porté au centre de votre visage déverse des flots de sang. Gagnez 2\nÉtats Hémorragique. Réussissez un Test de Résistance Intermédiaire (+0), ou gagnez 1'État\nSonné. Une fois cette blessure guérie, gagnez DR +1/-1 aux Tests sociaux, en fonction\ndu contexte, jusqu'à ce que Chirurgie soit utilisée sur le nez pour le réparer.",
     "roll": 68
   },
   "aa|31|tete|0": {
@@ -18966,7 +18605,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Le coup vous déchausse plusieurs dents. Vous recevez 2 États Hémorragique. Vous perdez 1d10 dents – Amputation (Facile).",
     "roll": 68
   },
   "ldb|31|brasG|0": {
@@ -19003,7 +18641,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie, à\nchaque fois que vous subissez des Dégâts à cette Localisation, vous gagnez 2 États\nHémorragique",
     "roll": 68
   },
   "aa|31|brasG|0": {
@@ -19077,7 +18714,6 @@
         "recoveryTotal": 39
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 68
   },
   "ldb|31|brasD|0": {
@@ -19114,7 +18750,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie, à\nchaque fois que vous subissez des Dégâts à cette Localisation, vous gagnez 2 États\nHémorragique",
     "roll": 68
   },
   "aa|31|brasD|0": {
@@ -19188,7 +18823,6 @@
         "recoveryTotal": 39
       }
     ],
-    "desc": "Vous lâchez ce que vous teniez dans cette main et vous subissez un Traumatisme Fracture (Mineure). Vous devez réussir un Test de Résistance Complexe (–10) sous peine de recevoir 1 État Sonné.",
     "roll": 68
   },
   "ldb|31|corps|0": {
@@ -19225,7 +18859,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 4 États Hémorragique. Tant que vous n'aurez pas été soigné par Chirurgie,\nchaque nouvelle Blessure à cette Localisation vous fera gagner 2 États Hémorragique.",
     "roll": 68
   },
   "aa|31|corps|0": {
@@ -19262,7 +18895,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 4 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie, chaque nouvelle Blessure à cette Localisation vous fait subir 2 États Hémorragique supplémentaires.",
     "roll": 68
   },
   "ldb|31|jambeG|0": {
@@ -19336,7 +18968,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique alors que l'arme entaille profondément votre cuisse.\nRéussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre. Tant que\nvous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que\nvous subirez des Dégâts à cette Jambe, gagnez 1 État Hémorragique",
     "roll": 68
   },
   "aa|31|jambeG|0": {
@@ -19384,7 +19015,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous subissez un Traumatisme Déchirure musculaire (Majeure).",
     "roll": 68
   },
   "ldb|31|jambeD|0": {
@@ -19458,7 +19088,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique alors que l'arme entaille profondément votre cuisse.\nRéussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre. Tant que\nvous n'aurez pas été soigné par Chirurgie afin de refermer la plaie, chaque fois que\nvous subirez des Dégâts à cette Jambe, gagnez 1 État Hémorragique",
     "roll": 68
   },
   "aa|31|jambeD|0": {
@@ -19506,7 +19135,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous subissez un Traumatisme Déchirure musculaire (Majeure).",
     "roll": 68
   },
   "ldb|32|tete|2": {
@@ -19536,7 +19164,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous entaille la joue et le sang dégouline partout. Gagnez 1 État Hémorragique",
     "roll": 19
   },
   "aa|32|tete|8": {
@@ -19552,7 +19179,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 119
   },
   "ldb|32|brasG|2": {
@@ -19582,7 +19208,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
     "roll": 19
   },
   "aa|32|brasG|8": {
@@ -19739,7 +19364,6 @@
         "awaitingMedicalAid": true
       }
     ],
-    "desc": "Votre main s'ouvre. Perdez 1 doigt – Amputation (Complexe). Gagnez 2 États Hémorragique et 1 État Sonné. Pour chaque Round au cours duquel vous ne recevez pas d'Aide Médicale, vous perdez un autre doigt. Si vous perdez tous vos doigts, vous perdez votre main – Amputation (Complexe).",
     "roll": 119
   },
   "ldb|32|brasD|2": {
@@ -19769,7 +19393,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
     "roll": 19
   },
   "aa|32|brasD|8": {
@@ -19926,7 +19549,6 @@
         "awaitingMedicalAid": true
       }
     ],
-    "desc": "Votre main s'ouvre. Perdez 1 doigt – Amputation (Complexe). Gagnez 2 États Hémorragique et 1 État Sonné. Pour chaque Round au cours duquel vous ne recevez pas d'Aide Médicale, vous perdez un autre doigt. Si vous perdez tous vos doigts, vous perdez votre main – Amputation (Complexe).",
     "roll": 119
   },
   "ldb|32|corps|2": {
@@ -19993,7 +19615,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 1 État Sonné. Réussissez un Test de Résistance Facile (+40), ou vomissez et\ngagnez l'État À Terre",
     "roll": 19
   },
   "aa|32|corps|8": {
@@ -20009,7 +19630,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 119
   },
   "ldb|32|jambeG|2": {
@@ -20043,7 +19663,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous vous tordez la cheville, vous blessant au passage. Tous vos Tests d'Agilité\nsubissent une pénalité de -10 pendant 1d10 Rounds.",
     "roll": 19
   },
   "aa|32|jambeG|8": {
@@ -20195,7 +19814,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Votre pied est sectionné – Amputation (Difficile). Vous gagnez les États suivants : 3 États Hémorragique, 2 États Sonné et 1 État À Terre.",
     "roll": 119
   },
   "ldb|32|jambeD|2": {
@@ -20229,7 +19847,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous vous tordez la cheville, vous blessant au passage. Tous vos Tests d'Agilité\nsubissent une pénalité de -10 pendant 1d10 Rounds.",
     "roll": 19
   },
   "aa|32|jambeD|8": {
@@ -20381,7 +19998,6 @@
       ]
     },
     "traumas": [],
-    "desc": "Votre pied est sectionné – Amputation (Difficile). Vous gagnez les États suivants : 3 États Hémorragique, 2 États Sonné et 1 État À Terre.",
     "roll": 119
   },
   "ldb|33|tete|0": {
@@ -20419,7 +20035,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup lézarde votre orbite. Gagnez 1'État Hémorragique. Gagnez également 1'État\nAveuglé qui ne pourra être soigné que lorsqu'on vous appliquera Aide Médicale.",
     "roll": 56
   },
   "aa|33|tete|0": {
@@ -20499,7 +20114,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Le coup vous brise la mâchoire. Vous recevez 3 États Sonné. Vous devez faire un Test de Résistance Intermédiaire (+0) ou subir un État Inconscient. Vous subissez le Traumatisme Fracture (Majeure).",
     "roll": 56
   },
   "ldb|33|brasG|0": {
@@ -20536,7 +20150,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous lâchez immédiatement ce que vous teniez dans la main correspondante. Subissez un Traumatisme Déchirure musculaire (Majeur).",
     "roll": 56
   },
   "aa|33|brasG|0": {
@@ -20573,7 +20186,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 2 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie afin de recoudre la blessure, toute Blessure que vous subissez à votre bras blessé vous inflige un État Hémorragique supplémentaire.",
     "roll": 56
   },
   "ldb|33|brasD|0": {
@@ -20610,7 +20222,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous lâchez immédiatement ce que vous teniez dans la main correspondante. Subissez un Traumatisme Déchirure musculaire (Majeur).",
     "roll": 56
   },
   "aa|33|brasD|0": {
@@ -20647,7 +20258,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 2 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie afin de recoudre la blessure, toute Blessure que vous subissez à votre bras blessé vous inflige un État Hémorragique supplémentaire.",
     "roll": 56
   },
   "ldb|33|corps|0": {
@@ -20684,7 +20294,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Gagnez 3 États Hémorragique. Tant que vous n'avez pas été la cible de Chirurgie,\npour chaque Blessure supplémentaire que vous recevrez à cette Localisation, vous\ngagnerez 1 État Hémorragique, car la blessure se sera réouverte.",
     "roll": 56
   },
   "aa|33|corps|0": {
@@ -20721,7 +20330,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "Vous recevez 3 États Hémorragique. Jusqu'à ce que vous soyez soigné par Chirurgie, toute Blessure que vous perdez au torse vous inflige un État Hémorragique supplémentaire car la plaie se rouvre.",
     "roll": 56
   },
   "ldb|33|jambeG|0": {
@@ -20769,7 +20377,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous vous tordez méchamment le genou en tentant d'éviter votre adversaire. Subissez\nun Traumatisme Déchirure musculaire (Majeur)",
     "roll": 56
   },
   "aa|33|jambeG|0": {
@@ -20935,7 +20542,6 @@
         }
       }
     ],
-    "desc": "Vous recevez 1 État Hémorragique. Une fois la rencontre terminée, effectuez un Test de Résistance Intermédiaire (+0). Sur un Échec, vous perdez un orteil – Amputation (Accessible).",
     "roll": 56
   },
   "ldb|33|jambeD|0": {
@@ -20983,7 +20589,6 @@
         "recoveryTotal": 54
       }
     ],
-    "desc": "Vous vous tordez méchamment le genou en tentant d'éviter votre adversaire. Subissez\nun Traumatisme Déchirure musculaire (Majeur)",
     "roll": 56
   },
   "aa|33|jambeD|0": {
@@ -21149,7 +20754,6 @@
         }
       }
     ],
-    "desc": "Vous recevez 1 État Hémorragique. Une fois la rencontre terminée, effectuez un Test de Résistance Intermédiaire (+0). Sur un Échec, vous perdez un orteil – Amputation (Accessible).",
     "roll": 56
   },
   "ldb|34|tete|2": {
@@ -21186,7 +20790,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous recevez un coup très violent sur le côté de la tête qui vous entaille profondément\nl'oreille. Gagnez 2 États Assourdi et 1 État Hémorragique",
     "roll": 41
   },
   "aa|34|tete|8": {
@@ -21202,7 +20805,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 141
   },
   "ldb|34|brasG|2": {
@@ -21238,7 +20840,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 41
   },
   "aa|34|brasG|8": {
@@ -21254,7 +20855,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 141
   },
   "ldb|34|brasD|2": {
@@ -21290,7 +20890,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 41
   },
   "aa|34|brasD|8": {
@@ -21306,7 +20905,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 141
   },
   "ldb|34|corps|2": {
@@ -21342,7 +20940,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Choisissez un bras au hasard. Lâchez ce que la main correspondante tenait ; le bras\nest inutilisable pendant 1d10 Rounds (voir Membres Amputés).",
     "roll": 41
   },
   "aa|34|corps|8": {
@@ -21358,7 +20955,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 141
   },
   "ldb|34|jambeG|2": {
@@ -21392,7 +20988,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 41
   },
   "aa|34|jambeG|8": {
@@ -21408,7 +21003,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 141
   },
   "ldb|34|jambeD|2": {
@@ -21442,7 +21036,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 41
   },
   "aa|34|jambeD|8": {
@@ -21458,7 +21051,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 141
   },
   "ldb|35|tete|0": {
@@ -21499,7 +21091,6 @@
         }
       }
     ],
-    "desc": "Une fine entaille qui va du front jusqu'à la joue. Gagnez 1 État Hémorragique. Une\nfois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR\n+1 à certains Tests sociaux.",
     "roll": 1
   },
   "aa|35|tete|0": {
@@ -21523,7 +21114,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Une entaille sur la joue. Vous recevez 1 État Hémorragique. Une fois la blessure guérie, la cicatrice fournit un bonus de +1 DR sur les Tests sociaux appropriés. Vous ne pouvez gagner ce bénéfice qu'une seule fois.",
     "roll": 1
   },
   "ldb|35|brasG|0": {
@@ -21549,7 +21139,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 1
   },
   "aa|35|brasG|0": {
@@ -21569,7 +21158,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 1
   },
   "ldb|35|brasD|0": {
@@ -21595,7 +21183,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 1
   },
   "aa|35|brasD|0": {
@@ -21615,7 +21202,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 1
   },
   "ldb|35|corps|0": {
@@ -21645,7 +21231,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique",
     "roll": 1
   },
   "aa|35|corps|0": {
@@ -21706,7 +21291,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 1 État Sonné. Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds le temps de reprendre votre souffle.",
     "roll": 1
   },
   "ldb|35|jambeG|0": {
@@ -21765,7 +21349,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 1
   },
   "aa|35|jambeG|0": {
@@ -21817,7 +21400,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 1
   },
   "ldb|35|jambeD|0": {
@@ -21876,7 +21458,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 1
   },
   "aa|35|jambeD|0": {
@@ -21928,7 +21509,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 1
   },
   "ldb|36|tete|2": {
@@ -22042,7 +21622,6 @@
         }
       }
     ],
-    "desc": "Votre cerveau va percuter votre boîte crânienne alors que le sang coule à flots de votre\nnez et de vos oreilles. Gagnez les États suivants : 1 Assourdi, 2 Hémorragique et 1d10\nSonné. Gagnez également 1'État Exténué qui va durer 1d10 jours. Si vous recevez une\nautre Blessure critique à la tête alors que vous êtes Exténué, réussissez un Test de\nRésistance Accessible (+20) ou gagnez l'État Inconscient",
     "roll": 76
   },
   "aa|36|tete|8": {
@@ -22058,7 +21637,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 176
   },
   "ldb|36|brasG|2": {
@@ -22156,7 +21734,6 @@
         ]
       }
     ],
-    "desc": "Votre bras est démis de son logement. Réussissez un Test de Résistance Difficile (-20)\nou gagnez les États Sonné et À Terre. Lâchez ce que vous teniez dans la main : le\nbras est inutilisable et est considéré comme perdu (voir Membre Amputé). Gagnez\n1'État Sonné jusqu'à bénéficier d'Aide Médicale. Après application de cette Aide,\nun Test étendu de Guérison Accessible (+20) avec DR 6 est nécessaire pour pouvoir\nrécupérer l'usage du bras. Les Tests effectués avec ce bras subissent une pénalité de\n-10 pendant 1d10 jours.",
     "roll": 76
   },
   "aa|36|brasG|8": {
@@ -22172,7 +21749,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 176
   },
   "ldb|36|brasD|2": {
@@ -22270,7 +21846,6 @@
         ]
       }
     ],
-    "desc": "Votre bras est démis de son logement. Réussissez un Test de Résistance Difficile (-20)\nou gagnez les États Sonné et À Terre. Lâchez ce que vous teniez dans la main : le\nbras est inutilisable et est considéré comme perdu (voir Membre Amputé). Gagnez\n1'État Sonné jusqu'à bénéficier d'Aide Médicale. Après application de cette Aide,\nun Test étendu de Guérison Accessible (+20) avec DR 6 est nécessaire pour pouvoir\nrécupérer l'usage du bras. Les Tests effectués avec ce bras subissent une pénalité de\n-10 pendant 1d10 jours.",
     "roll": 76
   },
   "aa|36|brasD|8": {
@@ -22286,7 +21861,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 176
   },
   "ldb|36|corps|2": {
@@ -22381,7 +21955,6 @@
         "recoveryTotal": 40
       }
     ],
-    "desc": "Gagnez l'État Sonné. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez\négalement l'État À Terre. Subissez 1 Traumatisme Fracture (Mineure).",
     "roll": 76
   },
   "aa|36|corps|8": {
@@ -22397,7 +21970,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 176
   },
   "ldb|36|jambeG|2": {
@@ -22484,7 +22056,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "L'arme passe à travers votre jambe au niveau du genou, touchant à la fois le tendon et\nl'os. Gagnez les États Sonné et À Terre. De plus, subissez les Traumatismes Déchirure\nmusculaire (Majeur) et Fracture (Majeure)",
     "roll": 76
   },
   "aa|36|jambeG|8": {
@@ -22500,7 +22071,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 176
   },
   "ldb|36|jambeD|2": {
@@ -22587,7 +22157,6 @@
         "needsSurgery": true
       }
     ],
-    "desc": "L'arme passe à travers votre jambe au niveau du genou, touchant à la fois le tendon et\nl'os. Gagnez les États Sonné et À Terre. De plus, subissez les Traumatismes Déchirure\nmusculaire (Majeur) et Fracture (Majeure)",
     "roll": 76
   },
   "aa|36|jambeD|8": {
@@ -22603,7 +22172,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 176
   },
   "ldb|37|tete|0": {
@@ -22644,7 +22212,6 @@
         "recoveryTotal": 40
       }
     ],
-    "desc": "Le coup reçu vous fracture la mâchoire avec un bruit dégoûtant. Les vagues de douleur\ndéferlent instantanément. Gagnez 2 États Sonné. Subissez le traumatisme Fracture\n(Mineure).",
     "roll": 52
   },
   "aa|37|tete|0": {
@@ -22711,7 +22278,6 @@
       }
     },
     "traumas": [],
-    "desc": "Un coup très violent sur le nez. Vous recevez 2 États Hémorragique et vous devez réussir un Test de Résistance Intermédiaire (+0) sous peine de recevoir aussi 1 État Sonné.",
     "roll": 52
   },
   "ldb|37|brasG|0": {
@@ -22785,7 +22351,6 @@
         "recoveryTotal": 40
       }
     ],
-    "desc": "Un craquement significatif se fait entendre au moment ou le coup s'abat sur votre bras. Lâchez tout objet tenu par la main correspondante et subissez un Traumatisme Fracture (Mineure). Réussissez un Test de Résistance Complexe (-10) ou gagnez 1 État Sonné.",
     "roll": 52
   },
   "aa|37|brasG|0": {
@@ -22821,7 +22386,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main. Le bras est inutilisable pendant 1d10 Rounds (voir Amputation en page 180 de WFJDR).",
     "roll": 52
   },
   "ldb|37|brasD|0": {
@@ -22895,7 +22459,6 @@
         "recoveryTotal": 40
       }
     ],
-    "desc": "Un craquement significatif se fait entendre au moment ou le coup s'abat sur votre bras. Lâchez tout objet tenu par la main correspondante et subissez un Traumatisme Fracture (Mineure). Réussissez un Test de Résistance Complexe (-10) ou gagnez 1 État Sonné.",
     "roll": 52
   },
   "aa|37|brasD|0": {
@@ -22931,7 +22494,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main. Le bras est inutilisable pendant 1d10 Rounds (voir Amputation en page 180 de WFJDR).",
     "roll": 52
   },
   "ldb|37|corps|0": {
@@ -22989,7 +22551,6 @@
         "recoveryTotal": 40
       }
     ],
-    "desc": "Le coup fracture une ou plusieurs côtes. Gagnez 1 État Sonné. Subissez un\nTraumatisme Fracture (Mineure).",
     "roll": 52
   },
   "aa|37|corps|0": {
@@ -23047,7 +22608,6 @@
         "recoveryTotal": 40
       }
     ],
-    "desc": "Le coup fracture une ou plusieurs côtes. Vous recevez 1 État Sonné et vous subissez un Traumatisme Fracture (Mineure).",
     "roll": 52
   },
   "ldb|37|jambeG|0": {
@@ -23114,7 +22674,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 2 États Hémorragique à cause de la profonde blessure au niveau de votre\ntibia. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre",
     "roll": 52
   },
   "aa|37|jambeG|0": {
@@ -23148,7 +22707,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop. Vous subissez une pénalité de -20 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
     "roll": 52
   },
   "ldb|37|jambeD|0": {
@@ -23215,7 +22773,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 2 États Hémorragique à cause de la profonde blessure au niveau de votre\ntibia. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre",
     "roll": 52
   },
   "aa|37|jambeD|0": {
@@ -23249,7 +22806,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop. Vous subissez une pénalité de -20 sur tous vos Tests d'Agilité pendant 1d10 Rounds.",
     "roll": 52
   },
   "ldb|38|tete|2": {
@@ -23290,7 +22846,6 @@
         "recoveryTotal": 39
       }
     ],
-    "desc": "Le coup reçu vous fracture la mâchoire avec un bruit dégoûtant. Les vagues de douleur\ndéferlent instantanément. Gagnez 2 États Sonné. Subissez le traumatisme Fracture\n(Mineure).",
     "roll": 53
   },
   "aa|38|tete|8": {
@@ -23306,7 +22861,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 153
   },
   "ldb|38|brasG|2": {
@@ -23380,7 +22934,6 @@
         "recoveryTotal": 39
       }
     ],
-    "desc": "Un craquement significatif se fait entendre au moment ou le coup s'abat sur votre bras. Lâchez tout objet tenu par la main correspondante et subissez un Traumatisme Fracture (Mineure). Réussissez un Test de Résistance Complexe (-10) ou gagnez 1 État Sonné.",
     "roll": 53
   },
   "aa|38|brasG|8": {
@@ -23396,7 +22949,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 153
   },
   "ldb|38|brasD|2": {
@@ -23470,7 +23022,6 @@
         "recoveryTotal": 39
       }
     ],
-    "desc": "Un craquement significatif se fait entendre au moment ou le coup s'abat sur votre bras. Lâchez tout objet tenu par la main correspondante et subissez un Traumatisme Fracture (Mineure). Réussissez un Test de Résistance Complexe (-10) ou gagnez 1 État Sonné.",
     "roll": 53
   },
   "aa|38|brasD|8": {
@@ -23486,7 +23037,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 153
   },
   "ldb|38|corps|2": {
@@ -23544,7 +23094,6 @@
         "recoveryTotal": 39
       }
     ],
-    "desc": "Le coup fracture une ou plusieurs côtes. Gagnez 1 État Sonné. Subissez un\nTraumatisme Fracture (Mineure).",
     "roll": 53
   },
   "aa|38|corps|8": {
@@ -23560,7 +23109,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 153
   },
   "ldb|38|jambeG|2": {
@@ -23627,7 +23175,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 2 États Hémorragique à cause de la profonde blessure au niveau de votre\ntibia. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre",
     "roll": 53
   },
   "aa|38|jambeG|8": {
@@ -23643,7 +23190,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 153
   },
   "ldb|38|jambeD|2": {
@@ -23710,7 +23256,6 @@
       }
     },
     "traumas": [],
-    "desc": "Gagnez 2 États Hémorragique à cause de la profonde blessure au niveau de votre\ntibia. Réussissez un Test de Résistance Intermédiaire (+0) ou gagnez l'État À Terre",
     "roll": 53
   },
   "aa|38|jambeD|8": {
@@ -23726,7 +23271,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 153
   },
   "ldb|39|tete|0": {
@@ -23767,7 +23311,6 @@
         }
       }
     ],
-    "desc": "Une fine entaille qui va du front jusqu'à la joue. Gagnez 1 État Hémorragique. Une\nfois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR\n+1 à certains Tests sociaux.",
     "roll": 8
   },
   "aa|39|tete|0": {
@@ -23797,7 +23340,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Le coup vous érafle l'orbite de l'œil. Gagnez 1 État Aveuglé.",
     "roll": 8
   },
   "ldb|39|brasG|0": {
@@ -23823,7 +23365,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 8
   },
   "aa|39|brasG|0": {
@@ -23843,7 +23384,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 8
   },
   "ldb|39|brasD|0": {
@@ -23869,7 +23409,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras prend un choc au cours de l'attaque. Lâchez ce que vous teniez.",
     "roll": 8
   },
   "aa|39|brasD|0": {
@@ -23889,7 +23428,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous lâchez ce que vous teniez dans cette main.",
     "roll": 8
   },
   "ldb|39|corps|0": {
@@ -23919,7 +23457,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Gagnez 1 État Hémorragique",
     "roll": 8
   },
   "aa|39|corps|0": {
@@ -23980,7 +23517,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous recevez 1 État Sonné. Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir l'État À Terre. Votre Mouvement est réduit de moitié pendant 1d10 Rounds le temps de reprendre votre souffle.",
     "roll": 8
   },
   "ldb|39|jambeG|0": {
@@ -24039,7 +23575,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 8
   },
   "aa|39|jambeG|0": {
@@ -24091,7 +23626,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 8
   },
   "ldb|39|jambeD|0": {
@@ -24150,7 +23684,6 @@
       }
     },
     "traumas": [],
-    "desc": "Dans le feu de la bataille, vous vous cognez l'orteil. Réussissez un Test de Résistance\nAccessible (+20) ou subissez une pénalité de -10 à tous vos Tests d'Agilité jusqu'à la\nfin du prochain tour.",
     "roll": 8
   },
   "aa|39|jambeD|0": {
@@ -24202,7 +23735,6 @@
       }
     },
     "traumas": [],
-    "desc": "Vous devez réussir un Test de Résistance Accessible (+20) sous peine de subir une pénalité de -10 sur tous vos Tests d'Agilité jusqu'à la fin du prochain Round.",
     "roll": 8
   },
   "ldb|40|tete|2": {
@@ -24239,7 +23771,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Vous recevez un coup très violent sur le côté de la tête qui vous entaille profondément\nl'oreille. Gagnez 2 États Assourdi et 1 État Hémorragique",
     "roll": 44
   },
   "aa|40|tete|8": {
@@ -24255,7 +23786,6 @@
     "label": "Crâne fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Votre tête est écrasée et vous vous écroulez, mort sur le coup.",
     "roll": 144
   },
   "ldb|40|brasG|2": {
@@ -24291,7 +23821,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 44
   },
   "aa|40|brasG|8": {
@@ -24307,7 +23836,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 144
   },
   "ldb|40|brasD|2": {
@@ -24343,7 +23871,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre bras est pratiquement arraché de son logement. Lâchez immédiatement ce que\nla main correspondante tenait ; le bras est inutilisable pendant 1d10 Rounds (voir\nMembres Amputés).",
     "roll": 44
   },
   "aa|40|brasD|8": {
@@ -24359,7 +23886,6 @@
     "label": "Démembrement brutal",
     "ops": [],
     "traumas": [],
-    "desc": "Votre bras est tranché et vous mourez presque instantanément à cause du choc et de la perte de sang.",
     "roll": 144
   },
   "ldb|40|corps|2": {
@@ -24395,7 +23921,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Choisissez un bras au hasard. Lâchez ce que la main correspondante tenait ; le bras\nest inutilisable pendant 1d10 Rounds (voir Membres Amputés).",
     "roll": 44
   },
   "aa|40|corps|8": {
@@ -24411,7 +23936,6 @@
     "label": "Éventré",
     "ops": [],
     "traumas": [],
-    "desc": "Vous êtes littéralement coupé en deux. Les deux parties de votre corps atterrissent de façon parfaitement aléatoire au sol, et tout Personnage situé à moins de 2 mètres est recouvert de sang.",
     "roll": 144
   },
   "ldb|40|jambeG|2": {
@@ -24445,7 +23969,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 44
   },
   "aa|40|jambeG|8": {
@@ -24461,7 +23984,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 144
   },
   "ldb|40|jambeD|2": {
@@ -24495,7 +24017,6 @@
       }
     ],
     "traumas": [],
-    "desc": "Votre genou pivote un peu trop loin. Vos Tests d'Agilité subissent une pénalité de\n-20 pendant 1d10 Rounds.",
     "roll": 44
   },
   "aa|40|jambeD|8": {
@@ -24511,7 +24032,6 @@
     "label": "Bassin fracassé",
     "ops": [],
     "traumas": [],
-    "desc": "Le coup fracasse votre bassin, coupant une jambe. Vous mourez instantanément à cause du choc traumatique.",
     "roll": 144
   }
 }

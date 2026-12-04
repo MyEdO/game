@@ -478,6 +478,7 @@ export {
   categoryByKey,
   cibleDuCodex,
   codexGroupLabel,
+  codexLookupById,
   type CodexItem,
   type CodexRow,
 } from './codex/registry';

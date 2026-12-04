@@ -39,7 +39,7 @@ import type { AttackResult } from '../engine/combat';
 import { effectiveWeapon } from '../engine/weaponDamage';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { critiquesDeStructureDe, donneeDe, texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { critiquesDeStructureDe, donneeDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -540,15 +540,14 @@ describe('Structures de siège — le Critique dit les Blessures APPLIQUÉES, ra
     expect(etapeDuCritique().faits?.flatMap((f) => (f.genre === 'blessures' ? [f.valeur] : []))).toEqual([-1]);
   });
 
-  it('le journal dit le Critique, puis ses faits et sa note rattachés ; la révélation dit le Critique et sa note, l’étape porte les faits', () => {
+  it('le journal dit le Critique, puis ses faits rattachés ; la révélation dit le Critique, l’étape porte les faits', () => {
     const { S, H } = start('mur-en-pierre');
     const log: EntreeDuJournal[] = [];
     const issue = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), log, { forcedRoll: 65 });
-    expect(log.map((e) => [e.sorte, !!e.rattache])).toEqual([['critiqueDeStructure', false], ['fait', true], ['ligne', true]]);
+    expect(log.map((e) => [e.sorte, !!e.rattache])).toEqual([['critiqueDeStructure', false], ['fait', true]]);
     expect(critiquesDeStructureDe(log)).toEqual([issue.critique]);
-    expect(texteDe(log[2])).toBe(issue.note);
     const etape = banc.getState().pendingCascade!.participants.find((p) => p.table?.tableId === STRUCTURE_CRIT_TABLE)!;
-    expect(etape.reveal!.lines).toEqual([log[0], log[2]]);
+    expect(etape.reveal!.lines).toEqual([log[0]]);
     expect(etape.faits).toEqual([donneeDe(log[1])]);
   });
 });
