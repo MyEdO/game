@@ -16,7 +16,7 @@ import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
-import { tenantDeFactionSchema } from '../grammaire/faction';
+import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
 import { LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, routeBilletSchema, provenancesDeRouteSchema, travelModeSchema } from '../grammaire/route';
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, type PorteeLocale } from '../grammaire/ref';
 import { refuserLesIndividus } from '../grammaire/reference';
@@ -172,7 +172,8 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   couvre: couvreSchema.optional(),
   tenant: tenantDeFactionSchema.optional(),
   presences: refs('faction').optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+  compagnies: z.array(compagnieDeDepartSchema).optional(),
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   if (lieu.taille !== undefined && lieu.port !== undefined)
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un lieu à port tient sa taille de son port : « taille » ne s’y pose pas.' });
   if (lieu.market !== undefined && lieu.taille === undefined && lieu.port === undefined)

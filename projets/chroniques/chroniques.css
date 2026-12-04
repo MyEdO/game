@@ -1,8 +1,18 @@
-/* La page d'observation (`page.ts`) : la date impériale, les pas du temps, puis la carte du monde, sa vue et son zoom. */
+/* La page d'observation (`page.ts`) : la date impériale et le tour, « Tour suivant », la carte du monde, sa vue et son
+   zoom, les rencontres jouées, la chronique des tours, et le rejeu d'un combat par-dessus la page. */
 body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
 #chroniques { max-width: 1100px; margin: 0 auto; padding: 24px 12px; }
 .observation .date { margin: 0 0 10px; font-family: "Fell", serif; font-size: 20px; text-align: center; }
-.observation .pas-du-temps { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+.observation .gestes-du-tour { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+.observation .refus { text-align: center; margin-bottom: 12px; }
 .observation .vue-de-la-carte { cursor: grab; touch-action: none; }
 .observation .vue-de-la-carte:active { cursor: grabbing; }
 .observation .zoom { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.observation .rencontres { margin-top: 16px; }
+.observation .rencontres .aucune { margin: 0; text-align: center; }
+.observation .chronique { margin-top: 16px; }
+.observation .chronique .aucune { margin: 0; text-align: center; }
+.observation .tour-de-la-chronique + .tour-de-la-chronique { margin-top: 12px; }
+.observation .tour-de-la-chronique .numero { margin: 0 0 4px; font-family: "Fell", serif; font-size: 17px; }
+.observation .tour-de-la-chronique ol { margin: 0; padding-left: 20px; }
+#chroniques > .combat { position: fixed; inset: 0; z-index: 10; overflow: auto; padding: 16px; background: var(--chene-nuit); }

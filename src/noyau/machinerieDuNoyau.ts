@@ -47,6 +47,9 @@ export interface MachinerieDuNoyau {
   /** Enregistre plusieurs scènes (projet multi-scènes) puis démarre l'entrée. `worldMap` = carte du
    *  monde du projet (#T2, projet v2) — null/absent : pas de voyage dans ce projet. */
   chargerLeProjet: (paquet: PaquetALancer) => void;
+  /** Pose les compagnies de départ de la carte de l'état (`MapPlace.compagnies`) : la naissance d'une partie neuve
+   *  (`ouvrirAuGroupe`, `chargerLeProjet`). MyEdO/game#5585 */
+  poserLesCompagniesDeDepart: () => void;
   /** Pose le groupe `p` en bloc, engagé entier : la taille du groupe monte à sa longueur, jamais ne descend (#5250). */
   fixerLeGroupe: (p: Combatant[]) => void;
   /** Change de scène vers `sceneId` du registre, au point d'entrée `entry` ou à la case `pos` (`transitionBack`) ;
