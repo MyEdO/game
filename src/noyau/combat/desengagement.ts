@@ -7,10 +7,9 @@
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import type { Scene } from '../monde/scene';
-import { engagesDe } from '../../engine/engagement';
+import { departSansDesengagement, engagesDe } from '../../engine/engagement';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { canDisengageWithLessAdvantage, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
-import { sizeGap } from '../../engine/size';
 import { spendableAdvantage } from './advantagePool';
 import { canMove, defenseDodgeMods } from '../mount';
 import type { Jeu } from '../etat';
@@ -37,7 +36,7 @@ export function adversairesEngages({ active, battle }: CtxDeDesengagement): Comb
 /** Départ libre : LDB 85 l.373-374 ; Nuée : LDB 85 l.253. */
 export function departLibre(ctx: CtxDeDesengagement): boolean {
   const foes = adversairesEngages(ctx);
-  return foes.length > 0 && (!!ctx.active.swarm || foes.every((f) => sizeGap(ctx.active.size, f.size) >= 1));
+  return foes.length > 0 && departSansDesengagement(ctx.active, foes);
 }
 
 /** Voie de l'option « Utiliser l'Avantage » : LDB 15 l.47 ; Impitoyable LDB 10 l.591 ; Retraite stratégique

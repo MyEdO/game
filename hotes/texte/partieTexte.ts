@@ -6,7 +6,7 @@
  * virtuelle du noyau (`horlogeVirtuelle`), jusqu'à ce qu'il n'en reste aucun. Un geste en erreur (validation, permission,
  * règle) n'est pas écrit. Une seule partie par contexte JS (`branchement.ts`) : un processus par appel.
  */
-import { horlogeVirtuelle, type Jeu, type LigneDuJournal, type Partie, type ResultatDeLAppel } from '../../src/noyau/index';
+import { horlogeVirtuelle, type Jeu, type LigneDuJournal, type Livre, type Partie, type ResultatDeLAppel } from '../../src/noyau/index';
 import { ErreurDeGeste, valider, type JeuOuvert, type TenueDesJetons } from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
 import { nouvelEntete, ouvrirLaPartie, type Entete } from '../../src/hote/partieDeTest';
@@ -104,7 +104,7 @@ const ignorerLeHeros = (): void => {};
 /** Rejoue un fichier : la partie ouverte sur l'en-tête et sur ce que le jeu `jeu` déclare, le
  *  scénario lancé, pris au catalogue `catalogue`, chaque geste rejoué. Une ligne qui ne se
  *  rejoue plus ferme la partie et lève, avec son rang (1 : l'en-tête, le lancement). */
-export function rejouer(catalogue: readonly TestScenario[], jeu: JeuOuvert, entete: Entete, gestes: readonly Geste[]): PartieRejouee {
+export function rejouer(catalogue: readonly TestScenario[], jeu: JeuOuvert<Livre>, entete: Entete, gestes: readonly Geste[]): PartieRejouee {
   let r: PartieRejouee | null = null;
   let ligne = 1;
   try {

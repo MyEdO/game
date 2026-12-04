@@ -12,7 +12,7 @@ import type { PorteurDeStatut } from '../../engine/social';
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
-import type { IdDeCompagnie, IdDeHerosPlace, IdDePretire } from '../designations';
+import type { IdDeCompagnie, IdDeHerosPlace, IdDePlanDeCarriere, IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import { designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree, type OptionsDeRecrutement } from '../partyFlow';
@@ -22,7 +22,7 @@ import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../da
 import type { RNG } from '../../engine/dice';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
-import type { Id, RefDesignee } from '../../data/schemas/grammaire/ref';
+import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -57,7 +57,7 @@ interface EngagementDuBrouillon {
   brouillon: HorsDesignation<CreatorDraft>;
   id?: HorsDesignation<string>;
   idDeRoster?: HorsDesignation<IdDeHerosDuRoster>;
-  plan?: Id<'planDeCarriere'>;
+  plan?: IdDePlanDeCarriere;
   initialisation?: HorsDesignation<InitialisationDuRecrute>;
   niveau?: number;
   budget?: BudgetDEngagement;
@@ -89,7 +89,7 @@ export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'co
   const refusB = h.budget ? refusDuBudget(h.budget) : null;
   if (refusB) return { refus: refusB };
   if (h.plan !== undefined && entreeDe('plansDeCarriere', h.plan, cat)?.carriere.id !== h.brouillon.careerId) {
-    return { refus: t('party.planHorsCarriere', { plan: String(h.plan), carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat) }) };
+    return { refus: t('party.planHorsCarriere', { plan: h.plan, carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat) }) };
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: refusDuSiege };
