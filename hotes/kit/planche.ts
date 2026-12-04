@@ -27,7 +27,7 @@ import {
   apercuDe,
   type Reglage,
 } from './kit';
-import { calqueDEffets, PROJECTILES, secouer, VISUELS, type Dessin, type NomDeProjectile, type NomDeVisuel } from './effets';
+import { calqueDEffets, PROJECTILES, secouer, TRAINEES, VISUELS, type Dessin, type NomDeProjectile, type NomDeTrainee, type NomDeVisuel } from './effets';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
@@ -219,24 +219,26 @@ const ecrans = () => feuille('Écrans', 'bois',
     socle: { cartes: [carte({ nom: 'Bjorn', sous: 'Soldat', attrs: '', portrait: portrait(B.bjorn, 'heros', { taille: 'grand' }), choisie: true })] },
   })}</div></div>`, 640)));
 
-/** La teinte de chaque visuel et de chaque projectile sur la planche, celle d'un rendu qui le porte (`rendus.json`) ou
- *  du Domaine qui le joue (`domains.json`). */
-const TEINTES: Record<NomDeVisuel | NomDeProjectile, string> = {
+/** La teinte de chaque visuel, de chaque projectile et de chaque traînée sur la planche, celle d'un rendu qui le porte
+ *  (`rendus.json`) ou du Domaine qui le joue (`domains.json`). */
+const TEINTES: Record<NomDeVisuel | NomDeProjectile | NomDeTrainee, string> = {
   'eclair-de-bouche': '#ffb050', canalisation: '#9b7bff', etincelles: '#d8d8e0', poussiere: '#c8b48a', explosion: '#ff8030', 'eclat-magique': '#9b7bff',
   halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', sillage: '#d8d8e0', choc: '#c8a080',
   foudre: '#5fb8ff', eblouissement: '#fff6d0', 'poussiere-d-or': '#ffd23f', 'brume-rampante': '#9a9aa8', 'griffes-d-ambre': '#b5651d', ronces: '#5fd35f',
   suaires: '#a77bd6', bourbier: '#5a1a6a', 'crocs-du-sol': '#c0392b', dechirure: '#c02060',
+  'poussiere-de-course': '#c8b48a', 'elan-de-charge': '#d08a3a', glissade: '#9c8462',
   fleche: '#c8b48a', carreau: '#a89070', balle: '#ffb050', boulet: '#ffa040', pierre: '#a0a0a0', 'objet-lance': '#c0c0c8', 'trait-magique': '#9b7bff',
   'jet-de-flammes': '#ff6a20', 'jet-de-souffle': '#6fbf3f', eclair: '#5fb8ff', rayon: '#fff6d0',
 };
 /** La scène d'un effet de la planche, qui le rejoue en boucle (`jouerLesEffets`) ; `secoue` l'ébranle à chaque fois. */
-const effet = (genre: 'visuel' | 'projectile', nom: string, largeur: number, { secoue = false, primitive = '' } = {}) =>
+const effet = (genre: 'visuel' | 'projectile' | 'trainee', nom: string, largeur: number, { secoue = false, primitive = '' } = {}) =>
   `<div class="scene-d-effet" data-effet="${genre}" data-nom="${nom}"${secoue ? ' data-secoue' : ''}${primitive ? ` data-primitive="${primitive}"` : ''} style="position:relative;width:${largeur}px;height:170px"></div>`;
 
 const effets = () => feuille('Effets', 'parchemin',
   `<div data-primitive="calqueDEffets">`,
   suite(...(Object.keys(VISUELS) as NomDeVisuel[]).map((n) => piece(`VISUELS['${n}']`, effet('visuel', n, 130)))),
   suite(...(Object.keys(PROJECTILES) as NomDeProjectile[]).map((n) => piece(`PROJECTILES['${n}']`, effet('projectile', n, 250)))),
+  suite(...(Object.keys(TRAINEES) as NomDeTrainee[]).map((n) => piece(`TRAINEES['${n}']`, effet('trainee', n, 250)))),
   suite(piece("secouer(el, 7) sous VISUELS['entaille']", effet('visuel', 'entaille', 130, { secoue: true, primitive: 'secouer' }))),
   '</div>');
 
@@ -282,6 +284,7 @@ function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
   const nom = el.dataset.nom!;
   const l = el.clientWidth;
   if (el.dataset.effet === 'visuel') return VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine });
+  if (el.dataset.effet === 'trainee') return TRAINEES[nom as NomDeTrainee]([[24, 150], [l * 0.45, 128], [l - 28, 146]], { couleur: TEINTES[nom as NomDeTrainee], echelle: k * 0.8, graine, dureeMs: 450 });
   return PROJECTILES[nom as NomDeProjectile]([24, 150], [l - 24, 150], { couleur: TEINTES[nom as NomDeProjectile], echelle: k * 0.8, graine, dureeMs: 700, cloche: 26 });
 }
 

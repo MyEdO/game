@@ -9,8 +9,9 @@
 ## `res://effets/visuels/` (`eclater`), et joue son son, une de ses variantes à son tour (`variante_du_son`), à son
 ## point, sur le bus de son canal (`son.canal`) ; l'arrivée sonore d'un coup et la nappe sonore d'une zone atténuent la
 ## musique (`Musique.attenuer`). Chaque déplacement (#3822) part aussitôt, tous ensemble : le chemin de son combattant,
-## le lieu de chacune de ses cases et ses mètres, va à qui le parcourt (`deplacement`). Les autres effets d'un même
-## appel se suivent, `ECART_S` secondes l'un après l'autre.
+## le lieu de chacune de ses cases et ses mètres, va à qui le parcourt (`deplacement`), puis la traînée de son allure
+## (#5871), la scène de son visuel sous `res://effets/trainees/`, va à qui la porte le long du chemin (`trainee`) et son son
+## joue à son départ. Les autres effets d'un même appel se suivent, `ECART_S` secondes l'un après l'autre.
 class_name Effets
 extends Node3D
 
@@ -18,7 +19,9 @@ extends Node3D
 ## Le plateau (`projet/scripts/plateau.gd`) rend `suite.effets` par son nœud `Effets` (`projet/scripts/effets.gd`),
 ## chaque déplacement aussitôt, tous ensemble, puis les autres l'un après l'autre : chaque visuel est la scène de son id
 ## (`res://effets/visuels/<visuel>.tscn`), teinte de la couleur de l'effet, au point de sa phase ; chaque projectile,
-## celle de son id sous `res://effets/projectiles/` ; chaque son joue en 3D à son point, sur le bus d'`AudioServer`
+## celle de son id sous `res://effets/projectiles/` ; la traînée d'un déplacement, celle de son id sous
+## `res://effets/trainees/`, teinte de sa couleur, que le combattant qui parcourt le chemin porte jusqu'à son arrivée,
+## puis éteint (`Effets.eteindre`) ; chaque son joue en 3D à son point, sur le bus d'`AudioServer`
 ## nommé par son `canal` (`projet/default_bus_layout.tres`), et la phase d'arrivée sonore d'un coup ou la nappe sonore
 ## d'une zone atténue la musique (section « Musique »). Au départ d'un coup ou d'une incantation, l'auteur se tourne
 ## vers sa cible et joue son clip d'attaque ; à l'arrivée d'un coup qui touche, la cible accuse le coup. Un coup, une
@@ -34,6 +37,10 @@ signal arrivee(vers: String, touche: bool)
 ## Le combattant `qui` parcourt `lieux`, le lieu de chaque case de son chemin, chacune à `metres` (au même rang) de la
 ## précédente.
 signal deplacement(qui: String, lieux: Array, metres: Array)
+## Le combattant `qui`, qui vient de partir sur son chemin (`deplacement`), porte la traînée `trace` (une scène de
+## `FAMILLE_DES_TRAINEES`, teinte et à l'échelle du plateau) le long de ce chemin, puis l'éteint à son arrivée
+## (`eteindre`) ; sans combattant pour la porter, elle se libère.
+signal trainee(qui: String, trace: Node3D)
 
 ## Secondes entre deux effets d'un même appel.
 const ECART_S := 0.35
@@ -55,6 +62,9 @@ const FAMILLE_DES_VISUELS := "visuels"
 const FAMILLE_DES_PROJECTILES := "projectiles"
 const FAMILLE_DES_FLAMMES := "flammes"
 const FAMILLE_DES_MARQUES := "marques"
+const FAMILLE_DES_TRAINEES := "trainees"
+## Les secondes au bout desquelles une traînée éteinte se retire : au-delà de la vie de chacune de ses gerbes.
+const EXTINCTION_DE_LA_TRAINEE_S := 1.6
 ## Le groupe des nœuds d'une scène d'effet qui prennent la couleur de l'effet (`teinter`).
 const GROUPE_DE_LA_TEINTE := "teinte"
 
@@ -93,7 +103,9 @@ func jouer(effets: Array, lieux: Dictionary, metres_par_case: float) -> void:
 	_metres_par_case = metres_par_case
 	for effet: Dictionary in effets:
 		if effet.quoi == Noyau.Effet.DEPLACEMENT:
-			deplacement.emit(effet.qui, effet.cases.map(func(case: Dictionary) -> Vector3: return lieux[cle_de_case(case)]), effet.cases.map(func(case: Dictionary) -> float: return case.metres))
+			var chemin: Array = effet.cases.map(func(case: Dictionary) -> Vector3: return lieux[cle_de_case(case)])
+			deplacement.emit(effet.qui, chemin, effet.cases.map(func(case: Dictionary) -> float: return case.metres))
+			_trainer(effet.qui, effet.trainee, chemin[0])
 	var premier := true
 	for effet: Dictionary in effets.filter(func(e: Dictionary) -> bool: return e.quoi != Noyau.Effet.DEPLACEMENT):
 		if not premier:
@@ -167,6 +179,35 @@ func _partir(effet: Dictionary, lieux: Dictionary, sol: Vector3, teinte: Color) 
 		await _voler(effet.trajet, de, _point(sol), teinte)
 	else:
 		await get_tree().create_timer(ELAN_S).timeout
+
+
+## La traînée `rendu` (`{ visuel, son, couleur }`, `null` : aucune) du déplacement de `qui`, parti du sol `depart` : son son
+## y joue, et la scène de son visuel va à qui la porte (`trainee`).
+func _trainer(qui: String, rendu: Variant, depart: Vector3) -> void:
+	if rendu == null:
+		return
+	if rendu.son != null:
+		_jouer_le_son(rendu.son, _point(depart))
+	if rendu.visuel != null:
+		trainee.emit(qui, trace_de(rendu.visuel, Color(rendu.couleur)))
+
+
+## La traînée `visuel` (sa scène, `FAMILLE_DES_TRAINEES`), teinte de `teinte`, à l'échelle du plateau : ses gerbes
+## émettent sans fin, leurs particules laissées au monde là où son porteur passe.
+func trace_de(visuel: String, teinte: Color) -> Node3D:
+	var trace: Node3D = scene_de_l_effet(FAMILLE_DES_TRAINEES, visuel).instantiate()
+	teinter(trace, teinte, _locaux)
+	trace.name = visuel
+	trace.scale = MiseEnPage.echelle_au_plateau(_metres_par_case)
+	return trace
+
+
+## Éteint la traînée `trace` : ses gerbes cessent d'émettre, ce qu'elles ont laissé achève sa vie, puis elle se retire
+## (`EXTINCTION_DE_LA_TRAINEE_S`).
+static func eteindre(trace: Node3D) -> void:
+	for gerbe: CPUParticles3D in trace.find_children("*", "CPUParticles3D", true, false):
+		gerbe.emitting = false
+	trace.get_tree().create_timer(EXTINCTION_DE_LA_TRAINEE_S).timeout.connect(trace.queue_free)
 
 
 ## Le flottant `effet` au-dessus de son combattant (`sur`) ou de sa case, sauf hors des lieux dessinés.

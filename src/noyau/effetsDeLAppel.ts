@@ -2,18 +2,20 @@
  * LES EFFETS D'UN APPEL (#3771), que tout hôte du noyau rend tels quels : chaque coup, chaque incantation, chaque zone
  * d'effet (#3783) et chaque son que l'appel a émis sur le bus (`EVT.ANIM_ATTACK`, `EVT.ANIM_AOE`, `EVT.SFX`), son rendu
  * résolu au catalogue `rendus.json` ; les flottants d'un coup, d'une incantation et du bus (`EVT.ANIM_FLOAT`), le chemin
- * (#3822) et les pas d'un déplacement, le heurt d'un pas refusé, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de son Groupe (`subType`) ;
+ * (#3822), la traînée de son allure (#5871) et les pas d'un déplacement, le heurt d'un pas refusé, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de son Groupe (`subType`) ;
  * celui d'un sort, celui de son Domaine ; une Prière a le sien ; celui d'une manœuvre de zone, le sien, celui d'un Souffle
- * celui de son Type. L'hôte ne décide rien : il dessine la phase et joue le son qu'il reçoit. Aucune conséquence de règle.
+ * celui de son Type ; celui de l'allure d'un déplacement, le rendu de son action (`actions.json › rendu`). L'hôte ne décide rien : il dessine la phase et
+ * joue le son qu'il reçoit. Aucune conséquence de règle.
  */
 import { allMusicDefs } from '../data/schemas/sons/musique';
 import { sceneWeatherSchema } from '../data/schemas/defs-scenes/scene';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { file as fichierAmbiance } from '../data/schemas/defs/ambiance';
-import type { Projectile, VisuelDEffet } from '../data/schemas/defs/rendus';
+import type { Projectile, VisuelDEffet, VisuelDeTrainee } from '../data/schemas/defs/rendus';
+import type { ActionId } from '../data/index';
 import { sonDEffet, sonsDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -99,9 +101,25 @@ export type Effet =
    * de l'une à l'autre, tourné à l'horizontale vers celle qu'il gagne, chaque pas au clip `walk` et en `metres` divisés
    * par la vitesse au sol de sa base (`vitesseAuSol`, section « Atelier 3D ») multipliée par `echelleDeVitesse` de son
    * gabarit, en `DUREE_DEPLACEMENT_S` sans base posée. Le chemin d'un combattant hors du camp du groupe n'en garde que
-   * la fin que le groupe voit case à case.
+   * la fin que le groupe voit case à case. Son `allure` est l'action (`actions.json`) que résout le déplacement (une
+   * Course, une Charge, un recul), `null` quand aucune ne le nomme ; sa `trainee`, celle du rendu de cette action
+   * (`actions.json › rendu`), que l'hôte dessine le long de ses cases pendant le parcours, `null` sans allure ou sans
+   * traînée.
    */
-  | { quoi: 'deplacement'; qui: string; cases: CaseDuChemin[] };
+  | { quoi: 'deplacement'; qui: string; cases: CaseDuChemin[]; allure: ActionId | null; trainee: TraineeRendue | null };
+
+/**
+ * La traînée qu'un déplacement laisse le long de son chemin, à l'allure de son action.
+ * @contrat Effets
+ */
+export interface TraineeRendue {
+  /** la traînée que l'hôte dessine le long des cases du déplacement (`VisuelDeTrainee`, `src/data/schemas/defs/rendus.ts`). */
+  visuel: VisuelDeTrainee | null;
+  /** le son qu'il joue au départ du déplacement. */
+  son: SonDEffet | null;
+  /** sa teinte `#rrggbb`, celle du rendu de l'action. */
+  couleur: string;
+}
 
 /**
  * Une phase rendue : le visuel que l'hôte dessine à son point, le son qu'il y joue.
@@ -175,14 +193,17 @@ const CASES_PAR_PAS = 2;
 const PAS_MAX = 4;
 const ECART_DES_PAS_S = 0.22;
 
-/** Le déplacement de `qui` sur `chemin`, sur des cases de `metresParCase` mètres dont `sol` rend la hauteur (m). */
-const deplacement = (qui: string, chemin: readonly CaseDEffet[], metresParCase: number, sol: (c: CaseDEffet) => number): EffetEmis => ({
+/** Le déplacement de `qui` sur `chemin`, sur des cases de `metresParCase` mètres dont `sol` rend la hauteur (m), à
+ *  l'`allure` de l'action qui le résout et sa `trainee`. */
+const deplacement = (qui: string, chemin: readonly CaseDEffet[], metresParCase: number, sol: (c: CaseDEffet) => number, allure: ActionId | null, trainee: TraineeRendue | null): EffetEmis => ({
   quoi: 'deplacement',
   qui,
   cases: chemin.map((c, i) => ({
     x: c.x, y: c.y, z: c.z ?? 0,
     metres: i === 0 ? 0 : Math.hypot((c.x - chemin[i - 1].x) * metresParCase, (c.y - chemin[i - 1].y) * metresParCase, sol(c) - sol(chemin[i - 1])),
   })),
+  allure,
+  trainee,
 });
 
 /** Le son d'id `id` (`SONS_DE_LA_PARTIE`) joué `fois` fois, `ecartS` secondes l'un après l'autre. */
@@ -252,6 +273,19 @@ function renduDeLaPriere(cat: Catalogue): { rendu: RenduDef; couleur: string } {
 function renduDuSort(id: string, cat: Catalogue): { rendu: RenduDef; couleur: string } {
   const sort = entreeDe('spells', id, cat);
   return sort && castInfoIsPrayer(sort) ? renduDeLaPriere(cat) : renduDuDomaine(entreeDe('domains', sort?.domainId?.id, cat), cat);
+}
+
+/** Le rendu de l'action d'id `id` (`actions.json › rendu`), `null` sans lui. */
+function renduDeLAction(id: string, cat: Catalogue): RenduDef | null {
+  const rendu = entreeDeLaCollection(cat['actions.json'] ?? [], id, cat)?.rendu;
+  return rendu ? renduParId(rendu.id, cat) : null;
+}
+
+/** La traînée d'un déplacement à l'allure de l'action d'id `allure` : celle de son rendu, `null` sans allure, sans rendu
+ *  ou sans traînée. */
+function traineeDeLAllure(allure: ActionId | null, cat: Catalogue): TraineeRendue | null {
+  const r = allure ? renduDeLAction(allure, cat) : null;
+  return r && (r.traineeVisuel || r.traineeSon) ? { visuel: r.traineeVisuel ?? null, son: r.traineeSon ? sonDEffet(r.traineeSon.id) : null, couleur: r.couleur } : null;
 }
 
 /** La durée de vol (s) la plus courte, qu'un vol à bout portant garde visible. */
@@ -401,8 +435,8 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
 
 /** Les effets des événements `evenements` sur l'état `etat`, dans leur ordre ; un coup, une incantation ou une zone dont
  *  un combattant n'est pas posé, ou l'attaque spéciale d'une créature sur elle-même, n'en rend aucun. Un déplacement
- *  rend son chemin quand il quitte sa case, puis ses pas ; un pas refusé son heurt, la victoire son gong, les dés du
- *  joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son flottant sur son porteur. */
+ *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; un pas refusé son heurt, la victoire son gong,
+ *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son flottant sur son porteur. */
 function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
   const cat = catalogueDu(etat);
   return evenements.flatMap((e): EffetEmis[] => {
@@ -423,7 +457,8 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
     if (e.evt === 'anim_float') return [{ quoi: 'flottant', sur: e.payload.to ?? null, case: e.payload.pos ?? null, flottant: flottant(e.payload.kind, e.payload.text) }];
     if (e.evt === 'anim_move') {
       const { scene } = etat;
-      const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => hauteurDe(scene, c))] : [];
+      const allure = e.payload.allure ?? null;
+      const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => hauteurDe(scene, c), allure, traineeDeLAllure(allure, cat))] : [];
       return [...parcours, son(SONS_DE_LA_PARTIE.pas, Math.min(PAS_MAX, Math.max(1, Math.floor(e.payload.path.length / CASES_PAR_PAS))), ECART_DES_PAS_S)];
     }
     if (e.evt === 'move_blocked') return [son(SONS_DE_LA_PARTIE.heurt)];
@@ -547,6 +582,11 @@ export interface VitrineDesEffets {
    * chemin » (onglet Animation).
    */
   deplacement: Effet;
+  /**
+   * chaque action dont le rendu porte une traînée (`{ id, label, effet }`), le déplacement de l'auteur sur le chemin de
+   * `deplacement` à son allure (#5871) ;
+   */
+  allures: EffetDeVitrine[];
 }
 
 const AUTEUR_DE_LA_VITRINE = 'auteur';
@@ -588,8 +628,8 @@ function variantesDuSort({ rendu, couleur }: { rendu: RenduDef; couleur: string 
 const CIBLAGES_DE_ZONE = new Set<ManeuverDef['ciblage']>(['zone', 'adversairesAutour', 'toutAutour']);
 
 /** La vitrine des effets (`VitrineDesEffets`). Un rendu que porte un sort (un Domaine, le hors Domaine, la Prière), une
- *  manœuvre ou un Type de Souffle se montre parmi eux, jamais parmi les armes ; une arme montre sa parade quand son rendu
- *  en porte une. */
+ *  manœuvre, un Type de Souffle ou l'allure d'une action se montre parmi eux, jamais parmi les armes ; une arme montre sa parade
+ *  quand son rendu en porte une. */
 export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): VitrineDesEffets {
   const de = AUTEUR_DE_LA_VITRINE;
   const vers = CIBLE_DE_LA_VITRINE;
@@ -602,11 +642,13 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
   const breathTypes = collectionDuCatalogue('breathTypes', cat);
   const rendus = collectionDuCatalogue('rendus', cat);
   const etats = collectionDuCatalogue('etats', cat);
+  const actionsRendues = (cat['actions.json'] ?? []).flatMap((a) => (a.rendu ? [{ action: a, rendu: renduParId(a.rendu.id, cat) }] : []));
   const pasDArme = new Set<string>([
     REPLI.sort, REPLI.priere,
     ...domains.flatMap((d) => (d.rendu ? [d.rendu.id] : [])),
     ...deZone.flatMap((m) => (m.rendu ? [m.rendu.id] : [])),
     ...breathTypes.map((b) => b.rendu.id),
+    ...actionsRendues.map((a) => a.rendu.id),
   ]);
   const armes = rendus.filter((r) => !pasDArme.has(r.id)).map((r): EntreeDeVitrine => ({
     id: r.id,
@@ -667,5 +709,12 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
     label: libelleDeValeur(sceneWeatherSchema, id),
     meteo: meteoSurLesBandes(fx, bande, metresParCase, { groundM: 0, topGroundM: 0 }, 'tactique'),
   }));
-  return { de, vers, distanceM, metresParCase, armes, sorts, manoeuvres, souffles, sons, lumieres, attaques, flottants, musiques, zonesQuiDurent: zones, marques, meteos, deplacement: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0) };
+  const allures = actionsRendues.flatMap(({ action }): EffetDeVitrine[] => {
+    const trainee = traineeDeLAllure(action.id, cat);
+    return trainee ? [{ id: action.id, label: action.label, effet: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, action.id, trainee) }] : [];
+  });
+  return {
+    de, vers, distanceM, metresParCase, armes, sorts, manoeuvres, souffles, sons, lumieres, attaques, flottants, musiques, zonesQuiDurent: zones, marques, meteos,
+    deplacement: deplacement(de, CHEMIN_DE_LA_VITRINE, metresParCase, () => 0, null, null), allures,
+  };
 }

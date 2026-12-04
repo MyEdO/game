@@ -5,6 +5,7 @@ import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas } from './rejeu';
+import { TRAINEES } from '../kit/effets';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
@@ -204,6 +205,17 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     const cible = pion(b.id);
     expect([cible.classList.contains('frappe'), cible.style.getPropertyValue('--ux'), cible.style.getPropertyValue('--uy'), textes(cible)]).toEqual([true, '0', '0', ['-4']]);
     expect(cible.querySelector('.flottant')!.classList.contains('critique')).toBe(true);
+  });
+
+  it('un déplacement à traînée la peint le long de ses cases, de pied en pied (#5871)', () => {
+    const trainee = vi.spyOn(TRAINEES, 'glissade');
+    const [x, y] = b.pos!;
+    const cases = [{ x, y, z: 0, metres: 0 }, { x: x + 1, y, z: 0, metres: 2 }];
+    ouvrir([{ quoi: 'deplacement', qui: b.id, cases, allure: 'repousse', trainee: { visuel: 'glissade', son: null, couleur: '#5e4d3c' } }]);
+    vi.advanceTimersByTime(1000);
+    const plateau = poserLePas(document.createElement('div'), base);
+    expect(trainee.mock.calls.map(([chemin, o]) => [chemin, o.couleur])).toEqual([[cases.map((c) => plateau.centre(c.x, c.y, 1)), '#5e4d3c']]);
+    trainee.mockRestore();
   });
 
   it.each([0.1, 1.5])('un coup tiré arrive au bout du vol que le noyau donne (%s s), et son pas lui en laisse le temps', (dureeS) => {

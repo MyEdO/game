@@ -44,6 +44,11 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
       id: 'souffle-de-froid', type: 'rendus', label: 'Souffle froid', couleur: '#456789',
       projectile: 'jet-de-souffle', vitesseMs: 20, cloche: 0, zoneVisuel: 'nuage',
     },
+    { id: 'course', type: 'rendus', label: 'Trace', couleur: '#6a5a4a', traineeVisuel: 'elan-de-charge' },
+  ],
+  'actions.json': [
+    { id: 'charge', type: 'actions', label: 'Charger', icon: 'journal/charge', surface: 'deduite-du-set', gate: 'charge-possible', run: 'armerLIntention', coutAction: 'mouvement', rendu: { id: 'course' } },
+    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'grille', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement' },
   ],
   'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } }],
   'maneuvers.json': [
@@ -235,6 +240,11 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
     const d = v.metresParCase;
     expect(v.deplacement).toEqual({ quoi: 'deplacement', qui: v.de, cases: [
       { x: 0, y: 0, z: 0, metres: 0 }, { x: 1, y: 0, z: 0, metres: d }, { x: 2, y: 1, z: 0, metres: Math.SQRT2 * d }, { x: 2, y: 2, z: 0, metres: d },
-    ] });
+    ], allure: null, trainee: null });
+  });
+
+  it('chaque action à traînée parcourt le chemin de l’auteur à son allure, et son rendu ne se montre pas parmi les armes (#5871)', () => {
+    expect(v.allures).toEqual([{ id: 'charge', label: 'Charger', effet: { ...v.deplacement, allure: 'charge', trainee: { visuel: 'elan-de-charge', son: null, couleur: '#6a5a4a' } } }]);
+    expect(v.armes.map((a) => a.id)).not.toContain('course');
   });
 });

@@ -1,9 +1,9 @@
 /**
- * Schéma de `rendus.json` (#3771) : LE catalogue des rendus d'un coup, d'une incantation ou d'une zone d'effet
- * (#3783), éditable. Chaque phase (départ, impact, manque, parade, zone) nomme un visuel du vocabulaire fermé que
- * l'hôte sait dessiner et un son du registre (`src/data/schemas/sons/defs`) ; le trajet nomme un projectile du même régime, sa
- * vitesse et sa cloche. Un Groupe d'arme, un objet, un Domaine, un Type de Souffle, une manœuvre désignent le leur par
- * `rendu`.
+ * Schéma de `rendus.json` (#3771) : LE catalogue des rendus d'un coup, d'une incantation, d'une zone d'effet (#3783) ou
+ * de l'allure d'un déplacement (#5871), éditable. Chaque phase (départ, impact, manque, parade, zone) nomme un visuel du
+ * vocabulaire fermé que l'hôte sait dessiner et un son du registre (`src/data/schemas/sons/defs`) ; le trajet nomme un
+ * projectile du même régime, sa vitesse et sa cloche ; la traînée, celle qu'un déplacement laisse derrière lui. Un Groupe
+ * d'arme, un objet, un Domaine, un Type de Souffle, une manœuvre, une action désignent le leur par `rendu`.
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -58,6 +58,14 @@ export const projectileSchema = enumNomme({
 });
 export type Projectile = z.infer<typeof projectileSchema>;
 
+/** Les traînées d'un déplacement, que l'hôte dessine le long de son chemin. */
+export const visuelDeTraineeSchema = enumNomme({
+  'poussiere-de-course': 'Poussière de course',
+  'elan-de-charge': 'Élan de charge',
+  glissade: 'Glissade',
+});
+export type VisuelDeTrainee = z.infer<typeof visuelDeTraineeSchema>;
+
 const doc = document(
   'rendus',
   famille,
@@ -77,6 +85,8 @@ const doc = document(
     zoneVisuel: visuelDEffetSchema.optional(),
     zoneSon: ref('son').optional(),
     zoneBoucle: ref('son').optional(),
+    traineeVisuel: visuelDeTraineeSchema.optional(),
+    traineeSon: ref('son').optional(),
   },
   {
     couleur: { label: 'Couleur', hint: 'Teinte `#rrggbb` des visuels du rendu, à défaut de celle du Domaine' },
@@ -94,12 +104,14 @@ const doc = document(
     zoneVisuel: { label: 'Visuel de la zone', hint: 'Sur chaque case d’une zone d’effet, à défaut le visuel de l’impact' },
     zoneSon: { label: 'Son de la zone', hint: 'Au centre d’une zone d’effet, à défaut le son de l’impact' },
     zoneBoucle: { label: 'Son de la zone qui dure', hint: 'En boucle au centre d’une zone persistante, tant qu’elle dure' },
+    traineeVisuel: { label: 'Visuel de la traînée', hint: 'Le long du chemin d’un déplacement à l’allure de l’action' },
+    traineeSon: { label: 'Son de la traînée', hint: 'Au départ d’un déplacement à l’allure de l’action' },
   },
   {
     codex: {
       exempt: {
         kind: 'vocabulaire-app-interne',
-        raison: 'rendus visuels et sonores des coups, des incantations et des zones d’effet (#3771, #3783), vocabulaire d’APPARENCE — aucune conséquence de règle.',
+        raison: 'rendus visuels et sonores des coups, des incantations, des zones d’effet et des allures (#3771, #3783, #5871), vocabulaire d’APPARENCE — aucune conséquence de règle.',
       },
     },
     edit: { none: 'aucune catégorie Codex ne l’expose, donc aucun formulaire d’atelier ne l’édite', dataset: 'rendus' },

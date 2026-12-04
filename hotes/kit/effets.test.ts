@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { calqueDEffets, PROJECTILES, VISUELS, type Dessin } from './effets';
+import { calqueDEffets, PROJECTILES, TRAINEES, VISUELS, type Dessin } from './effets';
 import { MARQUES, poserLesMarques, type MarqueAPeindre } from './etats';
 
 /** Un contexte de toile qui relève chaque appel de peinture, sans rien peindre. */
@@ -25,10 +25,11 @@ const peinture = (d: Dessin, ms: number) => {
 };
 const encre = { couleur: '#ff6a2a', echelle: 1.5, graine: 11 };
 
-/** Chaque effet du kit, peint à son point ou volant d'un point à un autre. */
+/** Chaque effet du kit, peint à son point, volant d'un point à un autre ou laissé le long d'un chemin. */
 const effets: [string, (graine: number) => Dessin][] = [
   ...Object.entries(VISUELS).map(([nom, f]): [string, (g: number) => Dessin] => [nom, (graine) => f(200, 300, { ...encre, graine })]),
   ...Object.entries(PROJECTILES).map(([nom, f]): [string, (g: number) => Dessin] => [nom, (graine) => f([100, 300], [400, 260], { ...encre, graine, dureeMs: 500, cloche: 40 })]),
+  ...Object.entries(TRAINEES).map(([nom, f]): [string, (g: number) => Dessin] => [nom, (graine) => f([[100, 300], [250, 280], [400, 300]], { ...encre, graine, dureeMs: 450 })]),
 ];
 
 describe('les effets du kit, peints à l’encre', () => {

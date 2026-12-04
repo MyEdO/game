@@ -501,7 +501,7 @@ import { scatter } from '../engine/scatter';
 import { dissipateSpell } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { findSpell, findSpellById } from '../data/index';
+import { findSpell, findSpellById, type ActionId } from '../data/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -9046,10 +9046,11 @@ function porteursDuDeplacement(acteur: Combatant, geom: Combatant): readonly str
   return geom === acteur ? [acteur.id] : [acteur.id, geom.id];
 }
 
-/** Émet les effets de l’approche et désigne les porteurs dont l’hôte peut attendre la marche. */
-export function emettreLApproche(acteur: Combatant, geom: Combatant, parcours: Pt[]): readonly string[] | undefined {
+/** Émet les effets de l’approche, à l'`allure` de l'action qui la résout, et désigne les porteurs dont l’hôte peut
+ *  attendre la marche. */
+export function emettreLApproche(acteur: Combatant, geom: Combatant, parcours: Pt[], allure?: ActionId): readonly string[] | undefined {
   const porteurs = porteursDuDeplacement(acteur, geom);
-  for (const id of porteurs) bus.emit(EVT.ANIM_MOVE, { id, path: parcours });
+  for (const id of porteurs) bus.emit(EVT.ANIM_MOVE, { id, path: parcours, allure });
   return parcours.length > 1 ? porteurs : undefined;
 }
 
