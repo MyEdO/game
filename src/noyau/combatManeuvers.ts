@@ -92,6 +92,13 @@ export function emitCreatureAttackAnim(attacker: Combatant, kind: AttackKind): v
   bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: attacker.id, kind: 'creature', defense: 'aucune', result: { hit: true }, creatureAttack: kind });
 }
 
+/** Émet le coup d'une manœuvre à cible unique (`melee`, `distance`) de `attacker` sur `tgt` (`EVT.ANIM_ATTACK`), touché
+ *  quand ses effets s'y appliquent (`touche`), manqué quand la cible l'évite ou y résiste. */
+function emitCoupDeManoeuvre(attacker: Combatant, def: ManeuverDef, tgt: Combatant, touche: boolean): void {
+  if (def.ciblage !== 'melee' && def.ciblage !== 'distance') return;
+  bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: tgt.id, kind: 'creature', defense: 'aucune', result: { hit: touche }, creatureAttack: def.kind });
+}
+
 /** Chiffre flottant de Dégâts sur le pion touché — MÊME canal FX que les attaques/sorts (`useCombatFx`
  *  écoute `ANIM_FLOAT`). Sans ça, les Dégâts d'une manœuvre n'apparaissaient QUE dans le journal. */
 function floatDamage(tgt: Combatant, wl: number): void {
@@ -531,10 +538,11 @@ export function resolveManeuver(
     let margin: number | undefined;
     if (drow) {
       const opp = resolveOpposed(atk ?? drow, drow);
-      if (!opp.attackerWins) { lines.push(ligneDeTexte(t('manv.resists', { name: nomDe(tgt) }))); floatTag(tgt, def.defense === 'init' ? t('fx.resists') : t('fx.dodge')); return; }
+      if (!opp.attackerWins) { emitCoupDeManoeuvre(attacker, def, tgt, false); lines.push(ligneDeTexte(t('manv.resists', { name: nomDe(tgt) }))); floatTag(tgt, def.defense === 'init' ? t('fx.resists') : t('fx.dodge')); return; }
       // Marge = DR net du vainqueur (+Avantage dépensé pour les manœuvres à Avantage VARIABLE, LDB 85 l.290).
       margin = opp.netSL + (def.modeDAvantage === 'variable' ? spent : 0);
     }
+    emitCoupDeManoeuvre(attacker, def, tgt, true);
     lines.push(...applyManeuverEffects(get, set, attacker, def, tgt, indice, margin, rng));
   };
 
@@ -813,6 +821,7 @@ export const TABLES = {
       };
       // `FLOWS.cascade` opposé : `success` = le DÉFENSEUR RÉSISTE (l'attaquant ne l'emporte pas) → aucun effet.
       if (step.result.success) {
+        emitCoupDeManoeuvre(attacker, def, hero, false);
         floatTag(hero, def.defense === 'init' ? t('fx.resists') : t('fx.dodge'));
         syncManeuver();
         return { applique: [ligneDeTexte(t('manv.resists', { name: nomDe(hero) }))] };
@@ -821,6 +830,7 @@ export const TABLES = {
       // cascade) pour la MARGE NETTE (RAW Regard : +1 DR/Avantage variable), puis on applique les effets.
       const drow = hydrateTR({ roll: step.result.roll, target: step.result.target, base: step.base, success: evaluateTest(step.result.roll, step.result.target).success, sl: step.result.sl });
       const margin = resolveOpposed(opp.aT, drow).netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
+      emitCoupDeManoeuvre(attacker, def, hero, true);
       const journal = applyManeuverEffects(get, set, attacker, def, hero, md.indice, margin, battleRng());
       syncManeuver();
       return { applique: journal };

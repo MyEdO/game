@@ -1,7 +1,7 @@
 import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from '../../../engine/types';
 import type { IdsParEspace } from '../_ids.generated';
 import type { Catalogue } from './catalogue';
-import { texteDeLEnjeu, type StakeDataset, type StakeKey } from './enjeux';
+import { enjeuParle, texteDeLEnjeu, type StakeDataset, type StakeKey } from './enjeux';
 import { entreeDuCodex } from './libelles';
 
 /** Coordonnée de l'enjeu et valeurs calculées par l'étape. */
@@ -46,6 +46,11 @@ export function porteurDEnjeu(from: EffectSource, cat: Catalogue): { category: s
   if (!category) return undefined;
   const entree = entreeDuCodex(category, from.id, cat);
   return entree && { category, label: entree.label };
+}
+
+/** Un enjeu dérivé parle quand son porteur existe dans le catalogue qui juge le jet. */
+export function enjeuParleSousCatalogue(stake: Parameters<typeof enjeuParle>[0] | DerivedStake, cat: Catalogue): boolean {
+  return stake && 'from' in stake ? !!porteurDEnjeu(stake.from, cat) : enjeuParle(stake);
 }
 
 /** Un Enjeu dérivé se forme quand la source nomme une entrée sous `cat`. */

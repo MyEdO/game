@@ -184,7 +184,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
   const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, undefined, cat) : [];
   const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) => couvreChefDeLaPiece(p, cat) === 'principal');
-  const embleme = emblemeDe(c.appearanceOverride, c.creatureId, cat);
+  const embleme = emblemeDe(c, cat);
   return {
     portees: uneFoisParPiece([
       ...(tete ? [{ cle: { champ: 'tete', id: tete.id }, label: tete.label } satisfies Portee] : []),
@@ -236,6 +236,6 @@ export function vehiculeDuCombattant(c: Combatant, cap: Dir8 | undefined, cat: C
   const postes = (c.postes ?? []).flatMap(({ item, side }) => (side && item.trappingId ? [{ definition: item.trappingId, bord: side, ...saTeinte(item, cat) }] : []));
   const taille = 'hull' in fiche && fiche.hull ? 'empreinte' : 'reelle';
   const ameliorations = hullNavalTraits(c, cat).flatMap(({ id }) => (entreeDe('navalTraits', id, cat)?.kind === 'amelioration' ? [id] : []));
-  const embleme = emblemeDe(c.appearanceOverride, c.creatureId, cat);
+  const embleme = emblemeDe(c, cat);
   return { definition: c.creatureId, empreinte: footprintN(c), taille, cap: cap ?? 'N', ...paletteDuCombattant(c, undefined, undefined, cat), postes, ameliorations, ...(embleme ? { embleme } : {}) };
 }

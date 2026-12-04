@@ -24,6 +24,11 @@
         "book": "vents-de-la-magie",
         "page": 134,
         "quote": "Vous pouvez infliger +1 État *En flammes* à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent *Magie des Arcanes (Feu)*. Chaque État *En flammes* situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec *Aqshy*."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 12,
+        "quote": "Vous pouvez infliger +1 État *En flammes* à quiconque est ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent Magie des Arcanes (Feu). Chaque État *En flammes* situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec *Aqshy*."
       }
     ],
     "windModifiers": [
@@ -138,6 +143,11 @@
         "book": "vents-de-la-magie",
         "page": 62,
         "quote": "Vous pouvez choisir d'infliger un État *Aveuglé* aux cibles des Sorts du Domaine de la Lumière, sauf si elles possèdent le Talent *Magie des Arcanes (Lumière)*."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 6,
+        "quote": "Vous pouvez infliger un État *Aveuglé* aux cibles des Sorts du Domaine de la Lumière, à moins qu'ils ne possèdent le Talent Magie des Arcanes (Lumière).\n\nSi une cible possède les Traits de créature Démoniaque ou Mort-vivant, les Sorts infligent une frappe supplémentaire avec un nombre de Dégâts égal à votre Bonus d'Intelligence qui ignore le Bonus d'Endurance et les PA."
       }
     ],
     "effects": [
@@ -425,6 +435,11 @@
         "book": "vents-de-la-magie",
         "page": 122,
         "quote": "Vous pouvez assigner +1 État *Exténué* à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État *Exténué* gagné de cette façon à la fois."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 11,
+        "quote": "Vous pouvez assigner +1 État *Exténué* à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État *Exténué* gagné de cette façon à la fois."
       }
     ],
     "windModifiers": [
@@ -480,6 +495,13 @@
       "book": "livre-de-base",
       "page": 48
     },
+    "alsoIn": [
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 8,
+        "quote": "Recevez un bonus de +10 aux lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage. Les créatures vivantes, par exemple celles ne possédant pas les Traits Démoniaque ou Mort-vivant, ciblées par des Sorts d'Arcane issus du Domaine de la Vie se voient retirer tous les États *Exténué* et *Hémorragique*, après que tous les autres effets ont été appliqués, alors que des flots magiques de vie les traversent. Les créatures avec le Trait de créature Mort-vivant, à l'inverse, subissent un nombre de Dégâts supplémentaires égal à votre Bonus de Force Mentale, ignorant le Bonus d'Endurance et les PA, si elles sont affectées par un Sort issu du Domaine de la Vie."
+      }
+    ],
     "environmentBonus": {
       "environments": [
         "rural",
@@ -740,6 +762,11 @@
         "book": "vents-de-la-magie",
         "page": 98,
         "quote": "Les Sorts qui infligent des Dégâts ignorent les Points d'Armure des armures en métal et se dirigent vers toutes les autres cibles dans les 2 mètres, à l'exception de celles qui possèdent le Talent *Magie des Arcanes (Cieux)*, à qui ils infligent un nombre de Dégâts égal à votre Bonus de Force Mentale et sont traités comme un *Projectile magique*."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 9,
+        "quote": "Les Sorts infligeant des Dégâts ignorent les PA des armures en métal, et se propagent à tous les autres adversaires dans les 2 mètres de la cible, à l'exception de ceux possédant le Talent Magie des Arcanes (Cieux), infligeant un nombre de Dégâts égal à votre Bonus de Force Mentale, traités comme un *Projectile magique*."
       }
     ],
     "missile": {
@@ -808,6 +835,11 @@
         "book": "vents-de-la-magie",
         "page": 74,
         "quote": "Les Sorts infligeant des Dégâts ignorent les Points d'Armure des armures métalliques et imposent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 7,
+        "quote": "Les Sorts infligeant des Dégâts ignorent les PA des armures métalliques, et infligent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée."
       }
     ],
     "missile": {
@@ -866,6 +898,18 @@
       "book": "livre-de-base",
       "page": 48
     },
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 110,
+        "quote": "Tous les Sorts de protection que vous lancerez vous envelopperont dans des ombres et dans des volutes de fumée, vous accordant un bonus de +20 pour les Tests de Discrétion pendant la Durée d'un Sort. De plus, les Sorts lancés depuis le Domaine des Ombres qui infligent des Dégâts ignorent tous les Points d'Armure non magiques."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 10,
+        "quote": "N'importe lequel des Sorts de protection que vous lancerez vous enveloppera dans les ombres et dans des volutes de fumée, vous rendant immatériel, permettant même parfois que les lames vous traversent sans vous blesser. De plus, les Sorts du Domaine des Ombres ignorent tous les PA non magiques et confèrent un bonus de +20 en Discrétion."
+      }
+    ],
     "missile": {
       "bypass": "nonMagic"
     },
@@ -946,6 +990,11 @@
         "book": "vents-de-la-magie",
         "page": 146,
         "quote": "Domaine de la Bête, vous pouvez aussi gagner le Trait de créature *Peur (1)* (**WFJDR**, page 190) pendant les 1d10 prochains Rounds."
+      },
+      {
+        "book": "indispensables-sorts-de-sullasara",
+        "page": 5,
+        "quote": "Chaque fois que vous lancez avec succès un Sort du Domaine de la Bête, vous pouvez aussi gagner le Trait de créature Peur 1 (voir **WFJDR**, page 341) pour les 1d10 prochains Rounds."
       }
     ],
     "windModifiers": [
@@ -1051,6 +1100,9 @@
     "type": "domains",
     "label": "Sorcellerie",
     "couleur": "#7a3fbf",
+    "rendu": {
+      "id": "sort-de-dhar"
+    },
     "arcane": {
       "id": "poison"
     },
@@ -1060,7 +1112,7 @@
       "page": 255
     },
     "sorcery": true,
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7)."
   },
   {
     "id": "dhar",
@@ -1123,6 +1175,9 @@
     "type": "domains",
     "label": "Magie naturelle",
     "couleur": "#7fb35a",
+    "rendu": {
+      "id": "sort-de-vie"
+    },
     "arcane": {
       "id": "poison"
     },
@@ -1131,7 +1186,7 @@
       "book": "livre-de-base",
       "page": 44
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796)."
   },
   {
     "id": "magie-des-mers-de-triton",
@@ -1167,6 +1222,10 @@
     "id": "ruine",
     "type": "domains",
     "label": "Ruine",
+    "couleur": "#6ee03a",
+    "rendu": {
+      "id": "sort-de-feu"
+    },
     "arcane": {
       "id": "feu"
     },
@@ -1175,7 +1234,8 @@
     ],
     "extraSpells": [
       "rage-meurtriere-hcvm",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "bond-sournois"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -1220,12 +1280,16 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181)."
   },
   {
     "id": "peste",
     "type": "domains",
     "label": "Peste",
+    "couleur": "#9a9a3a",
+    "rendu": {
+      "id": "sort-de-dhar"
+    },
     "arcane": {
       "id": "poison"
     },
@@ -1234,7 +1298,8 @@
     ],
     "extraSpells": [
       "rage-meurtriere-hcvm",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "bond-sournois"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -1269,12 +1334,16 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283)."
   },
   {
     "id": "ruse",
     "type": "domains",
     "label": "Ruse",
+    "couleur": "#4a4658",
+    "rendu": {
+      "id": "sort-des-ombres"
+    },
     "arcane": {
       "id": "fumee"
     },
@@ -1283,7 +1352,8 @@
     ],
     "extraSpells": [
       "rage-meurtriere-hcvm",
-      "avatar-du-rat-cornu"
+      "avatar-du-rat-cornu",
+      "bond-sournois"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -1318,12 +1388,16 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11)."
   },
   {
     "id": "waaagh-mineure",
     "type": "domains",
     "label": "Waaagh mineure",
+    "couleur": "#5aa02c",
+    "rendu": {
+      "id": "sort-de-la-bete"
+    },
     "arcane": {
       "id": "froid"
     },
@@ -1334,12 +1408,16 @@
       "book": "guide-frenchy",
       "page": 449
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh."
   },
   {
     "id": "waaagh-majeure",
     "type": "domains",
     "label": "Waaagh majeure",
+    "couleur": "#3f8a1e",
+    "rendu": {
+      "id": "sort-de-la-bete"
+    },
     "arcane": {
       "id": "froid"
     },
@@ -1350,6 +1428,6 @@
       "book": "guide-frenchy",
       "page": 473
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et le rendu de la Bête, pour la force brute de la Waaagh."
   }
 ]

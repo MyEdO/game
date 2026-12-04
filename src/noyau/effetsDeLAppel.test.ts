@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effetsDeLAppel, SONS_DE_LA_PARTIE, TEINTE_DU_CRITIQUE, TEINTE_DU_FLOTTANT, type Effet } from './effetsDeLAppel';
 import { sonDEffet } from '../data/schemas/sons/registre';
 import type { ChargeDAttaque } from './bus';
@@ -9,6 +9,9 @@ import type { CastResult, MissileResult } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { renderWeaponsFromTraits } from '../engine/creatureEquip';
+import { attaqueNaturelle } from '../engine/creatureAttacks';
+import { freeAttackWeapon } from '../engine/combat';
 
 const arme = (w: Partial<Weapon>): Weapon => ({ label: 'arme', type: 'melee', damage: { flat: 0 }, qualities: [], ...w }) as Weapon;
 const coup = (r: Partial<AttackResult>): AttackResult => ({ hit: true, critical: false, ...r }) as AttackResult;
@@ -38,6 +41,7 @@ const CATALOGUE = catalogueDeTest({
       impactVisuel: 'gerbe-de-flammes', impactSon: { id: 'sort-feu' },
     },
     { id: 'priere', type: 'rendus', label: 'Prière', couleur: '#efefef', departVisuel: 'canalisation', impactVisuel: 'halo' },
+    { id: 'incantation-ratee', type: 'rendus', label: 'Incantation ratée', couleur: '#777777', departVisuel: 'dissipation', departSon: { id: 'souffle' } },
     { id: 'course', type: 'rendus', label: 'Trace', couleur: '#5e4d3c', traineeVisuel: 'glissade', traineeSon: { id: 'heurt' } },
   ],
   'actions.json': [
@@ -89,6 +93,55 @@ const unSeul = (e: Evenement): Effet => {
   return effets[0];
 };
 
+/** Les attaques naturelles d'un bestiaire de test : chaque manœuvre nomme son rendu, la Bagarre le sien. */
+type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
+const manoeuvre = (m: Pick<Manoeuvre, 'id' | 'label' | 'kind' | 'rendu'> & Partial<Manoeuvre>): Manoeuvre => ({
+  type: 'maneuvers', activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], source: SOURCE, stake: 'Enjeu de la fixture.', stakeForm: 'descripteur', ...m,
+});
+const NATURELLES = catalogueDeTest({
+  'rendus.json': [
+    { id: 'attaque-naturelle', type: 'rendus', label: 'Attaque naturelle', couleur: '#b04030', impactVisuel: 'choc' },
+    { id: 'coup-de-poing', type: 'rendus', label: 'Coup de poing', couleur: '#c8a080', impactVisuel: 'choc' },
+    { id: 'griffes', type: 'rendus', label: 'Griffes', couleur: '#b04031', impactVisuel: 'griffures' },
+    { id: 'morsure', type: 'rendus', label: 'Morsure', couleur: '#a8281e', impactVisuel: 'machoires' },
+    { id: 'caudale', type: 'rendus', label: 'Attaque caudale', couleur: '#7f9a4a', impactVisuel: 'balayage' },
+    { id: 'pietinement', type: 'rendus', label: 'Piétinement', couleur: '#9c8462', impactVisuel: 'secousse' },
+  ],
+  'weaponGroups.json': [{ id: 'bagarre', type: 'weaponGroups', label: 'Bagarre', kind: 'weapon', maniement: 'poings', rendu: { id: 'coup-de-poing' } }],
+  'maneuvers.json': [
+    manoeuvre({ id: 'arme', label: 'Arme / griffes', kind: 'arme', activation: 'action', coutEnAvantage: 0, rendu: { id: 'griffes' } }),
+    manoeuvre({ id: 'morsure', label: 'Morsure', kind: 'morsure', rendu: { id: 'morsure' } }),
+    manoeuvre({ id: 'caudale', label: 'Attaque caudale', kind: 'caudale', rendu: { id: 'caudale' } }),
+    manoeuvre({ id: 'pietinement', label: 'Piétinement', kind: 'pietinement', subType: { id: 'bagarre' }, rendu: { id: 'pietinement' } }),
+  ],
+  'traits.json': [
+    { id: 'arme', type: 'traits', label: 'Arme', specsSource: 'weaponsMelee', grantsManeuvers: [{ id: 'arme' }], bfInclus: true, source: SOURCE },
+    { id: 'morsure', type: 'traits', label: 'Morsure', grantsManeuvers: [{ id: 'morsure' }], capabilities: { naturalWeapon: {} }, bfInclus: true, source: SOURCE },
+    { id: 'attaque-caudale', type: 'traits', label: 'Attaque caudale', grantsManeuvers: [{ id: 'caudale' }], bfInclus: true, source: SOURCE },
+    { id: 'pietineur', type: 'traits', label: 'Piétineur', grantsManeuvers: [{ id: 'pietinement' }], source: SOURCE },
+  ],
+});
+
+describe('effetsDeLAppel — chaque attaque naturelle se peint de son propre coup (#5928)', () => {
+  const touche = (weapon: Weapon) => effetsDeLAppel({ ...ETAT, catalogue: NATURELLES }, [emis({ kind: 'melee', from: 'a', to: 'b', defense: 'aucune', result: coup({}), weapon })]);
+  const gratuite = (trait: string, kind: string) => freeAttackWeapon(attaqueNaturelle([{ id: trait, value: 5 }], kind, NATURELLES)!);
+
+  it('la Morsure du Trait et l’Attaque caudale gratuite : le rendu de la manœuvre de leur sorte', () => {
+    const [morsure] = renderWeaponsFromTraits([{ id: 'morsure', value: 6 }], undefined, NATURELLES);
+    expect(touche(morsure)).toMatchObject([{ quoi: 'coup', couleur: '#a8281e', arrivee: { visuel: 'machoires' } }]);
+    expect(touche(gratuite('attaque-caudale', 'caudale'))).toMatchObject([{ quoi: 'coup', couleur: '#7f9a4a', arrivee: { visuel: 'balayage' } }]);
+  });
+
+  it('l’arme naturelle du Trait Arme (des griffes) : le rendu de la manœuvre Arme', () => {
+    const [griffes] = renderWeaponsFromTraits([{ id: 'arme', arg: 'Griffes', natural: true, value: 7 }], undefined, NATURELLES);
+    expect(touche(griffes)).toMatchObject([{ quoi: 'coup', couleur: '#b04031', arrivee: { visuel: 'griffures' } }]);
+  });
+
+  it('la manœuvre passe avant le Groupe de l’arme : un Piétinement de la Bagarre garde le sien', () => {
+    expect(touche(gratuite('pietineur', 'pietinement'))).toMatchObject([{ quoi: 'coup', couleur: '#9c8462', arrivee: { visuel: 'secousse' } }]);
+  });
+});
+
 describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’appel', () => {
   it('un canon : le rendu de son objet, pas de son Groupe de catalogue ; détonation, boulet, explosion', () => {
     const e = unSeul(emis({ kind: 'distance', from: 'a', to: 'b', defense: 'aucune', result: coup({}), weapon: arme({ type: 'distance', subType: 'armes-de-siege', weaponGroup: 'poudre-noire', trappingId: 'canon-petit' }) }));
@@ -114,9 +167,22 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(unSeul(emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ hit: true }), spell: 'cauteriser' }))).toMatchObject({ quoi: 'coup', issue: 'touche', couleur: '#ff5a2a', arrivee: { visuel: 'gerbe-de-flammes', son: { id: 'sort-feu' } } });
   });
 
-  it('un sort de soutien : une incantation, sans trajet ; une Prière a son rendu ; échouée, rien n’arrive', () => {
+  it('un sort de soutien : une incantation, sans trajet ; une Prière a son rendu ; échouée, rien n’arrive sur sa cible', () => {
     expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'a', defense: 'aucune', result: incantation({}), spell: 'benediction-de-bataille' }))).toMatchObject({ quoi: 'incantation', de: 'a', vers: 'a', reussie: true, depart: { visuel: 'canalisation' }, arrivee: { visuel: 'halo' } });
-    expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false }), spell: 'drain' }))).toMatchObject({ quoi: 'incantation', reussie: false, couleur: '#9b7bff', arrivee: null });
+    expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false }), spell: 'drain' }))).toMatchObject({ quoi: 'incantation', de: 'a', vers: 'a', reussie: false, couleur: '#9b7bff', depart: { visuel: 'dissipation', son: { id: 'souffle' } }, arrivee: null });
+  });
+
+  it('un Projectile magique raté ne vole pas : un seul effet, sur son lanceur, la dissipation teinte de son Domaine (#5929)', () => {
+    const effets = effetsDeLAppel(ETAT, [emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false, hit: false }), spell: 'cauteriser' })]);
+    expect(effets).toEqual([{
+      quoi: 'incantation', de: 'a', vers: 'a', reussie: false, couleur: '#ff5a2a',
+      depart: { visuel: 'dissipation', son: expect.objectContaining({ id: 'souffle' }) }, arrivee: null,
+      flottants: [expect.objectContaining({ genre: 'rate', texte: 'Incantation ratée' })],
+    }]);
+  });
+
+  it('un sort raté sur une cible hors du plateau se voit sur son lanceur : l’échec ne dépend que de lui (#5929)', () => {
+    expect(unSeul(emis({ kind: 'spell', projectile: true, from: 'a', to: 'hors', defense: 'aucune', result: incantation({ cast: false, hit: false }), spell: 'cauteriser' }))).toMatchObject({ quoi: 'incantation', de: 'a', vers: 'a', reussie: false });
   });
 
   it('à bout portant, le vol garde sa durée la plus courte ; un combattant hors du plateau ne rend aucun coup', () => {
@@ -144,8 +210,8 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(flottants('aucune', { hit: false })).toEqual([['rate', 'Raté', TEINTE_DU_FLOTTANT.rate]]);
   });
 
-  it('une incantation ratée le dit sur sa cible ; un Projectile magique dit ses Blessures', () => {
-    expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false }), spell: 'drain' }))).toMatchObject({ flottants: [{ genre: 'rate', texte: 'Incantation ratée' }] });
+  it('une incantation ratée le dit au-dessus de son lanceur ; un Projectile magique dit ses Blessures', () => {
+    expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false }), spell: 'drain' }))).toMatchObject({ vers: 'a', flottants: [{ genre: 'rate', texte: 'Incantation ratée' }] });
     expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'a', defense: 'aucune', result: incantation({}), spell: 'benediction-de-bataille' }))).toMatchObject({ flottants: [] });
     expect(unSeul(emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ hit: true, woundsLost: 6 }), spell: 'cauteriser' }))).toMatchObject({ flottants: [{ genre: 'blessures', texte: '-6' }] });
   });

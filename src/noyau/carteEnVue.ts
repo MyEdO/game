@@ -67,8 +67,9 @@ type RangDuCartouche = 'ville' | 'capitale';
 /** Un lieu sur le plan : son nom, sa position dans le cadre de la carte (0..1 sur chaque axe), s'il est celui où se
  *  tient le groupe ; son symbole (`symbole`, clé `<motif>/<n>` de
  *  `DESSINS_DES_MOTIFS`, absent : le lieu reste un point), le rang du cartouche de son nom (`bandeau`, absent : un
- *  nom sans cartouche) et le libellé de sa Taille (`LIBELLES_DE_TAILLE`, absent hors agglomération). */
-export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche; taille?: string }
+ *  nom sans cartouche), le libellé de sa Taille (`LIBELLES_DE_TAILLE`, absent hors agglomération) et l'id de son
+ *  emblème (`MapPlace.embleme`, une entrée `embleme` de la garde-robe ; absent : aucun). MyEdO/game#5638 */
+export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche; taille?: string; embleme?: string }
 
 /** Une route sur le plan, de l'un de ses lieux à l'autre ; `depuisIci` : un trajet ouvert depuis le lieu du groupe. */
 export interface RouteDuPlan { route: string; de: string; vers: string; depuisIci: boolean }
@@ -132,12 +133,12 @@ export interface MarcheDuPlan { route: IdDeRoute; de: IdDeLieu; vers: IdDeLieu; 
 /** Un membre d'une compagnie : son id, son nom et le nom de sa carrière (`null` sans carrière). */
 export interface MembreDuPlan { id: string; nom: string; carriere: string | null }
 
-/** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas ; `null` sans
- *  faction), ses membres (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan, ou en marche entre deux. */
+/** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas, et l'id de
+ *  son emblème au catalogue, absent sans lui ; `null` sans faction), ses membres (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan, ou en marche entre deux. */
 export interface CompagnieDuPlan {
   id: IdDeCompagnie;
   nom: string;
-  faction: { id: Id<'faction'>; nom: string | null } | null;
+  faction: { id: Id<'faction'>; nom: string | null; embleme?: string } | null;
   membres: MembreDuPlan[];
   ou: { lieu: IdDeLieu } | { marche: MarcheDuPlan };
 }
@@ -149,7 +150,8 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, existe: 
   const cat = catalogueDu(s);
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
     const membres = effectifDeLaCompagnie(s, c.id).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? (entreeDe('careers', h.career, cat)?.label ?? null) : null }));
-    const faction = c.faction ? { id: c.faction, nom: entreeDe('factions', c.faction, cat)?.label ?? null } : null;
+    const entree = entreeDe('factions', c.faction, cat);
+    const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }) } : null;
     const t = s.tourDeCampagne?.trajets[c.id];
     if (t && existe.has(t.depuis.lieu) && existe.has(t.vers.lieu)) {
       const part = Math.max(0, Math.min(1, (s.gameTime - t.depart) / Math.max(1, t.arrivee - t.depart)));
@@ -175,7 +177,7 @@ const RANG_DU_MOTIF: Readonly<Partial<Record<IdDeMotif, RangDuCartouche>>> = { '
 
 /** Le lieu `p` sur le plan, à sa position exacte dans le cadre (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`), `ici` ou
  *  non ; son symbole (`motifDuLieu`) à la variante que son id tire (`symboleDuMotif`), le rang du
- *  cartouche que ce symbole donne (`RANG_DU_MOTIF`) et sa Taille (`tailleDuLieu`). PUR. */
+ *  cartouche que ce symbole donne (`RANG_DU_MOTIF`), sa Taille (`tailleDuLieu`) et son emblème. PUR. */
 export function lieuDuPlan(p: MapPlace, ici: boolean): LieuDuPlan {
   const motif = motifDuLieu(p);
   const bandeau = motif && RANG_DU_MOTIF[motif];
@@ -185,6 +187,7 @@ export function lieuDuPlan(p: MapPlace, ici: boolean): LieuDuPlan {
     ...(motif && { symbole: symboleDuMotif(motif, hash32(p.id)) }),
     ...(bandeau && { bandeau }),
     ...(taille !== undefined && { taille: LIBELLES_DE_TAILLE[taille] }),
+    ...(p.embleme && { embleme: p.embleme.id }),
   };
 }
 

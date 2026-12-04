@@ -1475,6 +1475,14 @@
     },
     {
       "book": "altdorf-couronne-de-l-empire",
+      "ch": 3,
+      "catalogue": "divers",
+      "from": "folio:33",
+      "to": "Le Mouvement révolutionnaire",
+      "title": "Les armoiries d'Altdorf"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
       "ch": 10,
       "catalogue": "divers"
     },
@@ -1625,6 +1633,14 @@
       "book": "mort-sur-le-reik-compagnon",
       "ch": 14,
       "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 17,
+      "catalogue": "divers",
+      "from": "Symbole",
+      "to": "MÉTHODES",
+      "title": "Le symbole de la Couronne rouge"
     },
     {
       "book": "pouvoir-derriere-le-trone-compagnon",

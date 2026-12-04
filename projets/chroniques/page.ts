@@ -13,7 +13,7 @@ import type { PartieAuGroupe } from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee } from '../../src/hote/tour';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, ICON_DEFS, placeById, type EntreeDuJournal, type FaitApplique } from '../../src/noyau';
+import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, gardeRobe, ICON_DEFS, placeById, type EntreeDuJournal, type FaitApplique } from '../../src/noyau';
 import { jouerLeTour, ouvrir, projeterLaPartie } from './partie';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
@@ -29,8 +29,8 @@ const GENRES_DE_LA_VIE_MATERIELLE: ReadonlySet<FaitApplique['genre']> = new Set(
 /** L'entrée `e` du journal d'un tour va-t-elle à la chronique : un fait du tour, ou un fait de la vie matérielle. */
 export const dansLaChronique = (e: EntreeDuJournal): boolean => e.sorte === 'tour' || (e.sorte === 'fait' && GENRES_DE_LA_VIE_MATERIELLE.has(e.fait.genre));
 
-/** Les dessins des symboles, du registre des motifs. */
-const MOTIFS = { ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS };
+/** Les dessins des symboles, du registre des motifs, et ceux des emblèmes de la garde-robe. */
+const MOTIFS = { ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS, emblemes: Object.fromEntries(gardeRobe.flatMap((e) => (e.kind === 'embleme' ? [[e.id, e.svg]] : []))) };
 /** Le dessin d'une icône du catalogue. */
 const icone = (id: string) => ICON_DEFS[id].svg;
 

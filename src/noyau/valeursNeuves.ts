@@ -6,23 +6,22 @@
  * (`terrainsElectifs`, `EFFECT_HANDLERS`) : tout hôte crée le même brouillon d'atelier.
  */
 import type { Formula } from '../engine/ops';
-import { navigationMaritime } from '../engine/seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { OPTIONAL_RULES } from '../engine/policy';
-import { memoParVersion, objetSeme } from '../data';
+import { objetSeme } from '../data/schemas/catalogue/semences';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema } from '../data/schemas/grammaire/mecanique';
 import { classeDeProduit } from '../data/schemas/grammaire/produits';
 import { declarationDEnfants, ouverts } from '../data/schemas/grammaire/descente';
 import { declarationDeFeuilleDId } from '../data/schemas/grammaire/ref';
-import { CONDITION_TOUJOURS, recast } from '../data/valeursNeuves';
+import { CONDITION_TOUJOURS, recastSousCatalogue } from '../data/valeursNeuves';
 import { estObjet } from '../lib/objet.mjs';
 import type { Condition } from '../engine/flowCore';
 import { terrainsElectifs } from './monde/terrain';
-import { memoByRef } from './monde/sceneMemo';
+import { memoByRefDeps } from './monde/sceneMemo';
 import { EFFECT_HANDLERS } from './combatEffects';
 import {
   admetUneListe,
@@ -43,7 +42,8 @@ import {
 
 /** Règles optionnelles NUMÉRIQUES (`kind: 'param'`) — seules éligibles au terme `{rule}` d'une Formula
  *  (une règle-interrupteur ou un mode n'a pas de valeur à résoudre). Dérivée du registre, jamais listée. */
-export const paramsDeRegle = memoParVersion('reglesOptionnelles', () => OPTIONAL_RULES.filter((r) => r.kind === 'param'));
+const parametresDuCatalogue = memoParIdentite((cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat).filter((r) => r.kind === 'param'));
+export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parametresDuCatalogue(cat);
 
 /** Forme de CHAQUE option de la grammaire (`formulaSchema`, `formulaSinSchema` —
  *  `grammaire/valeurs.ts`). La totalité se vérifie par énumération du schéma
@@ -79,11 +79,11 @@ export const contientLePeche = (f: FormuleAuPeche): boolean =>
 
 /** Formule par défaut d'une forme — utilisée au CHANGEMENT de forme. Préserve le littéral courant
  *  quand on bascule vers « Nombre » ; ne touche JAMAIS une formule dont la forme est déjà la bonne. */
-export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undefined): FormuleAuPeche {
+export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undefined, cat: Catalogue = catalogueDuProcessus()): FormuleAuPeche {
   if (current != null && s === shapeOf(current)) return current; // déjà la bonne forme → inchangée (pas de clobber)
   // QUITTER la borne basse rend la formule qu'elle enveloppait — symétrique de l'enveloppement
   // ci-dessous : l'aller-retour Minimum → autre forme ne jette pas la quantité éditée.
-  if (current != null && typeof current === 'object' && ('minimum' in current || 'parTranche' in current)) return formulaForShape(s, current.of);
+  if (current != null && typeof current === 'object' && ('minimum' in current || 'parTranche' in current)) return formulaForShape(s, current.of, cat);
   const constant = TERME_CONSTANT[s];
   if (constant !== undefined) return constant;
   // Le terme de Péché n'entre dans aucune composition de `formulaSinSchema` hors de sa somme de tête :
@@ -95,7 +95,7 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'char': return { charOf: 'force' };
     case 'dice': return { dice: { n: 1, sides: 10 } };
     case 'times': return { times: { of: { dice: { n: 1, sides: 10 } }, factor: 10 } }; // « 1d10 × 10 » (LDB 71)
-    case 'regle': return { rule: paramsDeRegle()[0]?.id ?? '' };
+    case 'regle': return { rule: paramsDeRegle(cat)[0]?.id ?? '' };
     case 'bareme': return { bareme: 'survie' };
     // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 15 l.245).
     case 'tire': return { tire: 'valeur', de: enveloppe };
@@ -116,10 +116,8 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
  * d'éditeur se DÉRIVE de la donnée — le sens de l'op est « la créature se meut dans un élément que le
  * marcheur ne foule pas » ; l'auteur choisit ensuite dans la MÊME liste que celle du `<select>`.
  */
-function terrainDElectionParDefaut(): string {
-  const t = terrainsElectifs().find((x) => !x.walkable);
-  if (!t) throw new Error('`terrains.json` ne porte aucun terrain électif non franchissable : `offTerrainMod` n’a plus de défaut dérivable.');
-  return t.id;
+function terrainDElectionParDefaut(cat: Catalogue): string {
+  return terrainsElectifs(cat).find((t) => !t.walkable)?.id ?? '';
 }
 
 /** La valeur `valeur` du nœud `noeud`, chaque référence de catalogue (`idDe`) vidée : une op neuve n'élit aucune entrée
@@ -159,7 +157,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'castPenalty': return { op: 'castPenalty', mod: -10 };
     case 'money': return { op: 'money', montant: { brass: 1 } };
     case 'modificateurDuMarche': return { op: 'modificateurDuMarche', disponibiliteNonExotique: true };
-    case 'payerEnObjets': return { op: 'payerEnObjets', objet: { id: objetSeme() }, count: 1 };
+    case 'payerEnObjets': return { op: 'payerEnObjets', objet: { id: objetSeme(cat) }, count: 1 };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };
@@ -230,7 +228,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'moveMod': return { op: 'moveMod', mod: -1 };
     // Terrain d'ÉLECTION : le SENS de l'op est « hors de l'élément où l'on se meut », donc le premier
     // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
-    case 'offTerrainMod': return { op: 'offTerrainMod', terrain: { id: terrainDElectionParDefaut() }, mSet: 1, testDR: -2 };
+    case 'offTerrainMod': return { op: 'offTerrainMod', terrain: { id: terrainDElectionParDefaut(cat) }, mSet: 1, testDR: -2 };
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };
     case 'maxWeaponHands': return { op: 'maxWeaponHands', hands: 1 };
     case 'disarm': return { op: 'disarm' };
@@ -254,8 +252,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
     case 'provisions': {
-      const { vivresDeCale } = navigationMaritime(cat).longsVoyages;
-      return { op: 'provisions', jours: { dice: { n: 1, sides: 10 } }, vivre: { id: vivresDeCale[0]?.id } };
+      const vivresDeCale = cat['sea-navigation.json']?.longsVoyages.vivresDeCale;
+      return { op: 'provisions', jours: { dice: { n: 1, sides: 10 } }, vivre: { id: vivresDeCale?.[0]?.id ?? '' } };
     }
     case 'equipage': return { op: 'equipage', delta: 1 };
     case 'perilDeMer': return { op: 'perilDeMer', collision: { id: '' } };
@@ -273,7 +271,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'depotsRestreints': return { op: 'depotsRestreints', genres: ['planque'] };
     case 'rationsDEscale': return { op: 'rationsDEscale', montant: { brass: 3 } };
     case 'infestation': {
-      const test = sansReferenceElue(testFixeDEquipageSchema, valeurNeuveDe(testFixeDEquipageSchema));
+      const test = sansReferenceElue(testFixeDEquipageSchema, valeurNeuveDe(testFixeDEquipageSchema, cat));
       if (!estObjet(test)) throw new Error('Le Test fixe d’équipage attend un brouillon objet.');
       return {
         op: 'infestation',
@@ -285,7 +283,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     default: {
       if (!Object.prototype.hasOwnProperty.call(OP_DEFS, op)) throw new Error(`newOp : op inconnue de OP_DEFS (${op})`);
       const payload = OP_DEFS[op];
-      const brouillon = sansReferenceElue(payload, valeurNeuveDe(payload));
+      const brouillon = sansReferenceElue(payload, valeurNeuveDe(payload, cat));
       if (!estObjet(brouillon)) throw new Error(`newOp : l’op « ${op} » attend un brouillon objet.`);
       return brouillon;
     }
@@ -301,19 +299,19 @@ export function newEffect(type: Effect['type']): Effect {
  *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à sa valeur neuve ; d'une union, celle
  *  de sa première variante (`neuveDeLaVariante`) ; d'un record, {} ; d'un tuple, la valeur neuve de chacune de ses positions
  *  (`ariteDuNoeud`) ; d'un nombre, 0, ou sa borne basse si elle est au-dessus ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
-export function valeurNeuveDe(noeud: unknown): unknown {
-  const choix = choixDuNoeud(noeud);
+export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
+  const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix[0]?.valeur;
   const champs = champsDeclares(noeud);
   if (champs) return Object.fromEntries(champs.flatMap(([cle, n]) => {
-    const neuve = videDuNoeud(n) === undefined ? undefined : valeurNeuveDe(n);
+    const neuve = videDuNoeud(n) === undefined ? undefined : valeurNeuveDe(n, cat);
     return neuve === undefined ? [] : [[cle, neuve]];
   }));
-  const u = unionDuNoeud(noeud);
-  if (u) return u.variantes.length ? neuveDeLaVariante(u, u.variantes[0], undefined) : undefined;
+  const u = unionDuNoeud(noeud, cat);
+  if (u) return u.variantes.length ? neuveDeLaVariante(u, u.variantes[0], undefined, cat) : undefined;
   if (recordDuNoeud(noeud)) return {};
   const arite = ariteDuNoeud(noeud);
-  if (arite !== undefined) return Array.from({ length: arite }, (_, rang) => valeurNeuveDe(elementDuNoeud(noeud, rang)));
+  if (arite !== undefined) return Array.from({ length: arite }, (_, rang) => valeurNeuveDe(elementDuNoeud(noeud, rang), cat));
   const bornes = bornesDuNoeud(noeud);
   if (bornes) return bornes.min !== null && bornes.min > 0 ? bornes.min : 0;
   const kind = kindDuNoeud('', noeud);
@@ -326,21 +324,21 @@ export function valeurNeuveDe(noeud: unknown): unknown {
  *  qui enveloppe l'actuelle sous ET, OU, NON ; de toute autre branche, sa valeur neuve, ce qui désigne sa variante
  *  posé : son discriminant, sauf pour la variante qui ne le porte pas (clé vide), et, d'une union sans discriminant,
  *  le premier de ses champs déclarés qui la fait lire comme elle (`distinguee`). */
-function neuveDeLaVariante(u: UnionDuNoeud, v: VarianteDuNoeud, actuelle: unknown): unknown {
-  if (declarationDEnfants(u.noeud)) return newOp(v.cle);
-  if (recastee(u)) return recast((actuelle as Condition | undefined) ?? CONDITION_TOUJOURS, v.cle as Condition['kind']);
-  const neuve = valeurNeuveDe(v.noeud);
-  if (u.discriminant === '') return distinguee(u, v, neuve);
+function neuveDeLaVariante(u: UnionDuNoeud, v: VarianteDuNoeud, actuelle: unknown, cat: Catalogue): unknown {
+  if (declarationDEnfants(u.noeud)) return newOp(v.cle, cat);
+  if (recastee(u)) return recastSousCatalogue((actuelle as Condition | undefined) ?? CONDITION_TOUJOURS, v.cle as Condition['kind'], cat);
+  const neuve = valeurNeuveDe(v.noeud, cat);
+  if (u.discriminant === '') return distinguee(u, v, neuve, cat);
   return v.cle === '' ? neuve : { ...(neuve as object), [u.discriminant]: v.cle };
 }
 
 /** La valeur `neuve` de la variante `v` de l'union sans discriminant `u`, telle que `varianteCourante` la lise comme
  *  `v` : elle-même si c'est déjà le cas ; sinon, d'un objet, complétée du premier champ déclaré de `v` qu'elle ne porte
  *  pas, à sa valeur neuve, qui la fait lire comme `v` ; elle-même sans un tel champ. */
-function distinguee(u: UnionDuNoeud, v: VarianteDuNoeud, neuve: unknown): unknown {
+function distinguee(u: UnionDuNoeud, v: VarianteDuNoeud, neuve: unknown, cat: Catalogue): unknown {
   if (varianteCourante(u, neuve) === v || typeof neuve !== 'object' || neuve === null) return neuve;
   for (const [cle, n] of champsDeclares(v.noeud) ?? []) {
-    const champ = cle in neuve ? undefined : valeurNeuveDe(n);
+    const champ = cle in neuve ? undefined : valeurNeuveDe(n, cat);
     const complete = champ === undefined ? undefined : { ...neuve, [cle]: champ };
     if (complete && varianteCourante(u, complete) === v) return complete;
   }
@@ -354,20 +352,21 @@ export interface ValeurDeVariante { cle: string; libelle: string; valeur: unknow
 /** Les variantes à choisir de l'union du nœud (`unionDuNoeud`), de valeur actuelle `actuelle` : la courante
  *  (`varianteCourante`) posant l'actuelle, toute autre sa valeur neuve (`neuveDeLaVariante`) ; `undefined` hors d'une
  *  union dont chaque variante est nommée. */
-export function variantesAChoisir(noeud: unknown, actuelle: unknown): ValeurDeVariante[] | undefined {
-  const u = unionDuNoeud(noeud);
+export function variantesAChoisir(noeud: unknown, actuelle: unknown, cat: Catalogue = catalogueDuProcessus()): ValeurDeVariante[] | undefined {
+  const u = unionDuNoeud(noeud, cat);
   if (!u) return undefined;
   const courante = varianteCourante(u, actuelle);
-  const neuves = recastee(u) ? undefined : neuvesDeLUnion(u.noeud as object);
-  return u.variantes.map((v, rang) => ({ cle: v.cle, libelle: v.libelle, valeur: v === courante ? actuelle : neuves ? neuves[rang] : neuveDeLaVariante(u, v, actuelle), courante: v === courante }));
+  const conditions = recastee(u);
+  const neuves = conditions ? undefined : neuvesDeLUnion(u.noeud as object, [cat], () => u.variantes.map((v) => neuveDeLaVariante(u, v, undefined, cat)));
+  return u.variantes.flatMap((v, rang) => {
+    const valeur = v === courante ? actuelle : neuves ? neuves[rang] : neuveDeLaVariante(u, v, actuelle, cat);
+    return conditions && valeur === undefined ? [] : [{ cle: v.cle, libelle: v.libelle, valeur, courante: v === courante }];
+  });
 }
 
 /** L'union `u` est-elle celle d'une Condition, dont la valeur neuve de chaque variante enveloppe l'actuelle (`recast`) ? */
 const recastee = (u: UnionDuNoeud): boolean => u.variantes.some((w) => classeDeProduit(w.noeud)?.role === `condition.${w.cle}`);
 
 /** La valeur neuve de chaque variante, par rang, de l'union de nœud `noeud` hors d'une Condition (`recastee`), qui ne
- *  dépend pas de l'actuelle (`neuveDeLaVariante`), retenue par nœud (`memoByRef`) : aucun consommateur ne la mute. */
-const neuvesDeLUnion = memoByRef((noeud: object): unknown[] => {
-  const u = unionDuNoeud(noeud)!;
-  return u.variantes.map((v) => neuveDeLaVariante(u, v, undefined));
-});
+ *  dépend pas de l'actuelle (`neuveDeLaVariante`), retenue par nœud et par catalogue. */
+const neuvesDeLUnion = memoByRefDeps<object, unknown[]>();

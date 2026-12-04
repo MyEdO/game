@@ -17,6 +17,8 @@ import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { fautesDuPlan } from './carteEnVue.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 
 const CAT = catalogueDuBanc();
 
@@ -188,6 +190,37 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
         ou: { marche: { route: 'r-col', de: BOURG, vers: COL, depart: 0, arrivee: 240, part: 0.25 } },
       },
       { id: 'vide', nom: 'La vide', faction: null, membres: [], ou: { lieu: BOURG } },
+    ]);
+  });
+});
+
+describe('l’emblème d’un lieu et de la faction d’une compagnie sur le plan (#5638)', () => {
+  const BOURG = lieuDeTest('bourg');
+  const EMBLEME = { id: 'taureau-rouge' } as const;
+
+  it('un lieu à emblème en porte l’id, un lieu sans n’en porte aucun', () => {
+    const lieu = (marque: Pick<MapPlace, 'embleme'>) => lieuDuPlan({ id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'bourg' }, ...marque }, false);
+    expect([lieu({ embleme: EMBLEME }).embleme, 'embleme' in lieu({})]).toEqual([EMBLEME.id, false]);
+  });
+
+  it('une compagnie porte l’emblème de sa faction au catalogue de la partie, aucun quand sa faction n’en a pas', () => {
+    const banc = ouvrirLeBanc({ catalogue: composer({ ...BIBLIOTHEQUE, 'factions.json': [
+      { type: 'factions', id: GUILDE, label: 'La guilde', source: { book: 'livre-de-base', page: 1 }, embleme: EMBLEME },
+      { type: 'factions', id: LIGUE, label: 'La ligue', source: { book: 'livre-de-base', page: 1 } },
+    ] }, { regles: {} }) });
+    const s = banc.getState();
+    banc.setState({
+      worldMap: { id: 'carte', label: 'Carte', routes: [], places: [{ id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'bourg' } }] },
+      mode: 'exploration', battle: null, worldMapOpen: false, travelPlan: null,
+      compagnies: [
+        ...avecLaPosition(s, null).compagnies,
+        { id: 'bande', label: 'La bande', reserve: [], position: { lieu: BOURG }, faction: GUILDE },
+        { id: 'garde', label: 'La garde', reserve: [], position: { lieu: BOURG }, faction: LIGUE },
+      ],
+    });
+    expect(mondeEnVue(banc.getState())!.compagnies.map((c) => c.faction)).toEqual([
+      { id: GUILDE, nom: 'La guilde', embleme: EMBLEME.id },
+      { id: LIGUE, nom: 'La ligue' },
     ]);
   });
 });
