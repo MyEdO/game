@@ -23,7 +23,7 @@ import {
   type WorldMap,
 } from './worldMap';
 import { refusDuService } from './lieuFlow';
-import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu } from './restFlow';
+import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
 import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, reserveDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { toBrass, type Money } from '../engine/money';
@@ -82,9 +82,9 @@ const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale
 
 const nuitDuLogement = (etablissement: ResolvedPlaceService | undefined): ServiceDuLieu['nuit'] => etablissement?.rest ?? NUIT_SANS_SERVICE;
 
-/** Les couchages sous toit de la nuit `nuit` : ses chambres, sa salle commune, son logis. LDB 66 l.12-16, l.28 */
+/** Les couchages sous toit de la nuit `nuit` : ceux dont le toit n'est pas le campement (`toitDuCouchage`). LDB 66 l.12-16, l.28 */
 const couchagesSousToit = (nuit: ServiceDuLieu['nuit']): RestLodging[] => couchagesDeLaNuit({ ...nuit, perHero: {} }, [])
-  .filter((c) => c.chambre !== null || c.id === 'commune' || c.id === 'maison').map((c) => c.id);
+  .map((c) => c.id).filter((id) => toitDuCouchage(id) !== 'campement');
 
 /** Le logement qui porte la borne `minute`. Un déplacement à la borne vient après son entretien. */
 export function lieuALaBorne(membre: MembreDeLaReserve, minute: number): Logement | null {

@@ -960,15 +960,21 @@ function dormir(get: Get, set: Set): void {
 /** Le toit d'une nuit : l'auberge, un logis, le bord, ou le campement. */
 export type ToitDeLaNuit = 'auberge' | 'maison' | 'bord' | 'campement';
 
+/** Les toits, du premier qui fait celui de la nuit (`toitDeLaNuit`) au dernier. */
+const TOITS: readonly ToitDeLaNuit[] = ['auberge', 'maison', 'bord'];
+
+/** Le toit de chaque couchage sans chambre. LDB 66 l.12-16 ; MDG 03 l.71 */
+const TOIT_DU_COUCHAGE = { commune: 'auberge', maison: 'maison', bord: 'bord', dehors: 'campement' } as const satisfies Record<CouchageSansChambre, ToitDeLaNuit>;
+
+/** Le toit du couchage `l` : l'auberge pour une chambre (`lireLaChambre`), sinon celui du couchage sans chambre. */
+export const toitDuCouchage = (l: RestLodging): ToitDeLaNuit => (lireLaChambre(l) ? 'auberge' : TOIT_DU_COUCHAGE[l as CouchageSansChambre]);
+
 /** Le toit de la nuit — le couchage RÉELLEMENT choisi (pas l'OFFRE du lieu) : tout le monde dehors →
  *  campement, même si une auberge était dispo (le joueur a choisi la belle étoile). Identique pour
  *  toutes les nuits d'un repos multi-jours (les choix de couchage ne changent pas en cours de séjour). */
 export function toitDeLaNuit(p: PendingRest, party: Combatant[]): ToitDeLaNuit {
-  const lodgings = party.filter((h) => !h.dead && p.perHero[h.id]).map((h) => p.perHero[h.id].lodging);
-  return lodgings.some((l) => l === 'commune' || lireLaChambre(l)) ? 'auberge'
-    : lodgings.some((l) => l === 'maison') ? 'maison'
-    : lodgings.some((l) => l === 'bord') ? 'bord'
-    : 'campement';
+  const toits = new Set(party.filter((h) => !h.dead && p.perHero[h.id]).map((h) => toitDuCouchage(p.perHero[h.id].lodging)));
+  return TOITS.find((toit) => toits.has(toit)) ?? 'campement';
 }
 
 /** Le titre de la nuit, par son toit (`toitDeLaNuit`). */

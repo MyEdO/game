@@ -16,6 +16,7 @@ import { hebergementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuD
 import { totalDesBourses, creditBourse } from './bourseFlow';
 import { testDeGain } from './verdictsDInterlude';
 import { openRoll } from './rollSeam';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { battleRng } from './battleRng';
 import { activityById, matchOutcomes, statusIncome } from '../engine/activities';
 import { actorStatus } from '../engine/social';
@@ -77,7 +78,7 @@ export function payerLeTravail(get: Get, set: Set): void {
     for (let w = travail.semaine; w < semaine; w++) {
       for (const h of effectifDeLaCompagnie(get(), id).filter((x) => !x.dead && (travail.depuis[x.id] ?? semaine) <= w)) {
         const gain = testDeGain(h, get().catalogue);
-        if (gain) openRoll(get, set, { side: { actorId: h.id }, actionLabel: gain.revenus.label, test: gain.test, difficulty: gain.difficulty }, REVENUS_DU_TRAVAIL, { activite: gain.revenus.id });
+        if (gain) openRoll(get, set, { side: { actorId: h.id }, actionLabel: gain.revenus.label, test: gain.test, difficulty: gain.difficulty, stake: stakeRef('activite', gain.revenus.id, undefined, get().catalogue) }, REVENUS_DU_TRAVAIL, { activite: gain.revenus.id });
       }
     }
     set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...travail, semaine } })) }));
