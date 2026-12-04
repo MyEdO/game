@@ -1,19 +1,24 @@
 /**
  * Les textes du kit (#5220) : titre de panneau, nom, sous-titre, rubrique, ligne libellé-valeur (et la mesure), étiquette.
- * Chaînes HTML que dessine `kit.css`.
+ * Chaînes HTML que dessinent `titres.css` et `kit.css`.
  */
 import { glose } from './kit';
 
-/** Le titre d'un panneau, ou d'un écran hors cartouche (`ecran`, la forme du cartouche de titre). */
-export const titre = ({ texte, ecran = false }: { texte: string; ecran?: boolean }) =>
-  `<div class="titre${ecran ? ' ecran' : ''} gothique" data-primitive="titre">${texte}</div>`;
+/** Le rôle d'un texte au relevé des maquettes (`data-texte`, `hotes/godot/cibles/propositions/sources/rendre.mjs`). */
+const releve = (cle: string) => (cle ? ` data-texte="${cle}"` : '');
 
-/** Le nom d'une personne, d'un lieu, d'un objet, à sa taille. */
-export const nom = ({ texte, taille = 'moyen' }: { texte: string; taille?: 'grand' | 'moyen' | 'petit' }) =>
-  `<div class="nom-propre ${taille} gothique" data-primitive="nom">${texte}</div>`;
+/** Le titre d'un panneau, ou d'un écran hors cartouche (`ecran`, la forme du cartouche de titre) ; `cle` : son rôle au
+ *  relevé. */
+export const titre = ({ texte, cle = '', ecran = false }: { texte: string; cle?: string; ecran?: boolean }) =>
+  `<div class="titre${ecran ? ' ecran' : ''} gothique" data-primitive="titre"${releve(cle)}>${texte}</div>`;
 
-/** Ce qu'est ce que nomme le titre ou le nom au-dessus de lui. */
-export const sousTitre = ({ texte }: { texte: string }) => `<div class="sous-titre" data-primitive="sousTitre">${texte}</div>`;
+/** Le nom d'une personne, d'un lieu, d'un objet, à sa taille ; `cle` : son rôle au relevé. */
+export const nom = ({ texte, taille = 'moyen', cle = '' }: { texte: string; taille?: 'grand' | 'moyen' | 'petit'; cle?: string }) =>
+  `<div class="nom-propre ${taille} gothique" data-primitive="nom"${releve(cle)}>${texte}</div>`;
+
+/** Ce qu'est ce que nomme le titre ou le nom au-dessus de lui ; `cle` : son rôle au relevé. */
+export const sousTitre = ({ texte, cle = '' }: { texte: string; cle?: string }) =>
+  `<div class="sous-titre" data-primitive="sousTitre"${releve(cle)}>${texte}</div>`;
 
 /** L'intertitre d'un bloc, sa note et ce qui se pose à sa fin ; un trait voulu est un `filet()` posé au-dessus. */
 export const rubrique = ({ texte, note = '', fin = '' }: { texte: string; note?: string; fin?: string }) =>

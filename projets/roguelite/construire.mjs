@@ -18,7 +18,8 @@ if (import.meta.main) {
     facade: 'src/noyau/index.ts',
     entree: 'src/main.ts',
     // La feuille du kit dans une page, celle des pions (le plateau, le rejeu et la bande), puis celle de chaque module de
-    // l'interface, à côté de lui, dans l'ordre de la cascade.
-    feuilles: ['../../hotes/kit/page.css', '../../hotes/pions/pions.css', ...['base', 'ecran', 'pieces', 'fiche', 'services', 'lieux', 'rejeu'].map((f) => `src/ui/${f}.css`)],
+    // l'interface, à côté de lui, dans l'ordre de la cascade, la feuille du gabarit et de la fiche du kit avant celle
+    // du module qui les habille.
+    feuilles: ['../../hotes/kit/page.css', '../../hotes/pions/pions.css', 'src/ui/base.css', '../../hotes/kit/ecran.css', 'src/ui/ecran.css', 'src/ui/pieces.css', '../../hotes/kit/fiche.css', ...['fiche', 'services', 'lieux', 'rejeu'].map((f) => `src/ui/${f}.css`)],
   });
 }

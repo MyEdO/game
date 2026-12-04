@@ -6,11 +6,20 @@ import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { avecSequelles, dechirureFractureFicheId, traumaById } from '../engine/trauma';
-import { hasCondition, inDeathCondition, raisonVerrouEtat, poserEtatAAuteur } from '../engine/conditions';
+import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserEtatAAuteur } from '../engine/conditions';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
 import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
+import { createHero } from '../engine/character';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
+import { nomDe } from '../engine/nom';
+import { testScene } from '../scenes/test-fixture';
+import { finalizeBattle } from './combatFlow';
+import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
+import { applyEffects } from './combatEffects';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 
 /** #5173 — la Chirurgie poursuivie à 0 Blessures : LDB 10 l.184 ; LDB 12 l.172 ; LDB 18 l.17, l.34, l.53 ; LDB 17 l.29-32 ;
  *  #5173 c.7261759180 Q1, Q2. */
@@ -242,5 +251,89 @@ describe('#5173 — Destin et mort lente hors combat (LDB 17 l.31 ; LDB 18 l.34)
     expect(lePatient().dead).toBeFalsy();
     expect(lePatient().fate).toBe(0);
     expect(lePatient().wounds.current).toBe(1);
+  });
+});
+
+describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB 16 l.105, l.109 ; arbitrage #5693 c.7392169795', () => {
+  const saigne = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Saigne', seed: 3 });
+  const aLAgonie = (c: Combatant) => {
+    c.fate = 5;
+    c.wounds.current = 0;
+    c.conditions = [{ id: COND.hemorragique, value: 3 }, { id: COND.inconscient, value: 1 }];
+  };
+  const etatDe = (c: Combatant) => ({ dead: !!c.dead, fate: c.fate, hemo: hasCondition(c, COND.hemorragique), extenue: hasCondition(c, COND.extenue), w: c.wounds.current });
+
+  it('hors combat : un seul Point de Destin, Hémorragique retirés, Exténué gagné, ≥ 1 Blessure, plus aucun jet de mort', () => {
+    const H = saigne();
+    aLAgonie(H);
+    banc.setState({ mode: 'exploration', battle: null, party: [H], pendingCascade: null, journal: [] });
+    seedBattleRng(15);
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60);
+    const apres = s().party.find((c) => c.id === H.id)!;
+    expect(etatDe(apres)).toMatchObject({ dead: false, fate: 4, hemo: false, extenue: true });
+    expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
+    expect(hasCondition(apres, COND.inconscient)).toBe(true);
+    expect(apres.outOfRencontre).toBeFalsy();
+    const sauve = texteDe(ligneDeTexte(t('upkeep.fateSaved', { name: nomDe(apres) })));
+    expect(s().journal.filter((e) => texteDe(e) === sauve)).toHaveLength(1);
+  });
+
+  it('Hémorragie interne (LDB 18 l.152) : le pion verrouillé par la Chirurgie part aussi, un seul Point de Destin, Exténué une fois', () => {
+    const H = saigne();
+    aLAgonie(H);
+    H.conditions = [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }, { id: COND.inconscient, value: 1 }];
+    banc.setState({ mode: 'exploration', battle: null, party: [H], pendingCascade: null, journal: [] });
+    seedBattleRng(15);
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60);
+    const apres = s().party.find((c) => c.id === H.id)!;
+    expect(etatDe(apres)).toMatchObject({ dead: false, fate: 4, hemo: false, extenue: true });
+    expect(apres.conditions.map((x) => [x.id, x.value]).sort()).toEqual([[COND.extenue, 1], [COND.inconscient, 1]]);
+  });
+
+  it('en bataille puis au groupe : sorti de la rencontre sans Hémorragique, ≥ 1 Blessure, l’entretien ne rouvre aucun jet de mort', () => {
+    banc.setState({ party: [saigne()] });
+    s().lancerLaScene(testScene());
+    s().lancerLeCombat('enc-mutants');
+    s().fenetreValider('debutDuRound');
+    banc.abandonner();
+    const W = s().battle!.combatants.find((c) => c.label === 'Saigne')!;
+    aLAgonie(W);
+    banc.setState({ pendingFateSave: { heroId: W.id, source: 'slow', cause: { genre: 'hemorragie' } } });
+    s().fenetreChoisir('destin', 'issue', 'survivre');
+    expect(W).toMatchObject({ outOfRencontre: true, exitReason: 'destin', fate: 4 });
+    finalizeBattle(banc.getState, banc.setState);
+    banc.setState({ battle: null, journal: [] });
+    const auGroupe = () => s().party.find((c) => c.label === 'Saigne')!;
+    expect(etatDe(auGroupe())).toMatchObject({ dead: false, fate: 4, hemo: false });
+    expect(auGroupe().wounds.current).toBeGreaterThanOrEqual(1);
+    seedBattleRng(15);
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60);
+    expect(etatDe(auGroupe())).toMatchObject({ dead: false, fate: 4, hemo: false });
+    expect(s().journal.map((e) => texteDe(e)).filter((l) => l.includes(nomDe(auGroupe())))).toEqual([]);
+  });
+
+  describe('en bataille, l’op `kill` d’un sort (`ctxDuLancer`)', () => {
+    const SORT = 'sort-qui-tue-de-test';
+    poserLeDataset('spells', (livre) => [...livre, {
+      id: SORT, type: 'spells', label: 'Sort qui tue de test', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+      cn: 4, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
+      desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
+      effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'kill' }] } },
+    }]);
+
+    it('vivant, un Point de Destin, sorti de la rencontre', () => {
+      banc.setState({ party: [saigne()] });
+      s().lancerLaScene(testScene());
+      s().lancerLeCombat('enc-mutants');
+      s().fenetreValider('debutDuRound');
+      banc.abandonner();
+      const W = s().battle!.combatants.find((c) => c.label === 'Saigne')!;
+      const E = s().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+      W.fate = 3;
+      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, sort: { id: SORT }, targetId: W.id, mode: 'forcerLaReussite' }]);
+      const apres = s().battle!.combatants.find((c) => c.id === W.id)!;
+      expect(apres.dead).toBeFalsy();
+      expect(apres).toMatchObject({ fate: 2, outOfRencontre: true, exitReason: 'destin' });
+    });
   });
 });

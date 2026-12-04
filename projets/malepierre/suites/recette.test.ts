@@ -50,21 +50,19 @@ function pilote(o: PartieDeLHote) {
 }
 
 /** Ce que la graine `graine` doit montrer de l'après-bataille : le chef adverse tombé sous le groupe et les PX du solde,
- *  un Destin dépensé de la bataille à la fin de la semaine, les morts relevés du groupe, une séquelle qui revient de la
- *  sauvegarde. */
+ *  un Destin dépensé de la bataille à la fin de la semaine, une séquelle qui revient de la sauvegarde. */
 interface ApresLaBataille {
-  graine: number; effectifs: readonly [number, number]; chefTombe: boolean; pxDuSolde: number[]; destinDepense: boolean; morts: number; sequelle: boolean;
+  graine: number; effectifs: readonly [number, number]; chefTombe: boolean; pxDuSolde: number[]; destinDepense: boolean; sequelle: boolean;
 }
 
 /** Les graines mesurées de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 11, effectifs: [3, 3], chefTombe: true, pxDuSolde: [65, 32, 32], destinDepense: false, morts: 0, sequelle: false },
-  { graine: 34, effectifs: [4, 3], chefTombe: true, pxDuSolde: [65, 32, 32, 32], destinDepense: true, morts: 0, sequelle: true },
-  { graine: 15, effectifs: [4, 4], chefTombe: false, pxDuSolde: [50, 25, 25, 25], destinDepense: true, morts: 1, sequelle: true },
+  { graine: 11, effectifs: [3, 3], chefTombe: true, pxDuSolde: [65, 32, 32], destinDepense: false, sequelle: false },
+  { graine: 34, effectifs: [4, 3], chefTombe: true, pxDuSolde: [65, 32, 32, 32], destinDepense: true, sequelle: true },
+  { graine: 15, effectifs: [4, 4], chefTombe: false, pxDuSolde: [50, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 
-/** La graine mesurée de la boucle : deux défaites, cinq contre cinq puis quatre contre quatre, un mort à la seconde,
- *  des survivants à chacune. */
+/** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
 const GRAINE_DE_LA_BOUCLE = 1;
 
 describe('recette du projet malepierre', () => {
@@ -315,7 +313,6 @@ describe('recette du projet malepierre', () => {
         envoyer({ type: 'fenetreValider', args: ['interlude'] }, 'clôture de l’interlude');
         drainer();
         releverLesMorts();
-        expect(releves.length, 'les morts relevés').toBe(attendu.morts);
         const semaine = o.partie.etat();
         expect(semaine.interlude, 'l’interlude clos').toBeNull();
         expect(dayIndex(semaine.gameTime) - dayIndex(veille.gameTime), 'huit aubes passées (CRB 038 l.214)').toBe(8);

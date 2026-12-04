@@ -1,26 +1,6 @@
-/* Le gabarit des écrans (`ecran.ts`) : la scène fixe de 1280 × 720, ses cadres placés, le socle de la compagnie
-   (les cartes du kit en rangée), le retour ; sur un écran étroit, les cadres et le carton s'empilent. */
-.ecran-plein { position: fixed; inset: 0; z-index: 20; background: radial-gradient(120% 90% at 50% 30%, #2a1d14, #0d0907 70%); }
-.scene-fixe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
-.place-cadre { position: absolute; display: flex; }
-.place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }
-.place-cadre > .cadre > .fond { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
-.socle-compagnie .rang-heros { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n, 4) - 1) * 8px) / var(--n, 4)); gap: 8px; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x mandatory; }
-.socle-compagnie .carte { min-width: 0; max-width: none; scroll-snap-align: start; }
-.socle-compagnie .rang-heros.serre .carte > div { gap: 6px; padding: 4px; }
-.socle-compagnie .rang-heros.serre .carte .portrait { width: 56px; height: 70px; }
+/* Ce que les écrans de Grisefosse posent sur le gabarit du kit (`hotes/kit/ecran.css`) : la ligne d'état des cartes de
+   héros, que le socle serré tait, le récit et l'épreuve en pièces, le carton sur un écran étroit. */
 .socle-compagnie .rang-heros.serre .ligne-etat { display: none; }
-.socle-compagnie .rang-heros.serre .carte .c { font-size: 11px; }
-.socle-compagnie .rang-heros.serre .carte:not(.retrait) .libelle-valeur.mesure > .rub { visibility: hidden; }
-@media (max-width: 899px) {
-  .ecran-plein { overflow-y: auto; }
-  .scene-fixe { position: static; width: auto; height: auto; transform: none !important; padding: 12px 0 24px; }
-  .place-cadre { position: relative; left: auto !important; top: auto !important; width: auto !important; height: auto !important; margin: 0 16px 14px; }
-  .place-cadre > .cadre > .fond { overflow: visible; }
-  .place-cadre > .cadre.bande > .fond { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 6px; padding: 18px 6px 8px; }
-  .socle-compagnie .rang-heros { grid-auto-columns: 78%; }
-  .scene-fixe > .croix { position: fixed; right: 16px; top: 12px; z-index: 3; }
-}
 .recit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 15.5px; line-height: 21px; }
 .recit.defaite p:first-child { color: var(--sang); }
 /* l'épreuve en pièces : le Test et son sceau, le touché et sa jauge, la bourse ; dessous, ce qu'il advient */
@@ -57,8 +37,6 @@
   .pieces-epreuve { flex-direction: column; }
   .ecran-plein.lieu .scene-fixe:has(.carton) { max-height: 82dvh; }
 }
-.socle-compagnie.a-choisir { box-shadow: 0 0 0 2px var(--laiton), 0 0 22px var(--halo-vif); }
-.socle-compagnie.a-choisir > .ruban { font-size: 17px; }
 /* la salle à choix : une pièce par action, qui est son geste — le Test, l'enjeu */
 .recit.epreuve.choix { gap: 7px; }
 .recit.epreuve.choix > p { font-style: normal; font-size: 15.5px; line-height: 21px; }
