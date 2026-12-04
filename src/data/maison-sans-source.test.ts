@@ -67,13 +67,13 @@ describe('maison sans source — collections nominatives', () => {
     expect(Object.keys(SOURCE_EN_PROFONDEUR).sort()).toEqual([
 
       'arcane-phenomena', 'crew-test-types', 'disponibilite', 'land-cargo',
-      'mass-battle', 'naval-progression', 'river-perils', 'sea-cargo', 'sea-events',
+      'mass-battle', 'names', 'naval-progression', 'river-perils', 'sea-cargo', 'sea-events',
       'sea-navigation', 'sea-perils', 'sea-weather', 'ship-construction', 'weather',
     ]);
     expect(Object.keys(SANS_LIVRE_DEFINITIF).sort()).toEqual([
       'actions', 'ambiance', 'apparences', 'books', 'buildings', 'calendarPhases',
       'defauts-de-compilation', 'donnees.manifest', 'gabarits', 'garde-robe', 'groups', 'lieux-services', 'lightLevels',
-      'lightTones', 'materials', 'merchantFamilies', 'merchants', 'names', 'planDeBestiaire',
+      'lightTones', 'materials', 'merchantFamilies', 'merchants', 'planDeBestiaire',
       'primitives.manifest', 'props',
       'raceAppearance', 'raw.manifest', 'rendus',
       'semences-de-scene', 'structureAppearance',
