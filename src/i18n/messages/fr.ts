@@ -2197,7 +2197,6 @@ export const fr = {
   'cf.bacleeSeBrise': "L'armure Bâclée de {name} ({loc}) se brise sous le Coup Critique.",
   'cf.critiqueImpenetrable': "L'armure Impénétrable de {name} ({loc}) ignore la Blessure critique du coup impair.",
   'cf.titreDuCritiqueDevie': 'Blessure Critique déviée',
-  'cf.revelationDuCritiqueDevie': 'Blessure Critique ({loc}) — déviée.',
   'cf.achevementSansDefense': '{name} achève {foe}, sans défense.',
   'cf.debutDEmpoignade': '{name} empoigne {foe} : ils sont Empoignés et {foe} gagne l’État Empêtré.',
   'cf.horsDeCombat': '{name} est mis hors de combat !',
