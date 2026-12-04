@@ -65,6 +65,8 @@ const doc = document(
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
     /** VDM 02 l.192 ; LDB 50. */
     dark: z.boolean().optional(),
+    /** LRCC 23 l.105 ; VDM 15 l.404. MyEdO/game#5868 */
+    extraSpells: refs('spell', { min: 1 }).optional(),
     /** LDB 50 l.9 ; EDOC 13 l.606 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** VDM 02 l.238. */
@@ -151,6 +153,7 @@ const doc = document(
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },
     onlyGroups: { label: 'Groupes autorisés' },
     dark: { label: 'Domaine sombre', hint: 'Nécromancie/Démonologie' },
+    extraSpells: { label: 'Sorts supplémentaires', hint: 'Sorts sans Domaine propre que le Talent Magie des Arcanes de ce Domaine ouvre', inverseCodex: { detail: 'Sort supplémentaire' } },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur d’un Talent ou d’un Trait qui nomme ce Domaine' },
     tables: { label: 'Tables associées', hint: 'Tables de tables.json déclarées par le Domaine, par clé de rôle' },
     effects: { label: 'Effets déclenchés', hint: 'Effets à la touche d’un Sort du Domaine' },
