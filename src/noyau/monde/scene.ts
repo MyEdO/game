@@ -36,7 +36,6 @@ import type {
   victoryConditionSchema, wallClimbSchema, faceDAreteSchema, wallSecretSchema, wallSegSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
 import type { wallSideSchema } from '../../data/schemas/defs-scenes/communs';
-import { semencesDeScene } from '../../data';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Dir8 } from '../../geometry/dir8';
@@ -1040,7 +1039,7 @@ export function areteSepareLeCoupEntre(scene: Scene, ax: number, ay: number, bx:
  *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La vision injecte un prédicat dont
  *  le verdict est déjà CUIT (Set d'arêtes de l'`Occ`, même verdict). Les diagonales ne croisent pas d'arête
  *  cardinale. */
-export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks?: (ax: number, ay: number, bx: number, by: number) => boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks: ((ax: number, ay: number, bx: number, by: number) => boolean) | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!scene.walls?.length) return false;
   const blk = edgeBlocks ?? ((ax, ay, bx, by) => areteOcculteEntre(scene, ax, ay, bx, by, z, cat));
   // Supercover de `from` à `to`, extrémités incluses, parcouru EN PLACE : ce chemin est le plus chaud du
@@ -1078,28 +1077,6 @@ export function parapetTilesAbove(scene: Scene, seg: { x: number; y: number; sid
     .filter((c) => terrainWalkable(tileAt(scene, c.x, c.y, z, cat), cat))
     .map((c) => ({ x: c.x, y: c.y, z }));
 }
-
-/**
- * Matières de relief d'une scène NEUVE (#1691, en donnée #1716) — le défaut d'AUTHORING, pas une
- * règle : DÉRIVÉE de la semence éditable (`semences-de-scene.json`). Chaque scène porte ensuite SES
- * valeurs (panneau de scène de l'inspecteur) ; le builder ne connaît que celles de la scène.
- */
-export const DEFAULT_RELIEF_DEFAULTS: ReliefDefaults = semencesDeScene.reliefDefaults;
-
-/**
- * Toiture d'une scène NEUVE (#1715, en donnée #1716) — le défaut d'AUTHORING, pas une règle,
- * DÉRIVÉE de la semence éditable : chaque scène porte ensuite SES valeurs (panneau de scène de
- * l'inspecteur), un corps les surcharge, un type de bâtiment porte sa propre couverture.
- */
-export const DEFAULT_ROOF_DEFAULTS: SceneRoofDefaults = semencesDeScene.roofDefaults;
-
-/**
- * SOL d'une scène NEUVE (#1716) — DÉRIVÉE de la même semence. Source UNIQUE du terrain de
- * DÉPART/REMPLISSAGE de tout le dépôt : la création d'une scène (`emptyScene`), la compilation d'un
- * `MapSpec` sans `terrain` déclaré, le redimensionnement de l'éditeur, le pinceau par défaut de la
- * palette et le repli de la légende d'export ASCII le lisent ICI — jamais un `'…'` de leur cru.
- */
-export const DEFAULT_TERRAIN: Terrain = semencesDeScene.terrain.id;
 
 /** Scène neuve — pose les défauts EXPLICITES au lieu de laisser `undefined` : le contrôle d'inspecteur
  *  affiche alors la valeur RÉELLEMENT effective (2 m, horloge) au lieu d'un simple placeholder vide qui
