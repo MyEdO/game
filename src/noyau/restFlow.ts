@@ -1143,7 +1143,7 @@ export const TABLES = {
           const h = porteurParId(get(), id);
           return h && !h.dead ? [h] : [];
         });
-        return { applique: donnerLesRations(campeurs, forageYield(row.result!, 'recherche'), get().forgerUnId, catalogue) };
+        return { applique: donnerLesRations(campeurs, forageYield(row.result!, 'recherche'), get().forgerUnId, catalogue, t('step.campement')) };
       }
       const resistance = monoStep({ id: `campement-resistance-${hero.id}`, kind: 'campement-resistance', actor: hero, label: t('step.campementResistance'),
         icon: 'repos/campement', rollLabel: SKILL_RESISTANCE(catalogue), difficulty: 'intermediaire',

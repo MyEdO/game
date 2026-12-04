@@ -2737,7 +2737,7 @@ export const fr = {
   'mf.panierFige': 'Marché conclu — panier figé.',
   'mf.stockEpuise': 'Plus de {label} en stock.',
   'mf.sansPrix': '{label} n’a pas de prix chiffré.',
-  'mf.paye': 'Payé : {total} ({count} article{s}).',
+  'mf.achat': 'Achat',
   'mf.trocSansPrix': 'Troc impossible : objet sans prix de référence.',
   'mf.trocExige': 'Troc : il faut {n} × {label} à céder ({dispo} disponible(s)).',
   'mf.trocSansStock': 'Troc : stock insuffisant chez le marchand.',

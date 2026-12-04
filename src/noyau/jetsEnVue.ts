@@ -264,6 +264,17 @@ export interface DetailDePsychologie {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `privation`.
+ */
+export interface DetailDePrivation {
+  /** Ce qui manque : `faim` ou `soif`. */
+  besoin: 'faim' | 'soif';
+  /** Les Dégâts d'une aggravation, que retire la conséquence de genre `blessures` qui la suit. */
+  degats?: number;
+}
+
+/**
+ * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie n'en porte aucun.
  */
 export type DetailDeConsequence =
@@ -294,7 +305,9 @@ export type DetailDeConsequence =
   /** Genre `effet`. */
   | DetailDEffet
   /** Genre `psychologie`. */
-  | DetailDePsychologie;
+  | DetailDePsychologie
+  /** Genre `privation`. */
+  | DetailDePrivation;
 
 /**
  * @contrat Vue
@@ -304,13 +317,13 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`, `gages`,
-   *  `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention` ou `psychologie`. */
+   *  `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention`, `psychologie` ou `privation`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un membre qui fuit,
    *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus, +1 d'une affliction psychologique
-   *  où il tombe et −1 de celle dont il sort), ou l'id de ce que la
+   *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */

@@ -11,7 +11,7 @@ import {
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, localisation: false, prix: true, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, localisation: false, prix: true, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -427,6 +427,11 @@ const TEXTE_D_EFFET = {
   aura: { pose: 'op.auraPosee' },
 } satisfies Record<Extract<FaitApplique, { genre: 'effet' }>['effet'], { pose: MsgKey; retire?: MsgKey }>;
 
+const TEXTE_DE_PRIVATION = {
+  faim: { tombe: 'prov.starving', aggrave: 'prov.wasting', sort: 'prov.fedAgain' },
+  soif: { tombe: 'prov.parched', aggrave: 'prov.dehydrating', sort: 'prov.quenched' },
+} satisfies Record<Extract<FaitApplique, { genre: 'privation' }>['besoin'], Record<'tombe' | 'aggrave' | 'sort', MsgKey>>;
+
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `source`, le libellé du lot qui l'applique
  *  (`nomDeSource`). `null` pour un genre muet (`GENRE_AVEC_LIGNE`). */
 function texteDuFait(f: FaitApplique, name: string, source?: string): string | null {
@@ -458,6 +463,11 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
       const psych = refLabel('psychologies', { id: f.id });
       const src = source ? ` (${source})` : '';
       return f.valeur > 0 ? t('op.debutDePsychologie', { name, psych, src }) : t('op.finDePsychologie', { name, de: elision('de', psych), psych, src });
+    }
+    case 'privation': {
+      const textes = TEXTE_DE_PRIVATION[f.besoin];
+      if (f.valeur < 0) return t(textes.sort, { name });
+      return 'degats' in f ? t(textes.aggrave, { name, dmg: f.degats }) : t(textes.tombe, { name });
     }
     case 'resilience': return t('resilience.sacrifiee', { name });
     case 'prix': {
