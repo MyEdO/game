@@ -1,5 +1,5 @@
 import { nommerChamps } from '../grammaire/meta';
-/** LDB 05 ; LDB 05 l.627-633, l.705-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-382 */
+/** LDB 05 ; LDB 05 l.594-699, l.705-768 ; NADJ 15 l.63-72, l.80-112 ; ADE II 02 l.278-382 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { jetDeRaceSchema, tableauDeCouleurSchema, type TableauDeCouleurDeRace } from '../grammaire/documentDeRace';
@@ -79,7 +79,9 @@ const doc = document(
     codex: { keys: ['names'] },
     edit: { dataset: 'names' },
   },
+  // Un document de race porte la provenance de ses listes de noms : la référence au livre ou la raison maison.
   {
+    provenanceExclusive: true,
     affinerEntree: (entree) => entree.superRefine((valeur, ctx) => {
       const pool = valeur as z.output<z.ZodObject<typeof champs>>;
       const { firstNamePrefixes, firstNameSuffixes } = pool;

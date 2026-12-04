@@ -3,6 +3,7 @@
     "id": "humain",
     "type": "names",
     "label": "Humain",
+    "maison": "Listes de prénoms et de noms de famille choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.594-607).",
     "maleFirstNames": [
       "Abel",
       "Abelhard",
@@ -3767,6 +3768,7 @@
     "id": "halfling",
     "type": "names",
     "label": "Halfling",
+    "maison": "Listes de prénoms et de noms de clan choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.683-699).",
     "maleFirstNames": [
       "Adam",
       "Addy",
@@ -4920,6 +4922,7 @@
     "id": "haut-elfe",
     "type": "names",
     "label": "Haut-Elfe",
+    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679).",
     "maleFirstNames": [
       "Adanedhel",
       "Adûnakhôr",
@@ -6513,6 +6516,7 @@
     "id": "elfe-sylvain",
     "type": "names",
     "label": "Elfe sylvain",
+    "maison": "Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679).",
     "maleFirstNames": [
       "Adanedhel",
       "Adûnakhôr",
@@ -8106,6 +8110,7 @@
     "id": "nain",
     "type": "names",
     "label": "Nain",
+    "maison": "Listes de prénoms choisies par l’application, le livre n’en imprimant que des exemples (LDB 05 l.613-619) ; suffixes patronymiques du livre (LDB 05 l.621-631).",
     "maleFirstNames": [
       "Abrak",
       "Abrath",
@@ -11080,6 +11085,11 @@
     "id": "gnome",
     "type": "names",
     "label": "Gnome",
+    "source": {
+      "book": "nuits-agitees-et-dures-journees",
+      "page": 88,
+      "note": "NADJ 15 l.63-72"
+    },
     "maleFirstNames": [
       "Breward",
       "Daveth",
@@ -11282,6 +11292,11 @@
     "id": "ogre",
     "type": "names",
     "label": "Ogre",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 22,
+      "note": "ADE II 02 l.334-382"
+    },
     "maleFirstNames": [],
     "femaleFirstNames": [],
     "lastNames": [],

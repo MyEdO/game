@@ -84,7 +84,6 @@ export const SOURCE_EN_PROFONDEUR: Readonly<Record<string, string>> = {
   'crew-test-types': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   disponibilite: 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'naval-progression': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
-  names: 'document de race sans source propre — ses listes de noms sont d’authoring ; ses jets d’Âge et de Taille et ses tableaux de couleur citent chacun leur livre',
 };
 
 /** UNION des deux régimes d'exemption — ce que la fabrique ET le cliquet consultent. */

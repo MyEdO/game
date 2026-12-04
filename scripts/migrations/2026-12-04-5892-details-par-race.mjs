@@ -2,7 +2,7 @@
  * Migration #5892 L1a — les tables de création lues par race entrent dans le document de leur race (`names.json`).
  *
  * LDB 05 l.596-787, l.709-711, l.726-728, l.744-754, l.758-768 ; NADJ 15 l.57, l.80, l.86-92, l.98-104, l.112 ;
- * ADE II 02 l.278, l.286-297, l.305-311, l.315, l.327.
+ * ADE II 02 l.278, l.286-297, l.305-311, l.315, l.327 ; LDB 05 l.594-699 ; NADJ 15 l.63-72 ; ADE II 02 l.334-382.
  *
  * Chaque document de race reçoit `age` et `taille` (`{ dice, source }`, le dé de sa colonne de `details.json`) et
  * `eyes` et `hairs` (`{ source, entries }`, ses rangées : l'id de la rangée du tableau, la couleur de sa colonne en
@@ -12,10 +12,14 @@
  * sous-tirage `tirage`. Les ids de rangée sont gardés : les `ReferenceDeCouleur { id, colonne }`
  * persistées restent valides.
  *
+ * Chaque document de race reçoit aussi la provenance de ses listes de noms, à sa racine : la `source` du livre
+ * qui les imprime, ou la raison `maison` d'une banque choisie par l'application.
+ *
  * Entrées : src/data/names.json, src/data/details.json, src/data/eyes.json, src/data/hairs.json (lues et écrites).
  *
  * Rejouée sur l'arbre migré : no-op byte-identique, sortie 0. ARRÊT nominatif (sortie 1), AUCUNE écriture : un
- * fichier non canonique, un état à moitié migré, une race sans colonne, une colonne sans race, un `alsoIn` inattendu.
+ * fichier non canonique, un état à moitié migré, une race sans colonne, une colonne sans race, un `alsoIn` inattendu,
+ * une race sans provenance de noms connue, des documents de race dont une partie seulement porte la sienne.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -67,6 +71,29 @@ const ALSO_IN_DES_DETAILS = [
 
 const CHAMPS_DE_RACE = ['age', 'taille', 'eyes', 'hairs'];
 
+/** La provenance des listes de noms de chaque race : `source` ou `maison`, jamais les deux. */
+const PROVENANCE_DES_NOMS = {
+  humain: { maison: 'Listes de prénoms et de noms de famille choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.594-607).' },
+  halfling: { maison: 'Listes de prénoms et de noms de clan choisies par l’application ; le livre n’en imprime que des exemples (LDB 05 l.683-699).' },
+  'haut-elfe': { maison: 'Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679).' },
+  'elfe-sylvain': { maison: 'Listes de prénoms et d’épithètes choisies par l’application ; le livre propose un générateur et des exemples (LDB 05 l.647-679).' },
+  nain: { maison: 'Listes de prénoms choisies par l’application, le livre n’en imprimant que des exemples (LDB 05 l.613-619) ; suffixes patronymiques du livre (LDB 05 l.621-631).' },
+  gnome: { source: { book: NADJ, page: 88, note: 'NADJ 15 l.63-72' } },
+  ogre: { source: { book: ADE2, page: 22, note: 'ADE II 02 l.334-382' } },
+};
+const porteSaProvenance = (r) => Object.hasOwn(r, 'source') || Object.hasOwn(r, 'maison');
+
+/** Les documents de race, chacun à la provenance de ses noms posée après son libellé ; `null` si tous la portent. */
+function provenancesPosees(races) {
+  const portees = races.filter(porteSaProvenance).length;
+  if (portees === races.length) return null;
+  exiger(portees === 0, 'état à moitié migré : une partie seulement des documents de race porte la provenance de ses noms');
+  return races.map(({ id, type, label, ...reste }) => {
+    exiger(PROVENANCE_DES_NOMS[id], `names.json › ${id} : aucune provenance de noms connue`);
+    return { id, type, label, ...PROVENANCE_DES_NOMS[id], ...reste };
+  });
+}
+
 function exiger(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -96,7 +123,10 @@ function preparer() {
 
   const migrees = noms.doc.filter((r) => CHAMPS_DE_RACE.every((c) => Object.hasOwn(r, c)));
   const anciennes = [Object.hasOwn(details.doc, 'age'), Object.hasOwn(details.doc, 'taille'), ...Object.values(tables).map((t) => Object.hasOwn(t.doc, 'entries'))];
-  if (migrees.length === noms.doc.length && anciennes.every((a) => !a)) return null;
+  if (migrees.length === noms.doc.length && anciennes.every((a) => !a)) {
+    const nomsAvecProvenance = provenancesPosees(noms.doc);
+    return nomsAvecProvenance && [{ fichier: noms.fichier, chemin: noms.chemin, texte: serializeDataset(nomsAvecProvenance) }];
+  }
   exiger(migrees.length === 0 && anciennes.every(Boolean), 'état à moitié migré : documents de race porteurs, ou tables encore porteuses, mais pas tous');
 
   const races = noms.doc.map((r) => r.id);
@@ -122,7 +152,7 @@ function preparer() {
     return { fichier, chemin, texte: serializeDataset({ ...enveloppe, source: { ...source, note: NOTES_DU_DE[fichier] }, tirage: { die } }) };
   });
   return [
-    { fichier: noms.fichier, chemin: noms.chemin, texte: serializeDataset(nomsMigres) },
+    { fichier: noms.fichier, chemin: noms.chemin, texte: serializeDataset(provenancesPosees(nomsMigres) ?? nomsMigres) },
     { fichier: details.fichier, chemin: details.chemin, texte: serializeDataset(detailsMigres) },
     ...tablesMigrees,
   ];
