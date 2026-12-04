@@ -59,7 +59,7 @@ function ouvertureDuDomaine(tr: TraitInstance, cat: Catalogue): ListeDeSorts['ad
 }
 
 function domainesDuSort(sp: SpellData, cat: Catalogue): readonly string[] {
-  if (sp.family === 'arcane') return arcaneDomainsOf(sp) ?? [];
+  if (sp.family === 'arcane') return arcaneDomainsOf(sp, cat) ?? [];
   if (sp.family !== 'chaos') return [];
   return collectionDuCatalogue('gods', cat).flatMap((dieu) => dieu.chaosSpells?.includes(sp.id) ? [dieu.id] : []);
 }

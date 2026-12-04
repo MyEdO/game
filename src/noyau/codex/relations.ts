@@ -27,6 +27,7 @@ import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
+import type { SourceRef } from '../../data/schemas/grammaire/valeurs';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { memoParIdentite } from '../../lib/memoParIdentite';
@@ -96,7 +97,7 @@ const categorieParType = new Map(
 
 type EntreeNommee = { id: string; label: string };
 
-type EntreeDAuteur = EntreeNommee & { source?: { book: string; page: number } | null };
+type EntreeDAuteur = EntreeNommee & { source?: SourceRef | null };
 
 function publicationsDAuteur<E extends EntreeNommee = EntreeDAuteur>(
   categorie: CleCodex,
@@ -277,8 +278,8 @@ export function reverseGroups(
 }
 
 // ── Index par LIVRE + index de libellés (auto-liage) ────────────────────────────────────────────
-/** Une entité cataloguée : sa catégorie Codex, son identité STABLE, son libellé, son livre/page source. */
-interface CatalogEntry { category: string; id: string; label: string; book?: string; page?: number; }
+/** Une entité cataloguée : sa catégorie Codex, son identité STABLE, son libellé, son livre source. */
+interface CatalogEntry { category: string; id: string; label: string; book?: string; }
 
 const CATEGORIES_DU_CATALOGUE = [
   'races', 'careers', 'classes', 'skills', 'talents', 'trappings', 'siegeEngines', 'qualities', 'etats',
@@ -295,11 +296,11 @@ const catalog = memoDuCodex<CatalogEntry[]>((bibliotheque, cat) => {
         return publicationsDAuteur(category, bibliotheque).map(({ id, label }) => ({ category, id, label }));
       case 'siegeEngines':
         return siegeEngines.map(({ id, source }) => ({
-          category, id, label: libelleDUnEnginAuCodex(id, cat), book: source?.book, page: source?.page,
+          category, id, label: libelleDUnEnginAuCodex(id, cat), book: source?.book,
         }));
       default: {
         const entrees = category === 'trappings' ? trappings : publicationsDAuteur(category, bibliotheque);
-        return entrees.map(({ id, label, source }) => ({ category, id, label, book: source?.book, page: source?.page }));
+        return entrees.map(({ id, label, source }) => ({ category, id, label, book: source?.book }));
       }
     }
   });

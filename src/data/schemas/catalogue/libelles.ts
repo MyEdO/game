@@ -33,9 +33,10 @@ export function bookAbr(id: string | null | undefined, cat: Catalogue): PlayerTe
   return dataLabel(id ? entreeDe('books', id, cat)?.abbr : '', id ?? '');
 }
 
-/** Titre du livre source et sa page, ou id du livre s'il est absent. */
+/** Titre du livre source et sa page (le titre seul sous un livre sans folio), ou id du livre s'il est absent. */
 export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>, cat: Catalogue): PlayerText {
-  return t('ref.sourcePage', { livre: dataLabel(entreeDe('books', ref.book, cat)?.label, ref.book), page: ref.page });
+  const livre = dataLabel(entreeDe('books', ref.book, cat)?.label, ref.book);
+  return ref.page === undefined ? livre : t('ref.sourcePage', { livre, page: ref.page });
 }
 
 /** Libellé d’un Groupe d’appartenance et repli sur son id. */

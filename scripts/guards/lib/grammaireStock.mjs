@@ -24,7 +24,7 @@
 // = rouge (entrée périmée). Ce stock ne fait que DÉCROÎTRE.
 //
 // Lots : concept Compétence → `L2 #1463`, Talent/Objet/Créature/Véhicule →
-// `L3 #1463`, source → `L1d #1463`.
+// `L3 #1463`.
 
 /** Graphie historique de référence à une COMPÉTENCE (`skill`/`skillId` + `spec`) — meurt quand le
  *  site adopte `specRef('skill')`. */
@@ -32,8 +32,6 @@ const L2 = 'L2 #1463';
 /** Référence à une entité NOMMÉE autrement (Talent, Trait, Objet, Créature, Véhicule) — meurt quand
  *  le site adopte `ref(type)`/`specRef(type)`. */
 const L3 = 'L3 #1463';
-/** Concept SOURCE (`{book, page}` et ses dérivés) — chantier des réfs de source. */
-const L1d = 'L1d #1463';
 const DATE = '2026-08-25';
 
 /** @param {string} raison @param {string} lot */
@@ -53,7 +51,4 @@ export const GRAMMAIRE_STOCK = {
   'src/data/schemas/defs/river-perils.ts:doc.perils|alias|ref': e('Péril fluvial désignant son entité (créature/structure) par une enveloppe `ref`.', L3),
   'src/data/schemas/defs-scenes/effets.ts:givePossessionSchema|alias|ref': e('Effet `givePossession` désignant la possession par une enveloppe `ref`.', L3),
   'src/data/schemas/defs-scenes/worldmap.ts:portProfileSchema|alias|ref': e('Profil de port désignant son entité par une enveloppe `ref`.', L3),
-
-  // ── Formes POSSÉDÉES par la grammaire, re-tapées ou étendues ─────────────────────────────────
-  'src/data/schemas/grammaire/valeurs.ts:secondarySourceRefSchema|extend|sourceRefSchema.extend(…)': e('Réf de source SECONDAIRE construite en ÉTENDANT `sourceRefSchema` — meurt avec la refonte du concept source.', L1d),
 };

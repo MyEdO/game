@@ -2032,6 +2032,7 @@
     "label": "Arme aethyrique",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 2,
     "range": {
       "kind": "self"
@@ -2087,6 +2088,7 @@
     "label": "Armure Aethyrique",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 2,
     "range": {
       "kind": "self"
@@ -2132,6 +2134,7 @@
     "label": "Attaques en chaîne",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 6,
     "range": {
       "kind": "distance",
@@ -2185,6 +2188,7 @@
     "label": "Aura ordinaire",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "self"
@@ -2230,6 +2234,7 @@
     "label": "Bouclier anti-flèches",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 3,
     "range": {
       "kind": "self"
@@ -2278,6 +2283,7 @@
     "label": "Bouclier magique",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "self"
@@ -2322,6 +2328,7 @@
     "label": "Carreau",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "distance",
@@ -2356,6 +2363,7 @@
     "label": "Chute",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 1,
     "range": {
       "kind": "distance",
@@ -2413,6 +2421,7 @@
     "label": "Déplacement d'objet",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "distance",
@@ -2460,6 +2469,7 @@
     "label": "Dôme",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 7,
     "range": {
       "kind": "self"
@@ -2511,6 +2521,7 @@
     "label": "Effrayant",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 3,
     "range": {
       "kind": "self"
@@ -2562,6 +2573,7 @@
     "label": "Enchevêtrement",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 3,
     "range": {
       "kind": "distance",
@@ -2618,6 +2630,7 @@
     "label": "Envol",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 8,
     "range": {
       "kind": "self"
@@ -2668,6 +2681,7 @@
     "label": "Explosion",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "distance",
@@ -2704,6 +2718,7 @@
     "label": "Perturbant",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "self"
@@ -2750,6 +2765,7 @@
     "label": "Pont",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "distance",
@@ -2803,6 +2819,7 @@
     "label": "Poussée",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 6,
     "range": {
       "kind": "self"
@@ -2865,6 +2882,7 @@
     "label": "Protection",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 5,
     "range": {
       "kind": "self"
@@ -2912,6 +2930,7 @@
     "label": "Sang corrosif",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "self"
@@ -2958,6 +2977,7 @@
     "label": "Souffle",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 6,
     "range": {
       "kind": "distance",
@@ -2990,6 +3010,7 @@
     "label": "Téléportation",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 5,
     "range": {
       "kind": "self"
@@ -3039,6 +3060,7 @@
     "label": "Terrifiant",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 7,
     "range": {
       "kind": "self"
@@ -3086,6 +3108,7 @@
     "label": "Vision dans l'obscurité",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 1,
     "range": {
       "kind": "self"
@@ -24935,6 +24958,7 @@
     "label": "Agressivité de la Maresang",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 2,
     "range": {
       "kind": "distance",
@@ -24987,6 +25011,7 @@
     "label": "Argile fertile",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "distance",
@@ -25037,6 +25062,7 @@
     "label": "Décrypter une malédiction",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "distance",
@@ -25107,6 +25133,7 @@
     "label": "Effondrement de Fabriqué",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 6,
     "range": {
       "kind": "distance",
@@ -25166,6 +25193,7 @@
     "label": "Perturber la Magie",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 8,
     "range": {
       "kind": "distance",
@@ -25225,6 +25253,7 @@
     "label": "Secourir un serviteur magique",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 2,
     "range": {
       "kind": "distance",
@@ -25301,6 +25330,7 @@
     "label": "Silence",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "self"
@@ -25354,6 +25384,7 @@
     "label": "Varech avarié",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "commun": true,
     "cn": 4,
     "range": {
       "kind": "distance",
@@ -26654,6 +26685,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruse (skaven)",
+    "domainId": {
+      "id": "ruse"
+    },
     "cn": 6,
     "range": {
       "kind": "self"
@@ -26815,6 +26849,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruse (skaven)",
+    "domainId": {
+      "id": "ruse"
+    },
     "cn": 8,
     "range": {
       "kind": "self"
@@ -26882,6 +26919,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruse (skaven)",
+    "domainId": {
+      "id": "ruse"
+    },
     "cn": 4,
     "range": {
       "kind": "self"
@@ -27125,6 +27165,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruine (skaven)",
+    "domainId": {
+      "id": "ruine"
+    },
     "cn": 5,
     "range": {
       "kind": "distance",
@@ -27212,6 +27255,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruine (skaven)",
+    "domainId": {
+      "id": "ruine"
+    },
     "cn": 6,
     "range": {
       "kind": "distance",
@@ -27268,6 +27314,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruine (skaven)",
+    "domainId": {
+      "id": "ruine"
+    },
     "cn": 6,
     "range": {
       "kind": "self"
@@ -27337,6 +27386,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruine (skaven)",
+    "domainId": {
+      "id": "ruine"
+    },
     "cn": 7,
     "range": {
       "kind": "self"
@@ -27499,6 +27551,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Peste (skaven)",
+    "domainId": {
+      "id": "peste"
+    },
     "cn": 6,
     "range": {
       "kind": "touch"
@@ -27582,6 +27637,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Peste (skaven)",
+    "domainId": {
+      "id": "peste"
+    },
     "cn": 6,
     "range": {
       "kind": "self"
@@ -27663,6 +27721,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Peste (skaven)",
+    "domainId": {
+      "id": "peste"
+    },
     "cn": 8,
     "range": {
       "kind": "distance",
@@ -28092,6 +28153,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Waaagh mineure (Mork)",
+    "domainId": {
+      "id": "waaagh-mineure"
+    },
     "cn": 6,
     "range": {
       "kind": "distance",
@@ -28166,6 +28230,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Waaagh mineure (Mork)",
+    "domainId": {
+      "id": "waaagh-mineure"
+    },
     "cn": 8,
     "range": {
       "kind": "distance",
@@ -28222,6 +28289,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Waaagh majeure (Gork)",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
     "cn": 4,
     "range": {
       "kind": "distance",
@@ -28287,6 +28357,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Waaagh majeure (Gork)",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
     "cn": 4,
     "range": {
       "kind": "distance",
@@ -28341,6 +28414,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Waaagh majeure (Gork)",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
     "cn": 5,
     "range": {
       "kind": "distance",
@@ -28395,6 +28471,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Waaagh majeure (Gork)",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
     "cn": 11,
     "range": {
       "kind": "distance",
@@ -28466,6 +28545,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Waaagh majeure (Gork)",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
     "cn": 11,
     "range": {
       "kind": "self"
@@ -28733,6 +28815,9 @@
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": null,
+    "domainId": {
+      "id": "necromancie"
+    },
     "cn": 180,
     "range": {
       "kind": "distance",

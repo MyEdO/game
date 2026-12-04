@@ -539,13 +539,6 @@ export function pasDePeur(
   return { calmeDR: step.total, surmontee: step.done };
 }
 
-/** Issue d'un pas de Peur, pour les deux camps : tenue, ignorée par Sans Peur réussi, ou surmontée par le
- *  Test étendu. LDB 21 l.25 ; LDB 10 l.1051 */
-export function issueDePeur(r: { success: boolean; surmontee: boolean }, sansPeur: boolean): 'tient' | 'ignoree' | 'surmontee' {
-  if (!r.surmontee) return 'tient';
-  return sansPeur && r.success ? 'ignoree' : 'surmontee';
-}
-
 /** Libellé du Talent qui porte `fearImmune` (Sans Peur). LDB 10 l.1051 ; fiche `user-doctrine-ids-stables-labels-affichage` */
 export function sansPeurLabel(): PlayerText {
   const talent = talents.find((x) => x.combat?.fearImmune);
@@ -617,24 +610,10 @@ export function targetedTrigger(self: Combatant, visible: readonly SourceEnVue[]
   return targetedTriggers(self, visible)[0] ?? null;
 }
 
-/** Quantité d'état infligée par un Test BINAIRE raté (résolution `'terreur'`), EN DONNÉES (`failAmount`) :
- *  `base` (l'Indice de l'affliction via `'indice'`, ou un nombre FIXE) + `perDegreeOfFailure` × DR négatifs.
- *  Défauts `{ base:'indice', perDegreeOfFailure:1 }` = la règle Terreur (Indice + |DR|, LDB 21 l.54) — un
- *  nouvel État/Psy peut infliger une quantité propre (fixe, ou par DR seul) sans code. L'appelant n'invoque
- *  ce calcul que sur un ÉCHEC (le succès n'inflige rien) : SOURCE UNIQUE. */
-export function failConditionAmount(
-  spec: { base?: 'indice' | number; perDegreeOfFailure?: number } | undefined,
-  indice: number,
-  sl: number,
-): number {
-  const { base, perDeg } = failAmountSpec(spec, indice);
-  return base + perDeg * Math.max(0, -sl);
-}
-
-/** Les deux termes de `failAmount` résolus pour un Indice donné : la part FIXE et la part PAR DEGRÉ
- *  d'échec. Mutualisée par le calcul direct (`failConditionAmount`) et par la dérivation en ops
- *  (`psychBranchOps`, où la part par degré devient `valuePerSL{onFailure}`) — une seule lecture de la
- *  donnée, donc aucune dérive possible entre le nombre appliqué et le nombre annoncé. */
+/** Les deux termes de `failAmount` résolus pour un Indice donné, quantité d'État infligée par un Test BINAIRE raté
+ *  (résolution `'terreur'`) : la part FIXE (l'Indice via `'indice'`, ou un nombre) et la part PAR DEGRÉ d'échec, que la
+ *  dérivation en ops (`psychBranchOps`) rend en `valuePerSL{onFailure}`. Défauts `{ base:'indice', perDegreeOfFailure:1 }`.
+ *  LDB 21 l.54 */
 function failAmountSpec(
   spec: { base?: 'indice' | number; perDegreeOfFailure?: number } | undefined,
   indice: number,

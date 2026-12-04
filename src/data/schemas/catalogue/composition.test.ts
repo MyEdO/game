@@ -10,6 +10,7 @@ import { bibliothequeDe } from './catalogue';
 import { catalogueDeTest } from './catalogueDeTest.testkit';
 import { gabaritDObjet } from '../../../engine/items';
 import { idDeFixture } from '../../idDeFixture.testkit';
+import type { SourceRef } from '../grammaire/valeurs';
 
 const ID_DU_LIVRE = 'livre-de-la-composition';
 const LIVRE = idDeFixture('book', ID_DU_LIVRE);
@@ -137,7 +138,7 @@ describe('les types de la composition ferment ce que le contrôle ne juge pas', 
 });
 
 const LIVRE_DU_PROJET = 'livre-du-projet-de-la-composition';
-const SOURCE_DU_PROJET = { book: idDeFixture('book', LIVRE_DU_PROJET), page: 1 };
+const SOURCE_DU_PROJET = { book: idDeFixture('book', LIVRE_DU_PROJET) };
 const ESPECE_DU_LIVRE = 'espece-du-livre-de-la-composition';
 const ESPECE_DE_BASE = idDeFixture('species', 'espece-de-base-de-la-composition');
 const CREATURE = 'creature-de-la-composition';
@@ -147,7 +148,7 @@ const CARACTERISTIQUES = { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force:
   dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 };
 
 /** Une espèce sans compétence ni talent, sous la source `source`. */
-const espece = (id: string, source: typeof SOURCE) => ({
+const espece = (id: string, source: SourceRef) => ({
   id, type: 'species' as const, label: `Espèce ${id}`, source, family: 'Test', refChar: 'humain' as const, refCareer: 'humain' as const,
   movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [], baseChar: CARACTERISTIQUES,
 });
@@ -170,7 +171,7 @@ const BASE_DU_PROJET = { ...BIB, ...bibliothequeDe(catalogueDeTest({
 
 /** Le livre d'un projet : son entrée `books`, et une espèce jouable sous les deux procédures, tirée du bestiaire. */
 const LIVRE_DU_JEU: Livre = {
-  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet de la composition', abbr: 'LPC', language: null, folder: null }],
+  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet de la composition', abbr: 'LPC', language: null, folder: null, sansFolio: true }],
   'species.json': [{ ...espece(ESPECE_DU_LIVRE, SOURCE_DU_PROJET), profilStandard: { id: CREATURE } }],
   'especesCrb.json': [{
     id: ESPECE_DU_LIVRE, type: 'especesCrb', label: 'Espèce du livre', source: SOURCE_DU_PROJET,
@@ -226,6 +227,19 @@ describe('composerLaComposition — le livre d’un jeu ajoute ses entrées à l
 });
 
 describe('composerLaComposition — un livre incohérent est refusé, la chaîne cassée nommée', () => {
+  it('la `page` d’une source suit le folio de son livre : absente sous un livre `sansFolio`, présente sous un livre imprimé', () => {
+    const [livreDuProjet] = LIVRE_DU_JEU['books.json']!;
+    const fautes = {
+      'page sous un livre sans folio': espece(ESPECE_DU_LIVRE, { ...SOURCE_DU_PROJET, page: 1 }),
+      'page absente sous un livre imprimé': espece(ESPECE_DU_LIVRE, { book: LIVRE }),
+    };
+    for (const [faute, especeFautive] of Object.entries(fautes)) {
+      const r = composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: { 'books.json': [livreDuProjet], 'species.json': [especeFautive] } });
+      expect(r, faute).toEqual({ ok: false, refus: [{ kind: 'ajout-invalide', fichier: 'species.json', message: expect.stringMatching(/folio/) }] });
+    }
+    expect(entreeDe('species', ESPECE_DU_LIVRE, avecLivre(LIVRE_DU_JEU))).toMatchObject({ source: { book: SOURCE_DU_PROJET.book } });
+  });
+
   it('une carrière du livre qui exige une espèce absente est `ajout-invalide`', () => {
     const r = composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: { 'careers.json': [{
       id: 'carriere-du-livre', type: 'careers', label: 'Carrière du livre', desc: 'Carrière du livre.', source: SOURCE, class: { id: CLASSE },

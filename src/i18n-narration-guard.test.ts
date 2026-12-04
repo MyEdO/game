@@ -20,7 +20,7 @@ import { cleDeSite, ecartsDeStock, type EntreeDeSite } from '../scripts/guards/l
  *   - `.log(`…`` / `.log('…'`          (journal direct)
  *   - `<arr>.push(`…``                  (poussée d'une LIGNE de journal — string nu en littéral)
  *   - `castRefused(…, `…``              (refus d'incantation journalisé)
- *   - `return `…``                      (issue renvoyée par un describer pur, ex. flowOutcomes)
+ *   - `return `…``                      (texte renvoyé par une fonction pure)
  *   - `t('cle', { x: '…' })`            (PARAMÈTRE d'un appel de catalogue — interpolé, donc AFFICHÉ :
  *                                        un `t()` autour ne met pas la prose au catalogue, 8ᵉ forme V8c₅)
  *   - `return c ? `…` : `…``            (retour d'expression, 9ᵉ forme #3041) et `x = `…é…`` (gabarit
