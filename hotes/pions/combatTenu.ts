@@ -16,7 +16,8 @@ import { casesAtteignables, casesDesCiblesDe, champDuClic, clicDuCombattant, occ
 import { temoinDeLaRencontre } from '../../src/hote/rencontre';
 import { SANS_ROSTER } from '../../src/hote/roster';
 import type { Stockage } from '../../src/lib/stockage';
-import { esc, glose } from '../kit/kit';
+import { esc } from '../kit/kit';
+import { glose } from '../kit/textes';
 import { brancherLaCadence, dessinerLaCadence } from './cadence';
 import { brancherLesElements, dessinerLesZones, type DessinsDeLHote } from './elements';
 import type { Habillage } from './plateau';
@@ -78,7 +79,7 @@ export function ouvrirLeCombatTenu(ecran: HTMLElement, o: PartieDeLHote, recus: 
       else delete el.dataset.jeu;
     }
     const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), panneau, SANS_ROSTER, []);
-    $('.zones-tenues').innerHTML = (refus ? `<div class="refus">${glose(esc(refus), 'avertissement')}</div>` : '') + dessinerLesZones({ ...zones, 'journal.lignes': journal }, projet.dessins);
+    $('.zones-tenues').innerHTML = (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '') + dessinerLesZones({ ...zones, 'journal.lignes': journal }, projet.dessins);
     $('.cadence').innerHTML = dessinerLaCadence(projet.dessins);
   };
 

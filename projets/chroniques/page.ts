@@ -5,7 +5,8 @@
  *  faits du tour rédigés (`redigerLEntree`). MyEdO/game#5651, MyEdO/game#5585 */
 import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type VueDeLaCarte } from '../../hotes/pions/carte';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
-import { cadre, esc, glose, plaque } from '../../hotes/kit/kit';
+import { cadre, esc, plaque } from '../../hotes/kit/kit';
+import { glose } from '../../hotes/kit/textes';
 import { ligneDeListe, puce } from '../../hotes/kit/listes';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
@@ -120,7 +121,7 @@ export function demarrer(page: HTMLElement): void {
     racine.innerHTML = cadre(
       `<p class="date">${esc(jourImperial(date))} · ${heure} · Tour ${numero}</p>`
       + `<div class="gestes-du-tour">${plaque('Tour suivant', 'data-tour', { taille: 'petite' })}</div>`
-      + (refus ? `<div class="refus">${glose(esc(refus), 'avertissement')}</div>` : '')
+      + (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '')
       + `${laCarte}${listeDesRencontres(o, rencontres)}${chronique(tours)}`,
       { ruban: 'Chroniques du Reikland', classe: 'observation' },
     );

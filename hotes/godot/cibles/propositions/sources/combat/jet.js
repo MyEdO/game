@@ -10,7 +10,7 @@
 const camp = ({ cote = '', portrait, nom, carac, seuil, des = ['', ''], regles = false, total = null, dr = null, influences = [], survol = null, reussite = false, critique = false }) => fiche({
   cote, portrait, nom, ligne: carac,
   rangee: `<div class="des${regles ? ' regles' : ''}" data-primitive="camp"><span class="seuil">≤ ${seuil}${survol === 'seuil' ? raison(influences.join('<br>')) : ''}</span>${des.map((d) => (regles ? `<div class="de-regle">${Kit.d10(d)}${Kit.moinsPlus('', REGLAGE)}</div>` : Kit.d10(d))).join('')}${Kit.sceau(total ?? '', 'grand', { etat: total == null ? 'vide' : critique ? 'critique' : reussite ? 'reussite' : '' })}</div>`,
-  issue: total == null ? '' : `<div class="issue ${critique ? 'critique' : reussite ? 'reussite' : 'echec'}" data-primitive="camp">${critique ? etiquette({ texte: 'Critique', teinte: 'or' }) : `<b>${reussite ? 'Réussite' : 'Échec'}</b>`} DR ${dr}</div>`,
+  issue: total == null ? '' : `<div class="issue ${critique ? 'critique' : reussite ? 'reussite' : 'echec'}" data-primitive="camp">${critique ? Kit.etiquette({ texte: 'Critique', teinte: 'or' }) : `<b>${reussite ? 'Réussite' : 'Échec'}</b>`} DR ${dr}</div>`,
 });
 /* qui occupe un camp de la fenêtre, quel que soit son rôle (testeur, cible, lanceur visé, interlocuteur, touché) : les
    places du camp (`PLACES_DU_CAMP`, `../rendu.js`), en miroir à droite : le portrait, l'identité (le nom, la ligne de
@@ -32,7 +32,7 @@ const verdict = ({ sous, mot, sens, consequences, dr, phrase }) => ({
   'issue-mot': `<div class="issue-du-jet gothique ${sens}" data-primitive="verdict" data-texte="issue"><span>${mot}</span></div>`,
   'issue-consequences': consequences,
   'issue-dr': `<div class="dr-du-jet rubrique" data-primitive="verdict" data-texte="DR">${dr}</div>`,
-  'issue-phrase': glose({ texte: phrase, cle: 'phrase d\'issue' }),
+  'issue-phrase': Kit.glose({ texte: phrase, cle: 'phrase d\'issue' }),
 });
 /* les conséquences d'un jet, une pièce chacune, de la couleur de son ton (`gain`, `perte`) : son pictogramme et sa
    valeur ; son nom, sa cible et son détail dans la bulle de son survol (fiche `user-doctrine-icone-identifie-survol-detaille`) ;
@@ -40,10 +40,10 @@ const verdict = ({ sous, mot, sens, consequences, dr, phrase }) => ({
 const consequences = (liste) => `<div class="consequences" data-primitive="consequences">${liste.map(({ icone, nom, valeur, ton, survol, bulle }) => `<span class="consequence ${ton}"${icone ? '' : ' data-sans-icone'}>${icone ?? `<span class="nom">${nom}</span>`}${valeur ? `<b>${valeur}</b>` : ''}${survol ? raison(bulle) : ''}</span>`).join('')}</div>`;
 /* le bandeau, à la place de la barre de l'actif ou du bandeau des héros : ses places (`PLACES`, `../rendu.js`), la rangée
    des gestes, une place par plaque (`plaques`, une liste) et la réserve qu'elles dépensent */
-const bandeauDuJet = (titre, classe, contenu, plaques, reserve = '') => cadre('jet', null, null, null, null, `parchemin ${classe}`, `
+const bandeauDuJet = (titre, classe, contenu, plaques, reserve = '') => Kit.cadre(`
   ${contenu}
   <div id="suites" data-primitive="bandeauDuJet" data-place="fenetre/gestes">${reserve ? `<div class="place" data-primitive="bandeauDuJet" data-emplacement="place" data-place="fenetre/reserve">${reserve}</div>` : ''}${plaques.map((p, k) => `<div class="place" data-primitive="bandeauDuJet" data-emplacement="place" data-place="fenetre/plaque-${k + 1}">${p}</div>`).join('')}</div>
-`, { ruban: titre, tete: clouer(), piece: 'fenetre' });
+`, { fond: `parchemin ${classe}`, ruban: titre, tete: Kit.clouer(), attrs: pose('jet', { piece: 'fenetre' }) });
 
 /* ───────── avant le dé : qui teste, ce qui se règle ───────── */
 /* au bout des gestes : les héros qui peuvent porter le Test, celui qui le porte choisi */
@@ -61,7 +61,7 @@ const reglage = ({ sous, mot, figure = '', lignes = [], cartes = [], cumul = '',
   ...Object.fromEntries(lignes.map((l, k) => [`reglage-${figure ? 'ligne' : 'pleine'}-${k + 1}`, l])),
   ...Object.fromEntries(cartes.map((c, k) => [`reglage-carte-${k + 1}`, c])),
   'reglage-cumul': cumul,
-  'reglage-phrase': phrase && glose({ texte: phrase, cle: 'phrase' }),
+  'reglage-phrase': phrase && Kit.glose({ texte: phrase, cle: 'phrase' }),
 });
 /* un choix exclusif court : une plaque par option, la choisie en laiton plein */
 const options = (liste) => `<div class="options" data-primitive="options">${liste.map(([libelle, o = {}]) => Kit.plaque(libelle, '', { taille: 'petite', ...o })).join('')}</div>`;
