@@ -23,7 +23,9 @@ import {
   rond,
   ruban,
   signets,
+  apercu,
   apercuDe,
+  bulle,
   type Reglage,
 } from './kit';
 import { BUSTES } from './bustes';
@@ -190,6 +192,8 @@ const pages = () => feuille('Pages et survols', 'bois',
     piece('data-bulle : la bulle (survols)', `<span class="glose" data-bulle="Bonus de Force">BF, au survol</span>`),
     piece('apercuDe(apercu) : l’aperçu (survols)', `<span class="glose"${apercuDe({ nom: 'Jocelin Brandenstadter', nature: 'Pyromancien · Feu · Lanceur de sorts · Humain', texte: 'Le texte du livre, en romain, sur plusieurs lignes.', pied: 'Hors de combat' })}>un aperçu, au survol</span>`),
 ),
+  suite(piece("apercu({ nom, nature, corps, pied }, { vers: 'gauche' })", scene(150, apercu({ nom: 'Épée', nature: 'Arme', corps: '<p>Dégâts +4.</p>', pied: 'Sac plein' }, { attrs: 'style="left:12px;top:0"' }), 340), 340),
+    piece('bulle(texte)', scene(150, `<span style="position:absolute;left:160px;top:120px">${bulle('Plus de Chance à dépenser.')}</span>`, 320), 320)),
   suite(piece('rond au bord de l’écran : la bulle se recale, sa pointe suit le porteur', scene(70, `<div style="position:absolute;right:0;top:30px">${rond(D.fermer, 'Fermer ce panneau', 'data-a="fermer"', 'petit')}</div>`, 1180))),
   suite(piece('cadre(fondDeCarton({ vignette, titre, surTitre, texte, gestes }), { classe: carton })', scene(290, cadre(fondDeCarton({ vignette: portrait(BUSTES.hote, 'pnj', { taille: 'affiche' }), titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Le récit de la salle, qui défile entre le titre et les gestes.</p>', gestes: plaque('Continuer', '', { armee: true }) }), { classe: 'carton echantillon-carton' }), 960), 960)));
 

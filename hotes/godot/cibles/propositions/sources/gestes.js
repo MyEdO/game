@@ -158,11 +158,11 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* ce qui suit ce qu'il désigne, hors de la table des cadres (`../rendu.js`) : `ancre` survol (aperçu, bulle de refus),
      scene (marque, pastille, poste) ou ancre (liste déroulée, fiche d'un combattant) */
   const mobile = (ancre) => ` data-mobile data-ancre="${ancre}"`;
-  /* l'aperçu au survol : son nom, à droite ce qu'il est, son corps ; `vers` : le bord dont la pointe montre l'élément
-     survolé (gauche, droite, haut, bas) ; `style` le place */
   /* la table d'un aperçu, à hauteur fixe, qui défile si elle déborde */
   const tableDApercu = (lignes) => Kit.defile(`<table>${lignes}</table>`, { classe: 'table' });
-  const apercu = ({ nom: nomme, sous = '', corps = '', vers = 'gauche', style = '' }) => `<div class="apercu parchemin vers-${vers}" data-primitive="apercu" data-piece="apercu"${mobile('survol')} style="${style}"><div class="tete">${Kit.nom({ texte: nomme, taille: 'grand' })}${sous ? Kit.sousTitre({ texte: sous }) : ''}</div>${corps}</div>`;
+  /* l'aperçu du kit (`Kit.apercu`) de ce que le curseur survole, ouvert : il suit son ancre ; `vers` : le bord dont la
+     pointe montre l'élément survolé ; `style` le place ; le reste, ce que l'aperçu montre */
+  const apercuSurvole = ({ vers = 'gauche', style = '', ...a }) => Kit.apercu(a, { vers, attrs: `data-piece="apercu"${mobile('survol')}${style ? ` style="${style}"` : ''}` });
   /* la bannière d'issue du kit (`Kit.issue`) à sa place (`issue`), et sous elle, chacun au rect de sa place
      (`issue/suite`, `issue/geste`), ce que l'issue laisse (`suite`) et sa sortie (`geste`, une plaque d'appel) */
   const issueAuxPlaces = (texte, { suite = '', geste = '' } = {}) => Kit.issue(texte, { cle: 'issue', attrs: 'data-piece="issue"', geste: places('issue', { suite: suite && `<p class="ombre" data-texte="suite de l'issue">${suite}</p>`, geste }) });
@@ -208,14 +208,13 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const REGLAGE = { dessins: { moins: dessin('moins'), plus: dessin('plus') }, attrsMoins: '', attrsPlus: '' };
   /* fiche `user-arbitrage-raison-de-refus-au-survol-jamais-inline` : la bulle du geste fermé que le curseur survole, ou
      le détail de ce qu'il survole (fiche `user-doctrine-icone-identifie-survol-detaille`) ; `survolee: false` : ce
-     qu'elle qualifie n'est pas sous le curseur, la bulle est cachée et ne se pose au-dessus de rien */
-  const raison = (texte, { survolee = true } = {}) => `<span class="bulle-refus parchemin" data-primitive="raison"${mobile('survol')}${survolee ? ' data-dessus' : ' hidden'}>${texte}</span>`;
-  /* « de » devant un nom, élidé devant une voyelle (« Bourse d’Ilyanwe », « Test d’Intuition ») */
-  const de = (nom) => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(String(nom)) ? `d’${nom}` : `de ${nom}`);
+     qu'elle qualifie n'est pas sous le curseur, la bulle est cachée et ne se pose au-dessus de rien ; la bulle du kit
+     (`Kit.bulle`), qui suit son ancre */
+  const raison = (texte, { survolee = true } = {}) => Kit.bulle(texte, `${mobile('survol')}${survolee ? ' data-dessus' : ' hidden'}`);
 
   Object.assign(globalThis, {
     W, H, alea, melange, pose, AU_TITRE,
-    dessin, portraitDuBuste, places, colonneAuxPlaces, ongletsAuxPlaces, apercu, tableDApercu, issueAuxPlaces,
-    ouiNon, monter, coinsHorsCombat, REGLAGE, raison, mobile, de,
+    dessin, portraitDuBuste, places, colonneAuxPlaces, ongletsAuxPlaces, apercuSurvole, tableDApercu, issueAuxPlaces,
+    ouiNon, monter, coinsHorsCombat, REGLAGE, raison, mobile,
   });
 }

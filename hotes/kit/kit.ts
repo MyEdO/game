@@ -1,12 +1,13 @@
 /**
  * Les primitives de base du kit d'interface web commun (#5220), en chaînes HTML : matières, pictogramme, cadre et ruban,
  * plaque, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus), médaillon, jauge,
- * portrait, onglets et signets, case d'objet, fond de carton, et l'aperçu qu'une chose porte au survol
- * (`apercuDe`, posé par `./survols`). Un pictogramme est le dessin `IconDef.svg` d'une icône du catalogue
+ * portrait, onglets et signets, case d'objet, fond de carton, et ce qui se pose au survol : l'aperçu d'une chose
+ * (`apercu`, que `apercuDe` lui fait porter) et la bulle (`bulle`), posés par `./survols`. Un pictogramme est le dessin `IconDef.svg` d'une icône du catalogue
  * (`src/data/schemas/icons`), que l'appelant passe. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
  * `data-primitive`, le nom de sa primitive.
  */
 import type { Place } from './pages';
+import { nom, sousTitre } from './textes';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -117,16 +118,25 @@ export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '
  *  place du texte, une `planche` que l'interface compose elle-même (HTML déjà échappé), sur bois sombre. */
 export interface Apercu { nom: string; nature?: string; texte?: string; planche?: string; pied?: string }
 export const apercuDe = (a: Apercu) => ` data-apercu="${esc(JSON.stringify(a))}"`;
+/** L'aperçu d'une chose, en HTML : son nom, ce qu'elle est, son `corps` (un emplacement, que l'interface remplit), sa
+ *  `planche` sur bois sombre, son pied ; `vers` : le bord dont la pointe montre ce qu'il qualifie ; `attrs`,
+ *  ceux de sa racine. Ses textes sont du HTML (`esc` d'un texte brut). `./survols` le pose au survol. */
+export const apercu = ({ nom: nomme, nature = '', corps = '', planche = '', pied = '' }: Omit<Apercu, 'texte'> & { corps?: string }, { vers = 'gauche' as 'gauche' | 'droite' | 'haut' | 'bas', attrs = '' } = {}): string =>
+  `<div class="apercu ${planche ? 'bois' : 'parchemin'} vers-${vers}"${attrs ? ` ${attrs}` : ''} data-primitive="apercu"><div class="tete">${nom({ texte: nomme })}</div>${nature ? sousTitre({ texte: nature }) : ''}${corps}${planche ? `<div class="planche-apercu">${planche}</div>` : ''}${pied ? `<div class="pied glose avertissement">${pied}</div>` : ''}</div>`;
+
+/** La bulle sur parchemin : la raison d'un refus, ou le détail de ce qu'elle qualifie (HTML) ; `attrs`, ceux de sa racine.
+ *  `./survols` la pose au survol d'un `data-bulle`. */
+export const bulle = (texte: string, attrs = ''): string => `<span class="bulle-refus parchemin"${attrs ? ` ${attrs}` : ''} data-primitive="bulle">${texte}</span>`;
 
 /** Une case d'objet : son pictogramme (`picto`), son compte, son nom dessous, son aperçu ; `attrs` en fait un bouton, `refus`
  *  le ferme et se dit au survol. Sans icône, la case est vide. */
 export function caseObjet(o: { icone?: string; nom: string; apercu: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
   const vide = !o.icone;
   const corps = `${vide ? '' : picto(o.icone!, o.taille === 'grande' ? 30 : 22)}${o.compte && o.compte > 1 ? `<em class="chiffres">${o.compte}</em>` : ''}`;
-  const apercu = apercuDe(o.apercu);
+  const porte = apercuDe(o.apercu);
   const boite = o.attrs
-    ? `<button type="button" class="boite-objet" ${o.attrs}${apercu}${o.refus ? ` disabled data-bulle="${esc(o.refus)}"` : ''}>${corps}</button>`
-    : `<span class="boite-objet"${apercu}>${corps}</span>`;
+    ? `<button type="button" class="boite-objet" ${o.attrs}${porte}${o.refus ? ` disabled data-bulle="${esc(o.refus)}"` : ''}>${corps}</button>`
+    : `<span class="boite-objet"${porte}>${corps}</span>`;
   return `<div class="case-objet ${o.taille ?? 'petite'}${vide ? ' vide' : ''}" data-primitive="caseObjet">${boite}<span class="nom-objet">${esc(o.nom)}</span></div>`;
 }
 

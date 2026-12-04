@@ -92,7 +92,7 @@ describe('la tête du kit', () => {
     const importe = (chemin: string) => [...readFileSync(join(RACINE, chemin), 'utf8').matchAll(/@import url\(([^)]+)\)/g)]
       .map(([, url]) => relative(RACINE, join(RACINE, chemin, '..', url ?? '')).split('\\').join('/'));
     expect(importe('hotes/kit/kit.css')).toEqual([JETONS, 'hotes/kit/ronds.css', 'hotes/kit/plaques.css', 'hotes/kit/titres.css', 'hotes/kit/cadres.css', 'hotes/kit/lignes.css',
-      'hotes/kit/jauges.css', 'hotes/kit/portraits.css', 'hotes/kit/pages.css', 'hotes/kit/onglets.css', 'hotes/kit/bourses.css', 'hotes/kit/saisies.css']);
+      'hotes/kit/jauges.css', 'hotes/kit/portraits.css', 'hotes/kit/pages.css', 'hotes/kit/onglets.css', 'hotes/kit/bourses.css', 'hotes/kit/saisies.css', 'hotes/kit/bulles.css']);
     expect(importe(`${SOURCES}gestes.css`)).toEqual(importe('hotes/kit/kit.css'));
   });
 });

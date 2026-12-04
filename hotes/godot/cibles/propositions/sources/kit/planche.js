@@ -83,7 +83,7 @@ const FEUILLES = {
     repere(1096, 262, "signets(sections, 'combat')"),
     issueAuxPlaces('Victoire', { geste: Kit.plaque('Continuer', '', { armee: true, taille: 'appel' }) }), repere(364, 430, "issueAuxPlaces('Victoire', { geste })"),
     `<div style="position:absolute;left:364px;top:500px">${Kit.rond(dessin('epee'), 'Attaquer', '', 'moyen')}</div>`,
-    apercu({ nom: 'Orc', sous: 'Cible', vers: 'gauche', style: 'left:420px;top:480px;--pointe:30px', corps: `<p style="margin:4px 0 0;font-style:italic;font-size:13px;line-height:17px">300 de large, la pointe vers ce qu’on survole, à 12 de lui.</p>${appel("apercu({ nom, sous, corps, vers: 'gauche' })")}` }),
+    apercuSurvole({ nom: 'Orc', nature: 'Cible', vers: 'gauche', style: 'left:420px;top:480px;--pointe:30px', corps: `<p style="margin:4px 0 0;font-style:italic;font-size:13px;line-height:17px">300 de large, la pointe vers ce qu’on survole, à 12 de lui.</p>${appel("apercuSurvole({ nom, nature, corps, vers: 'gauche' })")}` }),
     `<div class="action-de-coin" data-piece="action de coin">${Kit.plaque('Continuer', '', { armee: true })}${Kit.plaque('Plus tard', '')}</div>`, repere(1120, 576, 'action de coin ↓'),
   ],
 };

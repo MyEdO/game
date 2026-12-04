@@ -1,4 +1,4 @@
-/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque (`hotes/kit/plaques.css`) ses titres (`hotes/kit/titres.css`) son cadre (`hotes/kit/cadres.css`) ses lignes et listes (`hotes/kit/lignes.css`) ses jauges, pas, réglette et segments (`hotes/kit/jauges.css`) ses portraits et rangs (`hotes/kit/portraits.css`) son défilé, sa colonne et son issue (`hotes/kit/pages.css`) ses onglets et signets (`hotes/kit/onglets.css`) ses bourses (`hotes/kit/bourses.css`) et son champ (`hotes/kit/saisies.css`), le décor de
+/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque (`hotes/kit/plaques.css`) ses titres (`hotes/kit/titres.css`) son cadre (`hotes/kit/cadres.css`) ses lignes et listes (`hotes/kit/lignes.css`) ses jauges, pas, réglette et segments (`hotes/kit/jauges.css`) ses portraits et rangs (`hotes/kit/portraits.css`) son défilé, sa colonne et son issue (`hotes/kit/pages.css`) ses onglets et signets (`hotes/kit/onglets.css`) ses bourses (`hotes/kit/bourses.css`) son champ (`hotes/kit/saisies.css`) et ses bulles, l'aperçu et la bulle (`hotes/kit/bulles.css`), le décor de
    l'écran, puis chaque pièce de `gestes.js`. Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
 @import url(../../../../kit/jetons.css);
 @import url(../../../../kit/ronds.css);
@@ -12,6 +12,7 @@
 @import url(../../../../kit/onglets.css);
 @import url(../../../../kit/bourses.css);
 @import url(../../../../kit/saisies.css);
+@import url(../../../../kit/bulles.css);
 #ecran{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Spectral",serif;color:var(--creme)}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #ui{position:absolute;inset:0}
@@ -21,21 +22,8 @@
 /* le cartouche de titre de l'écran, au coin haut-gauche */
 #titre{left:24px;top:20px}
 
-/* l'aperçu au survol : une largeur, la pointe vers l'élément survolé (`--pointe` : sa place le long du bord) */
-.apercu{position:absolute;width:300px;padding:11px 14px;font-size:14px;line-height:19px;border-radius:2px;box-shadow:0 10px 22px var(--ombre),0 0 0 1px var(--contour),inset 0 0 18px var(--brou)}
-.apercu::before{content:"";position:absolute;width:16px;height:16px;background:var(--parchemin);transform:rotate(45deg)}
-.apercu.vers-gauche::before{left:-8px;top:var(--pointe,60px);box-shadow:-2px 2px 0 var(--contour)}
-.apercu.vers-droite::before{right:-8px;top:var(--pointe,60px);box-shadow:2px -2px 0 var(--contour)}
-.apercu.vers-haut::before{left:var(--pointe,40px);top:-8px;box-shadow:-2px -2px 0 var(--contour)}
-.apercu.vers-bas::before{left:var(--pointe,40px);bottom:-8px;box-shadow:2px 2px 0 var(--contour)}
-.apercu .tete{display:flex;justify-content:space-between;align-items:baseline;gap:10px;height:26px}
 /* la table d'un aperçu, à hauteur fixe, qui défile si elle déborde (`tableDApercu`) */
 .apercu .defile.table{height:125px}
-.apercu .tete .nom-propre{white-space:nowrap}
-.apercu .tete .sous-titre{white-space:nowrap}
-/* le corps de l'aperçu : le paragraphe, le pied */
-.apercu p{margin:4px 0 0;font-style:italic;font-size:13px;line-height:17px;color:var(--encre-2)}
-.apercu .pied{margin-top:7px;padding-top:6px;border-top:1px solid rgba(60,40,20,.45)}
 /* la page d'une liste paginée de cartes : son rang et ses flèches, au pied à droite */
 .cartes.liste>.page-de-liste{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#4a3420}
 .cartes.liste>.page-de-liste b{font-weight:400;white-space:nowrap}
@@ -55,10 +43,7 @@ button.plaque{display:block}
    au-dessus */
 .action-de-coin{position:absolute;right:24px;bottom:28px;width:136px;display:flex;flex-direction:column;gap:9px}
 .action-de-coin .plaque{flex:none}
-/* la raison d'un refus, ou le détail de ce que le curseur survole : sur une ligne jusqu'à 320, puis à la ligne */
-.bulle-refus{position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);width:max-content;max-width:320px;padding:4px 11px 5px;font-family:"Spectral";font-style:italic;font-weight:400;font-size:13px;line-height:17px;letter-spacing:0;white-space:normal;color:var(--encre);box-shadow:0 6px 14px var(--ombre),0 0 0 1px var(--contour),inset 0 0 14px var(--brou);border-radius:2px;z-index:4}
-.bulle-refus::before{content:"";position:absolute;left:calc(50% - 5px);bottom:-5px;width:9px;height:9px;background:var(--parchemin);transform:rotate(45deg);translate:var(--pointe,0) 0;box-shadow:2px 2px 0 var(--contour)}
-.bulle-refus.dessous::before{top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
+/* la bulle que `poserLesBulles` pose à côté de ce qu'elle qualifie : sa pointe au milieu de son bord */
 .bulle-refus:is(.cote-droit,.cote-gauche)::before{top:calc(50% - 5px);bottom:auto;translate:none}
 .bulle-refus.cote-droit::before{left:-5px;box-shadow:-2px 2px 0 var(--contour)}
 .bulle-refus.cote-gauche::before{left:auto;right:-5px;box-shadow:2px -2px 0 var(--contour)}
