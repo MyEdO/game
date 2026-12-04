@@ -14467,7 +14467,7 @@
     },
     "enc": 3,
     "reserveeA": {
-      "id": "skaven"
+      "id": "clan-skryre"
     },
     "availability": null,
     "price": null,
@@ -14559,7 +14559,15 @@
     "rangement": {
       "id": "dos"
     },
-    "bladed": true
+    "bladed": true,
+    "alsoIn": [
+      {
+        "book": "rat-cornu-compagnon",
+        "page": 33,
+        "note": "LRCC 21 l.73",
+        "quote": "Malelames"
+      }
+    ]
   },
   {
     "id": "decharge-de-malelame",
@@ -14571,7 +14579,7 @@
       "id": "ingenierie"
     },
     "reserveeA": {
-      "id": "skaven"
+      "id": "clan-skryre"
     },
     "availability": null,
     "price": null,
@@ -14625,7 +14633,7 @@
     },
     "enc": 1,
     "reserveeA": {
-      "id": "skaven"
+      "id": "clan-skryre"
     },
     "availability": null,
     "price": null,
@@ -14664,7 +14672,7 @@
     },
     "enc": 1,
     "reserveeA": {
-      "id": "skaven"
+      "id": "clan-skryre"
     },
     "availability": null,
     "price": null,
@@ -14870,7 +14878,7 @@
     },
     "enc": 3,
     "reserveeA": {
-      "id": "skaven"
+      "id": "clan-pestilens"
     },
     "availability": null,
     "price": null,
@@ -19277,5 +19285,1545 @@
     "consequences": [
       "consequences-des-tablettes-de-pierre"
     ]
+  },
+  {
+    "id": "aiguillon",
+    "type": "trappings",
+    "label": "Aiguillon",
+    "categorie": "melee",
+    "availability": null,
+    "price": null,
+    "loc": null,
+    "pa": null,
+    "hands": 2,
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 3,
+    "reserveeA": {
+      "id": "clan-moulder"
+    },
+    "reach": "Longue",
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "zap"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 32,
+      "note": "LRCC 21 l.25 ; table : LRCC 21 l.90"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aiguillon-moulder-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "de8bec267c1b58d9"
+        }
+      ]
+    },
+    "shape": {
+      "id": "hallebarde"
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "attrape-choses",
+    "type": "trappings",
+    "label": "Attrape-choses",
+    "categorie": "melee",
+    "availability": null,
+    "price": null,
+    "loc": null,
+    "pa": null,
+    "hands": 2,
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 3,
+    "reserveeA": {
+      "id": "skaven"
+    },
+    "reach": "Longue",
+    "damage": {
+      "plusBF": true,
+      "flat": 2
+    },
+    "qualities": [
+      {
+        "id": "immobilisante"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 32,
+      "note": "LRCC 21 l.41 ; table : LRCC 21 l.91 (« Skavens uniquement », le titre l.41 dit « Moulder et clans alliés uniquement »)"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attrape-choses-moulder-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3c6d5f0235aa936d"
+        }
+      ]
+    },
+    "shape": {
+      "id": "attrape_coquin"
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "arme-caudale",
+    "type": "trappings",
+    "label": "Arme caudale",
+    "categorie": "melee",
+    "availability": null,
+    "price": null,
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "base"
+    },
+    "enc": 0,
+    "reserveeA": {
+      "id": "skaven"
+    },
+    "reach": "Courte",
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "perturbante"
+      },
+      {
+        "id": "imprecise"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 32,
+      "note": "LRCC 21 l.29 ; table : LRCC 21 l.93"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arme-caudale",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9ff8740d9ca3414a"
+        }
+      ]
+    },
+    "shape": {
+      "id": "dague"
+    },
+    "bladed": true
+  },
+  {
+    "id": "dague-coup-de-poing",
+    "type": "trappings",
+    "label": "Dague coup-de-poing",
+    "categorie": "melee",
+    "availability": null,
+    "price": null,
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "base"
+    },
+    "enc": 0,
+    "reserveeA": {
+      "id": "clan-eshin"
+    },
+    "reach": "Très courte",
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "rapide"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 32,
+      "note": "LRCC 21 l.45 ; table : LRCC 21 l.94"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dague-coup-de-poing-eshin-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "deb95e8a2b5adc31"
+        }
+      ]
+    },
+    "shape": {
+      "id": "dague"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "bladed": true
+  },
+  {
+    "id": "lame-de-corruption",
+    "type": "trappings",
+    "label": "Lame de corruption",
+    "categorie": "melee",
+    "availability": null,
+    "price": null,
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "reserveeA": {
+      "id": "clan-pestilens"
+    },
+    "reach": "Moyenne",
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 33,
+      "note": "LRCC 21 l.63 ; Arme simple, LDB 62"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lame-de-corruption-pestilens-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8988b06a28f0a10f"
+        }
+      ]
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true
+  },
+  {
+    "id": "lame-de-nurglitch",
+    "type": "trappings",
+    "label": "Lame de Nurglitch",
+    "categorie": "melee",
+    "availability": null,
+    "price": null,
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "reserveeA": {
+      "id": "clan-pestilens"
+    },
+    "reach": "Moyenne",
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "exposeDisease",
+                  "disease": {
+                    "id": "blessure-purulente"
+                  },
+                  "difficultyShift": -3
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 33,
+      "note": "LRCC 21 l.69 ; Arme simple, LDB 62 ; Résistance Complexe (–10) au lieu de Facile (+40), LDB 20"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lames-de-nurglitch-pestilens-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b256cdd7f538aa70"
+        }
+      ]
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true
+  },
+  {
+    "id": "lame-malemaudite",
+    "type": "trappings",
+    "label": "Lame malemaudite",
+    "categorie": "melee",
+    "availability": null,
+    "price": null,
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "reach": "Moyenne",
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 14,
+      "note": "LRCC 10 l.200 ; Arme simple, LDB 62"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gardes-de-palanquin",
+          "secOcc": 3,
+          "b0": 5,
+          "b1": 5,
+          "sum": "1698a63761e0f6b4"
+        }
+      ]
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true
+  },
+  {
+    "id": "electro-fouet",
+    "type": "trappings",
+    "label": "Électro-fouet",
+    "categorie": "distance",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "entraves"
+    },
+    "enc": 0,
+    "reserveeA": {
+      "id": "clan-moulder"
+    },
+    "range": 6,
+    "damage": {
+      "plusBF": true,
+      "flat": 2
+    },
+    "qualities": [
+      {
+        "id": "immobilisante"
+      },
+      {
+        "id": "zap"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 34,
+      "note": "LRCC 21 l.123 ; table : LRCC 21 l.248"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "electro-fouet-moulder-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "04ad68aab99b6427"
+        }
+      ]
+    },
+    "shape": {
+      "id": "fouet"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    }
+  },
+  {
+    "id": "foreuse-a-malepierre",
+    "type": "trappings",
+    "label": "Foreuse à malepierre",
+    "categorie": "distance",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "hands": 2,
+    "subType": {
+      "id": "ingenierie"
+    },
+    "enc": 2,
+    "reserveeA": {
+      "id": "clan-skryre"
+    },
+    "range": 5,
+    "damage": {
+      "plusBF": false,
+      "flat": 12
+    },
+    "qualities": [
+      {
+        "id": "epuisante"
+      },
+      {
+        "id": "lente"
+      },
+      {
+        "id": "malepierre"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "arme-d-equipe",
+        "value": 2
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 35,
+      "note": "LRCC 21 l.147 ; table : LRCC 21 l.251 ; équipe de deux, Enc de l'artilleur principal : LRCC 21 l.267"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "foreuse-a-malepierre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "2b106e29b80d2914"
+        }
+      ]
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "fusee-funeste",
+    "type": "trappings",
+    "label": "Fusée-funeste",
+    "categorie": "distance",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "hands": 2,
+    "subType": {
+      "id": "ingenierie"
+    },
+    "enc": 4,
+    "reserveeA": {
+      "id": "clan-skryre"
+    },
+    "range": 50,
+    "damage": {
+      "plusBF": false,
+      "flat": 12
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "munitions": [
+      "fusee-funeste-munition"
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 35,
+      "note": "LRCC 21 l.159 ; table : LRCC 21 l.252"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fusee-funeste-skryre-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "04a233900afc3d4d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-maladresses-avec-une-fusee-funeste",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7a91d97070284939"
+        }
+      ]
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "mortier-a-globes-de-vent-toxique",
+    "type": "trappings",
+    "label": "Mortier à globes de vent toxique",
+    "categorie": "distance",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "hands": 2,
+    "subType": {
+      "id": "ingenierie"
+    },
+    "enc": 3,
+    "reserveeA": {
+      "id": "clan-skryre"
+    },
+    "indirect": true,
+    "range": 100,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "arme-d-equipe",
+        "value": 2
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 36,
+      "note": "LRCC 21 l.209 ; table : LRCC 21 l.255, portée minimale 20 ; équipe de deux : LRCC 21 l.211, l.267"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mortier-a-globes-de-vent-toxique-skryre-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6dbd0c85315d5b3e"
+        }
+      ]
+    },
+    "shape": {
+      "id": "mortier_main"
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "bombe-infernale",
+    "type": "trappings",
+    "label": "Bombe infernale",
+    "categorie": "distance",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "lancer"
+    },
+    "enc": 0,
+    "reserveeA": {
+      "id": "clan-eshin"
+    },
+    "range": {
+      "bf": 1
+    },
+    "damage": {
+      "plusBF": false,
+      "flat": 12
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "a-explosion",
+        "value": 5
+      },
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "retardement"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 34,
+      "note": "LRCC 21 l.119 ; table : LRCC 21 l.257"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bombe-infernale-eshin-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "664407c39c4e62de"
+        }
+      ]
+    },
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    }
+  },
+  {
+    "id": "globe-de-vent-toxique",
+    "type": "trappings",
+    "label": "Globe de vent toxique",
+    "categorie": "distance",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "lancer"
+    },
+    "enc": 0,
+    "reserveeA": {
+      "id": "clan-skryre"
+    },
+    "range": {
+      "bf": 3
+    },
+    "damage": null,
+    "qualities": [],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 35,
+      "note": "LRCC 21 l.165 ; table : LRCC 21 l.260"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "globe-de-vent-toxique-skryre-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "globe-de-vent-toxique",
+          "finSecOcc": 1,
+          "b1": 2,
+          "sum": "db5881330434cd1a"
+        }
+      ]
+    },
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    }
+  },
+  {
+    "id": "sphere-de-mort",
+    "type": "trappings",
+    "label": "Sphère de mort",
+    "categorie": "distance",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "lancer"
+    },
+    "enc": 1,
+    "reserveeA": {
+      "id": "clan-skryre"
+    },
+    "range": {
+      "bf": 2
+    },
+    "damage": null,
+    "qualities": [],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 36,
+      "note": "LRCC 21 l.223 ; table : LRCC 21 l.261"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sphere-de-mort-skryre-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3634912c4eba1187"
+        }
+      ]
+    },
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    }
+  },
+  {
+    "id": "cartouchiere-de-mitrailleuse-ratling",
+    "type": "trappings",
+    "label": "Cartouchière de mitrailleuse ratling",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "availability": "exotique",
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "packSize": 4,
+    "enc": 2,
+    "qualities": [
+      {
+        "id": "a-repetition"
+      },
+      {
+        "id": "malepierre"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 38,
+      "note": "LRCC 21 l.274 ; À répétition 1d10 : LRCC 21 l.288"
+    }
+  },
+  {
+    "id": "cuve-de-combustible-a-maleflamme",
+    "type": "trappings",
+    "label": "Cuve de combustible à maleflamme",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "availability": "exotique",
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "enc": 2,
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 2
+      },
+      {
+        "id": "malepierre"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 38,
+      "note": "LRCC 21 l.275 ; Résistance ou En flammes : LRCC 21 l.282"
+    }
+  },
+  {
+    "id": "fusee-funeste-munition",
+    "type": "trappings",
+    "label": "Fusée-funeste (munition)",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "availability": "exotique",
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "enc": 1,
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 5
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 38,
+      "note": "LRCC 21 l.276"
+    }
+  },
+  {
+    "id": "chevrotine-en-malepierre",
+    "type": "trappings",
+    "label": "Chevrotine en malepierre",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "availability": "exotique",
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "enc": 1,
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "majoration": 1
+      },
+      {
+        "id": "malepierre"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 38,
+      "note": "LRCC 21 l.278"
+    }
+  },
+  {
+    "id": "poudre-et-balles-en-malepierre",
+    "type": "trappings",
+    "label": "Poudre et balles en malepierre",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "availability": "exotique",
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "enc": 0,
+    "ammoRangeMod": {
+      "add": 10
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "malepierre"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 38,
+      "note": "LRCC 21 l.279"
+    }
+  },
+  {
+    "id": "poudre-et-balles-pour-jezail",
+    "type": "trappings",
+    "label": "Poudre et balles pour jezaïl",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "availability": "exotique",
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 2
+    },
+    "packSize": 12,
+    "enc": 0,
+    "ammoRangeMod": {
+      "add": 20
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "malepierre"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 38,
+      "note": "LRCC 21 l.280"
+    }
+  },
+  {
+    "id": "accumulateur-de-malepuissance",
+    "type": "trappings",
+    "label": "Accumulateur de malepuissance",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "reserveeA": {
+      "id": "clan-skryre"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 39,
+      "note": "LRCC 21 l.294"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "accumulateur-de-malepuissance-skryre-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "82d813337cfaa9e4"
+        }
+      ]
+    }
+  },
+  {
+    "id": "amulette-en-malepierre",
+    "type": "trappings",
+    "label": "Amulette en malepierre",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 39,
+      "note": "LRCC 21 l.300"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "amulettes-en-malepierre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e0af1bb1ebaae0c0"
+        }
+      ]
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "besicles-de-technomage",
+    "type": "trappings",
+    "label": "Bésicles de technomage",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "reserveeA": {
+      "id": "clan-skryre"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 39,
+      "note": "LRCC 21 l.304"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "besicles-de-technomage-skryre-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a0fa1f320bfd42a7"
+        }
+      ]
+    }
+  },
+  {
+    "id": "breuvage-skaven",
+    "type": "trappings",
+    "label": "Breuvage skaven",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 39,
+      "note": "LRCC 21 l.308"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "breuvage-skaven",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "1a0ae1f77db073fe"
+        }
+      ]
+    },
+    "shape": {
+      "id": "fiole"
+    }
+  },
+  {
+    "id": "condensateur-d-energie",
+    "type": "trappings",
+    "label": "Condensateur d'énergie",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "reserveeA": {
+      "id": "clan-skryre"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 40,
+      "note": "LRCC 21 l.324"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "condensateur-d-energie-skryre-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dda5215b64cbc9ac"
+        }
+      ]
+    }
+  },
+  {
+    "id": "liber-bubonicus",
+    "type": "trappings",
+    "label": "Liber Bubonicus",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "reserveeA": {
+      "id": "clan-pestilens"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 40,
+      "note": "LRCC 21 l.328"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "liber-bubonicus-pestilens-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "af5c98228a41dd7b"
+        }
+      ]
+    },
+    "shape": {
+      "id": "livre"
+    }
+  },
+  {
+    "id": "masque-a-gaz",
+    "type": "trappings",
+    "label": "Masque à gaz",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "reserveeA": {
+      "id": "clan-skryre"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 40,
+      "note": "LRCC 21 l.336"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "masque-a-gaz-skryre-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "10095e836ff92ec0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "parchemin-impie",
+    "type": "trappings",
+    "label": "Parchemin impie",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "reserveeA": {
+      "id": "clan-pestilens"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 40,
+      "note": "LRCC 21 l.340"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parchemin-impie-pestilens-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "298b4126f59cdd79"
+        }
+      ]
+    },
+    "shape": {
+      "id": "parchemin"
+    }
+  },
+  {
+    "id": "skataplasme",
+    "type": "trappings",
+    "label": "Skataplasme",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 40,
+      "note": "LRCC 21 l.344"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skataplasme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1533f204f8c84ad9"
+        }
+      ]
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "heal",
+            "amount": {
+              "sum": [
+                {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                1
+              ]
+            }
+          },
+          {
+            "op": "corruptionExposure",
+            "level": "moderee",
+            "nature": "physique"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "talisman-a-malepierre",
+    "type": "trappings",
+    "label": "Talisman à malepierre",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 14,
+      "note": "LRCC 10 l.157"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "talisman-a-malepierre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7f23514e9a3467df"
+        }
+      ]
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "maletabac-a-priser",
+    "type": "trappings",
+    "label": "Maletabac à priser",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 14,
+      "note": "LRCC 10 l.161"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maletabac-a-priser",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3a4fa5dc87ff35f1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "onguents-apaisants",
+    "type": "trappings",
+    "label": "Onguents apaisants",
+    "categorie": "trapping",
+    "availability": null,
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 0
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "packSize": 10,
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 26,
+      "note": "LRCC 17 l.124"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-symptome-defaillance-d-un-organe",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "fdf458ed5d68d8ce"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cape-des-ombres",
+    "type": "trappings",
+    "label": "Cape des ombres",
+    "categorie": "trapping",
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "protection",
+          "value": 8
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "furtif"
+        }
+      }
+    ],
+    "source": {
+      "book": "rat-cornu",
+      "page": 78
+    },
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "061",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-cape-des-ombres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "722dceed9d114d1a"
+        }
+      ]
+    },
+    "shape": {
+      "id": "cape"
+    }
   }
 ]

@@ -76,6 +76,156 @@
       "book": "rat-cornu-compagnon",
       "page": 17,
       "note": "LRCC 14 l.3"
+    },
+    "alsoIn": [
+      {
+        "book": "rat-cornu",
+        "page": 75
+      }
+    ]
+  },
+  {
+    "id": "clan-treecherik",
+    "type": "groups",
+    "label": "Clan Treecherik",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 17,
+      "note": "LRCC 14 l.11"
+    }
+  },
+  {
+    "id": "clan-mors",
+    "type": "groups",
+    "label": "Clan Mors",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 20,
+      "note": "LRCC 15 l.3"
+    }
+  },
+  {
+    "id": "clan-rictus",
+    "type": "groups",
+    "label": "Clan Rictus",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 22,
+      "note": "LRCC 16 l.3"
+    }
+  },
+  {
+    "id": "clan-pestilens",
+    "type": "groups",
+    "label": "Clan Pestilens",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 24,
+      "note": "LRCC 17 l.3"
+    }
+  },
+  {
+    "id": "clan-skrat",
+    "type": "groups",
+    "label": "Clan Skrat",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 24,
+      "note": "LRCC 17 l.13"
+    }
+  },
+  {
+    "id": "clan-morbidus",
+    "type": "groups",
+    "label": "Clan Morbidus",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 24,
+      "note": "LRCC 17 l.13"
+    }
+  },
+  {
+    "id": "clan-gratzz",
+    "type": "groups",
+    "label": "Clan Gratzz",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 24,
+      "note": "LRCC 17 l.13"
+    }
+  },
+  {
+    "id": "clan-septik",
+    "type": "groups",
+    "label": "Clan Septik",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 25,
+      "note": "LRCC 17 l.23"
+    }
+  },
+  {
+    "id": "clan-moulder",
+    "type": "groups",
+    "label": "Clan Moulder",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 27,
+      "note": "LRCC 18 l.3"
+    }
+  },
+  {
+    "id": "clan-gritus",
+    "type": "groups",
+    "label": "Clan Gritus",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 28,
+      "note": "LRCC 18 l.25"
+    }
+  },
+  {
+    "id": "clan-skryre",
+    "type": "groups",
+    "label": "Clan Skryre",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 30,
+      "note": "LRCC 19 l.3"
+    },
+    "alsoIn": [
+      {
+        "book": "rat-cornu",
+        "page": 16
+      }
+    ]
+  },
+  {
+    "id": "clan-vrrtkin",
+    "type": "groups",
+    "label": "Clan Vrrtkin",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 30,
+      "note": "LRCC 19 l.17"
+    }
+  },
+  {
+    "id": "clan-galeux",
+    "type": "groups",
+    "label": "Clan Galeux",
+    "source": {
+      "book": "rat-cornu",
+      "page": 17
+    }
+  },
+  {
+    "id": "clan-scruten",
+    "type": "groups",
+    "label": "Clan Scruten",
+    "source": {
+      "book": "rat-cornu",
+      "page": 17
     }
   },
   {
