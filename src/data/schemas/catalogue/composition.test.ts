@@ -193,6 +193,11 @@ describe('composerLaComposition — le livre d’un jeu ajoute ses entrées à l
     expect(entreeDe('species', ESPECE_DU_LIVRE, sans)).toBeUndefined();
   });
 
+  it('une modification d’une entrée du livre est acceptée et appliquée', () => {
+    const r = composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: LIVRE_DU_JEU, modifications: { species: { [ESPECE_DU_LIVRE]: { label: 'Espèce du livre renommée' } } } });
+    expect(r.ok && entreeDe('species', ESPECE_DU_LIVRE, r.catalogue)).toMatchObject({ label: 'Espèce du livre renommée', source: SOURCE_DU_PROJET });
+  });
+
   it('une recomposition sur `Catalogue.composition` garde le livre', () => {
     const cat = avecLivre(LIVRE_DU_JEU);
     const r = composerLaComposition(BASE_DU_PROJET, { ...cat.composition, regles: { [REGLE]: true } });
@@ -209,6 +214,19 @@ describe('composerLaComposition — un livre incohérent est refusé, la chaîne
     }] } });
     expect(r).toMatchObject({ ok: false, refus: [{ kind: 'ajout-invalide', fichier: 'careers.json' }] });
     expect(!r.ok && texteDuRefus(r.refus[0]!)).toMatch(/^ajout invalide : .*carriere-du-livre.*espece-absente/s);
+  });
+
+  it('une faute dans un document du livre est UN refus, qui nomme ce document et non un autre document du livre qui le lit', () => {
+    const [livreDuProjet] = LIVRE_DU_JEU['books.json']!;
+    const especeDuLivre = espece(ESPECE_DU_LIVRE, SOURCE_DU_PROJET);
+    const fautes = {
+      'mouvement invalide': [{ ...especeDuLivre, movement: 'quatre' }],
+      'id doublé dans le livre': [especeDuLivre, especeDuLivre],
+    };
+    for (const [faute, especes] of Object.entries(fautes)) {
+      const r = composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: { 'books.json': [livreDuProjet], 'species.json': especes } });
+      expect(r, faute).toEqual({ ok: false, refus: [{ kind: 'ajout-invalide', fichier: 'species.json', message: expect.stringContaining('species.json') }] });
+    }
   });
 
   it('une entrée du livre qui reprend un id de la bibliothèque est `id-pris`', () => {

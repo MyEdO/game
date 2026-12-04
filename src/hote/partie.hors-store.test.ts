@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, it, expect } from 'vitest';
 import { ErreurDeGeste, nouvellesEntrees, ouvrirAuGroupe, rouvrirLaSauvegarde, tenueDesJetons, type JeuOuvert } from './partie';
-import { GROUPE_A_MODIFIER, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
+import { GROUPE_A_MODIFIER, GROUPE_DU_LIVRE, LIVRE_A_UN_GROUPE, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/index';
@@ -110,7 +110,7 @@ describe('l’ouverture d’une partie', () => {
   });
 });
 
-describe('l’ouverture d’une partie sous la composition de son jeu (#5232)', () => {
+describe('l’ouverture d’une partie sous la composition de son jeu (#5232, #5218)', () => {
   afterEach(remettreLaBibliotheque);
 
   it('la partie ouverte lit l’entrée que son jeu modifie, et la garde sauvée puis rouverte', () => {
@@ -124,6 +124,13 @@ describe('l’ouverture d’une partie sous la composition de son jeu (#5232)', 
     const rouverte = rouvrirLaSauvegarde(lue, jeu, () => {}).partie;
     expect(entreeDe('weaponGroups', GROUPE_A_MODIFIER, rouverte.etat().catalogue)?.label).toBe('Groupe renommé');
     rouverte.fermer();
+  });
+
+  it('la partie ouverte lit l’entrée que le livre de son jeu ajoute', () => {
+    const jeu: JeuOuvert = { ...JEU_DE_TEST, composition: { regles: {}, livre: LIVRE_A_UN_GROUPE } };
+    const { partie } = ouvrirAuGroupe(nouvellesEntrees({ graine: 1 }), jeu, () => {});
+    expect(entreeDe('weaponGroups', GROUPE_DU_LIVRE, partie.etat().catalogue)?.label).toBe('Groupe du livre');
+    partie.fermer();
   });
 });
 

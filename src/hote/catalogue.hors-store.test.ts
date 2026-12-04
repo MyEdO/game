@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { composerLeJeu } from './catalogue';
-import { GROUPE_A_MODIFIER, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
+import { GROUPE_A_MODIFIER, GROUPE_DU_LIVRE, LIVRE_A_UN_GROUPE, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 afterEach(remettreLaBibliotheque);
@@ -25,12 +25,10 @@ describe('composerLeJeu — la composition d’un jeu sur la bibliothèque de l�
   });
 
   it('le même livre rend le même catalogue ; sans livre, son entrée est absente', () => {
-    const groupe = 'groupe-du-livre-de-la-composition';
-    const livre = { 'weaponGroups.json': [{ id: groupe, type: 'weaponGroups', label: 'Groupe du livre', kind: 'inventory', source: { book: 'livre-de-base', page: 1 } }] };
-    const cat = composerLeJeu({ regles: {}, livre });
-    expect(entreeDe('weaponGroups', groupe, cat)?.label).toBe('Groupe du livre');
-    expect(composerLeJeu({ regles: {}, livre })).toBe(cat);
-    expect(entreeDe('weaponGroups', groupe, composerLeJeu({ regles: {} }))).toBeUndefined();
+    const cat = composerLeJeu({ regles: {}, livre: LIVRE_A_UN_GROUPE });
+    expect(entreeDe('weaponGroups', GROUPE_DU_LIVRE, cat)?.label).toBe('Groupe du livre');
+    expect(composerLeJeu({ regles: {}, livre: LIVRE_A_UN_GROUPE })).toBe(cat);
+    expect(entreeDe('weaponGroups', GROUPE_DU_LIVRE, composerLeJeu({ regles: {} }))).toBeUndefined();
   });
 
   it('une composition refusée lève en nommant son refus', () => {

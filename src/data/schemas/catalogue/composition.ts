@@ -84,14 +84,14 @@ export function texteDuRefus(refus: RefusDeComposition): string {
 const FICHIERS_DE_LISTE = new Set(Object.values(DATASET_DE_L_ESPACE).filter((d) => d.chemin.length === 0).map((d) => d.fichier));
 
 /** Le refus de la racine de `fichier` dans `bibliotheque`, puis des racines des lecteurs de son catalogue présents dans
- *  `bibliotheque`, sous `cat` : le fichier qui casse et son message ; `null` si tout passe. */
+ *  `bibliotheque` et hors de `jugesDirectement`, sous `cat` : le fichier qui casse et son message ; `null` si tout passe. */
 export function refusDuDocumentEtDeSesLecteurs(
-  fichier: string, bibliotheque: Readonly<Record<string, unknown>>, cat: Catalogue,
+  fichier: string, bibliotheque: Readonly<Record<string, unknown>>, cat: Catalogue, jugesDirectement?: ReadonlySet<string>,
 ): { readonly fichier: string; readonly message: string } | null {
   const refus = validateDataset(fichier, versDisque(bibliotheque[fichier]), cat);
   if (refus) return { fichier, message: refus };
   for (const lecteur of fichiersLisantLeCatalogue(fichier, (cle) => renvoiSousCatalogue(cle, cat), cat) ?? []) {
-    if (!(lecteur in bibliotheque)) continue;
+    if (!(lecteur in bibliotheque) || jugesDirectement?.has(lecteur)) continue;
     const refusDuLecteur = validateDataset(lecteur, versDisque(bibliotheque[lecteur]), cat);
     if (refusDuLecteur) return { fichier: lecteur, message: refusDuLecteur };
   }
@@ -110,9 +110,13 @@ type Entree = Readonly<Record<string, unknown>> & { readonly id: string };
 
 type Resultat = { readonly ok: true; readonly catalogue: Catalogue } | { readonly ok: false; readonly refus: readonly RefusDeComposition[] };
 
-/** Le refus de `fichier`, document augmenté ou modifié de `candidate`, et de ses lecteurs sous `cat`, au genre `kind`. */
-function refusDuGenre(kind: 'ajout-invalide' | 'modification-invalide', fichier: string, candidate: Readonly<Record<string, unknown>>, cat: Catalogue): RefusDeComposition[] {
-  const casse = refusDuDocumentEtDeSesLecteurs(fichier, candidate, cat);
+/** Le refus de `fichier`, document augmenté ou modifié de `candidate`, et de ses lecteurs hors de `jugesDirectement` sous
+ *  `cat`, au genre `kind`. */
+function refusDuGenre(
+  kind: 'ajout-invalide' | 'modification-invalide', fichier: string, candidate: Readonly<Record<string, unknown>>, cat: Catalogue,
+  jugesDirectement?: ReadonlySet<string>,
+): RefusDeComposition[] {
+  const casse = refusDuDocumentEtDeSesLecteurs(fichier, candidate, cat, jugesDirectement);
   if (!casse) return [];
   return [{ kind, fichier: casse.fichier, message: casse.message, ...(casse.fichier === fichier ? {} : { chaine: [fichier, casse.fichier] as const }) }];
 }
@@ -121,7 +125,7 @@ function refusDuGenre(kind: 'ajout-invalide' | 'modification-invalide', fichier:
  *  entrée qui reprend un id de la liste de même fichier (`id-pris`). */
 function refusDuLivre(bibliotheque: Readonly<Record<string, unknown>>, livre: Livre): RefusDeComposition[] {
   const horsListe = Object.entries(livre)
-    .filter(([fichier, ajout]) => !FICHIERS_DE_LISTE.has(fichier) || !Array.isArray(ajout))
+    .filter(([fichier]) => !FICHIERS_DE_LISTE.has(fichier))
     .map(([fichier]): RefusDeComposition => ({ kind: 'ajout-invalide', fichier, message: `${fichier} n'est pas une liste d'entrées à la racine de son document : un livre n'y ajoute rien` }));
   if (horsListe.length) return horsListe;
   return Object.entries(livre).flatMap(([fichier, ajout]) => {
@@ -133,7 +137,8 @@ function refusDuLivre(bibliotheque: Readonly<Record<string, unknown>>, livre: Li
 /**
  * Le catalogue de `composition` sur `bibliotheque`, ou ses refus. Sans livre ni modification : `composer` sous ses
  * règles. Avec un livre : chaque document du livre augmente une liste de racine sans reprendre un id (`ajout-invalide`,
- * `id-pris`), puis chaque document augmenté et ses lecteurs se valident sous le catalogue du livre (`ajout-invalide`).
+ * `id-pris`), puis chaque document augmenté et ses lecteurs hors du livre se valident sous le catalogue du livre
+ * (`ajout-invalide`) : un document du livre se juge une fois, directement.
  * Avec des modifications : chaque modification nomme une entrée de sa collection, livre compris
  * (`modification-orpheline`), puis chaque document modifié et ses lecteurs se valident sous le catalogue composé
  * (`modification-invalide`).
@@ -151,7 +156,8 @@ export function composerLaComposition(bibliotheque: Readonly<Record<string, unkn
   const augmentee = avecLeLivre(bibliotheque, livre);
   if (livre) {
     const catalogueDuLivre = composer(bibliotheque, { regles, ...avecLivre });
-    const invalides = Object.keys(livre).flatMap((fichier) => refusDuGenre('ajout-invalide', fichier, augmentee, catalogueDuLivre));
+    const documentsDuLivre = new Set(Object.keys(livre));
+    const invalides = [...documentsDuLivre].flatMap((fichier) => refusDuGenre('ajout-invalide', fichier, augmentee, catalogueDuLivre, documentsDuLivre));
     if (invalides.length) return { ok: false, refus: invalides };
     if (!parCle.length) return { ok: true, catalogue: catalogueDuLivre };
   }
