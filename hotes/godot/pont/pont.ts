@@ -704,6 +704,7 @@ interface SelectionDeDecors {
 /** Le dernier monde rendu à une source, avec la sélection dont il a reçu la géométrie. */
 interface MondePublie {
   scene: Scene;
+  catalogue: Catalogue;
   selection: SelectionDeDecors;
   secours?: SecoursDecors;
 }
@@ -1046,11 +1047,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   }));
 
   /** Les types de décor posés que sert l'index courant, lus aussi par le volume et les nappes. */
-  const selectionDe = (scene: Scene): SelectionDeDecors => {
+  const selectionDe = (scene: Scene, cat: Catalogue): SelectionDeDecors => {
     const index = modeles;
     if (!index || !Object.keys(index.modeles.decors).length) return { index, servies: sansDecorsServis };
     const servies = new Set<string>();
-    for (const { prop } of posesDesDecors(scene)) {
+    for (const { prop } of posesDesDecors(scene, cat)) {
       if (Object.prototype.hasOwnProperty.call(index.modeles.decors, prop) && !index.indisponibles.has(prop)) servies.add(prop);
     }
     return { index, servies };
@@ -1061,19 +1062,19 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     secoursDesDecors ? selection.servies : undefined;
 
   /** Retient la scène et la sélection effectivement publiées, pour les demandes de géométrie et le secours. */
-  const publierLeMonde = (source: SourceDuMonde, scene: Scene, selection: SelectionDeDecors): MondePublie => {
+  const publierLeMonde = (source: SourceDuMonde, scene: Scene, selection: SelectionDeDecors, catalogue: Catalogue): MondePublie => {
     const avant = mondesPublies[source];
-    if (avant?.scene === scene && memeSelection(avant.selection, selection)) return avant;
+    if (avant?.scene === scene && avant.catalogue === catalogue && memeSelection(avant.selection, selection)) return avant;
     const secours = secoursDesDecors ? { source, revision: ++revisionDuMonde } : undefined;
-    return (mondesPublies[source] = { scene, selection, secours });
+    return (mondesPublies[source] = { scene, catalogue, selection, secours });
   };
 
   /** Par type de décor sélectionné, le modèle et ses poses (`posesDesDecors`), en la saison `saison`
    *  (`null` : aucune, le modèle tel que bâti). */
-  const decorsServis = (scene: Scene, { index, servies }: SelectionDeDecors, saison: Saison | null): Record<string, DecorServi> => {
+  const decorsServis = (scene: Scene, { index, servies }: SelectionDeDecors, saison: Saison | null, cat: Catalogue): Record<string, DecorServi> => {
     const servis: Record<string, DecorServi> = Object.create(null);
     if (!index || !servies.size) return servis;
-    for (const pose of posesDesDecors(scene)) {
+    for (const pose of posesDesDecors(scene, cat)) {
       if (!servies.has(pose.prop)) continue;
       const element = index.modeles.decors[pose.prop];
       const manifeste = index.manifestes[element];
@@ -1112,7 +1113,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         return corps ? [[id, corps]] : [];
       })),
       coques: scene ? coquesServies(scene, coquesEnVue(etat, scene)) : {},
-      decors: scene && selection ? decorsServis(scene, selection, currentSeason(etat.gameTime)) : {},
+      decors: scene && selection ? decorsServis(scene, selection, currentSeason(etat.gameTime), etat.catalogue) : {},
     };
   };
 
@@ -1122,7 +1123,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const combat = projection.combat;
     const fenetre = fenetreADessiner(etat);
     const regard = regardDuJeu(o.regard, !!etat.battle);
-    const selection = etat.scene ? selectionDe(etat.scene) : null;
+    const selection = etat.scene ? selectionDe(etat.scene, etat.catalogue) : null;
     const plateau = etat.scene ? plateauDeLaScene(etat.scene, casesDuGroupe(etat), regard, etat.catalogue) : null;
     const index = selection?.index;
     const cleDesDecors = secoursDesDecors && index && Object.keys(index.modeles.decors).length
@@ -1461,12 +1462,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         delete mondesPublies.partie;
         return { monde: null, toits: [], couronnes: [], meteo: null };
       }
-      const selection = selectionDe(scene);
+      const selection = selectionDe(scene, etat.catalogue);
       const prises = decorsDePrise(selection);
-      const volume = volumeDuMonde(scene, prises);
-      const toits = empreintesDe(toitsDuMonde(scene, prises));
-      const couronnes = empreintesDe(couronnesDuMonde(scene));
-      return { monde: manifesteDe(volume, publierLeMonde('partie', scene, selection)), toits, couronnes, meteo: meteoDuRegard(scene, regardDuJeu(o.regard, !!etat.battle), etat.catalogue) };
+      const volume = volumeDuMonde(scene, prises, etat.catalogue);
+      const toits = empreintesDe(toitsDuMonde(scene, prises, etat.catalogue));
+      const couronnes = empreintesDe(couronnesDuMonde(scene, etat.catalogue));
+      return { monde: manifesteDe(volume, publierLeMonde('partie', scene, selection, etat.catalogue)), toits, couronnes, meteo: meteoDuRegard(scene, regardDuJeu(o.regard, !!etat.battle), etat.catalogue) };
     },
     /**
      * `{ source, volume, toits, couronnes }` : `partie` (la scène de la partie) ou `edition` (celle du dernier
@@ -1484,17 +1485,19 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       valider(e.source === 'partie' || e.source === 'edition', 'morceaux : source, partie ou edition');
       for (const champ of ['volume', 'toits', 'couronnes']) valider(estListeDeChaines(e[champ]), `morceaux : ${champ}, une liste de clés`);
       const publication = mondesPublies[e.source as 'partie' | 'edition'];
-      const courante = e.source === 'partie' ? demarree().partie.etat().scene : publication?.scene;
+      const partie = e.source === 'partie' ? demarree().partie.etat() : undefined;
+      const courante = e.source === 'partie' ? partie?.scene : publication?.scene;
       if (e.source === 'edition') valider(courante, 'morceaux : aucune carte ouverte, editer { ouvrir } d’abord');
       valider(courante, 'morceaux : aucune scène');
       const publiee = publication?.scene.id === courante!.id ? publication : undefined;
       const scene = publiee?.scene ?? courante!;
+      const cat = publiee?.catalogue ?? partie?.catalogue ?? catalogueDuPont();
       let selection = publiee?.selection;
-      const selectionDemandee = (): ReadonlySet<string> | undefined => decorsDePrise(selection ??= selectionDe(scene));
+      const selectionDemandee = (): ReadonlySet<string> | undefined => decorsDePrise(selection ??= selectionDe(scene, cat));
       return {
-        volume: parCles(() => volumeDuMonde(scene, selectionDemandee()).morceaux, e.volume as string[]),
-        toits: parCles(() => toitsDuMonde(scene, selectionDemandee()), e.toits as string[]),
-        couronnes: parCles(() => couronnesDuMonde(scene), e.couronnes as string[]),
+        volume: parCles(() => volumeDuMonde(scene, selectionDemandee(), cat).morceaux, e.volume as string[]),
+        toits: parCles(() => toitsDuMonde(scene, selectionDemandee(), cat), e.toits as string[]),
+        couronnes: parCles(() => couronnesDuMonde(scene, cat), e.couronnes as string[]),
       };
     },
     /**
@@ -1513,14 +1516,14 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       valider(typeof e.prop === 'string', 'retablirDecors : prop, l’id du type de décor');
       const publication = mondesPublies[e.source as SourceDuMonde];
       valider(publication?.secours?.revision === e.revision, 'retablirDecors : révision périmée');
-      const { scene, selection } = publication!;
+      const { scene, selection, catalogue } = publication!;
       const { index, servies } = selection;
       const prop = e.prop as string;
       if (!index || !servies.has(prop)) return { volume: [], toits: [] };
       const retablies = new Set(servies);
       retablies.delete(prop);
-      const volume = geometriesChangees(volumeDuMonde(scene, servies).morceaux, volumeDuMonde(scene, retablies).morceaux);
-      const toits = e.source === 'edition' ? [] : geometriesChangees(toitsDuMonde(scene, servies), toitsDuMonde(scene, retablies));
+      const volume = geometriesChangees(volumeDuMonde(scene, servies, catalogue).morceaux, volumeDuMonde(scene, retablies, catalogue).morceaux);
+      const toits = e.source === 'edition' ? [] : geometriesChangees(toitsDuMonde(scene, servies, catalogue), toitsDuMonde(scene, retablies, catalogue));
       index.indisponibles.add(prop);
       publication!.selection = { index, servies: retablies };
       return { volume, toits };
@@ -1537,7 +1540,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const o = demarree();
       const etat = o.partie.etat();
       valider(etat.scene, 'retrait : aucune scène');
-      return masqueDuRegard(etat.scene!, casesDuGroupe(etat), regardDuJeu(o.regard, !!etat.battle));
+      return masqueDuRegard(etat.scene!, casesDuGroupe(etat), regardDuJeu(o.regard, !!etat.battle), etat.catalogue);
     },
     /**
      * aucune
@@ -1595,9 +1598,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     aretes(json): { aretes: AreteDessinee[]; cotesDeMarches: CoteDeMarches[]; piecesDeToit: PieceDeToitPosee[] } {
       entreeDe('aretes', json, []);
-      const scene = demarree().partie.etat().scene;
+      const { scene, catalogue } = demarree().partie.etat();
       return {
-        aretes: scene ? aretesDeLaScene(scene) : [],
+        aretes: scene ? aretesDeLaScene(scene, catalogue) : [],
         cotesDeMarches: scene ? cotesDeMarchesDeLaScene(scene) : [],
         piecesDeToit: scene ? piecesDeToitDeLaScene(scene) : [],
       };
@@ -2013,7 +2016,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     echantillons(json): { familles: FamilleDEchantillons[] } {
       entreeDe('echantillons', json, []);
-      return { familles: famillesDEchantillons() };
+      return { familles: famillesDEchantillons(catalogueDuPont()) };
     },
     /**
      * `{ famille, id, saison? }` : l'id d'une famille de `echantillons`, celui d'une de ses entrées, et l'id d'une
@@ -2030,16 +2033,17 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     echantillon(json): EchantillonDessine & { monde: Pick<ManifesteDuVolume, 'secoursDecors'>; decors: Record<string, DecorServi>; saisons: SaisonOfferte[] } {
       const e = entreeDe('echantillon', json, ['famille', 'id', 'saison']);
-      const familles = famillesDEchantillons();
+      const cat = catalogueDuPont();
+      const familles = famillesDEchantillons(cat);
       const famille = familles.find((f) => f.id === e.famille);
       valider(famille !== undefined, `echantillon : famille, l’id d’une famille d’échantillons (${familles.map((f) => f.id).join(', ')})`);
       valider(famille!.entrees.some((entree) => entree.id === e.id), `echantillon : id, l’id d’une entrée de la famille ${famille!.id}`);
       valider(e.saison === undefined || SAISONS.includes(e.saison as Saison), `echantillon : saison, l’une de ${SAISONS.join(', ')}`);
-      const scene = sceneDEchantillon(famille!.id, e.id as string);
-      const selection = selectionDe(scene);
-      const decors = decorsServis(scene, selection, (e.saison as Saison | undefined) ?? null);
-      const dessine = echantillonDessine(scene, decorsDePrise(selection));
-      const publication = publierLeMonde('atelier', scene, selection);
+      const scene = sceneDEchantillon(famille!.id, e.id as string, cat);
+      const selection = selectionDe(scene, cat);
+      const decors = decorsServis(scene, selection, (e.saison as Saison | undefined) ?? null, cat);
+      const dessine = echantillonDessine(scene, decorsDePrise(selection), cat);
+      const publication = publierLeMonde('atelier', scene, selection, cat);
       return { ...dessine, monde: { ...dessine.monde, ...secoursDe(publication) }, decors, saisons: saisonsOffertes(decors, selection.index) };
     },
     /**
@@ -2153,9 +2157,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       }
       const vue = vueDeLaScene(session);
       const publiee = mondesPublies.edition;
-      const selection = session.geste === null ? selectionDe(vue) : null;
+      const selection = session.geste === null ? selectionDe(vue, session.catalogue) : null;
       const neuf = selection && (!edition || !publiee || 'ouvrir' in e || vue !== publiee.scene
-        || session.z !== edition.coucheRendue || !memeSelection(publiee.selection, selection));
+        || session.z !== edition.coucheRendue || session.catalogue !== publiee.catalogue || !memeSelection(publiee.selection, selection));
       edition = { session, coucheRendue: neuf ? session.z : edition!.coucheRendue };
       const memoire = memoireDesCalques(avant, session);
       const charge = session.chargement && !avant?.chargement ? session.chargement : null;
@@ -2166,12 +2170,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         surcouche: surcoucheDeLEdition(session),
         calque: calqueAffiche(session),
         ...(neuf ? {
-          monde: manifesteDe(volumeDuMonde(vue, decorsDePrise(selection)), publierLeMonde('edition', vue, selection)),
+          monde: manifesteDe(volumeDuMonde(vue, decorsDePrise(selection), session.catalogue), publierLeMonde('edition', vue, selection, session.catalogue)),
           retrait: retraitDuMonde(vue, session.z),
-          aretes: aretesDeLaCouche(vue, session.z),
+          aretes: aretesDeLaCouche(vue, session.z, session.catalogue),
           cotesDeMarches: cotesDeMarchesDeLaCouche(vue, session.z),
           coques: coquesServies(vue, coquesDeLaScene(vue)),
-          decors: decorsServis(vue, selection, null),
+          decors: decorsServis(vue, selection, null, session.catalogue),
         } : {}),
         ...(depot ? { depot } : {}),
         ...('edition' in e && (e.edition as GesteDEdition).geste === 'tester' ? { essai: true } : {}),
