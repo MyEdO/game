@@ -11,6 +11,7 @@
  * ZÉRO `battleRng()`/`rollTest`/entropie : le planning doit rester déterministe (coop/tests
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
 import { Combatant, Weapon, ArmourPoints, CHAR_KEYS } from '../../engine/types';
@@ -102,7 +103,7 @@ const GENERIC_DUMMY: Combatant = { ...DUMMY_SANS_BLESSURES, wounds: blessuresPos
 /** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff. */
 /** K ≈ 3 Rounds : horizon de bénéfice d'un buff (borne le bénéfice marginal). */
 export const HORIZON_DE_BENEFICE = 3;
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number }
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue }
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }
 /** Endroit où le sort est lancé : sur soi, sur une unité, ou en ZdE couvrant `covered`. */
@@ -207,7 +208,7 @@ function marginalBuff(_caster: Combatant, subject: Combatant, op: GameOp, ctx: O
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx): number {
   const count = Math.max(1, Math.round(finite(formulaExpectation(op.count, caster), 1)));
   try {
-    const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 });
+    const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, undefined, ctx.catalogue);
     return count * ((c.wounds?.max ?? 6) + 0.5 * bestAttackEV(c, ctx.refEnemy));
   } catch (e) {
     if (e instanceof RefIrresoluble) return count * 6;
@@ -338,7 +339,7 @@ export function oppositionDiscount(spell: SpellData, caster: Combatant, target: 
  * du placement). Pour une ZdE, somme sur `covered`. PUR, déterministe.
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
-  const opCtx: OpEvalCtx = { refEnemy: ctx.refEnemy, horizon: ctx.horizon };
+  const opCtx: OpEvalCtx = { refEnemy: ctx.refEnemy, horizon: ctx.horizon, catalogue: ctx.catalogue };
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;
