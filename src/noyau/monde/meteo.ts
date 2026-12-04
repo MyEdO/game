@@ -4,33 +4,39 @@
  * viennent de la donnée (`ambiance.json › iso.weather`) ; aucun type de météo n'est nommé ici. Repère des builders :
  * X = est, Y = haut, Z = sud, en mètres, la case centrée sur l'entier.
  */
-import { ambiance, type WeatherBrumeDef, type WeatherFxDef, type WeatherPrecipDef } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Regard } from './aretes';
 import { sonDEffet, type SonDEffet } from '../../data/schemas/sons/registre';
 import { heightAt, isIndoor, sceneMetresPerTile, type Scene } from './scene';
 import { shelterField, shelterSectionAt } from './volume/toits';
+
+type RegistreMeteo = Catalogue['ambiance.json']['iso']['weather'];
+type WeatherFxDef = NonNullable<RegistreMeteo[keyof RegistreMeteo]>;
+type WeatherBrumeDef = NonNullable<WeatherFxDef['brume']>;
+type WeatherPrecipDef = NonNullable<WeatherFxDef['precip']>;
 
 /** Plafond du nombre de particules d'une scène : au-delà de quelques milliers, la pluie est déjà un rideau plein. */
 export const MAX_PRECIP = 4000;
 
 /** PORTE UNIQUE de la météo à l'écran (#1176 P2-6) : la météo que la scène montre, `null` en intérieur ou pour un id
  *  sans entrée au catalogue, `clair` compris. Le verdict d'intérieur vient de `isIndoor`, la porte de toutes les vues. */
-export function sceneWeatherFx(scene: Pick<Scene, 'weather' | 'ambiance'>): WeatherFxDef | null {
+export function sceneWeatherFx(scene: Pick<Scene, 'weather' | 'ambiance'>, cat: Catalogue = catalogueDuProcessus()): WeatherFxDef | null {
   if (isIndoor(scene)) return null;
   const id = scene.weather;
   if (!id) return null;
-  const registre: Partial<Record<string, WeatherFxDef>> = ambiance.iso.weather;
-  return registre[id] ?? null;
+  const registre: Partial<Record<string, WeatherFxDef>> | undefined = cat['ambiance.json']?.iso.weather;
+  return registre?.[id] ?? null;
 }
 
 /** Ce qui tombe sous la météo de la scène, `null` pour une météo sans `precip` (le brouillard). */
-export function scenePrecip(scene: Pick<Scene, 'weather' | 'ambiance'>): WeatherPrecipDef | null {
-  return sceneWeatherFx(scene)?.precip ?? null;
+export function scenePrecip(scene: Pick<Scene, 'weather' | 'ambiance'>, cat: Catalogue = catalogueDuProcessus()): WeatherPrecipDef | null {
+  return sceneWeatherFx(scene, cat)?.precip ?? null;
 }
 
 /** Les nappes de brume de la météo de la scène (#1247), `null` pour une météo sans `brume` (la pluie, la neige). */
-export function sceneBrume(scene: Pick<Scene, 'weather' | 'ambiance'>): WeatherBrumeDef | null {
-  return sceneWeatherFx(scene)?.brume ?? null;
+export function sceneBrume(scene: Pick<Scene, 'weather' | 'ambiance'>, cat: Catalogue = catalogueDuProcessus()): WeatherBrumeDef | null {
+  return sceneWeatherFx(scene, cat)?.brume ?? null;
 }
 
 /** Cotes extrêmes (m) du sol de la carte, toutes couches confondues : la référence verticale de la météo. Ce qui tombe
@@ -181,7 +187,7 @@ export function meteoSurLesBandes(
 
 /** La météo de la scène sous le regard `regard` (`meteoSurLesBandes`), au-dessus de ses bandes à ciel ouvert
  *  (`openSkyRuns`), entre les cotes de son sol (`sceneGroundSpan`), `null` sans météo à montrer (`sceneWeatherFx`). */
-export function meteoDuRegard(scene: Scene, regard: Regard): MeteoDuRegard | null {
-  const fx = sceneWeatherFx(scene);
+export function meteoDuRegard(scene: Scene, regard: Regard, cat: Catalogue = catalogueDuProcessus()): MeteoDuRegard | null {
+  const fx = sceneWeatherFx(scene, cat);
   return fx && meteoSurLesBandes(fx, openSkyRuns(scene), sceneMetresPerTile(scene), sceneGroundSpan(scene), regard);
 }
