@@ -84,7 +84,7 @@ import {
   consolidateAmputations,
   estPlaieAmputation,
   plaieDAmputation,
-  avecSequelles,
+  poserLesSequelles,
   type SequelleNeuve,
 } from './trauma';
 import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
@@ -144,14 +144,13 @@ import {
   HIT_LOCATION_LABELS,
   ItemInstance,
   Weapon,
-  locationLabel,
 } from './types';
 import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from './journal';
 import { campOf } from './relations';
 import { formatWardSave, traitLisible } from './traits/dispatch';
 import { woundsFromHit } from './woundsCalc';
 import type { ChaosAlign, ExposureLevel } from './corruption';
-import { t, deElide, listeEt, type MsgKey } from '../i18n';
+import { t, deElide, type MsgKey } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
 import { nomDe } from './nom';
@@ -1738,15 +1737,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const units = Math.max(1, (o.unites != null ? formuleDuCtx(o.unites, ref, ctx) : 1) + slBonus(ctx.sl, o.unitesPerSL));
         // Au plus UNE plaie chirurgicale par membre : l'escalade de la ligne (« Pied écrasé », LDB 18 l.180)
         // l'a déjà posée avec son échéance (`stampCriticalEscalation`) — la doubler perdrait cette échéance.
-        const dejaPlaie = (target.traumas ?? []).some((t) => estPlaieAmputation(t) && t.location === loc);
+        const dejaPlaie = (target.traumas ?? []).some((t) => estPlaieAmputation(t, cat) && t.location === loc);
         const poses: SequelleNeuve[] = [
           ...(dejaPlaie ? [] : [plaieDAmputation(loc, cat)]),
           ...permanentAmputations(o.sequels, loc, units),
         ];
-        target.traumas = avecSequelles(target.traumas, poses);
-        if (poses.length) lines.push(ligneDeTexte(t('op.amputer', { name: nomDe(target), label: listeEt(poses.map((p) => p.label)), loc: locationLabel(loc, target.bodyShape) })));
         // Cumuls (LDB 18 l.247/251/273/277/281) : agrégation + escalade au seuil, au MÊME point que la pose.
-        lines.push(...consolidateAmputations(target, cat));
+        lines.push(...poserLesSequelles(target, poses), ...consolidateAmputations(target, cat));
         break;
       }
       case 'grantTalent': {

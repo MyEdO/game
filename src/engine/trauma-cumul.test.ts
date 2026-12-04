@@ -12,7 +12,7 @@ import {
 } from './trauma';
 import type { Combatant, HitLocation } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { faitsDe } from './faits';
 
 /**
  * #1318 E4/C-γ — la règle de COMPTAGE d'une séquelle vit sur SON entrée de `traumas.json`
@@ -104,7 +104,7 @@ describe('AXE `escalade` — seuil + mode déclarés par l’entrée', () => {
     const log = consolidateAmputations(c);
     expect((c.traumas ?? []).some((t) => t.traumaId === 'doigt-ampute')).toBe(false);
     expect((c.traumas ?? []).some((t) => t.traumaId === 'main-bras-ampute' && t.location === 'brasD')).toBe(true);
-    expect(log.map((e) => texteDe(e)).join(' ')).toMatch(/Main\/bras amputé/);
+    expect(faitsDe(log)).toEqual([{ genre: 'sequelle', cible: 'c', camp: 'groupe', fiches: [{ fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', valeur: 1, cumul: { nombre: 4, de: 'doigt-ampute' } }]);
   });
 
   it('`remplace` : SOUS le seuil, rien n’escalade (3 doigts restent des doigts)', () => {
@@ -114,13 +114,9 @@ describe('AXE `escalade` — seuil + mode déclarés par l’entrée', () => {
     expect((c.traumas ?? []).some((t) => t.traumaId === 'main-bras-ampute')).toBe(false);
   });
 
-  it('le JOURNAL nomme la séquelle atteinte ET son effet, DÉRIVÉ de ses ops déclarées', () => {
+  it('l’escalade rend le fait de la séquelle atteinte, avec le cumul qui l’atteint', () => {
     const c = C([pose('oeil-perdu', 'tete'), pose('oeil-perdu', 'tete')]);
-    const ligne = texteDe(consolidateAmputations(c)[0]);
-    expect(ligne).toContain('Cécité'); // le LABEL de la fiche cible, pas un id
-    expect(ligne).toContain('−30 en'); // l'effet chiffré, lu sur les ops de la fiche
-    expect(ligne).toContain('Esquive');
-    expect(ligne).not.toMatch(/cecite|oeil-perdu/); // aucun id à l'écran
+    expect(faitsDe(consolidateAmputations(c))).toEqual([{ genre: 'sequelle', cible: 'c', camp: 'groupe', fiches: [{ fiche: 'cecite', unites: 1 }], localisation: 'tete', valeur: 1, cumul: { nombre: 2, de: 'oeil-perdu' } }]);
   });
 
   it('`ajoute` (oreilles → Surdité, l.277) : la séquelle comptée SURVIT à l’escalade', () => {

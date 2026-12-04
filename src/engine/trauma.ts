@@ -15,7 +15,6 @@ import {
   Combatant,
   CharKey,
   CHAR_KEYS,
-  CHAR_LABELS,
   HitLocation,
   ItemInstance,
   Trauma,
@@ -57,7 +56,9 @@ import type * as traumasDef from '../data/schemas/defs/traumas';
 import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très fréquent ici (la séquelle courante)
 import { isHeld } from './weaponLoad';
 import { nomDe } from './nom';
-import { ligneDeTexte, type EntreeDuJournal, type EntreeLigne } from './journal';
+import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { entreeDeFait, type Applique, type FaitDeSequelle, type FicheDeSequelle } from './faits';
+import { campOf } from './relations';
 
 export type TraumaKind = NonNullable<TraumaFiche['kind']>;
 export type TraumaSeverity = NonNullable<TraumaFiche['severity']>;
@@ -86,16 +87,36 @@ export function avecSequelles(portees: readonly Trauma[] | undefined, neuves: re
   return [...deja, ...neuves.map((t, i) => ({ ...t, uid: `trauma-${max + i + 1}` }))];
 }
 
-/** Texte de la plaie chirurgicale d'une amputation (fiche `amputation-plaie`, LDB 18 l.239, DISPLAY-ONLY). */
-export function amputationWoundDesc(cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  return traumaFicheById('amputation-plaie', cat).desc;
+/** Le fait de la pose des fiches `fiches` sur `c` à `localisation` ; `cumul`, l'escalade qui la pose. LDB 18 l.233-285 */
+function faitDeSequelle(c: Combatant, fiches: FaitDeSequelle['fiches'], localisation: HitLocation, cumul?: FaitDeSequelle['cumul']): FaitDeSequelle {
+  return { genre: 'sequelle', cible: c.id, camp: campOf(c), fiches, localisation, ...(c.bodyShape ? { forme: c.bodyShape } : {}), valeur: fiches.length, ...(cumul ? { cumul } : {}) };
 }
 
-/** La PLAIE chirurgicale d'une amputation à `location` (fiche `amputation-plaie`, LDB 18 l.239) — SOURCE UNIQUE partagée
- *  par l'op `amputer` (ops.ts) et `stampCriticalEscalation` (« Pied écrasé »). */
+/** Pose `neuves`, à une même Localisation, sur `c` (`avecSequelles`) et rend le fait de la pose : les séquelles qui portent
+ *  leur fiche (`traumaId`), dans leur ordre ; rien si aucune n'en porte. Une marque sans fiche et une amputation en attente
+ *  (`pendingAmputation`) n'en portent pas. */
+export function poserLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]): Applique {
+  if (!neuves.length) return [];
+  c.traumas = avecSequelles(c.traumas, neuves);
+  const [tete, ...reste] = neuves.filter((t): t is SequelleNeuve & { traumaId: string } => !!t.traumaId);
+  if (!tete) return [];
+  const fiche = (t: SequelleNeuve & { traumaId: string }): FicheDeSequelle => ({ fiche: t.traumaId, unites: t.count ?? 1 });
+  return [entreeDeFait(c, faitDeSequelle(c, [fiche(tete), ...reste.map(fiche)], tete.location))];
+}
+
+/** La fiche de la plaie chirurgicale d'une amputation. LDB 18 l.239 */
+const FICHE_PLAIE = 'amputation-plaie';
+
+/** Texte de la plaie chirurgicale d'une amputation (LDB 18 l.239, DISPLAY-ONLY). */
+export function amputationWoundDesc(cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return traumaFicheById(FICHE_PLAIE, cat).desc;
+}
+
+/** La PLAIE chirurgicale d'une amputation à `location` (LDB 18 l.239) — SOURCE UNIQUE partagée par l'op `amputer` (ops.ts)
+ *  et `stampCriticalEscalation` (« Pied écrasé »). */
 export function plaieDAmputation(location: HitLocation, cat: Catalogue = catalogueDuProcessus()): SequelleNeuve {
-  const { label, desc } = traumaFicheById('amputation-plaie', cat);
-  return { label, location, needsSurgery: true, desc };
+  const { label, desc } = traumaFicheById(FICHE_PLAIE, cat);
+  return { label, traumaId: FICHE_PLAIE, location, needsSurgery: true, desc };
 }
 
 /**
@@ -175,6 +196,11 @@ export function setTraumaCount<T extends SequelleNeuve>(t: T, f: TraumaFiche, co
   return t;
 }
 
+/** Le libellé d'une séquelle de fiche `f` : celui de la fiche, avec sa sévérité pour une déchirure ou une fracture. */
+export function libelleDeSequelle(f: TraumaFiche): string {
+  return f.kind ? `${f.label} (${f.severity === 'majeur' ? 'Majeure' : 'Mineure'})` : f.label;
+}
+
 /** Instancie un `Trauma` POSÉ depuis une fiche `traumas.json` (mécanique = `ops`, `desc` = canon
  *  DISPLAY-ONLY) à la `location` du coup. `opts.be` (Bonus d'Endurance) + `opts.d10` (1d10 des fractures)
  *  → durée de convalescence `recoveryDays` COMPUTÉE par la formule (jamais stockée). La sévérité est
@@ -199,7 +225,7 @@ export function traumaById(
     const recoveryDays = opts?.be == null ? undefined : traumaRecoveryDays(f.kind, sev, opts.be, opts.d10 ?? 5);
     out.kind = f.kind;
     out.severity = sev;
-    out.label = `${f.label} (${sev === 'majeur' ? 'Majeure' : 'Mineure'})`; // libellé canon avec sévérité
+    out.label = libelleDeSequelle(f);
     if (recoveryDays != null) { out.recoveryDays = recoveryDays; out.recoveryTotal = recoveryDays; }
     if (f.kind === 'fracture' && sev === 'majeur') out.needsSurgery = true;
   }
@@ -210,10 +236,10 @@ export function traumaById(
   return out;
 }
 
-/** La PLAIE chirurgicale d'une amputation (fiche `amputation-plaie`, LDB 18 l.239) : instanciée INLINE,
- *  donc SANS `traumaId` — au plus UNE par membre. SOURCE UNIQUE du prédicat, partagée par l'op `amputer`
- *  (qui la pose) et par `stampCriticalEscalation` (qui l'échelonne : `perRound`, `amputateAfterDays`). */
-export const estPlaieAmputation = (t: SequelleNeuve): boolean => !!t.needsSurgery && t.traumaId == null;
+/** La PLAIE chirurgicale d'une amputation (LDB 18 l.239) : la séquelle à Chirurgie dont la fiche est une amputation — au
+ *  plus UNE par membre. SOURCE UNIQUE du prédicat, partagée par l'op `amputer` (qui la pose) et par
+ *  `stampCriticalEscalation` (qui l'échelonne : `perRound`, `amputateAfterDays`). */
+export const estPlaieAmputation = (t: SequelleNeuve, cat: Catalogue = catalogueDuProcessus()): boolean => !!t.needsSurgery && isAmputationTrauma(t, cat);
 
 /**
  * Séquelles PERMANENTES d'une amputation (LDB 18 l.233-286) — distinctes de la plaie chirurgicale : elles
@@ -416,35 +442,17 @@ function aggregateCumul(c: Combatant, f: TraumaFiche, loc: HitLocation, total: n
   return t;
 }
 
-/** Effet JOUEUR d'une séquelle, DÉRIVÉ de ses ops déclarées (jamais une phrase écrite par cas) :
- *  pénalités chiffrées regroupées par valeur (« −30 en Capacité de Combat, Esquive »), puis les effets
- *  structurels (Mouvement, main, sens). Vide si la fiche ne déclare aucun effet. Sert le JOURNAL —
- *  l'affichage riche du Codex reste `opRows`/`GameOpChips` (couche UI). */
-function sequelleEffet(f: TraumaFiche, cat: Catalogue): string {
-  const parMod = new Map<number, string[]>();
-  const autres: string[] = [];
-  for (const o of f.ops ?? []) {
-    if (o.op === 'charMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), CHAR_LABELS[o.characteristic]]);
-    else if (o.op === 'skillMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), libelleDeRef('skills', o.skill, undefined, cat)]);
-    else if (o.op === 'moveScale') autres.push(tr('tra.effetMouvement'));
-    else if (o.op === 'maxWeaponHands') autres.push(tr('tra.effetUneMain'));
-    else if (o.op === 'senseLoss') autres.push(tr(o.sense === 'vue' ? 'tra.effetVue' : 'tra.effetOuie'));
-  }
-  const chiffres = [...parMod].map(([mod, noms]) => tr('tra.effetMod', { sign: mod >= 0 ? '+' : '−', n: Math.abs(mod), noms: noms.join(', ') }));
-  return [...chiffres, ...autres].join(' · ');
-}
-
 /**
  * Fusionne les séquelles CUMULATIVES par comptage (LDB 18) en UN trauma agrégé par groupe (≠ modèle
  * non-cumul : ici le RAW est explicitement cumulatif). La RÈGLE est portée par l'entrée `traumas.json`
  * (`cumul` : portée, unité, effet par palier, escalade) — ce moteur l'applique sans nommer aucune
- * séquelle. Mute `c.traumas`, renvoie le journal. Idempotent. Appelé après l'ajout d'une séquelle
+ * séquelle. Mute `c.traumas`, rend le fait de chaque séquelle que l'escalade pose. Idempotent. Appelé après l'ajout d'une séquelle
  * d'amputation (combat) et après chaque escalade. Latéralité portée par `location` ; DROITIER (main
  * principale = brasD). La pénalité −5/doigt (et −20/main) reste CONTEXTUELLE À L'ARME
  * (`amputationCombatPenalty`), jamais un charMod posé ici.
  */
-export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeLigne[] {
-  const log: EntreeLigne[] = [];
+export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const log: Applique = [];
   const traumas = c.traumas ?? [];
   const fiches = cumulFiches(cat);
   const cumulable = (t: Trauma): boolean => fiches.some((f) => f.id === t.traumaId);
@@ -468,8 +476,7 @@ export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueD
       const [posee] = avecSequelles([...traumas, ...kept], [traumaById(cible.id, undefined, loc, cat)]).slice(-1);
       if (cumul.portee === 'localisation') posee.label = tr('tra.locSuffix', { label: cible.label, loc: locationLabel(loc, c.bodyShape) });
       kept.push(posee);
-      const effet = sequelleEffet(cible, cat);
-      log.push(ligneDeTexte(tr(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name: nomDe(c), count: total, source: f.label, label: posee.label, effet })));
+      log.push(entreeDeFait(c, faitDeSequelle(c, [{ fiche: cible.id, unites: posee.count ?? 1 }], loc, { nombre: total, de: f.id })));
     }
   }
   c.traumas = kept;
@@ -551,7 +558,7 @@ export function stampCriticalEscalation(
   // `apresDelai` (« Pied écrasé », l.180) vivent SUR elle. L’op `amputer` la pose à la porte, APRÈS
   // ce point : l'escalade la CRÉE donc elle-même. UNE écriture de cette création, partagée par les deux
   // escalades ; l'op `amputer` dédoublonne par membre (`estPlaieAmputation`), la plaie reste unique.
-  let plaie = traumas.find(estPlaieAmputation);
+  let plaie = traumas.find((t) => estPlaieAmputation(t, cat));
   const plaieOuCreee = (): SequelleNeuve => {
     if (!plaie) { plaie = plaieDAmputation(location, cat); traumas.push(plaie); }
     return plaie;
@@ -850,7 +857,7 @@ export function prosthesisMoveRestore(c: Combatant): number {
 
 /** La séquelle `t` découle-t-elle d'une AMPUTATION/perte de membre-organe (LDB 18 l.239-285) ? Keyée
  *  par `traumaId` STABLE (`TraumaFiche.amputation` en donnée) — jamais par le `label` d'affichage. */
-function isAmputationTrauma(t: Trauma, cat: Catalogue): boolean {
+function isAmputationTrauma(t: SequelleNeuve, cat: Catalogue): boolean {
   return entreeDe('traumas', t.traumaId, cat)?.amputation === true;
 }
 

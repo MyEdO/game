@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import type { CritEscalation } from '../data/criticals';
 import { receiveMedicalAid, tickTraumaEscalation, tickTraumaRecovery, stampCriticalEscalation,
   recoverableTraumas, hasRecoverableTrauma, hasLimbAwaitingAid, recoverDisabledLimb, cannotWieldTwoHanded,
-  traumaMovementHalved, reinjuryBleed, removeSurgicalTrauma } from './trauma';
+  traumaMovementHalved, reinjuryBleed, removeSurgicalTrauma, plaieDAmputation } from './trauma';
 import { resolveCritique } from './critical';
 import { addCondition, removeCondition, hasCondition, releaseConditionLocks } from './conditions';
 import { applyOps } from './ops';
@@ -24,9 +24,8 @@ const C = (over: Partial<Combatant>): Combatant =>
     ...over,
   }) as Combatant);
 
-/** Plaie chirurgicale (« Amputation ») telle que la pose resolveCritique. */
-const plaie = (loc: HitLocation, extra: Partial<Trauma> = {}): Trauma =>
-  ({ uid: `plaie-${loc}`, label: 'Amputation', location: loc, needsSurgery: true, desc: 'x', ...extra });
+/** Plaie chirurgicale telle que la pose resolveCritique (`plaieDAmputation`). */
+const plaie = (loc: HitLocation, extra: Partial<Trauma> = {}): Trauma => ({ ...plaieDAmputation(loc), uid: `plaie-${loc}`, ...extra });
 
 /** Escalade « Main ouverte » telle qu'elle est DÉCLARÉE en donnée (`criticals.json`, les deux jeux). */
 const FINGER_PER_ROUND: NonNullable<CritEscalation['perRound']> = { versTraumaId: 'doigt-ampute' };
