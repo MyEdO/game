@@ -4,6 +4,7 @@
  *  a déjà perdus ; la dernière rencontre jouée se revoit, les deux camps sur le plateau de son premier pas (plan
  *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), le rejeu ouvert puis refermé. */
 import { describe, expect, it } from 'vitest';
+import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
 import { redigerLEntree } from '../../../src/hote/journal';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir } from '../partie';
@@ -27,6 +28,7 @@ const chronique = () => [...page.querySelectorAll('.chronique .tour-de-la-chroni
 }));
 
 describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => {
+  poserLEcranDeJsdom();
   it('trois tours : la date et le tour avancent, la chronique garde chaque tour, le dernier en tête', () => {
     document.body.replaceChildren(page);
     demarrer(page);
