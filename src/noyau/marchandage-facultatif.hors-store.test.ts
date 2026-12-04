@@ -186,7 +186,7 @@ for (const lieu of LIEUX) {
       get().jetValider('cascade');
       reprendre();
       expect(lieu.charge(get())).toBe(lieu.achat.enc);
-      expect(get().journal.some((e) => /Marchandage \(/.test(texteDe(e)))).toBe(true);
+      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'prix')).toHaveLength(1);
     });
 
     it('une bourse entre le plancher et le prix plein marchande d’office : le Test, sans choix', () => {
@@ -247,7 +247,7 @@ for (const lieu of LIEUX) {
     reprendre();
     expect(get().pendingCascade, 'aucune fenêtre').toBeNull();
     expect(lieu.encTenu(get()), 'l’acheteur trouvé, le lot est vendu').toBe(0);
-    expect(get().journal.filter((e) => /Marchandage \(/.test(texteDe(e))), 'un Marchandage à l’achat, un à la vente').toHaveLength(2);
+    expect(get().journal.filter((e) => e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'marchandage'), 'un Marchandage à l’achat, un à la vente').toHaveLength(2);
   });
 
   it(`${lieu.nom}, coop : les choix d’achat et de vente, et le Test qu’ils insèrent, appartiennent au marchandeur, pas au meneur`, () => {

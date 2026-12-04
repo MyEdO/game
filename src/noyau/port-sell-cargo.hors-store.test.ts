@@ -123,7 +123,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.cargo).toHaveLength(0);
     expect(partyMoneyTotal(get).gold).toBeGreaterThan(before);
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /Marchandage \(/.test(l))).toBe(true);
+    expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'prix')).toHaveLength(1);
   });
 
   it('déterminisme seedé conservé : rejouer la MÊME graine + même parti produit le MÊME gain (byte-identique)', async () => {
@@ -196,7 +196,7 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.cargo).toHaveLength(1);
     expect(partyMoneyTotal(get).gold).toBeLessThan(before);
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /Marchandage \(/.test(l))).toBe(true);
+    expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'prix')).toHaveLength(1);
   });
 
   it('déterminisme seedé : rejouer la MÊME graine + même parti produit le MÊME coût', async () => {
@@ -218,8 +218,8 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
   });
 });
 
-/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, la vente conclue ; rend la ligne qui le dit. */
-const marchandeEtLit = (d100: number): string => marchanderEtLire(get, () => banc.reprendreLesEnAttente(), d100);
+/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, la vente conclue ; rend la variation du prix. */
+const marchandeEtLit = (d100: number): number | null => marchanderEtLire(get, () => banc.reprendreLesEnAttente(), d100);
 
 describe('Marchandage portuaire et Négociateur (MDG 15 l.335/385 → LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
@@ -230,7 +230,7 @@ describe('Marchandage portuaire et Négociateur (MDG 15 l.335/385 → LDB 59 l.4
     setSkill(hero, 'marchandage', 90);
     setupBuy([hero]);
     lesDesA(1, 95, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
-    expect(marchandeEtLit(deDuMarchandeur(marchander(get), 6))).toMatch(/remise de 30 %/);
+    expect(marchandeEtLit(deDuMarchandeur(marchander(get), 6))).toBe(-30);
   });
 
   it('vente : l’acheteur Négociateur l’emporte de moins de 6 DR → le prix d’offre baisse de 20 %', () => {
@@ -240,6 +240,6 @@ describe('Marchandage portuaire et Négociateur (MDG 15 l.335/385 → LDB 59 l.4
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     const etape = ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 10, 40);
     expect(etape.meta?.merchantNegotiator).toBe(true);
-    expect(marchandeEtLit(deDuMarchandeur(etape, -1, { groupe: sellChance(port, 'bois-mer', 0).drDuVendeur }))).toMatch(/: -20 %/);
+    expect(marchandeEtLit(deDuMarchandeur(etape, -1, { groupe: sellChance(port, 'bois-mer', 0).drDuVendeur }))).toBe(-20);
   });
 });

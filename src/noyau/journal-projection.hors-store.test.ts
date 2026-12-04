@@ -5,7 +5,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { startCascade, runCascadeImmediate } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
-import { FLOWS } from './rollFlowSpecs';
 import type { CascadeStep } from './pendings';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -16,8 +15,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * #1262 V3 Lj — LE JOURNAL EST UNE PROJECTION.
  *
- * L'entrée d'un dé ne s'émet QUE si aucune fenêtre ne l'a montré ;
- * l'issue se DÉCLARE au flux (`spec.issue`) et se journalise au VERBE TERMINAL `apply`, une fois.
+ * L'entrée d'un dé ne s'émet QUE si aucune fenêtre ne l'a montré.
  */
 describe('partition anti-doublon — l’entrée de dé n’existe QUE sans fenêtre', () => {
   const applied: { kind: string; success: boolean }[] = [];
@@ -55,12 +53,5 @@ describe('partition anti-doublon — l’entrée de dé n’existe QUE sans fen�
     const resolved: CascadeStep = { ...step('s1', h.id), result: { roll: 12, target: 55, sl: 4, success: true } };
     runCascadeImmediate(banc.getState, banc.setState, [resolved]);
     expect(banc.getState().journal.filter((e) => e.sorte === 'jet')).toEqual([]);
-  });
-});
-
-describe('le verbe terminal `apply` — l’issue se journalise UNE fois, au goulot', () => {
-  it('aucun pending → aucune ligne (le verbe est inerte, jamais une ligne forgée)', () => {
-    FLOWS.marchandage.apply(banc.getState);
-    expect(banc.getState().journal).toEqual([]);
   });
 });

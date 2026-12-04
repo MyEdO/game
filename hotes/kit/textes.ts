@@ -1,10 +1,13 @@
 /**
  * Les textes du kit (#5220) : titre de panneau, nom, sous-titre, rubrique, note, ligne libellé-valeur (et la mesure),
- * étiquette. Chaînes HTML que dessinent `titres.css` et `lignes.css`.
+ * étiquette ; et « de » élidé devant un nom. Chaînes HTML que dessinent `titres.css` et `lignes.css`.
  */
 
 /** Le rôle d'un texte au relevé des maquettes (`data-texte`, `hotes/godot/cibles/propositions/sources/rendre.mjs`). */
 export const releve = (cle: string) => (cle ? ` data-texte="${cle}"` : '');
+
+/** « de » devant un nom, élidé devant une voyelle (« Bourse d’Ilyanwe », « Test d’Intuition »). */
+export const de = (n: string) => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(n) ? `d’${n}` : `de ${n}`);
 
 /** Le titre d'un panneau, ou d'un écran hors cartouche (`ecran`, la forme du cartouche de titre) ; `cle` : son rôle au
  *  relevé. */

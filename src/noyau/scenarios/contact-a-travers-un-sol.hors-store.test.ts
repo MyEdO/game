@@ -6,7 +6,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { distanceDeCombat, distanceDeContact, footprintChebyshev } from '../monde/footprint';
 import { positionPosee } from '../monde/spawn';
 import { STEP_MAX_M } from '../monde/relief';
-import { emptyScene, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';
+import { emptyScene, heightAt, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';
 import { addLayer, paintHeight, paintTiles } from '../sceneEdit';
 import { advanceTurn, aiAvailableFreeAttack, attackEnv, attackPlan, buildAiInput, collapseStructure } from '../combatFlow';
 import { cliquerSurLeCombattant } from '../combatOrParty';
@@ -44,7 +44,9 @@ const sonTourActionPrise = (A: Combatant): void => {
   banc.setState({ battle: { ...b, turn: b.order.indexOf(A.id), acted: true } });
 };
 
-describe('#4090 — la barge d’embuscade-fluviale : la cale et le pont', () => {
+/** La cale de la barge d'embuscade-fluviale : ses cases (3..4,6..8,0) et (5..6,7,0), à -0,6 m, sous le pont à 0,8 m de la
+ *  couche 1, hors la trappe (3,7). */
+describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', () => {
   it('cale (4,8,0) et pont (4,8,1) : ni mêlée offerte, ni Surnombre, ni attaque gratuite', () => {
     const { H, E, poser } = duel('embuscade-fluviale', 'enc-fluvial');
     poser(E, { x: 4, y: 8, z: 0 });
@@ -60,10 +62,10 @@ describe('#4090 — la barge d’embuscade-fluviale : la cale et le pont', () =>
     expect(banc.getState().pendingDefense).toBeFalsy();
   });
 
-  it('colonne voisine sous le même pont : (2,6,0) et (2,7,1) séparés', () => {
+  it('colonne voisine : la cale (4,6,0) et le pont (4,7,1) séparés', () => {
     const { H, E, poser } = duel('embuscade-fluviale', 'enc-fluvial');
-    poser(E, { x: 2, y: 6, z: 0 });
-    poser(H, { x: 2, y: 7, z: 1 });
+    poser(E, { x: 4, y: 6, z: 0 });
+    poser(H, { x: 4, y: 7, z: 1 });
     expect(footprintChebyshev(E.pos!, 1, H.pos!, 1)).toBe(1);
     expect(attackPlan(banc.getState, H, E).kind).not.toBe('attaque');
     expect(melee(H, E).aTraversLeSol).toBe(false);
@@ -103,13 +105,14 @@ describe('#4090 — la barge d’embuscade-fluviale : la cale et le pont', () =>
   it('la Charge réelle du joueur vers la cale pose sa position d’arrivée : sous le pont, hors de contact du pont, et aucun Engagement à travers lui', () => {
     const { H, E, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'ennemi');
     const D = T!;
-    poser(E, { x: 1, y: 6, z: 0 });
-    poser(D, { x: 1, y: 8, z: 1 });
-    poser(H, { x: 1, y: 11, z: 0 });
+    poser(E, { x: 3, y: 6, z: 0 });
+    poser(D, { x: 4, y: 6, z: 1 });
+    poser(H, { x: 6, y: 7, z: 0 });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
     expect(banc.getState().pendingAttack?.fromCharge).toBe(true);
     expect(H.pos).toEqual(positionPosee(banc.getState().scene, H.pos!));
+    expect(plafondDe(banc.getState().scene!, H.pos!), 'arrivé sous le pont').toBe(heightAt(banc.getState().scene!, H.pos!.x, H.pos!.y, 1));
     expect(distanceDeContact(banc.getState().scene, H, D)).toBe(Infinity);
     expect(attackPlan(banc.getState, D, H).kind).toBe('bloque');
     banc.getState().jetLancer('attaque');
@@ -143,19 +146,19 @@ describe('#4090 — la barge d’embuscade-fluviale : la cale et le pont', () =>
     expect(hoverTargeting(banc.getState, H, H2).kind, 'au contact sur le pont').not.toBe('none');
   });
 
-  it('la portée ne change pas : distanceDeCombat entre la cale et le pont reste la distance d’empreinte et de relief', () => {
+  it('la portée ne change pas : distanceDeCombat entre la cale (4,6,0) et le pont (4,7,1) reste la distance d’empreinte et de relief', () => {
     const { H, E, poser } = duel('embuscade-fluviale', 'enc-fluvial');
-    poser(E, { x: 2, y: 6, z: 0 });
-    poser(H, { x: 2, y: 7, z: 1 });
+    poser(E, { x: 4, y: 6, z: 0 });
+    poser(H, { x: 4, y: 7, z: 1 });
     expect(distanceDeCombat(banc.getState().scene, H, E)).toBe(Math.max(1, Math.abs((H.pos!.h ?? 0) - (E.pos!.h ?? 0)) / 2));
   });
 
-  it('le plafond se lit à la scène où le combattant se tient : à ciel ouvert sous la trappe, sous le pont, puis sorti', () => {
+  it('le plafond se lit à la scène où le combattant se tient : sous la trappe, sous le pont, puis sorti', () => {
     const { H, E, poser } = duel('embuscade-fluviale', 'enc-fluvial');
     const contact = () => distanceDeContact(banc.getState().scene, E, H);
     poser(H, { x: 3, y: 8, z: 1 });
     poser(E, { x: 3, y: 7, z: 0 });
-    expect(contact(), 'sous la trappe, à ciel ouvert').toBe(distanceDeCombat(banc.getState().scene, E, H));
+    expect(contact(), 'sous la trappe, hors du pont').toBe(distanceDeCombat(banc.getState().scene, E, H));
     poser(E, { x: 4, y: 8, z: 0 });
     expect(contact(), 'sous le pont').toBe(Infinity);
     poser(E, { x: 3, y: 7, z: 0 });

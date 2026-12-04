@@ -14,7 +14,7 @@ import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
 import type { BattleState } from '../etat';
 import type { Scene } from './scene';
-import { losClear } from './lineOfSight';
+import { cibleDegagee, makeLosMemo } from './lineOfSight';
 import { smokeOf } from './combatGeometry';
 import { inBattleId } from './combatants';
 
@@ -25,8 +25,8 @@ import { inBattleId } from './combatants';
 export function* sourcesEnVue(battle: BattleState, scene: Scene, porteur: Combatant, retenu: (s: Combatant) => boolean = () => true): Generator<Combatant, void, undefined> {
   const depuis = porteur.pos;
   if (!depuis) return;
-  const fumees = smokeOf(battle);
-  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && losClear(scene, depuis, s.pos, fumees)) yield s;
+  const voit = makeLosMemo(scene, smokeOf(battle)).clear;
+  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && cibleDegagee(scene, depuis, s, voit)) yield s;
 }
 
 /** Les sources psychologiques en vue de `porteur` : les combattants de `sourcesEnVue` que `retenu` garde, puis

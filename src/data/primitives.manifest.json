@@ -261,6 +261,15 @@
     "verrou": "src/noyau/monde/porteurs.test.ts"
   },
   {
+    "id": "pointVise",
+    "type": "primitives.manifest",
+    "label": "pointVise/cibleDegagee/CibleVisee",
+    "fichier": "src/noyau/monde/lineOfSight.ts",
+    "concept": "le point (case et hauteur) qu'un combattant vise sur une cible, seule visée de toute Ligne de Vue de combat, distance de tir et site qui vise une cible : la `pos` d'une créature ; pour une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`), la face exposée d'une structure (`structureAimCell`) ou, pour un navire sur ses ponts, la case du pont le plus haut de son empreinte la plus proche que la Ligne de Vue dégage ; `cibleDegagee` tranche la Ligne de Vue vers ce point (#4106)",
+    "perimetre": "attaque à distance et couvert (`attackEnv`, `combatFlow.ts`), Ligne de Vue d'un sort vers sa cible (`castTargetSightBlocked`), tir réflexe, Tir rapide du joueur (`declencherLeTirPreventif`, `combatSlice.ts`), survol des cibles hors de vue d'un sort (`castOutOfSightTargetIds`), cibles d'un sort de zone (`spellSightBlocked`), contre-sort (`counterspellCandidates`), IA (`ai.ts`), combattants vus d'un porteur (`porteurs.ts`), hauteur visée de la distance de combat (`footprint.ts`)",
+    "verrou": "src/noyau/scenarios/visee-de-la-coque.hors-store.test.ts"
+  },
+  {
     "id": "applyOps",
     "type": "primitives.manifest",
     "label": "applyOps/GameOp",
