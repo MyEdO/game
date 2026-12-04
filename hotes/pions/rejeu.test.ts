@@ -7,7 +7,7 @@ import { partieDuScenario } from './partie.testkit';
 import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas } from './rejeu';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
-  const o = partieDuScenario('salle-et-reduit', 7);
+  const o = partieDuScenario('salle-et-reduit', 7, 'auto');
   const issue = jouerLeCombat(o, [o.lancement]);
   o.partie.fermer();
   const conteneur = document.createElement('div');
@@ -63,9 +63,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     poserLePas(racine, epee);
     const el = pion();
     const svg = el.querySelector('svg.figurine')!;
-    const jauge = document.createElement('span');
-    jauge.className = 'pv-fig';
-    el.append(jauge);
+    const jauge = el.querySelector('.pv-fig');
 
     poserLePas(racine, arc);
     const nouveauSvg = pion().querySelector('svg.figurine')!;
@@ -99,7 +97,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
 });
 
 describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effetsDeLAppel`, #5784)', () => {
-  const o = partieDuScenario('salle-et-reduit', 7);
+  const o = partieDuScenario('salle-et-reduit', 7, 'auto');
   const issue = jouerLeCombat(o, [o.lancement]);
   o.partie.fermer();
   const base = issue.pas[0];

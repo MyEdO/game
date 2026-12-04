@@ -141,6 +141,7 @@ export const dessinerLesElements = (elements: readonly Element[], d: DessinsDeLH
 /** Les zones d'un écran dans l'ordre de leur disposition : un panneau par surface, ses zones dans l'ordre. */
 const PANNEAUX: readonly (readonly (keyof ZonesDeLEcran | keyof ZonesDeLaSuite)[])[] = [
   ['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes'],
+  ['combat.tour', 'combat.avis', 'combat.actif', 'combat.apercu', 'combat.offres', 'combat.rapides'],
   ['dialogue.orateur', 'dialogue.replique', 'dialogue.reponses'],
   ['exploration.gestes'],
   ['groupe.heros', 'groupe.gestes'],
@@ -221,11 +222,11 @@ export function appelDuFormulaire(form: HTMLElement): Appel {
   return { type: form.dataset.verbe!, args };
 }
 
-/** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, ou l'appel du formulaire dont la plaque est
- *  pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une saisie à choix devient la
- *  valeur tenue. */
+/** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
+ *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
+ *  saisie à choix devient la valeur tenue. */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
-  if (!(cible instanceof HTMLElement)) return null;
+  if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
   if (presse?.disabled) return null;
   if (presse?.dataset.a === 'valeur') {
@@ -236,8 +237,8 @@ export function jeuDuClic(cible: EventTarget | null): Jeu | null {
     return null;
   }
   if (presse?.dataset.a === 'formulaire') return appelDuFormulaire(presse.closest<HTMLElement>('form')!);
-  const jeu = cible.closest<HTMLElement>('[data-jeu]')?.dataset.jeu;
-  return jeu === undefined ? null : (JSON.parse(jeu) as Jeu);
+  const jeu = cible.closest('[data-jeu]')?.getAttribute('data-jeu');
+  return jeu == null ? null : (JSON.parse(jeu) as Jeu);
 }
 
 /** Le jeu d'un curseur `champ` réglé : son verbe sur ses arguments puis la valeur saisie. */
