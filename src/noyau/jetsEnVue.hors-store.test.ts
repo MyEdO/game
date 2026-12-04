@@ -93,7 +93,7 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     patch: {
       pendingStateRecovery: {
         actorId: H.id, state: 'empetre', skillLabel: 'Force', teste: { characteristic: 'force' }, skillValue: 40, skillBase: 40, difficulty: 'intermediaire',
-        opposition: { jet: { porteur: E.id, teste: { characteristic: 'force' } }, value: 35, base: 35, label: E.label, difficulty: 'intermediaire' }, stacks: 1, roll: tr(20, 40), opponentRoll: tr(50, 35), netSL: 3, success: true,
+        opposition: { jet: { porteur: E.id, teste: { characteristic: 'force' } }, value: 35, base: 35, label: nomDe(E), difficulty: 'intermediaire' }, roll: tr(20, 40), opponentRoll: tr(50, 35), netSL: 3, success: true,
       },
     },
     flux: ['recuperation'],
