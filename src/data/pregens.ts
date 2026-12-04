@@ -8,11 +8,9 @@ import type { ItemInstance } from '../engine/types';
 import { heroDeFiche } from '../engine/heroDeFiche';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
-import type { PregenDef } from './index';
 import { partDeLaFiche, possessionsAuxDes, type FicheDeHerosEcrite, type IdentiteDeLaFiche } from './schemas/grammaire/ficheDeHeros';
-import type { EntreeVivante } from './schemas/datasets';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './schemas/catalogue/catalogue';
 
 /** Le héros de la fiche de héros `d` sous l'identité `identite` (`heroDeFiche`). */
 export function heroDeLaFiche(d: FicheDeHerosEcrite, identite: IdentiteDeLaFiche, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
@@ -20,7 +18,7 @@ export function heroDeLaFiche(d: FicheDeHerosEcrite, identite: IdentiteDeLaFiche
 }
 
 /** L'identité imprimée du prétiré `d`. */
-const identiteDuPretire = (d: EntreeVivante<PregenDef>): IdentiteDeLaFiche => ({
+const identiteDuPretire = (d: EntreeDuDataset<'pregens'>): IdentiteDeLaFiche => ({
   id: idDuPretire(d.id),
   label: d.label,
   xp: d.xp,
@@ -29,7 +27,7 @@ const identiteDuPretire = (d: EntreeVivante<PregenDef>): IdentiteDeLaFiche => ({
   apparence: { sex: d.sex },
 });
 
-const heroDuPretire = (d: EntreeVivante<PregenDef>, idNeuf: FabriqueDId, cat: Catalogue): Combatant => heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
+const heroDuPretire = (d: EntreeDuDataset<'pregens'>, idNeuf: FabriqueDId, cat: Catalogue): Combatant => heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
 
 /** Le héros du prétiré `id` ; lève si `pregens.json` ne le porte pas. */
 export function pretire(idNeuf: FabriqueDId, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
@@ -44,18 +42,18 @@ export function pretires(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProces
 }
 
 /** Les possessions du prétiré `d` imprimées à quantité aux dés, tirées sur `rng` (`buildInventory`). */
-export function possessionsTireesDuPretire(d: EntreeVivante<PregenDef>, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+export function possessionsTireesDuPretire(d: EntreeDuDataset<'pregens'>, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
   return buildInventory(possessionsAuxDes(d), rng, idNeuf, undefined, undefined, cat);
 }
 
 /** La Richesse de départ imprimée du prétiré `d`, tirée sur `rng`. */
-export function richesseDuPretire(d: EntreeVivante<PregenDef>, rng: RNG): Money {
+export function richesseDuPretire(d: Pick<EntreeDuDataset<'pregens'>, 'richesse'>, rng: RNG): Money {
   return sommeTiree(d.richesse, rng);
 }
 
 export const GROUPE_VITRINE = ['wanda-weltschmertz', 'harbull-piedvelu', 'malmir-giluviel', 'werner-murrmann'] as const;
 
 /** Les héros de `GROUPE_VITRINE`, dans son ordre. */
-export function groupeVitrine(idNeuf: FabriqueDId): Combatant[] {
-  return GROUPE_VITRINE.map((id) => pretire(idNeuf, id));
+export function groupeVitrine(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return GROUPE_VITRINE.map((id) => pretire(idNeuf, id, cat));
 }

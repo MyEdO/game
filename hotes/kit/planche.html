@@ -32,8 +32,10 @@
   import { poserLesTextures } from './kit.ts';
   import { installerLesSurvols } from './survols.ts';
   import { planche } from './planche.ts';
+  import { installerLesListesAChoisir } from './saisies.ts';
   poserLesTextures();
   document.getElementById('planche').innerHTML = planche();
+  installerLesListesAChoisir();
   installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
 </script>
 </body>

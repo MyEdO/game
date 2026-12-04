@@ -1,12 +1,16 @@
 /** La page du projet malepierre, jouée en local (MyEdO/game#5205) : la partie de sa façade (`partie.ts`) dessinée par
  *  les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
  *  gages, `leverLeMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
- *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`, `livrerBataille`), rejouée par les pions
- *  (`ouvrirLeRejeu`), soldée à la fin du rejeu, ses morts et la bande adverse renvoyés ; la nuit, le bourg, l'interlude ;
- *  la sauvegarde gardée dans le stockage du navigateur et reprise. */
+ *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), livrée en cadence `auto` puis rejouée par les
+ *  pions (`livrerBataille`, `ouvrirLeRejeu`), jouée au clic en cadence `manuel` ou `rapide` (`entrerEnBataille`,
+ *  `ouvrirLeCombatTenu`), soldée à sa fin, ses morts et la bande adverse renvoyés ; tant qu'un écran de combat tient la
+ *  main, la page n'accepte aucun geste ; la nuit, le bourg, l'interlude ; le choix de la cadence de combat
+ *  (`dessinerLaCadence`, `brancherLaCadence`) ; les préférences et la sauvegarde gardées dans le stockage du navigateur
+ *  et reprises. */
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { graineDEntropie } from '../../src/hote/entropie';
+import { chargerLesPreferences } from '../../src/hote/preferences';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
@@ -16,6 +20,7 @@ import {
   gesteDuRepos,
   ICON_DEFS,
   membresDeLaCompagnieDuGroupe,
+  preferenceDef,
   refLabel,
   texteDeLEtat,
   totalDesBourses,
@@ -25,9 +30,11 @@ import {
 import { esc, onglets, plaque } from '../../hotes/kit/kit';
 import { glose } from '../../hotes/kit/textes';
 import { ecranDeLaBande } from '../../hotes/pions/bande';
+import { brancherLaCadence, dessinerLaCadence } from '../../hotes/pions/cadence';
+import { ouvrirLeCombatTenu } from '../../hotes/pions/combatTenu';
 import { brancherLesElements, dessinerLesZones, type DessinsDeLHote } from '../../hotes/pions/elements';
-import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
-import { livrerBataille, solderLaBataille } from './bataille';
+import { cliquerDansLeRejeu, ouvrirLeRejeu } from '../../hotes/pions/rejeu';
+import { entrerEnBataille, livrerBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import { ecranDe, garder, leverLaBandeAdverse, leverLeMembre, ouvrir, ouvrirLInterlude, renvoyerLaBandeAdverse, reprendre } from './partie';
 
@@ -52,16 +59,18 @@ const GESTES = {
 } as const satisfies Record<string, MsgKey>;
 type Geste = keyof typeof GESTES;
 
-/** Ouvre une partie neuve aux dés de la graine `graine` sous `racine` et la joue au clic ; `stockage` garde sa
- *  sauvegarde. */
+/** Ouvre une partie neuve aux dés de la graine `graine` sous `racine`, aux préférences que `stockage` garde, et la joue
+ *  au clic ; `stockage` garde sa sauvegarde. */
 export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine: number): void {
+  chargerLesPreferences(stockage);
   let o: PartieDeLHote = ouvrir(graine);
   let panneau: PanneauDeLHote = null;
   let onglet: Onglet = 'partie';
   let lignes: Ligne[] = [];
   let refus: string | null = null;
-  racine.innerHTML = '<header class="tete"></header><div class="vue"></div><div class="combat" hidden></div>';
+  racine.innerHTML = '<header class="tete"></header><div class="cadence"></div><div class="vue"></div><div class="combat" hidden></div>';
   const tete = racine.querySelector<HTMLElement>('.tete')!;
+  const cadence = racine.querySelector<HTMLElement>('.cadence')!;
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const combat = racine.querySelector<HTMLElement>('.combat')!;
 
@@ -89,14 +98,21 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     tete.innerHTML = `<div class="gestes">${plaque(esc(t('ecran.groupe.recruter')), `data-jeu="${esc(JSON.stringify({ creation: { geste: 'ouvrir', args: [] } } satisfies Jeu))}"`, { taille: 'petite' })}`
       + `${(Object.keys(GESTES) as Geste[]).map((k) => plaque(esc(t(GESTES[k])), `data-geste="${k}"`, { taille: 'petite', fermee: ferme[k], titre: esc(raisons[k] ?? '') })).join('')}</div>`
       + (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '');
+    cadence.innerHTML = dessinerLaCadence(DESSINS);
     vue.innerHTML = onglets((Object.keys(ONGLETS) as Onglet[]).map((k) => [k, esc(t(ONGLETS[k]))]), onglet)
       + (onglet === 'bande'
         ? ecranDeLaBande({ membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) })
         : dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, DESSINS));
   };
 
-  /** Joue `faire`, le refus qu'il lève dit en tête de la page ; puis redessine. */
+  /** Un écran de combat, rejeu ou combat tenu, tient la main : il est montré dans `combat`, qu'il cache avant de
+   *  rendre la main à la page (`fin`). */
+  const combatOuvert = (): boolean => !combat.hidden;
+
+  /** Joue `faire`, le refus qu'il lève dit en tête de la page ; puis redessine. Rien tant qu'un écran de combat tient
+   *  la main. */
   const tenter = (faire: () => void): void => {
+    if (combatOuvert()) return;
     refus = null;
     try {
       faire();
@@ -115,11 +131,17 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     resoudre(renvoyerLaBandeAdverse(o, adversaire));
   });
 
-  /** Lève une bande adverse à l'effectif vivant du groupe et la combat ; le rejeu montre la bataille. */
+  /** Lève une bande adverse à l'effectif vivant du groupe et la combat : en cadence `auto`, le rejeu montre la bataille
+   *  livrée ; sinon, elle se joue au clic dans l'écran tenu. */
   const livrer = (): void => {
     const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
     const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
     lignes = [...lignes, ...journal];
+    if (preferenceDef('combat-cadence')!.get() !== 'auto') {
+      const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
+      ouvrirLeCombatTenu(combat, o, [entree], { habillage: {}, dessins: DESSINS, stockage, fin: () => apresLaBataille(adversaire, chefAdverse) });
+      return;
+    }
     const issue = livrerBataille(o, adversaire);
     ouvrirLeRejeu(combat, {
       issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse), habillage: {},
@@ -158,10 +180,11 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     }
     poser(jouerLeJeu(o, jeu, panneau));
   }));
+  brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));
   racine.addEventListener('click', (ev) => {
     const cible = ev.target as Element;
-    if (rejeuOuvert()) {
-      cliquerDansLeRejeu(cible);
+    if (combatOuvert()) {
+      if (combat.contains(cible)) cliquerDansLeRejeu(cible);
       return;
     }
     const ong = cible.closest<HTMLElement>('[data-a="onglet"]');

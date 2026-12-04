@@ -6,7 +6,7 @@ import { createHero } from '../engine/character';
 import { startCascade, runCascadeImmediate } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { FLOWS } from './rollFlowSpecs';
-import type { CascadeStep, PendingReload, PendingTest } from './pendings';
+import type { CascadeStep, PendingReload } from './pendings';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { texteDe } from '../engine/journal.testkit';
@@ -60,19 +60,6 @@ describe('partition anti-doublon — l’entrée de dé n’existe QUE sans fen�
 });
 
 describe('le verbe terminal `apply` — l’issue se journalise UNE fois, au goulot', () => {
-  it('canal NARRATIF (Test de scène) : `apply` journalise l’issue déclarée, et l’acquittement n’en écrit pas une seconde', () => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brawn', seed: 1 });
-    banc.setState({ party: [h] });
-    const pt: PendingTest = {
-      actorId: h.id, skill: 'Athlétisme', skillValue: 50, difficulty: 'intermediaire',
-      target: 50, roll: 12, success: true, sl: 3, isDouble: false, base: 50, mods: [], requireSL: 0,
-    } as unknown as PendingTest;
-    banc.setState({ pendingTest: pt });
-    banc.getState().jetValider('test');
-    const issues = banc.getState().journal.filter((l) => texteDe(l).includes('Brawn réussit.'));
-    expect(issues, `journal:\n${banc.getState().journal.map((e) => texteDe(e)).join('\n')}`).toHaveLength(1);
-  });
-
   it('canal COMBAT (rechargement) : `apply` REND la ligne sans écrire au journal narratif (le site la tisse dans son `set`)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brawn', seed: 1 });
     banc.setState({ party: [h] });

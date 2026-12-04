@@ -5,7 +5,7 @@ import { zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { nouvellesEntrees, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../../src/hote/partie';
+import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../../src/hote/partie';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { SANS_ROSTER } from '../../src/hote/roster';
 import { ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiSauvegarde } from '../../src/hote/sauvegardes';
@@ -27,25 +27,21 @@ const JEU: JeuOuvert & JeuQuiSauvegarde = {
   tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, tientUneReserve: true,
   richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: { 'creation-5e': true } },
 };
-/** La V1 se joue en cadence automatique, sans dés fixés : « pions en automatique. Le combat manuel sera géré plus
- *  tard » (MyEdO/game#5197, point 8). */
-const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
 
 /** La partie au groupe `o` tenue par l'hôte, sans ligne de journal écrite. */
 const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>): PartieDeLHote => ({ partie: o.partie, jetons: o.jetons, lignes: 0, jour: null });
 
-/** Une partie neuve aux dés de la graine `graine`, sous le pilotage du projet. */
-export const ouvrir = (graine: number): PartieDeLHote => tenue(ouvrirAuGroupe(nouvellesEntrees({ graine, regles: JEU.composition.regles, ...PILOTAGE }), JEU, sansPersistance));
+/** Une partie neuve aux dés de la graine `graine`, à la cadence et aux dés fixés des préférences (`entreesDuJeu`). */
+export const ouvrir = (graine: number): PartieDeLHote => tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles), JEU, sansPersistance));
 
 /** La sauvegarde de la partie `o`, datée de `date`. */
 export const sauver = (o: PartieDeLHote, date: string): SaveGame => snapshotSave(o.partie.etat(), date);
 
-/** La partie de la sauvegarde `save`, rouverte aux dés que la sauvegarde a gardés, sous le pilotage du projet. */
-export function recharger(save: SaveGame): PartieDeLHote {
-  return tenue(rouvrirLaSauvegarde(save, JEU, sansPersistance, 0, PILOTAGE));
-}
+/** La partie de la sauvegarde `save`, rouverte aux dés que la sauvegarde a gardés, à la cadence et aux dés fixés des
+ *  préférences. */
+export const recharger = (save: SaveGame): PartieDeLHote => tenue(rouvrirLaSauvegarde(save, JEU, sansPersistance));
 
 /** L'emplacement où la page garde sa partie. */
 const EMPLACEMENT = 1;

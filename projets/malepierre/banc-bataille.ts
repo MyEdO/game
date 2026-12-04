@@ -3,11 +3,14 @@
 // reprises de l'horloge et le plus grand nombre de reprises par `jouer`, sous `PLAFOND_DE_REPRISES`.
 // Usage : npx tsx projets/malepierre/banc-bataille.ts
 import { ok } from 'node:assert/strict';
+import { reglerUnePreference } from '../../src/hote/preferences';
 import { PLAFOND_DE_REPRISES } from '../../src/noyau';
 import { livrerBataille } from './bataille';
 import { leverLaBande, leverLaBandeAdverse, ouvrir } from './partie';
 
 const EFFECTIF = 15;
+
+reglerUnePreference(null, 'combat-cadence', 'auto');
 
 for (const graine of [1, 2, 3]) {
   const o = ouvrir(graine);

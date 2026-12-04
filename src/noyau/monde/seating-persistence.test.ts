@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene, type SceneEntity } from './scene';
+import { catalogueDuBanc } from '../banc.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyMutation, captureMutation } from './sceneInstance';
 import { assignSeat, releaseSeat, type SeatAssignments, type SeatOccupant } from './seating';
 
@@ -72,6 +75,18 @@ describe('SceneMutation — l’assise se persiste en OVERRIDE COMPLET', () => {
  * en bout) dans `sceneInstance.hors-store.test.ts`.
  */
 describe('applyMutation — élagage de l’assise quand le groupe est fourni', () => {
+  it('l’assise au même meuble privé survit à la revisite sous le catalogue qui définit sa place', () => {
+    const cat = catalogueDuBanc();
+    const table = { ...entreeDe('props', TABLE, cat)!, id: 'table-privee-de-la-revisite' };
+    const authored = sceneWithAssignments(AUTHORED_NPC_SEAT);
+    authored.entities = authored.entities.map((e) => e.id === PROP ? { ...e, decor: { id: table.id } } : e);
+    const livre = livreDe(cat);
+    const avecPlace = catalogueDeTest({ ...livre, 'props.json': [table] });
+    const sansPlace = catalogueDeTest({ ...livre, 'props.json': [{ ...table, seatSlots: [] }] });
+    expect(applyMutation(authored, undefined, 0, avecPlace).seatAssignments).toEqual(AUTHORED_NPC_SEAT);
+    expect(applyMutation(authored, undefined, 0, sansPlace).seatAssignments).toEqual({});
+  });
+
   it('la mutation qui RETIRE le meuble emporte la place, dans la même application', () => {
     const authored = sceneWithAssignments(AUTHORED_NPC_SEAT);
     const out = applyMutation(structuredClone(authored), { removedEntityIds: [PROP], flags: {} }, 0);

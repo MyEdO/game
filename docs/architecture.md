@@ -118,7 +118,7 @@ déclare les seules zones du dépôt.
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
-| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat rejoué et son écran, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
+| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat rejoué et son écran, le combat tenu joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
 | `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, les projets web et les maquettes (`godot`) | rien |
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
@@ -630,7 +630,9 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             programmés, numérotés : un jeton ne traverse pas JSON), `geste.ts` (un geste écrit en
                             JSON, son verbe et ses arguments contrôlés, son intention, l'issue de son envoi en
                             catégorie d'erreur ; l'hôte y joint ses pistes de lecture), `projection.ts` (la projection de
-                            l'état en données, chaque liste aux bornes de l'hôte, les cases atteignables),
+                            l'état en données, chaque liste aux bornes de l'hôte, les cases atteignables, et ce qu'un
+                            écran désigne au clic : `champDuClic`, `occupantsEnVue`, `casesDesCiblesDe`,
+                            `clicDuCombattant`),
                             `formes.ts` (la forme JSON d'un paramètre de verbe), `verbes.generated.ts` (les
                             paramètres des verbes, `scripts/gen-verbes.mjs`), `gestes.ts` (`fenetreADessiner` : la
                             fenêtre qui tient la main, chacun de ses verbes en geste prêt à saisir et à rendre),
@@ -655,8 +657,9 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             bibliothèque sous la composition d'un jeu (règles et modifications), le catalogue que
                             l'hôte remet à la partie),
                             `reglages.ts` (les préférences et les règles maison en zones `reglages.*`, chaque entrée
-                            rendue par la forme de son contrôle, et `jouerUnReglage`, le geste qui en règle une et
-                            la persiste), `accueil.ts` (les entrées de l'hôte avant toute partie, zone
+                            rendue par la forme de son contrôle, et `jouerUnReglage`, le geste qui en règle une,
+                            la persiste et rend la reprise de la cadence, que l'hôte remet à son `apresLAppel`),
+                            `accueil.ts` (les entrées de l'hôte avant toute partie, zone
                             `accueil.gestes`), `salon.ts` (`zonesDuSalon` : le salon de la coop en zones `salon.*`,
                             pur de l'état, de l'ouverture que l'hôte tient et du réseau ; les attributions de siège
                             sont les offres du noyau, `siegesOfferts` ; et `lireUnGesteDuSalon`, le geste de salon
@@ -702,9 +705,16 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce, décors ;
                             l'`Habillage` du projet dessine le décor hors des cases et les figurines), `rejeu.ts`
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
-                            de combat ; `ouvrirLeRejeu` : l'écran qui rejoue une `IssueDuCombat`, cartouche, ordre du
+                            de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif ;
+                            `ouvrirLeRejeu` : l'écran qui rejoue une `IssueDuCombat`, cartouche, ordre du
                             round, vitesse, coups, annonces, journal et issue, sur les mots, l'habillage et la suite
-                            que le projet donne, `RejeuDuProjet`), `bande.ts` (`ecranDeLaBande` : la composition d'une
+                            que le projet donne, `RejeuDuProjet`), `combatTenu.ts` (`ouvrirLeCombatTenu` : la
+                            rencontre ouverte jouée à la main au clic, en cadence `manuel` ou `rapide`, ses pas posés
+                            par `poserLePas`, ses cases atteignables et ses combattants désignés portant leur `Jeu`,
+                            la main rendue au projet à sa fin, `CombatTenuDuProjet`), `cadence.ts`
+                            (`dessinerLaCadence`, `brancherLaCadence` : le choix de la cadence de combat, dessiné et
+                            joué par les réglages communs, dans le combat tenu comme sur la page d'un projet hors
+                            combat), `bande.ts` (`ecranDeLaBande` : la composition d'une
                             bande, la bourse et les séquelles de chaque membre, pour les porteurs que le projet lit au
                             noyau), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import, l'union du kit du

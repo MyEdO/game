@@ -23,7 +23,7 @@ import {
 } from '../../../src/noyau';
 import { profilsDuBestiaire } from '../atelier';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
-import { cat, choisir, cocher, ecrite, ficheDuNoyau, gardes, montreLaFiche, page, POS, presser } from './page.testkit';
+import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, montreLaFiche, page, POS, presser } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'apparence désigne une espèce du catalogue ouverte à des carrières, et cette espèce. */
@@ -61,17 +61,16 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'mode', 'carriere');
     choisir(racine, 'espece', especeDuProfil.id);
-    const offertes = [...racine.querySelector<HTMLSelectElement>('[data-a="carriere"]')!.options].map((o) => o.value);
-    expect(offertes).toEqual(careersForSpecies(especeDuProfil, false, cat).map((c) => c.id));
+    expect(new Set(cles(racine, 'carriere'))).toEqual(new Set(careersForSpecies(especeDuProfil, false, cat).map((c) => c.id)));
     choisir(racine, 'carriere', premiere.id);
     choisir(racine, 'niveau', '2');
     presser(racine, 'ajouterCarriere');
-    choisir(racine, 'carriere', suivante.id, 1);
+    choisir(racine, 'carriere', suivante.id, { rang: 1 });
     const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: profilDEspece }, appearance: { species: especeDuProfil.id }, carrieres: { [premiere.id]: 2, [suivante.id]: 1 } };
     montreLaFiche(racine, ent);
     expect(ecrite(racine)).toEqual(ent);
     cocher(racine, 'ignorer', true);
-    expect(racine.querySelector<HTMLSelectElement>('[data-a="carriere"]')!.options.length).toBe(careersForSpecies(especeDuProfil, true, cat).length);
+    expect(cles(racine, 'carriere')).toHaveLength(careersForSpecies(especeDuProfil, true, cat).length);
   });
 
   it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve', () => {
@@ -96,12 +95,10 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     })!;
     const racine = page();
     choisir(racine, 'profil', lanceur.id);
-    const sort = racine.querySelector<HTMLSelectElement>('[data-a="ajouterTenu"][data-sorte="sort"]')!.options[1].value;
-    const mutation = racine.querySelector<HTMLSelectElement>('[data-a="ajouterTenu"][data-sorte="mutation"]')!.options[1].value;
-    const possession = racine.querySelector<HTMLSelectElement>('[data-a="ajouterTenu"][data-sorte="possession"]')!.options[1].value;
-    choisir(racine, 'ajouterTenu', sort, 0);
-    choisir(racine, 'ajouterTenu', mutation, 1);
-    choisir(racine, 'ajouterTenu', possession, 2);
+    const [sort, mutation, possession] = ['sort', 'mutation', 'possession'].map((sorte) => cles(racine, 'ajouterTenu', sorte)[0]);
+    choisir(racine, 'ajouterTenu', sort, { sorte: 'sort' });
+    choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
+    choisir(racine, 'ajouterTenu', possession, { sorte: 'possession' });
     cocher(racine, 'variation', true);
     presser(racine, 'retirer');
     const anonyme: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, creature: { id: lanceur.id }, combat: { spells: [sort], randomChars: true }, mutations: [mutation], inventaire: { [possession]: true } };
