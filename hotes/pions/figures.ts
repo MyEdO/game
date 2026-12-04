@@ -274,8 +274,9 @@ function coiffe(g: Gabarit): string {
   }
 }
 
-/** Où se tient la tête d'un corps. */
-const tete = (g: Gabarit): [number, number] => (g.corps === 'voute' ? [5, -56] : g.corps === 'brute' ? [0, -58] : [0, -62]);
+/** Où se tient la tête d'un corps : l'œil d'une bête, le centre du visage d'un humanoïde. */
+const tete = (g: Gabarit): [number, number] => (g.bete === 'rat' ? [22.6, -14] : g.bete === 'loup' ? [35, -44.4] : g.bete === 'autre' ? [0, -24]
+  : g.corps === 'voute' ? [5, -56] : g.corps === 'brute' ? [0, -58] : [0, -62]);
 
 const JAMBES = 'M-8.4,-36L-9.6,-9V0H-.4L-1.6,-3.4L-.8,-36ZM.8,-36L1.6,-9V0H12L10.6,-3.4L8.4,-36Z';
 const BOTTES = 'M-9.6,-12V0H-.4L-1.6,-3.4L-1.5,-12ZM1.6,-12V0H12L10.6,-3.4L9.5,-12Z';
@@ -442,12 +443,12 @@ function humanoide(g: Gabarit): string {
 
 function bete(g: Gabarit): string {
   const t = g.tenue, sombre = assombrir(g.ombre, 0.8);
-  if (g.bete === 'autre') return p('M0,-42L16,-25L12,-8L0,0L-12,-8L-16,-25Z', g.tenue) + rond(0, -24, 4, g.accent ?? BRONZE, C);
+  if (g.bete === 'autre') return p('M0,-42L16,-25L12,-8L0,0L-12,-8L-16,-25Z', g.tenue) + rond(...tete(g), 4, g.accent ?? BRONZE, C);
   if (g.bete === 'rat') {
     return trait('M-22,-8C-34,-6 -41,-14 -37,-22C-35,-26 -30,-25 -31.6,-21.6', '#b07a6a', 2.2)
       + p('M-24,-6C-27,-17 -17,-25.6 -3,-25.6C8,-25.6 15,-21 19,-17C24,-16 29.6,-13.6 32.6,-10L30,-7.2L24,-6C20,-2 14,0 6,0H-14C-20,0 -23,-2 -24,-6Z', t)
       + trait('M-12,0h7M7,0h8', '#b07a6a', 1.8) + p('M9.6,-21C8.6,-28.6 16.4,-29.6 17.4,-23Z', '#b07a6a') + trait('M-14,-24l2.6,-3.4 2,3 3,-3.6 1.6,3.4', sombre, 1.1)
-      + rond(22.6, -14, 1.5, g.yeux ?? '#ff5a3a', 'stroke="#15100c" stroke-width=".4"') + p('M29,-7.6l.7,3 1.5,-2.8Z', '#efe6c8', 'stroke="#15100c" stroke-width=".4"') + trait('M28,-11l6,-2M28.6,-10l6.4,1', '#15100c', 0.4);
+      + rond(...tete(g), 1.5, g.yeux ?? '#ff5a3a', 'stroke="#15100c" stroke-width=".4"') + p('M29,-7.6l.7,3 1.5,-2.8Z', '#efe6c8', 'stroke="#15100c" stroke-width=".4"') + trait('M28,-11l6,-2M28.6,-10l6.4,1', '#15100c', 0.4);
   }
   return p('M-28,-18C-39,-17 -47,-22 -45,-32C-40,-27 -35,-26 -29,-25Z', t)
     + p('M-20,-17L-17,-8L-18.4,0H-12L-11.4,-8L-9,-16ZM2,-17L3.4,-7L2,0H8.4L8,-8L9,-16Z', sombre)
@@ -455,7 +456,7 @@ function bete(g: Gabarit): string {
     + p('M-27,-19C-30.6,-12 -27.6,-7 -25,-3L-27.4,0H-20L-19.4,-4C-19,-9 -16,-13 -15,-18ZM8,-19L9.8,-7L8.4,0H15.4L15,-7L17,-19Z', t)
     + trait('M-6,-34.4l3,-4 2,3.6 3,-4.6 2,4 3.6,-4.6 1.4,4.8', sombre, 1.3)
     + p('M36.6,-36.2l1.2,2.6 1.2,-2.2 1.4,2.2 .8,-2.4Z', '#efe6c8', 'stroke="#15100c" stroke-width=".3"') + rond(44.4, -40, 1.1, '#15100c')
-    + rond(35, -44.4, 1.4, g.yeux ?? '#ffcf5a', 'stroke="#15100c" stroke-width=".4"');
+    + rond(...tete(g), 1.4, g.yeux ?? '#ffcf5a', 'stroke="#15100c" stroke-width=".4"');
 }
 
 const dessin = (g: Gabarit) => (g.bete ? bete(g) : humanoide(g));
@@ -472,6 +473,14 @@ export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): 
     <ellipse cx="0" cy="0" rx="17.5" ry="7.8" fill="none" stroke="#000" stroke-opacity=".3"/>
     <g class="corps"><g transform="${camp === 'ennemi' ? 'scale(-1,1) ' : ''}scale(${g.taille})">${dessin(g)}</g></g>
   </svg>`;
+}
+
+/** La tête de la figurine de `apparence` dans le repère de son pied, tournée vers la droite (héros) ou la gauche, à
+ *  l'échelle de sa figure (`figurine`). */
+export function teteDeLaFigurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): [number, number] {
+  const g = gabaritDe(apparence);
+  const [hx, hy] = tete(g);
+  return [(camp === 'ennemi' ? -hx : hx) * g.taille, hy * g.taille];
 }
 
 const HAUTES: ReadonlySet<Gabarit['coiffe']> = new Set(['pointu', 'capotain', 'crete', 'beret', 'cornes', 'casque-a-cornes', 'feutre', 'tiare', 'ramure', 'tete-de-loup', 'bonnet']);

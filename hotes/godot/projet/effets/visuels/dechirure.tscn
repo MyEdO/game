@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_lumineuse.tres" id="1_lum"]
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="2_mat"]
+
+[sub_resource type="Gradient" id="Gradient_dechi1"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_dechi2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.15, 0), 0.0, 0.0, 0, 0, Vector2(0.68, 0), 0.0, 0.0, 0, 0, Vector2(0.72, 1), 0.0, 0.0, 0, 0, Vector2(0.9, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Gradient" id="Gradient_dechi3"]
+colors = PackedColorArray(0.06, 0, 0.03, 1, 0.06, 0, 0.03, 1)
+
+[sub_resource type="Curve" id="Curve_dechi4"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.12, 0), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(0.85, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Gradient" id="Gradient_dechi5"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_dechi6"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.12, 0), 0.0, 0.0, 0, 0, Vector2(0.22, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(0.85, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Gradient" id="Gradient_dechi7"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_dechi8"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 0), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Animation" id="Animation_dechi9"]
+length = 1.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Fente:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gouffre:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Bord:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Arcs:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Eclair:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.15, 0.3, 0.4, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [6.0, 1.0, 4.0, 2.0, 4.0, 0.0]
+}
+tracks/5/type = "method"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath(".")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(1.1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_dechi10"]
+_data = {
+&"eclat": SubResource("Animation_dechi9")
+}
+
+[node name="dechirure" type="Node3D" unique_id=671009983]
+
+[node name="Fente" type="CPUParticles3D" parent="." unique_id=618641660]
+cast_shadow = 0
+amount = 34
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 4
+emission_points = PackedVector3Array(0, -1, 0.4, 0.0083, -0.9182, 0.4, 0.0174, -0.8364, 0.4, 0.0255, -0.7545, 0.4, 0.0313, -0.6727, 0.4, 0.0348, -0.5909, 0.4, 0.0377, -0.5091, 0.4, 0.0421, -0.4273, 0.4, 0.0498, -0.3455, 0.4, 0.0604, -0.2636, 0.4, 0.0714, -0.1818, 0.4, 0.0795, -0.1, 0.4, 0.0823, -0.0182, 0.4, 0.0796, 0.0636, 0.4, 0.0739, 0.1455, 0.4, 0.069, 0.2273, 0.4, 0.0681, 0.3091, 0.4, 0.072, 0.3909, 0.4, 0.0789, 0.4727, 0.4, 0.085, 0.5545, 0.4, 0.0867, 0.6364, 0.4, 0.0824, 0.7182, 0.4, 0.0731, 0.8, 0.4, 0.0621, 0.8818, 0.4, 0.0527, 0.9636, 0.4, 0.047, 1.0455, 0.4, 0.0445, 1.1273, 0.4, 0.043, 1.2091, 0.4, 0.0401, 1.2909, 0.4, 0.0341, 1.3727, 0.4, 0.0255, 1.4545, 0.4, 0.016, 1.5364, 0.4, 0.0073, 1.6182, 0.4, 0, 1.7, 0.4)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.09
+scale_amount_max = 0.11
+scale_amount_curve = SubResource("Curve_dechi2")
+color_ramp = SubResource("Gradient_dechi1")
+
+[node name="Gouffre" type="CPUParticles3D" parent="." unique_id=1251155094]
+cast_shadow = 0
+amount = 68
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("2_mat")
+emission_shape = 4
+emission_points = PackedVector3Array(0, -1, 0.38, 0, -1, 0.38, 0.0203, -0.9182, 0.38, -0.0203, -0.9182, 0.38, 0.0424, -0.8364, 0.38, -0.0424, -0.8364, 0.38, 0.0621, -0.7545, 0.38, -0.0621, -0.7545, 0.38, 0.0762, -0.6727, 0.38, -0.0762, -0.6727, 0.38, 0.0848, -0.5909, 0.38, -0.0848, -0.5909, 0.38, 0.0918, -0.5091, 0.38, -0.0918, -0.5091, 0.38, 0.1027, -0.4273, 0.38, -0.1027, -0.4273, 0.38, 0.1214, -0.3455, 0.38, -0.1214, -0.3455, 0.38, 0.1471, -0.2636, 0.38, -0.1471, -0.2636, 0.38, 0.1739, -0.1818, 0.38, -0.1739, -0.1818, 0.38, 0.1938, -0.1, 0.38, -0.1938, -0.1, 0.38, 0.2006, -0.0182, 0.38, -0.2006, -0.0182, 0.38, 0.1941, 0.0636, 0.38, -0.1941, 0.0636, 0.38, 0.1802, 0.1455, 0.38, -0.1802, 0.1455, 0.38, 0.1682, 0.2273, 0.38, -0.1682, 0.2273, 0.38, 0.1659, 0.3091, 0.38, -0.1659, 0.3091, 0.38, 0.1756, 0.3909, 0.38, -0.1756, 0.3909, 0.38, 0.1924, 0.4727, 0.38, -0.1924, 0.4727, 0.38, 0.2073, 0.5545, 0.38, -0.2073, 0.5545, 0.38, 0.2114, 0.6364, 0.38, -0.2114, 0.6364, 0.38, 0.2007, 0.7182, 0.38, -0.2007, 0.7182, 0.38, 0.1781, 0.8, 0.38, -0.1781, 0.8, 0.38, 0.1513, 0.8818, 0.38, -0.1513, 0.8818, 0.38, 0.1285, 0.9636, 0.38, -0.1285, 0.9636, 0.38, 0.1146, 1.0455, 0.38, -0.1146, 1.0455, 0.38, 0.1085, 1.1273, 0.38, -0.1085, 1.1273, 0.38, 0.1049, 1.2091, 0.38, -0.1049, 1.2091, 0.38, 0.0976, 1.2909, 0.38, -0.0976, 1.2909, 0.38, 0.0831, 1.3727, 0.38, -0.0831, 1.3727, 0.38, 0.0622, 1.4545, 0.38, -0.0622, 1.4545, 0.38, 0.039, 1.5364, 0.38, -0.039, 1.5364, 0.38, 0.0177, 1.6182, 0.38, -0.0177, 1.6182, 0.38, 0, 1.7, 0.38, 0, 1.7, 0.38)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.36
+scale_amount_max = 0.42
+scale_amount_curve = SubResource("Curve_dechi4")
+color_ramp = SubResource("Gradient_dechi3")
+
+[node name="Bord" type="CPUParticles3D" parent="." unique_id=341006328 groups=["teinte"]]
+cast_shadow = 0
+amount = 68
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 4
+emission_points = PackedVector3Array(0, -1, 0.4, 0, -1, 0.4, 0.0677, -0.9182, 0.4, -0.061, -0.9182, 0.4, 0.1412, -0.8364, 0.4, -0.1271, -0.8364, 0.4, 0.207, -0.7545, 0.4, -0.1863, -0.7545, 0.4, 0.2541, -0.6727, 0.4, -0.2287, -0.6727, 0.4, 0.2828, -0.5909, 0.4, -0.2545, -0.5909, 0.4, 0.306, -0.5091, 0.4, -0.2754, -0.5091, 0.4, 0.3424, -0.4273, 0.4, -0.3081, -0.4273, 0.4, 0.4048, -0.3455, 0.4, -0.3643, -0.3455, 0.4, 0.4905, -0.2636, 0.4, -0.4414, -0.2636, 0.4, 0.5798, -0.1818, 0.4, -0.5218, -0.1818, 0.4, 0.6459, -0.1, 0.4, -0.5813, -0.1, 0.4, 0.6687, -0.0182, 0.4, -0.6018, -0.0182, 0.4, 0.6471, 0.0636, 0.4, -0.5824, 0.0636, 0.4, 0.6007, 0.1455, 0.4, -0.5407, 0.1455, 0.4, 0.5607, 0.2273, 0.4, -0.5046, 0.2273, 0.4, 0.5531, 0.3091, 0.4, -0.4978, 0.3091, 0.4, 0.5852, 0.3909, 0.4, -0.5267, 0.3909, 0.4, 0.6414, 0.4727, 0.4, -0.5772, 0.4727, 0.4, 0.691, 0.5545, 0.4, -0.6219, 0.5545, 0.4, 0.7046, 0.6364, 0.4, -0.6341, 0.6364, 0.4, 0.6691, 0.7182, 0.4, -0.6022, 0.7182, 0.4, 0.5938, 0.8, 0.4, -0.5344, 0.8, 0.4, 0.5043, 0.8818, 0.4, -0.4539, 0.8818, 0.4, 0.4285, 0.9636, 0.4, -0.3856, 0.9636, 0.4, 0.382, 1.0455, 0.4, -0.3438, 1.0455, 0.4, 0.3617, 1.1273, 0.4, -0.3255, 1.1273, 0.4, 0.3498, 1.2091, 0.4, -0.3148, 1.2091, 0.4, 0.3254, 1.2909, 0.4, -0.2929, 1.2909, 0.4, 0.277, 1.3727, 0.4, -0.2493, 1.3727, 0.4, 0.2074, 1.4545, 0.4, -0.1866, 1.4545, 0.4, 0.1299, 1.5364, 0.4, -0.117, 1.5364, 0.4, 0.0589, 1.6182, 0.4, -0.053, 1.6182, 0.4, 0, 1.7, 0.4, 0, 1.7, 0.4)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 0.26
+scale_amount_max = 0.3
+scale_amount_curve = SubResource("Curve_dechi6")
+color_ramp = SubResource("Gradient_dechi5")
+
+[node name="Arcs" type="CPUParticles3D" parent="." unique_id=580410389 groups=["teinte"]]
+cast_shadow = 0
+amount = 20
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.5
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 4
+emission_points = PackedVector3Array(0, -1, 0.4, 0, -1, 0.4, 0.0677, -0.9182, 0.4, -0.061, -0.9182, 0.4, 0.1412, -0.8364, 0.4, -0.1271, -0.8364, 0.4, 0.207, -0.7545, 0.4, -0.1863, -0.7545, 0.4, 0.2541, -0.6727, 0.4, -0.2287, -0.6727, 0.4, 0.2828, -0.5909, 0.4, -0.2545, -0.5909, 0.4, 0.306, -0.5091, 0.4, -0.2754, -0.5091, 0.4, 0.3424, -0.4273, 0.4, -0.3081, -0.4273, 0.4, 0.4048, -0.3455, 0.4, -0.3643, -0.3455, 0.4, 0.4905, -0.2636, 0.4, -0.4414, -0.2636, 0.4, 0.5798, -0.1818, 0.4, -0.5218, -0.1818, 0.4, 0.6459, -0.1, 0.4, -0.5813, -0.1, 0.4, 0.6687, -0.0182, 0.4, -0.6018, -0.0182, 0.4, 0.6471, 0.0636, 0.4, -0.5824, 0.0636, 0.4, 0.6007, 0.1455, 0.4, -0.5407, 0.1455, 0.4, 0.5607, 0.2273, 0.4, -0.5046, 0.2273, 0.4, 0.5531, 0.3091, 0.4, -0.4978, 0.3091, 0.4, 0.5852, 0.3909, 0.4, -0.5267, 0.3909, 0.4, 0.6414, 0.4727, 0.4, -0.5772, 0.4727, 0.4, 0.691, 0.5545, 0.4, -0.6219, 0.5545, 0.4, 0.7046, 0.6364, 0.4, -0.6341, 0.6364, 0.4, 0.6691, 0.7182, 0.4, -0.6022, 0.7182, 0.4, 0.5938, 0.8, 0.4, -0.5344, 0.8, 0.4, 0.5043, 0.8818, 0.4, -0.4539, 0.8818, 0.4, 0.4285, 0.9636, 0.4, -0.3856, 0.9636, 0.4, 0.382, 1.0455, 0.4, -0.3438, 1.0455, 0.4, 0.3617, 1.1273, 0.4, -0.3255, 1.1273, 0.4, 0.3498, 1.2091, 0.4, -0.3148, 1.2091, 0.4, 0.3254, 1.2909, 0.4, -0.2929, 1.2909, 0.4, 0.277, 1.3727, 0.4, -0.2493, 1.3727, 0.4, 0.2074, 1.4545, 0.4, -0.1866, 1.4545, 0.4, 0.1299, 1.5364, 0.4, -0.117, 1.5364, 0.4, 0.0589, 1.6182, 0.4, -0.053, 1.6182, 0.4, 0, 1.7, 0.4, 0, 1.7, 0.4)
+direction = Vector3(1, 0, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.5
+damping_min = 4.0
+damping_max = 6.0
+scale_amount_min = 0.05
+scale_amount_max = 0.09
+scale_amount_curve = SubResource("Curve_dechi8")
+color_ramp = SubResource("Gradient_dechi7")
+
+[node name="Eclair" type="OmniLight3D" parent="." unique_id=503171955 groups=["teinte"]]
+light_energy = 4.0
+omni_range = 5.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1744943561]
+libraries/ = SubResource("AnimationLibrary_dechi10")
+autoplay = &"eclat"

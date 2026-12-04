@@ -738,7 +738,10 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `data-primitive` : `kit.ts` (matières, pictogramme, cadre et ruban, plaque, action de coin, rond et ses
                             gestes, médaillon, jauge, portrait, onglets et signets, case d'objet, carton, aperçu et bulle),
                             `textes.ts`, `listes.ts`, `marques.ts`, `figures.ts` (cartouche, rang, carte de choix,
-                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue, et la place de chaque part) ; leur pictogramme est le
+                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue, et la place de chaque
+                            part) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
+                            `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
+                            de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; leur pictogramme est le
                             dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que le projet passe, leur
                             buste celui que le projet rend, ou l'un de `bustes.ts` (`BUSTES`, ceux de la planche et
                             des maquettes). `survols.ts` (la bulle, l'aperçu et le glossaire au

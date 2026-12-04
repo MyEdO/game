@@ -86,7 +86,10 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
       qualities: [], availability: 'commune', price: PRIX, rendu: { id: 'belier' }, source: SOURCE,
     },
   ],
-  'etats.json': [{ id: 'en-flammes', type: 'etats', label: nomDeLaMarque, marqueCouleur: couleurDeLaMarque, marqueVisuel: 'feu', source: SOURCE }],
+  'etats.json': [
+    { id: 'en-flammes', type: 'etats', label: nomDeLaMarque, marqueCouleur: couleurDeLaMarque, marqueVisuel: 'feu', source: SOURCE },
+    { id: 'sonne', type: 'etats', label: 'Sonné', marqueCouleur: '#e0d060', marqueVisuel: 'etoiles', source: SOURCE },
+  ],
   'ambiance.json': {
     id: 'ambiance',
     type: 'ambiance',
@@ -188,7 +191,10 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
     expect(v.zonesQuiDurent.map((z) => z.id)).toEqual(['arme-blanche', 'canon', 'belier', 'sort-de-feu', 'sort-arcane', 'priere', 'hurlement', 'souffle-de-feu', 'souffle-de-froid']);
     expect(v.zonesQuiDurent.every((z) => z.zone.visuel !== null && z.zone.cases.some((c) => c.x === v.distanceM / v.metresParCase && c.y === 0))).toBe(true);
     expect(v.zonesQuiDurent.find((z) => z.id === 'sort-de-feu')!.zone).toMatchObject({ visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
-    expect(v.marques.map((m) => [m.id, m.marque.texte])).toEqual([['en-flammes', 'Braises']]);
+    expect(v.marques.map((m) => [m.id, m.marque.texte, m.marque.famille, m.marque.visuel])).toEqual([
+      ['en-flammes', 'Braises', 'flammes', 'feu'],
+      ['sonne', 'Sonné', 'marques', 'etoiles'],
+    ]);
   });
 
   it('chaque météo du catalogue, dans son ordre, à son libellé, tombe et se pose sur la bande de l’auteur à la cible (#4081)', () => {

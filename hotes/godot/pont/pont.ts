@@ -121,7 +121,6 @@ import {
   type MusiqueDeLaPartie,
   zonesQuiDurentEnVue,
   type ZoneQuiDure,
-  marquesDesEtats,
   type MarqueDEtat,
   type MeteoDuRegard,
   type MorceauDuMonde,
@@ -158,6 +157,7 @@ import {
   casesAtteignables,
   casesDesCiblesDe,
   champDuClic,
+  marquesEnVue,
   occupantsEnVue,
   PROJECTION_SANS_BORNE,
   projeter,
@@ -562,7 +562,7 @@ export interface VueDuPont {
    */
   zonesQuiDurent: ZoneQuiDure[];
   /**
-   * par id d'un combattant dessiné, les marques de ses États (`marquesDesEtats`, `src/noyau/marquesDesEtats.ts`),
+   * par id d'un combattant dessiné, les marques de ses États (`marquesEnVue`, `src/hote/projection.ts`),
    * dans leur ordre : le texte, la teinte, le visuel et le son en boucle de chacune (#3834).
    */
   marques: Record<string, MarqueDEtat[]>;
@@ -1138,7 +1138,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       lumiere: etat.scene ? lumiereDeLaScene({ ...etat, scene: etat.scene }, regard, etat.catalogue) : null,
       musique: musiqueDeLaPartie(etat),
       zonesQuiDurent: zonesQuiDurentEnVue(etat),
-      marques: Object.fromEntries((combat?.voisins.liste ?? projection.exploration?.heros ?? []).map((c) => [c.id, marquesDesEtats(c.etats, etat.catalogue)])),
+      marques: marquesEnVue(combat?.voisins.liste ?? projection.exploration?.heros ?? [], etat.catalogue),
       champ: champDuClic(etat, projection),
       occupants: occupantsEnVue(etat, projection),
       casesDesCibles: casesDesCiblesDe(etat, combat),

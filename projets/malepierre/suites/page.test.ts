@@ -10,6 +10,7 @@ import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { garder, leverLaBande, ouvrir, reprendre } from '../partie';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
+import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -82,6 +83,7 @@ function stockageDUneBande(graine: number, membres: number, avant: (o: PartieDeL
 }
 
 describe('la page du projet malepierre jouée au clic (#5205)', () => {
+  poserLEcranDeJsdom();
   sousLaCadence('auto');
 
   it('la bande se crée par la création générique, chef puis membres à gages liés à lui ; un membre ouvre sa fiche', () => {

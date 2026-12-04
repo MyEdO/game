@@ -9,11 +9,12 @@ export const file = 'lightTones.json';
 export const famille = 'entite';
 
 /** Ce qu'une source de lumière montre à son foyer (#3783), que l'hôte sait dessiner. */
-export const visuelDeLumiereSchema = enumNomme({
+export const VISUELS_DE_LUMIERE = {
   feu: 'Feu et fumée',
   flammeche: 'Flammèche',
   lueur: 'Lueur',
-});
+} as const;
+export const visuelDeLumiereSchema = enumNomme(VISUELS_DE_LUMIERE);
 export type VisuelDeLumiere = z.infer<typeof visuelDeLumiereSchema>;
 
 const doc = document(
