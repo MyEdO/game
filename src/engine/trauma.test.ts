@@ -18,10 +18,14 @@ import { effectiveMovement } from './encumbrance';
 import { defenseValue } from './combat';
 import type { Combatant, ItemInstance, Trauma, HitLocation } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /** Trauma de déchirure/fracture posé à `location` (raccourci data-driven : id de fiche → instance). */
 function tk(kind: 'dechirure' | 'fracture', severity: 'mineur' | 'majeur', location: HitLocation, opts?: { be?: number; d10?: number }): SequelleNeuve {
-  return traumaById(dechirureFractureFicheId(kind, severity, location), opts, location);
+  return traumaById(dechirureFractureFicheId(kind, severity, location), opts, location, cat);
 }
 
 function c(traumas: SequelleNeuve[] | undefined): Combatant {
@@ -82,42 +86,42 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
 
   it('sans prothèse : Mouvement ÷2 et −20 Esquive s’appliquent', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [] });
-    expect(traumaMovementHalved(c)).toBe(true);
-    expect(traumaDodgePenalty(c)).toBe(-20);
+    expect(traumaMovementHalved(c, cat)).toBe(true);
+    expect(traumaDodgePenalty(c, cat)).toBe(-20);
   });
   it('jambe amputée + Cécité : les pénalités d’Esquive se SOMMENT (LDB 14 l.95, #1827)', () => {
-    const c = fullCombatant({ traumas: avecSequelles([], [legSequela, traumaById('cecite', undefined, 'tete')]), items: [] });
-    expect(traumaDodgePenalty(c)).toBe(-50);
+    const c = fullCombatant({ traumas: avecSequelles([], [legSequela, traumaById('cecite', undefined, 'tete', cat)]), items: [] });
+    expect(traumaDodgePenalty(c, cat)).toBe(-50);
   });
   it('Fausse jambe portée (non entraînée) : le ÷2 SURVIT — le port de base ignore seulement 1 PM (l.23), pas tout le ÷2 ; l’Esquive reste pénalisée (LDB 73)', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('fausse-jambe')] });
-    expect(traumaMovementHalved(c)).toBe(true);
-    expect(traumaDodgePenalty(c)).toBe(-20);
+    expect(traumaMovementHalved(c, cat)).toBe(true);
+    expect(traumaDodgePenalty(c, cat)).toBe(-20);
   });
   it('Fausse jambe entraînée au Mouvement (100 PX, LDB 73) : lève le ÷2 ; l’Esquive reste pénalisée tant que les 200 PX ne sont pas dépensés', () => {
     const moveTrained: ItemInstance = { ...item('fausse-jambe'), prosthesisMoveTrained: true };
     const c = fullCombatant({ traumas: [legSequela], items: [moveTrained] });
-    expect(traumaMovementHalved(c)).toBe(false);
-    expect(traumaDodgePenalty(c)).toBe(-20);
+    expect(traumaMovementHalved(c, cat)).toBe(false);
+    expect(traumaDodgePenalty(c, cat)).toBe(-20);
   });
   it('Merveille d’ingénierie portée : annule TOUT (déplacement + Esquive)', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('merveille-d-ingenierie')] });
-    expect(traumaMovementHalved(c)).toBe(false);
-    expect(traumaDodgePenalty(c)).toBe(0);
+    expect(traumaMovementHalved(c, cat)).toBe(false);
+    expect(traumaDodgePenalty(c, cat)).toBe(0);
   });
   it('Fausse jambe ENTRAÎNÉE (200 PX, LDB 73) rétablit AUSSI l’Esquive', () => {
     const trained: ItemInstance = { ...item('fausse-jambe'), prosthesisTrained: true };
     const c = fullCombatant({ traumas: [legSequela], items: [trained] });
-    expect(traumaMovementHalved(c)).toBe(false);
-    expect(traumaDodgePenalty(c)).toBe(0); // entraînée → −20 Esquive levé
+    expect(traumaMovementHalved(c, cat)).toBe(false);
+    expect(traumaDodgePenalty(c, cat)).toBe(0); // entraînée → −20 Esquive levé
   });
   it('prothèse perdue (retirée des items) : la pénalité revient', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('couverture')] });
-    expect(traumaMovementHalved(c)).toBe(true);
+    expect(traumaMovementHalved(c, cat)).toBe(true);
   });
   it('prothèse POSSÉDÉE mais non portée (au sac) : le malus reste — il faut l’ÉQUIPER (LDB 73)', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('fausse-jambe', false)] }); // equipped:false
-    expect(traumaMovementHalved(c)).toBe(true);
+    expect(traumaMovementHalved(c, cat)).toBe(true);
   });
 
   describe('effectiveMovement — les 4 paliers de la fausse jambe (LDB 73 l.23, M=4)', () => {
@@ -135,14 +139,14 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
       const trained: ItemInstance = { ...item('fausse-jambe'), prosthesisTrained: true };
       const c = fullCombatant({ traumas: [legSequela], items: [trained] });
       expect(effectiveMovement(c)).toBe(4);
-      expect(traumaDodgePenalty(c)).toBe(0);
+      expect(traumaDodgePenalty(c, cat)).toBe(0);
     });
   });
 
   it('Nez doré annule le −20 Sociabilité de l’amputation du nez (charPenalty, LDB 73)', () => {
     const nez: Trauma = { uid: 't1', label: 'Nez amputé', traumaId: 'nez-ampute', location: 'tete', ops: [{ op: 'charMod', characteristic: 'sociabilite', mod: -20 }], prosthesis: [{ id: 'nez-dore', cancels: 'all' }] };
-    expect(traumaCharPenalties(fullCombatant({ traumas: [nez], items: [] }), 'sociabilite')).toEqual([-20]);
-    expect(traumaCharPenalties(fullCombatant({ traumas: [nez], items: [item('nez-dore')] }), 'sociabilite')).toEqual([]);
+    expect(traumaCharPenalties(fullCombatant({ traumas: [nez], items: [] }), 'sociabilite', cat)).toEqual([-20]);
+    expect(traumaCharPenalties(fullCombatant({ traumas: [nez], items: [item('nez-dore')] }), 'sociabilite', cat)).toEqual([]);
   });
 });
 
@@ -152,7 +156,7 @@ describe('consolidateAmputations — cumul doigts (l.251) & dents (l.247) ; pén
 
   it('cas réel : 1 doigt (main droite) + 3 dents → doigt count 1 SANS charMod (−5 = weapon-context) ; −1 Soc dents', () => {
     const c = fullCombatant({ traumas: [finger('brasD', 1), teeth(3)] });
-    consolidateAmputations(c);
+    consolidateAmputations(c, cat);
     const f = (c.traumas ?? []).find((t) => t.traumaId === 'doigt-ampute')!;
     expect(f.count).toBe(1);
     expect(f.ops?.some((o) => o.op === 'charMod')).toBeFalsy(); // pénalité −5/doigt portée par amputationCombatPenalty
@@ -163,7 +167,7 @@ describe('consolidateAmputations — cumul doigts (l.251) & dents (l.247) ; pén
 
   it('deux pertes de doigts (même main) fusionnent en count 2, SANS charMod', () => {
     const c = fullCombatant({ traumas: [finger('brasD', 1), finger('brasD', 1)] });
-    consolidateAmputations(c);
+    consolidateAmputations(c, cat);
     const fingers = (c.traumas ?? []).filter((t) => t.traumaId === 'doigt-ampute');
     expect(fingers).toHaveLength(1); // fusionné en un seul
     expect(fingers[0].count).toBe(2);
@@ -172,7 +176,7 @@ describe('consolidateAmputations — cumul doigts (l.251) & dents (l.247) ; pén
 
   it('4 doigts perdus → règle de la main tranchée (maxWeaponHands, SANS charMod : −20 = weapon-context)', () => {
     const c = fullCombatant({ traumas: [finger('brasD', 3), finger('brasD', 1)] });
-    consolidateAmputations(c);
+    consolidateAmputations(c, cat);
     expect((c.traumas ?? []).some((t) => t.traumaId === 'doigt-ampute')).toBe(false); // plus de « doigts »
     const hand = (c.traumas ?? []).find((t) => t.traumaId === 'main-bras-ampute')!;
     expect(hand.ops?.some((o) => o.op === 'maxWeaponHands')).toBe(true);
@@ -181,25 +185,25 @@ describe('consolidateAmputations — cumul doigts (l.251) & dents (l.247) ; pén
 
   it('idempotent : reconsolider ne change rien', () => {
     const c = fullCombatant({ traumas: [teeth(5)] });
-    consolidateAmputations(c);
+    consolidateAmputations(c, cat);
     const before = JSON.stringify(c.traumas);
-    consolidateAmputations(c);
+    consolidateAmputations(c, cat);
     expect(JSON.stringify(c.traumas)).toBe(before);
   });
 });
 
 describe('consolidateAmputations — escalade `ajoute` des organes pairés (LDB 18 l.273/277)', () => {
-  const eye = (): SequelleNeuve => traumaById('oeil-perdu', undefined, 'tete');
-  const ear = (): SequelleNeuve => traumaById('oreille-perdue', undefined, 'tete');
+  const eye = (): SequelleNeuve => traumaById('oeil-perdu', undefined, 'tete', cat);
+  const ear = (): SequelleNeuve => traumaById('oreille-perdue', undefined, 'tete', cat);
   it('un seul œil : pas de cécité, mais −5 Soc par orbite vide (l.273)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [eye()]) });
-    expect(consolidateAmputations(c)).toHaveLength(0);
+    expect(consolidateAmputations(c, cat)).toHaveLength(0);
     expect((c.traumas ?? []).some((t) => t.traumaId === 'cecite')).toBe(false);
     expect((c.traumas ?? []).find((t) => t.traumaId === 'oeil-perdu')!.ops).toContainEqual({ op: 'testMod', amount: -5, characteristic: 'sociabilite' });
   });
   it('deux yeux : Cécité EN PLUS de la séquelle comptée (−10 Soc pour 2 orbites) ; idempotent', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [eye(), eye()]) });
-    consolidateAmputations(c);
+    consolidateAmputations(c, cat);
     const cec = (c.traumas ?? []).find((t) => t.traumaId === 'cecite')!;
     expect(cec.ops).toContainEqual({ op: 'skillMod', skill: { id: 'esquive' }, mod: -30 });
     expect(cec.ops).toContainEqual({ op: 'testMod', amount: -30, characteristic: 'capacite-de-combat' });
@@ -207,30 +211,30 @@ describe('consolidateAmputations — escalade `ajoute` des organes pairés (LDB 
     const yeux = (c.traumas ?? []).find((t) => t.traumaId === 'oeil-perdu')!;
     expect(yeux.count).toBe(2);
     expect(yeux.ops).toContainEqual({ op: 'testMod', amount: -10, characteristic: 'sociabilite' });
-    expect(consolidateAmputations(c)).toHaveLength(0); // pas de doublon
+    expect(consolidateAmputations(c, cat)).toHaveLength(0); // pas de doublon
     expect((c.traumas ?? []).filter((t) => t.traumaId === 'cecite')).toHaveLength(1);
   });
   it('deux oreilles : Surdité (−20 Perception, restreint aux Tests basés sur l’ouïe)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [ear(), ear()]) });
-    consolidateAmputations(c);
+    consolidateAmputations(c, cat);
     expect((c.traumas ?? []).find((t) => t.traumaId === 'surdite')!.ops).toContainEqual({ op: 'skillMod', skill: { id: 'perception' }, mod: -20, sense: 'ouie' });
   });
 });
 
 describe('traumaMovementHalved', () => {
   it('vrai si un trauma réduit le Mouvement', () => {
-    expect(traumaMovementHalved(c([tk('fracture', 'mineur', 'jambeG')]))).toBe(true);
-    expect(traumaMovementHalved(c([tk('fracture', 'mineur', 'brasD')]))).toBe(false);
-    expect(traumaMovementHalved(c(undefined))).toBe(false);
+    expect(traumaMovementHalved(c([tk('fracture', 'mineur', 'jambeG')]), cat)).toBe(true);
+    expect(traumaMovementHalved(c([tk('fracture', 'mineur', 'brasD')]), cat)).toBe(false);
+    expect(traumaMovementHalved(c(undefined), cat)).toBe(false);
   });
 });
 
 describe('traumas — câblage moteur', () => {
   it('Fracture Torse réduit Force et Agilité de 30 (effectiveChar)', () => {
     const cc = fullCombatant({ traumas: avecSequelles([], [tk('fracture', 'mineur', 'corps')]) });
-    expect(effectiveChar(cc, 'force')).toBe(10);  // 40 − 30
-    expect(effectiveChar(cc, 'agilite')).toBe(10);
-    expect(effectiveChar(cc, 'capacite-de-combat')).toBe(40); // non touché
+    expect(effectiveChar(cc, 'force', cat)).toBe(10);  // 40 − 30
+    expect(effectiveChar(cc, 'agilite', cat)).toBe(10);
+    expect(effectiveChar(cc, 'capacite-de-combat', cat)).toBe(40); // non touché
   });
   it('Trauma de jambe réduit le Mouvement effectif de moitié', () => {
     const cc = fullCombatant({ traumas: avecSequelles([], [tk('fracture', 'mineur', 'jambeG')]) });
@@ -253,33 +257,33 @@ describe('traumas — câblage moteur', () => {
 });
 
 describe('traumaSkillPenalty — Surdité restreinte aux Tests auditifs (LDB 18 : "Tests de Perception basés sur l’ouïe")', () => {
-  const deaf = (): Combatant => fullCombatant({ traumas: avecSequelles([], [traumaById('surdite', undefined, 'tete')]) });
+  const deaf = (): Combatant => fullCombatant({ traumas: avecSequelles([], [traumaById('surdite', undefined, 'tete', cat)]) });
 
   it('sens du Test INCONNU (aucun appelant ne le précise encore) : la pénalité s’applique par défaut', () => {
-    expect(traumaSkillPenalty(deaf(), 'perception')).toBe(-20);
+    expect(traumaSkillPenalty(deaf(), 'perception', undefined, cat)).toBe(-20);
   });
   it('Test de Perception basé sur l’OUÏE : pénalisé', () => {
-    expect(traumaSkillPenalty(deaf(), 'perception', 'ouie')).toBe(-20);
+    expect(traumaSkillPenalty(deaf(), 'perception', 'ouie', cat)).toBe(-20);
   });
   it('Test de Perception basé sur la VUE : exempté — le RAW ne vise QUE les Tests basés sur l’ouïe', () => {
-    expect(traumaSkillPenalty(deaf(), 'perception', 'vue')).toBe(0);
+    expect(traumaSkillPenalty(deaf(), 'perception', 'vue', cat)).toBe(0);
   });
   it('Cécité : −30 aux Tests d’Arme, d’Esquive, de Chevaucher et de Perception par la vue, sans toucher la Caractéristique (LDB 18 l.273)', () => {
-    const c = fullCombatant({ traumas: avecSequelles([], [traumaById('cecite', undefined, 'tete')]) });
-    expect(traumaCharPenalties(c, 'capacite-de-combat')).toEqual([]);
-    expect(passiveTestMod(c, 'capacite-de-combat')).toBe(-30);
-    expect(passiveTestMod(c, 'capacite-de-tir')).toBe(-30);
-    expect(traumaDodgePenalty(c)).toBe(-30);
-    expect(traumaSkillPenalty(c, 'chevaucher')).toBe(-30);
-    expect(traumaSkillPenalty(c, 'perception', 'vue')).toBe(-30);
-    expect(traumaSkillPenalty(c, 'perception', 'ouie')).toBe(0);
+    const c = fullCombatant({ traumas: avecSequelles([], [traumaById('cecite', undefined, 'tete', cat)]) });
+    expect(traumaCharPenalties(c, 'capacite-de-combat', cat)).toEqual([]);
+    expect(passiveTestMod(c, 'capacite-de-combat', cat)).toBe(-30);
+    expect(passiveTestMod(c, 'capacite-de-tir', cat)).toBe(-30);
+    expect(traumaDodgePenalty(c, cat)).toBe(-30);
+    expect(traumaSkillPenalty(c, 'chevaucher', undefined, cat)).toBe(-30);
+    expect(traumaSkillPenalty(c, 'perception', 'vue', cat)).toBe(-30);
+    expect(traumaSkillPenalty(c, 'perception', 'ouie', cat)).toBe(0);
   });
 });
 
 it.each([[7, true], [8, false]] as const)('une fracture de %i jours peut encore être réduite : %s (LDB 18 l.204)', (ecoules, ouverte) => {
   const fracture = { ...tk('fracture', 'mineur', 'jambeD'), recoveryTotal: 35, recoveryDays: 35 - ecoules };
   const patient = c([fracture]);
-  treatTrauma(patient, 0);
+  treatTrauma(patient, 0, undefined, cat);
   expect(patient.traumas![0].fractureSet ?? false).toBe(ouverte);
 });
 
@@ -289,7 +293,7 @@ describe('treatTrauma — rôle d’INFORMATION de la Guérison sur la déchirur
   }
   it('ne raccourcit PAS la convalescence (aucune accélération), mais diagnostique le délai restant', () => {
     const cc = fullCombatant({ traumas: avecSequelles([], [tornMajor(40)]) });
-    const log = treatTrauma(cc, 3, true);
+    const log = treatTrauma(cc, 3, true, cat);
     const t = cc.traumas![0];
     expect(t.recoveryDays).toBe(40); // inchangé : la Guérison n'accélère rien sur une déchirure majeure
     expect(t.healAccelerated).toBe(true); // le jet est tout de même consommé (une seule fois, l.317)
@@ -297,7 +301,7 @@ describe('treatTrauma — rôle d’INFORMATION de la Guérison sur la déchirur
   });
   it('le jet ÉCHOUÉ consomme aussi le jet unique, sans diagnostic', () => {
     const cc = fullCombatant({ traumas: avecSequelles([], [tornMajor(40)]) });
-    treatTrauma(cc, 0, false);
+    treatTrauma(cc, 0, false, cat);
     expect(cc.traumas![0].healAccelerated).toBe(true);
     expect(cc.traumas![0].recoveryDays).toBe(40);
   });
@@ -308,7 +312,7 @@ describe('Trauma.uid — dérivé des séquelles du porteur, jamais d’un compt
 
   it('une partie chargée qui porte trauma-1..3 : la séquelle neuve reçoit trauma-4, aucune collision', () => {
     const heros = fullCombatant({ traumas: portees() });
-    applyFractureEnd(heros, false, 'mineur', 'brasG', 'Fracture');
+    applyFractureEnd(heros, false, 'mineur', 'brasG', 'Fracture', cat);
     expect(heros.traumas!.map((t) => t.uid)).toEqual(['trauma-1', 'trauma-2', 'trauma-3', 'trauma-4']);
   });
 

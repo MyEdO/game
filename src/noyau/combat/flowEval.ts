@@ -10,6 +10,7 @@
  */
 import { type Combatant } from '../../engine/types';
 import { buildActorView } from '../../engine/actorView';
+import { catalogueDu } from '../../engine/catalogueDu';
 import { applyOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { executerFlow, flowHasOpADe, leafOpsCtx, type ConditionCtx } from '../../engine/flowCore';
@@ -21,6 +22,7 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
  *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`). Toute clé d'`OpsCtx` lue par une Condition
  *  passe ICI, pour toutes les voies (cascade, inline, nœud `si` de `runCombatFlow`). */
 export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps): ConditionCtx {
+  const cat = catalogueDu(ctx);
   return {
     flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], sl: ctx.sl,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
@@ -28,7 +30,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps):
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist,
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue,
-    target: buildActorView(c), caster: buildActorView(ctx.caster),
+    target: buildActorView(c, cat), caster: buildActorView(ctx.caster, cat),
   };
 }
 
