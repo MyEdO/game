@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
 import type { Entete } from '../../src/hote/partieDeTest';
 import { ouvrirLeCombatTenu } from './combatTenu';
-import type { DessinsDeLHote } from './elements';
+import type { DessinsDeLHote } from '../kit/elements';
 import { cliquer, jouerAuClic } from './combatTenu.testkit';
 import { partieDuScenario } from './partie.testkit';
 

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
-import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type MotifsDuProjet, type VueDeLaCarte } from './carte';
+import type { MotifsDuProjet } from '../kit/elements';
+import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type VueDeLaCarte } from './carte';
 
 type Lieu = MondeAMontrer['lieux'][number];
 /** Un lieu du plan mis en page, sans symbole, cartouche, nom posé ni ligne sauf `marque`. */

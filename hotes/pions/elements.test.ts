@@ -14,7 +14,7 @@ import { sceneDuColporteur } from '../../src/noyau/marchand.testkit';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { zonesDeLEtat } from '../../src/hote/ecran.testkit';
-import type { CompendiumOuvert, Formulaire, Jeu, PanneauDeLHote, Saisie } from '../../src/hote/elements';
+import type { CompendiumOuvert, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { tenueDesJetons } from '../../src/hote/partie';
 import { fenetreADessiner } from '../../src/hote/gestes';
@@ -22,7 +22,8 @@ import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import { ICON_DEFS } from '../../src/data/schemas/icons';
 import { DESSINS_DES_MOTIFS } from '../../src/data/schemas/motifs';
-import { appelDuFormulaire, brancherLesElements, dessinerLesElements, dessinerLesZones, type DessinsDeLHote } from './elements';
+import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
+import { dessinerLesZones } from './elements';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
 const DESSINS: DessinsDeLHote = {
@@ -117,6 +118,15 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect([...e.racine.querySelectorAll('[data-zone="fenetre.corps"] [data-element="jet"] [data-primitive="d10"]')].map((d) => d.getAttribute('aria-label'))).toContain('42');
     for (let n = 0; o.partie.etat().interlude && n < 20; n++) e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee, [data-zone="fenetre.corps"] .plaque.armee'));
     expect(o.partie.etat().interlude).toBeFalsy();
+  });
+
+  it('une saisie requise du formulaire laissée vide part null, que le noyau refuse en nommant l’argument', () => {
+    const o = auBourg({ lieuOuvert: false });
+    o.partie.etat().ouvrirLInterlude(1);
+    const e = ecran(o);
+    const fixer = e.racine.querySelector<HTMLFormElement>('[data-zone="fenetre.gestes"] form[data-verbe="jetImposerLeResultat"]')!;
+    fixer.querySelector<HTMLInputElement>('[data-saisie="saisieNombre"] input')!.value = '';
+    expect(() => e.cliquer(fixer.querySelector<HTMLElement>('[data-a="formulaire"]'))).toThrow(/jetImposerLeResultat : roll : /);
   });
 
   it('la fiche d’un héros : ouverte, une possession choisie, ôtée puis portée, une autre rangée', () => {
@@ -244,35 +254,5 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(o.partie.etat().party.map((h) => h.id), 'la partie n’a pas changé de groupe').toEqual(groupe);
     expect(jouerLeJeu(o, signer!.jeu, panneau).panneau, 'rejoué, la création ouverte reste telle quelle').toBe(panneau);
     o.partie.fermer();
-  });
-});
-
-/** Le formulaire du verbe `verbe` sur les saisies `champs`, rendu dans un conteneur. */
-function formulaireRendu(verbe: string, champs: Saisie[]): HTMLElement {
-  const f: Formulaire = { type: 'formulaire', id: 'f', libelle: 'Jouer', verbe, champs, focus: false, refus: null };
-  const racine = document.createElement('div');
-  racine.innerHTML = dessinerLesElements([f], DESSINS);
-  return racine.querySelector<HTMLElement>('form')!;
-}
-
-/** Une saisie de texte `nom`, optionnelle ou requise, à la valeur `valeur`. */
-const texte = (nom: string, optionnel: boolean, valeur = ''): Saisie => ({ type: 'saisieTexte', id: nom, ton: 'neutre', nom, optionnel, libelle: nom, valeur });
-
-describe('les saisies d’un formulaire lues comme Godot les lit (`saisie.gd`)', () => {
-  it('une saisie objet : un champ optionnel vide en est absent, un champ requis vide vaut null', () => {
-    const objet: Saisie = { type: 'saisieObjet', id: 'o', ton: 'neutre', nom: 'patch', optionnel: false, libelle: 'patch', champs: [texte('libre', true), texte('requis', false), texte('dit', true, 'oui')] };
-    expect(appelDuFormulaire(formulaireRendu('verbe', [objet]))).toEqual({ type: 'verbe', args: [{ requis: null, dit: 'oui' }] });
-  });
-
-  it('une saisie JSON illisible part null, que le noyau refuse en nommant l’argument', () => {
-    const o = auBourg({ lieuOuvert: false });
-    o.partie.etat().ouvrirLInterlude(1);
-    const fixer = zonesDeLEtat(o.partie.etat())['fenetre.gestes'].find((f): f is Formulaire => f.type === 'formulaire' && f.verbe === 'jetImposerLeResultat')!;
-    const champs = fixer.champs.map((c): Saisie => (c.type === 'saisieNombre' ? { ...c, type: 'saisieJson', valeur: '' } : c));
-    const form = formulaireRendu(fixer.verbe, champs);
-    form.querySelector<HTMLInputElement>('[data-saisie="saisieJson"] input')!.value = '{illisible';
-    const appel = appelDuFormulaire(form);
-    expect(appel.args[champs.findIndex((c) => c.type === 'saisieJson')], 'la saisie illisible part null').toBeNull();
-    expect(() => jouerLeJeu(o, appel, null)).toThrow(/jetImposerLeResultat : roll : /);
   });
 });
