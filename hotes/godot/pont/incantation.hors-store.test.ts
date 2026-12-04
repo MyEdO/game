@@ -7,7 +7,8 @@ import { afterEach, describe, it, expect } from 'vitest';
 import { corpsDe, drainer, table, type Reponse, enFocus, gestesDessines } from './pont.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import type { Bouton, Choix } from '../../../src/hote/elements';
-import { clicDuCombattant, type Pont, type Suite } from './pont';
+import { type Pont, type Suite } from './pont';
+import { clicDuCombattant } from '../../../src/hote/projection';
 
 /** Joue le geste que l'Entrée jouerait, ou la première valeur ouverte d'un choix de la fenêtre, tant qu'une fenêtre tient
  *  la main. */

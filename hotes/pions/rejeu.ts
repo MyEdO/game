@@ -50,7 +50,8 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
 
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`), habillé de `habillage` : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
- *  première pose, retiré quand le pas ne le montre plus ; rend le plateau posé. */
+ *  première pose, retiré quand le pas ne le montre plus, avec son nom en bulle, sa jauge de Blessures et sa marque
+ *  d'actif ; rend le plateau posé. */
 export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habillage): Plateau {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
@@ -83,6 +84,11 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
     el.classList.toggle('gisant', gisant(c));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);
+    el.classList.toggle('actif', c.id === pas.actif);
+    el.dataset.bulle = c.nom;
+    el.style.setProperty('--haut', `${(c.forme?.corps ? 46 : 74) * (c.forme?.echelle ?? 1) + 14}px`);
+    if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
+    el.querySelector<HTMLElement>('.pv-fig i')!.style.width = `${(100 * Math.max(0, c.pb[0])) / Math.max(1, c.pb[1])}%`;
   }
   return plateau;
 }
@@ -140,10 +146,15 @@ export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: strin
   return { flash: c.touche ? 'Touche un allié !' : null, ruban };
 }
 
-/** L'échelle du plateau : il tient dans l'écran sur un bureau ; sur un écran étroit, il garde une taille lisible et défile. */
+/** L'échelle du plateau du rejeu (`cadrerLePlateau`). */
 export function mettreALEchelle() {
   const cadrePlateau = scene?.querySelector<HTMLElement>('.plateau-cadre');
-  if (!cadrePlateau || !plateau) return;
+  if (cadrePlateau && plateau) cadrerLePlateau(cadrePlateau, plateau);
+}
+
+/** L'échelle du plateau `plateau` dans son cadre `cadrePlateau` : il tient dans l'écran sur un bureau ; sur un écran
+ *  étroit, il garde une taille lisible et défile. */
+export function cadrerLePlateau(cadrePlateau: HTMLElement, plateau: Plateau) {
   const { x, y, largeur, hauteur } = plateau.cadrage;
   const dispo = Math.max(240, window.innerHeight - 290);
   const k = Math.max(0.62 / ECHELLE_DES_FIGURINES, Math.min(1.25 / ECHELLE_DES_FIGURINES, (window.innerWidth - 32) / largeur, dispo / hauteur));
@@ -469,22 +480,12 @@ function piedEtTete(q: PionDuPlateau): { pied: Point; tete: Point } {
 /** La graine stable des marques d'un pion, tirée de son id. */
 const grainePar = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-/** Pose un pas du rejeu ouvert, chaque pion avec sa jauge de Blessures et sa marque d'actif ; `anime` faux le pose sans
- *  jouer ses effets (« Passer »). */
+/** Pose un pas du rejeu ouvert (`poserLePas`) et les marques des États de chaque pion ; `anime` faux le pose sans jouer ses effets (« Passer »). */
 function poserLePasDuRejeu(p: Pas, anime = true) {
   const r = rejeu!;
   const pions = pionsDuPlateau(p);
   plateau = poserLePas($('.plateau'), p, r.habillage);
-  for (const q of pions) {
-    const el = figureDe(q.id)!;
-    el.dataset.bulle = q.label;
-    const haut = (q.forme?.corps ? 46 : 74) * (q.forme?.echelle ?? 1) + 14;
-    el.style.setProperty('--haut', `${haut}px`);
-    if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
-    el.classList.toggle('actif', q.id === p.actif);
-    (el.querySelector('.pv-fig i') as HTMLElement).style.width = `${(100 * q.pv) / Math.max(1, q.max)}%`;
-    poserLesMarques(el, p.marques[q.id], { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
-  }
+  for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id], { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
   const actif = pions.find((q) => q.id === p.actif);
   const champ = $('.champ');
   if (actif && champ && champ.scrollWidth > champ.clientWidth) {

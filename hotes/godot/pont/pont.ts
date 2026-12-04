@@ -57,7 +57,6 @@ import {
   type FireArc,
   lumiereDeLaScene,
   porteeDuCombattant,
-  type Jeu,
   type JeuDuNoyau,
   effetsDeLAppel,
   vitrineDesEffets,
@@ -130,7 +129,6 @@ import {
   type RetraitDuMonde,
   type VolumeDuMonde,
   cleDeLaVision,
-  combattantEnVue,
   coquesEnVue,
   porteurEnVue,
   visionDuMonde,
@@ -156,8 +154,10 @@ import { nouvelEntete, ouvrirLaPartie } from '../../../src/hote/partieDeTest';
 import { envoyerLIntention } from '../../../src/hote/geste';
 import {
   casesAtteignables,
-  horsCombat,
+  casesDesCiblesDe,
+  champDuClic,
   marquesEnVue,
+  occupantsEnVue,
   PROJECTION_SANS_BORNE,
   projeter,
   type CaseAtteignable,
@@ -792,23 +792,6 @@ export interface MorceauxDuPont {
   couronnes: NappeDuMonde[];
 }
 
-/** Par id, la case de chaque cible de `combat` (ses `cibles`, la cible de son aperçu), lue à `battle.combatants`
- *  (`VueDuPont.casesDesCibles`). */
-export function casesDesCiblesDe(etat: Jeu, combat: Projection['combat']): VueDuPont['casesDesCibles'] {
-  const vises = new Set([...(combat?.cibles.liste ?? []), combat?.apercu?.cible]);
-  return Object.fromEntries((etat.battle?.combatants ?? []).flatMap((c) => (c.pos && vises.has(c.id) ? [[c.id, [c.pos.x, c.pos.y, c.pos.z ?? 0]]] : [])));
-}
-
-/** En combat, le clic du champ sur le combattant `id`, comme Godot le joue (`combat.gd`) : le verbe de `champ`,
- *  la case où `occupants` le tient, puis l'id ; `null` hors combat, sans champ cliquable ou sans case du combattant. */
-export function clicDuCombattant(vue: VueDuPont, id: string): { type: typeof CLIC_DU_CHAMP; args: [{ x: number; y: number; z?: number }, string] } | null {
-  if (!vue.projection.combat || !vue.champ) return null;
-  const cle = Object.keys(vue.occupants).find((k) => vue.occupants[k] === id);
-  if (!cle) return null;
-  const [x, y, z] = cle.split(',').map(Number);
-  return { type: vue.champ, args: [z ? { x, y, z } : { x, y }, id] };
-}
-
 /** La partie `partie` dont chaque résultat rendu passe d'abord à `verser` : tout résultat entre à la file au moment où
  *  il est rendu. Un instantané reçu recompose d'abord son catalogue sous les règles maison de l'hôte qu'il porte, si
  *  elles diffèrent des siennes. */
@@ -1133,7 +1116,6 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const etat = o.partie.etat();
     const projection = projeter(etat, o.pas, o.lignes, PROJECTION_SANS_BORNE);
     const combat = projection.combat;
-    const choixDunePersonne = projection.fenetre?.etape?.genre === 'personneChoisie';
     const fenetre = fenetreADessiner(etat);
     const regard = regardDuJeu(o.regard, !!etat.battle);
     const selection = etat.scene ? selectionDe(etat.scene) : null;
@@ -1152,15 +1134,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       musique: musiqueDeLaPartie(etat),
       zonesQuiDurent: zonesQuiDurentEnVue(etat),
       marques: marquesEnVue(combat?.voisins.liste ?? projection.exploration?.heros ?? [], etat.catalogue),
-      champ: (combat ? combat.barre.forme === 'ouverte' : projection.exploration && !fenetre) ? CLIC_DU_CHAMP : null,
-      occupants: Object.fromEntries(etat.battle
-        ? etat.battle.combatants.flatMap((c) => {
-          if (!c.pos || horsCombat(c) || (choixDunePersonne && !combattantEnVue(etat, c))) return [];
-          return [[`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`, c.id]];
-        })
-        : (projection.exploration?.entites.liste ?? [])
-          .filter((e) => e.genre === 'personnage' && enTeteDuPorteur(etat, e.id))
-          .map((e) => [e.pos.join(','), e.id])),
+      champ: champDuClic(etat, projection),
+      occupants: occupantsEnVue(etat, projection),
       casesDesCibles: casesDesCiblesDe(etat, combat),
       vision: etat.scene ? cleDeLaVision({ ...etat, scene: etat.scene }) : null,
     };
@@ -1911,7 +1886,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     reglages(json) {
       const e = entreeDe('reglages', json, (e) => ('type' in e ? ['type', 'args'] : []));
       if ('type' in e) {
-        regles = jouerUnReglage(stockage, regles, { type: e.type, args: e.args }, ouverte?.partie ?? null);
+        // La reprise de la cadence entre à la file par la partie du pont (`enFile`), comme tout résultat qu'elle rend.
+        ({ regles } = jouerUnReglage(stockage, regles, { type: e.type, args: e.args }, ouverte?.partie ?? null));
         remettreLesSessions();
       }
       return { zones: zonesDesReglages(stockage, regles, ouverte?.partie.etat() ?? null) };
