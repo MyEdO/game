@@ -7,7 +7,7 @@ const appel = (texte) => `<code style="display:block;margin-top:6px;font:10px/13
 const piece = (libelle, html, style = '') => `<figure style="margin:0;display:flex;flex-direction:column;align-items:center;${style}">${html}${appel(libelle)}</figure>`;
 const suite = (...pieces) => `<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;margin-bottom:12px">${pieces.join('')}</div>`;
 const large = (l, html) => `<div style="width:${l}px">${html}</div>`;
-const page = (id, x, y, w, h, matiere, titre, ...rangs) => cadre(id, x, y, w, h, matiere, `<div style="padding:26px 22px 0;${matiere === 'parchemin' ? 'color:var(--encre-2)' : 'color:var(--creme-2)'}">${rangs.join('')}</div>`, { ruban: titre });
+const page = (id, x, y, w, h, matiere, titre, ...rangs) => Kit.cadre(`<div style="padding:26px 22px 0;${matiere === 'parchemin' ? 'color:var(--encre-2)' : 'color:var(--creme-2)'}">${rangs.join('')}</div>`, { fond: matiere, ruban: titre, attrs: pose(id, { left: x, top: y, width: w, height: h }) });
 const TAILLES = ['menu', 'petit', 'moyen', 'grand', 'maitre'];
 const repere = (x, y, libelle) => `<div style="position:absolute;left:${x}px;top:${y}px;color:var(--creme-2)">${appel(libelle)}</div>`;
 const marques = (matiere) => [
@@ -56,7 +56,7 @@ const FEUILLES = {
         piece("portrait('esquisse')", portrait('esquisse', { taille: 'grand' })), piece('portrait(null) : place libre', portrait(null, { taille: 'grand' })))),
     page('rangs', 868, 376, 388, 320, 'bois', 'rang(genre, …) · cartouche(…)',
       suite(piece("rang('mira', { nom, sous })", rang('mira', { nom: 'Mira', sous: 'Éclaireuse' })), piece("{ gothique: 'moyen', taille }", rang('orc', { camp: 'ennemi', nom: 'Orc', gothique: 'moyen', taille: 'grand' }))),
-      suite(piece('cartouche({ icone, nom, sous })', cartouche({ icone: 'chope', nom: 'Odelina Landau', sous: 'L’aubergiste' })))),
+      suite(piece('cartouche({ icone, nom, sous })', Kit.cartouche({ icone: dessin('chope'), nom: 'Odelina Landau', sous: 'L’aubergiste' })))),
     page('pictos', 868, 22, 388, 330, 'bois', "Kit.picto(dessin(nom), taille, couleur)",
       suite(piece("Kit.picto(dessin('epee'), 16)", Kit.picto(dessin('epee'), 16)), piece("Kit.picto(dessin('epee'))", Kit.picto(dessin('epee'))), piece("Kit.picto(dessin('epee'), 32)", Kit.picto(dessin('epee'), 32))),
       suite(piece("Kit.picto(dessin('carte'), 22, 'var(--cire)')", Kit.picto(dessin('carte'), 22, 'var(--cire)')))),
@@ -71,13 +71,13 @@ const FEUILLES = {
       suite(piece("Kit.sceau(4, 'maitre', { de: 'd10' })", Kit.sceau(4, 'maitre', { de: 'd10' })))),
     page('marques-bois', 488, 22, 768, 236, 'bois', 'Marques · bois', ...marques('bois')),
     page('marques-parchemin', 488, 282, 768, 236, 'parchemin', 'Marques · parchemin', ...marques('parchemin')),
-    cadre('clous', 488, 542, 240, 154, 'bois', `<div style="padding:48px 14px 0;color:var(--creme-2)">${appel('{ ruban, tete: clouer() }')}</div>`, { ruban: 'ruban(libelle)', tete: clouer() }),
-    cadre('quarts', 752, 542, 240, 154, 'parchemin', `<div style="padding:48px 14px 0;color:var(--encre-2)">${appel('cadre(…, { tete: clouer(4) })')}</div>`, { tete: clouer(4) }),
-    cadre('rubans', 1016, 542, 240, 154, 'bois', `<div style="position:relative;height:100%;color:var(--creme-2)"><div style="position:relative;top:45px">${Kit.ruban('Rubrique')}</div><div style="position:absolute;left:14px;top:72px">${appel("ruban('Rubrique')")}</div></div>`),
+    Kit.cadre(`<div style="padding:48px 14px 0;color:var(--creme-2)">${appel('{ ruban, tete: Kit.clouer() }')}</div>`, { fond: 'bois', ruban: 'ruban(libelle)', tete: Kit.clouer(), attrs: pose('clous', { left: 488, top: 542, width: 240, height: 154 }) }),
+    Kit.cadre(`<div style="padding:48px 14px 0;color:var(--encre-2)">${appel('cadre(…, { tete: Kit.clouer(4) })')}</div>`, { fond: 'parchemin', tete: Kit.clouer(4), attrs: pose('quarts', { left: 752, top: 542, width: 240, height: 154 }) }),
+    Kit.cadre(`<div style="position:relative;height:100%;color:var(--creme-2)"><div style="position:relative;top:45px">${Kit.ruban('Rubrique')}</div><div style="position:absolute;left:14px;top:72px">${appel("ruban('Rubrique')")}</div></div>`, { fond: 'bois', attrs: pose('rubans', { left: 1016, top: 542, width: 240, height: 154 }) }),
   ],
   /* les pièces d'un écran de gestion et d'une issue : leur place est celle de leur gabarit (`../../dispositions.md`) */
   annonces: () => [
-    cartouche({ icone: 'carte', nom: 'La planche', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre' }),
+    Kit.cartouche({ icone: dessin('carte'), nom: 'La planche', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
     Kit.croix(dessin('croix'), 'data-piece="fermer"'),
     signets([{ nom: 'Tests', compte: 11 }, { nom: 'Combat', compte: 22, marque: true }, { nom: 'Destin & Résistance', compte: 1 }, { nom: 'Voyage', compte: 32, marque: true }], 'Combat'),
     repere(1096, 262, "signets(sections, 'Combat')"),
@@ -95,7 +95,7 @@ const titres = () => [
     piece("filet() + Kit.rubrique({ texte })", large(220, `${filet()}${Kit.rubrique({ texte: 'Lots en cale' })}`))),
 ];
 FEUILLES.titres = () => [
-  cartouche({ icone: 'carte', nom: 'Carnet d’enquête', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre' }),
+  Kit.cartouche({ icone: dessin('carte'), nom: 'Carnet d’enquête', sous: "cartouche({ …, taille: 'titre' })", taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
   `<div class="bois" style="position:absolute;left:420px;top:34px;padding:12px 16px">${Kit.titre({ texte: 'Compendium', ecran: true })}${appel("titre({ texte, ecran: true })")}</div>`,
   page('titres-bois', 24, 160, 600, 250, 'bois', "ruban(libelle) · bois", ...titres()),
   page('titres-parchemin', 656, 160, 600, 250, 'parchemin', "ruban(libelle) · parchemin", ...titres()),

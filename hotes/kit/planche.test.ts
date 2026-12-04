@@ -4,8 +4,8 @@ import { planche } from './planche';
 
 /** Les modules du kit et leurs exports : tout module de `hotes/kit/` hors tests et hors la planche. */
 const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./planche.ts'], { eager: true });
-/** Les exports du kit qui ne rendent aucune pièce : l'échappement, l'attribut d'aperçu, les textures et les survols. */
-const OUTILS = new Set(['esc', 'apercuDe', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec']);
+/** Les exports du kit qui ne rendent aucune pièce : l'échappement, l'attribut d'aperçu, celui du relevé, les textures et les survols. */
+const OUTILS = new Set(['esc', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec']);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
 
 describe('la planche du kit', () => {

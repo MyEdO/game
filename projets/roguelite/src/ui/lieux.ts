@@ -25,6 +25,7 @@ import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
 import { caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
 import { cartouche } from '../../../../hotes/kit/figures';
+import { nom } from '../../../../hotes/kit/textes';
 import { rangDePas } from '../../../../hotes/kit/marques';
 import type { Vignette } from '../vignettes';
 import { CADRES, CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
@@ -95,14 +96,14 @@ function noteDeQuete(e: J.PartieDuRoguelite): string {
   const q = J.etapeCourante(e);
   if (!q) return '';
   const geste = e.expedition ? '' : q.mene === 'depart' ? 'data-a="ouvrir-depart"' : q.mene ? `data-a="batiment" data-id="${q.mene}"` : '';
-  const etape = `<div class="tete-quete"><span class="nom-propre moyen gothique">${esc(q.titre)}</span>${geste ? plaque('Y aller', geste, { icone: icone('scenario/voyage'), taille: 'petite' }) : ''}</div><p class="consigne">${esc(q.consigne)}</p>`;
+  const etape = `<div class="tete-quete">${nom({ texte: esc(q.titre) })}${geste ? plaque('Y aller', geste, { icone: icone('scenario/voyage'), taille: 'petite' }) : ''}</div><p class="consigne">${esc(q.consigne)}</p>`;
   return q ? cadreA(CADRES.note, etape, { ruban: esc(q.quete), classe: 'note-quete' }) : '';
 }
 
 /** L'avancée de la partie, au carnet : un pas par maître de route, plein une fois vaincu ; les routes purgées au survol. */
 function maitres(e: J.PartieDuRoguelite): string {
   const purgees = J.DESTINATIONS.filter((d) => e.bossVaincus.includes(d.id)).map((d) => d.nom);
-  return `<div class="but"><span class="nom-propre petit gothique">${J.victoireFinale(e) ? 'L’Autel du Chaos est tombé' : 'Maîtres vaincus'}</span><span data-bulle="${esc(purgees.length ? `Purgées : ${purgees.join(', ')}` : 'Aucune route purgée')}">${rangDePas({ pleins: purgees.length, total: J.DESTINATIONS.length, taille: 'petit' })}</span></div>`;
+  return `<div class="but">${nom({ texte: J.victoireFinale(e) ? 'L’Autel du Chaos est tombé' : 'Maîtres vaincus', taille: 'petit' })}<span data-bulle="${esc(purgees.length ? `Purgées : ${purgees.join(', ')}` : 'Aucune route purgée')}">${rangDePas({ pleins: purgees.length, total: J.DESTINATIONS.length, taille: 'petit' })}</span></div>`;
 }
 
 /** Le cartouche de titre d'un lieu (`cartouche` du kit), posé à sa place de la scène. */
@@ -237,7 +238,7 @@ function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null)
   const { titre, annonce, offres } = offresDeLaSalle(e);
   const quiPeut = (savent: number) => (savent === groupe.length ? 'Tous savent le tenter' : savent ? `${savent} sur ${groupe.length} sait le tenter`.replace(/^([2-9].*) sait/, '$1 savent') : 'Personne ne sait le tenter');
   const piece = (o: Offre) => pieceDEpreuve(`action${o.savent === undefined ? ' passer' : ''}${choix?.action === o.id ? ' choisi' : ''}`, '', esc(o.rub),
-    `<span class="titre-action"><span class="nom-propre moyen gothique">${picto(icone(PICTO_D_ACTION[o.id]), 18)}${esc(o.libelle)}</span>${o.difficulte ? `<span class="difficulte">· ${esc(o.difficulte)}</span>` : ''}</span>
+    `<span class="titre-action">${nom({ texte: `${picto(icone(PICTO_D_ACTION[o.id]), 18)}${esc(o.libelle)}` })}${o.difficulte ? `<span class="difficulte">· ${esc(o.difficulte)}</span>` : ''}</span>
     <span class="enjeu">${o.gain ? `<span${o.icone ? ' class="gain"' : ''}>${o.icone ? picto(icone(o.icone), 15) : ''}${esc(o.gain)}</span>` : ''}${o.risque ? `<span class="risque">${esc(o.risque)}</span>` : ''}</span>`,
     `data-a="action" data-k="${o.id}"${o.savent === undefined ? '' : ` data-bulle="${quiPeut(o.savent)}"`}${o.savent === 0 ? ' disabled' : ''}`);
   return carton({
@@ -306,7 +307,7 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, servic
 function epreuveEnPieces(x: J.EpreuveDuRecit, heros: readonly J.Heros[]): string {
   const dr = `${x.dr >= 0 ? '+' : '−'}${Math.abs(x.dr)}`;
   let pieces = pieceDEpreuve(`test ${x.reussite ? 'reussi' : 'rate'}`, `<div class="marque-dr"><div class="sceau maitre${x.reussite ? ' reussite' : ''}"><b>${dr}</b></div><span class="rub">DR</span></div>`, esc(`Test ${deElide(x.competence)}`),
-    `<span class="nom-propre moyen gothique">${esc(x.nom)}</span><span class="issue"><span class="etiquette rectangle cire">${x.reussite ? 'Réussi' : 'Raté'}</span>${x.difficulte ? `<span class="difficulte">${esc(x.difficulte)}</span>` : ''}</span>`);
+    `${nom({ texte: esc(x.nom) })}<span class="issue"><span class="etiquette rectangle cire">${x.reussite ? 'Réussi' : 'Raté'}</span>${x.difficulte ? `<span class="difficulte">${esc(x.difficulte)}</span>` : ''}</span>`);
   for (const v of x.victimes) {
     const h = heros.find((g) => g.c.id === v.id);
     const { blessures: b, corruption: c } = v;

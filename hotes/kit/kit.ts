@@ -34,9 +34,10 @@ const FERRURES = '<i class="ferrure hg"></i><i class="ferrure hd"></i><i class="
 export const ruban = (texte: string): string => `<div class="ruban gothique" data-primitive="ruban">${texte}</div>`;
 
 /** Le cadre de chêne ferré du kit, son fond (`bois` sombre ou `parchemin`), sa tête (des onglets, des clous, posés sur le
- *  cadre) et son ruban de titre. */
-export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = '', balise = 'section', tete = '' } = {}): string =>
-  `<${balise} class="cadre bois ${classe}" data-primitive="cadre"><div class="fond ${fond}">${contenu}</div>${tete}${FERRURES}${titre ? ruban(titre) : ''}</${balise}>`;
+ *  cadre) et son ruban de titre ; `attrs`, ceux de sa racine. Son fond est l'emplacement `contenu` du relevé `brut` des
+ *  maquettes (`hotes/godot/cibles/propositions/sources/rendre.mjs`). */
+export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = '', tete = '', attrs = '' } = {}): string =>
+  `<section class="cadre bois ${classe}"${attrs ? ` ${attrs}` : ''} data-primitive="cadre"><div class="fond ${fond}" data-emplacement="contenu">${contenu}</div>${tete}${FERRURES}${titre ? ruban(titre) : ''}</section>`;
 
 /** La plaque du kit en bouton : repos laiton, `armee` (l'appel principal), `fermee` (désactivée), `survol` (l'allure du
  *  survol, que la planche montre) ; `taille` `geste` : la rangée des gestes de la fenêtre du bas, sur trois lignes au

@@ -5,7 +5,7 @@
 import { glose } from './kit';
 
 /** Le rôle d'un texte au relevé des maquettes (`data-texte`, `hotes/godot/cibles/propositions/sources/rendre.mjs`). */
-const releve = (cle: string) => (cle ? ` data-texte="${cle}"` : '');
+export const releve = (cle: string) => (cle ? ` data-texte="${cle}"` : '');
 
 /** Le titre d'un panneau, ou d'un écran hors cartouche (`ecran`, la forme du cartouche de titre) ; `cle` : son rôle au
  *  relevé. */

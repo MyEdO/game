@@ -14,6 +14,11 @@ const S = document.getElementById('scene');
 const defs = el(S, 'defs');
 const grad = (id, stops, attrs = { x1: 0, y1: 0, x2: 0, y2: 1 }, type = 'linearGradient') => { const g = el(defs, type, { id, ...attrs }); stops.forEach(([o, c, a]) => el(g, 'stop', { offset: o, 'stop-color': c, 'stop-opacity': a ?? 1 })); return g; };
 const ferrures = '<i class="ferrure hg"></i><i class="ferrure hd"></i><i class="ferrure bg"></i><i class="ferrure bd"></i>';
+/* la place d'un cadre du kit (`Kit.cadre({ attrs })`) au relevé du rendu : son `id`, son rôle `piece` (son `id` sans autre
+   rôle), sa géométrie en px quand la feuille ne la pose pas */
+const pose = (id, { piece = id, ...geometrie } = {}) => `id="${id}" data-piece="${piece}"${Object.keys(geometrie).length ? ` style="${Object.entries(geometrie).map(([k, v]) => `${k}:${v}px`).join(';')}"` : ''}`;
+/* la place du cartouche de titre de l'écran (`Kit.cartouche({ taille: 'titre', attrs })`, l'objet du temps du voyage) */
+const AU_TITRE = pose('titre', { piece: 'cartouche' });
 /* les flous et les dégradés d'écran que les décors appellent par `url(#…)` */
 for (const [id, d] of [['f1', .8], ['f2', 2], ['f4', 4], ['f6', 6], ['f8', 8], ['f18', 18]]) el(el(defs, 'filter', { id, x: '-40%', y: '-40%', width: '180%', height: '180%' }), 'feGaussianBlur', { stdDeviation: d });
 grad('vignette', [[.5, '#000', 0], [.82, '#000', .4], [1, '#000', .8]], { cx: .5, cy: .44, r: .74 }, 'radialGradient');
@@ -104,9 +109,6 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* `taille` : menu, petit, moyen, grand, maitre, affiche ; sans `genre`, la place est libre */
   const portrait = (genre, { camp = CAMP[genre] ?? 'heros', taille = 'moyen', choisi = false, classe = '', style = '' } = {}) => `<div class="portrait ${genre ? `${MATIERE[camp]} ${camp}` : 'fer vide'} ${taille}${choisi ? ' choisi' : ''} ${classe}" data-primitive="portrait" style="${style}"><div>${genre ? `<svg viewBox="0 0 78 90" preserveAspectRatio="xMidYMax slice">${BUSTES[genre]}</svg>` : Kit.picto(dessin('plus'), 26)}</div></div>`;
 
-  /* le cadre de chêne ferré : géométrie en px (une cote `null` reste à la feuille), `matiere` du fond, `ruban`,
-     `tete` : ce qui se pose sur le bord haut ; `piece` : son rôle au relevé du rendu, son `id` sans autre rôle */
-  const cadre = (id, x, y, w, h, matiere, contenu, { ruban: titre = null, classe = '', tete = '', piece = id } = {}) => `<div id="${id}" class="cadre bois ${classe}" data-primitive="cadre" data-piece="${piece}" style="${[['left', x], ['top', y], ['width', w], ['height', h]].filter(([, v]) => v != null).map(([k, v]) => `${k}:${v}px`).join(';')}"><div class="fond ${matiere}" data-emplacement="contenu">${contenu}</div>${tete}${ferrures}${titre ? Kit.ruban(titre) : ''}</div>`;
   /* une rangée de cartes se lit en liste à partir de quatre, paginée, ou quand ses cartes n'y tiennent pas à 200 de large */
   const ranger = () => document.querySelectorAll('.cartes').forEach((r) => {
     const n = r.querySelectorAll(':scope>.carte').length;
@@ -176,18 +178,6 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
       if (!nom.startsWith('cote-')) b.style.setProperty('--pointe', `${-x}px`);
       b.classList.add(nom);
     });
-  };
-  /* les clous d'un meuble (barre, jet, arrêt), ou d'un bandeau de `cases` héros : aux bords et entre deux cases */
-  const MEUBLE = [[.0593, .2797, .7203, .9407], [.0593, .2797, .5, .7203, .9407]];
-  const clouer = (cases = null) => (cases ? [0, 1].map(() => [.05, ...Array.from({ length: cases - 1 }, (_, k) => (k + 1) / cases), .945]) : MEUBLE)
-    .map((ligne, k) => ligne.map((t) => `<i class="clou" data-primitive="clouer" style="left:${(100 * t).toFixed(2)}%;${k ? 'bottom' : 'top'}:3px"></i>`).join('')).join('');
-  /* le cartouche : le médaillon de ce dont on parle, son nom et ce qu'il est (`sous`, une ligne ou une liste de lignes) ; `taille` ligne, ou titre : celui de
-     l'écran, dans son cadre au coin haut-gauche */
-  const cartouche = ({ icone, nom: nomme, sous = '', marque = '', texte = nomme, taille = 'ligne' }) => {
-    const deTitre = taille === 'titre';
-    const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
-    const corps = `${Kit.medaillon(dessin(icone), deTitre ? { taille: 'grand', inerte: true } : { taille: 'moyen' })}<div>${deTitre ? `<div class="n gothique" data-texte="${texte}">${tenu}</div>` : Kit.nom({ texte: tenu, taille: 'grand', cle: texte })}${[sous].flat().filter(Boolean).map((s) => Kit.sousTitre({ texte: s })).join('')}</div>`;
-    return deTitre ? cadre('titre', null, null, null, null, 'bois cartouche', corps, { piece: 'cartouche' }) : `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
   };
   /* le rang d'un personnage : son portrait, son nom (`gothique` : celui qui agit, la taille de son `nom`), `sous` ce qu'il
      est, `corps` sous son nom, `fin` au bout du rang */
@@ -322,8 +312,8 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const champ = (libelle, valeur, { attente = '', classe = '', defile = false } = {}) => `<label class="champ ${classe}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}<b class="${valeur ? '' : 'vide'}"${defile ? ' data-defile' : ''}>${valeur || attente}${valeur ? '<i class="curseur-texte"></i>' : ''}</b></label>`;
 
   Object.assign(globalThis, {
-    W, H, alea, melange,
-    dessin, BASE, BUSTES, portrait, cadre, clouer, cartouche, ligne, glose, etiquette, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
+    W, H, alea, melange, ferrures, pose, AU_TITRE,
+    dessin, BASE, BUSTES, portrait, ligne, glose, etiquette, rang, places, colonne, onglets, signets, apercu, tableDApercu, issue,
     puce, ligneDeListe, separateur, filet, segments, ouiNon, reglette, jauge, vie, rangDePas, monter, coinsHorsCombat, REGLAGE, raison, bourse, rangeeDeBourses, champ, mobile, defile, de,
   });
 }

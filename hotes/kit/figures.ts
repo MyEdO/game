@@ -3,18 +3,18 @@
  * et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
  */
 import { apercuDe, cadre, medaillon, moinsPlus, type Apercu, type Reglage } from './kit';
-import { etiquette, nom, sousTitre } from './textes';
+import { etiquette, nom, releve, sousTitre } from './textes';
 
 /** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
  *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
- *  `titre` : celui de l'écran, dans son cadre de chêne, médaillon de fer inerte. */
-export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false }: { icone: string; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean }) => {
+ *  `titre` : celui de l'écran, dans son cadre de chêne (`attrs`, ceux du cadre), médaillon de fer inerte ; `cle` : le rôle
+ *  de son nom au relevé. */
+export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false, cle = '', attrs = '' }: { icone: string; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean; cle?: string; attrs?: string }) => {
   const deTitre = taille === 'titre';
   const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
-  const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique">${tenu}</div>` : nom({ texte: tenu, taille: 'grand' })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
-  return deTitre
-    ? cadre(`<div class="cartouche de-titre" data-primitive="cartouche">${corps}</div>`, { fond: 'bois', classe: 'de-titre', balise: 'div' })
-    : `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
+  const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique"${releve(cle)}>${tenu}</div>` : nom({ texte: tenu, taille: 'grand', cle })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
+  const figure = `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
+  return deTitre ? cadre(figure, { fond: 'bois', classe: 'de-titre', attrs }) : figure;
 };
 
 /** Le rang d'un personnage : son `portrait` (`portrait`, rendu), son nom (`gothique` : celui qui agit, à la taille de son

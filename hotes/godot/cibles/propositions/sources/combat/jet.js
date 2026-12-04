@@ -40,10 +40,10 @@ const verdict = ({ sous, mot, sens, consequences, dr, phrase }) => ({
 const consequences = (liste) => `<div class="consequences" data-primitive="consequences">${liste.map(({ icone, nom, valeur, ton, survol, bulle }) => `<span class="consequence ${ton}"${icone ? '' : ' data-sans-icone'}>${icone ?? `<span class="nom">${nom}</span>`}${valeur ? `<b>${valeur}</b>` : ''}${survol ? raison(bulle) : ''}</span>`).join('')}</div>`;
 /* le bandeau, à la place de la barre de l'actif ou du bandeau des héros : ses places (`PLACES`, `../rendu.js`), la rangée
    des gestes, une place par plaque (`plaques`, une liste) et la réserve qu'elles dépensent */
-const bandeauDuJet = (titre, classe, contenu, plaques, reserve = '') => cadre('jet', null, null, null, null, `parchemin ${classe}`, `
+const bandeauDuJet = (titre, classe, contenu, plaques, reserve = '') => Kit.cadre(`
   ${contenu}
   <div id="suites" data-primitive="bandeauDuJet" data-place="fenetre/gestes">${reserve ? `<div class="place" data-primitive="bandeauDuJet" data-emplacement="place" data-place="fenetre/reserve">${reserve}</div>` : ''}${plaques.map((p, k) => `<div class="place" data-primitive="bandeauDuJet" data-emplacement="place" data-place="fenetre/plaque-${k + 1}">${p}</div>`).join('')}</div>
-`, { ruban: titre, tete: clouer(), piece: 'fenetre' });
+`, { fond: `parchemin ${classe}`, ruban: titre, tete: Kit.clouer(), attrs: pose('jet', { piece: 'fenetre' }) });
 
 /* ───────── avant le dé : qui teste, ce qui se règle ───────── */
 /* au bout des gestes : les héros qui peuvent porter le Test, celui qui le porte choisi */

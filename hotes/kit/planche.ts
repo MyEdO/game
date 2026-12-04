@@ -158,7 +158,7 @@ const marques = (fond: 'bois' | 'parchemin') => feuille(`Marques · ${fond}`, fo
     piece("{ forme: 'clous' }", rangDePas({ pleins: 6, total: 8, forme: 'clous' })), piece('reglette(.6)', reglette(0.6)), piece('reglette(.3, null)', large(140, reglette(0.3, null)))),
   suite(piece("jauge(.6)", large(140, jauge(0.6))), piece("{ taille: 'forte' }", large(140, jauge(0.6, { taille: 'forte' }))), piece("{ teinte: 'or', ajout: .2 }", large(140, jauge(0.5, { teinte: 'or', taille: 'forte', ajout: 0.2 })))),
   suite(piece('filet()', large(100, filet())), piece('{ fondu }', large(100, filet({ fondu: true }))), piece('{ losange }', large(100, filet({ losange: true }))), piece('{ or, losange }', large(100, filet({ or: true, losange: true }))),
-    piece("cadre(…, { ruban, tete: clouer() })", scene(90, cadre('', { ruban: 'Clous', tete: clouer(), classe: 'echantillon', balise: 'div' }), 220)),
+    piece("cadre(…, { ruban, tete: clouer() })", scene(90, cadre('', { ruban: 'Clous', tete: clouer(), classe: 'echantillon' }), 220)),
     piece("ruban('Rubrique')", scene(40, ruban('Rubrique'), 180))));
 
 const titres = (fond: 'bois' | 'parchemin') => feuille(`Titres et textes · ${fond}`, fond,
@@ -185,7 +185,7 @@ const listes = (fond: 'bois' | 'parchemin') => feuille(`Listes · ${fond}`, fond
 
 const pages = () => feuille('Pages et survols', 'bois',
   suite(piece("issue('Victoire', { suite, geste })", scene(300, issue('Victoire', { suite: 'Les orcs fuient vers la forêt.', geste: plaque('Continuer', 'data-a="continuer"', { armee: true, taille: 'appel' }) }), 600), 600),
-    piece('colonne({ tete, corps, pied, geste, note })', scene(300, cadre(colonne({ tete: titre({ texte: 'Équipement' }), corps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => ligneDeListe({ marque: puce(), nom: `Objet ${k}` })).join(''), pied: ligne({ libelle: 'Encombrement', valeur: '7 / 8', variante: 'mesure', format: 'nombre', dessous: jauge(7 / 8, { teinte: 'or', taille: 'forte' }) }), geste: plaque('Partir', '', { armee: true }), note: glose('le détail au survol') }), { fond: 'parchemin', classe: 'echantillon', balise: 'div' }), 300), 300),
+    piece('colonne({ tete, corps, pied, geste, note })', scene(300, cadre(colonne({ tete: titre({ texte: 'Équipement' }), corps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => ligneDeListe({ marque: puce(), nom: `Objet ${k}` })).join(''), pied: ligne({ libelle: 'Encombrement', valeur: '7 / 8', variante: 'mesure', format: 'nombre', dessous: jauge(7 / 8, { teinte: 'or', taille: 'forte' }) }), geste: plaque('Partir', '', { armee: true }), note: glose('le détail au survol') }), { fond: 'parchemin', classe: 'echantillon' }), 300), 300),
     piece('defile(contenu)', scene(140, defile([1, 2, 3, 4, 5, 6, 7].map((k) => `<p>Ligne ${k} de ce qui défile.</p>`).join(''))), 200)),
   suite(piece('caseObjet({ icone, nom, apercu, compte, attrs })', caseObjet({ icone: D.arme, nom: 'Épée', compte: 2, attrs: 'data-a="objet"', apercu: { nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4.' } })),
     piece("{ taille: 'grande', refus }", caseObjet({ icone: D.chope, nom: 'Bière', taille: 'grande', attrs: 'data-a="objet"', refus: 'Sac plein', apercu: { nom: 'Bière', nature: 'Provision' } })),
@@ -194,7 +194,7 @@ const pages = () => feuille('Pages et survols', 'bois',
     piece('apercuDe(apercu) : l’aperçu (survols)', `<span class="glose"${apercuDe({ nom: 'Jocelin Brandenstadter', nature: 'Pyromancien · Feu · Lanceur de sorts · Humain', texte: 'Le texte du livre, en romain, sur plusieurs lignes.', pied: 'Hors de combat' })}>un aperçu, au survol</span>`),
 ),
   suite(piece('rond au bord de l’écran : la bulle se recale, sa pointe suit le porteur', scene(70, `<div style="position:absolute;right:0;top:30px">${rond(D.fermer, 'Fermer ce panneau', 'data-a="fermer"', 'petit')}</div>`, 1180))),
-  suite(piece('cadre(fondDeCarton({ vignette, titre, surTitre, texte, gestes }), { classe: carton })', scene(290, cadre(fondDeCarton({ vignette: portrait(B.hote, 'pnj', { taille: 'affiche' }), titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Le récit de la salle, qui défile entre le titre et les gestes.</p>', gestes: plaque('Continuer', '', { armee: true }) }), { classe: 'carton echantillon-carton', balise: 'div' }), 960), 960)));
+  suite(piece('cadre(fondDeCarton({ vignette, titre, surTitre, texte, gestes }), { classe: carton })', scene(290, cadre(fondDeCarton({ vignette: portrait(B.hote, 'pnj', { taille: 'affiche' }), titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Le récit de la salle, qui défile entre le titre et les gestes.</p>', gestes: plaque('Continuer', '', { armee: true }) }), { classe: 'carton echantillon-carton' }), 960), 960)));
 
 /** La planche entière, ses feuilles l'une sous l'autre. */
 export const planche = () => [boutons(), plaques(), saisies('parchemin'), saisies('bois'), portraits(), marques('bois'), marques('parchemin'), titres('bois'), titres('parchemin'), listes('bois'), listes('parchemin'), pages()].join('');

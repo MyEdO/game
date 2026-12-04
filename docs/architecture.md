@@ -708,6 +708,7 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
                             polices, jetons de teinte, remise à zéro, matières), `ronds.css` (les ronds : disque, bouton rond, médaillon, sceau, réserves),
                             `plaques.css` (la plaque et la carte, en bouton), `titres.css` (le ruban, le titre, le nom, le sous-titre, la rubrique),
+                            `cadres.css` (le cadre de chêne ferré, ses ferrures et ses clous, le cartouche),
                             `kit.css` (qui les importe, puis les pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
                             `kit.css` : pièces en flux, signets en boutons, case d'objet,
                             carton, survols). Les primitives, en chaînes HTML dont chaque racine porte
