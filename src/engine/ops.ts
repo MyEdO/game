@@ -121,7 +121,7 @@ import { bourseBrass, setBourseBrass } from './bourse';
 import { itemCapability } from './capabilities';
 import { isWeaponActive, objetSourceDeLArme } from './weaponLoad';
 import { retraitsDits } from './weaponDamage';
-import { effectivePsychTraits, isFrenzyCapable, suppressPsychTraits, type CibleEnVue, type PsychAffliction } from './psychology';
+import { effectivePsychTraits, isFrenzyCapable, isPsychAfflictionActive, suppressPsychTraits, type CibleEnVue, type PsychAffliction } from './psychology';
 import { cibleDeRef, estCibleType, identiteDeCiblage } from './psych/ciblage';
 import { traitOctroye } from './psych/opsPsy';
 import { norm } from '../lib/normalize';
@@ -1374,9 +1374,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'endPsych': {
         const finies = afflictionsFinies(target, o, ctx); // `opSansObjet` : au moins une
+        const actives = finies.filter((p) => isPsychAfflictionActive(p, cat));
         for (const p of finies) if (estCibleType(p.type)) p.active = false;
         target.psychState = (target.psychState ?? []).filter((p) => estCibleType(p.type) || !finies.includes(p));
-        lines.push(ligneDeTexte(t('op.finDePsychologie', { name: nomDe(target), psych: psychologyLabel(finies[0].type) })));
+        for (const p of actives) emettre(target, { genre: 'psychologie', ...sur(target), id: p.type, valeur: -1 });
         break;
       }
       case 'beginPsych': {
@@ -1387,6 +1388,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const type = o.type.id;
         const cible = o.cible === undefined ? undefined : cibleDeRef(o.cible);
         const at = rangDeLaPose(list, o);
+        const avant = at >= 0 && isPsychAfflictionActive(list[at], cat);
         const precedente: Partial<(typeof list)[number]> = at >= 0 ? list[at] : {};
         const { calmeDR: _calmeDR, surmontee: _surmontee, fromTest: _fromTest, ...gardee } = precedente;
         const active = o.active ?? (estCibleType(type) ? true : undefined);
@@ -1405,8 +1407,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         };
         if (at >= 0) list[at] = next; else list.push(next);
         target.psychState = list;
-        // `active:false` = marqueur d'affliction RÉSISTÉE (empêche le re-déclenchement) : rien n'est subi.
-        if (o.active !== false) lines.push(ligneDeTexte(t('op.debutDePsychologie', { name: nomDe(target), psych: psychologyLabel(type) })));
+        const apres = isPsychAfflictionActive(next, cat);
+        if (avant !== apres) emettre(target, { genre: 'psychologie', ...sur(target), id: type, valeur: apres ? 1 : -1 });
         break;
       }
       case 'grantPsychTrait': {
