@@ -67,6 +67,25 @@ describe('composerLaComposition — une modification remplace des champs sur l�
   });
 });
 
+/** La bibliothèque du livre de test, une compétence à spécialisations et une espèce qui en lit une. */
+const BIB_A_LECTEUR = { ...BIB, ...bibliothequeDe(catalogueDeTest({
+  'skills.json': [{
+    id: COMPETENCE, type: 'skills', label: 'Compétence de la composition', characteristic: 'dexterite', acces: 'base', desc: 'Compétence de test',
+    specs: [{ id: SPECIALISATION, label: 'Spécialisation de la composition' }, GARDEE], source: SOURCE,
+  }],
+  'carrieres-aleatoires.json': [{
+    id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la composition', source: SOURCE,
+    tableauDuLdb: true, die: { n: 1, sides: 10 }, entries: [],
+  }],
+  'species.json': [{
+    id: 'espece-de-la-composition', type: 'species', label: 'Espèce de la composition', source: SOURCE, family: 'Test',
+    refChar: 'humain', refCareer: 'humain', movement: 4, fate: { fate: 0, resilience: 0, extra: 0 },
+    skills: [{ id: COMPETENCE, spec: SPECIALISATION }], talents: [], grantGroups: [],
+    baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
+      dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
+  }],
+})) };
+
 describe('composerLaComposition — une composition incohérente est refusée, la chaîne cassée nommée', () => {
   it('une modification sans entrée est `modification-orpheline`', () => {
     expect(composerLaComposition(BIB, { regles: {}, modifications: { weaponGroups: { 'groupe-absent': { label: 'Absent' } } } }))
@@ -74,27 +93,18 @@ describe('composerLaComposition — une composition incohérente est refusée, l
   });
 
   it('retirer une spécialisation qu’un lecteur emploie est `modification-invalide`, avec la chaîne', () => {
-    const bib = { ...BIB, ...bibliothequeDe(catalogueDeTest({
-      'skills.json': [{
-        id: COMPETENCE, type: 'skills', label: 'Compétence de la composition', characteristic: 'dexterite', acces: 'base', desc: 'Compétence de test',
-        specs: [{ id: SPECIALISATION, label: 'Spécialisation de la composition' }, GARDEE], source: SOURCE,
-      }],
-      'carrieres-aleatoires.json': [{
-        id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la composition', source: SOURCE,
-        tableauDuLdb: true, die: { n: 1, sides: 10 }, entries: [],
-      }],
-      'species.json': [{
-        id: 'espece-de-la-composition', type: 'species', label: 'Espèce de la composition', source: SOURCE, family: 'Test',
-        refChar: 'humain', refCareer: 'humain', movement: 4, fate: { fate: 0, resilience: 0, extra: 0 },
-        skills: [{ id: COMPETENCE, spec: SPECIALISATION }], talents: [], grantGroups: [],
-        baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
-          dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-      }],
-    })) };
-    expect(composee({ skills: { [COMPETENCE]: { label: 'Compétence renommée' } } }, {}, bib)).toBeDefined();
-    const r = composerLaComposition(bib, { regles: {}, modifications: { skills: { [COMPETENCE]: { specs: [GARDEE] } } } });
+    expect(composee({ skills: { [COMPETENCE]: { label: 'Compétence renommée' } } }, {}, BIB_A_LECTEUR)).toBeDefined();
+    const r = composerLaComposition(BIB_A_LECTEUR, { regles: {}, modifications: { skills: { [COMPETENCE]: { specs: [GARDEE] } } } });
     expect(r).toMatchObject({ ok: false, refus: [{ kind: 'modification-invalide', fichier: 'species.json', chaine: ['skills.json', 'species.json'] }] });
     expect(!r.ok && r.refus[0]?.kind === 'modification-invalide' && r.refus[0].message).toContain(SPECIALISATION);
+  });
+
+  it('une faute dans un document modifié est UN refus, qui nomme ce document et non un autre document modifié qu’il lit', () => {
+    const r = composerLaComposition(BIB_A_LECTEUR, { regles: {}, modifications: {
+      skills: { [COMPETENCE]: { label: 'Compétence renommée' } },
+      species: { 'espece-de-la-composition': { skills: [{ id: COMPETENCE, spec: 'specialisation-absente' }] } },
+    } });
+    expect(r).toEqual({ ok: false, refus: [{ kind: 'modification-invalide', fichier: 'species.json', message: expect.stringContaining('specialisation-absente') }] });
   });
 });
 
@@ -196,6 +206,15 @@ describe('composerLaComposition — le livre d’un jeu ajoute ses entrées à l
   it('une modification d’une entrée du livre est acceptée et appliquée', () => {
     const r = composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: LIVRE_DU_JEU, modifications: { species: { [ESPECE_DU_LIVRE]: { label: 'Espèce du livre renommée' } } } });
     expect(r.ok && entreeDe('species', ESPECE_DU_LIVRE, r.catalogue)).toMatchObject({ label: 'Espèce du livre renommée', source: SOURCE_DU_PROJET });
+  });
+
+  it('une entrée du livre à `variants` est effective sous les règles de la composition', () => {
+    const objet = {
+      id: 'objet-du-livre-de-la-composition', type: 'trappings', label: 'Objet du livre', categorie: 'trapping', subType: null,
+      availability: null, qualities: [], price: null, source: SOURCE, variants: [{ when: { rule: REGLE }, availability: 'rare' }],
+    };
+    expect(entreeDe('trappings', objet.id, avecLivre({ 'trappings.json': [objet] }, { [REGLE]: true }))).toMatchObject({ availability: 'rare' });
+    expect(entreeDe('trappings', objet.id, avecLivre({ 'trappings.json': [objet] }))).toMatchObject({ availability: null });
   });
 
   it('une recomposition sur `Catalogue.composition` garde le livre', () => {

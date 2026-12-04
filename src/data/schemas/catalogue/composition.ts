@@ -140,8 +140,8 @@ function refusDuLivre(bibliotheque: Readonly<Record<string, unknown>>, livre: Li
  * `id-pris`), puis chaque document augmenté et ses lecteurs hors du livre se valident sous le catalogue du livre
  * (`ajout-invalide`) : un document du livre se juge une fois, directement.
  * Avec des modifications : chaque modification nomme une entrée de sa collection, livre compris
- * (`modification-orpheline`), puis chaque document modifié et ses lecteurs se valident sous le catalogue composé
- * (`modification-invalide`).
+ * (`modification-orpheline`), puis chaque document modifié et ses lecteurs hors des modifiés se valident sous le
+ * catalogue composé (`modification-invalide`) : un document modifié se juge une fois, directement.
  */
 export function composerLaComposition(bibliotheque: Readonly<Record<string, unknown>>, composition: CompositionAJuger): Resultat {
   const { regles, modifications } = composition;
@@ -178,6 +178,7 @@ export function composerLaComposition(bibliotheque: Readonly<Record<string, unkn
       racineDe(cle).map((e) => { const patch = parId.get(e.id); return patch ? remplacerLesChamps(e, patch) : e; }),
     ])),
   };
-  const invalides = parCle.flatMap(({ cle }) => refusDuGenre('modification-invalide', fichierDuDataset(cle), modifiee, catalogue));
+  const fichiersModifies = new Set(parCle.map(({ cle }) => fichierDuDataset(cle)));
+  const invalides = [...fichiersModifies].flatMap((fichier) => refusDuGenre('modification-invalide', fichier, modifiee, catalogue, fichiersModifies));
   return invalides.length ? { ok: false, refus: invalides } : { ok: true, catalogue };
 }
