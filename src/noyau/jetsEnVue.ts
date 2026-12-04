@@ -12,7 +12,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type {
-  BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingBargain, PendingCastOpposition, PendingDefense, SeuilDeSauvegarde,
+  BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense, SeuilDeSauvegarde,
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
 import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
@@ -51,13 +51,12 @@ import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, stepOpposedFreeze, tableStepDef } from './cascade';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { APPRAISE_SKILL } from './merchantFlow';
+import { APPRAISE_SKILL, prixDuMarchandage } from './merchantFlow';
 import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
 import type { RecapTone } from '../engine/journal';
 import {
-  faitDePrix,
   type DureeDEtat,
   type FaitApplique,
   type IssueDObjet,
@@ -65,7 +64,7 @@ import {
   type NatureDEffetNomme,
   type PrixDuNegoce,
 } from '../engine/faits';
-import { issueDuMarchandage, variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
+import type { SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn } from './monde/combatants';
 import type { CodexTarget } from '../engine/ruleRefs';
@@ -245,6 +244,15 @@ export interface DetailDePlanDInvention {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `psychologie`.
+ */
+export interface DetailDePsychologie {
+  /** L'identifiant de l'état psychologique. */
+  id: string;
+}
+
+/**
+ * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie n'en porte aucun.
  */
 export type DetailDeConsequence =
@@ -271,7 +279,9 @@ export type DetailDeConsequence =
   /** Genre `planDInvention`. */
   | DetailDePlanDInvention
   /** Genre `effet`. */
-  | DetailDEffet;
+  | DetailDEffet
+  /** Genre `psychologie`. */
+  | DetailDePsychologie;
 
 /**
  * @contrat Vue
@@ -281,11 +291,12 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`, `gages`,
-   *  `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet` ou `planDInvention`. */
+   *  `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention` ou `psychologie`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, −1 d'un membre qui fuit,
-   *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus), ou l'id de ce que la
+   *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus, +1 d'une affliction psychologique
+   *  où il tombe et −1 de celle dont il sort), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */
@@ -821,9 +832,10 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>) => JetLu
     const pb = s.pendingBargain;
     if (!pb) return null;
     const revele = jetFigeRevele(s, JET_FIGE.marchandage(pb));
+    const prix = revele ? prixDuMarchandage(s, pb) : null;
     const lignes = [
       { ...ligneFixe(pb.playerId, 'marchandage', pb.roll, clampTarget(cibleDuTest(pb.playerSkill)).target, { id: 'joueur' }),
-        ...(revele ? prixDuMarchandage(s, pb) : {}) },
+        ...(prix ? { faits: [prix] } : {}) },
       ligneFixe(null, 'marchandage', pb.merchantRoll, null, { id: 'marchand', masque: revele ? 'value' : 'roll' }),
     ];
     const oppose = revele && pb.roll && pb.result ? oppositionEnVue(pb.result) : null;
@@ -840,17 +852,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>) => JetLu
     return p && vue('tirDeBatterie', rangees(p.participants, (r) => ligne(r.id, libelleDeRole(r), jete(r.result))), null, p.modsDR);
   },
 };
-
-/** Le prix que le Marchandage tranché `pb` fait au marchand, prévu tant que sa fenêtre attend sa validation : la
- *  variation que son acquittement fige (`issueDuMarchandage`) et que les prix du marchand lisent (`bargainBuyFactor`,
- *  `bargainSellFactor`). Aucun pour un billet, qui lit son palier (`prixParPassager`), ni pour une variation nulle. */
-function prixDuMarchandage(s: Jeu, pb: PendingBargain): { faits?: FaitApplique[] } {
-  const c = pb.contrepartie;
-  const joueur = actorIn(s, pb.playerId);
-  if (!pb.result || c.kind !== 'marchand' || !joueur) return {};
-  const variation = variationDuMarchandage(issueDuMarchandage(pb.result, pb.negotiator), c.mode);
-  return variation ? { faits: [faitDePrix(joueur, variation, c.mode)] } : {};
-}
 
 /** Les flux qu'une étape-JET de cascade héberge, dans l'ordre de sa fenêtre : le sien, puis ceux des fenêtres qu'elle
  *  ouvre en son sein (`FENETRE_DU_JET`). */

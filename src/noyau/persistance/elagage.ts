@@ -21,11 +21,12 @@ import { t } from '../../i18n';
 import { lesChaines } from '../../lib/stockage';
 import type { Compagnie } from '../etat';
 import type { ProfilsDeCompagnie } from '../profilsDeCompagnie';
+import type { Livre } from '../../data/schemas/catalogue/composition';
 
 /** Les compagnies persistées `compagnies`, chacune sans le pilotage dont le profil est absent de `profils`, la
  *  configuration du jeu qui ouvre la partie, et les ids de ces profils retirés (`profils`, sans doublon).
  *  MyEdO/game#5214 */
-export function sansPilotageInconnu(compagnies: readonly Compagnie[], profils: ProfilsDeCompagnie): { compagnies: Compagnie[]; profils: string[] } {
+export function sansPilotageInconnu(compagnies: readonly Compagnie[], profils: ProfilsDeCompagnie<Livre>): { compagnies: Compagnie[]; profils: string[] } {
   const connu = (profil: string) => Object.keys(profils).includes(profil);
   return {
     compagnies: compagnies.map(({ pilotage, ...c }) => (pilotage && connu(pilotage.profil) ? { ...c, pilotage } : c)),

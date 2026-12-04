@@ -13,7 +13,6 @@ import { testValue, skillBaseValue } from '../engine/skills';
 import { COND, poserEtatAAuteur } from '../engine/conditions';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,7 +66,7 @@ function setupPort(party: Combatant[]): void {
 /** Le Marchandage de cargaison courant, le marchand à une Compétence STRICTEMENT entre la valeur de Test Empoisonnée
  *  (`NUE + ETAT`) et la Compétence NUE — la seule fenêtre où le critère de départage se voit —, joué au dé qui égalise
  *  les DR (le héros RÉUSSIT), puis validé ; rend la ligne qui le dit. */
-function departageEtLit(): string {
+function departageEtLit(): number | null {
   const etape = marchander(get);
   const marchand = etape.meta!.opposed!.aT.base!;
   expect(marchand).toBeGreaterThan(NUE + ETAT); // la valeur de Test EMPOISONNÉE perdrait (le piège)
@@ -76,7 +75,7 @@ function departageEtLit(): string {
   expect(de).toBeLessThanOrEqual(etape.target!);
   poserLeDeDuMarchandeur(get, de);
   get().jetValider('cascade');
-  return get().journal.map((e) => texteDe(e)).find((l) => /Marchandage \(/.test(l)) ?? '';
+  return get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait.valeur] : []))[0] ?? null;
 }
 
 describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du départage (LDB 12 l.160)', () => {
@@ -99,7 +98,7 @@ describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du dép
     marchandeurEmpoisonne(leader);
     setupPort([leader]);
     lesDesA(1, 20, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', LOT_ENC));
-    expect(departageEtLit()).toMatch(/remise de \d+ %/);
+    expect(departageEtLit()).toBeLessThan(0);
   });
 });
 
@@ -134,6 +133,6 @@ describe('#1153 L2 — MARCHÉ TERRESTRE : l’État ne se fond plus dans la gra
     expect(testValue(leader, { skill: { id: 'marchandage' } })).toBe(NUE + ETAT);
     expect(skillBaseValue(leader, { skill: { id: 'marchandage' } })).toBe(NUE);
     lesDesA(4, 20, () => acheterALaHalle(get, set, LAND_CARRIER, 'vin-eau-de-vie', LOT_ENC));
-    expect(departageEtLit()).toMatch(/remise de \d+ %/);
+    expect(departageEtLit()).toBeLessThan(0);
   });
 });

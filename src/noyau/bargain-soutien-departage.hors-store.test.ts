@@ -71,8 +71,8 @@ function pairAvecSoutien(nue = 45): { leader: Combatant; helper: Combatant } {
   return { leader, helper };
 }
 
-/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, la vente conclue ; rend la ligne qui le dit. */
-const marchandeEtLit = (d100: number): string => marchanderEtLire(get, () => banc.reprendreLesEnAttente(), d100);
+/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, la vente conclue ; rend la variation du prix. */
+const marchandeEtLit = (d100: number): number | null => marchanderEtLire(get, () => banc.reprendreLesEnAttente(), d100);
 
 describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l.160 / l.189-190)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
@@ -94,8 +94,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
     lesDesA(1, 1, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
     const etape = marchander(get);
     expect(etape.meta?.opposed?.aT.base).toBeGreaterThan(40);
-    const ligne = marchandeEtLit(deDuMarchandeur(etape, 0, { marchand: buySellerDR(true, false) }));
-    expect(ligne).toMatch(/surcoût de \d+ %/);
+    expect(marchandeEtLit(deDuMarchandeur(etape, 0, { marchand: buySellerDR(true, false) }))).toBeGreaterThan(0);
   });
 
   it('VENTE, DR égal, le DR de relation au camp du groupe : la Compétence NUE du vendeur PJ (45) l’emporte sur celle de l’acheteur — le prix MONTE', () => {
@@ -108,8 +107,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
     const etape = ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 1, 1);
     expect(etape.kind).toBe('port-vente-marchandage');
     expect(etape.meta?.opposed?.aT.base).toBeLessThan(45);
-    const ligne = marchandeEtLit(deDuMarchandeur(etape, 0, { groupe: dr }));
-    expect(ligne).toMatch(/Marchandage \(.*\) : \+\d+ %/);
+    expect(marchandeEtLit(deDuMarchandeur(etape, 0, { groupe: dr }))).toBeGreaterThan(0);
   });
 });
 
@@ -160,7 +158,7 @@ describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 13
     expect(NUE_TERRESTRE).toBeLessThan(marchand);
     expect(testValue(leader, { skill: { id: 'marchandage' } })).toBe(NUE_TERRESTRE);
     expect(etape.target).toBeGreaterThan(marchand);
-    expect(marchandeEtLit(deDuMarchandeur(etape))).toMatch(/surcoût de \d+ %/);
+    expect(marchandeEtLit(deDuMarchandeur(etape))).toBeGreaterThan(0);
   });
 
   it('VENTE, DR égal : Compétence NUE sous celle de l’acheteur → le prix BAISSE', () => {
@@ -170,7 +168,7 @@ describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 13
     const etape = ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 7, 20);
     expect(etape.kind).toBe('halle-vente-marchandage');
     expect(NUE_TERRESTRE).toBeLessThan(etape.meta!.opposed!.aT.base!);
-    expect(marchandeEtLit(deDuMarchandeur(etape))).toMatch(/Marchandage \(.*\) : -\d+ %/);
+    expect(marchandeEtLit(deDuMarchandeur(etape))).toBeLessThan(0);
   });
 });
 

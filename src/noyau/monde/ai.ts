@@ -32,12 +32,12 @@ import { chebyshev } from '../../engine/grid';
 import { corpsDe, footprintChebyshev, footprintN, distanceDeContact } from './footprint';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList } from '../mount';
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
-import { couvertDuTir, makeLosMemo, type LosMemo } from './lineOfSight';
+import { cibleDegagee, couvertDuTir, makeLosMemo, type LosMemo } from './lineOfSight';
 import { COVER_ORDER } from '../../engine/cover';
 import { rangeBandModifier, canFireWhileEngaged, type AttackModOpts } from '../../engine/combat';
 import { porteeDeTir, type TrappingResolver } from '../../engine/items';
 import { weaponLoaded } from '../../engine/weaponLoad';
-import { structureImmune, structureAimCell } from '../../engine/structures';
+import { structureImmune } from '../../engine/structures';
 import { effectiveChar } from '../../engine/characteristics';
 import {
   finite,
@@ -61,7 +61,7 @@ import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { hasCondition, canTakeAction, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
-import { isEngaged, meleeReachTiles, reachTiles } from '../../engine/engagement';
+import { cibleDeMeleeOuverte, isEngaged, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
@@ -601,7 +601,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const adjacentFoes = heroes.filter(inMelee);
   // Ligne de Vue (LDB 13 l.114) : on ne vise au tir/sort qu'une cible visible. Occupants ignorés
   // ici (une créature ne BLOQUE pas la vue — elle ne donne qu'un couvert imparfait, géré au jet).
-  const visible = (h: Combatant): boolean => los.clear(pos, h.pos!);
+  const visible = (h: Combatant): boolean => cibleDegagee(scene, pos, h, los.clear);
   const shootableHeroes = heroes.filter(visible);
   // PORTÉE (parité avec le gate pré-clic du héros) : un tireur ne vise pas au-delà de la bande
   // Extrême (Portée ×3 — rangeBandModifier null), un lanceur pas au-delà de la portée du sort.
@@ -616,6 +616,8 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   };
   // Frénésie (LDB 21 l.33) : la seule Action est un Test de Capacité de Combat / Athlétisme — ni tir ni sort.
   const frenzied = isFrenzied(enemy);
+  // Au contact et frappable de là : la porte du geste du joueur (`refusDAttaque`), la Frénésie imposant sa cible.
+  const frappableAuContact = (h: Combatant) => inMelee(h) && (frenzied || cibleDeMeleeOuverte(enemy, h, input.combatants ?? input.heroes));
   // LdV vers un point (centre de ZdE) — réutilisé par le gate `canCast` et l'énumération de zone.
   const losAt = (pt: Pt): boolean => los.clear(pos, pt);
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
@@ -643,7 +645,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // (`structureImmune`, ADE II 08 l.296-300), en portée. Vivier de l'anti-immobilisme, de la recharge et du tir. `LDB 21 l.33`
   const shootableStructures = !frenzied && armesDeTir.length > 0
     ? (input.structures ?? []).filter((st) => st.pos
-      && los.clear(pos, { ...structureAimCell(pos, st), z: pos.z })
+      && cibleDegagee(scene, pos, st, los.clear)
       && armesDeTir.some((w) => !structureImmune(w, st))
       && (maxWeaponRange <= 0 || rangeBandModifier(fpDist(st), maxWeaponRange, mpt) != null))
     : [];
@@ -948,7 +950,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     // Portée préférée : un tireur/lanceur valorise une case d'où il TIRE (cible visible + à portée) sans
     // être au contact ; un combattant de mêlée valorise le contact. Réutilise les gates de portée/LdV.
     const d = chebyshev(to, target.pos!);
-    const seesFrom = los.clear(to, target.pos!);
+    const seesFrom = cibleDegagee(scene, to, target, los.clear);
     if (isShooterOrCaster) {
       const inShootRange = canCast
         ? (castRange == null || d <= castRange)
@@ -1077,7 +1079,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         // Une cible que la Prière ferait pécher est écartée (LDB 41 l.17).
         for (const f of [enemy, ...squad]) {
           if (!f.pos || priereFeraitPecher(enemy, sp.id, f.id)) continue;
-          if (f.id !== enemy.id && (!(sp.range == null || fpDist(f) <= sp.range) || !losAt(f.pos))) continue;
+          if (f.id !== enemy.id && (!(sp.range == null || fpDist(f) <= sp.range) || !cibleDegagee(scene, pos, f, los.clear))) continue;
           const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: f }, ctx);
           if (v > 0) candidates.push({ action: { kind: 'incantation', targetId: f.id, spell: sp.id }, kind: 'incantation', utility: v, targetId: f.id, coord: f.pos });
         }
@@ -1112,7 +1114,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // APPROCHE pas (on la frappe sur place) — c'est ce qui fait kiter un tireur/lanceur (il n'avance que vers
   // l'inatteignable).
   const attackableNow = (t: Combatant): boolean =>
-    (hasMeleeWeapon && !!meleeWeapon && inMelee(t))
+    (hasMeleeWeapon && !!meleeWeapon && frappableAuContact(t))
     || (canShoot && shootPool.includes(t))
     || (canCast && shootableHeroes.includes(t) && offensiveSingles.some((sp) => sp.range == null || fpDist(t) <= sp.range));
 
@@ -1127,7 +1129,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const targetUtility = (t: Combatant): number =>
     meleeWeapon ? attackUtility(t, { kind: 'melee', weapon: meleeWeapon }) : (Weff.threat * threatOf(t) - (isNeutralized(t) ? Weff.overkill : 0));
   for (const t of vivier) {
-    if (hasMeleeWeapon && meleeWeapon && inMelee(t)) {
+    if (hasMeleeWeapon && meleeWeapon && frappableAuContact(t)) {
       // Cible déjà au contact → frappe (position déjà acquise, pas de bonus de déplacement).
       candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(t, { kind: 'melee', weapon: meleeWeapon }), targetId: t.id, coord: t.pos ?? null });
     } else if (!committingPrep && !attackableNow(t)) {
@@ -1170,7 +1172,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const { principale, secondaire } = paire;
     const ciblesSecondaire = secondaire.type === 'distance'
       ? shootPool.filter((t) => aPorteeDe(secondaire, t))
-      : heroes.filter(inMelee);
+      : heroes.filter(frappableAuContact);
     const ctx = { combattants, mpt, resolveTrapping };
     const tirDe = (w: Weapon, t: Combatant) => (w.type === 'distance' ? { dist: fpDist(t) } : undefined);
     const seconde = ciblesSecondaire.length

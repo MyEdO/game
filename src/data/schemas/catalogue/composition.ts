@@ -8,6 +8,7 @@ import type { CleDeRacine } from '../_catalogue.generated';
 import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import type { ValeurDeRegle } from '../_ids.generated';
 import type { RegleOptionnelleId } from '../../../engine/policy';
+import type { Id, TypeEntite, TYPES } from '../grammaire/ref';
 import { remplacerLesChamps } from '../../../engine/variantes';
 import { estObjet } from '../../../lib/objet.mjs';
 import { fichiersLisantLeCatalogue, validateDataset } from '../validate';
@@ -32,6 +33,18 @@ export type Modifications = { readonly [K in CleModifiable]?: Readonly<Record<st
 /** Le livre d'un jeu : par fichier de dataset, les entrées qu'il ajoute à la liste de même fichier de la bibliothèque,
  *  dans la forme de la bibliothèque. */
 export type Livre = Readonly<Record<string, readonly unknown[]>>;
+
+/** Le livre d'un jeu qui n'en déclare pas : aucune entrée dans aucun fichier. */
+export type LivreVide = { readonly [fichier: string]: readonly never[] };
+
+/** Les ids qu'ajoute le livre `L` à l'espace du type `T` : ceux d'un livre littéral (`as const`), aucun d'un livre vide,
+ *  tout id d'un livre large (`Livre`). MyEdO/game#5849 */
+export type IdDuLivre<L extends Livre, T extends TypeEntite> = L[(typeof TYPES)[T]['espace']] extends readonly (infer E)[]
+  ? (E extends { readonly id: infer I extends string } ? I : unknown extends E ? string : never)
+  : never;
+
+/** Un id de type `T` sous le catalogue d'un jeu : la base (`Id`) plus son livre `L`. MyEdO/game#5849 */
+export type IdDuJeu<T extends TypeEntite, L extends Livre> = Id<T> | IdDuLivre<L, T>;
 
 declare const JUGEES: unique symbol;
 

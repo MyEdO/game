@@ -21,6 +21,7 @@ import type { SaveGame } from './persistance/save';
 import type { GameOp } from '../engine/ops';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
+import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -107,7 +108,7 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap'>,
 
 /** Ce qui refuse les compagnies de départ de la carte `carte` (`MapPlace.compagnies`) sous les profils `profils` que le jeu
  *  déclare : une compagnie d'un profil qu'il ne déclare pas ; `null` si elles sont admises. */
-export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie): string | null {
+export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie<Livre>): string | null {
   for (const lieu of carte.places) {
     const inconnue = lieu.compagnies?.find((c) => !Object.keys(profils).includes(c.profil));
     if (inconnue) return t('tour.depart.profilInconnu', { lieu: lieu.label, compagnie: inconnue.label, profil: inconnue.profil });

@@ -1,5 +1,5 @@
 /** Déplacement sur grille : BFS pour cases atteignables et chemins. */
-import { Scene, isWalkable, edgeOf, surfaceLink, climbEdgeBetween, wallIsOpen } from './scene';
+import { Scene, isWalkable, edgeOf, surfaceLink, climbEdgeBetween, wallIsOpen, heightAt, solSepare } from './scene';
 import { hasAutoClimb, hasClimbFullSpeed } from '../../engine/traits/dispatch';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import type { Combatant } from '../../engine/types';
@@ -77,6 +77,12 @@ function walled(edges: Set<string>, ax: number, ay: number, bx: number, by: numb
   return e ? edges.has(`${e.x},${e.y},${e.side},${z}`) : false;
 }
 
+/** Un plancher sépare-t-il les cases `a` et `b` : `solSepare` de la plus basse, à la hauteur de la plus haute. */
+function solEntre(scene: Scene, a: Pt, b: Pt, cat: Catalogue): boolean {
+  const ha = heightAt(scene, a.x, a.y, pz(a)), hb = heightAt(scene, b.x, b.y, pz(b));
+  return ha <= hb ? solSepare(scene, a, hb, cat) : solSepare(scene, b, ha, cat);
+}
+
 /** Capacités de TRAVERSÉE du mover consommées par le BFS, au-delà du pas normal (petit objet dérivé
  *  UNE fois par l'appelant — jamais le `Combatant` entier). Grimpant (LDB 85 l.160-162) aujourd'hui
  *  (`climb`/`climbFullSpeed`) ; conçu pour accueillir plus tard Fouissement (autre flag, un autre
@@ -95,7 +101,8 @@ export interface TraverseCapability {
  *  à la couche la PLUS HAUTE du pas coupant le passage. C'est l'auto-connexion du relief : un même
  *  pas peut changer de couche là où une rampe rejoint un tablier (hauteurs coïncidentes) — plus aucun
  *  escalier explicite. Une falaise (Δhauteur > STEP_MAX) n'est PAS un voisin à pied (chute/Escalade),
- *  SAUF une arête `WallSeg.climb` que `traverse` (Grimpant) autorise à franchir au pas normal. */
+ *  SAUF une arête `WallSeg.climb` que `traverse` (Grimpant) autorise à franchir au pas normal. Un plancher
+ *  entre les deux cases (`solEntre`) coupe le pas, hors arête d'escalade. */
 function neighborsOf(scene: Scene, p: Pt, edges: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>, traverse?: TraverseCapability): Pt[] {
   const z = pz(p);
   const out: Pt[] = [];
@@ -130,7 +137,7 @@ function neighborsOf(scene: Scene, p: Pt, edges: Set<string>, cat: Catalogue, sw
         ? climbEdgeBetween(scene, { x: p.x, y: p.y, z }, { x: nx, y: ny, z: nz })
         : undefined;
       if (climbed) { out.push(pointDeCase(nx, ny, nz)); continue; } // Grimpant : mur ET falaise bypassés, coût normal
-      if (wallBlocked) continue;
+      if (wallBlocked || solEntre(scene, p, { x: nx, y: ny, z: nz }, cat)) continue;
       const link = surfaceLink(scene, p, { x: nx, y: ny, z: nz });
       if (link && link.grade !== 'cliff') out.push(pointDeCase(nx, ny, nz));
     }
@@ -402,7 +409,8 @@ export const sensDepuis = (from: Pt, target: Pt): { gx: number; gy: number } => 
 
 /**
  * POUSSÉE en ligne : la cible recule de `tiles` cases d'un pas de grille `sens` (`sensDepuis`, `DIR8_DELTA`), en
- * s'arrêtant devant la première case infranchissable (`heurte: 'obstacle'`) ou occupée (`'occupant'`). Renvoie la case
+ * s'arrêtant devant la première case infranchissable ou qu'un plancher sépare de la précédente (`solEntre`)
+ * (`heurte: 'obstacle'`), ou occupée (`'occupant'`). Renvoie la case
  * d'arrivée et le nombre de cases parcourues. LDB 47 l.479
  */
 export function pushAway(
@@ -415,7 +423,7 @@ export function pushAway(
   let pushed = 0;
   for (let i = 0; i < tiles; i++) {
     const next = { x: cur.x + sens.gx, y: cur.y + sens.gy };
-    const heurte = !isWalkable(scene, next.x, next.y, tz, undefined, cat) ? 'obstacle' : blocked.has(key(next.x, next.y, tz)) ? 'occupant' : null;
+    const heurte = !isWalkable(scene, next.x, next.y, tz, undefined, cat) || solEntre(scene, { ...cur, z: tz }, { ...next, z: tz }, cat) ? 'obstacle' : blocked.has(key(next.x, next.y, tz)) ? 'occupant' : null;
     if (heurte) return { dest: pointDeCase(cur.x, cur.y, tz), pushed, heurte };
     cur = next;
     pushed++;
@@ -425,8 +433,8 @@ export function pushAway(
 
 /** Symétrique de `pushAway` : tire `target` VERS `anchor` (Langue préhensile, LDB 85 l.213 — la proie de
  *  Taille inférieure est « entraînée vers la créature »). Avance pas à pas le long de la ligne target→anchor,
- *  jusqu'à `tiles` cases, en s'arrêtant AVANT la case de l'anchor (rester adjacent) et AVANT tout obstacle /
- *  case occupée (donc avant l'empreinte d'un grand anchor, dont les tuiles sont dans `env.blocked`). Pur. */
+ *  jusqu'à `tiles` cases, en s'arrêtant AVANT la case de l'anchor (rester adjacent) et AVANT tout obstacle, plancher
+ *  (`solEntre`) ou case occupée (donc avant l'empreinte d'un grand anchor, dont les tuiles sont dans `env.blocked`). Pur. */
 export function pullToward(
   scene: Scene, anchor: Pt, target: Pt, tiles: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus(),
 ): { dest: Pt; pulled: number } {
@@ -439,7 +447,8 @@ export function pullToward(
   let pulled = 0;
   for (let i = 0; i < tiles; i++) {
     const next = { x: cur.x + sx, y: cur.y + sy };
-    if ((next.x === anchor.x && next.y === anchor.y) || !isWalkable(scene, next.x, next.y, tz, undefined, cat) || blocked.has(key(next.x, next.y, tz))) break;
+    if ((next.x === anchor.x && next.y === anchor.y) || !isWalkable(scene, next.x, next.y, tz, undefined, cat)
+      || solEntre(scene, { ...cur, z: tz }, { ...next, z: tz }, cat) || blocked.has(key(next.x, next.y, tz))) break;
     cur = next;
     pulled++;
   }

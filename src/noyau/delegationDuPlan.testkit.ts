@@ -88,7 +88,7 @@ export function ouvrirLeBancDuPlan(xp: number, groupeAilleurs: boolean): BancDuP
   g().creerLaCompagnie('Bande du bourg');
   g().recruterLeHeros(engage('b1'), g().compagnies[g().compagnies.length - 1].id);
   banc.setState((s) => ecrireActeur(s, ['a1', 'b1'], (h) => withBourseMoney(
-    { ...h, career: 'soldat', careerLevel: 1, planDeCarriere: PLAN as never, xp }, { gold: 100, silver: 0, brass: 0 }, idsDeTest)));
+    { ...h, career: 'soldat', careerLevel: 1, planDeCarriere: PLAN, xp }, { gold: 100, silver: 0, brass: 0 }, idsDeTest)));
   if (groupeAilleurs) banc.setState((s) => avecLaPosition(s, { lieu: Y }));
   const heros = (id: string) => garanti(placeDuHeros(g(), id), id, 'héros placé').heros;
   const enStock = () => g().merchantStocks[ETAL]?.stock.find((l) => l.id === ARTICLE)?.qty ?? 0;

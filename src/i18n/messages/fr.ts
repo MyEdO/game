@@ -131,6 +131,15 @@ export const fr = {
   // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
   'recharge.complete': '{porteur} a rechargé {arme}.',
   'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
+  // La ligne d'une Peur qui tient (entrée `peur`, `redigerLEntree`, `hote/journal.ts`). LDB 21 l.25.
+  'peur.persiste': "{porteur} reste sous l'emprise de la Peur {source} ({cumul}/{indice} DR).",
+  // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.335.
+  'prix.achat': '{name} marchande le prix d’achat : {variation} %.',
+  'prix.vente': '{name} marchande le prix de vente : {variation} %.',
+  'prix.achatConclu': '{name} marchande le prix d’achat : {vers} au lieu de {de} ({variation} %).',
+  'prix.venteConclu': '{name} marchande le prix de vente : {vers} au lieu de {de} ({variation} %).',
+  // La ligne d'un marchand qui se méfie (entrée `mefiance`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43.
+  'mefiance.marchand': '{marchand} se méfie de vous : plus de Marchandage.',
   // La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux (entrée `fiasco`, `redigerLEntree`, `hote/journal.ts`).
   'fiasco.tirage': '{gravite} ({jet}) : {rangee}',
   // La ligne d'une Blessure critique d'un combattant (entrée `critique`, `redigerLEntree`, `hote/journal.ts`).
@@ -1690,8 +1699,8 @@ export const fr = {
   'op.etat': '{name} reçoit {v} État {cond}.',
   'op.etatRetire': '{name} retire {what} {cond}.',
   'op.sansEtatARetirer': "{name} n'a aucun État à retirer.",
-  'op.finDePsychologie': '{name} sort de {psych}.',
-  'op.debutDePsychologie': '{name} tombe sous {psych}.',
+  'op.finDePsychologie': '{name} sort {de}{psych}{src}.',
+  'op.debutDePsychologie': '{name} tombe sous {psych}{src}.',
   'op.traitPsychologiqueAccorde': '{name} gagne le Trait {psych} ({src}).',
   'op.personneDesignee': '{src} : {personne} est la personne désignée pour {name}.',
   'op.personneAbsente': '{src} : aucune personne à désigner pour {name}, sans effet.',
@@ -1863,9 +1872,6 @@ export const fr = {
   'turn.effortHeld': '{name} tient bon malgré l’effort.',
   // Surnombre (LDB 14 l.110, Maîtrise du combat LDB 10) — `noyau/combat/roundHooks.ts`.
   'turn.outnumbered': '{name} est surpassé en nombre ({foes} c.{allies}) : −1 Avantage.',
-  'turn.frenzyEnd': '{name} sort de Frénésie (Exténué).',
-  'turn.fearVanquished': '{name} ignore la peur de {foe} ({talent}).',
-  'turn.fear': '{name} a peur de {foe}.',
   'turn.psychSuperseded': '{name} : {psych} cède devant un effet psychologique plus fort.',
   'turn.redoutableOpposingFeed': '{name} (Redoutable) génère {n} Avantage(s) pour la réserve adverse.',
   // ── Phase C : narration de manœuvres de créature (noyau/combatManeuvers). ──
@@ -1938,12 +1944,6 @@ export const fr = {
   'eff.repas': 'Le groupe prend un vrai repas — chacun mange à sa faim.',
   // ── Issues (`out.*`) : phrases d'issue que le noyau rédige (jets, Activités sans Test), titres du marchandage. ──
   'out.rienNAdvient': '{label} : rien n’advient.',
-  'out.cibleMaster': '{name} maîtrise sa psychologie ({psych}).',
-  'out.cibleGrip': '{name} est en proie à sa psychologie ({psych}).',
-  'out.terreurHold': '{name} garde son sang-froid.',
-  'out.terreurTerrified': '{name} est terrifié par {foe} : {brise} État(s) Brisé.',
-  'out.fearOvercome': '{name} surmonte sa peur de {foe}.',
-  'out.fear': '{name} a peur de {foe}.',
 
   // Activité de voyage SANS Test exécutée (EDOC 8 l.131) — le nom est porté en var (la rangée batch/poste
   // n'a pas toujours d'actorId pour l'attribution).
@@ -1955,15 +1955,6 @@ export const fr = {
 
   'out.corruptExposureResist': '{name} — exposition à la Corruption ({label}) : résiste.',
   'out.corruptExposureFail': '{name} — exposition à la Corruption ({label}) : cède.',
-  'out.bargainSuspicious': 'Raté de beaucoup — {who} se méfie (fini de marchander)',
-  'out.bargainWonBuy': 'Gagné ({discount} à l’achat)',
-  'out.bargainWonSell': 'Gagné (½ du prix listé{hausse})',
-  'out.bargainLostBuy': 'Perdu (prix plein)',
-  'out.bargainLostSell': 'Perdu (¼ du prix listé)',
-  'out.bargainWonBillet': 'Gagné (prix du billet négocié)',
-  'out.bargainLostBillet': 'Perdu (prix plein du billet)',
-  'out.fragDiscount': '−{pct} %',
-  'out.fragHausse': ', +{pct} %',
   'out.bargainTitreAchat': 'Marchander l’achat',
   'out.bargainTitreVente': 'Marchander la vente',
   'out.bargainTitreBillet': 'Marchander le billet',
@@ -2013,6 +2004,7 @@ export const fr = {
   'cs.cursorInvalidTile': 'Case non valide pour cette action.',
   'cs.refusCourseNonArmee': 'Trop loin pour marcher — armez la Course pour aller jusque-là.',
   'cs.refusApprocheNonArmee': '{name} est hors de portée — armez la Charge pour l’atteindre.',
+  'cs.refusEngageAilleurs': '{name} est Engagé ailleurs : se désengager avant de frapper {foe}.',
   'cs.refusCibleGratuite': '{attaque} : {name} n’est pas une cible valide.',
   'cs.refusFrappeEnAttente': 'Une frappe est déjà en attente.',
   'cs.refusSansSortDissipable': 'Aucun Sort à dissiper sur cette cible.',
@@ -2365,10 +2357,7 @@ export const fr = {
   'cf.perdLeMouvement': '{name} perd son Mouvement.',
   'cf.perdLAction': '{name} perd son Action.',
   'cf.tirRapide': '{name} déclenche Tir rapide.',
-  'cf.immunitePsychologique': '{name} est temporairement insensible à la Psychologie (Détermination).',
   'cf.cedeALaPsychologie': '{name} cède à la Psychologie.',
-  'cf.terreurPuisPeur': '{name} est terrifié par {foe} : {brise} État(s) Brisé, puis Peur {indice}.',
-  'cf.peurPersiste': "{name} reste sous l'emprise de la Peur ({dr}/{indice} DR).",
   'cf.phobieAcquise': '{name} développe une Phobie durable : {groupe}.',
   'cs.haineGain': '{name} voue désormais une Haine à {groupe}.',
   'cs.animositeGain': '{name} développe une Animosité envers {groupe}.',
@@ -2730,10 +2719,10 @@ export const fr = {
   'auberge.rumeurAucune': 'Personne ne semble savoir grand-chose ce soir-là.',
   'lm.aucunAcheteur': '{label} : aucun acheteur intéressé à {lieu} (Demande {demande}).',
   'lm.transfert': '{enc} Enc de {label} transférés de {de} vers {vers}.',
-  'lm.charge': '{enc} Enc de {label} chargés sur {porteur} — {marchandage}{partiel} Prix payé : {prix}.',
+  'lm.charge': '{enc} Enc de {label} chargés sur {porteur}.{partiel} Prix payé : {prix}.',
   'lm.sansMarchandeurVente': 'Aucun marchandeur — mise à prix prise telle quelle.',
   'lm.fragPartiel': ' Lot partiel : +10 %.',
-  'lm.vendu': '{enc} Enc de {label} vendus (mise à prix {pct} % du base — {marchandage}{rumeur}) : {prix}.',
+  'lm.vendu': '{enc} Enc de {label} vendus (mise à prix {pct} % du base) : {prix}.{rumeur}',
   'lm.fragRumeur': ' Rumeur : demande exceptionnelle, prix doublé !',
   'lm.bradageRefuse': '{label} : ce lieu ne brade pas les cargaisons (pas de Commerce en Produits).',
   'lm.brade': '{enc} Enc de {label} bradés ({pct} % du prix de base) : {prix}.',
@@ -4369,8 +4358,7 @@ export const fr = {
   'pf.startingWealth': 'Richesse initiale de {name} : +{money}.',
 
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
-  // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). `port.bargainLine` sert l'ACHAT et la VENTE
-  // (le signe et l'issue sont portés par l'appelant) ; « Ragot » vient de `skills.json`.
+  // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
   'lieu.entrer': 'Entrer',
   'lieu.carte': 'Ouvrir la carte',
   'lieu.horsDeLEcran': 'Aucun écran de lieu ouvert.',
@@ -4452,21 +4440,13 @@ export const fr = {
   'cargo.sansMarchanderMiseAPrix': 'Sans marchander — mise à prix prise telle quelle.',
   'cargo.moitieDuLot': 'Aucun acheteur pour tout le lot : proposer la moitié ?',
   'cargo.proposerLaMoitie': 'Proposer la moitié ({enc} Enc)',
-  'cargo.purseShort': 'La bourse ne couvre pas {price} de {label} — {bargain}',
-  'port.loaded': '{enc} Enc de {label} embarqués — {bargain} Prix payé : {money}.',
+  'cargo.purseShort': 'La bourse ne couvre pas {price} de {label}.',
+  'port.loaded': '{enc} Enc de {label} embarqués. Prix payé : {money}.',
   'port.overloaded': 'Cale SURCHARGÉE ({pct} % de la Contenance) : {label} — {m} M, {dr} DR Manœuvre.',
   'port.noBargainerSell': 'Aucun marchandeur — prix d’offre pris tel quel.',
   'port.actionBuy': 'Achat',
   'port.actionSell': 'Vente',
-  'port.bargainLine': '{name} — Marchandage ({roll} vs {opp}{seller}) : {issue}.',
-  'port.fragSellerDR': ', vendeur +{dr} DR',
-  'port.fragSellerDRSigned': ', vendeur {dr} DR',
-  'port.priceUnchanged': 'prix inchangé',
-  'port.discount': 'remise de {pct} %',
-  'port.surcharge': 'surcoût de {pct} %',
-  'port.noEffect': 'sans effet',
-  'port.pctPlain': '{pct} %',
-  'port.sold': '{enc} Enc de {label} vendus (prix d’offre {pct} % du base — {bargain}) : {money}.',
+  'port.sold': '{enc} Enc de {label} vendus (prix d’offre {pct} % du base) : {money}.',
   'port.buyerSearch': 'Recherche d’acheteur',
   'port.halfLot': '↔ {label} : personne pour tout le lot — la moitié ({enc} Enc) trouve preneur.',
   'port.noBuyer': '{label} : aucun marchand intéressé à {port} (nombre visé {target}).',

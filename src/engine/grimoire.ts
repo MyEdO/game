@@ -79,14 +79,17 @@ export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue
 /**
  * Domaines ADMIS par une entrée d'Arcane — LISTE, jamais un Domaine unique. Un Rituel imprime sa
  * rubrique **Type** (`VDM 02 l.381` : « Un lanceur de sorts qui ne pratique pas l'un des Domaines
- * listés ne peut pas y prendre part »), qui admet de UN à HUIT Domaines ; un Sort ordinaire n'en
- * porte qu'un (`domainId`). `null` = aucune restriction EXÉCUTABLE (Sort d'Arcane commun, ou Rituel
- * ouvert à tout Domaine — liste vide).
+ * listés ne peut pas y prendre part »), qui admet de UN à HUIT Domaines ; un Sort ordinaire admet son
+ * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 15 l.404). `null` = aucune
+ * restriction : Sort d'Arcane commun (`commun`, LDB 47 l.309), ou Rituel ouvert à tout Domaine (liste vide).
+ * Liste vide = aucun Domaine ne l'ouvre. MyEdO/game#5868
  */
-export function arcaneDomainsOf(spell: SpellData): string[] | null {
+export function arcaneDomainsOf(spell: SpellData, cat: Catalogue = catalogueDuProcessus()): string[] | null {
   const listed = spell.ritual?.domains;
   if (listed) return listed.length ? listed : null;
-  return spell.domainId ? [spell.domainId.id] : null;
+  if (spell.commun) return null;
+  const listants = collectionDuCatalogue('domains', cat).filter((d) => d.extraSpells?.includes(spell.id)).map((d) => d.id);
+  return spell.domainId ? [spell.domainId.id, ...listants] : listants;
 }
 
 /** Le sort est-il un Sort d'Arcanes du Chaos : de la Magie du Chaos, d'aucun Dieu Sombre (`gods.json`). EDOC 13 l.264-266 */
@@ -98,12 +101,12 @@ function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
 export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   const fam = familyOf(spell);
   if (t.kind === 'chaos') {
-    if (fam === 'arcane') return !spell.ritual && arcaneDomainsOf(spell) == null;
+    if (fam === 'arcane') return spell.commun === true;
     return fam === 'chaos' && (t.spec == null || estArcaneDuChaos(spell, cat) || entreeDe('gods', t.spec, cat)?.chaosSpells?.includes(spell.id) === true);
   }
   if (fam !== t.kind) return false;
   if (fam === 'arcane') {
-    const allowed = arcaneDomainsOf(spell);
+    const allowed = arcaneDomainsOf(spell, cat);
     return allowed == null || t.spec == null || allowed.includes(t.spec);
   }
   // Culte ou Dieu par `gods.id` (miracles/blessings), JAMAIS le `subType` (libellé d'affichage).

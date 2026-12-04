@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** L'écran de la carte du monde des pions joué au clic (MyEdO/game#5858) : son cartouche, ses pions, son socle d'une
- *  carte par compagnie ; un clic sur une carte du socle, un pion ou un lieu le choisit et ouvre son panneau, un clic dans
+ *  carte par compagnie ; un clic sur une carte du socle, un pion, un lieu ou une route de sa fiche le choisit et ouvre son panneau, un clic dans
  *  le vide, la croix ou Échap le lâche ; un rond ouvre et referme le panneau du projet ; les ronds du zoom changent de
  *  cran, fermés à leur borne ; un redessin relit le projet et garde le choix. */
 import { describe, expect, it } from 'vitest';
@@ -51,20 +51,24 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
     expect($('.trajet.choisie')!.dataset.trajet).toBe('colonne');
   });
 
-  it('un lieu choisit son panneau : son tenant, ses compagnies, chacune qu’un clic choisit, celle qui y marche, et ses rencontres', () => {
-    cliquer('.lieux .lieu[data-lieu="bourg"] circle');
-    expect(panneau()).toBe('Le Bourg');
-    expect($('.panneau-de-la-carte .libelle-valeur .valeur')!.textContent).toBe('La Guilde du Sel');
+  it('un lieu choisit son panneau, cerclé sur la carte : sa Taille, son tenant, ses compagnies, chacune qu’un clic choisit, celle qui y marche, ses routes et ses rencontres', () => {
+    cliquer('.lieux .lieu[data-lieu="bourg"] .prise');
+    expect([panneau(), racine.querySelector<SVGGElement>('.lieux .lieu .anneau-du-lieu')!.closest<SVGGElement>('.lieu')!.dataset.lieu]).toEqual(['Le Bourg', 'bourg']);
+    expect([...racine.querySelectorAll('.panneau-de-la-carte .libelle-valeur .valeur')].slice(0, 2).map((v) => v.textContent)).toEqual(['Hors agglomération', 'La Guilde du Sel']);
+    expect([...racine.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-lieu]')].map((b) => b.dataset.choisirLieu), 'ses routes').toEqual(['gue']);
     expect([...racine.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie)).toEqual(['lanciers', 'garde']);
     expect($('.panneau-de-la-carte [data-revoir="0"]')!.textContent).toBe('Revoir');
     cliquer('.lieux .lieu[data-lieu="gue"] circle');
     expect([...racine.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie), 'la colonne y marche').toEqual(['colonne']);
+    cliquer('.panneau-de-la-carte [data-choisir-lieu="bourg"]');
+    expect(panneau(), 'une route mène au lieu voisin').toBe('Le Bourg');
+    cliquer('.lieux .lieu[data-lieu="gue"] circle');
     cliquer('.panneau-de-la-carte [data-choisir-compagnie="colonne"]');
     expect($('.panneau-de-la-carte .nom-propre')!.textContent).toBe('La Colonne');
   });
 
   it('un clic dans le vide, la croix ou Échap lâche le choix', () => {
-    cliquer('svg.carte-du-monde g.decor');
+    cliquer('svg.carte-du-monde');
     expect(panneau(), 'le vide').toBeNull();
     cliquer('[data-choisir-compagnie="garde"]');
     cliquer('.panneau-de-la-carte [data-lacher]');

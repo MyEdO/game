@@ -20,11 +20,12 @@ import { effectiveSize, type SizeCategory } from '../../engine/size';
 import type { Combatant } from '../../engine/types';
 import type { CustomStatblock } from '../../engine/statblock';
 import type { Pt } from './path';
-import { areteSepareLeCoupEntre, plafondDe, sceneMetresPerTile, wallOnSight, type Scene, type SceneEntity } from './scene';
+import { areteSepareLeCoupEntre, sceneMetresPerTile, solSepare, wallOnSight, type Scene, type SceneEntity } from './scene';
 import { isStructure } from '../../engine/structures';
 import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
 import { chebyshev } from '../../engine/grid';
 import { verticalTiles } from './relief';
+import { losClear, pointVise } from './lineOfSight';
 import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -165,19 +166,20 @@ export function footprintsOverlap(aPos: Pt, an: number, bPos: Pt, bn: number): b
 
 /**
  * Distance de COMBAT, en cases, entre deux combattants : Chebyshev d'empreinte et séparation verticale
- * (`verticalTiles` sur `pos.h`, à l'échelle `sceneMetresPerTile` de `scene`) ; `Infinity` si l'un n'est pas posé.
- * Mesure de la PORTÉE. LDB 15 l.12.
+ * (`verticalTiles` sur la hauteur du point que chacun vise de l'autre, `pointVise`, à l'échelle `sceneMetresPerTile` de
+ * `scene`) ; `Infinity` si l'un n'est pas posé. Mesure de la PORTÉE. LDB 15 l.12.
  */
 export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
   const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
-  const vertical = verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene));
+  const hauteurVisee = (depuis: Pt, cible: Combatant) => (scene ? pointVise(scene, depuis, cible, (de, vers) => losClear(scene, de, vers)) : cible.pos!).h ?? 0;
+  const vertical = verticalTiles(hauteurVisee(b.pos, a), hauteurVisee(a.pos, b), sceneMetresPerTile(scene));
   return Math.max(horizontal, vertical);
 }
 
 /** La `pos` de `c` n'est-elle qu'une ancre, sa géométrie étant celle de la scène : une structure de siège (ses arêtes), un
  *  navire sur ses ponts (leurs cloisons) ? */
-const ancreDeLaScene = (c: Pick<Combatant, 'bodyShape' | 'surSesPonts'>): boolean => isStructure(c) || !!c.surSesPonts;
+export const ancreDeLaScene = (c: Pick<Combatant, 'bodyShape' | 'surSesPonts'>): boolean => isStructure(c) || !!c.surSesPonts;
 
 /** Le corps de `c` est-il porté par la scène, qui tient ses cases et ne le déplace pas : une ancre de la scène
  *  (`ancreDeLaScene`), ou une coque terrestre, que l'index de la scène bloque (`aUnCorpsSolide`, #4471) ? */
@@ -223,18 +225,19 @@ function horizontalDeContact(scene: Scene | null, a: Combatant, b: Combatant, aP
   return best;
 }
 
-/** Le plafond (m) d'une empreinte de côté `n` posée en `p` : le plus haut des plafonds de ses cases (`plafondDe`). */
-function plafondDeLEmpreinte(scene: Scene, p: Pt, n: number): number {
-  return Math.max(...footprintTiles(p, n).map((t) => plafondDe(scene, { ...t, z: p.z ?? 0 })));
+/** Un plancher sépare-t-il l'empreinte de côté `n` posée en `p` d'une surface de hauteur `hHaut` : chacune de ses cases
+ *  l'est (`solSepare`). */
+function empreinteSeparee(scene: Scene, p: Pt, n: number, hHaut: number, cat: Catalogue): boolean {
+  return footprintTiles(p, n).every((t) => solSepare(scene, { ...t, z: p.z ?? 0 }, hHaut, cat));
 }
 
 /** Distance de CONTACT, en cases : celle de tout ce qui dit « au contact » (Allonge, adjacence, Surnombre).
- *  `Infinity` quand le plafond du plus bas (`plafondDeLEmpreinte`, lu à la scène) n'est pas plus haut que le sol du
- *  plus haut, ou quand une arête les sépare pour le coup (`horizontalDeContact`). La séparation verticale se lit à
+ *  `Infinity` quand un plancher sépare l'empreinte du plus bas du sol du plus haut (`empreinteSeparee`, lu à la
+ *  scène), ou quand une arête les sépare pour le coup (`horizontalDeContact`). La séparation verticale se lit à
  *  l'échelle `sceneMetresPerTile` de `scene`. Sans scène, ni plafond ni arête. LDB 13 l.114 ; LDB 15 l.12. */
 export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
   const [bas, posBas, posHaut] = (a.pos.h ?? 0) <= (b.pos.h ?? 0) ? [a, a.pos, b.pos] : [b, b.pos, a.pos];
-  if (scene && plafondDeLEmpreinte(scene, posBas, footprintN(bas, cat)) <= (posHaut.h ?? 0)) return Infinity;
+  if (scene && empreinteSeparee(scene, posBas, footprintN(bas, cat), posHaut.h ?? 0, cat)) return Infinity;
   return Math.max(horizontalDeContact(scene, a, b, a.pos, b.pos, cat), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
 }

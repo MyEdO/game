@@ -140,6 +140,7 @@ import {
 import { RULE_REF } from '../engine/ruleRefs';
 import { ligneDeRegle, modDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
+  cibleDeMeleeOuverte,
   engage,
   engagesDe,
   markAttacked,
@@ -171,7 +172,7 @@ import { sizeGap } from '../engine/size';
 import { budgetsDAllure, refusDeCharge, refusDeCourse, refusMouvementEntame, refusPriereImposee, refusRampe } from './refusDuTour';
 import { adversairesEngages, departLibre, peutFuir, peutSacrifierLAvantage, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { bouclierDuBinomeEnJeu, effectifAuContactParmi, surnombreDeLAttaque } from './combat/surnombre';
-import { corpsDe, distanceDeCombat, distanceDeContact, footprintN, footprintChebyshev } from './monde/footprint';
+import { ancreDeLaScene, corpsDe, distanceDeCombat, distanceDeContact, footprintN, footprintChebyshev } from './monde/footprint';
 import { isUnbreakable, hasQuality, dangerousNine, hasBladeTrap, strikesLast, reloadDRTarget } from '../engine/qualities/dispatch';
 import {
   applyTriggeredEffects,
@@ -343,7 +344,7 @@ import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libel
 import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
-import { isInanimate, isStructure, structureAimCell, ramVsNonDoor } from '../engine/structures';
+import { isInanimate, isStructure, ramVsNonDoor } from '../engine/structures';
 import {
   CATEGORIE_DES_CRITIQUES_DE_STRUCTURE,
   lireCritiqueDeStructure,
@@ -550,7 +551,17 @@ import {
   meleeWeaponInRange,
   pickAttackWeaponList,
 } from './mount';
-import { couvertDuCoup, couvertDuTir, lineOfSightCover, losClear, tilesBetween, tileSeenByFoe, makeLosMemo } from './monde/lineOfSight';
+import {
+  cibleDegagee,
+  couvertDuCoup,
+  couvertDuTir,
+  lineOfSightCover,
+  losClear,
+  pointVise,
+  tilesBetween,
+  tileSeenByFoe,
+  makeLosMemo,
+} from './monde/lineOfSight';
 import { etiquettesDesObjetsPortes, sourcePsyAuCombat, sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { coverModifier, couvertDepuisDifficulte, couvertLePlusProtecteur } from '../engine/cover';
 import { couvertDuPoste } from '../engine/navalTraits';
@@ -583,28 +594,25 @@ import {
   refreshAllDefendedPsych,
   sansPeurFace,
   sansPeurVs,
-  failConditionAmount,
   isPsychImmune,
   isFrenzied,
   clearPsychOf,
   targetedTriggers,
   supersededLines,
   psychResolution,
-  psychBranchOps,
   psychBranchFlow,
   cibleLabel,
   PSY,
-  type PsychAffliction,
   psychTest,
   sousPeur,
   indiceDePeur,
   vise,
   ciblesDePulsion,
   pasDePeur,
-  issueDePeur,
-  sansPeurLabel,
 } from '../engine/psychology';
 import { subirLaTerreur } from './cibleAcquise';
+import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
+import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
 import { sceneCombatModifiers } from './monde/sceneRules';
 import {
@@ -742,6 +750,7 @@ import {
   jouerLesFenetresDuPiloteIA,
   jouerPourLIA,
   denouerLaRangee,
+  traceDeLaRangee,
 } from './cascade';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { inversionDeTalent } from '../engine/reverseToken';
@@ -795,7 +804,7 @@ import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { ligneDeContraction } from './contraction';
 import { revealToStep } from './revealStep';
 import type { BuiltCascadeStep } from './stepBrand';
-import { dataLabel, psychologyLabel } from '../data';
+import { dataLabel } from '../data';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
@@ -1267,13 +1276,13 @@ export function attackEnv(
   const couvrir = (cover: CoverClass) => {
     if (cover !== 'none') env.push({ label: tr('cf.libelleDuCouvert', { cover }), value: coverModifier(cover), famille: 'circonstance', ref: RULE_REF['cible-sous-couverture'] });
   };
-  // Coup sur une STRUCTURE : on vise sa FACE exposée (la case côté attaquant) — sinon l'arête de la structure
-  // elle-même coupe la LdV vers la case DERRIÈRE elle (un canon ne « voit pas à travers » la porte qu'il vise).
-  const viseeDe = (from: Pt): Pt => (isStructure(target) ? structureAimCell(from, target) : target.pos!);
+  // Le point visé de la cible (`pointVise`) : la face exposée d'une structure, le pont d'un navire sur ses ponts.
+  const voit = makeLosMemo(scene, enBataille ? smokeOf(enBataille) : []).clear;
+  const viseeDe = (from: Pt): Pt => pointVise(scene, from, target, voit);
   // Corps du couvert d'arête : l'attaquant par sa géométrie d'attaque (`attackGeomOf`) ; la cible avec sa monture
-  // (`mountOf`, LDB 14), ou la face visée d'une Structure.
+  // (`mountOf`, LDB 14), ou son point visé quand sa `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`).
   const corpsA = corpsDe(enBataille ? attackGeomOf(enBataille, attacker, weapon) : attacker);
-  const corpsC = isStructure(target) ? corpsA && { pos: viseeDe(corpsA.pos) } : corpsDe((enBataille && mountOf(enBataille, target)) || target);
+  const corpsC = ancreDeLaScene(target) ? corpsA && { pos: viseeDe(corpsA.pos) } : corpsDe((enBataille && mountOf(enBataille, target)) || target);
   if (weapon.type === 'distance') {
     const battle = garanti(enBataille, attacker.id, 'combat du tir');
     const occupants = battle.combatants
@@ -1738,6 +1747,13 @@ export function castSightBlocked(get: Get<Jeu>, from: Pt, to: Pt): boolean {
   return !losClear(scene, from, to, battle ? smokeOf(battle) : []);
 }
 
+/** `castSightBlocked` vers le point que `from` vise sur `cible` (`pointVise`). */
+export function castTargetSightBlocked(get: Get<Jeu>, from: Pt, cible: Combatant): boolean {
+  const { scene, battle } = get();
+  if (!scene) return false;
+  return !cibleDegagee(scene, from, cible, makeLosMemo(scene, battle ? smokeOf(battle) : []).clear);
+}
+
 /** Raisons pour lesquelles `resolveMovement` refuse une case. `course-non-armee` et `frenesie-eloigne`
  *  ne se jugent que si l'appelant fournit l'intention de Course (`resolveMovement(…, { courseArmee })`). */
 export type MovementBlockReason =
@@ -1836,7 +1852,7 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
   if (!active || !controlsCombatant(get(), active) || !active.pos) return ids;
   for (const c of battle.combatants) {
     if (c.kind === active.kind || isOutOfAction(c) || !c.pos) continue; // camp RELATIF
-    if (castSightBlocked(get, active.pos, c.pos)) ids.add(c.id);
+    if (castTargetSightBlocked(get, active.pos, c)) ids.add(c.id);
   }
   return ids;
 }
@@ -3976,18 +3992,18 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     .filter((s) => !faits.includes(s.id) && aiDriven(get(), s) && canPreemptRanged(s) && canTakeAction(s) && !s.loseNextAction && !isOutOfAction(s) && !!s.pos)
     .sort((a, b) => tirRapideTimes(b) - tirRapideTimes(a)); // LDB 11 l.103
   const scene = get().scene!;
-  const smoke = smokeOf(battle);
+  const voit = makeLosMemo(scene, smokeOf(battle)).clear;
   let vus = faits;
   for (const shooter of shooters) {
     vus = [...vus, shooter.id];
-    // Cible à portée et en Ligne de Vue : LDB 13 l.114 ; le plus proche d'abord est un choix de code. La LdV se tranche ici (`losClear`, même
-    // `losTo` que `resolveAttack`) AVANT le gate : un candidat masqué ne consomme aucun Test.
+    // Cible à portée et en Ligne de Vue : LDB 13 l.114 ; le plus proche d'abord est un choix de code. La LdV se tranche ici (`cibleDegagee`, au
+    // point visé `pointVise` que vise aussi `resolveAttack`) AVANT le gate : un candidat masqué ne consomme aucun Test.
     const t0 = battle.combatants
       .filter((f) => f.kind !== shooter.kind && !isOutOfAction(f) && !!f.pos)
       .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif), get().scene, shooter, f, undefined, battle.combatants) }))
       .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif), get().scene, shooter, x.f, x.weapon))
       .sort((a, b) => distanceDeCombat(get().scene, shooter, a.f) - distanceDeCombat(get().scene, shooter, b.f))
-      .find((x) => losClear(scene, shooter.pos!, isStructure(x.f) ? structureAimCell(shooter.pos!, x.f) : x.f.pos!, smoke))?.f;
+      .find((x) => cibleDegagee(scene, shooter.pos!, x.f, voit))?.f;
     if (!t0) continue;
     const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif), get().scene, shooter, t0, undefined, battle.combatants);
     // Main ensanglantée (AA 07 l.117) : point IA UNIQUE `aiHandGate` ; Échec → l'arme glisse, pas de tir.
@@ -5825,7 +5841,7 @@ export function castTargetBlock(get: Get<Jeu>, caster: Combatant, spell: SpellDa
     : spellRangeTiles(spell.range, caster, sceneMetresPerTile(get().scene));
   if (range != null && distanceDeCombat(get().scene, caster, target) > range)
     return { reason: 'range', detail: tr('cf.sortHorsDePortee', { spell: spell.label, range }) };
-  if (castSightBlocked(get, caster.pos, target.pos))
+  if (castTargetSightBlocked(get, caster.pos, target))
     return { reason: 'los', detail: tr('cf.sansLigneDeVue', { spell: spell.label }) };
   return null;
 }
@@ -6487,7 +6503,7 @@ export function resoudreLeSortDeZone(
  *  (LDB 46 l.121). Absent/null (hors combat, tests purs) : pas de filtre. */
 export type SpellSight = { scene: Scene; smoke?: Pt[] } | null;
 const spellSightBlocked = (sight: SpellSight | undefined, caster: Combatant, t: Combatant): boolean =>
-  !!sight && !!caster.pos && !!t.pos && !losClear(sight.scene, caster.pos, t.pos, sight.smoke ?? []);
+  !!sight && !!caster.pos && !!t.pos && !cibleDegagee(sight.scene, caster.pos, t, makeLosMemo(sight.scene, sight.smoke).clear);
 /** SpellSight depuis l'état courant (scène + fumée du combat), null hors combat. */
 export const spellSightOf = (get: Get<Jeu>): SpellSight =>
   get().scene && get().battle ? { scene: get().scene!, smoke: smokeOf(get().battle!) } : null;
@@ -6767,7 +6783,7 @@ export function counterspellCandidates(
     if (c.id === target.id) return true;
     if (!c.pos || !target.pos) return false;
     if (distanceDeCombat(scene, c, target) > casesDansLaPortee(effectiveChar(c, 'force-mentale', cat), sceneMetresPerTile(scene))) return false;
-    return !scene || losClear(scene, c.pos, target.pos, smokeOf(battle));
+    return !scene || cibleDegagee(scene, c.pos, target, makeLosMemo(scene, smokeOf(battle)).clear);
   });
 }
 
@@ -9437,13 +9453,15 @@ export function collectRoundEndPsych(get: Get, c: Combatant, round: number): Psy
   ];
 }
 
-/** Pose sans Test les Peurs neuves de `c` (Sans Peur excepté, testé par `collectRoundStartPsych`) et rend
- *  les lignes de journal. LDB 21 l.25 ; #3045 */
+/** Pose sans Test les Peurs neuves de `c` (Sans Peur excepté, testé par `collectRoundStartPsych`), chacune nommant
+ *  sa source, et rend ce que leurs poses ont fait. LDB 21 l.25 ; #3045 */
 function enregistrerLesPeursNeuves(get: Get, c: Combatant): EntreeDuJournal[] {
   const neuves = (lecturePsy(get, c)?.neuves ?? []).filter((n) => n.kind === PSY.peur && !sansPeurVs(c, n.source));
   if (!neuves.length) return [];
-  c.psychState = [...(c.psychState ?? []), ...neuves.map((n): PsychAffliction => ({ type: PSY.peur, sourceId: n.id, indice: n.indice, calmeDR: 0 }))];
-  return [...neuves.map((n) => ligneDeTexte(tr('turn.fear', { name: nomDe(c), foe: n.label }))), ...supersededLines(c).map((l) => ligneDeTexte(l))];
+  return [
+    ...neuves.flatMap((n) => applyOps(c, [opPsy.pose(PSY.peur, { indice: n.indice, sourceId: n.id, calmeDR: 0 })], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label: n.label, catalogue: get().catalogue })),
+    ...supersededLines(c).map((l) => ligneDeTexte(l)),
+  ];
 }
 
 /** Verse les lignes de Psychologie de `c` au journal de combat. */
@@ -9552,17 +9570,18 @@ function passeDePsy(get: Get, set: SetFn, collect: (get: Get, c: Combatant, roun
   return surfacees;
 }
 
-/** Résout sur-le-champ la rangée jetée d'un porteur que personne ne tient, par la résolution des bandes :
+/** Résout sur-le-champ la rangée jetée d'un porteur qu'aucune fenêtre ne montre, par la résolution des bandes :
  *  la voie Talent de l'inversion (À sang-froid compris) s'y prend d'office, celle qu'une rangée pilotée
- *  offre au clic. LDB 85 l.13 ; #3045 */
+ *  offre au clic ; le journal, seule surface du jet, en reçoit la trace avant la conséquence. LDB 85 l.13 ; #3045 */
 function resoudreEnLigne(get: Get, set: SetFn, c: Combatant, decl: CombatPsychDecl, row: BatchParticipant): void {
   const jet = garanti(row.result, c.id, 'rangée de Psychologie jetée');
   const inv = estJete(jet)
     ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, jet.target,
       (tr) => evaluerRangeeBatch(row, hydrateTR({ ...tr, target: row.target, base: row.base })))
     : null;
-  const r = inv ? { ...jet, ...inv } : jet;
-  journaliserPsy(get, set, c, recapDe(resolveCombatPsychRow(get, set, c, decl, psychRowMeta(row), r, false)).map((l) => l.entree));
+  const r = inv && estJete(jet) ? { ...jet, ...inv } : jet;
+  const trace = traceDeLaRangee(get, { ...row, result: r });
+  journaliserPsy(get, set, c, [...(trace ? [trace] : []), ...recapDe(resolveCombatPsychRow(get, set, c, decl, psychRowMeta(row), r, false)).map((l) => l.entree)]);
 }
 
 /** Passe de Psychologie de DÉBUT de Round (LDB 21 l.9, l.25) : les Peurs neuves s'enregistrent, puis les
@@ -9616,52 +9635,36 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
 }
 
 /**
- * Conséquence d'un Test de Calme de COMBAT POUR UNE RANGÉE : pose/met à jour le `psychState` du héros.
- * La résolution kind-agnostique (`rollTest(Calme)`) est faite par `FLOWS.cascadeEnBande` ; ici on
- * interprète le résultat par `kind`, avec la déclaration COMMUNE de la bande (`cp`) et ce qui est
- * PROPRE au héros (`rm` : DR déjà cumulé, Sans Peur). Peur = Test ÉTENDU : cumule `prevDR + DR` vers
- * l'Indice (vainc à ≥ Indice). SOURCE UNIQUE de la résolution par héros — l'applier de bande l'appelle
- * pour CHACUNE de ses rangées.
+ * Conséquence d'un Test de Calme de COMBAT POUR UNE RANGÉE : pose/met à jour le `psychState` du héros par la
+ * branche réalisée (`appliquerLaBrancheDePsychologie`) et rend ce qu'elle a fait. La résolution kind-agnostique
+ * (`rollTest(Calme)`) est faite par `FLOWS.cascadeEnBande` ; ici on interprète le résultat avec la déclaration
+ * COMMUNE de la bande (`cp`) et ce qui est PROPRE au héros (`rm` : DR déjà cumulé, Sans Peur). Peur = Test ÉTENDU :
+ * cumule `prevDR + DR` vers l'Indice (vainc à ≥ Indice) ; la Peur qui tient dit son cumul quand il progresse.
+ * SOURCE UNIQUE de la résolution par héros — l'applier de bande l'appelle pour CHACUNE de ses rangées.
  */
 function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: CombatPsychDecl, rm: CombatPsychRowMeta, r: { success: boolean; sl: number }, immune: boolean): Applique {
   const battle = get().battle;
   // DÉTERMINATION (LDB 17 l.59) : immunité TEMPORAIRE — la Peur/Terreur/Trait est IGNORÉE ce Round,
   // PAS vaincue. On NE cumule PAS le DR, on NE pose PAS de Brisé, on N'active PAS le trait ciblé : le
   // `psychState` (et le `calmeDR` d'une Peur déjà entamée) reste INCHANGÉ. Le collecteur de Round saute
-  // ce héros tant que `psychImmuneRoundsLeft > 0` ; à l'expiration, la source reprend.
-  if (immune) return [ligneDeTexte(tr('cf.immunitePsychologique', { name: nomDe(hero) }))];
-  let line: string;
-  let phobieLine: string | null = null;
+  // ce héros tant que `psychImmuneRoundsLeft > 0` ; à l'expiration, la source reprend. La dépense se
+  // journalise à son verbe.
+  if (immune) return [];
   const res = psychResolution(cp.kind);
-  const cible = estCibleType(cp.kind);
   // Peur = Test ÉTENDU de Calme (LDB 21 l.25) : le pas `pasDePeur`, partagé avec l'IA, porte le cumul et
   // Sans Peur (LDB 10 l.1051). C'est le SEUL terme que la donnée ne porte pas : il voyage dans l'op de
   // pose de la branche.
-  const pas = res.mode === 'terreur' || cible ? undefined : pasDePeur(rm.prevDR, r, cp.indice, rm.sansPeur);
+  const pas = res.mode === 'terreur' || estCibleType(cp.kind) ? undefined : pasDePeur(rm.prevDR, r, cp.indice, rm.sansPeur);
   // CONSÉQUENCES de la branche réalisée, en ops dérivées de `psychology.json` — les MÊMES que la
   // surface annonce (`meta.onSuccess`/`onFail`). Le DR du jet est versé au contexte : la quantité
-  // d'État de l'échec (`valuePerSL{onFailure}`) s'y résout, même arithmétique que `failConditionAmount`.
-  applyOps(hero, psychBranchOps(cp, { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur: rm.sansPeur, round: cp.round }), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, sl: r.sl, source: { kind: 'psychologie', id: cp.kind } });
-  if (res.mode === 'terreur') {
-    // 1ʳᵉ rencontre (LDB 21 l.54-56) : échec → État `failCondition` = Indice + |DR négatifs| ; devient
-    // l'état `becomes` (LDB 21 l.56, INCONDITIONNEL, à PLEIN Indice — #1190). Conséquences en DONNÉES.
-    const brise = r.success ? 0 : failConditionAmount(res.failAmount, cp.indice, r.sl);
-    line = r.success ? tr('out.terreurHold', { name: nomDe(hero) }) : tr('cf.terreurPuisPeur', { name: nomDe(hero), foe: cp.sourceName, brise, indice: cp.indice });
-    phobieLine = subirLaTerreur(get, set, hero, { etat: res.failCondition, nombre: brise }, inBattleId(battle, cp.sourceId));
-  } else if (cible) {
-    // Trait ciblé : échec → affliction active ; succès → marqueur inerte (pas de re-déclenchement).
-    const psych = psychologyLabel(cp.kind);
-    line = r.success ? tr('out.cibleMaster', { name: nomDe(hero), psych }) : tr('out.cibleGrip', { name: nomDe(hero), psych });
-  } else {
-    const issue = issueDePeur({ success: r.success, surmontee: !!pas?.surmontee }, rm.sansPeur);
-    if (issue === 'tient') line = tr('cf.peurPersiste', { name: nomDe(hero), dr: pas?.calmeDR ?? 0, indice: cp.indice });
-    else if (issue === 'ignoree') {
-      const talent = sansPeurLabel();
-      line = tr('turn.fearVanquished', { name: nomDe(hero), foe: cp.sourceName, talent });
-    } else line = tr('out.fearOvercome', { name: nomDe(hero), foe: cp.sourceName });
-  }
+  // d'État de l'échec (`valuePerSL{onFailure}`) s'y résout. LDB 21 l.54-56
+  const applique = appliquerLaBrancheDePsychologie(get, hero, cp, { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur: rm.sansPeur, round: cp.round }, r.sl, cp.sourceName);
+  const phobie = res.mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, inBattleId(battle, cp.sourceId)) : null;
+  const progres: EntreeDuJournal[] = pas && !pas.surmontee && pas.calmeDR > rm.prevDR
+    ? [{ sorte: 'peur', porteur: nomDe(hero), source: cp.sourceName, cumul: pas.calmeDR, indice: cp.indice }]
+    : [];
   // Immunités croisées (LDB 21) : Animosité/Préjugé cèdent dès qu'on tombe sous un effet psy dominant.
-  return [line, ...(phobieLine ? [phobieLine] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x));
+  return [...applique, ...progres, ...[...(phobie ? [phobie] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x))];
 }
 
 // === TRACE DE DÉCISION IA (DEV uniquement) ==================================================
@@ -10023,7 +10026,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
     const skittish = isSkittishMount(enemy.traits); // Nerveux (LDB 14 l.182) → la monture passe son tour
     const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
     const foe = skittish ? undefined
-      : battle.combatants.find((c) => c.kind !== enemy.kind && !isOutOfAction(c) && !!c.pos && !refusees.includes(c.id) && distanceDeContact(get().scene, enemy, c) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene)));
+      : battle.combatants.find((c) => c.kind !== enemy.kind && !isOutOfAction(c) && !!c.pos && !refusees.includes(c.id) && cibleDeMeleeOuverte(enemy, c, battle.combatants) && distanceDeContact(get().scene, enemy, c) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene)));
     if (foe) { attackThenAdvance(foe); return; }
     return advanceTurn(get, set);
   }

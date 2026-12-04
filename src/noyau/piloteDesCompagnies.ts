@@ -11,6 +11,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { ProfilDeCompagnie, RecrueDuProfil } from './profilsDeCompagnie';
+import type { Livre } from '../data/schemas/catalogue/composition';
 import type { HerosEngage } from './creation/engagement';
 import type { Combatant } from '../engine/types';
 import { hashSeed } from '../engine/dice';
@@ -34,7 +35,7 @@ type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void)
 
 /** Les recrues du profil `p` qui manquent à l'effectif vivant `vivants`, dans leur ordre : celles dont la carrière manque,
  *  chaque membre vivant couvrant une recrue de sa carrière ; aucune si l'effectif est complet. */
-function recruesManquantes(p: ProfilDeCompagnie, vivants: readonly Combatant[]): RecrueDuProfil[] {
+function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combatant[]): RecrueDuProfil<Livre>[] {
   if (vivants.length >= p.effectif) return [];
   const carrieres: (string | undefined)[] = vivants.map((h) => h.career);
   return p.recrues.filter((r) => {
@@ -50,7 +51,7 @@ function recruesManquantes(p: ProfilDeCompagnie, vivants: readonly Combatant[]):
  *  création (`fluxDeCreation`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
  *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
  *  règles maison changées depuis (`Partie.recomposer`). */
-function engagementDeLaRecrue(r: RecrueDuProfil, graine: number, cat: Catalogue): HerosEngage | undefined {
+function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Catalogue): HerosEngage | undefined {
   const vierge = newDraft(graine, cat);
   const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge, cat).map((e) => e.id), carriere: r.carriere }, cat);
   if (typeof espece !== 'string') return undefined;
@@ -66,7 +67,7 @@ function engagementDeLaRecrue(r: RecrueDuProfil, graine: number, cat: Catalogue)
  *  que la save garde), la compagnie, le tour et son rang dérivent (`hashSeed`), puis fait
  *  suivre son plan à chaque membre vivant, à son siège. Il ne lit que l'état (`lire`) et ne joue que les verbes du
  *  joueur (`jouer`) ; un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
-function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie, tour: number): void {
+function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, tour: number): void {
   const vivants = () => effectifDeLaCompagnie(lire(), compagnie).filter((h) => !h.dead);
   const graine = battleRng().graine();
   recruesManquantes(p, vivants()).some((r) => {
@@ -78,7 +79,7 @@ function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie,
 
 /** La récompense d'une période du profil `p` (l'op `px` de son terme de barème), un fait du monde joué sur les membres de
  *  la compagnie `compagnie`, le premier pour référent. LDB 51 l.232-249 ; CRB 076 l.127-138 */
-function recompenser(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie): void {
+function recompenser(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>): void {
   const membres = effectifDeLaCompagnie(get(), compagnie).map((h) => h.id);
   const { lignes } = jouerLesOpsDuMonde(get, set, [{ op: 'px', amount: p.recompense }], {
     label: compagnieParId(get(), compagnie)?.label, rng: battleRng(),

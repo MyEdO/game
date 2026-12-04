@@ -11,12 +11,8 @@ import type { BatchParticipant, CascadeStep } from './pendings';
 import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 import { modalOwnerOf } from './modalArbiter';
 import { ligneDe } from '../engine/modLine.testkit';
-import { t } from '../i18n';
-import { sansPeurLabel } from '../engine/psychology';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { actorIn } from './monde/combatants';
-import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -217,7 +213,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     expect(peur.surmontee).toBe(true); // ignorée en un seul Test
   });
 
-  it('Sans Peur RATÉ face à une Peur 0 : surmontée par le Test étendu, jamais « ignorée » (LDB 10 l.1051 ; LDB 85 l.122)', () => {
+  it('Sans Peur RATÉ face à une Peur 0 : surmontée par le Test étendu (LDB 10 l.1051 ; LDB 85 l.122)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup('moyenne');
     E.groups = ['ogre'];
@@ -232,9 +228,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     const rangee = row(H.id); // l'applier écrit SON verdict sur cette rangée (la cascade se ferme après)
     banc.getState().jetValider('cascade');
     expect((heroOf(H.id).psychState ?? []).find((p) => p.type === 'peur' && p.sourceId === E.id)?.surmontee).toBe(true);
-    const journal = rangee.outcome!.map((l) => texteDe(l.entree));
-    expect(journal).toContain(t('out.fearOvercome', { name: nomDe(H), foe: nomDe(E) }));
-    expect(journal).not.toContain(t('turn.fearVanquished', { name: nomDe(H), foe: nomDe(E), talent: sansPeurLabel() }));
+    expect(rangee.outcome, 'surmontée d’emblée : le porteur ne tombe pas sous la Peur').toEqual([]);
   });
 
   it('pas de source de peur (ennemi de même Taille) → aucune cascade (ni début ni fin de Round)', () => {

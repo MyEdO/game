@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
-import { pathTo, reachable, walkNeighbors, tileKey, tileFromKey } from './path';
+import { pathTo, reachable, walkNeighbors, tileKey, tileFromKey, pushAway, pullToward } from './path';
+import { catalogueDuBanc } from '../banc.testkit';
+import { sceneDeScenarioPosee } from '../../scenes/fixtures/scenesPosees.testkit';
+import { buildScene } from '../mapSpec';
+import { STEP_MAX_M } from './relief';
 
 /**
  * Pathfinding VERTICAL auto-dérivé du RELIEF (plus d'escaliers explicites) : la traversée d'une couche
@@ -124,5 +128,38 @@ describe('path — tileFromKey, réciproque de tileKey', () => {
     }
     expect(tileFromKey('2,2,1').z).toBe(1);
     expect(reach.has('2,2,1')).toBe(true);
+  });
+});
+
+/** #4106 : un plancher sépare le dessous du dessus (`solSepare`). Scène construite, et scènes de test, navires posés comme au
+ *  chargement. */
+describe('#4106 — un plancher coupe le pas, la poussée et la traction', () => {
+  const CAT = catalogueDuBanc();
+  const scene = (id: string) => sceneDeScenarioPosee(id, CAT);
+  const voisins = (s: Scene, p: { x: number; y: number; z: number }) => walkNeighbors(s, p, CAT).map((q) => tileKey(q.x, q.y, q.z));
+  const libre = { blocked: new Set<string>() };
+
+  /** Trois cases de sol (0 m) ; un plancher à `STEP_MAX_M` couvre les deux dernières, à l'étage 1. */
+  const sousLePlancher = buildScene({ id: 'sous-le-plancher', label: 'Sous le plancher', size: [3, 1], levels: { z0: '...', z1: '.==' }, elevate: { '=': STEP_MAX_M } }, CAT);
+
+  it('la case (1,0,0) sous le plancher n’est pas reliée au plancher voisin (2,0,1), à un pas de hauteur, dans aucun sens', () => {
+    expect(voisins(sousLePlancher, { x: 1, y: 0, z: 0 })).not.toContain('2,0,1');
+    expect(voisins(sousLePlancher, { x: 2, y: 0, z: 1 })).not.toContain('1,0');
+  });
+
+  it('la case (0,0,0) à ciel ouvert monte toujours sur le plancher (1,0,1)', () => {
+    expect(voisins(sousLePlancher, { x: 0, y: 0, z: 0 })).toContain('1,0,1');
+  });
+
+  it('a-bord-de-la-caraque : l’échelle de la trappe (15,4,0) → (16,4,0) reste grimpable sous le plancher', () => {
+    const s = scene('a-bord-de-la-caraque');
+    const grimpant = reachable(s, { x: 15, y: 4 }, 1, { ...libre, traverse: { climb: true, climbFullSpeed: true } }, CAT);
+    expect(grimpant.get('16,4')).toBe(1);
+  });
+
+  it('opera : sous le balcon, la poussée et la traction vers (2,13,0) s’arrêtent au plancher', () => {
+    const s = scene('opera');
+    expect(pushAway(s, { gx: -1, gy: 0 }, { x: 3, y: 13 }, 2, libre, CAT)).toEqual({ dest: { x: 3, y: 13 }, pushed: 0, heurte: 'obstacle' });
+    expect(pullToward(s, { x: 0, y: 13 }, { x: 3, y: 13 }, 2, libre, CAT)).toEqual({ dest: { x: 3, y: 13 }, pulled: 0 });
   });
 });

@@ -4,11 +4,12 @@
  * `openRoundEndCascade`, LDB 21 l.9, l.25).
  */
 import { nomDe } from '../../engine/nom';
+import { catalogueDu } from '../../engine/catalogueDu';
 import { rollSansPilote, surfaceOf, choiceStep, pushMono, monoStep, openSequence } from '../rollSeam';
 import { battleRng } from '../battleRng';
 import { ev, evDEtat } from '../combatLog';
 import {
-  isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat, stacks,
+  isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
 import { rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -18,7 +19,7 @@ import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePo
 import { mountMovement } from '../mount';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { combatStakeRef, refLabel } from '../../data';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
@@ -34,8 +35,10 @@ import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
  *  Journalisé en `detail` (kind agnostique — l'IA comme le héros). No-op si hors d'action. Il matérialise d'abord la
  *  barre du combattant (`materialiserLaBarre`), avant tout rendu de son tour. */
 export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void {
-  if (!isOutOfAction(c)) {
-    const { barre } = materialiserLaBarre(c, objetDuNarratif(get().campaignNarratif));
+  const etat = get();
+  const cat = catalogueDu(etat);
+  if (!isOutOfAction(c, cat)) {
+    const { barre } = materialiserLaBarre(c, objetDuNarratif(etat.campaignNarratif, cat));
     if (barre !== c.barre) c.barre = barre;
   }
   fireTurnEdgeTriggers(get, set, c, 'onTurnStart');
@@ -55,8 +58,9 @@ export function fireTurnEndTriggers(get: Get, set: SetFn, c: Combatant | undefin
  *  `onTurnStart` seul fournit `onOpposingAdvantage` (Redoutable AA, `MDG 16 l.13`) : l'op `topUpAdvantage`
  *  du porteur y appelle `creditOpposingAdvantage`, self-gardée `groupAdvantage()`. */
 function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, trigger: 'onTurnStart' | 'onTurnEnd'): void {
-  if (!c || isOutOfAction(c)) return;
-  const battle = get().battle;
+  const etat = get();
+  if (!c || isOutOfAction(c, catalogueDu(etat))) return;
+  const { battle } = etat;
   if (!battle) return;
   const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
   for (const entree of fireTriggers(get, c, trigger, { rng: battleRng(), set, onOpposingAdvantage })) battle.log.push(ev('detail', entree, c.id));
@@ -66,8 +70,12 @@ const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 
 /** AA 07 l.5 */
 export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): boolean {
-  const { battle, catalogue } = get();
-  if (!battle || c.wounds.current > 0 || !stacks(c, COND.hemorragique) || isOutOfAction(c, catalogue)
+  const etat = get();
+  const { battle } = etat;
+  if (!battle || c.wounds.current > 0) return false;
+  const catalogue = catalogueDu(etat);
+  const saignement = c.conditions.find((inst) => inst.id === COND.hemorragique);
+  if (!saignement?.value || isOutOfAction(c, catalogue)
     || regle('combat-aa-blessures', catalogue) !== 'aa') return false;
   if (surfaceOf(get, c.id)) {
     const label = t('step.perteDeSang');
@@ -109,7 +117,9 @@ export interface ActGateOutcome { loseMovement: boolean; lines: EntreeDuJournal[
  *  Round (LDB 71). */
 export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutcome {
   const out: ActGateOutcome = { loseMovement: false, lines: [] };
-  if (isOutOfAction(c) || !get().battle) return out;
+  const etat = get();
+  const cat = catalogueDu(etat);
+  if (isOutOfAction(c, cat) || !etat.battle) return out;
   const gates = (c.activeEffects ?? []).filter((e) => e.testDAgir);
   const chars = [...new Set(gates.map((e) => e.testDAgir!.characteristic))];
   for (const char of chars) {
@@ -127,13 +137,14 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
         ligne: { test: { characteristic: char }, combat: { kind: 'test' } },
         difficulty: 'intermediaire',
         label: t('turn.testDAgir', { label }),
-        stake: combatStakeRef('agir-malgre-effet', src ? { entryId: src.id, entryCategory: CATEGORY_BY_SOURCE_KIND[src.kind] } : {}),
-      });
+        stake: enjeuDeCombatSousCatalogue('agir-malgre-effet', src ? { entryId: src.id, entryCategory: CATEGORY_BY_SOURCE_KIND[src.kind] } : undefined, cat),
+      }, cat);
       continue;
     }
     const teste = { characteristic: char } as const;
-    const res = rollSansPilote(get, c, teste, rawCombatTestBase(c, teste, undefined, get().catalogue), 'intermediaire', battleRng(), combatTestPenalty(c));
-    const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: refLabel(CATEGORY_BY_SOURCE_KIND[src.kind], { id: src.id }) } : {}) } as const;
+    const base = rawCombatTestBase(c, teste, undefined, cat);
+    const res = rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), combatTestPenalty(c, {}, cat), getTestPolicy(cat));
+    const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: refLabel(CATEGORY_BY_SOURCE_KIND[src.kind], { id: src.id }, undefined, cat) } : {}) } as const;
     out.lines.push({ sorte: 'jet', camp: { nom: nomDe(c), sujet, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success });
     if (!res.success) { out.loseMovement = true; out.lines.push(ligneDeTexte(t('turn.testDAgirGardeLAction', { name: nomDe(c) }))); }
   }

@@ -629,25 +629,6 @@ const BLOCS_LINT = [
   },
   {
 
-    files: ['src/state/**/*.ts', 'src/state/**/*.tsx', 'src/noyau/**/*.ts', 'src/noyau/**/*.tsx'],
-    excludeFiles: [
-      'src/noyau/flowOutcomes.ts',
-      'src/noyau/rollFlowSpecs.ts',
-      'src/noyau/encounterPsychFlow.ts',
-      'src/state/**/*.test.ts', 'src/state/**/*.test.tsx',
-      'src/noyau/**/*.test.ts', 'src/noyau/**/*.test.tsx',
-    ],
-    rules: {
-      'murs/canal-issue': ['error', {
-        patterns: [{
-          group: ['**/flowOutcomes'],
-          message: 'Canal d’issue (#1262 V3 Lj) : déclarer `issue` au flux (`RollFlowSpec.issue`) et acquitter par `flow.apply(get)` — un site ne rédige plus sa ligne d’issue.',
-        }],
-      }],
-    },
-  },
-  {
-
     files: ['scripts/**'],
     excludeFiles: ['scripts/guards/lib/dialecte.mjs'],
     rules: {

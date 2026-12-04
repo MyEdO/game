@@ -1319,7 +1319,7 @@ interface EcritureDeScene<D> {
  *  session (`SessionDEdition`, `entreesDeFiche`). #3606 */
 export interface EcritureDuPorteur<D> {
   ecrire: (projet: ProjetDEdition, sceneId: string, avant: D, apres: D, cat: Catalogue) => EcritureDeValeur<ProjetDEdition>;
-  creer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, avec: string | undefined, entrees: readonly EntreeNommee[]) => { projet: ProjetDEdition; id: string } | undefined;
+  creer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, avec: string | undefined, entrees: readonly EntreeNommee[], cat: Catalogue) => { projet: ProjetDEdition; id: string } | undefined;
   refusDeCreer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel) => string | undefined;
   avecs?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, entrees: readonly EntreeNommee[]) => readonly string[];
   renommer?: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, entrees: readonly EntreeNommee[], cat: Catalogue) => ProjetDEdition;
@@ -1461,9 +1461,9 @@ const lieuDeLaSel = (projet: ProjetDEdition, depuis: Sel): MapPlace | undefined 
 
 /** La carte `carte` où un lieu neuf est posé à `pos` (`ajouterLieu`, borné et décalé), sous un identifiant qu'aucun de
  *  ses lieux ne porte (`nextEntityId`), lié à la première des scènes `scenes`. #3606 */
-export function lieuNeuf(carte: WorldMap, pos: MapPlace['pos'], scenes: readonly { id: string }[]): { carte: WorldMap; id: string } {
+export function lieuNeuf(carte: WorldMap, pos: MapPlace['pos'], scenes: readonly { id: string }[], cat: Catalogue): { carte: WorldMap; id: string } {
   const id = nextEntityId('lieu', carte.places.map((p) => p.id));
-  return { carte: ajouterLieu(carte, id, pos, scenes), id };
+  return { carte: ajouterLieu(carte, id, pos, scenes, cat), id };
 }
 
 /** La carte `carte` où un point d'intérêt neuf est posé au plan du lieu `lieu`, à `pos` (`ajouterPoi`, borné), sous un
@@ -1499,10 +1499,10 @@ const CENTRE_DE_CARTE = { x: (BORNES_DE_CARTE.x.min + BORNES_DE_CARTE.x.max) / 2
 
 /** Le projet `projet` où un lieu neuf est posé au centre des bornes de sa carte (`lieuNeuf`) ; `undefined` sans carte.
  *  Le pointeur, lui, le pose au point appuyé. #3606 */
-function lieuCree(projet: ProjetDEdition): { projet: ProjetDEdition; id: string } | undefined {
+function lieuCree(projet: ProjetDEdition, cat: Catalogue): { projet: ProjetDEdition; id: string } | undefined {
   const carte = projet.worldMap;
   if (!carte) return undefined;
-  const pose = lieuNeuf(carte, CENTRE_DE_CARTE, projet.scenes);
+  const pose = lieuNeuf(carte, CENTRE_DE_CARTE, projet.scenes, cat);
   return { projet: DOCUMENTS.carte.ecrire(projet, '', pose.carte), id: pose.id };
 }
 
@@ -1659,7 +1659,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
   scene: { ecrire: remplace('scene') },
   lieu: {
     ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => majLieu(carte, avant.id, patchEntre(avant, apres))) }),
-    creer: lieuCree,
+    creer: (projet, _sceneId, _depuis, _avec, _entrees, cat) => lieuCree(projet, cat),
     retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerLieu(carte, id)),
     retirerElement: (projet, _sceneId, id, element) => surLaCarte(projet, (carte) => {
       const patch = etablissementRetire(carte.places.find((p) => p.id === id)!, element);
