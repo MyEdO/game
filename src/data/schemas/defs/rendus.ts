@@ -39,6 +39,16 @@ export const visuelDEffetSchema = enumNomme({
   bourbier: 'Bourbier',
   'crocs-du-sol': 'Crocs du sol',
   dechirure: 'Déchirure',
+  griffures: 'Griffures',
+  machoires: 'Mâchoires',
+  balayage: 'Balayage',
+  encorne: 'Coup de corne',
+  fouet: 'Fouet',
+  claquement: 'Claquement',
+  givre: 'Givre',
+  petrification: 'Pétrification',
+  secousse: 'Secousse',
+  dissipation: 'Dissipation',
 });
 export type VisuelDEffet = z.infer<typeof visuelDEffetSchema>;
 

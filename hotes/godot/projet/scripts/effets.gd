@@ -274,7 +274,7 @@ func _phase(phase: Variant, point: Vector3, teinte: Color) -> void:
 
 
 ## L'éclat du visuel `visuel` (sa scène, `FAMILLE_DES_VISUELS`) au point `point`, teint de `teinte`, en mètres à
-## l'échelle du plateau ; son animation `eclat` l'éteint puis le retire.
+## l'échelle du plateau, sa face (+Z) tournée vers la caméra du plateau ; son animation `eclat` l'éteint puis le retire.
 func eclater(visuel: String, point: Vector3, teinte: Color) -> Node3D:
 	var eclat: Node3D = scene_de_l_effet(FAMILLE_DES_VISUELS, visuel).instantiate()
 	teinter(eclat, teinte, _locaux)
@@ -282,6 +282,11 @@ func eclater(visuel: String, point: Vector3, teinte: Color) -> Node3D:
 	eclat.position = point
 	eclat.scale = MiseEnPage.echelle_au_plateau(_metres_par_case)
 	add_child(eclat, true)
+	var oeil := get_viewport().get_camera_3d()
+	if oeil != null:
+		var visee := MiseEnPage.visee_a_plat(oeil.global_position, eclat.global_position.y)
+		if not visee.is_equal_approx(eclat.global_position):
+			eclat.look_at(visee, Vector3.UP, true)
 	return eclat
 
 
