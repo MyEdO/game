@@ -127,10 +127,10 @@ describe('siège de l’enceinte — tir du chemin de ronde', () => {
     expect(lineOfSightCover(enceinte, tireur, cible, []).blocked).toBe(false);
   });
 
-  it('au seuil du terrain mort, la muraille adjacente donne toujours un couvert total', () => {
+  it('au seuil du terrain mort, le chemin de ronde (7,37,1) cache la cible collée au pied de la muraille (#4106)', () => {
     const tireur = { x: 7, y: 38, z: 1 };
     const cible = { x: 7, y: 36 };
-    expect(lineOfSightCover(enceinte, tireur, cible, [])).toEqual({ blocked: false, cover: 'totale' });
+    expect(lineOfSightCover(enceinte, tireur, cible, [])).toEqual({ blocked: true, cover: 'totale' });
   });
 
   it('le terrain mort au pied extérieur du rempart masque la cible au tireur', () => {
@@ -143,11 +143,11 @@ describe('siège de l’enceinte — tir du chemin de ronde', () => {
 describe('opéra — diagonales près des coins des masses opaques', () => {
   const { scene: theatre } = opera.construire(idsDeTest, CAT);
 
-  it('la vue et le tir passent quand le rayon touche seulement le coin de la masse', () => {
+  it('le tir passe quand le rayon touche seulement le coin de la masse ; le bord du balcon (2,4,1) cache la surface de la case à la vue (#4106)', () => {
     const tireur = { x: 1, y: 5, z: 1 };
     const cible = { x: 3, y: 3 };
     const visibles = computeVisible(theatre, [{ pos: tireur, z: tireur.z, radiusTiles: 3, darkTiles: 0 }], BRIGHT);
-    expect(visibles.has('3,3,0')).toBe(true);
+    expect(visibles.has('3,3,0')).toBe(false);
     expect(lineOfSightCover(theatre, tireur, cible, []).blocked).toBe(false);
   });
 

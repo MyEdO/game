@@ -10,7 +10,8 @@
 import { Scene, tileAt, wallOnSight, hauteurDe, sceneMetresPerTile, edgeOf, structureIsDown, croiseeOuverte, type WallSeg } from './scene';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
-import { caseDansGrille, grilleDesMasses, masseOcculte, rayonTraverse } from './opacite';
+import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi } from './opacite';
+import { oeilDeLaCase } from './iso';
 import { findPropById, findStructureById } from '../../data';
 import { decorsEnCase } from './decorIndex';
 import { pairesEnRegard, type Corps } from './footprint';
@@ -20,6 +21,9 @@ import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins 
 import { chebyshev } from '../../engine/grid';
 
 const worst = couvertLePlusProtecteur;
+
+/** Hauteur (m) des pieds de la cible au-dessus du sol de sa case, que le tireur vise quand son œil est caché. LDB 14 l.86. */
+const PIEDS_VISES_M = 0.05;
 
 /** Couvert d'un terrain partiel. */
 const TERRAIN_COVER: Record<string, CoverClass> = { bois: 'imparfaite' };
@@ -144,6 +148,10 @@ export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, ci
  * est requise pour tirer, `13` l.114) ; un bloqueur de vue ADJACENT à la cible = couverture totale
  * −30 (« derrière un mur de pierre », `14` l.86) sans empêcher le tir. Le couvert des arêtes qui
  * abritent la cible se mesure entre CORPS (`couvertDuTir`), jamais ici.
+ *
+ * Un plancher (`grilleDesPlanchers`) bloque le tir quand il cache à l'œil de la case du tireur (`oeilDeLaCase`) à la
+ * fois l'œil de la case de la cible et ses pieds (`PIEDS_VISES_M`) : le segment le franchit (`plancherFranchi`) dans
+ * une colonne qu'il traverse, extrémités comprises.
  */
 export function lineOfSightCover(
   scene: Scene,
@@ -179,8 +187,18 @@ export function lineOfSightCover(
     if (dzM > horizM) return { blocked: true, cover: 'totale' };
   }
   const grille = grilleDesMasses(scene);
+  const planchers = grilleDesPlanchers(scene);
   const obstacleDistant = (p: Pt): boolean => chebyshev(p, to) > 1;
-  if (rayonTraverse(grille, from, to, (x, y, index) => masseOcculte(grille, index, shooterH) && obstacleDistant({ x, y }))) {
+  const oeil = shooterH + oeilDeLaCase(scene, from);
+  const sol = hauteurDe(scene, to);
+  const oeilCible = sol + oeilDeLaCase(scene, to), piedsCible = sol + PIEDS_VISES_M;
+  let oeilCache = false, piedsCaches = false;
+  if (colonnesDuRayon(grille, from, to, (x, y, index, tIn, tOut, extremite) => {
+    if (!extremite && masseOcculte(grille, index, shooterH) && obstacleDistant({ x, y })) return true;
+    oeilCache ||= plancherFranchi(planchers, index, tIn, tOut, oeil, oeilCible);
+    piedsCaches ||= plancherFranchi(planchers, index, tIn, tOut, oeil, piedsCible);
+    return oeilCache && piedsCaches;
+  })) {
     return { blocked: true, cover: 'totale' };
   }
   const trajet = tilesBetween(from, to);

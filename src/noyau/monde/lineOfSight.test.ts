@@ -2,7 +2,26 @@ import { describe, it, expect } from 'vitest';
 import { tilesBetween, lineOfSightCover, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
 import type { Pt } from './path';
 import { coverModifier, cranDeCouvertEnMoins } from '../../engine/cover';
-import { Scene, SceneEntity, WallSeg, wallBetween, doorKey, setStructureDown } from './scene';
+import {
+  Scene,
+  SceneEntity,
+  WallSeg,
+  wallBetween,
+  doorKey,
+  setStructureDown,
+  emptyScene,
+  heightAt,
+  isWalkable,
+  plafondDe,
+  setTileCollapsed,
+  solSepare,
+  tileAt,
+} from './scene';
+import { computeVisible } from './vision';
+import { grilleDesPlanchers } from './opacite';
+import { addLayer, paintHeight, paintTiles } from '../sceneEdit';
+import { catalogueDuBanc } from '../banc.testkit';
+import { sceneDeScenarioPosee } from '../../scenes/fixtures/scenesPosees.testkit';
 
 function scene(w: number, h: number, tiles?: Record<string, string>, entities: SceneEntity[] = []): Scene {
   const grid = new Array(w * h).fill('herbe');
@@ -300,5 +319,77 @@ describe('couvert des STRUCTURES d’arête au tir (AA 10 l.23)', () => {
       { x: 1, y: 2, side: 'E', structure: 'mur-a-ossature-en-bois' } as WallSeg,
     ] };
     expect(couvertDArete(s, { pos: from }, { pos: to }, cranDeCouvertEnMoins)).toBe('imparfaite');
+  });
+});
+
+/** #4106, design du lot B : un plancher qui a un dessous bloque le tir et la vue dont le segment, de l'œil de la case du
+ *  tireur ou du spectateur, le franchit dans une colonne traversée. Scènes chargées comme le jeu, ponts des navires posés. */
+describe('un plancher sépare le dessous du dessus, au tir et à la vue (#4106)', () => {
+  const CAT = catalogueDuBanc();
+  const construite = (id: string) => sceneDeScenarioPosee(id, CAT);
+  const fluviale = construite('embuscade-fluviale');
+  const sousLePont = { x: 3, y: 8, z: 0 };
+  const surLePont = { x: 4, y: 8, z: 1 };
+  const PLEIN_JOUR = { at: () => 1 };
+
+  it('embuscade-fluviale : le pont (3,8,1) bloque le tir entre la berge dessous et le pont, dans les deux sens', () => {
+    expect(lineOfSightCover(fluviale, sousLePont, surLePont, [])).toEqual({ blocked: true, cover: 'totale' });
+    expect(lineOfSightCover(fluviale, surLePont, sousLePont, [])).toEqual({ blocked: true, cover: 'totale' });
+  });
+
+  it('un trou dans le pont (3,8,1) rouvre le tir, celui qui y passe sans y finir compris', () => {
+    const troue = setTileCollapsed(fluviale, 3, 8, 1);
+    expect(lineOfSightCover(troue, sousLePont, surLePont, [])).toEqual({ blocked: false, cover: 'none' });
+    expect(lineOfSightCover(troue, surLePont, sousLePont, [])).toEqual({ blocked: false, cover: 'none' });
+    const auDela = { x: 2, y: 8, z: 0 };
+    expect(lineOfSightCover(fluviale, surLePont, auDela, []).blocked).toBe(true);
+    expect(lineOfSightCover(troue, surLePont, auDela, []).blocked).toBe(false);
+  });
+
+  it('embuscade-fluviale : toute paire adjacente que `solSepare` sépare a son tir bloqué, dans les deux sens', () => {
+    const { w, h } = fluviale.dimensions;
+    const cases = fluviale.layers.flatMap(({ z }) => Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w), z })))
+      .filter((p) => isWalkable(fluviale, p.x, p.y, p.z));
+    const separees = cases.flatMap((bas) => cases
+      .filter((haut) => Math.max(Math.abs(bas.x - haut.x), Math.abs(bas.y - haut.y)) === 1)
+      .filter((haut) => heightAt(fluviale, bas.x, bas.y, bas.z) <= heightAt(fluviale, haut.x, haut.y, haut.z))
+      .filter((haut) => solSepare(fluviale, bas, heightAt(fluviale, haut.x, haut.y, haut.z), CAT))
+      .map((haut) => [bas, haut] as const));
+    expect(separees.length).toBeGreaterThan(0);
+    const ouvertes = separees.filter(([bas, haut]) => !lineOfSightCover(fluviale, bas, haut, []).blocked || !lineOfSightCover(fluviale, haut, bas, []).blocked);
+    expect(ouvertes).toEqual([]);
+  });
+
+  it('siege-enceinte : le tir du chemin de ronde vers les assaillants au sol reste ouvert', () => {
+    const enceinte = construite('siege-enceinte');
+    for (const cible of [{ x: 21, y: 15, z: 0 }, { x: 15, y: 5, z: 0 }, { x: 14, y: 32, z: 0 }]) {
+      expect(lineOfSightCover(enceinte, { x: 20, y: 38, z: 1 }, cible, []), JSON.stringify(cible)).toEqual({ blocked: false, cover: 'none' });
+    }
+  });
+
+  it('a-bord-de-la-barge : le spectateur sur le pont (4,2,1) ne voit pas la cale (6,2,0) sous le pont, qu’il voit sur le pont', () => {
+    const barge = construite('a-bord-de-la-barge');
+    const vues = computeVisible(barge, [{ pos: { x: 4, y: 2 }, z: 1, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR);
+    expect([vues.has('5,2,1'), vues.has('6,2,0')]).toEqual([true, false]);
+  });
+
+  it('embuscade-fluviale : le spectateur ne voit pas la case sous le pont où il se tient', () => {
+    const vues = computeVisible(fluviale, [{ pos: { x: 4, y: 8 }, z: 1, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR);
+    expect([vues.has('3,8,1'), vues.has('4,8,0')]).toEqual([true, false]);
+  });
+
+  it('a-bord-de-la-caraque : la hune (10,4,2) couvre le pont (10,4,3) posé plus bas sur une couche d’index plus haut ; son spectateur voit le pont au loin, pas à travers son plancher', () => {
+    const caraque = construite('a-bord-de-la-caraque');
+    expect(plafondDe(caraque, { x: 10, y: 4, z: 3 }, CAT)).toBe(heightAt(caraque, 10, 4, 2));
+    const vues = computeVisible(caraque, [{ pos: { x: 10, y: 4 }, z: 2, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR);
+    expect([vues.has('21,4,3'), vues.has('11,4,3')]).toEqual([true, false]);
+  });
+
+  it('seuls comptent les planchers qui ont un dessous : le relief d’une scène à une couche n’en est pas un', () => {
+    const relief = paintHeight(emptyScene('relief', 3, 1), { x: 1, y: 0 }, 2, 1);
+    expect(grilleDesPlanchers(relief, CAT).hauteurs.filter((hs) => hs !== undefined)).toEqual([]);
+    const rez = emptyScene('balcon', 3, 1);
+    const balcon = paintHeight(paintTiles(addLayer(rez, 1), { x: 1, y: 0 }, tileAt(rez, 1, 0, 0), 1, 1), { x: 1, y: 0 }, 2, 1, 1);
+    expect(grilleDesPlanchers(balcon, CAT).hauteurs).toEqual([undefined, [2], undefined]);
   });
 });

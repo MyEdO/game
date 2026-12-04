@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
-import { pathTo, reachable, walkNeighbors, tileKey, tileFromKey } from './path';
+import { pathTo, reachable, walkNeighbors, tileKey, tileFromKey, pushAway, pullToward } from './path';
+import { catalogueDuBanc } from '../banc.testkit';
+import { sceneDeScenarioPosee } from '../../scenes/fixtures/scenesPosees.testkit';
 
 /**
  * Pathfinding VERTICAL auto-dérivé du RELIEF (plus d'escaliers explicites) : la traversée d'une couche
@@ -124,5 +126,35 @@ describe('path — tileFromKey, réciproque de tileKey', () => {
     }
     expect(tileFromKey('2,2,1').z).toBe(1);
     expect(reach.has('2,2,1')).toBe(true);
+  });
+});
+
+/** #4106 : un plancher sépare le dessous du dessus (`solSepare`). Scènes réelles, navires posés comme au chargement. */
+describe('#4106 — un plancher coupe le pas, la poussée et la traction', () => {
+  const CAT = catalogueDuBanc();
+  const scene = (id: string) => sceneDeScenarioPosee(id, CAT);
+  const voisins = (s: Scene, p: { x: number; y: number; z: number }) => walkNeighbors(s, p, CAT).map((q) => tileKey(q.x, q.y, q.z));
+  const libre = { blocked: new Set<string>() };
+
+  it('embuscade-fluviale : la cale (1,6,0) sous le pont n’est pas reliée au pont (1,7,1), dans aucun sens', () => {
+    const s = scene('embuscade-fluviale');
+    expect(voisins(s, { x: 1, y: 6, z: 0 })).not.toContain('1,7,1');
+    expect(voisins(s, { x: 1, y: 7, z: 1 })).not.toContain('1,6');
+  });
+
+  it('embuscade-fluviale : la berge (0,6,0) à ciel ouvert monte toujours sur le pont (1,6,1)', () => {
+    expect(voisins(scene('embuscade-fluviale'), { x: 0, y: 6, z: 0 })).toContain('1,6,1');
+  });
+
+  it('a-bord-de-la-caraque : l’échelle de la trappe (15,4,0) → (16,4,0) reste grimpable sous le plancher', () => {
+    const s = scene('a-bord-de-la-caraque');
+    const grimpant = reachable(s, { x: 15, y: 4 }, 1, { ...libre, traverse: { climb: true, climbFullSpeed: true } }, CAT);
+    expect(grimpant.get('16,4')).toBe(1);
+  });
+
+  it('opera : sous le balcon, la poussée et la traction vers (2,13,0) s’arrêtent au plancher', () => {
+    const s = scene('opera');
+    expect(pushAway(s, { gx: -1, gy: 0 }, { x: 3, y: 13 }, 2, libre, CAT)).toEqual({ dest: { x: 3, y: 13 }, pushed: 0, heurte: 'obstacle' });
+    expect(pullToward(s, { x: 0, y: 13 }, { x: 3, y: 13 }, 2, libre, CAT)).toEqual({ dest: { x: 3, y: 13 }, pulled: 0 });
   });
 });
