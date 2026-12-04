@@ -2,10 +2,10 @@
  * L'ÉCRAN DE LA CARTE DU MONDE DES PIONS (MyEdO/game#5858) : la carte du monde plein écran, son sol (`dessinerLeSol`)
  * dessiné une fois, ses lieux (`dessinerLaCarte`), ses compagnies en pions et leurs trajets (`dessinerLesCompagnies`)
  * redessinés à chaque cran, les noms au corps que le plan leur donne pour sa boîte (`Plan.ecran`), quelle que soit la
- * taille de l'écran ; par-dessus, la scène d'un lieu du kit
- * (`ecran({ classe: 'lieu' })`) : le cartouche de l'écran, les ronds des panneaux du projet, le panneau de ce qu'on a
- * choisi (une compagnie, un lieu, ou un panneau du projet), la mini-carte et son cadre de vue, le zoom, le geste du coin
- * (l'appel du projet) et le socle, chaque compagnie en carte.
+ * taille de l'écran, et par-dessus les pions ; par-dessus, la scène d'un lieu du kit (`ecran({ classe: 'lieu' })`) : le
+ * cartouche de l'écran, les ronds des panneaux du projet, le panneau du choix du joueur (une compagnie, un lieu, ou un
+ * panneau du projet), la mini-carte et son cadre de vue, le zoom, le geste du coin (l'appel du projet) et le socle,
+ * chaque compagnie en carte.
  *
  * On la glisse au pointeur, on la rapproche à la molette, au double clic, au clavier (flèches, + et −, Échap) et aux
  * ronds du zoom, chaque changement de cran glissé d'une fenêtre à l'autre ; un clic sur un pion, une carte du socle ou
