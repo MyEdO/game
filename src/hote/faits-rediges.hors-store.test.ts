@@ -38,6 +38,8 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'argent', ...sur, valeur: 250 }, 'Cobaye gagne 1 CO 10 sc (Effet).'],
   [{ genre: 'argent', ...sur, valeur: -30 }, 'Cobaye perd 2/6 (Péage).', 'Péage'],
   [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2/6).'],
+  [{ genre: 'prix', ...sur, valeur: -10, sens: 'achat' }, 'Cobaye marchande le prix d’achat : −10 %.'],
+  [{ genre: 'prix', ...sur, valeur: 20, sens: 'vente', prix: { de: { gold: 200, silver: 0, brass: 0 }, vers: { gold: 240, silver: 0, brass: 0 } } }, 'Cobaye marchande le prix de vente : 240 CO au lieu de 200 CO (+20 %).'],
 ];
 
 describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
@@ -48,10 +50,9 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   it('un genre muet ne se rédige pas, son entrée ne produit aucune ligne', () => {
     const muets: FaitApplique[] = [
       { genre: 'localisation', ...sur, valeur: 'tete' },
-      { genre: 'prix', ...sur, valeur: -10, sens: 'achat' },
       { genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' },
     ];
-    expect(muets.map((f) => redigerLEntree(fait(f)))).toEqual([null, null, null]);
+    expect(muets.map((f) => redigerLEntree(fait(f)))).toEqual([null, null]);
   });
 
   it('une application mêlée se rédige dans son ordre, prose et faits', () => {

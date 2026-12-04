@@ -53,7 +53,7 @@ describe('câblage des flux de jet — source unique FLOW_VERBS', () => {
     });
 
     it('laisse les membres d’un handler qui ne sont pas des verbes, et le handler reçu en paramètre', () => {
-      expect(site('FLOWS.marchandage.apply(get);')).toEqual([]);
+      expect(site('FLOWS.marchandage.outcomeOf(get);')).toEqual([]);
       expect(site('const jouer = (h: RollFlowHandlers) => h.annuler(get, set); jouer(FLOWS[flux]);')).toEqual([]);
     });
 

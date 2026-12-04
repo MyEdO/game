@@ -35,6 +35,7 @@ import {
   entreesDuNegoce,
   issueDuNegoce,
   issueFigee,
+  ligneDuPrixTelQuel,
   oppositionDuMarchand,
   porteurDuChoix,
   prixDeCargaisonLocale,
@@ -312,8 +313,8 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   if (refus) return refusDuNegoce([refus.entree]);
   const prixAu: PrixAu = (pct) => toMoney({ gold: prixGoldAu(pct) });
   const prix = prixAu(issue.pct);
-  if (!canAfford(totalDesBourses(s.party), prix)) return refusDuNegoce([ligneDeTexte(t('cargo.purseShort', { price: formatMoney(prix), label: offre.label, bargain: issue.ligne }))]);
-  const lignes = [ligneDeTexte(t('port.loaded', { enc, label: offre.label, bargain: issue.ligne, money: formatMoney(prix) }))];
+  if (!canAfford(totalDesBourses(s.party), prix)) return refusDuNegoce([...ligneDuPrixTelQuel(issue), ligneDeTexte(t('cargo.purseShort', { price: formatMoney(prix), label: offre.label })), ...entreesDuNegoce(issue, 'achat', prixAu)]);
+  const lignes = [...ligneDuPrixTelQuel(issue), ligneDeTexte(t('port.loaded', { enc, label: offre.label, money: formatMoney(prix) }))];
   const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
   const over = cargoOverload(cargoTotalEnc(vessel.cargo ?? []) + enc, capacity, cat);
   if (over.palierId) lignes.push(ligneDeTexte(t('port.overloaded', { pct: over.ratioPct, label: over.label, m: over.mMod, dr: over.drDeManoeuvre })));
@@ -340,8 +341,7 @@ function conclureLAchatAuPort(get: Get, set: Set, a: AchatAuPort, issue: IssueDu
 
 /** L'issue de l'étape de Marchandage d'achat jetée `step`. MDG 15 l.335-341 */
 function issueDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): IssueDuNegoce {
-  const sellerDR = Number(step.meta?.drDuVendeur ?? 0);
-  return issueDuNegoce(s, step, 'achat', !!step.meta?.merchantNegotiator, sellerDR ? t('port.fragSellerDR', { dr: sellerDR }) : '', catalogueDu(s));
+  return issueDuNegoce(s, step, 'achat', !!step.meta?.merchantNegotiator, catalogueDu(s));
 }
 
 /** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MDG 15 l.335-341 */
@@ -420,7 +420,7 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
   const { prixAu, refus } = termesDeVenteAuPort(s, v, lot);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const lignes = [ligneDeTexte(t('port.sold', { enc: v.sellEnc, label, pct: v.offerPct, bargain: issue.ligne, money: formatMoney(prix) }))];
+  const lignes = [...ligneDuPrixTelQuel(issue), ligneDeTexte(t('port.sold', { enc: v.sellEnc, label, pct: v.offerPct, money: formatMoney(prix) }))];
   return { refus: false, vessel, lot, prix, applique: lignes };
 }
 
@@ -438,8 +438,7 @@ function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueC
 
 /** L'issue de l'étape de Marchandage de vente jetée `step`. MDG 15 l.389-397 */
 function issueDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): IssueDuNegoce {
-  const sellerDR = Number(step.meta?.drDuVendeur ?? 0);
-  return issueDuNegoce(s, step, 'vente', !!step.meta?.merchantNegotiator, sellerDR ? t('port.fragSellerDRSigned', { dr: signedDR(sellerDR) }) : '', catalogueDu(s));
+  return issueDuNegoce(s, step, 'vente', !!step.meta?.merchantNegotiator, catalogueDu(s));
 }
 
 /** L'étape de conclusion de la vente `v` à l'issue `issue`, lue sur l'état ; avec l'`opposition` du Marchandage pas
