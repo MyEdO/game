@@ -27,7 +27,9 @@ import { draineCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
-import { compagnieParId, effectifDeLaCompagnie, herosPlaces } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, herosPlaces, reserveDuHeros } from './compagnies';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { toBrass } from '../engine/money';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -393,12 +395,18 @@ const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU) => {
  *  posé, un lest de l'Encombrement que nomme `lests` porté par chaque membre qu'il nomme, et trois rations sans
  *  Encombrement à chaque membre de `nourris` ; `o` fermée. */
 function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>, lests: Record<string, number> = {}, nourris: readonly string[] = [], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
+  const rations = (h: Combatant) => (nourris.includes(h.id) ? [1, 2, 3].map((i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `ration-${i}`, enc: 0 })) : []);
+  const lester = (h: Combatant): Combatant => ({ ...h, items: [...h.items ?? [], ...(h.id in lests ? [{ uid: 'lest', label: 'lest', kind: 'misc' as const, qualities: [], enc: lests[h.id], equipped: false }] : []), ...rations(h)] });
+  return rouvertAvec(o, (h) => lester(h.id in mouvements ? { ...h, movement: mouvements[h.id] } : h), jeuOuvert);
+}
+
+/** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, chaque membre de compagnie changé par `changer` ; `o`
+ *  fermée. */
+function rouvertAvec(o: PartieOuverte, changer: (h: Combatant) => Combatant, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   let lue: ReturnType<typeof lireSave>;
   try {
     const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
-    const rations = (h: Combatant) => (nourris.includes(h.id) ? [1, 2, 3].map((i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `ration-${i}`, enc: 0 })) : []);
-    const lester = (h: Combatant): Combatant => ({ ...h, items: [...h.items ?? [], ...(h.id in lests ? [{ uid: 'lest', label: 'lest', kind: 'misc' as const, qualities: [], enc: lests[h.id], equipped: false }] : []), ...rations(h)] });
-    const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: lester(m.heros.id in mouvements ? { ...m.heros, movement: mouvements[m.heros.id] } : m.heros) })) }));
+    const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: changer(m.heros) })) }));
     lue = lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null);
   } finally {
     o.partie.fermer();
@@ -891,6 +899,63 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       expect(r.partie.etat().tourDeCampagne!.trajets[c]?.H).toBe(6);
       expect(marcheDe(r, membre(r, 'ga'))).toEqual([]);
       expect(stacks(membre(r, 'ga'), 'extenue')).toBe(avant.extenue + extenueDuCamp(r, membre(r, 'ga')));
+    } finally {
+      r.partie.fermer();
+    }
+  });
+});
+
+/** L'auberge payante des compagnies : la salle commune à 8 sous de cuivre, la chambre plus chère, le repas à 3. LDB 66
+ *  l.12-16 */
+const AUBERGE_PAYANTE = etablissementDeTest('auberge-payante');
+const SOURCE_DES_PRIX = { book: 'livre-de-base', page: 302 } as const;
+const offreAPrix = (id: 'commune' | 'chambre' | 'repas', brass: number) => ({ id, prix: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
+/** La chaîne X-Y de `carteDuChemin` (12 km), l'auberge payante au lieu `ou`, la compagnie de départ de la guilde en X
+ *  sous les conquérants si `depart`. */
+const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
+  const auberge = { id: AUBERGE_PAYANTE, kind: { id: 'auberge' as never }, rest: { offres: [offreAPrix('chambre', 20), offreAPrix('commune', 8), offreAPrix('repas', 3)] } };
+  const compagnies: CompagnieDeDepart[] = [{ label: 'Guilde', profil: 'conquerants', faction: { id: GUILDE as never } }];
+  return { ...carteDuChemin(12), places: carteDuChemin(12).places.map((p) => ({ ...p, ...(p.id === ou ? { services: [auberge] } : {}), ...(depart && p.id === X ? { compagnies } : {}) })) };
+};
+/** Chaque membre au Mouvement 4, à 100 sous de cuivre en bourse. */
+const aCentSous = (h: Combatant): Combatant => withBourseMoney({ ...h, movement: 4 }, { gold: 0, silver: 0, brass: 100 }, idsDeTest);
+/** Le logement du membre `id` de la partie `o`, et sa bourse en sous de cuivre. */
+const logementDe = (o: PartieAuGroupe, id: string) => {
+  const { membre } = garanti(reserveDuHeros(o.partie.etat(), id), id, 'membre');
+  return { lieu: membre.lieu?.noeud ?? null, bourse: toBrass(bourseOf(membre.heros)) };
+};
+/** Le premier membre de la compagnie `c` de la partie `o`. */
+const premierMembre = (o: PartieAuGroupe, c: string): string => effectifDeLaCompagnie(o.partie.etat(), c)[0].id;
+
+describe('la compagnie pilotée loge où elle s’arrête (MyEdO/game#5906, LDB 66 l.12-16)', () => {
+  it('posée à un lieu à auberge, elle y loge ; partie, elle n’y paie aucune nuit ; arrivée à un lieu sans hébergement, elle n’est pas logée et rien n’est débité', () => {
+    const o = lancerSur(carteAAuberge(X, true), JEU_D_UN_JOUR);
+    const c = garanti(o.partie.etat().compagnies.find((x) => x.label === 'Guilde'), 'Guilde', 'compagnie de départ').id;
+    const m = premierMembre(o, c);
+    expect(reserveDuHeros(o.partie.etat(), m)?.membre.lieu?.noeud, 'logé à la pose').toEqual({ lieu: X, etablissement: AUBERGE_PAYANTE });
+    const r = rouvertAvec(o, aCentSous, JEU_D_UN_JOUR);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      expect(ou(r, c), 'arrivée en Y').toBe(Y);
+      expect(logementDe(r, m), 'aucune nuit payée au lieu quitté ni à Y').toEqual({ lieu: null, bourse: 100 });
+      auSiege(r, 'resoudreLeTour');
+      expect(logementDe(r, m), 'Y sans hébergement : aucun débit').toEqual({ lieu: null, bourse: 100 });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('arrivée à un lieu à auberge, elle y loge dès la clôture du tour : la nuit suivante y est payée et dormie, et tenant, elle y reste', () => {
+    const o = lancerSur(carteAAuberge(Y, false), JEU_D_UN_JOUR);
+    const c = poser(o, 'Guilde', 'ga', X, GUILDE);
+    const r = rouvertAvec(o, aCentSous, JEU_D_UN_JOUR);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      expect(ou(r, c), 'arrivée en Y').toBe(Y);
+      expect(logementDe(r, 'ga'), 'logé à l’arrivée, aucune note avant').toEqual({ lieu: { lieu: Y, etablissement: AUBERGE_PAYANTE }, bourse: 100 });
+      auSiege(r, 'resoudreLeTour');
+      expect(faitsDuTour(r).filter((f) => f.genre === 'ordre' && f.numero === 2), 'elle tient').toMatchObject([{ vers: null }]);
+      expect(logementDe(r, 'ga'), 'la salle commune et le repas payés, toujours logée').toEqual({ lieu: { lieu: Y, etablissement: AUBERGE_PAYANTE }, bourse: 100 - 8 - 3 });
     } finally {
       r.partie.fermer();
     }

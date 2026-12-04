@@ -352,9 +352,11 @@ le même combat se rejoue ensuite à chaque tour.
   joueurs, qui achètent ses rations ; une compagnie de l'IA n'a ni achat de vivres ni cueillette. Le RAW définit la Faim
   (LDB 18 l.336-342) et la cueillette (LDB 09 l.558-560) : la règle tombe avec la logistique des compagnies (#5803).
   Désactivée, la compagnie de l'IA mange son sac.
-- **La nuit** : une compagnie au monde dort où elle est. Chaque aube franchie, un membre non logé d'une compagnie au
-  monde, celle du groupe comprise, passe la nuit d'un dormeur (`nuitDuDormeur`, LDB 18 l.296), sans Exposition : le
-  monde ne porte pas de météo au lieu d'une compagnie. Le membre logé garde la nuit de son logement (`couchage`).
+- **La nuit** : une compagnie au monde dort où elle est ; une compagnie pilotée posée est logée à l'établissement
+  d'hébergement de son lieu, dès sa pose ou son arrivée, et le quitte à son départ (#5906). Chaque aube franchie, un
+  membre non logé d'une compagnie au monde, celle du groupe comprise, passe la nuit d'un dormeur (`nuitDuDormeur`, LDB
+  18 l.296), sans Exposition : le monde ne porte pas de météo au lieu d'une compagnie. Le membre logé garde la nuit de
+  son logement (`couchage`).
 
 ### 3.16 Le rejeu et la chronique d'un tour joué par l'hôte (lot P2, #5585)
 

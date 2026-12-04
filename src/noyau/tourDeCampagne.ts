@@ -22,11 +22,14 @@ import type { GameOp } from '../engine/ops';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import type { WorldMap } from './worldMap';
+import type { MapPlace, ServiceDHebergement, WorldMap } from './worldMap';
+import type { IdDEtablissement } from '../lib/idDeLieu';
 import { attitudeEnvers, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
-import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
+import { lieuDuGroupe, otherEnd, placeById, placeServices, routesFrom, type MapRoute } from './worldMap';
+import { refusDuService } from './lieuFlow';
+import { installerLeReserviste } from './lieuDeLaReserve';
 import { condCtx } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue } from '../engine/travel';
@@ -131,8 +134,8 @@ const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
 
 /** Pose les compagnies de départ de la carte de `get` (`MapPlace.compagnies`, admises par `refusDesCompagniesDeDepart`),
  *  dans l'ordre de `worldMap.places` puis de chaque liste : chacune créée sous son profil (`creerLaCompagnie`), posée à son
- *  lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et `changerDeFaction`, puis engagée à son
- *  effectif (`engagerLEffectifDeDepart`). */
+ *  lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et `changerDeFaction`, engagée à son
+ *  effectif (`engagerLEffectifDeDepart`), puis logée à son lieu (`logerLaCompagnieASonLieu`). */
 function poserLesCompagniesDeDepart(get: Get, set: Set): void {
   for (const lieu of get().worldMap?.places ?? []) {
     for (const { label, profil, faction } of lieu.compagnies ?? []) {
@@ -141,6 +144,7 @@ function poserLesCompagniesDeDepart(get: Get, set: Set): void {
       const { id } = compagnies[compagnies.length - 1];
       jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu.id } } }, { op: 'changerDeFaction', compagnie: { id }, faction }]);
       engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil]);
+      logerLaCompagnieASonLieu(get, set, id);
     }
   }
 }
@@ -458,6 +462,30 @@ export const ouDeLaRencontre = (r: OuDeLaRencontre): OuDeLaRencontre => ('lieu' 
 /** Écrit le fait du tour `fait` au journal du noyau, en entrée de sorte `tour`. */
 const journaliser = (get: Get, fait: FaitDuTour): void => get().ecrireAuJournal({ sorte: 'tour', fait });
 
+/** Le premier établissement d'hébergement déclaré du lieu `lieu` (`placeServices`, sans la scène du lieu) ouvert à la
+ *  compagnie `id` (`refusDuService`) ; `undefined` : aucun. */
+function hebergementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): (ServiceDHebergement & { id: IdDEtablissement }) | undefined {
+  return placeServices(lieu, undefined, s.catalogue)
+    .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
+}
+
+/** La compagnie pilotée `id` loge chaque membre vivant à l'établissement d'hébergement du lieu où elle se tient
+ *  (`hebergementDuLieu`, `installerLeReserviste`) ; sans établissement, il se tient où elle se tient. MyEdO/game#5906 */
+function logerLaCompagnieASonLieu(get: Get, set: Set, id: IdDeCompagnie): void {
+  const s = get();
+  const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
+  const hebergement = lieu && hebergementDuLieu(s, lieu, id);
+  if (!lieu || !hebergement) return;
+  for (const h of effectifDeLaCompagnie(s, id)) if (!h.dead) installerLeReserviste(get, set, h.id, { lieu: lieu.id, etablissement: hebergement.id }, 'toutes');
+}
+
+/** La compagnie pilotée `id` quitte son lieu : chaque membre logé clôt son séjour (`installerLeReserviste`). MyEdO/game#5906 */
+function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
+  const c = compagnieParId(get(), id);
+  if (!c?.pilotage) return;
+  for (const m of c.reserve) if (m.lieu) installerLeReserviste(get, set, m.heros.id, undefined, 'toutes');
+}
+
 /** Joue l'op du monde `deplacerCompagnie` de la compagnie `id` vers `vers` (`null` : sur la route). */
 function deplacer(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeLieu | null): void {
   const ecrite = vers && { lieu: { id: vers.lieu }, ...(vers.etablissement ? { etablissement: { id: vers.etablissement } } : {}) };
@@ -480,7 +508,8 @@ function donnerLesOrdresDeLIA(get: Get): void {
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal ; chaque compagnie qui marche pose son trajet, ses heures et ses
  *  heures par jour lues au devis de sa marche (`marcheOrdonnee`, dont `refusDeResoudreLeTour` et `refusDOrdonner`
- *  garantissent le plan), son arrivée à la minute où elle les a marchées (`minuteDeMarche`), et prend la route. */
+ *  garantissent le plan), son arrivée à la minute où elle les a marchées (`minuteDeMarche`), quitte son logement
+ *  (`quitterLeLogement`) et prend la route. */
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -495,6 +524,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const heures = route.km / kmh;
     const arrivee = debut + minuteDeMarche(heures, H);
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0 } } }));
+    quitterLeLogement(get, set, id);
     deplacer(get, set, id, null);
     journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), arrivee });
   }
@@ -516,9 +546,9 @@ function reprendreLeTour(get: Get, set: Set): void {
 }
 
 /** Étapes 4 à 6, clôture du temps du tour : les croisements en chemin (`rencontresDesRoutes`), les arrivées échues hors
- *  des compagnies qui se battent en chemin, les rencontres de lieu, les rencontres révélées (de route, puis de lieu), la
- *  prise sans combat (`prendreLesLieuxSansCombat`), et sans rencontre, la clôture du tour (numéro suivant, début à
- *  `gameTime`, ordres vidés, graine de reprise du tirage). */
+ *  des compagnies qui se battent en chemin, chacune logée à son lieu (`logerLaCompagnieASonLieu`), les rencontres de
+ *  lieu, les rencontres révélées (de route, puis de lieu), la prise sans combat (`prendreLesLieuxSansCombat`), et sans
+ *  rencontre, la clôture du tour (numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du tirage). */
 function cloreLeTempsDuTour(get: Get, set: Set): void {
   const numero = get().tourDeCampagne!.numero;
   const enChemin = rencontresDesRoutes(get());
@@ -527,6 +557,7 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
     const trajet = get().tourDeCampagne!.trajets[id];
     if (!trajet || trajet.arrivee > get().gameTime || retenues.has(id)) continue;
     deplacer(get, set, id, trajet.vers);
+    logerLaCompagnieASonLieu(get, set, id);
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([c]) => c !== id)) }));
     journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers) });
   }
