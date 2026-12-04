@@ -1,11 +1,11 @@
 /**
- * Les survols du kit, posés par délégation sur tout le document : la bulle (`.bulle-refus` sur parchemin)
- * pour un mot (`data-bulle`), l'aperçu (`apercu`) pour une chose qu'on possède ou qu'on achète (`data-apercu`, posé par
- * `apercuDe` de `./kit`) : son nom, sa nature, son texte et, au pied, ce qui la refuse. La bulle se pose au-dessus de
+ * Les survols du kit, posés par délégation sur tout le document : la bulle (`bulle` de `./kit`) pour un mot
+ * (`data-bulle`), l'aperçu (`apercu` de `./kit`) pour une chose qu'on possède ou qu'on achète (`data-apercu`, posé par
+ * `apercuDe`) : son nom, sa nature, son texte et, au pied, ce qui la refuse. La bulle se pose au-dessus de
  * ce qu'elle qualifie, dessous s'il manque la place ; l'aperçu à sa droite, à gauche s'il manque la place ; tous deux
  * restent dans l'écran, et leur pointe, dans leur bord, montre ce qu'ils qualifient.
  */
-import type { Apercu } from './kit';
+import { apercu as apercuDuKit, bulle as bulleDuKit, esc, type Apercu } from './kit';
 
 /** Ce qui pose sa bulle sur chaque abréviation de `glossaire` (abréviation → son sens) dans les textes d'une racine. */
 export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNode) => void {
@@ -56,21 +56,20 @@ function poserLaBulle(bulle: HTMLElement, porteur: HTMLElement, texte: string) {
   bulle.style.setProperty('--pointe', `${Math.max(-course, Math.min(course, r.left + r.width / 2 - (x + q.width / 2)))}px`);
 }
 
+/** L'élément que rend le HTML `html` du kit. */
+function element(html: string): HTMLElement {
+  const modele = document.createElement('template');
+  modele.innerHTML = html;
+  return modele.content.firstElementChild as HTMLElement;
+}
+
 function poserLApercu({ apercu, texte }: Survols, porteur: HTMLElement, a: Apercu) {
-  apercu.replaceChildren();
-  apercu.classList.toggle('parchemin', !a.planche);
-  apercu.classList.toggle('bois', !!a.planche);
-  const tete = document.createElement('div');
-  tete.className = 'tete';
-  const nom = document.createElement('div');
-  nom.className = 'nom-propre moyen gothique';
-  nom.textContent = a.nom;
-  tete.append(nom);
-  apercu.append(tete);
-  if (a.nature) { const n = document.createElement('div'); n.className = 'sous-titre'; n.textContent = a.nature; apercu.append(n); }
-  if (a.texte) { const c = document.createElement('div'); c.className = 'corps-apercu'; c.append(...texte(a.texte)); apercu.append(c); }
-  if (a.planche) { const p = document.createElement('div'); p.className = 'planche-apercu'; p.innerHTML = a.planche; apercu.append(p); }
-  if (a.pied) { const p = document.createElement('div'); p.className = 'pied glose avertissement'; p.textContent = a.pied; apercu.append(p); }
+  const corps = document.createElement('div');
+  corps.className = 'corps-apercu';
+  if (a.texte) corps.append(...texte(a.texte));
+  const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.texte ? corps.outerHTML : '', planche: a.planche, pied: a.pied && esc(a.pied) }));
+  apercu.className = `${rendu.className} apercu-du-jeu`;
+  apercu.replaceChildren(...rendu.childNodes);
   apercu.hidden = false;
   const r = porteur.getBoundingClientRect();
   const q = apercu.getBoundingClientRect();
@@ -101,10 +100,10 @@ function montrer(survols: Survols, cible: EventTarget | null) {
 
 /** Pose les survols une fois pour toute la page ; `texte` rend le texte d'un aperçu dans son corps. */
 export function installerLesSurvols(texte: (texte: string) => Node[]): void {
-  const bulle = document.createElement('span');
-  bulle.className = 'bulle-refus parchemin bulle-du-jeu';
-  const apercu = document.createElement('div');
-  apercu.className = 'apercu parchemin apercu-du-jeu';
+  const bulle = element(bulleDuKit(''));
+  bulle.classList.add('bulle-du-jeu');
+  const apercu = element(apercuDuKit({ nom: '' }));
+  apercu.classList.add('apercu-du-jeu');
   const survols: Survols = { bulle, apercu, texte };
   const cacherLesSurvols = () => cacher(survols);
   cacherLesSurvols();

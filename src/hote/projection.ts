@@ -53,6 +53,7 @@ import {
   catalogueDu,
   conversationEnVue,
   toDate,
+  jourImperial,
   dayPhase,
   aretesDeLaScene,
   couleurDeMatiere,
@@ -219,6 +220,12 @@ export interface EtapeProjetee {
    *  validation, appliquées ensuite ; absentes si elle n'en publie aucune. Une étape à jet les publie sur ses lignes
    *  (`LigneDeJet.consequences`). */
   consequences?: ConsequenceEnVue[];
+}
+
+/** Le moment de jeu `minute` en texte : sa date impériale (`jourImperial`) et son heure, « 33 Jahrdrung 2512 CI · 08:00 ». */
+export function quandDuMonde(minute: number): string {
+  const d = toDate(minute);
+  return `${jourImperial(d)} · ${String(d.hour).padStart(2, '0')}:${String(d.minute).padStart(2, '0')}`;
 }
 
 /** La projection : ce que la vue montre, et rien de plus. Les listes `cibles`, `offres`, `voisins`, `gestes` et

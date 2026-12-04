@@ -23,7 +23,7 @@ import { figurine } from '../../../../hotes/pions/figures';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
-import { caseObjet, esc, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
+import { actionDeCoin, caseObjet, esc, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
 import { cartouche } from '../../../../hotes/kit/figures';
 import { glose, nom } from '../../../../hotes/kit/textes';
 import { rangDePas } from '../../../../hotes/kit/marques';
@@ -111,9 +111,9 @@ function maitres(e: J.PartieDuRoguelite): string {
 const titreDuLieu = (id: IconId, nom: string, sous: string) => `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: icone(id), nom: esc(nom), sous: esc(sous), taille: 'titre' })}</div>`;
 
 /** L'action du coin : partir, ou, quand personne n'est en état de partir, attendre une semaine. */
-const actionDuHameau = (e: J.PartieDuRoguelite) => `<div class="action-de-coin" ${place(CADRES['action-de-coin'])}>${J.compagnieEpuisee(e)
+const actionDuHameau = (e: J.PartieDuRoguelite) => actionDeCoin(J.compagnieEpuisee(e)
   ? plaque('Attendre une semaine', 'data-a="attendre"', { icone: icone('interface/attendre'), armee: true, titre: 'Personne n’est en état de partir : seuls ceux logés à l’auberge ou à l’hospice se reposent.' })
-  : plaque('Partir', 'data-a="ouvrir-depart"', { icone: icone('scenario/voyage'), armee: true, taille: 'appel' })}</div>`;
+  : plaque('Partir', 'data-a="ouvrir-depart"', { icone: icone('scenario/voyage'), armee: true, taille: 'appel' }), place(CADRES['action-de-coin']));
 
 /** Le hameau : son panorama et ses enseignes, et par-dessus sa scène (cartouche, dernier récit, départ, coins,
  *  socle). Un bâtiment ouvert s'y pose en grand au-dessus du socle ; une fiche le couvre ; un carton n'y laisse que

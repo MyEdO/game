@@ -598,12 +598,9 @@ const V8C4: Site[] = [
     apres: t('sact.stash', { name: HEROS3, money: '12 CO' }),
   },
   {
-    site: 'portFlow.ts — Marchandage d’ACHAT (DR du vendeur optionnel + issue en 2ᵉ clé)',
-    avant: `${HEROS3} — Marchandage (${34} vs ${58}${`, vendeur +${2} DR`}) : ${`remise de ${10} %`}.`,
-    apres: t('port.bargainLine', {
-      name: HEROS3, roll: 34, opp: 58, seller: t('port.fragSellerDR', { dr: 2 }),
-      issue: t('port.discount', { pct: 10 }),
-    }),
+    site: 'portFlow.ts — cale surchargée (pourcentage, palier et deux malus signés)',
+    avant: `Cale SURCHARGÉE (${130} % de la Contenance) : ${'Lourde'} — ${-1} M, ${-2} DR Manœuvre.`,
+    apres: t('port.overloaded', { pct: 130, label: 'Lourde', m: -1, dr: -2 }),
   },
   {
     site: 'partyFlow.ts — sort mémorisé (remise universitaire en fragment, U+2212)',

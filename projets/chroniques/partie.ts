@@ -8,8 +8,6 @@ import { jouerLeTourDeCampagne, type TourJoue } from '../../src/hote/tour';
 import { paquetDuJeu, snapshotSave, type SaveGame } from '../../src/noyau';
 import { chroniques, contenu } from './contenu';
 
-export { jourImperial } from '../../src/noyau';
-
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
 

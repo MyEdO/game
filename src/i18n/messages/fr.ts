@@ -131,6 +131,13 @@ export const fr = {
   // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
   'recharge.complete': '{porteur} a rechargé {arme}.',
   'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
+  // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.335.
+  'prix.achat': '{name} marchande le prix d’achat : {variation} %.',
+  'prix.vente': '{name} marchande le prix de vente : {variation} %.',
+  'prix.achatConclu': '{name} marchande le prix d’achat : {vers} au lieu de {de} ({variation} %).',
+  'prix.venteConclu': '{name} marchande le prix de vente : {vers} au lieu de {de} ({variation} %).',
+  // La ligne d'un marchand qui se méfie (entrée `mefiance`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43.
+  'mefiance.marchand': '{marchand} se méfie de vous : plus de Marchandage.',
   // La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux (entrée `fiasco`, `redigerLEntree`, `hote/journal.ts`).
   'fiasco.tirage': '{gravite} ({jet}) : {rangee}',
   // La ligne d'une Blessure critique d'un combattant (entrée `critique`, `redigerLEntree`, `hote/journal.ts`).
@@ -1955,15 +1962,6 @@ export const fr = {
 
   'out.corruptExposureResist': '{name} — exposition à la Corruption ({label}) : résiste.',
   'out.corruptExposureFail': '{name} — exposition à la Corruption ({label}) : cède.',
-  'out.bargainSuspicious': 'Raté de beaucoup — {who} se méfie (fini de marchander)',
-  'out.bargainWonBuy': 'Gagné ({discount} à l’achat)',
-  'out.bargainWonSell': 'Gagné (½ du prix listé{hausse})',
-  'out.bargainLostBuy': 'Perdu (prix plein)',
-  'out.bargainLostSell': 'Perdu (¼ du prix listé)',
-  'out.bargainWonBillet': 'Gagné (prix du billet négocié)',
-  'out.bargainLostBillet': 'Perdu (prix plein du billet)',
-  'out.fragDiscount': '−{pct} %',
-  'out.fragHausse': ', +{pct} %',
   'out.bargainTitreAchat': 'Marchander l’achat',
   'out.bargainTitreVente': 'Marchander la vente',
   'out.bargainTitreBillet': 'Marchander le billet',
@@ -2731,10 +2729,10 @@ export const fr = {
   'auberge.rumeurAucune': 'Personne ne semble savoir grand-chose ce soir-là.',
   'lm.aucunAcheteur': '{label} : aucun acheteur intéressé à {lieu} (Demande {demande}).',
   'lm.transfert': '{enc} Enc de {label} transférés de {de} vers {vers}.',
-  'lm.charge': '{enc} Enc de {label} chargés sur {porteur} — {marchandage}{partiel} Prix payé : {prix}.',
+  'lm.charge': '{enc} Enc de {label} chargés sur {porteur}.{partiel} Prix payé : {prix}.',
   'lm.sansMarchandeurVente': 'Aucun marchandeur — mise à prix prise telle quelle.',
   'lm.fragPartiel': ' Lot partiel : +10 %.',
-  'lm.vendu': '{enc} Enc de {label} vendus (mise à prix {pct} % du base — {marchandage}{rumeur}) : {prix}.',
+  'lm.vendu': '{enc} Enc de {label} vendus (mise à prix {pct} % du base) : {prix}.{rumeur}',
   'lm.fragRumeur': ' Rumeur : demande exceptionnelle, prix doublé !',
   'lm.bradageRefuse': '{label} : ce lieu ne brade pas les cargaisons (pas de Commerce en Produits).',
   'lm.brade': '{enc} Enc de {label} bradés ({pct} % du prix de base) : {prix}.',
@@ -4370,8 +4368,7 @@ export const fr = {
   'pf.startingWealth': 'Richesse initiale de {name} : +{money}.',
 
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
-  // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). `port.bargainLine` sert l'ACHAT et la VENTE
-  // (le signe et l'issue sont portés par l'appelant) ; « Ragot » vient de `skills.json`.
+  // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
   'lieu.entrer': 'Entrer',
   'lieu.carte': 'Ouvrir la carte',
   'lieu.horsDeLEcran': 'Aucun écran de lieu ouvert.',
@@ -4453,21 +4450,13 @@ export const fr = {
   'cargo.sansMarchanderMiseAPrix': 'Sans marchander — mise à prix prise telle quelle.',
   'cargo.moitieDuLot': 'Aucun acheteur pour tout le lot : proposer la moitié ?',
   'cargo.proposerLaMoitie': 'Proposer la moitié ({enc} Enc)',
-  'cargo.purseShort': 'La bourse ne couvre pas {price} de {label} — {bargain}',
-  'port.loaded': '{enc} Enc de {label} embarqués — {bargain} Prix payé : {money}.',
+  'cargo.purseShort': 'La bourse ne couvre pas {price} de {label}.',
+  'port.loaded': '{enc} Enc de {label} embarqués. Prix payé : {money}.',
   'port.overloaded': 'Cale SURCHARGÉE ({pct} % de la Contenance) : {label} — {m} M, {dr} DR Manœuvre.',
   'port.noBargainerSell': 'Aucun marchandeur — prix d’offre pris tel quel.',
   'port.actionBuy': 'Achat',
   'port.actionSell': 'Vente',
-  'port.bargainLine': '{name} — Marchandage ({roll} vs {opp}{seller}) : {issue}.',
-  'port.fragSellerDR': ', vendeur +{dr} DR',
-  'port.fragSellerDRSigned': ', vendeur {dr} DR',
-  'port.priceUnchanged': 'prix inchangé',
-  'port.discount': 'remise de {pct} %',
-  'port.surcharge': 'surcoût de {pct} %',
-  'port.noEffect': 'sans effet',
-  'port.pctPlain': '{pct} %',
-  'port.sold': '{enc} Enc de {label} vendus (prix d’offre {pct} % du base — {bargain}) : {money}.',
+  'port.sold': '{enc} Enc de {label} vendus (prix d’offre {pct} % du base) : {money}.',
   'port.buyerSearch': 'Recherche d’acheteur',
   'port.halfLot': '↔ {label} : personne pour tout le lot — la moitié ({enc} Enc) trouve preneur.',
   'port.noBuyer': '{label} : aucun marchand intéressé à {port} (nombre visé {target}).',

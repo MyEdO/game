@@ -17,7 +17,15 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
 // seul — aucun cycle runtime.
 import type { z } from 'zod';
-import type { InventaireDAuteur, OptionalDeScene, ReliefDefaults, restPlacesSchema, SceneRoofDefaults, Terrain } from '../../data/schemas/defs-scenes/scene';
+import type {
+  InventaireDAuteur,
+  ObjetsLibres,
+  OptionalDeScene,
+  ReliefDefaults,
+  restPlacesSchema,
+  SceneRoofDefaults,
+  Terrain,
+} from '../../data/schemas/defs-scenes/scene';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
@@ -136,6 +144,8 @@ export interface SceneEntity {
   anim?: RoleAmbiant;
   /** Inventaire d'auteur d'un personnage (`inventaireDAuteurSchema`) : les objets de son combattant au spawn. */
   inventaire?: InventaireDAuteur;
+  /** Objets hors catalogue d'un personnage (`objetsLibresSchema`). MyEdO/game#5816 */
+  objetsLibres?: ObjetsLibres;
   /** Parcours de carrière d'un personnage (`ParcoursDeCarriere`) : chaque carrière au Niveau atteint, la dernière
    *  actuelle ; porté au spawn par `porterAuParcours`. EDO 11 l.17-21 */
   carrieres?: ParcoursDeCarriere['carrieres'];

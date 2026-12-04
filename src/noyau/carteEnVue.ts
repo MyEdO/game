@@ -12,6 +12,7 @@ import type { Jeu } from './etat';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { GesteDuNoyau } from './actionsDuNoyau';
+import type { IdDeCompagnie, IdDeRoute } from './designations';
 import {
   CADRE,
   LARGEUR_DU_SYMBOLE,
@@ -39,6 +40,7 @@ import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
+import { effectifDeLaCompagnie } from './compagnies';
 
 /** Un mode de voyage par son id et son nom. */
 export interface ModeEnVue { id: TravelMode; nom: string }
@@ -108,6 +110,7 @@ export const montreAuNiveau = (l: Pick<LieuMisEnPage, 'apparition'>, niveau: num
  *  précèdent son apparition (`echelleSansNom`, `ECHELLE_DU_LIEU_SANS_NOM`), celle de `symbole` à partir de là. */
 export interface PlanMisEnPage extends PlanDeLaCarte {
   lieux: LieuMisEnPage[];
+  compagnies: CompagnieDuPlan[];
   cadre: { w: number; h: number };
   niveaux: readonly number[];
   corps: number;
@@ -116,6 +119,42 @@ export interface PlanMisEnPage extends PlanDeLaCarte {
   emprise: { x: number; y: number; largeur: number; hauteur: number };
   ecran: EcranDuPlan;
   echelleSansNom: number;
+}
+
+/** La marche d'une compagnie sur le plan (`TourDeCampagne.trajets`) : sa route, le lieu qu'elle quitte (`de`) et celui
+ *  qu'elle vise (`vers`), ses minutes de jeu de départ et d'arrivée, et la part de la route faite à l'heure de la
+ *  partie (0..1). */
+export interface MarcheDuPlan { route: IdDeRoute; de: IdDeLieu; vers: IdDeLieu; depart: number; arrivee: number; part: number }
+
+/** Un membre d'une compagnie : son id, son nom et le nom de sa carrière (`null` sans carrière). */
+export interface MembreDuPlan { id: string; nom: string; carriere: string | null }
+
+/** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas ; `null` sans
+ *  faction), ses membres (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan, ou en marche entre deux. */
+export interface CompagnieDuPlan {
+  id: IdDeCompagnie;
+  nom: string;
+  faction: { id: Id<'faction'>; nom: string | null } | null;
+  membres: MembreDuPlan[];
+  ou: { lieu: IdDeLieu } | { marche: MarcheDuPlan };
+}
+
+/** Chaque compagnie de la partie qui se tient sur le plan, parmi ses lieux `existe` : en marche quand
+ *  le tour lui garde un trajet entre deux d'entre eux, sinon à sa position (celle du groupe pour la compagnie du groupe,
+ *  `lieuDuGroupe`). PUR. */
+export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, existe: ReadonlySet<string>): CompagnieDuPlan[] {
+  const cat = catalogueDu(s);
+  return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
+    const membres = effectifDeLaCompagnie(s, c.id).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? (entreeDe('careers', h.career, cat)?.label ?? null) : null }));
+    const faction = c.faction ? { id: c.faction, nom: entreeDe('factions', c.faction, cat)?.label ?? null } : null;
+    const t = s.tourDeCampagne?.trajets[c.id];
+    if (t && existe.has(t.depuis.lieu) && existe.has(t.vers.lieu)) {
+      const part = Math.max(0, Math.min(1, (s.gameTime - t.depart) / Math.max(1, t.arrivee - t.depart)));
+      return [{ id: c.id, nom: c.label, faction, membres, ou: { marche: { route: t.route, de: t.depuis.lieu, vers: t.vers.lieu, depart: t.depart, arrivee: t.arrivee, part } } }];
+    }
+    const lieu = c.id === s.compagnieDuGroupe ? lieuDuGroupe(s)?.id : c.position?.lieu;
+    return lieu && existe.has(lieu) ? [{ id: c.id, nom: c.label, faction, membres, ou: { lieu } }] : [];
+  });
 }
 
 /** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50. */
@@ -380,6 +419,7 @@ export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, ecran: E
   const { places, emprise, corps } = mise;
   return {
     lieux: lieux.map(({ l, lignes }, i) => ({ ...l, ...places[i], lignes })),
+    compagnies: compagniesDuPlan(s, existe),
     routes: map.routes.filter((r) => !r.horsPiste && existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
     symbole: LARGEUR_DU_SYMBOLE,
     decor,
