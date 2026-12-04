@@ -131,6 +131,8 @@ export const fr = {
   // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
   'recharge.complete': '{porteur} a rechargé {arme}.',
   'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
+  // La ligne d'une Peur qui tient (entrée `peur`, `redigerLEntree`, `hote/journal.ts`). LDB 21 l.25.
+  'peur.persiste': "{porteur} reste sous l'emprise de la Peur {source} ({cumul}/{indice} DR).",
   // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.335.
   'prix.achat': '{name} marchande le prix d’achat : {variation} %.',
   'prix.vente': '{name} marchande le prix de vente : {variation} %.',
@@ -1697,8 +1699,8 @@ export const fr = {
   'op.etat': '{name} reçoit {v} État {cond}.',
   'op.etatRetire': '{name} retire {what} {cond}.',
   'op.sansEtatARetirer': "{name} n'a aucun État à retirer.",
-  'op.finDePsychologie': '{name} sort de {psych}.',
-  'op.debutDePsychologie': '{name} tombe sous {psych}.',
+  'op.finDePsychologie': '{name} sort {de}{psych}{src}.',
+  'op.debutDePsychologie': '{name} tombe sous {psych}{src}.',
   'op.traitPsychologiqueAccorde': '{name} gagne le Trait {psych} ({src}).',
   'op.personneDesignee': '{src} : {personne} est la personne désignée pour {name}.',
   'op.personneAbsente': '{src} : aucune personne à désigner pour {name}, sans effet.',
@@ -1870,9 +1872,6 @@ export const fr = {
   'turn.effortHeld': '{name} tient bon malgré l’effort.',
   // Surnombre (LDB 14 l.110, Maîtrise du combat LDB 10) — `noyau/combat/roundHooks.ts`.
   'turn.outnumbered': '{name} est surpassé en nombre ({foes} c.{allies}) : −1 Avantage.',
-  'turn.frenzyEnd': '{name} sort de Frénésie (Exténué).',
-  'turn.fearVanquished': '{name} ignore la peur de {foe} ({talent}).',
-  'turn.fear': '{name} a peur de {foe}.',
   'turn.psychSuperseded': '{name} : {psych} cède devant un effet psychologique plus fort.',
   'turn.redoutableOpposingFeed': '{name} (Redoutable) génère {n} Avantage(s) pour la réserve adverse.',
   // ── Phase C : narration de manœuvres de créature (noyau/combatManeuvers). ──
@@ -1945,12 +1944,6 @@ export const fr = {
   'eff.repas': 'Le groupe prend un vrai repas — chacun mange à sa faim.',
   // ── Issues (`out.*`) : phrases d'issue que le noyau rédige (jets, Activités sans Test), titres du marchandage. ──
   'out.rienNAdvient': '{label} : rien n’advient.',
-  'out.cibleMaster': '{name} maîtrise sa psychologie ({psych}).',
-  'out.cibleGrip': '{name} est en proie à sa psychologie ({psych}).',
-  'out.terreurHold': '{name} garde son sang-froid.',
-  'out.terreurTerrified': '{name} est terrifié par {foe} : {brise} État(s) Brisé.',
-  'out.fearOvercome': '{name} surmonte sa peur de {foe}.',
-  'out.fear': '{name} a peur de {foe}.',
 
   // Activité de voyage SANS Test exécutée (EDOC 8 l.131) — le nom est porté en var (la rangée batch/poste
   // n'a pas toujours d'actorId pour l'attribution).
@@ -2363,10 +2356,7 @@ export const fr = {
   'cf.perdLeMouvement': '{name} perd son Mouvement.',
   'cf.perdLAction': '{name} perd son Action.',
   'cf.tirRapide': '{name} déclenche Tir rapide.',
-  'cf.immunitePsychologique': '{name} est temporairement insensible à la Psychologie (Détermination).',
   'cf.cedeALaPsychologie': '{name} cède à la Psychologie.',
-  'cf.terreurPuisPeur': '{name} est terrifié par {foe} : {brise} État(s) Brisé, puis Peur {indice}.',
-  'cf.peurPersiste': "{name} reste sous l'emprise de la Peur ({dr}/{indice} DR).",
   'cf.phobieAcquise': '{name} développe une Phobie durable : {groupe}.',
   'cs.haineGain': '{name} voue désormais une Haine à {groupe}.',
   'cs.animositeGain': '{name} développe une Animosité envers {groupe}.',

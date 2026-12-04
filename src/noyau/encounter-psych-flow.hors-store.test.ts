@@ -28,6 +28,7 @@ import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 const CAT = catalogueDuBanc();
 
@@ -140,7 +141,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect(step.participants?.[0].result).toBeNull();
   });
 
-  it('Animosité ratée + Continuer → affliction active, verdict libellé au journal et cascade close', () => {
+  it('Animosité ratée + Continuer → affliction active, dite au journal, et cascade close', () => {
     const h = animosite('H');
     banc.setState({ party: [h] });
     banc.getState().lancerLaScene(scene([ent({ id: 'elfe', statblock: ELFE })]));
@@ -148,7 +149,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     banc.getState().jetValider('cascade');
     const hero = banc.getState().party[0];
     expect((hero.psychState ?? []).some((p) => p.type === 'animosite' && p.cible === ciblePsy.groupe('elfe') && p.active === true)).toBe(true);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('out.cibleGrip', { name: nomDe(h), psych: psychologyLabel('animosite') }));
+    expect(faitsDe(banc.getState().journal)).toContainEqual(expect.objectContaining({ genre: 'psychologie', cible: h.id, id: 'animosite', valeur: 1 }));
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -162,7 +163,6 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     const hero = banc.getState().party[0];
     expect((hero.psychState ?? []).some((p) => p.type === 'animosite' && p.active === true)).toBe(false);
     expect(hero.resilience).toBe(0);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('out.cibleMaster', { name: nomDe(h), psych: psychologyLabel('animosite') }));
   });
 
   it('Détermination = immunité temporaire (LDB 17 l.59) : psychImmuneRoundsLeft posé, animosité inerte (≈ succès one-shot), -1 Détermination', () => {
@@ -234,9 +234,10 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect(hb.resolve).toBe(1); // B n'a RIEN dépensé : la Détermination est jouée PAR RANGÉE
     expect((ha.psychState ?? []).some((p) => p.type === 'animosite' && p.active === true)).toBe(false);
     expect((hb.psychState ?? []).some((p) => p.type === 'animosite' && p.active === true)).toBe(true);
-    // Verdict PAR RANGÉE : chaque rangée porte SA conséquence (jamais un agrégat de bande).
+    // Verdict PAR RANGÉE : chaque rangée porte SA conséquence (jamais un agrégat de bande) ; la dépense se dit à son verbe.
     const done = banc.getState().journal;
-    expect(done.some((l) => /A .*insensible/.test(texteDe(l)))).toBe(true);
+    expect(faitsDe(done).filter((f) => f.genre === 'psychologie')).toEqual([expect.objectContaining({ cible: b.id, id: 'animosite', valeur: 1 })]);
+    expect(done.map((l) => texteDe(l))).toContain(t('psy.determinationImmune', { name: nomDe(ha) }));
   });
 
   // Sonde du juge (L1) : une bande ne doit pas être SOURDE au seam `onOwnTestFailed` — MSRC 16 l.152-158
