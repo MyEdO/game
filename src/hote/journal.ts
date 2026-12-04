@@ -1,17 +1,17 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
-import { deElide, elision, pluriel, t, type MsgKey } from '../i18n';
+import { deElide, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
   avecSigne, CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, jourImperial, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
-  shipLocationLabel, SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, toDate, tonDuFait,
-  type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
+  shipLocationLabel, SIZE_LABEL, libelleDeSequelle, traumaFicheById, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, toDate, tonDuFait,
+  type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDeSequelle,
   type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type FaitDuTour, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, localisation: false, prix: true, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, localisation: false, prix: true, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -297,10 +297,17 @@ function texteDuCritique(c: CritiqueDuCombattant): string {
   return ponctuee(c.mortelle ? t('critique.mortelle', { phrase }) : phrase);
 }
 
-/** La ligne d'un Critique de coque : sa Localisation, sa rangée, l'Indice d'Éclats qui s'applique. MDG 13 l.664/696 ; MSRC 07 l.72-94 */
+/** La ligne d'un Critique de navire : le marin exposé qui encaisse le coup à l'Équipage (MDG 13 l.584), ou la coque — le
+ *  repli d'un coup à l'Équipage sans marin exposé (MSRC 07 l.70), sa Localisation, sa rangée, l'Indice d'Éclats qui
+ *  s'applique, les stations visées que la coque n'a pas (MSRC 07 l.94). MDG 13 l.664/696 ; MSRC 07 l.72-94 */
 function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
+  if ('marin' in c) return t('shipCrit.crewExpose', { name: c.marin });
   const phrase = t('shipCrit.line', { loc: shipLocationLabel(c.localisation), label: refLabel(c.rangee.category, { id: c.rangee.id }) });
-  return ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase);
+  return [
+    ...(c.repliSansExpose ? [t('shipCrit.crewNoneExposed', { loc: shipLocationLabel(c.localisation) })] : []),
+    ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase),
+    ...(c.stationsFermees ?? []).map((id) => t('shipCrit.stationFermee', { loc: refLabel('shipStations', { id }) })),
+  ].join(' ');
 }
 
 /** La ligne d'un Critique de Structure : sa rangée, Triviale ou Effondrement. AA 10 l.116-127 */
@@ -419,6 +426,38 @@ function texteDesBlessures(f: FaitDeBlessures, name: string): string {
   return t('op.blessures', { name, n: -f.valeur, mitig });
 }
 
+/** L'effet d'une séquelle, dérivé des ops de sa fiche : pénalités chiffrées regroupées par valeur, puis effets structurels
+ *  (Mouvement, main, sens) ; vide si la fiche n'en déclare aucun. */
+function effetDeLaFiche(fiche: string): string {
+  const parMod = new Map<number, string[]>();
+  const autres: string[] = [];
+  for (const o of traumaFicheById(fiche).ops ?? []) {
+    if (o.op === 'charMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), CHAR_LABELS[o.characteristic]]);
+    else if (o.op === 'skillMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), refLabel('skills', o.skill)]);
+    else if (o.op === 'moveScale') autres.push(t('tra.effetMouvement'));
+    else if (o.op === 'maxWeaponHands') autres.push(t('tra.effetUneMain'));
+    else if (o.op === 'senseLoss') autres.push(t(o.sense === 'vue' ? 'tra.effetVue' : 'tra.effetOuie'));
+  }
+  const chiffres = [...parMod].map(([mod, noms]) => t('tra.effetMod', { sign: mod >= 0 ? '+' : '−', n: Math.abs(mod), noms: noms.join(', ') }));
+  return [...chiffres, ...autres].join(' · ');
+}
+
+/** La phrase d'une pose de séquelles, ses fiches jointes, chacune précédée de ses unités au-delà d'une ; d'une escalade,
+ *  la séquelle atteinte, son effet et ce qui l'atteint (LDB 18 l.251, l.273, l.277). */
+function texteDeSequelle(f: FaitDeSequelle, name: string): string {
+  const loc = locationLabel(f.localisation, f.forme);
+  if (!f.cumul) {
+    const label = listeEt(f.fiches.map(({ fiche, unites }) => `${unites > 1 ? t('op.sequelle.unites', { n: unites }) : ''}${libelleDeSequelle(traumaFicheById(fiche))}`));
+    return t('op.sequelle', { name, label, loc });
+  }
+  const [{ fiche: atteinte }] = f.fiches;
+  const fiche = traumaFicheById(atteinte);
+  const source = traumaFicheById(f.cumul.de);
+  const label = source.cumul?.portee === 'localisation' ? t('tra.locSuffix', { label: libelleDeSequelle(fiche), loc }) : libelleDeSequelle(fiche);
+  const effet = effetDeLaFiche(atteinte);
+  return t(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name, count: f.cumul.nombre, source: libelleDeSequelle(source), label, effet });
+}
+
 const TEXTE_D_EFFET = {
   bonusDeDr: { pose: 'op.bonusDeDr' },
   chanceInterdite: { pose: 'op.chanceInterdite' },
@@ -471,6 +510,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
       return 'degats' in f ? t(textes.aggrave, { name, dmg: f.degats }) : t(textes.tombe, { name });
     }
     case 'resilience': return t('resilience.sacrifiee', { name });
+    case 'sequelle': return texteDeSequelle(f, name);
     case 'prix': {
       const variation = avecSigne(f.valeur);
       return f.prix

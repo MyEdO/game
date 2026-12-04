@@ -13,7 +13,7 @@ import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combatFlow';
 import { emptyScene } from './monde/scene';
-import { critiquesDeNavireDe, texteDe, jetDe } from '../engine/journal.testkit';
+import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +66,6 @@ const frapper = (cible: Combatant, roll: number, seed: number, autres: Combatant
   applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, { rng: makeRNG(1) }));
   return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
 };
-const journal = (): string[] => banc.getState().battle!.log.map((e) => texteDe(e.entree));
 /** Les Difficultés des Tests d'Endurance du journal de combat, dans leur ordre. */
 const testsDEndurance = (): string[] => banc.getState().battle!.log.flatMap(({ entree: e }) =>
   (jetDe({ characteristic: 'endurance' }).asymmetricMatch(e) && e.sorte === 'jet' && 'teste' in e.camp.sujet ? [e.camp.sujet.difficulte] : []));
@@ -91,7 +90,7 @@ describe('Naufrageuse (MDG 16 l.327) — coque ennemie, jets résolus', () => {
     const coque = cogue();
     coque.crewIds = [marin.id];
     const nav = frapper(coque, 44, SEED_EQUIPAGE, [marin]);
-    expect(journal().some((l) => /Marin encaisse le coup/.test(l)), 'le marin encaisse').toBe(true);
+    expect(critiquesDeNavireDe(banc.getState().battle!.log.map((e) => e.entree)), 'le marin encaisse').toContainEqual({ localisation: 'equipage', marin: 'Marin' });
     expect(testsDEndurance()).toEqual(['complexe']);
     expect(stacks(nav, 'voie-d-eau')).toBe(1);
   });

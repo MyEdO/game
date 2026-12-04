@@ -10,7 +10,7 @@ import type { Money, Status } from './money';
 import { nomDe } from './nom';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
-import type { CharKey, Combatant, ConditionId, HitLocation, ItemInstance } from './types';
+import type { BodyShape, CharKey, Combatant, ConditionId, HitLocation, ItemInstance } from './types';
 
 /** La durée d'un État posé : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par Round),
  *  ou la rencontre. */
@@ -225,6 +225,26 @@ export type IssueDePrivation =
 /** Une privation de nourriture (`faim`) ou d'eau (`soif`). LDB 18 l.338-342 */
 export type FaitDePrivation = FaitSurUneCible & { genre: 'privation'; besoin: 'faim' | 'soif' } & IssueDePrivation;
 
+/** Une fiche de Traumatisme (`traumas.json`) posée, et ses unités (LDB 18 l.247, l.281). */
+export interface FicheDeSequelle {
+  fiche: string;
+  unites: number;
+}
+
+/** Les séquelles d'une pose, à une Localisation. LDB 18 l.233-285 */
+export interface FaitDeSequelle extends FaitSurUneCible {
+  genre: 'sequelle';
+  /** Les fiches posées, dans leur ordre ; jamais vide. */
+  fiches: readonly [FicheDeSequelle, ...FicheDeSequelle[]];
+  localisation: HitLocation;
+  /** La silhouette de la cible, qui nomme sa Localisation. */
+  forme?: BodyShape;
+  /** Le nombre de fiches posées. */
+  valeur: number;
+  /** L'escalade : `nombre` unités de la fiche `de` atteintes. LDB 18 l.251, l.273, l.277 */
+  cumul?: { nombre: number; de: string };
+}
+
 /** CRB 048 l.165, l.169 */
 export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
   & ({ valeur: 1; bonus: number } | { valeur: -1 });
@@ -232,7 +252,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
-  | FaitDePrivation;
+  | FaitDeSequelle | FaitDePrivation;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 

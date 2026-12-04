@@ -16,7 +16,7 @@ import type {
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
 import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
-import type { CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, Weapon } from '../engine/types';
+import type { BodyShape, CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, Weapon } from '../engine/types';
 import { CHAR_LABELS } from '../engine/types';
 import type { Status } from '../engine/money';
 import type { TestNomme } from '../engine/reglesChiffrees';
@@ -275,6 +275,21 @@ export interface DetailDePrivation {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `sequelle`. LDB 18 l.233-285
+ */
+export interface DetailDeSequelle {
+  /** Les fiches de Traumatisme posées, dans leur ordre, et leurs unités. */
+  fiches: readonly { fiche: string; unites: number }[];
+  /** La Localisation de la séquelle. */
+  localisation: HitLocation;
+  /** La silhouette du porteur, qui nomme la Localisation. */
+  forme?: BodyShape;
+  /** L'escalade qui la pose : `nombre` unités de la fiche `de` atteintes. */
+  cumul?: { nombre: number; de: string };
+}
+
+/**
+ * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie n'en porte aucun.
  */
 export type DetailDeConsequence =
@@ -307,7 +322,9 @@ export type DetailDeConsequence =
   /** Genre `psychologie`. */
   | DetailDePsychologie
   /** Genre `privation`. */
-  | DetailDePrivation;
+  | DetailDePrivation
+  /** Genre `sequelle`. */
+  | DetailDeSequelle;
 
 /**
  * @contrat Vue
@@ -317,13 +334,13 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`, `gages`,
-   *  `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention`, `psychologie` ou `privation`. */
+   *  `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention`, `psychologie`, `privation` ou `sequelle`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un membre qui fuit,
    *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus, +1 d'une affliction psychologique
-   *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort), ou l'id de ce que la
+   *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort, nombre de fiches d'une pose de séquelles), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */

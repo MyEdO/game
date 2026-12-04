@@ -21,7 +21,9 @@ import type { Combatant, HitLocation } from './types';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { LOCALISATIONS_DE_COUP } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { entreeDeFait, faitsDe } from './faits';
+import { campOf } from './relations';
+import type { EntreeDuJournal } from './journal';
 
 /**
  * Blessures critiques par Localisation — UN lecteur, DEUX jeux (#1657 B2a, #1682) : le Livre de base
@@ -241,9 +243,44 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
 
   it('une amputation, une ligne : la plaie et la séquelle d’une même op sont nommées ensemble (#4911)', () => {
     const c = cible(30);
-    const lignes = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(c.traumas!.map((t) => t.label)).toEqual(['Amputation', 'Main/bras amputé']);
-    expect(lignes.map((e) => texteDe(e))).toEqual(['Cible : Amputation et Main/bras amputé (Bras droit).']);
+    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(sortie).toEqual([entreeDeFait(c, {
+      genre: 'sequelle', cible: 't', camp: campOf(c), fiches: [{ fiche: 'amputation-plaie', unites: 1 }, { fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', forme: 'humanoide', valeur: 2,
+    })]);
+  });
+
+  it('toute op `amputer` des tables, sur une cible sans séquelle, rend une seule entrée : sa pose (#4911)', () => {
+    const LIEU: Record<string, HitLocation> = { tete: 'tete', bras: 'brasD', corps: 'corps', jambe: 'jambeG' };
+    const amputations = (o: unknown): Extract<GameOp, { op: 'amputer' }>[] =>
+      Array.isArray(o) ? o.flatMap(amputations)
+        : o && typeof o === 'object' ? [...((o as GameOp).op === 'amputer' ? [o as Extract<GameOp, { op: 'amputer' }>] : []), ...Object.values(o).flatMap(amputations)] : [];
+    const parRangee = CRITIQUE_DOCS.flatMap((doc) => doc.entries.flatMap((e) => amputations(e).map((op) => ({ id: `${doc.jeu}/${e.id}`, op, lieu: LIEU[doc.localisation] }))));
+    expect(parRangee.length, 'les tables portent des op `amputer`').toBeGreaterThan(0);
+    for (const { id, op, lieu } of parRangee) {
+      const sortie = applyOps(cible(30), [op], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: lieu });
+      expect(sortie.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte)), id).toEqual(['sequelle']);
+    }
+  });
+
+  // LDB 18 l.273
+  it('op `amputer` sur le deuxième œil : l’œil posé, puis la Cécité que le cumul de deux yeux atteint', () => {
+    const c = cible(30);
+    const amputerLOeil = (): EntreeDuJournal[] => applyOps(c, [{ op: 'amputer', sequels: ['oeil-perdu'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    amputerLOeil();
+    expect(faitsDe(amputerLOeil())).toEqual([
+      { genre: 'sequelle', cible: 't', camp: campOf(c), fiches: [{ fiche: 'oeil-perdu', unites: 1 }], localisation: 'tete', forme: 'humanoide', valeur: 1 },
+      { genre: 'sequelle', cible: 't', camp: campOf(c), fiches: [{ fiche: 'cecite', unites: 1 }], localisation: 'tete', forme: 'humanoide', valeur: 1, cumul: { nombre: 2, de: 'oeil-perdu' } },
+    ]);
+  });
+
+  // LDB 18 l.239
+  it('une marque de saignement au bras (Blessure béante) n’est pas la plaie : l’op `amputer` au même bras pose la plaie', () => {
+    const r = resolveCritique('ldb', cible(), 'brasD', seq(48));
+    expect(r.critique.rangee.id).toBe('blessure-beante');
+    const c = cible();
+    c.traumas = avecSequelles(c.traumas, r.traumas);
+    const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(faitsDe(sortie).map((f) => f.genre === 'sequelle' && f.fiches.map((x) => x.fiche))).toEqual([['amputation-plaie', 'main-bras-ampute']]);
   });
 
   it('« Bouche explosée » : le 1d10 de la LIGNE (`unites`) pilote le comptage de bout en bout', () => {
