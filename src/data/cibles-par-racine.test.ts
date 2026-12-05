@@ -25,6 +25,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'declenche', champ: /^\.(effects|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'consequenceDeRangee', champ: /^\.(boardEvents|portEvents|fastVoyage)\.entries\[\d+\]\.consequence[.[]/, fichier: 'sea-events.json' },
   { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\]\.consequence[.[]/, fichier: 'tables.json' },
+  { racine: 'offre', champ: /^\.flow[.[]/, fichier: 'activities.json' },
 ];
 
 /** `blocs` = les nœuds de Flow qui ENGLOBENT la feuille, du plus haut au plus proche (`kind` + chemin). */

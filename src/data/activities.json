@@ -2061,7 +2061,11 @@
         "kind": "effet",
         "effet": {
           "type": "journal",
-          "desc": "On a success, you hear an interesting rumour, with your SL determining how accurate and detailed it is."
+          "desc": "Tu entends une rumeur intéressante ; tes DR en disent la justesse et le détail.",
+          "adapteDe": {
+            "book": "core-rulebook-5e",
+            "page": 200
+          }
         }
       },
       "echec": {
@@ -2075,7 +2079,11 @@
           "kind": "effet",
           "effet": {
             "type": "journal",
-            "desc": "If you fail particularly badly (an Impressive Failure) you learn something false you are convinced is true."
+            "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+            "adapteDe": {
+              "book": "core-rulebook-5e",
+              "page": 200
+            }
           }
         }
       }
@@ -2796,7 +2804,11 @@
         "kind": "effet",
         "effet": {
           "type": "journal",
-          "desc": "If you succeed, you learn one piece of interesting, useful, or hidden knowledge about the subject researched, and each SL adds another piece of relevant information."
+          "desc": "Tu apprends une information intéressante, utile ou cachée sur ton sujet, et une de plus par DR.",
+          "adapteDe": {
+            "book": "core-rulebook-5e",
+            "page": 200
+          }
         }
       },
       "echec": {
@@ -2810,7 +2822,11 @@
           "kind": "effet",
           "effet": {
             "type": "journal",
-            "desc": "If you fail particularly badly (an Impressive or Astounding Failure), you learn something false that you are convinced is true."
+            "desc": "Tu apprends une information fausse, que tu tiens pour vraie.",
+            "adapteDe": {
+              "book": "core-rulebook-5e",
+              "page": 200
+            }
           }
         }
       }
@@ -3253,7 +3269,11 @@
         "kind": "effet",
         "effet": {
           "type": "journal",
-          "desc": "S'il réussit ce Test, le sorcier peut imprégner son familier du pouvoir nécessaire pour qu'il entreprenne une Activité de son propre chef. Toutefois, même si le sorcier est parvenu à donner une Activité à son familier, celui-ci doit encore la réaliser pour en avoir les bénéfices."
+          "desc": "Ton familier peut entreprendre une Activité de son propre chef ; il lui reste à la réaliser pour en avoir les bénéfices.",
+          "adapteDe": {
+            "book": "vents-de-la-magie",
+            "page": 34
+          }
         }
       },
       "echec": {
@@ -3272,7 +3292,9 @@
     "blocked": {
       "ticket": "#731",
       "raison": "Aucun familier n'existe en donnée ni en entité de jeu : l'Activité octroyée au familier n'a aucun porteur, et le budget d'Activités ne connaît que les héros du groupe."
-    }
+    },
+    "stake": "Réussite : ton familier peut entreprendre une Activité de son propre chef.",
+    "stakeForm": "descripteur"
   },
   {
     "id": "brasser-une-potion",
@@ -3360,7 +3382,9 @@
     "blocked": {
       "ticket": "#890",
       "raison": "Les potions existent en donnée (trappings.json) mais leur Difficulté des ingrédients et leur Emplacement restent en PROSE, pas des champs consommables par la récolte : la Difficulté de ce Test dépend de la potion visée sans pouvoir être lue."
-    }
+    },
+    "stake": "Réussite : les ingrédients de la potion sont réunis. Échec : une deuxième Activité permet de réessayer.",
+    "stakeForm": "descripteur"
   },
   {
     "id": "alchimie-ordinaire",
@@ -3645,7 +3669,9 @@
     "blocked": {
       "ticket": "#890",
       "raison": "Un objet générique `parchemin-de-sort` existe (trappings.json) mais sans liaison à un Sort précis : `ItemCapabilities` (src/data/schemas/defs/trappings.ts) n'a pas de canal reliant un parchemin au Sort mémorisé qu'il inscrirait. Cible de DR cumulée du Test étendu : #864."
-    }
+    },
+    "stake": "Réussite : le Sort est inscrit sur le parchemin. Échec : le parchemin est détruit.",
+    "stakeForm": "descripteur"
   },
   {
     "id": "mendier",

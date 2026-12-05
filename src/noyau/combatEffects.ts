@@ -1153,7 +1153,10 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`) et `tables.json`
  *    (`jouerLaRangee`, `interludeFlow.ts`) — le marcheur de scène, donc sa table, sans le testeur : sa grammaire
  *    (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le
- *    placement.
+ *    placement ;
+ *  - `offre` : `prendreUneOffre` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
+ *    (`pratiquer`, `interludeFlow.ts`) — le marcheur de scène sous son porteur (`avecLePorteur`), dont la grammaire
+ *    (`sceneFlowSchema`) prouve le placement du testeur.
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -1164,6 +1167,7 @@ export const CIBLES_PAR_RACINE = {
   consommable: [{ on: 'target', label: 'Le buveur' }],
   critiqueDeCoque: [{ on: 'target', label: 'Le marin touché' }],
   consequenceDeRangee: CIBLES_DU_MARCHEUR_DE_SCENE,
+  offre: CIBLES_D_EFFET_DE_SCENE,
 } as const;
 export type RacineDEffet = keyof typeof CIBLES_PAR_RACINE;
 export type RacineDeCatalogue = Exclude<RacineDEffet, 'scene'>;
