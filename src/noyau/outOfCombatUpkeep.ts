@@ -1,5 +1,5 @@
 /** LDB 13 l.45-47 */
-import type { Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { flowHasTest, spellOps } from '../engine/flowCore';
@@ -19,6 +19,7 @@ import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
 import { porteurParId } from './monde/combatants';
+import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { ficheGardee, fichesGardees } from './monde/sceneNpc';
 import { hebergerLePnjGarde } from './combatPlacement';
@@ -134,7 +135,10 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const avant = comptePorteursDeSuite(get());
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        direLEntretien(get, set, c, endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue));
+        const echus: ActiveEffect[] = [];
+        const lignes = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, echus);
+        jouerLesFinsDEffet(get, set, c, echus);
+        direLEntretien(get, set, c, lignes);
         if (comptePorteursDeSuite(get()) > avant) {
           set(touchActors(get()));
           confierLaSuite(set, [{ verbe: 'reprendreEntretienDesRounds', reprise: { rounds, porteurs, index, roundActif, entretien } }]);

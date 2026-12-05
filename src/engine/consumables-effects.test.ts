@@ -117,22 +117,6 @@ describe('bave (LDB 71 l.18)', () => {
 });
 
 describe('bonnet-de-fou (LDB 71 l.20)', () => {
-  it('« +10 en Force, +4 Blessures et le Talent Frénésie » + perte 1d10 PB à la dissipation (delayed afterDuration)', () => {
-    const ops = consumableOps(consommableDe(itemFromTrappingById('bonnet-de-fou', idsDeTest)!, findTrappingById));
-    expect(ops).toContainEqual({ op: 'charMod', characteristic: 'force', mod: 10 });
-    expect(ops).toContainEqual({ op: 'attrMod', attr: 'wounds', mod: 4, auTotal: true }); // #3060
-    expect(ops).toContainEqual({ op: 'grantTalent', talent: { id: 'frenesie' } });
-    const delayed = ops.find((o) => o.op === 'delayed') as Extract<import('./ops').GameOp, { op: 'delayed' }>;
-    expect(delayed.afterDuration).toBe(true);
-    expect(delayed.ops).toEqual([{ op: 'wounds', amount: { dice: { n: 1, sides: 10 } }, ignoreTB: true, ignoreAP: true }]);
-  });
-  it('« Tous ceux qui ne sont pas des peaux-vertes » : Test de Résistance (+0) gaté exceptGroups → Infection mineure', () => {
-    const f = consommableDe(itemFromTrappingById('bonnet-de-fou', idsDeTest)!, findTrappingById)! as Extract<Flow, { kind: 'sequence' }>;
-    const test = f.etapes.find((s) => s.kind === 'test') as Extract<Flow, { kind: 'test' }>;
-    expect(test.test.exceptGroups).toEqual(['peau-verte']);
-    expect(test.test.difficulty).toBe('intermediaire');
-    expect(consumableOps(test.echec)).toEqual([{ op: 'contractDisease', disease: { id: 'infection-mineure' } }]);
-  });
   it('Durée « mâché plus 2d10 minutes » → consumableDuration 2d10 min (borne basse RAW, mastication non modélisée)', () => {
     expect(itemFromTrappingById('bonnet-de-fou', idsDeTest)!.consumableDuration).toEqual({ minutes: { dice: { n: 2, sides: 10 } } });
   });

@@ -731,6 +731,9 @@ export interface ActiveEffect {
    *  sans avoir besoin du lanceur. La durée (donc le nombre de répétitions) suit `duration`, qui
    *  intègre la Surincantation de Durée (LDB 47). */
   opsPerRound?: import('./ops').GameOp[];
+  /** Flow joué sur le porteur quand CET effet expire naturellement (op `atExpiry`) — fin de Rounds (`tickDurations`)
+   *  ou purge d'horloge (`purgeClockEffects`), jamais à la Dissipation. LDB 71 l.20 ; VDM 04 l.339 */
+  flowAtExpiry?: import('./flowCore').Flow;
   /** Ops PASSIVES PORTÉES par cet effet, émises par `passiveMods` tant qu'il dure (#1695) — une op
    *  `condition` y devient un pion DÉRIVÉ (`derivedFrom`, réconcilié par `syncDerivedConditions`) :
    *  LDB 48 l.495, « qui persistent tous pour la durée du Sort ». L'effet EST la durée et le verrou du

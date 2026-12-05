@@ -5194,6 +5194,7 @@ export const fr = {
   'codex.op.teleportation': "se téléporte jusqu'à {n} m{parDR}",
   'codex.op.chaine': 'rebondit sur {n} ennemi(s) à {m} m',
   'codex.op.parRound': 'déclenche à chaque Round : {ops}',
+  'codex.op.finDeDuree': 'à l’expiration de la durée : {flow}',
   'codex.op.changerDeTenant': '{lieu} passe aux mains de {tenant}',
   'codex.op.tenantRetire': '{lieu} n’est plus tenu par personne',
   'codex.op.presenceDeFaction': '{faction} s’installe à {lieu}',

@@ -26,7 +26,7 @@ import { combatTestPenalty } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { nomDeSource } from '../../engine/faits';
-import type { CharKey, Combatant, Difficulty, EffectSource } from '../../engine/types';
+import type { ActiveEffect, CharKey, Combatant, Difficulty, EffectSource } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -434,6 +434,17 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
     }
   }
   return [...steps, ...optional];
+}
+
+/** Joue sur `c`, à la cadence de jet (`runCombatFlow`), le Flow d'expiration (`flowAtExpiry`) de chaque effet de
+ *  `echus`, échu naturellement : collecteur UNIQUE de la frontière de Round (`tickDurations`, `resolvePlusExtension`), en
+ *  combat comme hors combat, et de la purge d'horloge (`purgeClockEffects`). La Dissipation n'y passe pas. #6043 */
+export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): void {
+  for (const e of echus) {
+    if (!e.flowAtExpiry) continue;
+    const opsCtx: ContexteDOps = { label: e.label, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
+    runCombatFlow({ get, set, target: c, caster: c, label: e.label, opsCtx }, e.flowAtExpiry);
+  }
 }
 
 /** Rejoue la CONTINUATION `after` d'un `test` (le reste du `sequence`) sur `c` EN COMBAT (peut ré-appender

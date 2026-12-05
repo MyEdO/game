@@ -86,7 +86,8 @@ import { payFromGroup, refusDuMontant } from './bourseFlow';
 import { contagionsDesOffres, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nightBands } from './nightBands';
-import { ecrireActeur, estReservisteHorsGroupe } from './monde/combatants';
+import { ecrireActeur, estReservisteHorsGroupe, porteurParId } from './monde/combatants';
+import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { bandesDeContagion, type ContagionSpec } from './contagion';
 import type { Logement, MembreDeLaReserve } from './etat';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -134,6 +135,9 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'clock' && e.duration.until <= now, porte, cat);
     for (const e of fx) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: e.label })));
     lignes.push(...porte);
+    // La copie de bataille d'un héros prime sur sa fiche de groupe : une seule fin jouée par porteur.
+    const vivant = porteurParId(get(), h.id);
+    if (!vivant || vivant === h) jouerLesFinsDEffet(get, set, h, fx);
     // LDB 72 l.18
     const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= now;
     for (const x of (h.conditions ?? []).filter(echu)) {

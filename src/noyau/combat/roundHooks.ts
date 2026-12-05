@@ -34,7 +34,7 @@ import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
-import { collectRoundEndTestSteps } from './triggeredTest';
+import { collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -43,7 +43,7 @@ import { groupAdvantage } from '../../engine/advantagePool';
 import { avantageApresPerte } from '../../engine/advantage';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
-import type { Combatant } from '../../engine/types';
+import type { ActiveEffect, Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -215,7 +215,9 @@ export const TABLES = {
         }, catalogue);
         return;
       }
-      const lines = resolvePlusExtension(hero, offre, false, catalogue);
+      const echus: ActiveEffect[] = [];
+      const lines = resolvePlusExtension(hero, offre, false, catalogue, echus);
+      jouerLesFinsDEffet(get, set, hero, echus);
       set(touchActors(get()));
       return { applique: lines };
     },
@@ -226,7 +228,9 @@ export const TABLES = {
       if (!hero || !step.result) return;
       const offre = findAwaitingExtension(hero, step);
       if (!offre) return;
-      const lines = resolvePlusExtension(hero, offre, step.result.success, get().catalogue);
+      const echus: ActiveEffect[] = [];
+      const lines = resolvePlusExtension(hero, offre, step.result.success, get().catalogue, echus);
+      jouerLesFinsDEffet(get, set, hero, echus);
       set(touchActors(get()));
       return { applique: lines };
     },
@@ -244,7 +248,8 @@ export const TABLES = {
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         for (const c of battle.combatants) {
-          endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue).forEach((e) => sink(e, c)); // machinerie : ops récurrentes + décrément des durées
+          const echus: ActiveEffect[] = [];
+          endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, echus).forEach((e) => sink(e, c)); // machinerie : ops récurrentes + décrément des durées
           // Dispatch UNIQUE des effets `onRoundEnd` (États : dégâts/dissipation ; Traits/Talents : réactions) —
           // fireTriggers réunit toutes les sources, aucun chemin par-kind. Inerte sans donnée. Pas de réaction
           // de fin de Round pour un combattant HORS COMBAT (un cadavre ne brûle/saigne plus — le dispatcher
@@ -265,9 +270,10 @@ export const TABLES = {
             for (const offre of pendingPlusExtensions(c)) {
               const cible = testValue(c, TEST_PROLONGATION, undefined, catalogue);
               const res = rollSansPilote(get, c, TEST_PROLONGATION, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-              resolvePlusExtension(c, offre, res.success, catalogue).forEach((l) => sink(l, c));
+              resolvePlusExtension(c, offre, res.success, catalogue, echus).forEach((l) => sink(l, c));
             }
           }
+          jouerLesFinsDEffet(get, set, c, echus);
         }
       },
     },

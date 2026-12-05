@@ -981,7 +981,7 @@ export function isActionLocked(c: Combatant, cat: Catalogue = catalogueDuProcess
  */
 export function endOfRound(
   c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
+  cat: Catalogue = catalogueDuProcessus(), echus: ActiveEffect[] | undefined = undefined,
 ): EntreeDuJournal[] {
   const log: EntreeDuJournal[] = [];
   // Hémorragique : dégâts par-round (« 1 Blessure par pion, en ignorant les modificateurs », l.104) MIGRÉS
@@ -1012,7 +1012,7 @@ export function endOfRound(
   }
   // Décrément des durées (effets/États de sort/contrecoups) — SOURCE UNIQUE extraite, même emplacement
   // qu'avant (fin d'`endOfRound`, après les ops récurrentes). RNG-free.
-  log.push(...tickDurations(c, cat));
+  log.push(...tickDurations(c, cat, echus));
   return log;
 }
 
@@ -1103,6 +1103,7 @@ export function ligneDeFinDEffet(c: Combatant, label: string): EntreeDuJournal {
  *  résolution PNJ (inline, hook `end-of-round`) et l'applier de cascade héros (`sortProlongeTest`). */
 export function resolvePlusExtension(
   c: Combatant, offre: ProlongationEnAttente, extended: boolean, cat: Catalogue = catalogueDuProcessus(),
+  echus: ActiveEffect[] | undefined = undefined,
 ): EntreeDuJournal[] {
   if (extended) {
     for (const e of offre.effets) {
@@ -1113,6 +1114,7 @@ export function resolvePlusExtension(
   }
   const porte: Applique = []; // États PORTÉS par les effets gelés (#1695) : leur départ se dit au même journal
   const removed = removeActiveEffects(c, (x) => offre.effets.includes(x), porte, cat);
+  echus?.push(...removed);
   return [...removed.map((x) => ligneDeFinDEffet(c, x.label)), ...porte];
 }
 
@@ -1122,8 +1124,9 @@ export function resolvePlusExtension(
  * `roundsLeft`, branché par le hook `tick-durations` (order 15.5, après les dégâts périodiques).
  * RNG-FREE (décrément + filtre + retraits) → n'altère pas le flux déterministe.
  * Rejoué hors combat par `outOfCombatUpkeep` (les durées en Rounds tickent aussi à l'horloge).
+ * `echus` reçoit les effets échus, dont l'appelant joue le Flow d'expiration (`flowAtExpiry`).
  */
-export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessus(), echus: ActiveEffect[] | undefined = undefined): EntreeDuJournal[] {
   const log: EntreeDuJournal[] = [];
   // Effets magiques temporisés (Bénédictions, Sorts de bonus) : décrément des durées en Rounds.
   // `tickRound` n'agit que sur l'échelle `rounds` ; les durées d'horloge/permanentes sont inertes ici
@@ -1141,6 +1144,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     }
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
     const expired = removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension, porte, cat);
+    echus?.push(...expired);
     for (const e of expired) log.push(ligneDeFinDEffet(c, e.label));
     log.push(...porte);
   }
