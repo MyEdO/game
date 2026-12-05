@@ -6,6 +6,7 @@ import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas, rejeuOuvert, type RejeuDuProjet } from './rejeu';
 import { TRAINEES } from '../kit/effets';
+import { marquesEnVue } from '../../src/hote/projection';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
@@ -83,6 +84,23 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
       c.id === sorti!.id ? { ...c, horsCombat: true, sorti: true } : c.id === tombe!.id ? { ...c, horsCombat: true, sorti: false } : c)) });
     const dessin = (id: string) => racine.querySelector(`.pion[data-id="${CSS.escape(id)}"]`)!.classList;
     expect([sorti!.id, tombe!.id].map((id) => [dessin(id).contains('sorti'), dessin(id).contains('gisant')])).toEqual([[true, false], [false, true]]);
+  });
+
+  it('un pion tombé Inconscient puis sorti de la rencontre est dessiné gisant et couché, puis sorti, debout et plus gisant (MyEdO/game#5216)', () => {
+    const racine = document.createElement('div');
+    const pas = issue.pas[0];
+    const [p] = pionsDu(pas);
+    const inconscient = { id: 'inconscient', valeur: 1 };
+    const avec = (sorti: boolean): Pas => {
+      const plateau = pas.plateau.map((c) => (c.id === p!.id ? { ...c, horsCombat: true, sorti, etats: [inconscient] } : c));
+      return { ...pas, plateau, marques: marquesEnVue(plateau) };
+    };
+    const dessin = () => racine.querySelector(`.pion[data-id="${CSS.escape(p!.id)}"]`)!.classList;
+    const pose = () => ['gisant', 'couche', 'sorti'].map((k) => dessin().contains(k));
+    poserLePas(racine, avec(false));
+    const tombe = pose();
+    poserLePas(racine, avec(true));
+    expect([tombe, pose()]).toEqual([[true, true, false], [false, false, true]]);
   });
 
   it('au dernier pas, tout le camp vaincu est tombé (mort ou Inconscient) et dessiné gisant, ou sorti de la rencontre et dessiné sorti', () => {

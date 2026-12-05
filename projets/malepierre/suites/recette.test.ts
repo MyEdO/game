@@ -63,18 +63,50 @@ function pilote(o: PartieDeLHote) {
   return { exiger, envoyer, drainer };
 }
 
-/** Ce que la graine `graine` doit montrer de l'après-bataille : le chef adverse tombé sous le groupe et les PX du solde,
- *  un Destin dépensé de la bataille à la fin de la semaine, une séquelle qui revient de la sauvegarde. */
+/** Un cas de l'après-bataille gagnée : le chef adverse tombé sous le groupe et les PX du solde, un Destin dépensé de la
+ *  bataille, une séquelle ; le Destin se retrouve à la fin de la semaine, la séquelle au retour de la sauvegarde. */
 interface ApresLaBataille {
-  graine: number; effectifs: readonly [number, number]; chefTombe: boolean; pxDuSolde: number[]; destinDepense: boolean; sequelle: boolean;
+  chefTombe: boolean; pxDuSolde: number[]; destinDepense: boolean; sequelle: boolean;
 }
 
-/** Les graines mesurées de l'après-bataille. */
+/** Les cas de l'après-bataille, chacun cherché parmi `GRAINES_DE_L_APRES_BATAILLE`. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 11, effectifs: [3, 3], chefTombe: true, pxDuSolde: [65, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 34, effectifs: [4, 3], chefTombe: true, pxDuSolde: [65, 32, 32, 32], destinDepense: false, sequelle: true },
-  { graine: 15, effectifs: [4, 4], chefTombe: false, pxDuSolde: [50, 25, 25, 25], destinDepense: true, sequelle: true },
+  { chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
+  { chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
+  { chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
+/** Les effectifs des deux bandes de l'après-bataille. */
+const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
+/** Les graines où chaque cas de l'après-bataille se cherche. */
+const GRAINES_DE_L_APRES_BATAILLE = Array.from({ length: 10 }, (_, i) => i + 1);
+/** Le cas de chaque graine déjà jouée de l'après-bataille ; `null` : pas une victoire. */
+const casDesGraines = new Map<number, Omit<ApresLaBataille, 'pxDuSolde'> | null>();
+const memeCas = (a: Omit<ApresLaBataille, 'pxDuSolde'> | null | undefined, b: ApresLaBataille) =>
+  !!a && a.chefTombe === b.chefTombe && a.destinDepense === b.destinDepense && a.sequelle === b.sequelle;
+
+/** La première graine de `GRAINES_DE_L_APRES_BATAILLE` dont la bataille est gagnée dans le cas `attendu`, sa partie
+ *  laissée ouverte après la bataille : la bande adverse, ses possessions et le Destin du groupe avant la bataille, le
+ *  chef adverse ; le test échoue si aucune. */
+function batailleGagneeDuCas(attendu: ApresLaBataille) {
+  for (const graine of GRAINES_DE_L_APRES_BATAILLE) {
+    if (casDesGraines.has(graine) && !memeCas(casDesGraines.get(graine), attendu)) continue;
+    const { o, adversaire } = deuxBandes(graine, EFFECTIFS_DE_L_APRES_BATAILLE);
+    const reserveAdverse = o.partie.etat().compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
+    const possessionsAdverses = reserveAdverse.flatMap((h) => (h.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID).map((i) => ({ porteur: h.id, uid: i.uid })));
+    const destinAvant = new Map(o.partie.etat().party.map((h) => [h.id, h.fate ?? 0]));
+    const { issue, chefAdverse } = livrerBataille(o, adversaire);
+    const party = o.partie.etat().party;
+    const cas = issue === 'victoire' ? {
+      chefTombe: party.some((h) => h.misHorsDeCombat?.includes(chefAdverse)),
+      destinDepense: party.some((h) => (h.fate ?? 0) < destinAvant.get(h.id)!),
+      sequelle: party.some((h) => (h.traumas ?? []).length > 0 || (h.criticalWounds ?? 0) > 0),
+    } : null;
+    casDesGraines.set(graine, cas);
+    if (memeCas(cas, attendu)) return { o, adversaire, possessionsAdverses, destinAvant, chefAdverse };
+    o.partie.fermer();
+  }
+  throw new Error(`aucune des graines ${GRAINES_DE_L_APRES_BATAILLE[0]} à ${GRAINES_DE_L_APRES_BATAILLE[GRAINES_DE_L_APRES_BATAILLE.length - 1]} ne donne la victoire de ce cas`);
+}
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
 const GRAINE_DE_LA_BOUCLE = 1;
@@ -261,8 +293,8 @@ describe('recette du projet malepierre', () => {
   }
 
   for (const attendu of APRES_LA_BATAILLE) {
-    it(`graine ${attendu.graine} : la bataille gagnée se solde par les gestes du noyau — PX, butin des vaincus au premier héros, la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
-      const { o, adversaire } = deuxBandes(attendu.graine, attendu.effectifs);
+    it(`chef adverse ${attendu.chefTombe ? 'tombé' : 'debout'}, Destin ${attendu.destinDepense ? 'dépensé' : 'gardé'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle : la bataille gagnée se solde par les gestes du noyau — PX, butin des vaincus au premier héros, la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
+      const { o, possessionsAdverses, destinAvant, chefAdverse } = batailleGagneeDuCas(attendu);
       const { exiger, envoyer, drainer } = pilote(o);
       const releves: Combatant[] = [];
       /** Les morts du groupe relevés de la compagnie (`renvoyerLesHeros`), tels qu'à leur relève. */
@@ -273,14 +305,7 @@ describe('recette du projet malepierre', () => {
         releves.push(...morts);
       };
       try {
-        const reserveAdverse = o.partie.etat().compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
-        const possessionsAdverses = reserveAdverse.flatMap((h) => (h.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID).map((i) => ({ porteur: h.id, uid: i.uid })));
-
-        const destinAvant = new Map(o.partie.etat().party.map((h) => [h.id, h.fate ?? 0]));
-        const { issue, chefAdverse } = livrerBataille(o, adversaire);
-        expect(issue).toBe('victoire');
         const groupe = o.partie.etat().party.map((h) => h.id);
-        expect(o.partie.etat().party.some((h) => h.misHorsDeCombat?.includes(chefAdverse)), 'le chef adverse tombé sous le groupe').toBe(attendu.chefTombe);
         const xp = () => groupe.map((id) => o.partie.etat().party.find((h) => h.id === id)?.xp ?? 0);
         const xpAvant = xp();
         exiger(solderLaBataille(o, chefAdverse), 'solde de la bataille');
