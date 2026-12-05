@@ -47,7 +47,7 @@ describe('Tour neuf — `etatDeTourNeuf`, source unique du début de Tour', () =
     g().cliquerLaCase({ x: depart.x + 2, y: depart.y }, undefined, { confirm: true });
     const arrivee = { ...g().battle!.combatants.find((c) => c.id === A.id)!.pos! };
     expect(arrivee).not.toEqual(depart);
-    g().battle!.combatants.find((c) => c.id === B.id)!.loseNextMovement = true;
+    g().battle!.combatants.find((c) => c.id === B.id)!.loseNextMovement = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
     advanceTurn(g, banc.setState);
     expect(g().battle!.moveSnapshot ?? null, 'l’instantané du Tour de A ne survit pas').toBeNull();
     g().annulerLeDeplacement();
@@ -62,7 +62,7 @@ describe('Tour neuf — `etatDeTourNeuf`, source unique du début de Tour', () =
     const arrivee = { ...de(A.id).pos! };
     expect(arrivee).not.toEqual(depart);
     banc.setState({ battle: { ...g().battle!, selectedSpellId: 'fleche-magique' } });
-    de(B.id).loseNextMovement = true;
+    de(B.id).loseNextMovement = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
     advanceTurn(g, banc.setState);
     expect(g().pendingRoundStart, 'le Round se franchit par sa pause').toBeTruthy();
     expect(g().battle!.selectedSpellId, 'pause').toBeNull();

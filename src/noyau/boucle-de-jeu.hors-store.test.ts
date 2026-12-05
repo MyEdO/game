@@ -431,7 +431,7 @@ describe('Boucle de jeu (store)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
-    h.loseNextAction = true;
+    h.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
     const enemyIds = b.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
     const order = [...enemyIds, h.id]; // héros en dernier
     banc.setState({ battle: { ...b, order, turn: order.length - 2 } }); // tour juste avant le héros
@@ -2465,8 +2465,8 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     expect(st.pendingRoundStart).not.toBeNull();          // TOUJOURS à la pause de début de Round (aucun tour avancé)
     expect(st.battle!.order).toEqual(orderBefore);        // AUCUN réordonnancement (≠ Chance / arme Rapide)
     const h1 = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h1.loseNextAction).toBe(true);                 // tour normal : Action dépensée (= le tir)
-    expect(h1.loseNextMovement).toBe(true);               // ... et Mouvement épuisé
+    expect(h1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' });                 // tour normal : Action dépensée (= le tir)
+    expect(h1.loseNextMovement).toEqual({ kind: 'talent', id: 'tir-rapide' });               // ... et Mouvement épuisé
     // Son tour NORMAL : on le place en tête et on démarre le Round → le tour a lieu (effets début/fin) mais épuisé.
     banc.setState({ battle: { ...st.battle!, order: [H.id, ...st.battle!.order.filter((id) => id !== H.id)] } });
     banc.getState().fenetreValider('debutDuRound');
@@ -2493,8 +2493,8 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     expect(st.pendingAttack).toBeNull();       // l'IA résout son tir INLINE (aucune modale ouverte)
     expect(st.pendingRoundStart).toBeNull();   // le Round a démarré derrière l'interruption
     const e1 = st.battle!.combatants.find((c) => c.id === E.id)!;
-    expect(e1.loseNextAction).toBe(true);      // a tiré → tour normal épuisé (Action + Mouvement)
-    expect(e1.loseNextMovement).toBe(true);
+    expect(e1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' });      // a tiré → tour normal épuisé (Action + Mouvement)
+    expect(e1.loseNextMovement).toEqual({ kind: 'talent', id: 'tir-rapide' });
     expect(st.battle!.log.some((l) => /Tir rapide/.test(texteRedige(l.entree)))).toBe(true); // interruption journalisée
   });
 });

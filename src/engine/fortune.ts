@@ -43,7 +43,7 @@ export function fateSaveOptions(source: FateSaveSource): readonly FateSaveOption
   return source === 'hit' ? ['survivre', 'eviter'] : ['survivre'];
 }
 
-/** CRB 021 l.203 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347. */
+/** LDB 18 l.34 ; CRB 038 l.92 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347. */
 export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null): void {
   if (c.dead) return;
   basculerHorsDeCombat(c, auteur, () => { c.dead = true; });

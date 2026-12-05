@@ -1440,13 +1440,9 @@ export interface Combatant {
   causesPeur?: number;
   causesTerreur?: number;
   psychImmune?: boolean;
-  /** Afflictions psychologiques ACTIVES en combat (Peur en cours, etc.). */
   /** États psychologiques portés (LDB 21) — Peur/Terreur/Animosité/Haine ET **Frénésie** (`type:'frenesie'`,
    *  posée à l'entrée, lue par `isFrenzied` ; +1 BF / immunité psy / sortie en DONNÉES `psychology.json`). */
   psychState?: import('./psychology').PsychAffliction[];
-  /** (Détermination : l'immunité psy temporaire + l'ignorance des modifs de Critique sont
-   *  portées par des `ActiveEffect` à `duration` Rounds — `psychImmune`/`ignoreCritMods` — expirées par
-   *  le système de Durée unifié, plus de compteur/flag round-scopé ad hoc.) */
   /** Groupes DÉCLARÉS (espèce, entrée du bestiaire, statbloc, saisie d'éditeur, `groupsFor`) ; les Groupes
    *  effectifs se lisent par `groupesDe` (`engine/groups.ts`), jamais ici. LDB 21. */
   groups?: string[];
@@ -1669,10 +1665,10 @@ export interface Combatant {
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
   /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */
   nextActionPenalty?: number;
-  /** Perd sa prochaine Action (Oups! 71-80). */
-  loseNextAction?: boolean;
-  /** Perd son prochain Mouvement (Oups! 61-70). */
-  loseNextMovement?: boolean;
+  /** L'entité qui lui fait perdre sa prochaine Action, consommée à l'ouverture de son tour (Oups! 71-80, op `loseTurn`, Tir rapide). */
+  loseNextAction?: EffectSource;
+  /** L'entité qui lui fait perdre son prochain Mouvement, consommée à l'ouverture de son tour (Oups! 61-70, op `loseTurn`, Tir rapide, poussée d'engin). */
+  loseNextMovement?: EffectSource;
   /** Agira en dernier au prochain Round (Oups! 21-40). */
   actLastNextRound?: boolean;
   /** Rounds consécutifs passés à 0 PB sans soin (→ Inconscient après BE rounds). */

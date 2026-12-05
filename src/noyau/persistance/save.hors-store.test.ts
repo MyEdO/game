@@ -379,7 +379,7 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
     expect(estUnPointDeReprise({ type: 'emis', evt: 'arrivee_en_scene', payload: { sceneId: 'bourg', neuve: false } })).toBe(true);
     expect(estUnPointDeReprise({ type: 'emis', evt: 'arrivee_en_scene', payload: { sceneId: 'bourg', neuve: true } })).toBe(false);
     expect(estUnPointDeReprise({ type: 'emis', evt: 'scene_dirty', payload: undefined })).toBe(false);
-    expect(estUnPointDeReprise({ type: 'etatGagne', porteur: 'h', etat: 'a-terre' })).toBe(false);
+    expect(estUnPointDeReprise({ type: 'marqueGagnee', porteur: 'h', marque: { kind: 'etat', id: 'a-terre' }, perte: null })).toBe(false);
   });
 
   it('il se garde pour une campagne lancée, hors combat et au siège de l’hôte ; jamais pour un scénario de test', () => {

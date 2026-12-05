@@ -19,7 +19,7 @@ const maladie = {
 
 const catalogueA = catalogueDeTest({
   'maladies.json': [{ ...maladie, label: 'Maladie A', symptoms: [] }],
-  'psychology.json': [{ id: PSY, type: 'psychology', rendu: null, label: 'Affliction A', cibles: ['groupe', 'individu'], source }],
+  'psychology.json': [{ id: PSY, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Affliction A', cibles: ['groupe', 'individu'], source }],
   'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe A' }],
 });
 

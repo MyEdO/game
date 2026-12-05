@@ -4,6 +4,7 @@ import type { IconIdGenerated } from '../icones.generated';
 import { document } from '../grammaire/document';
 import { blocageDeLivraison, foyerDeRegleSchema } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
+import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 
 export const file = 'actions.json';
 export const famille = 'entite';
@@ -142,6 +143,7 @@ const champs = {
   /** Le rendu de l'action résolue (`rendus.json`) : la traînée d'un déplacement à son allure, l'impact joué sous la
    *  vignette de son geste (`src/noyau/effetsDeLAppel.ts`) ; `null` : la vignette seule. */
   rendu: ref('rendu').nullable(),
+  ...champsDeMarqueFacultative,
 };
 
 /** L'entrée que les deux raffinements lisent, au type de ses champs. */
@@ -176,6 +178,7 @@ const doc = document(
     role: { label: 'Rôle de la sortie', hint: 'Valide le geste, ou y renonce — la proéminence du bouton s’en déduit' },
     hote: { label: 'Action hôte', hint: 'Action dont l’alvéole porte ce geste secondaire' },
     rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore de l’action résolue (`rendus.json`) : traînée d’un déplacement, impact sous la vignette de son geste ; vide : la vignette seule' },
+    ...META_DE_LA_MARQUE,
   },
   {
     codex: { keys: ['actions'] },

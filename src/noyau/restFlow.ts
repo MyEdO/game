@@ -638,7 +638,7 @@ const offreDuRepos = (p: Pick<PendingRest, 'offres'>, id: OffreDuRepos['id']): O
 
 /** L'offre de chambre de l'appariement de troupe (`appariementEnChambres`) : la chambre, sinon la grande chambre, si la
  *  nuit l'offre. */
-export const chambreDeTroupe = (p: Pick<PendingRest, 'offres'>): OffreDeChambre | undefined => OFFRES_DE_CHAMBRE.find((o) => offreDuRepos(p, o));
+const chambreDeTroupe = (p: Pick<PendingRest, 'offres'>): OffreDeChambre | undefined => OFFRES_DE_CHAMBRE.find((o) => offreDuRepos(p, o));
 const OFFRES_DE_CHAMBRE = Object.keys(CHAMBRES) as OffreDeChambre[];
 /** Le libellé d'une chambre prise et d'une chambre neuve, par offre. */
 const LIBELLES_DE_CHAMBRE = {
@@ -658,7 +658,7 @@ const idDeChambre = (offre: OffreDeChambre, numero: number): IdDeChambre => `${o
 export interface ChambreDuRepos { id: IdDeChambre; offre: OffreDeChambre; numero: number; occupants: string[] }
 
 /** Les chambres de la nuit, dérivées du couchage de chaque héros vivant réglé, par offre puis par numéro. PUR. */
-export function chambresDuRepos(p: PendingRest, party: Combatant[]): ChambreDuRepos[] {
+export function chambresDuRepos(p: Pick<PendingRest, 'perHero'>, party: Combatant[]): ChambreDuRepos[] {
   const parId = new Map<string, ChambreDuRepos>();
   for (const h of party) {
     const id = !h.dead ? p.perHero[h.id]?.lodging : undefined;
@@ -680,7 +680,7 @@ export interface CouchageDeLaNuit { id: RestLodging; libelle: string; chambre: C
 
 /** Les chambres que la nuit offre au dormeur `pid` : une chambre prise, fermée s'il n'y dort pas et que ses lits sont
  *  tous occupés, ou la chambre neuve d'une offre de la nuit (numéro libre suivant). PUR. */
-function chambresOffertes(p: PendingRest, party: Combatant[], pid?: string): CouchageDeLaNuit[] {
+function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'offres'>, party: Combatant[], pid?: string): CouchageDeLaNuit[] {
   const prises = chambresDuRepos(p, party);
   const nom = (id: string) => party.find((h) => h.id === id)?.label ?? id;
   const ouvertes = prises.map((c) => {
@@ -704,7 +704,7 @@ function chambresOffertes(p: PendingRest, party: Combatant[], pid?: string): Cou
 
 /** Les couchages que la nuit offre au dormeur `pid` : les chambres d'une auberge, puis les couchages sans chambre
  *  (`lodgingOptions`). PUR. LDB 66 */
-export function couchagesDeLaNuit(p: PendingRest, party: Combatant[], pid?: string): CouchageDeLaNuit[] {
+export function couchagesDeLaNuit(p: Pick<PendingRest, 'perHero' | 'offres' | 'places'>, party: Combatant[], pid?: string): CouchageDeLaNuit[] {
   return [
     ...chambresOffertes(p, party, pid),
     ...lodgingOptions(p).map((id) => ({ id, libelle: garanti(libelleDuLitteral(id, 'couchage'), id, 'couchage sans chambre'), chambre: null, refus: null })),
@@ -746,7 +746,7 @@ export function nourrituresDeTroupe(p: Pick<PendingRest, 'places' | 'offres'>): 
 /** Part de chaque héros vivant réglé dans la note du repos, par nuit × days, au prix de chaque offre prise
  *  (`prixDeLOffre`) ; d'une chambre partagée, un sou du reste à chacun de ses premiers occupants (ingénierie). La somme
  *  des parts EST `restCost`. LDB 66 l.12-16, l.28 */
-export function partsDuRepos(p: PendingRest, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, Money> {
+export function partsDuRepos(p: Pick<PendingRest, 'offres' | 'quality' | 'perHero' | 'days'>, party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, Money> {
   const prixDe = (id: OffreDuRepos['id']) => toBrass(prixDeLOffre(garanti(offreDuRepos(p, id), id, 'offre de la nuit'), p.quality, 1, cat));
   const enChambre = new Map<string, number>();
   for (const c of chambresDuRepos(p, party)) {
@@ -960,15 +960,21 @@ function dormir(get: Get, set: Set): void {
 /** Le toit d'une nuit : l'auberge, un logis, le bord, ou le campement. */
 export type ToitDeLaNuit = 'auberge' | 'maison' | 'bord' | 'campement';
 
+/** Les toits, du premier qui fait celui de la nuit (`toitDeLaNuit`) au dernier. */
+const TOITS: readonly ToitDeLaNuit[] = ['auberge', 'maison', 'bord'];
+
+/** Le toit de chaque couchage sans chambre. LDB 66 l.12-16 ; MDG 03 l.71 */
+const TOIT_DU_COUCHAGE = { commune: 'auberge', maison: 'maison', bord: 'bord', dehors: 'campement' } as const satisfies Record<CouchageSansChambre, ToitDeLaNuit>;
+
+/** Le toit du couchage `l` : l'auberge pour une chambre (`lireLaChambre`), sinon celui du couchage sans chambre. */
+export const toitDuCouchage = (l: RestLodging): ToitDeLaNuit => (lireLaChambre(l) ? 'auberge' : TOIT_DU_COUCHAGE[l as CouchageSansChambre]);
+
 /** Le toit de la nuit — le couchage RÉELLEMENT choisi (pas l'OFFRE du lieu) : tout le monde dehors →
  *  campement, même si une auberge était dispo (le joueur a choisi la belle étoile). Identique pour
  *  toutes les nuits d'un repos multi-jours (les choix de couchage ne changent pas en cours de séjour). */
 export function toitDeLaNuit(p: PendingRest, party: Combatant[]): ToitDeLaNuit {
-  const lodgings = party.filter((h) => !h.dead && p.perHero[h.id]).map((h) => p.perHero[h.id].lodging);
-  return lodgings.some((l) => l === 'commune' || lireLaChambre(l)) ? 'auberge'
-    : lodgings.some((l) => l === 'maison') ? 'maison'
-    : lodgings.some((l) => l === 'bord') ? 'bord'
-    : 'campement';
+  const toits = new Set(party.filter((h) => !h.dead && p.perHero[h.id]).map((h) => toitDuCouchage(p.perHero[h.id].lodging)));
+  return TOITS.find((toit) => toits.has(toit)) ?? 'campement';
 }
 
 /** Le titre de la nuit, par son toit (`toitDeLaNuit`). */
@@ -1143,7 +1149,7 @@ export const TABLES = {
           const h = porteurParId(get(), id);
           return h && !h.dead ? [h] : [];
         });
-        return { applique: donnerLesRations(campeurs, forageYield(row.result!, 'recherche'), get().forgerUnId, catalogue) };
+        return { applique: donnerLesRations(campeurs, forageYield(row.result!, 'recherche'), get().forgerUnId, catalogue, { libelle: t('step.campement') }) };
       }
       const resistance = monoStep({ id: `campement-resistance-${hero.id}`, kind: 'campement-resistance', actor: hero, label: t('step.campementResistance'),
         icon: 'repos/campement', rollLabel: SKILL_RESISTANCE(catalogue), difficulty: 'intermediaire',

@@ -47,11 +47,11 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { ModFamille } from './types';
 import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
-import { ligneDeTexte, type ContexteDuJet, type EntreeDuJournal, type SujetDuCamp } from './journal';
+import type { ContexteDuJet, EntreeDuJournal, SourceDuFait, SujetDuCamp } from './journal';
 import { effectiveTalents } from './talentEffects';
 import { contexteDeNaissanceDObjet, itemFromGive, recevoirLObjet } from './items';
 import type { FabriqueDId } from './fabriqueDId';
-import { entreeDeFait, faitDAcquisition, type Applique } from './faits';
+import { entreeDeFait, faitDAcquisition, faitDePrivation, type Applique } from './faits';
 
 export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 
@@ -118,9 +118,9 @@ export function rationCount(c: Combatant): number {
 }
 
 /** Donne `n` rations, une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
- *  par membre ; rend le fait d'acquisition de chaque receveur, avec son nombre de rations, dans l'ordre du premier don.
- *  Mute les sacs. LDB 09 l.554, l.558-560 */
-export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue): Applique {
+ *  par membre ; rend le fait d'acquisition de chaque receveur, avec son nombre de rations, dans l'ordre du premier don,
+ *  sous `source`, ce qui les donne. Mute les sacs. LDB 09 l.554, l.558-560 */
+export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
   const recues = new Map<Combatant, ItemInstance[]>();
   for (let i = 0; i < n && membres.length; i++) {
     const h = membres.reduce((moins, m) => (rationCount(m) < rationCount(moins) ? m : moins));
@@ -128,7 +128,7 @@ export function donnerLesRations(membres: readonly Combatant[], n: number, idNeu
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
   }
-  return [...recues].map(([h, [ration, ...autres]]) => entreeDeFait(h, faitDAcquisition(h, { trapping: 'ration', nom: ration.label }, 1 + autres.length)));
+  return [...recues].map(([h, [ration, ...autres]]) => entreeDeFait(h, faitDAcquisition(h, { trapping: 'ration', nom: ration.label }, 1 + autres.length), source));
 }
 
 /** Sans provisions depuis ≥ 1 jour → pas de récupération naturelle (PB/Exténué), LDB 18 l.338. */
@@ -176,11 +176,8 @@ export function applyFaimTest(c: Combatant, success: boolean, be: number, rng: R
   let damage = 0;
   if (!success) {
     h.failures += 1;
-    if (h.failures === 1) log.push(ligneDeTexte(t('prov.starving', { name: nomDe(c) })));
-    else {
-      damage = Math.max(1, d10(rng) - be); // 1d10 Dégâts, ignore les PA, min 1 (LDB 18 l.342)
-      log.push(ligneDeTexte(t('prov.wasting', { name: nomDe(c), dmg: damage })));
-    }
+    if (h.failures > 1) damage = Math.max(1, d10(rng) - be); // LDB 18 l.342
+    log.push(entreeDeFait(c, faitDePrivation(c, 'faim', damage ? { valeur: 1, degats: damage } : { valeur: 1 })));
   } // réussite : aucune conséquence (le jet a déjà été montré dans l'étape — pas de bruit de journal)
   c.hunger = h;
   return { log, damage };
@@ -242,7 +239,7 @@ export function dailyFoodUpkeep(
   noterLeRepas(c, repas, cat);
 
   if (res.ate) {
-    if (h.days > 0 || h.failures > 0) res.log.push(ligneDeTexte(t('prov.fedAgain', { name: nomDe(c) })));
+    if (h.days > 0 || h.failures > 0) res.log.push(entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 })));
     // Brouet : demi-ration → le jour suivant est couvert (LDB 10 l.139). Sinon, plus d'état de faim.
     c.hunger = brouet && res.rationConsumed ? { days: 0, tests: 0, failures: 0, coveredDay: { repas } } : undefined;
     return res;
@@ -261,18 +258,13 @@ export function dailyFoodUpkeep(
       return res;
     }
     const t2 = rollTest({ porteur: c.id, teste: TEST_D_ENTRETIEN.teste }, resVal, TEST_D_ENTRETIEN.difficulte, rng, penalty);
-    h.tests += 1;
     // Test résolu SANS fenêtre (entretien du jour) : le journal est sa seule surface.
-    res.log.push(jetDEntretien(c, t2, { id: 'faim', malus: (h.tests - 1) * 10 }));
-    if (!t2.success) {
-      h.failures += 1;
-      if (h.failures === 1) {
-        res.log.push(ligneDeTexte(t('prov.starving', { name: nomDe(c) })));
-      } else {
-        res.damage = Math.max(1, d10(rng) - be); // 1d10 Dégâts, ignore les PA, min 1 (LDB 18 l.342)
-        res.log.push(ligneDeTexte(t('prov.wasting', { name: nomDe(c), dmg: res.damage })));
-      }
-    }
+    res.log.push(jetDEntretien(c, t2, { id: 'faim', malus: h.tests * 10 }));
+    c.hunger = h;
+    const issue = applyFaimTest(c, t2.success, be, rng);
+    res.log.push(...issue.log);
+    res.damage = issue.damage;
+    return res;
   }
   c.hunger = h;
   return res;
@@ -298,11 +290,8 @@ export function applySoifTest(c: Combatant, success: boolean, be: number, rng: R
   let damage = 0;
   if (!success) {
     s.failures += 1;
-    if (s.failures === 1) log.push(ligneDeTexte(t('prov.parched', { name: nomDe(c) })));
-    else {
-      damage = Math.max(1, d10(rng) - be); // 1d10 Dégâts, ignore les PA, min 1 (LDB 18 l.340)
-      log.push(ligneDeTexte(t('prov.dehydrating', { name: nomDe(c), dmg: damage })));
-    }
+    if (s.failures > 1) damage = Math.max(1, d10(rng) - be); // LDB 18 l.340
+    log.push(entreeDeFait(c, faitDePrivation(c, 'soif', damage ? { valeur: 1, degats: damage } : { valeur: 1 })));
   }
   c.thirst = s;
   return { log, damage };
@@ -322,7 +311,7 @@ export function dailyWaterUpkeep(c: Combatant, hasWater: boolean, resVal: number
   // la Soif est suspendue au même titre que la Faim (drapeau `noHunger`), compteurs purgés.
   if (hasWater || hasActiveFlag(c, 'noHunger')) {
     res.drank = true;
-    if (c.thirst && (c.thirst.days > 0 || c.thirst.failures > 0)) res.log.push(ligneDeTexte(t('prov.quenched', { name: nomDe(c) })));
+    if (c.thirst && (c.thirst.days > 0 || c.thirst.failures > 0)) res.log.push(entreeDeFait(c, faitDePrivation(c, 'soif', { valeur: -1 })));
     c.thirst = undefined;
     return res;
   }
@@ -335,17 +324,11 @@ export function dailyWaterUpkeep(c: Combatant, hasWater: boolean, resVal: number
     return res;
   }
   const t2 = rollTest({ porteur: c.id, teste: TEST_D_ENTRETIEN.teste }, resVal, TEST_D_ENTRETIEN.difficulte, rng, penalty);
-  s.tests += 1;
-  res.log.push(jetDEntretien(c, t2, { id: 'soif', malus: (s.tests - 1) * 10 }));
-  if (!t2.success) {
-    s.failures += 1;
-    if (s.failures === 1) res.log.push(ligneDeTexte(t('prov.parched', { name: nomDe(c) })));
-    else {
-      res.damage = Math.max(1, d10(rng) - be); // 1d10 Dégâts, ignore les PA, min 1 (LDB 18 l.340)
-      res.log.push(ligneDeTexte(t('prov.dehydrating', { name: nomDe(c), dmg: res.damage })));
-    }
-  }
+  res.log.push(jetDEntretien(c, t2, { id: 'soif', malus: s.tests * 10 }));
   c.thirst = s;
+  const issue = applySoifTest(c, t2.success, be, rng);
+  res.log.push(...issue.log);
+  res.damage = issue.damage;
   return res;
 }
 

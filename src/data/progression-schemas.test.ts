@@ -32,11 +32,8 @@ import { parseChapitre } from './schemas/source/decoupe';
 import careers from './careers.json';
 import careerLevels from './careerLevels.json';
 
-/** Les schémas de tous les livres extraits, lus au lecteur que la porte du Source rend (`violationsDuLecteur`). */
-const [duSource] = violationsDuLecteur(
-  (lecteur) => [schemasDuSource(lecteur)],
-);
-const audit = auditProgressionSchemas({ schemas: duSource.schemas });
+/** L'audit de la donnée réelle, tables et prose adressée lues au lecteur que la porte du Source rend (`violationsDuLecteur`). */
+const [audit] = violationsDuLecteur((lecteur) => [auditProgressionSchemas({ lecteur })]);
 const CLI = fileURLToPath(new URL('../../scripts/data/check-progression-schemas.mjs', import.meta.url));
 
 /** Fixture : la Carrière construite `arpenteur` du livre `livre-de-base`, sa table de schéma, ses niveaux. */
@@ -202,6 +199,19 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
       .map((b) => `TABLE HORS DONNÉE ${b.book} folio ${b.page} (${b.fichier}:${b.ligne})`);
     expect(horsDonnee).toEqual([`TABLE HORS DONNÉE ${LIVRE} folio 40 (${table.fichier}:5)`]);
     expect(horsDonnee.filter((ligne) => !ok.stdout.includes(ligne))).toEqual([]);
+  });
+
+  it('une Carrière au label que la page n’imprime pas se rapproche par le titre de la section qu’adresse son descRef', () => {
+    const section = forge.lecteur.lire(LIVRE, CHAPITRE_FORGE.slice(0, 2))!.sections.find((s) => s.title === 'ARPENTEUR')!;
+    const { careers: [career], careerLevels } = donneeDeFixture();
+    const descRef = { book: LIVRE, ch: CHAPITRE_FORGE.slice(0, 2), parts: [{ kind: 'blocs', sec: section.slug, secOcc: section.occ, b0: 0, b1: 0, sum: '' }] };
+    const a = auditProgressionSchemas({
+      schemas: duForge.schemas,
+      careers: [{ ...career, label: 'Géomètre', descRef }],
+      careerLevels,
+      lecteur: forge.lecteur,
+    });
+    expect({ couvertes: a.couvertes, nonCouvertes: a.nonCouvertes, violations: a.violations }).toEqual({ couvertes: 1, nonCouvertes: {}, violations: [] });
   });
 
   it('le folio DÉCLARÉ par careers.json est celui de la table au Source/ (#1640)', () => {

@@ -71,7 +71,7 @@ import {
   type LieuMisEnPage,
   montreAuNiveau,
   type Catalogue,
-  marquesDesEtats,
+  marquesDuCombattant,
   type MarqueDEtat,
   type DayPhaseId,
   type ImperialDate,
@@ -432,9 +432,9 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
   return { w, h, cases, aretes, decors: entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z) };
 }
 
-/** Par id de chacun de `combattants`, les marques de ses États (`marquesDesEtats`). */
-export const marquesEnVue = (combattants: readonly Pick<CombattantProjete, 'id' | 'etats'>[], catalogue?: Catalogue): Record<string, MarqueDEtat[]> =>
-  Object.fromEntries(combattants.map((c) => [c.id, marquesDesEtats(c.etats, catalogue)]));
+/** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */
+export const marquesEnVue = (etat: Jeu, combattants: readonly Pick<CombattantProjete, 'id'>[], catalogue?: Catalogue): Record<string, MarqueDEtat[]> =>
+  Object.fromEntries(combattants.map((c) => [c.id, marquesDuCombattant(garanti(porteurParId(etat, c.id), c.id, 'porteur des marques'), etat.battle, catalogue)]));
 
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
 export const ordreEnVue = (etat: Jeu): string[] => (etat.battle?.order ?? []).filter((id) => porteurEnVue(etat, id));

@@ -58,10 +58,9 @@ describe('une rencontre de l’atelier, deux camps de PNJ sans héros, rejouée 
     const survivants = survivantsDeLaRencontre(issue);
     expect(survivants.allies, 'un allié debout après la défaite').toEqual([]);
     expect(survivants.ennemis.length, 'aucun ennemi debout après la défaite').toBeGreaterThan(0);
-    for (const s of survivants.ennemis) {
-      const c = issue.combattants.find((x) => x.kind === 'ennemi' && x.label === s.nom);
-      expect(c && [c.wounds.current, c.wounds.max], s.nom).toEqual(s.blessures);
-    }
+    const debout = issue.combattants.filter((c) => c.kind === 'ennemi' && !isOutOfAction(c, cat));
+    expect(survivants.ennemis.map((s) => [s.nom, ...s.blessures]), 'un survivant ennemi s’écarte de son combattant (deux PNJ d’un camp peuvent porter le même nom)')
+      .toEqual(debout.map((c) => [c.label, c.wounds.current, c.wounds.max]));
     const parId = <T extends { id: string }>(l: readonly T[]) => [...l].sort((a, b) => a.id.localeCompare(b.id));
     expect(parId(issue.combattants).map((c) => [c.id, c.wounds.current, c.wounds.max, !!c.outOfRencontre]), 'l’issue s’écarte de l’état du jeu au dernier pas')
       .toEqual(parId(dernier.plateau).map((c) => [c.id, ...c.pb, c.sorti]));

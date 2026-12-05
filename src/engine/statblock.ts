@@ -4,7 +4,7 @@
  * (`customStatblockSchema`) ; `noyau/monde/scene.ts` le RE-EXPORTE pour ses consommateurs.
  */
 import { CHAR_KEYS, type Characteristics } from './types';
-import { makeRNG, hashSeed } from './dice';
+import { makeRNG, hashSeed, type RNG } from './dice';
 
 /** Le PORTEUR DE FICHE d'un combattant spawné (#1882, `LDB 77 l.7`) : exactement UN, jamais aucun —
  *  l'absence est irreprésentable. `ref` est une créature du Bestiaire, `vehicule` une coque, `engin` un engin de
@@ -34,9 +34,33 @@ export function randomizeChars(chars: Characteristics, id: string): Characterist
   const rng = makeRNG(hashSeed(`rand:${id}`));
   const out = { ...chars };
   for (const k of CHAR_KEYS) {
-    const v = out[k];
-    if (v === 5) out[k] = rng.int(1, 10); // cas du livre : « Si une Caractéristique vaut 5 »
-    else if (v > 5) out[k] = v - 10 + rng.int(1, 10) + rng.int(1, 10);
+    out[k] = variationTiree(variationAleatoire(out[k]), rng);
   }
   return out;
+}
+
+/** Une Caractéristique tirée : le résultat de dé `jet` qu'elle lit, et la part `fixe` qui s'y ajoute. */
+export interface TirageDeCaracteristique {
+  jet: number;
+  fixe: number;
+}
+
+/** La variation d'une Caractéristique, sans dé : `des` d10 à tirer ou à lire, plus la part `fixe`. */
+export interface VariationDeCaracteristique {
+  des: 0 | 1 | 2;
+  fixe: number;
+}
+
+/** La variation de la Caractéristique de profil `valeur`. Seule source de la variation, créatures (`randomizeChars`) et
+ *  espèces de création (`variationDEspece`). LDB 77 l.108 ; MyEdO/game#5748 */
+export function variationAleatoire(valeur: number): VariationDeCaracteristique {
+  if (valeur === 5) return { des: 1, fixe: 0 };
+  return valeur > 5 ? { des: 2, fixe: valeur - 10 } : { des: 0, fixe: valeur };
+}
+
+/** La Caractéristique de variation `v`, ses `des` d10 tirés sur `rng` un à un. */
+export function variationTiree(v: VariationDeCaracteristique, rng: RNG): number {
+  let total = v.fixe;
+  for (let i = 0; i < v.des; i++) total += rng.int(1, 10);
+  return total;
 }

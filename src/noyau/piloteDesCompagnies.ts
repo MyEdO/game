@@ -26,6 +26,7 @@ import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
 import { especesOffertes, newDraft, rollDraftName, tirerUneEspeceOfferte, withCareer, withSpecies } from './creation/brouillon';
 import { fillDraftDefaults } from './creation/defauts';
+import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
 const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTientLaMain(s);
@@ -50,7 +51,7 @@ function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combat
 /** L'engagement de la recrue `r` sous la graine `graine` : un brouillon de création de cette graine, son espèce (celle que
  *  la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
  *  création (`fluxDeCreation`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
- *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
+ *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
  *  règles maison changées depuis (`Partie.recomposer`). */
 function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Catalogue): HerosEngage | undefined {
   const vierge = newDraft(graine, cat);
@@ -59,7 +60,7 @@ function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Cat
   const choisi = withCareer(withSpecies(vierge, espece), r.carriere);
   const nomme = rollDraftName(choisi, hashSeed(`${graine}/nom`), false, cat);
   const brouillon = fillDraftDefaults(nomme, 'presentation', cat);
-  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
+  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
 }
 
 /** Engage au siège du monde, la décision de groupe qu'est un engagement par budget, la recrue `r` du profil `p` à la
@@ -105,7 +106,8 @@ function recompenser(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCo
 }
 
 /** Les tours dus des compagnies pilotées : pour chacune, un tour par période échue depuis `dernierTour`, qui avance d'une
- *  période AVANT le tour qu'il date (un verbe du tour qui fait passer le temps ne rejoue pas la même période). Le tour ne
+ *  période AVANT le tour qu'il date (un verbe du tour qui fait passer le temps ne rejoue pas la même période) ; chaque
+ *  recrue que le tour engage loge au lieu de sa compagnie (`logerLaCompagnieASonLieu`). Le tour ne
  *  se joue que s'il est jouable (`tourJouable`), relu avant chaque tour : sinon ce tour et les suivants, de toutes les
  *  compagnies, attendent l'entretien suivant, leur date gardée. */
 export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
@@ -120,7 +122,9 @@ export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
       const dernierTour = pilotage.dernierTour + profil.periode;
       set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...pilotage, dernierTour } })) }));
       recompenser(get, set, id, profil);
+      const avant = new Set(effectifDeLaCompagnie(get(), id).map((h) => h.id));
       jouerLePilote(get, (acteurId, geste) => jouerPourLIA(get, acteurId, geste), id, profil, dernierTour);
+      logerLaCompagnieASonLieu(get, set, id, effectifDeLaCompagnie(get(), id).map((h) => h.id).filter((m) => !avant.has(m)));
     }
   }
 }

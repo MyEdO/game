@@ -11,16 +11,19 @@ import { t } from '../i18n';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
+import type { ButDeCampagne } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne';
 
-/** Une recrue visée : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit et le
- *  budget qui la porte (`BudgetDEngagement`), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
+/** Une recrue visée : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit, le
+ *  budget qui la porte (`BudgetDEngagement`) et si ce PNJ est important (absent : non), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
  *  variance en `L`, que TypeScript ne mesure pas à travers le type conditionnel d'`IdDuLivre`. */
 export interface RecrueDuProfil<out L extends Livre = LivreVide> {
   carriere: IdDuJeu<'career', L>;
   espece?: IdDuJeu<'species', L>;
   plan?: IdDuJeu<'planDeCarriere', L>;
   budget: BudgetDEngagement;
+  /** LDB 17 l.9 ; LDB 18 l.46 */
+  important?: true;
 }
 
 /** Un profil de compagnie : la taille visée (`effectif`), les recrues dans l'ordre, la durée d'une période en minutes de
@@ -31,9 +34,9 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   periode: number;
   recompense: TermeDeBareme;
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
-   *  `noyau/tourDeCampagne.ts`), et l'allure de ses marches, en heures de route par jour (absente : la base de la carte).
-   *  MyEdO/game#5695, MyEdO/game#5803 */
-  ordres?: { cible: 'conquerir'; heuresParJour?: number };
+   *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts, sa portée en km, et l'allure de ses marches, en heures de
+   *  route par jour (absente : la base de la carte). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956 */
+  ordres?: { buts: Partial<Record<ButDeCampagne, number>>; portee: number; heuresParJour?: number };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
@@ -58,14 +61,24 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | nul
   return refus === null ? null : t('profil.budgetDeLaRecrue', { carriere: r.carriere, refus });
 }
 
+/** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un poids de but négatif ou non fini ;
+ *  `null` s'ils sont admis. MyEdO/game#5956 */
+function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): string | null {
+  if (!Number.isFinite(o.portee) || o.portee <= 0) return t('profil.portee', { portee: o.portee });
+  const [but, poids] = Object.entries(o.buts).find(([, w]) => !Number.isFinite(w) || w! < 0) ?? [];
+  return but === undefined ? null : t('profil.poids', { but, poids: String(poids) });
+}
+
 /** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), un effectif non
  *  entier, nul ou au-delà de ses recrues, chacune une place, une période non entière ou non positive, un terme de récompense
- *  refusé (`refusDuTermeDeBareme`), ou, la carte connue, une allure qu'elle refuse (`allureRefusee`) ; `null` s'il est admis. */
+ *  refusé (`refusDuTermeDeBareme`), des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
+ *  (`allureRefusee`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): string | null {
   const allure = p.ordres?.heuresParJour;
   return p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : t('profil.effectif', { recrues: p.recrues.length, effectif: p.effectif }))
     ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : t('profil.periode', { periode: p.periode }))
     ?? refusDuTermeDeBareme(p.recompense)
+    ?? (p.ordres ? refusDesOrdres(p.ordres) : null)
     ?? (allure !== undefined && carte !== null && allureRefusee(allure, carte) ? t('profil.allure', { heures: allure }) : null);
 }

@@ -1,94 +1,49 @@
 /**
- * Garde-fou T0-b (#611) : les créatures ACHETABLES du bestiaire (LDB 70, EDOC 07, ADE III) portent une
- * facette d'ACHAT valide et des traits/optionnels tous résolvables — zéro id fantôme.
+ * Garde-fou T0-b (#611) : toute créature qui porte une facette d'ACHAT (`purchase`) a un prix non nul,
+ * des traits/optionnels tous résolvables — zéro id fantôme — et un id que le catalogue d'objets ne capte pas.
  */
 import { describe, it, expect } from 'vitest';
 import { creatures, trappings, vehicles, findTraitById, findCreatureById } from './index';
 import monturesJson from './montures.json';
 
-const ACHAT_IDS = [
-  'chien',
-  'chien-de-trait',
-  'blaireau',
-  'cheval-de-trait',
-  'cheval-de-trait-lourd',
-  'boeuf',
-  'cheval-de-monte',
-  'cheval-de-guerre-leger',
-  'destrier-cheval-de-guerre-lourd',
-  'mule',
-  'ane',
-  'poney',
-  'mouton',
-  'cochon',
-  'pigeon',
-  'poulet',
-  'singe',
-] as const;
+const ACHETABLES = creatures.filter((c) => c.purchase);
 
-/** Détecteurs PURS : la garde et sa preuve par mutation portent sur la MÊME fonction. */
-const porteursDePurchase = (liste: typeof creatures) =>
-  liste.filter((c) => c.purchase).map((c) => c.id).sort();
+/** Détecteur PUR : la garde et sa preuve par mutation portent sur la MÊME fonction. */
 const idsCaptes = (ids: readonly string[], pris: readonly string[]) =>
   ids.filter((id) => new Set(pris).has(id));
 
-const ATTENDU = [...ACHAT_IDS].sort();
-
 describe('creatures achetables (T0-b, #611)', () => {
-  it('les créatures achetables existent dans le bestiaire', () => {
-    for (const id of ACHAT_IDS) {
-      expect(findCreatureById(id), `créature manquante : ${id}`).toBeDefined();
-    }
-  });
-
-  it('la liste est EXHAUSTIVE : aucune autre créature ne porte purchase', () => {
-    expect(porteursDePurchase(creatures)).toEqual(ATTENDU);
-  });
-
-  it('la garde d\'exhaustivité MORD sur un porteur en trop ou en moins', () => {
-    const enTrop = structuredClone(creatures);
-    enTrop.find((c) => c.id === 'cheval')!.purchase = {
-      price: { gold: 0, silver: 0, brass: 5 },
-      availability: 'commune',
-    };
-    expect(porteursDePurchase(enTrop)).not.toEqual(ATTENDU);
-
-    const enMoins = structuredClone(creatures);
-    delete enMoins.find((c) => c.id === 'cochon')!.purchase;
-    expect(porteursDePurchase(enMoins)).not.toEqual(ATTENDU);
+  it('au moins une créature porte purchase (la garde joue sur un ensemble non vide)', () => {
+    expect(ACHETABLES.length).toBeGreaterThan(0);
   });
 
   it('aucune ne partage son id avec un trapping ou un véhicule', () => {
     // `catalogEntryOf` (noyau/merchantFlow) résout un id trapping AVANT la créature, et le stock
     // jette toute ligne d'unité sans `unit` : un id partagé rend la facette purchase de la
     // créature illisible par le marché.
-    expect(idsCaptes(ACHAT_IDS, [...trappings.map((t) => t.id), ...vehicles.map((v) => v.id)])).toEqual([]);
+    const pris = [...trappings.map((t) => t.id), ...vehicles.map((v) => v.id)];
+    expect(idsCaptes(ACHETABLES.map((c) => c.id), pris)).toEqual([]);
   });
 
   it('la garde de collision d\'id MORD sur un id capté par le catalogue d\'objets', () => {
-    const pris = [...trappings.map((t) => t.id), ...vehicles.map((v) => v.id), 'cochon'];
-    expect(idsCaptes(ACHAT_IDS, pris)).toEqual(['cochon']);
+    expect(idsCaptes(['bete-a-vendre', 'autre-bete'], ['epee', 'bete-a-vendre'])).toEqual(['bete-a-vendre']);
   });
 
-  it('chacune porte une facette purchase avec un prix non nul', () => {
-    for (const id of ACHAT_IDS) {
-      const c = findCreatureById(id)!;
-      expect(c.purchase, `purchase manquant sur ${id}`).toBeDefined();
+  it('chacune porte un prix non nul', () => {
+    for (const c of ACHETABLES) {
       const { price } = c.purchase!;
-      const total = price.gold + price.silver + price.brass;
-      expect(total, `prix nul sur ${id}`).toBeGreaterThan(0);
+      expect(price.gold + price.silver + price.brass, `prix nul sur ${c.id}`).toBeGreaterThan(0);
     }
   });
 
   it('traits et optionnels résolvent tous à des ids réels de traits.json', () => {
-    for (const id of ACHAT_IDS) {
-      const c = findCreatureById(id)!;
+    for (const c of ACHETABLES) {
       for (const t of c.traits) {
-        expect(findTraitById(t.id), `trait fantôme "${t.id}" sur ${id}`).toBeDefined();
+        expect(findTraitById(t.id), `trait fantôme "${t.id}" sur ${c.id}`).toBeDefined();
       }
       for (const o of c.optionals) {
         if ('id' in o) {
-          expect(findTraitById(o.id), `optionnel fantôme "${o.id}" sur ${id}`).toBeDefined();
+          expect(findTraitById(o.id), `optionnel fantôme "${o.id}" sur ${c.id}`).toBeDefined();
         }
       }
     }

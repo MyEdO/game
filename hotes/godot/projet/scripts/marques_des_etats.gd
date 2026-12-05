@@ -1,4 +1,4 @@
-## Les marques des États d'un combattant (`vue.marques`, `CONTRAT.md`, section « Vue », #3834), posées au sol de son
+## Les marques durables d'un combattant (`vue.marques`, `CONTRAT.md`, section « Vue », #3834, #5876), posées au sol de son
 ## porteur : le texte de chacune à sa teinte, l'une au-dessus de l'autre (`MiseEnPage.point_de_la_marque`), la scène
 ## de son visuel sous `res://effets/<famille>/` posée en continu (`Effets.pose_continue`) et son son en boucle. Les
 ## mêmes marques ne changent rien.
@@ -19,7 +19,7 @@ const TAILLE_DE_LA_MARQUE := 28
 var _textes: Array = []
 
 
-## Pose les marques `marques` (`MarqueDEtat[]`) sur un plateau de `metres_par_case` mètres par case, à la place des
+## Pose les marques `marques` (`MarqueServie[]`) sur un plateau de `metres_par_case` mètres par case, à la place des
 ## précédentes.
 func montrer(marques: Array, metres_par_case: float) -> void:
 	var textes := marques.map(func(m: Dictionary) -> String: return m.texte)
@@ -31,7 +31,7 @@ func montrer(marques: Array, metres_par_case: float) -> void:
 	for rang in marques.size():
 		var marque: Dictionary = marques[rang]
 		var texte := Effets.etiquette(marque.texte, marque.couleur, TAILLE_DE_LA_MARQUE, metres_par_case)
-		texte.name = "marque-%s" % marque.id
+		texte.name = "marque-%s-%s%s" % [marque.id.kind, marque.id.id, "" if marque.perte == null else "-" + marque.perte]
 		texte.position = MiseEnPage.point_de_la_marque(rang, metres_par_case)
 		add_child(texte)
 		if marque.visuel != null:

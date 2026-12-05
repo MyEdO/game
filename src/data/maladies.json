@@ -898,5 +898,226 @@
       "page": 26,
       "note": "LRCC 17 l.108-118"
     }
+  },
+  {
+    "id": "fievre-des-eaux-noires",
+    "type": "maladies",
+    "label": "Fièvre des eaux noires",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blackwater-fever",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "2b80ce919bb8fdec"
+        }
+      ]
+    },
+    "contractDifficulty": "facile",
+    "testDeContraction": {
+      "characteristic": "endurance"
+    },
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "fievre"
+      },
+      {
+        "symptomId": "malaise"
+      },
+      {
+        "symptomId": "demangeaisons"
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 186,
+      "note": "Lustria 79 l.43"
+    }
+  },
+  {
+    "id": "fievre-cataleptique",
+    "type": "maladies",
+    "label": "Fièvre cataleptique",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cataleptic-ague",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "4a3884503282ea89"
+        }
+      ]
+    },
+    "contractDifficulty": "intermediaire",
+    "testDeContraction": {
+      "characteristic": "endurance"
+    },
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 3,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "symptoms": [
+      {
+        "symptomId": "toxine"
+      },
+      {
+        "symptomId": "convulsions"
+      },
+      {
+        "symptomId": "fievre"
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 187,
+      "note": "Lustria 79 l.63"
+    }
+  },
+  {
+    "id": "pourriture-necrotique-du-pied",
+    "type": "maladies",
+    "label": "Pourriture nécrotique du pied",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "necrotic-foot-rot",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "6314215e247a3b15"
+        }
+      ]
+    },
+    "contractDifficulty": "intermediaire",
+    "testDeContraction": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      }
+    },
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 4
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "bubons"
+      },
+      {
+        "symptomId": "gangrene",
+        "spec": "Jambes"
+      },
+      {
+        "symptomId": "malaise"
+      },
+      {
+        "symptomId": "blesse"
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 187,
+      "note": "Lustria 79 l.97"
+    }
+  },
+  {
+    "id": "fievre-des-marais",
+    "type": "maladies",
+    "label": "Fièvre des marais",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "113",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "wilderness-travel-events",
+          "secOcc": 1,
+          "row": "6",
+          "col": "Result",
+          "table": "wilderness travel events table 4 - wetlands#1",
+          "sum": "548ff4940590f165"
+        }
+      ]
+    },
+    "contractDifficulty": "intermediaire",
+    "testDeContraction": {
+      "characteristic": "endurance"
+    },
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 5
+      },
+      "unit": "days"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "malaise"
+      },
+      {
+        "symptomId": "fievre"
+      },
+      {
+        "symptomId": "intoxication",
+        "severity": "moderee"
+      }
+    ],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.53"
+    }
   }
 ]

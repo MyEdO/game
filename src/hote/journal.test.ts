@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps } from '../engine/ops';
 import { entreeDeDonnee } from '../engine/journal';
-import { entreeDeFait, faitDeResilience } from '../engine/faits';
+import { entreeDeFait, faitDePrivation, faitDeResilience, type IssueDePrivation } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
@@ -69,6 +69,25 @@ describe('le journal rédige le Point de Résilience sacrifié (LDB 17 l.65-68)'
     const entree = entreeDeFait(h, faitDeResilience(h));
     expect(redigerLEntree(entree)).toBe('Cobaye sacrifie un Point de Résilience.');
     expect(tonDeLEntree(entree)).toBe('echec');
+  });
+});
+
+describe('le journal rédige la Faim et la Soif (LDB 18 l.338-342)', () => {
+  it('chaque besoin dit qu’il y tombe, qu’il s’y aggrave de ses Dégâts ou qu’il en sort, au ton du groupe', () => {
+    const h = heros();
+    const issues: IssueDePrivation[] = [{ valeur: 1 }, { valeur: 1, degats: 4 }, { valeur: -1 }];
+    const phrases = (['faim', 'soif'] as const).flatMap((besoin) => issues.map((issue) => {
+      const entree = entreeDeFait(h, faitDePrivation(h, besoin, issue));
+      return [redigerLEntree(entree), tonDeLEntree(entree)];
+    }));
+    expect(phrases).toEqual([
+      ['Cobaye est affamé : −10 en Force et en Endurance.', 'echec'],
+      ["Cobaye dépérit : −10 à toutes les autres Caractéristiques, 4 Blessure(s) (la faim ignore l'armure).", 'echec'],
+      ['Cobaye mange enfin à sa faim — les effets de la faim se dissipent.', 'reussite'],
+      ['Cobaye a la gorge sèche : −10 en Intelligence, Force Mentale et Sociabilité.', 'echec'],
+      ["Cobaye se déshydrate : −10 à toutes les autres Caractéristiques, 4 Blessure(s) (la soif ignore l'armure).", 'echec'],
+      ['Cobaye se désaltère — les effets de la soif se dissipent.', 'reussite'],
+    ]);
   });
 });
 
@@ -485,6 +504,19 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     const phrase = redigerLEntree(tour({ numero: 10, genre: 'depart', compagnie: camp, vers: { id: 'k', nom: 'Kemperbad' }, arrivee }));
     expect(phrase).toBe(`Couronne rouge de Grünburg se met en route ; arrivée attendue le ${jourImperial(toDate(arrivee))}.`);
     expect(phrase).toMatch(/attendue le \d+ \S+ \d+ CI\.$/);
+  });
+
+  it('l’ordre de l’IA se rédige par le gabarit de son but et nomme sa cible ; sans but, par celui de sa marche (MyEdO/game#5956)', () => {
+    const altdorf = { id: 'a', nom: 'Altdorf' };
+    const ordre = { numero: 2, genre: 'ordre', compagnie: camp, vers: { id: 'w', nom: 'Walfen' } } as const;
+    expect(redigerLEntree(tour({ ...ordre, but: 'defendre', cible: altdorf }))).toBe('Tour 2 : Couronne rouge de Grünburg entend défendre Altdorf.');
+    expect(redigerLEntree(tour({ ...ordre, but: 'conquerir', cible: altdorf }))).toBe('Tour 2 : Couronne rouge de Grünburg entend conquérir Altdorf.');
+    expect(redigerLEntree(tour({ ...ordre, but: 'chasser', cible: altdorf }))).toBe('Tour 2 : Couronne rouge de Grünburg donne la chasse à l’ennemi jusqu’à Altdorf.');
+    expect(redigerLEntree(tour(ordre))).toBe('Tour 2 : Couronne rouge de Grünburg marche sur Walfen.');
+  });
+
+  it('la mort d’un membre nomme le mort et sa compagnie (MyEdO/game#5959)', () => {
+    expect(redigerLEntree(tour({ numero: 3, genre: 'mort', compagnie: camp, heros: { id: 'h', nom: 'Hanna Vogt' } }))).toBe('Hanna Vogt, de Couronne rouge de Grünburg, meurt.');
   });
 
   it('chaque « de {lieu} » élide devant une voyelle', () => {

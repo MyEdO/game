@@ -257,8 +257,8 @@ const effets = () => feuille('Effets', 'parchemin',
   suite(piece("secouer(el, 7) sous VISUELS['entaille']", effet('visuel', 'entaille', 130, { secoue: true, primitive: 'secouer' }))),
   '</div>');
 
-/** La marque de chaque visuel sur la planche, sous un nom et une teinte de démonstration : ceux d'un État qui la porte
- *  (`src/data/etats.json`) ; `flammeche` et `lueur`, visuels de lumière qu'aucun État ne porte, un nom et une teinte de
+/** La marque de chaque visuel sur la planche, sous un nom et une teinte de démonstration : ceux d'une entité qui la porte
+ *  (`src/data/etats.json`, `psychology.json`, `actions.json`, la Focalisation au violet de l'arcane) ; `flammeche` et `lueur`, visuels de lumière qu'aucun État ne porte, un nom et une teinte de
  *  flamme. */
 const MARQUES_DE_LA_PLANCHE: Record<NomDeMarque, MarqueAPeindre> = {
   feu: { texte: 'En flammes', couleur: '#ff7a2a', visuel: 'feu' },
@@ -274,6 +274,10 @@ const MARQUES_DE_LA_PLANCHE: Record<NomDeMarque, MarqueAPeindre> = {
   'souffle-court': { texte: 'Exténué', couleur: '#8a8aa0', visuel: 'souffle-court' },
   saignement: { texte: 'Hémorragique', couleur: '#d02828', visuel: 'saignement' },
   bulles: { texte: 'Empoisonné', couleur: '#5fc05a', visuel: 'bulles' },
+  rage: { texte: 'Frénésie', couleur: '#c0301e', visuel: 'rage' },
+  mire: { texte: 'Viser', couleur: '#d8c060', visuel: 'mire' },
+  garde: { texte: 'Défensive', couleur: '#7090b0', visuel: 'garde' },
+  concentration: { texte: 'Focaliser', couleur: '#9b7bff', visuel: 'concentration' },
 };
 /** Plusieurs États sur une figure, leurs noms l'un au-dessus de l'autre ; À Terre n'a que son nom. */
 const ENSEMBLE: MarqueAPeindre[] = [MARQUES_DE_LA_PLANCHE.etoiles, MARQUES_DE_LA_PLANCHE.saignement, MARQUES_DE_LA_PLANCHE.bulles, { texte: 'À Terre', couleur: '#b08a5a', visuel: null }];

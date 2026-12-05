@@ -20908,5 +20908,1220 @@
     "shape": {
       "id": "cape"
     }
+  },
+  {
+    "id": "massue-d-obsinite",
+    "type": "trappings",
+    "label": "Massue d'obsinite",
+    "categorie": "melee",
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": "Courte",
+    "damage": {
+      "plusBF": true,
+      "flat": 3
+    },
+    "qualities": [
+      {
+        "id": "perforante"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 163,
+      "note": "Lustria 67 l.145"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "95a55b45db1b7380"
+        }
+      ]
+    },
+    "shape": {
+      "id": "massue"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    }
+  },
+  {
+    "id": "masse-cloutee-d-obsinite",
+    "type": "trappings",
+    "label": "Masse cloutée d'obsinite",
+    "categorie": "melee",
+    "loc": null,
+    "pa": null,
+    "subType": {
+      "id": "base"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": "Moyenne",
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "assommante"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 163,
+      "note": "Lustria 67 l.146"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "95a55b45db1b7380"
+        }
+      ]
+    },
+    "shape": {
+      "id": "massue"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    }
+  },
+  {
+    "id": "pectoral-de-qotl",
+    "type": "trappings",
+    "label": "Pectoral de Qotl",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "lustria",
+      "page": 59,
+      "note": "Lustria 26 l.92"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-pectoral-of-qotl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "bdc0d3031c679e4c"
+        }
+      ]
+    }
+  },
+  {
+    "id": "brassard-de-tecutoltec",
+    "type": "trappings",
+    "label": "Brassard de Tecutoltec",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "lustria",
+      "page": 60,
+      "note": "Lustria 26 l.129"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tecutoltec-s-bracer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a7251c1cce6774cf"
+        }
+      ]
+    }
+  },
+  {
+    "id": "corne-de-profanation",
+    "type": "trappings",
+    "label": "Corne de profanation",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "lustria",
+      "page": 61,
+      "note": "Lustria 26 l.155"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "horn-of-desecration",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "272408b0b297436f"
+        }
+      ]
+    }
+  },
+  {
+    "id": "epee-de-peste",
+    "type": "trappings",
+    "label": "Épée de peste",
+    "categorie": "melee",
+    "loc": null,
+    "pa": null,
+    "subType": null,
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "complexe"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 61,
+      "note": "Lustria 26 l.159"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "plaguesword",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "04fe81b43dba5693"
+        }
+      ]
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true
+  },
+  {
+    "id": "baton-de-corruption",
+    "type": "trappings",
+    "label": "Bâton de corruption",
+    "categorie": "melee",
+    "loc": null,
+    "pa": null,
+    "hands": 2,
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "availability": null,
+    "reach": "Longue",
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "lustria",
+      "page": 63,
+      "note": "Lustria 27 l.43"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-rod-of-corruption",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "97517ed0ace2b5d1"
+        }
+      ]
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "miroir-de-divination",
+    "type": "trappings",
+    "label": "Miroir de divination",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "lustria",
+      "page": 75,
+      "note": "Lustria 33 l.49"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-brine-wife",
+          "secOcc": 1,
+          "b0": 21,
+          "b1": 21,
+          "sum": "3cf3598226b61101"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cylindre-spectral",
+    "type": "trappings",
+    "label": "Appareil du cylindre spectral",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "lustria",
+      "page": 81,
+      "note": "Lustria 35 l.97"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-magical-device-wraith-cylinder-apparatus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b4a707ddb96a5c48"
+        }
+      ]
+    }
+  },
+  {
+    "id": "lame-du-dragon",
+    "type": "trappings",
+    "label": "Lame du dragon",
+    "categorie": "melee",
+    "loc": null,
+    "pa": null,
+    "subType": null,
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "champion"
+        }
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 87,
+      "note": "Lustria 37 l.25"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lord-finrian",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "8ddfa7c50149b684"
+        }
+      ]
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true
+  },
+  {
+    "id": "heaume-du-kraken",
+    "type": "trappings",
+    "label": "Heaume du Kraken",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "passive": [
+      {
+        "op": "ap",
+        "amount": 2
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "regeneration"
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "terreur",
+          "value": 2
+        }
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 90,
+      "note": "Lustria 39 l.31"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "magic-items",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "26475baf76dfd352"
+        }
+      ]
+    }
+  },
+  {
+    "id": "lames-rouges",
+    "type": "trappings",
+    "label": "Les Lames rouges",
+    "categorie": "melee",
+    "loc": null,
+    "pa": null,
+    "subType": null,
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 90,
+      "note": "Lustria 39 l.33"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "magic-items",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "cba9b7d635a20a6f"
+        }
+      ]
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true
+  },
+  {
+    "id": "epee-de-distorsion",
+    "type": "trappings",
+    "label": "Épée magique de distorsion",
+    "categorie": "melee",
+    "loc": null,
+    "pa": null,
+    "subType": null,
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 42,
+      "note": "Lustria 18 l.65"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "adella-of-the-thousand-mouths",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9e0ca94e9f985fcb"
+        }
+      ]
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true
+  },
+  {
+    "id": "cape-de-plumes",
+    "type": "trappings",
+    "label": "Cape de plumes",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "vol",
+          "value": 45
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "resistance-a-la-magie",
+          "value": 2
+        }
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 153,
+      "note": "Lustria 63 l.49"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cloak-of-feathers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "35cbf2eef7b630d3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "plume-de-tlat-l",
+    "type": "trappings",
+    "label": "Plume de Tlat'l",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "lustria",
+      "page": 155,
+      "note": "Lustria 64 l.45"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tlat-l-feather",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6ce95ff8b16f89a7"
+        }
+      ]
+    }
+  },
+  {
+    "id": "outils-professionnels-voleur",
+    "type": "trappings",
+    "label": "Outils professionnels (Voleur)",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-professionnels-et-ateliers"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 32,
+      "note": "DSLF 030 l.5"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tools-of-the-trade",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e1e49614a1289fad"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sac-de-graines-de-tarrabeth",
+    "type": "trappings",
+    "label": "Sac de graines de tarrabeth",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "enc": 0,
+    "availability": "limitee",
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 6
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 32,
+      "note": "DSLF 030 l.28"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bag-of-tarrabeth-seed",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8a8c76264da0f7bd"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sac-de-suie",
+    "type": "trappings",
+    "label": "Sac de suie",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "enc": 0,
+    "availability": "commune",
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 32,
+      "note": "DSLF 030 l.32"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bag-of-soot",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1f6334bd729eb3e4"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chausse-trappes",
+    "type": "trappings",
+    "label": "Chausse-trappes",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "packSize": 12,
+    "enc": 0,
+    "availability": "rare",
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 0
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 32,
+      "note": "DSLF 030 l.36"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caltrops",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "11e4c26bf6ba7818"
+        }
+      ]
+    }
+  },
+  {
+    "id": "crampons",
+    "type": "trappings",
+    "label": "Crampons",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "enc": 1,
+    "availability": "exotique",
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 32,
+      "note": "DSLF 030 l.40"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crampons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2a67ba23b4b37c6e"
+        }
+      ]
+    }
+  },
+  {
+    "id": "coupe-verre",
+    "type": "trappings",
+    "label": "Coupe-verre",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "enc": 0,
+    "availability": "exotique",
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 33,
+      "note": "DSLF 030 l.50"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "glass-cutter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e6d387f30b8d9b80"
+        }
+      ]
+    }
+  },
+  {
+    "id": "periscope",
+    "type": "trappings",
+    "label": "Périscope",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "enc": 1,
+    "availability": "exotique",
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 33,
+      "note": "DSLF 030 l.62"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "periscope",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "11b7ba499cffda06"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mummit-d-acier",
+    "type": "trappings",
+    "label": "Mummit d'acier",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "enc": 0,
+    "availability": "exotique",
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 33,
+      "note": "DSLF 030 l.72"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "steel-mummit",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "116edef7d15f60c6"
+        }
+      ]
+    },
+    "maison": "Prix, Encombrement et Disponibilité lus à la ligne « Thin Jimmy » de la table Tools du même chapitre : seule ligne de la table sans section, comme la section Steel Mummit est la seule sans ligne de table."
+  },
+  {
+    "id": "baton-telescopique",
+    "type": "trappings",
+    "label": "Bâton télescopique",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "enc": 1,
+    "availability": "exotique",
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 33,
+      "note": "DSLF 030 l.84"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "telescopic-stick",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "48fa7fdc94b37765"
+        }
+      ]
+    }
+  },
+  {
+    "id": "grand-heaume-cornu",
+    "type": "trappings",
+    "label": "Grand heaume cornu",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 81,
+      "note": "DSLF 076 l.3"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "076",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-great-horned-helm",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "93726d67567071ec"
+        }
+      ]
+    }
+  },
+  {
+    "id": "periapte-d-ambre",
+    "type": "trappings",
+    "label": "Périapte d'ambre",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "availability": null,
+    "price": null,
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "protection",
+          "value": 1
+        }
+      }
+    ],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 83,
+      "note": "DSLF 077 l.41"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "077",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "father-pedragar-priest-of-taal",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "af43ecccca2f55ab"
+        }
+      ]
+    }
+  },
+  {
+    "id": "drakesmalice",
+    "type": "trappings",
+    "label": "Drakesmalice",
+    "categorie": "melee",
+    "loc": null,
+    "pa": null,
+    "subType": null,
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 111,
+      "note": "DSLF 105 l.69"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "105",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fate-points-2",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "6471f68f186c12b0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tenue-de-chasseur",
+    "type": "trappings",
+    "label": "Tenue de chasseur",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "enc": 2,
+    "availability": "rare",
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 132,
+      "note": "DSLF 125 l.14"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "125",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunter-s-garb",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "856570732d89414e"
+        }
+      ]
+    }
   }
 ]

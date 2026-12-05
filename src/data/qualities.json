@@ -1630,5 +1630,31 @@
     "capabilities": {
       "objetMagique": true
     }
+  },
+  {
+    "id": "volee",
+    "type": "qualities",
+    "label": "Volée",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "lustria",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapon-quality-volley",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7456b150173bfb23"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 89,
+      "note": "Lustria 38 l.31"
+    }
   }
 ]

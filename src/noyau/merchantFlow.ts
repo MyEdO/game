@@ -17,7 +17,7 @@ import {
   bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
 } from '../engine/bargain';
 import { SL_ASTOUNDING, cibleMesuree, estJete } from '../engine/tests';
-import { entreeDeFait, faitDePrix, type FaitDePrix } from '../engine/faits';
+import { entreeDeFait, faitDAcquisition, faitDArgent, faitDePrix, objetRecu, type FaitDAcquisition, type FaitDePrix } from '../engine/faits';
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
@@ -911,10 +911,11 @@ function payerLesAchats(get: Get, set: Set): void {
   const contexte = contexteDAchat(s, m, cat);
   const devis = devisDuPanier(m, contexte, cat);
   const total = devis.total;
-  const paye = !devis.refus && (m.payeur === undefined
+  const seul = m.payeur === undefined ? undefined : soloPayer(m.payeur, total);
+  const debits = devis.refus ? null : seul === undefined
     ? payFromGroup(get, set, total, { motif: 'achat' }, contexte.cotisation)
-    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), motif: 'achat' }));
-  if (!paye) { refuserGeste(get, set, devis.refus ?? t('mf.bourseInsuffisantePourLePanier')); return; }
+    : payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
+  if (!debits) { refuserGeste(get, set, devis.refus ?? t('mf.bourseInsuffisantePourLePanier')); return; }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
   // choisit le héros PROPRIÉTAIRE via le même écran de répartition que les objets de sac ;
@@ -931,7 +932,6 @@ function payerLesAchats(get: Get, set: Set): void {
     }
     newStock = newStock.map((l) => (l.id === c.id ? { ...l, qty: Math.max(0, l.qty - c.qty) } : l));
   }
-  const count = cart.reduce((a, c) => a + c.qty, 0);
   const distribution = [...(m.pendingDistribution ?? []), ...staged];
   set((s) => {
     const eid = s.merchant!.entityId;
@@ -944,7 +944,10 @@ function payerLesAchats(get: Get, set: Set): void {
       merchantStocks: { ...s.merchantStocks, [eid]: { ...persisted, stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime } },
     };
   });
-  get().ecrireAuJournal(ligneDeTexte(t('mf.paye', { total: formatMoney(total), count, s: count > 1 ? 's' : '' })));
+  for (const [id, part] of Object.entries(debits)) {
+    const payeur = garanti(membreParId(get(), id), id, 'payeur d’un achat');
+    get().ecrireAuJournal(entreeDeFait(payeur, faitDArgent(payeur, -toBrass(part)), { libelle: t('mf.achat') }));
+  }
 }
 
 /** Range chaque achat payé chez le héros que lui donne la répartition (`marchand.repartition`) : corps de la validation
@@ -973,6 +976,18 @@ function repartirLesAchats(get: Get, set: Set): boolean {
     return { ...ecrit, merchant: { ...mm, pendingDistribution: null } };
   });
   for (const u of unitEntries) ajouterLaPossession(get, set, possessionDUnite(u.unit, u.heroId));
+  const recus = new Map<string, { heroId: string; objet: FaitDAcquisition['objet']; n: number }>();
+  for (const d of dist) {
+    const nom = libelleDeLaRepartition(d, cat);
+    const cle = JSON.stringify([d.heroId, nom]);
+    const recu = recus.get(cle);
+    if (recu) recu.n += 1;
+    else recus.set(cle, { heroId: d.heroId, objet: 'item' in d ? objetRecu(d.item) : { trapping: d.unit.id, nom }, n: 1 });
+  }
+  for (const { heroId, objet, n } of recus.values()) {
+    const heros = garanti(membreParId(get(), heroId), heroId, 'receveur d’un achat');
+    get().ecrireAuJournal(entreeDeFait(heros, faitDAcquisition(heros, objet, n), { libelle: t('mf.achat') }));
+  }
   return true;
 }
 
