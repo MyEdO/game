@@ -676,6 +676,7 @@ const ROUTE_DU_CHOIX: Route = {
 const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
   ouvrirLeLieu: null,
+  prendreLOffre: null,
   partirEnVoyage: null,
   marchanderLeBillet: null,
   reprendreLeVoyage: null,

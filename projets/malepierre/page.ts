@@ -57,7 +57,7 @@ type Onglet = keyof typeof ONGLETS;
 
 /** Les gestes propres à la page, par la clé de leur libellé. */
 const GESTES = {
-  bataille: 'malepierre.geste.bataille', dormir: 'lieu.dormir', bourg: 'malepierre.geste.bourg', interlude: 'malepierre.interlude',
+  bataille: 'malepierre.geste.bataille', dormir: 'usable.dormir', bourg: 'malepierre.geste.bourg', interlude: 'malepierre.interlude',
 } as const satisfies Record<string, MsgKey>;
 type Geste = keyof typeof GESTES;
 

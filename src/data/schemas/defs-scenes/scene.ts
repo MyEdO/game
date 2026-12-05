@@ -58,6 +58,7 @@ import {
   wallSideSchema,
 } from './communs';
 import { sceneFlowSchema } from './effets';
+import { offreSchema } from '../grammaire/offre';
 import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
 import { porteLeMarqueur } from '../catalogue/marqueurs';
 import { champsDeChoix } from '../grammaire/choixDeCreation';
@@ -76,7 +77,6 @@ import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { estCardinal } from '../../../geometry/dir8';
 import { PARTS_RELIEF } from '../materials.types';
 import { posteSideSchema } from '../defs/vehicles';
-import { estUneCle } from '../../../i18n';
 
 /** Un terrain est un id de catalogue (cf. src/noyau/monde/terrain.ts). L'intersection vide garde l'alias
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
@@ -174,27 +174,13 @@ export function typeNonNomme(ent: { id: string; kind: string } & Partial<Record<
   return faute && `${regleDuType(ent.kind)!.entite} « ${ent.id} » : ${faute}`;
 }
 
-/** Une ACTION AUTHORÉE sur une instance de décor (#1687) — le vocabulaire OUVERT des gestes qu'un
- *  auteur pose. `id` : identité STABLE et non vide, unique sur l'entité (`listeCle`) ; `label` :
- *  surcharge d'AFFICHAGE, absent le libellé vient du catalogue i18n à la clé `usable.<id>`, refusé
- *  quand le catalogue n'a pas cette clé (#4834) ; `consume` : l'entité est retirée après ;
- *  `unique` : jouable une fois (drapeau `__action_<entId>_<id>`), absent ou `false` = REJOUABLE ;
- *  `minutes` : ce que l'action coûte à l'horloge, absent = `TIME_COST.search` (`engine/timeCost.ts`). */
-/** Le catalogue i18n nomme-t-il l'action authorée d'identifiant `id` (clé `usable.<id>`) ? */
-export const actionNommeeAuCatalogue = (id: string): boolean => estUneCle(`usable.${id}`);
-
-export const actionAuthoreeSchema = nommerChamps(z.strictObject({
-  id: z.string().min(1),
-  label: z.string().optional(),
-  flow: sceneFlowSchema,
+/** Une ACTION AUTHORÉE sur une instance de décor (#1687) : une offre (`offreSchema`) et ce qui n'appartient qu'à
+ *  l'entité, `consume` (l'entité est retirée après) et `unique` (jouable une fois, drapeau `__action_<entId>_<id>`,
+ *  absent ou `false` = REJOUABLE). */
+export const actionAuthoreeSchema = nommerChamps(offreSchema.safeExtend({
   consume: z.boolean().optional(),
   unique: z.boolean().optional(),
-  minutes: z.number().min(0).optional(),
-  prix: prixSchema.optional(),
-}).refine((a) => a.label !== undefined || actionNommeeAuCatalogue(a.id), {
-  path: ['label'],
-  message: 'libellé requis : aucun libellé du catalogue ne nomme cet identifiant d’action.',
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, consume: { label: "consommer" }, unique: { label: "unique" }, minutes: { label: "minutes" }, prix: { label: "prix" } });
+}), { ...metaDesChamps(offreSchema, { exigees: true }), consume: { label: "consommer" }, unique: { label: "unique" } });
 
 /** JOUEUR de taverne (`NADJ 04 l.72`, `SceneEntity.tavernGame`) : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,
  *  entière et jamais négative (invariant d'ingénierie). */

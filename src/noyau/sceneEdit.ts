@@ -10,7 +10,6 @@
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 import type { EntreeNommee } from '../data/schemas/source/dossier';
 import {
-  ActionAuthoree,
   dialoguesDeLaScene,
   emptyScene,
   Scene,
@@ -71,6 +70,7 @@ import {
   majLieu,
   majRoute,
   etablissementRetire,
+  offreRenommee,
   refusDeRetirerLEtablissement,
   supprimerLieu,
   supprimerRoute,
@@ -129,7 +129,7 @@ import { buildingRoofMaterial } from './monde/buildings';
 import { sceneZoneTiles, zoneAreaTiles } from './monde/zones';
 import { tileKey, type Pt as ScenePt } from './monde/path';
 import { premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
-import { actionNeuve, aUnRoleEnJeu, sousLIdentifiant } from './monde/usable';
+import { actionNeuve, aUnRoleEnJeu, offresRenommees } from './monde/usable';
 import { CAP_IDENTITE_PROP, capDecorAdmis, type Calage } from '../data/schemas/props.types';
 import { ancreDuDecor, entiteFootTiles } from './monde/footprint';
 import { appuiSous, emporterLesObjets, normaliserLesAppuis, poseDeLAncre } from './monde/poseDuDecor';
@@ -1401,11 +1401,11 @@ function rencontreRenommee(projet: ProjetDEdition, sceneId: string, de: string, 
   return DOCUMENTS.carte.ecrire(avec, sceneId, { ...carte, routes: carte.routes.map((r) => (routes.has(r) ? { ...r, ambush: { ...r.ambush!, encounter } } : r)) });
 }
 
-/** La scène `scene` où l'action authorée `de` du décor `id` prend l'identifiant `vers` (`renameActionAuthoree`). */
+/** La scène `scene` où l'action authorée `de` du décor `id` prend l'identifiant `vers` (`offresRenommees`). */
 function actionRenommee(scene: Scene, id: string, de: string, vers: string, _parent: string | undefined, cat: Catalogue): Scene {
   const ent = scene.entities.find((e) => e.id === id);
   const actions = ent?.usable?.actions;
-  const renommees = actions && renameActionAuthoree(actions, de, vers);
+  const renommees = actions && offresRenommees(actions, de, vers);
   return ent && renommees !== actions ? editEntity(scene, id, { usable: { ...ent.usable, actions: renommees } }, cat) : scene;
 }
 
@@ -1638,7 +1638,8 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
  *  (`addEncounter`), son renommage propagé aux embuscades de route (`rencontreRenommee`), son retrait
  *  (`removeEncounter`), refusé tant qu'une embuscade de route la lance (`embuscadesDeLaRencontre`) ; d'un lieu, son
  *  écriture (`majLieu`), sa création (`lieuCree`) et son retrait, ses routes avec lui (`supprimerLieu`), et celui d'un de
- *  ses établissements (`etablissementRetire`), refusé tant qu'un point d'intérêt le vise (`refusDeRetirerLElement`) ; d'une route,
+ *  ses établissements (`etablissementRetire`), refusé tant qu'un point d'intérêt le vise (`refusDeRetirerLElement`), et le
+ *  renommage de l'offre d'un de ses établissements, adressée par lui (`offreRenommee`) ; d'une route,
  *  son écriture (`routeEcrite`), sa création depuis le lieu
  *  sélectionné vers l'un de ceux qu'il rejoint (`routeCreee`, `lieuxAJoindre`) et son retrait (`supprimerRoute`) ; d'une
  *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; de la
@@ -1669,6 +1670,11 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
       const patch = etablissementRetire(carte.places.find((p) => p.id === id)!, element);
       return patch ? majLieu(carte, id, patch) : carte;
     }),
+    renommerElement: (projet, _sceneId, id, de, vers, parent) => {
+      const lieu = projet.worldMap?.places.find((p) => p.id === id);
+      const patch = lieu && parent !== undefined ? offreRenommee(lieu, parent, de, vers) : undefined;
+      return patch ? surLaCarte(projet, (carte) => majLieu(carte, id, patch)) : projet;
+    },
     refusDeRetirer: refusDeRetirerLElement,
   },
   route: {
@@ -1823,20 +1829,6 @@ export function renameEffectZone(scene: Scene, from: string, to: string, cat: Ca
   return { ...copie, effectZones: zones.map((zone) => zone.id === from ? { ...zone, id: next } : zone) };
 }
 
-
-/** Renommage d'un id d'ACTION AUTHORÉE sur un décor — MÊME LOI que `renameEffectZone` ci-dessus : un
- *  id vide, inchangé, absent, ou DÉJÀ PORTÉ par une autre action du même décor rend la liste INCHANGÉE
- *  (référence identique — l'appelant y lit le refus sans second canal).
- *
- *  L'unicité des ids d'action est une règle du SCHÉMA (`refine` du def d'entité) : sans garde au geste,
- *  elle ne mordait qu'au chargement, et la scène VIVANTE portait deux actions homonymes que
- *  `jouerAction` confondait (il joue la première, le drapeau `unique` vaut pour les deux). L'action renommée garde
- *  le libellé qu'elle affichait (`sousLIdentifiant`). */
-export function renameActionAuthoree(actions: ActionAuthoree[], from: string, to: string): ActionAuthoree[] {
-  const next = to.trim();
-  if (!next || next === from || !actions.some((a) => a.id === from) || actions.some((a) => a.id === next)) return actions;
-  return actions.map((a) => (a.id === from ? sousLIdentifiant(a, next) : a));
-}
 
 /** Rattache une entité existante à la rencontre `encId` (créée si absente). No-op si déjà membre. */
 export function addMember(scene: Scene, encId: string, entityId: string): { scene: Scene; encId: string } {

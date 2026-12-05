@@ -766,13 +766,19 @@ export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
  *  `openMerchantByArchetype`, keyé sur l'id virtuel `placeServiceMerchantId` (stock persistant propre au lieu+service).
  *  Extension du général, pas un fork. MyEdO/game#5214 */
 export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagnie: IdDeCompagnie = get().compagnieDuGroupe): void {
-  const ici = lieuDuGroupe(get(), compagnie);
-  const svc = echoppesDuLieu(get(), compagnie).find((x) => x.id === echoppeId);
-  if (!ici) return void refuserGeste(get, set, t('mf.boutiqueSansLieu'));
-  if (!svc) return void refuserGeste(get, set, t('mf.boutiqueInconnue', { service: echoppeId }));
-  const ferme = refusDuService(get(), svc, compagnie);
-  if (ferme !== null) return void refuserGeste(get, set, ferme);
+  const refus = refusDeLaBoutique(get(), echoppeId, compagnie);
+  if (refus) return void refuserGeste(get, set, refus);
+  const ici = garanti(lieuDuGroupe(get(), compagnie), compagnie, 'lieu de la boutique');
+  const svc = garanti(echoppesDuLieu(get(), compagnie).find((x) => x.id === echoppeId), echoppeId, 'échoppe du lieu');
   openMerchantByArchetype(get, set, placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id }), compagnie, svc.merchantArchetype, ici, undefined, svc.backdrop);
+}
+
+/** Refus de `ouvrirLaBoutique` : la compagnie `compagnie` à aucun lieu, l'échoppe `echoppeId` absente de son lieu
+ *  (`echoppesDuLieu`) ou fermée (`refusDuService`) ; `null` : la boutique s'ouvre. PUR. MyEdO/game#5214 */
+export function refusDeLaBoutique(s: Jeu, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string | null {
+  if (!lieuDuGroupe(s, compagnie)) return t('mf.boutiqueSansLieu');
+  const svc = echoppesDuLieu(s, compagnie).find((x) => x.id === echoppeId);
+  return svc ? refusDuService(s, svc, compagnie) : t('mf.boutiqueInconnue', { service: echoppeId });
 }
 
 /** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte du lieu où se tient la

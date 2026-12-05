@@ -32,9 +32,13 @@ import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
+import { reecrireFlow } from '../engine/flowCore';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { prendreUneOffre, refusDeLOffre } from './interactionsDExploration';
+import { libelleDAction } from './monde/usable';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
-import { refDeLieuDe } from '../data/schemas/grammaire/lieu';
+import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/ops';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet : il s'y tient (`avecLaPosition`), son écran tient la main. */
@@ -148,10 +152,40 @@ export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): string | null {
   return refusHorsDeLEcran(s) ?? (sceneDuRegistre(poi.sceneId.id) ? null : t('lieu.pointSansScene', { poi: poi.label }));
 }
 
-/** Rouvre l'écran du lieu où se tient le groupe, hors trajet. */
+/** Le Flow `flow` de l'offre d'un établissement, chaque effet `ouvrirLEtablissement` tourné vers l'établissement
+ *  `etablissement` qui la porte. Immuable. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+export function avecLEtablissement(flow: Flow, etablissement: string): Flow {
+  return reecrireFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ouvrirLEtablissement' ? { ...n, effet: { ...n.effet, etablissement: { id: idDEtablissementSchema.parse(etablissement) } } } : n));
+}
+
+/** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu ne se prend pas (`prendreLOffre`), dans l'ordre :
+ *  une autre fenêtre que l'écran du lieu tient la main, le combat, l'établissement absent du lieu (`servicesDuLieu`) ou
+ *  fermé (`refusDuService`), l'offre absente de ses offres, puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se
+ *  prend. Verdict UNIQUE du verbe et de son geste (`lieuEnVue`). PUR. */
+export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string): string | null {
+  const fenetre = fenetreDuJeu(s);
+  if (fenetre && fenetre.cle !== 'ecranDuLieu') return t('jouerAction.refus.mainTenue');
+  if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
+  const svc = servicesDuLieu(s).find((x) => x.id === etablissement);
+  if (!svc) return t('lieu.serviceInconnu', { service: etablissement });
+  const ferme = refusDuService(s, svc);
+  if (ferme) return ferme;
+  const offre = svc.offres.find((o) => o.id === offreId);
+  return offre ? refusDeLOffre(s, offre, avecLEtablissement(offre.flow, svc.id)) : t('jouerAction.refus.offreAbsente', { action: offreId });
+}
+
+/** Rouvre l'écran du lieu où se tient le groupe, hors trajet ; prend l'offre d'un établissement du lieu
+ *  (`prendreUneOffre`), refusée par `refusDePrendreLOffre`. */
 export function creerActionsDuLieu(get: Get, set: Set) {
   return {
     ouvrirLeLieu: () => { if (lieuDuGroupe(get()) && !get().travelPlan) set({ lieuOuvert: true }); },
+    prendreLOffre: (etablissement, offreId) => {
+      const refus = refusDePrendreLOffre(get(), etablissement, offreId);
+      if (refus) return void refuserGeste(get, set, refus);
+      const svc = garanti(servicesDuLieu(get()).find((x) => x.id === etablissement), etablissement, 'établissement du lieu');
+      const offre = garanti(svc.offres.find((o) => o.id === offreId), offreId, 'offre de l’établissement');
+      prendreUneOffre(get, set, { offre, flow: avecLEtablissement(offre.flow, svc.id), nom: svc.label, libelle: libelleDAction(offre), clotures: [] });
+    },
   } satisfies Partial<ActionsDuNoyau>;
 }
 
