@@ -423,7 +423,7 @@ import {
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { itemCapability } from '../engine/capabilities';
-import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
+import { mouvementDeVol } from '../engine/encumbrance';
 import {
   isOutOfAction,
   addCondition,
@@ -539,7 +539,6 @@ import { toBrass, fromBrass } from '../engine/money';
 import { partyMoneyTotal, condCtx } from './bourseFlow';
 import {
   Scene,
-  sceneMetresPerTile,
   isMerScene,
   setStructureDown,
   setTileCollapsed,
@@ -551,6 +550,7 @@ import {
   climbEdgeBetween,
   type VictoryCondition,
 } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { STEP_MAX_M } from './monde/relief';
 import { placeCombatant, positionPosee, spawnEnemy } from './monde/spawn';
 import { rollInitiative, combatOrder } from './combatSetup';
@@ -1711,27 +1711,6 @@ export function previewCast(
   };
 }
 
-/** Delta de RESSOURCES de l'aperçu de clic (tap 1, `battle.preview`) — pour le retour « clignotant »
- *  des gouttières de l'arche : ce qu'une opération en attente va COÛTER (Action / Mouvement en cases) et
- *  RAPPORTER (Avantage) AVANT le commit du 2ᵉ clic. Tout à 0 si aucun aperçu en cours. */
-export function previewResourceDelta(battle: BattleState | null, metresPerTile: number): { action: number; move: number; adv: number } {
-  const p = battle?.preview;
-  if (!p) return { action: 0, move: 0, adv: 0 };
-  // AUCUNE valeur de coût/gain n'est codée ici (anti-duplication — Action comme Mouvement comme Avantage) :
-  //  - Mouvement : lu sur `p.cost`, le MÊME coût que le commit consomme (`movementUsed += cost`) ;
-  //                la CHARGE est une manœuvre PLEINE → tout le Mouvement (mountMovement, comme le commit).
-  //  - Avantage  : lu sur `p.adv`, SOURCE UNIQUE `chargeAdvantage()` partagée par preview / commit / IA.
-  //  - Action    : DÉRIVÉE de la structure — viser un ennemi (`targetId`) = attaque, et la COURSE
-  //                consomme aussi l'Action (LDB 15 l.41 — le commit passe par pendingRun).
-  const action = 'targetId' in p || p.kind === 'course' ? 1 : 0;
-  const active = battle?.combatants ? activeCombatant(battle) : undefined; // (les tests passent des battles minces)
-  const move = p.kind === 'deplacement' || p.kind === 'course' || p.kind === 'deplacementEtAttaque'
-    ? p.cost
-    : p.kind === 'charge' && battle && active ? mountMovement(battle, active, metresPerTile) : 0;
-  const adv = p.kind === 'charge' ? p.adv : 0;
-  return { action, move, adv };
-}
-
 /** L'actif s'il est un héros-ATTAQUANT (arme à brandir + position) — précondition PARTAGÉE des calculs
  *  d'éligibilité de cible. Un navire-coque (sans arme) renvoie null : il agit en UNITÉ (Tests d'équipage), il
  *  n'attaque pas au fusil/à l'épée → `previewAttack` n'est pas appelé sur lui (et planterait faute d'arme). */
@@ -1910,7 +1889,8 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
       battle.log.push(ev('deplacement', ligneDeTexte(tr('cf.ecarteLesPlusPetits', { name: nomDe(mover) })), mover.id));
     }
     // Lien d'Engagement périmé (foe mort/parti) OU départ libre : rouvrir le déplacement normal.
-    set({ battle: { ...battle, action: null, reachable: moveReachFor(mover, get().scene!, mover.pos!, mountMovement(battle, mover, sceneMetresPerTile(get().scene)), moveEnv(battle, mover)) } });
+    const geom = mountOf(battle, mover) ?? mover;
+    set({ battle: { ...battle, action: null, reachable: moveReachFor(geom, get().scene!, mover.pos!, mountMovement(battle, mover, sceneMetresPerTile(get().scene)), moveEnv(battle, geom)) } });
     return;
   }
   // Les options du MENU (`noyau/combat/desengagement.ts`) : l'Avantage (LDB 15 l.47 ; AA 11 l.37), l'Esquive
@@ -1964,9 +1944,10 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   if (broken > 0) log.push(ev('peur', ligneDeTexte(tr('cs.panic', { name: nomDe(mover), broken })), mover.id));
   const foes = (mover.engagedWith ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c);
   for (const f of foes) disengageFrom(mover, f);
-  // Fuite à la Course du Mouvement + `fleeMovementBonus`, en mètres. LDB 15 l.61 ; LDB 15 l.18-31
-  const reach = mover.pos && foe.pos
-    ? fleeReachable(scene, mover.pos, foe.pos, casesDansLaPortee(4 * (effectiveMovement(mover) + fleeMovementBonus(mover)), sceneMetresPerTile(scene)), moveEnv(battle, mover))
+  // Fuite à la Course du Mouvement + `fleeMovementBonus`, en mètres. LDB 15 l.68 ; LDB 15 l.18-31 ; LDB 14 l.179
+  const geom = mountOf(battle, mover) ?? mover;
+  const reach = geom.pos && foe.pos
+    ? fleeReachable(scene, geom.pos, foe.pos, casesDansLaPortee(4 * (mouvementDeMarche(battle, mover) + fleeMovementBonus(mover)), sceneMetresPerTile(scene)), moveEnv(battle, geom))
     : new Map<string, number>();
   set({ battle: { ...battle, action: null, reachable: reach, log } });
   bus.emit(EVT.SCENE_DIRTY);

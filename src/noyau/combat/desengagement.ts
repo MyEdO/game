@@ -6,7 +6,8 @@
  */
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
-import { sceneMetresPerTile, type Scene } from '../monde/scene';
+import { type Scene } from '../monde/scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { departSansDesengagement, engagesDe } from '../../engine/engagement';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { canDisengageWithLessAdvantage, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';

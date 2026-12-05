@@ -127,7 +127,8 @@ import { bus, EVT } from './bus';
 import { campRestitue, campSpend } from './combat/advantagePool';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { chargeDmgProxy, defenseDodgeMods } from './mount';
-import { sceneMetresPerTile, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { metresRetenus, phaseDeChute, rangeesDuesDeChute } from './fallMove';
 import { refusDesDeclarationsDues, tombantsNommes } from './refusDeChute';
 import {

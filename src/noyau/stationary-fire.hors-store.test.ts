@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { canMove } from './mount';
 import { createHero } from '../engine/character';

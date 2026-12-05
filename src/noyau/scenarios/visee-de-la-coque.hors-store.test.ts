@@ -9,7 +9,8 @@ import { cibleDegagee, losClear, makeLosMemo, pointVise } from '../monde/lineOfS
 import { coteDeLEmpreinte, distanceDeCombat, footprintChebyshev, footprintN, footprintTiles } from '../monde/footprint';
 import { verticalTiles } from '../monde/relief';
 import { placeCombatant } from '../monde/spawn';
-import { heightAt, isWalkable, plancherPresent, sceneMetresPerTile, type Scene } from '../monde/scene';
+import { heightAt, isWalkable, plancherPresent, type Scene } from '../monde/scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { advanceTurn, attackEnv, buildAiInput } from '../combatFlow';
 import { chooseEnemyAction } from '../monde/ai';
 import type { Combatant, Weapon } from '../../engine/types';

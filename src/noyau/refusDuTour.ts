@@ -6,7 +6,8 @@
  */
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
-import { sceneMetresPerTile, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { canTakeAction, conditionGating, isActionLocked } from '../engine/conditions';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { bouclierDuBinome } from './combat/surnombre';

@@ -39,7 +39,7 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { overcastSourceOf } from '../engine/overcast';
 import { tileKey, type Pt } from './monde/path';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, distanceDeContact } from './monde/footprint';
 import { targetArc } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';

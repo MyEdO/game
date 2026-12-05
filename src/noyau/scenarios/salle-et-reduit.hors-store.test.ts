@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
-import { sceneMetresPerTile } from '../monde/scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/salle-et-reduit';
 import { mountMovement } from '../mount';

@@ -42,11 +42,11 @@ function auTour(mpt: number, vol?: number): { H: Combatant; E: Combatant } {
 const portee = (zone: Map<string, number>) => Math.max(0, ...zone.values());
 
 describe('à 10 m par case, chaque distance de déplacement se compte en mètres', () => {
-  it('Marche : 8 m → une case (plancher maison), le Vol 20 m → deux', () => {
+  it('Marche : 8 m → une case (plancher maison), le Vol 25 m → deux', () => {
     const { H } = auTour(10);
     expect(mountMovement(g().battle!, H, 10)).toBe(1);
     expect(portee(computeMoveReach(g))).toBe(1);
-    const volant = auTour(10, 20).H;
+    const volant = auTour(10, 25).H;
     expect(mountMovement(g().battle!, volant, 10)).toBe(2);
   });
 
@@ -56,6 +56,13 @@ describe('à 10 m par case, chaque distance de déplacement se compte en mètres
     banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest: { x: 12, y: 10 }, result: { success: true, roll: 10, target: 60, dr: 6 } } });
     g().jetValider('course');
     expect(g().battle!.runBudget, '8 + 16 + 6 = 30 m').toBe(3);
+  });
+
+  it('Course jouée à DR 4 : 8 + 16 + 4 = 28 m, deux cases (deux arrondis en donneraient trois)', () => {
+    const { H } = auTour(10);
+    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest: { x: 12, y: 10 }, result: { success: true, roll: 10, target: 60, dr: 4 } } });
+    g().jetValider('course');
+    expect(g().battle!.runBudget).toBe(2);
   });
 
   it('Charge : portée 16 m (une case), Avantage dès 4 m (une case), au-delà hors de portée', () => {

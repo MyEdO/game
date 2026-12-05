@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiCreatureFreeAttacks, runEnemyAI } from './combatFlow';
 import { cibleDEcartDeTaille, availableAttacks } from './combatManeuvers';

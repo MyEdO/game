@@ -51,7 +51,7 @@ import { distanceDeCombat } from './monde/footprint';
 import { chebyshev, porteeEnCases } from '../engine/grid';
 import { tileSeenByFoe } from './monde/lineOfSight';
 import { smokeOf, combatantsWithinRadius } from './monde/combatGeometry';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';

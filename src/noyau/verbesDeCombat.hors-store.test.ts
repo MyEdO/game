@@ -23,7 +23,7 @@ import type { EtatDeJeu, Jeu } from './etat';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { computeMoveReach, computeRunReach } from './combatFlow';
 import { mountMovement, mountUp, mouvementDeMarche, mouvementDeCourse } from './mount';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { testScene } from '../scenes/test-fixture';
 import { addCondition, refusVerrouDAction, poserEtatAAuteur } from '../engine/conditions';
 import { engage } from '../engine/engagement';

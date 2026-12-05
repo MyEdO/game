@@ -184,8 +184,7 @@ export function decayEngagement(all: Combatant[]): void {
 
 /**
  * Bonus d'Avantage d'une Charge : `distFromCases` = distance départ→cible AVANT déplacement, `budgetDeCharge` = la
- * portée de Charge en cases (`chargeReach`), la case d'arrivée étant adjacente à la cible. LDB 15 l.37 ; lecture
- * stricte : `docs/superpowers/specs/2026-06-10-actions-implicites-cadre-portrait-design.md`.
+ * portée de Charge en cases (`chargeReach`), la case d'arrivée étant adjacente à la cible. LDB 15 l.37
  */
 export function chargeAdvantage(movement: number, distFromCases: number, budgetDeCharge: number, metresPerTile: number): 0 | 1 {
   if (distFromCases < 1 || distFromCases > budgetDeCharge + 1) return 0;

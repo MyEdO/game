@@ -1,4 +1,5 @@
-import { type Scene, type SceneEntity, isWalkable, sceneMetresPerTile } from './scene';
+import { type Scene, type SceneEntity, isWalkable } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRefDeps } from './sceneMemo';
 import { entityBlockedAt } from './sceneRules';
 import { entitesEnCaseEtage } from './decorIndex';

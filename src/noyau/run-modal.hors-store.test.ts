@@ -6,7 +6,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 import { mouvementDeMarche } from './mount';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';

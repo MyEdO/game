@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { movementRemaining } from './mount';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { computeMoveReach, computeRunReach, displayedReach } from './combatFlow';
 import { createHero } from '../engine/character';
@@ -162,13 +162,13 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     const { H } = setup();
     const p = { ...banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos! };
     const M = effectiveMovement(H);
-    const dest = { x: p.x + 2 * M, y: p.y }; // demandé : 2M cases plein est
-    // Jet désastreux : DR qui ne laisse que 2 m de Course (2M + 4M + DR = 2M + 2) → budget total M+1 à 2 m par case.
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: false, roll: 96, target: 60, dr: 2 - 4 * M } } });
+    const dest = { x: p.x + 3 * M, y: p.y };
+    // LDB 15 l.41
+    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: false, roll: 96, target: 60, dr: -3 } } });
     banc.getState().jetValider('course');
     const st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h.pos).toEqual({ x: p.x + M + 1, y: p.y }); // au max du possible le long du chemin
+    expect(h.pos).toEqual({ x: p.x + 3 * M - 2, y: p.y });
     expect(st.battle!.acted).toBe(true);
   });
 });

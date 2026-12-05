@@ -25,7 +25,8 @@ import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNa
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { placementPenalty, translaterFormation } from './monde/shipPostes';
 import { inBattleId } from './monde/combatants';
-import { dansLaZoneJouable, sceneMetresPerTile } from './monde/scene';
+import { dansLaZoneJouable } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPortee } from '../engine/grid';
 import { garanti } from '../lib/garanti';
 import { reparationTemporaireApresLaManoeuvre } from './seaVoyageFlow';

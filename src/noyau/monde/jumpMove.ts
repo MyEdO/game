@@ -1,4 +1,5 @@
-import { Scene, heightAt, sceneMetresPerTile, surfaceDAtterrissage } from './scene';
+import { Scene, heightAt, surfaceDAtterrissage } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -6,7 +7,7 @@ import type { Pt } from './path';
 import { jumpNeedsTest } from '../../engine/movement';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { chebyshev, porteeEnCases } from '../../engine/grid';
+import { chebyshev } from '../../engine/grid';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 
 export type JumpPlan =
@@ -19,8 +20,8 @@ export type JumpPlan =
  *  - dans la portée libre (Saut LDB 15 l.76) → franchissement d'office (`free`) ;
  *  - au-delà → l'Effet `test` existant (Test de la fiche `saut`) dont l'ÉCHEC déclenche `fall` sur
  *    la surface d'atterrissage du gouffre (`surfaceDAtterrissage`) ; sans surface → refus `aucune-surface`.
- * `runUpCases` = élan en ligne droite avant décollage, comparé à `M` mètres en seuil « au moins » (`porteeEnCases`) à
- * l'échelle de la scène : Test `avec-elan` ou `sans-elan` de la fiche `saut` (LDB 15 l.76).
+ * `runUpCases` = élan en ligne droite avant décollage, mesuré en mètres à l'échelle de la scène et comparé à `M` mètres :
+ * Test `avec-elan` ou `sans-elan` de la fiche `saut`. LDB 15 l.76
  */
 export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue): JumpPlan {
   const dist = chebyshev(landing, takeoff);
@@ -33,7 +34,7 @@ export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: numbe
   if (sol.kind === 'aucune-surface') return { kind: 'none', raison: 'aucune-surface' };
   // Chute = hauteur métrique entre la surface de décollage et celle d'atterrissage (LDB 15 l.80).
   const metres = Math.max(0, hDepart - sol.hauteur);
-  const test = testDeRegle('saut', runUpCases >= porteeEnCases(movement, mpt) ? 'avec-elan' : 'sans-elan', cat);
+  const test = testDeRegle('saut', runUpCases * mpt >= movement ? 'avec-elan' : 'sans-elan', cat);
   const fall: Effect = { type: 'fall', target: 'groupe', metres, to: sol.to };
   // La réussite ne fait rien (on a déjà franchi, optimiste) ; l'échec déclenche `fall` dans le gouffre.
   const stake = combatStakeRef('saut-test', { values: { metres } }, cat);

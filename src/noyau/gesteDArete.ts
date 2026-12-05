@@ -17,7 +17,8 @@ import { capaciteDuPas, caseOpposee, type AreteUtilisable, type CapaciteArete } 
 import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLAllege } from './fallMove';
 import { tombantsNommes } from './refusDeChute';
 import type { CloturesDuJet } from './rollFlowSpecs';
-import { sceneMetresPerTile, type Scene, isWalkable, metresDEscalade } from './monde/scene';
+import { type Scene, isWalkable, metresDEscalade } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId, meneurDeboutDuMonde, estDebout } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { mobileDuTour, type RefusDuTour } from './combatFlow';
