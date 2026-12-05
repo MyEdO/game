@@ -1,0 +1,123 @@
+/**
+ * POLARITÉ d'un sort (#6035) : l'effet VISÉ (`spellOpsVisees`) décide du côté qu'un sort vise, pour l'IA
+ * (`spellIsOffensive` → `chooseEnemyAction`) comme pour le ciblage joueur (`spellAffinity`) ; l'effet que la cible
+ * résiste (branche de réussite de son Test) n'en décide pas. Une opposition gardée (`opposed.garde`) ne décote que
+ * les cibles qu'elle désigne (`oppositionDiscount`). LRCC 23 l.129 ; VDM 06 l.296 ; LDB 46 l.103-105 ; LDB 48 l.375
+ */
+import { describe, it, expect } from 'vitest';
+import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
+import { oppositionDiscount } from './aiSpellValue';
+import { spellAffinity } from '../targetingModes';
+import { emptyScene } from './scene';
+import type { SpellData } from '../../data';
+import type { Combatant, Weapon } from '../../engine/types';
+import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { idDeFixture } from '../../data/idDeFixture.testkit';
+
+const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
+const CARACS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 60, 'force-mentale': 60, sociabilite: 60 };
+
+function combattant(id: string, kind: Combatant['kind'], pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
+  return blessuresSurLeProfil({
+    id, label: id, kind, pos, characteristics: CARACS,
+    wounds: blessuresDeBase(12), advantage: 0, conditions: [], weapons: [MELEE],
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
+    skills: [], talents: [], movement: 4, ...opts,
+  }) as Combatant;
+}
+
+type Flow = NonNullable<SpellData['effects']>;
+type Ops = Extract<Flow, { kind: 'effet' }>['effet']['ops'];
+const surLaCible = (ops: Ops): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
+const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' } as const;
+
+function sort(id: string, champs: Pick<SpellData, 'effects' | 'opposed'>): SpellData {
+  return { id: idDeFixture('spell', id), type: 'spells', label: id, ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...champs };
+}
+
+const FRENESIE = surLaCible([{ op: 'grantTrait', trait: { id: 'frenesie' } }]);
+/** Forme de Frénésie mortelle : un adversaire jette un Test de Calme (réussite : 1 Blessure ; échec : Frénésie), toute
+ *  autre cible reçoit la Frénésie. */
+const FORME_FRENESIE = sort('forme-frenesie', {
+  effects: {
+    kind: 'si', condition: ADVERSAIRE,
+    alors: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, reussite: surLaCible([{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }]), echec: FRENESIE },
+    sinon: FRENESIE,
+  },
+});
+const OPPOSE_GARDE = sort('oppose-garde', {
+  opposed: { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE },
+  effects: surLaCible([{ op: 'charMod', characteristic: 'force', mod: 30 }]),
+});
+
+const scene = emptyScene('scene-test', 20, 20);
+const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, cn: 0, range: 20, shape: 'single', landProb: 1, focusState: 'none', active: false });
+function tour(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInput>): EnemyTurnInput {
+  return { enemy, heroes, scene, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
+}
+
+describe('IA : un sort dont l’effet visé est un bienfait ne vise jamais un ennemi', () => {
+  it('forme Frénésie mortelle, seul un ennemi en vue : aucune incantation sur lui', () => {
+    const lanceur = combattant('lanceur', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
+    const heros = combattant('heros', 'heros', { x: 5, y: 10 });
+    const action = chooseEnemyAction(tour(lanceur, [heros], { spells: [castable(FORME_FRENESIE)] }));
+    expect(action).not.toMatchObject({ kind: 'incantation', targetId: 'heros' });
+  });
+
+  it('forme Frénésie mortelle, un allié armé à portée : l’incantation le vise', () => {
+    const lanceur = combattant('lanceur', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
+    const allie = combattant('allie', 'ennemi', { x: 6, y: 5 });
+    const heros = combattant('heros', 'heros', { x: 5, y: 14 });
+    const action = chooseEnemyAction(tour(lanceur, [heros], { squad: [allie], spells: [castable(FORME_FRENESIE)] }));
+    expect(action).toMatchObject({ kind: 'incantation', targetId: 'allie' });
+  });
+});
+
+describe('spellAffinity : côté visé par l’effet visé', () => {
+  it('forme Frénésie mortelle (un effet pour chaque relation) → tout', () => {
+    expect(spellAffinity(FORME_FRENESIE)).toBe('tout');
+  });
+  it('opposition gardée (forme Chair de pierre) → tout', () => {
+    expect(spellAffinity(OPPOSE_GARDE)).toBe('tout');
+  });
+  it('opposition sans garde → ennemi', () => {
+    expect(spellAffinity(sort('oppose', { opposed: { kind: 'resist', characteristic: 'force-mentale' }, effects: OPPOSE_GARDE.effects }))).toBe('ennemi');
+  });
+  it('soin, et Corruption retirée sur la réussite de la cible (forme Lumière de guérison) → allie', () => {
+    const lumiere = sort('forme-lumiere', {
+      effects: {
+        kind: 'sequence', etapes: [
+          surLaCible([{ op: 'heal', amount: { bonusOf: 'intelligence' } }]),
+          { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'difficile' }, reussite: surLaCible([{ op: 'corruption', amount: -1 }]), echec: { kind: 'sequence', etapes: [] } },
+        ],
+      },
+    });
+    expect(spellAffinity(lumiere)).toBe('allie');
+  });
+});
+
+describe('spellAffinity : une op se classe par sa polarité signée', () => {
+  const cas: [string, Ops[number], ReturnType<typeof spellAffinity>][] = [
+    ['testMod négatif', { op: 'testMod', amount: -10 }, 'ennemi'],
+    ['testMod positif', { op: 'testMod', amount: 10 }, 'allie'],
+    ['critTwice', { op: 'critTwice' }, 'allie'],
+    ['suppressPsych', { op: 'suppressPsych' }, 'allie'],
+    ['loseTurn', { op: 'loseTurn' }, 'ennemi'],
+  ];
+  it.each(cas)('%s → %s', (_nom, op, cote) => {
+    expect(spellAffinity(sort('signe', { effects: surLaCible([op]) }))).toBe(cote);
+  });
+  it('bienfait et malus visés ensemble → tout', () => {
+    expect(spellAffinity(sort('mixte', { effects: surLaCible([{ op: 'charMod', characteristic: 'endurance', mod: 20 }, { op: 'charMod', characteristic: 'agilite', mod: -10 }]) }))).toBe('tout');
+  });
+});
+
+describe('oppositionDiscount : la garde de l’opposition désigne qui s’oppose', () => {
+  const lanceur = combattant('lanceur', 'ennemi', { x: 0, y: 0 });
+  it('un adversaire résiste : décote', () => {
+    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('heros', 'heros', { x: 1, y: 0 }))).toBeLessThan(1);
+  });
+  it('un allié ne s’oppose pas : aucune décote', () => {
+    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('allie', 'ennemi', { x: 1, y: 0 }))).toBe(1);
+  });
+});

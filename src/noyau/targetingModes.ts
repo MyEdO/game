@@ -46,7 +46,9 @@ import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
-import { spellOps } from '../engine/flowCore';
+import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
+import { opIsBeneficial, opIsDamage, opIsHostileControl } from './monde/aiSpellValue';
+import type { Relation } from '../engine/relations';
 import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
@@ -207,47 +209,41 @@ export type OptionsDuClic = { confirm?: boolean; intentionId?: IdDIntention };
  *  le noyau (`skipMountChoice`, `wardCleared`). */
 export type BattleClickOpts = OptionsDuClic & { skipMountChoice?: boolean; wardCleared?: boolean };
 
-/** Ops « cible » qui rendent un sort OFFENSIF → ciblable sur un ennemi (réticule + interdit hors portée,
- *  comme le tir). Tous les États WFRP sont négatifs (`condition`) ; `wounds` = Dégâts. Liste tenue
- *  COMPLÈTE côté offensif : un offensif oublié = sort injouable sur l'ennemi (le bug d'origine). */
-const HARMFUL_TARGET_OPS = new Set<string>([
-  'condition', 'wounds', 'corruption', 'lifeSteal', 'suffocate', 'senseLoss', 'loseTurn',
-  'breakBlade', 'damageArmour', 'damageWornGear', 'armourPierce', 'reduceToZero', 'castPenalty', 'suppressTalents',
-  'deityBan', 'prayerForAction', 'push',
-]);
-/** Ops « cible » BÉNÉFIQUES-SANS-AMBIGUÏTÉ → buff sur allié/soi. Liste tenue EXHAUSTIVE au même titre
- *  que HARMFUL_TARGET_OPS (recensement du catalogue `GameOp`, engine/ops.ts) POUR LES OPS DONT LE SIGNE
- *  EST FIXE (soin, purge d'État/maladie/psy, octroi, protection…) : asymétrie ASSUMÉE avec HARMFUL —
- *  un offensif oublié rend un sort injouable sur l'ennemi (bug réel, HARMFUL doit rester complète) ;
- *  un bénéfique-clair oublié ici ne fait que retomber en 'tout' (réticule des deux côtés, jamais caché).
- *  Les ops DUAL-SIGNE (`testMod`/`skillMod`/`attrMod`/`charDRBonus`/`sinMod`/`maxWeaponHands`… — la
- *  MÊME op est un buff OU un malus selon `amount`/`mod`/`hands`) sont VOLONTAIREMENT absentes : 'tout'
- *  est le comportement voulu, jamais 'allie' pour un malus déguisé (Malédiction de malchance, testMod
- *  amount:-10, LDB 49 l.62 — verrouillé par le test dual-signe de targetingModes.hors-store.test.ts). */
-const HELPFUL_TARGET_OPS = new Set<string>([
-  'ap', 'heal', 'cureCriticalWound', 'cureDisease', 'removeCondition', 'grantTrait', 'grantTalent',
-  'grantWeapon', 'grantNaturalWeapon', 'grantFreeAttack', 'augmentWeapon', 'giveTrapping', 'freeReroll',
-  'gainResource', 'arrowWard', 'attackWardFM', 'castWard', 'domeWard', 'weatherWard', 'mitigateIncoming',
-  'ignoreStatePenalties', 'noBreath', 'noHunger', 'preventInfection', 'aideMedicale', 'reduceDiseaseDays', 'diseaseTestMod', 'suppressSymptom', 'skillDRBonus',
-  'martyr', 'endPsych', 'removePsychTrait', 'suppressPsych', 'gainAdvantage', 'topUpAdvantage', 'critTwice',
-  'grantCareerSkill', 'grantCareerTalent',
-]);
-
 export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
 
-/** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel sur les 243 sorts) :
- *  Projectile / Test opposé / Souffle / Attaques en chaîne, ou un op « cible » NOCIF → 'ennemi' (ciblable sur
- *  l'ennemi, réticule + interdit hors portée comme le tir) ; un op « cible » BÉNÉFIQUE seul → 'allie' ; sinon
- *  (narratif, mixte, sans op de cible) → 'tout' (réticule permissif des deux côtés). La SOURCE est
- *  l'effet canon du sort (spells.json), pas une heuristique de mots-clés sur la description. */
+/** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel) : un sort qui déclare un effet pour
+ *  chaque relation au lanceur (opposition gardée `opposed.garde`, ou `si` sur `relation` aux deux branches
+ *  porteuses, `effetParRelation`) → 'tout' ; Projectile / Test opposé / Souffle / Attaques en chaîne, ou une op VISÉE
+ *  (`spellOpsVisees`) de dégâts → 'ennemi' ; sinon des ops visées hostiles seules → 'ennemi', bénéfiques seules →
+ *  'allie' ; mixtes, narratives ou sans op classée → 'tout'. Polarité des ops : les classificateurs signés de l'IA (`opIsDamage`, `opIsHostileControl`,
+ *  `opIsBeneficial`), source unique. #6035 */
 export function spellAffinity(spell: EntreeDuDataset<'spells'>): SpellAffinity {
+  if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
   if (isMagicMissile(spell) || spell.opposed || spell.breathAttack) return 'ennemi';
   // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
   if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
-  const ops = spellOps(spell.effects, 'target').map((o) => o.op);
-  if (ops.some((o) => HARMFUL_TARGET_OPS.has(o))) return 'ennemi';
-  if (ops.some((o) => HELPFUL_TARGET_OPS.has(o))) return 'allie';
-  return 'tout';
+  const ops = spellOpsVisees(spell.effects, 'target');
+  if (ops.some(opIsDamage)) return 'ennemi';
+  const hostile = ops.some(opIsHostileControl);
+  const benefique = ops.some(opIsBeneficial);
+  return hostile === benefique ? 'tout' : hostile ? 'ennemi' : 'allie';
+}
+
+const RELATIONS: readonly Relation[] = ['soi', 'allie', 'adversaire'];
+
+/** Le Flow déclare-t-il, par ses `si` sur la `relation` de la cible au lanceur, des ops visées pour un allié ET
+ *  pour un adversaire ? Une branche `alors` vaut pour la relation nommée, une branche `sinon` pour les autres. */
+function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
+  const couvertes = new Set<Relation>();
+  if (flow) walkFlow(flow, (n) => {
+    if (n.kind !== 'si' || n.condition.kind !== 'relation' || n.condition.who !== 'target') return;
+    const { is } = n.condition;
+    const nommee = RELATIONS.find((r) => r === is);
+    if (!nommee) return; // camp absolu (`groupe`, `neutre`, `hostile`) : aucune relation au lanceur
+    if (spellOpsVisees(n.alors, 'target').length) couvertes.add(nommee);
+    if (n.sinon && spellOpsVisees(n.sinon, 'target').length) RELATIONS.filter((r) => r !== nommee).forEach((r) => couvertes.add(r));
+  });
+  return couvertes.has('allie') && couvertes.has('adversaire');
 }
 
 // ───────────────────────────────────────────────────────────────────────────

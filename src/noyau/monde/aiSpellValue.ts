@@ -1,6 +1,6 @@
 /**
  * Évaluateur de SORT générique de l'IA — PUR et déterministe (module FEUILLE : importe seulement
- * `engine/*`, `./flow` (spellOps), `./spawn` (spawnEnemy) et la donnée ; JAMAIS `ai.ts`,
+ * `engine/*`, `./spawn` (spawnEnemy), `../combat/flowEval` (combatConditionCtx) et la donnée ; JAMAIS `ai.ts`,
  * `combatFlow` ou le store → pas de cycle).
  *
  * Principe (cf. plan « les casters jouent tout leur arsenal ») : la valeur d'un sort n'est PAS lue
@@ -26,7 +26,8 @@ import { makeRNG } from '../../engine/dice';
 import { probabiliteDeReussite } from '../../engine/tests';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { spellOps } from '../../engine/flowCore';
+import { evalCondition, spellOps, spellOpsVisees } from '../../engine/flowCore';
+import { combatConditionCtx } from '../combat/flowEval';
 import { type SpellData, findConditionById } from '../../data';
 import { etatExige } from '../../engine/conditions';
 import { RefIrresoluble, spawnEnemy } from './spawn';
@@ -168,7 +169,7 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
 export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData): number {
   let harm = expectedSpellOutput(caster, target, spell);
   for (const op of spellOps(spell.effects, 'target')) {
-    if (op.op === 'wounds' || op.op === 'reduceToZero' || op.op === 'banish') continue; // déjà dans expectedSpellOutput
+    if (opIsDamage(op)) continue; // déjà dans expectedSpellOutput
     if (opIsHostileControl(op)) harm += opValue(op, caster, target, { refEnemy: null, horizon: 1 });
   }
   return harm;
@@ -216,9 +217,18 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
   }
 }
 
+/** Montant d'une op à quantité de base et quantité par DR (`perSL`) : son signe est celui de la quantité posée. */
+const montantSigne = (op: { amount: number; perSL?: { amount: number } }): number => op.amount + (op.perSL?.amount ?? 0);
+
+/** Une op est-elle de DÉGÂTS directs ? */
+export function opIsDamage(op: GameOp): boolean {
+  return op.op === 'wounds' || op.op === 'reduceToZero' || op.op === 'banish';
+}
+
 /** Une op est-elle BÉNÉFIQUE ? (data-driven, par `op` — pas de nom de sort.) Couvre octrois, soins et toute op
- *  à montant SIGNÉ lue à son signe. Sert le DÉFAUT signé de `opValue` (longue traîne des ops). #6023 */
-function opIsBeneficial(op: GameOp): boolean {
+ *  à montant SIGNÉ lue à son signe. Sert le DÉFAUT signé de `opValue` (longue traîne des ops) et la polarité
+ *  d'un sort (`spellAffinity`). #6023 #6035 */
+export function opIsBeneficial(op: GameOp): boolean {
   switch (op.op) {
     case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease':
     case 'reduceDiseaseDays': case 'suppressSymptom': case 'preventInfection': case 'aideMedicale': case 'removeCondition': case 'endPsych':
@@ -227,11 +237,15 @@ function opIsBeneficial(op: GameOp): boolean {
     case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'weatherWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'martyr': case 'giveTrapping':
+    case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
+    case 'grantCareerSkill': case 'grantCareerTalent':
       return true;
+    case 'skillDRBonus': return formulaExpectation(op.bonus, GENERIC_DUMMY) > 0;
     case 'charMod': return op.mod > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
-    case 'testMod': case 'diseaseTestMod': case 'gainResource': return op.amount > 0;
-    case 'corruption': return op.amount < 0;
+    case 'testMod': case 'diseaseTestMod': return op.amount > 0;
+    case 'gainResource': return montantSigne(op) > 0;
+    case 'corruption': return montantSigne(op) < 0;
     case 'ap': return formulaExpectation(op.amount, GENERIC_DUMMY) > 0;
     case 'castPenalty': return (op.mod ?? 0) > 0 && !op.blocked && !op.maxZeroDR;
     default: return false;
@@ -239,17 +253,20 @@ function opIsBeneficial(op: GameOp): boolean {
 }
 
 /** Une op est-elle HOSTILE sans dégât direct ? (État, op à montant SIGNÉ lue à son signe, suffocation,
- *  maladie, poussée…). Les dégâts (`wounds`/`reduceToZero`/`banish`) sont exclus ici. #6023 */
-function opIsHostileControl(op: GameOp): boolean {
+ *  maladie, poussée…). Les dégâts (`opIsDamage`) sont exclus ici. #6023 #6035 */
+export function opIsHostileControl(op: GameOp): boolean {
   switch (op.op) {
     case 'condition': return true;
-    case 'corruption': return op.amount > 0;
+    case 'corruption': return montantSigne(op) > 0;
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
+    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents':
       return true;
+    case 'skillDRBonus': return formulaExpectation(op.bonus, GENERIC_DUMMY) < 0;
     case 'charMod': return op.mod < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
-    case 'testMod': case 'diseaseTestMod': case 'gainResource': return op.amount < 0;
+    case 'testMod': case 'diseaseTestMod': return op.amount < 0;
+    case 'gainResource': return montantSigne(op) < 0;
     case 'ap': return formulaExpectation(op.amount, GENERIC_DUMMY) < 0;
     case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true;
     default: return false;
@@ -315,22 +332,22 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
   }
 }
 
-/** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique OU s'il porte
- *  une op de DÉGÂT (`wounds`/`reduceToZero`/`banish`) ou de CONTRÔLE hostile sur la cible. Sinon BÉNÉFIQUE
- *  (soin/buff/invocation). Sert l'énumération (cibles ennemies vs alliées) de l'IA. */
+/** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique OU si ses ops
+ *  VISÉES (`spellOpsVisees`) portent une op de DÉGÂT ou de CONTRÔLE hostile sur la cible. Sinon BÉNÉFIQUE
+ *  (soin/buff/invocation). Sert l'énumération (cibles ennemies vs alliées) de l'IA. #6035 */
 export function spellIsOffensive(spell: SpellData): boolean {
   if (spell.missile === true) return true;
-  return spellOps(spell.effects, 'target').some(
-    (o) => o.op === 'wounds' || o.op === 'reduceToZero' || o.op === 'banish' || opIsHostileControl(o),
-  );
+  return spellOpsVisees(spell.effects, 'target').some((o) => opIsDamage(o) || opIsHostileControl(o));
 }
 
 /** Escompte d'OPPOSITION (RAW Sorts de Contact/résistés, LDB 46 l.103-105), déterministe : un Sort de
  *  Contact frappe via un Test opposé (CC lanceur vs meilleure défense de la cible) ; un Sort résisté
- *  réussit ~½ ; un sort non opposé passe à coup sûr (×1). */
+ *  réussit ~½ ; un sort non opposé, ou dont la garde `opposed.garde` est fermée pour (lanceur, cible), passe
+ *  à coup sûr (×1), comme à `openCastOpposition`. #6035 */
 export function oppositionDiscount(spell: SpellData, caster: Combatant, target: Combatant | null): number {
   const opp = spell.opposed;
   if (!opp) return 1;
+  if (opp.garde && target && !evalCondition(opp.garde, combatConditionCtx(target, { caster }))) return 1;
   if (opp.kind === 'resist') return 0.5;
   if (!target) return 0.5;
   const cc = effectiveChar(caster, 'capacite-de-combat');
@@ -356,16 +373,16 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   for (const s of targetSubjects) {
     raw += expectedSpellOutput(caster, s, spell);
     for (const op of tgtOps) {
-      if (op.op === 'wounds' || op.op === 'reduceToZero' || op.op === 'banish') continue; // déjà comptés par expectedSpellOutput
+      if (opIsDamage(op)) continue; // déjà comptés par expectedSpellOutput
       raw += opValue(op, caster, s, opCtx);
     }
   }
   // Ops « au lanceur » (invocation, vol de vie, auto-buff) — appliquées une seule fois (les ops de dégât
   // sur le lanceur n'existent pas en pratique ; on les ignore plutôt que de les compter comme un gain).
   for (const op of spellOps(spell.effects, 'caster')) {
-    if (op.op === 'wounds' || op.op === 'reduceToZero' || op.op === 'banish') continue;
+    if (opIsDamage(op)) continue;
     raw += opValue(op, caster, caster, opCtx);
   }
-  const primary = placement.kind === 'self' ? null : (targetSubjects[0] ?? null);
+  const primary = targetSubjects[0] ?? null;
   return raw * ctx.landProb * oppositionDiscount(spell, caster, primary);
 }
