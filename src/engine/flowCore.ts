@@ -35,6 +35,7 @@ import type {
   testFixeSchema,
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
+import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { toDate } from './clock';
 import type { CharKey, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
@@ -219,6 +220,10 @@ export interface ConditionCtx {
   engagedAdvantageLead?: number;
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — lu par la Condition `attackKind`. */
   attackKind?: string;
+  /** Matière de l'arme qui touche le porteur (`onHitTaken`) — lue par la Condition `armeAdverse`. */
+  matiereAdverse?: MatiereDArmure;
+  /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`) — lue par la Condition `armeAdverse`. */
+  contactDuCorps?: boolean;
   /** CAUSE de l'effarouchement courant ('noise'/'magic') — lue par la Condition `startleCause` (exemption Dressé). */
   startleCause?: 'noise' | 'magic';
   /** Un adversaire vivant est-il dans la Ligne de Vue du porteur — lu par la Condition `foeInLoS`
@@ -344,6 +349,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
     case 'slThreshold': return applyCompareOp(ctx.sl ?? 0, cond.op, cond.value);
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;
+    case 'armeAdverse': return cond.is === 'corps' ? ctx.contactDuCorps === true : ctx.matiereAdverse === cond.is;
     case 'startleCause': return ctx.startleCause != null && ctx.startleCause === cond.is;
     case 'woundsDealt': return applyCompareOp(ctx.woundsDealt ?? 0, cond.op, cond.value);
     case 'engagedAdvantageGap': return applyCompareOp(ctx.engagedAdvantageGap ?? 0, cond.op, cond.value);

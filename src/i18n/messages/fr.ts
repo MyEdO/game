@@ -5015,6 +5015,8 @@ export const fr = {
   'codex.c.location.non': "la touche n'atteint pas {loc}",
   'codex.c.attackKind': "l'attaque est de type « {type} »",
   'codex.c.attackKind.non': "l'attaque n'est pas de type « {type} »",
+  'codex.c.armeAdverse': "ce qui touche est « {arme} »",
+  'codex.c.armeAdverse.non': "ce qui touche n'est pas « {arme} »",
   'codex.c.startleCause': "l'effarouchement vient {cause}",
   'codex.c.startleCause.non': "l'effarouchement ne vient pas {cause}",
   'codex.c.startleCause.bruit': "d'un bruit fort",

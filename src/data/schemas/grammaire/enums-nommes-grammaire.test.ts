@@ -14,6 +14,7 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { valeursDe, libelleDeValeur, optionsDuNoeud } from './meta';
 import {
+  armeAdverseSchema,
   specsSourceSchema,
   symptomSeveritySchema,
   mutationKindSchema,
@@ -64,16 +65,19 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     soi: 'soi-même', allie: 'allié (même camp)', adversaire: 'adversaire (camp ≠)',
     groupe: 'du groupe (joueur)', neutre: 'neutre (PNJ)', hostile: 'hostile (ennemi)',
   }],
+  ['Condition armeAdverse.is', armeAdverseSchema, {
+    corps: 'contact du corps', metal: 'métal', leather: 'cuir', chaos: 'armure du Chaos', peau: 'peau',
+  }],
   ['Condition startleCause.is', startleCauseSchema, { noise: 'Bruits forts', magic: 'Magie' }],
   ['TriggeredEffect.on (cible simple)', effectOnSchema, {
-    soi: 'soi-même', victime: 'la victime', engages: 'les adversaires engagés',
+    soi: 'soi-même', victime: 'l’autre partie de l’événement', engages: 'les adversaires engagés',
     empoigne: 'la victime empoignée (absorbée)',
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
     onHit: 'À la touche', onCrit: 'Sur un Critique', onWoundLoss: 'En perdant des PB',
     onSlain: 'À sa mise hors de combat', onDeath: 'À sa mort', onRoundStart: 'Au début du Round',
     onStartled: 'Surpris (magie / bruit)', onKill: 'En tuant un adversaire',
-    onCorpseFound: 'En tombant sur un cadavre récent', onCharged: 'Quand Chargé',
+    onCorpseFound: 'En tombant sur un cadavre récent', onCharged: 'Quand Chargé', onHitTaken: 'Quand touché',
     onGainCondition: 'En gagnant un État', onCombatStart: 'Au début du combat',
     onCombatEnd: 'À la fin du combat', onRoundEnd: 'À la fin du Round', onTurnStart: 'Au début de son tour',
     onTurnEnd: 'À la fin de son tour', onDayStart: 'Au début de chaque jour', onWake: 'Au réveil',
