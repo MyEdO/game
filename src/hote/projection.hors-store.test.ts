@@ -1,7 +1,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { champDuClic, clicDuCombattant, occupantsEnVue, projeter, terrainEnVue } from './projection';
+import { champDuClic, clicDuCombattant, occupantsEnVue, projeter, PROJECTION_SANS_BORNE, terrainEnVue, type EtatPourLaProjection } from './projection';
+import { emptyScene, type Scene } from '../noyau/monde/scene';
+import { placeCombatant } from '../noyau/monde/spawn';
+import { RULE_REF } from '../engine/ruleRefs';
+import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { CLIC_DU_CHAMP } from '../noyau/index';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { frenzyTarget } from '../noyau/combatFlow';
@@ -369,6 +373,34 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
       expect(decors.filter((d) => d.pos[2] !== z)).toEqual([]);
     } finally {
       partie.fermer();
+    }
+  });
+});
+
+describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
+  it('le tir aperçu sur une cible abritée par une arête de structure porte le couvert de l’aperçu d’attaque ; sans arête, aucun', () => {
+    const banc = ouvrirLeBanc({ etat: { party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 })] } });
+    try {
+      banc.getState().lancerLaScene(testScene());
+      banc.getState().lancerLeCombat('enc-mutants');
+      banc.getState().fenetreValider('debutDuRound');
+      const b = banc.getState().battle!;
+      const tireur = b.combatants.find((c) => c.kind === 'heros')!;
+      tireur.weapons = [armeDeTest('arc')];
+      const [cible, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+      autres.forEach((e) => (e.dead = true));
+      tireur.engagedWith = [];
+      cible!.engagedWith = [];
+      const abritee: Scene = { ...emptyScene('couvert-d-arete', 20, 20, CAT), walls: [{ x: 8, y: 8, side: 'N', structure: 'mur-a-ossature-en-bois' }] };
+      placeCombatant(tireur, abritee, { x: 5, y: 5 });
+      placeCombatant(cible!, abritee, { x: 8, y: 8 });
+      banc.setState({ scene: abritee, battle: { ...b, turn: b.order.indexOf(tireur.id), action: null, movementUsed: 0, acted: false, preview: { kind: 'attaque', targetId: cible!.id } } });
+      const apercu = () => projeter(banc.getState() as EtatPourLaProjection, 0, 0, PROJECTION_SANS_BORNE).combat!.apercu!;
+      expect(apercu().couvert, 'la Structure à ossature de bois abrite la cible (AA 10 l.23)').toMatchObject({ value: -10, ref: RULE_REF['cible-sous-couverture'] });
+      banc.setState({ scene: { ...abritee, walls: [] } });
+      expect(apercu().couvert).toBeNull();
+    } finally {
+      banc.abandonner();
     }
   });
 });

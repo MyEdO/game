@@ -9,7 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import { previewAttack, withAttackerAt, difficultyOf } from './combatFlow';
 import { difficultyShownText } from './difficultyText';
-import { apercuDuGeste, previewDifficultyOf } from './targetingModes';
+import { apercuDuGeste, apercuDuPreview } from './targetingModes';
 import { hoverTargeting } from './targeting';
 import { selectedAttackOption } from './combatManeuvers';
 import { Scene } from './monde/scene';
@@ -145,7 +145,7 @@ describe('G-A — le badge tap-1 ne nomme une Difficulté QUE pour un Test d’a
 
   it('le badge de l’aperçu se tait EXACTEMENT comme le réticule', () => {
     const { get } = empoignade();
-    expect(previewDifficultyOf(get), 'sinon le badge annonce « Intermédiaire (+0) » sur un Test de Force').toBeUndefined();
+    expect(apercuDuPreview(get), 'sinon le badge annonce « Intermédiaire (+0) » sur un Test de Force').toBeUndefined();
   });
 
   it('la frappe d’ARME, elle, en nomme une — le prédicat ne bâillonne pas tout', () => {
@@ -154,6 +154,6 @@ describe('G-A — le badge tap-1 ne nomme une Difficulté QUE pour un Test d’a
     const battle = { combatants: [a, b], order: ['A'], turn: 0, movementUsed: 0, acted: false, action: null, preview: { kind: 'attaque', targetId: 'B' }, log: [], reachable: new Map() };
     const get = (() => ({ scene: scene(), battle, facing: {}, gameTime: 0, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     expect(dit(apercuDuGeste(get, a, b, { id: 'arme', label: 'Épée', cost: { action: 1 } } as never))).toBe('Intermédiaire (+0)');
-    expect(previewDifficultyOf(get)).toEqual({ difficulty: 'intermediaire' });
+    expect(difficultyOf(apercuDuPreview(get)!)).toEqual({ difficulty: 'intermediaire' });
   });
 });
