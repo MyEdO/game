@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { t } from '../i18n';
 
 const DOSSIER = dirname(fileURLToPath(import.meta.url));
 const lire = (rel: string) => readFileSync(join(DOSSIER, rel), 'utf8');
@@ -75,6 +76,7 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
     expect(bouge.reason).toBe('Mouvement déjà entamé ce tour');
     armer();
     expect(posturee(H.id), 'le store refuse ce que le gate refuse').toBe(false);
+    expect(banc.getState().refus?.texte, 'et le dit, de la raison du gate').toBe(bouge.reason);
 
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 0 } });
     (banc.getState().battle!.combatants.find((c) => c.id === H.id) as Combatant).weapons = [];
@@ -279,6 +281,7 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     const { H } = setup(false);
     banc.jouerLaCase('posture-tas');
     expect(banc.getState().battle!.stances?.[H.id]?.dansLeTas).toBeFalsy();
+    expect(banc.getState().refus?.texte).toBe(t('agate.stanceNoCrowd'));
   });
 });
 

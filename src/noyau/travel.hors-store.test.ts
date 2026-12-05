@@ -204,7 +204,7 @@ describe('partirEnVoyage — transports payants (LDB 51 l.178-189)', () => {
     expect(st.scene?.id).toBe('lieu-a-scene'); // pas parti
     expect(st.travelPlan).toBeNull();
     expect(toBrass(partyMoneyTotal(() => st))).toBe(60); // rien débité
-    expect(st.journal.some((l) => texteDe(l).includes('dépasse les moyens'))).toBe(true);
+    expect(st.journal.some((l) => texteDe(l) === 'Pas assez d’argent : il faut 5 CO.')).toBe(true);
   });
 
   it('vitesse d’auteur sur la route (EiS ch.1 : diligence à 3 km/h) respectée', () => {
@@ -393,13 +393,13 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     expect(texteDe(st.journal[st.journal.length - 1])).toBe('Le groupe est trop chargé pour avancer — allégez les sacs.');
   });
 
-  it('bourse insuffisante : rien débité, le refus nomme le passage et son prix', () => {
+  it('bourse insuffisante : rien débité, le refus de la bourse dit le prix', () => {
     setup(map({ km: 600, modes: ['diligence'] }));
     banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'interieur' });
     const st = banc.getState();
     expect(st.travelPlan).toBeNull();
     expect(toBrass(partyMoneyTotal(() => st))).toBe(60);
-    expect(texteDe(st.journal[st.journal.length - 1])).toBe('Le passage (diligence, 5 CO) dépasse les moyens du groupe.');
+    expect(texteDe(st.journal[st.journal.length - 1])).toBe('Pas assez d’argent : il faut 5 CO.');
   });
 
   it('offre absente (véhicule sans tarif) : aucun voyage, le refus au journal', () => {

@@ -11,7 +11,7 @@
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue, trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
@@ -137,6 +137,7 @@ import {
   emplacementsDeDotation,
   estEmplacementRacine,
   ficheDuCombattant,
+  libelleDeLEmplacement,
   libelleDeLaValeur,
   parcoursDe,
   parcoursRetouche,
@@ -1223,7 +1224,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     const sous = sousEmplacementActif(e, choisis);
     const id = `carriere/dotation/${e.adresse}`;
     const poser = (x?: number | string) => ecrire({ ...p, dotationsDeCarriere: { ...Object.fromEntries(Object.entries(choisis).filter(([a]) => a !== e.adresse)), ...(x === undefined ? {} : { [e.adresse]: x }) } });
-    return [choix(id, e.sorte === 'branches' ? t('ecran.editeur.carriere.dotation') : trappingRefLabel(e.ref, cat), [
+    return [choix(id, libelleDeLEmplacement(e, cat), [
       tiree(id, v === undefined, poser()),
       ...valeursDeLEmplacement(e, porteur, cat).map((x) => boutonDEdition(`${id}/${x}`, libelleDeLaValeur(e, x, cat), poser(x), v === x)),
     ], 'liste'), ...(sous ? dotation(sous) : [])];

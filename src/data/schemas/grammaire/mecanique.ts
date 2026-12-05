@@ -1337,12 +1337,11 @@ const delayedDe = <O,>(opsDifferees: z.ZodType<O>) => marquerProduit(nommerChamp
     afterMinutes: formulaSchema.optional(),
     afterHours: formulaSchema.optional(),
     afterDays: formulaSchema.optional(),
-    afterDuration: z.literal(true).optional(),
     forMinutes: formulaSchema.optional(),
     forHours: formulaSchema.optional(),
     forDays: formulaSchema.optional(),
     ops: executeesDe(opsDifferees),
-  }), { op: { label: "opération"  }, afterMinutes: { label: "délai en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterHours: { label: "délai en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDuration: { label: "après la durée" }, forMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forDays: { label: "durée en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'delayed');
+  }), { op: { label: "opération"  }, afterMinutes: { label: "délai en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterHours: { label: "délai en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forDays: { label: "durée en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'delayed');
 
 /** Les charges dont le schéma appelle une racine mécanique. Le lien est fermé à la famille générale. */
 const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P, F, D, FS>) => ({
@@ -1391,6 +1390,7 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
   /** Table en ligne ou référencée. Une table référencée dont l'enjeu et toutes les rangées sont identifiés passe par la porte. */
   rollTable: rollTableDe(liens.op()),
   perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
+  atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
   /** LRCC 23 l.411 */
   aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
@@ -2558,6 +2558,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   martyr: 'Martyr (recevoir les Dégâts)',
   giveTrapping: 'Donner un objet',
   perRound: 'Effet récurrent (chaque Round)',
+  atExpiry: 'Effet à l’expiration de la durée',
   summon: 'Invoquer une créature',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',

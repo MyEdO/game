@@ -388,6 +388,16 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
     expect(banc.getState().facing.ship).toBe('E');
   });
 
+  it('applyShipManeuver avance de 2 m par point de M, en cases à l’échelle de la scène, plancher d’une case (MDG 13 l.49 ; LDB 15 l.12)', () => {
+    for (const [metresPerTile, movement, cases] of [[10, 4, 1], [10, 6, 1], [2, 4, 4], [10, 0, 0]] as const) {
+      seedBattleRng(7);
+      banc.setState({ battle: { combatants: [{ ...ship2(), pos: { x: 10, y: 10 } }, { ...helm2(), pos: { x: 10, y: 10 } }], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: { ...emptyScene('scene-test', 20, 20), metresPerTile } });
+      const res = { ...rollShipManeuver(() => banc.getState(), 'ship', 'helm')!, success: false, movement };
+      expect(applyShipManeuver(() => banc.getState(), banc.setState, 'ship', res, 0), `M${movement} à ${metresPerTile} m/case`).toBe(cases);
+      expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 10, y: 10 - cases });
+    }
+  });
+
   it('barreur seul : réussite du virage = réussite du d100 (LDB 12 l.11), le Man ne déplace que le DR (MDG 13 l.119)', () => {
     // Cogue : Man −1 + Peu maniable −1 = −2 au DR ; un d100 réussi de justesse donne un DR final négatif.
     let diverged = false;

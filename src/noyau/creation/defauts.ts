@@ -143,11 +143,12 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
     if (pick) cur = withCareerTalent(cur, pick);
   }
 
-  // Sorts de Magie mineure inclus au Talent : les N premiers.
+  // Sorts de Magie mineure inclus au Talent : les sorts retenus encore ouverts, complétés des premiers ouverts. LDB 10 l.714
   const quota = pettySpellQuota(cur, cat);
   if (quota && cur.pettySpells.length !== quota) {
     const minors = magieMineureOuverte(probeHero(cur, true, false, cat), cat);
-    cur = { ...cur, pettySpells: minors.slice(0, quota) };
+    const retenus = cur.pettySpells.filter((id) => minors.includes(id));
+    cur = { ...cur, pettySpells: [...retenus, ...minors.filter((id) => !retenus.includes(id))].slice(0, quota) };
   }
   return cur;
 }

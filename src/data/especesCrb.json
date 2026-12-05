@@ -587,9 +587,9 @@
     "label": "Orcs",
     "source": {
       "book": "peuples-du-bestiaire",
-      "note": "dérivé du profil Orc, CRB 107 l.55-99, folio 337"
+      "note": "dérivé du profil Orc, CRB 107 l.55-99, folio 337 ; Caractéristiques de l'errata de la fiche Orc fournie par l'utilisateur le 2026-12-05, MyEdO/game#6009"
     },
-    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil du Bestiary (CRB 102 l.19 : Caractéristiques moins 10) ; Traits de la section Traits du profil hors Night Vision, portée en talent (CRB 102 l.13), au Trait de même effet du catalogue ; Striding Gait (Woodland) des Gor et Ungor (CRB 109 l.45, l.79), Striding Gait (Underground) du Clanrat (CRB 112 l.49) et Belligerent de l'Orc (CRB 107 l.91, Immunité à la Peur et non Immunité psychologique comme Belliqueux) n'ont pas de Trait 5e au catalogue : dette de l'extraction des Creature Traits, MyEdO/game#5977 (docs/raw/5e/bestiaire.md) ; Destin 1 et Fortune 2, plancher non humain d'especesCrb.json ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules). Caractéristiques du profil Orc du LDB (LDB 80 l.13) : le tableau de CRB 107 l.63 recopie la ligne du Goblin (CRB 107 l.19) et contredit le Toughness Bonus 4 de CRB 107 l.73 ; valeur maison révisable en attendant la décision de l'utilisateur, MyEdO/game#5197.",
+    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil du Bestiary (CRB 102 l.19 : Caractéristiques moins 10) ; Traits de la section Traits du profil hors Night Vision, portée en talent (CRB 102 l.13), au Trait de même effet du catalogue ; Striding Gait (Woodland) des Gor et Ungor (CRB 109 l.45, l.79), Striding Gait (Underground) du Clanrat (CRB 112 l.49) et Belligerent de l'Orc (CRB 107 l.91, Immunité à la Peur et non Immunité psychologique comme Belliqueux) n'ont pas de Trait 5e au catalogue : dette de l'extraction des Creature Traits, MyEdO/game#5977 (docs/raw/5e/bestiaire.md) ; Destin 1 et Fortune 2, plancher non humain d'especesCrb.json ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules). Caractéristiques de l'errata de la fiche Orc fournie par l'utilisateur le 2026-12-05, consignée à MyEdO/game#6009 : la carte imprimée CRB 107 l.63 recopie la ligne du Goblin (CRB 107 l.19).",
     "movement": 4,
     "fate": 1,
     "fortune": 2,
@@ -601,9 +601,9 @@
       "initiative": 10,
       "agilite": 15,
       "dexterite": 10,
-      "intelligence": 15,
+      "intelligence": 8,
       "force-mentale": 25,
-      "sociabilite": 10
+      "sociabilite": 5
     },
     "langues": [
       {
@@ -732,7 +732,7 @@
     "langues": [
       {
         "id": "langue",
-        "spec": "noir-parler"
+        "spec": "langue-sombre"
       },
       {
         "id": "langue",
@@ -787,7 +787,7 @@
     "langues": [
       {
         "id": "langue",
-        "spec": "noir-parler"
+        "spec": "langue-sombre"
       },
       {
         "id": "langue",

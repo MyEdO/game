@@ -149,6 +149,7 @@ import type * as astrologyDef from './schemas/defs/astrology';
 import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
+import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
 import type * as godsDef from './schemas/defs/gods';
 import type * as racesDef from './schemas/defs/races';
@@ -261,6 +262,7 @@ import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
+import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
 import racesJson from './races.json';
 import raceAppearanceJson from './raceAppearance.json';
@@ -963,7 +965,7 @@ export const lightLevels = datasetDe<typeof lightLevelsDef>(lightLevelsJson);
 export const lightTones = datasetDe<typeof lightTonesDef>(lightTonesJson);
 /** RENDU d'un coup, d'une incantation ou d'une zone d'effet (#3771, #3783) : couleur, et par phase (départ, impact,
  *  manque, parade, zone) le visuel que l'hôte dessine et le son du registre (`schemas/sons/defs`) ; le projectile, sa vitesse et
- *  sa cloche. Référencé par `rendu` (Groupe d'arme, objet, Domaine, Type de Souffle, manœuvre). Aucune conséquence de
+ *  sa cloche. Référencé par `rendu` (Groupe d'arme, objet, forme d'arme, Domaine, Type de Souffle, manœuvre). Aucune conséquence de
  *  règle. Résolu par `effetsDeLAppel` (`src/noyau/effetsDeLAppel.ts`). */
 export const rendus = datasetDe<typeof rendusDef>(rendusJson);
 export type { PropData } from './schemas/props.types';
@@ -1085,6 +1087,10 @@ export const factions = datasetDe<typeof factionsDef>(factionsJson);
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export const plansDeCarriere: readonly PlanDeCarriere[] = datasetDe<typeof plansDeCarriereDef>(plansDeCarriereJson);
+/** Un gabarit de créature (`creatureTemplates.json`, MyEdO/game#6005). */
+export type GabaritDeCreature = EntreeDe<typeof creatureTemplatesDef>;
+/** Les gabarits de créature (`creatureTemplates.json`, MyEdO/game#6005). */
+export const creatureTemplates: readonly GabaritDeCreature[] = datasetDe<typeof creatureTemplatesDef>(creatureTemplatesJson);
 /** Les doctrines tactiques de l'IA de combat (`doctrines.json`, #5599). */
 export const doctrines = datasetDe<typeof doctrinesDef>(doctrinesJson);
 /** La doctrine d'id `id`, lue au registre vivant ; `undefined` hors du catalogue. */

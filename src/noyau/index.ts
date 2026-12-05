@@ -55,6 +55,7 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
   nomDeSource,
+  surUnePieceDArmure,
   type DureeDuFait,
   type FaitApplique,
   type FaitDAcquisition,
@@ -63,6 +64,8 @@ export {
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
   type FaitDEtat,
+  type FaitDObjet,
+  type IssueDObjet,
 } from '../engine/faits';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { opRow } from './codex/opRows';
@@ -205,6 +208,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
+export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
 export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
@@ -218,7 +222,9 @@ export {
 export {
   dotationsDuPnj,
   emplacementsDeDotation,
+  emplacementsOuverts,
   estEmplacementRacine,
+  libelleDeLEmplacement,
   libelleDeLaValeur,
   porteurDuProfil,
   sousEmplacementActif,
@@ -306,7 +312,7 @@ export { distanceDeCombat, footprintN } from './monde/footprint';
 export { bonusDe, charModLines, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
-export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
+export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
@@ -508,7 +514,8 @@ export {
   type SorteDeRepere,
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
-export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, reposDeScene, sceneMetresPerTile, secretAuteur } from './monde/scene';
+export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, reposDeScene, secretAuteur } from './monde/scene';
+export { sceneMetresPerTile } from '../geometry/grid';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';
 export {
@@ -566,6 +573,7 @@ export {
   offreDuPas,
   objetsManquants,
   PAS,
+  pasDuPlan,
   planDe,
   planDuNiveau,
   pointsDe,
@@ -669,9 +677,9 @@ export {
   intentionDeRenvoi,
   pretiresOfferts,
   refusDEngagement,
-  refusDUnNouveauHeros,
-  type IntentionDEngagement,
+  type EntreeDeLEngagement,
 } from './creation/engagement';
+export { creationDuSiege, refusDOuvrirLaCreation } from './creation/creationEnCours';
 export {
   gesteDAchatDuSort,
   partieEnCours,
@@ -690,6 +698,7 @@ export { cheminLisible, type Faute } from '../data/schemas/validate';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
+  cleDuGesteDeCreation,
   nomsDesGestesDuBrouillon,
   pagesDeCreation,
   PARTS_DU_GAIN,

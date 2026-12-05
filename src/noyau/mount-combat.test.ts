@@ -54,8 +54,8 @@ describe('mount — modificateurs de Combat monté (LDB 14 l.179-184)', () => {
     const knight = mk('k', 'moyenne', { movement: 4 });
     mountUp(knight, horse);
     const b = battle([horse, knight]);
-    expect(mountMovement(b, knight)).toBe(8); // monture
-    expect(mountMovement(b, horse)).toBe(8);  // la monture elle-même
-    expect(mountMovement(battle([knight]), mk('foot', 'moyenne', { movement: 4 }))).toBe(4); // à pied
+    expect(mountMovement(b, knight, 2)).toBe(8); // monture : Marche 16 m à 2 m par case
+    expect(mountMovement(b, horse, 2)).toBe(8);  // la monture elle-même
+    expect(mountMovement(battle([knight]), mk('foot', 'moyenne', { movement: 4 }), 2)).toBe(4); // à pied
   });
 });

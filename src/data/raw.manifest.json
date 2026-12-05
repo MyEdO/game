@@ -193,5 +193,29 @@
     "type": "raw.manifest",
     "label": "Atlas RAW — Crime organisé (Deft Steps, Light Fingers)",
     "ticket": "#5361"
+  },
+  {
+    "id": "5e/bestiaire#options-du-chef-et-du-seigneur-de-guerre",
+    "type": "raw.manifest",
+    "label": "Options du Chef et du Seigneur de guerre",
+    "bloque": "Implémenté (MyEdO/game#6016) : `options` de `chef` et `seigneur-de-guerre` (`creatureTemplates.json`), prises par `choix.options`, l’option `projectiles-arc` requiert `arc` (TT p.16-17). Le crédit de `raw:implemente` attend TT citable : `Source/Tribes and Tribulations/` hors du format canonique (ni folio, ni liste de découpe, aucun PDF au dépôt pour le rejouer), TT reste hors de `BOOKS`."
+  },
+  {
+    "id": "5e/bestiaire#monture-d-un-gabarit",
+    "type": "raw.manifest",
+    "label": "Monture d'un gabarit",
+    "bloque": "TT p.16, p.19 : un gabarit ne pose ni la monture permise à son espèce et à son rang, ni Chevaucher (au choix) +15 du porteur monté. La monture canonique est un membre `mount` de la rencontre que le cavalier désigne (`ridesEntityId`, `defs-scenes/scene.ts`) : il manque la règle qui lit la rencontre au spawn du cavalier (Compétence du porteur monté, monture admise par espèce × gabarit), et au bestiaire le Sanglier de guerre, le Squig bondissant, le Squig géant et le Mournfang (profils imprimés TT p.19). Gnoblar, Orc noir, Hobgobelin : créatures absentes du catalogue. Le crédit de `raw:implemente` attend TT citable : `Source/Tribes and Tribulations/` hors du format canonique (ni folio, ni liste de découpe, aucun PDF au dépôt pour le rejouer), TT reste hors de `BOOKS`."
+  },
+  {
+    "id": "5e/bestiaire#ogres-et-gabarits",
+    "type": "raw.manifest",
+    "label": "Ogres et gabarits",
+    "bloque": "TT p.14 ; TT p.72-74 : les Ogres prennent les gabarits TT (le `chef` et le `seigneur-de-guerre` s’y appliquent). Manquent deux coutures : la variante d’un gabarit par créature (Ironfist au lieu du Bouclier, Chasseur = Tirailleur à Projectiles (Lancer) et trois javelots, Boucher et Ventre-de-feu = Chaman aux bonus d’Intelligence et d’Endurance échangés), et la Caractéristique d’une Compétence propre au porteur (Langue (Magick) sur l’Endurance : `skillCharacteristicById` la lit du seul catalogue des Compétences). Noms Bruiser, Tyran, Boucher, Seigneur boucher, Ventre-de-feu : aucun champ d’affichage de gabarit."
+  },
+  {
+    "id": "5e/bestiaire#gabarits-de-troll",
+    "type": "raw.manifest",
+    "label": "Gabarits de Troll",
+    "bloque": "Implémenté (MyEdO/game#6016) : gabarits de type (`exclusif`) et de personnage (`creatureTemplates.json`, `seulement` troll, `requiert` pour la Sorcière), bonus négatifs et Mouvement, Traits ajoutés, sorts connus (TT p.88-89). Sans op : Bénédiction des Dieux sombres (deux jets à la Table de Corruption physique), Vomi corrupteur, Régénération pourrie (1d10/2), Vomi bileux (Flot de corruption), « That’s No Mound » (Furtif tant qu’il n’a ni bougé ni agi), Rassasié (le gabarit cesse après un repas), Affamé à mort (Famine après 24 h), Sage des eaux (sans Stupide dans l’eau) : aucune op de Trait conditionnel à l’immobilité ou au milieu, ni de gabarit qui cesse. Le crédit de `raw:implemente` attend TT citable : `Source/Tribes and Tribulations/` hors du format canonique (ni folio, ni liste de découpe, aucun PDF au dépôt pour le rejouer), TT reste hors de `BOOKS`."
   }
 ]

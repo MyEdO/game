@@ -4,7 +4,8 @@
  * les valeurs sont injectées dans `attackModifiers`/`defenseModifiers` via `env` (cf. combatFlow).
  */
 import type { Scene, SceneDuVolume, SceneEntity } from './scene';
-import { isIndoor, sceneMetresPerTile } from './scene';
+import { isIndoor } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { isNight } from '../../engine/clock';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import type { ModLine } from '../../engine/types';

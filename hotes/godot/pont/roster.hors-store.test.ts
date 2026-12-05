@@ -8,6 +8,7 @@ import { afterEach, describe, it, expect } from 'vitest';
 import { erreurDe, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
 import { rosterDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { GENRE_DU_HEROS } from '../../../src/lib/idDeHerosDuRoster';
 import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit';
 import { engagement, rosterExport, type RosterEntry } from '../../../src/noyau/index';
 import { ajouterAuRoster, chargerLeRoster, retirerDuRoster } from '../../../src/hote/roster';
@@ -25,7 +26,10 @@ afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
 function tableAuRoster(...noms: string[]) {
   const ouverte = table();
   ouvert = ouverte.pont;
-  const entrees = noms.map((nom): RosterEntry => engagement(brouillonComplet(nom), rosterDeTest(nom)));
+  const entrees = noms.map((nom): RosterEntry => {
+    const ids = rosterDeTest(nom);
+    return engagement(brouillonComplet(nom), ids, ids(GENRE_DU_HEROS));
+  });
   for (const e of entrees) ajouterAuRoster(ouverte.roster, ouverte.catalogue, e);
   return { ...ouverte, entrees };
 }

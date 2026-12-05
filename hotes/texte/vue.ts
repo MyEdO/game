@@ -193,7 +193,7 @@ const signe = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
 /** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; l'objet reçu. */
 function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { objet: unknown }>): string {
-  if ('issue' in d) return `${'arme' in d.objet ? d.objet.arme : `armure ${d.objet.armure}`} ${d.issue}`;
+  if ('issue' in d) return `${'armure' in d.objet ? `armure ${d.objet.armure}` : d.objet.nom} ${d.issue}`;
   return 'trapping' in d.objet ? d.objet.trapping : d.objet.custom;
 }
 

@@ -216,36 +216,42 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
   }
 }
 
-/** Une op est-elle BÉNÉFIQUE ? (data-driven, par `op` — pas de nom de sort.) Couvre octrois, `charMod`/
- *  `skillMod` POSITIFS et soins. Sert le DÉFAUT signé de `opValue` (longue traîne des ops). */
+/** Une op est-elle BÉNÉFIQUE ? (data-driven, par `op` — pas de nom de sort.) Couvre octrois, soins et toute op
+ *  à montant SIGNÉ lue à son signe. Sert le DÉFAUT signé de `opValue` (longue traîne des ops). #6023 */
 function opIsBeneficial(op: GameOp): boolean {
   switch (op.op) {
     case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease':
-    case 'reduceDiseaseDays': case 'diseaseTestMod': case 'suppressSymptom': case 'preventInfection': case 'aideMedicale': case 'removeCondition': case 'endPsych':
+    case 'reduceDiseaseDays': case 'suppressSymptom': case 'preventInfection': case 'aideMedicale': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
-    case 'grantNaturalWeapon': case 'ap': case 'gainResource': case 'gainAdvantage': case 'topUpAdvantage':
+    case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage':
     case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'weatherWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'martyr': case 'giveTrapping':
       return true;
     case 'charMod': return op.mod > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
+    case 'testMod': case 'diseaseTestMod': case 'gainResource': return op.amount > 0;
+    case 'corruption': return op.amount < 0;
+    case 'ap': return formulaExpectation(op.amount, GENERIC_DUMMY) > 0;
+    case 'castPenalty': return (op.mod ?? 0) > 0 && !op.blocked && !op.maxZeroDR;
     default: return false;
   }
 }
 
-/** Une op est-elle HOSTILE sans dégât direct ? (État négatif, `charMod`/`skillMod`/`testMod` négatif,
- *  corruption, suffocation, maladie, poussée…). Les dégâts (`wounds`/`reduceToZero`/`banish`) sont exclus ici. */
+/** Une op est-elle HOSTILE sans dégât direct ? (État, op à montant SIGNÉ lue à son signe, suffocation,
+ *  maladie, poussée…). Les dégâts (`wounds`/`reduceToZero`/`banish`) sont exclus ici. #6023 */
 function opIsHostileControl(op: GameOp): boolean {
   switch (op.op) {
     case 'condition': return true;
     case 'corruption': return op.amount > 0;
-    case 'suffocate': case 'exposeDisease': case 'contractDisease': case 'castPenalty':
+    case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
       return true;
     case 'charMod': return op.mod < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
-    case 'testMod': return op.amount < 0;
+    case 'testMod': case 'diseaseTestMod': case 'gainResource': return op.amount < 0;
+    case 'ap': return formulaExpectation(op.amount, GENERIC_DUMMY) < 0;
+    case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true;
     default: return false;
   }
 }
@@ -284,14 +290,14 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
     case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'corruption':
-      return op.amount > 0 ? 2.5 : 0;
+      return op.amount !== 0 ? 2.5 : 0;
     // BÉNÉFICE allié NON-combat.
     case 'removeCondition': case 'endPsych': case 'suppressPsych': case 'ignoreStatePenalties':
       return 2;
     case 'ap':
-      return finite(formulaExpectation(op.amount, caster), 0);
+      return Math.abs(finite(formulaExpectation(op.amount, caster), 0));
     case 'gainResource':
-      return 3 * op.amount;
+      return 3 * Math.abs(op.amount);
     // INVOCATION — un démon « hors de contrôle » (allyOfCaster=false) ne vaut rien pour le lanceur.
     case 'summon':
       return op.allyOfCaster === false ? 0 : summonValue(op, caster, ctx);

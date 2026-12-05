@@ -18,6 +18,24 @@
     }
   },
   {
+    "id": "arme-contondante",
+    "type": "rendus",
+    "label": "Arme contondante",
+    "couleur": "#b0a08a",
+    "impactVisuel": "choc",
+    "impactSon": {
+      "id": "impact"
+    },
+    "manqueVisuel": "sillage",
+    "manqueSon": {
+      "id": "sifflement"
+    },
+    "paradeVisuel": "choc",
+    "paradeSon": {
+      "id": "parade"
+    }
+  },
+  {
     "id": "coup-de-poing",
     "type": "rendus",
     "label": "Coup de poing",
@@ -32,7 +50,8 @@
     },
     "paradeSon": {
       "id": "impact"
-    }
+    },
+    "paradeVisuel": "choc"
   },
   {
     "id": "attaque-naturelle",
@@ -46,6 +65,10 @@
     "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "sifflement"
+    },
+    "paradeVisuel": "choc",
+    "paradeSon": {
+      "id": "impact"
     }
   },
   {
@@ -60,6 +83,10 @@
     "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "sifflement"
+    },
+    "paradeVisuel": "choc",
+    "paradeSon": {
+      "id": "impact"
     }
   },
   {
@@ -74,6 +101,10 @@
     "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "sifflement"
+    },
+    "paradeVisuel": "choc",
+    "paradeSon": {
+      "id": "impact"
     }
   },
   {
@@ -88,6 +119,10 @@
     "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "sifflement"
+    },
+    "paradeVisuel": "choc",
+    "paradeSon": {
+      "id": "impact"
     }
   },
   {
@@ -102,6 +137,10 @@
     "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "sifflement"
+    },
+    "paradeVisuel": "choc",
+    "paradeSon": {
+      "id": "impact"
     }
   },
   {
@@ -116,6 +155,10 @@
     "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "sifflement"
+    },
+    "paradeVisuel": "choc",
+    "paradeSon": {
+      "id": "impact"
     }
   },
   {
@@ -144,6 +187,10 @@
     "manqueVisuel": "sillage",
     "manqueSon": {
       "id": "souffle"
+    },
+    "paradeVisuel": "choc",
+    "paradeSon": {
+      "id": "impact"
     }
   },
   {
@@ -171,6 +218,10 @@
     },
     "manqueVisuel": "poussiere",
     "manqueSon": {
+      "id": "impact"
+    },
+    "paradeVisuel": "choc",
+    "paradeSon": {
       "id": "impact"
     }
   },

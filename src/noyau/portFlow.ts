@@ -47,8 +47,8 @@ import {
   type IssueConclue,
   type IssueDuNegoce,
 } from './negoceDeCargaison';
-import { toBrass, fromBrass, formatMoney, PA_PER_CO, canAfford, toMoney, priceToMoney, type Money } from '../engine/money';
-import { payFromGroup, distributeCredit, totalDesBourses } from './bourseFlow';
+import { toBrass, fromBrass, formatMoney, PA_PER_CO, toMoney, priceToMoney, type Money } from '../engine/money';
+import { payFromGroup, distributeCredit, refusDuMontant } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
@@ -214,7 +214,7 @@ export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   const base = { enc: want, max, estimationGold: termes?.prixGoldAu(0) ?? 0, plancherGold, surcharge: want > libre, offre };
   const refus = !offre || !s.vessel ? t('port.offreAbsente')
     : porteurId !== CAMPAIGN_VESSEL_CARRIER_ID ? t('port.horsDuNavire') : want <= 0 ? t('port.holdFull')
-    : termes?.refus?.raison ?? (!canAfford(totalDesBourses(s.party), toMoney({ gold: plancherGold })) ? t('cargo.bourseSousPlancher', { plancher: formatMoney(toMoney({ gold: plancherGold })) }) : null);
+    : termes?.refus?.raison ?? refusDuMontant(s, toMoney({ gold: plancherGold }));
   return refus === null && offre ? { ...base, offre, refus } : { ...base, refus: refus ?? t('port.offreAbsente') };
 }
 
@@ -317,7 +317,8 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   if (refus) return refusDuNegoce([refus.entree]);
   const prixAu: PrixAu = (pct) => toMoney({ gold: prixGoldAu(pct) });
   const prix = prixAu(issue.pct);
-  if (!canAfford(totalDesBourses(s.party), prix)) return refusDuNegoce([...ligneDuPrixTelQuel(issue), ligneDeTexte(t('cargo.purseShort', { price: formatMoney(prix), label: offre.label })), ...entreesDuNegoce(issue, 'achat', prixAu)]);
+  const refusDeLaBourse = refusDuMontant(s, prix);
+  if (refusDeLaBourse) return refusDuNegoce([...ligneDuPrixTelQuel(issue), ligneDeTexte(refusDeLaBourse), ...entreesDuNegoce(issue, 'achat', prixAu)]);
   const lignes = [...ligneDuPrixTelQuel(issue), ligneDeTexte(t('port.loaded', { enc, label: offre.label, money: formatMoney(prix) }))];
   const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
   const over = cargoOverload(cargoTotalEnc(vessel.cargo ?? []) + enc, capacity, cat);
@@ -688,7 +689,7 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
     : horsVente !== undefined ? t('port.vivreHorsVente', { vivre: refLabel('trappings', { id: horsVente }, undefined, cat) })
     : rations > 0 && vessel.provisions == null ? t('port.vivresSansSuivi')
     : tonneaux > 0 && vessel.waterLitres == null ? t('port.eauSansSuivi')
-    : refusAliments ?? (!canAfford(totalDesBourses(s.party), total) ? t('port.avitaillementTropCher', { cost: formatMoney(total) }) : null));
+    : refusAliments ?? refusDuMontant(s, total));
   return { vivres, tonneau, total, refus };
 }
 

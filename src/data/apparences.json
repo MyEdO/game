@@ -82,13 +82,19 @@
     "id": "baton",
     "type": "apparences",
     "label": "Bâton de combat",
-    "maniement": "hampe"
+    "maniement": "hampe",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "bec_de_corbin",
     "type": "apparences",
     "label": "Marteau à bec-de-corbin",
-    "maniement": "lame1m"
+    "maniement": "lame1m",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "bolas",
@@ -117,7 +123,10 @@
   {
     "id": "broyeur_os",
     "type": "apparences",
-    "label": "Broyeur d'os"
+    "label": "Broyeur d'os",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "canne_pistolet",
@@ -272,19 +281,28 @@
     "id": "fleau",
     "type": "apparences",
     "label": "Fléau",
-    "maniement": "fleau"
+    "maniement": "fleau",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "fleau_armes",
     "type": "apparences",
     "label": "Fléau d'armes",
-    "maniement": "fleau"
+    "maniement": "fleau",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "fleau_grain",
     "type": "apparences",
     "label": "Fléau à grain",
-    "maniement": "fleau"
+    "maniement": "fleau",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "flechette",
@@ -389,7 +407,10 @@
     "id": "improvisee",
     "type": "apparences",
     "label": "Arme improvisée",
-    "maniement": "lame1m"
+    "maniement": "lame1m",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "javelot",
@@ -440,17 +461,26 @@
     "id": "marteau_guerre",
     "type": "apparences",
     "label": "Marteau de guerre",
-    "maniement": "lourde2m"
+    "maniement": "lourde2m",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "masse",
     "type": "apparences",
-    "label": "Masse"
+    "label": "Masse",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "massue",
     "type": "apparences",
-    "label": "Massue"
+    "label": "Massue",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "mortier_main",
@@ -575,22 +605,34 @@
   {
     "id": "rond",
     "type": "apparences",
-    "label": "Bouclier"
+    "label": "Bouclier",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "grand",
     "type": "apparences",
-    "label": "Bouclier (Grand)"
+    "label": "Bouclier (Grand)",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "pavois",
     "type": "apparences",
-    "label": "Pavois"
+    "label": "Pavois",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "targe",
     "type": "apparences",
-    "label": "Bouclier (Targe)"
+    "label": "Bouclier (Targe)",
+    "rendu": {
+      "id": "arme-contondante"
+    }
   },
   {
     "id": "calotte",

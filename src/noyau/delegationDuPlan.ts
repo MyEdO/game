@@ -23,10 +23,10 @@ import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 
-/** Ce qu'un achat change au héros `heroId` de l'état `s` : ses PX, ses objets et sa bourse. */
+/** Ce qu'un achat change au héros `heroId` de l'état `s` : ses PX, ses sorts, ses objets et sa bourse. */
 function empreinteDAchat(s: Jeu, heroId: string): string {
   const c = garanti(membreParId(s, heroId), heroId, 'héros du plan');
-  return JSON.stringify([c.xp ?? 0, (c.items ?? []).map((i) => [i.uid, !!i.equipped]), bourseOf(c)]);
+  return JSON.stringify([c.xp ?? 0, c.spells ?? [], (c.items ?? []).map((i) => [i.uid, !!i.equipped]), bourseOf(c)]);
 }
 
 /** Ferme l'échoppe restée ouverte. */

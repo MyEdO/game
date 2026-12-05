@@ -135,6 +135,8 @@ export const TYPES = {
   classe: { espace: 'classes.json', catalogue: 'classes de carrière' },
   // GABARIT (#2972) : `raceAppearance.json › gabarit` résout AU PARSE.
   gabarit: { espace: 'gabarits.json', catalogue: 'gabarits' },
+  // CRB 113 ; TT p.16 ; MyEdO/game#6005
+  gabaritDeCreature: { espace: 'creatureTemplates.json', catalogue: 'gabarits de créature' },
   // RACE DE RENDU (#3113) : `presets-de-personnage.json › race` et l'id d'une tête de `garde-robe.json` résolvent AU PARSE.
   raceAppearance: { espace: 'raceAppearance.json', catalogue: 'races de rendu' },
   // PLAN DE BESTIAIRE (#2993) : une espèce d'apparence (`especeDApparenceSchema`) résout AU PARSE.
@@ -153,7 +155,7 @@ export const TYPES = {
   book: { espace: 'books.json', catalogue: 'livres' },
   trauma: { espace: 'traumas.json', catalogue: 'séquelles' },
   lightTone: { espace: 'lightTones.json', catalogue: 'tons de lumière' },
-  // Effets visuels et sonores (#3771) : un Groupe d'arme, un objet, un Domaine désignent leur rendu.
+  // Effets visuels et sonores (#3771) : un Groupe d'arme, un objet, une forme d'arme, un Domaine désignent leur rendu.
   rendu: { espace: 'rendus.json', catalogue: 'rendus' },
   // #3771 : registre `src/data/schemas/sons/defs`.
   son: { espace: 'vocabulaire:sons', catalogue: 'sons' },

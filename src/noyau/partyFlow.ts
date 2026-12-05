@@ -51,6 +51,7 @@ import {
   buyCharAdvance as engineBuyCharAdvance,
   buySkillAdvance as engineBuySkillAdvance,
   buyTalent as engineBuyTalent,
+  buySpell as engineBuySpell,
   changeCareer as engineChangeCareer,
   niveauValide,
   inCareerChar,
@@ -87,6 +88,7 @@ import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
 import { eligibleTalent } from '../engine/grimoire';
+import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
@@ -485,26 +487,33 @@ export function depenserPx(get: Get, set: Set, heroId: string, depense: (h: Comb
   return true;
 }
 
-type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'changerDeCarriere';
+type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'acheterLeSort' | 'changerDeCarriere';
 
 export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeDAchatDeProgression> = {
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
 }[V];
 
-type ResolutionDAchat = { heros: Combatant; cout: number; message: string } | { refus: string };
+/** Un achat résolu : le héros après lui, son coût en PX, son message et les Points de Corruption qu'il inflige. */
+type ResolutionDAchat = { heros: Combatant; cout: number; message: string; corruption?: number } | { refus: string };
 
-function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste: GesteDAchatDeProgression): ResolutionDAchat {
+/** La remise de PX d'un achat, appliquée au seul sort (ACE 12 l.55). */
+type OptionsDAchat = { discountXp?: number };
+
+function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): ResolutionDAchat {
   const refus = refusDepensePx(s);
   if (refus) return { refus };
   switch (geste.verbe) {
     case 'acheterLaCaracteristique': return resoudreAchatDeCaracteristique(s, heros, geste.args[1]);
     case 'acheterLaCompetence': return resoudreAchatDeCompetence(s, heros, geste.args[1]);
     case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1], catalogueDu(s));
+    case 'acheterLeSort': return resoudreAchatDuSort(heros, geste.args[1], opts, catalogueDu(s));
     case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2]);
   }
 }
 
-/** Joue les achats de ce héros dans l’ordre, changements de carrière compris, avec ses PX et les refus de l’état fourni. */
+/** Joue les achats de ce héros dans l’ordre, changements de carrière compris, avec ses PX et les refus de l’état fourni ;
+ *  la Corruption d'un achat s'ajoute au héros, et l'achat qui lui ferait franchir son seuil (`corruptionThresholdExceeded`)
+ *  se refuse, son Test n'étant pas simulé. LDB 19 l.70 */
 export function simulerAchatsDeProgression(
   s: EtatDAvancement, heros: Combatant, gestes: readonly GesteDAchatDeProgression[],
 ): { heros: Combatant; couts: number[]; refus: string | null } {
@@ -515,28 +524,39 @@ export function simulerAchatsDeProgression(
     if (geste.args[0] !== heros.id) throw new Error('Le geste d’avancement désigne un autre héros.');
     const achat = resoudreAchatDeProgression(s, courant, geste);
     if ('refus' in achat) return { heros: courant, couts, refus: achat.refus };
-    courant = achat.heros;
+    const corruption = achat.corruption && recoitLaCorruption(achat.heros, cat) ? achat.corruption : 0;
+    const apres = corruption ? { ...achat.heros, corruption: (achat.heros.corruption ?? 0) + corruption } : achat.heros;
+    if (corruption && corruptionThresholdExceeded(apres, cat)) return { heros: courant, couts, refus: t('pf.seuilDeCorruption', { name: nomDe(courant) }) };
+    courant = apres;
     courant.wounds = blessuresReconciliees(courant, cat);
     couts.push(achat.cout);
   }
   return { heros: courant, couts, refus: null };
 }
 
-/** Joue l'achat `geste` ; rend `true` quand il est fait. */
-function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression): boolean {
+/** Joue l'achat `geste`, sous la remise `opts` ; seule couture qui applique la Corruption d'un achat (`gainCorruption`).
+ *  Rend `true` quand il est fait. */
+export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
   let message: string | null = null;
+  let corruption = 0;
   let fait = false;
   if (!depenserPx(get, set, geste.args[0], (heros) => {
-    const achat = resoudreAchatDeProgression(get(), heros, geste);
+    const achat = resoudreAchatDeProgression(get(), heros, geste, opts);
     if ('refus' in achat) {
       message = achat.refus;
       return heros;
     }
     message = achat.message;
+    corruption = achat.corruption ?? 0;
     fait = true;
     return achat.heros;
   })) return false;
   if (message !== null) get().ecrireAuJournal(ligneDeTexte(message));
+  const hero = corruption ? membreParId(get(), geste.args[0]) : undefined;
+  if (hero) {
+    for (const l of gainCorruption(get, set, hero, corruption)) get().ecrireAuJournal(l);
+    set(touchActors(get()));
+  }
   return fait;
 }
 
@@ -656,36 +676,21 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   return { heros: clone, cout: r.cost, message };
 }
 
-/** Apprend/mémorise un sort (LDB 46 l.16-20 + Talents LDB 10) : coût en PX selon la
- *  famille (engine/grimoire.spellCost) ; un sort payé par Magie du Chaos est une prise de plus du
- *  Talent, bornée par son Maxi (`acquerirTalent`, LDB 10 l.704-708), et tout sort de Magie du Chaos
- *  inflige AUSSI +1 Point de Corruption, appliqué par l'appelant store (seuil → mutation). */
-export function acheterLeSort(get: Get, set: Set, heroId: string, spellId: string, opts: { discountXp?: number } = {}): { ok: boolean; chaos?: boolean } {
-  let msg: EntreeDuJournal | null = null;
-  let result: { ok: boolean; chaos?: boolean } = { ok: false };
-  const cat = get().catalogue;
-  if (!depenserPx(get, set, heroId, (h) => {
-    const refus = refusDAchatDuSort(h, spellId, opts, cat);
-    if (refus) {
-      msg = ligneDeTexte(refus);
-      return h;
-    }
-    const sp = entreeDe('spells', spellId, cat)!; // accès UNIQUE par id stable (prod et tests)
-    const clone: Combatant = structuredClone(h);
-    const { full, cout: cost } = prixDuSort(clone, sp, opts, cat)!;
-    const talent = eligibleTalent(clone, sp, cat)!;
-    const chaos = talent.kind === 'chaos';
-    if (chaos && full > 0) acquerirTalent(clone, { id: talent.talentId, spec: talent.spec }, cat);
-    clone.xp = (clone.xp ?? 0) - cost;
-    clone.spells = [...(clone.spells ?? []), sp.id]; // runtime = id de sort (pas le libellé)
-    msg = ligneDeTexte(cost > 0
-      ? t('pf.spellLearned', { name: nomDe(clone), spell: sp.label, cost, remise: cost < full ? t('pf.fragSpellDiscount', { n: full - cost }) : '' })
-      : t('pf.spellGranted', { name: nomDe(clone), spell: sp.label }));
-    result = { ok: true, chaos };
-    return clone;
-  })) return { ok: false };
-  if (msg) get().ecrireAuJournal(msg);
-  return result;
+/** LDB 46 l.14-20 ; LDB 10 l.704-708, l.714 ; ACE 12 l.55 */
+function resoudreAchatDuSort(heros: Combatant, spellId: string, opts: OptionsDAchat, cat: Catalogue): ResolutionDAchat {
+  const refus = refusDAchatDuSort(heros, spellId, opts, cat);
+  if (refus) return { refus };
+  const sp = entreeDe('spells', spellId, cat)!;
+  const clone: Combatant = structuredClone(heros);
+  const { full, cout } = prixDuSort(clone, sp, opts, cat)!;
+  const talent = eligibleTalent(clone, sp, cat)!;
+  const chaos = talent.kind === 'chaos';
+  if (chaos && full > 0) acquerirTalent(clone, { id: talent.talentId, spec: talent.spec }, cat);
+  engineBuySpell(clone, sp.id, cout);
+  const message = cout > 0
+    ? t('pf.spellLearned', { name: nomDe(clone), spell: sp.label, cost: cout, remise: cout < full ? t('pf.fragSpellDiscount', { n: full - cout }) : '' })
+    : t('pf.spellGranted', { name: nomDe(clone), spell: sp.label });
+  return { heros: clone, cout, message, ...(chaos ? { corruption: 1 } : {}) };
 }
 
 /** L'offre d'apprendre le sort `spellId` au héros `heroId` (`acheterLeSort`), `null` sans lui : son refus est celui de
@@ -1071,8 +1076,8 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  créateur), le héros bâti par le noyau de `heros` (`herosDeLEngagement`), refusé par `refusDAjoutAuGroupe` ou par
  *  le brouillon incomplet. Les possessions aux dés d'un pré-tiré se tirent d'abord, puis sa Richesse de départ (`richesseDeLEngagement`, LDB 05 l.578-583), tirée ICI seul au RNG du
  *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531), comme la richesse de départ de sa compagnie
- *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202). */
-export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): void {
+ *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202). Rend `true` s'il est recruté. */
+export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): boolean {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
   const recrue = recrutement(s, heros, compagnie);
@@ -1080,7 +1085,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   const refus = 'refus' in recrue ? recrue.refus : avance?.refus;
   if ('refus' in recrue || refus) {
     compositionRefusee(get, set, refus ?? null);
-    return;
+    return false;
   }
   const { entree, seat } = recrue;
   const bati = ensureBourse(herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue), s.forgerUnId, s.catalogue);
@@ -1111,6 +1116,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(richesse.montant))));
   }
   if (avance) payerLAvanceDesGages(get, set, recrute, avance);
+  return true;
 }
 
 /** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie. MyEdO/game#5222 */
@@ -1411,18 +1417,18 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
  *  Source UNIQUE du remplacement, réutilisée par le créateur (édition en place) et le bouton
  *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé, sans Richesse de départ ; l'argent que porte le héros bâti ne s'y
  *  ajoute que quand le remplaçant est un autre héros, une édition en place garde la Bourse du héros telle quelle. Un id
- *  déjà placé est refusé et dit (`refusDejaPlace`). */
-export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): void {
+ *  déjà placé est refusé et dit (`refusDejaPlace`). Rend `true` s'il est remplacé. */
+export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): boolean {
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
   const verdict = verdictDEngagement(get(), heros);
-  if (compositionRefusee(get, set, refusDeComposerLeHeros(get(), heroId, decidingSeat(get())) ?? ('refus' in verdict ? verdict.refus : null)) || 'refus' in verdict) return;
+  if (compositionRefusee(get, set, refusDeComposerLeHeros(get(), heroId, decidingSeat(get())) ?? ('refus' in verdict ? verdict.refus : null)) || 'refus' in verdict) return false;
   const s = get();
   const idx = s.party.findIndex((h) => h.id === heroId);
-  if (idx < 0) return;                                                    // l'ancien n'est plus là
+  if (idx < 0) return false;                                              // l'ancien n'est plus là
   const sortant = s.party[idx];
   const memeHeros = verdict.id === heroId;
   const refus = memeHeros ? (sortant.deces ? t('pf.herosDecede') : null) : refusDejaPlace(s, verdict.id);
-  if (compositionRefusee(get, set, refus)) return;
+  if (compositionRefusee(get, set, refus)) return false;
   const engage = herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue);
   const bati = withBourseMoney(engage, memeHeros ? bourseOf(sortant) : add(bourseOf(sortant), bourseOf(engage)), s.forgerUnId, s.catalogue);
   const patron = memeHeros ? sortant.patron : undefined;
@@ -1450,6 +1456,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
     party: s.party.map((h, i) => i === idx ? premierJeu?.heros ?? remplace : h),
     net: { ...(premierJeu?.etat.net ?? s.net), ownership, rangs },
   });
+  return true;
 }
 
 /** Raison du refus de lier le héros `heroId` au patron `patronId` (`null` : l'en délier) : composition close, héros ou
@@ -1544,17 +1551,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     acheterLaCompetence: (heroId, skill) => acheterLaCompetence(get, set, heroId, skill),
     acheterLeTalent: (heroId, talent) => acheterLeTalent(get, set, heroId, talent),
     designerLeCreneau: (heroId, slotKey, option) => designerLeCreneau(get, set, heroId, slotKey, option),
-    /** Mémorise un sort (PX selon le Talent, LDB 46/10) ; un sort du Chaos corrompt (+1, seuil → mutation). */
-    acheterLeSort: (heroId, spellId) => {
-      const r = acheterLeSort(get, set, heroId, spellId);
-      if (r.ok && r.chaos) {
-        const hero = membreParId(get(), heroId);
-        if (hero) {
-          for (const l of gainCorruption(get, set, hero, 1)) get().ecrireAuJournal(l);
-          set(touchActors(get()));
-        }
-      }
-    },
+    acheterLeSort: (heroId, spellId) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, spellId] }),
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),
     designerLeComposant: (uid, spellId) => designerLeComposant(get, set, uid, spellId),
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),

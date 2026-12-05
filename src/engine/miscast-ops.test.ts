@@ -51,7 +51,7 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     expect(castPenaltyMod(c, 'priere', cat)).toBe(0); // ne touche pas la Prière
     endOfRound(c, makeRNG(1), idsDeTest, undefined, cat);
     expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10); // round 1 restant
-    const log = endOfRound(c, makeRNG(1), idsDeTest, undefined, cat);
+    const log = endOfRound(c, makeRNG(1), idsDeTest, undefined, cat).journal;
     expect(castingValue(c, incantationArcane(), cat)).toBe(base); // expiré
     expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/Langue maladroite se dissipe/);
   });

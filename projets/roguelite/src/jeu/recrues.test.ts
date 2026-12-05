@@ -13,12 +13,12 @@ import {
   voieDe,
   PROFILS,
   ROLES,
-  SORTS_DES_VOIES,
   TAILLE_DU_GROUPE,
   type PartieDuRoguelite,
   type Heros,
 } from './index';
 import { equipementManquant, porterAuNiveau, poserLesReglesDuRoguelite, progression } from '../noyau';
+import { pasDuPlan, planDe } from '../../../../src/noyau';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -118,7 +118,8 @@ describe('recrues du relais', () => {
     for (const palier of [0, 1, 2]) expect(colleges.some((p) => p.relais === palier)).toBe(true);
     const feu = voieDe('pyromancien', { talents: [] })!;
     expect(feu).toMatchObject({ talent: 'magie-des-arcanes', spec: 'feu' });
-    expect(feu.sorts).toEqual(SORTS_DES_VOIES.feu[2].map((id) => ({ id, niveau: 2 })));
+    expect(feu.sorts.length).toBeGreaterThan(0);
+    expect(feu.sorts).toEqual(pasDuPlan(planDe({ career: 'pyromancien' })!).flatMap(({ niveau, achat }) => (achat.genre === 'sort' ? [{ id: achat.id, niveau }] : [])));
   });
 
   it('la compagnie de départ : le Soldat et la Nonne, puis deux autres carrières du relais 0 tirées sans doublon', () => {

@@ -20,6 +20,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { computeChargeReach, computeRunReach, displayedReach } from './combatFlow';
 import { intentReach, armedIntentPortee, porteesDuTour } from './localIntent';
@@ -60,16 +61,17 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
 
 describe('(a) la portée AFFICHÉE est celle du moteur', () => {
-  it('Charge armée → la bande peinte EST `computeChargeReach`, de rayon `chargeReach` = 2×M', () => {
+  it('Charge armée → la bande peinte EST `computeChargeReach`, de rayon `chargeReach` = Course 4·M mètres (LDB 15 l.18-31)', () => {
     const { H } = setup();
     const M = effectiveMovement(H);
     banc.jouerLaCase('charge');
     const bande = intentReach(get);
     expect([...bande.keys()].sort()).toEqual([...computeChargeReach(get).keys()].sort());
     // La bande DÉBORDE la Marche : c'est tout l'objet du bouton (« difficile de connaître la distance »).
-    expect(chargeReach(M)).toBe(2 * M);
+    const mpt = sceneMetresPerTile(get().scene);
+    expect(chargeReach(M, 1, mpt)).toBe((4 * M) / mpt);
     expect(Math.max(...bande.values())).toBeGreaterThan(Math.max(...displayedReach(get).values()));
-    expect(Math.max(...bande.values())).toBeLessThanOrEqual(chargeReach(M));
+    expect(Math.max(...bande.values())).toBeLessThanOrEqual(chargeReach(M, 1, mpt));
   });
 
   it('Mouvement armé → la bande peinte EST la portée de Marche affichée', () => {

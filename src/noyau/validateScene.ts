@@ -5,11 +5,11 @@ import {
   idDuCorps,
   isMerScene,
   isWalkable,
-  sceneMetresPerTile,
   solPraticable,
   startOf,
   type Scene,
 } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { aUnRoleEnJeu } from './monde/usable';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';

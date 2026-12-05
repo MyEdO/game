@@ -69,7 +69,6 @@ import {
   entreeDeFait,
   faitDAcquisition,
   faitDArgent,
-  faitDObjet,
   nomDeSource,
   type Applique,
   type DureeDuFait,
@@ -115,7 +114,7 @@ import {
   damageString,
   recevoirLObjet,
   lacherLArme,
-  laisserTomber,
+  lacherLaTenue,
   armeNaturelleAccordee,
   estUneVraieArme,
   ficheDObjetPorte,
@@ -147,12 +146,12 @@ import { gainAdvantage as gainAvantage, avantageApresGain, avantageApresPerte } 
 // dispatché par `noyau/triggeredEffects` (pas ici).
 import type { ActorView, TriggeredEffect } from './flowCore';
 import {
+  type ActiveEffect,
   EffectSource,
   CharKey,
   Combatant,
   type ModLine,
   HitLocation,
-  HIT_LOCATION_LABELS,
   ItemInstance,
   Weapon,
 } from './types';
@@ -859,15 +858,15 @@ export function messagePorteSansDuree(id: string): string {
   return t('op.err.porteSansDuree', { id });
 }
 
-/** Pose un effet actif porteur d'ops RÉCURRENTES (re-jouées chaque fin de Round par `endOfRound`).
- *  Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation de Durée incluse. Les `ops` doivent
- *  être round-safe (valeurs littérales) — pas de résolution de formule/`perSL` au tick. */
-function pushPerRound(target: Combatant, ops: GameOp[], ctx: OpsCtx, duration?: Duration): void {
+/** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`) ou
+ *  Flow d'expiration (`flowAtExpiry`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
+ *  de Durée incluse. Les ops récurrentes doivent être round-safe (valeurs littérales) — pas de résolution de formule/`perSL` au tick. */
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
     duration: duration ?? durationFromCtx(ctx),
-    opsPerRound: ops,
+    ...porte,
   });
 }
 
@@ -1340,7 +1339,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           // valeur est figée maintenant, l'op `condition` littérale est re-jouée chaque fin de Round,
           // gates compris. L'effet porteur dure ce que l'op déclare, sinon ce que le contexte déclare.
           const duree: Duration | undefined = rounds != null ? { scale: 'rounds', left: rounds } : undefined;
-          pushPerRound(target, [{ op: 'condition', id: o.id, value: v, ...(o.onlyIfCondition ? { onlyIfCondition: o.onlyIfCondition } : {}), ...(o.unlessCondition ? { unlessCondition: o.unlessCondition } : {}), ...(escape != null ? { escapeStrength: escape } : {}), ...(threshold != null ? { escapeThreshold: threshold } : {}), ...(o.entangleOnFail ? { entangleOnFail: true } : {}), ...(struggleDamage != null ? { struggleDamage } : {}), ...(o.difficulte ? { difficulte: o.difficulte } : {}) }], ctx, duree);
+          poserUnPorteur(target, { opsPerRound: [{ op: 'condition', id: o.id, value: v, ...(o.onlyIfCondition ? { onlyIfCondition: o.onlyIfCondition } : {}), ...(o.unlessCondition ? { unlessCondition: o.unlessCondition } : {}), ...(escape != null ? { escapeStrength: escape } : {}), ...(threshold != null ? { escapeThreshold: threshold } : {}), ...(o.entangleOnFail ? { entangleOnFail: true } : {}), ...(struggleDamage != null ? { struggleDamage } : {}), ...(o.difficulte ? { difficulte: o.difficulte } : {}) }] }, ctx, duree);
           // L'annonce ne pose aucun État : son fait vaut 0, chaque pose de fin de Round dira le sien.
           emettre(target, { genre: 'etat', ...sur(target), id, valeur: 0, duree: { parRound: v } });
         } else if (clockMin != null) {
@@ -1850,16 +1849,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'damageArmour': {
-        const loc = damageLeatherArmour(target, cat);
-        if (loc) sortie.push(entreeDeFait(target, faitDObjet(target, { armure: loc }, 'usee')));
-        lines.push(ligneDeTexte(loc
-          ? t('op.cuirRetreci', { name: nomDe(target), loc: HIT_LOCATION_LABELS[loc] })
-          : t('op.sansCuirAPourrir', { name: nomDe(target) })));
+        const fait = damageLeatherArmour(target, cat);
+        if (fait) emettre(target, fait);
+        else lines.push(ligneDeTexte(t('op.sansCuirAPourrir', { name: nomDe(target) })));
         break;
       }
       case 'damageWornGear': {
-        const { localisations, armes } = endommagerLEquipementPorte(target, cat);
-        lines.push(ligneDeTexte(t('op.equipementAbime', { name: nomDe(target), localisations, armes })));
+        for (const fait of endommagerLEquipementPorte(target, cat)) emettre(target, fait);
         break;
       }
       case 'suppressPsych': {
@@ -2026,7 +2022,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'perRound': {
-        pushPerRound(target, o.ops, ctx);
+        poserUnPorteur(target, { opsPerRound: o.ops }, ctx);
+        break;
+      }
+      case 'atExpiry': {
+        poserUnPorteur(target, { flowAtExpiry: o.flow }, ctx);
         break;
       }
       case 'rollThreshold': {
@@ -2482,8 +2482,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'disarm': {
-        // Main RÉSOLUE depuis la localisation du coup courant (convention DROITIER, `handAmputated`) ;
-        // `corps`/absente (« au hasard l'un de vos deux bras ») → tirage aléatoire.
+        // Main RÉSOLUE depuis la localisation du coup courant (convention DROITIER, `handAmputated`) ; `corps`/absente :
+        // AA 07 l.144.
         const hand: Main = ctx.location === 'brasG' ? 'secondaire' : ctx.location === 'brasD' ? 'main' : rng.int(0, 1) === 0 ? 'main' : 'secondaire';
         const tenue = (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null
           && (w.hands === 2 || (w.hand === 'secondaire') === (hand === 'secondaire')));
@@ -2495,16 +2495,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         } else if (!tenue) {
           lines.push(ligneDeTexte(t('op.desarmementVain', { name: nomDe(target) })));
         } else {
-          const retenue = ganteletRetient(target, tenue, cat);
-          if (retenue) lines.push(ligneDeTexte(t('op.ganteletRetient', { name: nomDe(target), item: tenue.label, mod: retenue.testMod })));
-          else {
-            if (!ctx.onLacher) lacherLArme(target, tenue, cat);
-            else {
-              const tombe = laisserTomber(target, tenue, ctx.idNeuf, cat);
-              if (tombe) ctx.onLacher(target, tombe);
-            }
-            lines.push(ligneDeTexte(t('op.desarmement', { name: nomDe(target), item: tenue.label })));
-          }
+          if (!ganteletRetient(target, tenue, sortie, cat)) emettre(target, lacherLaTenue(target, tenue, ctx.idNeuf, ctx.onLacher, cat));
         }
         break;
       }

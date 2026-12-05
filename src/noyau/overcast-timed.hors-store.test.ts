@@ -40,7 +40,7 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
     expect(c.conditions.find((x) => x.id === 'sonne')?.roundsLeft).toBe(2);
     endOfRound(c, makeRNG(1), idsDeTest);
     expect(hasCondition(c, 'sonne')).toBe(true);
-    const log = endOfRound(c, makeRNG(1), idsDeTest);
+    const log = endOfRound(c, makeRNG(1), idsDeTest).journal;
     expect(hasCondition(c, 'sonne')).toBe(false);
     expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/Sonné \(sort\) se dissipe/);
   });

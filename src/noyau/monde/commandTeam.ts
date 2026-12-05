@@ -16,7 +16,8 @@ import { isOutOfAction } from '../../engine/conditions';
 import { rule } from '../../engine/policy';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, Weapon } from '../../engine/types';
-import { sceneMetresPerTile, type Scene } from './scene';
+import { type Scene } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 
 /** id du Défaut « Arme d'équipe » (registre de qualités) — même littéral que `engine/crewedWeapon`. */
 const ARME_D_EQUIPE = 'arme-d-equipe';

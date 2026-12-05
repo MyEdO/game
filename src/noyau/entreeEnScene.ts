@@ -55,11 +55,11 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // Démarrage d'une partie / d'un scénario : on repart de l'état NEUF du jeu (`etatInitialDuJeu`). On ne
       // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies (celle du groupe sans position), le
       // tour de campagne, les réglages du projet, les registres de participants et de Destinée, les compteurs du monde, la
-      // suite des brouillons et la session coop.
+      // suite des brouillons, la création en cours et la session coop.
       // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
       const {
         screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
-        compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons,
+        compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
       } = s;
       const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
       const { compagnies } = avecLaPosition(s, null);
@@ -72,7 +72,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         ...groupe,
         screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
         compagnies, compagnieDuGroupe,
-        dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons,
+        dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons, creation,
         lignesAuJournal: lignesAuJournal + journal.length,
         scene: JSON.parse(JSON.stringify(scene)),
         mode: 'exploration',

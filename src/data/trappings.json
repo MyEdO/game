@@ -8831,82 +8831,87 @@
       "page": 306
     },
     "consumable": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "charMod",
-                "characteristic": "force",
-                "mod": 10
-              },
-              {
-                "op": "attrMod",
-                "attr": "wounds",
-                "mod": 4,
-                "auTotal": true
-              },
-              {
-                "op": "grantTalent",
-                "talent": {
-                  "id": "frenesie"
-                }
-              },
-              {
-                "op": "delayed",
-                "afterDuration": true,
-                "ops": [
-                  {
-                    "op": "wounds",
-                    "amount": {
-                      "dice": {
-                        "n": 1,
-                        "sides": 10
-                      }
-                    },
-                    "ignoreTB": true,
-                    "ignoreAP": true
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "intermediaire",
-            "exceptGroups": [
-              "peau-verte"
-            ],
-            "label": "Bonnet de fou"
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "charMod",
+            "characteristic": "force",
+            "mod": 10
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
+          {
+            "op": "attrMod",
+            "attr": "wounds",
+            "mod": 4,
+            "auTotal": true
           },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "frenesie"
+            }
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "contractDisease",
-                  "disease": {
-                    "id": "infection-mineure"
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "exceptGroups": [
+                      "peau-verte"
+                    ],
+                    "label": "Bonnet de fou"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "contractDisease",
+                          "disease": {
+                            "id": "infection-mineure"
+                          }
+                        }
+                      ]
+                    }
                   }
                 }
               ]
             }
           }
-        }
-      ]
+        ]
+      }
     },
     "consumableDuration": {
       "minutes": {
@@ -17951,17 +17956,22 @@
             "text": "et ne peut subir d’État *Exténué*"
           },
           {
-            "op": "delayed",
-            "afterDuration": true,
-            "ops": [
-              {
-                "op": "condition",
-                "id": {
-                  "id": "extenue"
-                },
-                "value": 3
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 3
+                  }
+                ]
               }
-            ]
+            }
           }
         ]
       }

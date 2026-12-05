@@ -29,7 +29,6 @@ import {
   porteAuteur,
   secretAuteur,
   tileAt,
-  sceneMetresPerTile,
   reposDeScene,
   WallSeg,
   WallSide,
@@ -49,6 +48,7 @@ import {
   solPraticable,
   sansLesEntites,
 } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { aretesA } from './monde/wallIndex';
 import { ficheNommee } from './monde/sceneNpc';
 import type { ResolveurDePreset } from './monde/resolveursDuNarratif';

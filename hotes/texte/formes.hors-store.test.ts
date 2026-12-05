@@ -5,6 +5,7 @@
  * ne s'écrit ; le noyau ne le reçoit pas.
  */
 import { rosterDeTest } from '../../src/engine/idsDeTest.testkit';
+import { GENRE_DU_HEROS } from '../../src/lib/idDeHerosDuRoster';
 import { describe, it, expect, afterEach, afterAll, beforeAll } from 'vitest';
 import { fermerLaTable, table, verbe } from './hote.testkit';
 import { brouillonComplet } from '../../src/noyau/creation/engagement.testkit';
@@ -133,7 +134,8 @@ describe('la frontière lit le brouillon entier, à la forme du type du verbe', 
         if (validateStep(d, etape) !== null) d = fillDraftDefaults(d, etape);
       }
       brouillons.push([`complété ${graine}`, d]);
-      for (const e of lireLeRoster(ecrireLeRoster([engagement(d, rosterDeTest('roster'))]), catalogueDuBanc())?.heros ?? []) brouillons.push([`roster ${graine}`, e.draft]);
+      const ids = rosterDeTest('roster');
+      for (const e of lireLeRoster(ecrireLeRoster([engagement(d, ids, ids(GENRE_DU_HEROS))]), catalogueDuBanc())?.heros ?? []) brouillons.push([`roster ${graine}`, e.draft]);
     }
     const refuses = brouillons.flatMap(([nom, d]) => {
       const l = lire('recruterLeHeros', [JSON.parse(JSON.stringify({ brouillon: d, id: 'h1' }))]);

@@ -219,9 +219,12 @@ export function pursuitLowMPenalty(m: number, cat: Catalogue = catalogueDuProces
  *  (Progression du navire × 2 m/M/Round, cf. VITESSES DE MOUVEMENT MDG 13 l.47-60) ÷ 10 arrondi à l'inférieur,
  *  min 1, puis +1 (DR ≥ 4) / −1 (DR −1 à −3) / −2 (DR ≤ −4). Peut être négatif après malus (le bateau
  *  perd du terrain). PUR. */
+/** Mètres par Round d'un point de Mouvement d'un navire. MDG 13 l.49 */
+export const METRES_PAR_POINT_DE_MOUVEMENT = 2;
+
 export function pursuitDistanceGain(baseM: number, dr: number, cat: Catalogue = catalogueDuProcessus()): number {
   const seaNavigation = navigationMaritime(cat);
-  const metres = progressionMovement(baseM, dr) * 2; // M → mètres par Round (MDG 13 l.47-60 : « Mètres par Round » = 2×M)
+  const metres = progressionMovement(baseM, dr) * METRES_PAR_POINT_DE_MOUVEMENT;
   const base = Math.max(1, Math.floor(metres / seaNavigation.poursuite.distanceUnitM));
   return base + findTableEntry(tables(seaNavigation).drDeltas, dr).delta;
 }
