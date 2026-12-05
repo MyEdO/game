@@ -16,7 +16,8 @@ function ilot(r: () => number): string {
   ].join('');
 }
 
-/* La ville vue de près : ses îlots de maisons semés dans le contour d'un quartier, son rempart tracé. */
+/* La ville vue de près : le bâti d'un quartier en aplat de toits, ses îlots de maisons semés, ses rues et son rempart
+ * tracés. */
 export const motifs: FamilleDeMotifs = [
   {
     id: 'ville/maisons',
@@ -25,6 +26,18 @@ export const motifs: FamilleDeMotifs = [
     variantes: variantes(601, 4, ilot),
     taille: 0.42,
     fond: 'fill="var(--carte-terre)" fill-opacity="0.55"',
+  },
+  {
+    id: 'ville/bati',
+    label: 'Bâti',
+    nature: 'aplat',
+    style: 'fill="var(--carte-ardoise-sombre)" fill-opacity="0.85"',
+  },
+  {
+    id: 'ville/rue',
+    label: 'Rue',
+    nature: 'trace',
+    style: 'fill="none" stroke="var(--carte-mur-clair)" stroke-linecap="round" stroke-linejoin="round"',
   },
   {
     id: 'ville/rempart',
