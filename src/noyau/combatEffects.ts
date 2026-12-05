@@ -1929,15 +1929,16 @@ export function refusDeLancerLeCombat(
 
 /** Le lanceur — un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
  *  l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
-function lancerDeLEffet(s: Jeu, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {
+function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {
   const caster = acteurOuPnjDeScene(s, e.casterId);
   if (!caster) return { refus: t('eff.lanceurAbsent', { id: e.casterId }) };
   const { targetId = e.casterId } = e;
   const target = targetId === e.casterId ? caster : actorIn(s, targetId);
   if (!target) return { refus: t('eff.cibleAbsente', { id: targetId }) };
-  const spell = findSpellById(e.sort.id);
+  const cat = catalogueDu(s);
+  const spell = entreeDe('spells', e.sort.id, cat);
   if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
-  if (!peutTenter(caster)) return { refus: refusNePeutTenter(caster, { action: spell.label }) };
+  if (!peutTenter(caster, {}, cat)) return { refus: refusNePeutTenter(caster, { action: spell.label }, cat) };
   return { caster, spell, target };
 }
 
