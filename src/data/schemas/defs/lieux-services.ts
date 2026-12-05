@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
+import { offresDEtablissementSchema } from '../grammaire/offre';
 
 export const file = 'lieux-services.json';
 export const famille = 'entite';
@@ -33,12 +34,8 @@ const doc = document(
     /** Les couchages d'auberge par défaut d'un établissement de ce type d'hébergement, qui ne déclare pas les siens
      *  (`placeServices`). LDB 66 l.12-16, l.28 */
     couchages: couchagesDAubergeSchema.optional(),
-    /** Écran plein-champ EXISTANT vers lequel ce service PORTE (routage app-interne, #369) : `port` =
-     *  l'écran de port, dont l'onglet Chantier est le défaut. Le service exige alors un navire de
-     *  campagne, comme « Entrer au port ». Absent = service sans écran dédié. */
-    opensScreen: z.enum(['port']).optional(),
-    /** Libellé du bouton d'entrée du service qui porte un `opensScreen` (texte d'auteur, saveur maison). */
-    enterLabel: z.string().optional(),
+    /** Ce que tout établissement de ce type offre au groupe (`placeServices`). */
+    offres: offresDEtablissementSchema.optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -46,8 +43,7 @@ const doc = document(
     merchantArchetype: { label: 'Archétype marchand ouvert', hint: 'Marchand ouvert par ce service (catalogue des marchands)' },
     hebergement: { label: 'Hébergement', hint: 'Le service offre le couchage du lieu, à défaut celui de la scène liée' },
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
-    opensScreen: { label: 'Écran ouvert', hint: 'Écran plein-champ existant vers lequel ce service mène' },
-    enterLabel: { label: 'Libellé du bouton d’entrée', hint: 'Texte du bouton qui ouvre l’écran du service' },
+    offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
   },
   {
     codex: {

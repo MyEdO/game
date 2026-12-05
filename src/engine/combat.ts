@@ -1882,7 +1882,7 @@ export type IssueDuCoup =
 export type IncidentDuCoup =
   | { id: 'tirDansLeTas'; reussiteDueAuBonus: boolean }
   | { id: 'tirDevieDansLaMelee' | 'riposte' | 'reactionDeBouclier' | 'reveil' }
-  | { id: 'martyr'; pretre: PlayerText; encaisses: number };
+  | { id: 'martyr'; pretre: PlayerText };
 
 /** L'entrée de la touche d'un Projectile magique au jet d'incantation : sa Localisation, ses Dégâts, ses Blessures, la
  *  marque Critique de l'incantation. LDB 46 l.30 ; LDB 18 l.53 */

@@ -30,7 +30,8 @@ import type {
   routePerilSchema,
   worldMapParamsSchema,
 } from '../data/schemas/defs-scenes/worldmap';
-import type { champsDAcces, refusDAccesSchema } from '../data/schemas/grammaire/acces';
+import type { Acces } from '../data/schemas/grammaire/acces';
+import type { Offre } from '../data/schemas/grammaire/offre';
 import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
@@ -173,18 +174,10 @@ export type RoutePeril = z.infer<typeof routePerilSchema>;
 /** Route entre deux lieux (`a` ↔ `b`, bidirectionnelle par défaut), praticable ou fermable. */
 export type MapRoute = MapRouteTrace & Acces;
 
-/** L'ACCÈS RÉSERVÉ d'une route ou d'un établissement (`champsDAcces`, algèbre `Condition`) — pour la route, axe ARÊTE du
- *  gating narratif, indépendant de `MapPlace.when` : un tronçon se ferme sans que le lieu déjà visité cesse d'exister
- *  sur la carte. `when` absent = toujours ouvert ; posé, il vient avec `refus`, la raison JOUEUR de la fermeture
- *  (infobulle — arbitrage 2026-08-24, jamais inline par défaut). Jugé par `refusDAcces`. */
-export type Acces =
-  | { when?: undefined; refus?: z.infer<typeof refusDAccesSchema> }
-  | { when: NonNullable<z.output<typeof champsDAcces.when>>; refus: z.infer<typeof refusDAccesSchema> };
-
 /** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
- *  accès réservé, route et établissement. PUR. */
-export function refusDAcces(acces: Acces, ctx: ConditionCtx): string | null {
-  return acces.when !== undefined && !evalCondition(acces.when, ctx) ? acces.refus.texte : null;
+ *  accès réservé (`Acces`), route, établissement et offre ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
+export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): string | null {
+  return acces.when !== undefined && !evalCondition(acces.when, ctx) ? garanti(acces.refus, 'refus', 'accès réservé').texte : null;
 }
 
 /** Billet d'auteur d'un passage payant (EDO 01 l.142) : un forfait par place, payé une fois, d'avance,
@@ -444,11 +437,9 @@ interface ServiceResolu {
   /** Archétype marchand (catalogue `lieux-services.json`, ex. `armurier` pour le forgeron) — porte vers
    *  le système marchand EXISTANT (`ouvrirLaBoutique`, #369), aucun système neuf. */
   merchantArchetype?: string;
-  /** Écran plein-champ EXISTANT vers lequel le service porte (catalogue `lieux-services.json`) :
-   *  `port` = l'écran de port (onglet Chantier par défaut), sous garde de navire de campagne. */
-  opensScreen?: 'port';
-  /** Libellé du bouton d'entrée du service qui porte un `opensScreen` (catalogue). */
-  enterLabel?: string;
+  /** Ce que le service offre au groupe : les offres de son type (catalogue `lieux-services.json`) puis les siennes, la
+   *  sienne remplaçant celle du type sous le même id (`offresDuService`). */
+  offres: readonly Offre[];
   /** L'accès réservé de l'établissement déclaré (`PlaceService`), référencé ; absent : toujours ouvert. */
   acces?: Acces;
   /** La scène de l'établissement déclaré (`PlaceService.scene`). */
@@ -512,6 +503,13 @@ export function sceneAubergeOffer(scene?: Scene): ReturnType<typeof reposDeLaSce
  *  `lieux-services.json` de `IdsParEspace`. */
 export const SERVICE_CITE = { port: 'port', marche: 'marche', auberge: 'auberge' } as const satisfies Record<string, IdsParEspace['lieux-services.json']>;
 
+/** Les offres d'un service : celles de son type `duType`, puis les siennes `siennes`, la sienne remplaçant celle du type
+ *  sous le même id. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+function offresDuService(duType: readonly Offre[] = [], siennes: readonly Offre[] = []): Offre[] {
+  const ids = new Set(siennes.map((o) => o.id));
+  return [...duType.filter((o) => !ids.has(o.id)), ...siennes];
+}
+
 /**
  * API UNIQUE des SERVICES d'un lieu (#343) : compose en UNE liste le port (`place.port`), le marché
  * (`marcheDuLieu`) et les services extensibles du catalogue (`place.services`, `lieux-services.json`),
@@ -525,12 +523,12 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
-    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id });
+    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
   }
   const market = marcheDuLieu(place);
   if (market) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.marche, cat), SERVICE_CITE.marche, 'service de lieu');
-    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market, hostLine: def.hostLine, backdrop: def.backdrop?.id });
+    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
   }
   for (const s of place.services ?? []) {
     const def = entreeDeLaCollection(defs, s.kind.id, cat);
@@ -544,8 +542,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      opensScreen: def?.opensScreen,
-      enterLabel: def?.enterLabel,
+      offres: offresDuService(def?.offres, s.offres),
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
@@ -560,7 +557,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     if (repos) {
       const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.auberge, cat), SERVICE_CITE.auberge, 'service de lieu');
       const rest: ReposDeLEtablissement = { ...repos, couchages: repos.couchages ?? def.couchages ?? [] };
-      out.push({ id: 'auberge', kind: SERVICE_CITE.auberge, category: 'auberge', label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id });
+      out.push({ id: 'auberge', kind: SERVICE_CITE.auberge, category: 'auberge', label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
     }
   }
   return out;

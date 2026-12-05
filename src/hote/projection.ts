@@ -29,6 +29,9 @@ import {
   porteeDuCombattant,
   vehiculeDuCombattant,
   gestesDExploration,
+  gestesDuMobileDuTour,
+  apercuDuPreview,
+  couvertDeLApercu,
   jetsEnVue,
   consequencesDeLEtape,
   capDuGroupe,
@@ -93,6 +96,7 @@ import {
   type ConsequenceEnVue,
   type EtatDeLaBarre,
   type GesteDExploration,
+  type ModLine,
   type GesteDuJeu,
   type GesteDuNoyau,
   type Jeu,
@@ -316,6 +320,8 @@ export interface Projection {
     cibles: { liste: string[]; enPlus: number };
     /** Les offres ouvertes de l'actif ; `null` : la barre n'est pas ouverte. */
     offres: { liste: OffreEnVue[]; enPlus: number } | null;
+    /** Les gestes d'arête du mobile du tour (`gestesDuMobileDuTour`), chacun prêt à jouer. */
+    gestes: { liste: GesteDExploration[]; enPlus: number };
     /** Les combattants en vue (`combattantsTries`) : l'actif, ses engagés, puis au plus `BornesDeLaProjection.autres`
      *  autres, par distance croissante. */
     voisins: { liste: CombattantProjete[]; enPlus: number };
@@ -339,12 +345,14 @@ export interface Projection {
   journal: number;
 }
 
-/** L'aperçu du premier clic : son genre, sa cible ou sa case, son coût. */
+/** L'aperçu du premier clic : son genre, sa cible ou sa case, son coût, et le couvert de sa cible que l'attaque aperçue
+ *  applique (`couvertDeLApercu`), `null` sans couvert ou sans attaque. */
 export interface Apercu {
   genre: string;
   cible: string | null;
   case: [x: number, y: number, z: number] | null;
   cout: number | null;
+  couvert: ModLine | null;
 }
 
 /** Qui tient la main d'une fenêtre : `tous` les sièges, `aucun` propriétaire (l'hôte), ou un `porteur`, nommé par
@@ -522,15 +530,16 @@ const herosMeneurDAbord = (etat: Jeu): Combatant[] => {
 const tranche = <T>(liste: readonly T[], n: number): { liste: T[]; enPlus: number } => ({ liste: liste.slice(0, n), enPlus: Math.max(0, liste.length - n) });
 
 /** L'aperçu du premier clic (`battle.preview`), `null` sans aperçu ou pour une cible hors de vue pendant
- *  `personneChoisie`. */
+ *  `personneChoisie` ; son couvert, celui de l'aperçu d'attaque (`apercuDuPreview`). */
 export function apercuDe(etat: Jeu): Apercu | null {
   const a = etat.battle?.preview;
   if (!a) return null;
   if ('targetId' in a) {
     if (fenetreDuJeu(etat)?.etape?.kind === 'personneChoisie' && !porteurEnVue(etat, a.targetId)) return null;
-    return { genre: a.kind, cible: a.targetId, case: null, cout: 'cost' in a ? a.cost : null };
+    const attaque = apercuDuPreview(() => etat);
+    return { genre: a.kind, cible: a.targetId, case: null, cout: 'cost' in a ? a.cost : null, couvert: attaque ? couvertDeLApercu(attaque) : null };
   }
-  return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], cout: 'cost' in a ? a.cost : null };
+  return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], cout: 'cost' in a ? a.cost : null, couvert: null };
 }
 
 /** Une case que le champ peint au tour de l'actif : sa zone (`porteesDuTour`), la case, son coût. */
@@ -656,6 +665,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
           finDeTourArmee: endTurnArmed(b),
           cibles: tranche(offres ? validTargets(() => etat).map((c) => c.id) : [], bornes.cibles),
           offres: offres ? tranche(offresEnVue(etat, offres), bornes.offres) : null,
+          gestes: tranche(gestesDuMobileDuTour(etat), bornes.gestes),
           voisins: { liste: [...engages, ...autres.slice(0, bornes.autres)], enPlus: Math.max(0, autres.length - bornes.autres) },
         }
       : null,

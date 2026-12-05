@@ -266,21 +266,21 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
 });
 
 describe('le journal dit chaque issue de la Faim et de la Soif en fait de privation (LDB 18 l.338-342)', () => {
-  it('Faim : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave de ses Dégâts, un repas en fait sortir', () => {
+  it('Faim : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave, un repas en fait sortir', () => {
     const c = hero({ rations: 0, endurance: 30 });
     const jours = Array.from({ length: 4 }, () => faitsDe(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue).log));
     c.items!.push(ration('r9'));
     const repas = faitsDe(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue).log);
     expect([...jours, repas]).toEqual([
-      [], [faitDePrivation(c, 'faim', { valeur: 1 })], [], [faitDePrivation(c, 'faim', { valeur: 1, degats: 7 })], [faitDePrivation(c, 'faim', { valeur: -1 })],
+      [], [faitDePrivation(c, 'faim', { valeur: 1 })], [], [faitDePrivation(c, 'faim', { valeur: 1, aggrave: true })], [faitDePrivation(c, 'faim', { valeur: -1 })],
     ]);
   });
 
-  it('Soif : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave de ses Dégâts, l’eau en fait sortir', () => {
+  it('Soif : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave, l’eau en fait sortir', () => {
     const c = hero({ endurance: 30 });
     const jours = [false, false, true].map((eau) => faitsDe(dailyWaterUpkeep(c, eau, 30, 3, fixed(95)).log));
     expect(jours).toEqual([
-      [faitDePrivation(c, 'soif', { valeur: 1 })], [faitDePrivation(c, 'soif', { valeur: 1, degats: 7 })], [faitDePrivation(c, 'soif', { valeur: -1 })],
+      [faitDePrivation(c, 'soif', { valeur: 1 })], [faitDePrivation(c, 'soif', { valeur: 1, aggrave: true })], [faitDePrivation(c, 'soif', { valeur: -1 })],
     ]);
   });
 
@@ -288,9 +288,14 @@ describe('le journal dit chaque issue de la Faim et de la Soif en fait de privat
     const c = hero({ endurance: 30 });
     const issues = [applyFaimTest, applyFaimTest, applySoifTest, applySoifTest, applySoifTest].map((f, i) => faitsDe(f(c, i === 4, 3, fixed(95)).log));
     expect(issues).toEqual([
-      [faitDePrivation(c, 'faim', { valeur: 1 })], [faitDePrivation(c, 'faim', { valeur: 1, degats: 7 })],
-      [faitDePrivation(c, 'soif', { valeur: 1 })], [faitDePrivation(c, 'soif', { valeur: 1, degats: 7 })], [],
+      [faitDePrivation(c, 'faim', { valeur: 1 })], [faitDePrivation(c, 'faim', { valeur: 1, aggrave: true })],
+      [faitDePrivation(c, 'soif', { valeur: 1 })], [faitDePrivation(c, 'soif', { valeur: 1, aggrave: true })], [],
     ]);
+  });
+
+  it('l’aggravation ne porte pas ses Dégâts : le fait de Blessures qui la suit les dit', () => {
+    // @ts-expect-error les Dégâts ne vivent pas sur le fait de privation
+    faitDePrivation(hero({}), 'faim', { valeur: 1, degats: 3 });
   });
 });
 

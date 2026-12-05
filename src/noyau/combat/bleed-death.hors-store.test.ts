@@ -58,7 +58,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
   function saigneInconscient(c: Combatant, n: number) {
     c.wounds = { ...c.wounds, current: 3 };
     poserEtatAAuteur(c, COND.hemorragique, n, null);
-    loseWounds(c, 10, null, []);
+    loseWounds(c, 10, null, [], null);
     expect(hasCondition(c, COND.inconscient), 'Inconscient posé par la règle, pas par la fixture').toBe(true);
   }
 

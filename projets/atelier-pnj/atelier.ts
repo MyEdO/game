@@ -569,7 +569,8 @@ export interface GabaritDuPersonnage { rang: number; id: string; libelle: string
 const libelleDeDesignation = (ds: 'skills' | 'talents', d: { id: string; spec?: string }): string =>
   `${libelleDe(ds, d.id)}${d.spec ? ` (${specialisationsDe(ds, d.id)?.find((c) => c.id === d.spec)?.label ?? d.spec})` : ''}`;
 
-/** Les gabarits que `ent` applique, chacun ses choix ouverts (`choixOuvertsDuGabarit`) et ses dotations au choix. */
+/** Les gabarits que `ent` applique, chacun ses choix ouverts (`choixOuvertsDuGabarit`), ses dotations au choix et ses
+ *  options : celles que sa créature prend (`pour`, TT p.19 ; MyEdO/game#6016), et celles qu'il a prises. */
 export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
   return gabaritsDe(ent).map((g, rang) => {
     const gabarit = entreeDe('creatureTemplates', g.id, catalogue())!;
@@ -587,7 +588,9 @@ export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
       valeurs: valeursDeLEmplacement(e, porteurDe(ent), catalogue()).map((v) => ({ id: String(v), label: libelleDeLaValeur(e, v, catalogue()) })),
       valeur: choisis[e.adresse] === undefined ? undefined : String(choisis[e.adresse]),
     }));
-    const options = (gabarit.options ?? []).map((o) => ({
+    const creature = ent.creature?.id;
+    const admises = (gabarit.options ?? []).filter((o) => g.choix?.options?.includes(o.id) || creature === undefined || !o.pour || o.pour.some((x) => x === creature));
+    const options = admises.map((o) => ({
       cle: `options:${o.id}`, libelle: libelleDeLOption(o, catalogue()),
       valeurs: [{ id: 'sans', label: 'Sans' }, { id: 'avec', label: 'Avec' }], valeur: g.choix?.options?.includes(o.id) ? 'avec' : 'sans',
     }));

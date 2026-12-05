@@ -104,7 +104,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const o = auBourg();
     const e = ecran(o);
     const nuit = o.partie.etat().lastNightDay;
-    e.cliquer(e.jouant(e.appel('ouvrirLeRepos', 'auberge'))[0]);
+    e.cliquer(e.jouant(e.appel('prendreLOffre', 'auberge', 'dormir'))[0]);
     e.cliquer(e.jouant(e.appel('fenetreValider', 'repos'))[0]);
     expect(o.partie.etat().lastNightDay).toBeGreaterThan(nuit ?? -1);
   });
