@@ -17,7 +17,7 @@ import {
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
-  withStar, withTrappingChoice, xpTotal, quotasDEspece,
+  withStar, withTrappingChoice, xpTotal, quotasDEspece, tirerUneVariante, variantesOffertes, withVariante,
   type Compteur, type CreatorDraft, type SkillsSub, type StepId,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
@@ -62,6 +62,9 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
+import { traitLisible } from '../../engine/traits/dispatch';
+import { cleDuTrait } from '../../engine/statEntry';
+import { garanti } from '../../lib/garanti';
 import type { PlayerText } from '../../i18n/playerText';
 
 type SpeciesData = EntreeDuDataset<'species'>;
@@ -70,6 +73,8 @@ type SpeciesData = EntreeDuDataset<'species'>;
 const GESTES_DU_BROUILLON = {
   tirerLEspece: (d: CreatorDraft, cat: Catalogue) => rollDraftSpecies(d, cat),
   espece: (d: CreatorDraft, _cat: Catalogue, id: string) => withSpecies(d, id),
+  tirerUneVariante: (d: CreatorDraft, cat: Catalogue) => tirerUneVariante(d, cat),
+  variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),
   tirerLaCarriere: (d: CreatorDraft, cat: Catalogue) => rollDraftCareer(d, cat),
   tirerLaVariante: (d: CreatorDraft, cat: Catalogue, jet: number) => tirerLaVariante(d, jet, cat),
   carriere: (d: CreatorDraft, _cat: Catalogue, id: string) => withCareer(d, id),
@@ -139,7 +144,7 @@ const SOUS_ECRANS: Partial<Record<StepId, readonly PageDeCreation[]>> = {
 };
 
 /** Les pages de l'assistant du brouillon `d`, dans l'ordre de ses étapes (`stepIds`). */
-export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue = catalogueDuProcessus()): PageDeCreation[] => stepIds(d, cat).flatMap((id): readonly PageDeCreation[] => SOUS_ECRANS[id] ?? [id as PageDeCreation]);
+export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): PageDeCreation[] => stepIds(d, cat).flatMap((id): readonly PageDeCreation[] => SOUS_ECRANS[id] ?? [id as PageDeCreation]);
 
 const sousEcran = (p: PageDeCreation): SkillsSub | null => (p.startsWith('skills.') ? (p.slice('skills.'.length) as SkillsSub) : null);
 
@@ -357,6 +362,21 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   ];
 }
 
+/** 1bis) La variante d'espèce : le tirage, aucune, puis chaque Facultatif offert (`variantesOffertes`). LDB 76 l.45 ;
+ *  #6003 */
+function pageDeLaVariante(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  return [
+    gesteDe('tirage', geste('tirerUneVariante')),
+    choix('variante', null, [
+      nomme(t('crea.vue.aucuneVariante'), geste('variante', null), d.variante === null),
+      ...variantesOffertes(d, cat).map((pose) => {
+        const cle = garanti(cleDuTrait(pose), pose.id, 'clé de la variante');
+        return nomme(dataLabel(traitLisible(pose, undefined, cat)), geste('variante', cle), d.variante?.facultatif === cle);
+      }),
+    ]),
+  ];
+}
+
 /** 3bis) Le signe astral (ADE II 3) : le tirage, puis le signe. */
 function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const signe = entreeDe('stars', d.star, cat);
@@ -566,6 +586,7 @@ function pageDeLaPresentation(d: CreatorDraft, cat: Catalogue): RubriqueDeCreati
 
 const PAGES: Record<PageDeCreation, (d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue) => RubriqueDeCreation[]> = {
   species: pageDeLEspece,
+  variante: (d, _contexte, cat) => pageDeLaVariante(d, cat),
   career: pageDeLaCarriere,
   chars: (d, _contexte, cat) => pageDesCaracteristiques(d, cat),
   star: (d, _contexte, cat) => pageDuSigne(d, cat),

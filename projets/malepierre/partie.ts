@@ -98,10 +98,11 @@ function gestesOfferts(d: CreatorDraft, p: PageDeCreation, cat: Catalogue): Gest
 }
 
 /** Le brouillon `d` mené sous le catalogue `cat` de sa partie page après page, chacune par le premier geste offert
- *  qu'elle n'a pas encore joué, jusqu'à ce qu'elle se quitte. MyEdO/game#5218 */
+ *  qu'elle n'a pas encore joué, jusqu'à ce qu'elle se quitte ; les pages se relisent après chacune, celle qu'un choix
+ *  fait naître comprise. MyEdO/game#5218 ; #6003 */
 export function brouillonMene(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   let mene = d;
-  for (const p of pagesDeCreation(mene, cat)) {
+  for (let i = 0, p = pagesDeCreation(mene, cat)[i]; p; p = pagesDeCreation(mene, cat)[++i]) {
     const joues = new Set<string>();
     while (refusDeLaPage(mene, p, cat) !== null) {
       const geste = gestesOfferts(mene, p, cat).find((g) => !joues.has(JSON.stringify(g)));

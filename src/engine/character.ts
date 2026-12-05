@@ -21,13 +21,16 @@
 import { RNG, rollDice, fluxDerive, tirerUn } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
-import { armuresRapides, contexteDeNaissanceDObjet, recomputeLoadout, emptyArmour } from './items';
+import { armuresRapides, attacherLaMutation, contexteDeNaissanceDObjet, recomputeLoadout, emptyArmour } from './items';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
 import { magieMineureOuverte } from './grimoire';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentInstance, HeroDetails, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { mutationById } from '../data/schemas/catalogue/mutations';
+import type { TraitPose } from '../data/schemas/grammaire/reference';
+import { mutationsAtSpawn } from './traits/dispatch';
 import { tableDeTalents } from '../data/schemas/catalogue/creation';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import type { AdvancementRef } from '../data/schemas/catalogue/libelles';
@@ -57,7 +60,7 @@ import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { appliquerAcquisitions, fortuneMax, resolveMax, careerSkillAdditions } from './talentEffects';
 import { applyStarOps, pettySpellQuotaFor } from './creation';
 import { sizeFromTalents } from './size';
-import { traitsDuPorteur } from './statEntry';
+import { cleDuTrait, facultatifsOfferts, traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances, slotRef, tientUnTalentDuNiveau } from './advancement';
@@ -95,7 +98,7 @@ export const SPECIES_SKILLS_PLUS5 = 3;
 export const SPECIES_SKILLS_PLUS3 = 3;
 
 /** Étapes aléatoires de la création, chacune son flux (`fluxDeCreation`). */
-export type EtapeDeFlux = 'espece' | 'carriere' | 'niveaux' | 'specialisations' | 'competences-espece' | 'carriere:deux-de-plus' | 'carriere:relance' | 'carriere:variante' | 'caracteristiques' | 'signe' | 'astrologie' | 'talents' | 'bourse' | 'details' | 'possessions';
+export type EtapeDeFlux = 'espece' | 'carriere' | 'niveaux' | 'specialisations' | 'competences-espece' | 'carriere:deux-de-plus' | 'carriere:relance' | 'carriere:variante' | 'caracteristiques' | 'signe' | 'astrologie' | 'talents' | 'bourse' | 'details' | 'possessions' | 'variante';
 
 /** Le flux figé d'une étape de création, dérivé de la graine racine `seed` (`fluxDerive`). */
 export function fluxDeCreation(seed: number, etape: EtapeDeFlux, ...suite: readonly (string | number)[]): RNG {
@@ -155,6 +158,44 @@ export interface ChoixDeCreation {
   trappingChoices?: ChoixDeDotation;
   /** Sorts de Magie mineure choisis (ids de `spells.json`), dans la limite du quota (LDB 10 l.714). */
   pettySpells?: string[];
+}
+
+/** Le Talent de la Taille que pose `pose`, quand son Trait se spécialise en Taille (`specsSource`) : celui dont la donnée
+ *  porte cette `size`. LDB 85 l.342 ; #6003 */
+export function talentDeLaTaille(pose: TraitPose, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  if (entreeDe('traits', pose.id, cat)?.specsSource !== 'sizes') return undefined;
+  return collectionDuCatalogue('talents', cat).find((t) => t.size === pose.arg)?.id;
+}
+
+/** La pose `pose` s'offre-t-elle à la création d'un héros : son Trait n'est pas `horsDeLaCreation`, et une Taille a son
+ *  Talent (`talentDeLaTaille`) ? #6003 */
+function offerteALaCreation(pose: TraitPose, cat: Catalogue): boolean {
+  const trait = entreeDe('traits', pose.id, cat);
+  return !!trait && !trait.horsDeLaCreation && (trait.specsSource !== 'sizes' || talentDeLaTaille(pose, cat) !== undefined);
+}
+
+/** Les Facultatifs du profil standard de l'espèce `sp` posables sur ses Traits d'espèce (`facultatifsOfferts`) qui
+ *  s'offrent à la création (`offerteALaCreation`) ; aucun quand l'espèce n'offre pas ses variantes (`offreSesVariantes`)
+ *  ou que la règle `facultatifs-a-la-creation` n'est pas active. LDB 76 l.45 ; LDB 77 l.110 ; #6003 */
+export function variantesDeLEspece(sp: SpeciesData, cat: Catalogue = catalogueDuProcessus()): TraitPose[] {
+  if (!sp.offreSesVariantes || !regle('facultatifs-a-la-creation', cat)) return [];
+  const profil = entreeDe('creatures', sp.profilStandard?.id, cat);
+  return profil ? facultatifsOfferts(profil.optionals ?? [], sp.traits ?? []).filter((p) => offerteALaCreation(p, cat)) : [];
+}
+
+/** La variante d'espèce d'un héros, par référence : la clé (`cleDuTrait`) du Facultatif offert, et l'id de la mutation
+ *  tirée pour un Trait de mutation. #6003 */
+export interface ReferenceDeVariante {
+  facultatif: string;
+  mutation?: string;
+}
+
+/** La pose de la variante `ref` pour l'espèce `sp` : la variante offerte (`variantesDeLEspece`) de sa clé, sa mutation tirée
+ *  en argument ; `undefined` hors offre, ou pour un Trait de mutation sans mutation. LDB 85 l.245 ; #6003 */
+export function poseDeLaVariante(sp: SpeciesData, ref: ReferenceDeVariante, cat: Catalogue = catalogueDuProcessus()): TraitPose | undefined {
+  const pose = variantesDeLEspece(sp, cat).find((o) => cleDuTrait(o) === ref.facultatif);
+  if (!pose || !entreeDe('traits', pose.id, cat)?.capabilities?.mutationAtSpawn) return pose;
+  return ref.mutation ? { ...pose, arg: ref.mutation } : undefined;
 }
 
 /** Clé d'allocation d'une Compétence de carrière : l'identité de la Compétence désignée, `refKey(id,
@@ -341,6 +382,8 @@ export function resolveSpeciesTalentsDetail(sp: SpeciesData, opts: OptionsDeReso
 }
 
 export interface CreateHeroOptions extends ChoixDeCreation {
+  /** La variante d'espèce du héros, déjà tirée (`poseDeLaVariante`). LDB 76 l.45 ; #6003 */
+  variante?: ReferenceDeVariante;
   /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
   speciesId: string;
   /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
@@ -617,6 +660,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     details: opts.details,
     motivation: opts.motivation,
     apparence: opts.apparence,
+    ...(opts.variante ? { variante: { pose: garanti(poseDeLaVariante(sp, opts.variante, cat), opts.variante.facultatif, 'variante offerte'), flux: fluxDeCreation(opts.seed, 'variante', 'mutation', 'pose') } } : {}),
   }, cat);
   for (const i of opts.dotationsDuNiveauSuivant ?? []) cocherLaDotationDeRang(hero, i, cat);
   return hero;
@@ -650,19 +694,32 @@ export interface HerosResolu {
   details?: HeroDetails;
   motivation?: string;
   apparence?: CreateHeroOptions['apparence'];
+  /** Le Facultatif d'espèce du héros, déjà tiré (une Mutation porte son id), et le flux nommé qu'exige sa pose
+   *  (`attacherLaMutation`). #6003 */
+  variante?: { pose: TraitPose; flux: RNG };
 }
 
-/** Le héros des valeurs résolues `r`, sans tirage : Traits d'espèce, Taille, Blessures, effets d'acquisition des
+/** Le héros des valeurs résolues `r`, sans tirage hors la pose de la mutation d'une variante (`HerosResolu.variante`) : Traits d'espèce, Taille, Blessures, effets d'acquisition des
  *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresRapides`), loadout. */
 export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = r.espece;
   // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE2 « Ogres
   // et Mutations » l.708 « Un Lourd Fardeau ») : résolu et posé sur `Combatant.traits` (MÊME résolution
   // que le spawn de créature bestiaire, #513).
-  const speciesTraits = traitsDuPorteur(sp.traits ?? [], { id: r.id, indice: indiceSurLeProfil((k) => r.characteristics[k], cat) });
+  const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => r.characteristics[k], cat) };
+  const speciesTraits = traitsDuPorteur(sp.traits ?? [], porteurDeTraits);
+
+  // La variante d'espèce : une Taille devient son Talent, tout autre Facultatif un Trait porté en direct, comme les
+  // ajoutés du spawn (`liveTraits`). #6003
+  const taille = r.variante && talentDeLaTaille(r.variante.pose, cat);
+  const variante = r.variante && !taille ? traitsDuPorteur([r.variante.pose], porteurDeTraits, speciesTraits) : [];
+  const acquis: PorteurDeTalents = { characteristics: r.characteristics, talents: r.talents };
+  if (taille && !acquerirTalent(acquis, { id: taille }, cat)) throw new Error(`Variante « ${taille} » : Talent au-delà de son Maxi (LDB 10 l.18).`);
+  const talents = acquis.talents ?? [];
+  const traits = [...speciesTraits, ...variante];
 
   // Taille (LDB 85 l.344-354) — portée par `TalentData.size` (#572) : `sizeFromTalents` sur les talents, sinon Moyenne.
-  const size = sizeFromTalents(r.talents.map((tt) => tt.talentId), (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
+  const size = sizeFromTalents(talents.map((tt) => tt.talentId), (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
 
   const { fate: _destin, ...horsDestin } = r.reserves;
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -681,8 +738,9 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     items: armuresRapides(r.items, cat),
     ...(r.mentions ? { mentions: r.mentions } : {}),
     skills: r.skills,
-    talents: r.talents,
-    traits: speciesTraits.length ? speciesTraits : undefined, // Trait racial d'espèce (#572) — Ogre : encombrance/consommation ×2 + Taille
+    talents,
+    traits: traits.length ? traits : undefined,
+    ...(variante.length ? { liveTraits: variante } : {}),
     movement: sp.movement,
     fate: r.reserves.fate,
     fortune: 0,
@@ -711,6 +769,9 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   if (appris.length) hero.spells = [...(hero.spells ?? []), ...appris];
 
   recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
+  // LDB 85 l.245 ; #6003
+  const mutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;
+  if (r.variante && mutation) attacherLaMutation(hero, garanti(mutationById(mutation, cat), mutation, 'mutation de la variante'), r.variante.flux, cat);
   return hero;
 }
 
