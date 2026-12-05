@@ -18270,7 +18270,7 @@
               },
               {
                 "op": "narrative",
-                "text": "Chair de pierre : la cible peut se déplacer et combattre mais ne peut pas parler ; une cible réticente résiste par un Test opposé de Force Mentale — opposition résolue par le MJ, le consentement de la cible n'étant pas modélisé."
+                "text": "Chair de pierre : La cible affectée peut se déplacer et combattre, mais ne peut pas parler"
               }
             ]
           }
@@ -18284,7 +18284,17 @@
     "domainId": {
       "id": "vie"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.",
+    "opposed": {
+      "kind": "resist",
+      "characteristic": "force-mentale",
+      "garde": {
+        "kind": "relation",
+        "who": "target",
+        "is": "adversaire"
+      }
+    }
   },
   {
     "id": "chant-revigorant",
@@ -20014,9 +20024,13 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "choix",
-          "invite": "La cible est réticente : elle peut éviter les effets (Test d'Esquive Facile (+40))",
-          "oui": {
+          "kind": "si",
+          "condition": {
+            "kind": "relation",
+            "who": "target",
+            "is": "adversaire"
+          },
+          "alors": {
             "kind": "test",
             "test": {
               "skill": {
@@ -20025,17 +20039,8 @@
               "difficulty": "facile"
             },
             "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Ailes grises : la cible réticente évite la téléportation."
-                  }
-                ]
-              }
+              "kind": "sequence",
+              "etapes": []
             },
             "echec": {
               "kind": "effet",
@@ -20055,7 +20060,7 @@
               }
             }
           },
-          "non": {
+          "sinon": {
             "kind": "effet",
             "effet": {
               "type": "ops",
@@ -20081,7 +20086,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Ailes grises : la cible peut passer au travers d'objets solides et la destination n'a pas besoin d'être dans votre Ligne de Vue — traversée des solides et destination hors Ligne de Vue non modélisées, arbitrage MJ."
+                "text": "Ailes grises : La cible peut passer au travers d'objets solides, même si la destination n'est pas dans votre Ligne de Vue."
               }
             ]
           }
@@ -20095,7 +20100,8 @@
     "domainId": {
       "id": "ombres"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035."
   },
   {
     "id": "bosquet-d-ombre",
@@ -20230,7 +20236,7 @@
                 "ops": [
                   {
                     "op": "narrative",
-                    "text": "Charme changeant : la cible semble morte, même à un examen minutieux ; ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler — arbitrage MJ."
+                    "text": "Charme changeant : La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler."
                   }
                 ]
               }
@@ -20243,7 +20249,7 @@
                 "ops": [
                   {
                     "op": "narrative",
-                    "text": "Charme changeant : la cible devient méconnaissable pour ceux qui la connaissaient ; si elle souhaite qu'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de Force Mentale — arbitrage MJ."
+                    "text": "Charme changeant : La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**."
                   }
                 ]
               }
@@ -20262,8 +20268,14 @@
     "family": "arcane",
     "opposed": {
       "kind": "resist",
-      "characteristic": "force-mentale"
-    }
+      "characteristic": "force-mentale",
+      "garde": {
+        "kind": "relation",
+        "who": "target",
+        "is": "adversaire"
+      }
+    },
+    "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035."
   },
   {
     "id": "chut",
@@ -20948,18 +20960,29 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "teleport",
-                "meters": {
-                  "charOf": "force-mentale"
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "relation",
+              "who": "target",
+              "is": "adversaire"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "teleport",
+                  "meters": {
+                    "charOf": "force-mentale"
+                  }
                 }
-              }
-            ]
+              ]
+            }
           }
         },
         {
@@ -20970,7 +20993,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Pont des ombres : les cibles volontaires volent sur une bande d'ombre jusqu'à une destination dans votre Ligne de Vue, sans traverser les solides mais en survolant les obstacles jusqu'à (Force Mentale) mètres de haut, et arrivent lorsque le Sort prend fin — vol de groupe non modélisé, arbitrage MJ."
+                "text": "Pont des ombres : Vous pouvez voler avec le groupe si vous êtes dans la Zone d'Effet. Les cibles ne peuvent pas passer au travers d'objets solides, mais survoler des obstacles situés à une hauteur maximale égale à votre Force Mentale en mètres. Le groupe arrive à destination lorsque le Sort prend fin."
               }
             ]
           }
@@ -20984,7 +21007,8 @@
     "domainId": {
       "id": "ombres"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Cible volontaire = cible non adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035."
   },
   {
     "id": "puits-de-tarnus",
@@ -24764,22 +24788,44 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
               {
-                "op": "polymorph",
-                "creature": {
-                  "id": "griffon"
-                }
+                "kind": "relation",
+                "who": "target",
+                "is": "soi"
               },
               {
-                "op": "narrative",
-                "text": "Transformation de Kadon : la bête est de Taille Grande ou Énorme et son type est choisi dans la liste du Sort selon le lanceur (sorcier d'Ambre ou elfique : Demigriffon, Dragon, Hippogriffe, Grand aigle, Griffon ; chamane-bray, sorcier dissident, sorcier du Chaos : Manticore, Hydre, Jabberslythe, Vouivre) — la donnée retient le Griffon, éditable au Compendium ; vous conservez Intelligence et Force Mentale, ne pouvez pas lancer de Sorts, et vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre ; pour chaque +4 DR ou plus, 1 Trait de créature optionnel ou la transformation de quelqu'un d'autre comme un Sort de Contact (les cibles réticentes y résistent par un Test opposé de Force Mentale) — arbitrage MJ."
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 4
               }
             ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "polymorph",
+                  "creature": {
+                    "id": "griffon"
+                  }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Transformation de Kadon : Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez : - Choisir 1 Trait de créature optionnel ;"
+                }
+              ]
+            }
           }
         }
       ]
@@ -24791,7 +24837,17 @@
     "domainId": {
       "id": "bete"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035. Type de la bête déterminé par le MJ : la donnée retient le Griffon, éditable au Compendium.",
+    "opposed": {
+      "kind": "resist",
+      "characteristic": "force-mentale",
+      "garde": {
+        "kind": "relation",
+        "who": "target",
+        "is": "adversaire"
+      }
+    }
   },
   {
     "id": "traversee-rapide",
@@ -26866,29 +26922,52 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "calme"
-            },
-            "difficulty": "intermediaire"
+          "kind": "si",
+          "condition": {
+            "kind": "relation",
+            "who": "target",
+            "is": "adversaire"
           },
-          "reussite": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 1,
-                  "ignoreTB": true,
-                  "ignoreAP": true
-                }
-              ]
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 1,
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "frenesie"
+                    }
+                  }
+                ]
+              }
             }
           },
-          "echec": {
+          "sinon": {
             "kind": "effet",
             "effet": {
               "type": "ops",
@@ -26916,7 +26995,8 @@
         "book": "guide-frenchy",
         "page": 374
       }
-    ]
+    ],
+    "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035."
   },
   {
     "id": "pattes-gluantes",
