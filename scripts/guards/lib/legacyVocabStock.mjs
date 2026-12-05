@@ -266,13 +266,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/combat-hardcode-guard.test.ts",
-    motif: "désormais",
-    ancre: "désormais COMPTÉ. Stock révélé (aucun de ces sites n'était du hardcode NOUVEAU, seulement",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/noyau/combat/roundHooks.ts",
     motif: "désormais",
     ancre: "autorise désormais les effets `on:'self'` sur une cible hors-combat, on filtre donc ici).",
