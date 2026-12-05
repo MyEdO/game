@@ -62,6 +62,16 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
     expect([vues.has('3,8,1'), vues.has('4,8,0')]).toEqual([true, false]);
   });
 
+  it('pont-vitrine : du sol à ciel ouvert, le tablier (7,6,1) est en vue ; sous le tablier, aucune case du tablier ne l’est (#5864)', () => {
+    const pont = construite('pont-vitrine');
+    const tablier = Array.from({ length: 18 }, (_, i) => `${5 + (i % 6)},${6 + Math.floor(i / 6)},1`);
+    const voit = (pos: { x: number; y: number }) => computeVisible(pont, [{ pos, z: 0, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT);
+    expect(voit({ x: 7, y: 2 }).has('7,6,1')).toBe(true);
+    const dessous = voit({ x: 7, y: 7 });
+    expect(dessous.has('9,7,0')).toBe(true);
+    expect(tablier.filter((k) => dessous.has(k))).toEqual([]);
+  });
+
   it('a-bord-de-la-caraque : la hune (10,4,2) couvre le pont (10,4,3) posé plus bas sur une couche d’index plus haut ; son spectateur voit le pont au loin, pas à travers son plancher', () => {
     const caraque = construite('a-bord-de-la-caraque');
     expect(plafondDe(caraque, { x: 10, y: 4, z: 3 }, CAT)).toBe(heightAt(caraque, 10, 4, 2));
