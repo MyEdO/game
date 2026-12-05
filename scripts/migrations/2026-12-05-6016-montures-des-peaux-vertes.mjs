@@ -23,7 +23,7 @@ const monture = (id, label, [M, cc, ct, f, e, i, ag, dex, int, fm, soc, B], trai
   type: 'creatures',
   label,
   title: null,
-  folder: 'Montures des peaux-vertes',
+  folder: 'Montures de guerre',
   char: { M, 'capacite-de-combat': cc, 'capacite-de-tir': ct, force: f, endurance: e, initiative: i, agilite: ag, dexterite: dex, intelligence: int, 'force-mentale': fm, sociabilite: soc, B },
   traits,
   optionals: [],

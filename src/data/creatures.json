@@ -94231,7 +94231,7 @@
     "type": "creatures",
     "label": "Sanglier de guerre",
     "title": null,
-    "folder": "Montures des peaux-vertes",
+    "folder": "Montures de guerre",
     "char": {
       "M": 7,
       "capacite-de-combat": 45,
@@ -94304,7 +94304,7 @@
     "type": "creatures",
     "label": "Loup géant",
     "title": null,
-    "folder": "Montures des peaux-vertes",
+    "folder": "Montures de guerre",
     "char": {
       "M": 9,
       "capacite-de-combat": 45,
@@ -94378,7 +94378,7 @@
     "type": "creatures",
     "label": "Araignée géante",
     "title": null,
-    "folder": "Montures des peaux-vertes",
+    "folder": "Montures de guerre",
     "char": {
       "M": 7,
       "capacite-de-combat": 35,
@@ -94459,7 +94459,7 @@
     "type": "creatures",
     "label": "Squig bondissant",
     "title": null,
-    "folder": "Montures des peaux-vertes",
+    "folder": "Montures de guerre",
     "char": {
       "M": 4,
       "capacite-de-combat": 45,
@@ -94522,7 +94522,7 @@
     "type": "creatures",
     "label": "Squig géant",
     "title": null,
-    "folder": "Montures des peaux-vertes",
+    "folder": "Montures de guerre",
     "char": {
       "M": 4,
       "capacite-de-combat": 55,
@@ -94589,7 +94589,7 @@
     "type": "creatures",
     "label": "Mournfang",
     "title": null,
-    "folder": "Montures des peaux-vertes",
+    "folder": "Montures de guerre",
     "char": {
       "M": 8,
       "capacite-de-combat": 50,
