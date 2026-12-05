@@ -156,7 +156,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     charge(banc, 1, [mk('h2', 'heros', { x: 9, y: 9 })], 1);
     maybeRunEnemyTurn(g, banc.setState);
     tantQue(auPremierTour);
-    expect(isOutOfAction(b().combatants.find((c) => c.id === 'h')!), 'chemin : la riposte a mis le chargeur hors de combat').toBe(true);
+    expect(isOutOfAction(b().combatants.find((c) => c.id === 'h')!, g().catalogue), 'chemin : la riposte a mis le chargeur hors de combat').toBe(true);
     expect(attaques('e', 'h'), 'la riposte a frappé').toBe(1);
     expect(attaques('h'), 'le chargeur ne frappe pas').toBe(0);
     expect(b().turn, 'le tour a avancé').toBe(1);
@@ -183,8 +183,8 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     h.aiControlled = true; // riposte résolue par l'IA ; le héros manuel `h2` tient le Test de fin de combat
     poser(banc, 1, [e, h, mk('h2', 'heros', { x: 9, y: 9 })]);
     maybeRunEnemyTurn(g, banc.setState);
-    tantQue(() => !isOutOfAction(b().combatants[0]));
-    expect([isOutOfAction(b().combatants[0]), attaques('h', 'e'), attaques('e')], 'chemin : la riposte a fini l’ennemi avant sa frappe').toEqual([true, 1, 0]);
+    tantQue(() => !isOutOfAction(b().combatants[0], g().catalogue));
+    expect([isOutOfAction(b().combatants[0], g().catalogue), attaques('h', 'e'), attaques('e')], 'chemin : la riposte a fini l’ennemi avant sa frappe').toEqual([true, 1, 0]);
     expect([g().pendingCascade?.purpose, b().over], 'chemin : la séquence de fin de combat tient la main, la victoire attend').toEqual(['combat', null]);
     expect([g().actorAim, g().actorMove, g().actorAoe], 'aucun télégraphe sous la séquence de fin').toEqual([null, null, null]);
     banc.reprendreTout();
@@ -340,7 +340,7 @@ describe('#3058 — Peur à l’approche (LDB 21 l.27) : la bande tient la main 
 
 /** Un lanceur ennemi (Langue (Magick)) qui connaît `sort`, face aux héros MANUELS `heros`. */
 function lanceur(banc: Banc, seed: number, sort: string, heros: Combatant[]): void {
-  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 1, y: 1 });
+  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 1, y: 1 }, undefined, banc.getState().catalogue);
   e.characteristics.intelligence = 60;
   e.characteristics['force-mentale'] = 60;
   e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 } as never];
@@ -675,7 +675,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     cliquerLaCharge();
     jouerLaSequence();
     banc.reprendreTout();
-    expect(isOutOfAction(qui('h')), 'chemin : la riposte a mis le chargeur hors de combat').toBe(true);
+    expect(isOutOfAction(qui('h'), g().catalogue), 'chemin : la riposte a mis le chargeur hors de combat').toBe(true);
     expect([attaques('h'), frappeOuverte(), b().turn], 'aucune frappe, le tour reste au joueur').toEqual([0, null, 0]);
   });
 
@@ -707,7 +707,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     cliquerLaCharge();
     jouerLaSequence();
     banc.reprendreTout();
-    expect(isOutOfAction(qui('h')), 'chemin : le chargeur est hors de combat').toBe(true);
+    expect(isOutOfAction(qui('h'), g().catalogue), 'chemin : le chargeur est hors de combat').toBe(true);
     remettreLAutoCombat();
     tantQue(auPremierTour);
     expect(b().turn, 'le tour a avancé').toBe(1);
