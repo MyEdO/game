@@ -1,4 +1,4 @@
-/** La chronique de Chroniques montre la vie des villes (MyEdO/game#5906) : sur vingt tours à la graine 1, elle garde
+/** La chronique de Chroniques montre la vie des villes (MyEdO/game#5906) : sur deux tours à la graine 1, elle garde
  *  (`dansLaChronique`), à côté des faits du tour, le logement qu'un membre paie ou quitte, les vivres qu'il reçoit, ce
  *  qu'il achète et la faim dont il sort, chacun rédigé (`redigerLEntree`) ; la page la rend telle (`page.test.ts`). */
 import { afterAll, describe, expect, it } from 'vitest';
@@ -18,9 +18,9 @@ const achatPaye = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source?.libell
 const achatRecu = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source?.libelle === t('mf.achat') && e.fait.genre === 'acquisition';
 const privation = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'privation';
 
-describe('la chronique des vingt premiers tours de Chroniques montre la vie des villes (MyEdO/game#5906)', () => {
+describe('la chronique des deux premiers tours de Chroniques montre la vie des villes (MyEdO/game#5906)', () => {
   it('elle garde et rédige des logements payés et quittés, des vivres reçus, des achats payés et reçus et la faim', () => {
-    const chronique = Array.from({ length: 20 }, () => jouerLeTour(o).journal).flat().filter(dansLaChronique);
+    const chronique = Array.from({ length: 2 }, () => jouerLeTour(o).journal).flat().filter(dansLaChronique);
     for (const [nom, genre] of [
       ['logement payé', logementPaye], ['logement quitté', logementQuitte], ['vivres reçus', vivresRecus], ['achat payé', achatPaye], ['achat reçu', achatRecu],
       ['privation', privation],

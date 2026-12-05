@@ -13087,6 +13087,57 @@
        "id": "forgeron"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Patrouille routière d'Altdorf",
+      "profil": "patrouille-routiere",
+      "faction": {
+       "id": "service-imperial-des-patrouilleurs-routiers"
+      }
+     },
+     {
+      "label": "Patrouille fluviale d'Altdorf",
+      "profil": "patrouille-fluviale",
+      "faction": {
+       "id": "patrouille-fluviale-imperiale"
+      }
+     },
+     {
+      "label": "Répurgateurs d'Altdorf",
+      "profil": "repurgateurs",
+      "faction": {
+       "id": "repurgateurs"
+      }
+     },
+     {
+      "label": "Templiers de Sigmar d'Altdorf",
+      "profil": "repurgateurs",
+      "faction": {
+       "id": "repurgateurs"
+      }
+     },
+     {
+      "label": "Première cellule de la Main pourpre d'Altdorf",
+      "profil": "cellule-de-culte",
+      "faction": {
+       "id": "main-pourpre"
+      }
+     },
+     {
+      "label": "Deuxième cellule de la Main pourpre d'Altdorf",
+      "profil": "cellule-de-culte",
+      "faction": {
+       "id": "main-pourpre"
+      }
+     },
+     {
+      "label": "Troisième cellule de la Main pourpre d'Altdorf",
+      "profil": "cellule-de-culte",
+      "faction": {
+       "id": "main-pourpre"
+      }
+     }
     ]
    },
    {
@@ -13183,6 +13234,15 @@
        "id": "forgeron"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Harde de Holthusen",
+      "profil": "harde",
+      "faction": {
+       "id": "hommes-betes"
+      }
+     }
     ]
    },
    {
@@ -13195,7 +13255,16 @@
     "motif": "lieu/tour",
     "scene": {
      "id": "rencontre-tour-noire"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Garnison de la Tour noire",
+      "profil": "garnison",
+      "faction": {
+       "id": "armee-reguliere-du-reikland"
+      }
+     }
+    ]
    },
    {
     "id": "eilhart",
@@ -13262,10 +13331,10 @@
     ],
     "compagnies": [
      {
-      "label": "Main pourpre de Wheburg",
-      "profil": "chasseurs",
+      "label": "Garnison de Wheburg",
+      "profil": "garnison",
       "faction": {
-       "id": "main-pourpre"
+       "id": "armee-reguliere-du-reikland"
       }
      }
     ]
@@ -13298,6 +13367,15 @@
       "id": "forgeron",
       "kind": {
        "id": "forgeron"
+      }
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Garnison de Helmgart",
+      "profil": "garnison",
+      "faction": {
+       "id": "armee-reguliere-du-reikland"
       }
      }
     ]
@@ -13335,10 +13413,10 @@
     ],
     "compagnies": [
      {
-      "label": "Main pourpre de Bögenhafen",
-      "profil": "gardiens",
+      "label": "Patrouille routière de Bögenhafen",
+      "profil": "patrouille-routiere",
       "faction": {
-       "id": "main-pourpre"
+       "id": "service-imperial-des-patrouilleurs-routiers"
       }
      }
     ]
@@ -13376,10 +13454,10 @@
     ],
     "compagnies": [
      {
-      "label": "Main pourpre de Tahme",
-      "profil": "conquerants",
+      "label": "Mutants de Tahme",
+      "profil": "mutants",
       "faction": {
-       "id": "main-pourpre"
+       "id": "mutants-hors-la-loi"
       }
      }
     ]
@@ -13414,15 +13492,6 @@
        "id": "forgeron"
       }
      }
-    ],
-    "compagnies": [
-     {
-      "label": "Couronne rouge de Fielbach",
-      "profil": "chasseurs",
-      "faction": {
-       "id": "couronne-rouge"
-      }
-     }
     ]
    },
    {
@@ -13453,15 +13522,6 @@
       "id": "forgeron",
       "kind": {
        "id": "forgeron"
-      }
-     }
-    ],
-    "compagnies": [
-     {
-      "label": "Couronne rouge de Grünburg",
-      "profil": "conquerants",
-      "faction": {
-       "id": "couronne-rouge"
       }
      }
     ]
@@ -13528,6 +13588,15 @@
        "id": "forgeron"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Patrouille routière d'Ubersreik",
+      "profil": "patrouille-routiere",
+      "faction": {
+       "id": "service-imperial-des-patrouilleurs-routiers"
+      }
+     }
     ]
    },
    {
@@ -13558,6 +13627,15 @@
       "id": "forgeron",
       "kind": {
        "id": "forgeron"
+      }
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Patrouille routière de Stimmigen",
+      "profil": "patrouille-routiere",
+      "faction": {
+       "id": "service-imperial-des-patrouilleurs-routiers"
       }
      }
     ]
@@ -13592,6 +13670,15 @@
        "id": "forgeron"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Gobelins de Dunkelberg",
+      "profil": "gobelins",
+      "faction": {
+       "id": "gobelins-des-forets"
+      }
+     }
     ]
    },
    {
@@ -13624,6 +13711,29 @@
        "id": "forgeron"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Patrouille routière de Kemperbad",
+      "profil": "patrouille-routiere",
+      "faction": {
+       "id": "service-imperial-des-patrouilleurs-routiers"
+      }
+     },
+     {
+      "label": "Patrouille fluviale de Kemperbad",
+      "profil": "patrouille-fluviale",
+      "faction": {
+       "id": "patrouille-fluviale-imperiale"
+      }
+     },
+     {
+      "label": "Couronne rouge de Kemperbad",
+      "profil": "cercle-de-la-couronne-rouge",
+      "faction": {
+       "id": "couronne-rouge"
+      }
+     }
     ]
    },
    {
@@ -13654,6 +13764,15 @@
       "id": "forgeron",
       "kind": {
        "id": "forgeron"
+      }
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Patrouille fluviale de Nuln",
+      "profil": "patrouille-fluviale",
+      "faction": {
+       "id": "patrouille-fluviale-imperiale"
       }
      }
     ]
@@ -13934,7 +14053,16 @@
     "taille": 1,
     "scene": {
      "id": "rencontre-worlin"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Harde de Wörlin",
+      "profil": "harde",
+      "faction": {
+       "id": "hommes-betes"
+      }
+     }
+    ]
    },
    {
     "id": "prie",
@@ -13986,6 +14114,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Pirates de Kalegan",
+      "profil": "pirates",
+      "faction": {
+       "id": "pirates-des-rivieres"
+      }
+     }
     ]
    },
    {
@@ -14010,6 +14147,15 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
+      }
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Pirates de Walfen",
+      "profil": "pirates",
+      "faction": {
+       "id": "pirates-des-rivieres"
       }
      }
     ]
@@ -14038,6 +14184,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Harde de Gient",
+      "profil": "harde",
+      "faction": {
+       "id": "hommes-betes"
+      }
+     }
     ]
    },
    {
@@ -14062,6 +14217,15 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
+      }
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Harde de Skaggerdorf",
+      "profil": "harde",
+      "faction": {
+       "id": "hommes-betes"
       }
      }
     ]
@@ -14116,6 +14280,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Brigands de Drakenburg",
+      "profil": "brigands",
+      "faction": {
+       "id": "bandits"
+      }
+     }
     ]
    },
    {
@@ -14168,6 +14341,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Brigands de Schrabwald",
+      "profil": "brigands",
+      "faction": {
+       "id": "bandits"
+      }
+     }
     ]
    },
    {
@@ -14192,6 +14374,15 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
+      }
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Gobelins de Jettenberg",
+      "profil": "gobelins",
+      "faction": {
+       "id": "gobelins-des-forets"
       }
      }
     ]
@@ -14223,10 +14414,10 @@
     ],
     "compagnies": [
      {
-      "label": "Couronne rouge de Havelfurt",
-      "profil": "gardiens",
+      "label": "Mutants de Havelfurt",
+      "profil": "mutants",
       "faction": {
-       "id": "couronne-rouge"
+       "id": "mutants-hors-la-loi"
       }
      }
     ]
@@ -14255,6 +14446,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Brigands de Siedlung",
+      "profil": "brigands",
+      "faction": {
+       "id": "bandits"
+      }
+     }
     ]
    },
    {
@@ -14281,6 +14481,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Patrouille fluviale de Weissbruck",
+      "profil": "patrouille-fluviale",
+      "faction": {
+       "id": "patrouille-fluviale-imperiale"
+      }
+     }
     ]
    },
    {
@@ -14305,6 +14514,15 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
+      }
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Mutants de Blutroch",
+      "profil": "mutants",
+      "faction": {
+       "id": "mutants-hors-la-loi"
       }
      }
     ]
@@ -14437,6 +14655,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Pirates de Diesdorf",
+      "profil": "pirates",
+      "faction": {
+       "id": "pirates-des-rivieres"
+      }
+     }
     ]
    },
    {
@@ -14515,6 +14742,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Brigands de Stromdorf",
+      "profil": "brigands",
+      "faction": {
+       "id": "bandits"
+      }
+     }
     ]
    },
    {
@@ -14579,7 +14815,16 @@
     "taille": 1,
     "scene": {
      "id": "rencontre-grissenwald-hameau"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Couronne rouge de Grissenwald",
+      "profil": "cercle-de-la-couronne-rouge",
+      "faction": {
+       "id": "couronne-rouge"
+      }
+     }
+    ]
    },
    {
     "id": "chateau-grauenberg",
@@ -14604,6 +14849,22 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
+      }
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Premier régiment de Saponatheim",
+      "profil": "garnison",
+      "faction": {
+       "id": "armee-reguliere-du-reikland"
+      }
+     },
+     {
+      "label": "Second régiment de Saponatheim",
+      "profil": "garnison",
+      "faction": {
+       "id": "armee-reguliere-du-reikland"
       }
      }
     ]
@@ -15301,6 +15562,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Pirates d'Achern",
+      "profil": "pirates",
+      "faction": {
+       "id": "pirates-des-rivieres"
+      }
+     }
     ]
    },
    {
@@ -15379,6 +15649,15 @@
        "id": "taverne"
       }
      }
+    ],
+    "compagnies": [
+     {
+      "label": "Gobelins de Lilahalle",
+      "profil": "gobelins",
+      "faction": {
+       "id": "gobelins-des-forets"
+      }
+     }
     ]
    },
    {
@@ -15403,6 +15682,15 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
+      }
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Gobelins de Königsdorf",
+      "profil": "gobelins",
+      "faction": {
+       "id": "gobelins-des-forets"
       }
      }
     ]
@@ -15453,7 +15741,23 @@
     "motif": "lieu/cercle",
     "scene": {
      "id": "rencontre-reikwald-circle"
-    }
+    },
+    "compagnies": [
+     {
+      "label": "Couronne rouge du Reikwald",
+      "profil": "cercle-de-la-couronne-rouge",
+      "faction": {
+       "id": "couronne-rouge"
+      }
+     },
+     {
+      "label": "Harde du Reikwald",
+      "profil": "harde",
+      "faction": {
+       "id": "hommes-betes"
+      }
+     }
+    ]
    },
    {
     "id": "farbrandts-tomb",

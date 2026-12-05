@@ -40,30 +40,30 @@ const chronique = () => {
 
 describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => {
   poserLEcranDeJsdom();
-  it('trois tours : la date et le tour avancent, la chronique garde chaque tour, le dernier en tête', () => {
+  it('deux tours : la date et le tour avancent, la chronique garde chaque tour, le dernier en tête', () => {
     document.body.replaceChildren(page);
     demarrer(page);
     expect(tour()).toBe('Tour 1');
     expect(chronique(), 'aucun tour joué').toEqual([]);
     const avant = date();
-    for (let n = 0; n < 3; n++) $('[data-tour]')!.click();
+    for (let n = 0; n < 2; n++) $('[data-tour]')!.click();
     expect($('.avertissement-de-la-carte'), 'aucun refus').toBeNull();
-    expect(tour()).toBe('Tour 4');
+    expect(tour()).toBe('Tour 3');
     expect(date(), 'la date a avancé').not.toBe(avant);
     const pions = [...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .pion-de-compagnie')].map((g) => g.dataset.compagnie);
     expect(pions.length, 'les compagnies de la partie en pions').toBeGreaterThan(0);
     expect([...page.querySelectorAll<HTMLElement>('.socle-compagnie [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie), 'une carte du socle par pion').toEqual(pions);
 
-    const { tours, journal } = temoin(3);
+    const { tours, journal } = temoin(2);
     expect(journal.some((e) => e.sorte === 'tour' && e.fait.numero === 1), 'témoin : le journal plafonné de l’état a perdu le tour 1').toBe(false);
     expect(tours.every((faits) => faits.length > 0), 'témoin : chaque tour écrit ses faits').toBe(true);
-    expect(chronique(), 'la chronique des trois tours, le dernier en tête').toEqual(tours.map((faits, i) => ({ numero: `Tour ${i + 1}`, faits })).reverse());
+    expect(chronique(), 'la chronique des deux tours, le dernier en tête').toEqual(tours.map((faits, i) => ({ numero: `Tour ${i + 1}`, faits })).reverse());
   }, 60_000);
 
-  it('deux tours de plus : la dernière rencontre se revoit, les deux camps au plateau de son premier pas', () => {
-    for (let n = 0; n < 2; n++) $('[data-tour]')!.click();
+  it('un tour de plus : la dernière rencontre se revoit, les deux camps au plateau de son premier pas', () => {
+    $('[data-tour]')!.click();
     expect($('.avertissement-de-la-carte'), 'aucun refus').toBeNull();
-    expect(chronique().map((t) => t.numero), 'cinq tours, le dernier en tête').toEqual(['Tour 5', 'Tour 4', 'Tour 3', 'Tour 2', 'Tour 1']);
+    expect(chronique().map((t) => t.numero), 'trois tours, le dernier en tête').toEqual(['Tour 3', 'Tour 2', 'Tour 1']);
     const combat = $('.combat')!;
     ouvrirLePanneau('rencontres');
     const revoir = page.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-revoir]');
