@@ -96,7 +96,7 @@ func _sortir_le_vehicule_en_lecture(pont: PontFige, lu: Dictionary) -> void:
 	_scene_neuve(lu).add_child(combattant)
 	var habilles := [0]
 	combattant.habille.connect(func() -> void: habilles[0] += 1)
-	combattant.montrer({id = "vehicule", nom = "vehicule", pb = [1, 1], horsCombat = false}, Vector3.ZERO, false, null, VEHICULE, 1.0)
+	combattant.montrer({id = "vehicule", nom = "vehicule", pb = [1, 1], horsCombat = false, horsDAction = false}, Vector3.ZERO, false, null, VEHICULE, 1.0)
 	await _sortir(pont, "véhicule", combattant, habilles)
 
 

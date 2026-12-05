@@ -188,7 +188,7 @@ func _poser_le_monde(plateau: Plateau, rez: Dictionary, etage: Dictionary) -> vo
 
 ## Le combattant `id` que la vue nomme à la case `case`.
 func _combattant(id: String, case: Vector3i) -> Dictionary:
-	return {id = id, nom = id, pb = [10, 10], horsCombat = false, pos = [case.x, case.y, case.z]}
+	return {id = id, nom = id, pb = [10, 10], horsCombat = false, horsDAction = false, pos = [case.x, case.y, case.z]}
 
 
 ## La vue d'un combat au regard tactique, sans actif, qui nomme les combattants `voisins` et offre les cibles

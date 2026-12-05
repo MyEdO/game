@@ -86,18 +86,17 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     const pas = issue.pas[0];
     const [sorti, tombe] = pionsDu(pas);
     poserLePas(racine, { ...pas, plateau: pas.plateau.map((c) => (
-      c.id === sorti!.id ? { ...c, horsCombat: true, sorti: true } : c.id === tombe!.id ? { ...c, horsCombat: true, sorti: false } : c)) });
+      c.id === sorti!.id ? { ...c, horsCombat: true, horsDAction: true, sorti: true } : c.id === tombe!.id ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) });
     const dessin = (id: string) => racine.querySelector(`.pion[data-id="${CSS.escape(id)}"]`)!.classList;
     expect([sorti!.id, tombe!.id].map((id) => [dessin(id).contains('sorti'), dessin(id).contains('gisant')])).toEqual([[true, false], [false, true]]);
   });
 
-  it('un pion tombé Inconscient puis sorti de la rencontre est dessiné gisant et couché, puis sorti, debout et plus gisant (MyEdO/game#5216)', () => {
+  it('un pion hors de combat sans être retiré du combat (Inconscient) puis sorti de la rencontre est dessiné gisant et couché, puis sorti, debout et plus gisant (MyEdO/game#5216)', () => {
     const racine = document.createElement('div');
     const pas = issue.pas[0];
     const [p] = pionsDu(pas);
-    const inconscient = { id: 'inconscient', valeur: 1 };
     const avec = (sorti: boolean): Pas => {
-      const plateau = pas.plateau.map((c) => (c.id === p!.id ? { ...c, horsCombat: true, sorti, etats: [inconscient] } : c));
+      const plateau = pas.plateau.map((c) => (c.id === p!.id ? { ...c, horsCombat: sorti, horsDAction: true, sorti } : c));
       return { ...pas, plateau };
     };
     const dessin = () => racine.querySelector(`.pion[data-id="${CSS.escape(p!.id)}"]`)!.classList;
@@ -188,11 +187,22 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     expect(tete(), 'ses marques suivent sa tête couchée, puis relevée').not.toEqual(couchee);
   });
 
+  it('le pion que sa projection dit hors de combat (`horsDAction`) est éteint, gisant et hors de l’ordre du tour ; celui que seul un État couchant met au sol est couché sans s’éteindre (#5866)', () => {
+    const marque = { id: { kind: 'etat' as const, id: 'a-terre' }, valeur: 1, perte: null, couleur: '#123456', visuel: null, famille: null, son: null, couche: true };
+    const pas = { ...pasAvec([]), marques: { ...base.marques, [a.id]: [marque] }, plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true } : c)) };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    const dans = (c: typeof a) => ecran.querySelector(`.ordre li[data-bulle="${CSS.escape(c.nom)}"]`)!.classList.contains('hors');
+    const pose = (c: typeof a) => [pion(c.id).classList.contains('couche'), pion(c.id).classList.contains('gisant'), dans(c)];
+    expect([pose(b), pose(a)]).toEqual([[true, true, true], [true, false, false]]);
+  });
+
   it('un pion gisant, héros comme ennemi, porte les marques de ses États sur sa tête couchée comme sa figure (`--gisant`)', () => {
     const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
     const tombes = [pionsDu(base).find((c) => c.camp === 'heros')!, pionsDu(base).find((c) => c.camp !== 'heros')!];
     const marques = { ...base.marques, ...Object.fromEntries(tombes.map((c) => [c.id, [marque]])) };
-    const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, sorti: false } : c)) };
+    const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });

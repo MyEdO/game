@@ -1,7 +1,7 @@
 /**
  * LE REJEU D'UN COMBAT (#5200, #5220), depuis les relevés de l'hôte (`IssueDuCombat`, `src/hote/combat.ts`) : chaque pas
  * posé sur le plateau des pions (`poserLePas`), chaque pion à sa case avec son apparence projetée, gisant s'il est tombé
- * hors du combat ou Inconscient, estompé s'il est sorti de la rencontre, le plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui
+ * hors de combat (`horsDAction`), estompé s'il est sorti de la rencontre, le plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui
  * le joue au kit commun (`ouvrirLeRejeu`) : ce que chaque pas donne à voir (`Pas.effets`, le contrat des effets que Godot
  * reçoit aussi), peint par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin
  * pendant que le pion le parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant
@@ -56,8 +56,8 @@ const coucher = ([x, y]: Point, sens: number): Point => {
   return [x * Math.cos(a) - y * Math.sin(a) - sens * GISANT.recul, x * Math.sin(a) + y * Math.cos(a) - GISANT.levee];
 };
 
-/** Le pion gît-il : resté dans la rencontre (pas `sorti`), tombé hors du combat ou Inconscient ? */
-export const gisant = (c: CombattantProjete): boolean => !c.sorti && (c.horsCombat || c.etats.some((e) => e.id === 'inconscient'));
+/** Le pion gît-il, éteint : resté dans la rencontre (pas `sorti`), il est hors de combat (`horsDAction`). */
+export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDAction;
 
 /** La figure du pion est-elle couchée : resté dans la rencontre (pas `sorti`), il gît ou il porte une marque qui couche
  *  son porteur (`MarqueDEtat.couche`) ? */
@@ -151,8 +151,8 @@ let plateau: Plateau | null = null;
 
 const $ = <T extends HTMLElement>(sel: string) => scene!.querySelector(sel) as T;
 
-/** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors du combat
- *  ou Inconscient. */
+/** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors de combat
+ *  (`gisant`). */
 interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
   id: string;
   label: string;
