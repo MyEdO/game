@@ -3,6 +3,7 @@
  *  tour. MyEdO/game#5584 ; MyEdO/game#5585 */
 import { afterAll, describe, expect, it } from 'vitest';
 import { exporterLaSauvegarde, lireSave } from '../../../src/noyau';
+import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { jouerLeTour, ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
 import { contenu } from '../contenu';
 
@@ -20,6 +21,13 @@ describe('la partie du projet chroniques sur sa carte', () => {
     const attendues = o.partie.etat().worldMap!.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
     const posees = o.partie.etat().compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);
+  });
+
+  it('le guerrier de la Couronne rouge porte Corruption choisie, le Talent de carrière que vise son plan (MyEdO/game#6002)', () => {
+    const s = o.partie.etat();
+    const guerriers = s.compagnies.filter((c) => c.pilotage).flatMap((c) => effectifDeLaCompagnie(s, c.id)).filter((h) => h.career === 'guerrier-de-tzeentch');
+    expect(guerriers.length).toBeGreaterThan(0);
+    expect(guerriers.filter((h) => !h.talents.some((t) => t.talentId === 'corruption-choisie')).map((h) => h.id)).toEqual([]);
   });
 
   it('le tour passe la durée du réglage ; la partie sauvée puis rechargée garde son état et sa carte', () => {
