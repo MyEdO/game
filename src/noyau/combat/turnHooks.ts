@@ -19,6 +19,7 @@ import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { mountMovement } from '../mount';
+import { sceneMetresPerTile } from '../monde/scene';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -192,7 +193,7 @@ export const TABLES = {
         set({ battle: { ...battle, acted: true } });
         return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
       }
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero) } });
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, sceneMetresPerTile(get().scene)) } });
       return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'movement' }, valeur: 1 })] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

@@ -3,6 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { movementRemaining } from './mount';
+import { sceneMetresPerTile } from './monde/scene';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { computeMoveReach, computeRunReach, displayedReach } from './combatFlow';
 import { createHero } from '../engine/character';
@@ -131,7 +132,7 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     const p = { ...banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos! };
     const M = effectiveMovement(H);
     const dest = { x: p.x + M + 2, y: p.y };
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: true, roll: 10, target: 60, dr: 4, bonusCases: 2 * M } } });
+    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: true, roll: 10, target: 60, dr: 0 } } });
     banc.getState().jetValider('course');
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(dest);
@@ -143,13 +144,13 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     const { H } = setup();
     const p = { ...banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos! };
     const M = effectiveMovement(H);
-    const dest = { x: p.x + M + 2, y: p.y }; // coût M+2 ; budget M + 2M = 3M → reliquat 2M−2
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: true, roll: 10, target: 60, dr: 4, bonusCases: 2 * M } } });
+    const dest = { x: p.x + M + 2, y: p.y }; // coût M+2 ; budget (2M + 4M) m à 2 m par case = 3M → reliquat 2M−2
+    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: true, roll: 10, target: 60, dr: 0 } } });
     banc.getState().jetValider('course');
     let st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(st.battle!.runBudget).toBe(3 * M);
-    expect(movementRemaining(st.battle!, h)).toBe(2 * M - 2); // reliquat
+    expect(movementRemaining(st.battle!, h, sceneMetresPerTile(st.scene))).toBe(2 * M - 2); // reliquat
     expect(computeMoveReach(banc.getState).size).toBeGreaterThan(0); // zone bleue rouverte
     banc.getState().cliquerLaCase({ x: dest.x + 2, y: dest.y }, undefined, { confirm: true }); // segment sur le reliquat
     st = banc.getState();
@@ -162,8 +163,8 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     const p = { ...banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos! };
     const M = effectiveMovement(H);
     const dest = { x: p.x + 2 * M, y: p.y }; // demandé : 2M cases plein est
-    // Jet désastreux : bonus de Course 1 seule case → budget total M+1.
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: false, roll: 96, target: 60, dr: -3, bonusCases: 1 } } });
+    // Jet désastreux : DR qui ne laisse que 2 m de Course (2M + 4M + DR = 2M + 2) → budget total M+1 à 2 m par case.
+    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: false, roll: 96, target: 60, dr: 2 - 4 * M } } });
     banc.getState().jetValider('course');
     const st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
@@ -222,7 +223,7 @@ describe('clic-ennemi implicite', () => {
     cliquerSurLeCombattant(banc.getState, e.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
     const st = banc.getState();
-    expect(st.refus?.texte).toBe(refusDeCharge(st.battle!, st.battle!.combatants.find((c) => c.id === H.id)!));
+    expect(st.refus?.texte).toBe(refusDeCharge(st.scene, st.battle!, st.battle!.combatants.find((c) => c.id === H.id)!));
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(pos0);
     expect(st.pendingAttack).toBeNull();
     expect(st.battle!.movementUsed).toBe(1);

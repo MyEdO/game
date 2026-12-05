@@ -17,6 +17,7 @@ import {
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
+  sceneMetresPerTile,
   fenetreDuJeu,
   distanceDeCombat,
   footprintN,
@@ -582,7 +583,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const tous = combattantsTries(etat);
   const engages = tous.filter((c) => c.id === actif?.id || c.engage);
   const autres = tous.filter((c) => c.id !== actif?.id && !c.engage);
-  const mvt = b && actif ? mouvementDuTour(b, actif) : null;
+  const mvt = b && actif ? mouvementDuTour(b, actif, sceneMetresPerTile(etat.scene)) : null;
   const jets = jetsEnVue(etat);
   const incantationMasquee = jets.some((j) => j.flux === 'incantation' && j.lignes.some((l) => l.etat === 'masque'));
   const moment = dayPhase(etat.gameTime);

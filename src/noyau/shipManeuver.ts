@@ -25,7 +25,8 @@ import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNa
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { placementPenalty, translaterFormation } from './monde/shipPostes';
 import { inBattleId } from './monde/combatants';
-import { dansLaZoneJouable } from './monde/scene';
+import { dansLaZoneJouable, sceneMetresPerTile } from './monde/scene';
+import { casesDansLaPortee } from '../engine/grid';
 import { garanti } from '../lib/garanti';
 import { reparationTemporaireApresLaManoeuvre } from './seaVoyageFlow';
 import { t } from '../i18n';
@@ -267,6 +268,9 @@ export function rollShipManeuver(get: Get, shipId: string, helmsmanId?: string):
   return deriveManeuver(params, ship, rollTest({ porteur: helm.id, teste: barre }, testValue(helm, barre, undefined, catalogue), 'intermediaire', battleRng()), nomDe(helm), catalogue);
 }
 
+/** Mètres par point de Mouvement d'un navire. MDG 13 l.49 */
+const METRES_PAR_POINT_DE_MOUVEMENT = 2;
+
 /**
  * APPLIQUE une manœuvre résolue (mutation) : sur réussite, vire de `turnSteps` crans (`virerLeNavire` re-mappe les
  * arcs) ; le navire avance TOUJOURS le long du cap (`avancerLeNavire`, MDG 13 — déplacement INCONDITIONNEL,
@@ -281,7 +285,8 @@ export function applyShipManeuver(get: Get, set: Set, shipId: string, result: Ma
     if (result.refus != null) get().ecrireAuJournal(ligneDeTexte(result.refus));
     get().ecrireAuJournal(ligneDeTexte(t('shipManv.failLine', { helmsman: result.helmsman ?? t('shipManv.crewFallback'), ship: nomDe(ship), dr: result.dr })));
   }
-  const advanced = get().avancerLeNavire(shipId, result.movement);
+  const cases = casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * result.movement, sceneMetresPerTile(get().scene));
+  const advanced = get().avancerLeNavire(shipId, cases);
   reparationTemporaireApresLaManoeuvre(get, set, ship);
   return advanced;
 }

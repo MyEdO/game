@@ -253,7 +253,6 @@ import {
   rederiveCastSL,
   zdeDiameterMeters,
   zdeRadiusTiles,
-  rayonDeGabaritEnCases,
   isArcaneSpell,
   composantLie,
   prendUnComposant,
@@ -562,7 +561,7 @@ import {
   defenseDodgeMods,
   mountMovement,
   mouvementDeMarche,
-  mouvementDeCourse,
+  budgetDuTourDeCourse,
   mountOf,
   chargeDmgProxy,
   mountUp,
@@ -648,7 +647,7 @@ import { weatherExposure, type ExposureSeverity } from '../engine/exposure';
 import type { TravelRecapDay } from './travelFlow';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, weaponGroup } from '../engine/weaponGroup';
 import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, Pt } from './monde/path';
-import { casesDansLaPortee, chebyshev } from '../engine/grid';
+import { casesDansLaPortee, casesDansLaPorteeSansPlancher, chebyshev, porteeEnCases } from '../engine/grid';
 import {
   adversairesDe,
   chooseEnemyAction,
@@ -661,7 +660,7 @@ import {
   type AiCandTrace,
 } from './monde/ai';
 import { HORIZON_DE_BENEFICE, cloneSousLesOps, spellActionValue, spellIsOffensive } from './monde/aiSpellValue';
-import { chargeReach, distanceDeCourse } from '../engine/movement';
+import { chargeReach } from '../engine/movement';
 import type { RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
@@ -670,7 +669,7 @@ import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
   occupied, moveEnv, inRect,
-  isFlankOrRear, seesInDark, smokeOf, porteeEnCases,
+  isFlankOrRear, seesInDark, smokeOf,
 } from './monde/combatGeometry';
 import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
@@ -1343,7 +1342,7 @@ export function attackEnv(
     // — ou s'il NE PEUT PAS bouger (Mouvement effectif 0 : Empêtré/Surpris…), il est immobile d'office.
     // L'IA/ennemi (pas d'option) : seulement s'il a effectivement bougé ce Tour.
     const mobileShot = attacker.kind === 'heros'
-      ? (battle.movementUsed > 0 || (mountMovement(battle, attacker) > 0 && !opts?.tirImmobile))
+      ? (battle.movementUsed > 0 || (mountMovement(battle, attacker, sceneMetresPerTile(scene)) > 0 && !opts?.tirImmobile))
       : battle.movementUsed > 0;
     if (mobileShot) env.push(ligneDeRegle('tir-en-mouvement', 'tir-en-mouvement'));
     // Tir dans la mêlée (LDB 14 l.116) : la cible est Engagée avec un allié du tireur. Règle optionnelle
@@ -1715,7 +1714,7 @@ export function previewCast(
 /** Delta de RESSOURCES de l'aperçu de clic (tap 1, `battle.preview`) — pour le retour « clignotant »
  *  des gouttières de l'arche : ce qu'une opération en attente va COÛTER (Action / Mouvement en cases) et
  *  RAPPORTER (Avantage) AVANT le commit du 2ᵉ clic. Tout à 0 si aucun aperçu en cours. */
-export function previewResourceDelta(battle: BattleState | null): { action: number; move: number; adv: number } {
+export function previewResourceDelta(battle: BattleState | null, metresPerTile: number): { action: number; move: number; adv: number } {
   const p = battle?.preview;
   if (!p) return { action: 0, move: 0, adv: 0 };
   // AUCUNE valeur de coût/gain n'est codée ici (anti-duplication — Action comme Mouvement comme Avantage) :
@@ -1728,7 +1727,7 @@ export function previewResourceDelta(battle: BattleState | null): { action: numb
   const active = battle?.combatants ? activeCombatant(battle) : undefined; // (les tests passent des battles minces)
   const move = p.kind === 'deplacement' || p.kind === 'course' || p.kind === 'deplacementEtAttaque'
     ? p.cost
-    : p.kind === 'charge' && battle && active ? mountMovement(battle, active) : 0;
+    : p.kind === 'charge' && battle && active ? mountMovement(battle, active, metresPerTile) : 0;
   const adv = p.kind === 'charge' ? p.adv : 0;
   return { action, move, adv };
 }
@@ -1814,7 +1813,7 @@ export function mobileDuTour(s: Jeu, battle: BattleState):
   if (!active?.pos) return { refus: 'sansActeur' };
   if (!controlsCombatant(s, active)) return { refus: 'nonControle', mobile: active };
   if (isEngaged(active, battle.combatants)) return { refus: 'engage', mobile: active };
-  if (!canMove(battle, active)) return { refus: 'mouvementEpuise', mobile: active };
+  if (!canMove(battle, active, sceneMetresPerTile(s.scene))) return { refus: 'mouvementEpuise', mobile: active };
   return { mobile: active, case: active.pos };
 }
 
@@ -1911,7 +1910,7 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
       battle.log.push(ev('deplacement', ligneDeTexte(tr('cf.ecarteLesPlusPetits', { name: nomDe(mover) })), mover.id));
     }
     // Lien d'Engagement périmé (foe mort/parti) OU départ libre : rouvrir le déplacement normal.
-    set({ battle: { ...battle, action: null, reachable: moveReachFor(mover, get().scene!, mover.pos!, effectiveMovement(mover), moveEnv(battle, mover)) } });
+    set({ battle: { ...battle, action: null, reachable: moveReachFor(mover, get().scene!, mover.pos!, mountMovement(battle, mover, sceneMetresPerTile(get().scene)), moveEnv(battle, mover)) } });
     return;
   }
   // Les options du MENU (`noyau/combat/desengagement.ts`) : l'Avantage (LDB 15 l.47 ; AA 11 l.37), l'Esquive
@@ -1965,9 +1964,9 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   if (broken > 0) log.push(ev('peur', ligneDeTexte(tr('cs.panic', { name: nomDe(mover), broken })), mover.id));
   const foes = (mover.engagedWith ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c);
   for (const f of foes) disengageFrom(mover, f);
-  // Fuite ! (LDB 10) : Mouvement +1 quand on fuit ; Course = 2× Mouvement (l.68).
+  // Fuite à la Course du Mouvement + `fleeMovementBonus`, en mètres. LDB 15 l.61 ; LDB 15 l.18-31
   const reach = mover.pos && foe.pos
-    ? fleeReachable(scene, mover.pos, foe.pos, (effectiveMovement(mover) + fleeMovementBonus(mover)) * 2, moveEnv(battle, mover))
+    ? fleeReachable(scene, mover.pos, foe.pos, casesDansLaPortee(4 * (effectiveMovement(mover) + fleeMovementBonus(mover)), sceneMetresPerTile(scene)), moveEnv(battle, mover))
     : new Map<string, number>();
   set({ battle: { ...battle, action: null, reachable: reach, log } });
   bus.emit(EVT.SCENE_DIRTY);
@@ -2072,7 +2071,7 @@ export function computeMoveReach(get: Get<Jeu>): Map<string, number> {
   if ('refus' in tour) return new Map();
   const active = tour.mobile;
   const geom = mountOf(battle, active) ?? active;
-  const reach = moveReachFor(geom, scene, tour.case, movementRemaining(battle, active), moveEnv(battle, geom));
+  const reach = moveReachFor(geom, scene, tour.case, movementRemaining(battle, active, sceneMetresPerTile(scene)), moveEnv(battle, geom));
   return briseFleeFilter(scene, battle, active, reach);
 }
 
@@ -2094,8 +2093,7 @@ function briseFleeFilter(scene: Scene, battle: BattleState, active: Combatant, r
   }));
 }
 
-/** Zone NOMINALE de Course (LDB 15 l.41) : le Mouvement RESTANT + la distance de Course (`distanceDeCourse`,
- *  avant DR) depuis la case courante — affichée dans une autre couleur ; un clic dedans demande le Test de
+/** Zone NOMINALE de Course (LDB 15 l.41) : le budget `budgetDeCourse` depuis la case courante — affichée dans une autre couleur ; un clic dedans demande le Test de
  *  la fiche `course`, le déplacement réel dépendant du jet. Verdict : `refusDeCourse`. */
 export function computeRunReach(get: Get<Jeu>): Map<string, number> {
   const { battle, scene } = get();
@@ -2109,20 +2107,21 @@ export function computeRunReach(get: Get<Jeu>): Map<string, number> {
   if (!active || !controlsCombatant(get(), active) || !active.pos) return new Map();
   if (refusDeCourse(scene, battle, active)) return new Map();
   const geom = mountOf(battle, active) ?? active;
-  const reach = moveReachFor(geom, scene, active.pos, budgetDeCourse(battle, active), moveEnv(battle, geom));
+  const reach = moveReachFor(geom, scene, active.pos, budgetDeCourse(battle, active, sceneMetresPerTile(scene)), moveEnv(battle, geom));
   return briseFleeFilter(scene, battle, active, reach);
 }
 
-/** Budget NOMINAL de la zone de Course (LDB 15 l.41) : la Marche restante + la distance de Course avant DR. SOURCE
- *  UNIQUE de la zone du joueur (`computeRunReach`) et de la décision de l'IA (`aiApproachPlan`). */
-export function budgetDeCourse(battle: BattleState, active: Combatant): number {
-  return Math.max(0, mouvementDeMarche(battle, active) - (battle.movementUsed ?? 0)) + distanceDeCourse(mouvementDeCourse(battle, active));
+/** Budget NOMINAL de la zone de Course depuis la case courante : le budget du Tour de Course avant DR
+ *  (`budgetDuTourDeCourse`) moins le parcouru. LDB 15 l.41. SOURCE UNIQUE de la zone du joueur (`computeRunReach`) et
+ *  de la décision de l'IA (`aiApproachPlan`). */
+export function budgetDeCourse(battle: BattleState, active: Combatant, metresPerTile: number): number {
+  return Math.max(0, budgetDuTourDeCourse(battle, active, 0, metresPerTile) - (battle.movementUsed ?? 0));
 }
 
 /** Budget d'une CHARGE (LDB 15 l.35-37) : la portée de Course du Mouvement du Tour (`chargeReach`). SOURCE UNIQUE de la
  *  zone du joueur (`computeChargeReach`) et de la décision de l'IA (`aiApproachPlan`). */
-export function budgetDeCharge(battle: BattleState, active: Combatant): number {
-  return chargeReach(mouvementDeMarche(battle, active), runMultiplier((mountOf(battle, active) ?? active).traits));
+export function budgetDeCharge(battle: BattleState, active: Combatant, metresPerTile: number): number {
+  return chargeReach(mouvementDeMarche(battle, active), runMultiplier((mountOf(battle, active) ?? active).traits), metresPerTile);
 }
 
 /** Zone d'arrivée d'une CHARGE (LDB 15 l.35-37) : les cases atteignables avec le budget `chargeReach`
@@ -2133,9 +2132,9 @@ export function computeChargeReach(get: Get<Jeu>): Map<string, number> {
   if (!battle || !scene || battle.over) return new Map();
   const active = activeCombatant(battle);
   if (!active || !controlsCombatant(get(), active) || !active.pos) return new Map();
-  if (refusDeCharge(battle, active)) return new Map();
+  if (refusDeCharge(scene, battle, active)) return new Map();
   const geom = mountOf(battle, active) ?? active;
-  return moveReachFor(geom, scene, active.pos, budgetDeCharge(battle, active), moveEnv(battle, geom));
+  return moveReachFor(geom, scene, active.pos, budgetDeCharge(battle, active, sceneMetresPerTile(scene)), moveEnv(battle, geom));
 }
 
 /** Cases cliquables affichées/validées : budget SPÉCIAL stocké (Course, post-Désengagement)
@@ -2281,13 +2280,13 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
   if (isEngaged(active, battle.combatants)) return { kind: 'bloque', reason: tr('cf.desengageAvantDeRejoindre') };
   const env = moveEnv(battle, geom);
   if (!refusMouvementEntame(battle) && !refusRampe(active)) {
-    // Charge (LDB 15 l.35-37) : manœuvre PLEINE, portée de Course (2M × Bond/Foulée), arrivée
-    // adjacente la moins chère.
-    const M = mouvementDeMarche(battle, active);
-    const reach = moveReachFor(geom, scene, active.pos!, budgetDeCharge(battle, active), env);
+    // Charge (LDB 15 l.35-37) : manœuvre PLEINE, portée `budgetDeCharge`, arrivée adjacente la moins chère.
+    const mpt = sceneMetresPerTile(scene);
+    const budget = budgetDeCharge(battle, active, mpt);
+    const reach = moveReachFor(geom, scene, active.pos!, budget, env);
     const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom);
     if (!dest) return { kind: 'bloque', reason: tr('cf.chargeHorsPortee') };
-    return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env) ?? [], adv: chargeAdvantage(M, footprintChebyshev(active.pos!, footprintN(geom), target.pos!, footprintN(target))) };
+    return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active), footprintChebyshev(active.pos!, footprintN(geom), target.pos!, footprintN(target)), budget, mpt) };
   }
   // Mouvement entamé (ou À Terre) : rejoindre dans la Marche restante.
   const reach = displayedReach(get);
@@ -4032,12 +4031,12 @@ function ouvrirLeTour(get: Get, set: SetFn, battle: BattleState, turn: number): 
   if (actif) {
     actif.defensiveStance = false;
     actif.dualStrikeDefensePenalty = undefined;
-    if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif); actif.loseNextMovement = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLeMouvement', { name: nomDe(actif) })), actif.id)); }
+    if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif, sceneMetresPerTile(get().scene)); actif.loseNextMovement = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLeMouvement', { name: nomDe(actif) })), actif.id)); }
     if (actif.loseNextAction) { acted = true; actif.loseNextAction = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLAction', { name: nomDe(actif) })), actif.id)); }
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
     for (const line of gate.lines) battle.log.push(ev('detail', line, actif.id));
-    if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(battle, actif);
+    if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(battle, actif, sceneMetresPerTile(get().scene));
   }
   set({ battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted } });
   if (checkBattleOver(get, set)) return false;
@@ -4593,12 +4592,12 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
  * ou sans Mouvement à céder — la posture n'annule plus rien.
  * `weapon` = l'arme d'UN tir précis (fenêtre de jet) ; absente, la question est celle de l'ARSENAL
  * (la console arme la posture avant toute cible). */
-export function heldGroundStanceBlock(battle: BattleState, c: Combatant, weapon?: Weapon): string | null {
+export function heldGroundStanceBlock(battle: BattleState, c: Combatant, metresPerTile: number, weapon?: Weapon): string | null {
   if (c.kind !== 'heros') return tr('agate.stanceHeroOnlyHold');
   const tir = weapon ? weapon.type === 'distance' : c.weapons.some((w) => w.type === 'distance');
   if (!tir) return tr(weapon ? 'agate.stanceNotAShot' : 'agate.stanceNoRangedWeapon');
   if (battle.movementUsed > 0) return tr('agate.movementStarted');
-  if (mountMovement(battle, c) <= 0) return tr('agate.stanceNoMovementToYield');
+  if (mountMovement(battle, c, metresPerTile) <= 0) return tr('agate.stanceNoMovementToYield');
   return null;
 }
 
@@ -4623,7 +4622,7 @@ export function intoCrowdStanceBlock(scene: Scene | null, battle: BattleState, c
 /** Les postures de tir, par champ armé : UNE table, un seul contrat de prédicat. Le store, le gate du
  *  registre et la fenêtre de jet la lisent — aucune posture ne peut naître sans son prédicat. */
 export const STANCE_BLOCK: Record<ShootingStanceKey, (scene: Scene | null, battle: BattleState, c: Combatant, weapon?: Weapon, target?: Combatant) => string | null> = {
-  tirImmobile: (_scene, battle, c, weapon) => heldGroundStanceBlock(battle, c, weapon),
+  tirImmobile: (scene, battle, c, weapon) => heldGroundStanceBlock(battle, c, sceneMetresPerTile(scene), weapon),
   dansLeTas: intoCrowdStanceBlock,
 };
 
@@ -6326,7 +6325,7 @@ export function zoneRadiusMeters(spell: NonNullable<ReturnType<typeof findSpell>
  *  cases de gabarit. Arrondi au PLANCHER, minimum 0 — le gabarit peut se limiter au centre
  *  posé, et c'est la règle de POSE, pas celle d'une portée (cf. `porteeEnCases`). */
 export const zoneRadiusTilesAt = (r0m: number, alloc: number, mpt: number): number =>
-  rayonDeGabaritEnCases(r0m * zoneDiameterMultiplier('arcane', alloc), mpt);
+  casesDansLaPorteeSansPlancher(r0m * zoneDiameterMultiplier('arcane', alloc), mpt);
 
 /** Ouvre le jet et le gabarit d'une ZdE centrée sur un point ou le lanceur. Les occupants
  *  sont recensés à la pose, après la Surincantation. LDB 47 l.15, l.28. */
@@ -6567,7 +6566,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const cloue = auContact && !departLibre(ctxDuContact) && !peutSacrifierLAvantage(ctxDuContact)
     && !(isActionLocked(enemy) && (!refusDEsquiveDeDesengagement(ctxDuContact) || peutFuir(ctxDuContact)));
   // Le budget et la géométrie du geste du joueur (`mountMovement`, `moveEnv`) : Marche ou Vol sous les États, monture.
-  const movement = cloue || !canMove(battle, enemy) ? 0 : movementRemaining(battle, enemy);
+  const movement = cloue || !canMove(battle, enemy, sceneMetresPerTile(scene)) ? 0 : movementRemaining(battle, enemy, sceneMetresPerTile(scene));
   const tour = tourEnCoursDe(battle, enemy.id);
   const refuses = new Set(tour?.casesRefusees ?? []);
   const ciblesRefusees = new Set(tour?.ciblesRefusees ?? []);
@@ -9900,7 +9899,7 @@ function frappeDeLAction(scene: Scene | null, battle: BattleState, input: EnemyT
   if (b.kind !== 'deplacement') return frappeEsperee(input, b);
   if (b.fuite) return 0;
   const enemy = input.enemy;
-  const approche = aiApproachPlan(input, b, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy), course: budgetDeCourse(battle, enemy) }));
+  const approche = aiApproachPlan(input, b, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, sceneMetresPerTile(scene)), course: budgetDeCourse(battle, enemy, sceneMetresPerTile(scene)) }));
   if (!approche.auContact || approche.allure === 'course' || approche.plan.kind !== 'deplacement') return 0;
   return frappeEsperee(input, { kind: 'melee', targetId: approche.plan.thenTargetId }, approche.plan.to);
 }
@@ -10159,14 +10158,14 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
     case 'deplacement': {
       if (action.fuite) lacherLeBouclierDuBinome(get, set, enemy); // ZI 13 l.193
       // Les verdicts du joueur bornent l'allure (`budgetsDAllure`). LDB 15 l.35-41
-      const approche = aiApproachPlan(input, action, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy), course: budgetDeCourse(battle, enemy) }));
+      const approche = aiApproachPlan(input, action, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, sceneMetresPerTile(scene)), course: budgetDeCourse(battle, enemy, sceneMetresPerTile(scene)) }));
       const mv = approche.plan.kind === 'deplacement' ? approche.plan : action;
       // Au contact au bout de l'approche, la Charge ouverte et la frappe jouable (`frappeDArmeJouable`) : le geste
       // d'attaque du joueur, Charge armée, sur la cible (LDB 15 l.35-37) — son chemin, sa Peur (`retenuParLaPeur`) et son
       // Vol sont ceux du joueur.
       const cible = inBattleId(battle, mv.thenTargetId);
       const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
-      if (approche.allure !== 'course' && approche.auContact && !action.fuite && cible && !refusees.includes(cible.id) && !refusDeCharge(battle, enemy) && frappeDArmeJouable(battle, enemy)) {
+      if (approche.allure !== 'course' && approche.auContact && !action.fuite && cible && !refusees.includes(cible.id) && !refusDeCharge(scene, battle, enemy) && frappeDArmeJouable(battle, enemy)) {
         armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: cible.id, charge: true }, TEMPO.aimTelegraph);
         return;
       }

@@ -1,5 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { sceneMetresPerTile } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { canMove } from './mount';
 import { createHero } from '../engine/character';
@@ -49,7 +50,7 @@ describe('Tir immobile (tirImmobile)', () => {
     const st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(st.battle!.movementUsed).toBe(M); // Mouvement consommé par l'immobilisation
-    expect(canMove(st.battle!, h)).toBe(false); // plus de déplacement après le tir immobile
+    expect(canMove(st.battle!, h, sceneMetresPerTile(st.scene))).toBe(false); // plus de déplacement après le tir immobile
   });
 
   it('tir mobile (tirImmobile absent) : confirme → le Mouvement RESTE disponible (on peut encore bouger)', () => {
@@ -62,6 +63,6 @@ describe('Tir immobile (tirImmobile)', () => {
     const st = banc.getState();
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(st.battle!.movementUsed).toBe(0); // pas d'immobilisation → Mouvement intact
-    expect(canMove(st.battle!, h)).toBe(true); // Action puis Mouvement reste permis
+    expect(canMove(st.battle!, h, sceneMetresPerTile(st.scene))).toBe(true); // Action puis Mouvement reste permis
   });
 });

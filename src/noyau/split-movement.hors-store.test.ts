@@ -1,5 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { sceneMetresPerTile } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { movementRemaining, canMove } from './mount';
 import { computeMoveReach, attackPlan } from './combatFlow';
@@ -54,7 +55,7 @@ describe('Mouvement décomposable', () => {
     let h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.pos).toEqual(dest1);
     expect(st.battle!.movementUsed).toBe(2);
-    expect(movementRemaining(st.battle!, h)).toBe(M - 2);
+    expect(movementRemaining(st.battle!, h, sceneMetresPerTile(banc.getState().scene))).toBe(M - 2);
     // 2e segment encore disponible (aucune Action entre-temps)
     const reach2 = computeMoveReach(banc.getState);
     expect(reach2.size).toBeGreaterThan(0);
@@ -63,7 +64,7 @@ describe('Mouvement décomposable', () => {
     st = banc.getState();
     h = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(st.battle!.movementUsed).toBe(4);
-    expect(movementRemaining(st.battle!, h)).toBe(0);
+    expect(movementRemaining(st.battle!, h, sceneMetresPerTile(banc.getState().scene))).toBe(0);
   });
 
   it('Action PUIS Mouvement (décomposable) : agir d’abord n’empêche pas de bouger ensuite', () => {
@@ -72,7 +73,7 @@ describe('Mouvement décomposable', () => {
     // L'Action est prise EN PREMIER (movementUsed reste 0 → movedPreAction faux).
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     let h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(canMove(banc.getState().battle!, h)).toBe(true);
+    expect(canMove(banc.getState().battle!, h, sceneMetresPerTile(banc.getState().scene))).toBe(true);
     // 1er segment post-Action
     const reach1 = computeMoveReach(banc.getState);
     expect(reach1.size).toBeGreaterThan(0);
@@ -83,7 +84,7 @@ describe('Mouvement décomposable', () => {
     const st = banc.getState();
     expect(computeMoveReach(banc.getState).size).toBeGreaterThan(0);
     h = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(movementRemaining(st.battle!, h)).toBe(M - 1);
+    expect(movementRemaining(st.battle!, h, sceneMetresPerTile(banc.getState().scene))).toBe(M - 1);
   });
 
   it('INTERDIT : Mouvement → Action → Mouvement (l’Action scelle le Mouvement déjà entamé)', () => {
@@ -96,7 +97,7 @@ describe('Mouvement décomposable', () => {
     // L'Action est prise (p. ex. attaque résolue).
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(canMove(banc.getState().battle!, h)).toBe(false); // plus de Mouvement après l'Action
+    expect(canMove(banc.getState().battle!, h, sceneMetresPerTile(banc.getState().scene))).toBe(false); // plus de Mouvement après l'Action
     // plus aucune case proposée
     expect(computeMoveReach(banc.getState).size).toBe(0);
     // un clic de case ne déplace pas

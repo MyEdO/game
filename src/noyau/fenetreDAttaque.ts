@@ -185,7 +185,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const bonusDuTas = crowdMod(auContact.length, cat);
   // LDB 14 l.70 ; l.106 ; l.116
   const immobileALaConsole = !!battle.stances?.[attaquant.id]?.tirImmobile;
-  const raisonImmobile = !res && tir ? heldGroundStanceBlock(battle, attaquant, arme) : null;
+  const raisonImmobile = !res && tir ? heldGroundStanceBlock(battle, attaquant, sceneMetresPerTile(s.scene), arme) : null;
   const immobileSansObjet = !pa.tirImmobile && immobileALaConsole && !!raisonImmobile;
   const tasALaConsole = !!battle.stances?.[attaquant.id]?.dansLeTas;
   const raisonTas = !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible) : null;

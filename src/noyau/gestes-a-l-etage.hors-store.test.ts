@@ -32,7 +32,7 @@ describe('les gestes d’exploration à l’étage du relais', () => {
     const s = { ...banc.getState(), scene };
 
     lectures = 0;
-    expect(pathTo(scene, s.partyPos, { x: -1, y: -1 }, optionsDeCheminDuGroupe(s.party)), 'une case hors de la carte : le parcours entier').toBeNull();
+    expect(pathTo(scene, s.partyPos, { x: -1, y: -1 }, optionsDeCheminDuGroupe(scene, s.party)), 'une case hors de la carte : le parcours entier').toBeNull();
     const unParcours = lectures;
     lectures = 0;
     const gestes = gestesDExploration(s);

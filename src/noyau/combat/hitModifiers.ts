@@ -37,7 +37,7 @@ import type { Applique } from '../../engine/faits';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { distanceDeCombat } from '../monde/footprint';
-import { porteeEnCases } from '../monde/combatGeometry';
+import { porteeEnCases } from '../../engine/grid';
 import { reculPerturbant, poserLeRecul } from '../combatPlacement';
 import { sceneMetresPerTile, type Scene } from '../monde/scene';
 import { actorIn } from '../monde/combatants';

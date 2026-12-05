@@ -5,7 +5,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
-import { mountMovement } from './mount';
+import { mouvementDeMarche } from './mount';
+import { sceneMetresPerTile } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
@@ -53,8 +54,7 @@ describe('Course (Courir) — modale du Test `course` (LDB 15 l.41)', () => {
     expect(pr!.result).toBeNull();
 
     banc.getState().jetLancer('course');
-    const r = banc.getState().pendingRun!.result!;
-    expect(r.bonusCases).toBeGreaterThanOrEqual(0); // Course = 2×Mouvement + DR/2, plancher 0
+    expect(banc.getState().pendingRun!.result, 'le jet est lancé').toBeTruthy();
 
     banc.getState().jetValider('course');
     const st = banc.getState();
@@ -107,8 +107,10 @@ describe('Course (Courir) — modale du Test `course` (LDB 15 l.41)', () => {
     banc.getState().ouvrirLaCourse({ x: 16, y: 10 });
     banc.getState().jetForcerLaReussite('course');
     const r = banc.getState().pendingRun!.result!;
-    expect(r.success).toBe(true);
-    const M = mountMovement(banc.getState().battle!, H);
-    expect(r.bonusCases).toBe(2 * (M + (sprinter ? 1 : 0)));
+    expect([r.success, r.dr]).toEqual([true, 0]);
+    const M = mouvementDeMarche(banc.getState().battle!, H);
+    banc.getState().jetValider('course');
+    // LDB 15 l.41 : Marche 2·M + Course 4·(M + Sprinter) + DR mètres.
+    expect(banc.getState().battle!.runBudget).toBe(Math.floor((2 * M + 4 * (M + (sprinter ? 1 : 0))) / sceneMetresPerTile(banc.getState().scene)));
   });
 });

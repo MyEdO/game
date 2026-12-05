@@ -1,4 +1,4 @@
-import { type Scene, type SceneEntity, isWalkable } from './scene';
+import { type Scene, type SceneEntity, isWalkable, sceneMetresPerTile } from './scene';
 import { memoByRefDeps } from './sceneMemo';
 import { entityBlockedAt } from './sceneRules';
 import { entitesEnCaseEtage } from './decorIndex';
@@ -92,8 +92,8 @@ export function mouvementDuGroupe(party: readonly Combatant[]): number {
  * OPTIONS DE CHEMIN du groupe hors combat — dérivation UNIQUE, consommée par l'aperçu de survol comme
  * par le clic : la portée de saut découle du `mouvementDuGroupe`. PUR.
  */
-export function optionsDeCheminDuGroupe(party: readonly Combatant[]): PathOpts {
-  return { blocked: new Set(), jump: maxJumpTiles(mouvementDuGroupe(party)) };
+export function optionsDeCheminDuGroupe(scene: Scene, party: readonly Combatant[]): PathOpts {
+  return { blocked: new Set(), jump: maxJumpTiles(mouvementDuGroupe(party), sceneMetresPerTile(scene)) };
 }
 
 const cheminsParScene = memoByRefDeps<Scene, CheminsDepuis>();
@@ -104,7 +104,7 @@ const cheminsParScene = memoByRefDeps<Scene, CheminsDepuis>();
  * gestes d'exploration) tant qu'aucun des trois ne change.
  */
 export function cheminsDuGroupe(scene: Scene, partyPos: Pt, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
-  const opts = optionsDeCheminDuGroupe(party);
+  const opts = optionsDeCheminDuGroupe(scene, party);
   return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, opts.jump, cat], () => cheminsDepuis(scene, partyPos, opts, cat));
 }
 

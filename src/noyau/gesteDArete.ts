@@ -121,7 +121,7 @@ function porteurDeCombat(s: Jeu, battle: BattleState): VerdictGeste {
   if (!tour.mobile) return refus(REFUS_DU_TOUR[tour.refus]);
   const vars = { name: nomDe(tour.mobile) };
   // `canMove` refuse deux cas : Mouvement épuisé, ou Mouvement → Action → Mouvement (`mount.ts:canMove`).
-  if (tour.refus === 'mouvementEpuise' && movementRemaining(battle, tour.mobile) > 0) {
+  if (tour.refus === 'mouvementEpuise' && movementRemaining(battle, tour.mobile, sceneMetresPerTile(s.scene)) > 0) {
     return refus('geste.refus.mouvementEntrelace', vars);
   }
   return refus(REFUS_DU_TOUR[tour.refus], vars);
@@ -156,7 +156,7 @@ export function refusDeLaSuspension(s: Jeu, tombantId: string): RefusGeste | nul
   if (!b || !s.pendingFall || !s.scene) return null;
   const c = garanti(inBattleId(b, tombantId), tombantId, 'sauteur');
   const cout = mouvementDeLaChute(s.pendingFall, true, sceneMetresPerTile(s.scene));
-  return movementRemaining(b, c) < cout ? refus('fall.suspension.mouvementInsuffisant', { name: nomDe(c), cout }) : null;
+  return movementRemaining(b, c, sceneMetresPerTile(s.scene)) < cout ? refus('fall.suspension.mouvementInsuffisant', { name: nomDe(c), cout }) : null;
 }
 
 /** Le mobile peut-il accomplir un geste déplaçant MAINTENANT ? (sélecteur de store, valeur primitive). */
@@ -253,7 +253,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       const metres = metresDEscalade(scene, from, to);
       // LDB 85 l.162 · LDB 15 l.55
       const cost = hasClimbFullSpeed(mover.traits, cat) ? 1 : climbMovementCost(metres, sceneMetresPerTile(scene));
-      if (movementRemaining(battle, mover) < cost) return void refuserGeste(get, set, t('climb.mouvementInsuffisant', { name: nomDe(mover), cout: cost }));
+      if (movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cost) return void refuserGeste(get, set, t('climb.mouvementInsuffisant', { name: nomDe(mover), cout: cost }));
       if (plan.kind === 'test' && battle.acted) return void refuserGeste(get, set, t('climb.actionDejaPrise', { name: nomDe(mover) }));
       if (arriveeOccupee(battle, mover, to)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
       if (plan.kind === 'free') placeCombatant(mover, scene, to);
@@ -284,7 +284,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     if (battle && arriveeOccupee(battle, mover, plan.to)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
     // Le pas, et l'allège d'une croisée (`mouvementDeLaChute`, patron de la `fenetre`).
     const cout = mouvementDeLaChute(plan, false, sceneMetresPerTile(scene));
-    if (battle && movementRemaining(battle, mover) < cout) return void refuserGeste(get, set, t('fall.mouvementInsuffisant', { name: nomDe(mover), cout }));
+    if (battle && movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cout) return void refuserGeste(get, set, t('fall.mouvementInsuffisant', { name: nomDe(mover), cout }));
     const tombants = tombantsDe(get, battle, mover);
     // Membre VIVANT non debout : maison `chute-tombant-non-debout` (EDO 01 l.231, LDB 15 l.82).
     const nonDebout = tombants.find((c) => !estDebout(c));
@@ -312,7 +312,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       return;
     }
     const cout = 1 + mouvementDeLAllege(plan.allege, sceneMetresPerTile(scene));
-    if (movementRemaining(battle, mover) < cout) return void refuserGeste(get, set, t('fenetre.mouvementInsuffisant', { name: nomDe(mover), cout }));
+    if (movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cout) return void refuserGeste(get, set, t('fenetre.mouvementInsuffisant', { name: nomDe(mover), cout }));
     if (arriveeOccupee(battle, mover, plan.to)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
     placeCombatant(mover, scene, plan.to);
     const log = [...battle.log, ev('deplacement', ligneDeTexte(t('fenetre.enjambe', { name: nomDe(mover) })), mover.id)];

@@ -18,7 +18,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
 import type { BattleState, Jeu } from './etat';
-import type { Scene } from './monde/scene';
+import { sceneMetresPerTile, type Scene } from './monde/scene';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
@@ -167,11 +167,11 @@ function desengagementGate(ctx: ActionCtx): ActionGate {
 }
 
 /** Le Mouvement du Tour est-il ENCORE INTACT ? Prédicat PARTAGÉ (gestes qui exigent l'élan complet). */
-function mouvementIntact({ active, battle }: ActionCtx): ActionGate {
+function mouvementIntact({ active, battle, scene }: ActionCtx): ActionGate {
   // Un porteur qu'un État CLOUE (`gating.movement: 'none'` — Inconscient, Surpris ; LDB 16 l.113/l.132)
   // n'a aucun Mouvement à dépenser : le geste qui en coûte se REFUSE en le disant, au lieu de laisser
   // le verbe rendre en silence. Le budget est celui de la monture s'il en a une (`mountMovement`).
-  return verdict(refusSansMouvement(battle, active) ?? refusMouvementEntame(battle));
+  return verdict(refusSansMouvement(scene, battle, active) ?? refusMouvementEntame(battle));
 }
 
 /** L'acteur a-t-il un CORPS de fantassin ? Une coque n'en a pas (`engine/vehicle.ts` : « ni arme
@@ -214,8 +214,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return verdict(refusActionDepensee(battle));
   },
   /** Charge — fiche `regles/charger` (`LDB 15 l.35-37`), foyer du verbatim au Codex. */
-  'charge-possible': ({ active, battle }) => verdict(refusDeCharge(battle, active)),
-  'mouvement-restant': ({ active, battle }) => (canMove(battle, active) ? ok : no(t('agate.noMovementLeft'))),
+  'charge-possible': ({ active, battle, scene }) => verdict(refusDeCharge(scene, battle, active)),
+  'mouvement-restant': ({ active, battle, scene }) => (canMove(battle, active, sceneMetresPerTile(scene)) ? ok : no(t('agate.noMovementLeft'))),
   desengagement: desengagementGate,
   /** Course — verdict `refusDeCourse` (`refusDuTour.ts`, LDB 15 l.41), que lisent aussi `ouvrirLaCourse` et `computeRunReach`. */
   'course-possible': ({ active, battle, scene }) => verdict(refusDeCourse(scene, battle, active)),

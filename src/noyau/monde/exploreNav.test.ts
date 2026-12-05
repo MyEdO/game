@@ -343,7 +343,7 @@ describe('aPorteeDe — la portée d’un geste d’exploration, étage COMPRIS'
 
 describe('marche du groupe : une coque terrestre posée tient ses cases, une créature ou une coque de mer non (#4471)', () => {
   const depart = { x: 0, y: 2 };
-  const marche = (sc: Scene, but: Pt) => pathTo(sc, depart, but, optionsDeCheminDuGroupe([]));
+  const marche = (sc: Scene, but: Pt) => pathTo(sc, depart, but, optionsDeCheminDuGroupe(sc, []));
 
   it('la diligence (2×2) : le chemin contourne ses quatre cases, aucune ne se foule', () => {
     const diligence: SceneEntity = { id: 'diligence', kind: 'personnage', vehicule: { id: 'diligence' }, pos: { x: 3, y: 1 } };

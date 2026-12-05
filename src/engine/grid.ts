@@ -22,6 +22,15 @@ export function chebyshev(a: GridPt, b: GridPt): number {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 }
 
-/** Portée en MÈTRES → cases entières qu'elle couvre sans la dépasser, plancher d'UNE case, à l'échelle de la
- *  scène (`metresPerTile`, `sceneMetresPerTile`). LDB 15 l.12. */
-export const casesDansLaPortee = (metres: number, metresPerTile: number): number => Math.max(1, Math.floor(metres / metresPerTile));
+/** Trois conversions MÈTRES → cases, à l'échelle de la scène (`metresPerTile`, `sceneMetresPerTile`), une par sens
+ *  d'arrondi : chaque distance du livre en mètres passe par l'une d'elles, jamais par une division au site. LDB 15 l.12. */
+
+/** Portée → cases entières qu'elle couvre sans la dépasser, plancher d'UNE case dès qu'elle est positive, 0 sinon. */
+export const casesDansLaPortee = (metres: number, metresPerTile: number): number => (metres <= 0 ? 0 : Math.max(1, Math.floor(metres / metresPerTile)));
+
+/** Portée STRICTE → cases entières qu'elle couvre sans la dépasser, sans plancher (minimum 0). */
+export const casesDansLaPorteeSansPlancher = (metres: number, metresPerTile: number): number => Math.max(0, Math.floor(metres / metresPerTile));
+
+/** Seuil « au moins » et rayon d'aura → cases qui l'atteignent ou le dépassent : arrondi au SUPÉRIEUR, plancher d'UNE case
+ *  (une aura couvre au moins la case de son porteur). */
+export const porteeEnCases = (metres: number, metresPerTile: number): number => Math.max(1, Math.ceil(metres / metresPerTile));

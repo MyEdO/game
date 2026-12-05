@@ -6,7 +6,7 @@
  */
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
-import type { Scene } from '../monde/scene';
+import { sceneMetresPerTile, type Scene } from '../monde/scene';
 import { departSansDesengagement, engagesDe } from '../../engine/engagement';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { canDisengageWithLessAdvantage, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
@@ -66,7 +66,7 @@ export function peutFuir(ctx: CtxDeFuite): boolean {
   const { active, battle, scene } = ctx;
   return !active.activeEffects?.some((effect) => effect.fleeForbidden)
     && adversairesEngages(ctx).length > 0
-    && canMove(battle, active)
+    && canMove(battle, active, sceneMetresPerTile(scene))
     && !refusDuBinome(scene, battle, active);
 }
 

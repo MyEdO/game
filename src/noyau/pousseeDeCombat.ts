@@ -11,7 +11,7 @@ import { mountMovement } from './mount';
 import { captureMoveSnapshot } from './monde/combatGeometry';
 import { inBattleId } from './monde/combatants';
 import { tileKey, type Pt } from './monde/path';
-import type { Scene } from './monde/scene';
+import { sceneMetresPerTile, type Scene } from './monde/scene';
 import { posteDeLaBataille, translaterFormation } from './monde/shipPostes';
 import { pushCrewOk, pushEligible, pushReachable } from './siegePush';
 import { nomDe } from '../engine/nom';
@@ -20,7 +20,7 @@ import { nomDe } from '../engine/nom';
 export function preparerPoussee(battle: BattleState, scene: Scene, active: Combatant) {
   const origin = active.pos;
   const poste = active.mannedPoste;
-  const movement = mountMovement(battle, active);
+  const movement = mountMovement(battle, active, sceneMetresPerTile(scene));
   if (battle.over || !origin || !poste || !pushEligible(active) || (battle.movementUsed ?? 0) >= movement) return null;
   const hull = posteDeLaBataille(poste.item.uid, battle.combatants)?.porteur;
   const arme = mannedPosteWeapon(active, poste);

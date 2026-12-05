@@ -5,6 +5,7 @@
  * Matrice : porteur × guidé/seul × réussite/échec, au franchissement de Round et à l'ouverture du Round 1.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { sceneMetresPerTile } from './monde/scene';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -57,7 +58,7 @@ function budgetDe(id: string) {
 
 /** Le budget attendu : perdu sur un échec du porteur seul, intact sinon. */
 function attendu(id: string, perdu: boolean) {
-  return { actif: true, acted: perdu, movementUsed: perdu ? mountMovement(g().battle!, relu(id)) : 0 };
+  return { actif: true, acted: perdu, movementUsed: perdu ? mountMovement(g().battle!, relu(id), sceneMetresPerTile(g().scene)) : 0 };
 }
 
 /** Monte le Round 1 joué jusqu'au dernier de l'ordre : deux héros, deux ennemis vivants, le porteur et son allié posés
