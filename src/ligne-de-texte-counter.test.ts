@@ -35,7 +35,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/combat/advantagePool.ts': 1,
   'src/noyau/combat/roundHooks.ts': 4,
   'src/noyau/combat/triggeredTest.ts': 11,
-  'src/noyau/combat/turnHooks.ts': 7,
+  'src/noyau/combat/turnHooks.ts': 5,
   'src/noyau/combatArea.ts': 2,
   'src/noyau/combatEffects.ts': 46,
   'src/noyau/combatFlow.ts': 134,

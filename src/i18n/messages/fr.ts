@@ -1762,8 +1762,6 @@ export const fr = {
   'op.desarmementVain': '{name} ne tenait rien dans cette main.',
   'op.ganteletRetient': 'Le gantelet verrouillé de {name} retient {item} ({mod} à ses Tests avec cet objet tant que dure ce qui devait le lui faire lâcher, un Round au moins).',
   'op.desarmementImmunise': '{item} est solidement fixé à {name} — impossible de le désarmer.',
-  'op.actionPerdue': '{name} perd sa prochaine Action.',
-  'op.mouvementPerdu': '{name} perd son prochain Mouvement.',
   'op.dejaDansLaForme': '{name} a déjà pris cette forme ({tag}).',
   'op.horsDeLaForme': '{name} n’a pas pris cette forme ({tag}).',
   // Fragments composés DANS les lignes ci-dessus (un 2ᵉ catalogue les traduit aussi).
