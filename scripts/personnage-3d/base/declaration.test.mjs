@@ -29,7 +29,8 @@ describe('lireDeclaration', () => {
   })
 
   it('refuse une espèce dont la donnée ne détermine pas la Taille de la race, en nommant champ, déclaré et race', async () => {
-    await assert.rejects(jugerAvec('sans-espece', { espece: 'orc' }), /porteur\.taille moyenne, Taille de la race orc indéterminée dans la donnée \(aucune espèce\)/)
+    const donnee = { planDeBestiaire: [{ id: 'orc', race: { id: 'orc' }, echelle: 1 }], gabarits: [{ id: 'moyen' }], taillesDeLaRace: () => [] }
+    await assert.rejects(jugerAvec('sans-espece', { espece: 'orc', gabarit: 'moyen' }, async () => donnee), /porteur\.taille moyenne, Taille de la race orc indéterminée dans la donnée \(aucune espèce\)/)
   })
 
   it('refuse une race à plusieurs Tailles dans la donnée, en les nommant', async () => {
