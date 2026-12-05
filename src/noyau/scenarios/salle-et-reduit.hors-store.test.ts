@@ -1,5 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/salle-et-reduit';
 import { mountMovement } from '../mount';
@@ -19,7 +20,7 @@ describe('« La salle et le réduit » : le combat s’engage sans détour (anti
     expect([heros.length, gobelins.length]).toEqual([2, 2]);
     for (const h of heros) {
       const auPlusPres = Math.min(...gobelins.map((g) => distanceDeCombat(banc.getState().scene, h, g)));
-      expect(auPlusPres - 1).toBeLessThanOrEqual(mountMovement(b, h));
+      expect(auPlusPres - 1).toBeLessThanOrEqual(mountMovement(b, h, sceneMetresPerTile(banc.getState().scene)));
       expect(gobelins.some((g) => g.pos!.y === h.pos!.y)).toBe(true);
     }
   });

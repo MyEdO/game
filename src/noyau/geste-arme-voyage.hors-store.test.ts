@@ -211,7 +211,7 @@ describe('(B) COOP — l’intention part de l’ÉMETTEUR dans les args, l’h�
     const net0 = get().net;
     const { H, E } = setup();
     banc.setState({ battle: { ...get().battle!, movementUsed: 1 }, net: { ...net0, mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [1, 0, 0, 0] } });
-    expect(refusDeCharge(get().battle!, H), 'témoin : l’état refuse la Charge').not.toBeNull();
+    expect(refusDeCharge(get().scene, get().battle!, H), 'témoin : l’état refuse la Charge').not.toBeNull();
     try {
       withActingSeat(1, () => cliquerSurLeCombattant(get, E.id, { confirm: true, intentionId: 'charge' }));
       banc.reprendreLesEnAttente();

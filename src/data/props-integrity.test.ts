@@ -17,7 +17,7 @@ import {
   type PropPrimitive,
   type PropVolumeRecipe,
 } from './schemas/props.types';
-import { sceneMetresPerTile } from '../noyau/monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 

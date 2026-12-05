@@ -24,7 +24,8 @@
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { Combatant, Weapon } from '../../engine/types';
-import { Scene, sceneMetresPerTile } from './scene';
+import { Scene } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
 import { reachable, flyReachable, distancesDeMarcheVers, manhattan, pointDeCase, Pt, tileKey, tileFromKey, type MoveEnv } from './path';

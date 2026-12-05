@@ -27,7 +27,6 @@ import {
   porteAuteur,
   porteEnJeu,
   rectJouable,
-  sceneMetresPerTile,
   structureIsDown,
   tileAt,
   tuilesEffondreesSignature,
@@ -36,6 +35,7 @@ import {
   type Scene,
   type WallSeg,
 } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
 import { versionDesDatasets } from '../../data/versionDataset';
 import { memoByRefDeps } from './sceneMemo';

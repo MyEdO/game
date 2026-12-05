@@ -5,7 +5,8 @@
  * de terrain, et les VÉRITÉS DE SCÈNE (visible/surplomb/fantôme/surplomb plein). PUR et
  * projection-agnostique : géométrie en unités de GRILLE + MÈTRES (`GP`), aucune notion de caméra.
  */
-import { Scene, tileAt, tileCollapsed, sceneMetresPerTile, wallEnds, type CellSide, type SceneDuVolume } from '../scene';
+import { Scene, tileAt, tileCollapsed, wallEnds, type CellSide, type SceneDuVolume } from '../scene';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { estAbsent, terrainBuilt, terrainMatiere, terrainPriority, terrainSolidHeightM, terrainWalkable } from '../terrain';
 import type { Face, FloorEl } from './types';
 import { viewedBuilder, type Viewed } from './viewTruth';

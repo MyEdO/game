@@ -15,7 +15,8 @@ import {
 } from './planDeNavire';
 import { planDeLaCaraque } from './planDeLaCaraque';
 import { bassinDeLaCaraque } from './planDeNavire.testkit';
-import { heightAt, isWalkable, plafondDe, sceneMetresPerTile, tileAt, wallBetween, type Scene } from './monde/scene';
+import { heightAt, isWalkable, plafondDe, tileAt, wallBetween, type Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { ancreDuDecor, propFootTiles } from './monde/footprint';
 import { piedDuDecor } from './monde/poseDuDecor';
 import { facesDuDecor } from './monde/volume/propVolumes';

@@ -13,12 +13,12 @@ import {
   isDescriptiveZone,
   isWalkable,
   porteAuteur,
-  sceneMetresPerTile,
   tileAt,
   wallBetween,
   type Scene,
   type SceneEntity,
 } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { estAbsent } from './monde/terrain';
 import { reachable, tileKey } from './monde/path';
 import { planClimb } from './monde/climbMove';
