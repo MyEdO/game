@@ -34,9 +34,22 @@ export function randomizeChars(chars: Characteristics, id: string): Characterist
   const rng = makeRNG(hashSeed(`rand:${id}`));
   const out = { ...chars };
   for (const k of CHAR_KEYS) {
-    const v = out[k];
-    if (v === 5) out[k] = rng.int(1, 10); // cas du livre : « Si une Caractéristique vaut 5 »
-    else if (v > 5) out[k] = v - 10 + rng.int(1, 10) + rng.int(1, 10);
+    const { jet, fixe } = variationAleatoire(out[k], () => rng.int(1, 10));
+    out[k] = jet + fixe;
   }
   return out;
+}
+
+/** Une Caractéristique tirée : le résultat de dé `jet` qu'elle lit, et la part `fixe` qui s'y ajoute. */
+export interface TirageDeCaracteristique {
+  jet: number;
+  fixe: number;
+}
+
+/** La Caractéristique de profil `valeur` rendue aléatoire, chaque d10 lancé par `d10` : 5 lit un seul d10 sans part
+ *  fixe, une valeur de 0 à 4 sort inchangée sans dé (jet nul). Seule source de la variation, créatures
+ *  (`randomizeChars`) et espèces de création (`variationDEspece`). LDB 77 l.108 ; MyEdO/game#5748 */
+export function variationAleatoire(valeur: number, d10: () => number): TirageDeCaracteristique {
+  if (valeur === 5) return { jet: d10(), fixe: 0 };
+  return valeur > 5 ? { jet: d10() + d10(), fixe: valeur - 10 } : { jet: 0, fixe: valeur };
 }
