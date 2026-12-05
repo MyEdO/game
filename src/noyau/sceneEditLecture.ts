@@ -98,7 +98,7 @@ import { entreeEmbarquee as trappingEntree } from '../data/schemas/defs/trapping
 import { traitInstanceSchema } from '../data/schemas/grammaire/reference';
 import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDuContexte, type FieldDesc } from './codex/editFields';
 import { variantesAChoisir } from './valeursNeuves';
-import { isOptionalNote } from '../engine/statEntry';
+import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
 import { chargeLArme, gabaritDObjet } from '../engine/items';
 import { travelModeLabels, vehicleTravel } from '../engine/travel';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -122,8 +122,12 @@ import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
 import { emptyWorldMap, estUnHebergement, resolvePortRef, type MapPlace, type MapRoute, type ProjectDoc, type WorldMap } from './worldMap';
 import type { Warning } from './validateScene';
 import { emptyStatblock, ficheDeHerosDuPretire } from '../data/valeursNeuves';
-import { partDeLaFiche } from '../data/schemas/grammaire/ficheDeHeros';
+import { partDeLaFiche, type FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 import { refusDeLaFiche } from '../engine/heroDeFiche';
+import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '../engine/character';
+import { garanti } from '../lib/garanti';
+import { traitLisible } from '../engine/traits/dispatch';
+import { mutationTableRows } from '../data/schemas/catalogue/mutations';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
 import { entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
@@ -805,6 +809,38 @@ function choixDeLaFicheDeHeros(cat: Catalogue): readonly ChoixDuContexte[] {
   });
 }
 
+/** Les choix que la fiche de héros `heros` d'un personnage pose à sa variante (`ficheDeHerosSchema.variante`), sous `cat`,
+ *  au chemin `reste` sous elle : absente, chaque variante offerte par son espèce (`variantesDeLEspece`), celle d'un Trait de
+ *  mutation à chaque ligne de son Tableau (`mutationAtSpawn`) ; de son Facultatif, chaque clé offerte (`cleDuTrait`) ; de sa
+ *  mutation, chaque ligne du Tableau du Facultatif choisi, aucune s'il n'en porte pas ; chacun refusé de la faute qui
+ *  refuse la fiche qui le porte (`refusDeLaFiche`). #6003 */
+function choixDeLaVariante(heros: FicheDeHerosEcrite, reste: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
+  const [cle, ...plus] = reste;
+  if (plus.length || (cle !== undefined && cle !== 'facultatif' && cle !== 'mutation')) return undefined;
+  const espece = entreeDe('species', heros.species.id, cat);
+  const offertes = espece ? variantesDeLEspece(espece, cat) : [];
+  const tableDe = (facultatif: string | undefined) => {
+    const pose = offertes.find((p) => cleDuTrait(p) === facultatif);
+    return pose && entreeDe('traits', pose.id, cat)?.capabilities?.mutationAtSpawn;
+  };
+  const choixDe = (variante: ReferenceDeVariante, valeur: unknown): ChoixDuContexte => {
+    const pose = espece && poseDeLaVariante(espece, variante, cat);
+    return { valeur, libelle: pose ? traitLisible(pose, undefined, cat) : variante.facultatif, refus: refusDeLaFiche({ ...partDeLaFiche(heros), variante }, cat) ?? null };
+  };
+  if (cle === 'mutation') {
+    const facultatif = heros.variante?.facultatif ?? '';
+    const table = tableDe(facultatif);
+    return table ? mutationTableRows(table, cat).map((r) => choixDe({ facultatif, mutation: r.id }, r.id)) : [];
+  }
+  const cles = offertes.map((p) => garanti(cleDuTrait(p), p.id, 'clé de la variante'));
+  if (cle === 'facultatif') return cles.map((facultatif) => choixDe({ ...heros.variante, facultatif }, facultatif));
+  return cles.flatMap((facultatif) => {
+    const table = tableDe(facultatif);
+    const references: ReferenceDeVariante[] = table ? mutationTableRows(table, cat).map((r) => ({ facultatif, mutation: r.id })) : [{ facultatif }];
+    return references.map((r) => choixDe(r, r));
+  });
+}
+
 /** L'apparence des objets d'un personnage, par objet (`EntityAppearance.apparencesObjets`). */
 const APPARENCES_D_OBJETS = ['appearance', 'apparencesObjets'] as const;
 
@@ -859,7 +895,7 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
 }
 
 /** Les choix que le contexte d'un personnage pose au chemin `chemin` de sa donnée, dans le cadre `cadre` : ceux de son
- *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`), de ses postes (`choixDesPostes`), de l'apparence de ses objets
+ *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`) et de sa variante (`choixDeLaVariante`), de ses postes (`choixDesPostes`), de l'apparence de ses objets
  *  (`APPARENCES_D_OBJETS`, `choixDesApparencesDObjets`), les armes de ce qu'il déclare dans sa scène
  *  (`armesDEntite`, `equipementDAuteurDe`), de ses Caractéristiques aléatoires (`choixDuTirage`), d'un sort choisi
  *  (`choixDesSorts`), de ses options (`choixDesOptions`). */
@@ -867,6 +903,7 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
   const { narratif } = cadre.projet;
   if (chemin.length === 1 && chemin[0] === 'statblock') return choixDuProfil(ent, presetDuNarratif(narratif), cadre.catalogue);
   if (chemin.length === 1 && chemin[0] === 'heros') return choixDeLaFicheDeHeros(cadre.catalogue);
+  if (chemin[0] === 'heros' && chemin[1] === 'variante' && ent.heros) return choixDeLaVariante(ent.heros, chemin.slice(2), cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
   if (jsonCanonique(chemin) === jsonCanonique(CARACTERISTIQUES_ALEATOIRES)) return choixDuTirage(ent, cadre);
   if (APPARENCES_D_OBJETS.every((cle, i) => chemin[i] === cle)) {

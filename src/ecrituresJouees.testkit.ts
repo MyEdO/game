@@ -46,6 +46,8 @@ import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
 import { corpusForge } from './data/schemas/source/corpusForge.testkit';
+import type { Catalogue } from './data/schemas/catalogue/catalogue';
+import { catalogueAVariantes, ESPECE } from './hote/varianteDEspece.testkit';
 
 /** Le `Source/` que sert l'hôte au banc : le corpus forgé (`corpusForge`), jamais le `Source/` réel. */
 const CORPUS = corpusForge();
@@ -59,9 +61,10 @@ function jouer(s: SessionDEdition, geste: GesteDEdition): SessionDEdition {
 }
 
 /** La session d'édition du paquet `paquet`, ouverte comme le pont l'ouvre (`hotes/godot/pont/pont.ts`, méthode
- *  `ouvrir`) : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches du contenu de test servis. */
-const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>): SessionDEdition =>
-  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) });
+ *  `ouvrir`) : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches du contenu de test servis, sous
+ *  `catalogue` (celui du processus à défaut). */
+const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue?: Catalogue): SessionDEdition =>
+  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) }, catalogue);
 
 /** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres. */
 type Inspecteur = Pick<ZonesDeLEditeur, 'editeur.inspecteur'>;
@@ -290,6 +293,11 @@ const CHEVAUCHEE = 'valeur/members/0/ridesEntityId';
  *  `FICHES`, qui choisit l'un de ses dialogues, puis l'autre (`dialogueId`). */
 const A_DIALOGUE = { scene: 'scene-de-test-a', case: { x: 0, y: 3 }, branches: ['valeur/dialogueId'] } as const;
 
+/** Le personnage créé façon PJ du prétiré à variantes, sous le catalogue de sa fixture (`catalogueAVariantes`) : sa fiche
+ *  de héros choisie (`heros`), puis la variante à Trait de mutation ajoutée (`ajout`), jouée à chacune de ses branches, dans
+ *  leur ordre : sa mutation, que seul ce Facultatif offre, puis son Facultatif. #6003 */
+const A_VARIANTES = { heros: 'valeur/heros/ajouter', ajout: 'valeur/heros/variante/ajouter', branches: ['valeur/heros/variante/mutation', 'valeur/heros/variante/facultatif'] } as const;
+
 /** Les branches d'un personnage qui choisit un preset de PNJ du narratif du projet de test (`presetId`). */
 const BRANCHES_DU_PRESET = ['valeur/presetId'];
 
@@ -376,9 +384,10 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  branche `effet` (`EFFET_DU_DECOR`), puis sur l'adresse de prose de l'un d'eux et sa cellule (`PROSE_DU_DECOR`),
  *  sur un personnage de
  *  la première des `FICHES` posé dans la scène `A_DIALOGUE`, et sur la coque
- *  `COQUE`, sélectionnée ; chacun
+ *  `COQUE`, sélectionnée, et sur un personnage de la première des `FICHES` posé dans une scène neuve du projet de test
+ *  ouvert sous le catalogue de la variante (`catalogueAVariantes`), créé façon PJ (`A_VARIANTES`) ; chacun
  *  joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa constante (`FICHES`, `ENROLE`,
- *  `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`), une écriture d'empreinte déjà jouée dans la partie ne s'y ajoutant pas. */
+ *  `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `A_VARIANTES`), une écriture d'empreinte déjà jouée dans la partie ne s'y ajoutant pas. */
 export function ecrituresJouees(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   let s = sceneNeuve();
@@ -424,6 +433,10 @@ export function ecrituresJouees(): EcritureJouee[] {
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
   jouerLInspecteur(coqueChoisie(), out, COQUE.branches);
+  const posee = poserPersonnage(presser(ouvrir(paquetDuJeu(campagneDeTest), catalogueAVariantes(true)), 'scenes/ajouter'), FICHES[0][0], 5, 5);
+  const heros = jouer(posee, gesteDuChoix(posee, A_VARIANTES.heros, (v) => estObjet(v) && estObjet(v.species) && v.species.id === ESPECE));
+  const variante = ecrire(heros, gesteDuChoix(heros, A_VARIANTES.ajout, (v) => estObjet(v) && 'mutation' in v), 'saisieChoix', out);
+  A_VARIANTES.branches.reduce((x, branche) => jouerLInspecteur(x, out, [branche]), variante);
   return avecModele('scene', out);
 }
 

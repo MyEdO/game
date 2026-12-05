@@ -35,13 +35,18 @@ import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { datasetArray, resetData, setDataset } from '../../data/overrides';
-import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { NAVIRE, navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
 import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
 import { levelsForCareer } from '../../data/index';
 import { libelleDuStatut } from '../../engine/money';
+import { cleDuTrait } from '../../engine/statEntry';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { ficheDeHerosDuPretire } from '../../data/valeursNeuves';
+import {
+  AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, MUTATION_PHYSIQUE, ORDINAIRE, PRETIRE_A_VARIANTES, TAILLE, TAILLE_DU_TALENT,
+} from '../../hote/varianteDEspece.testkit';
 
 /** Le navire du seul catalogue de la suite, sur la base vivante, qui porte le terrain et les matières de la scène que
  *  juge la porte du projet. */
@@ -501,5 +506,44 @@ describe('les Caractéristiques aléatoires d’un individu nommé sont sans obj
   it('sur la fiche nommée, le tirage est refusé, sa raison dite ; sur la fiche anonyme, offert', () => {
     expect(bascule(NOMME)).toEqual([[false, false], [true, true]]);
     expect(bascule(ANONYME)).toEqual([[false, false], [true, false]]);
+  });
+});
+
+describe('la variante de la fiche de héros se choisit parmi celles que son espèce offre, sous le catalogue de la session (#6003)', () => {
+  const VARIANTES = catalogueAVariantes(true);
+  const pretire = entreeDe('pregens', PRETIRE_A_VARIANTES, VARIANTES)!;
+  /** La session sous `cat`, son personnage portant la fiche du prétiré à variantes, d'espèce `species` et de variante `variante`. */
+  const sous = (cat: Catalogue, variante?: { facultatif: string; mutation?: string }, species = ESPECE) => {
+    const heros = { ...ficheDeHerosDuPretire(pretire), species: { id: species }, ...(variante ? { variante } : {}) } as SceneEntity['heros'];
+    return ouverteSous(cat, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros }), 'h');
+  };
+  const choix = (s: SessionDEdition, ...reste: string[]) => choixDuChamp('entite', entite(s), ['heros', 'variante', ...reste], cadreDeLaSession(s))!;
+  const cle = (pose: object) => cleDuTrait(pose)!;
+  const [ordinaire, taille, mutation] = [{ id: ORDINAIRE }, { id: TAILLE, arg: TAILLE_DU_TALENT }, { id: MUTATION }].map(cle);
+
+  it('absente, elle offre EXACTEMENT chaque variante offerte, celle d’un Trait de mutation à chaque ligne de son Tableau, et l’écrit', () => {
+    const s = sous(VARIANTES);
+    const offertes = choix(s);
+    expect(offertes.map((c) => [c.valeur, c.refus])).toEqual([
+      [{ facultatif: ordinaire }, null], [{ facultatif: taille }, null],
+      [{ facultatif: mutation, mutation: MUTATION_PHYSIQUE }, null], [{ facultatif: mutation, mutation: AUTRE_MUTATION_PHYSIQUE }, null],
+    ]);
+    expect(entite(editer(s, valeur('h', ['heros', 'variante'], offertes[3].valeur))).heros?.variante).toEqual({ facultatif: mutation, mutation: AUTRE_MUTATION_PHYSIQUE });
+  });
+
+  it('son Facultatif se choisit parmi les clés offertes ; sa mutation parmi le Tableau du Facultatif choisi, aucune sans lui', () => {
+    expect(choix(sous(VARIANTES, { facultatif: ordinaire }), 'facultatif').map((c) => c.valeur)).toEqual([ordinaire, taille, mutation]);
+    expect(choix(sous(VARIANTES, { facultatif: mutation, mutation: MUTATION_PHYSIQUE }), 'mutation').map((c) => [c.valeur, c.refus])).toEqual([[MUTATION_PHYSIQUE, null], [AUTRE_MUTATION_PHYSIQUE, null]]);
+    expect(choix(sous(VARIANTES, { facultatif: ordinaire }), 'mutation')).toEqual([]);
+  });
+
+  it('le Facultatif d’un Trait de mutation choisi sans mutation est refusé de la faute de la fiche', () => {
+    const [, , deMutation] = choix(sous(VARIANTES, { facultatif: ordinaire }), 'facultatif');
+    expect(deMutation.refus).toContain('variante');
+  });
+
+  it('sans offre, d’une espèce qui ne l’offre pas ou sans la règle, aucune variante ne s’offre', () => {
+    expect(choix(sous(VARIANTES, undefined, ESPECE_SANS_OFFRE))).toEqual([]);
+    expect(choix(sous(catalogueAVariantes(false)))).toEqual([]);
   });
 });

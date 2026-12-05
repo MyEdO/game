@@ -9,12 +9,11 @@ import { heroDeFiche, refusDeLaFiche } from '../../engine/heroDeFiche';
 import { refKey } from '../../engine/careerSlots';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { Combatant } from '../../engine/types';
-import { bibliothequeDe } from '../../data/schemas/catalogue/catalogue';
-import { composerLaComposition, texteDuRefus, type Livre } from '../../data/schemas/catalogue/composition';
-import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
-import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from '../../hote/catalogue.testkit';
-import { catalogueDuBanc } from '../banc.testkit';
+import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
+import {
+  AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, MUTATION_PHYSIQUE, ORDINAIRE, PORTE, TAILLE, TAILLE_DU_TALENT, TALENT_DE_TAILLE,
+} from '../../hote/varianteDEspece.testkit';
 import {
   buildHero, newDraft, stepIds, tirerUneVariante, validateStep, variantesOffertes, withCareer, withSpecies, withVariante, type CreatorDraft,
 } from './brouillon';
@@ -22,49 +21,8 @@ import { fillDraftDefaults } from './defauts';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { pagesDeCreation } from './vueDeLaCreation';
 
-const SOURCE = { book: 'livre-de-base', page: 1 };
-const ESPECE = 'espece-a-variantes-de-test';
-const ESPECE_SANS_OFFRE = 'espece-sans-offre-de-test';
-const PROFIL = 'profil-a-variantes-de-test';
-const HORS_CREATION = 'trait-hors-creation-de-test';
-const ORDINAIRE = 'trait-ordinaire-de-test';
-const PORTE = 'trait-porte-de-test';
-const TAILLE = 'trait-de-taille-de-test';
-const MUTATION = 'trait-de-mutation-de-test';
-const TALENT_DE_TAILLE = 'talent-de-taille-de-test';
-const MUTATION_PHYSIQUE = 'mutation-physique-de-test';
-/** La Taille du Talent de fixture : aucun Talent de la base ne la porte, `talentDeLaTaille` rend donc le sien. */
-const TAILLE_DU_TALENT = 'enorme';
-type Entree = Readonly<Record<string, unknown>> & { readonly id: string };
-const trait = (id: string, champs: object = {}): Entree => ({ id, type: 'traits', label: id, desc: 'Trait de test.', source: SOURCE, ...champs });
-
-const [especeDeLaRecrue] = LIVRE_D_UNE_RECRUE['species.json'];
-const espece = (id: string, champs: object = {}): Entree => ({ ...especeDeLaRecrue, id, label: id, profilStandard: { id: PROFIL }, traits: [{ id: PORTE }], ...champs });
-const livre: Livre = {
-  ...LIVRE_D_UNE_RECRUE,
-  'traits.json': [trait(HORS_CREATION, { horsDeLaCreation: true }), trait(ORDINAIRE), trait(PORTE),
-    trait(TAILLE, { specsSource: 'sizes' }), trait(MUTATION, { capabilities: { mutationAtSpawn: 'physique' } })],
-  'talents.json': [{ id: TALENT_DE_TAILLE, type: 'talents', label: 'Talent de taille de test', max: 1, test: null, size: TAILLE_DU_TALENT, source: SOURCE }],
-  'mutations.json': [{ id: MUTATION_PHYSIQUE, type: 'mutations', label: 'Mutation de test', desc: 'Mutation de test.', kind: 'physique', source: SOURCE }],
-  'creatures.json': [{
-    id: PROFIL, type: 'creatures', label: 'Profil à variantes', source: SOURCE, title: null, folder: null, char: {}, traits: [], skills: [],
-    talents: [], trappings: [], spells: [], appearance: { species: ESPECE_DE_LA_RECRUE },
-    optionals: [{ id: HORS_CREATION }, { id: PORTE }, { id: ORDINAIRE }, { id: TAILLE, arg: TAILLE_DU_TALENT }, { id: TAILLE, arg: 'minuscule' }, { id: MUTATION }],
-  }],
-  'species.json': [especeDeLaRecrue, espece(ESPECE, { offreSesVariantes: true }), espece(ESPECE_SANS_OFFRE)],
-};
-const base = catalogueDuBanc();
-const catalogue = (variantes: boolean) => {
-  const c = composerLaComposition(bibliothequeDe(base), {
-    regles: { ...base.composition.regles, 'facultatifs-a-la-creation': variantes },
-    modifications: { mutationTables: { physique: { entries: [{ id: idDeFixtureSousCatalogue('mutation', MUTATION_PHYSIQUE, undefined, base), min: 1, max: 100 }] } } },
-    livre,
-  });
-  if (!c.ok) throw new Error(c.refus.map(texteDuRefus).join('\n'));
-  return c.catalogue;
-};
-const cat = catalogue(true);
-const sansLaRegle = catalogue(false);
+const cat = catalogueAVariantes(true);
+const sansLaRegle = catalogueAVariantes(false);
 const cle = (pose: object) => cleDuTrait(pose)!;
 
 /** Le brouillon de l'espèce à variantes à la graine `graine`, à la carrière de la recrue. */
@@ -127,8 +85,8 @@ describe('la variante d’espèce à la création (#6003)', () => {
 
   it('une mutation tirée au brouillon est attachée au héros', () => {
     const d = complet(cle({ id: MUTATION }));
-    expect(d.variante!.mutation).toBe(MUTATION_PHYSIQUE);
-    expect(buildHero(d, fabriqueLocale('h'), undefined, cat).mutations!.map((m) => m.id)).toEqual([MUTATION_PHYSIQUE]);
+    expect([MUTATION_PHYSIQUE, AUTRE_MUTATION_PHYSIQUE]).toContain(d.variante!.mutation);
+    expect(buildHero(d, fabriqueLocale('h'), undefined, cat).mutations!.map((m) => m.id)).toEqual([d.variante!.mutation]);
   });
 
   it('une Taille devient son Talent, et la Taille du héros', () => {
