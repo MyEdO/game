@@ -12,7 +12,8 @@
     "run": "armerLAttaque",
     "mode": "attaque",
     "intent": "portee-arme",
-    "coutAction": "action"
+    "coutAction": "action",
+    "rendu": null
   },
   {
     "id": "charge",
@@ -78,7 +79,8 @@
     "rule": {
       "id": "mouvement",
       "type": "regle"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "visee",
@@ -101,7 +103,8 @@
       "book": "livre-de-base",
       "page": 161,
       "note": "LDB 14, Tableau des Difficultés de Combat"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "rechargement",
@@ -119,7 +122,8 @@
     "rule": {
       "id": "recharge",
       "type": "quality"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "munition",
@@ -131,7 +135,8 @@
     "run": "approvisionnerLArme",
     "candidates": "munitions-compatibles",
     "coutAction": "aucun",
-    "maison": "fixe la munition à charger ; le coût réel est celui du Rechargement qui suit."
+    "maison": "fixe la munition à charger ; le coût réel est celui du Rechargement qui suit.",
+    "rendu": null
   },
   {
     "id": "repousse",
@@ -168,7 +173,8 @@
     "rule": {
       "id": "tir-en-mouvement",
       "type": "regle"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "posture-tas",
@@ -187,7 +193,8 @@
     "rule": {
       "id": "tirer-dans-le-tas",
       "type": "regle"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "soins",
@@ -204,7 +211,8 @@
     "rule": {
       "id": "guerison",
       "type": "skill"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "aspersion",
@@ -216,7 +224,8 @@
     "run": "aspergerDEau",
     "candidates": "cibles-aspersion",
     "coutAction": "action",
-    "maison": "coût repris du site historique sans verbatim de coût cité ni Test exigé — à re-vérifier au Source (MDG)."
+    "maison": "coût repris du site historique sans verbatim de coût cité ni Test exigé — à re-vérifier au Source (MDG).",
+    "rendu": null
   },
   {
     "id": "usage-objet",
@@ -232,7 +241,8 @@
       "book": "livre-de-base",
       "page": 158,
       "note": "LDB 13 l.106 « Actions gratuites »"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "defensive",
@@ -251,7 +261,8 @@
       "book": "livre-de-base",
       "page": 158,
       "note": "LDB 13 « OPTION : Sur la défensive »"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "desengagement",
@@ -273,7 +284,8 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.45-49"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "incantation",
@@ -286,7 +298,8 @@
     "armed": true,
     "mode": "incantation",
     "candidates": "sorts-du-heros",
-    "coutAction": "action"
+    "coutAction": "action",
+    "rendu": null
   },
   {
     "id": "focalisation",
@@ -307,7 +320,8 @@
     "rule": {
       "id": "focalisation-etendue",
       "type": "regle"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "dissipation",
@@ -329,7 +343,8 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.156-162"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "dissipation-sort",
@@ -349,7 +364,8 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.156-162"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "avantage",
@@ -364,7 +380,8 @@
     "rule": {
       "id": "avantage",
       "type": "regle"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "relevement",
@@ -386,7 +403,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 167
-    }
+    },
+    "rendu": null
   },
   {
     "id": "roulade",
@@ -405,7 +423,8 @@
     "rule": {
       "id": "en-flammes",
       "type": "etat"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "liberation",
@@ -424,7 +443,8 @@
     "rule": {
       "id": "empetre",
       "type": "etat"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "battement",
@@ -446,7 +466,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 133
-    }
+    },
+    "rendu": null
   },
   {
     "id": "distraire",
@@ -469,7 +490,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 136
-    }
+    },
+    "rendu": null
   },
   {
     "id": "frenesie",
@@ -486,6 +508,9 @@
     "rule": {
       "id": "frenesie",
       "type": "talent"
+    },
+    "rendu": {
+      "id": "fureur"
     }
   },
   {
@@ -498,7 +523,8 @@
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi",
     "coutAction": "action",
-    "maison": "la Métamorphose consomme DEUX Actions (celle-ci puis le tour perdu) — plafond maison, aucun verbatim de coût cité."
+    "maison": "la Métamorphose consomme DEUX Actions (celle-ci puis le tour perdu) — plafond maison, aucun verbatim de coût cité.",
+    "rendu": null
   },
   {
     "id": "manoeuvre-sur-soi-gratuite",
@@ -512,7 +538,8 @@
     ],
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi-gratuites",
-    "coutAction": "gratuit"
+    "coutAction": "gratuit",
+    "rendu": null
   },
   {
     "id": "attaque-trait",
@@ -527,7 +554,8 @@
     "run": "armerLAttaque",
     "candidates": "attaques-de-trait",
     "coutAction": "aucun",
-    "maison": "ARME l’attaque pour le clic-ennemi ; le coût est celui de l’attaque résolue."
+    "maison": "ARME l’attaque pour le clic-ennemi ; le coût est celui de l’attaque résolue.",
+    "rendu": null
   },
   {
     "id": "attaque-zone",
@@ -541,7 +569,8 @@
     ],
     "run": "lancerLAttaqueDeZone",
     "candidates": "attaques-de-zone",
-    "coutAction": "gratuit"
+    "coutAction": "gratuit",
+    "rendu": null
   },
   {
     "id": "determination-psychologie",
@@ -556,7 +585,8 @@
     "rule": {
       "id": "determination",
       "type": "characteristic"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "determination-critique",
@@ -571,7 +601,8 @@
     "rule": {
       "id": "determination",
       "type": "characteristic"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "determination-etat",
@@ -587,7 +618,8 @@
     "rule": {
       "id": "determination",
       "type": "characteristic"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "mise-en-selle",
@@ -603,7 +635,8 @@
     "rule": {
       "id": "combat-monte",
       "type": "regle"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "pied-a-terre",
@@ -622,7 +655,8 @@
     "rule": {
       "id": "combat-monte",
       "type": "regle"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "service-poste",
@@ -638,7 +672,8 @@
       "book": "livre-de-base",
       "page": 158,
       "note": "LDB 13 l.106 « Actions gratuites »"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "abandon-poste",
@@ -653,7 +688,8 @@
       "book": "livre-de-base",
       "page": 158,
       "note": "LDB 13 l.106 « Actions gratuites »"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "poussee",
@@ -670,7 +706,8 @@
     "armed": true,
     "mode": "poussee",
     "coutAction": "mouvement",
-    "maison": "pousser l’engin dépense le MOUVEMENT de tout l’équipage — arbitrage maison (aucun Test, la guideline ne tranche pas)."
+    "maison": "pousser l’engin dépense le MOUVEMENT de tout l’équipage — arbitrage maison (aucun Test, la guideline ne tranche pas).",
+    "rendu": null
   },
   {
     "id": "direction-equipe",
@@ -687,7 +724,8 @@
     "rule": {
       "id": "commandant-d-equipe",
       "type": "talent"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "ramassage",
@@ -699,7 +737,8 @@
     "run": "ramasserLObjet",
     "candidates": "objets-au-sol",
     "coutAction": "action",
-    "maison": "ramasser n’exige aucun Test (LDB 13 l.106) ; une arme lâchée se reprend d’une Action (CRB 036 l.80) : l’imputation à l’Action est notre arbitrage."
+    "maison": "ramasser n’exige aucun Test (LDB 13 l.106) ; une arme lâchée se reprend d’une Action (CRB 036 l.80) : l’imputation à l’Action est notre arbitrage.",
+    "rendu": null
   },
   {
     "id": "depot",
@@ -719,7 +758,8 @@
       "page": 158,
       "note": "LDB 13 l.106 « Actions gratuites »"
     },
-    "maison": "poser à terre n’exige aucun Test (LDB 13 l.106 ; CRB 034 l.37-39) : en faire une Action gratuite est notre arbitrage."
+    "maison": "poser à terre n’exige aucun Test (LDB 13 l.106 ; CRB 034 l.37-39) : en faire une Action gratuite est notre arbitrage.",
+    "rendu": null
   },
   {
     "id": "manoeuvre-du-navire",
@@ -736,7 +776,8 @@
     "rule": {
       "id": "test-equipage-manoeuvre",
       "type": "regle"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "bordee",
@@ -756,7 +797,8 @@
     "rule": {
       "id": "test-equipage-batterie",
       "type": "regle"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "chanson-de-marin",
@@ -774,7 +816,8 @@
     "rule": {
       "id": "chanson-de-marin",
       "type": "talent"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "rechargement-piece",
@@ -791,7 +834,8 @@
     "rule": {
       "id": "recharge",
       "type": "quality"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "annulation-deplacement",
@@ -802,7 +846,8 @@
     "gate": "deplacement-annulable",
     "run": "annulerLeDeplacement",
     "coutAction": "aucun",
-    "maison": "annulation d’un déplacement non commis — affordance d’interface, aucun coût de jeu."
+    "maison": "annulation d’un déplacement non commis — affordance d’interface, aucun coût de jeu.",
+    "rendu": null
   },
   {
     "id": "fin-de-tour",
@@ -813,7 +858,8 @@
     "gate": "toujours",
     "run": "terminerLeTour",
     "coutAction": "aucun",
-    "maison": "clôture du tour — ne dépense rien (ce qui reste est perdu)."
+    "maison": "clôture du tour — ne dépense rien (ce qui reste est perdu).",
+    "rendu": null
   },
   {
     "id": "debut-de-round",
@@ -824,7 +870,8 @@
     "gate": "pause-de-round",
     "run": "lancerLeRound",
     "coutAction": "aucun",
-    "maison": "ouverture du Round depuis la pause d’initiative — geste de table, aucun coût de jeu."
+    "maison": "ouverture du Round depuis la pause d’initiative — geste de table, aucun coût de jeu.",
+    "rendu": null
   },
   {
     "id": "pause",
@@ -835,7 +882,8 @@
     "gate": "coop",
     "run": "leverLaMain",
     "coutAction": "aucun",
-    "maison": "demande de pause au prochain début de Round — geste de table (coop), aucun coût de jeu."
+    "maison": "demande de pause au prochain début de Round — geste de table (coop), aucun coût de jeu.",
+    "rendu": null
   },
   {
     "id": "panoplie",
@@ -852,7 +900,8 @@
       "book": "livre-de-base",
       "page": 158,
       "note": "LDB 13 l.106 « Actions gratuites »"
-    }
+    },
+    "rendu": null
   },
   {
     "id": "fin-balayage",
@@ -866,7 +915,8 @@
     "exitSafe": false,
     "role": "valide",
     "coutAction": "aucun",
-    "maison": "clore le balayage ne commet aucun acte de jeu — coût nul, arbitrage d’interface."
+    "maison": "clore le balayage ne commet aucun acte de jeu — coût nul, arbitrage d’interface.",
+    "rendu": null
   },
   {
     "id": "renoncement-frappe",
@@ -880,7 +930,8 @@
     "exitSafe": false,
     "role": "renonce",
     "coutAction": "aucun",
-    "maison": "renoncer à la 2ᵉ frappe ne dépense rien de plus (l’Action est déjà payée) — coût nul, arbitrage d’interface."
+    "maison": "renoncer à la 2ᵉ frappe ne dépense rien de plus (l’Action est déjà payée) — coût nul, arbitrage d’interface.",
+    "rendu": null
   },
   {
     "id": "validation-surincantation",
@@ -894,7 +945,8 @@
     "exitSafe": true,
     "role": "valide",
     "coutAction": "aucun",
-    "maison": "revenir à la modale avec les cibles désignées ne commet aucun acte de jeu — coût nul, arbitrage d’interface."
+    "maison": "revenir à la modale avec les cibles désignées ne commet aucun acte de jeu — coût nul, arbitrage d’interface.",
+    "rendu": null
   },
   {
     "id": "retour-zone",
@@ -908,7 +960,8 @@
     "exitSafe": true,
     "role": "renonce",
     "coutAction": "aucun",
-    "maison": "reposer le gabarit — retour à la modale du sort, ou placeur du pilonnage refermé — ne commet aucun acte de jeu : coût nul, arbitrage d’interface."
+    "maison": "reposer le gabarit — retour à la modale du sort, ou placeur du pilonnage refermé — ne commet aucun acte de jeu : coût nul, arbitrage d’interface.",
+    "rendu": null
   },
   {
     "id": "annulation-bordee",
@@ -922,7 +975,8 @@
     "exitSafe": true,
     "role": "renonce",
     "coutAction": "aucun",
-    "maison": "désarmer la désignation de bordée ne commet aucun acte de jeu — coût nul, arbitrage d’interface."
+    "maison": "désarmer la désignation de bordée ne commet aucun acte de jeu — coût nul, arbitrage d’interface.",
+    "rendu": null
   },
   {
     "id": "sur-place",
@@ -936,6 +990,7 @@
     "exitSafe": false,
     "role": "valide",
     "coutAction": "aucun",
-    "maison": "la case d’arrivée se choisit après un sort déjà payé ; arriver sur sa propre case ne coûte rien de plus — arbitrage d’interface."
+    "maison": "la case d’arrivée se choisit après un sort déjà payé ; arriver sur sa propre case ne coûte rien de plus — arbitrage d’interface.",
+    "rendu": null
   }
 ]

@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import * as fiches from '../noyau/ficheDuPorteur';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { lignesDuJournal, TETE_DU_ROUND_SUIVANT, zonesDeLEcran } from './ecran';
-import { SANS_ROSTER } from './roster';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import { ACTIONS, dayIndex, formatJourImperial, ligneDeTexte, type Jeu, type LigneDuJournal } from '../noyau/index';
@@ -110,7 +109,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     meteosImposees: [{ label: 'Brouillard', jusqua: 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
   });
   const zones = (etat: Jeu) => zonesDeLEcran(
-    etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, [],
+    etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [],
   );
 
   it('l’Orientation joue deux rangées et montre une seule puce de DR pour tout l’équipage', () => {
@@ -183,7 +182,7 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
           : { heroId: heros.id, source, cause: { genre: 'agonie' } };
         const etat: Jeu = { ...partie.etat(), pendingFateSave };
         const fenetre = fenetreADessiner(etat);
-        return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre, null, SANS_ROSTER, []);
+        return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre, null, null, []);
       };
       const lent = ecran('slow');
       expect(lent['fenetre.corps'], 'l’enjeu en alerte, puis les Points de Destin du héros').toMatchObject([{ id: 'destin/enjeu', ton: 'alerte' }, { id: 'destin/points', valeur: String(heros.fate ?? 0) }]);
@@ -207,7 +206,7 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
     banc.setState({ battle: { ...battle, combatants: [...battle.combatants, griffon].map((c) => (c.kind === 'ennemi' ? { ...c, wounds: { ...c.wounds, current: 0 }, dead: true } : c)) } });
     finishVictory(banc.getState, banc.setState);
     const etat = banc.getState() as unknown as Jeu;
-    const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
+    const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
     const nom = enVue ? 'Griffon' : t('vision.horsDeVue');
     expect(etat.pendingVictory!.defeated.find((d) => d.creatureId === 'griffon'), 'témoin : le Griffon est vaincu, sous la vue de sa case').toMatchObject({ nom, enVue });
     const depecer = zones['fenetre.reglages'].find((g) => g.id === 'fenetreChoisir@victoire#depecer');
@@ -221,7 +220,7 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
     try {
       const [a, b] = partie.etat().party;
       const etat: Jeu = { ...partie.etat(), pendingVictory: { xp: { [a.id]: 30, [b.id]: 45 }, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], messages: ['La foule acclame.'] } };
-      const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
+      const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
       expect(zones['fenetre.corps'], 'en puces ce qui est gagné, puis les vaincus et les messages').toMatchObject([
         { id: `victoire/xp/${a.id}`, libelle: `Expérience — ${nomDe(a)}`, valeur: '+30' }, { id: `victoire/xp/${b.id}`, libelle: `Expérience — ${nomDe(b)}`, valeur: '+45' },
         { id: 'victoire/argent', valeur: '5/–' },
@@ -230,7 +229,7 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
       const dessines = (z: typeof zones) => [...z['fenetre.gestes'], ...z['fenetre.reglages']].map((g) => g.id);
       expect(dessines(zones), 'un choix sans valeur ne se dessine pas').not.toContain('fenetreChoisir@victoire#depecer');
       const aDepecer: Jeu = { ...etat, pendingVictory: { ...etat.pendingVictory!, defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }] } };
-      const temoin = zonesDeLEcran(aDepecer, projeter(aDepecer, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(aDepecer), null, SANS_ROSTER, []);
+      const temoin = zonesDeLEcran(aDepecer, projeter(aDepecer, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(aDepecer), null, null, []);
       expect(temoin['fenetre.reglages'].map((g) => g.id), 'témoin : une créature à dépecer se dessine en réglage de la fenêtre').toContain('fenetreChoisir@victoire#depecer');
     } finally {
       partie.fermer();
@@ -246,7 +245,7 @@ describe('le panneau du combat (`combat.avis`)', () => {
       const avis = (battle: typeof b) => {
         const etat: Jeu = { ...partie.etat(), pendingRoundStart: null, battle };
         expect(fenetreADessiner(etat), 'témoin : aucune fenêtre ne tient la main').toBeNull();
-        return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), null, null, SANS_ROSTER, [])['combat.avis'];
+        return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), null, null, null, [])['combat.avis'];
       };
       expect(avis(b).map((l) => l.id)).not.toContain('finDeTourArmee');
       expect(avis({ ...b, endTurnArmed: turnEconomyStamp(b) }), 'le second geste finit le tour : l’écran le dit').toContainEqual(expect.objectContaining({ id: 'finDeTourArmee', ton: 'alerte', texte: t('ecran.finDeTourArmee') }));
@@ -261,7 +260,7 @@ describe('le début du Round (`fenetre.gestes`)', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const debut = partie.etat();
-      const zones = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
+      const zones = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
       const dessines = (etat: Jeu) => { const z = zones(etat); return { gestes: z['fenetre.gestes'].map((g) => g.id), reglages: z['fenetre.reglages'].map((g) => g.id) }; };
       expect(debut.pendingRoundStart, 'le combat du dôme s’ouvre sur la pause de Round').not.toBeNull();
       const seul = { gestes: ['fenetreValider@debutDuRound'], reglages: ['fenetreChoisir@debutDuRound#promouvoir'] };
@@ -285,7 +284,7 @@ describe('l’ordre du tour (`combat.ordre`)', () => {
       partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
       const etat = partie.etat();
       expect(etat.battle!.order[0], 'témoin : il ouvre le Round courant').toBe(promu);
-      const colonne = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), null, null, SANS_ROSTER, [])['combat.ordre'];
+      const colonne = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), null, null, null, [])['combat.ordre'];
       const enVue = new Set(colonne.flatMap((r) => (r.id.startsWith('ordre/') ? [r.id.slice('ordre/'.length)] : [])));
       expect(enVue.size, 'témoin : plus de combattants en vue que la tête du round suivant n’en montre').toBeGreaterThan(TETE_DU_ROUND_SUIVANT);
       expect(colonne.filter((r) => r.id.startsWith('suite/')).map((r) => r.id).reverse(), 'la tête du round suivant, de bas en haut : l’ordre canonique')
@@ -308,7 +307,7 @@ describe('ce que l’étape de la cascade annonce (`fenetre.corps`)', () => {
       const parade = heros.weapons[0];
       const etape = choiceStep(choixPiegeLame({ defenderId: heros.id, attackerId: ennemi.id, weapon: lame, parryWeaponUid: parade.uid!, defSL: 2, roll: 34 }, heros, ennemi, parade))!;
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: t('step.paradePiegerLame'), icon: 'objet/arme', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
-      const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, [])['fenetre.corps'];
+      const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
       expect(corps.filter((e) => e.id.startsWith('issue/')).map((e) => 'texte' in e && e.texte), 'ses deux lignes, dans l’ordre du flux').toEqual(etape.outcome!.map((l) => redigerLEntree(l.entree)));
     } finally {
       partie.fermer();
@@ -330,7 +329,7 @@ describe('la carte d’un héros lit l’en-tête de sa fiche, pas la fiche (#39
           return vrai(...a);
         });
       }
-      const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
+      const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
       expect(zones['groupe.heros'].length, 'aucune carte de héros dessinée').toBeGreaterThan(0);
       expect(appels).toEqual([]);
     } finally {
@@ -354,7 +353,7 @@ describe('l’établissement fermé à l’écran du lieu (`fenetre.corps`, #427
     } });
     banc.getState().ouvrirLeLieu();
     const etat = banc.getState();
-    const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
+    const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
     const club = zones['fenetre.corps'].find((e) => e.id === 'service/club') as Entite;
     expect(club.elements.filter((e): e is Bouton => e.type === 'bouton').map((b) => [b.id, b.refus])).toEqual([
       ['dormir', 'Réservé aux membres.'], ['informations', 'Réservé aux membres.'],
@@ -377,7 +376,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
       },
     });
     const etat = banc.getState();
-    const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, [])['fenetre.corps'];
+    const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
     return corps.filter((e) => e.id.startsWith('recit/')).map((e) => e.type === 'entite'
       ? [e.id, e.nom, e.elements.map((l) => (l.type === 'ligne' ? [l.texte, l.ton] : l.type))]
       : [e.id, ...(e.type === 'ligne' ? [e.texte, e.ton] : [e.type])]);
@@ -434,7 +433,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
       banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: o.places ?? { camp: true }, ...(o.days ? { days: o.days } : {}), ...(o.quality ? { quality: o.quality } : {}) });
       if (o.rien) banc.actions.fenetreChoisir('repos', 'pitance', 'rien', anna.id);
       const etat = banc.getState();
-      const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
+      const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
       const carte = zones['groupe.heros'].find((h) => h.id === `heros/${anna.id}`)!;
       return {
         corps: zones['fenetre.corps'].filter((e) => /^(scene\/moment|repos\/)/.test(e.id)).map((e) => [e.id, 'texte' in e ? e.texte : null, 'ton' in e ? e.ton : null]),
@@ -477,7 +476,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     ] }] } as unknown as Dialogue;
     banc.setState({ dialogue: ouvrirDialogue(banc.getState(), dialogue, 'aubergiste') });
     const etat = banc.getState();
-    const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
+    const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
     expect(zones['dialogue.orateur'].map((l) => l.texte)).toEqual(['Isolde']);
     expect(zones['dialogue.reponses'].map((b) => [b.id, b.libelle, b.refus])).toEqual([
       ['reponse/sonder', '[Intuition — Difficile (−20)] La sonder', null],
@@ -490,7 +489,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
 describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
   /** Le héros de l'interlude à l'écran, chacun de ses choix par son libellé. */
   const choixDuHeros = (etat: Jeu, id: string) => {
-    const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
+    const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
     const heros = zones['fenetre.corps'].find((e): e is Entite => e.id === `repit/${id}`)!;
     return (id: string) => heros.elements.find((e): e is Choix => e.id === id)!.valeurs.map((v) => v.libelle);
   };
@@ -519,7 +518,7 @@ describe('la fiche à l’écran compose ses données (`fiche.porteur`, `fiche.o
       const besace = itemFromTrappingById('besace', fab)!;
       const dague = { ...itemFromTrappingById('dague', fab)!, inside: besace.uid };
       for (const c of [heros, ...etat.party.filter((h) => h.id === heros.id)]) c.items = [bourse, besace, dague];
-      const zones = (objet: string) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: heros.id, objet } }, SANS_ROSTER, []);
+      const zones = (objet: string) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: heros.id, objet } }, null, []);
       const enMonnaie = formatMoney({ gold: 1, silver: 2, brass: 3 });
       const z = zones(bourse.uid);
       expect(z['fiche.porteur'][0].elements.find((e) => e.id === 'bourse'), 'la bourse du héros').toMatchObject({ libelle: t('ecran.bourse'), valeur: enMonnaie });

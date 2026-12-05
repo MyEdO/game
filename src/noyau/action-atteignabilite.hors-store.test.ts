@@ -7,7 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { ACTIONS } from '../data/index';
-import { REMEDES, actionGate } from './actionRegistry';
+import { remedes, actionGate } from './actionRegistry';
 import { TARGETING_MODES, targetingModeLabel, CAST_MODE } from './targetingModes';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
@@ -18,8 +18,8 @@ describe('registre des actions — cohérence interne', () => {
   // Un gate de remède LIT l'État que son entrée déclare : sans cette déclaration il lève (fail-fast).
   // La donnée ne peut donc pas naître dans la forme que le code refuse.
   it('toute entrée de remède déclare un État (l’id résout au parse dans `etats.json`)', () => {
-    expect(REMEDES.length, 'aucun remède au registre : la garde ne mesure rien').toBeGreaterThan(0);
-    const bad = REMEDES.filter((a) => a.rule?.type !== 'etat');
+    expect(remedes().length, 'aucun remède au registre : la garde ne mesure rien').toBeGreaterThan(0);
+    const bad = remedes().filter((a) => a.rule?.type !== 'etat');
     expect(bad.map((a) => `${a.id} → ${a.rule ? `${a.rule.type}:${a.rule.id}` : '(aucun foyer)'}`), 'État non déclaré').toEqual([]);
   });
   it('tout mode de ciblage a une action PORTEUSE au registre (aucun mode sans surface)', () => {

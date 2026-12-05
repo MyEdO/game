@@ -163,7 +163,7 @@ function selectionner(scene: Scene, ctx: ContexteDuPointeur, pt: PointDeCarte): 
     if (facade) return { geste: null, sel: facade, architectureFinie: true };
     if (a.action === 'facade' && a.bodyId) {
       const { p, side } = areteDuPoint(pt.f);
-      const out = addFacadeSection(scene, a.bodyId, { ...canonEdge(p.x, p.y, side), ...(a.z ? { z: a.z } : {}) });
+      const out = addFacadeSection(scene, a.bodyId, { ...canonEdge(p.x, p.y, side), ...(a.z ? { z: a.z } : {}) }, undefined, ctx.catalogue);
       return out
         ? { geste: null, scene: out.scene, cran: true, sel: { type: 'facadeSection', bodyId: a.bodyId, id: out.id }, architectureFinie: true }
         : { geste: null, architectureFinie: true };
@@ -173,13 +173,13 @@ function selectionner(scene: Scene, ctx: ContexteDuPointeur, pt: PointDeCarte): 
     if (mur) return { geste: null, sel: { type: 'wall', x: mur.x, y: mur.y, side: mur.side, z: ctx.z } };
   }
   const p = caseDe(pt.f.x, pt.f.y);
-  const sel = hitAt(scene, p, ctx.layers, ctx.z, a?.bodyId ?? undefined, pt.f);
+  const sel = hitAt(scene, p, ctx.layers, ctx.z, a?.bodyId ?? undefined, pt.f, ctx.catalogue);
   if (!sel) {
-    const navire = provenanceDesNavires(scene).cases.get(`${p.x},${p.y},${ctx.z}`);
+    const navire = provenanceDesNavires(scene, ctx.catalogue).cases.get(`${p.x},${p.y},${ctx.z}`);
     return { geste: null, sel: navire === undefined ? null : { type: 'entity', id: navire } };
   }
   const decor = decorDeLaSelection(scene, sel);
-  const ancre = decor && ancreDuDecor(scene.entities.find((e) => e.id === decor)!, sceneMetresPerTile(scene));
+  const ancre = decor && ancreDuDecor(scene.entities.find((e) => e.id === decor)!, sceneMetresPerTile(scene), ctx.catalogue);
   const prise = ancre && { x: ancre.x - pt.f.x, y: ancre.y - pt.f.y };
   return { geste: { sorte: 'deplacement', sel, depuis: pt, ...(prise ? { prise } : {}), deplace: false }, sel };
 }
@@ -240,7 +240,7 @@ export function glisser(scene: Scene, ctx: ContexteDuPointeur, geste: GesteEnCou
       return !dansLaCarte(scene, p) || memeCase(p, geste.dernier) ? { geste } : { geste: { sorte: 'volee', dernier: p }, volee: p };
     case 'deplacement':
       if (!geste.deplace && memeCase(p, geste.depuis.case)) return { geste };
-      return deplacer(scene, geste, pt);
+      return deplacer(scene, geste, pt, ctx.catalogue);
     case 'redimension':
       return { geste: { ...geste, deplace: true }, scene: resizeSel(scene, geste.sel, p), cran: !geste.deplace };
     case 'lieu':
@@ -261,10 +261,10 @@ function decorDeLaSelection(scene: Scene, sel: Sel): string | undefined {
 
 /** Le pas d'un déplacement au point `pt` : un décor se pose au point (`poserLeDecorAuPoint` : case, calage, appui),
  *  toute autre sélection à la case ; un cran au premier pas réel. */
-function deplacer(scene: Scene, geste: Extract<GesteEnCours, { sorte: 'deplacement' }>, pt: PointDeCarte): EffetDuPointeur {
+function deplacer(scene: Scene, geste: Extract<GesteEnCours, { sorte: 'deplacement' }>, pt: PointDeCarte, cat: Catalogue): EffetDuPointeur {
   const decor = decorDeLaSelection(scene, geste.sel);
   const prise = geste.prise ?? { x: 0, y: 0 };
-  const scenePosee = decor ? poserLeDecorAuPoint(scene, decor, { x: pt.f.x + prise.x, y: pt.f.y + prise.y }) : moveSel(scene, geste.sel, pt.case);
+  const scenePosee = decor ? poserLeDecorAuPoint(scene, decor, { x: pt.f.x + prise.x, y: pt.f.y + prise.y }, cat) : moveSel(scene, geste.sel, pt.case, cat);
   return { geste: { ...geste, deplace: true }, scene: scenePosee, cran: !geste.deplace };
 }
 
@@ -274,7 +274,7 @@ export function relacher(scene: Scene, ctx: ContexteDuPointeur, geste: GesteEnCo
   if (geste?.sorte === 'deplacement') {
     const bouge = geste.deplace || Math.hypot(pt.f.x - geste.depuis.f.x, pt.f.y - geste.depuis.f.y) >= SEUIL_DU_GLISSE;
     if (!decorDeLaSelection(scene, geste.sel) || !bouge) return { geste: null };
-    const effet = deplacer(scene, geste, pt);
+    const effet = deplacer(scene, geste, pt, ctx.catalogue);
     return { geste: null, ...(effet.scene !== scene ? { scene: effet.scene, cran: effet.cran } : {}) };
   }
   if (geste?.sorte !== 'rectangle') return { geste: null };

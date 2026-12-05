@@ -26,7 +26,7 @@ import { aPorteeDe } from './monde/exploreNav';
 import { meneurDuMonde } from './monde/combatants';
 import { removeEntity } from './combatPlacement';
 import { etatDeLaBarre } from './actionRegistry';
-import { ev, journaliser } from './combatLog';
+import { entiteDAction, ev, journaliser } from './combatLog';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { bus, EVT } from './bus';
 import { nomDe } from '../engine/nom';
@@ -97,7 +97,7 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
   set((e) => ecrireLesPorteurs(e, { [porteurId]: (items) => sansLeLot(items, lot) }));
   deposerAuSol(get, set, lot, actif?.pos ?? s.partyPos);
-  journaliser(get, set, [ligneDeTexte(t('pf.poser', { from: nomDuPorteur(porteur, s.catalogue), item: itemLabel(objet, s.catalogue) }))], 'objet', { actorId: porteurId });
+  journaliser(get, set, [ligneDeTexte(t('pf.poser', { from: nomDuPorteur(porteur, s.catalogue), item: itemLabel(objet, s.catalogue) }))], 'objet', { actorId: porteurId, entite: actif ? entiteDAction('depot') : undefined });
 }
 
 /** Dépose seul à la case `pos`, libre, l'objet `objet` qui a déjà quitté son porteur (`laisserTomber`). */

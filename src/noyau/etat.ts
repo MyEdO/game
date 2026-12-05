@@ -525,7 +525,8 @@ export interface Compagnie {
    *  par `factionDuMembre` (`noyau/compagnies.ts`) et `factionsPresentes`. Plan `docs/plans/2026-12-01-lieu-unique.md`
    *  § 3.4 ; MyEdO/game#5753 */
   faction?: Id<'faction'>;
-  /** La compagnie a-t-elle reçu sa richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`). MyEdO/game#5202 */
+  /** La richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`) n'est plus due à la compagnie : versée à sa première
+   *  recrue, ou la compagnie levée sans elle (`creerLaCompagnie`). MyEdO/game#5202 ; MyEdO/game#5236 */
   richesseVersee?: true;
   /** Absent : aucun pilotage. Le profil que la compagnie suit (`EtatDeJeu.profilsDeCompagnie`) et le moment de jeu de son
    *  dernier tour, posés par `creerLaCompagnie`. MyEdO/game#5214 */
@@ -575,6 +576,9 @@ export interface EtatDeJeu {
   /** Le jeu tient-il une réserve, déclaration que l'hôte pose à chaque ouverture de la partie (`ouvrirAuGroupe`) :
    *  sans réserve, une recrue au groupe plein est refusée et nul héros ne passe dans la réserve de la compagnie du groupe. MyEdO/game#5474 */
   tientUneReserve: boolean;
+  /** Le jeu offre-t-il les pré-tirés de la donnée au groupe à composer, déclaration que l'hôte pose à chaque ouverture
+   *  de la partie (`ouvrirAuGroupe`). MyEdO/game#5742 */
+  offreLesPretires: boolean;
   /** La richesse de départ d'une compagnie, déclaration que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) : le premier membre recruté dans une compagnie la reçoit, une fois par compagnie
    *  (`Compagnie.richesseVersee`) ; `null` : aucune. MyEdO/game#5202 */
@@ -1035,6 +1039,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
     compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
     tientUneReserve: false,
+    offreLesPretires: false,
     richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: {},
     reglageDuTour: null,

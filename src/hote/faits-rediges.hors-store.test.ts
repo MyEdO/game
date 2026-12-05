@@ -9,7 +9,7 @@ import { redigerLEntree, tonDeLEntree } from './journal';
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
 const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>
-  ({ sorte: 'fait', fait: f, nom: fixtureText('Cobaye'), ...(source !== undefined ? { source } : {}) });
+  ({ sorte: 'fait', fait: f, nom: fixtureText('Cobaye'), ...(source !== undefined ? { source: { libelle: fixtureText(source) } } : {}) });
 
 const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'blessures', ...sur, valeur: -6 }, 'Cobaye subit 6 Blessure(s).'],

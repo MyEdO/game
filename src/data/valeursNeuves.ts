@@ -93,11 +93,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
   }
 }
 
-/** Statbloc personnalisé NEUF (humain de base), au libellé de la fiche qui le porte (sans nom : celui de
- *  la semence, `semences-de-scene.json › profil`). Blessures NON fixées → dérivées par la formule de
- *  Taille au spawn (LDB 85 ; `B` rempli = surcharge). */
+/** Statbloc personnalisé neuf, au libellé de la fiche qui le porte, sinon de la semence de profil.
+ *  Sans semence ni libellé, le champ reste à saisir. Blessures dérivées de la Taille au spawn
+ *  (LDB 85 ; `B` rempli = surcharge). */
 export function emptyStatblock(label: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CustomStatblock {
-  return { type: 'statblock', label: label === undefined ? cat['semences-de-scene.json'].profil : label, char: { M: 4 } };
+  return { type: 'statblock', label: label ?? cat['semences-de-scene.json']?.profil ?? '', char: { M: 4 } };
 }
 
 /** Fiche de héros COPIÉE du prétiré `p` : chacun des champs de `ficheDeHerosSchema`, sans son identité. #5704 */

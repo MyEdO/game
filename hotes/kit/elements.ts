@@ -59,11 +59,11 @@ const nomme = (type: string, id: string, ton: Ton | null = null, detail: string 
 /** Les attributs d'un geste : son jeu en JSON. */
 const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
-/** Un bouton en plaque : son jeu, pressé, en focus (armé), fermé de son refus, dit sous lui. */
+/** Un bouton en plaque : son jeu, pressé, en focus (armé), fermé de son refus, dit dans sa bulle (`./survols`). */
 const bouton = (b: Bouton, d: DessinsDeLHote, taille: 'petite' | 'moyenne' = 'moyenne') =>
   plaque(esc(b.libelle), `${nomme('bouton', b.id)} ${joue(b.jeu)} aria-pressed="${b.presse}"`, {
     armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? ''), icone: b.icone ? d.icone(b.icone) : '', taille,
-  }) + (b.refus ? glose({ texte: esc(b.refus), variante: 'avertissement' }) : '');
+  });
 
 /** Un choix : son libellé, puis chacune de ses valeurs en plaque ; une liste défile. */
 const choix = (c: Choix, d: DessinsDeLHote) => {

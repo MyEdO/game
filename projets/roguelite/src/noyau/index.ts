@@ -22,7 +22,6 @@ export {
   dayIndex,
   EMPTY_FLOW,
   gesteDeLaisserPasserLeTemps,
-  ICON_DEFS,
   MINUTES_PER_DAY,
   memeSpecialisation,
   parseTable,
