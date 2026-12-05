@@ -621,11 +621,7 @@ const V8C4: Site[] = [
 const HEROS5 = 'Sigrid';
 
 const V8C5: Site[] = [
-  {
-    site: 'drunkenness.ts — échec de Résistance à l’alcool (plafond en fragment, U+2212)',
-    avant: `${HEROS5} tient mal l'alcool (échec ${3}) : −10 aux CC/CT/Ag/Dex/Int${' (plafond −30)'}.`,
-    apres: t('drunk.failedTest', { name: HEROS5, n: 3, cap: t('drunk.fragCap') }),
-  },
+
   {
     site: 'drunkenness.ts — gueule de bois (2ᵉ Test du dessoûlage)',
     avant: `${HEROS5} a la gueule de bois : 1 Exténué pendant ${4} h.`,
@@ -749,8 +745,8 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(22);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(17);
     expect(V8C4.length, 'échantillons des QUATORZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(18);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(20);
-    expect(TOUS.length).toBe(115);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(19);
+    expect(TOUS.length).toBe(114);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

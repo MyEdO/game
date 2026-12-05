@@ -4515,8 +4515,7 @@ export const fr = {
   'shipManv.crewFallback': "L'équipage",
 
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
-  'drunk.failedTest': "{name} tient mal l'alcool (échec {n}) : −10 aux CC/CT/Ag/Dex/Int{cap}.",
-  'drunk.fragCap': ' (plafond −30)',
+  'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',
   'drunk.soberUp': '{name} dessoûle (effets dissipés après {h} h).',
   'drunk.hangover': '{name} a la gueule de bois : 1 Exténué pendant {h} h.',

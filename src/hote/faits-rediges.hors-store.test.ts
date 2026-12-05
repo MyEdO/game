@@ -62,6 +62,10 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
   // LDB 18 l.305-311 ; AA 07 l.125
   [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
+  // LDB 09 l.475
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1 }, 'Cobaye : 1 échec(s) à l’alcool, −10 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 4 }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
   // LDB 20 l.10-14
   [{ genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
   // EDOC 08 l.122 ; LDB 20 l.200

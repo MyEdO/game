@@ -20,7 +20,7 @@ const RESTANT: Record<string, number> = {
   'src/engine/disease.ts': 9,
   'src/engine/exposure.ts': 6,
   'src/engine/healing.ts': 10,
-  'src/engine/ops.ts': 34,
+  'src/engine/ops.ts': 33,
   'src/engine/provisions.ts': 10,
   'src/engine/rest.ts': 5,
   'src/engine/suffocation.ts': 5,

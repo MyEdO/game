@@ -2553,15 +2553,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'intoxicate': {
-        // Boisson alcoolisée (LDB 09 l.475) : un échec de Résistance à l'alcool → −10 aux CC/CT/Ag/Dex/Int,
-        // Ivresse (1d10) au seuil BE. Le Test lui-même est le nœud `test` du Flow de consommable (branche fail).
-        const be = bonus(effectiveChar(target, 'endurance', cat));
-        const { log, drunkOps } = applyAlcoholTest(target, false, be, rng);
-        lines.push(...log.map((x) => ligneDeTexte(x)));
-        // La MÉCANIQUE du résultat d'Ivresse (Bravoure/meilleur ami/belligérant, `drunkenness.json`)
-        // est un `GameOp[]`, comme `tantQuIvre` — exécutés ICI, sous le ctx imbriqué de l'op (`EFFET_D_IVRESSE` marque les
-        // ActiveEffect posés, retirés en bloc par `soberUpDissipate`).
-        const sousIvresse = [...(drunkOps ?? []), ...(o.tantQuIvre ?? [])];
+        // LDB 09 l.475
+        const drunkOps = applyAlcoholTest(target, bonus(effectiveChar(target, 'endurance', cat)), rng, sortie);
+        // Les ops de la rangée tirée et `tantQuIvre`, sous le ctx imbriqué : `EFFET_D_IVRESSE` marque les ActiveEffect que
+        // `soberUpDissipate` retire.
+        const sousIvresse = [...drunkOps, ...(o.tantQuIvre ?? [])];
         if (sousIvresse.length) absorber(applyOps(target, sousIvresse, imbrique({ effectId: EFFET_D_IVRESSE })));
         break;
       }
