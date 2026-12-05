@@ -25,7 +25,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "prejuge",
@@ -92,7 +94,9 @@
         "value": 7,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "haine",
@@ -160,7 +164,9 @@
         "value": 5,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "taille",
@@ -225,7 +231,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "prejuge",
@@ -401,7 +409,9 @@
         "value": 8,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "armure",
@@ -472,7 +482,9 @@
         "value": 5,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "coriace"
@@ -708,7 +720,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 3
+        "value": 3,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -827,7 +840,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -907,7 +921,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -1015,7 +1030,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1113,7 +1129,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1209,7 +1226,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -1287,7 +1305,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 4
+        "value": 4,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -1373,7 +1392,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1477,7 +1497,8 @@
       },
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1579,7 +1600,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1668,7 +1690,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       },
       {
         "id": "fabrique"
@@ -1759,7 +1782,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1842,7 +1866,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 10
+        "value": 10,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2127,7 +2152,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2223,7 +2249,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "belliqueux"
@@ -2315,7 +2342,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2404,7 +2432,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2497,7 +2526,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2588,7 +2618,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "foulee"
@@ -2737,7 +2768,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -2953,7 +2985,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 10
+        "value": 10,
+        "natural": true
       },
       {
         "id": "armure",
@@ -3055,7 +3088,9 @@
         "value": 8,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "armure",
@@ -3136,7 +3171,9 @@
         "value": 7,
         "shape": {
           "id": "lance"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "armure",
@@ -3370,7 +3407,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -3614,7 +3652,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "armure",
@@ -3787,7 +3826,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "armure",
@@ -3867,7 +3908,9 @@
         "value": 9,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "morsure",
@@ -4161,7 +4204,9 @@
         "value": 7,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "armure",
@@ -4255,7 +4300,9 @@
         "value": 9,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "cornes",
@@ -4343,7 +4390,9 @@
         "value": 6,
         "shape": {
           "id": "lance"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "vision-nocturne"
@@ -4424,7 +4473,9 @@
         "value": 6,
         "shape": {
           "id": "dague"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [
@@ -4559,7 +4610,9 @@
         "value": 8,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "armure",
@@ -5295,7 +5348,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "armure",
@@ -5469,7 +5524,9 @@
         "value": 8,
         "shape": {
           "id": "hallebarde"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "armure",
@@ -5537,7 +5594,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       },
       {
         "id": "dresse-cavalerie-de-choc"
@@ -7703,7 +7761,9 @@
         "arg": "Armes rouillées ou griffes",
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [
@@ -12051,7 +12111,9 @@
         },
         "shape": {
           "id": "gantelet_pointes"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [],
@@ -12190,7 +12252,9 @@
         },
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "armure",
@@ -12399,7 +12463,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "armure",
@@ -19142,7 +19207,9 @@
       {
         "id": "arme",
         "value": 6,
-        "arg": "crochet"
+        "arg": "crochet",
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "arme",
@@ -19446,7 +19513,9 @@
       {
         "id": "arme",
         "value": 8,
-        "arg": "crochet"
+        "arg": "crochet",
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "arme",
@@ -22130,7 +22199,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       },
       {
         "id": "dresse-dompte"
@@ -22195,7 +22265,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "dresse-dompte"
@@ -22266,7 +22337,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "brutal"
@@ -22341,7 +22413,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -22407,7 +22480,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "dresse-dompte"
@@ -22475,7 +22549,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "dresse-dompte"
@@ -22565,7 +22640,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "dresse-monture"
@@ -22632,7 +22708,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "dresse-monture"
@@ -22698,7 +22775,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "dresse-monture"
@@ -22762,7 +22840,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 4
+        "value": 4,
+        "natural": true
       },
       {
         "id": "armure",
@@ -74589,7 +74668,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "venin",
@@ -75633,7 +75713,8 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       }
     ],
     "optionals": [
@@ -75844,7 +75925,8 @@
       },
       {
         "id": "arme",
-        "value": 13
+        "value": 13,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -75910,7 +75992,9 @@
         "value": 8,
         "shape": {
           "id": "fleau"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [
@@ -76046,7 +76130,9 @@
         "value": 7,
         "shape": {
           "id": "dague"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [
@@ -76231,7 +76317,9 @@
         "arg": "Épée",
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [
@@ -76311,7 +76399,8 @@
       },
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       }
     ],
     "optionals": [
@@ -76379,7 +76468,8 @@
       },
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       }
     ],
     "optionals": [
@@ -76741,7 +76831,9 @@
         "value": 4,
         "shape": {
           "id": "dague"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [],
@@ -76806,7 +76898,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [
@@ -76877,7 +76970,8 @@
       },
       {
         "id": "arme",
-        "value": 13
+        "value": 13,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -76939,7 +77033,8 @@
       },
       {
         "id": "arme",
-        "value": 11
+        "value": 11,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77001,7 +77096,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77063,7 +77159,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77124,7 +77221,8 @@
       },
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77184,7 +77282,8 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       }
     ],
     "optionals": [
@@ -77260,7 +77359,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       }
     ],
     "optionals": [
@@ -77673,7 +77773,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [
@@ -77744,7 +77845,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       }
     ],
     "optionals": [
@@ -77813,7 +77915,8 @@
       },
       {
         "id": "arme",
-        "value": 3
+        "value": 3,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77953,7 +78056,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78163,7 +78267,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -78227,7 +78332,8 @@
       },
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -78296,7 +78402,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78367,7 +78474,8 @@
       },
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78446,7 +78554,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78524,7 +78633,8 @@
       },
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78792,7 +78902,9 @@
       {
         "id": "arme",
         "value": 11,
-        "arg": "Mace Zoat"
+        "arg": "Mace Zoat",
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "mace-zoat"
@@ -78989,7 +79101,8 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       }
     ],
     "optionals": [
@@ -79374,7 +79487,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -80317,7 +80431,9 @@
         "arg": "Glaive du Destin",
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       },
       {
         "id": "glaive-du-destin"
@@ -80735,7 +80851,9 @@
         "arg": "Épée",
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [
@@ -80941,7 +81059,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [
@@ -81020,7 +81140,8 @@
       {
         "id": "arme",
         "value": 10,
-        "count": 2
+        "count": 2,
+        "natural": true
       }
     ],
     "optionals": [
@@ -81975,7 +82096,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [
@@ -82352,7 +82474,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [
@@ -82863,7 +82986,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       }
     ],
     "optionals": [
@@ -83191,7 +83315,8 @@
       },
       {
         "id": "arme",
-        "value": 3
+        "value": 3,
+        "natural": true
       }
     ],
     "optionals": [
@@ -83285,7 +83410,8 @@
       },
       {
         "id": "arme",
-        "value": 10
+        "value": 10,
+        "natural": true
       }
     ],
     "optionals": [
@@ -86492,7 +86618,8 @@
       },
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       },
       {
         "id": "armure",
@@ -88218,7 +88345,9 @@
         "value": 8,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [],
@@ -89046,7 +89175,9 @@
         "value": 8,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [],
@@ -89229,7 +89360,9 @@
         "value": 9,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [],
@@ -90244,7 +90377,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [],
@@ -90460,7 +90595,9 @@
         "value": 9,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026."
       }
     ],
     "optionals": [],

@@ -51,7 +51,7 @@ export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue): bo
 /** LDB 63 l.41-58 */
 export function matiereDuGroupe(id: string | null | undefined, cat: Catalogue): MatiereDArmure | undefined {
   const groupe = entreeDe('weaponGroups', id, cat);
-  return groupe?.kind === 'armour' ? groupe.material : undefined;
+  return groupe?.kind === 'armour' ? groupe.matiere : undefined;
 }
 
 export function groupeDeLArme<G>(arme: { weaponGroup?: G | null; subType?: G | null }): G | undefined {

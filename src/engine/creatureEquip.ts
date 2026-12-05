@@ -79,14 +79,14 @@ function armeDuTrait(t: TraitInstance, dmg: WeaponDamageSpec, resolveTrapping: T
     if (t.value == null) return null; // LDB 85 l.9
     const it = t.natural ? undefined : catalogItem(t.arg, source, resolveTrapping, cat);
     if (it) return weaponFromItem({ ...it, uid }, undefined, undefined, undefined, cat);
-    return buildWeapon({ label: t.arg || 'Attaque à distance', type: 'distance', damage: dmg, natural: t.natural, shape: t.shape, uid });
+    return buildWeapon({ label: t.arg || 'Attaque à distance', type: 'distance', damage: dmg, natural: t.natural, shape: t.shape, matiere: t.matiere, uid });
   }
   if (source === 'weaponsMelee') {
     if (t.natural) return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, natural: true, attackKind: t.id, uid });
     const it = catalogItem(t.arg, source, resolveTrapping, cat);
     if (it) return weaponFromItem({ ...it, uid }, undefined, undefined, undefined, cat);
     // ADE II 02 l.604-710 ; LDB 85 l.33
-    return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, sizeless: true, shape: t.shape, uid });
+    return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, sizeless: true, shape: t.shape, matiere: t.matiere, uid });
   }
   // LDB 85 l.405
   const nat = def?.capabilities?.naturalWeapon;

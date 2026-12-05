@@ -401,7 +401,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       }],
       'weaponGroups.json': [{
         id: 'plate', type: 'weaponGroups', kind: 'armour', label: 'Groupe du témoin',
-        couche: 1, material: suffixe === 'ambre' ? 'metal' : 'leather', source,
+        couche: 1, matiere: suffixe === 'ambre' ? 'metal' : 'leather', source,
       }],
       'trappings.json': [{
         id: `piece-${suffixe}`, type: 'trappings', label: 'Coque', categorie: 'armor', subType: { id: 'plate' },

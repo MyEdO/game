@@ -204,12 +204,12 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     if (valeurs.length > 1) ctx.addIssue({ code: 'custom', path: [valeurs[1]], message: `Trait « ${t.id} » : « ${valeurs.join(' » et « ')} » disent tous deux sa valeur — une seule de ces clés.` });
     if (t.parLocalisation && t.arg !== undefined) ctx.addIssue({ code: 'custom', path: ['arg'], message: `Trait « ${t.id} » : un Indice par Localisation nomme ses zones, sans Aspect.` });
     if (t.plage && !(Number.isInteger(t.plage.min) && Number.isInteger(t.plage.max) && t.plage.min >= 0 && t.plage.min < t.plage.max)) ctx.addIssue({ code: 'custom', path: ['plage'], message: `Trait « ${t.id} » : une fourchette d'Indice va d'un entier positif ou nul à un entier plus grand.` });
+    const source = t.profilDArme === undefined && t.shape === undefined && t.matiere === undefined ? undefined : entreeDe('traits', t.id, cat())?.specsSource;
+    const armant = source === 'weaponsMelee' || source === 'weaponsRanged';
     for (const champ of CHAMPS_A_CAPACITE) {
-      const refus = t[champ] === undefined ? null : refusDeCapaciteDeTrait(t.id, champ, admet);
+      const refus = t[champ] === undefined || (champ === 'matiere' && armant) ? null : refusDeCapaciteDeTrait(t.id, champ, admet);
       if (refus) ctx.addIssue({ code: 'custom', path: [champ], message: refus });
     }
-    const source = t.profilDArme === undefined && t.shape === undefined ? undefined : entreeDe('traits', t.id, cat())?.specsSource;
-    const armant = source === 'weaponsMelee' || source === 'weaponsRanged';
     if (t.profilDArme !== undefined) {
       if (!armant)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
@@ -220,12 +220,13 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
           ctx.addIssue({ code: 'custom', path: ['profilDArme', 'groupesDeManiement'], message: 'Les Groupes de maniement alternatifs se posent sur un profil de mêlée.' });
       }
     }
-    if (t.shape !== undefined) {
+    for (const [champ, nom] of [['shape', 'forme'], ['matiere', 'matière']] as const) {
+      if (t[champ] === undefined || (champ === 'matiere' && !armant)) continue;
       const refus = !armant ? 'Ce Trait ne définit pas d’arme.'
-        : t.natural ? 'Une attaque naturelle ne porte pas de forme.'
-        : t.arg !== undefined && specialisations.specAuCatalogue(t.id, t.arg) ? `« ${t.arg} » est un objet du catalogue : sa forme est la sienne.`
+        : t.natural ? `Une attaque naturelle ne porte pas de ${nom}.`
+        : t.arg !== undefined && specialisations.specAuCatalogue(t.id, t.arg) ? `« ${t.arg} » est un objet du catalogue : sa ${nom} est la sienne.`
         : null;
-      if (refus) ctx.addIssue({ code: 'custom', path: ['shape'], message: `Trait « ${t.id} » : ${refus}` });
+      if (refus) ctx.addIssue({ code: 'custom', path: [champ], message: `Trait « ${t.id} » : ${refus}` });
     }
     if (t.arg === undefined) return;
     const refusDIndividu = regime === 'scene' ? null : `Trait « ${t.id} » : « ${t.arg} » désigne une personne de la scène ; hors d'une scène, sa Cible est un Groupe.`;
@@ -249,7 +250,8 @@ const champsDuTraitPose = {
   /** Indice par Localisation (AA 09 l.184), à la place de l'Indice unique ; admis si la def le déclare. */
   parLocalisation: parLocalisationSchema.optional(),
   /** Matière de l'armure, à toutes ses Localisations ; admise si la def déclare l'Indice par Localisation.
-   *  LDB 62 l.270 ; LDB 63 l.97 ; LDB 85 l.39 ; #1463 */
+   *  LDB 62 l.270 ; LDB 63 l.97 ; LDB 85 l.39 ; #1463. Matière de l'arme générique d'un Trait d'arme, lue par
+   *  `armeDuTrait` : LDB 48 l.134 ; LRCC 23 l.244. */
   matiere: matiereDArmureSchema.optional(),
   /** Difficulté des Tests qui éliminent l'État que le Trait inflige (MDG 16 l.226 ; LDB 16 l.70) ; admise
    *  si la def la déclare. */
@@ -389,6 +391,8 @@ export const weaponSchema = nommerChamps(z.strictObject({
   bladed: z.boolean().optional(),
   /** LDB 47 */
   organicProjectile: z.boolean().optional(),
+  /** LDB 48 l.134 ; LRCC 23 l.244 */
+  matiere: matiereDArmureSchema.optional(),
   hands: z.union([z.literal(1), z.literal(2)]).optional(),
 }), {
   label: { label: 'Libellé' },
@@ -403,6 +407,7 @@ export const weaponSchema = nommerChamps(z.strictObject({
   indirect: { label: 'Tir indirect' },
   bladed: { label: 'Arme à lame' },
   organicProjectile: { label: 'Projectile organique' },
+  matiere: { label: 'Matière' },
   hands: { label: 'Mains' },
 });
 

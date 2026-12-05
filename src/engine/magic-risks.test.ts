@@ -41,11 +41,11 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}) => catalogueD
     desc: 'Sort de test.', source: SOURCE,
   })),
   'weaponGroups.json': [
-    { id: 'cuir-souple', label: 'Cuir souple', type: 'weaponGroups', kind: 'armour', material: 'leather', couche: 0 },
-    { id: 'cuir-bouilli', label: 'Cuir bouilli', type: 'weaponGroups', kind: 'armour', material: 'leather', couche: 1 },
-    { id: 'mailles', label: 'Mailles', type: 'weaponGroups', kind: 'armour', material: 'metal', couche: 2 },
-    { id: 'armure-du-chaos', label: 'Armure du Chaos', type: 'weaponGroups', kind: 'armour', material: 'chaos', couche: 4 },
-    { id: GROUPE_D_ARMURE_DU_TEST, label: 'Armure métallique du test', type: 'weaponGroups', kind: 'armour', material: 'metal', couche: 2 },
+    { id: 'cuir-souple', label: 'Cuir souple', type: 'weaponGroups', kind: 'armour', matiere: 'leather', couche: 0 },
+    { id: 'cuir-bouilli', label: 'Cuir bouilli', type: 'weaponGroups', kind: 'armour', matiere: 'leather', couche: 1 },
+    { id: 'mailles', label: 'Mailles', type: 'weaponGroups', kind: 'armour', matiere: 'metal', couche: 2 },
+    { id: 'armure-du-chaos', label: 'Armure du Chaos', type: 'weaponGroups', kind: 'armour', matiere: 'chaos', couche: 4 },
+    { id: GROUPE_D_ARMURE_DU_TEST, label: 'Armure métallique du test', type: 'weaponGroups', kind: 'armour', matiere: 'metal', couche: 2 },
   ],
 });
 const CATALOGUE = catalogueDIncantation();
