@@ -47,7 +47,15 @@ import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
-import { ordreDeLIA, partieDeLaRencontre, rapportDeLaRencontre, type OrdreDeCampagne, type RapportDeRencontre, type ReglageDuTour } from './tourDeCampagne';
+import {
+  ordreDeLIA,
+  partieDeLaRencontre,
+  rapportDeLaRencontre,
+  rencontresDuMonde,
+  type OrdreDeCampagne,
+  type RapportDeRencontre,
+  type ReglageDuTour,
+} from './tourDeCampagne';
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 
@@ -97,8 +105,11 @@ const carteDeDepart = (profil = 'conquerants'): WorldMap => {
 /** Une faction alliée de la ligue, et une sans relation, la neutre. MyEdO/game#5958 */
 const ALLIEE = factionDeTest('alliee-de-fixture');
 const NEUTRE = factionDeTest('neutre-de-fixture');
+/** Une faction hostile à la guilde et à la ligue. MyEdO/game#6081 */
+const RIVALE = factionDeTest('rivale-de-fixture');
 const FACTIONS = [
   ...LIVRE_DES_FACTIONS['factions.json'],
+  { type: 'factions', id: RIVALE, label: 'La rivale', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: GUILDE }, attitude: 'hostile' }, { faction: { id: LIGUE }, attitude: 'hostile' }] },
   { type: 'factions', id: ALLIEE, label: 'L’alliée', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: LIGUE }, attitude: 'allie' }] },
   { type: 'factions', id: NEUTRE, label: 'La neutre', source: { book: 'livre-de-base', page: 1 } },
 ] as const;
@@ -1478,5 +1489,146 @@ describe('les levées (MyEdO/game#5959)', () => {
     expect(lancer, 'jugé au lancement du projet').toThrow(t('tour.reglage.leveeRythme', { faction: LIGUE, rythme: -7 }));
     expect(jeuBranche()).toBeNull();
     ouvrir({ [LIGUE]: levee }).partie.fermer();
+  });
+});
+
+/** Les membres `tombes` de la partie `o` Inconscients à 0 Blessure, par sa sauvegarde rouverte sous le jeu `jeuOuvert`.
+ *  LDB 18 l.15 */
+const inconscients = (o: PartieAuGroupe, tombes: readonly string[], jeuOuvert: JeuOuvert = JEU) => rouvertAvec(o, (h) => (tombes.includes(h.id)
+  ? { ...h, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] as never }
+  : h), jeuOuvert);
+
+describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
+  it('une compagnie dont tous les membres sont hors de combat n’entre en aucune rencontre ; debout, elle y entre', () => {
+    const o = lancerSur(carte());
+    const guilde = poser(o, 'Guilde', 'g1', D, GUILDE, false);
+    const ligue = poser(o, 'Ligue', 'l1', D, LIGUE, false);
+    const r = inconscients(o, ['l1']);
+    try {
+      expect(rencontresDuMonde(r.partie.etat()), 'la ligue tombée').toEqual([]);
+      auSiege(r, 'resoudreLeTour');
+      expect(membre(r, 'l1').conditions.some((c) => c.id === 'inconscient'), 'revenue à elle au temps du tour').toBe(false);
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'la ligue debout').toEqual([{ lieu: { lieu: D }, camps: [[guilde], [ligue]] }]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('les camps sont cohérents : aucun n’a de paire hostile, chaque compagnie du second est hostile à tout le premier ; la tierce hostile aux deux attend, la neutre n’entre pas', () => {
+    const o = lancerSur(carte());
+    const g1 = poser(o, 'Guilde 1', 'g1', E, GUILDE, false);
+    const l1 = poser(o, 'Ligue', 'l1', E, LIGUE, false);
+    poser(o, 'Rivale', 'r1', E, RIVALE, false);
+    poser(o, 'Neutre', 'n1', E, NEUTRE, false);
+    const g2 = poser(o, 'Guilde 2', 'g2', E, GUILDE, false);
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: E }, camps: [[g1, g2], [l1]] }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le vaincu qui garde un membre debout quitte le lieu de sa défaite à son prochain ordre, vers un refuge de sa faction ; le vainqueur prend le lieu', () => {
+    const jeuOuvert = jeuAuxProfils({ replieurs: REPLIEURS });
+    const o = lancerSur(carteDesRefuges(), jeuOuvert);
+    const guilde = poserSous(o, 'Guilde', ['g1', 'g2', 'g3'], A, GUILDE, 'replieurs');
+    const ligue = poserSous(o, 'Ligue', ['r1', 'r2', 'r3'], A, LIGUE, 'replieurs');
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: A }, camps: [[guilde], [ligue]] }]);
+      expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire')).issue).toBe('appliquee');
+      expect(tenantDe(o.partie.etat(), { lieu: A }), 'la guilde prend A').toEqual({ faction: { id: GUILDE } });
+      expect([compagnieParId(o.partie.etat(), guilde)?.vaincue, compagnieParId(o.partie.etat(), ligue)?.vaincue]).toEqual([undefined, true]);
+      expect(rencontresDuMonde(o.partie.etat()), 'la ligue vaincue, hors de lice, ne rejoue pas la rencontre').toEqual([]);
+      expect(choixDeLIA(o, ligue), 'A, où la ligue reste présente, exclu : l’alliée en B à 4 km').toEqual({ ordre: marche(0, B), motif: vise('replier', B) });
+      auSiege(o, 'resoudreLeTour');
+      expect(faitsDuTour(o).find((f) => f.genre === 'ordre' && f.numero === 2 && f.compagnie.id === ligue)).toMatchObject({ vers: { id: B }, but: 'replier', cible: { id: B } });
+      expect(compagnieParId(o.partie.etat(), ligue)?.vaincue, 'le départ retire la défaite').toBeUndefined();
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sans refuge, le vaincu gagne l’abri le plus proche, sans hostile ni tenant hostile ; une impasse ne fait partir personne', () => {
+    const o = lancerSur(carte());
+    const guilde = poser(o, 'Guilde', 'g1', D, GUILDE, false);
+    const ligue = poser(o, 'Ligue', 'l1', D, LIGUE);
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'impasse')).issue).toBe('appliquee');
+      expect([compagnieParId(o.partie.etat(), guilde)?.vaincue, compagnieParId(o.partie.etat(), ligue)?.vaincue], 'l’impasse').toEqual([undefined, undefined]);
+      expect(choixDeLIA(o, ligue), 'après l’impasse, la ligue conquiert D où elle se tient').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', D) });
+      auSiege(o, 'resoudreLeTour');
+      expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire')).issue).toBe('appliquee');
+      expect(choixDeLIA(o, ligue), 'A à C tenus par la guilde, D exclu : E, libre, à 4 km').toEqual({ ordre: marche(3, E), motif: vise('replier', E) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('un repli n’entre dans aucun lieu à compagnie hostile : la route du refuge passe par l’ennemi, le vaincu gagne l’abri', () => {
+    const jeuOuvert = jeuAuxProfils({ replieurs: REPLIEURS });
+    const o = lancerSur(carteDesRefuges(), jeuOuvert);
+    const guilde = poserSous(o, 'Guilde', ['g1', 'g2', 'g3'], D, GUILDE, 'replieurs');
+    const ligue = poserSous(o, 'Ligue', ['r1', 'r2', 'r3'], D, LIGUE, 'replieurs');
+    poser(o, 'Guilde postée', 'gp', C, GUILDE, false);
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: D }, camps: [[guilde], [ligue]] }]);
+      expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire')).issue).toBe('appliquee');
+      expect(choixDeLIA(o, ligue), 'A et B derrière la guilde postée en C : E, libre, à 4 km').toEqual({ ordre: marche(3, E), motif: vise('replier', E) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le vaincu tout entier hors de combat est vaincu : il tient à terre sans rejouer la rencontre, puis, relevé, gagne l’abri', () => {
+    const o = lancerSur(carte());
+    const guilde = poser(o, 'Guilde', 'g1', D, GUILDE, false);
+    const ligue = poser(o, 'Ligue', 'l1', D, LIGUE);
+    let r: PartieAuGroupe = o;
+    try {
+      auSiege(o, 'resoudreLeTour');
+      r = inconscients(o, ['l1']);
+      expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
+      expect([compagnieParId(r.partie.etat(), guilde)?.vaincue, compagnieParId(r.partie.etat(), ligue)?.vaincue]).toEqual([undefined, true]);
+      expect(choixDeLIA(r, ligue), 'à terre, elle tient').toEqual({ ordre: { verbe: 'tenir' } });
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'vaincue à D, hors de lice').toEqual([]);
+      r = rouvertAvec(r, (h) => (h.id === 'l1' ? { ...h, wounds: { ...h.wounds, current: 1 }, conditions: [] } : h));
+      expect(rencontresDuMonde(r.partie.etat()), 'relevée, toujours vaincue à D').toEqual([]);
+      expect(choixDeLIA(r, ligue), 'A à C tenus par la guilde, D exclu : E, libre, à 4 km').toEqual({ ordre: marche(3, E), motif: vise('replier', E) });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('le seuil de repli compte les membres debout, et la marche va au pas des membres debout, qui portent les autres', () => {
+    const jeuOuvert = jeuAuxProfils({ replieurs: REPLIEURS });
+    const o = lancerSur(carteDesRefuges(), jeuOuvert);
+    const ligue = poserSous(o, 'Ligue', ['r1', 'r2', 'r3'], D, LIGUE, 'replieurs');
+    const r = inconscients(o, ['r1', 'r2'], jeuOuvert);
+    try {
+      expect(choixDeLIA(r, ligue), 'un debout sur trois, sous ⌈3 × 1/2⌉').toEqual({ ordre: marche(2, C), motif: vise('replier', B) });
+      auSiege(r, 'resoudreLeTour');
+      expect(ou(r, ligue), 'elle a marché jusqu’en C').toBe(C);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('la save refuse une défaite hors de toute position, ou d’une autre valeur que `true`', () => {
+    const o = lancerSur(carte());
+    const ligue = poser(o, 'Ligue', 'l1', D, LIGUE, false);
+    try {
+      const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
+      const lire = (changer: (c: object) => object) => lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies: save.data.compagnies!.map((c) => (c.id === ligue ? changer(c) : c)) } }), null);
+      expect(typeof lire((c) => ({ ...c, vaincue: true })), 'vaincue à son lieu').toBe('object');
+      expect(lire((c) => ({ ...c, vaincue: true, position: null })), 'hors de toute position').toBe('sceneInvalide');
+      expect(lire((c) => ({ ...c, vaincue: false })), 'autre valeur').toBe('sceneInvalide');
+    } finally {
+      o.partie.fermer();
+    }
   });
 });

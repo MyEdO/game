@@ -25,6 +25,7 @@ export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
   effectifDeLaCompagnie,
+  membresDebout,
   herosPlaces,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -731,6 +732,7 @@ export {
   refusDesCompagniesDeDepart,
   refusDuReglageDuTour,
   type OuDeLaRencontre,
+  type RencontreDuTour,
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';
