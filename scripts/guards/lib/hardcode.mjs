@@ -3,7 +3,13 @@
 // pur, exécutable par `node` nu — consommé par src/combat-hardcode-guard.test.ts ET par le
 // hook pre-commit (scripts/git-hooks/pre-commit.mjs). Les BASELINES (nombre de sites tolérés par fichier, gelées au recensement)
 // restent DONNÉES DE POLICY dans le test — ici ne vit QUE la mécanique de détection, généralisée à
-// TOUT `SCAN_DIRS` du test (cf. docs/combat-events-coherence.md, Lot 8).
+// tout `PORTEE_HARDCODE` (cf. docs/combat-events-coherence.md, Lot 8).
+import { porteeDeGarde, ZONES_HOTES_ET_PROJETS } from './couches.mjs';
+
+/** Dossiers que juge le scan, dérivés de `COUCHES` : le moteur, le noyau, et le code de jeu des hôtes et des
+ *  projets (`ZONES_HOTES_ET_PROJETS`, #6056). Lus par `combat-hardcode-guard.test.ts` et le hook pre-commit ; lire
+ *  sous `projets/` exige la passe `porteDeTousLesProjets` (`porteDesProjets.mjs`). */
+export const PORTEE_HARDCODE = porteeDeGarde(['engine', 'noyau', ...ZONES_HOTES_ET_PROJETS]);
 
 /** Retire commentaires ET imports nommés (les ids/noms en commentaire ou en `import {…}` — y
  *  compris multi-lignes — ne sont PAS du code réactif : seuls les SITES d'appel comptent).
@@ -32,14 +38,14 @@ export function stripComments(src) {
 export const TRAIT_TALENT_RX = /isBestial|id: '(bestial-fire-fear|determination)|isUnstable/;
 
 /**
- * Appels dont la nocivité se juge à l'ARGUMENT-entité : `hasTraitKey(traits, id)` / `hasTalent(c, talentId)`.
- * Le 2e argument est le nom d'entité. LITTÉRAL de chaîne (`'…'`/`"…"`/gabarit sans interpolation) =>
+ * Appels dont la nocivité se juge à l'ARGUMENT-entité : `hasTraitKey(traits, id)` / `hasTalent(c, talentId)` /
+ * `hasQuality(w, id)` / `qualityIndice(w, id)` (#6056). Le 2e argument est l'id d'entité. LITTÉRAL de chaîne (`'…'`/`"…"`/gabarit sans interpolation) =>
  * réaction par-nom en dur (signalée) ; variable, accès de propriété ou paramètre => data-driven
  * (non signalé). Affinage STRUCTUREL (#385, même standard que le volet excuses #177 : les faux
  * positifs se retranchent par la FORME de l'argument, jamais par une liste d'exceptions nominatives).
  * @type {RegExp}
  */
-export const NAME_CALL_RX = /\b(?:hasTraitKey|hasTalent)\(/g;
+export const NAME_CALL_RX = /\b(?:hasTraitKey|hasTalent|hasQuality|qualityIndice)\(/g;
 
 /**
  * Index du 1er caractère non-espace du 2e argument d'un appel dont la `(` est à `open`, ou null (appel
@@ -68,7 +74,7 @@ function secondArgIndex(line, open) {
 }
 
 /**
- * Vrai si un appel `hasTraitKey(`/`hasTalent(` de la ligne porte un 2e argument LITTÉRAL de chaîne
+ * Vrai si un appel de `NAME_CALL_RX` de la ligne porte un 2e argument LITTÉRAL de chaîne
  * (nom d'entité en dur). Gabarit avec interpolation (`${…}`) = dynamique => NON littéral.
  * @param {string} line @returns {boolean}
  */
