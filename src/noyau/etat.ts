@@ -509,33 +509,33 @@ export type SejourDeLaReserve = Logement & { jusqua: number };
  *  le temps lui joue l'entretien de son sac, et sa nuit si sa compagnie se tient au monde, `compagnieAuMonde`).
  *  MyEdO/game#5302 ; MyEdO/game#5474 ; MyEdO/game#5585 */
 export interface MembreDeLaReserve {
-  heros: Combatant;
-  lieu: Logement | null;
-  sejoursPasses?: SejourDeLaReserve[];
+  readonly heros: Combatant;
+  readonly lieu: Logement | null;
+  readonly sejoursPasses?: readonly SejourDeLaReserve[];
 }
 
 /** Une compagnie : son nom, sa réserve, ses membres hors du groupe engagé, le lieu de la carte où elle se tient
  *  (`null` en route ou hors carte) et la faction dont ses membres sont membres. MyEdO/game#5251 ; MyEdO/game#5474 */
 export interface Compagnie {
-  id: IdDeCompagnie;
-  label: string;
-  reserve: MembreDeLaReserve[];
-  position: RefDeLieu | null;
+  readonly id: IdDeCompagnie;
+  readonly label: string;
+  readonly reserve: readonly MembreDeLaReserve[];
+  readonly position: RefDeLieu | null;
   /** Absente : aucune faction. Posée par l'op `changerDeFaction` qui désigne la compagnie (`noyau/tenueFlow.ts`) ; lue
    *  par `factionDuMembre` (`noyau/compagnies.ts`) et `factionsPresentes`. Plan `docs/plans/2026-12-01-lieu-unique.md`
    *  § 3.4 ; MyEdO/game#5753 */
-  faction?: Id<'faction'>;
+  readonly faction?: Id<'faction'>;
   /** La richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`) n'est plus due à la compagnie : versée à sa première
    *  recrue, ou la compagnie levée sans elle (`creerLaCompagnie`). MyEdO/game#5202 ; MyEdO/game#5236 */
-  richesseVersee?: true;
+  readonly richesseVersee?: true;
   /** Absent : aucun pilotage. Le profil que la compagnie suit (`EtatDeJeu.profilsDeCompagnie`) et le moment de jeu de son
    *  dernier tour, posés par `creerLaCompagnie`. MyEdO/game#5214 */
-  pilotage?: { profil: IdDeProfil; dernierTour: number };
+  readonly pilotage?: { profil: IdDeProfil; dernierTour: number };
   /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
    *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par `payerLeTravail` ; `depuis` : la première
    *  semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail`. Retiré par `avecLaPosition`.
    *  LDB 08 l.105-112 ; MyEdO/game#5906 */
-  travail?: { semaine: number; depuis: Record<IdDeMembre, number> };
+  readonly travail?: { semaine: number; depuis: Record<IdDeMembre, number> };
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */

@@ -84,7 +84,7 @@ export interface TourDeCampagne {
   graine: number;
   ordres: Partial<Record<IdDeCompagnie, OrdreDeCampagne>>;
   motifs: Partial<Record<IdDeCompagnie, MotifDeLIA>>;
-  trajets: Partial<Record<IdDeCompagnie, TrajetDuTour>>;
+  readonly trajets: Readonly<Partial<Record<IdDeCompagnie, TrajetDuTour>>>;
   rencontres: RencontreDuTour[];
 }
 

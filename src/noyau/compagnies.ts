@@ -12,6 +12,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
 import { t } from '../i18n';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 
 /** L'id de la compagnie du groupe, née avec l'état (`etatInitialDuJeu`) ; hors de la forme des ids forgés
  *  (`forgerUnId`). MyEdO/game#5474 */
@@ -49,7 +50,7 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
 }
 
 /** MyEdO/game#5302 */
-export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): MembreDeLaReserve[] =>
+export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): readonly MembreDeLaReserve[] =>
   compagnieParId(s, s.compagnieDuGroupe)?.reserve ?? [];
 
 /** Le lieu de la carte où se tient le groupe : la position de la compagnie du groupe ; `null` en route ou hors carte.
@@ -108,6 +109,16 @@ export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnie
     ...s.compagnies.flatMap((c) => (c.id === s.compagnieDuGroupe ? []
       : compagnieAuMonde(s, c) ? c.reserve : c.reserve.filter((m) => m.lieu || m.sejoursPasses?.length))),
   ];
+}
+
+/** L'index par id de héros de la réserve soumise à l'entretien (`reserveSoumiseALEntretien`), le premier membre gagnant,
+ *  mémoïsé par l'identité de ses trois sources. MyEdO/game#5982 */
+const indexDeLaReserveSoumise = memoParIdentiteEtDeps<readonly Compagnie[], ReadonlyMap<string, MembreDeLaReserve>>();
+
+/** Le membre de la réserve soumise à l'entretien dont le héros a l'id `id`, `undefined` si aucun. MyEdO/game#5982 */
+export function membreSoumisALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>, id: string): MembreDeLaReserve | undefined {
+  return indexDeLaReserveSoumise(s.compagnies, [s.compagnieDuGroupe, s.tourDeCampagne], () =>
+    new Map([...reserveSoumiseALEntretien(s)].reverse().map((m) => [m.heros.id, m]))).get(id);
 }
 
 /** Les membres de la compagnie du groupe : le groupe engagé, puis sa réserve. Ce que désigne `IdDeMembre`, l'argument
