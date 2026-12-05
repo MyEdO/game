@@ -99,7 +99,7 @@ import {
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
- *  chaque nom à l'échelle `echelle` autour de son ancre (`boitesAuNiveau`). Le même pour tout hôte
+ *  chaque nom à l'échelle `echelle` autour de son pivot (`boitesAuNiveau`). Le même pour tout hôte
  *  (`hotes/pions/compagnies.ts`, `piedsDesPions`). PUR. */
 export function horsDesNoms(monde: PlanMisEnPage, niveau: number, echelle: number): (b: { x: number; y: number; l: number; h: number }) => boolean {
   const noms = boitesAuNiveau(monde, niveau, echelle).textes.flatMap((t) => t.boites);
