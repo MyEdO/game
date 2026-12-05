@@ -75,8 +75,8 @@ describe('le voyage par le pont', () => {
     const plan = parId(suite.vue.zones['fenetre.corps'])['carte/plan'] as Plan;
     const monde = suite.vue.projection.monde!;
     expect({ cadre: plan.cadre, emprise: plan.emprise, noms: plan.noms }).toEqual({ cadre: monde.cadre, emprise: monde.emprise, noms: { corps: monde.corps, interligne: monde.interligne, halo: monde.halo } });
-    expect(plan.points.map((pt) => [pt.id, pt.etiquette, pt.symbole && { symbole: pt.symbole, echelle: pt.echelle ?? 1 }, pt.lignes]))
-      .toEqual(monde.lieux.map((l) => [l.id, etiquetteAuNiveau(l, 0), marqueAuNiveau(monde, l, 0) ?? undefined, l.lignes]));
+    expect(plan.points.map((pt) => [pt.id, pt.etiquette, pt.symbole && { symbole: pt.symbole, echelle: pt.echelle ?? 1 }, pt.tenant]))
+      .toEqual(monde.lieux.map((l) => [l.id, etiquetteAuNiveau(l, 0), marqueAuNiveau(monde, l, 0) ?? undefined, l.tenant]));
     expect(plan.points.filter((pt) => pt.echelle).length, 'des symboles réduits').toBeGreaterThan(0);
     expect(plan.points.filter((pt) => pt.etiquette).length, 'des noms posés').toBeGreaterThan(0);
   });

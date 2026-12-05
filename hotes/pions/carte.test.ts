@@ -71,7 +71,7 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([texte('bourg'), texte('cite')].map((t) => parseFloat(t.querySelector<SVGElement>('.nom')!.style.fontSize))).toEqual(proches([1.4 / 2, 1.8 / 2]));
   });
 
-  it('écrit sous le nom la ligne de son tenant, à l’interligne du plan au corps du niveau ; une compagnie se dessine en pion, pas en ligne (#5858)', () => {
+  it('écrit sous le nom celui de son tenant, à l’interligne du plan au corps du niveau (#5958)', () => {
     const lignes = (niveau: number) => [...nomDe(carteA({ ...VUE_D_ENSEMBLE, niveau }), 'bourg').querySelectorAll('tspan:not(.nom)')]
       .map((l) => [l.getAttribute('class'), l.textContent, Number(l.getAttribute('dy'))]);
     expect(lignes(0)).toEqual([['tenant', 'La Guilde du Sel', expect.closeTo(1.4 * 1.3, 9)]]);
@@ -128,7 +128,7 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([nomDe(racine, 'bourg').querySelector('rect'), nom('bourg').getAttribute('textLength')], 'un nom sans cartouche, sans ruban ni largeur imposée').toEqual([null, null]);
   });
 
-  it('écrit la première ligne sous un nom en cartouche au bas de son ruban', () => {
+  it('écrit le tenant d’un nom en cartouche au bas de son ruban', () => {
     const garde = nomDe(carteA({ ...VUE_D_ENSEMBLE, niveau: 2 }), 'cite').querySelector('.tenant')!;
     expect(Number(garde.getAttribute('dy'))).toBeCloseTo(((-0.025 + 0.04 + 0.02) * 64) / 4, 9);
   });
@@ -142,7 +142,7 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([...racine.querySelectorAll('.anneau-du-lieu')].map((c) => c.closest<SVGGElement>('.lieu')!.dataset.lieu)).toEqual(['gue']);
   });
 
-  it('à l’échelle que l’écran donne, chaque nom et ses lignes se réduisent autour de leur ancre ; le symbole garde sa taille (#5858)', () => {
+  it('à l’échelle que l’écran donne, chaque nom et son tenant se réduisent autour de leur ancre ; le symbole garde sa taille (#5858)', () => {
     const racine = document.createElement('div');
     racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } }, { echelle: 0.5 });
     const [ax, ay] = [20 + 3 / 2, 19.2 - 1.28 / 2];

@@ -8,10 +8,10 @@
 ## (`MiseEnPage.cote_du_symbole`) fois son `echelle` (1 sans elle), au lieu de son rond. Un point dont le noyau pose
 ## le nom (`etiquette`, sur un plan à `noms`, #5644) le montre au coin et au corps qu'il donne
 ## (`MiseEnPage.decalage_au_plan`, `corps_au_plan`), réduit pour tenir dans la largeur qu'il lui mesure
-## (`corps_dans_la_place`), ses lignes sous lui, ou ne le montre pas
+## (`corps_dans_la_place`), le nom de son tenant sous lui (`tenant`), ou ne le montre pas
 ## (`etiquette` nulle) : le nom à la police de carte du thème de portée
-## `art/noms_de_carte.tres` (`NomDeCarte`), sous son halo (`halo`, au `font_outline_color` de `Label`), les lignes à celle
-## de leur genre (`tenant`, `compagnie`) ; celui d'un point à `bandeau` (le rang du cartouche de son nom, `ville` ou
+## `art/noms_de_carte.tres` (`NomDeCarte`), sous son halo (`halo`, au `font_outline_color` de `Label`), le tenant à
+## celle de `tenant` ; celui d'un point à `bandeau` (le rang du cartouche de son nom, `ville` ou
 ## `capitale`) en capitales, centré sur le ruban de son rang (`ruban` de sa variation). Sous tout autre point, sous sa
 ## marque (son symbole à son échelle, ou son rond), son composant (`point`), que la zone imbriquée du plan dessine,
 ## posé par `MiseEnPage.sous_le_point`. Sous les traits et les
@@ -193,7 +193,7 @@ func noms_lisibles() -> Array:
 
 
 ## Le rectangle de chaque nom que le plan pose au coin que le noyau donne (`_noms_poses`) : son ruban ou son texte, et
-## ses lignes.
+## son tenant.
 func rectangles_des_noms() -> Array[Rect2]:
 	var rectangles: Array[Rect2] = []
 	for nom in _noms_poses():
@@ -202,7 +202,7 @@ func rectangles_des_noms() -> Array[Rect2]:
 
 
 ## Chaque nom posé par le noyau (`etiquette` non nulle d'un point) : son ruban (`ruban`, `null` sans cartouche) et le
-## style de son rang (`style`), chacun de ses textes (le nom, puis ses lignes : `texte`, `police`, `corps`, `origine`,
+## style de son rang (`style`), chacun de ses textes (le nom, puis son tenant : `texte`, `police`, `corps`, `origine`,
 ## `couleur`, `halo`, `contour`) et le rectangle qui les tient (`bloc`).
 func _noms_poses() -> Array:
 	var poses := []
@@ -238,15 +238,13 @@ func _noms_poses() -> Array:
 			coin = MiseEnPage.coin_du_texte(haut_du_nom, largeur, PART_DE_L_ANCRE[e.ancre])
 			pose.textes.append(_texte(texte, police, corps_du_nom, coin, _couleur(p.ton), float(noms.halo)))
 			pose.bloc = Rect2(coin, Vector2(largeur, police.get_height(corps_du_nom)))
-		var lignes: Array = p.get("lignes", [])
-		for rang_de_ligne in lignes.size():
-			var ligne: Dictionary = lignes[rang_de_ligne]
-			var police_de_ligne := NOMS.get_font(&"font", StringName(ligne.genre))
-			var largeur_de_ligne := police_de_ligne.get_string_size(ligne.nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
-			var haut := MiseEnPage.haut_de_la_ligne(haut_du_nom.y, sous, float(rang_de_ligne), float(corps), float(noms.interligne))
-			var coin_de_ligne := MiseEnPage.coin_du_texte(Vector2(haut_du_nom.x, haut), largeur_de_ligne, PART_DE_L_ANCRE[e.ancre])
-			pose.textes.append(_texte(ligne.nom, police_de_ligne, corps, coin_de_ligne, _couleur(p.ton), float(noms.halo)))
-			pose.bloc = pose.bloc.merge(Rect2(coin_de_ligne, Vector2(largeur_de_ligne, police_de_ligne.get_height(corps))))
+		var tenant: Variant = p.get("tenant")
+		if tenant != null:
+			var police_du_tenant := NOMS.get_font(&"font", &"tenant")
+			var largeur_du_tenant := police_du_tenant.get_string_size(tenant, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+			var coin_du_tenant := MiseEnPage.coin_du_texte(Vector2(haut_du_nom.x, haut_du_nom.y + sous), largeur_du_tenant, PART_DE_L_ANCRE[e.ancre])
+			pose.textes.append(_texte(tenant, police_du_tenant, corps, coin_du_tenant, _couleur(p.ton), float(noms.halo)))
+			pose.bloc = pose.bloc.merge(Rect2(coin_du_tenant, Vector2(largeur_du_tenant, police_du_tenant.get_height(corps))))
 		poses.append(pose)
 	return poses
 

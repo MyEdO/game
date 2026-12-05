@@ -42,7 +42,7 @@ import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { effectifDeLaCompagnie } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 
 /** Un mode de voyage par son id et son nom. */
 export interface ModeEnVue { id: TravelMode; nom: string }
@@ -78,9 +78,6 @@ export interface RouteDuPlan { route: string; de: string; vers: string; depuisIc
  *  fraction de la largeur du plan (`LARGEUR_DU_SYMBOLE`), et son décor (`decorDuPlan`). */
 export interface PlanDeLaCarte { lieux: LieuDuPlan[]; routes: RouteDuPlan[]; symbole: number; decor: DecorDuPlan }
 
-/** Une ligne sous le nom d'un lieu : le nom de son tenant, ou d'une compagnie qui s'y tient. */
-export interface LigneSousLeNom { genre: 'tenant' | 'compagnie'; nom: string }
-
 /** Le ruban d'un nom en cartouche, en décalage de la position du lieu au premier niveau, en fractions du plan : `dx`,
  *  `dy` son coin haut gauche, `largeur` et `hauteur` ; au niveau de zoom `z`, chacun divisé par `z`. */
 interface Ruban { dx: number; dy: number; largeur: number; hauteur: number }
@@ -94,9 +91,10 @@ export type Etiquette = NomPose | (NomPose & { cartouche: Ruban });
 
 /** Un lieu du plan mis en page : son nom posé (`etiquette`), montré avec son symbole entier à partir du niveau d'indice
  *  `apparition` de `PlanMisEnPage.niveaux`, son symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) avant lui, ou son point
- *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), les lignes sous lui, et le nom de chacun de ses
- *  établissements (`placeServices`). MyEdO/game#5728, MyEdO/game#5906 */
-export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; lignes: LigneSousLeNom[]; etablissements: string[] }
+ *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), le nom de son tenant sous le sien (`tenant`,
+ *  `null` : aucun), et le nom de chacun de ses établissements (`placeServices`). MyEdO/game#5728, MyEdO/game#5906,
+ *  MyEdO/game#5958 */
+export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; tenant: string | null; etablissements: string[] }
 
 /** L'échelle du symbole d'un lieu aux niveaux qui précèdent son apparition (`montreAuNiveau`), en symboles entiers.
  *  MyEdO/game#5728 */
@@ -191,7 +189,8 @@ export function lieuDuPlan(p: MapPlace, ici: boolean): LieuDuPlan {
   };
 }
 
-/** Le tenant d'un lieu en vue : sa sorte, son id et, d'une faction, son libellé au catalogue de la partie. */
+/** Le tenant d'un lieu en vue : sa sorte, son id et, d'une faction, son libellé au catalogue de la partie, d'une compagnie, le
+ *  libellé de la compagnie (`compagnieParId`) ; `null` : une compagnie hors de l'état. */
 export interface TenantEnVue { genre: 'faction' | 'compagnie' | 'pnj' | 'heros'; id: string; nom: string | null }
 
 /** La tenue d'un lieu : son tenant, et les factions qui y sont présentes (`factionsPresentes`). */
@@ -258,8 +257,8 @@ const MESURE_DU_NOM: Readonly<Record<RangDuCartouche | 'sans', { corps: number; 
 };
 /** L'ordre de chaque rang de cartouche au placement, avant le nom sans cartouche. */
 const ORDRE_DU_RANG: Readonly<Record<RangDuCartouche, number>> = { capitale: 0, ville: 1 };
-/** La chasse d'un caractère de chaque ligne sous le nom, en corps. */
-export const CHASSE_DES_LIGNES: Readonly<Record<LigneSousLeNom['genre'], number>> = { tenant: 0.85, compagnie: 0.6 };
+/** La chasse d'un caractère du nom du tenant sous le nom d'un lieu, en corps. */
+const CHASSE_DU_TENANT = 0.85;
 /** La marge de l'emprise autour de ce qu'elle montre, en unités du cadre. */
 const MARGE_DE_L_EMPRISE = 2;
 /** Les zooms de la carte : le premier la cadre sur son emprise, chaque autre la rapproche de son facteur ; un plan des
@@ -275,16 +274,6 @@ const aLEchelle = (c: { x: number; y: number }, b: Boite, z: number): Boite => (
 export const coupe = (a: Boite, b: Boite) => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
 const dansLeCadre = (b: Boite) => b.x >= 0 && b.y >= 0 && b.x + b.l <= CADRE.w && b.y + b.h <= CADRE.h;
 
-/** Les lignes sous le nom du lieu `lieu` : son tenant quand la vue le nomme (`tenueDuLieu`), puis chaque compagnie qui
- *  s'y tient (`Compagnie.position`). PUR. */
-function lignesDuLieu(s: Jeu, lieu: IdDeLieu): LigneSousLeNom[] {
-  const tenant = tenueDuLieu(s, lieu).tenant?.nom;
-  return [
-    ...(tenant ? [{ genre: 'tenant' as const, nom: tenant }] : []),
-    ...s.compagnies.filter((c) => c.position?.lieu === lieu).map((c) => ({ genre: 'compagnie' as const, nom: c.label })),
-  ];
-}
-
 /** Le nom de chaque lieu des `lieux` de la carte `map` posé sous, à droite, à gauche puis au-dessus de
  *  son symbole, puis sous et au-dessus calé à droite puis à gauche de son centre, au plus petit des `niveaux` de zoom et
  *  au premier coin qui, à ce niveau et à chaque niveau plus fort, reste dans le cadre quand le niveau rapproche la carte
@@ -299,7 +288,7 @@ function lignesDuLieu(s: Jeu, lieu: IdDeLieu): LigneSousLeNom[] {
  *  cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Le décor n'arrête aucun nom.
  *  Rend aussi l'emprise des symboles, des noms posés à tous les niveaux et des boîtes du `decor`, aux proportions du
  *  cadre quand `auxProportions`, aux siennes sinon. MyEdO/game#5728 PUR. */
-function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; lignes: LigneSousLeNom[] }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[], auxProportions: boolean, niveaux: readonly number[], corpsDesLignes: number) {
+function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; tenant: string | null }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[], auxProportions: boolean, niveaux: readonly number[], corpsDesLignes: number) {
   const groupe = lieuDuGroupe(s);
   const bouts = new Set(groupe ? routesCliquables(map, groupe.id, ctx).filter((e) => e.ouverte).map((e) => otherEnd(e.route, groupe.id)) : []);
   const demiL = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
@@ -317,7 +306,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
   const marques: Boite[][] = niveaux.map(() => []);
   const places: { etiquette: Etiquette | null; apparition: number | null }[] = lieux.map(() => ({ etiquette: null, apparition: null }));
   for (const i of ordre) {
-    const { l, lignes } = lieux[i];
+    const { l, tenant } = lieux[i];
     const c = centres[i];
     const mesure = MESURE_DU_NOM[l.bandeau ?? 'sans'];
     const corpsDuNom = mesure.corps * corpsDesLignes * CADRE.w;
@@ -325,8 +314,8 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
     const lNom = l.nom.length * mesure.chasse * corpsDuNom;
     const r = l.bandeau ? RUBAN * corpsDuNom : 0;
     const hNom = corpsDuNom * INTERLIGNE + 2 * r;
-    const larg = Math.max(lNom + 2 * r, ...lignes.map((g) => g.nom.length * CHASSE_DES_LIGNES[g.genre] * corps + 2 * r));
-    const haut = hNom + lignes.length * corps * INTERLIGNE;
+    const larg = Math.max(lNom + 2 * r, tenant ? tenant.length * CHASSE_DU_TENANT * corps + 2 * r : 0);
+    const haut = hNom + (tenant ? corps * INTERLIGNE : 0);
     const m = HALO * corpsDuNom;
     const coins: { gauche: number; haut: number; ancre: NomPose['ancre']; x: number; ruban: number }[] = [
       { gauche: -larg / 2, haut: demiH + m, ancre: 'milieu', x: 0, ruban: -(lNom + 2 * r) / 2 },
@@ -404,7 +393,7 @@ const pixelsDUneUnite = (ecran: EcranDuPlan, e: PlanMisEnPage['emprise']) => Mat
  *  (`decorDuPlan`), mis en page sur ce qu'il montre : chaque lieu visible aux proportions du cadre, ou les seuls lieux
  *  `montres` et les routes qui les relient, sans le décor, aucun autre lieu ni zoom (`SANS_ZOOM`), à leurs propres
  *  proportions ;
- *  les lignes sous chaque nom (`lignesDuLieu`), les établissements de chaque lieu (`placeServices`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
+ *  le tenant sous chaque nom quand la vue le nomme (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
  *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
  *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
  *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. Une route hors-piste (`MapRoute.horsPiste`) n'y
@@ -413,7 +402,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const ctx = condCtx(() => s);
   const visibles = visiblePlaces(map, ctx);
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
-  const lieux = visibles.filter((p) => !montres || montres.includes(p.id)).map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id), lignes: lignesDuLieu(s, p.id) }));
+  const lieux = visibles.filter((p) => !montres || montres.includes(p.id)).map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id), tenant: tenueDuLieu(s, p.id).tenant?.nom ?? null }));
   const existe = new Set(lieux.map(({ p }) => p.id));
   const decor = decorDuPlan(map);
   const boites = montres ? [] : boitesDuDecor(map, decor);
@@ -427,7 +416,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   }
   const { places, emprise, corps } = mise;
   return {
-    lieux: lieux.map(({ p, l, lignes }, i) => ({ ...l, ...places[i], lignes, etablissements: placeServices(p, undefined, catalogueDu(s)).map((sv) => sv.label) })),
+    lieux: lieux.map(({ p, l, tenant }, i) => ({ ...l, ...places[i], tenant, etablissements: placeServices(p, undefined, catalogueDu(s)).map((sv) => sv.label) })),
     compagnies: compagniesDuPlan(s, existe),
     routes: map.routes.filter((r) => !r.horsPiste && existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
     symbole: LARGEUR_DU_SYMBOLE,
@@ -445,7 +434,7 @@ export function tenueDuLieu(s: Pick<Jeu, 'worldMap' | 'tenants' | 'compagnies'> 
   const enVue = (): TenantEnVue | null => {
     if (!tenant) return null;
     if ('faction' in tenant) return { genre: 'faction', id: tenant.faction.id, nom: nomDeLaFaction(tenant.faction.id) };
-    if ('compagnie' in tenant) return { genre: 'compagnie', id: tenant.compagnie.id, nom: null };
+    if ('compagnie' in tenant) return { genre: 'compagnie', id: tenant.compagnie.id, nom: compagnieParId(s, tenant.compagnie.id)?.label ?? null };
     if ('pnj' in tenant) return { genre: 'pnj', id: tenant.pnj.id, nom: null };
     return { genre: 'heros', id: tenant.heros.id, nom: null };
   };
@@ -474,9 +463,9 @@ interface TexteDuPlan { id: string; boites: Boite[]; cartouche: { ruban: Boite; 
 /** Chaque symbole et chaque texte montré du plan `p` à son niveau d'indice `n`, en unités de son cadre (`montres` : le
  *  lieu s'y montre-t-il, son symbole avec son nom, `montreAuNiveau`) : tailles et décalages divisés par le zoom du
  *  niveau, chaque texte à l'échelle `k` autour de son ancre (celle que l'hôte donne aux noms, 1 au corps du plan). Un nom
- *  se mesure à la largeur que le plan lui donne (`largeur`), chaque ligne sous lui à la chasse de son genre
- *  (`CHASSE_DES_LIGNES`) ; sans cartouche, son halo compris, ses lignes sous lui dans sa boîte ; en cartouche, dans son
- *  ruban (`ruban`), ses lignes sous le ruban. Chaque texte est ancré comme l'hôte l'ancre. PUR. */
+ *  se mesure à la largeur que le plan lui donne (`largeur`), son tenant sous lui à sa chasse (`CHASSE_DU_TENANT`) ; sans
+ *  cartouche, son halo compris, son tenant sous lui dans sa boîte ; en cartouche, dans son ruban (`ruban`), son tenant
+ *  sous le ruban. Chaque texte est ancré comme l'hôte l'ancre. PUR. */
 export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
   const { w, h } = p.cadre;
   const z = p.niveaux[n];
@@ -492,20 +481,19 @@ export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
     const y = l.y * h + (e.dy * h) / z;
     const autour = (b: Boite): Boite => ({ x: x + (b.x - x) * k, y: y + (b.y - y) * k, l: b.l * k, h: b.h * k });
     const gauche = (larg: number) => ({ debut: x, milieu: x - larg / 2, fin: x - larg })[e.ancre];
-    const lignes = l.lignes.map((g) => g.nom.length * CHASSE_DES_LIGNES[g.genre] * corps);
+    const lTenant = l.tenant ? l.tenant.length * CHASSE_DU_TENANT * corps : 0;
     const largeur = (e.largeur * w) / z;
-    const hLignes = l.lignes.length * corps * p.interligne;
+    const hTenant = l.tenant ? corps * p.interligne : 0;
     if (!('cartouche' in e)) {
-      const larg = Math.max(largeur, ...lignes);
+      const larg = Math.max(largeur, lTenant);
       const halo = (p.halo * corpsDuNom) / 2;
-      return [{ id: l.id, boites: [autour({ x: gauche(larg) - halo, y: y - halo, l: larg + 2 * halo, h: corpsDuNom * p.interligne + hLignes + 2 * halo })], cartouche: null }];
+      return [{ id: l.id, boites: [autour({ x: gauche(larg) - halo, y: y - halo, l: larg + 2 * halo, h: corpsDuNom * p.interligne + hTenant + 2 * halo })], cartouche: null }];
     }
     const c = e.cartouche;
     const ruban: Boite = { x: l.x * w + (c.dx * w) / z, y: l.y * h + (c.dy * h) / z, l: (c.largeur * w) / z, h: (c.hauteur * h) / z };
     const nom: Boite = { x: gauche(largeur), y, l: largeur, h: corpsDuNom * p.interligne };
-    const larg = Math.max(0, ...lignes);
     const halo = (p.halo * corps) / 2;
-    const sous = l.lignes.length ? [{ x: gauche(larg) - halo, y: ruban.y + ruban.h, l: larg + 2 * halo, h: hLignes + halo }] : [];
+    const sous = l.tenant ? [{ x: gauche(lTenant) - halo, y: ruban.y + ruban.h, l: lTenant + 2 * halo, h: hTenant + halo }] : [];
     return [{ id: l.id, boites: [ruban, ...sous].map(autour), cartouche: { ruban: autour(ruban), nom: autour(nom) } }];
   });
   return { symboles, textes, montres: p.lieux.map((l) => montreAuNiveau(l, n)) };
