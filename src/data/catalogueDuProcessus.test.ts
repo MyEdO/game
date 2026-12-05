@@ -3,6 +3,8 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { entreeDe } from './schemas/catalogue/catalogue';
 import { datasetArray, setDataset } from './overrides';
 import { idDeFixture } from './idDeFixture.testkit';
+import { bumperDataset } from './versionDataset';
+import { memoByRef, memoByRefDeps } from '../noyau/monde/sceneMemo';
 
 const GROUPE = 'groupe-ecrit-au-seam';
 const SECOND = 'groupe-de-la-seconde-ecriture';
@@ -34,5 +36,43 @@ describe('catalogueDuProcessus — le fossile 1 voit le seam d’écriture', () 
     } finally {
       setDataset('weaponGroups', avant);
     }
+  });
+});
+
+describe('memoByRef et memoByRefDeps — datés par la version des datasets (#4044)', () => {
+  it('memoByRef rend la même valeur sans rappeler le constructeur tant que rien n’est écrit, et rebâtit CHAQUE clé après une écriture au catalogue', () => {
+    let appels = 0;
+    const lire = memoByRef((_k: object) => (appels++, {}));
+    const a = {};
+    const b = {};
+    const [va, vb] = [lire(a), lire(b)];
+    expect(lire(a)).toBe(va);
+    expect(lire(b)).toBe(vb);
+    expect(appels).toBe(2);
+    bumperDataset('materials');
+    const apres = lire(a);
+    expect(apres, 'la clé lue la première, rebâtie').not.toBe(va);
+    expect(lire(b), 'l’autre clé, rebâtie elle aussi').not.toBe(vb);
+    expect(lire(a)).toBe(apres);
+    expect(appels).toBe(4);
+  });
+
+  it('memoByRefDeps de même, à clés et dépendances égales', () => {
+    let appels = 0;
+    const lire = memoByRefDeps<object, object>();
+    const a = {};
+    const b = {};
+    const dep = {};
+    const bati = () => (appels++, {});
+    const [va, vb] = [lire(a, [dep], bati), lire(b, [dep], bati)];
+    expect(lire(a, [dep], bati)).toBe(va);
+    expect(lire(b, [dep], bati)).toBe(vb);
+    expect(appels).toBe(2);
+    bumperDataset('materials');
+    const apres = lire(a, [dep], bati);
+    expect(apres, 'la clé lue la première, rebâtie').not.toBe(va);
+    expect(lire(b, [dep], bati), 'l’autre clé, rebâtie elle aussi').not.toBe(vb);
+    expect(lire(a, [dep], bati)).toBe(apres);
+    expect(appels).toBe(4);
   });
 });

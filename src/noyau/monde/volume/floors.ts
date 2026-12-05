@@ -9,6 +9,9 @@ import { Scene, tileAt, tileCollapsed, sceneMetresPerTile, wallEnds, type CellSi
 import { estAbsent, terrainBuilt, terrainMatiere, terrainPriority, terrainSolidHeightM, terrainWalkable } from '../terrain';
 import type { Face, FloorEl } from './types';
 import { viewedBuilder, type Viewed } from './viewTruth';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { dessusDe, displayHeightAt, facesDuDessus, parois, presenteDansLaGrille, profilDArete, rejointAPied } from './pente';
 
 /** Épaisseur (mètres) de la DALLE ajourée d'un tablier de surplomb : la face de bord donnant sur le
@@ -31,14 +34,14 @@ export interface EdgeBlend {
 
 /** Voisins de la grille de plus haute précédence qui « débordent » sur la tuile (x,y) du niveau `z` ; au-delà du bord,
  *  le sol du hors-carte prolonge le bord (#4392) : rien n'y déborde. */
-export function edgeBlends(scene: SceneDuVolume, x: number, y: number, z = 0): EdgeBlend[] {
-  const self = terrainPriority(tileAt(scene, x, y, z));
+export function edgeBlends(scene: SceneDuVolume, x: number, y: number, z = 0, cat: Catalogue = catalogueDuProcessus()): EdgeBlend[] {
+  const self = terrainPriority(tileAt(scene, x, y, z, cat), cat);
   const out: EdgeBlend[] = [];
   for (const dir of SIDES) {
     const [dx, dy] = NEIGHBOURS[dir];
-    if (!presenteDansLaGrille(scene, x + dx, y + dy, z)) continue;
-    const nt = tileAt(scene, x + dx, y + dy, z);
-    if (terrainPriority(nt) > self) out.push({ dir, terrain: nt });
+    if (!presenteDansLaGrille(scene, x + dx, y + dy, z, cat)) continue;
+    const nt = tileAt(scene, x + dx, y + dy, z, cat);
+    if (terrainPriority(nt, cat) > self) out.push({ dir, terrain: nt });
   }
   return out;
 }
@@ -46,8 +49,8 @@ export function edgeBlends(scene: SceneDuVolume, x: number, y: number, z = 0): E
 /** SURPLOMB : la case (x,y,z) d'une couche z>0 a-t-elle une surface MARCHABLE sur une couche INFÉRIEURE ?
  *  (un tablier de pont / une loge AU-DESSUS d'une route praticable). Si oui, le bord donnant sur le vide
  *  ne descend PAS jusqu'au sol (dalle fine + piliers), la couche du dessous reste visible/passable. */
-export function isOverhang(scene: SceneDuVolume, x: number, y: number, z: number): boolean {
-  return overhangSupportZ(scene, x, y, z) !== null;
+export function isOverhang(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return overhangSupportZ(scene, x, y, z, cat) !== null;
 }
 
 /** TOIT D'UN BLOC PLEIN : la case (x,y,z>0) coiffe-t-elle un terrain à BLOC PLEIN (mur) d'une couche
@@ -55,19 +58,19 @@ export function isOverhang(scene: SceneDuVolume, x: number, y: number, z: number
  *  ce n'est PAS un surplomb flottant mais la surface SUPÉRIEURE d'une structure solide → il se voit d'un
  *  étage inférieur exactement comme le bloc (opaque, jamais culé/fantôme), au lieu de disparaître et de
  *  laisser le dessus BRUT du bloc à nu quand on regarde le mur d'en bas (activeZ sous z). GÉNÉRAL. */
-export function capsSolid(scene: SceneDuVolume, x: number, y: number, z: number): boolean {
-  if (capsSolidDirect(scene, x, y, z)) return true; // (a) posé DIRECTEMENT sur un bloc plein
-  if (z <= 0 || estAbsent(tileAt(scene, x, y, z))) return false;
+export function capsSolid(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (capsSolidDirect(scene, x, y, z, cat)) return true; // (a) posé DIRECTEMENT sur un bloc plein
+  if (z <= 0 || estAbsent(tileAt(scene, x, y, z, cat), cat)) return false;
   const { w: W, h: H } = scene.dimensions;
-  const top = displayHeightAt(scene, x, y, z);
+  const top = displayHeightAt(scene, x, y, z, cat);
   for (let zz = z - 1; zz >= 0; zz--) {
-    if (estAbsent(tileAt(scene, x, y, zz))) continue;
+    if (estAbsent(tileAt(scene, x, y, zz, cat), cat)) continue;
     // (b) TOIT DE GATEHOUSE : le sol dessous est passable (TUNNEL de porte) mais BORDÉ par un bloc plein de
     //     même niveau montant jusqu'au dessus (le chemin de ronde ceinture la masse et coiffe le passage) →
     //     toit SOLIDE d'une structure, pas un tablier sur pilotis. Rend le rempart continu au-dessus de la porte.
     //     Voisin HORS CARTE ignoré : `tileAt` y rend le terrain du BORD DU MONDE — un tablier posé
     //     en BORD de scène n'est pas pour autant un toit de gatehouse.
-    if (SIDES.some((s) => { const [dx, dy] = NEIGHBOURS[s]; const nx = x + dx, ny = y + dy; return nx >= 0 && nx < W && ny >= 0 && ny < H && terrainSolidHeightM(tileAt(scene, nx, ny, zz)) > 0 && displayHeightAt(scene, nx, ny, zz) >= top - 0.01; })) return true;
+    if (SIDES.some((s) => { const [dx, dy] = NEIGHBOURS[s]; const nx = x + dx, ny = y + dy; return nx >= 0 && nx < W && ny >= 0 && ny < H && terrainSolidHeightM(tileAt(scene, nx, ny, zz, cat), cat) > 0 && displayHeightAt(scene, nx, ny, zz, cat) >= top - 0.01; })) return true;
   }
   return false;
 }
@@ -76,11 +79,11 @@ export function capsSolid(scene: SceneDuVolume, x: number, y: number, z: number)
  *  hauteur coïncidente ? Alors c'est le DESSUS de ce bloc — le bloc dessine déjà TOUTES ses parois → ce sol
  *  ne redessine AUCUNE falaise (sinon redondance + à base égale la couche z1 gagne le tri et RECOUVRE une
  *  rampe z0 de même hauteur posée devant). ⊥ du cas (b) « gatehouse » (tunnel : le sol DOIT border sa dalle). */
-export function capsSolidDirect(scene: SceneDuVolume, x: number, y: number, z: number): boolean {
-  if (z <= 0 || estAbsent(tileAt(scene, x, y, z))) return false;
-  const top = displayHeightAt(scene, x, y, z);
+export function capsSolidDirect(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (z <= 0 || estAbsent(tileAt(scene, x, y, z, cat), cat)) return false;
+  const top = displayHeightAt(scene, x, y, z, cat);
   for (let zz = z - 1; zz >= 0; zz--)
-    if (!estAbsent(tileAt(scene, x, y, zz)) && terrainSolidHeightM(tileAt(scene, x, y, zz)) > 0 && displayHeightAt(scene, x, y, zz) >= top - 0.01) return true;
+    if (!estAbsent(tileAt(scene, x, y, zz, cat), cat) && terrainSolidHeightM(tileAt(scene, x, y, zz, cat), cat) > 0 && displayHeightAt(scene, x, y, zz, cat) >= top - 0.01) return true;
   return false;
 }
 
@@ -88,19 +91,19 @@ export function capsSolidDirect(scene: SceneDuVolume, x: number, y: number, z: n
  *  propre DESSUS est REDONDANT (le sol du dessus — chemin de ronde — EST la surface) → on ne le dessine pas :
  *  deux dalles superposées « clignotent » selon le voile (l'une perçue, l'autre voilée laissant voir le
  *  dessus brut du bloc). Miroir de `capsSolid`, côté bloc. */
-function cappedAbove(scene: SceneDuVolume, x: number, y: number, z: number): boolean {
-  const top = displayHeightAt(scene, x, y, z);
-  return scene.layers.some((l) => l.z > z && !estAbsent(tileAt(scene, x, y, l.z)) && displayHeightAt(scene, x, y, l.z) >= top - 0.01);
+function cappedAbove(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue): boolean {
+  const top = displayHeightAt(scene, x, y, z, cat);
+  return scene.layers.some((l) => l.z > z && !estAbsent(tileAt(scene, x, y, l.z, cat), cat) && displayHeightAt(scene, x, y, l.z, cat) >= top - 0.01);
 }
 
 /** Couche de terrain marchable intacte la plus proche sous le surplomb (#3833). */
-function overhangSupportZ(scene: SceneDuVolume, x: number, y: number, z: number): number | null {
+function overhangSupportZ(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue): number | null {
   if (z <= 0) return null;
   let supportZ: number | null = null;
   for (const { z: lowerZ } of scene.layers) {
     if (lowerZ < 0 || lowerZ >= z || (supportZ !== null && lowerZ <= supportZ)) continue;
     if (lowerZ > 0 && tileCollapsed(scene, x, y, lowerZ)) continue;
-    if (terrainWalkable(tileAt(scene, x, y, lowerZ))) supportZ = lowerZ;
+    if (terrainWalkable(tileAt(scene, x, y, lowerZ, cat), cat)) supportZ = lowerZ;
   }
   return supportZ;
 }
@@ -109,9 +112,9 @@ function overhangSupportZ(scene: SceneDuVolume, x: number, y: number, z: number)
  *  sur le premier sol en dessous → le voile reflète la visibilité du CONTREBAS (vu par le trou) au lieu
  *  d'un noir « inconnu » qui masquerait l'étage inférieur. Mono-niveau (pas de trou) ⇒ `activeZ`.
  *  Une seule vérité de voile pour le builder (surplomb PLEIN) et la teinte de visibilité du monde. */
-export function fogFloorZ(scene: Scene, x: number, y: number, activeZ: number): number {
+export function fogFloorZ(scene: Scene, x: number, y: number, activeZ: number, cat: Catalogue = catalogueDuProcessus()): number {
   for (let zz = activeZ; zz >= 0; zz--)
-    if (scene.layers.some((l) => l.z === zz) && !estAbsent(tileAt(scene, x, y, zz))) return zz;
+    if (scene.layers.some((l) => l.z === zz) && !estAbsent(tileAt(scene, x, y, zz, cat), cat)) return zz;
   return activeZ;
 }
 
@@ -150,23 +153,23 @@ function aUneCase(c: { x: number; y: number }, [a, b]: readonly [{ x: number; y:
  *  la dalle (bloc plein, culée de pont). Chaque rive reçoit un montant à chacune de ses extrémités que rien ne porte, sauf
  *  dans un angle rentrant, que la dalle reprend au-delà (une trémie), puis un montant intermédiaire là où deux appuis
  *  consécutifs sont à plus de `PORTEE_M`. Un montant va du DESSOUS de la dalle jusqu'à la surface inférieure. */
-export function montantsDeLaCouche(scene: SceneDuVolume, z: number): Map<string, Face[]> {
+export function montantsDeLaCouche(scene: SceneDuVolume, z: number, cat: Catalogue = catalogueDuProcessus()): Map<string, Face[]> {
   const out = new Map<string, Face[]>();
   if (z <= 0) return out;
   const { w, h } = scene.dimensions;
   const tabliers = new Map<string, { sousDalle: number; bas: number }>();
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
-      const supportZ = overhangSupportZ(scene, x, y, z);
-      if (supportZ === null || estAbsent(tileAt(scene, x, y, z)) || capsSolid(scene, x, y, z)) continue;
+      const supportZ = overhangSupportZ(scene, x, y, z, cat);
+      if (supportZ === null || estAbsent(tileAt(scene, x, y, z, cat), cat) || capsSolid(scene, x, y, z, cat)) continue;
       tabliers.set(`${x},${y}`, {
-        sousDalle: displayHeightAt(scene, x, y, z) - DECK_THICKNESS_M,
-        bas: displayHeightAt(scene, x, y, supportZ),
+        sousDalle: displayHeightAt(scene, x, y, z, cat) - DECK_THICKNESS_M,
+        bas: displayHeightAt(scene, x, y, supportZ, cat),
       });
     }
   const rive = (x: number, y: number, side: CellSide): boolean => {
     const [dx, dy] = NEIGHBOURS[side];
-    return tabliers.has(`${x},${y}`) && estAbsent(tileAt(scene, x + dx, y + dy, z));
+    return tabliers.has(`${x},${y}`) && estAbsent(tileAt(scene, x + dx, y + dy, z, cat), cat);
   };
   const murs = (scene.walls ?? []).filter((m) => (m.z ?? 0) === z - 1).map(wallEnds);
   const dessous = scene.layers.filter((l) => l.z < z).map((l) => l.z);
@@ -174,9 +177,9 @@ export function montantsDeLaCouche(scene: SceneDuVolume, z: number): Map<string,
     [[c.x - 0.5, c.y - 0.5], [c.x + 0.5, c.y - 0.5], [c.x - 0.5, c.y + 0.5], [c.x + 0.5, c.y + 0.5]];
   const porte = (c: { x: number; y: number }, sousDalle: number): boolean =>
     murs.some((m) => aUneCase(c, m))
-    || autour(c).some(([x, y]) => (presenteDansLaGrille(scene, x, y, z) && !tabliers.has(`${x},${y}`))
-      || dessous.some((zz) => presenteDansLaGrille(scene, x, y, zz) && displayHeightAt(scene, x, y, zz) >= sousDalle));
-  const rentrant = (c: { x: number; y: number }): boolean => autour(c).filter(([x, y]) => presenteDansLaGrille(scene, x, y, z)).length === 3;
+    || autour(c).some(([x, y]) => (presenteDansLaGrille(scene, x, y, z, cat) && !tabliers.has(`${x},${y}`))
+      || dessous.some((zz) => presenteDansLaGrille(scene, x, y, zz, cat) && displayHeightAt(scene, x, y, zz, cat) >= sousDalle));
+  const rentrant = (c: { x: number; y: number }): boolean => autour(c).filter(([x, y]) => presenteDansLaGrille(scene, x, y, z, cat)).length === 3;
   const mpt = sceneMetresPerTile(scene);
   const poses = new Set<string>();
   for (const cle of tabliers.keys()) {
@@ -221,11 +224,11 @@ export function montantsDeLaCouche(scene: SceneDuVolume, z: number): Map<string,
 /** Faces d'une tuile de sol, dans l'ORDRE DE PEINTURE (`piliers`, les montants de la case — `montantsDeLaCouche` —,
  *  les plus en arrière, ils tombent sous la dalle, puis parois de relief qui descendent SOUS le sol, losange de base,
  *  wedges par-dessus). null si la tuile est ABSENTE (étage non construit → transparente, on voit le dessous). */
-export function floorFaces(scene: SceneDuVolume, x: number, y: number, z: number, overhang: boolean, piliers: readonly Face[]): Face[] | null {
-  const terrain = tileAt(scene, x, y, z);
-  if (estAbsent(terrain)) return null;
-  const self = displayHeightAt(scene, x, y, z); // AFFICHAGE (bloc plein `solidHeightM` compris) — jamais lu par le combat
-  const solidBlock = terrainSolidHeightM(terrain) > 0; // mur (terrain à bloc plein) → flancs en PIERRE, pas en terre
+export function floorFaces(scene: SceneDuVolume, x: number, y: number, z: number, overhang: boolean, piliers: readonly Face[], cat: Catalogue = catalogueDuProcessus()): Face[] | null {
+  const terrain = tileAt(scene, x, y, z, cat);
+  if (estAbsent(terrain, cat)) return null;
+  const self = displayHeightAt(scene, x, y, z, cat); // AFFICHAGE (bloc plein `solidHeightM` compris) — jamais lu par le combat
+  const solidBlock = terrainSolidHeightM(terrain, cat) > 0; // mur (terrain à bloc plein) → flancs en PIERRE, pas en terre
 
   const faces: Face[] = [...piliers];
 
@@ -236,21 +239,21 @@ export function floorFaces(scene: SceneDuVolume, x: number, y: number, z: number
   // la route du dessous reste visible. TOIT D'UN BLOC PLEIN (chemin de ronde posé DIRECTEMENT sur la masse `mur`) : le
   // bloc dessine déjà toutes ses parois, celles du sol du dessus seraient redondantes et recouvriraient une rampe z0
   // posée devant.
-  const dessus = dessusDe(scene, x, y, z);
-  const roofOfSolid = capsSolidDirect(scene, x, y, z);
+  const dessus = dessusDe(scene, x, y, z, cat);
+  const roofOfSolid = capsSolidDirect(scene, x, y, z, cat);
   if (!roofOfSolid) for (const side of SIDES) {
     const [dx, dy] = NEIGHBOURS[side];
-    const deck = overhang && estAbsent(tileAt(scene, x + dx, y + dy, z));
-    const voisine = !deck && presenteDansLaGrille(scene, x + dx, y + dy, z) ? dessusDe(scene, x + dx, y + dy, z) : null;
-    const plancher = displayHeightAt(scene, x + dx, y + dy, z);
-    const lien = voisine != null && rejointAPied(scene, x, y, x + dx, y + dy, z);
+    const deck = overhang && estAbsent(tileAt(scene, x + dx, y + dy, z, cat), cat);
+    const voisine = !deck && presenteDansLaGrille(scene, x + dx, y + dy, z, cat) ? dessusDe(scene, x + dx, y + dy, z, cat) : null;
+    const plancher = displayHeightAt(scene, x + dx, y + dy, z, cat);
+    const lien = voisine != null && rejointAPied(scene, x, y, x + dx, y + dy, z, cat);
     // La matière vient de la DONNÉE (#1691) : le flanc d'un BLOC PLEIN est celui de SON terrain (`terrains.json ›
     // matiere`), la paroi d'un sol bâti, contremarche, falaise ou tranche de surplomb, est son terrain (#4471) ; toute
     // autre paroi prend la matière que la SCÈNE pose pour cette partie. Aucun repli : ces sources sont exigées au
     // parse.
     const material: Face['material'] = solidBlock
-      ? { domain: 'relief', id: terrainMatiere(terrain)!, part: 'cliff' }
-      : terrainBuilt(terrain)
+      ? { domain: 'relief', id: terrainMatiere(terrain, cat)!, part: 'cliff' }
+      : terrainBuilt(terrain, cat)
         ? { domain: 'terrain', id: terrain }
         : { domain: 'relief', id: scene.reliefDefaults[deck ? 'deck' : lien ? 'ramp' : 'cliff'].id, part: deck ? 'deck' : lien ? 'ramp' : 'cliff' };
     const [A, B] = edgeCorners(x, y, side);
@@ -263,11 +266,11 @@ export function floorFaces(scene: SceneDuVolume, x: number, y: number, z: number
 
   // DESSUS (matériau = id du terrain) : la dalle de la case à sa hauteur, ou ses marches et sa pente (`./pente`). SAUF
   // le dessus d'un BLOC PLEIN COIFFÉ par un sol supérieur (chemin de ronde) : redondant, il créerait la « double dalle ».
-  if (!(solidBlock && cappedAbove(scene, x, y, z))) faces.push(...facesDuDessus(dessus, terrain));
+  if (!(solidBlock && cappedAbove(scene, x, y, z, cat))) faces.push(...facesDuDessus(dessus, terrain));
 
   // WEDGES de raccord de terrain : trapèze sur l'arête faisant face à chaque voisin de plus haute précédence, inset de
   // 0.4 vers le centre de la case, sur une dalle plate seulement.
-  if (!dessus.pente) for (const { dir, terrain: nt } of edgeBlends(scene, x, y, z)) {
+  if (!dessus.pente) for (const { dir, terrain: nt } of edgeBlends(scene, x, y, z, cat)) {
     const [A, B] = edgeCorners(x, y, dir);
     const in40 = (p: { x: number; y: number }) => ({ x: p.x + (x - p.x) * 0.4, y: p.y + (y - p.y) * 0.4, h: self });
     faces.push({
@@ -298,7 +301,7 @@ export interface FloorView {
  *  on voit le contrebas par le puits ; d'en bas on ne dessine pas les étages pleins au-dessus.
  *  AU-DESSUS de la zone active, SEULS les SURPLOMBS (tablier/loge) sont émis, tagués `ghost` (silhouette
  *  translucide côté stage), borné aux scènes multi-couches. */
-function floorGeometry(scene: Scene, view: FloorView | undefined): Viewed<FloorEl>[] {
+function floorGeometry(scene: Scene, view: FloorView | undefined, cat: Catalogue): Viewed<FloorEl>[] {
   const activeZ = view?.activeZ ?? 0;
   const viewZ = view?.viewZ ?? null;
   const { w, h } = scene.dimensions;
@@ -308,16 +311,16 @@ function floorGeometry(scene: Scene, view: FloorView | undefined): Viewed<FloorE
     if (viewZ != null && lvl.z !== viewZ) continue; // isole : seule la couche isolée
     const layerGhost = viewZ == null && lvl.z > activeZ; // couche au-dessus de la zone active
     if (layerGhost && !multiLayer) continue;
-    const montants = montantsDeLaCouche(scene, lvl.z);
+    const montants = montantsDeLaCouche(scene, lvl.z, cat);
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        const overhang = isOverhang(scene, x, y, lvl.z);
+        const overhang = isOverhang(scene, x, y, lvl.z, cat);
         // Le TOIT d'un bloc plein (chemin de ronde sur le mur) n'est pas un surplomb flottant → jamais
         // fantôme : dessiné opaque comme le bloc qu'il coiffe, même vu d'un étage inférieur.
-        const caps = capsSolid(scene, x, y, lvl.z);
+        const caps = capsSolid(scene, x, y, lvl.z, cat);
         const ghost = layerGhost && !caps; // tablier au-dessus de la zone active → fantôme ; pas un toit de bloc
         if (ghost && !overhang) continue; // au-dessus : SEULEMENT les surplombs
-        const faces = floorFaces(scene, x, y, lvl.z, overhang, montants.get(`${x},${y}`) ?? []);
+        const faces = floorFaces(scene, x, y, lvl.z, overhang, montants.get(`${x},${y}`) ?? [], cat);
         if (!faces) continue;
         // RÈGLE GÉNÉRALE du surplomb : il ne s'efface (fantôme translucide) que pour ne pas masquer une
         // SURFACE VISIBLE en dessous. Là où l'étage du dessous n'est PAS visible (occulté/brouillard),
@@ -332,7 +335,7 @@ function floorGeometry(scene: Scene, view: FloorView | undefined): Viewed<FloorE
         // Le TOIT d'un bloc plein (`caps`) suit la même règle : perçu (opaque, au-dessus du voile) dès
         // qu'une case ouverte QU'IL BORDE — à son étage OU à celui du bloc en dessous (la cour au pied du
         // mur) — est en vue, sinon le chemin de ronde serait grisé alors qu'on voit le rempart d'en bas.
-        const perceivable = terrainSolidHeightM(tileAt(scene, x, y, lvl.z)) > 0 || caps;
+        const perceivable = terrainSolidHeightM(tileAt(scene, x, y, lvl.z, cat), cat) > 0 || caps;
         const neighbourKeys: string[] = [];
         if (!ghost && perceivable)
           for (const s of SIDES) {
@@ -349,7 +352,7 @@ function floorGeometry(scene: Scene, view: FloorView | undefined): Viewed<FloorE
             states: { visible: false, overhang, ghost, solidOverhang: false },
           },
           rule: ghost
-            ? { kind: 'horsVue', key: `${x},${y},${fogFloorZ(scene, x, y, activeZ)}` }
+            ? { kind: 'horsVue', key: `${x},${y},${fogFloorZ(scene, x, y, activeZ, cat)}` }
             : neighbourKeys.length
               ? { kind: 'enVue', keys: neighbourKeys }
               : { kind: 'jamais' },
@@ -359,17 +362,23 @@ function floorGeometry(scene: Scene, view: FloorView | undefined): Viewed<FloorE
   return out;
 }
 
-/** Éléments `floor` de la scène. `visible` absent ⇒ tout visible (éditeur/QC). La GÉOMÉTRIE est
- *  mémoïsée (`viewedBuilder`) : un pas qui ne change que le brouillard ne re-dérive AUCUNE face — il ne
+const solsPourLeCatalogue = memoParIdentite((cat: Catalogue) => viewedBuilder<Scene, FloorEl, FloorView>({
+  derive: (scene, view) => floorGeometry(scene, view, cat),
+  key: (view) => `${view?.activeZ ?? 0}|${view?.viewZ ?? null}`,
+  // Vérité VRAIE = dessiné AU-DESSUS du voile ; sur un FANTÔME c'est le surplomb PLEIN (opaque, il ne
+  // protège plus rien en dessous), les deux vérités du sol n'en font qu'UNE (cf. géométrie ci-dessus).
+  withTruth: (off) => ({
+    ...off,
+    states: { ...off.states, visible: true, ...(off.states.ghost ? { solidOverhang: true } : {}) },
+  }),
+}));
+
+/** Éléments `floor` de la scène. `visible` absent ⇒ tout visible (éditeur/QC). La GÉOMÉTRIE est retenue par
+ *  catalogue et scène (`viewedBuilder`) : un pas qui ne change que le brouillard ne re-dérive AUCUNE face — il ne
  *  bascule que la vérité de vue des sols concernés, et rend le TABLEAU PRÉCÉDENT si aucun n'a bougé. */
-export const buildFloors: (scene: Scene, visible?: ReadonlySet<string>, view?: FloorView) => FloorEl[] =
-  viewedBuilder<Scene, FloorEl, FloorView>({
-    derive: floorGeometry,
-    key: (view) => `${view?.activeZ ?? 0}|${view?.viewZ ?? null}`,
-    // Vérité VRAIE = dessiné AU-DESSUS du voile ; sur un FANTÔME c'est le surplomb PLEIN (opaque, il ne
-    // protège plus rien en dessous), les deux vérités du sol n'en font qu'UNE (cf. géométrie ci-dessus).
-    withTruth: (off) => ({
-      ...off,
-      states: { ...off.states, visible: true, ...(off.states.ghost ? { solidOverhang: true } : {}) },
-    }),
-  });
+export function buildFloors(
+  scene: Scene, visible: ReadonlySet<string> | undefined = undefined, view: FloorView | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): FloorEl[] {
+  return solsPourLeCatalogue(cat)(scene, visible, view);
+}
