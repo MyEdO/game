@@ -1191,16 +1191,16 @@ export interface PendingCasseDArme {
   reprise: RepriseDeCasse;
 }
 
-/** Contexte SÉRIALISABLE des tirages CHAÎNÉS d'une mutation de Corruption (#942 L5, LDB 19 l.73-83) :
- *  nature (corps ou esprit) → Tableau de Corruption → sous-table éventuelle (« Tête bestiale », EDOC 12).
- *  `tableId` = la table de CETTE étape (absent sur l'étape de nature) ; `kind`/`natureRoll` = l'issue de
- *  l'étape de nature, reportée aux étapes suivantes (journal + Limites de Corruption). */
 /** Charge SÉRIALISABLE d'une étape de garde (`rollSeam.gardeDeDeuxJets`) : la déclaration de l'étape doublée
  *  (sa table sans dé posé) et les deux jets tirés au montage. MSRC 17 l.307 */
 export interface PendingDeuxJets {
   etape: import('./rollSeam').TableSpec;
   jets: import('./rollSeam').DeuxJets;
 }
+/** Contexte SÉRIALISABLE des tirages CHAÎNÉS d'une mutation de Corruption (#942 L5, LDB 19 l.73-83) :
+ *  nature (corps ou esprit) → Tableau de Corruption → sous-table éventuelle (« Tête bestiale », EDOC 12).
+ *  `tableId` = la table de CETTE étape (absent sur l'étape de nature) ; `kind`/`natureRoll` = l'issue de
+ *  l'étape de nature, reportée aux étapes suivantes (journal + Limites de Corruption). */
 export interface PendingMutationStep {
   heroId: string;
   align?: import('../engine/corruption').ChaosAlign;

@@ -1363,7 +1363,7 @@ export const plusHaut: PolitiqueDeGarde = (_get, _etape, [a, b]) => (b.roll > a.
  * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table `etape` est DOUBLÉE. Ses deux jets sont tirés AU
  * MONTAGE par le résolveur unique (`rollTableStep`, RNG des dés de la cascade `battleRng`, celui des pilotes de
  * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice`.
- * L'applicateur (`TABLES.appliers`) insère l'étape doublée, le jet gardé en `forcedRoll`. Un `forcedRoll` déjà
+ * L'applicateur (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé (`tableStepDone`). Un `forcedRoll` déjà
  * présent au montage : pas de garde, l'étape doublée telle quelle. MSRC 17 l.307
  */
 export function gardeDeDeuxJets(get: Get, etape: TableSpec, choisit: string): BuiltCascadeStep | undefined {
@@ -1389,15 +1389,15 @@ export const GENRES_D_ETAPE = [DEUX_JETS] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée au jet gardé. MSRC 17 l.307 */
-    [DEUX_JETS]: (_get, _set, step, porteur) => {
+    /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé. MSRC 17 l.307 */
+    [DEUX_JETS]: (get, _set, step, porteur) => {
       const charge = step.deuxJets;
       const gardeAt = Number(step.chosen);
       const garde = charge?.jets[gardeAt];
       if (!charge || !garde) return;
       const { etape, jets } = charge;
       const nom = porteur ? nomDe(porteur) : null;
-      const suivante = tableStep({ ...etape, table: { ...etape.table, forcedRoll: garde.roll } });
+      const suivante = tableStepDone({ ...etape, result: garde }, get().catalogue);
       return {
         applique: jets.map(({ roll, die }, i): EntreeDuJournal => ({
           sorte: 'de', nom, libelle: stepDetail(etape.label, t(i === gardeAt ? 'step.jetGarde' : 'step.jetEcarte')), roll, total: die,
