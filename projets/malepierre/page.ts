@@ -176,7 +176,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     }
     const issue = livrerBataille(o, adversaire);
     ouvrirLeRejeu(combat, {
-      issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse),
+      issue, suite: '', fin: () => apresLaBataille(adversaire, issue.chefAdverse), stockage,
     });
   };
 
