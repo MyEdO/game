@@ -216,7 +216,7 @@ export function creerActionsDuLieu(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       const svc = garanti(servicesDuLieu(get(), compagnie).find((x) => x.id === etablissement), etablissement, 'établissement du lieu');
       const offre = garanti(svc.offres.find((o) => o.id === offreId), offreId, 'offre de l’établissement');
-      prendreUneOffre(get, set, { offre, flow: avecLEtablissement(offre.flow, svc.id, compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [] });
+      prendreUneOffre(get, set, { offre, flow: avecLEtablissement(offre.flow, svc.id, compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [], compagnie });
     },
   } satisfies Partial<ActionsDuNoyau>;
 }

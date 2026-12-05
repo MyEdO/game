@@ -19,11 +19,13 @@ import { type SceneEntity, Scene, dialoguesDeLaScene } from './monde/scene';
 import { ouvrirDialogue } from './dialogue';
 import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type SeatPose, assignSeat } from './monde/seating';
 import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
+import { referentDeScene } from './navireOps';
+import type { IdDeCompagnie } from './designations';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
 import { cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
 import { garanti } from '../lib/garanti';
-import { condCtx, conditionCtxDe, payerLePrix, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
+import { condCtx, conditionCtxDe, payerLePrix, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { refusDAcces } from './worldMap';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -146,22 +148,26 @@ interface PriseDOffre {
   nom: string | undefined;
   libelle: string;
   clotures: Suite;
+  /** La compagnie hors du groupe qui prend l'offre (délégation). */
+  compagnie?: IdDeCompagnie;
 }
 
-/** Les minutes d'horloge de l'offre `offre` : sa formule `temps.minutes` lue sur le meneur du monde (`valeurSansTirage`,
- *  sous le catalogue de la partie), absente `TIME_COST.search`. PUR. */
-function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: Offre): number {
+/** Les minutes d'horloge de l'offre `offre` : sa formule `temps.minutes` lue (`valeurSansTirage`, sous le catalogue de la
+ *  partie) sur le premier membre vivant de la compagnie `compagnie` qui la prend, sinon sur le référent de la scène
+ *  (`referentDeScene`) ; absente, `TIME_COST.search`. PUR. */
+function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: Offre, compagnie: IdDeCompagnie | undefined): number {
   if (!offre.temps) return TIME_COST.search;
-  return valeurSansTirage(offre.temps.minutes, garanti(meneurDuMonde(s), 'meneur', 'référent du temps de l’offre'), catalogueDu(s));
+  const referent = compagnie === undefined ? referentDeScene(s) : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
+  return valeurSansTirage(offre.temps.minutes, garanti(referent, compagnie ?? 'groupe', 'référent du temps de l’offre'), catalogueDu(s));
 }
 
 /** PREND l'offre `offre`, que `refusDeLOffre` a laissée passer : la ligne de journal, son prix payé (`payerLePrix`), le
  *  Flow `flow` joué sans porteur (`runFlow`), puis l'horloge (`minutesDeLOffre`) et les clôtures du porteur
  *  (`cloturer`). Le cœur COMMUN de `jouerAction` et de `prendreLOffre`. */
-export function prendreUneOffre(get: Get, set: Set, { offre, flow, nom, libelle, clotures }: PriseDOffre): void {
+export function prendreUneOffre(get: Get, set: Set, { offre, flow, nom, libelle, clotures, compagnie }: PriseDOffre): void {
   get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: libelle })));
   if (offre.prix) payerLePrix(get, set, prixHorsChoix(get(), offre.prix));
-  const minutes = minutesDeLOffre(get(), offre);
+  const minutes = minutesDeLOffre(get(), offre, compagnie);
   // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
   // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
   cloturer(get, set, runFlow(get, set, flow, nom ?? libelle), [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
