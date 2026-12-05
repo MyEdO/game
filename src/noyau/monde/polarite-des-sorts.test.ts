@@ -6,13 +6,14 @@
  */
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
-import { oppositionDiscount } from './aiSpellValue';
+import { oppositionDiscount, spellActionValue } from './aiSpellValue';
 import { spellAffinity } from '../targetingModes';
 import { emptyScene } from './scene';
 import type { SpellData } from '../../data';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const CARACS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 60, 'force-mentale': 60, sociabilite: 60 };
@@ -119,5 +120,41 @@ describe('oppositionDiscount : la garde de l’opposition désigne qui s’oppos
   });
   it('un allié ne s’oppose pas : aucune décote', () => {
     expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('allie', 'ennemi', { x: 1, y: 0 }))).toBe(1);
+  });
+});
+
+describe('IA : une op hostile sur son propre camp n’est jamais un gain', () => {
+  const lanceur = () => combattant('lanceur', 'ennemi', { x: 1, y: 1 });
+  const herosLointain = () => combattant('heros', 'heros', { x: 18, y: 18 });
+  const surSoi = (data: SpellData): CastableSpell => ({ ...castable(data), range: 0, shape: 'self' });
+
+  const MALUS_SUR_SOI = sort('malus-sur-soi', {
+    effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'skillDRBonus', skill: { id: 'perception' }, bonus: -2 }] } },
+  });
+  it('sort sur soi à seul malus de DR au lanceur (forme Yeux de Volans) : valeur 0, jamais lancé', () => {
+    const e = lanceur();
+    const h = herosLointain();
+    expect(spellActionValue(e, MALUS_SUR_SOI, { kind: 'self' }, { landProb: 1, refEnemy: h, horizon: 1 })).toBe(0);
+    expect(chooseEnemyAction(tour(e, [h], { spells: [surSoi(MALUS_SUR_SOI)] }))).not.toMatchObject({ kind: 'incantation' });
+  });
+
+  it('sort sur soi dont la cible perd son tour (forme Danse du désespoir) : valeur 0 sur le lanceur', () => {
+    const tourPerdu = sort('tour-perdu-sur-soi', { effects: surLaCible([{ op: 'loseTurn', what: 'action' }]) });
+    expect(spellActionValue(lanceur(), tourPerdu, { kind: 'self' }, { landProb: 1, refEnemy: herosLointain(), horizon: 1 })).toBe(0);
+  });
+
+  it('manœuvre sur soi qui ne fait que coûter l’Action (forme Reprendre forme humaine), héros au loin : jamais choisie', () => {
+    const catalogue = catalogueAvec({
+      'maneuvers.json': [{
+        id: 'forme-perdue-de-test', type: 'maneuvers', label: 'Forme perdue', kind: 'hurlement', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
+        effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'endTransform', tag: 'forme-de-test' }, { op: 'loseTurn', what: 'action' }] } } }],
+        source: { book: 'livre-de-base', page: 1 }, stakeForm: 'descripteur', rendu: null,
+      }],
+      'traits.json': [{ id: 'metamorphose-de-test', type: 'traits', label: 'Métamorphose de test', grantsManeuvers: [{ id: idDeFixture('maneuver', 'forme-perdue-de-test') }], source: { book: 'livre-de-base', page: 1 } }],
+    });
+    const e = lanceur();
+    e.traits = [{ id: idDeFixture('trait', 'metamorphose-de-test') }];
+    const action = chooseEnemyAction(tour(e, [herosLointain()], { catalogue, manoeuvresSurSoiOffertes: ['forme-perdue-de-test'] }));
+    expect(action).not.toMatchObject({ kind: 'manoeuvreSurSoi' });
   });
 });

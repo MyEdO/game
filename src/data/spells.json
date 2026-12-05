@@ -24788,44 +24788,26 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "si",
-          "condition": {
-            "kind": "any",
-            "of": [
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
               {
-                "kind": "relation",
-                "who": "target",
-                "is": "soi"
+                "op": "polymorph",
+                "creature": {
+                  "id": "griffon"
+                }
               },
               {
-                "kind": "slThreshold",
-                "op": ">=",
-                "value": 4
+                "op": "narrative",
+                "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre."
+              },
+              {
+                "op": "narrative",
+                "text": "Transformation de Kadon : Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez : - Choisir 1 Trait de créature optionnel ;"
               }
             ]
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "polymorph",
-                  "creature": {
-                    "id": "griffon"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Kadon : Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez : - Choisir 1 Trait de créature optionnel ;"
-                }
-              ]
-            }
           }
         }
       ]

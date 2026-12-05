@@ -30,6 +30,7 @@ import { evalCondition, spellOps, spellOpsVisees } from '../../engine/flowCore';
 import { combatConditionCtx } from '../combat/flowEval';
 import { type SpellData, findConditionById } from '../../data';
 import { etatExige } from '../../engine/conditions';
+import { effectivelyHostile } from '../../engine/relations';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
@@ -369,18 +370,19 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   const tgtOps = spellOps(spell.effects, 'target');
   let raw = 0;
   // Par sujet : DÉGÂTS (Projectile + ops de dégâts) via `expectedSpellOutput` (couverture réelle d'une
-  // ZdE = Σ sur les couverts) + valeur des ops NON-dégât « à la cible » (contrôle/soin/buff).
+  // ZdE = Σ sur les couverts) + valeur des ops NON-dégât « à la cible » (contrôle/soin/buff). Une op de dégât ou
+  // de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035
   for (const s of targetSubjects) {
-    raw += expectedSpellOutput(caster, s, spell);
+    const sonCamp = !effectivelyHostile(caster, s);
+    if (!sonCamp) raw += expectedSpellOutput(caster, s, spell);
     for (const op of tgtOps) {
-      if (opIsDamage(op)) continue; // déjà comptés par expectedSpellOutput
+      if (opIsDamage(op) || (sonCamp && opIsHostileControl(op))) continue; // dégâts : déjà comptés par expectedSpellOutput
       raw += opValue(op, caster, s, opCtx);
     }
   }
-  // Ops « au lanceur » (invocation, vol de vie, auto-buff) — appliquées une seule fois (les ops de dégât
-  // sur le lanceur n'existent pas en pratique ; on les ignore plutôt que de les compter comme un gain).
+  // Ops « au lanceur » (invocation, vol de vie, auto-buff) — appliquées une seule fois, sous la même règle.
   for (const op of spellOps(spell.effects, 'caster')) {
-    if (opIsDamage(op)) continue;
+    if (opIsDamage(op) || opIsHostileControl(op)) continue;
     raw += opValue(op, caster, caster, opCtx);
   }
   const primary = targetSubjects[0] ?? null;

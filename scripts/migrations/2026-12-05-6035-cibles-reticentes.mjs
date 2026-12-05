@@ -13,7 +13,7 @@
  *   `rage-meurtriere-hcvm`     LRCC 23 l.129     Test de Calme pour toute cible        `si` adversaire : le Test, sinon Frénésie
  *   `chair-de-pierre`          VDM 06 l.296      narratif « résolue par le MJ »        `opposed` FM gardé
  *   `charme-changeant`         VDM 08 l.283      `opposed` FM pour toute cible         `opposed` FM gardé
- *   `transformation-de-kadon`  VDM 11 l.467      narratif                              `opposed` FM gardé ; autrui exige +4 DR
+ *   `transformation-de-kadon`  VDM 11 l.467      narratif                              `opposed` FM gardé
  *   `ailes-grises`             VDM 08 l.257      `choix` posé au lanceur               `si` adversaire : Esquive, sinon téléport
  *   `pont-des-ombres`          VDM 08 l.496      téléport de toute cible               téléport des seules non adversaires
  *
@@ -36,7 +36,6 @@ const narratif = (text) => ({ op: 'narrative', text });
 const OPPOSITION_GARDEE = { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE };
 
 const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100 } }];
-const polymorphKadon = { op: 'polymorph', creature: { id: 'griffon' } };
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
@@ -81,15 +80,11 @@ const APRES = {
   'transformation-de-kadon': {
     maison: `${RETICENT} Type de la bête déterminé par le MJ : la donnée retient le Griffon, éditable au Compendium.`,
     opposed: OPPOSITION_GARDEE,
-    effects: { kind: 'sequence', etapes: [{
-      kind: 'si',
-      condition: { kind: 'any', of: [{ kind: 'relation', who: 'target', is: 'soi' }, { kind: 'slThreshold', op: '>=', value: 4 }] },
-      alors: opsSur('target', [
-        polymorphKadon,
-        narratif('Transformation de Kadon : Vous conservez vos scores d\'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre.'),
-        narratif('Transformation de Kadon : Lors de votre Test d\'Incantation, pour chaque +4 DR ou plus, vous pouvez : - Choisir 1 Trait de créature optionnel ;'),
-      ]),
-    }] },
+    effects: { kind: 'sequence', etapes: [opsSur('target', [
+      { op: 'polymorph', creature: { id: 'griffon' } },
+      narratif('Transformation de Kadon : Vous conservez vos scores d\'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre.'),
+      narratif('Transformation de Kadon : Lors de votre Test d\'Incantation, pour chaque +4 DR ou plus, vous pouvez : - Choisir 1 Trait de créature optionnel ;'),
+    ])] },
   },
   'ailes-grises': {
     maison: RETICENT,
