@@ -312,7 +312,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 43,
-      "note": "BI 05 l.191-195 ; BI 01 l.197"
+      "note": "livre d’Ubersreik, « La Caserne du Guet »"
     },
     "relations": [
       {
@@ -336,7 +336,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 5,
-      "note": "BI 01 l.197"
+      "note": "livre d’Ubersreik, « Bienvenue à Ubersreik »"
     },
     "relations": [
       {
@@ -360,7 +360,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 24,
-      "note": "BI 04 l.187-191 ; BI 01 l.197"
+      "note": "livre d’Ubersreik, « Le Pont d’Ubersreik » et « Le Baron »"
     },
     "relations": [
       {
@@ -384,7 +384,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 24,
-      "note": "BI 04 l.58-64, l.331 ; BI 03 l.89"
+      "note": "livre d’Ubersreik, « Le Marteau Tordu »"
     }
   }
 ]

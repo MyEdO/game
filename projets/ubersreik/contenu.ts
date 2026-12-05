@@ -23,10 +23,11 @@ const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'],
   periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 1, heuresParJour: 8 },
 });
 
-/** Les profils, un par puissance de la ville, chacun des membres que sa source cite : la patrouille du Guet d'un sergent
- *  et de trois hommes (BI 05 l.195), les gangs du Baron de voyous et d'un voleur (BI 04 l.189), les rançonneurs Havrebas
- *  halflings (BI 01 l.197), les Doigts Crochus, voleurs et prêtre de Ranald (BI 04 l.58-64). Le Guet défend et chasse,
- *  les gangs conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Valeur d'adaptation MyEdO/game#5994 */
+/** Les profils, un par puissance de la ville, chacun des membres que le livre d'Ubersreik de la Boîte d'initiation lui
+ *  donne : la patrouille du Guet d'un sergent et de trois hommes, les gangs du Baron de voyous et d'un voleur, les
+ *  rançonneurs Havrebas halflings, les Doigts Crochus, voleurs et prêtre de Ranald. Le Guet défend et chasse, les gangs
+ *  conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Valeur d'adaptation MyEdO/game#5993 (passages
+ *  cités), MyEdO/game#5994 */
 const PROFILS: ProfilsDeCompagnie = {
   'patrouille-du-guet': profil({ defendre: 1, chasser: 0.8 }, [...creatures(1, 'sergent-du-guet'), ...creatures(3, 'homme-du-guet')]),
   'bande-du-baron': profil({ conquerir: 1, chasser: 0.6 }, [...creatures(3, 'voyou'), ...creatures(1, 'voleur')]),

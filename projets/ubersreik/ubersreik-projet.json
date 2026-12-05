@@ -1,3343 +1,3323 @@
 {
-  "id": "ubersreik",
-  "type": "projet",
-  "label": "Ubersreik",
-  "icon": "scenario/voyage",
-  "versionContenu": 1,
-  "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994",
-  "narratif": {
-    "affaires": [],
-    "indices": [],
-    "presetsPnj": [],
-    "objets": [],
-    "etats": [],
-    "documents": []
+ "id": "ubersreik",
+ "type": "projet",
+ "label": "Ubersreik",
+ "icon": "scenario/voyage",
+ "versionContenu": 1,
+ "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994",
+ "narratif": {
+  "affaires": [],
+  "indices": [],
+  "presetsPnj": [],
+  "objets": [],
+  "etats": [],
+  "documents": []
+ },
+ "scenes": [
+  {
+   "type": "scene",
+   "id": "rencontre-roche-noire",
+   "label": "Roche Noire",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Roche Noire."
   },
-  "scenes": [
-    {
-      "type": "scene",
-      "id": "rencontre-roche-noire",
-      "label": "Roche Noire",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Roche Noire."
+  {
+   "type": "scene",
+   "id": "rencontre-bastion",
+   "label": "Le Bastion",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
     },
-    {
-      "type": "scene",
-      "id": "rencontre-bastion",
-      "label": "Le Bastion",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Le Bastion."
+    "ramp": {
+     "id": "terre"
     },
-    {
-      "type": "scene",
-      "id": "rencontre-wandiene",
-      "label": "Les Bas-Fonds de Wandiene",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Les Bas-Fonds de Wandiene."
+    "deck": {
+     "id": "pierre"
     },
-    {
-      "type": "scene",
-      "id": "rencontre-artisans",
-      "label": "Quartier des Artisans",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Quartier des Artisans."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-teubrucke",
-      "label": "Teubrücke (les Docks)",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Teubrücke (les Docks)."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-dunkelfeucht",
-      "label": "Dunkelfeucht",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Dunkelfeucht."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-schwarzehalle",
-      "label": "Schwarzehalle",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Schwarzehalle."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-dawihafen",
-      "label": "Dawihafen",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Dawihafen."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-marktplatz",
-      "label": "La Marktplatz",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de La Marktplatz."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-marchands",
-      "label": "Quartier des Marchands",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Quartier des Marchands."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-morgenseite",
-      "label": "Morgenseite (la Colline)",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Morgenseite (la Colline)."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-marche-aux-bestiaux",
-      "label": "Le Marché aux Bestiaux",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Le Marché aux Bestiaux."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-champ-de-morr",
-      "label": "Le Champ de Morr",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de Le Champ de Morr."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-eperon-d-etain",
-      "label": "L’Éperon d’Étain",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue de L’Éperon d’Étain."
-    },
-    {
-      "type": "scene",
-      "id": "rencontre-en-chemin",
-      "label": "Dans les rues",
-      "dimensions": {
-        "w": 8,
-        "h": 8
-      },
-      "ambiance": "exterieur",
-      "metresPerTile": 2,
-      "ambientLight": "auto",
-      "reliefDefaults": {
-        "cliff": {
-          "id": "terre"
-        },
-        "ramp": {
-          "id": "terre"
-        },
-        "deck": {
-          "id": "pierre"
-        },
-        "pilier": {
-          "id": "pilier"
-        }
-      },
-      "roofDefaults": {
-        "material": {
-          "id": "toit-ardoise"
-        },
-        "pitchDeg": 45,
-        "riseMaxStoreys": 1
-      },
-      "layers": [
-        {
-          "z": 0,
-          "tiles": [
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave",
-            "pave"
-          ]
-        }
-      ],
-      "entities": [
-        {
-          "id": "heroStart-0",
-          "kind": "heroStart",
-          "pos": {
-            "x": 2,
-            "y": 4
-          }
-        }
-      ],
-      "entryPoints": {
-        "adverse": {
-          "x": 5,
-          "y": 4
-        }
-      },
-      "dialogues": [],
-      "triggers": [],
-      "encounters": [
-        {
-          "id": "rencontre",
-          "members": [],
-          "adversaire": {
-            "id": "adverse"
-          }
-        }
-      ],
-      "flags": {},
-      "desc": "Une rue d’Ubersreik, entre deux quartiers."
+    "pilier": {
+     "id": "pilier"
     }
-  ],
-  "worldMap": {
-    "id": "ubersreik",
-    "label": "Ubersreik",
-    "places": [
-      {
-        "id": "roche-noire",
-        "label": "Roche Noire",
-        "pos": {
-          "x": 21,
-          "y": 35
-        },
-        "taille": 3,
-        "motif": "lieu/chateau",
-        "scene": {
-          "id": "rencontre-roche-noire"
-        },
-        "services": [
-          {
-            "id": "chapelle-de-saint-arnold",
-            "kind": {
-              "id": "temple"
-            },
-            "label": "La Chapelle de Saint Arnold"
-          }
-        ],
-        "tenant": {
-          "faction": {
-            "id": "armee-reguliere-du-reikland"
-          }
-        }
-      },
-      {
-        "id": "bastion",
-        "label": "Le Bastion",
-        "pos": {
-          "x": 37,
-          "y": 33
-        },
-        "taille": 2,
-        "motif": "lieu/tour",
-        "scene": {
-          "id": "rencontre-bastion"
-        },
-        "services": [
-          {
-            "id": "chapelle-d-ulric",
-            "kind": {
-              "id": "temple"
-            },
-            "label": "La Chapelle d’Ulric"
-          },
-          {
-            "id": "temple-nord-de-sigmar",
-            "kind": {
-              "id": "temple"
-            },
-            "label": "Le Temple Nord de Sigmar"
-          },
-          {
-            "id": "seau-et-serpilliere",
-            "kind": {
-              "id": "taverne"
-            },
-            "label": "Le Seau et la Serpillière"
-          }
-        ],
-        "tenant": {
-          "faction": {
-            "id": "armee-reguliere-du-reikland"
-          }
-        },
-        "compagnies": [
-          {
-            "label": "Première patrouille du Guet",
-            "profil": "patrouille-du-guet",
-            "faction": {
-              "id": "guet-d-ubersreik"
-            }
-          },
-          {
-            "label": "Deuxième patrouille du Guet",
-            "profil": "patrouille-du-guet",
-            "faction": {
-              "id": "guet-d-ubersreik"
-            }
-          }
-        ]
-      },
-      {
-        "id": "wandiene",
-        "label": "Les Bas-Fonds de Wandiene",
-        "pos": {
-          "x": 43,
-          "y": 18
-        },
-        "taille": 2,
-        "motif": "lieu/hameau",
-        "scene": {
-          "id": "rencontre-wandiene"
-        }
-      },
-      {
-        "id": "artisans",
-        "label": "Quartier des Artisans",
-        "pos": {
-          "x": 68,
-          "y": 31
-        },
-        "taille": 2,
-        "motif": "lieu/village",
-        "scene": {
-          "id": "rencontre-artisans"
-        },
-        "services": [
-          {
-            "id": "maison-du-pont",
-            "kind": {
-              "id": "auberge"
-            },
-            "label": "L’auberge de la Maison du Pont"
-          },
-          {
-            "id": "guilde-des-charpentiers",
-            "kind": {
-              "id": "guilde"
-            },
-            "label": "La Guilde des Charpentiers"
-          },
-          {
-            "id": "guilde-des-serruriers",
-            "kind": {
-              "id": "guilde"
-            },
-            "label": "La Guilde des Serruriers"
-          },
-          {
-            "id": "guilde-des-forgerons",
-            "kind": {
-              "id": "forgeron"
-            },
-            "label": "La Guilde des Forgerons"
-          }
-        ]
-      },
-      {
-        "id": "teubrucke",
-        "label": "Teubrücke (les Docks)",
-        "pos": {
-          "x": 62,
-          "y": 47
-        },
-        "taille": 2,
-        "motif": "lieu/port",
-        "scene": {
-          "id": "rencontre-teubrucke"
-        },
-        "services": [
-          {
-            "id": "quais",
-            "kind": {
-              "id": "port"
-            },
-            "label": "Les quais"
-          },
-          {
-            "id": "guilde-des-bateliers",
-            "kind": {
-              "id": "guilde"
-            },
-            "label": "La Guilde des Bateliers"
-          },
-          {
-            "id": "marteau-tordu",
-            "kind": {
-              "id": "taverne"
-            },
-            "label": "Le Marteau Tordu",
-            "tenant": {
-              "faction": {
-                "id": "doigts-crochus"
-              }
-            }
-          },
-          {
-            "id": "bras-du-debardeur",
-            "kind": {
-              "id": "taverne"
-            },
-            "label": "Le Bras du Débardeur"
-          },
-          {
-            "id": "chapelle-du-graal",
-            "kind": {
-              "id": "temple"
-            },
-            "label": "La Chapelle du Graal"
-          },
-          {
-            "id": "constructeurs-de-bateaux",
-            "kind": {
-              "id": "chantier"
-            },
-            "label": "La Guilde des Constructeurs de Bateaux et des Accastilleurs"
-          },
-          {
-            "id": "maison-kat",
-            "kind": {
-              "id": "temple"
-            },
-            "label": "La Maison Kat"
-          },
-          {
-            "id": "lune-rouge",
-            "kind": {
-              "id": "auberge"
-            },
-            "label": "L’auberge de la Lune Rouge"
-          },
-          {
-            "id": "strohmann-markt",
-            "kind": {
-              "id": "marche"
-            },
-            "label": "Le Strohmann Markt"
-          }
-        ],
-        "compagnies": [
-          {
-            "label": "Les Doigts Crochus du Marteau Tordu",
-            "profil": "doigts-crochus",
-            "faction": {
-              "id": "doigts-crochus"
-            }
-          }
-        ]
-      },
-      {
-        "id": "dunkelfeucht",
-        "label": "Dunkelfeucht",
-        "pos": {
-          "x": 49,
-          "y": 57
-        },
-        "taille": 1,
-        "motif": "lieu/hameau",
-        "scene": {
-          "id": "rencontre-dunkelfeucht"
-        },
-        "tenant": {
-          "faction": {
-            "id": "gangs-du-baron"
-          }
-        },
-        "compagnies": [
-          {
-            "label": "Les coupe-jarrets du Baron",
-            "profil": "bande-du-baron",
-            "faction": {
-              "id": "gangs-du-baron"
-            }
-          },
-          {
-            "label": "Les voyous du Baron",
-            "profil": "bande-du-baron",
-            "faction": {
-              "id": "gangs-du-baron"
-            }
-          }
-        ]
-      },
-      {
-        "id": "schwarzehalle",
-        "label": "Schwarzehalle",
-        "pos": {
-          "x": 75,
-          "y": 58
-        },
-        "taille": 1,
-        "motif": "lieu/hameau",
-        "scene": {
-          "id": "rencontre-schwarzehalle"
-        },
-        "compagnies": [
-          {
-            "label": "Les rançonneurs Havrebas des Docks",
-            "profil": "bande-havrebas",
-            "faction": {
-              "id": "clan-havrebas"
-            }
-          }
-        ]
-      },
-      {
-        "id": "dawihafen",
-        "label": "Dawihafen",
-        "pos": {
-          "x": 24,
-          "y": 66
-        },
-        "taille": 2,
-        "motif": "lieu/forteresse-naine",
-        "scene": {
-          "id": "rencontre-dawihafen"
-        },
-        "services": [
-          {
-            "id": "hache-et-marteau",
-            "kind": {
-              "id": "taverne"
-            },
-            "label": "La Hache et le Marteau"
-          },
-          {
-            "id": "brasserie-de-borgun",
-            "kind": {
-              "id": "taverne"
-            },
-            "label": "La Brasserie de Borgun"
-          }
-        ]
-      },
-      {
-        "id": "marktplatz",
-        "label": "La Marktplatz",
-        "pos": {
-          "x": 44,
-          "y": 67
-        },
-        "taille": 3,
-        "motif": "lieu/village",
-        "scene": {
-          "id": "rencontre-marktplatz"
-        },
-        "services": [
-          {
-            "id": "marktplatz",
-            "kind": {
-              "id": "marche"
-            },
-            "label": "La Marktplatz"
-          },
-          {
-            "id": "grand-temple-de-sigmar",
-            "kind": {
-              "id": "temple"
-            },
-            "label": "Le Grand Temple de Sigmar"
-          },
-          {
-            "id": "temple-de-shallya",
-            "kind": {
-              "id": "temple"
-            },
-            "label": "Le Temple de Shallya"
-          },
-          {
-            "id": "temple-de-verena",
-            "kind": {
-              "id": "temple"
-            },
-            "label": "Le Temple de Verena"
-          },
-          {
-            "id": "guilde-des-medecins",
-            "kind": {
-              "id": "guilde"
-            },
-            "label": "La Guilde des Médecins"
-          },
-          {
-            "id": "cochon-qui-explose",
-            "kind": {
-              "id": "taverne"
-            },
-            "label": "Le Cochon qui Explose"
-          }
-        ],
-        "compagnies": [
-          {
-            "label": "La patrouille du poste de la Marktplatz",
-            "profil": "patrouille-du-guet",
-            "faction": {
-              "id": "guet-d-ubersreik"
-            }
-          }
-        ]
-      },
-      {
-        "id": "marchands",
-        "label": "Quartier des Marchands",
-        "pos": {
-          "x": 63,
-          "y": 69
-        },
-        "taille": 2,
-        "motif": "lieu/village",
-        "scene": {
-          "id": "rencontre-marchands"
-        },
-        "services": [
-          {
-            "id": "guilde-des-marchands",
-            "kind": {
-              "id": "guilde"
-            },
-            "label": "La Guilde des Marchands"
-          },
-          {
-            "id": "bourse-aux-grains",
-            "kind": {
-              "id": "marche"
-            },
-            "label": "La Bourse aux Grains de Furlisdottir"
-          }
-        ],
-        "compagnies": [
-          {
-            "label": "Les rançonneurs Havrebas des Marchands",
-            "profil": "bande-havrebas",
-            "faction": {
-              "id": "clan-havrebas"
-            }
-          }
-        ]
-      },
-      {
-        "id": "morgenseite",
-        "label": "Morgenseite (la Colline)",
-        "pos": {
-          "x": 78,
-          "y": 72
-        },
-        "taille": 2,
-        "richesse": 5,
-        "motif": "lieu/village",
-        "scene": {
-          "id": "rencontre-morgenseite"
-        },
-        "services": [
-          {
-            "id": "repos-de-l-empereur",
-            "kind": {
-              "id": "auberge"
-            },
-            "label": "L’hostellerie du Repos de l’Empereur"
-          }
-        ]
-      },
-      {
-        "id": "marche-aux-bestiaux",
-        "label": "Le Marché aux Bestiaux",
-        "pos": {
-          "x": 90,
-          "y": 11
-        },
-        "taille": 1,
-        "motif": "lieu/hameau",
-        "scene": {
-          "id": "rencontre-marche-aux-bestiaux"
-        },
-        "services": [
-          {
-            "id": "marche-aux-bestiaux",
-            "kind": {
-              "id": "marche"
-            },
-            "label": "Le Marché aux Bestiaux"
-          }
-        ]
-      },
-      {
-        "id": "champ-de-morr",
-        "label": "Le Champ de Morr",
-        "pos": {
-          "x": 9,
-          "y": 11
-        },
-        "taille": 1,
-        "motif": "lieu/tombe",
-        "scene": {
-          "id": "rencontre-champ-de-morr"
-        }
-      },
-      {
-        "id": "eperon-d-etain",
-        "label": "L’Éperon d’Étain",
-        "pos": {
-          "x": 52,
-          "y": 92
-        },
-        "taille": 1,
-        "motif": "lieu/cercle",
-        "scene": {
-          "id": "rencontre-eperon-d-etain"
-        }
-      }
-    ],
-    "routes": [
-      {
-        "id": "rue-roche-noire-bastion",
-        "a": {
-          "id": "roche-noire"
-        },
-        "b": {
-          "id": "bastion"
-        },
-        "km": 0.24,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-bastion-wandiene",
-        "a": {
-          "id": "bastion"
-        },
-        "b": {
-          "id": "wandiene"
-        },
-        "km": 0.24,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-wandiene-artisans",
-        "a": {
-          "id": "wandiene"
-        },
-        "b": {
-          "id": "artisans"
-        },
-        "km": 0.42,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-bastion-teubrucke",
-        "a": {
-          "id": "bastion"
-        },
-        "b": {
-          "id": "teubrucke"
-        },
-        "km": 0.43,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-artisans-teubrucke",
-        "a": {
-          "id": "artisans"
-        },
-        "b": {
-          "id": "teubrucke"
-        },
-        "km": 0.26,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-teubrucke-dunkelfeucht",
-        "a": {
-          "id": "teubrucke"
-        },
-        "b": {
-          "id": "dunkelfeucht"
-        },
-        "km": 0.25,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-dunkelfeucht-marktplatz",
-        "a": {
-          "id": "dunkelfeucht"
-        },
-        "b": {
-          "id": "marktplatz"
-        },
-        "km": 0.17,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-dunkelfeucht-schwarzehalle",
-        "a": {
-          "id": "dunkelfeucht"
-        },
-        "b": {
-          "id": "schwarzehalle"
-        },
-        "km": 0.39,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-dawihafen-marktplatz",
-        "a": {
-          "id": "dawihafen"
-        },
-        "b": {
-          "id": "marktplatz"
-        },
-        "km": 0.3,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-dawihafen-dunkelfeucht",
-        "a": {
-          "id": "dawihafen"
-        },
-        "b": {
-          "id": "dunkelfeucht"
-        },
-        "km": 0.4,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-marktplatz-marchands",
-        "a": {
-          "id": "marktplatz"
-        },
-        "b": {
-          "id": "marchands"
-        },
-        "km": 0.29,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-marchands-schwarzehalle",
-        "a": {
-          "id": "marchands"
-        },
-        "b": {
-          "id": "schwarzehalle"
-        },
-        "km": 0.24,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-marchands-morgenseite",
-        "a": {
-          "id": "marchands"
-        },
-        "b": {
-          "id": "morgenseite"
-        },
-        "km": 0.23,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-champ-de-morr-wandiene",
-        "a": {
-          "id": "champ-de-morr"
-        },
-        "b": {
-          "id": "wandiene"
-        },
-        "km": 0.52,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-marche-aux-bestiaux-artisans",
-        "a": {
-          "id": "marche-aux-bestiaux"
-        },
-        "b": {
-          "id": "artisans"
-        },
-        "km": 0.45,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      },
-      {
-        "id": "rue-eperon-d-etain-marktplatz",
-        "a": {
-          "id": "eperon-d-etain"
-        },
-        "b": {
-          "id": "marktplatz"
-        },
-        "km": 0.39,
-        "modes": [
-          "pied"
-        ],
-        "provenances": {
-          "km": {
-            "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
-          }
-        }
-      }
-    ],
-    "decor": {
-      "poses": [
-        {
-          "id": "rose-des-vents",
-          "motif": "habillage/rose-des-vents",
-          "pos": {
-            "x": 93,
-            "y": 89
-          }
-        }
-      ],
-      "zones": [
-        {
-          "id": "maisons-roche-noire",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 13,
-              "y": 42
-            },
-            {
-              "x": 15,
-              "y": 30
-            },
-            {
-              "x": 22,
-              "y": 21
-            },
-            {
-              "x": 30,
-              "y": 24
-            },
-            {
-              "x": 30,
-              "y": 48
-            },
-            {
-              "x": 14,
-              "y": 48
-            }
-          ],
-          "graine": 6100,
-          "densite": 35
-        },
-        {
-          "id": "maisons-bastion",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 30,
-              "y": 24
-            },
-            {
-              "x": 43,
-              "y": 23
-            },
-            {
-              "x": 45,
-              "y": 43
-            },
-            {
-              "x": 30,
-              "y": 44
-            }
-          ],
-          "graine": 6101,
-          "densite": 35
-        },
-        {
-          "id": "maisons-wandiene",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 30,
-              "y": 24
-            },
-            {
-              "x": 36,
-              "y": 16
-            },
-            {
-              "x": 52,
-              "y": 13
-            },
-            {
-              "x": 53,
-              "y": 24
-            },
-            {
-              "x": 43,
-              "y": 23
-            }
-          ],
-          "graine": 6102,
-          "densite": 35
-        },
-        {
-          "id": "maisons-artisans",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 53,
-              "y": 14
-            },
-            {
-              "x": 66,
-              "y": 16
-            },
-            {
-              "x": 80,
-              "y": 25
-            },
-            {
-              "x": 87,
-              "y": 40
-            },
-            {
-              "x": 86,
-              "y": 44
-            },
-            {
-              "x": 56,
-              "y": 44
-            },
-            {
-              "x": 53,
-              "y": 24
-            }
-          ],
-          "graine": 6103,
-          "densite": 35
-        },
-        {
-          "id": "maisons-teubrucke",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 30,
-              "y": 44
-            },
-            {
-              "x": 87,
-              "y": 44
-            },
-            {
-              "x": 88,
-              "y": 49
-            },
-            {
-              "x": 30,
-              "y": 49
-            }
-          ],
-          "graine": 6104,
-          "densite": 35
-        },
-        {
-          "id": "maisons-dunkelfeucht",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 42,
-              "y": 55
-            },
-            {
-              "x": 56,
-              "y": 55
-            },
-            {
-              "x": 55,
-              "y": 60
-            },
-            {
-              "x": 43,
-              "y": 60
-            }
-          ],
-          "graine": 6105,
-          "densite": 35
-        },
-        {
-          "id": "maisons-schwarzehalle",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 60,
-              "y": 55
-            },
-            {
-              "x": 87,
-              "y": 55
-            },
-            {
-              "x": 85,
-              "y": 62
-            },
-            {
-              "x": 66,
-              "y": 62
-            }
-          ],
-          "graine": 6106,
-          "densite": 35
-        },
-        {
-          "id": "maisons-dawihafen",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 13,
-              "y": 56
-            },
-            {
-              "x": 30,
-              "y": 56
-            },
-            {
-              "x": 34,
-              "y": 68
-            },
-            {
-              "x": 27,
-              "y": 79
-            },
-            {
-              "x": 17,
-              "y": 72
-            }
-          ],
-          "graine": 6107,
-          "densite": 35
-        },
-        {
-          "id": "maisons-marktplatz",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 30,
-              "y": 56
-            },
-            {
-              "x": 42,
-              "y": 56
-            },
-            {
-              "x": 43,
-              "y": 61
-            },
-            {
-              "x": 55,
-              "y": 61
-            },
-            {
-              "x": 57,
-              "y": 67
-            },
-            {
-              "x": 52,
-              "y": 80
-            },
-            {
-              "x": 36,
-              "y": 80
-            },
-            {
-              "x": 34,
-              "y": 68
-            }
-          ],
-          "graine": 6108,
-          "densite": 35
-        },
-        {
-          "id": "maisons-marchands",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 56,
-              "y": 61
-            },
-            {
-              "x": 66,
-              "y": 63
-            },
-            {
-              "x": 72,
-              "y": 65
-            },
-            {
-              "x": 69,
-              "y": 78
-            },
-            {
-              "x": 55,
-              "y": 80
-            },
-            {
-              "x": 52,
-              "y": 80
-            },
-            {
-              "x": 57,
-              "y": 67
-            }
-          ],
-          "graine": 6109,
-          "densite": 35
-        },
-        {
-          "id": "maisons-morgenseite",
-          "motif": "ville/maisons",
-          "contour": [
-            {
-              "x": 72,
-              "y": 65
-            },
-            {
-              "x": 85,
-              "y": 62
-            },
-            {
-              "x": 86,
-              "y": 70
-            },
-            {
-              "x": 78,
-              "y": 81
-            },
-            {
-              "x": 67,
-              "y": 84
-            },
-            {
-              "x": 69,
-              "y": 78
-            }
-          ],
-          "graine": 6110,
-          "densite": 35
-        }
-      ],
-      "traces": [
-        {
-          "id": "teufel",
-          "motif": "eau/riviere",
-          "points": [
-            {
-              "x": 0,
-              "y": 53
-            },
-            {
-              "x": 12,
-              "y": 52.5
-            },
-            {
-              "x": 25,
-              "y": 51.8
-            },
-            {
-              "x": 38,
-              "y": 52.2
-            },
-            {
-              "x": 50,
-              "y": 52.3
-            },
-            {
-              "x": 62,
-              "y": 51.8
-            },
-            {
-              "x": 75,
-              "y": 52
-            },
-            {
-              "x": 88,
-              "y": 51.6
-            },
-            {
-              "x": 100,
-              "y": 51
-            }
-          ],
-          "largeur": 3.2
-        },
-        {
-          "id": "rempart",
-          "motif": "ville/rempart",
-          "points": [
-            {
-              "x": 88,
-              "y": 50
-            },
-            {
-              "x": 87.42,
-              "y": 56.25
-            },
-            {
-              "x": 85.71,
-              "y": 62.31
-            },
-            {
-              "x": 82.91,
-              "y": 68
-            },
-            {
-              "x": 79.11,
-              "y": 73.14
-            },
-            {
-              "x": 74.43,
-              "y": 77.58
-            },
-            {
-              "x": 69,
-              "y": 81.18
-            },
-            {
-              "x": 63,
-              "y": 83.83
-            },
-            {
-              "x": 56.6,
-              "y": 85.45
-            },
-            {
-              "x": 50,
-              "y": 86
-            },
-            {
-              "x": 43.4,
-              "y": 85.45
-            },
-            {
-              "x": 37,
-              "y": 83.83
-            },
-            {
-              "x": 31,
-              "y": 81.18
-            },
-            {
-              "x": 25.57,
-              "y": 77.58
-            },
-            {
-              "x": 20.89,
-              "y": 73.14
-            },
-            {
-              "x": 17.09,
-              "y": 68
-            },
-            {
-              "x": 14.29,
-              "y": 62.31
-            },
-            {
-              "x": 12.58,
-              "y": 56.25
-            },
-            {
-              "x": 12,
-              "y": 50
-            },
-            {
-              "x": 12.58,
-              "y": 43.75
-            },
-            {
-              "x": 14.29,
-              "y": 37.69
-            },
-            {
-              "x": 17.09,
-              "y": 32
-            },
-            {
-              "x": 20.89,
-              "y": 26.86
-            },
-            {
-              "x": 25.57,
-              "y": 22.42
-            },
-            {
-              "x": 31,
-              "y": 18.82
-            },
-            {
-              "x": 37,
-              "y": 16.17
-            },
-            {
-              "x": 43.4,
-              "y": 14.55
-            },
-            {
-              "x": 50,
-              "y": 14
-            },
-            {
-              "x": 56.6,
-              "y": 14.55
-            },
-            {
-              "x": 63,
-              "y": 16.17
-            },
-            {
-              "x": 69,
-              "y": 18.82
-            },
-            {
-              "x": 74.43,
-              "y": 22.42
-            },
-            {
-              "x": 79.11,
-              "y": 26.86
-            },
-            {
-              "x": 82.91,
-              "y": 32
-            },
-            {
-              "x": 85.71,
-              "y": 37.69
-            },
-            {
-              "x": 87.42,
-              "y": 43.75
-            },
-            {
-              "x": 88,
-              "y": 50
-            }
-          ],
-          "largeur": 1.4
-        }
-      ]
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
     }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Le Bastion."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-wandiene",
+   "label": "Les Bas-Fonds de Wandiene",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Les Bas-Fonds de Wandiene."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-artisans",
+   "label": "Quartier des Artisans",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Quartier des Artisans."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-teubrucke",
+   "label": "Teubrücke (les Docks)",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Teubrücke (les Docks)."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-dunkelfeucht",
+   "label": "Dunkelfeucht",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Dunkelfeucht."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-schwarzehalle",
+   "label": "Schwarzehalle",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Schwarzehalle."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-dawihafen",
+   "label": "Dawihafen",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Dawihafen."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-marktplatz",
+   "label": "La Marktplatz",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de La Marktplatz."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-marchands",
+   "label": "Quartier des Marchands",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Quartier des Marchands."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-morgenseite",
+   "label": "Morgenseite (la Colline)",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Morgenseite (la Colline)."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-marche-aux-bestiaux",
+   "label": "Le Marché aux Bestiaux",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Le Marché aux Bestiaux."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-champ-de-morr",
+   "label": "Le Champ de Morr",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de Le Champ de Morr."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-eperon-d-etain",
+   "label": "L’Éperon d’Étain",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de L’Éperon d’Étain."
+  },
+  {
+   "type": "scene",
+   "id": "rencontre-en-chemin",
+   "label": "Dans les rues",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue d’Ubersreik, entre deux quartiers."
   }
+ ],
+ "worldMap": {
+  "id": "ubersreik",
+  "label": "Ubersreik",
+  "places": [
+   {
+    "id": "roche-noire",
+    "label": "Roche Noire",
+    "pos": {
+     "x": 26.6,
+     "y": 20.6
+    },
+    "taille": 3,
+    "motif": "lieu/chateau",
+    "scene": {
+     "id": "rencontre-roche-noire"
+    },
+    "services": [
+     {
+      "id": "chapelle-de-saint-arnold",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "La Chapelle de Saint Arnold"
+     }
+    ],
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    }
+   },
+   {
+    "id": "bastion",
+    "label": "Le Bastion",
+    "pos": {
+     "x": 46.3,
+     "y": 14.9
+    },
+    "taille": 2,
+    "motif": "lieu/tour",
+    "scene": {
+     "id": "rencontre-bastion"
+    },
+    "services": [
+     {
+      "id": "chapelle-d-ulric",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "La Chapelle d’Ulric"
+     },
+     {
+      "id": "temple-nord-de-sigmar",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "Le Temple Nord de Sigmar"
+     },
+     {
+      "id": "seau-et-serpilliere",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Le Seau et la Serpillière"
+     }
+    ],
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "compagnies": [
+     {
+      "label": "Première patrouille du Guet",
+      "profil": "patrouille-du-guet",
+      "faction": {
+       "id": "guet-d-ubersreik"
+      }
+     },
+     {
+      "label": "Deuxième patrouille du Guet",
+      "profil": "patrouille-du-guet",
+      "faction": {
+       "id": "guet-d-ubersreik"
+      }
+     }
+    ]
+   },
+   {
+    "id": "wandiene",
+    "label": "Les Bas-Fonds de Wandiene",
+    "pos": {
+     "x": 53.4,
+     "y": 11.9
+    },
+    "taille": 2,
+    "motif": "lieu/hameau",
+    "scene": {
+     "id": "rencontre-wandiene"
+    }
+   },
+   {
+    "id": "artisans",
+    "label": "Quartier des Artisans",
+    "pos": {
+     "x": 66.1,
+     "y": 19.3
+    },
+    "taille": 2,
+    "motif": "lieu/village",
+    "scene": {
+     "id": "rencontre-artisans"
+    },
+    "services": [
+     {
+      "id": "maison-du-pont",
+      "kind": {
+       "id": "auberge"
+      },
+      "label": "L’auberge de la Maison du Pont"
+     },
+     {
+      "id": "guilde-des-charpentiers",
+      "kind": {
+       "id": "guilde"
+      },
+      "label": "La Guilde des Charpentiers"
+     },
+     {
+      "id": "guilde-des-serruriers",
+      "kind": {
+       "id": "guilde"
+      },
+      "label": "La Guilde des Serruriers"
+     },
+     {
+      "id": "guilde-des-forgerons",
+      "kind": {
+       "id": "forgeron"
+      },
+      "label": "La Guilde des Forgerons"
+     }
+    ]
+   },
+   {
+    "id": "teubrucke",
+    "label": "Teubrücke (les Docks)",
+    "pos": {
+     "x": 44.3,
+     "y": 27
+    },
+    "taille": 2,
+    "motif": "lieu/port",
+    "scene": {
+     "id": "rencontre-teubrucke"
+    },
+    "services": [
+     {
+      "id": "quais",
+      "kind": {
+       "id": "port"
+      },
+      "label": "Les quais"
+     },
+     {
+      "id": "guilde-des-bateliers",
+      "kind": {
+       "id": "guilde"
+      },
+      "label": "La Guilde des Bateliers"
+     },
+     {
+      "id": "marteau-tordu",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Le Marteau Tordu",
+      "tenant": {
+       "faction": {
+        "id": "doigts-crochus"
+       }
+      }
+     },
+     {
+      "id": "bras-du-debardeur",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Le Bras du Débardeur"
+     },
+     {
+      "id": "chapelle-du-graal",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "La Chapelle du Graal"
+     },
+     {
+      "id": "constructeurs-de-bateaux",
+      "kind": {
+       "id": "chantier"
+      },
+      "label": "La Guilde des Constructeurs de Bateaux et des Accastilleurs"
+     },
+     {
+      "id": "maison-kat",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "La Maison Kat"
+     },
+     {
+      "id": "lune-rouge",
+      "kind": {
+       "id": "auberge"
+      },
+      "label": "L’auberge de la Lune Rouge"
+     },
+     {
+      "id": "strohmann-markt",
+      "kind": {
+       "id": "marche"
+      },
+      "label": "Le Strohmann Markt"
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Les Doigts Crochus du Marteau Tordu",
+      "profil": "doigts-crochus",
+      "faction": {
+       "id": "doigts-crochus"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dunkelfeucht",
+    "label": "Dunkelfeucht",
+    "pos": {
+     "x": 49.3,
+     "y": 35.5
+    },
+    "taille": 1,
+    "motif": "lieu/hameau",
+    "scene": {
+     "id": "rencontre-dunkelfeucht"
+    },
+    "tenant": {
+     "faction": {
+      "id": "gangs-du-baron"
+     }
+    },
+    "compagnies": [
+     {
+      "label": "Les coupe-jarrets du Baron",
+      "profil": "bande-du-baron",
+      "faction": {
+       "id": "gangs-du-baron"
+      }
+     },
+     {
+      "label": "Les voyous du Baron",
+      "profil": "bande-du-baron",
+      "faction": {
+       "id": "gangs-du-baron"
+      }
+     }
+    ]
+   },
+   {
+    "id": "schwarzehalle",
+    "label": "Schwarzehalle",
+    "pos": {
+     "x": 68.1,
+     "y": 35.5
+    },
+    "taille": 1,
+    "motif": "lieu/hameau",
+    "scene": {
+     "id": "rencontre-schwarzehalle"
+    },
+    "compagnies": [
+     {
+      "label": "Les rançonneurs Havrebas des Docks",
+      "profil": "bande-havrebas",
+      "faction": {
+       "id": "clan-havrebas"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dawihafen",
+    "label": "Dawihafen",
+    "pos": {
+     "x": 35.1,
+     "y": 45.1
+    },
+    "taille": 2,
+    "motif": "lieu/forteresse-naine",
+    "scene": {
+     "id": "rencontre-dawihafen"
+    },
+    "services": [
+     {
+      "id": "hache-et-marteau",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "La Hache et le Marteau"
+     },
+     {
+      "id": "brasserie-de-borgun",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "La Brasserie de Borgun"
+     }
+    ]
+   },
+   {
+    "id": "marktplatz",
+    "label": "La Marktplatz",
+    "pos": {
+     "x": 53.4,
+     "y": 44.3
+    },
+    "taille": 3,
+    "motif": "lieu/village",
+    "scene": {
+     "id": "rencontre-marktplatz"
+    },
+    "services": [
+     {
+      "id": "marktplatz",
+      "kind": {
+       "id": "marche"
+      },
+      "label": "La Marktplatz"
+     },
+     {
+      "id": "grand-temple-de-sigmar",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "Le Grand Temple de Sigmar"
+     },
+     {
+      "id": "temple-de-shallya",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "Le Temple de Shallya"
+     },
+     {
+      "id": "temple-de-verena",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "Le Temple de Verena"
+     },
+     {
+      "id": "guilde-des-medecins",
+      "kind": {
+       "id": "guilde"
+      },
+      "label": "La Guilde des Médecins"
+     },
+     {
+      "id": "cochon-qui-explose",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Le Cochon qui Explose"
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "La patrouille du poste de la Marktplatz",
+      "profil": "patrouille-du-guet",
+      "faction": {
+       "id": "guet-d-ubersreik"
+      }
+     }
+    ]
+   },
+   {
+    "id": "marchands",
+    "label": "Quartier des Marchands",
+    "pos": {
+     "x": 61.4,
+     "y": 44.3
+    },
+    "taille": 2,
+    "motif": "lieu/village",
+    "scene": {
+     "id": "rencontre-marchands"
+    },
+    "services": [
+     {
+      "id": "guilde-des-marchands",
+      "kind": {
+       "id": "guilde"
+      },
+      "label": "La Guilde des Marchands"
+     },
+     {
+      "id": "bourse-aux-grains",
+      "kind": {
+       "id": "marche"
+      },
+      "label": "La Bourse aux Grains de Furlisdottir"
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Les rançonneurs Havrebas des Marchands",
+      "profil": "bande-havrebas",
+      "faction": {
+       "id": "clan-havrebas"
+      }
+     }
+    ]
+   },
+   {
+    "id": "morgenseite",
+    "label": "Morgenseite (la Colline)",
+    "pos": {
+     "x": 71.6,
+     "y": 43.1
+    },
+    "taille": 2,
+    "richesse": 5,
+    "motif": "lieu/village",
+    "scene": {
+     "id": "rencontre-morgenseite"
+    },
+    "services": [
+     {
+      "id": "repos-de-l-empereur",
+      "kind": {
+       "id": "auberge"
+      },
+      "label": "L’hostellerie du Repos de l’Empereur"
+     }
+    ]
+   },
+   {
+    "id": "marche-aux-bestiaux",
+    "label": "Le Marché aux Bestiaux",
+    "pos": {
+     "x": 67.3,
+     "y": 6.3
+    },
+    "taille": 1,
+    "motif": "lieu/hameau",
+    "scene": {
+     "id": "rencontre-marche-aux-bestiaux"
+    },
+    "services": [
+     {
+      "id": "marche-aux-bestiaux",
+      "kind": {
+       "id": "marche"
+      },
+      "label": "Le Marché aux Bestiaux"
+     }
+    ]
+   },
+   {
+    "id": "champ-de-morr",
+    "label": "Le Champ de Morr",
+    "pos": {
+     "x": 1.8,
+     "y": 12.5
+    },
+    "taille": 1,
+    "motif": "lieu/tombe",
+    "scene": {
+     "id": "rencontre-champ-de-morr"
+    }
+   },
+   {
+    "id": "eperon-d-etain",
+    "label": "L’Éperon d’Étain",
+    "pos": {
+     "x": 55.8,
+     "y": 57.4
+    },
+    "taille": 1,
+    "motif": "lieu/cercle",
+    "scene": {
+     "id": "rencontre-eperon-d-etain"
+    }
+   }
+  ],
+  "routes": [
+   {
+    "id": "rue-roche-noire-bastion",
+    "a": {
+     "id": "roche-noire"
+    },
+    "b": {
+     "id": "bastion"
+    },
+    "km": 0.46,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-roche-noire-teubrucke",
+    "a": {
+     "id": "roche-noire"
+    },
+    "b": {
+     "id": "teubrucke"
+    },
+    "km": 0.42,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-bastion-wandiene",
+    "a": {
+     "id": "bastion"
+    },
+    "b": {
+     "id": "wandiene"
+    },
+    "km": 0.17,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-wandiene-artisans",
+    "a": {
+     "id": "wandiene"
+    },
+    "b": {
+     "id": "artisans"
+    },
+    "km": 0.33,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-bastion-teubrucke",
+    "a": {
+     "id": "bastion"
+    },
+    "b": {
+     "id": "teubrucke"
+    },
+    "km": 0.27,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-artisans-teubrucke",
+    "a": {
+     "id": "artisans"
+    },
+    "b": {
+     "id": "teubrucke"
+    },
+    "km": 0.52,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-teubrucke-dunkelfeucht",
+    "a": {
+     "id": "teubrucke"
+    },
+    "b": {
+     "id": "dunkelfeucht"
+    },
+    "km": 0.22,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-dunkelfeucht-marktplatz",
+    "a": {
+     "id": "dunkelfeucht"
+    },
+    "b": {
+     "id": "marktplatz"
+    },
+    "km": 0.22,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-dunkelfeucht-dawihafen",
+    "a": {
+     "id": "dunkelfeucht"
+    },
+    "b": {
+     "id": "dawihafen"
+    },
+    "km": 0.38,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-dunkelfeucht-schwarzehalle",
+    "a": {
+     "id": "dunkelfeucht"
+    },
+    "b": {
+     "id": "schwarzehalle"
+    },
+    "km": 0.42,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-dawihafen-marktplatz",
+    "a": {
+     "id": "dawihafen"
+    },
+    "b": {
+     "id": "marktplatz"
+    },
+    "km": 0.41,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-marktplatz-marchands",
+    "a": {
+     "id": "marktplatz"
+    },
+    "b": {
+     "id": "marchands"
+    },
+    "km": 0.18,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-marchands-schwarzehalle",
+    "a": {
+     "id": "marchands"
+    },
+    "b": {
+     "id": "schwarzehalle"
+    },
+    "km": 0.25,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-marchands-morgenseite",
+    "a": {
+     "id": "marchands"
+    },
+    "b": {
+     "id": "morgenseite"
+    },
+    "km": 0.23,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-schwarzehalle-morgenseite",
+    "a": {
+     "id": "schwarzehalle"
+    },
+    "b": {
+     "id": "morgenseite"
+    },
+    "km": 0.19,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-champ-de-morr-bastion",
+    "a": {
+     "id": "champ-de-morr"
+    },
+    "b": {
+     "id": "bastion"
+    },
+    "km": 0.99,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-marche-aux-bestiaux-bastion",
+    "a": {
+     "id": "marche-aux-bestiaux"
+    },
+    "b": {
+     "id": "bastion"
+    },
+    "km": 0.51,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   },
+   {
+    "id": "rue-eperon-d-etain-marktplatz",
+    "a": {
+     "id": "eperon-d-etain"
+    },
+    "b": {
+     "id": "marktplatz"
+    },
+    "km": 0.3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
+     }
+    }
+   }
+  ],
+  "decor": {
+   "poses": [
+    {
+     "id": "rose-des-vents",
+     "motif": "habillage/rose-des-vents",
+     "pos": {
+      "x": 94,
+      "y": 57
+     }
+    }
+   ],
+   "zones": [
+    {
+     "id": "maisons-roche-noire",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 21.4,
+       "y": 16.3
+      },
+      {
+       "x": 29,
+       "y": 14
+      },
+      {
+       "x": 36.4,
+       "y": 10
+      },
+      {
+       "x": 43.4,
+       "y": 22.7
+      },
+      {
+       "x": 33,
+       "y": 25.1
+      },
+      {
+       "x": 21.5,
+       "y": 25.1
+      }
+     ],
+     "densite": 35,
+     "graine": 6100
+    },
+    {
+     "id": "maisons-bastion",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 36.8,
+       "y": 9.7
+      },
+      {
+       "x": 48.4,
+       "y": 8.6
+      },
+      {
+       "x": 55.5,
+       "y": 19.2
+      },
+      {
+       "x": 43.7,
+       "y": 22.7
+      }
+     ],
+     "densite": 35,
+     "graine": 6101
+    },
+    {
+     "id": "maisons-wandiene",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 48.7,
+       "y": 8.5
+      },
+      {
+       "x": 55.2,
+       "y": 8.2
+      },
+      {
+       "x": 58.8,
+       "y": 13.1
+      },
+      {
+       "x": 55.8,
+       "y": 18.7
+      }
+     ],
+     "densite": 35,
+     "graine": 6102
+    },
+    {
+     "id": "maisons-artisans",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 55.2,
+       "y": 8.2
+      },
+      {
+       "x": 59.6,
+       "y": 8
+      },
+      {
+       "x": 67.7,
+       "y": 9.9
+      },
+      {
+       "x": 72.5,
+       "y": 12.8
+      },
+      {
+       "x": 75.8,
+       "y": 17
+      },
+      {
+       "x": 76.9,
+       "y": 23.4
+      },
+      {
+       "x": 77.1,
+       "y": 25.4
+      },
+      {
+       "x": 56.4,
+       "y": 25.4
+      },
+      {
+       "x": 52.4,
+       "y": 24.3
+      },
+      {
+       "x": 55.8,
+       "y": 19
+      },
+      {
+       "x": 58.8,
+       "y": 13.1
+      }
+     ],
+     "densite": 35,
+     "graine": 6103
+    },
+    {
+     "id": "maisons-teubrucke",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 21.6,
+       "y": 25.4
+      },
+      {
+       "x": 77.1,
+       "y": 25.4
+      },
+      {
+       "x": 77.2,
+       "y": 28.6
+      },
+      {
+       "x": 21.6,
+       "y": 28.9
+      }
+     ],
+     "densite": 35,
+     "graine": 6104
+    },
+    {
+     "id": "maisons-teubrucke-2",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 21.9,
+       "y": 34
+      },
+      {
+       "x": 77.1,
+       "y": 34
+      },
+      {
+       "x": 76.7,
+       "y": 36.7
+      },
+      {
+       "x": 22.2,
+       "y": 36.7
+      }
+     ],
+     "densite": 35,
+     "graine": 6105
+    },
+    {
+     "id": "maisons-dawihafen",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 22.4,
+       "y": 36.9
+      },
+      {
+       "x": 42.7,
+       "y": 36.9
+      },
+      {
+       "x": 44.7,
+       "y": 44.3
+      },
+      {
+       "x": 41.1,
+       "y": 52.6
+      },
+      {
+       "x": 34,
+       "y": 52.7
+      },
+      {
+       "x": 27.6,
+       "y": 49.5
+      },
+      {
+       "x": 23.5,
+       "y": 43.8
+      }
+     ],
+     "densite": 35,
+     "graine": 6106
+    },
+    {
+     "id": "maisons-marktplatz",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 42.7,
+       "y": 36.9
+      },
+      {
+       "x": 56.6,
+       "y": 36.9
+      },
+      {
+       "x": 58.2,
+       "y": 44.3
+      },
+      {
+       "x": 56.6,
+       "y": 54.4
+      },
+      {
+       "x": 43.7,
+       "y": 54.8
+      },
+      {
+       "x": 41.1,
+       "y": 52.6
+      },
+      {
+       "x": 44.7,
+       "y": 44.3
+      }
+     ],
+     "densite": 35,
+     "graine": 6107
+    },
+    {
+     "id": "maisons-marchands",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 56.6,
+       "y": 36.9
+      },
+      {
+       "x": 66.1,
+       "y": 36.9
+      },
+      {
+       "x": 67.3,
+       "y": 44.3
+      },
+      {
+       "x": 66.1,
+       "y": 52.4
+      },
+      {
+       "x": 59.6,
+       "y": 54
+      },
+      {
+       "x": 56.6,
+       "y": 54.4
+      },
+      {
+       "x": 58.2,
+       "y": 44.3
+      }
+     ],
+     "densite": 35,
+     "graine": 6108
+    },
+    {
+     "id": "maisons-morgenseite",
+     "motif": "ville/maisons",
+     "contour": [
+      {
+       "x": 66.1,
+       "y": 36.9
+      },
+      {
+       "x": 76.7,
+       "y": 37.1
+      },
+      {
+       "x": 75.8,
+       "y": 43
+      },
+      {
+       "x": 73,
+       "y": 48.6
+      },
+      {
+       "x": 67.7,
+       "y": 52.6
+      },
+      {
+       "x": 66.1,
+       "y": 52.4
+      },
+      {
+       "x": 67.3,
+       "y": 44.3
+      }
+     ],
+     "densite": 35,
+     "graine": 6109
+    }
+   ],
+   "traces": [
+    {
+     "id": "teufel",
+     "motif": "eau/riviere",
+     "points": [
+      {
+       "x": 0,
+       "y": 28.2
+      },
+      {
+       "x": 11.3,
+       "y": 29.4
+      },
+      {
+       "x": 21.4,
+       "y": 31.3
+      },
+      {
+       "x": 35.5,
+       "y": 31.2
+      },
+      {
+       "x": 51.6,
+       "y": 31
+      },
+      {
+       "x": 67.7,
+       "y": 31.3
+      },
+      {
+       "x": 77.4,
+       "y": 33
+      },
+      {
+       "x": 87.9,
+       "y": 35.1
+      },
+      {
+       "x": 99.9,
+       "y": 36.7
+      }
+     ],
+     "largeur": 5.6
+    },
+    {
+     "id": "rempart",
+     "motif": "ville/rempart",
+     "points": [
+      {
+       "x": 21.4,
+       "y": 16.1
+      },
+      {
+       "x": 29,
+       "y": 13.9
+      },
+      {
+       "x": 36.7,
+       "y": 9.7
+      },
+      {
+       "x": 48.4,
+       "y": 8.5
+      },
+      {
+       "x": 59.6,
+       "y": 7.9
+      },
+      {
+       "x": 67.7,
+       "y": 9.8
+      },
+      {
+       "x": 72.5,
+       "y": 12.7
+      },
+      {
+       "x": 75.8,
+       "y": 16.9
+      },
+      {
+       "x": 77,
+       "y": 23.4
+      },
+      {
+       "x": 77.4,
+       "y": 31.4
+      },
+      {
+       "x": 77.2,
+       "y": 37.9
+      },
+      {
+       "x": 75.8,
+       "y": 43.1
+      },
+      {
+       "x": 72.9,
+       "y": 48.8
+      },
+      {
+       "x": 67.7,
+       "y": 52.8
+      },
+      {
+       "x": 59.6,
+       "y": 54.2
+      },
+      {
+       "x": 53.2,
+       "y": 54.6
+      },
+      {
+       "x": 43.5,
+       "y": 55
+      },
+      {
+       "x": 33.9,
+       "y": 52.8
+      },
+      {
+       "x": 27.4,
+       "y": 49.6
+      },
+      {
+       "x": 23.4,
+       "y": 43.9
+      },
+      {
+       "x": 21.8,
+       "y": 37.9
+      },
+      {
+       "x": 21.6,
+       "y": 31.4
+      },
+      {
+       "x": 21.4,
+       "y": 25
+      },
+      {
+       "x": 21.4,
+       "y": 16.1
+      }
+     ],
+     "largeur": 1
+    }
+   ]
+  }
+ }
 }

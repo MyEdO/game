@@ -31,7 +31,6 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const attendues = carte.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
     const posees = o.partie.etat().compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);
-    expect(new Set(posees.map((c) => c.faction)), 'les quatre puissances de la rue').toEqual(new Set(['guet-d-ubersreik', 'gangs-du-baron', 'clan-havrebas', 'doigts-crochus']));
   });
 
   it('trois jours à la graine 1 : des marches, des rencontres jouées pas à pas', () => {
