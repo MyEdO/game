@@ -40,7 +40,8 @@ racine.innerHTML = dessinerLePlateau(TERRAIN).svg;
 /** Les ordonnées des sommets du dernier tracé (le dessus) du bloc de la case `cle`, et celles de son losange au sol. */
 const ys = (el: Element | null) => [...(el?.getAttribute('d') ?? '').matchAll(/-?\d+(?:\.\d+)?,(-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
 const levee = (cle: string) => {
-  const dessus = [...racine.querySelectorAll(`.bloc[data-cle="${cle}"] path`)].at(-1)!;
+  const pans = racine.querySelectorAll(`.bloc[data-cle="${cle}"] path`);
+  const dessus = pans[pans.length - 1];
   return Math.min(...ys(racine.querySelector(`.case[data-cle="${cle}"]`))) - Math.min(...ys(dessus));
 };
 
