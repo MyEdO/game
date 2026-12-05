@@ -8,7 +8,7 @@ import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouil
 import { fillDraftDefaults } from '../creation/defauts';
 import { buildAdvancementView } from './advancement';
 import {
-  equipementDuPlan, equipementManquant, offreDAchat, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan,
+  HORS_COMBAT, equipementDuPlan, equipementManquant, offreDAchat, pasDuPlan, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan,
   type AchatAuNoyau, type AchatDObjet, type SelectionDuJeu,
 } from './planDuNiveau';
 import { herosDeLEngagement } from '../creation/engagement';
@@ -28,7 +28,12 @@ import { refKey } from '../../engine/careerSlots';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { careersForSpecies, findTrappingById, plansDeCarriere, species, type PlanDeCarriere } from '../../data/index';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { spellCost } from '../../engine/grimoire';
+import { corruptionThreshold } from '../../engine/corruption';
+import { nomDe } from '../../engine/nom';
+import { t } from '../../i18n';
+import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
 
 /** Le plan de test d'une carrière de chasseur : un Talent offert au niveau 1 hors de l'ordre de la vue, un Talent par
  *  niveau jusqu'au 4, des Compétences et des Caractéristiques des niveaux 1 à 3 des deux éditions. */
@@ -392,5 +397,96 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(porte.casesDeCarriere?.[porte.career ?? '']?.[2]?.dotations).toHaveLength(1);
     const passage = modeleDe(porte).passage;
     expect(passage.type === 'cases' && casesDuNiveau(porte, porte.career ?? '', 1) === passage.seuils[0]).toBe(true);
+  });
+});
+
+describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
+  const sort = (id: string, family: 'mineure' | 'chaos') => ({
+    id, type: 'spells', label: `Sort de test ${id}`, ecole: family === 'mineure' ? 'Magie mineure' : 'Magie du Chaos', subType: null, cn: 0,
+    range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'instant' }, desc: 'Sort de test.',
+    effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', text: 'Sort de test.' }] } }] },
+    source: { book: 'livre-de-base', page: 240 }, family,
+  });
+  const [MINEUR_A, MINEUR_B, CHAOS] = ['sort-mineur-de-test-a', 'sort-mineur-de-test-b', 'sort-du-chaos-de-test'];
+  const PLAN = 'plan-du-lanceur-de-test';
+  const planAuxSorts = (sorts: string[]): PlanDeCarriere => ({ ...planDeTest('chasseur'), id: PLAN, sorts: { 1: sorts.map((id) => ({ id })) } } as unknown as PlanDeCarriere);
+  const catalogueAuxSorts = (sorts: string[]) => catalogueAvec({
+    'spells.json': [sort(MINEUR_A, 'mineure'), sort(MINEUR_B, 'mineure'), sort(CHAOS, 'chaos')],
+    'plans-de-carriere.json': [planAuxSorts(sorts)],
+  } as never);
+  /** Un chasseur au plan de la suite, au Talent de lanceur `talentId`, sans sort, de Bonus de Force Mentale 1. */
+  const lanceur = (talentId: 'magie-mineure' | 'magie-du-chaos' | null): Combatant => {
+    const c = chasseur('4e');
+    c.planDeCarriere = PLAN;
+    c.spells = [];
+    c.corruption = 0;
+    c.characteristics['force-mentale'] = 10;
+    c.charAdvances = { ...c.charAdvances, 'force-mentale': 0 };
+    if (talentId) c.talents.push({ talentId, times: 1 });
+    return c;
+  };
+  const etat = (cat: Catalogue) => ({ ...HORS_COMBAT, catalogue: cat });
+  const geste = (c: Combatant, id: string): GesteDAchatDeProgression => ({ verbe: 'acheterLeSort', args: [c.id, id] });
+  const sortDe = (cat: Catalogue, id: string) => entreeDe('spells', id, cat)!;
+  afterEach(() => brancherLeCatalogue(null));
+
+  it('les sorts du plan suivent ses Talents, coûtent leur `spellCost`, et porterAuNiveau les apprend (LDB 46 l.20)', () => {
+    const cat = catalogueAuxSorts([MINEUR_A, MINEUR_B]);
+    brancherLeCatalogue(() => cat);
+    const c = lanceur('magie-mineure');
+    const couts = [spellCost(c, sortDe(cat, MINEUR_A), cat), spellCost({ ...c, spells: [MINEUR_A] }, sortDe(cat, MINEUR_B), cat)];
+    expect(couts[1], 'prémisse : le second sort est payant').toBeGreaterThan(0);
+    expect(pasDuPlan(planAuxSorts([MINEUR_A, MINEUR_B]), 1).map((p) => p.achat.genre)).toEqual(['talent', 'sort', 'sort', 'competence', 'competence', 'carac', 'carac']);
+    const etapes = planDuNiveau(c, undefined, cat);
+    expect(etapes.filter((x) => x.genre === 'sort').map((x) => [x.genre === 'sort' && x.id, x.cout])).toEqual([[MINEUR_A, couts[0]], [MINEUR_B, couts[1]]]);
+    const porte = porterAuNiveau(c, 2, IDS, cat);
+    expect(porte.spells).toEqual(expect.arrayContaining([MINEUR_A, MINEUR_B]));
+    expect(porte.xp).toBe(c.xp);
+  });
+
+  it('un sort du Chaos ajoute 1 Point de Corruption, par la simulation comme par le verbe (LDB 10 l.708)', () => {
+    const cat = catalogueAuxSorts([CHAOS]);
+    brancherLeCatalogue(() => cat);
+    const c = { ...lanceur('magie-du-chaos'), xp: 500 };
+    const simule = simulerAchatsDeProgression(etat(cat), c, [geste(c, CHAOS)]);
+    expect([simule.refus, simule.heros.spells, simule.heros.corruption]).toEqual([null, [CHAOS], 1]);
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    banc.setState({ party: [c] });
+    banc.getState().acheterLeSort(c.id, CHAOS);
+    const joue = banc.getState().party[0];
+    expect([joue.spells, joue.corruption, joue.xp]).toEqual([simule.heros.spells, 1, simule.heros.xp]);
+  });
+
+  it('la simulation refuse le sort du Chaos qui ferait franchir le seuil de Corruption, et le plan le saute (LDB 19 l.70)', () => {
+    const cat = catalogueAuxSorts([CHAOS]);
+    brancherLeCatalogue(() => cat);
+    const sain = lanceur('magie-du-chaos');
+    const c = { ...sain, corruption: corruptionThreshold(sain, cat) };
+    expect(simulerAchatsDeProgression(etat(cat), c, [geste(c, CHAOS)]).refus).toBe(t('pf.seuilDeCorruption', { name: nomDe(c) }));
+    expect(planDuNiveau(sain, undefined, cat).some((x) => x.genre === 'sort')).toBe(true);
+    expect(planDuNiveau(c, undefined, cat).some((x) => x.genre === 'sort')).toBe(false);
+  });
+
+  it('sans Talent qui l’ouvre, le sort est refusé par son nom, et le plan le saute (LDB 46 l.14)', () => {
+    const cat = catalogueAuxSorts([MINEUR_A]);
+    brancherLeCatalogue(() => cat);
+    const c = lanceur(null);
+    const refus = t('pf.spellCannotLearn', { name: nomDe(c), spell: sortDe(cat, MINEUR_A).label });
+    expect(simulerAchatsDeProgression(etat(cat), c, [geste(c, MINEUR_A)]).refus).toBe(refus);
+    expect(planDuNiveau(c, undefined, cat).some((x) => x.genre === 'sort')).toBe(false);
+  });
+
+  it('le héros qui délègue son plan apprend le sort inclus au Talent, à 0 PX, puis poursuit son plan (MyEdO/game#5601)', () => {
+    const cat = catalogueAuxSorts([MINEUR_A]);
+    brancherLeCatalogue(() => cat);
+    const c = { ...lanceur('magie-mineure'), xp: 5000 };
+    expect(spellCost(c, sortDe(cat, MINEUR_A), cat), 'prémisse : le sort est inclus au Talent').toBe(0);
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    banc.setState({ party: [c] });
+    const perception = (h: Combatant) => h.skills.find((s) => s.id === 'perception')?.advances ?? 0;
+    banc.getState().suivreLePlanDuHeros(c.id);
+    const apres = banc.getState().party[0];
+    expect(apres.spells).toEqual([MINEUR_A]);
+    expect(perception(apres)).toBeGreaterThan(perception(c));
   });
 });

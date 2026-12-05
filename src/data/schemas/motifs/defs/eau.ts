@@ -19,7 +19,8 @@ function marais(r: () => number): string {
   return mare + touffe(x - rx * (0.45 + r() * 0.2), y - 4, 26) + touffe(x + rx * (0.3 + r() * 0.3), y - 1, 30) + touffe(x - 4 + r() * 8, y + 8, 22);
 }
 
-/* Les eaux : le marais semé en zone, le lac et la mer en aplat découpé par leur contour, la rivière en tracé. */
+/* Les eaux : le marais semé en zone, le lac, la mer et le fleuve vu de près en aplat découpé par leur contour (ses
+ * rives), la rivière en tracé. */
 export const motifs: FamilleDeMotifs = [
   {
     id: 'eau/marais',
@@ -40,6 +41,12 @@ export const motifs: FamilleDeMotifs = [
     label: 'Mer',
     nature: 'aplat',
     style: `fill="var(--carte-eau-sombre)" ${cerne(0.3)}`,
+  },
+  {
+    id: 'eau/fleuve',
+    label: 'Fleuve',
+    nature: 'aplat',
+    style: 'fill="var(--carte-eau-sombre)"',
   },
   {
     id: 'eau/riviere',

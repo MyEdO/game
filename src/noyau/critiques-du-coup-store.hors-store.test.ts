@@ -23,11 +23,12 @@ import { t as tr } from '../i18n';
 import { locationLabel, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import { talentCritExtraWounds } from '../engine/combatFeatures/dispatch';
 import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -106,6 +107,10 @@ const totalPA = (c: Combatant) => Object.values(c.armour ?? {}).reduce((t, n) =>
 const portee = (c: Combatant, uid: string) => c.items!.find((i) => i.uid === uid)!;
 const casse = (c: Combatant, uid: string) => !armureUtilisable(portee(c, uid));
 const journal = () => banc.getState().battle!.log.map((l) => texteRedige(l.entree));
+/** Les faits d'objet du journal de combat, chacun par sa Localisation et son issue, triés : la seule voix d'une
+ *  conséquence d'objet (#4574). */
+const objetsAuJournal = () => faitsDe(banc.getState().battle!.log.map((l) => l.entree))
+  .flatMap((f) => (f.genre === 'objet' ? [`${'armure' in f.objet ? f.objet.armure : f.objet.id} ${f.issue}`] : [])).sort();
 
 describe('le store joue le compte des Blessures critiques du coup', () => {
   it("'ldb' : Coup Critique ET dépassement — deux Blessures critiques, à la même Localisation (LDB 18 l.17, l.53)", () => {
@@ -169,7 +174,7 @@ describe('le store joue le compte des Blessures critiques du coup', () => {
     expect(cible.criticalWounds ?? 0).toBe(0);
     expect(totalPA(cible)).toBe(6);
     expect(kinds).toEqual([]);
-    expect(banc.getState().battle!.log.map((l) => texteDe(l.entree))).not.toContain(tr('cf.critiqueDevieSurLArmure', { name: nomDe(cible) }));
+    expect(objetsAuJournal(), 'aucune armure entamée').toEqual([]);
   });
 
   it("Mort subite : le Critique d'un Test opposé ne frappe pas le figurant (LDB 14 l.3 ; LDB 18 l.44)", () => {
@@ -262,16 +267,16 @@ describe('le store joue le compte des Blessures critiques du coup', () => {
 describe('Bâclée : la casse suit le Coup Critique, dévié, subi ou ignoré (LDB 60 l.50 ; #1595 c.6225326419)', () => {
 
   it('Bâclée seule, le porteur dévie : la pièce casse, la Déviation est jouée, aucun Critique', () => {
-    const { cible } = coup({ roll: 44, current: 20, tenu: true, choisir: () => 'devier', pieces: [piece(['bacle'], 1)] });
+    const { res, cible } = coup({ roll: 44, current: 20, tenu: true, choisir: () => 'devier', pieces: [piece(['bacle'], 1)] });
     expect(casse(cible, 'p1')).toBe(true);
-    expect(journal()).toContain(tr('cf.critiqueDevieSurLArmure', { name: nomDe(cible) }));
+    expect(objetsAuJournal(), 'la Déviation entame la pièce, puis la casse la brise').toEqual([`${res.critLocation} brisee`, `${res.critLocation} usee`]);
     expect(cible.criticalWounds ?? 0).toBe(0);
   });
 
   it('Bâclée seule, le porteur refuse : la pièce casse, le Critique est subi', () => {
     const { res, cible } = coup({ roll: 44, current: 20, tenu: true, choisir: () => 'subir', pieces: [piece(['bacle'], 1)] });
     expect(casse(cible, 'p1')).toBe(true);
-    expect(journal()).toContain(tr('cf.bacleeSeBrise', { name: nomDe(cible), loc: locationLabel(res.critLocation!, cible.bodyShape) }));
+    expect(objetsAuJournal()).toEqual([`${res.critLocation} brisee`]);
     expect(cible.criticalWounds).toBe(1);
   });
 
@@ -334,8 +339,8 @@ describe('Bâclée : la casse suit le Coup Critique, dévié, subi ou ignoré (L
   });
 
   it('R1 : la Bâclée dévie son propre Coup Critique, puis casse (LDB 60 l.50 ; LDB 63 l.30 ; #1595 c.6228496170 R1)', () => {
-    const { cible } = coup({ roll: 44, current: 1, tenu: true, choisir: () => 'devier', pieces: [piece(['bacle'], 1)] });
-    expect(journal()).toContain(tr('cf.critiqueDevieSurLArmure', { name: nomDe(cible) }));
+    const { res, cible } = coup({ roll: 44, current: 1, tenu: true, choisir: () => 'devier', pieces: [piece(['bacle'], 1)] });
+    expect(objetsAuJournal()).toEqual([`${res.critLocation} brisee`, `${res.critLocation} usee`]);
     expect(cible.criticalWounds, 'le dépassement reste').toBe(1);
     expect(casse(cible, 'p1')).toBe(true);
   });
@@ -712,9 +717,9 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
 
   it("'aa', Chanceux, passage à 0 dévié : `critiques: 0`, la Bâclée casse", () => {
     banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
-    const { auJet, emis, cible } = emisDuCoup(aaChanceux('devier'));
+    const { auJet, emis, cible, res } = emisDuCoup(aaChanceux('devier'));
     expect(auJet.woundsLost, 'le coup fait passer à 0').toBeGreaterThanOrEqual(1);
-    expect(journal()).toContain(tr('cf.critiqueDevieSurLArmure', { name: nomDe(cible) }));
+    expect(objetsAuJournal()).toEqual([`${res.location} brisee`, `${res.location} usee`]);
     expect(cible.criticalWounds ?? 0).toBe(0);
     expect(casse(cible, 'p1')).toBe(true);
     expect(emis).toEqual([0]);
@@ -728,9 +733,9 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
   });
 
   it("'ldb', cible importante, double 33 dévié : `critiques: 0`", () => {
-    const { auJet, emis, cible } = emisDuCoup({ roll: 33, current: 18, pa: 2, tenu: true, choisir: () => 'devier' });
+    const { auJet, emis, cible, res } = emisDuCoup({ roll: 33, current: 18, pa: 2, tenu: true, choisir: () => 'devier' });
     expect(auJet.critical).toBe(true);
-    expect(journal()).toContain(tr('cf.critiqueDevieSurLArmure', { name: nomDe(cible) }));
+    expect(objetsAuJournal()).toEqual([`${res.critLocation} usee`]);
     expect(cible.criticalWounds ?? 0).toBe(0);
     expect(emis).toEqual([0]);
   });
@@ -752,7 +757,8 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
     } finally { lache(); }
     const apres = banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
     expect(kinds).toContain('deviation');
-    expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual({ ...ligneDeTexte(tr('cf.critiqueDevieSurLArmure', { name: nomDe(apres) })), deFixe: true });
+    expect(objetsAuJournal()).toHaveLength(1);
+    expect(objetsAuJournal()[0]).toMatch(/ usee$/);
     expect(apres.criticalWounds ?? 0).toBe(0);
     expect(emis).toEqual([0]);
   });
@@ -839,7 +845,7 @@ describe('Projectile magique : une seule ligne de touche, celle du coup APPLIQU�
 
   it('Critique dévié : une ligne, à la Localisation et aux Blessures appliquées, sans marque Critique', () => {
     const r = carreau('critique', { choix: 'devier' });
-    expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual({ ...ligneDeTexte(tr('cf.critiqueDevieSurLArmure', { name: nomDe(r.apres) })), deFixe: true });
+    expect(objetsAuJournal()).toEqual([`${r.finale.location} usee`]);
     expect(r.finale.critiques).toBe(0);
     expect(r.lignes).toHaveLength(1);
     expect(r.lignes[0]).toContain(`(${tr('touche.nouvelleLocalisation', { lieu: locationLabel(r.finale.location!, r.apres.bodyShape) })})`);

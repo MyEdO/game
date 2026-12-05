@@ -57,10 +57,10 @@ import { applyOps, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele 
 import { isFumble } from '../engine/oups';
 import { ritualReduction } from '../engine/grimoire';
 import { focusSkillFor, consumeMalepierre } from '../engine/magic';
-import { gainCorruption, crochetsDeCorruption } from './corruptionFlow';
+import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
-import { acheterLeSort as partyBuySpell, depenserPx } from './partyFlow';
+import { depenserPx, jouerAchatDeProgression } from './partyFlow';
 import type { SupportDetail, TestDesigne } from '../engine/skills';
 import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
@@ -970,10 +970,8 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     }
     case 'memorizeDiscount': {
       if (!pa.spellId) return { lines: [] };
-      // « Chaque +DR vous permet de mémoriser un sort pour 100PX de moins […] vous devez acheter le
-      // sort immédiatement » (ACE 12 l.55) : remise = DR × 100, appliquée à CET achat seul par acheterLeSort.
-      const r = partyBuySpell(get, set, h.id, pa.spellId, { discountXp: Math.max(0, pa.sl) * 100 });
-      if (r.ok && r.chaos) return { lines: gainCorruption(get, set, h, 1) }; // sort du Chaos : +1 Corruption (LDB 51)
+      // ACE 12 l.55
+      jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [h.id, pa.spellId] }, { discountXp: Math.max(0, pa.sl) * 100 });
       return { lines: [] };
     }
     case 'combatTraining': {

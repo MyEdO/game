@@ -7,7 +7,7 @@
 ## quitte l'arbre avec ses marques), ou, en exploration, le meneur du groupe à la case du groupe, à
 ## la station d'une case que le modèle d'un navire rogne (`Monde.poser_les_stations`), chacun sous son corps (`vue.corps`,
 ## aucun sous son `refus`), son véhicule (`vue.corps.vehicules`) et les marques de ses États (`vue.marques`,
-## `MarquesDEtats`), les zones qui durent (`vue.zonesQuiDurent`, `ZonesQuiDurent`), chaque coque de la scène sous le modèle
+## `MarquesDEtats`), qui le couchent (`Combattant.coucher`), les zones qui durent (`vue.zonesQuiDurent`, `ZonesQuiDurent`), chaque coque de la scène sous le modèle
 ## de son corps (`vue.corps.coques`, `MontageDesModeles`), sous tout regard, un navire coupé sous les ponts que le regard
 ## retire (`plateau.coupesDesNavires`), sa mer bordée par sa coque (`VolumeDeScene.border_la_mer`), chaque décor servi
 ## sous le modèle de son élément (`vue.corps.decors`, même montage), et chaque entité que l'exploration nomme (`exploration.entites`, aucune en combat) nommée à sa case, les surbrillances des cases
@@ -103,6 +103,7 @@ func montrer(vue: Dictionary) -> void:
 			modele.habille.connect(habille.emit)
 			modele.deplacement_fini.connect(deplacement_fini.emit)
 			_modeles[c.id] = modele
+		_modeles[c.id].coucher(vue.marques.get(c.id, []))
 		_modeles[c.id].montrer(c, lieu, c.id == actif, null if vue.corps.refus != null else vue.corps.combattants.get(c.id), vue.corps.vehicules.get(c.id), vue.plateau.metresParCase)
 		_marquer(c.id, lieu, vue.marques.get(c.id, []), vue.plateau.metresParCase)
 	_retirer_hors_de(_modeles, poses)

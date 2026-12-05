@@ -55,6 +55,7 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
   nomDeSource,
+  surUnePieceDArmure,
   type DureeDuFait,
   type FaitApplique,
   type FaitDAcquisition,
@@ -63,6 +64,8 @@ export {
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
   type FaitDEtat,
+  type FaitDObjet,
+  type IssueDObjet,
 } from '../engine/faits';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { opRow } from './codex/opRows';
@@ -566,6 +569,7 @@ export {
   offreDuPas,
   objetsManquants,
   PAS,
+  pasDuPlan,
   planDe,
   planDuNiveau,
   pointsDe,
@@ -778,5 +782,6 @@ export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { estSpecialisable } from '../data/schemas/catalogue/ids';
 export type { TraitPose } from '../data/schemas/grammaire/reference';
+export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
