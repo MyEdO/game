@@ -69,7 +69,7 @@ import { ligneDeTexte } from '../engine/journal';
 import { t } from '../i18n';
 import { checkBattleOver } from './combatFlow';
 import { seaBoardEventById } from '../engine/seaVoyage';
-import type { RecapEvent } from './recapLine';
+import { tonDuFait, type RecapEvent } from './recapLine';
 import { findSeaHazard } from '../engine/seaPerils';
 import { overspeedRow, foulingEffects } from '../engine/seaNavigation';
 import { setRule, resetRule } from '../engine/policy';
@@ -92,7 +92,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { texteDe, texteOuNomDe, jetDe } from '../engine/journal.testkit';
+import { texteDe, texteOuNomDe, jetDe, entreeDeMaladie } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
@@ -2515,7 +2515,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     const verole = contractDisease('verole-urticante', rng, heuresAvantSymptomes === 0
       ? { incubation: 0, duration: 1 }
       : { incubation: 1, duration: 121 / MINUTES_PER_DAY })!;
-    const equipage = { label: t('crew.lEquipage'), diseases: [verole] };
+    const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros' as const, diseases: [verole] };
     avancerLesMaladies(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), rng);
     set({
       // Personne ne soigne à bord : LDB 09 l.265.
@@ -2993,12 +2993,14 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     continueSeaDayAfterCascade(get, set);
   }
   const scorbutDeLEquipage = () => (get().vessel!.porteurDeLEquipage?.diseases ?? []).map((d) => d.id);
-  const ligneDeLEquipage = () => get().journal.map((e) => texteDe(e)).some((l) => l === t('sv.scurvyGot', { name: t('crew.lEquipage'), soup: '' }));
+  const contractionsDeLEquipage = () => get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'maladie' && e.fait.cible === WORLD_STEP_OWNER);
 
   it('Scorbut : au 30e jour de biscuits, l’équipage collectif teste à 40 ; l’échec lui donne le scorbut (MDG 14 l.230 ; #4243)', () => {
     journeeDeLEquipage(29, { [BISCUITS]: 500 }, 41);
     expect(scorbutDeLEquipage(), 'd100 41 contre 40 : échec').toEqual(['scorbut']);
-    expect(ligneDeLEquipage(), 'la ligne du journal nomme l’équipage').toBe(true);
+    const contractions = contractionsDeLEquipage();
+    expect(contractions, 'une contraction, nommée « l’équipage »').toEqual([entreeDeMaladie(WORLD_STEP_OWNER, 'scorbut', t('crew.lEquipage'))]);
+    expect(contractions.map((e) => (e.sorte === 'fait' ? tonDuFait(e.fait) : null)), 'au ton du groupe').toEqual(['echec']);
     expect(get().vessel!.porteurDeLEquipage!.regimeDeBord).toEqual({ joursSansVivreFrais: 30, joursDeSoupe: 0 });
   });
 
@@ -3097,7 +3099,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     expect(bande.participants!.every((r) => r.interactive), 'chaque porteur tient SA rangée').toBe(true);
     draineCascade(get);
     expect(get().pendingRest, 'la journée reprend une fois la bande jouée').toBeTruthy();
-    expect(get().journal.some((l) => texteDe(l).toLowerCase().includes('scorbut'))).toBe(true);
+    expect(get().journal.some((l) => l.sorte === 'fait' && l.fait.genre === 'maladie' && l.fait.id === 'scorbut')).toBe(true);
   });
 
   it('Scorbut : sous ORDRES COMMANDÉS, aucune fenêtre — la journée va d’un trait jusqu’à la halte', () => {
@@ -3107,7 +3109,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     continueSeaDayAfterCascade(get, set);
     expect(get().pendingCascade, 'traversée commandée = sans fenêtre (attendu validé en recette #1426)').toBeNull();
     expect(get().pendingRest).toBeTruthy();
-    expect(get().journal.some((l) => texteDe(l).toLowerCase().includes('scorbut')), 'jamais moins de TRACES').toBe(true);
+    expect(get().journal.some((l) => l.sorte === 'fait' && l.fait.genre === 'maladie' && l.fait.id === 'scorbut'), 'jamais moins de TRACES').toBe(true);
   });
 
   it('Scorbut : AVEC siège MJ, l’étape SURFACE (V) — plus d’auto-résolution silencieuse ; la journée reprend après résolution', () => {
@@ -3122,7 +3124,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     let guard = 0;
     while (get().pendingCascade?.purpose === 'seaScorbut' && guard++ < 10) stepCascade();
     expect(get().pendingRest).toBeTruthy(); // jamais résolue en silence — la journée reprend malgré tout
-    expect(get().journal.some((l) => texteDe(l).toLowerCase().includes('scorbut'))).toBe(true); // parité recap/journal avec le chemin inline
+    expect(get().journal.some((l) => l.sorte === 'fait' && l.fait.genre === 'maladie' && l.fait.id === 'scorbut')).toBe(true); // parité recap/journal avec le chemin inline
   });
 });
 

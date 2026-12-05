@@ -10,6 +10,11 @@ import {
 } from '../../../src/hote/catalogue.testkit';
 import type { cataloguesDeComposition } from '../../../src/noyau/index';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
+import paquetDeTest from '../../../src/scenes/fixtures/paquet-de-test.json';
+import { paintHeight } from '../../../src/noyau/sceneEdit';
+import { buildScene } from '../../../src/noyau/mapSpec';
+import type { CoteDeMarches } from '../../../src/noyau/monde/cotesDeMarches';
+import type { Modifications } from '../../../src/data/schemas/catalogue/composition';
 
 afterEach(remettreLaDonnee);
 
@@ -39,5 +44,21 @@ describe('le pont sous la composition du contenu du jeu', () => {
     supprimerLeGroupe(appel);
     expect(couleurDe(appel), 'la partie recomposée après l’écriture du Compendium').toBe('Couleur renommée');
     appel('quitter');
+  });
+
+  it('les côtés de la même volée d’édition portent le kit du catalogue de chaque pont', () => {
+    const kitsDeLEdition = (modifications: Modifications) => {
+      const { appel, catalogue } = table(undefined, null, { ...contenuDeTest, composition: { regles: {}, modifications } });
+      let scene = buildScene({ id: 'volee', label: 'Volée', size: [6, 6], terrain: 'plancher' }, catalogue);
+      for (const [y, h] of [[0, 3], [1, 3], [2, 2], [3, 1]] as const) scene = paintHeight(scene, { x: 2, y }, h, 1);
+      const ouverte = appel('editer', { ouvrir: paquetDeTest.id, projet: JSON.stringify({ ...paquetDeTest, scenes: [scene, ...paquetDeTest.scenes] }) });
+      expect(ouverte.ok, JSON.stringify(ouverte).slice(0, 600)).toBe(true);
+      const cotes = (ouverte as unknown as { cotesDeMarches: CoteDeMarches[] }).cotesDeMarches;
+      expect(cotes.length).toBeGreaterThan(0);
+      return new Set(cotes.map((c) => c.famille));
+    };
+    expect(kitsDeLEdition({})).toEqual(new Set(['bois']));
+    expect(kitsDeLEdition({ terrains: { plancher: { kitDEscalier: 'pierre' } } })).toEqual(new Set(['pierre']));
+    expect(kitsDeLEdition({})).toEqual(new Set(['bois']));
   });
 });

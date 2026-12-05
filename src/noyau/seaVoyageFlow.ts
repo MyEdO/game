@@ -205,7 +205,6 @@ import {
   diseaseDefs,
   diseaseHasCapability,
   maladieDeclaree,
-  nomDuPorteurDeMaladies,
 } from '../engine/disease';
 import {
   DIFFICULTE_PAR_DEFAUT,
@@ -3310,9 +3309,7 @@ export const TABLES = {
         const { porteur } = aLui;
         if (porteur.regimeDeBord) porteur.regimeDeBord = { ...porteur.regimeDeBord, joursDeSoupe: 0 };
         // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
-        if (applyContraction(porteur, 'scorbut', row.result.success, battleRng(), undefined, catalogue).length) {
-          lignes.push(ligneDeTexte(t('sv.scurvyGot', { name: nomDuPorteurDeMaladies(porteur), soup: row.meta?.soup ? t('sv.fragSoup') : '' }), { ton: 'echec' }));
-        }
+        lignes.push(...applyContraction(porteur, 'scorbut', row.result.success, battleRng(), undefined, catalogue));
         aLui.ecrire();
       }
       return { applique: lignes };
@@ -3328,7 +3325,7 @@ export const TABLES = {
       for (const row of step.participants ?? []) {
         const hero = actorIn(get(), row.id);
         if (!hero || !row.result || row.result.success) continue;
-        if (applyContraction(hero, 'mal-de-mer', false, battleRng(), undefined, catalogue).length) lignes.push(ligneDeTexte(t('sv.seasickGot', { name: nomDe(hero) }), { ton: 'echec' }));
+        lignes.push(...applyContraction(hero, 'mal-de-mer', false, battleRng(), undefined, catalogue));
       }
       touchParty(get, set);
       return { applique: lignes };
@@ -3337,14 +3334,7 @@ export const TABLES = {
      *  (`contracterABord`) ; l'échec contracte la maladie qui a contaminé le tonneau. */
     'mer-tonneau-expose': (get, set, step) => {
       const diseaseId = String(step.meta?.diseaseId ?? '');
-      const { catalogue } = get();
-      const disease = refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue);
-      const lignes: EntreeDuJournal[] = [];
-      for (const row of step.participants ?? []) {
-        const verdict = contracterABord(get, set, row, diseaseId, battleRng());
-        if (verdict?.lignes.length) lignes.push(ligneDeTexte(t('sv.waterDiseaseGot', { name: nomDuPorteurDeMaladies(verdict.porteur), disease }), { ton: 'echec' }));
-      }
-      return { applique: lignes };
+      return { applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, diseaseId, battleRng())) };
     },
     /** Tonneau d'eau — CONTAMINATION (MDG 14 l.209) : BANDE ; la première rangée en échec contamine le tonneau de SA
      *  maladie (`meta.diseaseId` de la rangée), effet lu dès DEMAIN par `buildBarrelSteps`. */

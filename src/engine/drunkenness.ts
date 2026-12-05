@@ -1,27 +1,4 @@
-/**
- * Ivresse — Résistance à l'alcool (Livre de base, Compétences, LDB 09 l.471-487). Rien d'inventé :
- *
- *  - « Après chaque boisson alcoolisée, faites un Test de Résistance à l'alcool, modifié par la
- *    puissance de la boisson. Pour chaque Test auquel vous échouez, vous subissez une pénalité de −10
- *    à vos CC, CT, Ag, Dex et Int, jusqu'à un maximum de −30 par Caractéristique. » → `drunkCharPenalties`
- *    (−10 × min(3, échecs), kind `ivresse`, sommé LDB 14 l.95).
- *  - « Si vous échouez à un nombre de Tests égal à votre Bonus d'Endurance, vous êtes Ivre. » → seuil
- *    `alcoholFailures(c) >= BE` ⇒ un jet sur le Tableau d'Ivresse (`drunkenness.json`, son dé `die`).
- *  - « Après une heure passée sans boire, effectuez un Test de Résistance à l'alcool Intermédiaire (+0).
- *    Les effets de l'ivresse se dissiperont après 10 − DR heures … Une fois tous les effets dissipés,
- *    effectuez un nouveau Test … Vous avez à présent la gueule de bois, qui correspond à l'État Exténué
- *    et ne peut pas être retiré pendant 5 − DR heures. » → `soberUpDissipate` (dissipation) + `soberUpHangover` (gueule de bois) =
- *    Exténué à durée d'horloge (`addClockCondition`, purgée par l'entretien).
- *  - « Vous pouvez dépenser 1 Point de Détermination pour ignorer les modificateurs négatifs de
- *    l'ivresse jusqu'à la fin du prochain Round. » → flag `drunkIgnore` (ActiveEffect 1 Round) lu par
- *    le collecteur `passiveMods` (kind `ivresse` non émis tant qu'il dure).
- *
- * L'Ivresse n'est pas un système optionnel (elle ne vit pas au registre `OPTIONAL_RULES`) : elle
- * n'a d'effet que si un personnage BOIT de l'alcool (consommable Flow d'une boisson alcoolisée →
- * op `intoxicate` sur un Test raté). PUR : mute
- * `c`, renvoie journaux ; le RNG est injecté ; la valeur du Test de Résistance à l'alcool et le Bonus
- * d'Endurance sont passés par l'appelant (comme `provisions.ts`).
- */
+/** Ivresse : Résistance à l'alcool, Tableau d'Ivresse, dessoûlage. LDB 09 l.471-487 */
 import type { Combatant } from './types';
 import { RNG, rollDice } from './dice';
 import { findTableEntry } from './tables';
@@ -35,12 +12,13 @@ import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees'
 import type * as ivresse from '../data/schemas/defs/drunkenness';
 import { t } from '../i18n';
 import { nomDe } from './nom';
+import { entreeDeFait, type Applique } from './faits';
+import { campOf } from './relations';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 
-export { DRUNK_CARACS, alcoholFailures, drunkPenalty, drunkCharPenalties } from './passifsDIvresse';
-
-// La MÉCANIQUE d'un résultat d'Ivresse (Bravoure/meilleur ami/belligérant) est RENDUE en `GameOp[]`
-// (`DrunkEntry.ops`, données de `drunkenness.json`) et appliquée par l'APPELANT, sous le ctx imbriqué de
-// son op (`case 'intoxicate'` d'`applyOps`, le seul).
+export { DRUNK_CARACS, alcoholFailures, drunkPenalty, drunkCharPenalties, penaliteDIvresse } from './passifsDIvresse';
 
 /** État d'ivresse d'un personnage (absent = sobre). */
 export interface DrunkState {
@@ -57,30 +35,31 @@ type DrunkEntry = RangeeDe<typeof ivresse>;
 /** Le Tableau d'Ivresse VIVANT — la collection que le Codex édite (`drunkenness`, `data/overrides.ts`). */
 export const DRUNK_TABLE = rangeesDe<typeof ivresse>(drunkennessJson);
 
+/** La rangée `id` du Tableau d'Ivresse au catalogue `cat`. */
+export function rangeeDIvresse(id: string, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {
+  return garanti(entreeDe('drunkenness', id, cat), id, 'rangée du Tableau d’Ivresse');
+}
+
 /** Ivre (seuil BE d'échecs franchi) ? */
 export function isDrunk(c: Combatant): boolean {
   return c.drunk?.drunk === true;
 }
 
-/**
- * Applique le résultat d'UN Test de Résistance à l'alcool consécutif à une boisson (l.475). Sur un
- * échec : +1 échec (donc −10 supplémentaire aux DRUNK_CARACS, plafond géré par `drunkPenalty`). Si le
- * nombre d'échecs atteint le Bonus d'Endurance `be` et que le personnage n'était pas déjà Ivre : il
- * devient Ivre → tirage sur le Tableau d'Ivresse (effet appliqué par `applyDrunkResult`). Mute `c`.
- */
-export function applyAlcoholTest(c: Combatant, success: boolean, be: number, rng: RNG): { log: string[]; becameDrunk?: DrunkEntry; drunkOps?: GameOp[] } {
+/** Un Test de Résistance à l'alcool raté par `c`, de Bonus d'Endurance `be` : un échec de plus, et au seuil la rangée du
+ *  Tableau d'Ivresse tirée (`applyDrunkResult`). Mute `c`, verse le fait à `a`, rend les ops de la rangée tirée, que
+ *  l'appelant joue. LDB 09 l.475 */
+export function applyAlcoholTest(c: Combatant, be: number, rng: RNG, a: Applique): GameOp[] {
   const s: DrunkState = c.drunk ?? { failedTests: 0 };
-  const log: string[] = [];
-  if (success) { c.drunk = s; return { log }; }
   s.failedTests += 1;
   c.drunk = s;
-  log.push(t('drunk.failedTest', { name: nomDe(c), n: s.failedTests, cap: s.failedTests >= 3 ? t('drunk.fragCap') : '' }));
-  if (!s.drunk && s.failedTests >= Math.max(1, be)) {
-    const entry = applyDrunkResult(c, rng);
-    log.push(t('drunk.isDrunk', { name: nomDe(c), desc: entry.desc }));
-    return { log, becameDrunk: entry, drunkOps: entry.ops };
+  const fait = { genre: 'ivresse', cible: c.id, camp: campOf(c), valeur: 1, total: s.failedTests } as const;
+  if (s.drunk || s.failedTests < Math.max(1, be)) {
+    a.push(entreeDeFait(c, fait));
+    return [];
   }
-  return { log };
+  const entry = applyDrunkResult(c, rng);
+  a.push(entreeDeFait(c, { ...fait, ivre: entry.id }));
+  return entry.ops ?? [];
 }
 
 /** Passe le personnage Ivre : tire le dé du Tableau d'Ivresse (`die`) et enregistre le résultat (`c.drunk`).

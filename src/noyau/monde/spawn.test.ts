@@ -921,9 +921,10 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
   });
 
   it('une troupe (#3704) donne des noms et des visages différents sans rien régler', () => {
-    const scene = emptyScene('troupe', 8, 8);
+    const scene = emptyScene('troupe', 8, 8, cat);
     const garde = humain('garde', { pos: { x: 3, y: 3 } });
-    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5, { autres: HORS_PROJET, catalogue: catalogueDeTest({}), presetDe: sansPreset });
+    const terrains = catalogueDeTest({ 'terrains.json': documents['terrains.json'] });
+    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5, { autres: HORS_PROJET, catalogue: terrains, presetDe: sansPreset });
     const copies = posee.entities.filter((e) => ids.includes(e.id));
     expect(new Set([garde, ...copies].map((e) => nomDEntite(e, sansPreset, cat))).size).toBe(6);
     expect(new Set([garde, ...copies].map((e) => JSON.stringify(ficheDEntite(e, sansPreset, undefined, cat).details))).size).toBeGreaterThan(1);
@@ -931,7 +932,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
   });
 
   it('la troupe d’un individu nommé ne coche pas la variation de ses copies (LDB 77 l.85, MyEdO/game#5883)', () => {
-    const scene = emptyScene('troupe', 8, 8);
+    const scene = emptyScene('troupe', 8, 8, cat);
     const eusapia = humain('eusapia', { creature: { id: 'eusapia-balacanon' }, pos: { x: 3, y: 3 } });
     const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [eusapia] }, eusapia, 2, { autres: HORS_PROJET, catalogue: cat, presetDe: sansPreset });
     expect(posee.entities.filter((e) => ids.includes(e.id)).map((e) => e.combat?.randomChars)).toEqual([undefined, undefined]);

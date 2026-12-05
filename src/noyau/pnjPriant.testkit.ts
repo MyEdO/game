@@ -85,7 +85,7 @@ export const CRITIQUES = LOCS.length;
 
 /** Une déchirure mineure de fixture à `loc`. */
 const dechirure = (loc: HitLocation): Trauma =>
-  ({ uid: `dechirure-${loc}`, label: 'Déchirure de fixture', location: loc, kind: 'dechirure', severity: 'mineur', recoveryDays: 10, recoveryTotal: 10 });
+  ({ uid: `dechirure-${loc}`, label: 'Déchirure de fixture', traumaId: loc.startsWith('jambe') ? 'dechirure-jambe-mineure' : 'dechirure-autre-mineure', location: loc, kind: 'dechirure', severity: 'mineur', recoveryDays: 10, recoveryTotal: 10 });
 
 /** `hero` porteur de quatre Blessures Critiques (déchirures mineures). */
 export function blesse(hero: Combatant): Combatant {

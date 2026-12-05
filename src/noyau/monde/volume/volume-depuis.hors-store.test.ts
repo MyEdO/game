@@ -8,11 +8,13 @@ import { volumeDepuis, volumeDuMonde, type EtatDuVolume, type VolumeDuMonde } fr
 import { collapsedTileKey, emptyScene, setTileCollapsed, structureDownKey, type Scene, type SceneEntity } from '../scene';
 import { buildScene } from '../../mapSpec';
 import { poserLesNavires, provenanceDesNavires } from '../../planDeNavire';
-import { bumperDataset } from '../../../data/versionDataset';
+import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../../banc.testkit';
 import { jsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import type { Dir8 } from '../../../geometry/dir8';
 import { addLayer, moveEntityTo, paintCrenellated, paintHeight, paintTiles, removeLayer, resizeGrid, setEdgeWall } from '../../sceneEdit';
 
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 const W = 16;
 const H = 12;
 const i = (x: number, y: number) => y * W + x;
@@ -21,7 +23,7 @@ const i = (x: number, y: number) => y * W + x;
  *  l'étage d'un chemin de ronde de pierre crénelé, un tablier de planches à l'étage sur (3..6, 7..8), une case de
  *  planches au-dessus de lui en (4, 7), une table qui porte une lettre, un tonneau, deux murs. */
 function fort(): Scene {
-  const s = emptyScene('fort', W, H);
+  const s = emptyScene('fort', W, H, CAT);
   s.layers[0].tiles = Array(W * H).fill('plancher');
   s.layers[0].height = Array(W * H).fill(0);
   [0.4, 0.8, 1.2, 1.6].forEach((m, k) => (s.layers[0].height![i(3 + k, 3)] = m));
@@ -51,14 +53,14 @@ function fort(): Scene {
 /** Une caraque `id` ancrée en (`x`, `y`), cap `facing`. */
 const nav = (id: string, x: number, y: number, facing: Dir8 = 'O'): SceneEntity => ({ id, kind: 'personnage', vehicule: { id: 'caraque' }, pos: { x, y }, facing });
 /** Un bassin de 24 × 24 cases d'eau qui porte `entities`. */
-const bassin = (entities: SceneEntity[]): Scene => buildScene({ id: 'bassin', label: 'Bassin', size: [24, 24], terrain: 'eau', entities });
+const bassin = (entities: SceneEntity[]): Scene => buildScene({ id: 'bassin', label: 'Bassin', size: [24, 24], terrain: 'eau', entities }, CAT);
 
-const entier = (s: Scene) => volumeDepuis(s, null);
+const entier = (s: Scene) => volumeDepuis(s, null, undefined, CAT);
 
 /** Le volume de `apres` repris de `etat` est celui de son calcul entier (clés, empreintes, tableaux, `hauteurs`) ; rend
  *  le volume et l'état repris. */
 function reprendEgal(apres: Scene, etat: EtatDuVolume, quoi: string) {
-  const repris = volumeDepuis(apres, etat);
+  const repris = volumeDepuis(apres, etat, undefined, CAT);
   expect(repris.volume, quoi).toEqual(entier(apres).volume);
   return repris;
 }
@@ -87,8 +89,8 @@ describe('volumeDepuis : la reprise rend le calcul entier (#3993)', () => {
   });
 
   it('une entité déplacée ; la table qui porte la lettre déplacée, puis son sol relevé', () => {
-    reprendEgal(moveEntityTo(s, 'tonneau-1', { x: 5, y: 10 }), avant.etat, 'tonneau déplacé');
-    reprendEgal(moveEntityTo(s, 'table-1', { x: 12, y: 3 }), avant.etat, 'table déplacée');
+    reprendEgal(moveEntityTo(s, 'tonneau-1', { x: 5, y: 10 }, CAT), avant.etat, 'tonneau déplacé');
+    reprendEgal(moveEntityTo(s, 'table-1', { x: 12, y: 3 }, CAT), avant.etat, 'table déplacée');
     const releve = paintHeight(s, { x: 10, y: 5 }, 0.8, 1, 0);
     const lettre = (e: EtatDuVolume) => e.decors.get('entite/lettre-1')!.pose;
     expect(lettre(entier(releve).etat).piedM, 'le pied de la lettre suit son support').not.toBe(lettre(avant.etat).piedM);
@@ -97,7 +99,7 @@ describe('volumeDepuis : la reprise rend le calcul entier (#3993)', () => {
 
   it('un décor tourné sur place se reprend tourné', () => {
     const scene = (facing?: 'E' | 'S'): Scene => {
-      const c = emptyScene('cap', 4, 1);
+      const c = emptyScene('cap', 4, 1, CAT);
       c.entities.push({ id: 't', kind: 'prop', decor: { id: 'arbre-mort' }, pos: { x: 1, y: 0 }, ...(facing ? { facing } : {}) });
       return c;
     };
@@ -145,7 +147,7 @@ describe('volumeDepuis : la reprise rend le calcul entier (#3993)', () => {
       (t) => paintTiles(t, { x: 7, y: 6 }, 'dalle', 1, 0),
       (t) => paintHeight(t, { x: 4, y: 3 }, 0, 1, 0),
       (t) => setEdgeWall(t, 7, 10, 'N', 0, 'wall'),
-      (t) => moveEntityTo(t, 'table-1', { x: 12, y: 3 }),
+      (t) => moveEntityTo(t, 'table-1', { x: 12, y: 3 }, CAT),
       (t) => setTileCollapsed(t, 4, 7, 1),
       (t) => paintCrenellated(t, { x: 5, y: 7 }, 'mur-en-pierre', 1, 1),
       () => s,
@@ -198,31 +200,31 @@ describe('volumeDepuis : la reprise rend le calcul entier (#3993)', () => {
 
   it('la scène à navire : une case d’eau peinte, la mer reprise', () => {
     const s0 = bassin([nav('c1', 10, 2)]);
-    const v0 = entier(poserLesNavires(s0));
-    const { etat } = reprendEgal(poserLesNavires(paintTiles(s0, { x: 20, y: 20 }, 'sable', 1, 0)), v0.etat, 'navire');
+    const v0 = entier(poserLesNavires(s0, CAT));
+    const { etat } = reprendEgal(poserLesNavires(paintTiles(s0, { x: 20, y: 20 }, 'sable', 1, 0), CAT), v0.etat, 'navire');
     expect(etat.mer.size, 'la flottaison du navire').toBeGreaterThan(0);
     for (const [cle, faces] of etat.mer) expect(faces).toBe(v0.etat.mer.get(cle));
   });
 
   it('un autre cadre : une couche ajoutée, une couche changée de cote, la carte élargie, la carte allongée', () => {
-    reprendEgal(addLayer(s, 3), avant.etat, 'couche ajoutée');
-    reprendEgal(addLayer(removeLayer(s, 2), 3), avant.etat, 'cote changée');
-    reprendEgal(resizeGrid(s, W + 2, H), avant.etat, 'largeur');
-    reprendEgal(resizeGrid(s, W, H + 2), avant.etat, 'hauteur');
+    reprendEgal(addLayer(s, 3, CAT), avant.etat, 'couche ajoutée');
+    reprendEgal(addLayer(removeLayer(s, 2), 3, CAT), avant.etat, 'cote changée');
+    reprendEgal(resizeGrid(s, W + 2, H, undefined, CAT), avant.etat, 'largeur');
+    reprendEgal(resizeGrid(s, W, H + 2, undefined, CAT), avant.etat, 'hauteur');
   });
 
   it('la scène à navire : le navire déplacé, le navire retourné', () => {
     const s0 = bassin([nav('c1', 10, 2)]);
-    const v0 = entier(poserLesNavires(s0));
-    const navire = (f: (e: SceneEntity) => SceneEntity): Scene => poserLesNavires({ ...s0, entities: s0.entities.map((e) => (e.id === 'c1' ? f(e) : e)) });
-    const cases = (t: Scene) => jsonCanonique([...provenanceDesNavires(t).cases]);
+    const v0 = entier(poserLesNavires(s0, CAT));
+    const navire = (f: (e: SceneEntity) => SceneEntity): Scene => poserLesNavires({ ...s0, entities: s0.entities.map((e) => (e.id === 'c1' ? f(e) : e)) }, CAT);
+    const cases = (t: Scene) => jsonCanonique([...provenanceDesNavires(t, CAT).cases]);
     const gestes: [string, (e: SceneEntity) => SceneEntity][] = [
       ['déplacé', (e) => ({ ...e, pos: { x: 10, y: 6 } })],
       ['retourné', (e) => ({ ...e, facing: 'E' })],
     ];
     const [deplace] = gestes.map(([quoi, f]) => {
       const apres = navire(f);
-      expect(cases(apres), `${quoi} : les cases du navire changent`).not.toBe(cases(poserLesNavires(s0)));
+      expect(cases(apres), `${quoi} : les cases du navire changent`).not.toBe(cases(poserLesNavires(s0, CAT)));
       return reprendEgal(apres, v0.etat, quoi).volume;
     });
     const precedents = new Set(v0.volume.morceaux);
@@ -231,16 +233,16 @@ describe('volumeDepuis : la reprise rend le calcul entier (#3993)', () => {
   });
 
   it('la scène à navire : deux caraques échangées, le navire renommé', () => {
-    const ab = entier(poserLesNavires(bassin([nav('a', 10, 2), nav('b', 10, 14)])));
-    reprendEgal(poserLesNavires(bassin([nav('a', 10, 14), nav('b', 10, 2)])), ab.etat, 'échangés');
-    reprendEgal(poserLesNavires(bassin([nav('c', 10, 2), nav('b', 10, 14)])), ab.etat, 'renommé');
+    const ab = entier(poserLesNavires(bassin([nav('a', 10, 2), nav('b', 10, 14)]), CAT));
+    reprendEgal(poserLesNavires(bassin([nav('a', 10, 14), nav('b', 10, 2)]), CAT), ab.etat, 'échangés');
+    reprendEgal(poserLesNavires(bassin([nav('c', 10, 2), nav('b', 10, 14)]), CAT), ab.etat, 'renommé');
   });
 });
 
 describe('volumeDepuis : la reprise ne refait que ce que la retouche touche (#3993)', () => {
   it('une case peinte en (2, 2) : les morceaux hors de son bloc (`<genre>/<z>/0/0`) sont ceux du précédent', () => {
     const avant = entier(fort());
-    const apres = volumeDepuis(paintTiles(fort(), { x: 2, y: 2 }, 'dalle', 1, 0), avant.etat).volume;
+    const apres = volumeDepuis(paintTiles(fort(), { x: 2, y: 2 }, 'dalle', 1, 0), avant.etat, undefined, CAT).volume;
     const precedents = new Map(avant.volume.morceaux.map((m) => [m.cle, m]));
     const loin = apres.morceaux.filter((m) => !m.cle.endsWith('/0/0'));
     expect(loin.length, 'des morceaux hors du voisinage').toBeGreaterThan(0);
@@ -249,49 +251,49 @@ describe('volumeDepuis : la reprise ne refait que ce que la retouche touche (#39
 
   it('une scène neuve aux mêmes entrées rend le même volume : un nom, une structure abattue', () => {
     const s = fort();
-    const v = volumeDuMonde(s);
-    expect(volumeDuMonde({ ...s, label: 'x' })).toBe(v);
-    expect(volumeDuMonde({ ...s, flags: { ...s.flags, [structureDownKey(10, 8, 'E', 0)]: true } })).toBe(v);
+    const v = volumeDuMonde(s, undefined, CAT);
+    expect(volumeDuMonde({ ...s, label: 'x' }, undefined, CAT)).toBe(v);
+    expect(volumeDuMonde({ ...s, flags: { ...s.flags, [structureDownKey(10, 8, 'E', 0)]: true } }, undefined, CAT)).toBe(v);
   });
 
   it('une retouche d’un seul des champs que lit le volume rend, par `volumeDuMonde`, le volume de son calcul entier', () => {
     const retouches: [string, (t: Scene) => Scene][] = [
       ['layers', (t) => paintTiles(t, { x: 7, y: 6 }, 'dalle', 1, 0)],
       ['walls', (t) => setEdgeWall(t, 7, 10, 'N', 0, 'wall')],
-      ['entities', (t) => moveEntityTo(t, 'tonneau-1', { x: 5, y: 10 })],
+      ['entities', (t) => moveEntityTo(t, 'tonneau-1', { x: 5, y: 10 }, CAT)],
       ['flags', (t) => setTileCollapsed(t, 4, 7, 1)],
       ['metresPerTile', (t) => ({ ...t, metresPerTile: 4 })],
       ['reliefDefaults', (t) => ({ ...t, reliefDefaults: { ...t.reliefDefaults, deck: { id: 'terre' } } })],
     ];
     for (const [champ, retouche] of retouches) {
       const s = fort();
-      volumeDuMonde(s);
+      volumeDuMonde(s, undefined, CAT);
       const apres = retouche(s);
-      expect(volumeDuMonde(apres), champ).toEqual(entier(apres).volume);
+      expect(volumeDuMonde(apres, undefined, CAT), champ).toEqual(entier(apres).volume);
     }
   });
 
-  it('une retouche sans écriture de dataset reprend des morceaux du volume précédent', () => {
+  it('une retouche sous le même catalogue reprend des morceaux du volume précédent', () => {
     const s = fort();
-    const avant = new Set(volumeDuMonde(s).morceaux);
+    const avant = new Set(volumeDuMonde(s, undefined, CAT).morceaux);
     const apres = paintTiles(s, { x: 2, y: 2 }, 'dalle', 1, 0);
-    expect(volumeDuMonde(apres).morceaux.some((m) => avant.has(m)), 'des morceaux repris').toBe(true);
+    expect(volumeDuMonde(apres, undefined, CAT).morceaux.some((m) => avant.has(m)), 'des morceaux repris').toBe(true);
   });
 
-  it('une écriture de dataset entre deux volumes : le volume de la retouche est son calcul entier, aucun morceau repris', () => {
+  it('une retouche sous un autre catalogue rend son calcul entier, sans reprendre de morceau', () => {
     const s = fort();
-    const avant = new Set(volumeDuMonde(s).morceaux);
-    bumperDataset('materials');
+    const avant = new Set(volumeDuMonde(s, undefined, CAT).morceaux);
+    const autre = catalogueDeTest(livreDe(CAT));
     const apres = paintTiles(s, { x: 2, y: 2 }, 'dalle', 1, 0);
-    const volume = volumeDuMonde(apres);
-    expect(volume).toEqual(entier(apres).volume);
+    const volume = volumeDuMonde(apres, undefined, autre);
+    expect(volume).toEqual(volumeDepuis(apres, null, undefined, autre).volume);
     for (const m of volume.morceaux) expect(avant.has(m), m.cle).toBe(false);
   });
 
   it('sur la scène à navire, une écriture non spatiale repassée par `poserLesNavires` rend les mêmes morceaux', () => {
     const s0 = bassin([nav('c1', 10, 2)]);
-    const avant = entier(poserLesNavires(s0));
-    const apres = volumeDepuis(poserLesNavires({ ...s0, weather: 'pluie' }), avant.etat).volume;
+    const avant = entier(poserLesNavires(s0, CAT));
+    const apres = volumeDepuis(poserLesNavires({ ...s0, weather: 'pluie' }, CAT), avant.etat, undefined, CAT).volume;
     expect(apres.morceaux.length).toBe(avant.volume.morceaux.length);
     apres.morceaux.forEach((m, k) => expect(m, m.cle).toBe(avant.volume.morceaux[k]));
   });

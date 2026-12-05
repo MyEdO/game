@@ -27,7 +27,7 @@ import { RNG, roll, rollDice, formatDice } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
 import { findTableEntry } from './tables';
 import { spellOps, type FlowTestNode } from './flowCore';
-import { entreeDeFait, type Applique } from './faits';
+import { entreeDeFait, type Applique, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -45,7 +45,7 @@ import type { DiseaseSymptom, DiseaseTime } from '../data/schemas/defs/maladies'
 import type { SymptomCapabilities } from '../data/schemas/defs/symptoms';
 import type { SujetContextualise } from './skills';
 import { nomDe } from './nom';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
@@ -137,11 +137,8 @@ export interface RegimeDeBord {
 /** Ce que le cycle d'une maladie lit et écrit de son porteur. Précédent : `PorteurDeGroupes` (`groups.ts`). */
 export type MaladiesDuPorteur = Pick<Combatant, 'diseases' | 'diseaseImmunities' | 'regimeDeBord'>;
 
-/** Le porteur d'une maladie : un combattant, nommé par `nomDe` (#4017), ou l'équipage sans fiche, nommé par le catalogue. */
-export type PorteurDeMaladies = MaladiesDuPorteur & (Pick<Combatant, 'id' | 'label'> | { id?: undefined; label: PlayerText });
-
-/** Le nom de `p` dans un texte du journal. */
-export const nomDuPorteurDeMaladies = (p: PorteurDeMaladies): PlayerText => (p.id === undefined ? p.label : nomDe(p));
+/** Le porteur d'une maladie, nommé par `nomDe` (#4017) : un combattant, ou l'équipage collectif à son id de monde. */
+export type PorteurDeMaladies = MaladiesDuPorteur & Pick<Combatant, 'id' | 'label' | 'kind'>;
 
 const indexDesMaladies = memoParIdentite((cat: Catalogue): Record<string, EntreeDuDataset<'maladies'>> => Object.fromEntries(
   collectionDuCatalogue('maladies', cat).map((m) => [m.id, m]),
@@ -301,12 +298,11 @@ function applyOnFailInline(
   c: Combatant, maladieId: string, onFail: GameOp[], contractOnce: (name: string) => boolean, sortie: Applique, cat: Catalogue,
 ): void {
   const log = sortie;
+  const source: SourceDuFait = { entite: { kind: 'maladie', id: maladieId } };
   for (const op of onFail) {
     if (op.op === 'aggravateSymptom') {
-      const r = aggravateDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity, cat);
-      log.push(...r.log.map((x) => ligneDeTexte(x)));
-      if (r.etat === 'deja' && op.otherwise?.length) applyOnFailInline(c, maladieId, op.otherwise, contractOnce, sortie, cat);
-    } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity, cat).map((x) => ligneDeTexte(x)));
+      if (aggravateDiseaseSymptom(c, op, source, log) === 'deja' && op.otherwise?.length) applyOnFailInline(c, maladieId, op.otherwise, contractOnce, sortie, cat);
+    } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op, source));
     else if (op.op === 'contractDisease') contractOnce(op.disease.id);
     else if (op.op === 'kill') {
       const sortie: Applique = [];
@@ -324,66 +320,48 @@ function applyOnFailInline(
   }
 }
 
-/** Issue d'un changement d'ÉCHELON de sévérité (aggravation EDOC 08 l.104, atténuation LDB 20 l.159) —
- *  TROIS états distincts, jamais un booléen : `aggrave` (l'échelon vient de bouger), `deja` (le symptôme
- *  EST là, mais l'échelon visé est déjà le sien), `absent` (la maladie ou le symptôme n'est pas porté).
- *  `deja` et `absent` ne se confondent pas : seul `deja` ouvre l'échelon suivant (EDOC 08 l.106-108). */
-export type IssueAggravation = 'aggrave' | 'deja' | 'absent';
+/** Issue d'un changement d'échelon de sévérité : `bouge` (l'échelon vient de bouger), `deja` (le symptôme est porté à
+ *  l'échelon visé, seul à ouvrir l'échelon suivant), `absent` (la maladie ou le symptôme n'est pas porté). EDOC 08 l.104-108 ;
+ *  LDB 20 l.159 */
+export type IssueAggravation = 'bouge' | 'deja' | 'absent';
+
+/** Le fait du symptôme posé par l'op `op` sur `c`, dont la source est `source`. */
+const entreeDeSymptome = (c: Combatant, op: OpAppliquee, source: SourceDuFait | undefined): EntreeDuJournal =>
+  entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op, valeur: 1 }, source);
 
 /** EDOC 08 l.104 */
 export function aggravateDiseaseSymptom(
-  c: Combatant,
-  diseaseId: string,
-  symptomId: string,
-  severity: 'moderee' | 'grave',
-  cat: Catalogue = catalogueDuProcessus(),
-): { etat: IssueAggravation; log: string[] } {
-  const dz = (c.diseases ?? []).find((d) => d.id === diseaseId);
-  const inst = dz?.symptoms.find((s) => s.symptomId === symptomId);
-  if (!dz || !inst) return { etat: 'absent', log: [] };
-  if (inst.severity === severity) return { etat: 'deja', log: [] };
-  dz.symptoms = dz.symptoms.map((s) => (s === inst ? { ...s, severity } : s));
-  return {
-    etat: 'aggrave',
-    log: [t('dz.symptomAggravated', { name: nomDe(c), symptom: symptomLabel(symptomId, cat), disease: diseaseLabel(diseaseId, cat) })],
-  };
+  c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>, source: SourceDuFait | undefined, a: Applique,
+): IssueAggravation {
+  const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
+  const inst = dz?.symptoms.find((s) => s.symptomId === o.symptom.id);
+  if (!dz || !inst) return 'absent';
+  if (inst.severity === o.severity) return 'deja';
+  dz.symptoms = dz.symptoms.map((s) => (s === inst ? { ...s, severity: o.severity } : s));
+  const { otherwise: _echelonSuivant, ...op } = o;
+  a.push(entreeDeSymptome(c, op, source));
+  return 'bouge';
 }
 
 /** LDB 20 l.159 */
-export function attenuateDiseaseSymptom(
-  c: Combatant,
-  diseaseId: string,
-  symptomId: string,
-  duration: Duration,
-  label: string,
-  cat: Catalogue = catalogueDuProcessus(),
-): { etat: IssueAggravation; log: string[] } {
+export function attenuateDiseaseSymptom(c: Combatant, diseaseId: string, symptomId: string, duration: Duration, label: string): IssueAggravation {
   const dz = (c.diseases ?? []).find((d) => d.id === diseaseId);
   const inst = dz?.symptoms.find((s) => s.symptomId === symptomId);
-  if (!dz || !inst) return { etat: 'absent', log: [] };
-  if (!severiteEffective(c, diseaseId, inst)) return { etat: 'deja', log: [] };
+  if (!dz || !inst) return 'absent';
+  if (!severiteEffective(c, diseaseId, inst)) return 'deja';
   c.activeEffects = [
     ...(c.activeEffects ?? []).filter((e) => !(e.attenuatedSymptom?.disease === diseaseId && e.attenuatedSymptom?.symptomId === symptomId)),
     { label, bonus: 0, duration, attenuatedSymptom: { disease: diseaseId, symptomId } },
   ];
-  return {
-    etat: 'aggrave',
-    log: [t('dz.symptomAttenuated', { name: nomDe(c), symptom: symptomLabel(symptomId, cat), disease: diseaseLabel(diseaseId, cat) })],
-  };
+  return 'bouge';
 }
 
 /** EDOC 08 l.106-108 */
-export function grantDiseaseSymptom(
-  c: Combatant,
-  diseaseId: string,
-  symptomId: string,
-  severity: 'moderee' | 'grave' | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): string[] {
-  const dz = (c.diseases ?? []).find((d) => d.id === diseaseId);
-  if (!dz || dz.symptoms.some((s) => s.symptomId === symptomId)) return [];
-  dz.symptoms = [...dz.symptoms, { symptomId, ...(severity ? { severity } : {}) }];
-  return [t('dz.symptomGained', { name: nomDe(c), symptom: symptomLabel(symptomId, cat), disease: diseaseLabel(diseaseId, cat) })];
+export function grantDiseaseSymptom(c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }>, source: SourceDuFait | undefined): Applique {
+  const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
+  if (!dz || dz.symptoms.some((s) => s.symptomId === o.symptom.id)) return [];
+  dz.symptoms = [...dz.symptoms, { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) }];
+  return [entreeDeSymptome(c, o, source)];
 }
 
 /** Un symptôme (par id) porte-t-il la capacité `cap` (lue sur sa donnée) ? */
@@ -406,6 +384,24 @@ export function contractionDue(c: PorteurDeMaladies, diseaseName: string): boole
   return !(c.diseaseImmunities ?? []).includes(diseaseName); // LDB 20 l.127
 }
 
+/** L'entrée de la maladie `id` contractée par `p`. LDB 20 l.10-14 */
+const entreeDeMaladie = (p: PorteurDeMaladies, id: string): EntreeDuJournal =>
+  entreeDeFait(p, { genre: 'maladie', cible: p.id, camp: campOf(p), id, valeur: 1 });
+
+/** L'entrée de la Durée de la maladie `id` de `p` allongée (+) ou raccourcie (−) de `jours`. */
+export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: number): EntreeDuJournal =>
+  entreeDeFait(p, { genre: 'dureeDeMaladie', cible: p.id, camp: campOf(p), id, valeur: jours });
+
+/** LA contraction de la maladie `id` par `p`, seule pose d'une maladie neuve : refusée à un porteur ou à un immunisé
+ *  (`contractionDue`), à l'incubation tirée, ou instantanée (`incubation` 0). LDB 20 l.10-14, l.27, l.127-129 */
+function contracter(p: PorteurDeMaladies, id: string, rng: RNG, incubation: 0 | undefined, cat: Catalogue): Applique {
+  if (!contractionDue(p, id)) return [];
+  const dz = contractDisease(id, rng, incubation === 0 ? { incubation } : undefined, cat);
+  if (!dz) return [];
+  p.diseases = [...(p.diseases ?? []), dz];
+  return [entreeDeMaladie(p, id)];
+}
+
 /** LDB 20 l.10-14 ; EDO 11 l.230 ; MSRC 16 l.49-63 */
 export function applyContraction(
   c: PorteurDeMaladies,
@@ -414,12 +410,8 @@ export function applyContraction(
   rng: RNG,
   opts: { instant?: boolean } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): string[] {
-  if (success || !contractionDue(c, diseaseName)) return [];
-  const dz = contractDisease(diseaseName, rng, opts?.instant ? { incubation: 0 } : undefined, cat);
-  if (!dz) return [];
-  c.diseases = [...(c.diseases ?? []), dz];
-  return [t('dz.contract', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(diseaseName, cat) })];
+): Applique {
+  return success ? [] : contracter(c, diseaseName, rng, opts?.instant ? 0 : undefined, cat);
 }
 
 /** LDB 20 l.145, l.176 */
@@ -447,35 +439,24 @@ export function exposerALaMaladie(expositions: readonly DiseaseExposure[] | unde
   });
 }
 
-/** Exposition d'un personnage à une maladie. Mute `c.diseases` directement (appelé HORS itération —
- *  par les applicateurs de cascade). SAIN → contraction ; DÉJÀ PORTEUR → ré-exposition, la durée se
- *  prolonge du temps authoré `reExposition.prolonge` (EDOC 08 l.122) — sans ce champ, rien.
- *  Trois paramètres, aucun savoir de site :
- *  - `incubation` : `'instantanee'` (défaut, l.32 — contraction depuis un autre symptôme) ou `'raw'`
- *    (l'incubation authorée de `maladies.json` est TIRÉE) ;
- *  - `message` : clé de journal de l'appelant (défaut `dz.develop`), interpolée `{name, disease}` ;
- *  - `contraction` : `false` n'ouvre QUE la ré-exposition (l'appelant sait que la condition de
- *    contraction neuve n'est pas réunie — saison de l'Exposition de voyage). */
+/** Exposition de `c` à la maladie `name` : contraction (`contracter`) à l'incubation `instantanee` (défaut) ou `raw`
+ *  (tirée), ou, déjà porteur, ré-exposition à la prolongation authorée `reExposition.prolonge` ; `contraction: false`
+ *  n'ouvre que la ré-exposition. Mute `c.diseases`. EDOC 08 l.92, l.122 */
 export function contractDiseaseOnce(
   c: PorteurDeMaladies,
   name: string,
   rng: RNG,
-  opts: { incubation?: 'instantanee' | 'raw'; message?: MsgKey; contraction?: boolean } | undefined = undefined,
+  opts: { incubation?: 'instantanee' | 'raw'; contraction?: boolean } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): string[] {
+): Applique {
   if ((c.diseases ?? []).some((d) => d.id === name)) {
     const re = entreeDe('maladies', name, cat)?.reExposition;
     if (!re) return [];
     const days = rollDiseaseTime(re.prolonge, rng, cat) / MINUTES_PER_DAY;
-    return prolongDisease(c, name, days)
-      ? [t('dz.reExposed', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(name, cat), days })]
-      : [];
+    return prolongDisease(c, name, days) ? [entreeDeDureeDeMaladie(c, name, days)] : [];
   }
   if (opts?.contraction === false) return [];
-  const dz = contractDisease(name, rng, opts?.incubation === 'raw' ? undefined : { incubation: 0 }, cat);
-  if (!dz) return [];
-  c.diseases = [...(c.diseases ?? []), dz];
-  return [t(opts?.message ?? 'dz.develop', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(name, cat) })];
+  return contracter(c, name, rng, opts?.incubation === 'raw' ? undefined : 0, cat);
 }
 
 /** LDB 20 l.12-14 ; MSRC 16 l.140 ; EDOC 09 l.21 */
@@ -486,7 +467,7 @@ export function declareDisease(c: PorteurDeMaladies, dz: Disease, rng: RNG, cat:
   }
   dz.phase = 'active';
   dz.minutesLeft = dz.durationMinutes;
-  return [ligneDeTexte(t('dz.symptomsOnset', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(dz.id, cat) }))];
+  return [ligneDeTexte(t('dz.symptomsOnset', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) }))];
 }
 
 /** Prolonge la DURÉE d'une maladie EN COURS de `days` jours. La durée active porte l'allonge ; si la
@@ -519,7 +500,7 @@ function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue): string {
   if (entreeDe('maladies', dz.id, cat)?.immuneAfterCure) {
     p.diseaseImmunities = [...(p.diseaseImmunities ?? []), dz.id];
   }
-  return t('dz.cured', { name: nomDuPorteurDeMaladies(p), disease: diseaseLabel(dz.id, cat) });
+  return t('dz.cured', { name: nomDe(p), disease: diseaseLabel(dz.id, cat) });
 }
 
 /** LDB 20 l.200 */
@@ -536,15 +517,15 @@ export function applyDiseasePersist(
   else if (sl <= -6) {
     remove();
     log.push(ligneDeTexte(t('dz.degenerate', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
-    log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng, undefined, cat).map((l) => ligneDeTexte(l)));
+    log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng, undefined, cat));
   } else if (sl <= -2) {
     remove();
     log.push(ligneDeTexte(t('dz.infects', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
-    log.push(...contractDiseaseOnce(c, 'blessure-purulente', rng, undefined, cat).map((l) => ligneDeTexte(l)));
+    log.push(...contractDiseaseOnce(c, 'blessure-purulente', rng, undefined, cat));
   } else {
     const extra = roll(1, 10, rng);
     dz.minutesLeft = extra * MINUTES_PER_DAY;
-    log.push(ligneDeTexte(t('dz.persists', { name: nomDe(c), disease: diseaseLabel(dz.id, cat), days: extra })));
+    log.push(entreeDeDureeDeMaladie(c, dz.id, extra));
   }
   return log;
 }
@@ -593,11 +574,11 @@ export function avancerLesMaladies(
   // Les maladies contractées en cours de pas (mue, Blessure Purulente…) n'évoluent qu'aux pas suivants.
   const contracted: Disease[] = [];
   const contractOnce = (name: string) => {
-    if (p.diseases!.some((d) => d.id === name) || contracted.some((d) => d.id === name)) return false;
-    const dz = contractDisease(name, rng, { incubation: 0 }, cat); // LDB 20 l.27
+    if (!contractionDue(p, name) || contracted.some((d) => d.id === name)) return false;
+    const dz = contractDisease(name, rng, { incubation: 0 }, cat); // LDB 20 l.27, l.127-129
     if (dz) {
       contracted.push(dz);
-      log.push(ligneDeTexte(t('dz.develop', { name: nomDuPorteurDeMaladies(p), disease: diseaseLabel(name, cat) })));
+      log.push(entreeDeMaladie(p, name));
     }
     return true;
   };
@@ -632,7 +613,7 @@ export function avancerLesMaladies(
         const mut = entreeDe('maladies', dz.id, cat)?.mutation;
         if (mut && dz.activeDaysElapsed > mut.afterDays) {
           const convertie = contractOnce(mut.into);
-          const valeurs = { name: nomDuPorteurDeMaladies(p), from: diseaseLabel(dz.id, cat), to: diseaseLabel(mut.into, cat) };
+          const valeurs = { name: nomDe(p), from: diseaseLabel(dz.id, cat), to: diseaseLabel(mut.into, cat) };
           log.push(ligneDeTexte(t(convertie ? 'dz.mutates' : 'dz.mutatesAbsorbed', valeurs)));
           continue;
         }
