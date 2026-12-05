@@ -85,8 +85,8 @@ const memeCas = (a: Omit<ApresLaBataille, 'pxDuSolde'> | null | undefined, b: Ap
   !!a && a.chefTombe === b.chefTombe && a.destinDepense === b.destinDepense && a.sequelle === b.sequelle;
 
 /** La première graine de `GRAINES_DE_L_APRES_BATAILLE` dont la bataille est gagnée dans le cas `attendu`, sa partie
- *  laissée ouverte après la bataille : la bande adverse, ses possessions et le Destin du groupe avant la bataille, le
- *  chef adverse ; le test échoue si aucune. */
+ *  laissée ouverte après la bataille : la bande adverse, ses possessions, le Destin de chaque héros à la fin de la
+ *  bataille, le chef adverse ; le test échoue si aucune. */
 function batailleGagneeDuCas(attendu: ApresLaBataille) {
   for (const graine of GRAINES_DE_L_APRES_BATAILLE) {
     if (casDesGraines.has(graine) && !memeCas(casDesGraines.get(graine), attendu)) continue;
@@ -102,7 +102,7 @@ function batailleGagneeDuCas(attendu: ApresLaBataille) {
       sequelle: party.some((h) => (h.traumas ?? []).length > 0 || (h.criticalWounds ?? 0) > 0),
     } : null;
     casDesGraines.set(graine, cas);
-    if (memeCas(cas, attendu)) return { o, adversaire, possessionsAdverses, destinAvant, chefAdverse };
+    if (memeCas(cas, attendu)) return { o, adversaire, possessionsAdverses, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
     o.partie.fermer();
   }
   throw new Error(`aucune des graines ${GRAINES_DE_L_APRES_BATAILLE[0]} à ${GRAINES_DE_L_APRES_BATAILLE[GRAINES_DE_L_APRES_BATAILLE.length - 1]} ne donne la victoire de ce cas`);
@@ -294,7 +294,7 @@ describe('recette du projet malepierre', () => {
 
   for (const attendu of APRES_LA_BATAILLE) {
     it(`chef adverse ${attendu.chefTombe ? 'tombé' : 'debout'}, Destin ${attendu.destinDepense ? 'dépensé' : 'gardé'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle : la bataille gagnée se solde par les gestes du noyau — PX, butin des vaincus au premier héros, la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
-      const { o, possessionsAdverses, destinAvant, chefAdverse } = batailleGagneeDuCas(attendu);
+      const { o, possessionsAdverses, destinDeLaBataille, chefAdverse } = batailleGagneeDuCas(attendu);
       const { exiger, envoyer, drainer } = pilote(o);
       const releves: Combatant[] = [];
       /** Les morts du groupe relevés de la compagnie (`renvoyerLesHeros`), tels qu'à leur relève. */
@@ -358,7 +358,9 @@ describe('recette du projet malepierre', () => {
         expect(semaine.interlude, 'l’interlude clos').toBeNull();
         expect(dayIndex(semaine.gameTime) - dayIndex(veille.gameTime), 'huit aubes passées (CRB 038 l.214)').toBe(8);
         expect(semaineCourante(semaine), 'la semaine passée').toBeGreaterThan(semaineCourante(veille));
-        expect([...membresDeLaCompagnieDuGroupe(semaine), ...releves].some((h) => (h.fate ?? 0) < destinAvant.get(h.id)!), 'un Destin dépensé de la bataille, morts relevés compris').toBe(attendu.destinDepense);
+        const finDeSemaine = [...membresDeLaCompagnieDuGroupe(semaine), ...releves];
+        expect([...destinDeLaBataille.keys()].filter((id) => !finDeSemaine.some((h) => h.id === id)), 'un héros de la bataille ni à la compagnie ni relevé').toEqual([]);
+        expect(finDeSemaine.filter((h) => destinDeLaBataille.has(h.id) && (h.fate ?? 0) > destinDeLaBataille.get(h.id)!).map((h) => h.id), 'un Destin dépensé depuis la bataille revenu à la fin de la semaine, morts relevés compris').toEqual([]);
         expect(aGages(), 'un membre à gages parti, impayé').toEqual(aGagesALaVeille);
         for (const h of bande().filter((m) => m.gages)) expect(h.gages, `${h.label} n’a pas ses gages de la semaine`).toEqual({ payeeJusqua: semaineCourante(semaine) });
 

@@ -22,8 +22,9 @@ import livre from './livre.json';
  *  (MyEdO/game#5197, MyEdO/game#5250), aucun contenu de projet, la succession d'un patron mort, son meilleur Homme
  *  de main en Commandement, valeur d'adaptation (MyEdO/game#5276), une réserve (MyEdO/game#5474), et la richesse de
  *  départ d'une bande, 100 CO au premier membre de chaque compagnie, valeur d'adaptation (MyEdO/game#5201 § 7). Sa
- *  composition : création, carrières et PX de la 5e, combat de la 4e (MyEdO/game#5201), et son livre (`livre.json`) : les
- *  races et les espèces de ses bandes, dérivées des profils du bestiaire (MyEdO/game#5216). CRB 005 l.13 ; CRB 102 l.19 */
+ *  composition : création, carrières et PX de la 5e, combat de la 4e (MyEdO/game#5201), son livre (`livre.json`) : les
+ *  races et les espèces de ses bandes, dérivées des profils du bestiaire, et la colonne de carrières de chacune
+ *  (MyEdO/game#5216). CRB 005 l.13 ; CRB 102 l.19 */
 const JEU: JeuOuvert<typeof livre> & JeuQuiSauvegarde = {
   id: 'malepierre',
   tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
