@@ -46,7 +46,7 @@ import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { baseWithTalents, poserLaDetermination } from '../engine/talentEffects';
+import { baseWithTalents, determinationDe, varierLaReserve } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
@@ -390,7 +390,7 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
 describe('gesteDeDetermination — dépenser la Détermination hors combat pour retirer un État désigné', () => {
   const aTerre = (points: number): Combatant => {
     const h = heros('soldat');
-    poserLaDetermination(h, points);
+    varierLaReserve(h, 'determination', points - determinationDe(h));
     return { ...h, conditions: [...h.conditions, { id: 'a-terre', value: 1 }] };
   };
   const porteATerre = (h: Combatant) => h.conditions.some((c) => c.id === 'a-terre');

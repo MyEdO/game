@@ -311,13 +311,13 @@ function journeeDuHeros(
     h, service.gardeManger, testValue(h, resistance, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
-  loseWounds(h, r.damage, null, lignes);
+  loseWounds(h, r.damage, null, lignes, { pa: 'ignores', be: 'deduit' });
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
     h, service.hasWater, testValue(h, resistance, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer,
   );
   lignes.push(...w.log);
-  loseWounds(h, w.damage, null, lignes);
+  loseWounds(h, w.damage, null, lignes, { pa: 'ignores', be: 'deduit' });
   // LDB 09 l.485
   if (h.drunk) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;

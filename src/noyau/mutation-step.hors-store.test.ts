@@ -166,7 +166,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     const hero = heroSolo();
     seedBattleRng(5);
     const lines = applyMutation(banc.getState, banc.setState, hero);
-    expect(lines, 'rien ne se dit avant que le dernier dé ne tombe').toEqual([]);
+    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte)), 'seul le débit se dit avant que le dernier dé ne tombe').toEqual(['corruption']);
     const nature = banc.getState().pendingCascade!.participants[0];
     expect(nature.kind).toBe('mutationNature');
     expect(stepInteraction(nature)).toBe('table');
@@ -194,7 +194,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     const hero = heroSolo();
     setDesFixes(true);
     const lines = applyMutation(banc.getState, banc.setState, hero);
-    expect(lines).toEqual([]);
+    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte)), 'seul le débit se dit').toEqual(['corruption']);
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.kind).toBe('mutationNature');
     expect(stepInteraction(step)).toBe('table'); // dé À POSER → les deux affordances de la modale

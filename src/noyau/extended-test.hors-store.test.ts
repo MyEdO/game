@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { faitsDe } from '../engine/faits';
 import { createHero } from '../engine/character';
 import { setRule } from '../engine/policy';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -70,6 +71,21 @@ describe('Test Étendu séquentiel (porte DR cumulé)', () => {
     expect(banc.getState().pendingExtendedTest).toBeNull(); // réussi
     const t = banc.getState().battle!.combatants.find((c) => c.id === 'cible')!;
     expect((t.activeEffects ?? []).some((e) => e.spell?.spellId === 'ecorce')).toBe(false); // effets du sort retirés
+  });
+
+  it('Dissipation d’un octroi de Chance : le journal porte le fait du retrait réel (LDB 46 l.160 ; LDB 48 l.165)', () => {
+    const h = hero();
+    const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros', fortune: 2,
+      activeEffects: [{ label: 'Premier Signe d’Amul', bonus: 0, duration: { scale: 'rounds', left: 5 }, grantedFortune: 1,
+        spell: { spellId: 'premier-signe', ni: 2, casterId: h.id, label: 'Premier Signe d’Amul' } }] });
+    banc.setState({ battle: { round: 1, combatants: [h, cible], log: [] } as never });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Dissiper', skillLabel: 'Langue (Magick)', skill: { id: 'langue', spec: 'magick' },
+      target: 60, drCible: 2, dispel: { spellId: 'premier-signe', casterId: h.id, label: 'Premier Signe d’Amul' } });
+    const p = banc.getState().pendingExtendedTest!;
+    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { roll: 10, sl: 2, success: true } }] } });
+    banc.getState().jetValider('testEtendu');
+    expect(faitsDe(entrees).filter((f) => f.genre === 'reserve')).toEqual([{ genre: 'reserve', cible: 'cible', camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 }]);
   });
 
   it('mêmes verbes d’influence que tout flux : Chance relance, Résilience garantit le Round', () => {

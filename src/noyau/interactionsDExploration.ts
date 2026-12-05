@@ -23,7 +23,11 @@ import { t } from '../i18n';
 import { bus, EVT } from './bus';
 import { cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
 import { garanti } from '../lib/garanti';
-import { condCtx, payerLePrix, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
+import { condCtx, conditionCtxDe, payerLePrix, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
+import { refusDAcces } from './worldMap';
+import type { Offre } from '../data/schemas/grammaire/offre';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { Suite } from './pendings';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
@@ -122,8 +126,36 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
   if (!ent || !offre) return t('jouerAction.refus.offreAbsente', { action: actionId });
   if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return t('jouerAction.refus.horsDePortee', { action: offre.label });
   const action = offre.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === actionId) : undefined;
-  if (!action) return null;
-  return refusDOuvrirLeFlow(s, flowRestant(ent.id, action, s.flags)) ?? (offre.prix ? refusDuPrix(s, offre.prix) : null);
+  return action ? refusDeLOffre(s, action, flowRestant(ent.id, action, s.flags)) : null;
+}
+
+/** Pourquoi l'offre `offre` ne se joue pas sur l'état `s`, jouant le Flow `flow` que son porteur en tire, dans l'ordre :
+ *  son accès réservé (`refusDAcces`), le refus d'ouverture de `flow` (`refusDOuvrirLeFlow`), puis son prix que les
+ *  bourses ne couvrent pas (`refusDuPrix`) ; `null` : elle se joue. Verdict COMMUN de l'action authorée d'une entité
+ *  (`refusDeJouerAction`) et de l'offre d'un établissement (`refusDePrendreLOffre`). PUR. */
+export function refusDeLOffre(s: JeuDExploration, offre: Offre, flow: Flow): string | null {
+  return refusDAcces(offre, conditionCtxDe(s)) ?? refusDOuvrirLeFlow(s, flow) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix)) : null);
+}
+
+/** Ce que la prise d'une offre reçoit de son porteur : l'offre, le Flow qu'il en tire, le nom du porteur au journal
+ *  (`undefined` : le nom générique), le libellé de l'offre, et les clôtures propres au porteur. */
+interface PriseDOffre {
+  offre: Offre;
+  flow: Flow;
+  nom: string | undefined;
+  libelle: string;
+  clotures: Suite;
+}
+
+/** PREND l'offre `offre`, que `refusDeLOffre` a laissée passer : la ligne de journal, son prix payé (`payerLePrix`), le
+ *  Flow `flow` joué sans porteur (`runFlow`), puis l'horloge (`minutes`, absent : `TIME_COST.search`) et les clôtures du
+ *  porteur (`cloturer`). Le cœur COMMUN de `jouerAction` et de `prendreLOffre`. */
+export function prendreUneOffre(get: Get, set: Set, { offre, flow, nom, libelle, clotures }: PriseDOffre): void {
+  get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: libelle })));
+  if (offre.prix) payerLePrix(get, set, prixHorsChoix(get(), offre.prix));
+  // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
+  // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
+  cloturer(get, set, runFlow(get, set, flow, nom ?? libelle), [{ verbe: 'avancerHorloge', minutes: offre.minutes ?? TIME_COST.search }, ...clotures]);
 }
 
 /** Une offre d'exploration : l'offre d'`actionsDe` à son prix (`offresDe`) et son verdict, le refus de la jouer (`refusDeJouerAction`), sinon
@@ -390,19 +422,16 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       }
       const action = garanti((ent.usable?.actions ?? []).find((a) => a.id === actionId), actionId, 'action authorée jouée');
       const { campaignNarratif, catalogue } = get();
-      const nom = nomDEntite(ent, presetDuNarratif(campaignNarratif), catalogue);
-      get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: offre.label })));
-      if (offre.prix) payerLePrix(get, set, offre.prix);
-      // Logique authorée (Flow) : butin → fenêtre d'attribution, test → geste à risque (modale).
-      // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis le sort du décor. L'horloge tire les
-      // effets PROGRAMMÉS et les ticks — jouée devant un dé de chute, elle les tirerait sur des
-      // Blessures qui n'ont pas encaissé. Le coût de temps est une DONNÉE d'auteur (`minutes`) ; absent,
-      // c'est celui de la fouille.
-      cloturer(get, set, runFlow(get, set, flowRestant(entityId, action, get().flags), nom ?? offre.label), [
-        { verbe: 'avancerHorloge', minutes: action.minutes ?? TIME_COST.search },
-        ...(action.consume ? [{ verbe: 'retirerEntite' as const, entityId }] : []),
-        ...(action.unique ? [{ verbe: 'marquerActionJouee' as const, entityId, actionId }] : []),
-      ]);
+      prendreUneOffre(get, set, {
+        offre: action,
+        flow: flowRestant(entityId, action, get().flags),
+        nom: nomDEntite(ent, presetDuNarratif(campaignNarratif), catalogue),
+        libelle: offre.label,
+        clotures: [
+          ...(action.consume ? [{ verbe: 'retirerEntite' as const, entityId }] : []),
+          ...(action.unique ? [{ verbe: 'marquerActionJouee' as const, entityId, actionId }] : []),
+        ],
+      });
     },
     tenterLeTest: (skill, difficulty, heroId) => {
       const etat = get();

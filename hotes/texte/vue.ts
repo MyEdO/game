@@ -197,11 +197,11 @@ function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { obj
   return 'trapping' in d.objet ? d.objet.trapping : d.objet.custom;
 }
 
-/** Une conséquence : qui la subit, son genre (et l'État ou l'objet qu'elle nomme), sa valeur signée ou l'id qu'elle
+/** Une conséquence : qui la subit, son genre (et l'État, l'objet ou le champ de réserve qu'elle nomme), sa valeur signée ou l'id qu'elle
  *  désigne. */
 function texteDeConsequence(c: ConsequenceEnVue): string {
   const d = c.detail;
-  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${texteDeLObjet(d)}` : '';
+  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${texteDeLObjet(d)}` : 'champ' in d ? ` ${d.champ}` : '';
   return `${c.qui ?? 'hors de vue'} ${c.genre}${nomme} ${typeof c.valeur === 'number' ? signe(c.valeur) : c.valeur}`;
 }
 

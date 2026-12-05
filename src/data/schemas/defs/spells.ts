@@ -160,7 +160,9 @@ const champs = {
   opposed: nommerChamps(z.strictObject({
     kind: z.enum(['resist', 'contact']),
     ...sujetDuJetSchema.shape,
-  }), { kind: { label: 'Type' }, skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' } }).optional(),
+    /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`openCastOpposition`). #6035 */
+    garde: conditionSchema.optional(),
+  }), { kind: { label: 'Type' }, skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
   /** #3666 */
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
