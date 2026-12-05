@@ -123,10 +123,10 @@ describe('G3 — hors cran de l’échelle, l’aperçu dit le modificateur RÉE
   });
 });
 
-describe('G-A — le badge tap-1 ne nomme une Difficulté QUE pour un Test d’arme', () => {
+describe('G-A — l’aperçu d’attaque ne nomme une Difficulté QUE pour un Test d’arme', () => {
   /** Empoignade EN COURS (`LDB 14 l.161`) : l'option armée se résout par un Test opposé de FORCE ; il
-   *  n'y a aucune Difficulté d'arme à composer, et le réticule n'en annonce aucune. Le badge de
-   *  l'aperçu tap-1 doit se taire pour la MÊME raison, par le MÊME prédicat. */
+   *  n'y a aucune Difficulté d'arme à composer, et le réticule n'en annonce aucune. L'aperçu
+   *  d'attaque de la projection doit se taire pour la MÊME raison, par le MÊME prédicat. */
   const empoignade = () => {
     const a = guerrier({ id: 'A', pos: { x: 5, y: 0 }, grapplingWith: ['B'] } as never);
     const b = guerrier({ id: 'B', label: 'B', kind: 'ennemi', pos: { x: 6, y: 0 }, grapplingWith: ['A'] } as never);
@@ -143,9 +143,9 @@ describe('G-A — le badge tap-1 ne nomme une Difficulté QUE pour un Test d’a
     expect(ht.kind === 'ok' && ht.difficulty, 'un Test opposé de Force n’a pas de Difficulté d’arme').toBeUndefined();
   });
 
-  it('le badge de l’aperçu se tait EXACTEMENT comme le réticule', () => {
+  it('l’aperçu d’attaque de la projection se tait EXACTEMENT comme le réticule', () => {
     const { get } = empoignade();
-    expect(apercuDuPreview(get), 'sinon le badge annonce « Intermédiaire (+0) » sur un Test de Force').toBeUndefined();
+    expect(apercuDuPreview(get), 'sinon l’aperçu annonce « Intermédiaire (+0) » sur un Test de Force').toBeUndefined();
   });
 
   it('la frappe d’ARME, elle, en nomme une — le prédicat ne bâillonne pas tout', () => {

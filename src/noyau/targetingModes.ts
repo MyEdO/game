@@ -331,10 +331,10 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
  * Ce geste se résout-il par un Test d'ARME — donc par `previewAttack`, donc par une Difficulté de
  * combat composée (`LDB 14 l.91-96`) ?
  *
- * PRÉDICAT UNIQUE, consommé par le réticule (`attackAffordance`) ET par le badge de l'aperçu tap-1
- * (`apercuDuPreview`) : sans lui, chacun tenait SA liste de `targeting`, et le badge nommait une
- * Difficulté d'arme là où le réticule se taisait — mesuré sur l'Empoignade (Test opposé de FORCE,
- * `LDB 14 l.161`) : réticule « Empoignade · Force » sans Difficulté, badge « Intermédiaire (+0) ».
+ * PRÉDICAT UNIQUE, consommé par le réticule (`attackAffordance`) ET par l'aperçu d'attaque de la
+ * projection (`apercuDuPreview`, lu par `apercuDe`) : sans lui, chacun tenait SA liste de `targeting`,
+ * et l'aperçu nommait une Difficulté d'arme là où le réticule se taisait — mesuré sur l'Empoignade
+ * (Test opposé de FORCE, `LDB 14 l.161`) : réticule « Empoignade · Force » sans Difficulté, aperçu « Intermédiaire (+0) ».
  * Les gestes qui n'en sont PAS : servir une pièce (on rejoint une équipe),
  * zone (Souffle/Vomi/Langue/Regard), « Au contact » (Corps à corps opposé, `LDB 62 l.176`) et
  * Empoignade — tous des Tests dont la Difficulté ne se compose pas depuis une arme.
@@ -350,7 +350,7 @@ export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, a
  * à une frappe sur place : l'attaquant est à sa case d'ARRIVÉE (`dest`), et l'arme est celle que
  * l'option ARMÉE épingle (`option.weaponUid`), ou l'arme synthétisée de sa gratuite (`option.freeKind`,
  * même règle que `attackWeaponOf`), et l'Avantage qui lui RESTE une fois le coût du geste débité
- * (`avantageApresDepense`, le solde que `campSpend` pose au commit). Le réticule au survol et le badge de l'aperçu tap-1
+ * (`avantageApresDepense`, le solde que `campSpend` pose au commit). Le réticule au survol et l'aperçu d'attaque de la projection
  * passent tous deux par ici — sinon ils annoncent deux armes, donc deux Difficultés, pour un seul clic.
  */
 export function apercuDuGeste(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption, dest?: Pt): AttackPreview {
@@ -479,7 +479,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
       : { kind: 'none' };
   // === MÊLÉE (Arme + gratuites) : approche-puis-frappe — chemin réel + réticule au survol (le clic commet) ;
   // l'aperçu est calculé depuis la case d'ARRIVÉE. Seul geste dont la Difficulté se compose depuis une arme
-  // (`gesteAuTestDArme`, le prédicat du badge de l'aperçu tap-1).
+  // (`gesteAuTestDArme`, le prédicat de l'aperçu d'attaque de la projection).
   if (!plan || plan.kind === 'bloque') return { kind: 'none' };
   // `option.weaponUid` ÉPINGLE l'arme du poste servi pour l'option DÉDIÉE « Servir » (jamais pour 'arme',
   // qui reste auto-choisie parmi les armes PERSONNELLES — `pickAttackWeaponList`/addendum « un intent, une entrée »).

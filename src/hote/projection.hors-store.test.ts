@@ -14,6 +14,8 @@ import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
 import { poserInconscient } from '../engine/conditions';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { heroDuDuel, ouvrirLeDuel } from '../noyau/combatDeTest.testkit';
+import { COUR, courDeFerme } from '../scenes/fixtures/plans.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -398,6 +400,24 @@ describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
       const apercu = () => projeter(banc.getState() as EtatPourLaProjection, 0, 0, PROJECTION_SANS_BORNE).combat!.apercu!;
       expect(apercu().couvert, 'la Structure à ossature de bois abrite la cible (AA 10 l.23)').toMatchObject({ value: -10, ref: RULE_REF['cible-sous-couverture'] });
       banc.setState({ scene: { ...abritee, walls: [] } });
+      expect(apercu().couvert).toBeNull();
+    } finally {
+      banc.abandonner();
+    }
+  });
+
+  it('le coup au contact par-dessus le muret porte le couvert de l’aperçu d’attaque ; du même côté, aucun', () => {
+    const banc = ouvrirLeBanc();
+    try {
+      const { H, E, poser } = ouvrirLeDuel(banc, { scene: courDeFerme(banc.getState().catalogue), party: [heroDuDuel()] }, COUR.rencontre);
+      const apercu = () => {
+        banc.setState({ battle: { ...banc.getState().battle!, action: null, preview: { kind: 'attaque', targetId: E.id } } });
+        return projeter(banc.getState() as EtatPourLaProjection, 0, 0, PROJECTION_SANS_BORNE).combat!.apercu!;
+      };
+      poser(H, COUR.dedans);
+      poser(E, COUR.dehors);
+      expect(apercu().couvert?.value).toBe(-10);
+      poser(E, { ...COUR.dedans, x: COUR.dedans.x + 1 });
       expect(apercu().couvert).toBeNull();
     } finally {
       banc.abandonner();
