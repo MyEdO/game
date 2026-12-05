@@ -14,6 +14,8 @@ import { contractDisease } from './disease';
 import { effectivePsychTraits, isFrenzyCapable, sourceCombattant, targetedTrigger } from './psychology';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
+import { faitsDe } from './faits';
+import { campOf } from './relations';
 
 /** Ops `on:'target'` d'un sort par label (les EFFETS vivent sur `SpellData.effects`, plus sur la spec). */
 const opsOf = (id: string) => spellOps(findSpellById(id)?.effects, 'target');
@@ -78,11 +80,11 @@ describe("Endurance de l'anachorète — « ne subit aucune pénalité causée p
     c.activeEffects = [{ label: 'Endurance', bonus: 0, duration: { scale: 'rounds', left: 3 }, ignoreStatePenalties: true }];
     expect(testStatePenalty(c, 'athletisme')).toBe(0);
   });
-  it("op ignoreStatePenalties : pose l'effet actif à la durée du sort + journal", () => {
+  it("op ignoreStatePenalties : pose l'effet actif à la durée du sort, et son fait", () => {
     const c = mk();
     const lines = applyOps(c, [{ op: 'ignoreStatePenalties' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Endurance de l’anachorète', defaultDurationRounds: 3 });
     expect(c.activeEffects?.[0]).toMatchObject({ label: 'Endurance de l’anachorète', ignoreStatePenalties: true, duration: { scale: 'rounds', left: 3 } });
-    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/pénalité d'État|pénalités d'État/i);
+    expect(faitsDe(lines)).toEqual([{ genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'ignoreStatePenalties' }, valeur: 1, duree: { rounds: 3 } }]);
   });
   it('effets curés : Endurance de l’anachorète porte l’op (plus de narrative seul)', () => {
     expect(opsOf('endurance-de-l-anachorete').some((o) => o.op === 'ignoreStatePenalties')).toBe(true);
@@ -149,7 +151,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     const eff = c.activeEffects?.find((e) => e.suppressedPsych);
     expect(eff?.suppressedPsych).toHaveLength(2);
     expect(eff?.duration).toEqual({ scale: "clock", until: 120 });
-    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/Traits? psychologiques?/i);
+    expect(faitsDe(lines)).toContainEqual(expect.objectContaining({ genre: 'effet', cible: c.id, op: { op: 'suppressPsych' } }));
   });
   it('expiration en fin de Round : les Traits psy suspendus sont restitués', () => {
     const c = mk({ psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('skaven') }] });

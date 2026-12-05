@@ -7,6 +7,7 @@
  * Sur la DONNÉE RÉELLE (belladone / mystracine / bonnet-de-fou — LDB 71/72).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
@@ -168,8 +169,9 @@ describe('racine-de-mandragore (LDB 71 l.35) — gate d’action par Round (test
     expect(out?.insert?.[0]?.options?.map((o: { key: string }) => o.key)).toEqual(['action', 'mouvement']);
 
     // Choix « garder le Mouvement » → l'Action du tour est consommée sur la battle COURANTE.
-    applierDe('choixDAgir')!(get, set, { ...out!.insert![0], chosen: 'mouvement' } as never, h, { steps: [], index: 0 });
+    const choisi = applierDe('choixDAgir')!(get, set, { ...out!.insert![0], chosen: 'mouvement' } as never, h, { steps: [], index: 0 });
     expect(banc.getState().battle!.acted).toBe(true);
+    expect(choisi?.applique).toEqual([{ sorte: 'fait', fait: { genre: 'effet', cible: h.id, camp: 'groupe', op: { op: 'loseTurn', what: 'action' }, valeur: 1 }, nom: nomDe(h) }]);
   });
 
   it('applier testDAgir : réussite → rien à restreindre', () => {

@@ -1,4 +1,4 @@
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { itemFromTrappingById } from '../../engine/items';
@@ -17,19 +17,22 @@ import {
 import { Scene, WallSeg, emptyScene, sceneMetresPerTile, wallBetween } from './scene';
 import { couvertDArete, losClear } from './lineOfSight';
 import { pathTo } from './path';
-import { findLightLevelById, structures } from '../../data';
+import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuBanc } from '../banc.testkit';
 import { couvertDepuisDifficulte, cranDeCouvertEnMoins } from '../../engine/cover';
 import { METRES_PER_LEVEL } from './relief';
 import { computeStateVisible, sceneLightSources } from '../visionState';
-import { bumperDataset } from '../../data/versionDataset';
 import { parseWalledAscii } from './asciiMap';
 import { sceneMer } from '../../scenes/fixtures/volumes.testkit';
 
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const structures = collectionDuCatalogue('structures', CAT);
+
 /** L'échelle des scènes de ce fichier — LUE, jamais redite : elles ne déclarent pas de
  *  `metresPerTile`, donc c'est le défaut du monde (`LDB 15 l.12`). */
-const MPT = sceneMetresPerTile(emptyScene('scene-test', 1, 1));
+const MPT = sceneMetresPerTile(emptyScene('scene-test', 1, 1, CAT));
 /** L'échelle MER, LUE sur une scène construite à cette échelle (`sceneMer`). */
-const MPT_MER = sceneMetresPerTile(sceneMer());
+const MPT_MER = sceneMetresPerTile(sceneMer(CAT));
 
 /**
  * RAYON RÉEL (#1507) — la donnée porte des MÈTRES, `rayonEnCases` les divise par l'échelle de la
@@ -44,7 +47,7 @@ describe('computeLightField — un rayon RÉEL éclaire, une lampe ne s’étein
   const halo = (rayonM: number, mpt: number) => {
     const s = scene(9, 1);
     const src = [{ pos: { x: 4, y: 0 }, radiusTiles: rayonEnCases(rayonM, mpt) }];
-    const f = computeLightField(s, NUIT, src);
+    const f = computeLightField(s, NUIT, src, undefined, undefined, CAT);
     return { champ: f, cases: [...Array(9).keys()].filter((x) => f.at(x, 0) > 0) };
   };
 
@@ -105,12 +108,12 @@ const DARK: LightField = { at: () => 0 };
 
 describe('computeVisible — rayon de vue (plein jour)', () => {
   it('voit dans le rayon, pas au-delà (Chebyshev)', () => {
-    const v = computeVisible(scene(8, 1), [{ pos: { x: 0, y: 0 }, radiusTiles: 3, darkTiles: 0 }], BRIGHT);
+    const v = computeVisible(scene(8, 1), [{ pos: { x: 0, y: 0 }, radiusTiles: 3, darkTiles: 0 }], BRIGHT, undefined, undefined, CAT);
     expect(v.has('3,0,0')).toBe(true);
     expect(v.has('4,0,0')).toBe(false);
   });
   it('voit toujours sa propre case', () => {
-    const v = computeVisible(scene(5, 1), [{ pos: { x: 2, y: 0 }, radiusTiles: 0, darkTiles: 0 }], DARK);
+    const v = computeVisible(scene(5, 1), [{ pos: { x: 2, y: 0 }, radiusTiles: 0, darkTiles: 0 }], DARK, undefined, undefined, CAT);
     expect(v.has('2,0,0')).toBe(true);
   });
 });
@@ -129,11 +132,11 @@ describe('computeVisible — vision cross-étage par HAUTEUR (sommet de rampe �
     } as unknown as Scene;
   };
   it('au SOMMET d’une rampe (z0 à hauteur d’un étage) on voit le chemin de ronde z1 d’à côté', () => {
-    const v = computeVisible(rampScene(), [{ pos: { x: 1, y: 0 }, z: 0, radiusTiles: 4, darkTiles: 0 }], BRIGHT);
+    const v = computeVisible(rampScene(), [{ pos: { x: 1, y: 0 }, z: 0, radiusTiles: 4, darkTiles: 0 }], BRIGHT, undefined, undefined, CAT);
     expect(v.has('1,1,1')).toBe(true);
   });
   it('au SOL (z0 à 0 m) on ne voit PAS l’étage z1 au-dessus (pas de vision à travers un plancher)', () => {
-    const v = computeVisible(rampScene(), [{ pos: { x: 1, y: 2 }, z: 0, radiusTiles: 4, darkTiles: 0 }], BRIGHT);
+    const v = computeVisible(rampScene(), [{ pos: { x: 1, y: 2 }, z: 0, radiusTiles: 4, darkTiles: 0 }], BRIGHT, undefined, undefined, CAT);
     expect(v.has('1,1,1')).toBe(false);
   });
 });
@@ -141,7 +144,7 @@ describe('computeVisible — vision cross-étage par HAUTEUR (sommet de rampe �
 describe('computeVisible — murs bloquent la vue', () => {
   it('ne voit pas au-delà d\'un mur d\'arête', () => {
     const s = scene(6, 1, {}, [{ x: 2, y: 0, side: 'E' }]); // arête entre (2,0) et (3,0)
-    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], BRIGHT);
+    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], BRIGHT, undefined, undefined, CAT);
     expect(v.has('2,0,0')).toBe(true);
     expect(v.has('3,0,0')).toBe(false);
   });
@@ -149,7 +152,7 @@ describe('computeVisible — murs bloquent la vue', () => {
     // mur de tuile en (2,0) ; la case (3,0) lui est ADJACENTE de l'autre côté → couvert total au combat,
     // mais pour la VISION elle doit rester invisible (on ne voit pas à travers le mur).
     const s = scene(6, 1, { '2,0': 'mur' });
-    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], BRIGHT);
+    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], BRIGHT, undefined, undefined, CAT);
     expect(v.has('2,0,0')).toBe(true); // on voit le mur lui-même
     expect(v.has('3,0,0')).toBe(false); // la case derrière : invisible
     expect(v.has('4,0,0')).toBe(false);
@@ -158,19 +161,19 @@ describe('computeVisible — murs bloquent la vue', () => {
     // mur vertical de tuiles en x=2, lignes y=2..5 ; viewer en haut (0,0). La case (3,2) est derrière
     // le coin du mur : le rayon (0,0)→(3,2) EFFLEURE la tuile (2,2) sans qu'un supercover entier ne la voie.
     const s = scene(6, 6, { '2,2': 'mur', '2,3': 'mur', '2,4': 'mur', '2,5': 'mur' });
-    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 8, darkTiles: 0 }], BRIGHT);
+    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 8, darkTiles: 0 }], BRIGHT, undefined, undefined, CAT);
     expect(v.has('3,2,0')).toBe(false); // derrière le coin du mur : invisible
   });
 });
 
 describe('computeVisible — obscurité & vision nocturne', () => {
   it('dans le noir sans vision nocturne → ne voit que sa case', () => {
-    const v = computeVisible(scene(6, 1), [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], DARK);
+    const v = computeVisible(scene(6, 1), [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], DARK, undefined, undefined, CAT);
     expect(v.has('0,0,0')).toBe(true);
     expect(v.has('1,0,0')).toBe(false);
   });
   it('vision nocturne (darkTiles) perce le noir jusqu\'à sa portée', () => {
-    const v = computeVisible(scene(8, 1), [{ pos: { x: 0, y: 0 }, radiusTiles: 0, darkTiles: 4 }], DARK);
+    const v = computeVisible(scene(8, 1), [{ pos: { x: 0, y: 0 }, radiusTiles: 0, darkTiles: 4 }], DARK, undefined, undefined, CAT);
     expect(v.has('4,0,0')).toBe(true);
     expect(v.has('5,0,0')).toBe(false);
   });
@@ -179,8 +182,8 @@ describe('computeVisible — obscurité & vision nocturne', () => {
 describe('computeVisible — lumière requise hors vision nocturne', () => {
   it('voit une case éclairée par une source, pas les cases sombres voisines', () => {
     // ambiant noir ; une torche rayon 3 en (0,0)
-    const light = computeLightField(scene(8, 1), 0, [{ pos: { x: 0, y: 0 }, radiusTiles: 3 }]);
-    const v = computeVisible(scene(8, 1), [{ pos: { x: 0, y: 0 }, radiusTiles: 6, darkTiles: 0 }], light);
+    const light = computeLightField(scene(8, 1), 0, [{ pos: { x: 0, y: 0 }, radiusTiles: 3 }], undefined, undefined, CAT);
+    const v = computeVisible(scene(8, 1), [{ pos: { x: 0, y: 0 }, radiusTiles: 6, darkTiles: 0 }], light, undefined, undefined, CAT);
     expect(v.has('2,0,0')).toBe(true); // éclairée
     expect(v.has('5,0,0')).toBe(false); // hors halo → sombre → invisible
   });
@@ -192,7 +195,7 @@ describe('computeVisible — union de tous les viewers', () => {
       { pos: { x: 0, y: 0 }, radiusTiles: 1, darkTiles: 0 },
       { pos: { x: 9, y: 0 }, radiusTiles: 1, darkTiles: 0 },
     ];
-    const v = computeVisible(scene(10, 1), viewers, BRIGHT);
+    const v = computeVisible(scene(10, 1), viewers, BRIGHT, undefined, undefined, CAT);
     expect(v.has('1,0,0')).toBe(true); // près du viewer A
     expect(v.has('8,0,0')).toBe(true); // près du viewer B
     expect(v.has('5,0,0')).toBe(false); // entre les deux, hors des deux rayons
@@ -206,29 +209,29 @@ describe('ambientScalar — niveau de lumière de la scène (dataset)', () => {
     expect(ambientScalar(s, DAY, null, prive)).toBe(0);
     expect(baseSightTiles(s, DAY, prive)).toBe(0);
     expect(ambientScalar(s, DAY, 0.3, prive)).toBeCloseTo(0.3);
-    expect(ambientScalar(s, DAY)).toBe(1);
+    expect(ambientScalar(s, DAY, undefined, CAT)).toBe(1);
   });
   const out = (ambientLight?: string) => ({ ...scene(2, 2), ambiance: 'exterieur', ambientLight } as unknown as Scene);
   it('niveau explicite lit le dataset', () => {
-    expect(ambientScalar(out('jour'), DAY)).toBeCloseTo(1);
-    expect(ambientScalar(out('nuit'), DAY)).toBeCloseTo(0.18);
-    expect(ambientScalar(out('tenebres'), DAY)).toBeCloseTo(0);
+    expect(ambientScalar(out('jour'), DAY, undefined, CAT)).toBeCloseTo(1);
+    expect(ambientScalar(out('nuit'), DAY, undefined, CAT)).toBeCloseTo(0.18);
+    expect(ambientScalar(out('tenebres'), DAY, undefined, CAT)).toBeCloseTo(0);
   });
   it('auto (ou absent) suit l\'horloge en extérieur', () => {
-    expect(ambientScalar(out('auto'), DAY)).toBeCloseTo(1); // jour
-    expect(ambientScalar(out(), NIGHT)).toBeCloseTo(0.18); // nuit
+    expect(ambientScalar(out('auto'), DAY, undefined, CAT)).toBeCloseTo(1); // jour
+    expect(ambientScalar(out(), NIGHT, undefined, CAT)).toBeCloseTo(0.18); // nuit
   });
   it('override (setLight runtime) prime sur tout', () => {
-    expect(ambientScalar(out('jour'), DAY, 0.3)).toBeCloseTo(0.3);
+    expect(ambientScalar(out('jour'), DAY, 0.3, CAT)).toBeCloseTo(0.3);
   });
 });
 
 describe('baseSightTiles — rayon de vue de base du niveau (MAISON, dataset)', () => {
   const out = (ambientLight?: string) => ({ ...scene(2, 2), ambiance: 'exterieur', ambientLight } as unknown as Scene);
   it('jour porte loin, nuit court, ténèbres nul', () => {
-    expect(baseSightTiles(out('jour'), DAY)).toBeGreaterThanOrEqual(20);
-    expect(baseSightTiles(out('nuit'), DAY)).toBeLessThanOrEqual(6);
-    expect(baseSightTiles(out('tenebres'), DAY)).toBe(0);
+    expect(baseSightTiles(out('jour'), DAY, CAT)).toBeGreaterThanOrEqual(20);
+    expect(baseSightTiles(out('nuit'), DAY, CAT)).toBeLessThanOrEqual(6);
+    expect(baseSightTiles(out('tenebres'), DAY, CAT)).toBe(0);
   });
 });
 
@@ -236,58 +239,61 @@ describe('darkSightTiles — vision nocturne (capability data)', () => {
   const c = (traits: string[] = [], talents: string[] = []) =>
     ({ traits: traits.map((id) => ({ id })), talents: talents.map((talentId) => ({ talentId })) }) as any;
   it('Infravision → portée du plein jour lue dans la donnée (LDB 85 l.191)', () => {
-    const jour = findLightLevelById('jour')!.baseSightTiles;
+    const jour = entreeDe('lightLevels', 'jour', CAT)!.baseSightTiles;
     expect(jour).toBeGreaterThan(0);
-    expect(darkSightTiles(c(['infravision']))).toBe(jour);
+    expect(darkSightTiles(c(['infravision']), CAT)).toBe(jour);
   });
   it('trait Vision nocturne → 10 cases (20 m canon)', () => {
-    expect(darkSightTiles(c(['vision-nocturne']))).toBe(10);
+    expect(darkSightTiles(c(['vision-nocturne']), CAT)).toBe(10);
   });
   it('talent Vision nocturne → 10 cases (lit la donnée du trait homonyme)', () => {
-    expect(darkSightTiles(c([], ['vision-nocturne']))).toBe(10);
+    expect(darkSightTiles(c([], ['vision-nocturne']), CAT)).toBe(10);
   });
   it('sans capacité → 0', () => {
-    expect(darkSightTiles(c())).toBe(0);
+    expect(darkSightTiles(c(), CAT)).toBe(0);
   });
 });
 
 describe('mapLights — sources de lumière POSÉES (dataset props)', () => {
   it('un brasero éclaire ses alentours et rend les cases vues dans le noir', () => {
     const s = { ...scene(9, 1), entities: [{ id: 'b', kind: 'prop', pos: { x: 5, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
-    const sources = mapLights(s);
+    const sources = mapLights(s, CAT);
     expect(sources.length).toBe(1); // brasero émetteur (props.json light)
-    const light = computeLightField(s, 0, sources); // ténèbres + brasero
+    const light = computeLightField(s, 0, sources, undefined, undefined, CAT); // ténèbres + brasero
     expect(light.at(5, 0)).toBeGreaterThan(0.9); // foyer
     expect(light.at(1, 0)).toBe(0); // hors halo → noir
-    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 9, darkTiles: 0 }], light);
+    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 9, darkTiles: 0 }], light, undefined, undefined, CAT);
     expect(v.has('5, 0, 0'.replace(/ /g, ''))).toBe(true); // foyer éclairé + en vue
     expect(v.has('1,0,0')).toBe(false); // près du viewer mais sombre → invisible
   });
   it('en ténèbres (rayon ambiant 0), on voit une source DISTANTE en vue (feu dans le noir)', () => {
     const s = { ...scene(13, 1), entities: [{ id: 'b', kind: 'prop', pos: { x: 8, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
-    const light = computeLightField(s, 0, mapLights(s)); // ténèbres + brasero
-    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 0, darkTiles: 0 }], light);
+    const light = computeLightField(s, 0, mapLights(s, CAT), undefined, undefined, CAT); // ténèbres + brasero
+    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 0, darkTiles: 0 }], light, undefined, undefined, CAT);
     expect(v.has('8,0,0')).toBe(true); // foyer distant éclairé + en vue → visible MALGRÉ rayon 0
     expect(v.has('0,0,0')).toBe(true); // sa propre case
     expect(v.has('2,0,0')).toBe(false); // entre les deux : sombre → invisible
   });
   it('se calculent une fois par scène : relue, la scène rend les mêmes sources, que la lumière portée du groupe ne touche pas (#3975)', () => {
     const s = { ...scene(9, 1), entities: [{ id: 'b', kind: 'prop', pos: { x: 5, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
-    const posees = mapLights(s);
-    const lanterne = { ...itemFromTrappingById('lanterne', idsDeTest)!, uid: 'i1', equipped: true };
-    const sources = sceneLightSources({ scene: s, battle: null, party: [combattantDeTest({ id: 'h1', items: [lanterne] })], meneurChoisi: null, partyPos: { x: 1, y: 0 } });
+    const posees = mapLights(s, CAT);
+    const lanterne = { ...itemFromTrappingById('lanterne', idsDeTest, undefined, undefined, CAT)!, uid: 'i1', equipped: true };
+    const sources = sceneLightSources({ scene: s, battle: null, party: [combattantDeTest({ id: 'h1', items: [lanterne] })], meneurChoisi: null, partyPos: { x: 1, y: 0 } }, CAT);
     expect(sources.map((l) => l.srcId)).toEqual(['b', 'h1']);
-    expect(mapLights(s)).toBe(posees);
+    expect(mapLights(s, CAT)).toBe(posees);
     expect(posees.map((l) => l.srcId)).toEqual(['b']);
   });
-  it('une écriture au seam des datasets les recalcule à la lecture suivante (#3975)', () => {
+  it('une recomposition du catalogue recalcule les sources et ne modifie pas le premier catalogue (#3975)', () => {
     const s = { ...scene(9, 1), entities: [{ id: 'b', kind: 'prop', pos: { x: 5, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
-    const avant = mapLights(s);
-    bumperDataset('props');
-    const apres = mapLights(s);
+    const autre = catalogueDeTest(livreDe(CAT));
+    const avant = mapLights(s, CAT);
+    const apres = mapLights(s, autre);
     expect(apres).not.toBe(avant);
     expect(apres).toEqual(avant);
-    expect(mapLights(s)).toBe(apres);
+    expect(mapLights(s, autre)).toBe(apres);
+    const retour = mapLights(s, CAT);
+    expect(retour).toEqual(avant);
+    expect(mapLights(s, CAT)).toBe(retour);
   });
 });
 
@@ -300,7 +306,7 @@ describe('combatantLights — la source PORTÉE suit son porteur : son ÉTAGE et
   const porteur = (z?: number) => ({
     id: 'h1',
     pos: { x: 2, y: 0, z },
-    items: [{ ...itemFromTrappingById('lanterne', idsDeTest)!, uid: 'i1', equipped: true }],
+    items: [{ ...itemFromTrappingById('lanterne', idsDeTest, undefined, undefined, CAT)!, uid: 'i1', equipped: true }],
   });
 
   it('une lanterne portée à l’ÉTAGE inscrit son halo à cet étage, et laisse le sol noir', () => {
@@ -308,7 +314,7 @@ describe('combatantLights — la source PORTÉE suit son porteur : son ÉTAGE et
     const src = combatantLights(porteur(1), MPT);
     expect(src.length).toBe(1);
     expect(src[0].z).toBe(1);
-    const f = computeLightField(s, 0, src); // ténèbres + la seule lanterne
+    const f = computeLightField(s, 0, src, undefined, undefined, CAT); // ténèbres + la seule lanterne
     expect(f.at(2, 0, 1)).toBeCloseTo(1); // l'étage du porteur : le foyer
     expect(f.at(2, 0, 0)).toBe(0); // la cour en contrebas : rien
     expect(f.sourceLit!.has('2,0,1')).toBe(true);
@@ -316,7 +322,7 @@ describe('combatantLights — la source PORTÉE suit son porteur : son ÉTAGE et
   });
 
   it('au SOL (aucun z), le halo reste au sol — l’étage du porteur, jamais un défaut', () => {
-    const f = computeLightField(deuxEtages(), 0, combatantLights(porteur(), MPT));
+    const f = computeLightField(deuxEtages(), 0, combatantLights(porteur(), MPT), undefined, undefined, CAT);
     expect(f.at(2, 0, 0)).toBeCloseTo(1);
     expect(f.at(2, 0, 1)).toBe(0);
   });
@@ -324,24 +330,24 @@ describe('combatantLights — la source PORTÉE suit son porteur : son ÉTAGE et
   it('la source PORTÉE nomme son porteur, la source POSÉE nomme son entité (`srcId`)', () => {
     expect(combatantLights(porteur(0), MPT)[0].srcId).toBe('h1');
     const s = { ...scene(9, 1), entities: [{ id: 'b7', kind: 'prop', pos: { x: 5, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
-    expect(mapLights(s)[0].srcId).toBe('b7');
+    expect(mapLights(s, CAT)[0].srcId).toBe('b7');
   });
 });
 
 describe('computeLightField — ambiance plancher + halo de source', () => {
   it('l\'ambiant est le plancher partout', () => {
-    const f = computeLightField(scene(5, 1), 0.3, []);
+    const f = computeLightField(scene(5, 1), 0.3, [], undefined, undefined, CAT);
     expect(f.at(4, 0)).toBeCloseTo(0.3);
   });
   it('une source éclaire en dégradé (1 au centre, décroît avec la distance)', () => {
-    const f = computeLightField(scene(6, 1), 0, [{ pos: { x: 0, y: 0 }, radiusTiles: 4 }]);
+    const f = computeLightField(scene(6, 1), 0, [{ pos: { x: 0, y: 0 }, radiusTiles: 4 }], undefined, undefined, CAT);
     expect(f.at(0, 0)).toBeCloseTo(1);
     expect(f.at(2, 0)).toBeCloseTo(0.5); // 1 - 2/4
     expect(f.at(4, 0)).toBeCloseTo(0); // bord du halo
   });
   it('un mur occulte la lumière (la torche n\'éclaire pas derrière)', () => {
     const s = scene(6, 1, {}, [{ x: 1, y: 0, side: 'E' }]); // arête (1,0)|(2,0)
-    const f = computeLightField(s, 0, [{ pos: { x: 0, y: 0 }, radiusTiles: 5 }]);
+    const f = computeLightField(s, 0, [{ pos: { x: 0, y: 0 }, radiusTiles: 5 }], undefined, undefined, CAT);
     expect(f.at(1, 0)).toBeGreaterThan(0); // avant le mur : éclairé
     expect(f.at(3, 0)).toBe(0); // derrière le mur : noir
   });
@@ -392,7 +398,7 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
       for (let x = 0; x < w; x++)
         if (surEtage(x, y)) { t1[y * w + x] = 'plancher'; h1[y * w + x] = METRES_PER_LEVEL; }
     return {
-      ...emptyScene('scene-test', w, h),
+      ...emptyScene('scene-test', w, h, CAT),
       id: 'fixture-plan-complet',
       layers: [{ z: 0, tiles }, { z: 1, tiles: t1, height: h1 }],
       walls: [...walls, ...walls.filter((m) => m.x >= 5 && m.y <= 4).map((m) => ({ ...m, z: 1 }))],
@@ -422,7 +428,7 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
   ];
 
   const vueAu = (carte: Scene, x: number, y: number, z: number) =>
-    computeStateVisible({ scene: carte, battle: null, party: [], meneurChoisi: null, partyPos: z ? { x, y, z } : { x, y }, gameTime: DAY, lightLevel: null });
+    computeStateVisible({ catalogue: CAT, scene: carte, battle: null, party: [], meneurChoisi: null, partyPos: z ? { x, y, z } : { x, y }, gameTime: DAY, lightLevel: null });
 
   it('la carte-fixture porte bien les cinq cas du contrat — refend pleine, porte, fenêtre, clayonnage, étage', () => {
     const carte = carteTemoin();
@@ -462,7 +468,7 @@ describe('croisée (#1712) — la vue et le tir passent, le pas non ; volets clo
   const couloir = (croisee: Partial<WallSeg> = {}): Scene => {
     const { w, h, tiles, walls } = parseWalledAscii(COULOIR, 'plancher', {});
     return {
-      ...emptyScene('scene-test', w, h),
+      ...emptyScene('scene-test', w, h, CAT),
       layers: [{ z: 0, tiles }],
       walls: walls.map((m) => (m.window ? { ...m, ...croisee } : m)),
     } as unknown as Scene;
@@ -481,26 +487,26 @@ describe('croisée (#1712) — la vue et le tir passent, le pas non ; volets clo
   });
 
   it('la LIGNE DE VUE passe la croisée', () => {
-    expect(losClear(couloir(), A, B)).toBe(true);
+    expect(losClear(couloir(), A, B, undefined, CAT)).toBe(true);
   });
 
   it('le DÉPLACEMENT reste bloqué : `wallBetween` barre l’arête, `pathTo` ne trouve aucun chemin', () => {
     const s = couloir();
     expect(wallBetween(s, 1, 0, 2, 0)).toBe(true);
-    expect(pathTo(s, A, B, { blocked: new Set<string>() })).toBeNull();
+    expect(pathTo(s, A, B, { blocked: new Set<string>() }, CAT)).toBeNull();
   });
 
   it('VOLETS CLOS (`shuttered`) : la croisée coupe la vue', () => {
-    expect(losClear(couloir({ shuttered: true }), A, B)).toBe(false);
+    expect(losClear(couloir({ shuttered: true }), A, B, undefined, CAT)).toBe(false);
   });
 
   it('croisée portée par une Structure : le couvert descend d’UN cran', () => {
     expect(porteuse, 'une Structure à couvert dégradable existe au dataset').toBeTruthy();
     const brut = couvertDepuisDifficulte(porteuse.couvertPenalty!);
-    expect(couvertDArete(couloir({ structure: porteuse.id }), { pos: A }, { pos: { x: 2, y: 0 } }, cranDeCouvertEnMoins)).toBe(cranDeCouvertEnMoins(brut));
+    expect(couvertDArete(couloir({ structure: porteuse.id }), { pos: A }, { pos: { x: 2, y: 0 } }, cranDeCouvertEnMoins, CAT)).toBe(cranDeCouvertEnMoins(brut));
   });
 
   it('croisée sur MUR NU (sans `structure`) : aucun couvert', () => {
-    expect(couvertDArete(couloir(), { pos: A }, { pos: { x: 2, y: 0 } }, cranDeCouvertEnMoins)).toBe('none');
+    expect(couvertDArete(couloir(), { pos: A }, { pos: { x: 2, y: 0 } }, cranDeCouvertEnMoins, CAT)).toBe('none');
   });
 });

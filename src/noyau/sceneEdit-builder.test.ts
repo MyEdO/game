@@ -35,22 +35,25 @@ import {
 import { sceneEntitySchema, PENTE_TOIT_DEG, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { buildingRoofMaterial } from './monde/buildings';
 import { encloseRect } from './sceneEdit.testkit';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ActionAuthoree, SceneEntity } from './monde/scene';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuBanc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /** Primitives pures consommées par le headless-editor `buildScene`. */
 
 describe('édition de scène — scalaires de scène', () => {
   it('emptyScene pose des défauts EXPLICITES pour metresPerTile/ambientLight (#841 FU-A)', () => {
-    const s = emptyScene('scene-test', 4, 4);
+    const s = emptyScene('scene-test', 4, 4, CAT);
     expect(s.metresPerTile).toBe(2);
     expect(s.ambientLight).toBe('auto');
     expect(s.environment).toBeUndefined(); // « non spécifié » est une valeur légitime, pas un défaut caché
   });
 
   it('setSceneScalaires pose puis retire chaque scalaire, sans muter la scène — survit à un aller-retour JSON (#841 FU-A)', () => {
-    const s = emptyScene('scene-test', 4, 4);
+    const s = emptyScene('scene-test', 4, 4, CAT);
     const pose = setSceneScalaires(s, { metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', weather: 'brouillard' });
     expect(JSON.parse(JSON.stringify(pose))).toMatchObject({ metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', weather: 'brouillard' });
     const retire = setSceneScalaires(pose, { metresPerTile: undefined, ambientLight: undefined, environment: undefined, weather: undefined });
@@ -60,15 +63,15 @@ describe('édition de scène — scalaires de scène', () => {
   });
 
   it('renameScene refuse un id vide ou porté par une autre scène du projet', () => {
-    const s = emptyScene('scene-test', 4, 4);
-    const autres = [emptyScene('cave', 4, 4)];
+    const s = emptyScene('scene-test', 4, 4, CAT);
+    const autres = [emptyScene('cave', 4, 4, CAT)];
     expect(renameScene(s, autres, 'cave')).toBe(s);
     expect(renameScene(s, autres, '  ')).toBe(s);
     expect(renameScene(s, autres, ' grenier ').id).toBe('grenier');
   });
 
   it('editEntry plafonne la case à la carte et la ramène à une case entière, comme `moveSel`', () => {
-    const s: Scene = { ...emptyScene('scene-test', 4, 4), entryPoints: { porte: { x: 1, y: 1 } } };
+    const s: Scene = { ...emptyScene('scene-test', 4, 4, CAT), entryPoints: { porte: { x: 1, y: 1 } } };
     expect(editEntry(s, 'porte', { x: 9, y: -2 }).entryPoints?.porte).toEqual({ x: 3, y: 0 });
     expect(editEntry(s, 'porte', { y: 2.6, z: 1 }).entryPoints?.porte).toEqual({ x: 1, y: 2, z: 1 });
     expect(editEntry(editEntry(s, 'porte', { z: 1 }), 'porte', { z: 0 }).entryPoints?.porte).toEqual({ x: 1, y: 1 });
@@ -76,14 +79,14 @@ describe('édition de scène — scalaires de scène', () => {
   });
 
   it('setSceneScalaires refuse au TYPE d’effacer `label`, seul champ requis du sous-ensemble ; `setSceneLabel` le pose', () => {
-    const s = emptyScene('scene-test', 4, 4);
+    const s = emptyScene('scene-test', 4, 4, CAT);
     // @ts-expect-error `label` est requis par le schéma : il n'est pas un scalaire effaçable.
     setSceneScalaires(s, { label: undefined });
     expect(setSceneLabel(s, 'Cour').label).toBe('Cour');
   });
 
   it('setSceneFlags fusionne dans flags sans muter la scène', () => {
-    const s: Scene = { ...emptyScene('scene-test', 4, 4), flags: { a: true } };
+    const s: Scene = { ...emptyScene('scene-test', 4, 4, CAT), flags: { a: true } };
     const out = setSceneFlags(s, { b: false });
     expect(out.flags).toEqual({ a: true, b: false });
     expect(s.flags).toEqual({ a: true });
@@ -92,7 +95,7 @@ describe('édition de scène — scalaires de scène', () => {
 
 describe('édition de scène — zone d’effet : presentation/id (#841 FU-B, le nœud)', () => {
   it('la variante « Pièce » de l’outil zone crée un intérieur NU : aucun effet, satisfait le filtre « Pièces révélées » (Inspector.tsx)', () => {
-    const { scene } = addEffectZone(emptyScene('scene-test', 6, 6), { x: 0, y: 0, w: 2, h: 2 }, 0, EFFECT_ZONE_SEEDS.room);
+    const { scene } = addEffectZone(emptyScene('scene-test', 6, 6, CAT), { x: 0, y: 0, w: 2, h: 2 }, 0, EFFECT_ZONE_SEEDS.room);
     const zone = scene.effectZones![0];
     expect(zone.presentation).toBe('interior');
     // Le geste de l'auteur est ENTIER dès le glissé : rien à désarmer derrière lui.
@@ -106,7 +109,7 @@ describe('édition de scène — zone d’effet : presentation/id (#841 FU-B, le
   });
 
   it('la variante « Piège / hasard » porte SA graine — l’effet vient de l’outil, pas du créateur partagé', () => {
-    const { scene } = addEffectZone(emptyScene('scene-test', 6, 6), { x: 0, y: 0, w: 2, h: 2 }, 0, EFFECT_ZONE_SEEDS.effect);
+    const { scene } = addEffectZone(emptyScene('scene-test', 6, 6, CAT), { x: 0, y: 0, w: 2, h: 2 }, 0, EFFECT_ZONE_SEEDS.effect);
     const zone = scene.effectZones![0];
     expect(zone.onCross?.some((o) => o.op === 'wounds')).toBe(true);
     expect(isDescriptiveZone(zone)).toBe(false);
@@ -114,14 +117,14 @@ describe('édition de scène — zone d’effet : presentation/id (#841 FU-B, le
   });
 
   it('renommer, déplacer ou retirer une pièce maintient les références de l’étage et de la façade', () => {
-    const { scene, id } = addEffectZone(emptyScene('scene-test', 6, 6), { x: 0, y: 0, w: 2, h: 2 }, 0, { presentation: 'interior' });
+    const { scene, id } = addEffectZone(emptyScene('scene-test', 6, 6, CAT), { x: 0, y: 0, w: 2, h: 2 }, 0, { presentation: 'interior' });
     const corps = { id: 'corps-0', masses: [],
       storeys: [{ id: 'rez', z: 0, parts: [], roomZoneIds: [id] }],
       facades: [{ id: 'facade-0', z: 0, edges: [], appearance: 'crepi', roomZoneIds: [id] }],
     };
     const avecPiece = { ...scene, architecture: [corps] };
     const nom = 'salle-du-tresor';
-    const renommee = renameEffectZone(avecPiece, id, nom, catalogueDuProcessus());
+    const renommee = renameEffectZone(avecPiece, id, nom, CAT);
     expect(renommee.effectZones?.[0].id).toBe(nom);
     const liens = (s: Scene) => {
       const body = s.architecture![0];
@@ -134,32 +137,32 @@ describe('édition de scène — zone d’effet : presentation/id (#841 FU-B, le
     expect(deplacee.effectZones?.[0].z).toBe(1);
     expect(liens(deplacee)).toEqual([[], []]);
     expect(liens(patchZone(renommee, selection, { presentation: 'exterior' }))).toEqual([[], []]);
-    const sansPiece = deleteSel(renommee, selection);
+    const sansPiece = deleteSel(renommee, selection, CAT);
     expect(sansPiece.effectZones).toEqual([]);
     expect(liens(sansPiece)).toEqual([[], []]);
   });
 
   it('renameEffectZone est un no-op si id absent, vide, identique ou en collision', () => {
-    const { scene } = addEffectZone(emptyScene('scene-test', 6, 6), { x: 0, y: 0, w: 2, h: 2 });
+    const { scene } = addEffectZone(emptyScene('scene-test', 6, 6, CAT), { x: 0, y: 0, w: 2, h: 2 });
     const oldId = scene.effectZones![0].id;
     const { scene: scene2 } = addEffectZone(scene, { x: 3, y: 3, w: 2, h: 2 });
     const dupeId = scene2.effectZones![1].id;
-    expect(renameEffectZone(scene2, 'inexistant', 'x', catalogueDuProcessus())).toBe(scene2);
-    expect(renameEffectZone(scene2, oldId, '  ', catalogueDuProcessus())).toBe(scene2);
-    expect(renameEffectZone(scene2, oldId, oldId, catalogueDuProcessus())).toBe(scene2);
-    expect(renameEffectZone(scene2, oldId, dupeId, catalogueDuProcessus())).toBe(scene2);
+    expect(renameEffectZone(scene2, 'inexistant', 'x', CAT)).toBe(scene2);
+    expect(renameEffectZone(scene2, oldId, '  ', CAT)).toBe(scene2);
+    expect(renameEffectZone(scene2, oldId, oldId, CAT)).toBe(scene2);
+    expect(renameEffectZone(scene2, oldId, dupeId, CAT)).toBe(scene2);
   });
 });
 
 describe('édition de scène — patch d’entité', () => {
   const base = (): Scene => {
-    const s = emptyScene('scene-test', 6, 6);
+    const s = emptyScene('scene-test', 6, 6, CAT);
     s.entities = [{ id: 'e0', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, combat: { hiddenUntilCombat: true } }];
     return s;
   };
 
   it('editEntity fusionne les champs de haut niveau (crewIds/upgrades/facing)', () => {
-    const out = editEntity(base(), 'e0', { crewIds: ['c1'], upgrades: [{ id: 'blindage-fer' }], facing: 'N' });
+    const out = editEntity(base(), 'e0', { crewIds: ['c1'], upgrades: [{ id: 'blindage-fer' }], facing: 'N' }, CAT);
     const e = out.entities[0];
     expect(e.crewIds).toEqual(['c1']);
     expect(e.upgrades).toEqual([{ id: 'blindage-fer' }]);
@@ -167,7 +170,7 @@ describe('édition de scène — patch d’entité', () => {
   });
 
   it('editEntityCombat fusionne DANS combat sans écraser l’existant', () => {
-    const out = editEntityCombat(base(), 'e0', { skills: [{ id: 'projectiles', spec: 'poudre-noire', value: 40 }] });
+    const out = editEntityCombat(base(), 'e0', { skills: [{ id: 'projectiles', spec: 'poudre-noire', value: 40 }] }, CAT);
     const e = out.entities[0];
     expect(e.combat?.skills?.[0].spec).toBe('poudre-noire');
     expect(e.combat?.hiddenUntilCombat).toBe(true); // préservé
@@ -175,14 +178,14 @@ describe('édition de scène — patch d’entité', () => {
 
   it('no-op si l’entité est absente', () => {
     const s = base();
-    expect(editEntity(s, 'nope', { facing: 'S' })).toEqual(s);
-    expect(editEntityCombat(s, 'nope', { spells: ['x'] })).toEqual(s);
+    expect(editEntity(s, 'nope', { facing: 'S' }, CAT)).toEqual(s);
+    expect(editEntityCombat(s, 'nope', { spells: ['x'] }, CAT)).toEqual(s);
   });
 });
 
 describe('édition de scène — putLayer', () => {
   it('ajoute une couche z avec tuiles + hauteurs, triée', () => {
-    const s = emptyScene('scene-test', 2, 2);
+    const s = emptyScene('scene-test', 2, 2, CAT);
     const tiles: Terrain[] = ['pierre', 'pierre', 'pierre', 'pierre'];
     const height = [4, 4, 4, 4];
     const out = putLayer(s, 1, tiles, height);
@@ -193,7 +196,7 @@ describe('édition de scène — putLayer', () => {
   });
 
   it('remplace la couche z existante (pas de doublon)', () => {
-    const s = emptyScene('scene-test', 2, 2);
+    const s = emptyScene('scene-test', 2, 2, CAT);
     const out = putLayer(putLayer(s, 0, ['eau', 'eau', 'eau', 'eau']), 0, ['herbe', 'herbe', 'herbe', 'herbe']);
     expect(out.layers.filter((l) => l.z === 0)).toHaveLength(1);
     expect(layerTiles(out, 0)).toEqual(['herbe', 'herbe', 'herbe', 'herbe']);
@@ -217,7 +220,7 @@ describe('renameActionAuthoree — l’unicité d’un id d’action se garde au
   it('vers un id LIBRE : renommé', () => {
     const suivant = renameActionAuthoree(deux(), 'crocheter', 'forcer');
     expect(suivant.map((a) => a.id)).toEqual(['fouiller', 'forcer']);
-    expect(parserSousCatalogue(sceneEntitySchema, decor(suivant), catalogueDuProcessus()).success, 'et le document reste lisible').toBe(true);
+    expect(parserSousCatalogue(sceneEntitySchema, decor(suivant), CAT).success, 'et le document reste lisible').toBe(true);
   });
 
   it('vers un id DÉJÀ PORTÉ : liste INCHANGÉE (même référence — c’est là que l’appelant lit le refus)', () => {
@@ -227,7 +230,7 @@ describe('renameActionAuthoree — l’unicité d’un id d’action se garde au
     expect(suivant.map((a) => a.id)).toEqual(['fouiller', 'crocheter']);
     // CE QUE LA GARDE ÉVITE — le document que l'écriture naïve aurait posé est refusé au parse.
     const double = avant.map((a) => (a.id === 'crocheter' ? { ...a, id: 'fouiller' } : a));
-    const verdict = parserSousCatalogue(sceneEntitySchema, decor(double), catalogueDuProcessus());
+    const verdict = parserSousCatalogue(sceneEntitySchema, decor(double), CAT);
     expect(verdict.success, 'deux actions homonymes : un document que le schéma refuse').toBe(false);
     expect(JSON.stringify(verdict.error?.issues)).toContain('« fouiller » dupliqué');
   });
@@ -243,20 +246,20 @@ describe('renameActionAuthoree — l’unicité d’un id d’action se garde au
 
 describe('édition de scène — corps d’architecture : écrivains bornés du noyau', () => {
   const corps = () => {
-    const out = addArchitectureBody(emptyScene('scene-test', 6, 6), { id: 'maison' }, { x: 1, y: 1, w: 2, h: 2 });
-    return { scene: rederiveRoofMasses(out.scene), id: out.id, storeyId: out.storeyId };
+    const out = addArchitectureBody(emptyScene('scene-test', 6, 6, CAT), { id: 'maison' }, { x: 1, y: 1, w: 2, h: 2 });
+    return { scene: rederiveRoofMasses(out.scene, CAT), id: out.id, storeyId: out.storeyId };
   };
   const body = (s: Scene, id: string) => s.architecture!.find((b) => b.id === id)!;
 
   it('changer le type de bâtiment re-dérive la couverture des masses dans le geste', () => {
     // Corps sans intention de toiture propre : sa couverture est celle de son TYPE (`toitureEffective`).
-    const plan = encloseRect({ ...emptyScene('scene-test', 12, 12), architecture: [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [] }] }, { x: 1, y: 1, w: 4, h: 2 });
-    const scene = rederiveRoofMasses(plan);
+    const plan = encloseRect({ ...emptyScene('scene-test', 12, 12, CAT), architecture: [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [] }] }, { x: 1, y: 1, w: 4, h: 2 });
+    const scene = rederiveRoofMasses(plan, CAT);
     const couvertures = (s: Scene) => body(s, 'corps').masses.map((m) => m.material);
-    expect(couvertures(scene), 'la dérivation ne coiffe pas la pièce').toEqual([buildingRoofMaterial({ id: 'maison' })]);
-    expect(buildingRoofMaterial({ id: 'echoppe' }), 'fixture : deux types aux couvertures distinctes').not.toEqual(buildingRoofMaterial({ id: 'maison' }));
-    expect(couvertures(patchArchitectureBody(scene, 'corps', { style: { id: 'echoppe' } }))).toEqual([buildingRoofMaterial({ id: 'echoppe' })]);
-    expect('label' in body(patchArchitectureBody(patchArchitectureBody(scene, 'corps', { label: 'Logis' }), 'corps', { label: undefined }), 'corps')).toBe(false);
+    expect(couvertures(scene), 'la dérivation ne coiffe pas la pièce').toEqual([buildingRoofMaterial({ id: 'maison' }, CAT)]);
+    expect(buildingRoofMaterial({ id: 'echoppe' }, CAT), 'fixture : deux types aux couvertures distinctes').not.toEqual(buildingRoofMaterial({ id: 'maison' }, CAT));
+    expect(couvertures(patchArchitectureBody(scene, 'corps', { style: { id: 'echoppe' } }, CAT))).toEqual([buildingRoofMaterial({ id: 'echoppe' }, CAT)]);
+    expect('label' in body(patchArchitectureBody(patchArchitectureBody(scene, 'corps', { label: 'Logis' }, CAT), 'corps', { label: undefined }, CAT), 'corps')).toBe(false);
   });
 
   it('l’emprise d’un volume et d’une exclusion est plafonnée à la carte, comme à la création', () => {
@@ -264,20 +267,20 @@ describe('édition de scène — corps d’architecture : écrivains bornés du 
     const partId = body(scene, id).storeys[0].parts[0].id;
     const out = patchArchitecturePart(scene, id, storeyId, partId, { foot: { x: 9, y: -1, w: 3, h: 9 } });
     expect(body(out, id).storeys[0].parts[0].foot).toEqual({ x: 3, y: 0, w: 3, h: 6 });
-    const ex = patchRoofExclusion(addRoofExclusion(scene, id, 0, { x: 0, y: 0, w: 2, h: 2 }), id, 0, { rect: { x: 7, y: 0, w: 2, h: 2 } });
+    const ex = patchRoofExclusion(addRoofExclusion(scene, id, 0, { x: 0, y: 0, w: 2, h: 2 }, CAT), id, 0, { rect: { x: 7, y: 0, w: 2, h: 2 } }, CAT);
     expect(body(ex, id).roofExclusions?.[0].rect).toEqual({ x: 4, y: 0, w: 2, h: 2 });
   });
 
   it('une masse de toiture garde un niveau entier ≥ 1 et une pente dans `PENTE_TOIT_DEG`', () => {
     const { scene: base, id } = corps();
-    const { scene, id: massId } = addBuildingMass(base, id, { x: 1, y: 1, w: 2, h: 2 }, 0)!;
+    const { scene, id: massId } = addBuildingMass(base, id, { x: 1, y: 1, w: 2, h: 2 }, 0, CAT)!;
     const out = patchBuildingMass(scene, id, massId, { levels: 0, pitchDeg: 90, footprint: [{ x: 5, y: 5, w: 4, h: 1 }] });
     expect(body(out, id).masses.find((m) => m.id === massId)).toMatchObject({ levels: 1, pitchDeg: PENTE_TOIT_DEG.max, footprint: [{ x: 2, y: 5, w: 4, h: 1 }] });
   });
 
   it('une ouverture de façade se pose, se borne dans `BORNES_D_OUVERTURE` et se retire au noyau', () => {
     const { scene, id } = corps();
-    const pan = addFacadeSection(scene, id, { x: 1, y: 1, side: 'N' })!;
+    const pan = addFacadeSection(scene, id, { x: 1, y: 1, side: 'N' }, undefined, CAT)!;
     const pose = addFacadeFeature(pan.scene, id, pan.id)!;
     const ouverture = (s: Scene) => body(s, id).facades.find((f) => f.id === pan.id)!.features?.find((f) => f.id === pose.id);
     expect(ouverture(pose.scene)).toMatchObject({ kind: 'gable', edge: { x: 1, y: 1, side: 'N' } });
@@ -291,7 +294,7 @@ describe('édition de scène — corps d’architecture : écrivains bornés du 
 
   it('porter une façade à un étage y porte ses arêtes et celles de ses ouvertures', () => {
     const { scene, id } = corps();
-    const pose = addFacadeSection(scene, id, { x: 1, y: 1, side: 'N' })!;
+    const pose = addFacadeSection(scene, id, { x: 1, y: 1, side: 'N' }, undefined, CAT)!;
     const out = setFacadeSectionZ(pose.scene, id, pose.id, 1);
     const facade = body(out, id).facades.find((f) => f.id === pose.id)!;
     expect(facade.z).toBe(1);

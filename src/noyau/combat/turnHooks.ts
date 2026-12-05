@@ -4,6 +4,8 @@
  * `openRoundEndCascade`, LDB 21 l.9, l.25).
  */
 import { nomDe } from '../../engine/nom';
+import { entreeDeFait } from '../../engine/faits';
+import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { rollSansPilote, surfaceOf, choiceStep, pushMono, monoStep, openSequence } from '../rollSeam';
 import { battleRng } from '../battleRng';
@@ -188,10 +190,10 @@ export const TABLES = {
       if (!battle || battle.order[battle.turn] !== hero.id) return; // plus son tour → sans objet
       if (step.chosen === 'mouvement') {
         set({ battle: { ...battle, acted: true } });
-        return { applique: [ligneDeTexte(t('op.actionPerdue', { name: nomDe(hero) }))] };
+        return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
       }
       set({ battle: { ...battle, movementUsed: mountMovement(battle, hero) } });
-      return { applique: [ligneDeTexte(t('op.mouvementPerdu', { name: nomDe(hero) }))] };
+      return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'movement' }, valeur: 1 })] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

@@ -1,0 +1,16 @@
+/* la planche : ses feuilles l'une sous l'autre, ses pièces en rangées sous leur appel */
+body { font-family: "Spectral", serif; color: var(--creme); background: #120c08; }
+#planche { max-width: 1280px; margin: 0 auto; padding: 30px 24px 40px; display: flex; flex-direction: column; gap: 34px; }
+.feuille > .fond { color: var(--creme-2); }
+.feuille > .fond.parchemin { color: var(--encre-2); }
+.suite { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 22px; margin-bottom: 16px; }
+.piece { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.appel { display: block; margin-top: 6px; font: 10px/13px monospace; opacity: .85; white-space: nowrap; }
+.scene-de-planche { position: relative; width: 100%; }
+.echantillon { width: 100%; height: 100%; }
+.echantillon > .fond, .echantillon-carton > .fond { height: 100%; }
+.scene-de-planche > .issue-du-combat { top: 10px; }
+.echantillon-carton { width: 960px; height: 290px; }
+.scene-de-planche > .defile { height: 100%; }
+.scene-de-planche > .defile p { margin: 0 0 6px; }
+.piece .voile-du-dialogue { position: relative; inset: auto; width: 600px; }

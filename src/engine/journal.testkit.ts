@@ -1,7 +1,7 @@
 /** Les lecteurs de test d'une entrée du journal (#4574). */
 import { expect } from 'vitest';
 import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
-import type { FaitApplique } from './faits';
+import type { FaitApplique, OpAppliquee } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey, HitLocation } from './types';
 import type { ToucheDuCoup } from './combat';
@@ -28,6 +28,9 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
  *  Critique d'une entrée `critique`, `critiqueDeNavire` ou `critiqueDeStructure`, l'entrée elle-même pour un dé. */
 export const donneeDe = (e: EntreeDuJournal): string | FaitApplique | CodexTarget | CritiqueDuCombattant | CritiqueDuNavire | CritiqueDeStructure | EntreeDuJournal =>
   (e.sorte === 'ligne' ? e.texte : e.sorte === 'fait' ? e.fait : e.sorte === 'donnee' ? e.cible : e.sorte === 'critique' || e.sorte === 'critiqueDeNavire' || e.sorte === 'critiqueDeStructure' ? e.critique : e);
+
+/** L'op que pose une entrée `fait` de genre `effet` ; `undefined` pour toute autre entrée. */
+export const opPoseeDe = (e: EntreeDuJournal): OpAppliquee | undefined => (e.sorte === 'fait' && e.fait.genre === 'effet' && e.fait.valeur > 0 ? e.fait.op : undefined);
 
 /** Les Blessures critiques que portent `entrees` (entrées `critique`), dans leur ordre. */
 export const critiquesDe = (entrees: readonly EntreeDuJournal[]): CritiqueDuCombattant[] =>

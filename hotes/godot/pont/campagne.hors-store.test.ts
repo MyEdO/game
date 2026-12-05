@@ -2,13 +2,14 @@
  * JOUER UNE CAMPAGNE PAR LE PONT (#3009) : une partie ouverte au groupe (`ouvrir`), son groupe composé par les boutons
  * des zones `groupe.pretires` et `groupe.heros`, ses places dites au titre (`groupe.titre`), une campagne remise par le jeu lancée par le bouton de `groupe.campagnes`
  * (`lancer`), la partie quittée (`quitter`), puis une autre ouverte sous le même pont ; `campagnes` rend les ids des
- * campagnes remises.
+ * campagnes remises ; un candidat d'une autre compagnie porte son portrait, et la vue son corps (MyEdO/game#5236).
  */
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { boursesDuGroupe, drainer, erreurDe, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
 import { etatInitialDuJeu, pretiresOfferts } from '../../../src/noyau/index';
 import { campagneDeTest, contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
+import { engage } from '../../../src/noyau/creation/engagement.testkit';
 import type { Bouton, Element, Entite, Jauge, Jet } from '../../../src/hote/elements';
 import type { Pont, VueDuPont } from './pont';
 
@@ -49,6 +50,20 @@ describe('jouer une campagne par le pont', () => {
     expect(erreurDe(appel('lancer', { lancer: 'inconnue' })).categorie).toBe('validation');
     expect(erreurDe(appel('ouvrir', {})).message, 'une partie à la fois').toMatch(/quitter d’abord/);
     expect(erreurDe(appel('demarrer', { scenario: 'dome' })).message).toMatch(/quitter d’abord/);
+  });
+
+  it('le candidat d’une autre compagnie au lieu du groupe : sa carte porte son portrait, la vue son corps (MyEdO/game#5236)', () => {
+    const { pont, appel, stockage } = table();
+    ouvert = pont;
+    suiteDe(appel('ouvrir', { graine: 7 }));
+    suiteDe(appel('jouer', { type: 'creerLaCompagnie', args: ['Candidats'] }));
+    appel('sauvegarder', { sauvegarder: 1 });
+    /** La compagnie créée, lue à la sauvegarde de la partie (`snapshotSave`). */
+    const compagnie = (JSON.parse(stockage.getItem('wfrp4.save.commun.1')!) as { data: { compagnies: { id: string }[] } }).data.compagnies.slice(-1)[0].id;
+    const s = suiteDe(appel('jouer', { type: 'recruterLeHeros', args: [engage('m'), compagnie] }));
+    const [carte] = s.vue.zones['groupe.candidats'];
+    expect(carte?.elements.find((e) => e.type === 'portrait'), 'son portrait').toEqual({ type: 'portrait', id: 'portrait', combattant: 'm' });
+    expect(s.vue.corps.combattants, 'son corps, que son portrait montre').toHaveProperty(['m']);
   });
 
   it('le groupe se compose aux boutons des zones : recruter, le doublon refusé, renvoyer', () => {

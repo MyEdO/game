@@ -1,6 +1,5 @@
 /**
- * Schéma de `lightLevels.json` — paliers de lumière (jour/couvert/crépuscule/nuit/ténèbres) consommés
- * comme `LightLevelDef[]` (`src/data/index.ts`) : `{ id, type, label, scalar, baseSightTiles }`.
+ * Schéma de `lightLevels.json` — paliers de lumière (jour/couvert/crépuscule/nuit/ténèbres) lus dans le catalogue : `{ id, type, label, scalar, baseSightTiles }`.
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
