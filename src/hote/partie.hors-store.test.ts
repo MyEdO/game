@@ -14,7 +14,7 @@ import { remplacerLaBibliotheque } from './catalogue';
 import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { catalogueDuBanc, JEU_DE_TEST } from '../noyau/banc.testkit';
-import { etatInitialDuJeu, exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/index';
+import { etatInitialDuJeu, exporterLaSauvegarde, lireSave, pagesDeCreation, snapshotSave } from '../noyau/index';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { PREFERENCES } from '../noyau/preferences';
@@ -341,11 +341,15 @@ describe('la création en cours à l’écran de l’hôte (#6048)', () => {
     }
   });
 
-  it('un héros demandé (`heros_a_creer`), le groupe avec une place, ouvre la création du siège et la montre', () => {
+  it('un héros demandé (`heros_a_creer`), le groupe avec une place, ouvre la création du siège et la montre ; demandé de nouveau, la création montrée reste à sa page', () => {
     const o = tenue(ouvrirAuGroupe(nouvellesEntrees({ graine: 7 }), JEU_DE_TEST, () => {}));
     try {
       expect(panneauDesEvenements(o, null, DEMANDE, HOTE)).toEqual({ creation: { page: null } });
-      expect(o.partie.etat().creation?.brouillon, 'la création ouverte au siège').toBeDefined();
+      const creation = o.partie.etat().creation;
+      expect(creation?.brouillon, 'la création ouverte au siège').toBeDefined();
+      const montre = { creation: { page: pagesDeCreation(creation!.brouillon, o.partie.etat().catalogue)[1]! } };
+      expect(panneauDesEvenements(o, montre, DEMANDE, HOTE), 'le panneau montré, inchangé').toBe(montre);
+      expect(o.partie.etat().creation, 'la création intacte').toEqual(creation);
     } finally {
       o.partie.fermer();
     }

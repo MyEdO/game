@@ -1,8 +1,8 @@
 /** Le point d'entrée du projet malepierre : sa partie du noyau, dont la sauvegarde (`SaveGame`) est le seul état durable,
  *  tenue comme un hôte web la tient (`PartieDeLHote`), et la levée de ses bandes (MyEdO/game#5202) ; la façade du noyau de
  *  sa page (`construire.mjs`). */
-import { zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
-import { ligne, type Entite, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
+import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
+import { ligne, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../../src/hote/partie';
@@ -56,19 +56,28 @@ export function reprendre(stockage: Stockage | null): PartieDeLHote | null {
   return save && recharger(save);
 }
 
-/** Les zones de l'écran de la partie `o` (`zonesDeLEcran`), le panneau `panneau` ouvert, sans borne ; le projet n'a pas
- *  de roster. */
+/** Les zones de l'écran de la partie `o` (`zonesDeLEcran`), le panneau `panneau` ouvert, sans borne, chaque bouton refusé
+ *  d'abord du refus de son jeu (`refusDuJeu`) ; le projet n'a pas de roster. */
 export function ecranDe(o: PartieDeLHote, panneau: PanneauDeLHote): ZonesDeLEcran {
   const etat = o.partie.etat();
-  return zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, null, []);
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, null, []);
+  return refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
 }
 
 /** Le nombre de membres vivants que la bande aligne pour livrer bataille. MyEdO/game#5201 § 1, § 2 */
 export const MEMBRES_POUR_LIVRER = 5;
 
-/** Le refus d'un geste qui changerait le chef de la bande pendant la création d'un membre de la partie `etat`, dont
+/** Le refus d'un geste qui changerait l'effectif de la bande pendant la création d'un membre de la partie `etat`, dont
  *  l'entrée, en chef ou à gages, se fixe à l'ouverture (`optionsDuMembre`) ; `null` sans création en cours. #6048 */
-export const refusPendantLaCreation = (etat: Partie): string | null => (etat.creation ? t('malepierre.refus.creationEnCours') : null);
+const refusPendantLaCreation = (etat: Partie): string | null => (etat.creation ? t('malepierre.refus.creationEnCours') : null);
+
+/** Les verbes des boutons de l'écran qui changent l'effectif de la bande : renvoyer un membre, engager un candidat. #6048 */
+const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyerLeHeros, NOM_DE_VERBE.changerDeCompagnie]);
+
+/** Le refus du jeu `jeu` dans la partie `etat` : celui d'un verbe qui change l'effectif de la bande
+ *  (`VERBES_DE_L_EFFECTIF`) pendant une création (`refusPendantLaCreation`) ; `null` sinon. #6048 */
+export const refusDuJeu = (etat: Partie, jeu: Jeu): string | null =>
+  ('type' in jeu && VERBES_DE_L_EFFECTIF.has(jeu.type) ? refusPendantLaCreation(etat) : null);
 
 /** Le refus de livrer bataille de la partie `etat`, où le chef peut tomber : une création en cours
  *  (`refusPendantLaCreation`), ou sa bande, la compagnie du groupe, qui aligne moins de `MEMBRES_POUR_LIVRER` membres

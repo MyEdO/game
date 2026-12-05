@@ -44,7 +44,7 @@ import { cliquerDansLeRejeu, ouvrirLeRejeu } from '../../hotes/pions/rejeu';
 import { entrerEnBataille, livrerBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import {
-  ecranDe, entrerALaBande, garder, leverLaBandeAdverse, leverLesCandidats, lierAuChef, optionsDuMembre, ouvrir, ouvrirLInterlude, refusDeLivrer, refusPendantLaCreation, renvoyerLaBandeAdverse,
+  ecranDe, entrerALaBande, garder, leverLaBandeAdverse, leverLesCandidats, lierAuChef, optionsDuMembre, ouvrir, ouvrirLInterlude, refusDeLivrer, refusDuJeu, renvoyerLaBandeAdverse,
   reprendre, titreDeLaFondation,
 } from './partie';
 
@@ -192,14 +192,13 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
   };
 
   brancherLesElements(racine, (jeu) => tenter(() => {
+    const refusDuGeste = refusDuJeu(o.partie.etat(), jeu);
+    if (refusDuGeste) throw new Error(refusDuGeste);
     if ('creation' in jeu && jeu.creation?.geste === 'ouvrir' && !creationDuSiege(o.partie.etat())) {
       const compagnie = o.partie.etat().compagnieDuGroupe;
       poser(jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(o, compagnie) }] }, panneau));
     }
     const candidat = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie ? jeu.args[0] : undefined;
-    const sansChef = !optionsDuMembre(o, o.partie.etat().compagnieDuGroupe).aGages;
-    const refusDuCandidat = candidat !== undefined && sansChef ? refusPendantLaCreation(o.partie.etat()) : null;
-    if (refusDuCandidat) throw new Error(refusDuCandidat);
     poser(jouerLeJeu(o, jeu, panneau));
     if (typeof candidat === 'string') {
       const entree = entrerALaBande(o, candidat);
