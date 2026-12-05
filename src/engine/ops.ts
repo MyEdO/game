@@ -146,6 +146,7 @@ import { gainAdvantage as gainAvantage, avantageApresGain, avantageApresPerte } 
 // dispatché par `noyau/triggeredEffects` (pas ici).
 import type { ActorView, TriggeredEffect } from './flowCore';
 import {
+  type ActiveEffect,
   EffectSource,
   CharKey,
   Combatant,
@@ -164,6 +165,7 @@ import { t } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
 import { nomDe } from './nom';
+import { varierLaReserve } from './talentEffects';
 
 export { applyActiveEffect } from './effetsActifs';
 export { resolveFormula } from './formule';
@@ -857,15 +859,15 @@ export function messagePorteSansDuree(id: string): string {
   return t('op.err.porteSansDuree', { id });
 }
 
-/** Pose un effet actif porteur d'ops RÉCURRENTES (re-jouées chaque fin de Round par `endOfRound`).
- *  Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation de Durée incluse. Les `ops` doivent
- *  être round-safe (valeurs littérales) — pas de résolution de formule/`perSL` au tick. */
-function pushPerRound(target: Combatant, ops: GameOp[], ctx: OpsCtx, duration?: Duration): void {
+/** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`) ou
+ *  Flow d'expiration (`flowAtExpiry`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
+ *  de Durée incluse. Les ops récurrentes doivent être round-safe (valeurs littérales) — pas de résolution de formule/`perSL` au tick. */
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
     duration: duration ?? durationFromCtx(ctx),
-    opsPerRound: ops,
+    ...porte,
   });
 }
 
@@ -1338,7 +1340,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           // valeur est figée maintenant, l'op `condition` littérale est re-jouée chaque fin de Round,
           // gates compris. L'effet porteur dure ce que l'op déclare, sinon ce que le contexte déclare.
           const duree: Duration | undefined = rounds != null ? { scale: 'rounds', left: rounds } : undefined;
-          pushPerRound(target, [{ op: 'condition', id: o.id, value: v, ...(o.onlyIfCondition ? { onlyIfCondition: o.onlyIfCondition } : {}), ...(o.unlessCondition ? { unlessCondition: o.unlessCondition } : {}), ...(escape != null ? { escapeStrength: escape } : {}), ...(threshold != null ? { escapeThreshold: threshold } : {}), ...(o.entangleOnFail ? { entangleOnFail: true } : {}), ...(struggleDamage != null ? { struggleDamage } : {}), ...(o.difficulte ? { difficulte: o.difficulte } : {}) }], ctx, duree);
+          poserUnPorteur(target, { opsPerRound: [{ op: 'condition', id: o.id, value: v, ...(o.onlyIfCondition ? { onlyIfCondition: o.onlyIfCondition } : {}), ...(o.unlessCondition ? { unlessCondition: o.unlessCondition } : {}), ...(escape != null ? { escapeStrength: escape } : {}), ...(threshold != null ? { escapeThreshold: threshold } : {}), ...(o.entangleOnFail ? { entangleOnFail: true } : {}), ...(struggleDamage != null ? { struggleDamage } : {}), ...(o.difficulte ? { difficulte: o.difficulte } : {}) }] }, ctx, duree);
           // L'annonce ne pose aucun État : son fait vaut 0, chaque pose de fin de Round dira le sien.
           emettre(target, { genre: 'etat', ...sur(target), id, valeur: 0, duree: { parRound: v } });
         } else if (clockMin != null) {
@@ -1493,11 +1495,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'sinMod': {
-        // Péché ±N (LDB 40 l.36 ; ACE Annexe I « Pénitence ») — plancher 0, delta RÉEL journalisé.
+        // LDB 40 l.25, l.50 ; ACE Annexe I
         const before = target.sinPoints ?? 0;
         target.sinPoints = Math.max(0, before + o.amount);
-        const delta = target.sinPoints - before;
-        lines.push(ligneDeTexte(t(delta > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name: nomDe(target), amount: Math.abs(delta), total: target.sinPoints })));
+        emettre(target, { genre: 'peche', ...sur(target), valeur: target.sinPoints - before, total: target.sinPoints });
         break;
       }
       case 'corruptionExposure': {
@@ -1523,24 +1524,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `amount` négatif = RETRAIT (VDM 12 l.833). Seul le COMPTEUR porte un plancher (0) ; l'argument
         // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
         const n = o.amount + slBonus(ctx.sl, o.perSL);
-        if (n === 0) break;
-        const fate = o.resource === 'fate';
-        const key = fate ? 'fate' : 'fortune';
-        const before = target[key] ?? 0;
-        target[key] = Math.max(0, before + n);
-        if (o.temporary && n > 0) {
+        const fait = varierLaReserve(target, o.resource, n);
+        if (!fait) break;
+        const duree = o.temporary && n > 0 ? durationFromCtx(ctx) : undefined;
+        if (duree) {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
-            label: nomDeSource(ctx), bonus: 0,
-            duration: durationFromCtx(ctx),
-            ...(fate ? { grantedFate: n } : { grantedFortune: n }),
+            label: nomDeSource(ctx), bonus: 0, duration: duree,
+            ...(o.resource === 'fate' ? { grantedFate: n } : { grantedFortune: n }),
           });
         }
-        const moved = Math.abs(target[key] - before);
-        // Le journal dit ce qui a BOUGÉ : compteur déjà à 0, rien n'est retiré, rien ne se journalise
-        // (« −0 Point » serait un événement inventé).
-        if (n > 0) lines.push(ligneDeTexte(t('op.ressourceGagnee', { name: nomDe(target), n, s: n > 1 ? 's' : '', res: t(fate ? 'op.ressourceDestin' : 'op.ressourceFortune'), temp: o.temporary ? t('op.fragmentDeDureeDeSort') : '', total: target[key] })));
-        else if (moved > 0) lines.push(ligneDeTexte(t('op.ressourcePerdue', { name: nomDe(target), n: moved, s: moved > 1 ? 's' : '', res: t(fate ? 'op.ressourceDestin' : 'op.ressourceFortune'), total: target[key] })));
+        emettre(target, { ...fait, ...dureeDuFait(duree) });
         break;
       }
       case 'castPenalty': {
@@ -2021,7 +2015,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'perRound': {
-        pushPerRound(target, o.ops, ctx);
+        poserUnPorteur(target, { opsPerRound: o.ops }, ctx);
+        break;
+      }
+      case 'atExpiry': {
+        poserUnPorteur(target, { flowAtExpiry: o.flow }, ctx);
         break;
       }
       case 'rollThreshold': {

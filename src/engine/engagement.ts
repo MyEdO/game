@@ -8,7 +8,7 @@
  */
 import { Combatant, Weapon } from './types';
 import { REACH_IDS, reachIdOf, reachRankOf } from './items';
-import { casesDansLaPortee } from './grid';
+import { casesDansLaPortee, porteeEnCases } from './grid';
 import { isOutOfAction } from './conditions';
 import { sizeGap } from './size';
 
@@ -183,15 +183,10 @@ export function decayEngagement(all: Combatant[]): void {
 }
 
 /**
- * Bonus d'Avantage d'une Charge, en CASES (distance chebyshev départ→cible AVANT déplacement).
- * Lecture STRICTE (décision utilisateur 2026-06-10) : +1 UNIQUEMENT si la cible était « au moins à
- * une distance, en mètres, égale à votre caractéristique de Mouvement » (LDB 15 l.37), dans la
- * portée de Course. 1 case = 2 m (LDB 15 l.12) → seuil = ceil(M/2) cases ; Course = 2M cases (Tableau des
- * Mouvements LDB 15 l.18-31). La charge ARRIVE sur une case ADJACENTE à la cible : la case d'arrivée est à
- * 1 de moins que la cible, donc une charge valide va jusqu'à une distance-cible de 2M+1.
+ * Bonus d'Avantage d'une Charge : `distFromCases` = distance départ→cible AVANT déplacement, `budgetDeCharge` = la
+ * portée de Charge en cases (`chargeReach`), la case d'arrivée étant adjacente à la cible. LDB 15 l.37
  */
-export function chargeAdvantage(movementCases: number, distFromCases: number): 0 | 1 {
-  const M = movementCases;
-  if (distFromCases < 1 || distFromCases > M * 2 + 1) return 0;
-  return distFromCases >= Math.ceil(M / 2) ? 1 : 0;
+export function chargeAdvantage(movement: number, distFromCases: number, budgetDeCharge: number, metresPerTile: number): 0 | 1 {
+  if (distFromCases < 1 || distFromCases > budgetDeCharge + 1) return 0;
+  return distFromCases >= porteeEnCases(movement, metresPerTile) ? 1 : 0;
 }

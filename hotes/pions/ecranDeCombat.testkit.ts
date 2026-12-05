@@ -31,13 +31,15 @@ interface Memoire { cle: string; etape: number; vers: string | null; essais: num
 
 /**
  * Le prochain élément que le joueur presse parmi ceux que l'écran montre : le geste mis en avant d'une fenêtre (jets
- * compris), sinon son premier geste ; à son tour, une cible désignée (`cible`), l'attaque armée puis désarmée, une
+ * compris), sinon son premier geste, sinon la première valeur d'un réglage qu'elle laisse à trancher (le choix d'une
+ * étape, Dévier ou Subir, qui ouvre sa validation) ; à son tour, une cible désignée (`cible`), l'attaque armée puis désarmée, une
  * case atteignable qui rapproche l'actif de l'ennemi le plus proche, l'attaque encore, puis la fin du tour. `null` :
  * rien à presser.
  */
 function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   const jouables = (sel: string) => [...racine.querySelectorAll(sel)].filter((e) => !e.hasAttribute('disabled'));
-  const fenetre = jouables('[data-zone^="fenetre."] .plaque.armee[data-jeu]')[0] ?? jouables('[data-zone="fenetre.gestes"] [data-jeu]')[0];
+  const fenetre = jouables('[data-zone^="fenetre."] .plaque.armee[data-jeu]')[0] ?? jouables('[data-zone="fenetre.gestes"] [data-jeu]')[0]
+    ?? jouables('[data-zone="fenetre.reglages"] [data-jeu]:not([aria-pressed="true"])')[0];
   if (fenetre) return (m.compte.fenetre++, fenetre);
   const fin = jouables('[data-zone="combat.offres"] [data-id="fin-de-tour"]')[0];
   const actif = racine.querySelector<HTMLElement>('.pion.actif.camp-heros');

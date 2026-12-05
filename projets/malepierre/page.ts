@@ -4,7 +4,7 @@
  *  coin, refusé tant que la bande n'aligne pas ses membres (`refusDeLivrer`), l'écran seul, ni tête ni cadence ni onglets,
  *  sa scène posée à l'écran, ses survols et le glossaire du livre (`installerLaPage`) (MyEdO/game#5742) ; puis la partie de sa
  *  façade (`partie.ts`) dessinée par les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
- *  gages, `leverLeMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
+ *  gages, à l'ouverture de leur création, `optionsDuMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
  *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), engagée (`entrerEnBataille`) puis jouée dans
  *  l'écran de combat des pions en source vivante (`ouvrirLeCombat`), au clic ou pas à pas selon la cadence, soldée à sa fin, ses
  *  morts et la bande adverse renvoyés ; tant que l'écran de combat tient la main, la page n'accepte aucun geste ; la nuit, le bourg, l'interlude ; le choix de la cadence de combat
@@ -20,6 +20,7 @@ import { stockageWeb } from '../../src/hote/stockageWeb';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
 import {
+  creationDuSiege,
   formatMoney,
   gesteDuRepos,
   membresDeLaCompagnieDuGroupe,
@@ -40,7 +41,7 @@ import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
 import { entrerEnBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import {
-  ecranDe, entrerALaBande, garder, leverLaBandeAdverse, leverLesCandidats, leverLeMembre, lierAuChef, ouvrir, ouvrirLInterlude, refusDeLivrer, renvoyerLaBandeAdverse,
+  ecranDe, entrerALaBande, garder, leverLaBandeAdverse, leverLesCandidats, lierAuChef, optionsDuMembre, ouvrir, ouvrirLInterlude, refusDeLivrer, refusDuJeu, renvoyerLaBandeAdverse,
   reprendre, titreDeLaFondation,
 } from './partie';
 
@@ -176,11 +177,11 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
   };
 
   brancherLesElements(racine, (jeu) => tenter(() => {
-    const creation = panneau && 'creation' in panneau ? panneau.creation : null;
-    if (creation && 'creation' in jeu && jeu.creation?.geste === 'engager') {
-      lignes = [...lignes, ...leverLeMembre(o, creation.brouillon)];
-      panneau = null;
-      return;
+    const refusDuGeste = refusDuJeu(o.partie.etat(), jeu);
+    if (refusDuGeste) throw new Error(refusDuGeste);
+    if ('creation' in jeu && jeu.creation?.geste === 'ouvrir' && !creationDuSiege(o.partie.etat())) {
+      const compagnie = o.partie.etat().compagnieDuGroupe;
+      poser(jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(o, compagnie) }] }, panneau));
     }
     const candidat = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie ? jeu.args[0] : undefined;
     poser(jouerLeJeu(o, jeu, panneau));

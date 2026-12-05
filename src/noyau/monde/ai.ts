@@ -24,7 +24,8 @@
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { Combatant, Weapon } from '../../engine/types';
-import { Scene, sceneMetresPerTile } from './scene';
+import { Scene } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
 import { reachable, flyReachable, distancesDeMarcheVers, manhattan, pointDeCase, Pt, tileKey, tileFromKey, type MoveEnv } from './path';
@@ -45,6 +46,8 @@ import {
   hitProbability,
   HORIZON_DE_BENEFICE,
   isNeutralized,
+  opIsDamage,
+  opIsHostileControl,
   spellActionValue,
   spellIsOffensive,
   spellTargetHarm,
@@ -1002,10 +1005,13 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // `transform` mesure le gain de combat réel du clone transformé). Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
-  for (const def of selfManeuversOf(enemy)) {
+  for (const def of selfManeuversOf(enemy, input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
     let v = 0;
-    for (const e of def.effects ?? []) for (const o of spellEffectOps(e.flow)) v += opValue(o, enemy, enemy, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
+    for (const e of def.effects ?? []) for (const o of spellEffectOps(e.flow)) {
+      if (opIsDamage(o) || opIsHostileControl(o)) continue; // un coût sur soi n'est pas un gain (#6035)
+      v += opValue(o, enemy, enemy, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
+    }
     if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });
   }
 

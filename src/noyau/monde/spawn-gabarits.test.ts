@@ -1,6 +1,8 @@
 /**
  * Gabarits de créature au spawn (MyEdO/game#6005) : preuves d'instance CRB 114 (Ungrakk's Brayherd, base Gor CRB 109 l.19)
- * et TT p.16 (Night Goblin Chief, base TT p.8-9), Traits retirés, dotations, quotas de sorts, refus.
+ * et TT p.16 (Night Goblin Chief, base TT p.8-9), Traits retirés, dotations, quotas de sorts, refus. Options du Chef,
+ * gabarits de Troll (Cragtooth, Grua Gribbleback, TT p.92-93), options de monture (TT p.16, l.328 ; TT p.19), gabarits
+ * d'Ogre (TT p.14 ; TT p.72-75), sorts d'un gabarit qui les donne (TT p.89) : MyEdO/game#6016.
  * Les gabarits et les créatures sont des fixtures de ce livre, aux valeurs des tables du Source.
  */
 import { describe, it, expect } from 'vitest';
@@ -10,7 +12,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { forceDuPorteur } from '../../engine/characteristics';
-import { listesDeSorts } from '../../engine/sortsDuPnj';
+import { listesDeSorts, refusDesSortsChoisis } from '../../engine/sortsDuPnj';
 import { quotasDesGabarits } from '../../engine/gabaritsDeCreature';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { tableTotale } from '../../lib/tableTotale';
@@ -29,6 +31,28 @@ const g = (plus: number, ...emplacements: object[]) => ({ plus, emplacements });
 const sk = (id: string, spec?: string) => (spec ? { id, spec } : { id });
 const chars = (valeurs: readonly number[]) => tableTotale(CHAR_KEYS, (_k, i) => valeurs[i]);
 
+const TROLL_SEUL = { seulement: ['troll-de-test'] };
+/** TT p.16, l.328 ; TT p.19 */
+const monture = (id: string, pour: string[]) => ({ id, monture: { id: 'sanglier-de-guerre-de-test' }, pour, competences: [g(15, { id: 'chevaucher', choix: true })] });
+/** TT p.88-89, chaque table relevée colonne par colonne */
+const GABARITS_DE_TROLL = [
+  { id: 'riviere-de-test', label: 'Troll des rivières', source: TT, caracteristiques: chars([0, 0, 0, 0, 5, 0, 0, 0, 0, 0]),
+    ajouteTraits: [{ id: 'amphibie' }, { id: 'perturbant' }, { id: 'vision-nocturne' }, { id: 'furtif' }, { id: 'limicole' }], exclusif: 'type-de-troll', ...TROLL_SEUL },
+  { id: 'pierre-de-test', label: 'Troll de pierre', source: TT, caracteristiques: chars([0, 0, 0, 5, 0, 0, 0, 0, 0, 0]), competences: [g(10, sk('escalade'))],
+    talents: [{ id: 'nomade' }, { id: 'bon-marcheur', spec: 'rocailleux' }],
+    ajouteTraits: [{ id: 'armure', value: 3 }, { id: 'resistance-a-la-magie', value: 2 }, { id: 'vision-nocturne' }], exclusif: 'type-de-troll', ...TROLL_SEUL },
+  { id: 'vieux-de-test', label: 'Vieux troll', source: TT, caracteristiques: chars([10, 0, 10, 10, -5, 0, 0, 0, 5, 0]), mouvement: -1,
+    talents: [{ id: 'bon-marcheur', choix: true }], ajouteTraits: [{ id: 'vision-nocturne' }, { id: 'insensible-a-la-douleur' }, { id: 'taille', arg: 'enorme' }], ...TROLL_SEUL },
+  { id: 'affame-de-test', label: 'Troll affamé', source: TT, caracteristiques: chars([10, 0, 0, 0, 10, 5, 0, -5, -10, 0]), mouvement: 1,
+    ajouteTraits: [{ id: 'frenesie' }, { id: 'affame' }], ...TROLL_SEUL },
+  { id: 'sorciere-de-test', label: 'Sorcière troll des rivières', source: TT, caracteristiques: chars([0, 0, 10, 10, 5, 0, 0, 30, 20, 0]),
+    competences: [g(20, sk('focalisation', 'mort'), sk('langue', 'magick'))],
+    talents: [{ id: 'harmonisation-aethyrique' }, { id: 'magie-des-arcanes', spec: 'mort' }, { id: 'baratiner' }, { id: 'diction-instinctive' }, { id: 'perception-de-la-magie' }, { id: 'seconde-vue' }, { id: 'mage-de-guerre' }],
+    ajouteTraits: [{ id: 'souffle', value: 10, arg: 'poison' }, { id: 'taille', arg: 'enorme' }],
+    sortsConnus: ['reperes', 'pas-leger', 'drain', 'feux-follets', 'terrifiant', 'protection', 'caresse-de-laniph', 'vortex-d-ames', 'vol-de-vie'],
+    requiert: 'riviere-de-test', ...TROLL_SEUL },
+];
+
 /** CRB 113 l.83-97, l.31-45, l.103-121 ; TT p.16-17 */
 const GABARITS = [
   { id: 'elite-de-test', label: 'Élite', source: CRB, caracteristiques: chars([15, 0, 15, 15, 15, 0, 0, 0, 15, 0].map((n) => n || undefined!)),
@@ -45,10 +69,17 @@ const GABARITS = [
   { id: 'chef-de-test', label: 'Chef', source: TT, caracteristiques: chars([25, 10, 15, 15, 25, 20, 0, 10, 25, 10].map((n) => n || undefined!)),
     competences: [g(15, sk('calme'), sk('esquive'), sk('intimidation'), sk('intuition'), sk('commandement'), deuxArmes), g(10, sk('savoir', 'guerre'), sk('perception'))],
     dotations: [{ id: 'arme-simple' }, { pick: 1, of: [{ id: 'chemise-de-mailles' }, { lot: [{ id: 'veste-de-cuir' }, { id: 'chemise-de-mailles' }] }, { id: 'plastron' }] }, { id: 'bouclier' }, { id: 'lance' }],
+    options: [{ id: 'arc', dotations: [{ id: 'arc' }, { id: 'fleche', count: { fixed: 12 } }] }, { id: 'projectiles-arc', competences: [g(10, sk('projectiles', 'arc'))], requiert: 'arc' },
+      monture('monture-de-test', ['gobelin-de-la-nuit-de-test']), monture('autre-monture-de-test', ['gobelin-de-la-nuit-de-test'])],
     exclut: ['troll-de-test'] },
   { id: 'chaman-de-test', label: 'Chaman', source: TT, caracteristiques: chars([0, 0, 0, 0, 5, 15, 0, 10, 15, 15].map((n) => n || undefined!)),
-    competences: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'] },
-].map((e) => ({ type: 'creatureTemplates', ...e, caracteristiques: Object.fromEntries(Object.entries(e.caracteristiques).filter(([, n]) => n !== undefined)) }));
+    competences: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'], options: [monture('monture-de-test', ['gobelin-de-la-nuit-de-test'])],
+    exclut: ['ogre-de-test'] },
+  /** TT p.72-75, Butcher : le Chaman aux bonus d'Intelligence et d'Endurance échangés */
+  { id: 'boucher-de-test', label: 'Boucher ogre', source: TT, caracteristiques: chars([0, 0, 0, 10, 5, 15, 0, 0, 15, 15].map((n) => n || undefined!)),
+    competences: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'], seulement: ['ogre-de-test'] },
+  ...GABARITS_DE_TROLL,
+].map((e) => ({ type: 'creatureTemplates', ...e, caracteristiques: Object.fromEntries(Object.entries(e.caracteristiques).filter(([, n]) => n !== undefined && n !== 0)) }));
 
 const creature = (id: string, profil: readonly number[], M: number, B: number, extra: object) => ({
   id, type: 'creatures', label: id, title: null, folder: null, char: { M, ...chars(profil), B }, appearance: { species: 'humain' },
@@ -63,12 +94,24 @@ const GOR = creature('gor-de-test', [35, 30, 35, 40, 30, 35, 20, 20, 30, 10], 5,
 const GOBELIN = creature('gobelin-de-la-nuit-de-test', [25, 35, 30, 30, 30, 35, 30, 25, 18, 20], 4, 10, {
   traits: [{ id: 'armure', value: 1 }, { id: 'arme', value: 7 }], skills: [],
 });
-const TROLL = creature('troll-de-test', [30, 15, 55, 45, 10, 15, 15, 10, 20, 5], 6, 30, { traits: [], skills: [] });
+/** TT p.15 (Basic Common Troll) */
+const TROLL = creature('troll-de-test', [30, 15, 55, 45, 10, 15, 15, 10, 20, 5], 6, 30, {
+  traits: [{ id: 'armure', value: 2 }, { id: 'morsure', value: 8 }, { id: 'taille', arg: 'grande' }, { id: 'arme', value: 9 }], skills: [],
+});
+
+/** TT p.14 (Basic Ogre) */
+const OGRE = creature('ogre-de-test', [30, 20, 45, 45, 20, 25, 20, 20, 30, 20], 6, 30, {
+  traits: [{ id: 'armure', value: 1 }, { id: 'taille', arg: 'grande' }, { id: 'arme', value: 8 }], skills: [],
+});
+/** TT p.19 (War Boar) */
+const SANGLIER_DE_GUERRE = creature('sanglier-de-guerre-de-test', [45, 0, 33, 35, 33, 35, 0, 10, 35, 10], 7, 24, {
+  traits: [{ id: 'armure', value: 1 }, { id: 'bestial' }, { id: 'taille', arg: 'grande' }, { id: 'arme', value: 6 }], skills: [],
+});
 
 const cat = catalogueDeTest({
   ...documents,
   'creatureTemplates.json': GABARITS as never,
-  'creatures.json': [...(documents['creatures.json'] ?? []), GOR, GOBELIN, TROLL] as never,
+  'creatures.json': [...(documents['creatures.json'] ?? []), GOR, GOBELIN, TROLL, OGRE, SANGLIER_DE_GUERRE] as never,
 });
 
 /** Les gabarits de fixture `gabarits`, au type de l'entité (ids hors de l'union générée). */
@@ -80,6 +123,11 @@ const valeur = (c: Combatant, id: string, spec?: string) => {
   return c.characteristics[s.characteristic] + s.advances;
 };
 const indice = (c: Combatant, trait: string) => effectiveWeaponDamage(weaponFromTrait(c.traits!.find((t) => t.id === trait)!, undefined, cat)!, forceDuPorteur(c, cat), cat);
+/** Les chemins des fautes de l'entité de scène de créature `ref` aux gabarits `gabarits`. */
+const refusDeLEntite = (ref: string, gabarits: object[]): string[] => {
+  const r = parserSousCatalogue(sceneEntitySchema, { id: 'e', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: ref }, combat: { gabarits } }, cat);
+  return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
+};
 const ARMES_SKRAKK = { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] };
 
 describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Brayherd)', () => {
@@ -154,11 +202,7 @@ describe('gabarit de créature — Traits, dotations, refus', () => {
   });
 
   it('l’entité refuse un emplacement à choix non désigné et une créature que le gabarit exclut (TT p.15)', () => {
-    const ent = (ref: string, gabarits: object[]) => ({ id: 'e', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: ref }, combat: { gabarits } });
-    const refus = (ref: string, gabarits: object[]) => {
-      const r = parserSousCatalogue(sceneEntitySchema, ent(ref, gabarits), cat);
-      return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
-    };
+    const refus = refusDeLEntite;
     expect(refus(GOR.id, [{ id: 'elite-de-test', choix: ARMES_SKRAKK }])).toEqual([]);
     expect(refus(GOR.id, [{ id: 'elite-de-test' }])).toEqual(['combat.gabarits']);
     expect(refus(GOBELIN.id, [{ id: 'chef-de-test', choix: { competences: ARMES_SKRAKK.competences } }])).toEqual(['combat.gabarits']);
@@ -169,3 +213,103 @@ describe('gabarit de créature — Traits, dotations, refus', () => {
     expect(() => spawn(GOR.id, [{ id: 'elite-de-test' }])).toThrow(/2 à retenir parmi/);
   });
 });
+
+describe('gabarit de créature — options (TT p.16-17, Chief « Options »)', () => {
+  const ARMES = { competences: ARMES_SKRAKK.competences, dotations: { [adresseDeCreation.dotation([1])]: 0 } };
+  it('l’option prise ajoute sa dotation et la Compétence qui la requiert ; non prise, rien', () => {
+    const avec = spawn(GOBELIN.id, [{ id: 'chef-de-test', choix: { ...ARMES, options: ['arc', 'projectiles-arc'] } }]);
+    expect((avec.items ?? []).filter((o) => o.trappingId === 'arc' || o.trappingId === 'fleche').map((o) => o.trappingId)).toEqual(['arc', 'fleche']);
+    expect(valeur(avec, 'projectiles', 'arc')).toBe(35 + 10 + 10);
+    const sans = spawn(GOBELIN.id, [{ id: 'chef-de-test', choix: ARMES }]);
+    expect((sans.items ?? []).some((o) => o.trappingId === 'arc')).toBe(false);
+    expect(sans.skills.some((x) => x.id === 'projectiles')).toBe(false);
+  });
+
+  it('refuse une option inconnue, et une option sans celle qu’elle requiert', () => {
+    const refus = (options: string[]) => refusDeLEntite(GOBELIN.id, [{ id: 'chef-de-test', choix: { ...ARMES, options } }]);
+    expect(refus(['arc'])).toEqual([]);
+    expect(refus(['projectiles-arc'])).toEqual(['combat.gabarits']);
+    expect(refus(['arbalete'])).toEqual(['combat.gabarits']);
+  });
+});
+
+describe('gabarit de créature — monture (TT p.16, l.328 ; TT p.19)', () => {
+  const ARMES = { competences: [...ARMES_SKRAKK.competences, { id: 'chevaucher', spec: 'sanglier' }], dotations: { [adresseDeCreation.dotation([1])]: 0 } };
+  const CHAMAN = { id: 'chaman-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }, { id: 'chevaucher', spec: 'sanglier' }], options: ['monture-de-test'] } };
+
+  it('l’option de monture prise donne Chevaucher (au choix) +15', () => {
+    const c = spawn(GOBELIN.id, [{ id: 'chef-de-test', choix: { ...ARMES, options: ['monture-de-test'] } }]);
+    expect(valeur(c, 'chevaucher', 'sanglier')).toBe(35 + 20 + 15);
+  });
+
+  it('refuse une option de monture que la créature de base ne prend pas', () => {
+    expect(refusDeLEntite(GOBELIN.id, [{ id: 'chef-de-test', choix: { ...ARMES, options: ['monture-de-test'] } }])).toEqual([]);
+    expect(refusDeLEntite(GOR.id, [{ id: 'chef-de-test', choix: { ...ARMES, options: ['monture-de-test'] } }])).toEqual(['combat.gabarits']);
+  });
+
+  it('refuse une seconde monture, sur le même gabarit ou sur un autre', () => {
+    expect(refusDeLEntite(GOBELIN.id, [{ id: 'chef-de-test', choix: { ...ARMES, options: ['monture-de-test', 'autre-monture-de-test'] } }])).toEqual(['combat.gabarits']);
+    expect(refusDeLEntite(GOBELIN.id, [{ id: 'chef-de-test', choix: { ...ARMES, options: ['monture-de-test'] } }, CHAMAN])).toEqual(['combat.gabarits']);
+    expect(refusDeLEntite(GOBELIN.id, [{ id: 'chef-de-test', choix: ARMES }, CHAMAN])).toEqual([]);
+  });
+});
+
+describe('gabarits d’Ogre (TT p.14 ; TT p.72-75)', () => {
+  it('Ogre + Boucher : le Chaman aux bonus d’Intelligence et d’Endurance échangés', () => {
+    const c = spawn(OGRE.id, [{ id: 'boucher-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }] } }]);
+    expect(profil(c)).toEqual([30, 20, 45, 55, 25, 40, 20, 20, 45, 35]);
+  });
+
+  it('refuse un gabarit d’Ogre hors de l’Ogre, et un gabarit qui exclut l’Ogre', () => {
+    const boucher = [{ id: 'boucher-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }] } }];
+    expect(refusDeLEntite(OGRE.id, boucher)).toEqual([]);
+    expect(refusDeLEntite(GOBELIN.id, boucher)).toEqual(['combat.gabarits']);
+    expect(refusDeLEntite(OGRE.id, [{ id: 'chaman-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }] } }])).toEqual(['combat.gabarits']);
+  });
+});
+
+describe('gabarits de Troll (TT p.88-89)', () => {
+  it('Troll + Troll de pierre + Vieux troll = Cragtooth (TT p.92-93), à l’Int près : 10, le livre imprime 15, et à l’Armure près : 3, le livre imprime 2', () => {
+    const c = spawn(TROLL.id, [{ id: 'pierre-de-test' }, { id: 'vieux-de-test', choix: { talents: [{ id: 'bon-marcheur', spec: 'rocailleux' }] } }]);
+    expect(profil(c)).toEqual([40, 15, 65, 60, 5, 15, 15, 10, 25, 5]);
+    expect(c.movement).toBe(5);
+    expect(c.size).toBe('enorme');
+    expect(c.wounds.max).toBe(80);
+    expect(valeur(c, 'escalade')).toBe(75);
+    expect([indice(c, 'arme'), indice(c, 'morsure')]).toEqual([10, 9]);
+    expect(c.traits!.filter((t) => t.id === 'armure' || t.id === 'taille').map((t) => [t.id, t.value ?? t.arg])).toEqual([['armure', 3], ['taille', 'enorme']]);
+    expect(c.traits!.map((t) => t.id)).toEqual(expect.arrayContaining(['resistance-a-la-magie', 'vision-nocturne', 'insensible-a-la-douleur']));
+    expect(c.talents.map((t) => t.talentId).sort()).toEqual(['bon-marcheur', 'nomade']);
+  });
+
+  it('Troll + Troll des rivières + Sorcière = Grua Gribbleback (TT p.92-93)', () => {
+    const c = spawn(TROLL.id, [{ id: 'riviere-de-test' }, { id: 'sorciere-de-test' }]);
+    expect(profil(c)).toEqual([30, 15, 65, 55, 20, 15, 15, 40, 40, 5]);
+    expect(c.movement).toBe(6);
+    expect(c.wounds.max).toBe(80);
+    expect([valeur(c, 'focalisation', 'mort'), valeur(c, 'langue', 'magick')]).toEqual([60, 60]);
+    expect(c.traits!.map((t) => t.id)).toEqual(expect.arrayContaining(['amphibie', 'perturbant', 'vision-nocturne', 'furtif', 'limicole', 'souffle']));
+    expect(c.spells).toEqual(['reperes', 'pas-leger', 'drain', 'feux-follets', 'terrifiant', 'protection', 'caresse-de-laniph', 'vortex-d-ames', 'vol-de-vie']);
+  });
+
+  it('refuse les sorts que l’auteur choisit en plus d’un gabarit qui donne les siens (TT p.89)', () => {
+    const gabarits = [{ id: 'riviere-de-test' }, { id: 'sorciere-de-test' }];
+    const c = spawn(TROLL.id, gabarits);
+    expect(refusDesSortsChoisis(c, ['choc'], cat, fixtures(gabarits))).toMatch(/gabarit donne ses sorts/);
+    expect(refusDesSortsChoisis(c, ['choc'], cat, fixtures([{ id: 'riviere-de-test' }]))).not.toMatch(/gabarit donne ses sorts/);
+  });
+
+  it('un bonus négatif et le Mouvement se cumulent (Troll affamé)', () => {
+    const c = spawn(TROLL.id, [{ id: 'affame-de-test' }]);
+    expect(profil(c)).toEqual([40, 15, 55, 45, 20, 20, 15, 5, 10, 5]);
+    expect(c.movement).toBe(7);
+  });
+
+  it('refuse un deuxième gabarit de type, la Sorcière sans le Troll des rivières avant elle, un gabarit de Troll hors du Troll', () => {
+    expect(refusDeLEntite(TROLL.id, [{ id: 'riviere-de-test' }, { id: 'sorciere-de-test' }])).toEqual([]);
+    expect(refusDeLEntite(TROLL.id, [{ id: 'riviere-de-test' }, { id: 'pierre-de-test' }])).toEqual(['combat.gabarits']);
+    expect(refusDeLEntite(TROLL.id, [{ id: 'sorciere-de-test' }, { id: 'riviere-de-test' }])).toEqual(['combat.gabarits']);
+    expect(refusDeLEntite(GOR.id, [{ id: 'affame-de-test' }])).toEqual(['combat.gabarits']);
+  });
+});
+

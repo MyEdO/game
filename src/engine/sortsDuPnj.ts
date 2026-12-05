@@ -20,6 +20,8 @@ import type { TraitInstance } from './statEntry';
 import { traitLisible } from './traits/dispatch';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
+import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
+import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -152,14 +154,17 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
   return { pris, admis, refus };
 }
 
-/** Le refus des sorts `choisis` par l'auteur pour `c`, `undefined` s'il les admet : un profil qui imprime ses sorts,
- *  un sort d'aucune liste que `c` ouvre (`listesDeSorts`), un sort au-delà du quota de chaque liste qui l'admet. Un id
- *  absent du catalogue n'est pas le sien : le schéma de la scène le refuse déjà (`refs('spell')`). */
-export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): PlayerText | undefined {
+/** Le refus des sorts `choisis` par l'auteur pour `c`, qui applique les gabarits `gabarits`, `undefined` s'il les
+ *  admet : un profil qui imprime ses sorts, un gabarit qui les donne (`sortsConnusDesGabarits`, TT p.89), un sort
+ *  d'aucune liste que `c` ouvre (`listesDeSorts`), un sort au-delà du quota de chaque liste qui l'admet
+ *  (`quotasDesGabarits`). Un id absent du catalogue n'est pas le sien : le schéma de la scène le refuse déjà
+ *  (`refs('spell')`). MyEdO/game#6016 */
+export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus(), gabarits?: readonly GabaritApplique[]): PlayerText | undefined {
   const connus = choisis.filter((id) => entreeDe('spells', id, cat));
   if (!connus.length) return undefined;
   if (sortsImprimes(c.porteurDeFiche, cat)) return t('sortsDuPnj.refus.imprimes');
-  return repartir(listesDeSorts(c, cat, quotas), connus, cat).refus;
+  if (sortsConnusDesGabarits(gabarits, cat).length) return t('sortsDuPnj.refus.gabarit');
+  return repartir(listesDeSorts(c, cat, quotasDesGabarits(gabarits, cat)), connus, cat).refus;
 }
 
 /** Les sorts du PNJ `c` : ceux qu'imprime son profil (`sortsImprimes`), tels quels ; sinon ses sorts déjà connus

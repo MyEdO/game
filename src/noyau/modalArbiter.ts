@@ -382,12 +382,12 @@ export interface SurfaceHorsPendingDef<K extends string = string> {
   ouverte?: (s: ArbiterState) => boolean;
   /** Qui la possède, pour un choix de son propriétaire ; sans lui : aucun siège. */
   owner?: (s: ArbiterState) => string | undefined;
-  /** La surface se ferme (`fenetreFermer`), par le siège du monde : aucun combattant ne la possède. */
-  sortie?: 'monde';
+  /** La surface se ferme (`fenetreFermer`), par le siège du monde, ou par le siège de son propriétaire (`owner`). */
+  sortie?: 'monde' | 'proprietaire';
   /** Ce qui ferme sa sortie maintenant, comme `ModalDef.sortieFermee`. */
   sortieFermee?: (s: ArbiterState) => FermetureDuJet | null;
-  /** La surface se valide (`fenetreValider`), par le siège du monde. */
-  validation?: 'monde';
+  /** La surface se valide (`fenetreValider`), par le siège du monde, ou par le siège de son propriétaire (`owner`). */
+  validation?: 'monde' | 'proprietaire';
   /** L'issue que son drive joue, comme `HorsModalDef.drive`. */
   drive?: IssueDeFenetre;
 }
@@ -429,6 +429,8 @@ export const SURFACES_HORS_PENDING = [
     ouverte: (s) => !!s.massBattle && (s.screen === 'massBattle' || s.massBattle.phase === 'prep'),
     validation: 'monde', sortie: 'monde', sortieFermee: (s) => (s.screen === 'massBattle' ? null : 'preparationDeBataille'),
   },
+  // La création en cours (#6048) : elle ne tient pas la main ; le siège de son porteur y joue, l'engage ou l'abandonne.
+  { key: 'creation', tientLaMain: () => false, ouverte: (s) => !!s.creation, owner: (s) => s.creation?.porteur, validation: 'proprietaire', sortie: 'proprietaire' },
   // L'interlude (LDB 22-23) : le siège du monde le clôt.
   { key: 'interlude', tientLaMain: (s) => !!s.interlude, validation: 'monde' },
   // Un ÉCRAN plein autre que celui du jeu (groupe, interlude, `compendium`…) : la scène n'est pas à l'écran.

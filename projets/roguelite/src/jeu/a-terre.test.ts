@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { COND } from '../../../../src/engine/conditions';
-import { determinationDe, poserLaDetermination } from '../../../../src/engine/talentEffects';
+import { determinationDe, varierLaReserve } from '../../../../src/engine/talentEffects';
 import { MINUTES_PER_DAY, poserLesReglesDuRoguelite } from '../noyau';
 import {
   agirDansLaSalle,
@@ -34,7 +34,7 @@ describe('À Terre à 0 Blessure, entre deux salles (LDB 18 l.15 ; LDB 17 l.61)'
     const e = enRoute(1, ROUTE);
     const h = herosDuGroupe(e)[1];
     tombeDeTest(h.c);
-    poserLaDetermination(h.c, 2);
+    varierLaReserve(h.c, 'determination', 2 - determinationDe(h.c));
     expect(aTerre(h)).toBe(true);
     expect(valide(h)).toBe(false);
     expect(refusDeSeRelever(h)).toBeNull();
@@ -50,7 +50,7 @@ describe('À Terre à 0 Blessure, entre deux salles (LDB 18 l.15 ; LDB 17 l.61)'
     const e = enRoute(2, ROUTE);
     const h = herosDuGroupe(e)[1];
     tombeDeTest(h.c);
-    poserLaDetermination(h.c, 0);
+    varierLaReserve(h.c, 'determination', 0 - determinationDe(h.c));
     const raison = refusDeSeRelever(h);
     expect(raison).toBeTruthy();
     expect(seRelever(e, h.c.id)).toBe(raison);

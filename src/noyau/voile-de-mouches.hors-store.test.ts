@@ -14,7 +14,7 @@ import { seedBattleRng } from './battleRng';
 import { attackModifiers } from '../engine/combat';
 import { dissipateSpell } from '../engine/dispel';
 import { actorIn } from './monde/combatants';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });

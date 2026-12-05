@@ -78,15 +78,32 @@ const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
 /** Les graines où chaque cas de l'après-bataille se cherche. */
-const GRAINES_DE_L_APRES_BATAILLE = Array.from({ length: 10 }, (_, i) => i + 1);
+const GRAINES_DE_L_APRES_BATAILLE = Array.from({ length: 30 }, (_, i) => i + 1);
 /** Le cas de chaque graine déjà jouée de l'après-bataille ; `null` : pas une victoire. */
 const casDesGraines = new Map<number, Omit<ApresLaBataille, 'pxDuSolde'> | null>();
 const memeCas = (a: Omit<ApresLaBataille, 'pxDuSolde'> | null | undefined, b: ApresLaBataille) =>
   !!a && a.chefTombe === b.chefTombe && a.destinDepense === b.destinDepense && a.sequelle === b.sequelle;
 
-/** La première graine de `GRAINES_DE_L_APRES_BATAILLE` dont la bataille est gagnée dans le cas `attendu`, sa partie
- *  laissée ouverte après la bataille : la bande adverse, ses possessions, le Destin de chaque héros à la fin de la
- *  bataille, le chef adverse ; le test échoue si aucune. */
+/** La nuit qui suit la bataille de `o`, jouée sur sa sauvegarde relue après la relève des morts, laisse-t-elle un blessé
+ *  au groupe : sans lui, la guérison de l'interlude (CRB 044 l.19) ne prouve rien. */
+function blesseApresLaNuit(o: PartieDeLHote): boolean {
+  const copie = recharger(relue(sauver(o, DATE)));
+  try {
+    const { exiger, envoyer, drainer } = pilote(copie);
+    const morts = copie.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
+    if (morts.length) exiger(copie.partie.renvoyerLesHeros(morts, 'compagnie'), 'renvoi des morts');
+    envoyer({ type: 'ouvrirLeRepos', args: [] }, 'repos de la nuit');
+    envoyer({ type: 'fenetreValider', args: ['repos'] }, 'la nuit qui suit la bataille');
+    drainer();
+    return copie.partie.etat().party.some((h) => h.wounds.current < h.wounds.max);
+  } finally {
+    copie.partie.fermer();
+  }
+}
+
+/** La première graine de `GRAINES_DE_L_APRES_BATAILLE` dont la bataille est gagnée dans le cas `attendu` et laisse un
+ *  blessé après la nuit (`blesseApresLaNuit`), sa partie laissée ouverte après la bataille : la bande adverse, ses
+ *  possessions, le Destin de chaque héros à la fin de la bataille, le chef adverse ; le test échoue si aucune. */
 function batailleGagneeDuCas(attendu: ApresLaBataille) {
   for (const graine of GRAINES_DE_L_APRES_BATAILLE) {
     if (casDesGraines.has(graine) && !memeCas(casDesGraines.get(graine), attendu)) continue;
@@ -102,10 +119,10 @@ function batailleGagneeDuCas(attendu: ApresLaBataille) {
       sequelle: party.some((h) => (h.traumas ?? []).length > 0 || (h.criticalWounds ?? 0) > 0),
     } : null;
     casDesGraines.set(graine, cas);
-    if (memeCas(cas, attendu)) return { o, adversaire, possessionsAdverses, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
+    if (memeCas(cas, attendu) && blesseApresLaNuit(o)) return { o, adversaire, possessionsAdverses, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
     o.partie.fermer();
   }
-  throw new Error(`aucune des graines ${GRAINES_DE_L_APRES_BATAILLE[0]} à ${GRAINES_DE_L_APRES_BATAILLE[GRAINES_DE_L_APRES_BATAILLE.length - 1]} ne donne la victoire de ce cas`);
+  throw new Error(`aucune des graines ${GRAINES_DE_L_APRES_BATAILLE[0]} à ${GRAINES_DE_L_APRES_BATAILLE[GRAINES_DE_L_APRES_BATAILLE.length - 1]} ne donne la victoire de ce cas et un blessé après la nuit`);
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
@@ -376,6 +393,6 @@ describe('recette du projet malepierre', () => {
       } finally {
         o.partie.fermer();
       }
-    }, 60_000);
+    }, 180_000); // banc : jusqu’à trente batailles cherchées par `batailleGagneeDuCas` avant le cas
   }
 });

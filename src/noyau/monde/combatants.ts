@@ -99,6 +99,13 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
   return id == null ? undefined : battle?.combatants.find((c) => c.id === id);
 }
 
+/** Chaque combattant une fois par id : sa copie de bataille d'abord, puis les porteurs de `hors` hors de la bataille. */
+export function avecLaBataille(s: Pick<Jeu, 'battle'>, hors: readonly Combatant[]): Combatant[] {
+  const enBataille = s.battle?.combatants ?? [];
+  const engages = new Set(enBataille.map((c) => c.id));
+  return [...enBataille, ...hors.filter((h) => !engages.has(h.id))];
+}
+
 /**
  * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe,
  * les réservistes suivis (`membreSoumisALEntretien`, MyEdO/game#5302) et, hors combat,

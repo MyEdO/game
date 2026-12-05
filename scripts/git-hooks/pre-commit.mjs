@@ -21,7 +21,7 @@ import '../node-requis.mjs';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { emojisIn } from '../guards/lib/emojiAffordance.mjs';
-import { scanHardcode } from '../guards/lib/hardcode.mjs';
+import { PORTEE_HARDCODE, scanHardcode } from '../guards/lib/hardcode.mjs';
 import { scanRollSeamExclusivity } from '../guards/lib/rollSeamExclusivity.mjs';
 import { rollSeamExcluded } from '../guards/lib/rollSeamWhitelist.mjs';
 import { scanNpmLockHoisted } from '../guards/lib/npmLockHoisted.mjs';
@@ -55,8 +55,8 @@ const FORMES = Object.freeze({
   lint: 'types (`npm run lint`)',
 });
 
-// Périmètre de `scanHardcode` : celui de `combat-hardcode-guard.test.ts` (`SCAN_DIRS`).
-const hardcodeRe = /^src\/(?:engine|state)\//;
+/** Le fichier est-il dans le périmètre de `scanHardcode` (`PORTEE_HARDCODE`, celui de `combat-hardcode-guard.test.ts`) ? */
+const estDansLaPorteeHardcode = (rel) => PORTEE_HARDCODE.some((d) => rel.startsWith(`${d}/`));
 const estJsonDeDonnee = (rel) => /^(src\/scenes|projets)\/.*\.json$/.test(rel) || /^src\/data\/[^/]+\.json$/.test(rel);
 /** La baseline nominative, relative à la racine du dépôt qui porte ce hook : lue dans l'INDEX de ROOT
  *  comme le contenu jugé. */
@@ -157,7 +157,7 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
       warnings.push({ file: rel, line: x.line, detail: `[affirmation RAW non ancrée] ${x.detail}` });
     for (const x of scanDecisionClaims(rel, text))
       warnings.push({ file: rel, line: x.line, detail: `[revendication d'autorité sans trace] ${x.detail}` });
-    if (!isTestFile && hardcodeRe.test(rel))
+    if (!isTestFile && estDansLaPorteeHardcode(rel))
       for (const x of scanHardcode(rel, text)) warnings.push({ file: rel, line: x.line, detail: `[hardcode réactif par-nom] ${x.detail}`, horsBaseline: true });
     if (!isTestFile && /^src\/(ui|state|gameIso)\//.test(rel))
       for (const emoji of emojisIn(text)) avertir("emoji d'affordance", `${rel} ${emoji}`);

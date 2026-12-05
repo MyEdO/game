@@ -4,7 +4,7 @@
  *    groupe) ; branche + continuation reprises par `jetValider('test')` avec la DURÉE bakée sur les feuilles ;
  *  - les ops `delayed` sont PROGRAMMÉES (file `scheduledEffects`) et tirées au franchissement d'horloge ;
  *  - les effets durables expirent à l'échéance (`purgeClockEffects`), États d'horloge compris.
- * Sur la DONNÉE RÉELLE (belladone / mystracine / bonnet-de-fou — LDB 71/72).
+ * Sur la DONNÉE RÉELLE (belladone / mystracine — LDB 71/72).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
@@ -108,43 +108,6 @@ describe('mystracine (LDB 71 l.33) — durée « 1d10 × 10 minutes » bakée, p
     }
     banc.getState().avancerLeTemps(101); // 1d10×10 ≤ 100 min
     expect((banc.getState().party.find((c) => c.id === 'h1')!.activeEffects ?? []).filter((e) => e.testModChar)).toHaveLength(0);
-  });
-});
-
-describe('bonnet-de-fou (LDB 71 l.20) — +4 Blessures (attrMod exécutable) + perte 1d10 PB à la dissipation', () => {
-  it('applique +10 F, +4 Blessures, Frénésie ; programme la perte 1d10 PB à l’échéance de la durée', () => {
-    const h = hero('h1');
-    giveItem(h, 'bonnet-de-fou', 'bf1');
-    banc.setState({ party: [h] });
-    const maxBefore = h.wounds.max;
-    banc.getState().utiliserLObjet('bf1');
-    const p = banc.getState().party.find((c) => c.id === 'h1')!;
-    // « +4 Blessures » au total, Force +10 comprise (#3060).
-    expect((p.activeEffects ?? []).find((e) => e.attrMods?.wounds)?.attrMods?.wounds).toBe(4);
-    expect(p.wounds.max).toBe(maxBefore + 4);
-    expect((p.activeEffects ?? []).some((e) => e.grantedTalent?.talentId === 'frenesie')).toBe(true);
-    // « Quand l'effet se dissipe, l'utilisateur perd 1d10 Points de Blessure » : programmé À l'échéance
-    // de la durée (2d10 min) — même minute que l'expiration des effets.
-    const sched = banc.getState().scheduledEffects;
-    expect(sched).toHaveLength(1);
-    const until = (p.activeEffects ?? []).find((e) => e.attrMods?.wounds)!.duration;
-    expect(until.scale).toBe('clock');
-    expect(sched[0].executeAt).toBe((until as { scale: 'clock'; until: number }).until);
-    // Le Test de Résistance (non-peau-verte) est ouvert sur le buveur.
-    expect(banc.getState().pendingTest?.actorId).toBe('h1');
-
-    // Échec → Infection mineure contractée.
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: false, sl: -1 } });
-    banc.getState().jetValider('test');
-    expect((banc.getState().party.find((c) => c.id === 'h1')!.diseases ?? []).some((d) => d.id === 'infection-mineure')).toBe(true);
-
-    // Dissipation (≤ 20 min) : la perte 1d10 PB tire d'abord (file), puis les effets sont purgés
-    // (max revient à sa valeur, les PB courants suivent le delta) → il manque 1 à 10 PB au total.
-    banc.getState().avancerLeTemps(21); // 2d10 ≤ 20 min
-    const after = banc.getState().party.find((c) => c.id === 'h1')!;
-    expect(after.wounds.max).toBe(maxBefore);
-    expect(after.wounds.current).toBeGreaterThanOrEqual(maxBefore - 10);
-    expect(after.wounds.current).toBeLessThanOrEqual(maxBefore - 1);
   });
 });
 

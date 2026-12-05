@@ -4,7 +4,8 @@ import { props } from '../../data';
 import { empreinteDeriveeDuProp, type PropData } from '../../data/schemas/props.types';
 import { DIR4_ORDER } from '../../geometry/dir8';
 import { propFootTiles } from './footprint';
-import { emptyScene, isWalkable, sceneMetresPerTile } from './scene';
+import { emptyScene, isWalkable } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 
 /**
  * DÉGÉNÉRESCENCES DE L'EMPREINTE DÉRIVÉE (#1509, « Design jugé » point 2) : les deux pannes qu'un

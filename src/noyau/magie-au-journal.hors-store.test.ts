@@ -118,7 +118,7 @@ describe('le refus d’incanter sans la Compétence (LDB 09 l.17 ; LDB 17 l.24)'
 });
 
 describe('la Focalisation au journal : une issue dérivée de son résultat (#4574)', () => {
-  /** Les entrées de Focalisation et de Résilience qu'un Round joué par ses verbes écrit au journal, `jouer` entre
+  /** Les entrées de Focalisation et de réserve qu'un Round joué par ses verbes écrit au journal, `jouer` entre
    *  l'ouverture et la clôture, et la Focalisation acquise. */
   function focaliser(jouer: (banc: Banc) => void): { entrees: EntreeDuJournal[]; acquis?: number } {
     const banc = ouvrirLeBanc();
@@ -131,7 +131,7 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
     jouer(banc);
     banc.getState().jetValider('focalisation');
     return {
-      entrees: entrees.filter((e) => e.sorte === 'focalisation' || (e.sorte === 'fait' && e.fait.genre === 'resilience')),
+      entrees: entrees.filter((e) => e.sorte === 'focalisation' || (e.sorte === 'fait' && e.fait.genre === 'reserve')),
       acquis: banc.getState().party[0]?.focus?.dr,
     };
   }
@@ -171,7 +171,7 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
     for (const { entrees, acquis } of [avantLeJet, apresUnEchec]) {
       expect(acquis, 'la réussite forcée gagne du DR').toBeGreaterThan(0);
       expect(entrees).toEqual([
-        { sorte: 'fait', fait: { genre: 'resilience', cible: 'L', camp: 'groupe', valeur: -1 }, nom: 'Lanceur' },
+        { sorte: 'fait', fait: { genre: 'reserve', cible: 'L', camp: 'groupe', champ: 'resilience', valeur: -1, total: 1 }, nom: 'Lanceur' },
         { sorte: 'focalisation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'reussie', dr: acquis } },
       ]);
     }

@@ -6,8 +6,9 @@ import {
 } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu } from '../../../src/hote/elements';
-import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { garder, leverLaBande, MEMBRES_POUR_LIVRER, ouvrir, refusDeLivrer, reprendre } from '../partie';
+import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { garder, leverLaBande, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre } from '../partie';
+import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
@@ -290,6 +291,74 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(refusDeLivrer(o.partie.etat())).toBeNull();
     o.partie.fermer();
   });
+
+  it('une création ouverte à gages, la bataille, où le chef peut tomber, est refusée et dite ; abandonnée, elle se livre (#6048)', () => {
+    const o = ouvrir(3);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    const compagnie = o.partie.etat().compagnieDuGroupe;
+    const options = optionsDuMembre(o, compagnie);
+    expect(options, 'témoin : la bande a son chef, le membre suivant est à gages').toEqual({ aGages: true });
+    const { panneau } = jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options }] }, null);
+    expect(refusDeLivrer(o.partie.etat())).toBe(t('malepierre.refus.creationEnCours'));
+    jouerLeJeu(o, { creation: null }, panneau);
+    expect([o.partie.etat().creation, refusDeLivrer(o.partie.etat())]).toEqual([null, null]);
+    o.partie.fermer();
+  });
+
+  /** Les boutons `boutons` rendus : fermés, et leur raison. */
+  const fermes = (boutons: (HTMLElement | null)[]) => boutons.map((b) => [(b as HTMLButtonElement).disabled, b!.dataset.bulle]);
+
+  /** `bouton` rouvert à la main puis cliqué, comme un geste reçu malgré tout : le refus que la page dit. */
+  const forcer = (p: ReturnType<typeof page>, bouton: HTMLElement | null) => {
+    (bouton as HTMLButtonElement).disabled = false;
+    bouton!.click();
+    return p.$('.refus')?.textContent;
+  };
+
+  it('le chef seul et une création ouverte, « Renvoyer » le chef est fermé, la raison dite, et refusé au clic ; abandonnée puis engagée, « Renvoyer » et « Engager » se rouvrent (#6048)', () => {
+    const p = page(stockageEnMemoire());
+    const creation = () => p.$('.vue [data-element="bouton"][data-id="creation"]');
+    p.creer(creation());
+    const [chef] = p.gardee().party;
+    const candidat = candidatsOfferts(p.gardee())[0]!;
+    const renvoyer = () => p.$(`.vue [data-element="bouton"][data-id="renvoyer/${chef!.id}"]`);
+    const engager = () => p.$(`.vue [data-element="bouton"][data-id="engager/${candidat.id}"]`);
+    const raison = t('malepierre.refus.creationEnCours');
+    const ouverts = fermes([renvoyer(), engager()]);
+    expect(ouverts.map(([ferme]) => ferme), 'témoin : sans création, les deux ouverts').toEqual([false, false]);
+
+    p.cliquer(creation());
+    expect(fermes([renvoyer()]), 'la création ouverte, « Renvoyer » fermé, la raison dite').toEqual([[true, raison]]);
+    expect(forcer(p, renvoyer()), 'le renvoi reçu malgré tout, refusé au clic').toBe(raison);
+    expect(p.gardee().party.map((h) => h.id), 'le chef gardé').toEqual([chef!.id]);
+
+    p.cliquer(creation());
+    expect([p.gardee().creation, fermes([renvoyer(), engager()])], 'abandonnée, les deux rouverts').toEqual([null, ouverts]);
+    p.creer(creation());
+    expect([p.gardee().creation, fermes([renvoyer(), engager()]).map(([ferme]) => ferme)], 'engagée, les deux rouverts').toEqual([null, [false, false]]);
+  }, 60_000);
+
+  it('la création du chef en cours, rouverte à la fondation, « Engager » un candidat et « Livrer la bataille » sont fermés, la raison dite, et l’engagement refusé au clic ; abandonnée, chacun revient au refus de sa règle (#6048)', () => {
+    const stockage = stockageDUneBande(3, 0, (o) => {
+      leverLesCandidats(o, 2);
+      const compagnie = o.partie.etat().compagnieDuGroupe;
+      jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(o, compagnie) }] }, null);
+    });
+    const p = page(stockage);
+    const creation = () => p.$('.vue [data-element="bouton"][data-id="creation"]');
+    const candidat = candidatsOfferts(p.gardee())[0]!;
+    const engager = () => p.$(`.vue [data-element="bouton"][data-id="engager/${candidat.id}"]`);
+    const raison = t('malepierre.refus.creationEnCours');
+    expect(fermes([engager(), livrer(p)]), 'la création en cours, les deux fermés, la raison dite').toEqual([[true, raison], [true, raison]]);
+    expect(forcer(p, engager()), 'l’engagement reçu malgré tout, refusé au clic').toBe(raison);
+    expect(effectifDeLaCompagnie(p.gardee(), p.gardee().compagnieDuGroupe), 'la bande vide').toEqual([]);
+
+    p.cliquer(creation());
+    p.cliquer(creation());
+    const { refus } = candidatsOfferts(p.gardee())[0]!;
+    expect([p.gardee().creation, fermes([engager(), livrer(p)])], 'abandonnée, chacun au seul refus de sa règle : la bourse du candidat, l’effectif de la bande')
+      .toEqual([null, [[refus !== null, refus ?? ''], [true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]]]);
+  }, 60_000);
 });
 
 describe('la bataille de la page malepierre jouée au clic dans l’écran de combat, en cadence manuel (#5209, #6036)', () => {

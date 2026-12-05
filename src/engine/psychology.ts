@@ -31,10 +31,11 @@ import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, traitCapability } from './traits/dispatch';
 import { featuresOf } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
-import { determinationDe, poserLaDetermination, traitsConferes } from './talentEffects';
+import { traitsConferes, varierLaReserve } from './talentEffects';
 import { parsePsychTraits, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
+import type { FaitDeReserve } from './faits';
 
 export { PSY } from './psych/registry';
 
@@ -457,13 +458,14 @@ export function isPsychImmune(c: Combatant, foesMaxAdvantage: number | undefined
 const EFFET_IMMUNITE_PSY = 'determination-psych';
 
 /** Détermination (LDB 17 l.59) : immunité à la Psychologie jusqu'à la fin du prochain Round. Portée par un
- *  `ActiveEffect` à durée 2 Rounds (système de Durée unifié : décrémenté/expiré au passage de Round). */
-export function spendResolveForPsychImmunity(c: Combatant): string | null {
-  if (determinationDe(c) <= 0) return null;
-  poserLaDetermination(c, determinationDe(c) - 1);
+ *  `ActiveEffect` à durée 2 Rounds (système de Durée unifié : décrémenté/expiré au passage de Round). Rend le fait du
+ *  point dépensé, `null` sans point à dépenser. */
+export function spendResolveForPsychImmunity(c: Combatant): FaitDeReserve | null {
+  const depense = varierLaReserve(c, 'determination', -1);
+  if (!depense) return null;
   removeActiveEffects(c, (e) => e.effectId === EFFET_IMMUNITE_PSY);
   applyActiveEffect(c, { label: 'Détermination (immunité psy)', effectId: EFFET_IMMUNITE_PSY, bonus: 0, duration: { scale: 'rounds', left: 2 }, psychImmune: true });
-  return t('psy.determinationImmune', { name: nomDe(c) });
+  return depense;
 }
 
 /** Retire de TOUS les combattants les afflictions générées par la créature `deadId`, hors d'action : Peur, Terreur et

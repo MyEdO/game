@@ -41,6 +41,7 @@ import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar } from '../../engine/characteristics';
 import type { Money } from '../../engine/money';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
+import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import {
   atoutChoisi,
   brancheChoisie,
@@ -121,9 +122,12 @@ const geste = <N extends keyof Gestes>(nom: N, ...args: ArgumentsDu<N>): GesteDu
 export const apresLeGeste = (d: CreatorDraft, g: GesteDuBrouillon, cat: Catalogue = catalogueDuProcessus()): CreatorDraft =>
   (GESTES_DU_BROUILLON[g.geste] as (d: CreatorDraft, cat: Catalogue, ...args: readonly unknown[]) => CreatorDraft)(d, cat, ...g.args);
 
+/** Le porteur du brouillon de rang `rang` de la partie de graine `graine` : son id stable, dérivé des deux. #6048 */
+export const porteurDuBrouillon = (graine: number, rang: number): string => `creation/${graine}/${rang}`;
+
 /** Le brouillon neuf de rang `rang` qu'ouvre un hôte sans entropie dans la partie de graine `graine` : sa graine se
- *  dérive des deux (`hashSeed`). */
-export const brouillonDeLaPartie = (graine: number, rang: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft => newDraft(hashSeed(`creation/${graine}/${rang}`), cat);
+ *  dérive de son porteur (`porteurDuBrouillon`, `hashSeed`). */
+export const brouillonDeLaPartie = (graine: number, rang: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft => newDraft(hashSeed(porteurDuBrouillon(graine, rang)), cat);
 
 /** Une page de l'assistant : une étape (`StepId`), l'étape des Compétences en ses trois sous-écrans (`SkillsSub`). */
 export type PageDeCreation = Exclude<StepId, 'skills'> | `skills.${SkillsSub}`;
@@ -579,3 +583,33 @@ const PAGES: Record<PageDeCreation, (d: CreatorDraft, contexte: ContexteDeCreati
 
 /** Les rubriques de la page `p` du brouillon `d`, avec les choix directs et le tirage du nom déterminés par le contexte. */
 export const rubriquesDeLaPage = (d: CreatorDraft, p: PageDeCreation, contexte: ContexteDeCreation = {}, cat: Catalogue = catalogueDuProcessus()): RubriqueDeCreation[] => PAGES[p](d, contexte, cat);
+
+/** Les pages du brouillon `d` qu'un hôte atteint : jusqu'à la première qui ne se quitte pas (`refusDeLaPage`), incluse. */
+function pagesAtteignables(d: CreatorDraft, cat: Catalogue): PageDeCreation[] {
+  const pages = pagesDeCreation(d, cat);
+  const bloquante = pages.findIndex((p) => refusDeLaPage(d, p, cat) !== null);
+  return bloquante < 0 ? pages : pages.slice(0, bloquante + 1);
+}
+
+/** Un geste que la vue du brouillon offre : sa clé (`cleDuGesteDeCreation`), le geste, et la raison qui le ferme (`null` : ouvert). */
+export interface GesteOffert { cle: string; geste: GesteDuBrouillon; refus: string | null }
+
+/** La clé d'un geste du brouillon : son nom et ses arguments en JSON canonique. #6048 */
+export const cleDuGesteDeCreation = (g: GesteDuBrouillon): string => jsonCanonique(g);
+
+/** Les gestes que la vue du brouillon `d` offre sur ses pages atteignables (`pagesDeCreation`, `rubriquesDeLaPage`),
+ *  jusqu'à la première qui ne se quitte pas (`refusDeLaPage`) : chaque geste d'une rubrique et chaque option d'un choix,
+ *  une fois par clé, avec sa raison de fermeture. #6048 */
+export function gestesOfferts(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): GesteOffert[] {
+  const parCle = new Map<string, GesteOffert>();
+  for (const p of pagesAtteignables(d, cat)) {
+    for (const r of rubriquesDeLaPage(d, p, undefined, cat)) {
+      const offerts = r.genre === 'geste' ? [r] : r.genre === 'choix' ? r.options : [];
+      for (const { geste: g, refus } of offerts) {
+        const cle = cleDuGesteDeCreation(g);
+        if (!parCle.has(cle)) parCle.set(cle, { cle, geste: g, refus });
+      }
+    }
+  }
+  return [...parCle.values()];
+}

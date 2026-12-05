@@ -10,7 +10,6 @@ import {
   crenellatedAt,
   heightAt,
   piedDeLArete,
-  sceneMetresPerTile,
   tileAt,
   tileCollapsed,
   tuilesEffondreesSignature,
@@ -24,6 +23,7 @@ import {
   type SceneDesCouronnes,
   type SceneDuBati,
 } from '../scene';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { decorDuTerrain, terrainAbsent, terrainsAvecGlyphe } from '../terrain';

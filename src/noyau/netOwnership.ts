@@ -742,6 +742,8 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['remplacerLeHeros', COMPOSITION_PAR_ARG0],
     ['engagerLeHeros', COMPOSITION_PAR_ARG0],
     ['mettreEnReserve', COMPOSITION_PAR_ARG0],
+    // L'ouverture de la création en cours (#6048) : tout siège, le corps refusant une seconde ou l'entrée refusée (`refusDOuvrirLaCreation`).
+    ['ouvrirLaCreation', TOUJOURS],
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],

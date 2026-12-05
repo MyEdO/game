@@ -84,6 +84,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité',
   marquerLesIndices: 'invité', affecterAuRoleDeMarche: 'invité', jouerALaTaverne: 'invité',
   engagerLeHeros: 'invité', mettreEnReserve: 'invité',
+  // L'ouverture de la création en cours (#6048) : tout siège, le corps refusant une seconde (`netOwnership.ROUTES`).
+  ouvrirLaCreation: 'invité',
   // Le lien d'un Homme de main à son patron (LDB 75 l.11) : le siège qui tient l'Homme de main (1ᵉʳ argument).
   affecterAuPatron: 'invité',
   // La fouille d'un site (Lustria 84 l.44) : le siège qui tient le héros qui fouille (1ᵉʳ argument).
