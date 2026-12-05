@@ -30,8 +30,9 @@ const DIX_CO = { gold: 10, silver: 0, brass: 0 };
 const heros = (careerId: string, progression?: '5e', speciesId = 'humains-reiklander'): Combatant =>
   withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'H', seed: 5277 }), progression, xp: 1000 }, DIX_CO, idsDeTest);
 
-/** Un banc sur `h`, hors intermède, sous les règles `reglesMaison`. */
-const bancDe = (h: Combatant, reglesMaison: Parameters<typeof catalogueDuBanc>[0] = {}): Banc => ouvrirLeBanc({ graine: 7, desFixes: true, catalogue: catalogueDuBanc(reglesMaison), etat: { party: [h], screen: 'interlude', bank: [] } });
+/** Un banc sur `h`, hors intermède, sous les règles `reglesMaison`, les carrières du CRB ouvertes (`carrieres-crb`). */
+const bancDe = (h: Combatant, reglesMaison: Parameters<typeof catalogueDuBanc>[0] = {}): Banc =>
+  ouvrirLeBanc({ graine: 7, desFixes: true, catalogue: catalogueDuBanc({ 'carrieres-crb': true, ...reglesMaison }), etat: { party: [h], screen: 'interlude', bank: [] } });
 
 /** L'intermède ouvert sur le banc, chaque dé de table posé par `pose` (sinon sur sa rangée sans effet). */
 function ouvrir(banc: Banc, pose: (tableId: string) => number | undefined = () => undefined, semaines = 1): void {

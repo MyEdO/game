@@ -1,14 +1,14 @@
 /**
  * L'IDENTITÉ DE L'ÉTABLISSEMENT (#4277 B1) : un lieu porte plusieurs établissements d'un même type, chacun désigné par
  * son `id` (`PlaceService.id`). Chaque geste du lieu porte l'id de l'établissement : le repos ouvert est celui de
- * l'auberge désignée, son nom et ses offres ; l'échoppe ouverte tient son propre stock (`placeServiceMerchantId`).
+ * l'auberge désignée, son nom et ses couchages ; l'échoppe ouverte tient son propre stock (`placeServiceMerchantId`).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
-import { offresDuType, type OffreDAuberge, type WorldMap } from './worldMap';
+import { couchagesDuType, type CouchageDAuberge, type WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
 import { DESIGNATIONS } from './designations';
@@ -16,7 +16,7 @@ import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-const LITS_MITEUX = [{ id: 'commune', source: { book: 'livre-de-base', page: 302 } }] as const satisfies OffreDAuberge[];
+const LITS_MITEUX = [{ id: 'commune', source: { book: 'livre-de-base', page: 302 } }] as const satisfies CouchageDAuberge[];
 
 const worldMap: WorldMap = {
   id: 'carte', label: 'Carte', routes: [],
@@ -24,7 +24,7 @@ const worldMap: WorldMap = {
     id: lieuDeTest('bourg'), label: 'Ubersreik', pos: { x: 0, y: 0 }, scene: { id: 'place' }, taille: 3,
     services: [
       { id: etablissementDeTest('auberge-du-port'), kind: { id: 'auberge' }, label: 'Auberge du Port' },
-      { id: etablissementDeTest('lits-miteux'), kind: { id: 'auberge' }, label: 'Les lits miteux', rest: { offres: [...LITS_MITEUX] } },
+      { id: etablissementDeTest('lits-miteux'), kind: { id: 'auberge' }, label: 'Les lits miteux', rest: { couchages: [...LITS_MITEUX] } },
       { id: etablissementDeTest('forge-nord'), kind: { id: 'forgeron' }, label: 'Forge du Nord' },
       { id: etablissementDeTest('forge-sud'), kind: { id: 'forgeron' }, label: 'Forge du Sud' },
     ],
@@ -79,11 +79,11 @@ describe('deux établissements d’un même type dans un lieu', () => {
   );
 
   it.each([
-    ['auberge-du-port', 'Auberge du Port', offresDuType('auberge')],
+    ['auberge-du-port', 'Auberge du Port', couchagesDuType('auberge')],
     ['lits-miteux', 'Les lits miteux', LITS_MITEUX],
-  ])('l’auberge « %s » s’ouvre par son id : le repos porte SON nom et SES offres', (id, nom, offres) => {
+  ])('l’auberge « %s » s’ouvre par son id : le repos porte SON nom et SES couchages', (id, nom, couchages) => {
     g().ouvrirLeRepos(id);
-    expect([g().pendingRest?.lieu, g().pendingRest?.places, g().pendingRest?.offres]).toEqual([{ nom }, { auberge: true }, offres]);
+    expect([g().pendingRest?.lieu, g().pendingRest?.places, g().pendingRest?.couchages]).toEqual([{ nom }, { auberge: true }, couchages]);
   });
 
   it('un id qui n’est pas un hébergement du lieu : le repos et les rumeurs sont refusés, et le refus est dit', () => {

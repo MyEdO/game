@@ -82,7 +82,7 @@ describe('l’échoppe à rayon (#5219)', () => {
     const ajouter = () => marchandEnVue(banc.getState())!.etal.flatMap((f) => f.articles).find((a) => a.id === 'lanterne')!.ajouter.refus;
     expect(ajouter(), 'la cotisation').toBeNull();
     banc.getState().fenetreChoisir('marchand', 'payeur', 'a');
-    expect(ajouter(), 'la bourse de a').toBe(t('mf.bourseInsuffisante', { label: 'Lanterne' }));
+    expect(ajouter(), 'la bourse de a').toBe(t('mf.bourseDuPayeurInsuffisante', { name: 'A', cost: '1 CO 4/–' }));
   });
 
   it('sans payeur, le groupe se cotise dans son ordre', () => {

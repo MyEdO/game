@@ -21,17 +21,18 @@ import { waterSprayCandidates } from '../engine/suffocation';
 import { battementFoes, distraireFoes } from './combatManeuvers';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etat';
+import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
 import type { Scene } from './monde/scene';
 
 /** Pour chaque verbe à argument omissible, l'appel qui l'omet et celui qui désigne le candidat que son CORPS prend alors
  *  (`combatSlice.ts`), lu aux fonctions mêmes que lit le corps. */
-const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: BattleState, scene: Scene | null, s: Jeu) => { omis: unknown[]; designe: unknown }[] } = {
+const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: BattleState, scene: Scene | null, s: JeuDuNoyau) => { omis: unknown[]; designe: unknown }[] } = {
   rechargerLArme: (a, b) => [{ omis: [], designe: rechargeDuTour(a, b, undefined)?.arme.uid }],
   aspergerDEau: (a, b) => [{ omis: [], designe: waterSprayCandidates(a, b.combatants.filter((c) => c.kind === a.kind))[0]?.id }],
-  faireUnBattement: (a, b) => [{ omis: [], designe: battementFoes(a, b)[0]?.id }],
-  tenterDeDistraire: (a, b) => [{ omis: [], designe: distraireFoes(a, b)[0]?.id }],
+  faireUnBattement: (a, b, _scene, s) => [{ omis: [], designe: battementFoes(a, b, s.catalogue)[0]?.id }],
+  tenterDeDistraire: (a, b, _scene, s) => [{ omis: [], designe: distraireFoes(a, b, s.catalogue)[0]?.id }],
   monterEnSelle: (a, b, scene, s) => [{ omis: [], designe: mountablesNear(s, b, scene, a)[0]?.id }],
   servirLePoste: (a, b, scene) => [{ omis: [], designe: servablePostes(scene, a, b.combatants)[0]?.poste.item.uid }],
   chanterLaChanson: (a) => [{ omis: [], designe: a.id }],
@@ -57,7 +58,7 @@ function horsCandidat(a: Combatant, b: BattleState): GesteDuNoyau[] {
 }
 
 /** Les écarts du tour de l'actif de `s`, barre ouverte. */
-function ecartsDuTour(s: Jeu, ou: string): string[] {
+function ecartsDuTour(s: JeuDuNoyau, ou: string): string[] {
   const barre = etatDeLaBarre(s);
   if (barre.forme !== 'ouverte') return [];
   const ecarts: string[] = [];

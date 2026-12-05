@@ -403,8 +403,8 @@ export function ecrituresJouees(): EcritureJouee[] {
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
   jouerLInspecteur(s, out);
-  const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/offre/repas/retirer', ['rest'], out), 'scene/repos/offre/ajouter/repas', ['rest'], out);
-  consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/offres/retirer', ['rest'], out);
+  const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
+  consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
   for (const [sorte, de, a, boutons] of ZONES) {
     s = presser(presser(s, 'outil/zone'), `zone/${sorte}`);
     const zone = boutons.reduce(presser, jouer(jouer(s, { geste: 'appui', point: point(de, de) }), { geste: 'relache', point: point(a, a) }));
@@ -674,7 +674,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   out.push({ avant: documentDu(sansPoi, 'lieu'), apres: documentDu(s, 'lieu'), chemin: [...lieu.chemin, 'poi'], valeur: (lieu.donnee as { poi?: unknown }).poi, saisie: 'bouton' });
   s = consigner(consigner(s, 'lieu/etablissement/ajouter/auberge', ['services'], out), 'lieu/etablissement/ajouter/auberge', ['services'], out);
   s = consigner(consigner(s, 'lieu/poi/cible/service/auberge', ['poi'], out), 'lieu/etablissement/auberge-2/retirer', ['services'], out);
-  s = consigner(consigner(s, 'lieu/etablissement/auberge/offre/repas/retirer', ['services'], out), 'lieu/etablissement/auberge/offre/ajouter/repas', ['services'], out);
+  s = consigner(consigner(s, 'lieu/etablissement/auberge/couchage/repas/retirer', ['services'], out), 'lieu/etablissement/auberge/couchage/ajouter/repas', ['services'], out);
   const avecRefus = jouerLInspecteur(s, out, ['valeur/services/0/refus']);
   const restreint = ecrire(avecRefus, gesteDuChoix(avecRefus, 'valeur/services/0/when/kind', (v) => estObjet(v) && v.kind === 'always'), 'saisieChoix', out, 'kind');
   const refusSousCondition: EcritureJouee[] = [];

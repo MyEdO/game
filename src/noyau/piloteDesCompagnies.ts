@@ -11,7 +11,7 @@ import type { Jeu } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { IdDeCompagnie } from './designations';
-import type { ProfilDeCompagnie, RecrueDuProfil } from './profilsDeCompagnie';
+import type { ProfilDeCompagnie, RecrueDeCarriere, RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { HerosEngage } from './creation/engagement';
 import type { Combatant } from '../engine/types';
@@ -24,7 +24,23 @@ import { entreesDesOpsDuMonde } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
 import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
-import { especesOffertes, newDraft, rollDraftName, tirerUneEspeceOfferte, withCareer, withSpecies } from './creation/brouillon';
+import {
+  careerTalentOptions,
+  especesOffertes,
+  newDraft,
+  probeHero,
+  rollDraftName,
+  tirerUneEspeceOfferte,
+  withCareer,
+  withCareerTalent,
+  withPettySpellToggled,
+  withSpecies,
+  type CreatorDraft,
+} from './creation/brouillon';
+import { magieMineureOuverte } from '../engine/grimoire';
+import { talentMaxReached } from '../engine/careerSlots';
+import { planDe } from './monde/planDuNiveau';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { fillDraftDefaults } from './creation/defauts';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 
@@ -54,9 +70,31 @@ function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combat
   });
 }
 
+/** Le Talent de carrière du brouillon `d` que vise la recrue `r` : le premier Talent du niveau 1 de son plan (`planDe`)
+ *  parmi les options du Talent de carrière (`careerTalentOptions`) dont ses Talents d'espèce n'atteignent pas le Maxi
+ *  (`talentMaxReached`). LDB 05 l.535 ; LDB 10 l.18 ; CRB 016 l.5 */
+function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): RefDesignee | undefined {
+  const especeSeule = probeHero(d, false, false, cat);
+  const options = careerTalentOptions(d, cat)
+    .flatMap((o) => o.choices ?? (o.selected ? [o.selected] : []))
+    .filter((o) => !talentMaxReached(especeSeule, o.id, o.spec, cat));
+  const vises = planDe({ career: r.carriere, planDeCarriere: r.plan }, cat)?.talents['1'] ?? [];
+  return vises.flatMap((v) => options.filter((o) => refCouvre(v, o)))[0];
+}
+
+/** Le brouillon `d` dont les sorts retenus sont ceux du niveau 1 du plan de la recrue `r` (`planDe`) ouverts à sa Magie
+ *  mineure (`magieMineureOuverte`), chacun par `withPettySpellToggled`, dans l'ordre du plan. LDB 10 l.714 */
+function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): CreatorDraft {
+  const ouverts = magieMineureOuverte(probeHero(d, true, false, cat), cat);
+  const vises = planDe({ career: r.carriere, planDeCarriere: r.plan }, cat)?.sorts?.['1'] ?? [];
+  return vises.filter(({ id }) => ouverts.includes(id)).reduce<CreatorDraft>((b, { id }) => withPettySpellToggled(b, id, cat), { ...d, pettySpells: [] });
+}
+
 /** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
  *  création, un brouillon de création de cette graine, son espèce (celle que la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
- *  création (`fluxDeCreation`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
+ *  création (`fluxDeCreation`), complété par les défauts de la création jusqu'à l'étape des Compétences, qui tire ses Talents
+ *  d'espèce, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de Magie mineure ceux qu'il vise
+ *  sous son quota (`sortsDuPlan`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
  *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
  *  règles maison changées depuis (`Partie.recomposer`). MyEdO/game#5958 */
 function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Catalogue): HerosEngage | undefined {
@@ -65,8 +103,9 @@ function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Cat
   const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge, cat).map((e) => e.id), carriere: r.carriere }, cat);
   if (typeof espece !== 'string') return undefined;
   const choisi = withCareer(withSpecies(vierge, espece), r.carriere);
-  const nomme = rollDraftName(choisi, hashSeed(`${graine}/nom`), false, cat);
-  const brouillon = fillDraftDefaults(nomme, 'presentation', cat);
+  const doue = fillDraftDefaults(rollDraftName(choisi, hashSeed(`${graine}/nom`), false, cat), 'skills', cat);
+  const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
+  const brouillon = fillDraftDefaults(sortsDuPlan(vise, r, cat), 'presentation', cat);
   return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
 }
 
