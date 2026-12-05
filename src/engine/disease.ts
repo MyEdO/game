@@ -137,11 +137,8 @@ export interface RegimeDeBord {
 /** Ce que le cycle d'une maladie lit et écrit de son porteur. Précédent : `PorteurDeGroupes` (`groups.ts`). */
 export type MaladiesDuPorteur = Pick<Combatant, 'diseases' | 'diseaseImmunities' | 'regimeDeBord'>;
 
-/** Le porteur d'une maladie : un combattant, nommé par `nomDe` (#4017), ou l'équipage sans fiche, nommé par le catalogue. */
-export type PorteurDeMaladies = MaladiesDuPorteur & (Pick<Combatant, 'id' | 'label'> | { id?: undefined; label: PlayerText });
-
-/** Le nom de `p` dans un texte du journal. */
-export const nomDuPorteurDeMaladies = (p: PorteurDeMaladies): PlayerText => (p.id === undefined ? p.label : nomDe(p));
+/** Le porteur d'une maladie, nommé par `nomDe` (#4017) : un combattant, ou l'équipage collectif à son id de monde. */
+export type PorteurDeMaladies = MaladiesDuPorteur & Pick<Combatant, 'id' | 'label' | 'kind'>;
 
 const indexDesMaladies = memoParIdentite((cat: Catalogue): Record<string, EntreeDuDataset<'maladies'>> => Object.fromEntries(
   collectionDuCatalogue('maladies', cat).map((m) => [m.id, m]),
@@ -419,7 +416,7 @@ export function applyContraction(
   const dz = contractDisease(diseaseName, rng, opts?.instant ? { incubation: 0 } : undefined, cat);
   if (!dz) return [];
   c.diseases = [...(c.diseases ?? []), dz];
-  return [t('dz.contract', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(diseaseName, cat) })];
+  return [t('dz.contract', { name: nomDe(c), disease: diseaseLabel(diseaseName, cat) })];
 }
 
 /** LDB 20 l.145, l.176 */
@@ -468,14 +465,14 @@ export function contractDiseaseOnce(
     if (!re) return [];
     const days = rollDiseaseTime(re.prolonge, rng, cat) / MINUTES_PER_DAY;
     return prolongDisease(c, name, days)
-      ? [t('dz.reExposed', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(name, cat), days })]
+      ? [t('dz.reExposed', { name: nomDe(c), disease: diseaseLabel(name, cat), days })]
       : [];
   }
   if (opts?.contraction === false) return [];
   const dz = contractDisease(name, rng, opts?.incubation === 'raw' ? undefined : { incubation: 0 }, cat);
   if (!dz) return [];
   c.diseases = [...(c.diseases ?? []), dz];
-  return [t(opts?.message ?? 'dz.develop', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(name, cat) })];
+  return [t(opts?.message ?? 'dz.develop', { name: nomDe(c), disease: diseaseLabel(name, cat) })];
 }
 
 /** LDB 20 l.12-14 ; MSRC 16 l.140 ; EDOC 09 l.21 */
@@ -486,7 +483,7 @@ export function declareDisease(c: PorteurDeMaladies, dz: Disease, rng: RNG, cat:
   }
   dz.phase = 'active';
   dz.minutesLeft = dz.durationMinutes;
-  return [ligneDeTexte(t('dz.symptomsOnset', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(dz.id, cat) }))];
+  return [ligneDeTexte(t('dz.symptomsOnset', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) }))];
 }
 
 /** Prolonge la DURÉE d'une maladie EN COURS de `days` jours. La durée active porte l'allonge ; si la
@@ -519,7 +516,7 @@ function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue): string {
   if (entreeDe('maladies', dz.id, cat)?.immuneAfterCure) {
     p.diseaseImmunities = [...(p.diseaseImmunities ?? []), dz.id];
   }
-  return t('dz.cured', { name: nomDuPorteurDeMaladies(p), disease: diseaseLabel(dz.id, cat) });
+  return t('dz.cured', { name: nomDe(p), disease: diseaseLabel(dz.id, cat) });
 }
 
 /** LDB 20 l.200 */
@@ -597,7 +594,7 @@ export function avancerLesMaladies(
     const dz = contractDisease(name, rng, { incubation: 0 }, cat); // LDB 20 l.27
     if (dz) {
       contracted.push(dz);
-      log.push(ligneDeTexte(t('dz.develop', { name: nomDuPorteurDeMaladies(p), disease: diseaseLabel(name, cat) })));
+      log.push(ligneDeTexte(t('dz.develop', { name: nomDe(p), disease: diseaseLabel(name, cat) })));
     }
     return true;
   };
@@ -632,7 +629,7 @@ export function avancerLesMaladies(
         const mut = entreeDe('maladies', dz.id, cat)?.mutation;
         if (mut && dz.activeDaysElapsed > mut.afterDays) {
           const convertie = contractOnce(mut.into);
-          const valeurs = { name: nomDuPorteurDeMaladies(p), from: diseaseLabel(dz.id, cat), to: diseaseLabel(mut.into, cat) };
+          const valeurs = { name: nomDe(p), from: diseaseLabel(dz.id, cat), to: diseaseLabel(mut.into, cat) };
           log.push(ligneDeTexte(t(convertie ? 'dz.mutates' : 'dz.mutatesAbsorbed', valeurs)));
           continue;
         }

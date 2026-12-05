@@ -205,7 +205,6 @@ import {
   diseaseDefs,
   diseaseHasCapability,
   maladieDeclaree,
-  nomDuPorteurDeMaladies,
 } from '../engine/disease';
 import {
   DIFFICULTE_PAR_DEFAUT,
@@ -3311,7 +3310,7 @@ export const TABLES = {
         if (porteur.regimeDeBord) porteur.regimeDeBord = { ...porteur.regimeDeBord, joursDeSoupe: 0 };
         // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
         if (applyContraction(porteur, 'scorbut', row.result.success, battleRng(), undefined, catalogue).length) {
-          lignes.push(ligneDeTexte(t('sv.scurvyGot', { name: nomDuPorteurDeMaladies(porteur), soup: row.meta?.soup ? t('sv.fragSoup') : '' }), { ton: 'echec' }));
+          lignes.push(ligneDeTexte(t('sv.scurvyGot', { name: nomDe(porteur), soup: row.meta?.soup ? t('sv.fragSoup') : '' }), { ton: 'echec' }));
         }
         aLui.ecrire();
       }
@@ -3342,7 +3341,7 @@ export const TABLES = {
       const lignes: EntreeDuJournal[] = [];
       for (const row of step.participants ?? []) {
         const verdict = contracterABord(get, set, row, diseaseId, battleRng());
-        if (verdict?.lignes.length) lignes.push(ligneDeTexte(t('sv.waterDiseaseGot', { name: nomDuPorteurDeMaladies(verdict.porteur), disease }), { ton: 'echec' }));
+        if (verdict?.lignes.length) lignes.push(ligneDeTexte(t('sv.waterDiseaseGot', { name: nomDe(verdict.porteur), disease }), { ton: 'echec' }));
       }
       return { applique: lignes };
     },

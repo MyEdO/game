@@ -7,17 +7,21 @@ import type { EntreeDuJournal, RecapTone } from '../engine/journal';
  * cycle : `pendings.ts` et `rollSeam.ts` l'importent tous deux. Le ton est `RecapTone` (`engine/journal.ts`).
  */
 
-/** Le sens du fait pour sa cible : gain (Blessures et Avantage regagnés, État retiré, Corruption retirée ou
- *  écartée, argent reçu, prix d'achat baissé ou de vente monté), perte (dont la Localisation qu'une Blessure critique
- *  frappe, la séquelle posée, l'objet entamé, brisé ou lâché), ou `null` pour un fait sans variation hors Corruption écartée, une op posée ou
- *  une affliction psychologique. */
+/** Les genres dont la hausse est une perte pour la cible : pions d'État, Corruption, séquelles, maladie, jours de maladie,
+ *  échecs à l'alcool. */
+const HAUSSE_EN_PERTE: ReadonlySet<FaitApplique['genre']> = new Set(['etat', 'corruption', 'sequelle', 'maladie', 'dureeDeMaladie', 'ivresse']);
+
+/** Le sens du fait pour sa cible : gain ou perte selon le signe de sa variation, inversé pour un genre dont la hausse
+ *  est une perte (`HAUSSE_EN_PERTE`) et pour un prix d'achat ; perte pour la Localisation qu'une Blessure critique
+ *  frappe et pour l'objet entamé, brisé ou lâché ; gain pour la Corruption écartée ; `null` pour un fait sans
+ *  variation, une op posée ou une affliction psychologique. */
 function sensPourLaCible(f: FaitApplique): 'gain' | 'perte' | null {
-  if (f.genre === 'localisation' || f.genre === 'sequelle') return 'perte';
+  if (f.genre === 'localisation') return 'perte';
   if (f.genre === 'objet') return f.valeur < 0 || f.issue === 'lachee' ? 'perte' : null;
   if (f.genre === 'corruption' && 'contre' in f) return 'gain';
   if (f.genre === 'effet' || f.genre === 'psychologie') return null;
   if (f.valeur === 0) return null;
-  const gain = f.genre === 'etat' || f.genre === 'corruption' || (f.genre === 'prix' && f.sens === 'achat') ? f.valeur < 0 : f.valeur > 0;
+  const gain = HAUSSE_EN_PERTE.has(f.genre) || (f.genre === 'prix' && f.sens === 'achat') ? f.valeur < 0 : f.valeur > 0;
   return gain ? 'gain' : 'perte';
 }
 

@@ -288,7 +288,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   }));
   const pjs = s.party.filter((h) => !h.dead).map((h) => porteurDuHeros(h, ecrire(), s.catalogue));
   if (!s.vessel || !shipboardSouls(s).crew) return pjs;
-  const equipage: PorteurDeMaladies = { label: t('crew.lEquipage'), ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
+  const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
   return [...pjs, {
     id: WORLD_STEP_OWNER,

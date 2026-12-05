@@ -37,6 +37,10 @@ import {
   type FaitDAcquisition,
   type FaitDeBlessures,
   type FaitDeSequelle,
+  type FaitDeDureeDeMaladie,
+  type FaitDIvresse,
+  penaliteDIvresse,
+  rangeeDIvresse,
   humanizeLevee,
   humanizeOp,
   MINUTES_PER_DAY,
@@ -61,7 +65,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, sequelle: true, localisation: false, prix: true, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -502,6 +506,7 @@ function effetDeLaFiche(fiche: string): string {
  *  la séquelle atteinte, son effet et ce qui l'atteint (LDB 18 l.251, l.273, l.277). */
 function texteDeSequelle(f: FaitDeSequelle, name: string): string {
   const loc = locationLabel(f.localisation, f.forme);
+  if (f.valeur < 0) return t('tra.recovered', { name, label: listeEt(f.fiches.map(({ fiche }) => libelleDeSequelle(traumaFicheById(fiche)))), loc });
   if (!f.cumul) {
     const label = listeEt(f.fiches.map(({ fiche, unites }) => `${unites > 1 ? t('op.sequelle.unites', { n: unites }) : ''}${libelleDeSequelle(traumaFicheById(fiche))}`));
     return t('op.sequelle', { name, label, loc });
@@ -512,6 +517,21 @@ function texteDeSequelle(f: FaitDeSequelle, name: string): string {
   const label = source.cumul?.portee === 'localisation' ? t('tra.locSuffix', { label: libelleDeSequelle(fiche), loc }) : libelleDeSequelle(fiche);
   const effet = effetDeLaFiche(atteinte);
   return t(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name, count: f.cumul.nombre, source: libelleDeSequelle(source), label, effet });
+}
+
+/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 08 l.122 ; LDB 41 l.84 ; LDB 20 l.200 */
+function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
+  const disease = refLabel('maladies', { id: f.id });
+  if (f.valeur > 0) return t('dz.persists', { name, disease, days: f.valeur });
+  if (f.valeur < 0) return t('rest.diseaseShortened', { name, disease, days: -f.valeur, s: pluriel(-f.valeur) });
+  return t('rest.diseaseUnchanged', { name, disease });
+}
+
+/** La phrase d'un Test de Résistance à l'alcool raté : les échecs et leur pénalité, puis la rangée du Tableau d'Ivresse
+ *  tirée au seuil, son texte lu au Codex (AGENTS.md règle 5). LDB 09 l.475 */
+function texteDIvresse(f: FaitDIvresse, name: string): string {
+  const echecs = t('drunk.failedTest', { name, n: f.total, malus: avecSigne(penaliteDIvresse(f.total)) });
+  return f.ivre ? `${echecs} ${t('drunk.isDrunk', { name, desc: rangeeDIvresse(f.ivre).desc })}` : echecs;
 }
 
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
@@ -549,6 +569,10 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'resilience': return t('resilience.sacrifiee', { name });
     case 'sequelle': return texteDeSequelle(f, name);
+    case 'maladie': return t('dz.contract', { name, disease: refLabel('maladies', { id: f.id }) });
+    case 'dureeDeMaladie': return texteDeDureeDeMaladie(f, name);
+    case 'aideMedicale': return t('tra.medicalAid', { name });
+    case 'ivresse': return texteDIvresse(f, name);
     case 'prix': {
       const variation = avecSigne(f.valeur);
       return f.prix

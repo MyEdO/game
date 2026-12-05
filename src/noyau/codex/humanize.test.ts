@@ -201,6 +201,22 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
   });
   const dit = (o: GameOp) => humanizeOp(o, CAT_DES_OPS);
 
+  it('un symptôme gagné ou aggravé nomme son échelon de sévérité (EDOC 08 l.104)', () => {
+    const CAT_DES_SYMPTOMES = catalogueDeTest({ 'symptoms.json': [{ id: 'fievre', type: 'symptoms', label: 'Fièvre', source }] });
+    const symptome = { disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } } as const;
+    expect([
+      humanizeOp({ op: 'aggravateSymptom', ...symptome, severity: 'grave' }, CAT_DES_SYMPTOMES),
+      humanizeOp({ op: 'aggravateSymptom', ...symptome, severity: 'moderee' }, CAT_DES_SYMPTOMES),
+      humanizeOp({ op: 'grantSymptom', ...symptome, severity: 'grave' }, CAT_DES_SYMPTOMES),
+      humanizeOp({ op: 'grantSymptom', ...symptome }, CAT_DES_SYMPTOMES),
+    ]).toEqual([
+      'voit le symptôme Fièvre devenir Grave',
+      'voit le symptôme Fièvre devenir Modérée',
+      'développe le symptôme Fièvre (Grave)',
+      'développe le symptôme Fièvre',
+    ]);
+  });
+
   it('un montant négatif se perd, jamais « +-1 » ni « perd -1 »', () => {
     expect(dit({ op: 'ap', amount: -1 })).toBe('perd 1 PA à toutes les Localisations');
     expect(dit({ op: 'ap', amount: 2, loc: 'tete' })).toBe('gagne +2 PA (Tête)');

@@ -2515,7 +2515,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     const verole = contractDisease('verole-urticante', rng, heuresAvantSymptomes === 0
       ? { incubation: 0, duration: 1 }
       : { incubation: 1, duration: 121 / MINUTES_PER_DAY })!;
-    const equipage = { label: t('crew.lEquipage'), diseases: [verole] };
+    const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros' as const, diseases: [verole] };
     avancerLesMaladies(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), rng);
     set({
       // Personne ne soigne à bord : LDB 09 l.265.

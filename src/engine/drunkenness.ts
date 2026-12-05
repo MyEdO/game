@@ -35,8 +35,11 @@ import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees'
 import type * as ivresse from '../data/schemas/defs/drunkenness';
 import { t } from '../i18n';
 import { nomDe } from './nom';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 
-export { DRUNK_CARACS, alcoholFailures, drunkPenalty, drunkCharPenalties } from './passifsDIvresse';
+export { DRUNK_CARACS, alcoholFailures, drunkPenalty, drunkCharPenalties, penaliteDIvresse } from './passifsDIvresse';
 
 // La MÉCANIQUE d'un résultat d'Ivresse (Bravoure/meilleur ami/belligérant) est RENDUE en `GameOp[]`
 // (`DrunkEntry.ops`, données de `drunkenness.json`) et appliquée par l'APPELANT, sous le ctx imbriqué de
@@ -56,6 +59,11 @@ export interface DrunkState {
 type DrunkEntry = RangeeDe<typeof ivresse>;
 /** Le Tableau d'Ivresse VIVANT — la collection que le Codex édite (`drunkenness`, `data/overrides.ts`). */
 export const DRUNK_TABLE = rangeesDe<typeof ivresse>(drunkennessJson);
+
+/** La rangée `id` du Tableau d'Ivresse au catalogue `cat`. */
+export function rangeeDIvresse(id: string, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {
+  return garanti(entreeDe('drunkenness', id, cat), id, 'rangée du Tableau d’Ivresse');
+}
 
 /** Ivre (seuil BE d'échecs franchi) ? */
 export function isDrunk(c: Combatant): boolean {
