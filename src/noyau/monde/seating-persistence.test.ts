@@ -1,25 +1,26 @@
 import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene, type SceneEntity } from './scene';
-import { catalogueDuBanc } from '../banc.testkit';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { PERSONNAGE_DE_SCENE, TABLE_DU_BANC } from './sceneCatalogue.testkit';
+import { LIVRE_DES_ASSISES } from './seatingCatalogue.testkit';
 import { applyMutation, captureMutation } from './sceneInstance';
 import { assignSeat, releaseSeat, type SeatAssignments, type SeatOccupant } from './seating';
 
-const TABLE = 'table-ronde-4-tabourets';
+const CAT = catalogueDeTest(LIVRE_DES_ASSISES);
+const TABLE = TABLE_DU_BANC.id;
 const PROP = 'table-1';
 const NPC: SeatOccupant = { kind: 'entite', entityId: { id: 'pnj-1' } };
 const AUTHORED_NPC_SEAT: SeatAssignments = { [PROP]: { 'place-1': NPC } };
 
 function sceneWithAssignments(seatAssignments?: SeatAssignments): Scene {
-  const s = emptyScene('scene-test', 10, 10);
+  const s = emptyScene('scene-test', 10, 10, CAT);
   s.id = 'taverne';
   // Table en (4,4) cap `N`. RÈGLE : la `pos` d'un attablé EST l'abord de sa place —
   // nord (4,3), sud (4,5).
   s.entities = [
     { id: PROP, kind: 'prop', pos: { x: 4, y: 4 }, decor: { id: TABLE }, facing: 'N', usable: { assise: true } },
-    { id: 'pnj-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 4, y: 3 } },
-    { id: 'pnj-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 4, y: 5 } },
+    { id: 'pnj-1', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 4, y: 3 } },
+    { id: 'pnj-2', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 4, y: 5 } },
   ] as SceneEntity[];
   if (seatAssignments) s.seatAssignments = seatAssignments;
   return s;
@@ -31,17 +32,17 @@ describe('SceneMutation — l’assise se persiste en OVERRIDE COMPLET', () => {
     const current = { ...authored, seatAssignments: {} };
     const mutation = captureMutation(current, authored);
     expect(mutation?.seatAssignments).toEqual({});
-    expect(applyMutation(structuredClone(authored), mutation).seatAssignments).toEqual({});
+    expect(applyMutation(structuredClone(authored), mutation, undefined, CAT).seatAssignments).toEqual({});
   });
 
   it('un déplacement de place se capture en entier et se réapplique tel quel', () => {
     const authored = sceneWithAssignments(AUTHORED_NPC_SEAT);
     const leve = releaseSeat(authored, NPC);
-    const rassis = assignSeat(leve, PROP, 'place-3', NPC, 0);
+    const rassis = assignSeat(leve, PROP, 'place-3', NPC, 0, CAT);
     expect(rassis.ok).toBe(true);
     const mutation = captureMutation(rassis.scene, authored);
     expect(mutation?.seatAssignments).toEqual({ [PROP]: { 'place-3': NPC } });
-    const revisite = applyMutation(structuredClone(authored), mutation);
+    const revisite = applyMutation(structuredClone(authored), mutation, undefined, CAT);
     expect(revisite.seatAssignments).toEqual({ [PROP]: { 'place-3': NPC } });
   });
 
@@ -64,7 +65,7 @@ describe('SceneMutation — l’assise se persiste en OVERRIDE COMPLET', () => {
 
   it('applyMutation sans override d’assise laisse l’assise AUTHORÉE intacte', () => {
     const authored = sceneWithAssignments(AUTHORED_NPC_SEAT);
-    const out = applyMutation(structuredClone(authored), { removedEntityIds: [], flags: { porte: true } });
+    const out = applyMutation(structuredClone(authored), { removedEntityIds: [], flags: { porte: true } }, undefined, CAT);
     expect(out.seatAssignments).toEqual(AUTHORED_NPC_SEAT);
   });
 });
@@ -76,45 +77,43 @@ describe('SceneMutation — l’assise se persiste en OVERRIDE COMPLET', () => {
  */
 describe('applyMutation — élagage de l’assise quand le groupe est fourni', () => {
   it('l’assise au même meuble privé survit à la revisite sous le catalogue qui définit sa place', () => {
-    const cat = catalogueDuBanc();
-    const table = { ...entreeDe('props', TABLE, cat)!, id: 'table-privee-de-la-revisite' };
+    const table = { ...TABLE_DU_BANC, id: 'table-privee-de-la-revisite' };
     const authored = sceneWithAssignments(AUTHORED_NPC_SEAT);
     authored.entities = authored.entities.map((e) => e.id === PROP ? { ...e, decor: { id: table.id } } : e);
-    const livre = livreDe(cat);
-    const avecPlace = catalogueDeTest({ ...livre, 'props.json': [table] });
-    const sansPlace = catalogueDeTest({ ...livre, 'props.json': [{ ...table, seatSlots: [] }] });
+    const avecPlace = catalogueDeTest({ ...LIVRE_DES_ASSISES, 'props.json': [table] });
+    const sansPlace = catalogueDeTest({ ...LIVRE_DES_ASSISES, 'props.json': [{ ...table, seatSlots: [] }] });
     expect(applyMutation(authored, undefined, 0, avecPlace).seatAssignments).toEqual(AUTHORED_NPC_SEAT);
     expect(applyMutation(authored, undefined, 0, sansPlace).seatAssignments).toEqual({});
   });
 
   it('la mutation qui RETIRE le meuble emporte la place, dans la même application', () => {
     const authored = sceneWithAssignments(AUTHORED_NPC_SEAT);
-    const out = applyMutation(structuredClone(authored), { removedEntityIds: [PROP], flags: {} }, 0);
+    const out = applyMutation(structuredClone(authored), { removedEntityIds: [PROP], flags: {} }, 0, CAT);
     expect(out.entities.map((e) => e.id)).not.toContain(PROP);
     expect(out.seatAssignments).toEqual({});
   });
 
   it('la mutation qui RETIRE le PNJ emporte sa place', () => {
     const authored = sceneWithAssignments(AUTHORED_NPC_SEAT);
-    const out = applyMutation(structuredClone(authored), { removedEntityIds: ['pnj-1'], flags: {} }, 0);
+    const out = applyMutation(structuredClone(authored), { removedEntityIds: ['pnj-1'], flags: {} }, 0, CAT);
     expect(out.seatAssignments).toEqual({});
   });
 
   it('un EMPLACEMENT que le groupe n’atteint pas perd sa place ; celui qu’il atteint la garde', () => {
     const authored = sceneWithAssignments({ [PROP]: { 'place-1': { kind: 'groupe', rang: 2 } } });
-    expect(applyMutation(structuredClone(authored), undefined, 1).seatAssignments).toEqual({});
-    expect(applyMutation(structuredClone(authored), undefined, 2).seatAssignments)
+    expect(applyMutation(structuredClone(authored), undefined, 1, CAT).seatAssignments).toEqual({});
+    expect(applyMutation(structuredClone(authored), undefined, 2, CAT).seatAssignments)
       .toEqual({ [PROP]: { 'place-1': { kind: 'groupe', rang: 2 } } });
   });
 
   it('un slot que le catalogue n’offre pas est élagué, les autres survivent', () => {
     const authored = sceneWithAssignments({ [PROP]: { 'place-1': NPC, plafond: { kind: 'entite', entityId: { id: 'pnj-2' } } } });
-    expect(applyMutation(structuredClone(authored), undefined, 0).seatAssignments).toEqual({ [PROP]: { 'place-1': NPC } });
+    expect(applyMutation(structuredClone(authored), undefined, 0, CAT).seatAssignments).toEqual({ [PROP]: { 'place-1': NPC } });
   });
 
   it('SANS groupe fourni, aucun élagage : la superposition reste NUE (comportement d’origine)', () => {
     const authored = sceneWithAssignments({ [PROP]: { 'place-1': NPC, plafond: { kind: 'entite', entityId: { id: 'pnj-2' } } } });
-    const out = applyMutation(structuredClone(authored), { removedEntityIds: ['pnj-1'], flags: {} });
+    const out = applyMutation(structuredClone(authored), { removedEntityIds: ['pnj-1'], flags: {} }, undefined, CAT);
     expect(out.seatAssignments).toEqual({ [PROP]: { 'place-1': NPC, plafond: { kind: 'entite', entityId: { id: 'pnj-2' } } } });
   });
 });
