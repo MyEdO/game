@@ -515,6 +515,10 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(redigerLEntree(tour(ordre))).toBe('Tour 2 : Couronne rouge de Grünburg marche sur Walfen.');
   });
 
+  it('la mort d’un membre nomme le mort et sa compagnie (MyEdO/game#5959)', () => {
+    expect(redigerLEntree(tour({ numero: 3, genre: 'mort', compagnie: camp, heros: { id: 'h', nom: 'Hanna Vogt' } }))).toBe('Hanna Vogt, de Couronne rouge de Grünburg, meurt.');
+  });
+
   it('chaque « de {lieu} » élide devant une voyelle', () => {
     const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
     const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'Les Ours' }]] as const;

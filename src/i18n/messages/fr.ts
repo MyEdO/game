@@ -4346,6 +4346,7 @@ export const fr = {
   'tour.journal.victoireEnRoute': 'Sur la route {de} à {a}, {camp} l’emporte.',
   'tour.journal.impasseEnRoute': 'Sur la route {de} à {a}, la rencontre reste sans issue.',
   'tour.journal.prise': '{lieu} passe à {tenant}.',
+  'tour.journal.mort': '{heros}, de {compagnie}, meurt.',
   'tour.journal.cloture': 'Fin du tour {numero}.',
   'crew.paieHorsBourse': 'Bourse insuffisante.',
   'port.roleSansSolde': '{role} : aucun barème de solde, rôle non recrutable.',

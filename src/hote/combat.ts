@@ -49,9 +49,9 @@ export interface IssueDuCombat {
   groupe: Combatant[];
   /** Les lots que les héros ont laissés au sol (`RencontreClose.auSol`), vide en impasse. */
   auSol: LotAuSol[];
-  /** Les héros tombés pour de bon. */
+  /** Les héros engagés tombés pour de bon (`RencontreClose.morts`), vide en impasse. */
   morts: string[];
-  /** Le Destin que chaque héros a perdu pendant la rencontre (`RencontreClose.destinDepense`), vide en impasse. */
+  /** Le Destin que chaque héros engagé a perdu pendant la rencontre (`RencontreClose.destinDepense`), vide en impasse. */
   destinDepense: Record<string, number>;
   /** Les héros que la rencontre a mis hors d'elle vivants, par leur raison (`RencontreClose.sorties`), vide en impasse. */
   sorties: RencontreClose['sorties'];
@@ -185,5 +185,5 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
     },
   });
   if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants };
-  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, sorties: r.sorties, combattants };
+  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.morts, destinDepense: r.destinDepense, sorties: r.sorties, combattants };
 }
