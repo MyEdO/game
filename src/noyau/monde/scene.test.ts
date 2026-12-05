@@ -3,6 +3,13 @@ import { emptyScene, isWalkable, tileAt, heightAt, surfaceLink, layerTiles, norm
 import { evalCondition } from '../../engine/flowCore';
 import type { Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
+
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest('pave', { built: true }), terrainDeTest('eau', { walkable: false })],
+});
 
 describe('evalCondition flag — conditions de flag (triggers + dialogues, source unique)', () => {
   const ok = (expr: string, flags: Record<string, boolean>) => evalCondition({ kind: 'flag', expr }, { flags, gameTime: 0 });
@@ -22,35 +29,35 @@ describe('evalCondition flag — conditions de flag (triggers + dialogues, sourc
 
 describe('scene + terrain registre', () => {
   it('isWalkable suit le registre terrain', () => {
-    const s = emptyScene('scene-test', 3, 3); // rempli d'herbe
+    const s = emptyScene('scene-test', 3, 3, CAT); // rempli d'herbe
     s.layers[0].tiles[0] = 'pave';
     s.layers[0].tiles[1] = 'eau';
-    expect(isWalkable(s, 0, 0)).toBe(true); // pave
-    expect(isWalkable(s, 1, 0)).toBe(false); // eau
+    expect(isWalkable(s, 0, 0, undefined, undefined, CAT)).toBe(true); // pave
+    expect(isWalkable(s, 1, 0, undefined, undefined, CAT)).toBe(false); // eau
   });
   it('hors-grille → mur (bloqué)', () => {
-    const s = emptyScene('scene-test', 3, 3);
-    expect(tileAt(s, -1, 0)).toBe('mur');
-    expect(isWalkable(s, -1, 0)).toBe(false);
+    const s = emptyScene('scene-test', 3, 3, CAT);
+    expect(tileAt(s, -1, 0, undefined, CAT)).toBe('mur');
+    expect(isWalkable(s, -1, 0, undefined, undefined, CAT)).toBe(false);
   });
   it('layerTiles rend la grille de la couche z (repli 1ʳᵉ couche si z absent)', () => {
-    const s = emptyScene('scene-test', 2, 1);
+    const s = emptyScene('scene-test', 2, 1, CAT);
     s.layers.push({ z: 1, tiles: ['plancher', 'vide'] as Terrain[] });
     expect(layerTiles(s, 1)[0]).toBe('plancher');
     expect(layerTiles(s, 9)[0]).toBe('herbe'); // couche inexistante → repli 1ʳᵉ couche (comme tileAt)
-    expect(tileAt(s, 1, 0, 1)).toBe('vide');
-    expect(isWalkable(s, 0, 0, 1)).toBe(true); // plancher marchable à l'étage
-    expect(isWalkable(s, 1, 0, 1)).toBe(false); // « vide » d'étage : rien à fouler
+    expect(tileAt(s, 1, 0, 1, CAT)).toBe('vide');
+    expect(isWalkable(s, 0, 0, 1, undefined, CAT)).toBe(true); // plancher marchable à l'étage
+    expect(isWalkable(s, 1, 0, 1, undefined, CAT)).toBe(false); // « vide » d'étage : rien à fouler
   });
 });
 
 describe('relief — heightAt (hauteur métrique par case, ex-élévation)', () => {
   it('heightAt = 0 par défaut (pas de tableau height)', () => {
-    const s = emptyScene('scene-test', 3, 3);
+    const s = emptyScene('scene-test', 3, 3, CAT);
     expect(heightAt(s, 1, 1)).toBe(0);
   });
   it('heightAt lit Layer.height[y*w+x] (surélévation + contrebas, en MÈTRES)', () => {
-    const s = emptyScene('scene-test', 3, 3);
+    const s = emptyScene('scene-test', 3, 3, CAT);
     s.layers[0].height = new Array(9).fill(0);
     s.layers[0].height![1 * 3 + 1] = 4; // muret / surface surélevée à 4 m
     s.layers[0].height![2 * 3 + 0] = -1.5; // fosse à −1,5 m
@@ -59,13 +66,13 @@ describe('relief — heightAt (hauteur métrique par case, ex-élévation)', () 
     expect(heightAt(s, 0, 0)).toBe(0);
   });
   it('heightAt hors-grille → 0 (pas de débordement)', () => {
-    const s = emptyScene('scene-test', 3, 3);
+    const s = emptyScene('scene-test', 3, 3, CAT);
     s.layers[0].height = new Array(9).fill(3);
     expect(heightAt(s, -1, 0)).toBe(0);
     expect(heightAt(s, 3, 0)).toBe(0);
   });
   it('heightAt respecte la couche z (couche manquante → repli 1ʳᵉ couche, comme tileAt)', () => {
-    const s = emptyScene('scene-test', 3, 3);
+    const s = emptyScene('scene-test', 3, 3, CAT);
     s.layers[0].height = new Array(9).fill(2);
     expect(heightAt(s, 1, 1, 0)).toBe(2);
     expect(heightAt(s, 1, 1, 5)).toBe(2); // repli 1ʳᵉ couche
@@ -74,7 +81,7 @@ describe('relief — heightAt (hauteur métrique par case, ex-élévation)', () 
 
 describe('surfaceLink — auto-connexion des surfaces voisines (flat/ramp/cliff)', () => {
   it('classe le lien 4-voisin selon |Δhauteur| vs STEP_MAX (1 m) ; drop = hauteur de b − a', () => {
-    const s = emptyScene('scene-test', 4, 1);
+    const s = emptyScene('scene-test', 4, 1, CAT);
     s.layers[0].height = [0, 1, 2.5, 2.5];
     expect(surfaceLink(s, { x: 2, y: 0 }, { x: 3, y: 0 })).toEqual({ grade: 'flat', drop: 0 }); // 2,5 → 2,5
     expect(surfaceLink(s, { x: 0, y: 0 }, { x: 1, y: 0 })).toEqual({ grade: 'ramp', drop: 1 }); // 0 → 1 (= STEP_MAX)
@@ -98,27 +105,27 @@ describe('ambiance — intérieur vs extérieur (jour/nuit vient de l’horloge,
 
 describe('le pied d’une arête', () => {
   it('se dresse de la plus basse des deux cases qu’elle sépare ; une diagonale ou un bord de carte, de sa case', () => {
-    const s = emptyScene('pied', 3, 3);
+    const s = emptyScene('pied', 3, 3, CAT);
     s.layers[0].height = [0, 0, 0, 0, 2, 0, 0, 0, 0]; // une marche de volée à 2 m au centre
-    expect(piedDeLArete(s, { x: 1, y: 1, side: 'E' }), 'contre la marche, sur le sol d’en bas').toBe(0);
-    expect(piedDeLArete(s, { x: 1, y: 1, side: 'N' })).toBe(0);
-    expect(piedDeLArete(s, { x: 0, y: 1, side: 'E' }), 'vu de l’autre case').toBe(0);
-    expect(piedDeLArete(s, { x: 1, y: 1, side: '\\' }), 'une diagonale, dans sa case').toBe(2);
+    expect(piedDeLArete(s, { x: 1, y: 1, side: 'E' }, CAT), 'contre la marche, sur le sol d’en bas').toBe(0);
+    expect(piedDeLArete(s, { x: 1, y: 1, side: 'N' }, CAT)).toBe(0);
+    expect(piedDeLArete(s, { x: 0, y: 1, side: 'E' }, CAT), 'vu de l’autre case').toBe(0);
+    expect(piedDeLArete(s, { x: 1, y: 1, side: '\\' }, CAT), 'une diagonale, dans sa case').toBe(2);
     s.layers[0].height = [0, 3, 0, 0, 0, 0, 0, 0, 0];
-    expect(piedDeLArete(s, { x: 1, y: 0, side: 'N' }), 'au bord de la carte, sa case').toBe(3);
+    expect(piedDeLArete(s, { x: 1, y: 0, side: 'N' }, CAT), 'au bord de la carte, sa case').toBe(3);
   });
 
   it('au pourtour d’un étage, du plancher de l’étage : une case sans sol à côté ne compte pas', () => {
-    const s = emptyScene('pied', 3, 1);
+    const s = emptyScene('pied', 3, 1, CAT);
     s.layers.push({ z: 1, tiles: ['vide', 'plancher', 'vide'], height: [0, 4, 0] });
-    expect(piedDeLArete(s, { x: 1, y: 0, side: 'E', z: 1 }), 'le vide à l’est').toBe(4);
-    expect(piedDeLArete(s, { x: 0, y: 0, side: 'E', z: 1 }), 'le vide est sa propre case').toBe(4);
+    expect(piedDeLArete(s, { x: 1, y: 0, side: 'E', z: 1 }, CAT), 'le vide à l’est').toBe(4);
+    expect(piedDeLArete(s, { x: 0, y: 0, side: 'E', z: 1 }, CAT), 'le vide est sa propre case').toBe(4);
   });
 
   it('au bord d’une trémie, sans sol de part et d’autre, du plus bas plancher de son étage', () => {
-    const s = emptyScene('pied', 3, 2);
+    const s = emptyScene('pied', 3, 2, CAT);
     s.layers.push({ z: 1, tiles: ['plancher', 'plancher', 'plancher', 'vide', 'vide', 'vide'], height: [4, 5, 4, 0, 0, 0] });
-    expect(piedDeLArete(s, { x: 0, y: 2, side: 'N', z: 1 }), 'le pourtour au-dessus de la trémie').toBe(4);
-    expect(piedDeLArete(s, { x: 0, y: 1, side: 'E', z: 1 }), 'la cloison dans la trémie').toBe(4);
+    expect(piedDeLArete(s, { x: 0, y: 2, side: 'N', z: 1 }, CAT), 'le pourtour au-dessus de la trémie').toBe(4);
+    expect(piedDeLArete(s, { x: 0, y: 1, side: 'E', z: 1 }, CAT), 'la cloison dans la trémie').toBe(4);
   });
 });

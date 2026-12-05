@@ -28,18 +28,18 @@
 
 ## Voies et sorts
 
-| Voie | Sorts, par niveau de carrière |
-|---|---|
-| Magie des Arcanes (Feu) (magie-des-arcanes:feu) | niv. 2 : Embrasement (embrasement), Flamme fascinante (flamme-fascinante) |
-| Magie des Arcanes (Lumière) (magie-des-arcanes:lumiere) | niv. 2 : Carreau (carreau) |
-| Magie des Arcanes (Vie) (magie-des-arcanes:vie) | niv. 2 : Carreau (carreau) |
-| Magie des Arcanes (Bête) (magie-des-arcanes:bete) | niv. 2 : Carreau (carreau), Ver frétillant (ver-fretillant) |
-| Magie des Arcanes (Métal) (magie-des-arcanes:metal) | niv. 2 : Carreau (carreau) |
-| Magie des Arcanes (Mort) (magie-des-arcanes:mort) | niv. 2 : Carreau (carreau) |
-| Invocation (Shallya) (invocation:shallya) | niv. 1 : Larmes de Shallya (larmes-de-shallya) |
-| Invocation (Sigmar) (invocation:sigmar) | niv. 1 : Comète à Deux Queues (comete-a-deux-queues), Marteau ardent de Sigmar (marteau-ardent-de-sigmar) |
-| Invocation (Ulric) (invocation:ulric) | niv. 1 : Jugement du Roi de la neige (jugement-du-roi-de-la-neige), Hurlement du loup (hurlement-du-loup) |
-| Invocation (Myrmidia) (invocation:myrmidia) | niv. 1 : Dévotion de la Vierge Guerrière (devotion-de-la-vierge-guerriere) |
+| Carrière | Voie | Sorts du plan de carrière, par niveau |
+|---|---|---|
+| Nonne (nonne) | Invocation (Shallya) (invocation:shallya) | niv. 2 : Larmes de Shallya (larmes-de-shallya) |
+| Pyromancien (pyromancien) | Magie des Arcanes (Feu) (magie-des-arcanes:feu) | niv. 2 : Embrasement (embrasement), Flamme fascinante (flamme-fascinante) |
+| Hiérophante (hierophante) | Magie des Arcanes (Lumière) (magie-des-arcanes:lumiere) | niv. 2 : Carreau (carreau) |
+| Druide (druide) | Magie des Arcanes (Vie) (magie-des-arcanes:vie) | niv. 2 : Carreau (carreau) |
+| Chamane (chamane) | Magie des Arcanes (Bête) (magie-des-arcanes:bete) | niv. 2 : Carreau (carreau), Ver frétillant (ver-fretillant) |
+| Prêtre guerrier (pretre-guerrier) | Invocation (Sigmar) (invocation:sigmar) | niv. 2 : Comète à Deux Queues (comete-a-deux-queues), Marteau ardent de Sigmar (marteau-ardent-de-sigmar) |
+| Prêtre guerrier (pretre-guerrier) | Invocation (Ulric) (invocation:ulric) | niv. 2 : Jugement du Roi de la neige (jugement-du-roi-de-la-neige), Hurlement du loup (hurlement-du-loup) |
+| Prêtre guerrier (pretre-guerrier) | Invocation (Myrmidia) (invocation:myrmidia) | niv. 2 : Dévotion de la Vierge Guerrière (devotion-de-la-vierge-guerriere) |
+| Alchimiste (alchimiste) | Magie des Arcanes (Métal) (magie-des-arcanes:metal) | niv. 2 : Carreau (carreau) |
+| Spirite (spirite) | Magie des Arcanes (Mort) (magie-des-arcanes:mort) | niv. 2 : Carreau (carreau) |
 
 Sorts mineurs d’un lanceur de Collège : Fléchette (flechette), Choc (choc), Éblouissant (eblouissant). Prière entre deux salles : Bénédiction de Guérison (benediction-de-guerison).
 

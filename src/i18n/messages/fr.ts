@@ -4256,6 +4256,7 @@ export const fr = {
   'pf.spellLearned': '{name} mémorise {spell} (−{cost} PX{remise}).',
   'pf.fragSpellDiscount': ', remise de {n} PX — Recherche universitaire',
   'pf.spellGranted': '{name} reçoit {spell} (inclus au Talent).',
+  'pf.seuilDeCorruption': '{name} : cet achat ferait déborder le seuil de Corruption.',
   'pf.componentSpellNotFound': 'Composant : sort introuvable.',
   'pf.componentArcaneOnly': "{spell} : un composant ne s'applique qu'aux Sorts d'Arcane/Domaine.",
   'pf.spellUnknown': '{name} ne connaît pas {spell}.',

@@ -33,7 +33,7 @@ const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}):
 interface FakeBattle { combatants: Combatant[]; advantagePools?: AdvantagePools; log: unknown[] }
 const makeGet = (combatants: Combatant[], advantagePools?: AdvantagePools) => {
   const battle: FakeBattle = { combatants, advantagePools, log: [] };
-  return { get: (() => ({ battle })) as never, set: (() => {}) as never, battle };
+  return { get: (() => ({ battle, pendingLogQueue: [] })) as never, set: (() => {}) as never, battle };
 };
 
 afterEach(() => retablirLaPartie('combat-aa-avantage-groupe'));

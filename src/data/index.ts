@@ -963,7 +963,7 @@ export const lightLevels = datasetDe<typeof lightLevelsDef>(lightLevelsJson);
 export const lightTones = datasetDe<typeof lightTonesDef>(lightTonesJson);
 /** RENDU d'un coup, d'une incantation ou d'une zone d'effet (#3771, #3783) : couleur, et par phase (départ, impact,
  *  manque, parade, zone) le visuel que l'hôte dessine et le son du registre (`schemas/sons/defs`) ; le projectile, sa vitesse et
- *  sa cloche. Référencé par `rendu` (Groupe d'arme, objet, Domaine, Type de Souffle, manœuvre). Aucune conséquence de
+ *  sa cloche. Référencé par `rendu` (Groupe d'arme, objet, forme d'arme, Domaine, Type de Souffle, manœuvre). Aucune conséquence de
  *  règle. Résolu par `effetsDeLAppel` (`src/noyau/effetsDeLAppel.ts`). */
 export const rendus = datasetDe<typeof rendusDef>(rendusJson);
 export type { PropData } from './schemas/props.types';
@@ -1359,11 +1359,6 @@ export function findCreatureById(id: string | undefined): CreatureData | undefin
   return creatureParId(id);
 }
 export { isNamed } from './schemas/catalogue/porteurs';
-/** Sort par LIBELLÉ — bord AUTHORING/affichage ; rend l'entrée EFFECTIVE, comme `findSpellById`. */
-export function findSpell(label: string): SpellData | undefined {
-  return effectiveEntry(spells.find((s) => s.label === label));
-}
-
 export { groupeDeLArme } from './schemas/catalogue/objets';
 export function trappingDesObjetsPuisDuCatalogue(objets: ReadonlyMap<string, TrappingData>, id: string): TrappingData | undefined {
   return objetsSousCatalogue.trappingDesObjetsPuisDuCatalogue(objets, id, catalogueDuProcessus);

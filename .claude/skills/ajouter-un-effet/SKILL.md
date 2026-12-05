@@ -12,8 +12,8 @@ Contrat : `hotes/godot/pont/CONTRAT.md`, sections « Effets », « Musique » et
 - Un coup, une incantation, une zone : un rendu de `src/data/rendus.json` (schéma `src/data/schemas/defs/rendus.ts`) porte
   la couleur, les phases `depart`, `impact`, `manque`, `parade`, `zone` (un visuel et un son chacune) et le trajet
   (`projectile`, `vitesseMs`, `cloche`). Réutiliser un rendu existant avant d'en créer un.
-- Le lier par `rendu` à ce qui le joue : Groupe d'arme (`weaponGroups.json`), objet du Groupe hétérogène
-  `machine-de-guerre` (`trappings.json`), Domaine (`domains.json`), manœuvre (`maneuvers.json`), Type de Souffle
+- Le lier par `rendu` à ce qui le joue : Groupe d'arme (`weaponGroups.json`), forme d'arme (racine d'`apparences.json`,
+  qui prime sur le Groupe), objet du Groupe hétérogène `machine-de-guerre` (`trappings.json`), Domaine (`domains.json`), manœuvre (`maneuvers.json`), Type de Souffle
   (`breath-types.json`). La résolution vit dans `src/noyau/effetsDeLAppel.ts` ; ne jamais lire un libellé.
 - Ce que le groupe ne voit pas ne se montre pas (#3950) : `effetsDeLAppel` passe chaque effet par la vision du groupe
   (`src/noyau/visionDuGroupe.ts`). Un coup, une incantation ou une zone dont l'auteur est hors de vue arrive avec `de`,
@@ -55,7 +55,9 @@ Le vocabulaire est fermé de chaque côté, à étendre ensemble :
   État (`hotes/kit/etats.ts`), peinte à l'encre, au pinceau et au lavis, jamais en pixel art ; la teinte d'un visuel ou
   d'un projectile à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`), celle d'une marque à son État
   (`marqueCouleur`). Le rejeu des pions (`hotes/pions/rejeu.ts`) ne peint que les phases et
-  trajets reçus, et pose sur chaque pion les marques de `Pas.marques` ; le son de l'hôte 2D est #5792 ;
+  trajets reçus, et pose sur chaque pion les marques de `Pas.marques` ; il joue le son de chaque effet et de chaque
+  phase, et celui de chaque marque en boucle, par le lecteur du kit (`hotes/kit/sons.ts`), que le site des pages sert
+  sous `sons/` (`deposerLesSons`, `scripts/web/construire-le-site.mjs`) : un son neuf du registre y part seul ;
 - schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema`
   et `visuelDeMarqueSchema` (`grammaire/marque.ts`, qui reprend les visuels de lumière), puis le
   stock nommé de `src/data/schemas/grammaire/valeurs-de-champ.test.ts` ;

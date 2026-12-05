@@ -16,15 +16,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { CONVIVE, LIVRE_DES_ASSISES, LIVRE_DU_CONVIVE } from './monde/seatingCatalogue.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { assignSeat, seatPoseOf } from './monde/seating';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { engage } from './creation/engagement.testkit';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
+
+const CAT = catalogueDeTest({ ...LIVRE_DES_ASSISES, ...LIVRE_DU_CONVIVE });
+const ID_CONVIVE = idDuPretire(CONVIVE);
+const ENGAGEMENT_DU_CONVIVE = { pretire: CONVIVE };
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT, etat: { gameTime: 12 * 60 } }); });
 
 const TABLE = 'table-ronde-4-tabourets';
 const PROP = 'table-1';
@@ -33,17 +39,17 @@ const SLOT_DU_RANG = ['place-1', 'place-2', 'place-3', 'place-4'];
 
 const hero = (id: string): Combatant => combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros', xp: 0 });
 
-const poseDe = (rang: number) => seatPoseOf(banc.getState().scene!, { kind: 'groupe', rang });
+const poseDe = (rang: number) => seatPoseOf(banc.getState().scene!, { kind: 'groupe', rang }, CAT);
 const placesDeGroupe = () =>
   Object.values(banc.getState().scene?.seatAssignments ?? {}).flatMap((m) => Object.values(m)).filter((o) => o.kind === 'groupe');
 
 /** Attable les `rangs` demandés par la primitive RÉELLE (`assignSeat`), puis entre en scène. */
 function attable(rangs: number[], party: Combatant[]): void {
-  let sc: Scene = emptyScene('scene-test', 12, 12);
+  let sc: Scene = emptyScene('scene-test', 12, 12, CAT);
   sc.id = 'taverne';
   sc.entities.push({ id: PROP, kind: 'prop', pos: { x: 5, y: 5 }, decor: { id: TABLE }, facing: 'N', usable: { assise: true } });
   for (const rang of rangs) {
-    const r = assignSeat(sc, PROP, SLOT_DU_RANG[rang - 1], { kind: 'groupe', rang }, party.length);
+    const r = assignSeat(sc, PROP, SLOT_DU_RANG[rang - 1], { kind: 'groupe', rang }, party.length, CAT);
     if (!r.ok) throw new Error(`assignSeat refusé (rang ${rang}) : ${r.reason}`);
     sc = r.scene;
   }
@@ -74,16 +80,17 @@ describe('recomposition du groupe — l’emplacement dont le corps change se l�
 
   it('REMPLACER un héros EN PLACE ne lève que SON emplacement — les rangs suivants tiennent', () => {
     attable([2, 3], [hero('h1'), hero('h2'), hero('h3')]);
-    banc.getState().remplacerLeHeros('h2', engage('neuf'));
-    expect(banc.getState().party.map((h) => h.id)).toEqual(['h1', 'neuf', 'h3']);
+    banc.getState().remplacerLeHeros('h2', ENGAGEMENT_DU_CONVIVE);
+    expect(banc.getState().party.map((h) => h.id)).toEqual(['h1', ID_CONVIVE, 'h3']);
     expect(poseDe(2)).toBeNull();
     expect(poseDe(3)).toMatchObject({ slotId: 'place-3' }); // son corps n'a pas bougé : il garde sa chaise
   });
 
   it('un remplacement À MÊME ID (édition en place) ne lève personne, et n’écrit pas la scène', () => {
-    attable([1], [hero('h1')]);
+    attable([1], [hero(ID_CONVIVE)]);
     const avant = banc.getState().scene!;
-    banc.getState().remplacerLeHeros('h1', engage('h1', 'Retouché'));
+    banc.getState().remplacerLeHeros(ID_CONVIVE, ENGAGEMENT_DU_CONVIVE);
+    expect(banc.getState().party[0]).toMatchObject({ id: ID_CONVIVE, label: 'Convive' });
     expect(poseDe(1)).toMatchObject({ slotId: 'place-1' });
     expect(banc.getState().scene).toBe(avant); // aucune écriture inutile
   });
@@ -123,8 +130,8 @@ describe('recomposition du groupe — l’emplacement dont le corps change se l�
 
   it('RECRUTER un héros au rang suivant ne touche à rien de ce qui est assis', () => {
     attable([1], [hero('h1')]);
-    banc.getState().recruterLeHeros(engage('h2'));
-    expect(banc.getState().party.map((h) => h.id)).toEqual(['h1', 'h2']);
+    banc.getState().recruterLeHeros(ENGAGEMENT_DU_CONVIVE);
+    expect(banc.getState().party.map((h) => h.id)).toEqual(['h1', ID_CONVIVE]);
     expect(poseDe(1)).toMatchObject({ slotId: 'place-1' });
   });
 

@@ -1,6 +1,7 @@
 /**
  * Points de Péché & Colère des dieux — câblage du noyau. LDB 40 l.36, l.46 ; LDB 41 l.17 ; #5056
  */
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -9,7 +10,6 @@ import { avanceEtapeCascade, draineEtLit } from './cascade.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
-import { resetRule, setRule } from '../engine/policy';
 import { entreeEnRencontre } from '../engine/persistence';
 import { liveTableDecl } from './cascade';
 import { texteRedige } from '../hote/journal.testkit';
@@ -188,15 +188,11 @@ describe('Petits soucis : la même Prière réussie sur la même cible dans la r
   });
 
   it('règle à 0 : aucun Péché', () => {
-    setRule('priere-repetee-peche', 0);
-    try {
-      const { priest, ally, party } = priestParty(0);
-      banc.setState({ party });
-      confirmPrayerWithRoll(priest.id, ally.id, 45);
-      confirmPrayerWithRoll(priest.id, ally.id, 45);
-      expect(peche(priest.id)).toBe(0);
-    } finally {
-      resetRule('priere-repetee-peche');
-    }
+    reglerLaPartie('priere-repetee-peche', 0);
+    const { priest, ally, party } = priestParty(0);
+    banc.setState({ party });
+    confirmPrayerWithRoll(priest.id, ally.id, 45);
+    confirmPrayerWithRoll(priest.id, ally.id, 45);
+    expect(peche(priest.id)).toBe(0);
   });
 });

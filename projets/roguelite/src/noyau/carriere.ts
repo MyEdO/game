@@ -39,6 +39,8 @@ import {
   offresDeCompetence,
   offresDeTalent,
   offreDuPas,
+  pasDuPlan,
+  planDe,
   pointsDe,
   simulerUnPas,
   talentDeLaVue,
@@ -221,6 +223,14 @@ export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: 
   const kind = castingKindOf(talent)!;
   return spells.filter((s) => talentOuvre({ kind, spec }, s) && (s.family !== 'arcane' || !s.domainId || s.domainId.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
 };
+
+/** Les sorts que le plan de carrière de `carriere` fait apprendre (`planDe`, `pasDuPlan`) et que le Talent `talent`
+ *  spécialisé en `spec` ouvre (`sortsDeLaVoie`), chacun au niveau de carrière où le plan le place. MyEdO/game#6002 */
+export function sortsDuPlan(carriere: string, talent: 'magie-des-arcanes' | 'invocation', spec: string): { id: string; niveau: number }[] {
+  const plan = planDe({ career: carriere });
+  const ouverts = sortsDeLaVoie(talent, spec);
+  return (plan ? pasDuPlan(plan) : []).flatMap(({ niveau, achat }) => (achat.genre === 'sort' && ouverts.includes(achat.id) ? [{ id: achat.id, niveau }] : []));
+}
 
 /** Les possessions sélectionnées par le profil de recrutement, sous le catalogue `cat`, avec les branches tirées à la graine `graine`. */
 export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number, cat: Catalogue) {

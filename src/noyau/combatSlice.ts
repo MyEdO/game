@@ -35,7 +35,6 @@ import {
   activeCombatant,
   jetDeRecharge,
   appliquerLaRecharge,
-  STANCE_BLOCK,
   firedWeapon,
   openAttackCascade,
   glisseDeLaMain,
@@ -202,7 +201,6 @@ import { effectiveChar, bonus } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import { recomputeLoadout, loadWeapon, unloadWeapon, choisirLaMunition, loadoutSetActive, loadoutLabel } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { canPushback } from '../engine/qualities/dispatch';
 import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from './monde/commandTeam';
 import { consommableDe } from '../engine/consumables';
@@ -1612,13 +1610,12 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    // ── Action Viser (LDB table des Difficultés, 14 - Critiques et Maladresses.md l.90 : +20 au prochain tir, sans jet) ──
+    // ── Action Viser (LDB 14 l.61) ──
     prendreLaVisee: () => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active)) return;
-      if (!active.weapons.some((w) => w.type === 'distance')) return; // viser = pour le tir
       active.aiming = true;
       set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('visee', 'visee', ligneDeTexte(t('cs.aim', { name: nomDe(active) })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -1629,21 +1626,19 @@ export function createCombatSlice(get: Get, set: Set) {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
-      if (!active || !active.weapons.some((w) => w.type === 'melee' && canPushback(w))) return;
+      if (!active) return;
       active.pushbackMode = !active.pushbackMode;
       set({ battle: { ...battle } });
     },
 
     // Posture de TIR pré-armée (spec HUD §1a G5) : le choix se pose AVANT toute cible, sur le
     // combattant actif (`battle.stances`), et la construction du `PendingAttack` le consomme
-    // (`withArmedStance`, combatFlow). Bascule, pas une Action ; le gate est le prédicat unique de
-    // la posture (`STANCE_BLOCK`), celui-là même que la case de console affiche.
+    // (`withArmedStance`, combatFlow). Bascule, pas une Action.
     basculerLaPosture: (stance: ShootingStanceKey) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       if (!active) return;
-      if (STANCE_BLOCK[stance](get().scene, battle, active)) return;
       const armee = battle.stances?.[active.id] ?? {};
       set({ battle: { ...battle, stances: { ...battle.stances, [active.id]: { ...armee, [stance]: !armee[stance] } } } });
     },

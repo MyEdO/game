@@ -162,7 +162,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const get = () => s;
   const cat = catalogueDu(s);
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  const arme = attackWeaponOf(resolveTrapping, s.scene, battle, attaquant, cible, pa);
+  const arme = attackWeaponOf(resolveTrapping, s.scene, battle, attaquant, cible, pa, cat);
   const armeTenue = !pa.freeKind;
   const intitule = armeTenue ? libelleDuJet('attaque') : arme.label;
   const res = pa.result;
@@ -181,14 +181,14 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && !!paireDesDeuxArmes(get, attaquant)
     && !pa.cleave && !pa.dualSecond;
   // LDB 14 l.106
-  const auContact = !res && tir ? crowdEligible(s.scene, battle, attaquant, cible) : [];
+  const auContact = !res && tir ? crowdEligible(s.scene, battle, attaquant, cible, cat) : [];
   const bonusDuTas = crowdMod(auContact.length, cat);
   // LDB 14 l.70 ; l.106 ; l.116
   const immobileALaConsole = !!battle.stances?.[attaquant.id]?.tirImmobile;
   const raisonImmobile = !res && tir ? heldGroundStanceBlock(battle, attaquant, arme) : null;
   const immobileSansObjet = !pa.tirImmobile && immobileALaConsole && !!raisonImmobile;
   const tasALaConsole = !!battle.stances?.[attaquant.id]?.dansLeTas;
-  const raisonTas = !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible) : null;
+  const raisonTas = !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible, cat) : null;
   const tasSansObjet = !pa.dansLeTas && tasALaConsole && !!raisonTas;
   // ADE II 02 l.720
   const objetSource = objetSourceDeLArme(attaquant, arme);
@@ -200,7 +200,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege }) : null;
   // LDB 13 l.135
   const defenseAuTir = !res && tir
-    ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme),
+    ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
   const esquive = defenseDodgeMods(s, cible);
@@ -263,7 +263,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     sansLaCorde: corde
       ? bascule('sansLaCorde', !!pa.harpoonRopeCut, t(pa.harpoonRopeCut ? 'attaque.sansLaCorde.noteCoupee' : 'attaque.sansLaCorde.noteTenue'))
       : null,
-    sansEquipe: !res && arme.perteSansEquipe && tireSansEquipe(s.scene, attaquant, arme, battle.combatants)
+    sansEquipe: !res && arme.perteSansEquipe && tireSansEquipe(s.scene, attaquant, arme, battle.combatants, cat)
       ? t('attaque.sansEquipe', { pertes: retraitsDits(arme.perteSansEquipe, cat).join(', ') })
       : null,
     retenirSesCoups: retenir

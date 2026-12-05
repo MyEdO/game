@@ -5,7 +5,10 @@
 ## maniement tant qu'il tient un objet des deux mains, `MontageDeComposition.clip`) ;
 ## son nom et ses Points de Blessures (`pb`) en étiquette au-dessus de sa tête, l'anneau de l'actif. Il glisse vers sa nouvelle case,
 ## ou parcourt le chemin qui l'y mène (`parcourir`, #3822), frappe vers une cible, accuse le coup qui le vise et tombe hors de combat, ou,
-## sorti de la rencontre (`sorti`, #5556), y reste debout, son étiquette estompée comme celle d'un tombé. Sans corps, il garde son anneau et son
+## sorti de la rencontre (`sorti`, #5556), y reste debout ; hors de combat (`horsDAction`), son étiquette s'estompe et son
+## anneau se cache tant qu'il l'est ; une marque de
+## ses États qui couche son porteur (`MarqueDEtat.couche`) le met au sol, d'où il se relève quand aucune ne le couche plus
+## (`coucher`). Sans corps, il garde son anneau et son
 ## étiquette, à la hauteur du nom d'une entité (`MiseEnPage.HAUTEUR_DU_NOM`). Véhicule ou engin (`vue.corps.vehicules[id]`,
 ## #2987), son corps se monte sous `Vehicule` (`MontageDeVehicule`), posé sur ses N×N cases, à sa taille réelle ou les
 ## remplissant (`poser_sur_l_empreinte`), tourné vers son cap (`tourner_au_cap`) et animé par les clips de son élément
@@ -33,6 +36,8 @@ var _id := ""
 var _hors_combat := false
 ## Tombé hors de combat : hors de combat sans être sorti de la rencontre (`c.sorti`), il joue la mort.
 var _tombe := false
+## Couché par une marque de ses États (`coucher`).
+var _couche := false
 var _deplacement: Tween
 ## Le lieu où la vue le pose en dernier (`montrer`), qu'il gagne ou a gagné.
 var _destination := Vector3.ZERO
@@ -74,13 +79,13 @@ func montrer(c: Dictionary, lieu: Vector3, actif: bool, corps: Variant, vehicule
 	var echelle := MiseEnPage.echelle_metrique(metres_par_case)
 	_montage.scale = Vector3(echelle, echelle, echelle)
 	_etiquette.text = "%s\n%d / %d" % [c.nom, int(c.pb[0]), int(c.pb[1])]
-	_selection.visible = actif and not c.horsCombat
+	_selection.visible = actif and not c.horsDAction
 	if c.horsCombat and not _hors_combat:
 		_hors_combat = true
 		_tombe = not c.sorti
 		if _tombe:
 			_etats.jouer(EtatsDuCorps.MORT)
-		_etiquette.modulate.a = OPACITE_HORS_COMBAT
+	_etiquette.modulate.a = OPACITE_HORS_COMBAT if c.horsDAction else 1.0
 	if not lieu.is_equal_approx(_destination):
 		_destination = lieu
 		_aller(lieu)
@@ -138,7 +143,7 @@ static func tourner_vers(modele: Node3D, cible: Vector3) -> void:
 func parcourir(lieux: Array, metres: Array) -> void:
 	if _deplacement != null:
 		_deplacement.kill()
-	_etats.jouer(EtatsDuCorps.MARCHE)
+	_jouer(EtatsDuCorps.MARCHE)
 	_deplacement = create_tween()
 	parcourir_les_lieux(_deplacement, self, _montage, lieux, metres.map(_duree_du_pas))
 	_deplacement.tween_callback(_reposer)
@@ -168,13 +173,24 @@ func trajet_en_cours() -> Tween:
 ## porte un clip (une pièce de tir), `melee` sinon ; l'arbre revient au repos en fin de clip.
 func agir_vers(cible: Vector3) -> void:
 	tourner_vers(_montage, cible)
-	_etats.jouer(EtatsDuCorps.TIR if _clip(EtatsDuCorps.TIR) != "" else EtatsDuCorps.ATTAQUE)
+	_jouer(EtatsDuCorps.TIR if _clip(EtatsDuCorps.TIR) != "" else EtatsDuCorps.ATTAQUE)
 
 
 ## Visé par un coup, il l'accuse, s'il tient encore debout ; l'arbre revient au repos en fin de clip.
 func subir() -> void:
 	if not _hors_combat:
-		_etats.jouer(EtatsDuCorps.COUP)
+		_jouer(EtatsDuCorps.COUP)
+
+
+## Couché tant qu'une des marques `marques` de ses États (`MarqueServie[]`, `vue.marques`) couche son porteur
+## (`MarqueDEtat.couche`) : il gagne la mort et la tient, comme un tombé ; relevé, il regagne le repos.
+func coucher(marques: Array) -> void:
+	var couche := marques.any(func(m: Dictionary) -> bool: return m.couche)
+	if couche == _couche:
+		return
+	_couche = couche
+	if not _tombe:
+		_etats.jouer(EtatsDuCorps.MORT if couche else EtatsDuCorps.REPOS)
 
 
 ## Si son dernier corps reçu est monté en entier : plus aucun chargement en vol, ni travail différé de son montage
@@ -329,9 +345,20 @@ func _clip(role: String) -> String:
 
 
 ## Son arbre d'états branché sur le lecteur de ses clips (`_lecteur`), chaque rôle au clip que lui donne son modèle
-## posé (`_clip`), à l'état de sa pose : la mort tombé (`_tombe`), le repos sinon (`EtatsDuCorps.brancher`).
+## posé (`_clip`), à l'état de sa pose : la mort au sol (`_au_sol`), le repos sinon (`EtatsDuCorps.brancher`).
 func _brancher() -> void:
-	_etats.brancher(_lecteur(), _clip, EtatsDuCorps.MORT if _tombe else EtatsDuCorps.REPOS)
+	_etats.brancher(_lecteur(), _clip, EtatsDuCorps.MORT if _au_sol() else EtatsDuCorps.REPOS)
+
+
+## Au sol : tombé hors de combat (`_tombe`) ou couché par une marque de ses États (`_couche`).
+func _au_sol() -> bool:
+	return _tombe or _couche
+
+
+## L'état du rôle `role` gagné, debout seulement : au sol (`_au_sol`), il tient la mort sans marcher ni frapper.
+func _jouer(role: String) -> void:
+	if not _au_sol():
+		_etats.jouer(role)
 
 
 ## Le glissement d'un déplacement sans chemin, en ligne droite jusqu'à `lieu`, en `DUREE_DEPLACEMENT_S`, à l'état de marche.
@@ -339,7 +366,7 @@ func _aller(lieu: Vector3) -> void:
 	tourner_vers(_montage, lieu)
 	if _deplacement != null:
 		_deplacement.kill()
-	_etats.jouer(EtatsDuCorps.MARCHE)
+	_jouer(EtatsDuCorps.MARCHE)
 	_deplacement = create_tween()
 	_deplacement.tween_property(self, "position", lieu, DUREE_DEPLACEMENT_S)
 	_deplacement.tween_callback(_reposer)
@@ -347,8 +374,7 @@ func _aller(lieu: Vector3) -> void:
 
 func _reposer() -> void:
 	_deplacement = null
-	if not _tombe:
-		_etats.jouer(EtatsDuCorps.REPOS)
+	_jouer(EtatsDuCorps.REPOS)
 	deplacement_fini.emit()
 
 

@@ -570,6 +570,7 @@ export {
   offreDuPas,
   objetsManquants,
   PAS,
+  pasDuPlan,
   planDe,
   planDuNiveau,
   pointsDe,
@@ -782,5 +783,6 @@ export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { estSpecialisable } from '../data/schemas/catalogue/ids';
 export type { TraitPose } from '../data/schemas/grammaire/reference';
+export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';

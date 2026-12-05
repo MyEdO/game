@@ -20,7 +20,7 @@ import { DIFFICULTY_MODIFIERS, type Combatant, type ItemInstance, type Weapon } 
 import { isOutOfAction } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { fleeBackstab, fleeTouche } from './pendings';
-import { applyAttackResult, computeMoveReach, advanceTurn } from './combatFlow';
+import { applyAttackResult, computeMoveReach, advanceTurn, activeCombatant } from './combatFlow';
 import { mountUp } from './mount';
 import { combatValue, resolveMeleePassive } from '../engine/combat';
 import { seedBattleRng } from './battleRng';
@@ -60,6 +60,7 @@ import {
   SANS_DEROUTE,
 } from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { offresDeLActif } from './actionRegistry';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
@@ -3067,11 +3068,30 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBe(false);
   });
 
-  it('Viser refusé sans arme à distance', () => {
+  /** L'entrée `actionId` est-elle offerte à l'actif ? */
+  const offerte = (actionId: string) => {
+    const s = banc.getState();
+    const active = activeCombatant(s.battle!)!;
+    return offresDeLActif({ scene: s.scene, active, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).some((o) => o.actionId === actionId);
+  };
+
+  it('Viser (LDB 14 l.61) : sans arme à distance, ni offert ni pris, refusé de sa raison', () => {
     const { H } = archer();
+    expect(offerte('visee'), 'témoin : arbalète en main, Viser est offert').toBe(true);
     H.weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }];
+    expect(offerte('visee'), 'sans arme à distance, Viser n’est pas offert').toBe(false);
     banc.getState().prendreLaVisee();
+    expect(banc.getState().refus?.texte).toBe(t('agate.noRangedWeapon'));
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBeFalsy();
+    expect(banc.getState().battle!.acted, 'l’Action n’est pas dépensée').toBe(false);
+  });
+
+  it('Repousser : sans arme de mêlée qui repousse, ni offert ni basculé, refusé de sa raison', () => {
+    const { H } = archer();
+    expect(offerte('repousse'), 'arbalète seule : Repousser n’est pas offert').toBe(false);
+    banc.getState().basculerLaRepousse();
+    expect(banc.getState().refus?.texte).toBe(t('agate.noPushbackWeapon'));
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pushbackMode).toBeFalsy();
   });
 
   // L'arme DÉRIVE d'un objet possédé : son registre de charge est l'ITEM, pas l'instance re-fabriquée à

@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
@@ -10,7 +10,6 @@ import { opPsy } from '../engine/psych/opsPsy';
 import { makeRNG } from '../engine/dice';
 import { openAttackCascade } from './combatFlow';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { resetRule, setRule } from '../engine/policy';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 
@@ -37,7 +36,7 @@ const defenseEchoue = (id: string) => {
 
 function monte() {
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'entrainement')!, idsDeTest, banc.getState().catalogue));
-  setRule('combat-frappe-mortelle', true);
+  reglerLaPartie('combat-frappe-mortelle', true);
   reglerLaPartie('combat-deviation-critique', true);
   g().lancerLeCombat('enc-entrainement');
   expect(g().battle).toBeTruthy();
@@ -79,7 +78,6 @@ function monte() {
 }
 
 describe('Frénésie + Coup Critique dévié + balayage (LDB 21 l.33)', () => {
-  afterEach(() => resetRule('combat-frappe-mortelle'));
 
   it('la restitution traverse l’étape critique, puis le maillon suivant rend `acted:false`', () => {
     const { man } = monte();

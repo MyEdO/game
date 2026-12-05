@@ -759,10 +759,6 @@
       },
       {
         "id": "taille",
-        "arg": "petite"
-      },
-      {
-        "id": "taille",
         "arg": "moyenne"
       },
       {
@@ -961,10 +957,6 @@
       },
       {
         "id": "pisteur"
-      },
-      {
-        "id": "taille",
-        "arg": "petite"
       },
       {
         "id": "taille",
@@ -1315,10 +1307,6 @@
       {
         "id": "taille",
         "arg": "petite"
-      },
-      {
-        "id": "maladie",
-        "arg": "fievre-du-rongeur"
       }
     ],
     "optionals": [
@@ -1339,10 +1327,6 @@
       },
       {
         "id": "nuee"
-      },
-      {
-        "id": "taille",
-        "arg": "petite"
       },
       {
         "id": "taille",
@@ -1527,10 +1511,6 @@
       {
         "id": "taille",
         "arg": "tresPetite"
-      },
-      {
-        "id": "taille",
-        "arg": "petite"
       },
       {
         "id": "taille",
@@ -5326,10 +5306,6 @@
       },
       {
         "id": "vision-nocturne"
-      },
-      {
-        "id": "maladie",
-        "arg": "fievre-du-rongeur"
       }
     ],
     "optionals": [
@@ -5411,10 +5387,6 @@
       },
       {
         "id": "vision-nocturne"
-      },
-      {
-        "id": "maladie",
-        "arg": "fievre-du-rongeur"
       }
     ],
     "optionals": [
@@ -5508,10 +5480,6 @@
       },
       {
         "id": "vision-nocturne"
-      },
-      {
-        "id": "maladie",
-        "arg": "fievre-du-rongeur"
       }
     ],
     "optionals": [
@@ -7918,10 +7886,6 @@
         "value": 11,
         "arg": "Griffes renforcées de métal",
         "natural": true
-      },
-      {
-        "id": "maladie",
-        "arg": "fievre-du-rongeur"
       }
     ],
     "optionals": [
@@ -52162,7 +52126,7 @@
       },
       {
         "id": "langue",
-        "spec": "noir-parler",
+        "spec": "langue-sombre",
         "value": 70
       },
       {
@@ -76192,9 +76156,6 @@
         "id": "a-distance"
       },
       {
-        "id": "armes-demon-mutant-de-choc"
-      },
-      {
         "id": "attaque-caudale",
         "value": 8
       },
@@ -76712,9 +76673,6 @@
       {
         "id": "taille",
         "arg": "moyenne"
-      },
-      {
-        "id": "territorial"
       },
       {
         "id": "dresse-dompte"
@@ -91158,7 +91116,7 @@
       },
       {
         "id": "langue",
-        "spec": "noir-parler",
+        "spec": "langue-sombre",
         "value": 105
       },
       {

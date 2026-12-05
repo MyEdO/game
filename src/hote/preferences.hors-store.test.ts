@@ -4,7 +4,7 @@
  * persiste que ce qui s'écarte du défaut. Un stockage absent ou qui lève ne casse aucun geste.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { chargerLesPreferences, reglerUnePreference } from './preferences';
+import { chargerLesPreferences, gainDuSon, reglerUnePreference } from './preferences';
 import { cadence, setCadence, CADENCE_DEFAULT } from '../engine/cadence';
 import { desFixes, setDesFixes, DES_FIXES_DEFAULT } from '../engine/fixedDie';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
@@ -23,7 +23,21 @@ beforeEach(() => {
   setCadence(CADENCE_DEFAULT);
   setDesFixes(DES_FIXES_DEFAULT);
   reglerLeVolume('musique', VOLUME_DEFAUT);
+  reglerLeVolume('ambiance', VOLUME_DEFAUT);
   couperLeSon(SON_COUPE_DEFAUT);
+});
+
+describe('le gain d’un son (#5792)', () => {
+  const son = { id: 'crepitement', fichiers: ['crepitement.ogg'], volume: 0.5, canal: 'ambiance' as const };
+
+  it('est son volume propre fois celui de son canal, réglé par le joueur, nul quand tout le son est coupé', () => {
+    expect(gainDuSon(son)).toBe(0.5);
+    reglerUnePreference(null, 'volume-ambiance', 0.4);
+    reglerUnePreference(null, 'volume-musique', 0.1);
+    expect(gainDuSon(son)).toBeCloseTo(0.2, 9);
+    reglerUnePreference(null, 'son-coupe', true);
+    expect(gainDuSon(son)).toBe(0);
+  });
 });
 
 describe('le chargement des préférences d’un stockage', () => {

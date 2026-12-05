@@ -59,7 +59,7 @@ export function alchimiste4eAvecMetiers(pointsDesMetiers: number, createHero: Cr
   return h;
 }
 
-type SerieDAchats = (CibleDuPas | { genre: 'talent'; ref: { id: string; spec?: string } } | { genre: 'niveau' }) & { fois: number };
+type SerieDAchats = (CibleDuPas | { genre: 'talent'; ref: { id: string; spec?: string } } | { genre: 'sort'; id: string } | { genre: 'niveau' }) & { fois: number };
 
 /** Joue chaque achat dans une partie et mesure le débit par étape. */
 export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchats[]) {

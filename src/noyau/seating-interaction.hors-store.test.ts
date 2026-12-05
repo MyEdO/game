@@ -13,12 +13,15 @@ import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { PERSONNAGE_DE_SCENE, TABLE_DU_BANC } from './monde/sceneCatalogue.testkit';
+import { LIVRE_D_INTERACTION } from './monde/seatingCatalogue.testkit';
 import { intentionDuClicDExploration, offresDExploration } from './interactionsDExploration';
 
+const CAT = catalogueDeTest(LIVRE_D_INTERACTION);
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT, etat: { gameTime: 12 * 60 } }); });
 
 const TABLE = 'table-ronde-4-tabourets';
 const PROP = 'table-1';
@@ -30,12 +33,12 @@ const hero = (id = 'h'): Combatant =>
   combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [], movement: 4 });
 
 function scèneDeTaverne(): Scene {
-  const s = emptyScene('scene-test', 12, 12);
+  const s = emptyScene('scene-test', 12, 12, CAT);
   s.id = 'taverne';
   s.entities = [
     { id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } },
     { id: PROP, kind: 'prop', pos: { x: 5, y: 5 }, decor: { id: TABLE }, facing: 'N', usable: { assise: true } },
-    { id: 'pnj-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 6, y: 5 } },
+    { id: 'pnj-1', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 6, y: 5 } },
   ];
   return s;
 }
@@ -49,22 +52,19 @@ function poser(pos: { x: number; y: number }, seatAssignments?: Scene['seatAssig
   banc.setState({ partyPos: { ...pos } });
 }
 
-const poseDuMeneur = () => seatPoseOf(banc.getState().scene!, MENEUR);
+const poseDuMeneur = () => seatPoseOf(banc.getState().scene!, MENEUR, CAT);
 const dernierJournal = () => { const j = banc.getState().journal; return texteDe(j[j.length - 1]) ?? ''; };
 const journalEntier = () => banc.getState().journal.map((e) => texteDe(e)).join(' | ');
 const occupants = (sc: Scene) => Object.values(sc.seatAssignments ?? {}).flatMap((m) => Object.values(m));
 
 it('l’offre, le plan et le geste d’assise lisent les places du catalogue de la partie', () => {
   poser(ABORD_NORD);
-  const base = banc.getState().catalogue;
-  const meuble = entreeDe('props', TABLE, base)!;
   const id = 'table-du-catalogue-prive';
-  const table = { ...meuble, id };
+  const table = { ...TABLE_DU_BANC, id };
   const scene = banc.getState().scene!;
   banc.setState({ scene: { ...scene, entities: scene.entities.map((ent) => ent.id === PROP ? { ...ent, decor: { id } } : ent) } });
-  const livre = livreDe(base);
-  const avecPlace = catalogueDeTest({ ...livre, 'props.json': [table] });
-  const sansPlace = catalogueDeTest({ ...livre, 'props.json': [{ ...table, seatSlots: [] }] });
+  const avecPlace = catalogueDeTest({ ...LIVRE_D_INTERACTION, 'props.json': [table] });
+  const sansPlace = catalogueDeTest({ ...LIVRE_D_INTERACTION, 'props.json': [{ ...table, seatSlots: [] }] });
   const offres = () => offresDExploration(banc.getState()).find((porteur) => porteur.porteurId === PROP)?.offres;
   const clic = () => intentionDuClicDExploration(banc.getState(), { x: 5, y: 5 }, PROP);
 
@@ -138,7 +138,7 @@ describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir /
 
   it('un meuble SANS place suit le chemin d’interaction historique (aucune branche d’assise)', () => {
     banc.setState({ party: [hero()], scene: null, mode: 'exploration', journal: [] });
-    const sc = emptyScene('scene-test', 12, 12);
+    const sc = emptyScene('scene-test', 12, 12, CAT);
     sc.id = 'sans-places';
     sc.entities = [{ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } }, { id: 'caisse', kind: 'prop', pos: { x: 5, y: 5 }, decor: { id: 'comptoir-droit' } }];
     banc.getState().lancerLaScene(sc);
@@ -214,7 +214,7 @@ describe('la POSE est unique — le cap d’ÉTAT suit la place', () => {
   });
 
   it('chaque abord donne SON cap : l’état n’est jamais celui de la marche', () => {
-    for (const place of seatSlotsOf(scèneDeTaverne(), PROP)) {
+    for (const place of seatSlotsOf(scèneDeTaverne(), PROP, CAT)) {
       poser(place.approach);
       banc.getState().interagirAvecLEntite(PROP);
       expect(capDuGroupe(banc.getState()), `place « ${place.slotId} »`).toBe(place.facing);
@@ -259,7 +259,7 @@ describe('marcher, c’est se lever — et le déplacement-puis-assise arrive su
    */
   it('une case ADJACENTE au meuble mais SANS place ne consomme pas le pending armé sur l’abord', () => {
     poser({ x: 4, y: 3 });
-    const abords = seatSlotsOf(banc.getState().scene!, PROP).map((s) => `${s.approach.x},${s.approach.y}`);
+    const abords = seatSlotsOf(banc.getState().scene!, PROP, CAT).map((s) => `${s.approach.x},${s.approach.y}`);
     const CROISEE = { x: 4, y: 4 }; // diagonale de la table (5,5) — et AUCUN de ses abords
     expect(abords, 'la case croisée ne doit pas être un abord, sinon le test ne mord pas').not.toContain(`${CROISEE.x},${CROISEE.y}`);
 
@@ -273,7 +273,7 @@ describe('marcher, c’est se lever — et le déplacement-puis-assise arrive su
   });
 
   it('les 4 abords de la table mènent chacun à LEUR place', () => {
-    for (const attendu of seatSlotsOf(scèneDeTaverne(), PROP)) {
+    for (const attendu of seatSlotsOf(scèneDeTaverne(), PROP, CAT)) {
       poser(attendu.approach);
       banc.getState().interagirAvecLEntite(PROP);
       expect(poseDuMeneur(), `abord de « ${attendu.slotId} »`).toMatchObject({ slotId: attendu.slotId });

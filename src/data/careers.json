@@ -5521,5 +5521,67 @@
       "page": 200,
       "note": "Lustria 82 l.386"
     }
+  },
+  {
+    "id": "magus-du-culte-de-tzeentch",
+    "type": "careers",
+    "label": "Magus du culte de Tzeentch",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "magus-du-culte-de-tzeentch-humain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "f79c88f3f38e18aa"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 77,
+      "note": "EDOC 13 l.152"
+    },
+    "maison": "Classe non imprimée (EDOC 13 l.152) : Lettrés, d’après EDOC 13 l.131 et MSRC 17 l.85 ; valeur d’adaptation du ticket MyEdO/game#6002"
+  },
+  {
+    "id": "guerrier-de-tzeentch",
+    "type": "careers",
+    "label": "Guerrier de Tzeentch",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-corruption-choisie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 5,
+          "sum": "8b96597c44a2738b"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 101,
+      "note": "MSRC 17 l.320"
+    },
+    "maison": "Classe non imprimée (MSRC 17 l.309-320) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
   }
 ]

@@ -20,7 +20,10 @@ import { testScene } from '../scenes/test-fixture';
 import { finalizeBattle } from './combatFlow';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { applyEffects } from './combatEffects';
-import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { file as fichierDesSorts } from '../data/schemas/defs/spells';
+import type { EntreeVivante } from '../data/schemas/datasets';
 
 /** #5173 — la Chirurgie poursuivie à 0 Blessures : LDB 10 l.184 ; LDB 12 l.172 ; LDB 18 l.17, l.34, l.53 ; LDB 17 l.29-32 ;
  *  #5173 c.7261759180 Q1, Q2. */
@@ -39,7 +42,7 @@ const chirurgien = () => heros({ id: 'doc', label: 'Doc', skills: [{ id: 'gueris
 /** Patient à `pb` PB, BE 3, une Fracture (Majeure) à la jambe gauche à opérer. */
 const patient = (pb: number, p: Partial<Combatant> = {}) => heros({
   id: 'p', label: 'Patient', wounds: blessuresDeBase(12, pb),
-  traumas: avecSequelles([], [traumaById(dechirureFractureFicheId('fracture', 'majeur', 'jambeG'), { be: 3, d10: 5 }, 'jambeG')]), ...p,
+  traumas: avecSequelles([], [traumaById(dechirureFractureFicheId('fracture', 'majeur', 'jambeG'), { be: 3, d10: 5 }, 'jambeG', s().catalogue)]), ...p,
 });
 
 let banc: Banc;
@@ -95,10 +98,10 @@ describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul
     const cumul = s().medic?.surgery?.cumDR;
     expect(cumul).toBeGreaterThan(0);
     expect(lePatient().wounds.current, '1d10 de la passe, puis 1 de l’Hémorragique au Round').toBe(6);
-    expect(hasCondition(lePatient(), 'hemorragique')).toBe(true);
+    expect(hasCondition(lePatient(), 'hemorragique', s().catalogue)).toBe(true);
     attendLaReprise();
     soigner('hemorragie', 20);
-    expect(hasCondition(lePatient(), 'hemorragique'), 'la Guérison retire l’Hémorragique (LDB 09 l.259)').toBe(false);
+    expect(hasCondition(lePatient(), 'hemorragique', s().catalogue), 'la Guérison retire l’Hémorragique (LDB 09 l.259)').toBe(false);
     soigner('blessures', 20);
     expect(lePatient().wounds.current, 'BI + DR, au plafond').toBe(12);
     expect(s().medic?.surgery?.cumDR, 'le cumul du Test étendu est gardé').toBe(cumul);
@@ -116,10 +119,10 @@ describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul
 describe('#5470 — une Hémorragie que seule la Chirurgie lève (LDB 18)', () => {
   it('ne s’offre pas au soin, qui dit son verrou', () => {
     const p = patient(12);
-    poserEtatAAuteur(p, 'hemorragique', 1, null);
+    poserEtatAAuteur(p, 'hemorragique', 1, null, undefined, undefined, s().catalogue);
     const bleed = p.conditions.find((x) => x.id === 'hemorragique')!;
     bleed.unlockBy = 'surgery';
-    expect(raisonDeModeDeSoin(p, 'hemorragie')).toBe(raisonVerrouEtat(bleed, p));
+    expect(raisonDeModeDeSoin(p, 'hemorragie')).toBe(raisonVerrouEtat(bleed, p, s().catalogue));
     expect(raisonDeModeDeSoin(p, 'hemorragie')).not.toBeNull();
   });
 });
@@ -131,7 +134,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(p.wounds.current).toBe(0);
     expect(p.criticalWounds, 'l’excédent de 2 donne une Blessure critique (LDB 18 l.17)').toBe(1);
     expect(p.critEntriesSuffered, 'jambe, 50 − 20 = 30 : Perte d’équilibre (LDB 18 l.17 ; #5173 c.7261759180 Q2)').toEqual(['perte-d-equilibre']);
-    expect(hasCondition(p, 'inconscient'), 'à 0 avec Hémorragique (LDB 16 l.105)').toBe(true);
+    expect(hasCondition(p, 'inconscient', s().catalogue), 'à 0 avec Hémorragique (LDB 16 l.105)').toBe(true);
     expect(s().gameTime, 'le Round attend le Test que la Critique impose (LDB 18 l.164)').toBe(0);
     draineCascade(s);
     expect(s().gameTime, 'un Round s’écoule après la passe (LDB 12 l.172)').toBe(TIME_COST.combatRound);
@@ -187,7 +190,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(p.fate).toBe(0);
     expect(p.wounds.current).toBe(1);
     expect(p.criticalWounds ?? 0).toBe(0);
-    expect(hasCondition(p, 'hemorragique')).toBe(false);
+    expect(hasCondition(p, 'hemorragique', s().catalogue)).toBe(false);
     expect(s().gameTime).toBe(TIME_COST.combatRound);
     attendLaReprise();
   });
@@ -231,7 +234,7 @@ describe('#5173 — Destin et mort lente hors combat (LDB 17 l.31 ; LDB 18 l.34)
     banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [], pendingFateSave: { heroId: 'p', source: 'hit', cause: { genre: 'coup' }, avantLeCoup: structuredClone(p) } });
     s().fenetreChoisir('destin', 'issue', 'survivre');
     expect(lePatient().fate).toBe(1);
-    expect(inDeathCondition(lePatient())).toBe(false);
+    expect(inDeathCondition(lePatient(), s().catalogue)).toBe(false);
     s().laisserPasserLeTemps(TIME_COST.combatRound);
     expect(lePatient().dead).toBeFalsy();
     expect(lePatient().fate).toBe(1);
@@ -256,13 +259,13 @@ describe('#5173 — Destin et mort lente hors combat (LDB 17 l.31 ; LDB 18 l.34)
 });
 
 describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB 16 l.105, l.109 ; arbitrage #5693 c.7392169795', () => {
-  const saigne = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Saigne', seed: 3 });
+  const saigne = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Saigne', seed: 3 }, s().catalogue);
   const aLAgonie = (c: Combatant) => {
     c.fate = 5;
     c.wounds.current = 0;
     c.conditions = [{ id: COND.hemorragique, value: 3 }, { id: COND.inconscient, value: 1 }];
   };
-  const etatDe = (c: Combatant) => ({ dead: !!c.dead, fate: c.fate, hemo: hasCondition(c, COND.hemorragique), extenue: hasCondition(c, COND.extenue), w: c.wounds.current });
+  const etatDe = (c: Combatant) => ({ dead: !!c.dead, fate: c.fate, hemo: hasCondition(c, COND.hemorragique, s().catalogue), extenue: hasCondition(c, COND.extenue, s().catalogue), w: c.wounds.current });
 
   it('hors combat : un seul Point de Destin, Hémorragique retirés, Exténué gagné, ≥ 1 Blessure, plus aucun jet de mort', () => {
     const H = saigne();
@@ -273,7 +276,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     const apres = s().party.find((c) => c.id === H.id)!;
     expect(etatDe(apres)).toMatchObject({ dead: false, fate: 4, hemo: false, extenue: true });
     expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
-    expect(hasCondition(apres, COND.inconscient)).toBe(true);
+    expect(hasCondition(apres, COND.inconscient, s().catalogue)).toBe(true);
     expect(apres.outOfRencontre).toBeFalsy();
     const sauve = texteDe(ligneDeTexte(t('upkeep.fateSaved', { name: nomDe(apres) })));
     expect(s().journal.filter((e) => texteDe(e) === sauve)).toHaveLength(1);
@@ -315,15 +318,19 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
   });
 
   describe('en bataille, l’op `kill` d’un sort (`ctxDuLancer`)', () => {
-    const SORT = 'sort-qui-tue-de-test';
-    poserLeDataset('spells', (livre) => [...livre, {
-      id: SORT, type: 'spells', label: 'Sort qui tue de test', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+    const sort: EntreeVivante<EntreeDuDataset<'spells'>> = {
+      id: 'sort-qui-tue-de-test', type: 'spells', label: 'Sort qui tue de test', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
       cn: 4, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
       desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
       effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'kill' }] } },
-    }]);
+    };
 
     it('vivant, un Point de Destin, sorti de la rencontre', () => {
+      const catalogue = s().catalogue;
+      banc.recomposer(catalogueDeTest({
+        ...livreDe(catalogue),
+        [fichierDesSorts]: [...collectionDuCatalogue('spells', catalogue), sort],
+      }));
       banc.setState({ party: [saigne()] });
       s().lancerLaScene(testScene());
       s().lancerLeCombat('enc-mutants');
@@ -332,7 +339,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
       const W = s().battle!.combatants.find((c) => c.label === 'Saigne')!;
       const E = s().battle!.combatants.find((c) => c.kind === 'ennemi')!;
       W.fate = 3;
-      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, sort: { id: SORT }, targetId: W.id, mode: 'forcerLaReussite' }]);
+      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, sort: { id: sort.id }, targetId: W.id, mode: 'forcerLaReussite' }]);
       const apres = s().battle!.combatants.find((c) => c.id === W.id)!;
       expect(apres.dead).toBeFalsy();
       expect(apres).toMatchObject({ fate: 2, outOfRencontre: true, exitReason: 'destin' });

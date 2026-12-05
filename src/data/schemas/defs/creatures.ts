@@ -27,6 +27,7 @@ import {
 import { affinerAvecCatalogues, ref, refOuSpec, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { estObjet } from '../../../lib/objet.mjs';
+import { cleDuTrait } from '../../../engine/statEntry';
 
 export const file = 'creatures.json';
 export const famille = 'entite';
@@ -43,6 +44,20 @@ const optionalWildcardSchema = nommerNoeud(nommerChamps(z.strictObject({
  *  entités de scène en composent le Trait et la note « swap » (`optionalSwapSchema`, `defs-scenes/scene.ts`,
  *  `combat.optionals`). */
 export const optionalEntrySchema = z.union([traitInstanceSchema, optionalWildcardSchema, optionalSwapSchema]);
+
+/** Refuse un Trait (`cleDuTrait`) rangé à la fois dans `traits` et `optionals`. LDB 76 l.44-45 ; #5962 */
+const sansTraitAussiFacultatif = (e: Record<string, unknown>, ctx: z.RefinementCtx): void => {
+  if (!Array.isArray(e.traits) || !Array.isArray(e.optionals)) return;
+  const auProfil = new Set(e.traits.map(cleDuTrait));
+  e.optionals.forEach((o, rang) => {
+    const cle = cleDuTrait(o);
+    if (cle !== undefined && auProfil.has(cle)) ctx.addIssue({
+      code: 'custom',
+      path: ['optionals', rang],
+      message: `${String(e.id)} : le Trait ${cle} est rangé à la fois dans \`traits\` et dans \`optionals\` (LDB 76 l.44-45).`,
+    });
+  });
+};
 
 /** `SkillRef` (`src/data/index.ts`) — la réf de Compétence de la GRAMMAIRE (`refOuSpec`, régime
  *  `specOuChoixFacultatifs` : un statbloc porte des EMPLACEMENTS, désignés au spawn) composée avec la
@@ -155,7 +170,7 @@ const doc = document(
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {
         path: ['appearance', 'species'],
         error: (iss) => `${estObjet(iss.input) ? String(iss.input.id) : ''} : statbloc sans \`appearance.species\` — son espèce range son corps au plan de bestiaire (planDeBestiaire.json).`,
-      }), (lire) => {
+      }).superRefine(sansTraitAussiFacultatif), (lire) => {
         const admetLaMatiere = lireLaCapaciteDuTrait(lire, 'matiere');
         return (e, ctx) => {
           const decritArmure = Array.isArray(e.trappings) && e.trappings.some((p: unknown) => estObjet(p) && p.decritLeTraitArmure === true);

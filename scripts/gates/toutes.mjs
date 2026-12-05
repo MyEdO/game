@@ -681,6 +681,17 @@ export const ECRIT_LU = {
       'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-pnj/construire.mjs, #5582, #5705) empaquette la façade du noyau de l’Atelier des PNJ (`atelier.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`)',
   },
+  'ubersreik:construire': {
+    ecrit: [],
+    ecritFerme: {
+      'dist/ubersreik/':
+        'la page du projet ubersreik et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+    },
+    ...lectureDesZones(['ubersreik'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    raison:
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/ubersreik/construire.mjs, #5582, #5994) empaquette la façade du noyau du projet ubersreik (`partie.ts`) et sa page, ' +
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/ubersreik/ (`ecritFerme`)',
+  },
   'personnage-3d:tests': {
     ecrit: [],
     ecritFerme: {
