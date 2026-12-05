@@ -151,6 +151,9 @@ function texteDuTour(f: FaitDuTour): string {
     }
     case 'prise': return t('tour.journal.prise', { lieu: f.lieu.nom, tenant: f.tenant.nom });
     case 'mort': return t('tour.journal.mort', { heros: f.heros.nom, compagnie: f.compagnie.nom });
+    case 'dissolution':
+      return 'lieu' in f ? t('tour.journal.dissolution', { compagnie: f.compagnie.nom, lieu: f.lieu.nom })
+        : t('tour.journal.dissolutionEnRoute', { compagnie: f.compagnie.nom, de: deElide(f.route[0].nom), a: f.route[1].nom });
     case 'cloture': return t('tour.journal.cloture', { numero: f.numero });
   }
 }

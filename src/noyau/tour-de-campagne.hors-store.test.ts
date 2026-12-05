@@ -1323,3 +1323,77 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
     }
   });
 });
+
+/** La chaîne de `carte` sans tenant d'auteur, A déclarant la ligue présente et B tenu par l'alliée de la ligue. */
+const carteDesRefuges = (): WorldMap => ({
+  ...carte(),
+  places: carte().places.map(({ tenant: _t, ...p }) => (p.id === A ? { ...p, presences: [LIGUE] } : p.id === B ? { ...p, tenant: { faction: { id: ALLIEE } } } : p)),
+});
+/** Les conquérants de trois recrues qui se replient sous la moitié de leur effectif. */
+const REPLIEURS: ProfilDeCompagnie = { ...CONQUERANTS, effectif: 3, recrues: [0, 1, 2].map(() => CONQUERANTS.recrues[0]), ordres: { buts: { conquerir: 1 }, portee: 4, seuilDeRepli: 1 / 2 } };
+/** Les recruteurs sans ordres, une recrue par jour, sous le tour d'un jour. */
+const RECRUTEURS_D_UN_JOUR: JeuOuvert = (() => {
+  const { ordres: _ordres, ...sedentaires } = RECRUTEURS;
+  return { ...JEU_D_UN_JOUR, profilsDeCompagnie: { ...JEU_D_UN_JOUR.profilsDeCompagnie, recruteurs: { ...sedentaires, periode: MINUTES_PER_DAY } } };
+})();
+/** Les membres `morts` de la partie `o` tués, par sa sauvegarde rouverte sous le jeu `jeuOuvert`. */
+const tues = (o: PartieAuGroupe, morts: readonly string[], jeuOuvert: JeuOuvert) => rouvertAvec(o, (h) => (morts.includes(h.id) ? { ...h, dead: true } : h), jeuOuvert);
+
+describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEdO/game#5959)', () => {
+  it('sous son seuil, la compagnie se replie vers le plus proche lieu de sa faction, au même calcul d’utilité ; sans refuge, elle garde ses buts', () => {
+    const jeuOuvert = jeuAuxProfils({ replieurs: REPLIEURS });
+    const o = lancerSur(carteDesRefuges(), jeuOuvert);
+    const ligue = poserSous(o, 'Ligue', ['r1', 'r2', 'r3'], D, LIGUE, 'replieurs');
+    const neutre = poserSous(o, 'Neutre', ['n1', 'n2', 'n3'], D, NEUTRE, 'replieurs');
+    const r = tues(o, ['r1', 'r2', 'n1', 'n2'], jeuOuvert);
+    try {
+      expect(choixDeLIA(r, ligue), 'un vivant sur trois, sous ⌈3 × 1/2⌉ : l’alliée en B à 8 km passe la présence en A à 12 km').toEqual({ ordre: marche(2, C), motif: vise('replier', B) });
+      expect(choixDeLIA(r, neutre), 'la neutre, sans lieu de sa faction, conquiert où elle se tient').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', D) });
+      auSiege(r, 'resoudreLeTour');
+      expect(faitsDuTour(r).find((f) => f.genre === 'ordre' && f.compagnie.id === ligue)).toMatchObject({ vers: { id: C }, but: 'replier', cible: { id: B } });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('au seuil, deux vivants sur trois, la compagnie poursuit ses buts', () => {
+    const jeuOuvert = jeuAuxProfils({ replieurs: REPLIEURS });
+    const o = lancerSur(carteDesRefuges(), jeuOuvert);
+    const ligue = poserSous(o, 'Ligue', ['r1', 'r2', 'r3'], D, LIGUE, 'replieurs');
+    const r = tues(o, ['r1'], jeuOuvert);
+    try {
+      expect(choixDeLIA(r, ligue)).toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', D) });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('une compagnie d’une faction posée sur la carte ne recrute qu’à un lieu de sa faction : où elle est présente, où son alliée tient ; une compagnie sans faction, partout', () => {
+    const o = lancerSur(carteDesRefuges(), RECRUTEURS_D_UN_JOUR);
+    try {
+      const ailleurs = poserSous(o, 'Ligue en C', ['lc'], C, LIGUE, 'recruteurs');
+      const presente = poserSous(o, 'Ligue en A', ['la'], A, LIGUE, 'recruteurs');
+      const alliee = poserSous(o, 'Ligue en B', ['lb'], B, LIGUE, 'recruteurs');
+      const errante = poserSous(o, 'Errants en C', ['ec'], C, null, 'recruteurs');
+      auSiege(o, 'resoudreLeTour');
+      expect([ailleurs, presente, alliee, errante].map((c) => effectifDeLaCompagnie(o.partie.etat(), c).length)).toEqual([1, 2, 2, 2]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('à la clôture du tour, la compagnie pilotée que la mort a vidée se dissout : elle sort de l’état, sa dissolution dite au journal où elle se tenait', () => {
+    const o = lancerSur(carteDesRefuges());
+    const videe = poser(o, 'Ligue', 'l1', E, LIGUE);
+    const vivante = poser(o, 'Guilde', 'g1', A, GUILDE);
+    const r = tues(o, ['l1'], JEU);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().compagnies.map((c) => c.id)).toEqual([r.partie.etat().compagnieDuGroupe, vivante]);
+      expect(faitsDuTour(r).filter((f) => f.genre === 'dissolution')).toEqual([{ genre: 'dissolution', numero: 1, compagnie: { id: videe, nom: 'Ligue' }, lieu: { id: E, nom: 'Lieu 4' } }]);
+      expect(r.partie.etat().tourDeCampagne?.numero, 'le tour est clos').toBe(2);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+});

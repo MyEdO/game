@@ -26,7 +26,7 @@ import type { WorldMap } from './worldMap';
 import { attitudeEnvers, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, videeParLaMort } from './compagnies';
 import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
@@ -305,8 +305,8 @@ function lieuxDesHostiles(s: Jeu, c: Compagnie): ReadonlySet<IdDeLieu> {
 
 /** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux` : `conquerir`, ceux qu'elle peut prendre
  *  (`aPrendre`) ; `defendre`, ceux que sa faction tient où se trouve, ou vers lesquels marche, une compagnie
- *  hostile (`lieuxDesHostiles`) ; `chasser`, ceux où se trouve, ou vers lesquels marche, une compagnie hostile.
- *  MyEdO/game#5956 */
+ *  hostile (`lieuxDesHostiles`) ; `chasser`, ceux où se trouve, ou vers lesquels marche, une compagnie hostile ;
+ *  `replier`, les lieux de sa faction (`estUnLieuDeSaFaction`). MyEdO/game#5956, MyEdO/game#5959 */
 const CANDIDATS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, lieux: readonly IdDeLieu[]) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
   defendre: (s, c, lieux) => {
@@ -317,6 +317,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, lieux: readonly Id
     const proies = lieuxDesHostiles(s, c);
     return lieux.filter((l) => proies.has(l));
   },
+  replier: (s, c, lieux) => lieux.filter((l) => estUnLieuDeSaFaction(s, c, l)),
 };
 
 /** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : au travail hors borne de semaine
@@ -324,23 +325,32 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, lieux: readonly Id
  *  (`CANDIDATS`) atteint par les routes ouvertes (`cheminsDepuis`) vaut `poids ÷ (1 + km ÷ portee)`, et la plus grande
  *  utilité positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
  *  route du premier pas vers son lieu, à l'allure du profil (`ordres.heuresParJour`), ou tenir sur ce lieu même ; sans
- *  utilité positive, tenir, sans motif. Aucun dé. PUR. MyEdO/game#5956 */
+ *  utilité positive, tenir, sans motif. Ses vivants sous `⌈effectif × ordres.seuilDeRepli⌉`, les poids sont
+ *  `{ replier: 1 }`, et ses buts (`ordres.buts`) seulement sans refuge atteint. Aucun dé. PUR. MyEdO/game#5956,
+ *  MyEdO/game#5959 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
-  const ordres = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil]?.ordres : undefined;
+  const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
+  const ordres = profil?.ordres;
   const depart = c?.position?.lieu;
   if (!ordres || depart === undefined || retenueAuTravail(s, id)) return { ordre: TENIR };
   const { distance, premierPas } = cheminsDepuis(s, depart);
   const lieux = [...distance.keys()].sort();
-  let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
-  for (const but of BUTS_DE_CAMPAGNE) {
-    const poids = ordres.buts[but] ?? 0;
-    if (poids <= 0) continue;
-    for (const lieu of CANDIDATS[but](s, c!, lieux)) {
-      const utilite = poids / (1 + distance.get(lieu)! / ordres.portee);
-      if (utilite > (meilleur?.utilite ?? 0)) meilleur = { utilite, motif: { but, cible: { lieu } } };
+  const choisir = (buts: Partial<Record<ButDeCampagne, number>>) => {
+    let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
+    for (const but of BUTS_DE_CAMPAGNE) {
+      const poids = buts[but] ?? 0;
+      if (poids <= 0) continue;
+      for (const lieu of CANDIDATS[but](s, c!, lieux)) {
+        const utilite = poids / (1 + distance.get(lieu)! / ordres.portee);
+        if (utilite > (meilleur?.utilite ?? 0)) meilleur = { utilite, motif: { but, cible: { lieu } } };
+      }
     }
-  }
+    return meilleur;
+  };
+  const vivants = effectifDeLaCompagnie(s, id).filter((h) => !h.dead).length;
+  const sousLeSeuil = ordres.seuilDeRepli !== undefined && vivants < Math.ceil(profil!.effectif * ordres.seuilDeRepli);
+  const meilleur = (sousLeSeuil ? choisir({ replier: 1 }) : undefined) ?? choisir(ordres.buts);
   if (!meilleur) return { ordre: TENIR };
   const { motif } = meilleur;
   const pas = premierPas.get(motif.cible.lieu);
@@ -641,8 +651,29 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
   cloreLeTour(get, set);
 }
 
-/** Étape 6, la clôture du tour : numéro suivant, début à `gameTime`, ordres et motifs vidés, graine de reprise du tirage. */
+/** La dissolution, avant la clôture du tour : chaque compagnie pilotée que la mort a vidée (`videeParLaMort`), à un lieu
+ *  ou en marche, clôt son logement (`quitterLeLogement`), fait `dissolution` au journal, où elle se tenait (son lieu, ou la
+ *  route de son trajet), puis sort de l'état, son trajet et les possessions de ses membres avec elle. MyEdO/game#5959 */
+function dissoudreLesCompagniesVideesParLaMort(get: Get, set: Set): void {
+  for (const { id } of get().compagnies) {
+    const s = get();
+    const c = compagnieParId(s, id)!;
+    const trajet = s.tourDeCampagne!.trajets[id];
+    const ou: OuDeLaRencontre | null = c.position ? { lieu: c.position } : trajet ? { route: trajet.route } : null;
+    if (!c.pilotage || !ou || !videeParLaMort(s, id)) continue;
+    quitterLeLogement(get, set, id);
+    journaliser(get, { genre: 'dissolution', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), ...designeOu(s, ou) });
+    const membres = new Set(idsDesMembres(c));
+    set((etat: Jeu) => ({ compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)) }));
+    avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([x]) => x !== id)) }));
+  }
+}
+
+/** Étape 6, la clôture du tour : les compagnies que la mort a vidées dissoutes
+ *  (`dissoudreLesCompagniesVideesParLaMort`), numéro suivant, début à `gameTime`, ordres et motifs vidés, graine de reprise
+ *  du tirage. */
 function cloreLeTour(get: Get, set: Set): void {
+  dissoudreLesCompagniesVideesParLaMort(get, set);
   const numero = get().tourDeCampagne!.numero;
   avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {}, motifs: {} }));
   journaliser(get, { genre: 'cloture', numero });

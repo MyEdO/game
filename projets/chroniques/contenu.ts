@@ -57,10 +57,11 @@ const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche'][
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
- *  de 120 km et huit heures de route par jour. Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956 */
+ *  de 120 km, huit heures de route par jour, et un repli sous la moitié de son effectif. Valeur d'adaptation
+ *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959 */
 const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2 },
 });
 
 /** Les buts par rôle : l'ordre défend et chasse, le répurgateur chasse et défend, la bande chasse et conquiert, le culte

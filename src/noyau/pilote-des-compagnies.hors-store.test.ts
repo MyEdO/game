@@ -165,6 +165,14 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(fiches(membres().filter((h) => !h.dead))).toEqual([['chasseur', PLAN_B], ['soldat', PLAN_A]]);
   });
 
+  it('une compagnie que la mort a vidée ne recrute plus (MyEdO/game#5959)', () => {
+    const { banc, g, membres } = ouvrir();
+    g().avancerLeTemps(2 * PERIODE);
+    for (const { id } of membres()) banc.setState((s) => ecrireActeur(s, id, (h) => ({ ...h, dead: true })));
+    g().avancerLeTemps(2 * PERIODE);
+    expect(membres().map((h) => [h.career, h.dead]), 'ses deux morts, aucune recrue').toEqual([['soldat', true], ['chasseur', true]]);
+  });
+
   it('une compagnie de créatures : chaque tour récompense, suit le plan, loge et entretient ses fiches, et remplace un mort par sa fiche', () => {
     const [bete] = LIVRE_DE_LA_BETE['creatures.json']!;
     const SECONDE = idDeFixture('creature', 'seconde-bete');
