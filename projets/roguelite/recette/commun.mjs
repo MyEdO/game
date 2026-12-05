@@ -96,17 +96,18 @@ async function recharger(p, regler, attendre = '.enseigne', argument) {
 const geste = (p, a, id) => p.evaluate(([x, i]) => document.querySelector(`button[data-a="${x}"]${i ? `[data-id="${i}"]` : ''}`).click(), [a, id]);
 
 /** La plaque armée d'une fenêtre que la main du combat montre (la pause du premier Round, la fenêtre de fin), sinon le
- *  premier geste de la fenêtre. */
-const FENETRE_DU_COMBAT = '#combat .main [data-zone^="fenetre."] .plaque.armee[data-jeu]:not([disabled]), #combat .main [data-zone="fenetre.gestes"] [data-jeu]:not([disabled])';
+ *  premier geste de la fenêtre ; `null` sans fenêtre. */
+const fenetreDuCombat = async (p) => await p.$('#combat .main [data-zone^="fenetre."] .plaque.armee[data-jeu]:not([disabled])')
+  ?? p.$('#combat .main [data-zone="fenetre.gestes"] [data-jeu]:not([disabled])');
 
 /** Joue jusqu'à son issue le combat ouvert dans l'écran vivant des pions (`#combat`) : la cadence `auto` pressée dans
- *  son en-tête, qui la garde aux préférences du joueur, chaque fenêtre qui rend la main pressée (`FENETRE_DU_COMBAT`), la
+ *  son en-tête, qui la garde aux préférences du joueur, chaque fenêtre qui rend la main pressée (`fenetreDuCombat`), la
  *  file passée (« Passer »), jusqu'à ce que l'écran se cache et rende la main à la page ; rend s'il s'est caché. */
 async function jouerLeCombat(p) {
   const auto = '#combat .combat-tete .cadence [data-id="preference/combat-cadence/auto"]';
   if (await p.$(`${auto}[aria-pressed="false"]`)) await p.click(auto);
   for (let t = 0; t < 600 && await p.isVisible('#combat'); t++) {
-    const fenetre = await p.$(FENETRE_DU_COMBAT);
+    const fenetre = await fenetreDuCombat(p);
     if (fenetre) await fenetre.click();
     else if (await p.isVisible('#combat [data-v="0"]')) await p.click('#combat [data-v="0"]');
     await p.waitForTimeout(100);
@@ -119,7 +120,7 @@ export {
   contenu,
   enSous,
   erreurs,
-  FENETRE_DU_COMBAT,
+  fenetreDuCombat,
   geste,
   jouerLeCombat,
   lancer,

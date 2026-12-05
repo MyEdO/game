@@ -7,7 +7,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ecart } from '../../../scripts/recette/ecart.mjs';
-import { CAPTURES, erreurs, FENETRE_DU_COMBAT, jouerLeCombat, lancer, page, surLaPartieFixe } from './commun.mjs';
+import { CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, surLaPartieFixe } from './commun.mjs';
 
 const REFERENCE = fileURLToPath(new URL('./reference', import.meta.url));
 /** L'écart toléré par canal : la composition d'un calque filtré (un portrait hors de combat) varie d'une unité d'une
@@ -51,7 +51,7 @@ if (await p.isVisible('#combat')) {
   await p.clock.runFor(1500); await image('combat');
   if (await p.isVisible('[data-j]')) { await p.click('[data-j]'); await image('combat-journal'); await p.click('[data-j]'); }
   await p.click('#combat .combat-tete .cadence [data-id="preference/combat-cadence/auto"]');
-  for (let t = 0; t < 600 && !(await p.$(FENETRE_DU_COMBAT)); t++) await p.clock.runFor(250);
+  for (let t = 0; t < 600 && !(await fenetreDuCombat(p)); t++) await p.clock.runFor(250);
   await image('combat-fenetre'); await p.clock.resume(); await jouerLeCombat(p);
 }
 if (await p.$('.carton')) {
