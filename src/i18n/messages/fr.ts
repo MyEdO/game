@@ -5847,6 +5847,7 @@ export const fr = {
   'codex.fiche.ignoreBe': ' · ignore BE',
   'codex.fiche.degatsDrBfm': 'Dégâts {v}DR + BFM{v2}{v3}',
   'codex.fiche.dieux': 'Dieux',
+  'codex.fiche.aspectDe': 'Aspect de',
   'codex.fiche.benedictions': 'Bénédictions',
   'codex.fiche.miracles': 'Miracles',
   'codex.fiche.sortsDuChaos': 'Sorts du Chaos',

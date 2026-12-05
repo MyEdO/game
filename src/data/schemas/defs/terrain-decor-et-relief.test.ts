@@ -14,12 +14,14 @@ import { layerSchema, sceneSchema } from '../defs-scenes/scene';
 import defautsJson from '../../defauts-de-compilation.json';
 import semencesJson from '../../semences-de-scene.json';
 import terrainsJson from '../../terrains.json';
-import traitsJson from '../../traits.json';
+import traitsJsonBrut from '../../traits.json?raw';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = Record<string, unknown>;
+
+const traitsJson = JSON.parse(traitsJsonBrut) as Entree[];
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
   const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());

@@ -4972,5 +4972,554 @@
       "book": "rat-cornu-compagnon",
       "page": 81
     }
+  },
+  {
+    "id": "pretre-voleur",
+    "type": "careers",
+    "label": "Prêtre-voleur",
+    "labelF": "Prêtresse-voleuse",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "016",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thief-priest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "43497eea768b8243"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 14,
+      "note": "DSLF 016 l.3"
+    }
+  },
+  {
+    "id": "pretre-joueur",
+    "type": "careers",
+    "label": "Prêtre-joueur",
+    "labelF": "Prêtresse-joueuse",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "017",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gambler-priest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "cee59bfa5f5ad00b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 16,
+      "note": "DSLF 017 l.3"
+    }
+  },
+  {
+    "id": "pretre-farceur",
+    "type": "careers",
+    "label": "Prêtre-farceur",
+    "labelF": "Prêtresse-farceuse",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "020",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trickster-priest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "62d105384892deb9"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 20,
+      "note": "DSLF 020 l.3"
+    }
+  },
+  {
+    "id": "pretre-liberateur",
+    "type": "careers",
+    "label": "Prêtre-libérateur",
+    "labelF": "Prêtresse-libératrice",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "021",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "human",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "ca767a50ed1f548d"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 22,
+      "note": "DSLF 021 l.3"
+    }
+  },
+  {
+    "id": "faussaire",
+    "type": "careers",
+    "label": "Faussaire",
+    "class": {
+      "id": "roublards"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "haut-elfe",
+      "humain",
+      "elfe-sylvain"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forger",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 8,
+          "sum": "1af394a65efd6479"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 44,
+      "note": "DSLF 041 l.3"
+    }
+  },
+  {
+    "id": "pretre-rodeur",
+    "type": "careers",
+    "label": "Prêtre-rôdeur",
+    "labelF": "Prêtresse-rôdeuse",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "078",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ranger-priest-of-taal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "ba94def792a46b8a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 86,
+      "note": "DSLF 078 l.3"
+    }
+  },
+  {
+    "id": "muletier",
+    "type": "careers",
+    "label": "Muletier",
+    "labelF": "Muletière",
+    "class": {
+      "id": "itinerants"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "humain"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "120",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "muleskinner",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "96d72d2fe73d4172"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 128,
+      "note": "DSLF 120 l.3"
+    }
+  },
+  {
+    "id": "garde-chasse",
+    "type": "careers",
+    "label": "Garde-chasse",
+    "class": {
+      "id": "ruraux"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "humain",
+      "elfe-sylvain"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "131",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gamekeeper",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "65ddcfa2cf38dda9"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 138,
+      "note": "DSLF 131 l.3"
+    }
+  },
+  {
+    "id": "braconnier",
+    "type": "careers",
+    "label": "Braconnier",
+    "labelF": "Braconnière",
+    "class": {
+      "id": "ruraux"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "humain",
+      "elfe-sylvain"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "132",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poacher",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "5e9a9fe532b94516"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 140,
+      "note": "DSLF 132 l.3"
+    }
+  },
+  {
+    "id": "pretre-de-handrich",
+    "type": "careers",
+    "label": "Prêtre de Handrich",
+    "labelF": "Prêtresse de Handrich",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "priest-of-handrich",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 8,
+          "sum": "02d209a37fb90b9a"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 46,
+      "note": "ADE3 33 l.3"
+    }
+  },
+  {
+    "id": "pretre-de-solkan",
+    "type": "careers",
+    "label": "Prêtre de Solkan",
+    "labelF": "Prêtresse de Solkan",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "priest-of-solkan",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "9ebc32b3898b005c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 54,
+      "note": "ADE3 46 l.3"
+    }
+  },
+  {
+    "id": "pretre-de-rhya",
+    "type": "careers",
+    "label": "Prêtre de Rhya",
+    "labelF": "Prêtresse de Rhya",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "priestess-of-rhya",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "100e08859bbdbb90"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 72,
+      "note": "ADE3 63 l.3"
+    }
+  },
+  {
+    "id": "interprete",
+    "type": "careers",
+    "label": "Interprète",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "haut-elfe",
+      "humain",
+      "elfe-sylvain"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "interpreter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "0c0001efe5c64db8"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 194,
+      "note": "Lustria 82 l.124"
+    }
+  },
+  {
+    "id": "oracle",
+    "type": "careers",
+    "label": "Oracle",
+    "class": {
+      "id": "ruraux"
+    },
+    "races": [
+      "haut-elfe",
+      "humain",
+      "elfe-sylvain"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "oracle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "ae6b8bf0059d2f1b"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 196,
+      "note": "Lustria 82 l.208"
+    }
+  },
+  {
+    "id": "survivaliste",
+    "type": "careers",
+    "label": "Survivaliste",
+    "class": {
+      "id": "itinerants"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "haut-elfe",
+      "humain",
+      "elfe-sylvain"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "survivalist",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "4e99003b70b0e362"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 198,
+      "note": "Lustria 82 l.290"
+    }
+  },
+  {
+    "id": "defricheur",
+    "type": "careers",
+    "label": "Défricheur",
+    "labelF": "Défricheuse",
+    "class": {
+      "id": "itinerants"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "haut-elfe",
+      "humain",
+      "elfe-sylvain"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trailblazer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "6409a29018043dd3"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 200,
+      "note": "Lustria 82 l.386"
+    }
   }
 ]

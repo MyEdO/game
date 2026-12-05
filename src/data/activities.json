@@ -4192,5 +4192,545 @@
     },
     "jours": 1,
     "maison": "Durée : 1 jour, celle des fouilles à Test, que la cellule ne dit pas (#5274 A8)."
+  },
+  {
+    "id": "marche-noir",
+    "type": "activities",
+    "label": "Marché noir",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "040",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "black-market",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a65525c20c7f86a3"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 43,
+      "note": "DSLF 040 l.9"
+    },
+    "icon": "marchand/marchander",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "marchandage"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "stake": "Réussite : l’objet recherché est trouvé, à son prix augmenté du double de sa valeur ; vendu par un receleur ou un entremetteur, l’objet illicite part à la moitié de sa valeur, +10 % tous les 2 DR supplémentaires.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+    }
+  },
+  {
+    "id": "tripot",
+    "type": "activities",
+    "label": "Tripot",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "040",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gambling-den",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3ac2986a77e66c9f"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 43,
+      "note": "DSLF 040 l.15"
+    },
+    "icon": "navigation/des",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "pari"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "stake": "Réussite : la mise est rendue, plus une mise par DR. Échec : la mise est perdue, et une dette envers la maison égale à la mise par DR négatif.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+    }
+  },
+  {
+    "id": "identite-d-emprunt",
+    "type": "activities",
+    "label": "Identité d’emprunt",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "040",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "plant-identities",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e6e3ddb9a92c2d10"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 43,
+      "note": "DSLF 040 l.27"
+    },
+    "icon": "scenario/opera",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "divertissement",
+          "spec": "comedie"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "stake": "Réussite : +2 DR aux Tests de Charme et de Représentation sous cette identité à l’aventure suivante, et le Talent Identité secrète dans la même région.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+    }
+  },
+  {
+    "id": "campagne-de-rumeurs",
+    "type": "activities",
+    "label": "Campagne de rumeurs",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "040",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "whisper-campaign",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "83dcc8e765f5cefe"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 43,
+      "note": "DSLF 040 l.35"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "charme"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "stake": "Réussite : le Statut de la cible monte ou baisse d’un niveau pendant une semaine, un détail de plus tous les 2 DR. Échec : tous les 2 DR négatifs, la rumeur produit l’effet inverse.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+    }
+  },
+  {
+    "id": "etablir-un-contact",
+    "type": "activities",
+    "label": "Établir un Contact",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "050",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "define-the-contact",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3825edd38fc30524"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 50,
+      "note": "DSLF 050 l.9"
+    },
+    "icon": "interface/rechercher",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "stake": "Réussite : le Contact est établi, contre une somme égale à son Statut. Échec : une nouvelle Activité permet de réessayer.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante, Contact établi (DSLF ch.III). Le système de Contacts et ces issues manquent au moteur."
+    }
+  },
+  {
+    "id": "evasion",
+    "type": "activities",
+    "label": "Évasion",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "095",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-endeavour-gaol-break",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "aeaf1096fa47ce6b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 095 l.5"
+    },
+    "icon": "scenario/piege",
+    "contexts": [
+      "interlude"
+    ],
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "La prison n’existe pas au moteur : aucun personnage n’y est détenu, aucune gravité de crime ne fixe la Difficulté et le total de DR du Test étendu (5, 7 ou 10 DR en cinq Rounds), et le statut de hors-la-loi de l’évadé n’a aucun porteur."
+    }
+  },
+  {
+    "id": "planification-du-voyage",
+    "type": "activities",
+    "label": "Planification du voyage",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "115",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "planning-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "75b274a7e11c2d2c"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 122,
+      "note": "DSLF 115 l.17"
+    },
+    "icon": "navigation/campagne",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "recherche"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "stake": "Chaque DR s’échange pendant le voyage contre la relance d’un Événement de voyage ou d’un Test d’Activité de voyage ou de camp.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
+    }
+  },
+  {
+    "id": "hate",
+    "type": "activities",
+    "label": "Hâte",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "haste-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e80fe49512f5a5c4"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.11"
+    },
+    "icon": "voyage/en-selle",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "stake": "La distance de l’étape double. Échec : l’Activité de camp commence avec un État Exténué.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
+    }
+  },
+  {
+    "id": "naviguer",
+    "type": "activities",
+    "label": "Naviguer",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "navigate-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "0ac039e4856e5351"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.23"
+    },
+    "icon": "navigation/campagne",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "orientation"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "stake": "+3 DR ou plus : une étape de moins. +0 à +2 : l’étape est franchie. −0 à −2 : une étape de plus et un Événement de voyage. −3 ou moins : perdu, une étape de plus, un Événement de voyage, et −3 DR aux Navigations suivantes.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
+    }
+  },
+  {
+    "id": "eclairer",
+    "type": "activities",
+    "label": "Éclairer",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "scout-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0c7c9f5cfc007211"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 118 l.62"
+    },
+    "icon": "interface/attention",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "stake": "Réussite : le groupe est prévenu des Événements de voyage défavorables, évitables par deux étapes de plus.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
+    }
+  },
+  {
+    "id": "suivre-une-piste",
+    "type": "activities",
+    "label": "Suivre une piste",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "track-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ce4fccb85f0832ed"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 118 l.66"
+    },
+    "icon": "action/viser",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "pistage"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "stake": "Réussite : le groupe suit la piste de sa proie, qui peut s’y opposer par la Discrétion (Rurale) si elle se sait suivie.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
+    }
+  },
+  {
+    "id": "cuisiner",
+    "type": "activities",
+    "label": "Cuisiner",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cook-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "7cfd6445af6c7972"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 119 l.7"
+    },
+    "icon": "action/consommer",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "cuisinier"
+        },
+        "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "stake": "Réussite : un repas, sans risque de Courante galopante. Échec : un jour-personne de nourriture perdu par DR négatif ; Échec critique : la table des échecs critiques en cuisine.",
+    "stakeForm": "descripteur",
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
+    }
+  },
+  {
+    "id": "tenir-un-journal",
+    "type": "activities",
+    "label": "Tenir un journal",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "journal-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5851463d6369a182"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.25"
+    },
+    "icon": "navigation/memoriser",
+    "contexts": [
+      "voyage"
+    ],
+    "blocked": {
+      "ticket": "#5966",
+      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
+    }
   }
 ]

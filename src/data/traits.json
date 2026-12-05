@@ -2587,6 +2587,11 @@
         "book": "vents-de-la-magie",
         "page": 176,
         "quote": "Si, au début de son tour, la créature a un nombre d'Avantages inférieur à son indice de Redoutable, elle gagne immédiatement tous les Avantages qui lui manquent."
+      },
+      {
+        "book": "lustria",
+        "page": 165,
+        "quote": "its Advantage pool immediately increases to its"
       }
     ]
   },
@@ -3744,6 +3749,878 @@
     "source": {
       "book": "bestiaire-non-officiel",
       "page": 44
+    }
+  },
+  {
+    "id": "telepathie",
+    "type": "traits",
+    "label": "Télépathie",
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.5"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-traits-telepathy",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "aec8d5c5dacf1730"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cameleon",
+    "type": "traits",
+    "label": "Caméléon",
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.9"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chameleon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "69a8ea852361ecf8"
+        }
+      ]
+    }
+  },
+  {
+    "id": "attaquant-immobile",
+    "type": "traits",
+    "label": "Attaquant immobile",
+    "source": {
+      "book": "lustria",
+      "page": 166,
+      "note": "Lustria 69 l.42"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-trait-stationary-attacker",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "fb78ca22bb2c1e69"
+        }
+      ]
+    },
+    "capabilities": {
+      "psychImmune": true
+    }
+  },
+  {
+    "id": "dresse-creuser",
+    "type": "traits",
+    "label": "Dressé (Creuser)",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 133,
+      "note": "DSLF 126 l.49"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "126",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f609c127443b7818"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1db4d5ceb3b83171"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b00c2911abbef4a2"
+        }
+      ]
+    },
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
+    "id": "dresse-au-pied",
+    "type": "traits",
+    "label": "Dressé (Au pied)",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 133,
+      "note": "DSLF 126 l.51"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "126",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f609c127443b7818"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "f2f6369e0890ff79"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b00c2911abbef4a2"
+        }
+      ]
+    },
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
+    "id": "dresse-chasse",
+    "type": "traits",
+    "label": "Dressé (Chasse)",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 133,
+      "note": "DSLF 126 l.53"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "126",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f609c127443b7818"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "5e266c226e1361cd"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b00c2911abbef4a2"
+        }
+      ]
+    },
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
+    "id": "dresse-arret",
+    "type": "traits",
+    "label": "Dressé (Arrêt)",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 133,
+      "note": "DSLF 126 l.55"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "126",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f609c127443b7818"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "39f87999ff5da632"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b00c2911abbef4a2"
+        }
+      ]
+    },
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
+    "id": "dresse-rabattre",
+    "type": "traits",
+    "label": "Dressé (Rabattre)",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 133,
+      "note": "DSLF 126 l.57"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "126",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f609c127443b7818"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "11f54cf65deb0fbd"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b00c2911abbef4a2"
+        }
+      ]
+    },
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
+    "id": "dresse-pistage",
+    "type": "traits",
+    "label": "Dressé (Pistage)",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 133,
+      "note": "DSLF 126 l.59"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "126",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f609c127443b7818"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 8,
+          "sum": "1d70926c75dda935"
+        }
+      ]
+    },
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
+    "id": "dresse-chasse-au-vol",
+    "type": "traits",
+    "label": "Dressé (Chasse au vol)",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 134,
+      "note": "DSLF 127 l.37"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "127",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "53135392e42e7479"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "db31d08863e2b0eb"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "ad88775acc80c833"
+        }
+      ]
+    },
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
+    "id": "dresse-tournoyer",
+    "type": "traits",
+    "label": "Dressé (Tournoyer)",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 134,
+      "note": "DSLF 127 l.39"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "127",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "53135392e42e7479"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "b885e0e6d73e06ef"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "ad88775acc80c833"
+        }
+      ]
+    },
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
+    "id": "dresse-retour-au-poing",
+    "type": "traits",
+    "label": "Dressé (Retour au poing)",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 134,
+      "note": "DSLF 127 l.41"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "127",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "53135392e42e7479"
+        },
+        {
+          "kind": "blocs",
+          "sec": "hunting-traits",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "cd05c6547e7177c1"
+        }
+      ]
+    },
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    }
+  },
+  {
+    "id": "compagnon-duperie",
+    "type": "traits",
+    "label": "Trait de compagnon (Duperie)",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 81,
+      "note": "ADE3 71 l.21"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "companion-traits-new",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "deception-fox",
+          "finSecOcc": 1,
+          "b1": 2,
+          "sum": "9bcf98a1301e08fa"
+        }
+      ]
+    }
+  },
+  {
+    "id": "compagnon-divination",
+    "type": "traits",
+    "label": "Trait de compagnon (Divination)",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 81,
+      "note": "ADE3 71 l.29"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "companion-traits-new",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "ae25ebb7ba85e8d4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "divination-owl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f4d544bdaca5d2d2"
+        }
+      ]
+    }
+  },
+  {
+    "id": "compagnon-perception",
+    "type": "traits",
+    "label": "Trait de compagnon (Perception)",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 81,
+      "note": "ADE3 71 l.37"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "companion-traits-new",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "ae25ebb7ba85e8d4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "perception-stoat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d9ddf978908a1aa3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "compagnon-resilience",
+    "type": "traits",
+    "label": "Trait de compagnon (Résilience)",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 81,
+      "note": "ADE3 71 l.45"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "companion-traits-new",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "ae25ebb7ba85e8d4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "resilience-badger",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d2f3ae1e7affbb51"
+        }
+      ]
+    }
+  },
+  {
+    "id": "compagnon-discretion",
+    "type": "traits",
+    "label": "Trait de compagnon (Discrétion)",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 81,
+      "note": "ADE3 71 l.53"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "companion-traits-new",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "ae25ebb7ba85e8d4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "stealth-cat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "b55338963d596239"
+        }
+      ]
+    }
+  },
+  {
+    "id": "compagnon-transformation",
+    "type": "traits",
+    "label": "Trait de compagnon (Transformation)",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 71 l.61"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "companion-traits-new",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "ae25ebb7ba85e8d4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "transformation-crow",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7919056956315cd6"
+        }
+      ]
+    }
+  },
+  {
+    "id": "telepathie-animale",
+    "type": "traits",
+    "label": "Télépathie animale",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 71 l.69"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-creature-trait-animal-telepathy",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9120217b450579ae"
+        }
+      ]
+    }
+  },
+  {
+    "id": "messager-ade3",
+    "type": "traits",
+    "label": "Messager",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 71 l.73"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-creature-trait-messenger",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "39a534b3f14f7136"
+        }
+      ]
+    }
+  },
+  {
+    "id": "partage-sensoriel",
+    "type": "traits",
+    "label": "Partage sensoriel",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 71 l.77"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-creature-trait-sensory-sharing",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "897621e24780ff95"
+        }
+      ]
+    }
+  },
+  {
+    "id": "invisibilite",
+    "type": "traits",
+    "label": "Invisibilité",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 71 l.81"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-creature-trait-invisibility",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "55fbb025df745b32"
+        }
+      ]
+    }
+  },
+  {
+    "id": "facilement-confus",
+    "type": "traits",
+    "label": "Facilement confus",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 91,
+      "note": "ADE3 90 l.31"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "90",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "easily-confused",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "f42b88002dc32e5b"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "characteristic": "intelligence",
+            "difficulty": "facile",
+            "label": "Facilement confus"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "sonne"
+            },
+            "op": ">=",
+            "value": 1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "intelligence",
+              "difficulty": "facile",
+              "label": "Facilement confus"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "sonne"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "regard-vampirique",
+    "type": "traits",
+    "label": "Regard vampirique",
+    "source": {
+      "book": "lustria",
+      "page": 73,
+      "note": "Lustria 32 l.35"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "luthor-harkon",
+          "secOcc": 1,
+          "b0": 14,
+          "b1": 14,
+          "sum": "da9227e948016dfc"
+        }
+      ]
     }
   }
 ]

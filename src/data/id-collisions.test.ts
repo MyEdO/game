@@ -16,7 +16,8 @@
  *       • trait↔qualité : homonymes (créature vs qualité d'arme/armure) — infecte, magique, rapide, taille.
  *       • trait↔sort : un trait de créature porte le nom d'un sort/effet homonyme — perturbant,
  *           protection, regeneration, sang-corrosif, souffle, mauvais-oeil (le Trait de l'œil
- *           cyclopéen fimir, VDM 15 folio 217, vs le Sort du Domaine de la Sorcellerie homonyme, LDB 49 l.64).
+ *           cyclopéen fimir, VDM 15 folio 217, vs le Sort du Domaine de la Sorcellerie homonyme, LDB 49 l.64),
+ *           telepathie (le Trait de créature, Lustria 62 folio 151, vs le Sort homonyme).
  *       • qualité↔sort : maudit (l'Atout d'objet porté par tout objet maudit, VDM 12 folio 170, vs le
  *           Sort du Domaine des Cieux homonyme, LDB 48 l.187).
  *       • sort↔possession : un sort et l'objet homonyme (Carreau le sort vs le carreau) —
@@ -73,7 +74,7 @@ const KNOWN_CROSS = [
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'marmite', 'maudit', 'mauvais-oeil',
   'morsure', 'mouvement', 'ogre', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',
   'protection', 'rapide', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
-  'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',
+  'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',
   'vision-nocturne', 'vomissement',
 ].sort();
 

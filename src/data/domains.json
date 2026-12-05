@@ -1350,6 +1350,37 @@
       "book": "guide-frenchy",
       "page": 473
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324).",
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 182,
+        "quote": "Arcane Magic (WAAAGH!)"
+      }
+    ]
+  },
+  {
+    "id": "haute-magie",
+    "type": "domains",
+    "label": "Haute Magie",
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-magic",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "85e0957d16418b96"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 127,
+      "note": "Lustria 53 l.3"
+    }
   }
 ]

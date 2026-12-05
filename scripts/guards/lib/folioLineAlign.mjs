@@ -29,17 +29,27 @@ import { FOLIO_ATTR } from '../../../src/data/schemas/source/ancre-vide.ts'
 import { join } from 'node:path'
 import { estObjet } from '../../../src/lib/objet.mjs'
 
-/** Citation à la ligne : `LDB 12 l.28`, `ADE II 09 l.3`, `AA 07 l.1-185`, `MDG 14 l.13-19`… Le
- *  numéro de chapitre y est de LARGEUR QUELCONQUE, comme dans `refRe` (`scripts/raw/_lib.mjs`). */
-const LINE_CITE_RE = /^([A-Za-zÀ-ÿ]+(?:\s+I{1,3})?)\s+(\d+)\s+l\.(\d+)/
+/** FORME d'un sigle de livre dans une citation : lettres puis lettres ou chiffres (`LDB`, `AU1`, `ADE3`), suivi
+ *  éventuellement d'un tome romain (`ADE II`). Forme seule, aucun registre : le livre se juge à part (`abbrOf`). */
+export const SIGLE_DE_CITATION = '[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9]*(?:\\s+I{1,3})?'
+/** Citation à la ligne : `LDB 12 l.28`, `ADE II 09 l.3`, `AA 07 l.1-185`, `ADE3 33 l.31`… Le numéro de chapitre y
+ *  est de LARGEUR QUELCONQUE, comme dans `refRe` (`scripts/raw/_lib.mjs`). */
+const citationRe = () => new RegExp(`(?<![A-Za-zÀ-ÿ0-9])(${SIGLE_DE_CITATION})\\s+(\\d+)\\s+l\\.(\\d+)`, 'g')
 
-/** Découpe une citation à la ligne en `{abbr, chapter, line}` — `null` si la forme n'en est pas une.
+/** Les citations à la ligne d'un texte, dans l'ordre : `{abbr, chapter, line, index}`, `index` = position dans le
+ *  texte. SEULE lecture de la forme `<ABRÉV> NN l.X` (gardes, tests, migrations). PUR.
+ *  @param {unknown} texte @returns {{abbr:string,chapter:number,line:number,index:number}[]} */
+export function citationsALaLigne(texte) {
+  if (typeof texte !== 'string') return []
+  return [...texte.matchAll(citationRe())].map((m) => ({ abbr: m[1].trim(), chapter: Number(m[2]), line: Number(m[3]), index: m.index }))
+}
+
+/** Découpe une citation à la ligne en `{abbr, chapter, line}` — `null` si la chaîne ne S'OUVRE pas sur une.
  *  PUR (aucun disque). @param {unknown} cite @returns {{abbr:string,chapter:number,line:number}|null} */
 export function parseLineCitation(cite) {
   if (typeof cite !== 'string') return null
-  const m = LINE_CITE_RE.exec(cite.trim())
-  if (!m) return null
-  return { abbr: m[1].trim(), chapter: Number(m[2]), line: Number(m[3]) }
+  const [c] = citationsALaLigne(cite.trim())
+  return c?.index === 0 ? { abbr: c.abbr, chapter: c.chapter, line: c.line } : null
 }
 
 /** Les réfs à la ligne d'une `note` d'item `alsoIn[]`, une par segment séparé de `;` qui en est une

@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { fichierDuChapitre } from './schemas/source/decoupe';
 import { oupsMisfire, oupsTable } from './oups';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
+import { citationsALaLigne } from '../../scripts/guards/lib/folioLineAlign.mjs';
 
 /** Les bandes du Tableau des Oups ! d'un chapitre : `min-max` (00 vaut 100) → le texte de la cellule. */
 function bandesDuChapitre(lignes: string[]): Map<string, string> {
@@ -26,7 +27,7 @@ const incidentDuChapitre = (lignes: string[]) =>
   lignes.slice(lignes.findIndex((l) => l.startsWith('#### INCIDENT DE TIR')) + 1).find((l) => l.trim());
 
 /** Le numéro de chapitre que cite une note (`… LDB 14 l.34` → `14`). */
-const chapitreDeLaNote = (note: string | undefined) => /\b[A-Z][A-Za-z]*\s+(\d+)\s+l\.\d+/.exec(note ?? '')?.[1];
+const chapitreDeLaNote = (note: string | undefined) => citationsALaLigne(note)[0]?.chapter;
 
 const bandes = oupsTable();
 const incident = oupsMisfire();
@@ -41,7 +42,7 @@ let constats: Constat[] | undefined;
 function constatsDesLivres(): Constat[] {
   constats ??= violationsDesLivres(
     (chapitres, deLivre): Constat[] => {
-      const lignesDe = (ch: string | undefined) => {
+      const lignesDe = (ch: number | undefined) => {
         const fichier = fichierDuChapitre(chapitres.map((c) => c.fichier), ch);
         return chapitres.find((c) => c.fichier === fichier)?.texte.split('\n');
       };

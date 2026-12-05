@@ -630,7 +630,7 @@ export function parseChapitre(texte: string): ChapitreParse {
 }
 
 /** Section visée par un fragment, ou `null` si le chapitre n'en porte aucune à cette adresse. */
-const sectionDe = (chapitre: ChapitreParse, frag: Fragment): Section | null =>
+export const sectionDe = (chapitre: ChapitreParse, frag: Fragment): Section | null =>
   chapitre.sections.find((s) => s.slug === frag.sec && s.occ === frag.secOcc) ?? null;
 
 /** Plage de folios couverte par des blocs : courant du premier, plus tous les marqueurs internes. */

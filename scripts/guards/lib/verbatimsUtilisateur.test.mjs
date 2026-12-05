@@ -135,6 +135,7 @@ test('référence Source et simple virgule : aucun verbatim utilisateur annoncé
   for (const texte of [
     'Arbitrage (2026-10-25), LDB 12 l.1 : « Texte. »',
     'Arbitrage #327 (2026-07-11), ADE III l.4 : « Texte du livre. »',
+    'Arbitrage (2026-10-25), ADE3 33 l.31 : « Texte du livre. »',
     '## Arbitrage utilisateur 2026-10-25\n\nLDB 12 l.1 : « Texte. »',
     "Arbitrage utilisateur du 2026-10-25 : le bouton s'appelle, désormais, « Vague suivante ».",
     'Validé utilisateur (2026-10-25), bouton, « Vague suivante ».',

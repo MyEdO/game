@@ -12,7 +12,8 @@ import type { TraitInstance } from '../statEntry';
  *  2. la mécanique de CHAQUE trait est portée par un sous-système identifié — soit `dispatch`
  *     (capabilities/passive lus par les helpers), soit un AUTRE sous-système (creatureAttacks /
  *     psychology / disease / corruption), soit journal/MJ en conscience. Les maps ci-dessous
- *     DOCUMENTENT cette propriété (qui porte quoi) ; une nouvelle donnée non listée fait échouer (2).
+ *     DOCUMENTENT cette propriété (qui porte quoi), keyées par id de `traits.json` ; une nouvelle donnée
+ *     non listée fait échouer (2).
  */
 
 // Traits dont la mécanique vit AILLEURS que dans les helpers de `dispatch` (la raison est documentée).
@@ -21,150 +22,175 @@ const COUVERT_AILLEURS = new Map<string, string>([
   // (1) le drapeau positionnel `Combatant.offTerrain`, re-derive par `placeCombatant` selon la tuile, module le M
   // (encumbrance) et le DR de TOUS les Tests (combat/magic/rollFlowSpecs) hors de l’eau ; (2) `eau` est TRAVERSABLE en
   // pathing (`MoveEnv.swim` <- `requiredTerrains`, path.ts). Mecanise + teste (off-terrain.test.ts / path-swim.test.ts).
-  ['Aquatique', 'ne peut aller a terre (M->0, offTerrainMod mSet:0) + traverse l’eau a pleine vitesse (MoveEnv.swim)'],
-  ['Amphibie', 'full M en eau + eau traversable (offTerrainMod{eau} sans malus + MoveEnv.swim) ; +BAg au DR des Tests de Natation = residuel (pas de Test de Natation authore)'],
-  ['Créature marine', 'hors de l’eau M->1 + -2 DR a tous les Tests (offTerrainMod, positionnel via placeCombatant) + eau traversable (MoveEnv.swim) ; aspersion/suffocation narrees'],
+  ['aquatique', 'ne peut aller a terre (M->0, offTerrainMod mSet:0) + traverse l’eau a pleine vitesse (MoveEnv.swim)'],
+  ['amphibie', 'full M en eau + eau traversable (offTerrainMod{eau} sans malus + MoveEnv.swim) ; +BAg au DR des Tests de Natation = residuel (pas de Test de Natation authore)'],
+  ['creature-marine', 'hors de l’eau M->1 + -2 DR a tous les Tests (offTerrainMod, positionnel via placeCombatant) + eau traversable (MoveEnv.swim) ; aspersion/suffocation narrees'],
   // Attaques naturelles et armement — engine/creatureAttacks.ts + spawn.weaponsFromTraits (grantsManeuvers)
-  ['À distance', 'arme dérivée au spawn (weaponsFromTraits)'],
-  ['Arme', 'arme dérivée au spawn (weaponsFromTraits)'],
-  ['Attaque caudale', 'attaque gratuite (creatureAttacks.ts)'],
-  ['Cornes', 'attaque gratuite à la Charge (creatureAttacks.ts)'],
-  ['Morsure', 'attaque gratuite (creatureAttacks.ts)'],
-  ['Souffle', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
-  ['Tentacules', 'attaques gratuites par tentacule, count× à coût 0 (creatureAttacks.ts + aiCreatureFreeAttacks)'],
-  ['Étreinte glaciale', 'attaque-Action magique (creatureAttacks.ts + combatFlow)'],
-  ['Langue préhensile', 'attaque gratuite à distance (creatureAttacks.ts)'],
-  ['Hurlement fantomatique', 'cri de zone (creatureAttacks.ts + combatFlow)'],
-  ['Regard pétrifiant', 'attaque-Action (creatureAttacks.ts + combatFlow)'],
-  ['Vomissement', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
-  ['Hurlement de la Bête indomptable', 'cri de zone — manœuvre gratuite 1 Avantage, 3 Assourdi + Calme→3 Brisé (creatureAttacks.ts + combatFlow)'],
-  ['Frisson paralysant', 'attaque-Action de mêlée magique, 1 Sonné/DR sans dégât (creatureAttacks.ts + combatFlow)'],
-  ['Venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
-  ['Constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],
-  ['Contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops.ts:1576), moissonnée par `applyAttackResult` (combatFlow.ts:2124) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combatFlow.ts:5029) ; cf. `noyau/contagieux.hors-store.test.ts`'],
-  ['Absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 11 l.222)'],
-  ['Vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
-  ['Se cabrer', 'Piétinement payé par l’Action de Mouvement — `capabilities.freeTrample` lu par `freeAttackCost` (LDB 85 l.314)'],
+  ['a-distance', 'arme dérivée au spawn (weaponsFromTraits)'],
+  ['arme', 'arme dérivée au spawn (weaponsFromTraits)'],
+  ['attaque-caudale', 'attaque gratuite (creatureAttacks.ts)'],
+  ['cornes', 'attaque gratuite à la Charge (creatureAttacks.ts)'],
+  ['morsure', 'attaque gratuite (creatureAttacks.ts)'],
+  ['souffle', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
+  ['tentacules', 'attaques gratuites par tentacule, count× à coût 0 (creatureAttacks.ts + aiCreatureFreeAttacks)'],
+  ['etreinte-glaciale', 'attaque-Action magique (creatureAttacks.ts + combatFlow)'],
+  ['langue-prehensile', 'attaque gratuite à distance (creatureAttacks.ts)'],
+  ['hurlement-fantomatique', 'cri de zone (creatureAttacks.ts + combatFlow)'],
+  ['regard-petrifiant', 'attaque-Action (creatureAttacks.ts + combatFlow)'],
+  ['vomissement', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
+  ['hurlement-de-la-bete-indomptable', 'cri de zone — manœuvre gratuite 1 Avantage, 3 Assourdi + Calme→3 Brisé (creatureAttacks.ts + combatFlow)'],
+  ['frisson-paralysant', 'attaque-Action de mêlée magique, 1 Sonné/DR sans dégât (creatureAttacks.ts + combatFlow)'],
+  ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
+  ['constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],
+  ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops.ts:1576), moissonnée par `applyAttackResult` (combatFlow.ts:2124) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combatFlow.ts:5029) ; cf. `noyau/contagieux.hors-store.test.ts`'],
+  ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 11 l.222)'],
+  ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
+  ['attaquant-immobile', 'psychImmune (parsePsychTraits) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
+  ['se-cabrer','Piétinement payé par l’Action de Mouvement — `capabilities.freeTrample` lu par `freeAttackCost` (LDB 85 l.314)'],
   // Bestiaire fluvial (MSRC 15) — mécanique AUTHORÉE en `effects` (fireTriggers), comme Constricteur/Venin.
-  ['S\'accrocher pour se nourrir', 'attache post-Morsure + drain 1 PB/Round — `effects` AUTHORÉ (condition empetre grapple onHit + wounds onRoundStart on grappled, fireTriggers)'],
-  ['Engloutir', 'engloutit à la touche : Empêtré Force=créature + drain 1 PB/Round — `effects` AUTHORÉ (fireTriggers onHit + onRoundStart)'],
-  ['Salive anticoagulante', 'Hémorragique sur Morsure — `effects` AUTHORÉ (condition hemorragique, fireTriggers onHit)'],
-  ['Hallucinogène', 'aura 2 m au début du Round → Test de FM → Sonné — `effects` AUTHORÉ (déclencheur onRoundStart near, fireTriggers)'],
-  ['Forme de guerrière naïade', 'socle Peur 2 + Armure 2 à onCombatStart (grantTrait, `effects`) ; les 4 aspects tournants restent en desc (choix par Round = hook IA à câbler)'],
-  ['Capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.151) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `tirerLeCapricieux` (delta de DR de la table `capricieux.json`, tirée UNE fois dans `openSkillTest`, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
+  ['s-accrocher-pour-se-nourrir', 'attache post-Morsure + drain 1 PB/Round — `effects` AUTHORÉ (condition empetre grapple onHit + wounds onRoundStart on grappled, fireTriggers)'],
+  ['engloutir', 'engloutit à la touche : Empêtré Force=créature + drain 1 PB/Round — `effects` AUTHORÉ (fireTriggers onHit + onRoundStart)'],
+  ['salive-anticoagulante', 'Hémorragique sur Morsure — `effects` AUTHORÉ (condition hemorragique, fireTriggers onHit)'],
+  ['hallucinogene', 'aura 2 m au début du Round → Test de FM → Sonné — `effects` AUTHORÉ (déclencheur onRoundStart near, fireTriggers)'],
+  ['forme-de-guerriere-naiade', 'socle Peur 2 + Armure 2 à onCombatStart (grantTrait, `effects`) ; les 4 aspects tournants restent en desc (choix par Round = hook IA à câbler)'],
+  ['capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.151) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `tirerLeCapricieux` (delta de DR de la table `capricieux.json`, tirée UNE fois dans `openSkillTest`, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
   // Psychologie — engine/psychology.ts (parsePsychTraits)
-  ['Peur', 'causesPeur (parsePsychTraits)'],
-  ['Terreur', 'causesTerreur (parsePsychTraits)'],
-  ['Frénésie', 'isFrenzyCapable + flux de Frénésie'],
-  ['Animosité', 'trait psy ciblé (parsePsychTraits)'],
-  ['Haine', 'trait psy ciblé (parsePsychTraits)'],
-  ['Préjugé', 'trait psy ciblé (parsePsychTraits)'],
-  ['Effrayé', 'trait psy ciblé ≈ Peur 0 (parsePsychTraits)'],
-  ['Amour', 'trait psy ciblé (parsePsychTraits)'],
-  ['Camaraderie', 'trait psy ciblé (parsePsychTraits)'],
-  ['Phobie', 'trait psy ciblé ≈ Peur 1 (parsePsychTraits)'],
-  ['Immunité Psychologique', 'psychImmune (parsePsychTraits)'],
+  ['peur', 'causesPeur (parsePsychTraits)'],
+  ['terreur', 'causesTerreur (parsePsychTraits)'],
+  ['frenesie', 'isFrenzyCapable + flux de Frénésie'],
+  ['animosite', 'trait psy ciblé (parsePsychTraits)'],
+  ['haine', 'trait psy ciblé (parsePsychTraits)'],
+  ['prejuge', 'trait psy ciblé (parsePsychTraits)'],
+  ['effraye', 'trait psy ciblé ≈ Peur 0 (parsePsychTraits)'],
+  ['amour', 'trait psy ciblé (parsePsychTraits)'],
+  ['camaraderie', 'trait psy ciblé (parsePsychTraits)'],
+  ['phobie', 'trait psy ciblé ≈ Peur 1 (parsePsychTraits)'],
+  ['immunite-psychologique', 'psychImmune (parsePsychTraits)'],
   // Afflictions transmises — engine/disease.ts + noyau/corruptionFlow.ts
-  ['Maladie', 'contraction post-combat (disease.ts — Lot D) ; arg = la maladie (rats/skavens : fievre-du-rongeur)'],
-  ['Infecté', 'Blessure Purulente post-combat (disease.ts — Lot D)'],
-  ['Corruption', 'exposition du groupe (corruptionFlow — Lot E)'],
+  ['maladie', 'contraction post-combat (disease.ts — Lot D) ; arg = la maladie (rats/skavens : fievre-du-rongeur)'],
+  ['infecte', 'Blessure Purulente post-combat (disease.ts — Lot D)'],
+  ['corruption', 'exposition du groupe (corruptionFlow — Lot E)'],
   // Reconstitution différée — op `scheduleRespawn` du Flow `onSlain` : programme la ré-invocation à
   // gameTime + d10 j (file scheduledEffects, horloge) ; fireScheduledEffects → applySummon ; précautions = cancelFlag.
-  ['Gardien éternel', 'reconstitution d10 j si tué (op scheduleRespawn onDeath → crochet onReconstitution, d10 à la porte → fireScheduledEffects/applySummon ; précautions = cancelFlag), #19'],
+  ['gardien-eternel', 'reconstitution d10 j si tué (op scheduleRespawn onDeath → crochet onReconstitution, d10 à la porte → fireScheduledEffects/applySummon ; précautions = cancelFlag), #19'],
   // Désespoir (VDM 09 l.280) : mécanique AUTHORÉE en `effects`, comme Venin/Constricteur — le
   // déclencheur d'HORLOGE `onWake` est dispatché par `fireClockTriggers` (noyau/clockHooks, bus-owned),
   // cadencé par `runDailyUpkeep` le jour d'une nuit JOUÉE.
-  ['Désespoir', 'État Exténué au réveil pendant une semaine — `effects` AUTHORÉ (onWake → op condition extenue, fireClockTriggers/clockHooks) ; la borne d’une semaine est la durée d’horloge du Trait accordé (`grantTrait.durationHours` du sort Aperçu de la mort, purgée par purgeClockEffects), cf. `noyau/clock-triggers.hors-store.test.ts`'],
+  ['desespoir', 'État Exténué au réveil pendant une semaine — `effects` AUTHORÉ (onWake → op condition extenue, fireClockTriggers/clockHooks) ; la borne d’une semaine est la durée d’horloge du Trait accordé (`grantTrait.durationHours` du sort Aperçu de la mort, purgée par purgeClockEffects), cf. `noyau/clock-triggers.hors-store.test.ts`'],
   // Dressé (Magie) : trait MARQUEUR sans effet propre — lu par le gate `startleCause` de Nerveux
   // (Condition Flow `has dresse-magie` → exemption de l'effarouchement magique, LDB 85 l.110, données).
-  ['Dressé (Magie)', 'marqueur lu par le gate `startleCause` de Nerveux (exemption magie, données)'],
+  ['dresse-magie', 'marqueur lu par le gate `startleCause` de Nerveux (exemption magie, données)'],
   // Porteurs de Groupe (#3045) : le Trait octroie son Groupe, le reste de la discipline reste narratif.
-  ['Béni', 'Groupe `religion` (capabilities.grantGroups, lu par groupesDe) ; Bénédictions de PNJ sans liste de prières dans la donnée'],
-  ['Dressé (Monture)', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `monture` (LDB 85 l.112 ; AA 09 l.23), lue par `accepteUnCavalier` : possession, `canMount`, `ridesEntityId`'],
-  ['Dressé (Cavalerie de choc)', 'Groupe `animaux-domestiques` (groupesDe) ; charge en bon ordre (Aux Armes, formations) non modélisée'],
-  ['Dressé (Rapporteur)', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rapport)'],
-  ['Dressé (Revenir à la maison)', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au bercail)'],
-  ['Dressé (Trait)', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (animal de trait, LDB 85 l.118)'],
+  ['beni', 'Groupe `religion` (capabilities.grantGroups, lu par groupesDe) ; Bénédictions de PNJ sans liste de prières dans la donnée'],
+  ['dresse-monture', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `monture` (LDB 85 l.112 ; AA 09 l.23), lue par `accepteUnCavalier` : possession, `canMount`, `ridesEntityId`'],
+  ['dresse-cavalerie-de-choc', 'Groupe `animaux-domestiques` (groupesDe) ; charge en bon ordre (Aux Armes, formations) non modélisée'],
+  ['dresse-rapporteur', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rapport)'],
+  ['dresse-revenir-a-la-maison', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au bercail)'],
+  ['dresse-trait', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (animal de trait, LDB 85 l.118)'],
+  // Disciplines de chasse (DSLF 126 l.45-59, DSLF 127 l.33-41) : apprises par leur propre procédure, hors `disciplineDeDressage`.
+  ['dresse-creuser', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (creuser sur ordre)'],
+  ['dresse-au-pied', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rappel au pied)'],
+  ['dresse-chasse', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (chasse (Effort de chasse))'],
+  ['dresse-arret', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (arrêt)'],
+  ['dresse-rabattre', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rabattre)'],
+  ['dresse-pistage', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (Pisteur octroyé : aucun `grantTrait` lu au passif d’un Trait)'],
+  ['dresse-chasse-au-vol', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (chasse (Effort de chasse))'],
+  ['dresse-tournoyer', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (tournoyer)'],
+  ['dresse-retour-au-poing', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au poing)'],
 ]);
 
 // Journal/MJ EN CONSCIENCE : pas d'effet moteur câblable sans système support — la desc (verbatim)
 // est affichée à l'inspecteur ; rien d'inventé.
 const JOURNAL_MJ = new Map<string, string>([
-  ['Arboricole', 'bonus Escalade/Discrétion en forêt — pas de biome forêt mécanisé'],
-  ['Limicole', 'pas de terrain marécageux à pénalité de Mouvement'],
-  ['Increvable', 'recousue/ressuscitée post-combat — arbitrage MJ'],
+  ['arboricole', 'bonus Escalade/Discrétion en forêt — pas de biome forêt mécanisé'],
+  ['limicole', 'pas de terrain marécageux à pénalité de Mouvement'],
+  ['increvable', 'recousue/ressuscitée post-combat — arbitrage MJ'],
   // Traits des Horreurs de Tzeentch (EDO) — flavor de statbloc sans système support, desc verbatim.
-  ['Dédoublement', 'scission en 2 horreurs bleues à la mort/Critique — pas de spawn-on-death dans le moteur (MJ/auteur)'],
-  ['Feu de Tzeentch', 'aura de feu entre Horreurs du même type — pas de système d’aura inter-créatures (MJ)'],
+  ['dedoublement', 'scission en 2 horreurs bleues à la mort/Critique — pas de spawn-on-death dans le moteur (MJ/auteur)'],
+  ['feu-de-tzeentch', 'aura de feu entre Horreurs du même type — pas de système d’aura inter-créatures (MJ)'],
   // Traits de créature EDO (Appendice 2) — desc verbatim, mécaniques complexes sans système support.
-  ['Amorphe', 'demi-Blessures hors feu/froid/magie + immunité aux Critiques — pas de réduction de dégâts typée (MJ)'],
-  ['Décérébré', 'sans I/Int/FM/Soc, joue toujours en dernier — pas de système « sans Initiative » (MJ)'],
-  ['Voleur de chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],
+  ['amorphe', 'demi-Blessures hors feu/froid/magie + immunité aux Critiques — pas de réduction de dégâts typée (MJ)'],
+  ['decerebre', 'sans I/Int/FM/Soc, joue toujours en dernier — pas de système « sans Initiative » (MJ)'],
+  ['voleur-de-chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],
   // Traits ZI sans système support (desc verbatim, MJ).
-  ['Fouissement', 'déplacement par creusement de tunnel — pas de système de fouissement (positionnement MJ)'],
-  ['Déstabilisant', 'aura ZI : une créature Instable à proximité compte ses Avantages −2 en fin de Round — pas de système d’aura inter-créatures modélisé (MJ ; cf. Feu de Tzeentch)'],
+  ['fouissement', 'déplacement par creusement de tunnel — pas de système de fouissement (positionnement MJ)'],
+  ['destabilisant', 'aura ZI : une créature Instable à proximité compte ses Avantages −2 en fin de Round — pas de système d’aura inter-créatures modélisé (MJ ; cf. Feu de Tzeentch)'],
   // Trait VDM sans SEAM de déclenchement — dette OUVERTE #862 (le dispatcher doit observer le TIERS) ;
   // la desc verbatim est affichée, rien n'est inventé. `raw.manifest.json` ne peut pas porter cette
   // dette : son intégrité (`validerDette`, scripts/raw/build-implemente.mjs) n'accepte qu'un topic
   // ou une fiche de `docs/raw/*.md`, or l'entité vit en catalogue.
-  ['Siphonnage de sort', 'se déclenche quand un ENNEMI résout une incantation : `onCastResolved` est émis sur le LANCEUR (`self: caster`, combatFlow.ts:4271) et `emitCombatEvent` diffuse à `audience ?? [self]` (combatEvents.ts:32), aucun Trigger n\'observe le cast d\'autrui ; la table `vdm-siphonnage-de-sort` (tables.json) existe et reste à câbler — #862'],
+  ['siphonnage-de-sort', 'se déclenche quand un ENNEMI résout une incantation : `onCastResolved` est émis sur le LANCEUR (`self: caster`, combatFlow.ts:4271) et `emitCombatEvent` diffuse à `audience ?? [self]` (combatEvents.ts:32), aucun Trigger n\'observe le cast d\'autrui ; la table `vdm-siphonnage-de-sort` (tables.json) existe et reste à câbler — #862'],
+  // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
+  ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
+  ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` porte un modificateur en %, pas en DR, et aucun op ne vise le Test de Perception d’un observateur (#5966)'],
+  ['compagnon-duperie', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
+  ['compagnon-divination', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
+  ['compagnon-perception', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
+  ['compagnon-resilience', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
+  ['compagnon-discretion', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
+  ['compagnon-transformation', 'ADE3 82 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
+  ['telepathie-animale', 'ADE3 82 — familier, pas de canal de communication mentale'],
+  ['messager-ade3', 'ADE3 82 — familier, pas de système de familier'],
+  ['partage-sensoriel', 'ADE3 82 — familier, pas de partage de perception entre entités'],
+  ['invisibilite', 'ADE3 82 — aucun op ne vise le Test de Perception d’un observateur, ni d’activation une fois par jour (#5966)'],
+  ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
 
 // Traits dont la mécanique est portée par les helpers de `dispatch` (capabilities/passive/effects/
 // grantsManeuvers de la donnée). Tout trait de traits.json qui n'est NI ici NI dans les maps ci-dessus
 // échoue le test de couverture — on n'oublie aucun trait dans un trou.
 const DISPATCH = new Set<string>([
-  'À sang-froid', 'Affamé', 'Armure', 'Belliqueux', 'Bestial', 'Bond', 'Brutal', 'Champion', 'Coriace',
+  'a-sang-froid', 'affame', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
   // Dressé (Guerre) : passive +10 CC (charMod) + marqueur du gate Nerveux (bruits). Dompté : suppression
   // GÉNÉRIQUE du Trait Bestial (suppressesCapabilities, lue par traitCapability ; +2d10 Soc = profil cuit
   // à l'authoring). Garde : capability `territorial` (lue par isTerritorial). Tous DISPATCH (LDB 85 l.106/108/110).
   // Dressé (Divertir) : passive +10 aux Tests de Divertissement/Musicien/Représentation (skillMod ×3,
   // LDB 85 l.104) — même canal passive que Dressé (Guerre) +10 CC. DISPATCH.
-  'Dressé (Guerre)', 'Dressé (Dompté)', 'Dressé (Garde)', 'Dressé (Divertir)',
-  'Corruption mentale', 'Démoniaque', 'Élite', 'Endurant', 'Éthéré', 'Fabriqué', 'Foulée', 'Furtif',
+  'dresse-guerre', 'dresse-dompte', 'dresse-garde', 'dresse-divertir',
+  'corruption-mentale', 'demoniaque', 'elite', 'endurant', 'ethere', 'fabrique', 'foulee', 'furtif',
   // Bestiaire non officiel, forme d'`ethere` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
-  'Immunité (Attaques Ordinaires)',
-  'Grand', 'Immunité', 'Infravision', 'Insensible à la douleur', 'Instable', 'Intelligent', 'Magique',
-  'Meneur', 'Mutation', 'Nerveux', 'Nuée', 'Parasité', 'Perturbant', 'Protection', 'Rage', 'Rapide',
+  'immunite-attaques-ordinaires',
+  'grand', 'immunite', 'infravision', 'insensible-a-la-douleur', 'instable', 'intelligent', 'magique',
+  'meneur', 'mutation', 'nerveux', 'nuee', 'parasite', 'perturbant', 'protection', 'rage', 'rapide',
   // Rampant (MSRC 15) : capability `noRun` (donnée) → `runMultiplier`=0 (budget de Course nul), la Marche
   // reste intacte. Dispatché (capability lue par hasNoRun).
-  'Rampant',
+  'rampant',
   // Salive analgésique (MSRC 15) : capability `wakelessBite` (donnée) → le modifier de touche `wake-sleeper`
   // NE réveille PAS une proie endormie (Inconscient magique) quand CETTE créature l'attaque (morsure indolore),
   // là où toute autre attaque la réveille. Dispatché (capability lue par le modifier).
-  'Salive analgésique',
+  'salive-analgesique',
   // Métamorphose (Enfant d'Ulric, Middenheim p.116) : le trait `grantsManeuvers` DEUX manœuvres `ciblage:'soi'`
   // (forme hybride / forme humaine) portant les ops `transform`/`endTransform` — bascule de profil DELTA (tableau RAW
   // VERBATIM), Traits hybrides et apparence, PERSISTANTE et réversible, au prix de DEUX Actions (loseTurn). Activée
   // par le JOUEUR via `manoeuvrerSurSoi` (hotbar). Dispatché (grantsManeuvers). Auto-transformation de l'IA à câbler.
-  'Métamorphose',
+  'metamorphose',
   // Redoutable (ZI) : Avantage min = Indice au début du tour — effet `onTurnStart` en donnée (op
   // topUpAdvantage, indice baké via withArg, gardé Empêtré/Surpris). Dispatché comme tout `effects`.
-  'Redoutable',
+  'redoutable',
   // Incantateur hasardeux (VDM 15 folio 214) : `effects` onRoundStart → op `rollTable` sur la table
   // référencée `vdm-incantateur-hasardeux-domaine` (tables.json). Dispatché comme tout `effects`. Le
   // gate RAW « lorsqu'il est attaqué » n'a pas de Trigger (aucun `onAttacked`) : la cadence retenue est
   // « une fois par Round », l'autre moitié de la phrase reste en desc. Aucun op ne LANCE un sort du
   // Domaine tiré → les rangées de la table sont narratives.
-  'Incantateur hasardeux',
+  'incantateur-hasardeux',
   // Mauvais œil (VDM 15 folio 217) : `passive` = `grantTalent` (Seconde vue) + `skillDRBonus` ×5
   // (Pistage/Orientation/Perception +2 DR, Langue (Magick)/Focalisation +1 DR). Dispatché (passive en
   // donnée). Deux clauses restent en desc : le « et autres » (liste ouverte de Compétences, non
   // énumérable) et l'échappatoire d'Incantation Imparfaite (aucun op n'ANNULE une Imparfaite).
-  'Mauvais œil',
+  'mauvais-oeil',
   // Manifestation de Ghur (#18) : capability `spellDomainImmunity: { id: 'bete' }` (donnée), lue par id par
   // `immuneToSpellDomain` au chemin d'incantation (`applyCast`) → un Sort du Domaine de la Bête
   // n'applique aucun de ses effets au porteur. Clause RAW de vulnérabilité anti-démon/mort-vivant
   // (hors Bête) NON modélisée (pas de concept de créature « vulnérable comme un démon/mort-vivant » —
   // rien d'inventé) : documentée sur la capability `spellDomainImmunity`.
-  'Manifestation de Ghur',
-  'Régénération', 'Résistance à la Magie', 'Rusé', 'Sang corrosif', 'Stupide', 'Taille', 'Territorial',
-  'Toile', 'Vision nocturne', 'Vol',
+  'manifestation-de-ghur',
+  'regeneration', 'resistance-a-la-magie', 'ruse', 'sang-corrosif', 'stupide', 'taille', 'territorial',
+  'toile', 'vision-nocturne', 'vol',
   // Bestiaire non officiel, formes d'`intelligent` et `toile` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
-  'Studieux', 'Enflammée',
+  'studieux-bno', 'enflammee',
   // Atouts de STRUCTURE de siège (ADE II 8) : capabilities `structResistant`/`structImpenetrable`
   // (donnée), lues par `hasCapability` dans `engine/structures` (`structureImmune`) — canal dispatch.
-  'Résistant', 'Impénétrable (structure)',
+  'resistant', 'impenetrable-structure',
   // Marque de Khorne (MDG 07 l.250-252) : `capabilities.frenzyCapable` (Frénésie, même canal que le
   // trait « Frénésie ») + `capabilities.psychType:'animosite'`+`psychCible:'slaanesh'` (Animosité fixe,
   // parsePsychTraits — la réciproque Slaanesh→porteur est le MÊME canal `targetedTrigger`, posée côté
@@ -172,7 +198,7 @@ const DISPATCH = new Set<string>([
   // `talentEffects.traitGrantedTalents`), `castPenalty{blocked}` ×2 (Langue (Magick)/Focalisation,
   // exemption dissipation STRUCTURELLE), `grantCareerTalent` ×10 (achats hors-Carrière au tarif normal
   // — `talentEffects.careerTalentAdditions`, étendu aux Traits).
-  'Marque de Khorne',
+  'marque-de-khorne',
   // Marque de Tzeentch (EDOC 13 l.522-524) : `capabilities.psychType:'animosite'`+`psychCible:'nurgle'`
   // (Animosité fixe, parsePsychTraits — la réciproque Nurgle→porteur est le MÊME canal `targetedTrigger`,
   // posée côté statblocs Nurgle) + `grantGroups:['tzeentch']` + `passive` : `grantTalent` (Savoir-vivre
@@ -180,36 +206,39 @@ const DISPATCH = new Set<string>([
   // (achats hors-Carrière au tarif normal — `talentEffects.careerTalentAdditions`) + `capabilities.markMutations`
   // (tirage 1d10/3 Mutations alternées mental/phys, `noyau/monde/spawn.spawnMutations` — PLUS LÉGER que Khorne :
   // ni Frénésie ni blocage d'incantation, non RAW pour Tzeentch).
-  'Marque de Tzeentch',
+  'marque-de-tzeentch',
   // Ogre (ADE II 2 l.751, folio 31) : `capabilities.encumbranceFactor`/`consumptionFactor` (donnée)
   // — lus par `combatFeatures/dispatch.traitEncumbranceFactor` (composé max talent/trait dans `items.maxEncumbrance`)
   // et `provisions.traitConsumptionFactor` (composé dans `dailyFoodUpkeep`). Canal
   // dispatch (capability lue par id, MÊME lecture ciblée `c.traits` que Marque de Khorne).
-  'Ogre',
+  'ogre',
   // Pisteur (LDB 85 folio 341, #1011) : `passive` = `skillDRBonus{pistage, bonusOf:initiative}` — MÊME
   // canal que Furtif, lu par le collecteur `skillDRBonus` (ops.ts) que la couche de Test générique
   // applique (`rollFlowSpecs`, spec `test`). Dispatché (passive en donnée).
-  'Pisteur',
+  'pisteur',
   // Grimpant (LDB 85 l.160-162) : capabilities `autoClimb` + `climbFullSpeed` (donnée), lues par
   // `hasAutoClimb`/`hasClimbFullSpeed` (dispatch.ts:374/380) → traversée verticale du pathing
   // (`path.climbTraverseFor`), coût de Mouvement plein (`franchirLArete`, `noyau/gesteDArete.ts`) et décision d'IA
   // (`ai-climb.test.ts`). Canal dispatch.
-  'Grimpant',
+  'grimpant',
   // Lanceur de Sorts : capability `spellcaster` (donnée), lue par `knowsCastingSkill` (magic.ts:278) —
   // la créature peut incanter sans posséder la Compétence en propre — et par `listesDeSorts`
   // (`sortsDuPnj.ts`) : les Sorts que l'auteur peut lui choisir (#3715).
-  'Lanceur de Sorts',
+  'lanceur-de-sorts',
   // Miracles : capability `castingKind` (donnée), lue par `listesDeSorts` (`sortsDuPnj.ts`) : les Miracles
   // de la divinité de son `arg` que l'auteur peut lui choisir (#3715).
-  'Miracles',
+  'miracles',
   // Mort-vivant : capability `undead` (donnée), lue par `traitCapability(c.traits,'undead')` — exclusion
   // des cibles d'une manœuvre de zone (`combatManeuvers.ts:433`), ciblage du Hurlement fantomatique, et
   // exemption des contractions de maladie. Canal dispatch (marqueur INTERROGÉ, pas narratif).
-  'Mort-vivant',
+  'mort-vivant',
   // Entêté (EDOC 07 folio 22) : `passive` = `charMod{force-mentale, +20}` — MÊME canal que Coriace/Élite/
   // Meneur, lu par le collecteur `passiveMods` (`traitPassiveMods`, trauma.ts:17). Le volet ACTIF (Test
   // opposé de maîtrise du cavalier/conducteur) est porté par #617, arbitrage #630 §1.
-  'Entêté',
+  'entete',
+  // Facilement confus (ADE3 90 l.35-37) : `effects` onCombatStart (Test d’Intelligence Facile → Sonné) et onTurnStart
+  // (Test d’Intelligence Facile → retire 1 Sonné). Dispatché comme tout `effects`.
+  'facilement-confus',
 ]);
 
 /** Livres fan dont un Trait propre sans champ de mécanique reste au catalogue par son seul texte : fiche
@@ -218,7 +247,7 @@ const LIVRES_SANS_MECANIQUE: ReadonlySet<string> = new Set(['bestiaire-non-offic
 
 /** Entrée BRUTE de `traits.json` — lue au fichier (le registre `TRAITS` est dérivé, il ne rend pas
  *  les champs de mécanique tels quels). */
-type RawTrait = { id: string; label: string; source: { book: string } } & Partial<Record<(typeof MECHANIC_FIELDS)[number], unknown>>;
+type RawTrait = { id: string; source: { book: string } } & Partial<Record<(typeof MECHANIC_FIELDS)[number], unknown>>;
 
 /** Les CINQ champs de `TraitData` qui portent une mécanique exécutable (cf. `src/data/index.ts`) :
  *  `passive` (GameOp continus), `effects` (TriggeredEffect), `aura` (projection `aurasDuCombat`),
@@ -249,9 +278,15 @@ describe('parité — registre des Traits dérivé de traits.json', () => {
   it('chaque trait de traits.json est couvert par un sous-système identifié (dispatch / ailleurs / journal)', () => {
     const uncovered = allTraits()
       .filter((t) => !(LIVRES_SANS_MECANIQUE.has(t.source.book) && !mechanicFieldsOf(t).length))
-      .map((t) => t.label)
-      .filter((l) => !DISPATCH.has(l) && !COUVERT_AILLEURS.has(l) && !JOURNAL_MJ.has(l));
+      .map((t) => t.id)
+      .filter((id) => !DISPATCH.has(id) && !COUVERT_AILLEURS.has(id) && !JOURNAL_MJ.has(id));
     expect(uncovered).toEqual([]);
+  });
+
+  it('chaque clé de classement est un id de traits.json (aucune clé orpheline)', () => {
+    const ids = new Set(allTraits().map((t) => t.id));
+    const orphelines = [...DISPATCH, ...COUVERT_AILLEURS.keys(), ...JOURNAL_MJ.keys()].filter((id) => !ids.has(id));
+    expect(orphelines).toEqual([]);
   });
 
   // GARDE (#1011) : `JOURNAL_MJ` classe les traits SANS effet moteur câblable. Un trait qui porte un
@@ -259,10 +294,10 @@ describe('parité — registre des Traits dérivé de traits.json', () => {
   // la règle 7 : rien ne se reporte au MJ). Le classement se MESURE sur la donnée, il ne se déclare pas.
   it('une entrée JOURNAL_MJ ne porte AUCUNE mécanique en donnée (sinon son classement ment)', () => {
     const menteurs = allTraits()
-      .filter((t) => JOURNAL_MJ.has(t.label))
-      .map((t) => ({ label: t.label, champs: mechanicFieldsOf(t) }))
+      .filter((t) => JOURNAL_MJ.has(t.id))
+      .map((t) => ({ id: t.id, champs: mechanicFieldsOf(t) }))
       .filter((o) => o.champs.length > 0)
-      .map((o) => `${o.label} → ${o.champs.join('/')} (à reclasser en DISPATCH ou COUVERT_AILLEURS)`);
+      .map((o) => `${o.id} → ${o.champs.join('/')} (à reclasser en DISPATCH ou COUVERT_AILLEURS)`);
     expect(menteurs).toEqual([]);
   });
 

@@ -100,5 +100,6 @@ export function auditProgressionSchemas(sources?: {
   schemas?: SchemaDuSource[];
   careers?: unknown;
   careerLevels?: unknown;
+  lecteur?: Parameters<typeof import('../../source/lieux.mjs').chapitresDuLecteur>[1];
 }): ProgressionAudit;
 export function formatViolation(v: ProgressionViolation): string;

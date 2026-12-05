@@ -18,6 +18,7 @@ test('parseLineCitation reconnaît les formes réelles du dépôt, et refuse le 
   assert.deepEqual(parseLineCitation('LDB 12 l.28/32'), { abbr: 'LDB', chapter: 12, line: 28 })
   assert.deepEqual(parseLineCitation('ADE II 09 l.3'), { abbr: 'ADE II', chapter: 9, line: 3 })
   assert.deepEqual(parseLineCitation('AA 07 l.1-185'), { abbr: 'AA', chapter: 7, line: 1 })
+  assert.deepEqual(parseLineCitation('ADE3 33 l.31'), { abbr: 'ADE3', chapter: 33, line: 31 }) // sigle à chiffre
   assert.equal(parseLineCitation('MDG 15 p.131'), null) // citation au FOLIO, pas à la ligne
   assert.equal(parseLineCitation('EDOC 12'), null) // chapitre seul
   assert.equal(parseLineCitation(42), null)

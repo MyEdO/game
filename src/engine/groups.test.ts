@@ -35,7 +35,6 @@ const idDeFixture = <T extends TypeEntite>(type: T, id: string) => idDeFixtureSo
 const findCreatureById = (id: string) => entreeDe('creatures', id, cat);
 const findGodById = (id: string) => entreeDe('gods', id, cat);
 const findGroupById = (id: string) => entreeDe('groups', id, cat);
-const findSpeciesById = (id: string) => entreeDe('species', id, cat);
 const findTalentById = (id: string) => entreeDe('talents', id, cat);
 const findTraitById = (id: string) => entreeDe('traits', id, cat);
 
@@ -170,9 +169,9 @@ describe('Groupes — dérivation par id canonique & matching strict (LDB 21, P3
   });
 
   it('ESPÈCE : les Groupes d’une espèce sont ses `grantGroups`, jamais un mot-clé de son libellé', () => {
-    expect(findSpeciesById('gnomes')?.grantGroups).toEqual(['gnome']);
-    expect(findSpeciesById('hauts-elfes')?.grantGroups).toEqual(['elfe']);
-    expect(findSpeciesById('humains-tileens')?.grantGroups).toEqual(['humain', 'tileen']);
+    for (const espece of collectionDuCatalogue('species', cat)) {
+      expect(groupsFor({ speciesId: espece.id }, cat), espece.id).toEqual(espece.grantGroups ?? []);
+    }
   });
 
   it('JOKER : `groupMatch` lit `matchesAll`/`exceptGroups` sur l’entrée de `groups.json`', () => {
