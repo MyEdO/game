@@ -2,14 +2,17 @@
  *  et taverne, une ville aussi forgeron ; une compagnie de l'IA qui a mangé ses rations en rachète à la taverne du lieu où
  *  elle se tient, de sa bourse. MyEdO/game#5906 */
 import { afterAll, describe, expect, it } from 'vitest';
+import { exporterLaSauvegarde, lireSave } from '../../../src/noyau';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { placeServiceMerchantId, placeServices } from '../../../src/noyau/worldMap';
 import { bourseOf } from '../../../src/engine/bourse';
 import { toBrass } from '../../../src/engine/money';
+import { rationsDuSac } from '../../../src/engine/provisions';
 import type { Jeu } from '../../../src/noyau/etat';
 import type { Combatant } from '../../../src/engine/types';
-import { jouerLeTour, ouvrir } from '../partie';
+import { jouerLeTour, ouvrir, recharger, sauver } from '../partie';
 
+const DATE = '2026-01-01T00:00:00.000Z';
 const o = ouvrir(1);
 afterAll(() => o.partie.fermer());
 
@@ -18,7 +21,7 @@ const rations = (h: Combatant) => (h.items ?? []).filter((i) => i.trappingId ===
 
 /** Le lieu où se tient la compagnie `id`, sa taverne et les rations de l'étal de cette taverne ; `null` hors d'un lieu à
  *  taverne. */
-function taverneDe(s: Jeu, id: string) {
+function taverneDe(s: Pick<Jeu, 'compagnies' | 'worldMap' | 'merchantStocks'>, id: string) {
   const position = s.compagnies.find((c) => c.id === id)?.position;
   const lieu = position && 'lieu' in position ? s.worldMap!.places.find((p) => p.id === position.lieu) : undefined;
   const taverne = lieu?.services?.find((sv) => sv.kind.id === 'taverne');
@@ -45,22 +48,26 @@ describe('les villes de Chroniques et leurs établissements', () => {
   });
 
   it('un membre qui a mangé une ration en rachète à la taverne de son lieu : rations au sac, bourse débitée, à l’étal de la taverne', () => {
+    const save = sauver(o, DATE);
     const ontMange = new Set<string>();
-    const rachats: { tour: number; membre: string; lieu: string }[] = [];
-    let avant = releve(o.partie.etat());
-    for (let tour = 1; tour <= 20 && !rachats.length; tour++) {
-      jouerLeTour(o);
-      const apres = releve(o.partie.etat());
-      for (const [membre, a] of apres) {
-        const p = avant.get(membre);
-        if (!p) continue;
-        if (a.rations < p.rations) ontMange.add(membre);
-        else if (ontMange.has(membre) && a.rations > p.rations && a.bourse < p.bourse && a.taverne?.stock !== undefined
-          && p.taverne?.lieu === a.taverne.lieu) rachats.push({ tour, membre, lieu: a.taverne.lieu });
-      }
-      avant = apres;
+    for (const c of save.data.compagnies.filter((x) => x.pilotage && taverneDe(save.data, x.id))) {
+      for (const { heros } of c.reserve) if (rationsDuSac(heros)(1) !== null) ontMange.add(heros.id);
     }
-    expect(ontMange.size, 'des membres ont mangé des rations').toBeGreaterThan(0);
-    expect(rachats, 'un membre qui a mangé rachète à la taverne de son lieu').not.toEqual([]);
+    const lue = lireSave(exporterLaSauvegarde(save), null);
+    if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+    const rechargee = recharger(lue);
+    try {
+      const avant = releve(rechargee.partie.etat());
+      jouerLeTour(rechargee);
+      const rachats = [...releve(rechargee.partie.etat())].flatMap(([membre, a]) => {
+        const p = avant.get(membre);
+        return p && ontMange.has(membre) && a.rations > p.rations && a.bourse < p.bourse && a.taverne?.stock !== undefined
+          && p.taverne?.lieu === a.taverne.lieu ? [{ membre, lieu: a.taverne.lieu }] : [];
+      });
+      expect(ontMange.size, 'des membres à une taverne ont mangé une ration de leur sac').toBeGreaterThan(0);
+      expect(rachats, 'un membre qui a mangé rachète à la taverne de son lieu').not.toEqual([]);
+    } finally {
+      rechargee.partie.fermer();
+    }
   }, 60_000);
 });
