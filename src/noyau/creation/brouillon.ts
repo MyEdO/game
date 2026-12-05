@@ -50,6 +50,7 @@ import {
   cleDOption,
   optionsDesTalentsDEspece,
   baseDEspece,
+  variationDEspece,
   caracteristiquesDeLEspece,
   type ChoixDeCreation,
   type ReservesDeDepart,
@@ -94,6 +95,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { documentDeRace } from '../../data/schemas/catalogue/creation';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
+import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { generateName } from '../../engine/names';
 import { makeRNG, type RNG } from '../../engine/dice';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -514,12 +516,20 @@ export function charRollPairs(d: CreatorDraft): [number, number][] {
 export function charRolls(d: CreatorDraft): number[] {
   return charRollPairs(d).map(([a, b]) => a + b);
 }
-/** Caractéristiques AVANT Augmentations gratuites et talents (base d'espèce incluse). Une Caractéristique inexistante
- *  vaut 0 sans jet ni Point, son jet réassigné écarté ; un total négatif est ramené à 0 sous la règle
- *  `creation-plancher-des-caracteristiques`. LDB 77 l.108 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 */
+/** Le jet `paire` lu par la Caractéristique de base d'espèce `base` sous la procédure du brouillon (`variationDEspece`,
+ *  ses d10 dans l'ordre de la paire) : le résultat de dé qu'elle en lit et la part fixe qui s'y ajoute. LDB 77 l.108 ;
+ *  CRB 102 l.19 */
+export function jetLu(d: CreatorDraft, base: number, paire: readonly [number, number]): TirageDeCaracteristique {
+  const { des, fixe } = variationDEspece(base, d.procedure);
+  return { jet: paire.slice(0, des).reduce((s, face) => s + face, 0), fixe };
+}
+/** Caractéristiques AVANT Augmentations gratuites et talents (base d'espèce incluse). Un jet, gardé ou réassigné, se
+ *  lit sous la procédure du brouillon (`jetLu`). Une Caractéristique inexistante vaut 0 sans jet ni Point, son jet
+ *  réassigné écarté ; un total négatif est ramené à 0 sous la règle `creation-plancher-des-caracteristiques`.
+ *  LDB 05 l.337-341 ; LDB 77 l.108 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 */
 export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Characteristics {
   const sp = draftSpecies(d, cat);
-  const rolls = charRolls(d);
+  const paires = charRollPairs(d);
   const out = {} as Characteristics;
   if (!sp) { for (const k of CHAR_KEYS) out[k] = 0; return out; } // page blanche : aucune base d'espèce
   const plancher = regle('creation-plancher-des-caracteristiques', cat);
@@ -527,10 +537,11 @@ export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessu
     const k = CHAR_KEYS[i];
     const base = baseDEspece(sp, k);
     if (base === null) { out[k] = 0; continue; }
+    const lu = jetLu(d, base, paires[d.charMode === 'reassigne' ? d.assignment[k] : i]);
     const total = d.charMode === 'repartition'
       ? base + d.pointBuy[k]
       // Agentivité (#393) : avant le geste « Tirer aux dés », aucun jet n'existe — base d'espèce seule.
-      : base + (d.charsRolled ? rolls[d.charMode === 'reassigne' ? d.assignment[k] : i] : 0);
+      : d.charsRolled ? lu.jet + lu.fixe : base;
     out[k] = plancher ? Math.max(0, total) : total;
   }
   return out;
