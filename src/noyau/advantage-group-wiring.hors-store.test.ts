@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resolveRoundBoundary } from './combatFlow';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
@@ -18,7 +18,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * quelqu'un les appelle en jeu. Ici, la seule entrée est `lancerLeCombat` / le franchissement de Round.
  */
 function startFixtureCombat() {
-  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, banc.getState().catalogue);
   banc.setState({ party: [hero] });
   banc.getState().lancerLaScene(testScene());
   seedBattleRng(777);
@@ -28,7 +28,7 @@ function startFixtureCombat() {
 
 describe('lancerLeCombat — ouverture des réserves d’Avantage de camp (AA 11 l.47-67)', () => {
   it('règle ACTIVE : la bataille naît avec ses réserves, dérivées du positionnement initial, et projetées', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const battle = startFixtureCombat();
     // 1 héros contre 3 Mutants : Surnombre ×3 au camp adverse (AA 11 l.60-62) → +3 dans SA réserve.
     expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 3 });
@@ -44,7 +44,7 @@ describe('lancerLeCombat — ouverture des réserves d’Avantage de camp (AA 11
 
 describe('resolveRoundBoundary — transfert de domination de fin de Round (AA 11 l.44)', () => {
   it('règle ACTIVE : le camp dominant prend 1 Avantage à l’autre (vide → il en gagne 1), re-projeté', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const battle = startFixtureCombat();
     const before = { ...battle.advantagePools! };
     resolveRoundBoundary(banc.getState, banc.setState);

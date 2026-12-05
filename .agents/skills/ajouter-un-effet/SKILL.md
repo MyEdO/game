@@ -56,7 +56,9 @@ Le vocabulaire est fermé de chaque côté, à étendre ensemble :
   État (`hotes/kit/etats.ts`), peinte à l'encre, au pinceau et au lavis, jamais en pixel art ; la teinte d'un visuel ou
   d'un projectile à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`), celle d'une marque à son État
   (`marqueCouleur`). Le rejeu des pions (`hotes/pions/rejeu.ts`) ne peint que les phases et
-  trajets reçus, et pose sur chaque pion les marques de `Pas.marques` ; le son de l'hôte 2D est #5792 ;
+  trajets reçus, et pose sur chaque pion les marques de `Pas.marques` ; il joue le son de chaque effet et de chaque
+  phase, et celui de chaque marque en boucle, par le lecteur du kit (`hotes/kit/sons.ts`), que le site des pages sert
+  sous `sons/` (`deposerLesSons`, `scripts/web/construire-le-site.mjs`) : un son neuf du registre y part seul ;
 - schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema`
   et `visuelDeMarqueSchema` (`grammaire/marque.ts`, qui reprend les visuels de lumière), puis le
   stock nommé de `src/data/schemas/grammaire/valeurs-de-champ.test.ts` ;

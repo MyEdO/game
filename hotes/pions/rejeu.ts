@@ -4,7 +4,8 @@
  * hors du combat ou Inconscient, estompé s'il est sorti de la rencontre, le plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui
  * le joue au kit commun (`ouvrirLeRejeu`) : ce que chaque pas donne à voir (`Pas.effets`, le contrat des effets que Godot
  * reçoit aussi), peint par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin
- * pendant que le pion le parcourt, l'ordre du round, la vitesse, le journal, les
+ * pendant que le pion le parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant
+ * qu'elle dure, joués par le lecteur du kit (`hotes/kit/sons.ts`, #5792), l'ordre du round, la vitesse, le journal, les
  * annonces et l'issue. Le combat est déjà joué : ce module ne fait que le montrer ;
  * le projet lui donne ses mots, son habillage et sa suite (`RejeuDuProjet`).
  */
@@ -31,6 +32,11 @@ import { buste, figurine, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { traceDeLIcone } from '../../src/hote/elements';
 import { gloserLeLivre } from './page';
+import { gainDuSon } from '../../src/hote/preferences';
+import { lecteurDeSons, type Son } from '../kit/sons';
+
+/** Le lecteur des sons du rejeu, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
+const sons = lecteurDeSons(gainDuSon);
 
 /** Le plateau dessiné dans chaque conteneur. */
 const dessines = new WeakMap<HTMLElement, Plateau>();
@@ -135,9 +141,10 @@ const DEFAUTS_DU_REJEU: Required<Pick<RejeuDuProjet, 'habillage' | 'icones' | 'g
 };
 
 /** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en
- *  vol (`differer`), que `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, et les
- *  animations des pions arrêtées sur image. */
-let rejeu: (Required<RejeuDuProjet> & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[] }) | null = null;
+ *  vol (`differer`), que `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, les
+ *  animations des pions arrêtées sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé
+ *  (`bouclerLesMarques`). */
+let rejeu: (Required<RejeuDuProjet> & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void> }) | null = null;
 /** La scène et le plateau du dernier rejeu, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
@@ -226,7 +233,7 @@ export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
-  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: new Set(), calque: null, figees: [] };
+  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: new Set(), calque: null, figees: [], boucles: new Map() };
   poserLePasDuRejeu(o.issue.pas[0]);
   mettreALEchelle();
   planifier();
@@ -336,7 +343,8 @@ const dureeDuVol = (t: Trajet) => t.dureeS * 1000;
 
 /** Le créneau d'un effet, à la vitesse 1 : celui d'un coup ou d'une zone allongé de son vol, celui d'un coup de son arrêt
  *  sur image, celui d'une incantation ou d'un geste, le battement d'un flottant seul ; rien pour un déplacement, que le
- *  plateau montre en posant le pas, sa traînée avec lui, ni pour un son, que l'hôte 2D ne joue pas (#5792). */
+ *  plateau montre en posant le pas, sa traînée avec lui, ni pour un son, dont les reprises jouent sous les effets qui
+ *  le suivent. */
 function creneauDe(e: Effet): number {
   if (e.quoi === 'coup' || e.quoi === 'zone') return CRENEAU_MS + Math.max(0, (e.trajet ? dureeDuVol(e.trajet) : 0) - CONTACT_MS) + (e.quoi === 'coup' ? ARRET_MS[e.issue] : 0);
   if (e.quoi === 'incantation' || e.quoi === 'geste') return CRENEAU_MS;
@@ -416,6 +424,11 @@ function fendre(el: HTMLElement, [ux, uy]: Point) {
   ], { duration: duree / rejeu!.vitesse });
 }
 
+/** Joue le son `son` (aucun : rien) dans `ms` millisecondes du rejeu. */
+const sonner = (son: Son | null | undefined, ms: number) => {
+  if (son) plusTard(ms, () => sons.jouer(son));
+};
+
 /** Le visuel `nom` du rendu, peint au pied `p`, teint de `couleur`, à l'échelle `k`, dans `ms`. */
 const visuel = (nom: VisuelDuRendu, [x, y]: Point, couleur: string, k: number, ms: number, graine: number) =>
   peindre(VISUELS[nom](x, y, { couleur, echelle: k, graine }), ms);
@@ -439,6 +452,7 @@ function jouerLeCoup(e: DuCoup, t0: number, graine: number) {
   if (de) {
     const pied = piedDe(de);
     if (e.depart?.visuel) visuel(e.depart.visuel, pied, e.couleur, k, t0, graine);
+    sonner(e.depart?.son, t0);
     if (e.trajet) {
       peindre(PROJECTILES[e.trajet.projectile](pied, cible, { couleur: e.couleur, echelle: k, graine, dureeMs: vol, cloche: e.trajet.hauteurM * PIXELS_PAR_METRE }), t0);
     }
@@ -449,6 +463,7 @@ function jouerLeCoup(e: DuCoup, t0: number, graine: number) {
   plusTard(impact + 500, () => vers.classList.remove('cible'));
   const touche = e.issue === 'touche' || e.issue === 'critique';
   if (e.arrivee?.visuel) visuel(e.arrivee.visuel, cible, e.couleur, k, impact, graine + 1);
+  sonner(e.arrivee?.son, impact);
   plusTard(impact, () => {
     animer(vers, touche ? 'frappe' : 'esquive');
     if (touche) arreterSurImage(ARRET_MS[e.issue]);
@@ -464,9 +479,13 @@ function jouerLIncantation(e: Extract<Effet, { quoi: 'incantation' }>, t0: numbe
   const de = e.de === null ? null : figureDe(e.de);
   const k = aLaMesure(echelleDe(vers));
   if (de && e.depart?.visuel) visuel(e.depart.visuel, piedDe(de), e.couleur, k, t0, graine);
-  if (de) plusTard(t0, () => animer(de, 'tire'));
+  if (de) {
+    sonner(e.depart?.son, t0);
+    plusTard(t0, () => animer(de, 'tire'));
+  }
   const arrivee = t0 + CRENEAU_MS / 2;
   if (e.arrivee?.visuel) visuel(e.arrivee.visuel, piedDe(vers), e.couleur, k, arrivee, graine + 1);
+  sonner(e.arrivee?.son, arrivee);
   flottants(vers, e.flottants, arrivee);
 }
 
@@ -478,6 +497,7 @@ function jouerLeGeste(e: Extract<Effet, { quoi: 'geste' }>, t0: number, graine: 
   const [x, pied] = piedDe(de);
   peindre(vignetteDuGeste(x, pied, libelleDeLEntite(e.entite), { couleur: e.couleur, echelle: k / aLaMesure(1), graine }), t0);
   if (e.rendu?.visuel) visuel(e.rendu.visuel, [x, pied], e.couleur, k, t0, graine + 1);
+  sonner(e.rendu?.son, t0);
 }
 
 /** Une zone : le départ de son auteur, le vol jusqu'à son centre, puis sa nappe sur chacune de ses cases. */
@@ -489,6 +509,7 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
   if (de) {
     const pied = piedDe(de);
     if (e.depart?.visuel) visuel(e.depart.visuel, pied, e.couleur, k, t0, graine);
+    sonner(e.depart?.son, t0);
     plusTard(t0, () => animer(de, 'tire'));
     if (e.trajet) {
       const vol = dureeDuVol(e.trajet);
@@ -498,11 +519,13 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
   }
   const nappe = e.nappe?.visuel;
   if (nappe) e.cases.forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
+  sonner(e.nappe?.son, arrivee);
 }
 
-/** La traînée d'un déplacement, peinte le long des cases de son chemin, de pied en pied, le temps que son pion les
- *  parcourt ; aucune sans pion posé ou sans traînée. */
+/** La traînée d'un déplacement : son son à son départ, et son visuel peint le long des cases de son chemin, de pied en
+ *  pied, le temps que son pion les parcourt ; aucun sans pion posé. */
 function jouerLaTrainee(e: DuDeplacement, t0: number, graine: number) {
+  sonner(e.trainee?.son, t0);
   const qui = figureDe(e.qui);
   const nom = e.trainee?.visuel;
   if (!qui || !nom) return;
@@ -521,6 +544,7 @@ function jouerLesEffets(effets: readonly Effet[]) {
     else if (e.quoi === 'deplacement') jouerLaTrainee(e, t, graine);
     else if (e.quoi === 'geste') jouerLeGeste(e, t, graine);
     else if (e.quoi === 'flottant') flottants(e.sur === null ? e.case : figureDe(e.sur), [e.flottant], t);
+    else for (let n = 0; n < e.fois; n++) sonner(e.son, t + n * e.ecartS * 1000);
     t += creneauDe(e);
   });
 }
@@ -548,7 +572,20 @@ function piedEtTete(q: PionDuPlateau): { pied: Point; tete: Point } {
 /** La graine stable des marques d'un pion, tirée de son id. */
 const grainePar = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-/** Pose un pas du rejeu ouvert (`poserLePas`) et les marques durables de chaque pion, chacune nommée (`texteDeLaMarque`) ; `anime` faux le pose sans jouer ses effets (« Passer »). */
+/** Joue en boucle le son de chaque marque des pions `pions` du pas `p` tant qu'elle dure : celui d'une marque neuve
+ *  part, celui d'une marque perdue s'arrête. */
+function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
+  const boucles = rejeu!.boucles;
+  const voulues = new Map<string, Son>(pions.flatMap((q) => p.marques[q.id].flatMap((m) => (m.son ? [[`${q.id}/${m.id.kind}/${m.id.id}/${m.perte ?? ''}`, m.son] as const] : []))));
+  for (const [cle, arreter] of boucles) {
+    if (voulues.has(cle)) continue;
+    arreter();
+    boucles.delete(cle);
+  }
+  for (const [cle, son] of voulues) if (!boucles.has(cle)) boucles.set(cle, sons.boucler(son));
+}
+
+/** Pose un pas du rejeu ouvert (`poserLePas`) et les marques durables de chaque pion, chacune nommée (`texteDeLaMarque`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
 function poserLePasDuRejeu(p: Pas, anime = true) {
   const r = rejeu!;
   const pions = pionsDuPlateau(p);
@@ -564,6 +601,7 @@ function poserLePasDuRejeu(p: Pas, anime = true) {
   $('#tour').innerHTML = actif ? ruban(`${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${esc(actif.label)}`) : '';
   $('#tour').className = `tour ${actif?.camp ?? ''}`;
   if (anime) {
+    bouclerLesMarques(p, pions);
     jouerLesEffets(p.effets);
     annoncerLesCoupsSurUnAllie(p.coups);
   }
@@ -594,12 +632,14 @@ function terminerLeRejeu() {
   $('#combat-fin').focus();
 }
 
-/** Annule tous les minuteurs du rejeu ouvert, pas suivant et effets, relance ce qu'il arrêtait sur image, retire ses
- *  flottants, la marque de ses cibles et son calque. */
+/** Annule tous les minuteurs du rejeu ouvert, pas suivant et effets, coupe ses sons, relance ce qu'il arrêtait sur
+ *  image, retire ses flottants, la marque de ses cibles et son calque. */
 function arreterLesEffets() {
   const r = rejeu!;
   r.minuteurs.forEach(clearTimeout);
   r.minuteurs.clear();
+  sons.couper();
+  r.boucles.clear();
   relancer();
   r.scene.querySelectorAll('.flottant, .repere').forEach((el) => el.remove());
   r.scene.querySelectorAll('.pion.cible').forEach((el) => el.classList.remove('cible'));

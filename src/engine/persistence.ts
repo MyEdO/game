@@ -102,6 +102,7 @@ export const REPORT_DE_COMBATTANT = {
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
   misHorsDeCombat: { sort: true, entree: [] }, // #5347
+  cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
   outOfRencontre: rencontre(REGLE), // LDB 17 l.31
   exitReason: rencontre(REGLE), // LDB 17 l.31
   summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),

@@ -177,5 +177,140 @@
         "max": 100
       }
     ]
+  },
+  {
+    "id": "mutation-nature-gobelin",
+    "type": "mutation-nature",
+    "label": "Corps ou esprit — Gobelin",
+    "race": "gobelin",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "Tableau corps ou esprit, colonne Humain (LDB 19 l.76-81)"
+    },
+    "maison": "Le Tableau corps ou esprit (LDB 19 l.76-81) n'a pas de colonne pour cette race : elle reprend la colonne Humain, valeur d'adaptation MyEdO/game#5216.",
+    "entries": [
+      {
+        "id": "physique",
+        "min": 1,
+        "max": 50
+      },
+      {
+        "id": "mentale",
+        "min": 51,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "mutation-nature-orc",
+    "type": "mutation-nature",
+    "label": "Corps ou esprit — Orc",
+    "race": "orc",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "Tableau corps ou esprit, colonne Humain (LDB 19 l.76-81)"
+    },
+    "maison": "Le Tableau corps ou esprit (LDB 19 l.76-81) n'a pas de colonne pour cette race : elle reprend la colonne Humain, valeur d'adaptation MyEdO/game#5216.",
+    "entries": [
+      {
+        "id": "physique",
+        "min": 1,
+        "max": 50
+      },
+      {
+        "id": "mentale",
+        "min": 51,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "mutation-nature-homme-bete",
+    "type": "mutation-nature",
+    "label": "Corps ou esprit — Homme-bête",
+    "race": "homme-bete",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "Tableau corps ou esprit, colonne Humain (LDB 19 l.76-81)"
+    },
+    "maison": "Le Tableau corps ou esprit (LDB 19 l.76-81) n'a pas de colonne pour cette race : elle reprend la colonne Humain, valeur d'adaptation MyEdO/game#5216.",
+    "entries": [
+      {
+        "id": "physique",
+        "min": 1,
+        "max": 50
+      },
+      {
+        "id": "mentale",
+        "min": 51,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "mutation-nature-goule",
+    "type": "mutation-nature",
+    "label": "Corps ou esprit — Goule",
+    "race": "goule",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "Tableau corps ou esprit, colonne Humain (LDB 19 l.76-81)"
+    },
+    "maison": "Le Tableau corps ou esprit (LDB 19 l.76-81) n'a pas de colonne pour cette race : elle reprend la colonne Humain, valeur d'adaptation MyEdO/game#5216.",
+    "entries": [
+      {
+        "id": "physique",
+        "min": 1,
+        "max": 50
+      },
+      {
+        "id": "mentale",
+        "min": 51,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "mutation-nature-skaven",
+    "type": "mutation-nature",
+    "label": "Corps ou esprit — Skaven",
+    "race": "skaven",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "Tableau corps ou esprit, colonne Humain (LDB 19 l.76-81)"
+    },
+    "maison": "Le Tableau corps ou esprit (LDB 19 l.76-81) n'a pas de colonne pour cette race : elle reprend la colonne Humain, valeur d'adaptation MyEdO/game#5216.",
+    "entries": [
+      {
+        "id": "physique",
+        "min": 1,
+        "max": 50
+      },
+      {
+        "id": "mentale",
+        "min": 51,
+        "max": 100
+      }
+    ]
   }
 ]

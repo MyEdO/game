@@ -17,6 +17,7 @@
     "projets/roguelite/{balayage,equilibrage,catalogue}.ts",
     "projets/malepierre/banc-bataille.ts",
     "projets/chroniques/page.ts",
+    "projets/ubersreik/page.ts",
     "projets/atelier-pnj/page.ts",
     "projets/jeu-de-role/{godot,contenu}.ts",
     "projets/jeu-de-role/recettes/*.mjs",
