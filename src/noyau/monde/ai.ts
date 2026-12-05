@@ -33,7 +33,7 @@ import { chebyshev } from '../../engine/grid';
 import { corpsDe, footprintChebyshev, footprintN, distanceDeContact } from './footprint';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList } from '../mount';
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
-import { cibleDegagee, couvertDuTir, makeLosMemo, type LosMemo } from './lineOfSight';
+import { cibleDegagee, couvertDuTir, makeLosMemo, pointVise, type LosMemo } from './lineOfSight';
 import { COVER_ORDER } from '../../engine/cover';
 import { rangeBandModifier, canFireWhileEngaged, type AttackModOpts } from '../../engine/combat';
 import { porteeDeTir, type TrappingResolver } from '../../engine/items';
@@ -549,9 +549,15 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const combattants = combattantsDeLaDecision(input);
   // Géométrie de combat : la monture d'un cavalier porte portée, contact et empreinte. LDB 14 l.179
   const corps = attackGeomOfList([...combattants], enemy, null);
-  const heroes = input.perceived
-    ? adversaires.filter((h) => h.pos && input.perceived!.has(`${h.pos.x},${h.pos.y},0`))
-    : adversaires;
+  // Ligne de Vue de CE tour : toutes les questions `from → to` de la décision passent par le mémo (le
+  // positionnement en pose des dizaines de milliers, cf. `makeLosMemo`). Verdicts IDENTIQUES à l'appel direct.
+  const los = input.losMemo ?? makeLosMemo(scene, smoke ?? []);
+  // Perçu à la case qu'il vise (`pointVise`), étage compris. #5864
+  const percu = (h: Combatant): boolean => {
+    const p = pointVise(scene, enemy.pos!, h, los.clear);
+    return input.perceived!.has(`${p.x},${p.y},${p.z ?? 0}`);
+  };
+  const heroes = input.perceived ? adversaires.filter((h) => h.pos && percu(h)) : adversaires;
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
   const forced = (a: EnemyAction): EnemyAction => { if (AI_TRACE) _lastRanking = []; return a; };
   const meleeDeStructure = input.meleeDeStructure;
@@ -565,9 +571,6 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const priereImposee = prayerForActionBy(enemy) !== null;
   if (hasCondition(enemy, 'en-flammes') && !isFrenzied(enemy) && !priereImposee && !degatsDeLEtatIgnores(enemy.traits, 'en-flammes')) return forced({ kind: 'liberation', state: 'en-flammes' });
   const pos = enemy.pos!;
-  // Ligne de Vue de CE tour : toutes les questions `from → to` de la décision passent par le mémo (le
-  // positionnement en pose des dizaines de milliers, cf. `makeLosMemo`). Verdicts IDENTIQUES à l'appel direct.
-  const los = input.losMemo ?? makeLosMemo(scene, smoke ?? []);
   // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Diagonale incluse
   // (Chebyshev). Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
   const mpt = sceneMetresPerTile(scene); // LDB 15 l.12
