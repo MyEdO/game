@@ -28,7 +28,7 @@ import { armerLeCarreau, lancerLeCarreau, repondantDuContreSort } from '../../..
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { ZonesDuSalon } from '../../../src/hote/salon';
-import type { Bouton, Curseur, Element, Entite, Ligne } from '../../../src/hote/elements';
+import type { Bouton, Choix, Curseur, Element, Entite, Ligne } from '../../../src/hote/elements';
 import type { ZonesDesReglages } from '../../../src/hote/reglages';
 import { t } from '../../../src/i18n';
 import { testScene } from '../../../src/scenes/test-fixture';
@@ -597,5 +597,64 @@ describe('M6, M7, M8 — chez un invité', () => {
     ws.receive(JSON.stringify({ evt: 'host-down' }));
     suiteDe(appel('nouvelles'));
     expect(zonesDe(appel)['salon.etat'].map((l) => l.texte)).toContain(t('coop.invite.attente.hoteAbsent'));
+  });
+});
+
+describe('la création d’un héros chez un invité (#6048)', () => {
+  it('l’ouverture part à l’hôte, la page se montre à l’instantané qui porte la création ; chaque geste et l’engagement partent à l’hôte, le héros entre au siège de l’invité', async () => {
+    const { appel: hote } = groupeDeLHote();
+    const wsHote = await hebergerAnna(hote);
+    expect(hote('salon', { type: 'affecterLEmplacementAuSiege', args: [2, 1] })).toMatchObject({ ok: true });
+    await vi.advanceTimersByTimeAsync(200);
+    const { appel } = invite();
+    const ws = await assis(appel);
+    let relayees = 0;
+    /** Les intentions de l'invité non encore relayées remises à l'hôte, puis son dernier instantané à l'invité : la vue
+     *  de l'invité. */
+    const relayer = async () => {
+      const parties = await intentionsParties(ws);
+      for (const [action, args] of parties.slice(relayees)) wsHote.receive(JSON.stringify({ from: 1, data: serializeMessage({ kind: 'intent', action, args, seat: 0 }) }));
+      relayees = parties.length;
+      await vi.advanceTimersByTimeAsync(200);
+      const instantanes = instantanesAuSiege1(wsHote);
+      await recevoir(ws, instantanes[instantanes.length - 1]);
+      return suiteDe(appel('nouvelles')).vue;
+    };
+    let vue = await relayer();
+    const creer = vue.zones['groupe.gestes'].find((b) => b.id === 'creation')!;
+    expect(creer.refus, 'témoin : l’invité peut créer').toBeNull();
+    const ouverte = suiteDe(appel('creation', creer.jeu)).vue;
+    expect(ouverte.zones['creation.titre'], 'avant l’instantané, aucune page').toEqual([]);
+    expect((await intentionsParties(ws)).map(([action]) => action), 'l’ouverture partie à l’hôte').toEqual(['ouvrirLaCreation']);
+    vue = await relayer();
+    expect(vue.zones['creation.titre'].map((l) => l.texte), 'la création arrivée, sa première page').toEqual([expect.stringMatching(/^Race · 1\//)]);
+    /** Le bouton de la création d'id `id` de la zone `zone`. */
+    const boutonDe = (zone: 'creation.corps' | 'creation.gestes', id: string) => (vue.zones[zone] as Element[]).find((e): e is Bouton => e.type === 'bouton' && e.id === id);
+    // Chaque page tranchée comme au pont seul (`creation.hors-store.test.ts`) : un choix ouvert par sa première option
+    // libre, chaque geste du corps une fois, les Augmentations et le Destin à leur dernière option ; puis la suivante.
+    const joues = new Set<string>();
+    for (let n = 0; !boutonDe('creation.gestes', 'engager') && n < 200; n++) {
+      const suivante = boutonDe('creation.gestes', 'suivante')!;
+      const choix = vue.zones['creation.corps'].filter((e): e is Choix => e.type === 'choix' || e.type === 'liste');
+      const ouvert = choix.find((e) => !e.valeurs.some((v) => v.presse) && e.valeurs.some((v) => !v.refus));
+      const bouton = vue.zones['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && !e.presse && !e.refus && !joues.has(e.id));
+      const aRepartir = choix.filter((e) => e.id.startsWith('augmentation/') || e.id === 'destin')
+        .map((e) => e.valeurs.filter((v) => !v.refus).slice(-1)[0]).find((v) => v && !v.presse);
+      const geste = suivante.refus === null ? suivante : ouvert ? ouvert.valeurs.find((v) => !v.refus)! : bouton ?? aRepartir!;
+      joues.add(geste.id);
+      suiteDe(appel('creation', geste.jeu));
+      vue = await relayer();
+      if (geste === suivante) joues.clear();
+    }
+    const parties = (await intentionsParties(ws)).map(([action]) => action);
+    expect(parties.filter((a) => a === 'fenetreChoisir').length, 'chaque geste du brouillon parti à l’hôte').toBeGreaterThan(0);
+    const engager = boutonDe('creation.gestes', 'engager')!;
+    expect(engager.refus, 'témoin : le brouillon s’engage').toBeNull();
+    const avant = vue.zones['groupe.heros'].length;
+    suiteDe(appel('creation', engager.jeu));
+    expect((await intentionsParties(ws)).slice(-1).map(([action, args]) => [action, args]), 'l’engagement parti à l’hôte').toEqual([['fenetreValider', ['creation']]]);
+    vue = await relayer();
+    expect([vue.zones['groupe.heros'].length, vue.zones['creation.titre']], 'le héros entré au groupe, la création close').toEqual([avant + 1, []]);
+    quitterLHote(hote);
   });
 });
