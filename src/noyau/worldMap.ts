@@ -31,7 +31,7 @@ import type {
   worldMapParamsSchema,
 } from '../data/schemas/defs-scenes/worldmap';
 import type { champsDAcces, refusDAccesSchema } from '../data/schemas/grammaire/acces';
-import type { offreDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
+import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import { garanti } from '../lib/garanti';
@@ -101,7 +101,7 @@ export interface MapPlace extends ChampsDAmarrage {
   /** SERVICES EXTENSIBLES du lieu au-delà du port et du marché (#343) — auberge/temple/forgeron/guilde…,
    *  `kind` désigne une entrée du catalogue `lieux-services.json`. Port et marché NE sont PAS dupliqués ici : ils
    *  gardent leur propre champ riche (`port`/`market`) et `placeServices` les compose avec ceux-ci en
-   *  une liste unique. Un établissement d'hébergement porte sa qualité et ses offres d'auberge (`rest`). */
+   *  une liste unique. Un établissement d'hébergement porte sa qualité et ses couchages d'auberge (`rest`). */
   services?: PlaceService[];
   /** POI (#345 phase 5, option A) : marqueurs cliquables du PLAN de ce lieu (onglet Plan du hub,
    *  `MapCanvas` en second consommateur — AUCUNE forme nouvelle, juste des marqueurs). Position en
@@ -146,14 +146,14 @@ export type PlacePoi = Omit<PoiDuSchema, 'label' | 'sceneId' | 'service'> & (
 /** Un ÉTABLISSEMENT attaché à un lieu (catalogue `lieux-services.json`) — hors port/marché, qui portent leur propre
  *  schéma riche. `id` STABLE, unique dans le lieu (#4277) : un lieu porte plusieurs établissements d'un même type ;
  *  `kind` désigne l'entrée du catalogue ; `label` = surcharge d'affichage facultative d'auteur ; `rest` = qualité et
- *  offres d'auberge d'un établissement d'hébergement (`hebergement` du catalogue, `estUnHebergement`) ; son accès réservé
+ *  couchages d'auberge d'un établissement d'hébergement (`hebergement` du catalogue, `estUnHebergement`) ; son accès réservé
  *  (`Acces`). */
 export type PlaceService = Omit<z.output<typeof placeServiceSchema>, 'when' | 'refus'> & Acces;
 
-/** Une offre d'auberge d'un établissement (`offreDAubergeSchema`). */
-export type OffreDAuberge = z.output<typeof offreDAubergeSchema>;
+/** Un couchage d'auberge d'un établissement (`couchageDAubergeSchema`). */
+export type CouchageDAuberge = z.output<typeof couchageDAubergeSchema>;
 
-/** La qualité et les offres d'auberge d'un établissement d'hébergement (`reposDAubergeSchema`). */
+/** La qualité et les couchages d'auberge d'un établissement d'hébergement (`reposDAubergeSchema`). */
 export type ReposDAuberge = z.output<typeof reposDAubergeSchema>;
 
 /** L'établissement `s` est-il d'hébergement (`hebergement` de son type au catalogue `lieux-services.json`) ? */
@@ -161,10 +161,10 @@ export function estUnHebergement(s: PlaceService, cat: Catalogue = catalogueDuPr
   return entreeDeLaCollection(cat['lieux-services.json'] ?? [], s.kind.id, cat)?.hebergement === true;
 }
 
-/** Les offres d'auberge par défaut du type d'établissement `kind` (`offres` du catalogue `lieux-services.json`) ; aucune
+/** Les couchages d'auberge par défaut du type d'établissement `kind` (`couchages` du catalogue `lieux-services.json`) ; aucun
  *  pour un type qui n'en porte pas. */
-export function offresDuType(kind: string, cat: Catalogue = catalogueDuProcessus()): readonly OffreDAuberge[] {
-  return entreeDeLaCollection(cat['lieux-services.json'] ?? [], kind, cat)?.offres ?? [];
+export function couchagesDuType(kind: string, cat: Catalogue = catalogueDuProcessus()): readonly CouchageDAuberge[] {
+  return entreeDeLaCollection(cat['lieux-services.json'] ?? [], kind, cat)?.couchages ?? [];
 }
 
 /** Péripétie d'AUTEUR sur une route : tirée chaque jour de voyage à `chancePct` %. */
@@ -455,18 +455,18 @@ interface ServiceResolu {
   scene?: PlaceService['scene'];
 }
 
-/** Une offre d'auberge de la nuit : celle d'un établissement, ou celle de son type au catalogue (`offresDuType`). */
-export type OffreDuRepos = Omit<OffreDAuberge, 'source'>;
+/** Un couchage d'auberge de la nuit : celui d'un établissement, ou celui de son type au catalogue (`couchagesDuType`). */
+export type CouchageDuRepos = Omit<CouchageDAuberge, 'source'>;
 
-/** Les offres d'une auberge de scène, hors de tout établissement déclaré : celles du type `auberge` au catalogue. */
-export const offresDeLAubergeDeScene = (cat: Catalogue = catalogueDuProcessus()): readonly OffreDAuberge[] => offresDuType(SERVICE_CITE.auberge, cat);
+/** Les couchages d'une auberge de scène, hors de tout établissement déclaré : ceux du type `auberge` au catalogue. */
+export const couchagesDeLAubergeDeScene = (cat: Catalogue = catalogueDuProcessus()): readonly CouchageDAuberge[] => couchagesDuType(SERVICE_CITE.auberge, cat);
 
 /** Le repos d'un établissement d'hébergement, résolu une fois (`placeServices`) : ses lieux de repos, sa qualité et ses
- *  offres d'auberge, RÉFÉRENCÉES depuis leur porteur. */
+ *  couchages d'auberge, RÉFÉRENCÉS depuis leur porteur. */
 export interface ReposDeLEtablissement {
   places: RestPlaces;
   quality: QualiteDeRepos;
-  offres: readonly OffreDuRepos[];
+  couchages: readonly CouchageDuRepos[];
 }
 
 /** Un établissement d'hébergement résolu : il porte TOUJOURS son repos (celui de l'établissement déclaré, ou celui de la
@@ -550,7 +550,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       ...(s.scene ? { scene: s.scene } : {}),
     };
     out.push(def?.hebergement
-      ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: s.rest?.quality ?? 'normale', offres: s.rest?.offres ?? def.offres ?? [] } }
+      ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: s.rest?.quality ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : { ...service, category: 'autre' });
   }
   // Auberge DÉRIVÉE de la scène si le lieu ne déclare aucun service d'hébergement mais que la scène offre
@@ -559,7 +559,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     const repos = sceneAubergeOffer(scene);
     if (repos) {
       const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.auberge, cat), SERVICE_CITE.auberge, 'service de lieu');
-      const rest: ReposDeLEtablissement = { ...repos, offres: repos.offres ?? def.offres ?? [] };
+      const rest: ReposDeLEtablissement = { ...repos, couchages: repos.couchages ?? def.couchages ?? [] };
       out.push({ id: 'auberge', kind: SERVICE_CITE.auberge, category: 'auberge', label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id });
     }
   }

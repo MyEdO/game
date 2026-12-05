@@ -8,7 +8,7 @@
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
-import type { offresDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
+import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { FlowDeScene, TestDeScene } from '../../data/schemas/defs-scenes/effets';
 import type { Prix } from '../../data/schemas/grammaire/mecanique';
@@ -361,8 +361,8 @@ export interface Scene {
    *  gagnent des ombres cohérentes entre elles. Posé par `setNorthDeg` (qui le ramène dans `[0,360[`). */
   northDeg?: number;
   /** OFFRE DE REPOS de la scène (bouton de Repos en exploration → modale de Repos) : lieux disponibles
-   *  (auberge/chez soi/camp, combinables) + qualité (`QUALITE_DU_REPOS`, LDB 66 l.5) + offres d'auberge (`offres`,
-   *  pour toute auberge de la scène ; absentes : celles du catalogue, `reposDeLaScene`).
+   *  (auberge/chez soi/camp, combinables) + qualité (`QUALITE_DU_REPOS`, LDB 66 l.5) + couchages d'auberge (`couchages`,
+   *  pour toute auberge de la scène ; absents : ceux du catalogue, `reposDeLaScene`).
    *  Absent = camp seulement ; tout à false = repos interdit ici. La météo ci-dessus donne la
    *  sévérité d'Exposition d'une nuit dehors (engine/exposure). */
   rest?: z.output<typeof sceneSchema.shape.rest>;
@@ -480,16 +480,16 @@ export function reposDeScene(scene: { rest?: Scene['rest'] }): NonNullable<Scene
 }
 
 /** Le repos d'une scène résolu à la zone de repos `zone` (aucune : la scène entière) : ses lieux de repos, sa qualité
- *  (celle de la zone, sinon celle de la scène) et ses offres d'auberge (`rest.offres`, pour toute auberge de la scène ;
- *  absentes : celles du catalogue). Source UNIQUE du repos de scène : le repos à la position du groupe
+ *  (celle de la zone, sinon celle de la scène) et ses couchages d'auberge (`rest.couchages`, pour toute auberge de la scène ;
+ *  absents : ceux du catalogue). Source UNIQUE du repos de scène : le repos à la position du groupe
  *  (`noyau/restFlow.restPlacesHere`) et l'auberge de lieu dérivée de la scène (`noyau/worldMap.sceneAubergeOffer`). PUR.
  *  LDB 66 l.5 #5149 */
 export function reposDeLaScene(scene: Pick<Scene, 'rest'>, zone?: NonNullable<Scene['restZones']>[number]): ReposDeLaScene {
   const source = zone?.places ?? reposDeScene(scene);
   const places: ReposDeLaScene['places'] = {};
   for (const lieu of LIEUX_DE_REPOS) if (source[lieu] !== undefined) places[lieu] = source[lieu];
-  const offres = scene.rest?.offres;
-  return { places, quality: zone?.quality ?? scene.rest?.quality ?? 'normale', ...(offres ? { offres } : {}) };
+  const couchages = scene.rest?.couchages;
+  return { places, quality: zone?.quality ?? scene.rest?.quality ?? 'normale', ...(couchages ? { couchages } : {}) };
 }
 
 /** Les lieux de repos d'une offre de scène. */
@@ -499,7 +499,7 @@ const LIEUX_DE_REPOS = ['auberge', 'maison', 'camp'] as const satisfies readonly
 interface ReposDeLaScene {
   places: z.output<typeof restPlacesSchema>;
   quality: QualiteDeRepos;
-  offres?: z.output<typeof offresDAubergeSchema>;
+  couchages?: z.output<typeof couchagesDAubergeSchema>;
 }
 
 /** La scène est-elle à l'échelle MER (combat naval OPÉRATIONNEL : navire-unité, équipage abstrait/passager) ?

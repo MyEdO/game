@@ -58,9 +58,9 @@ describe('le repos en vue', () => {
     expect([r.lieu, r.toit, r.nuits, r.qualite], 'la nuit, son lieu, son toit, une nuit de qualité normale').toEqual([{ nom: 'Le relais' }, 'auberge', 1, 'normale']);
     const anna = r.dormeurs.find((d) => d.id === a.id)!;
     expect(anna.couchage.valeurs.map((v) => [v.valeur, v.libelle, v.choisie, v.chambre]), 'sa chambre et qui la partage, les chambres neuves, puis la salle commune et la belle étoile').toEqual([
-      ['chambre-1', 'Chambre 1 (2 lits) avec Borin', true, { offre: 'chambre', numero: 1, lits: 2, occupants: [a.id, b.id], pleine: false }],
-      ['chambre-2', 'Nouvelle chambre (2 lits)', false, { offre: 'chambre', numero: 2, lits: 2, occupants: [], pleine: false }],
-      ['grande-1', 'Nouvelle grande chambre (4 lits)', false, { offre: 'grande', numero: 1, lits: 4, occupants: [], pleine: false }],
+      ['chambre-1', 'Chambre 1 (2 lits) avec Borin', true, { couchage: 'chambre', numero: 1, lits: 2, occupants: [a.id, b.id], pleine: false }],
+      ['chambre-2', 'Nouvelle chambre (2 lits)', false, { couchage: 'chambre', numero: 2, lits: 2, occupants: [], pleine: false }],
+      ['grande-1', 'Nouvelle grande chambre (4 lits)', false, { couchage: 'grande', numero: 1, lits: 4, occupants: [], pleine: false }],
       ['commune', 'Commune', false, null],
       ['dehors', 'Dehors', false, null],
     ]);
@@ -75,8 +75,8 @@ describe('le repos en vue', () => {
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: { auberge: true } });
     const carl = reposEnVue(banc.getState())!.dormeurs.find((d) => d.id === party[2].id)!;
     expect(carl.couchage.valeurs.slice(0, 2).map((v) => [v.valeur, v.chambre, v.refus]), 'la chambre des deux autres, pleine ; la sienne').toEqual([
-      ['chambre-1', { offre: 'chambre', numero: 1, lits: 2, occupants: [party[0].id, party[1].id], pleine: true }, t('rf.chambrePleine')],
-      ['chambre-2', { offre: 'chambre', numero: 2, lits: 2, occupants: [party[2].id], pleine: false }, null],
+      ['chambre-1', { couchage: 'chambre', numero: 1, lits: 2, occupants: [party[0].id, party[1].id], pleine: true }, t('rf.chambrePleine')],
+      ['chambre-2', { couchage: 'chambre', numero: 2, lits: 2, occupants: [party[2].id], pleine: false }, null],
     ]);
   });
 

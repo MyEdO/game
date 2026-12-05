@@ -8,15 +8,15 @@ import { idDeLieuSchema, idDEtablissementSchema } from '../data/schemas/grammair
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { uniqueSlugId } from '../data/schemas/slug';
-import { offreDAubergeSchema } from '../data/schemas/grammaire/hebergement';
+import { couchageDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import { choixDuNoeud } from './codex/editFields';
 import type { TravelMode } from '../engine/travel';
 import { t } from '../i18n';
 import {
   estUnHebergement,
   nomDuPoi,
-  offresDeLAubergeDeScene,
-  offresDuType,
+  couchagesDeLAubergeDeScene,
+  couchagesDuType,
   placeServices,
   sceneAubergeOffer,
   SERVICE_CITE,
@@ -25,7 +25,7 @@ import {
   type MarcheDAuteur,
   type MapRoute,
   type MapRouteTrace,
-  type OffreDAuberge,
+  type CouchageDAuberge,
   type PlacePoi,
   type PlaceService,
   type Acces,
@@ -161,73 +161,73 @@ export function etablissementRetire(lieu: MapPlace, id: string): PatchDeLieu | u
   return { services: services.length ? services : undefined };
 }
 
-/** Les offres d'auberge d'un hébergement : celles qu'il vend (`vendues`) et celles de son type (`duType`), à la source
- *  desquelles une offre s'ajoute. Le niveau commun de l'établissement d'un lieu (`offresDeLHebergement`) et de la scène
- *  (`offresDeLaScene`). #4277 #5149 */
-interface OffresDUnHebergement {
-  vendues: readonly OffreDAuberge[];
-  duType: readonly OffreDAuberge[];
+/** Les couchages d'auberge d'un hébergement : ceux qu'il vend (`vendus`) et ceux de son type (`duType`), à la source
+ *  desquels un couchage s'ajoute. Le niveau commun de l'établissement d'un lieu (`couchagesDeLHebergement`) et de la scène
+ *  (`couchagesDeLaScene`). #4277 #5149 */
+interface CouchagesDUnHebergement {
+  vendus: readonly CouchageDAuberge[];
+  duType: readonly CouchageDAuberge[];
 }
 
-/** Ajouter ou retirer une offre d'auberge, par son id (`offresChangees`). */
-export type ChangementDOffre = { ajouter: OffreDAuberge['id'] } | { retirer: OffreDAuberge['id'] };
+/** Ajouter ou retirer un couchage d'auberge, par son id (`couchagesChanges`). */
+export type ChangementDeCouchage = { ajouter: CouchageDAuberge['id'] } | { retirer: CouchageDAuberge['id'] };
 
-/** Les offres d'auberge vendues par l'hébergement `h` ou proposées par son type, aux libellés du schéma (`offreDAubergeSchema`). #4277 */
-export function offresAuChoix(h: OffresDUnHebergement, cat: Catalogue = catalogueDuProcessus()): { id: OffreDAuberge['id']; libelle: string; vendue: boolean }[] {
-  return choixDuNoeud(offreDAubergeSchema.shape.id, cat)!.flatMap(({ valeur, libelle }) => {
-    const id = valeur as OffreDAuberge['id'];
-    const vendue = h.vendues.some((offre) => offre.id === id);
-    return vendue || h.duType.some((offre) => offre.id === id) ? [{ id, libelle, vendue }] : [];
+/** Les couchages d'auberge vendus par l'hébergement `h` ou proposés par son type, aux libellés du schéma (`couchageDAubergeSchema`). #4277 */
+export function couchagesAuChoix(h: CouchagesDUnHebergement, cat: Catalogue = catalogueDuProcessus()): { id: CouchageDAuberge['id']; libelle: string; vendu: boolean }[] {
+  return choixDuNoeud(couchageDAubergeSchema.shape.id, cat)!.flatMap(({ valeur, libelle }) => {
+    const id = valeur as CouchageDAuberge['id'];
+    const vendu = h.vendus.some((c) => c.id === id);
+    return vendu || h.duType.some((c) => c.id === id) ? [{ id, libelle, vendu }] : [];
   });
 }
 
-/** Les offres que vend l'hébergement `h` après le changement `c` : l'offre ajoutée à la source de cette offre de son type
- *  (`duType`), sans prix ni risque propres, ou l'offre retirée, une liste vidée gardée : il ne vend alors rien ; refusé
- *  (`undefined`) pour une offre qu'il vend déjà ou que son type ne porte pas, ou une offre retirée qu'il ne vend pas. #4277 */
-export function offresChangees(h: OffresDUnHebergement, c: ChangementDOffre): OffreDAuberge[] | undefined {
-  if ('retirer' in c) return h.vendues.some((o) => o.id === c.retirer) ? h.vendues.filter((o) => o.id !== c.retirer) : undefined;
+/** Les couchages que vend l'hébergement `h` après le changement `c` : le couchage ajouté à la source de ce couchage de son type
+ *  (`duType`), sans prix ni risque propres, ou le couchage retiré, une liste vidée gardée : il ne vend alors rien ; refusé
+ *  (`undefined`) pour un couchage qu'il vend déjà ou que son type ne porte pas, ou un couchage retiré qu'il ne vend pas. #4277 */
+export function couchagesChanges(h: CouchagesDUnHebergement, c: ChangementDeCouchage): CouchageDAuberge[] | undefined {
+  if ('retirer' in c) return h.vendus.some((o) => o.id === c.retirer) ? h.vendus.filter((o) => o.id !== c.retirer) : undefined;
   const duType = h.duType.find((o) => o.id === c.ajouter);
-  return !duType || h.vendues.some((o) => o.id === c.ajouter) ? undefined : [...h.vendues, { id: c.ajouter, source: duType.source }];
+  return !duType || h.vendus.some((o) => o.id === c.ajouter) ? undefined : [...h.vendus, { id: c.ajouter, source: duType.source }];
 }
 
-/** Les offres de l'établissement `id` du lieu `lieu` : celles qu'il déclare, sinon celles de son type (`offresDuType`) ;
+/** Les couchages de l'établissement `id` du lieu `lieu` : ceux qu'il déclare, sinon ceux de son type (`couchagesDuType`) ;
  *  `undefined` pour un établissement absent ou qui n'héberge pas (`estUnHebergement`). */
-function offresDeLHebergement(lieu: MapPlace, id: string, cat: Catalogue): OffresDUnHebergement | undefined {
+function couchagesDeLHebergement(lieu: MapPlace, id: string, cat: Catalogue): CouchagesDUnHebergement | undefined {
   const service = lieu.services?.find((sv) => sv.id === id);
   if (!service || !estUnHebergement(service, cat)) return undefined;
-  const duType = offresDuType(service.kind.id, cat);
-  return { vendues: service.rest?.offres ?? duType, duType };
+  const duType = couchagesDuType(service.kind.id, cat);
+  return { vendus: service.rest?.couchages ?? duType, duType };
 }
 
-/** Les offres de l'auberge de la scène `scene` : celles qu'elle déclare (`rest.offres`), sinon celles de l'auberge de
- *  scène (`offresDeLAubergeDeScene`) ; `undefined` pour une scène qui n'offre pas l'auberge (`sceneAubergeOffer`). #5149 */
-export function offresDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): OffresDUnHebergement | undefined {
+/** Les couchages de l'auberge de la scène `scene` : ceux qu'elle déclare (`rest.couchages`), sinon ceux de l'auberge de
+ *  scène (`couchagesDeLAubergeDeScene`) ; `undefined` pour une scène qui n'offre pas l'auberge (`sceneAubergeOffer`). #5149 */
+export function couchagesDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): CouchagesDUnHebergement | undefined {
   if (!sceneAubergeOffer(scene)) return undefined;
-  const duType = offresDeLAubergeDeScene(cat);
-  return { vendues: scene.rest?.offres ?? duType, duType };
+  const duType = couchagesDeLAubergeDeScene(cat);
+  return { vendus: scene.rest?.couchages ?? duType, duType };
 }
 
-/** Chaque offre d'auberge vendue ou non par l'établissement `id` du lieu `lieu` (`offresAuChoix`) ; `undefined` pour un
+/** Chaque couchage d'auberge vendu ou non par l'établissement `id` du lieu `lieu` (`couchagesAuChoix`) ; `undefined` pour un
  *  établissement absent ou qui n'héberge pas. #4277 */
-export function offresDeLEtablissement(lieu: MapPlace, id: string, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof offresAuChoix> | undefined {
-  const h = offresDeLHebergement(lieu, id, cat);
-  return h && offresAuChoix(h, cat);
+export function couchagesDeLEtablissement(lieu: MapPlace, id: string, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof couchagesAuChoix> | undefined {
+  const h = couchagesDeLHebergement(lieu, id, cat);
+  return h && couchagesAuChoix(h, cat);
 }
 
-/** Le patch du lieu `lieu` où son établissement `id` vend ses offres changées par `c` (`offresChangees`) ; refusé
+/** Le patch du lieu `lieu` où son établissement `id` vend ses couchages changés par `c` (`couchagesChanges`) ; refusé
  *  (`undefined`) pour un établissement absent ou qui n'héberge pas, ou quand le changement est refusé. #4277 */
-function surLesOffres(lieu: MapPlace, id: string, c: ChangementDOffre, cat: Catalogue): PatchDeLieu | undefined {
-  const h = offresDeLHebergement(lieu, id, cat);
-  const offres = h && offresChangees(h, c);
-  if (!offres) return undefined;
-  return { services: lieu.services!.map((sv) => (sv.id === id ? { ...sv, rest: { ...sv.rest, offres } } : sv)) };
+function surLesCouchages(lieu: MapPlace, id: string, c: ChangementDeCouchage, cat: Catalogue): PatchDeLieu | undefined {
+  const h = couchagesDeLHebergement(lieu, id, cat);
+  const couchages = h && couchagesChanges(h, c);
+  if (!couchages) return undefined;
+  return { services: lieu.services!.map((sv) => (sv.id === id ? { ...sv, rest: { ...sv.rest, couchages } } : sv)) };
 }
 
-/** Le patch du lieu `lieu` où son établissement `id` vend en plus l'offre `offre` (`surLesOffres`). #4277 */
-export const offreAjoutee = (lieu: MapPlace, id: string, offre: OffreDAuberge['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu | undefined => surLesOffres(lieu, id, { ajouter: offre }, cat);
+/** Le patch du lieu `lieu` où son établissement `id` vend en plus le couchage `couchage` (`surLesCouchages`). #4277 */
+export const couchageAjoute = (lieu: MapPlace, id: string, couchage: CouchageDAuberge['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu | undefined => surLesCouchages(lieu, id, { ajouter: couchage }, cat);
 
-/** Le patch du lieu `lieu` où son établissement `id` ne vend plus l'offre `offre` (`surLesOffres`). #4277 */
-export const offreRetiree = (lieu: MapPlace, id: string, offre: OffreDAuberge['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu | undefined => surLesOffres(lieu, id, { retirer: offre }, cat);
+/** Le patch du lieu `lieu` où son établissement `id` ne vend plus le couchage `couchage` (`surLesCouchages`). #4277 */
+export const couchageRetire = (lieu: MapPlace, id: string, couchage: CouchageDAuberge['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu | undefined => surLesCouchages(lieu, id, { retirer: couchage }, cat);
 
 /** Coche ou décoche `mode` sur la route `id`. */
 export function basculerMode(map: WorldMap, id: string, mode: TravelMode): WorldMap {
