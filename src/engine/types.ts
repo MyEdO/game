@@ -353,10 +353,6 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  (pas forcément un combattant) ; son Atout Explosion/Tir de zone frappe le rayon autour de la case. Lu
    *  par `availableAttacks` (ciblage de case vs combattant). Absent = tir DIRECT (canon, baliste, pierrier). */
   indirect?: boolean;
-  /** LDB 62 l.278 — approximation MAISON (le RAW ne liste pas les armes à lame), éditable. */
-  bladed?: boolean;
-  /** LDB 47 — approximation MAISON (matière du projectile, non tabulée par le RAW), éditable. */
-  organicProjectile?: boolean;
   /** Nombre de mains requises (1 ou 2). Dérivé de `(2M)` / arc / arbalète. */
   hands?: 1 | 2;
   /** Main qui tient l'arme dans le loadout actif ('secondaire' → pénalité de main secondaire). */
@@ -734,6 +730,9 @@ export interface ActiveEffect {
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
    *  d'horloge (`purgeClockEffects`) ou Dissipation (`dissipateSpell`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
+  /** Effets déclenchés que le porteur porte tant que CET effet dure (op `effetsDeclenches`), énumérés par `effectSourcesOf`
+   *  comme ceux d'un Trait. LRCC 23 l.244 */
+  effects?: import('./flowCore').TriggeredEffect[];
   /** Ops PASSIVES PORTÉES par cet effet, émises par `passiveMods` tant qu'il dure (#1695) — une op
    *  `condition` y devient un pion DÉRIVÉ (`derivedFrom`, réconcilié par `syncDerivedConditions`) :
    *  LDB 48 l.495, « qui persistent tous pour la durée du Sort ». L'effet EST la durée et le verrou du
@@ -1122,10 +1121,6 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   bouclierDEquipe?: { id: string };
   /** Pièce à TIR INDIRECT (mortier/catapulte, cf. `Weapon.indirect`) — propagé à l'arme dérivée. */
   indirect?: boolean;
-  /** LDB 62 l.278 — approximation MAISON, propagé à l'arme dérivée (cf. `Weapon.bladed`). */
-  bladed?: boolean;
-  /** LDB 47 — approximation MAISON, propagé à l'arme dérivée (cf. `Weapon.organicProjectile`). */
-  organicProjectile?: boolean;
   /** Effets « à la touche » portés en DONNÉE par le catalogue (`TrappingData.onHitEffects`) — propagés à
    *  l'arme dérivée (`Weapon.onHitEffects`). Ex. Canon à flammes nain (ADE II 8 l.243). */
   onHitEffects?: import('./flowCore').TriggeredEffect[];

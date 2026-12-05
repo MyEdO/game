@@ -151,8 +151,11 @@ export const armourBypassCategorieSchema = enumNomme({
 export const armourBypassSchema = z.union([z.number(), armourBypassCategorieSchema]);
 export type ArmourBypass = z.infer<typeof armourBypassSchema>;
 
-/** Localisation dont l'op `wounds` déduit les PA. LDB 16 l.84 */
-const apFromSchema = enumNomme({ corps: 'le Corps', least: 'la Localisation la moins protégée' });
+/** Localisation dont l'op `wounds` déduit les PA. LDB 16 l.84 ; LRCC 23 l.244 */
+const apFromSchema = enumNomme(
+  { corps: 'le Corps', least: 'la Localisation la moins protégée', membreAttaquant: 'le membre qui a porté l’attaque' },
+  { membreAttaquant: 'LRCC 23 l.244 : tête (morsure, cornes), bras de la main de l’arme ou des mains nues ; maison : jambe droite (piétinement), bras directeur sans main, Corps pour les autres attaques (#6026).' },
+);
 
 /** Ressource de destin que l'op `gainResource` crédite. */
 export const ressourceDeDestinSchema = enumNomme({ fortune: 'Chance', fate: 'Destin' });
@@ -1392,6 +1395,8 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
   rollTable: rollTableDe(liens.op()),
   perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
   atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
+  /** LRCC 23 l.244 */
+  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1) }), { op: { label: "opération" }, effects: { label: "effets déclenchés" } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
   /** LRCC 23 l.411 */
   aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
@@ -2565,6 +2570,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   giveTrapping: 'Donner un objet',
   perRound: 'Effet récurrent (chaque Round)',
   atExpiry: 'Effet à l’expiration de la durée',
+  effetsDeclenches: 'Effets déclenchés pendant la durée',
   summon: 'Invoquer une créature',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',

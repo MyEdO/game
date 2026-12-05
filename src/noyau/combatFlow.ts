@@ -52,6 +52,7 @@ import {
   type Main,
   type DiseaseExposure,
 } from '../engine/types';
+import { brasDeLaMain } from '../engine/localisations';
 import { battleRng } from './battleRng';
 import {
   entiteDAction,
@@ -4702,7 +4703,7 @@ function poserLEtapeDAttaque(get: Get, set: SetFn, pa: PendingAttack, title: str
 export function glisseDeLaMain(get: Get, set: SetFn, attacker: Combatant, hand: Main): { lignes: EntreeDuJournal[]; tient: boolean } {
   const tenues = attacker.weapons.flatMap((w) => (w.uid ? [w.uid] : []));
   const avant = [...(attacker.activeEffects ?? [])];
-  const lignes = applyOps(attacker, [{ op: 'disarm' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, location: hand === 'secondaire' ? 'brasG' : 'brasD', ...crochetDuSol(get, set) });
+  const lignes = applyOps(attacker, [{ op: 'disarm' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, location: brasDeLaMain(hand), ...crochetDuSol(get, set) });
   lierLaRetenue(attacker, avant, { mainGatee: hand }, get().catalogue);
   return { lignes, tient: tenues.every((uid) => isWeaponActive(attacker, uid)) };
 }

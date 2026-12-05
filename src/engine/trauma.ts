@@ -29,6 +29,7 @@ import {
   type Main,
 } from './types';
 import { RNG } from './dice';
+import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
 import type { FlowTestNode } from './flowCore';
@@ -674,13 +675,6 @@ export function hasRecoverableTrauma(c: Combatant): boolean {
 export function hasLimbAwaitingAid(c: Combatant): boolean {
   return (c.traumas ?? []).some((t) => t.drCible != null && t.awaitingMedicalAid);
 }
-/** Main tenant l'arme concernée par une Localisation de BRAS (convention DROITIER partagée avec `disarm`/
- *  `handGate` : `brasD`→`main`, `brasG`→`secondaire`) ; `undefined` pour toute autre Localisation (jambe/tête/corps,
- *  aucune notion de main). */
-function armLocationHand(loc: HitLocation): Main | undefined {
-  return loc === 'brasD' ? 'main' : loc === 'brasG' ? 'secondaire' : undefined;
-}
-
 /** Usage du membre RÉCUPÉRÉ (Test étendu de Guérison atteint) : retire la séquelle « membre désactivé »
  *  d'`uid` donné parmi `recoverableTraumas` (sans `uid` : la première) et renvoie ses `recoveryPenalty` (posées par l'appelant via
  *  `applyOps`, avec une durée d'horloge partagée 1d10 jours) + le journal. #193 : un `testMod{characteristic:'capacite-de-combat'}`
@@ -691,7 +685,7 @@ export function recoverDisabledLimb(c: Combatant, uid?: string): { penalty: impo
   const t = uid === undefined ? pool[0] : pool.find((x) => x.uid === uid);
   if (!t) return { penalty: [], log: [tr('tra.noLimbToRehab', { name: nomDe(c) })] };
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
-  const hand = armLocationHand(t.location);
+  const hand = mainDuBras(t.location);
   const penalty = (t.recoveryPenalty ?? []).map((o) => (hand && o.op === 'testMod' && o.characteristic === 'capacite-de-combat' ? { ...o, weaponHand: hand } : { ...o }));
   return { penalty, log: [tr('tra.limbRestored', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })] };
 }
@@ -711,7 +705,7 @@ export function cannotWieldTwoHanded(c: Combatant, cat: Catalogue = catalogueDuP
  *  bouclier → `recomputeLoadout` vide le slot de loadout correspondant. (Un Crochet fournit sa PROPRE arme à
  *  part, dérivée séparément.) */
 export function handAmputated(c: Combatant, hand: Main): boolean {
-  const loc = hand === 'main' ? 'brasD' : 'brasG';
+  const loc = brasDeLaMain(hand);
   return (c.traumas ?? []).some((t) => t.location === loc && !prosthesisCancels(c, t, 'all') && opsOfType(traumaOps(t), 'maxWeaponHands').some((o) => o.hands < 2));
 }
 

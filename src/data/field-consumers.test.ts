@@ -504,8 +504,8 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
   TraitData: ['difficulte', 'grantSpecGroups', 'specsOpen'],
   TrappingData: [
-    'bladed', 'bouclierDEquipe', 'consumableDuration', 'container', 'indirect', 'minRangeBand', 'onHitEffects',
-    'organicProjectile', 'perteSansEquipe', 'requiresMastery', 'service',
+    'bouclierDEquipe', 'consumableDuration', 'container', 'indirect', 'minRangeBand', 'onHitEffects', 'perteSansEquipe',
+    'requiresMastery', 'service',
   ],
   WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege'],
 };
