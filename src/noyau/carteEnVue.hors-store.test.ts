@@ -103,7 +103,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
   });
 });
 
-describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, sous chaque nom son tenant nommé, et les établissements de chaque lieu', () => {
+describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le tenant de chaque lieu, et les établissements de chaque lieu', () => {
   const BOURG = lieuDeTest('bourg');
   const COL = lieuDeTest('col');
   const FERME = lieuDeTest('ferme');
@@ -139,9 +139,11 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, sous
     expect(plan?.routes).toEqual([{ route: 'r-col', de: BOURG, vers: COL, depuisIci: false }]);
   });
 
-  it('sous chaque nom, son tenant seul quand la vue le nomme : le bourg à sa faction, le col à la bande qui le tient, pas la ferme ; la bande se lit aux compagnies du plan, à son lieu (#5958)', () => {
+  it('le tenant de chaque lieu tel que la tenue le voit (`tenueDuLieu`) : le bourg à sa faction, le col à la bande qui le tient, la ferme à personne ; la bande se lit aux compagnies du plan, à son lieu (#5958, #5989)', () => {
     const plan = monde();
-    expect(plan?.lieux.map((l) => [l.id, l.tenant])).toEqual([[BOURG, 'La guilde'], [COL, 'La bande'], [FERME, null]]);
+    expect(plan?.lieux.map((l) => [l.id, l.tenant])).toEqual([
+      [BOURG, { genre: 'faction', id: GUILDE, nom: 'La guilde' }], [COL, { genre: 'compagnie', id: 'bande', nom: 'La bande' }], [FERME, null],
+    ]);
     expect(plan?.compagnies.map((c) => [c.id, c.nom, c.ou])).toContainEqual(['bande', 'La bande', { lieu: COL }]);
   });
   it('les établissements de chaque lieu (`placeServices`), par leur nom : l’auberge et la taverne du bourg, aucun au col ni à la ferme (#5906)', () => {
@@ -254,16 +256,17 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(fluvial, idsDeTest, banc.getState().catalogue));
     return mondeEnVue(banc.getState())!;
   }
-  /** Le plan du monde de la carte de lieux `places`, de Taille `taille` et de symbole `motif`, le groupe nulle part. */
-  const planDe = (places: readonly { nom: string; x: number; y: number; taille: number; motif?: 'lieu/capitale' }[]) => {
-    const banc = ouvrirLeBanc();
-    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: [], places: places.map(({ nom, x, y, taille, motif }, n) => ({ id: lieuDeTest(`l${n}`), label: nom, pos: { x, y }, scene: { id: `s${n}` }, taille, ...(motif && { motif }) })) } });
+  /** Le plan du monde de la carte de lieux `places`, de Taille `taille`, de symbole `motif` et tenus par la faction
+   *  `tenant`, le groupe nulle part. */
+  const planDe = (places: readonly { nom: string; x: number; y: number; taille: number; motif?: 'lieu/capitale'; tenant?: typeof GUILDE }[]) => {
+    const banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
+    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: [], places: places.map(({ nom, x, y, taille, motif, tenant }, n) => ({ id: lieuDeTest(`l${n}`), label: nom, pos: { x, y }, scene: { id: `s${n}` }, taille, ...(motif && { motif }), ...(tenant && { tenant: { faction: { id: tenant } } }) })) } });
     return mondeEnVue(banc.getState())!;
   };
-  /** Une capitale au centre, huit hameaux serrés autour d'elle. */
-  const capitaleCernee = () => planDe([
-    { nom: 'Grande-Cité', x: 50, y: 50, taille: 4, motif: 'lieu/capitale' },
-    ...[[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].map(([dx, dy], n) => ({ nom: `Hameau ${n}`, x: 50 + 5 * dx, y: 50 + 7.8 * dy, taille: 1 })),
+  /** Une capitale au centre, huit hameaux serrés autour d'elle, chacun tenu par `tenant` (absent : par personne). */
+  const capitaleCernee = (tenant?: (n: number) => typeof GUILDE) => planDe([
+    { nom: 'Grande-Cité', x: 50, y: 50, taille: 4, motif: 'lieu/capitale', ...(tenant && { tenant: tenant(8) }) },
+    ...[[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].map(([dx, dy], n) => ({ nom: `Hameau ${n}`, x: 50 + 5 * dx, y: 50 + 7.8 * dy, taille: 1, ...(tenant && { tenant: tenant(n) }) })),
   ]);
 
   it('à chaque niveau, aucun nom ni ruban ne coupe un autre nom, un autre ruban ni un symbole, chaque nom en cartouche tient dans son ruban, tout reste dans le cadre et dans l’emprise ; au niveau le plus fort, chaque lieu est nommé', () => {
@@ -276,6 +279,12 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
   it('un lieu de rang fort cerné de lieux serrés qui ne sont pas encore nommés est nommé dès le premier niveau : leurs symboles ne l’arrêtent pas (#5728)', () => {
     const p = capitaleCernee();
     expect(p.lieux[0].apparition).toBe(0);
+    expect(fautesDuPlan(p)).toEqual([]);
+  });
+
+  it('sur une carte serrée dont chaque lieu est tenu, aucune faute à aucun niveau, chaque lieu nommé au plus fort : le tenant ne prend aucune place au plan (#5989)', () => {
+    const p = capitaleCernee((n) => (n % 2 ? LIGUE : GUILDE));
+    expect(p.lieux.map((l) => l.tenant?.nom), 'chaque lieu tenu par une faction nommée').toEqual(['La guilde', ...Array.from({ length: 8 }, (_, n) => (n % 2 ? 'La ligue' : 'La guilde'))]);
     expect(fautesDuPlan(p)).toEqual([]);
   });
 

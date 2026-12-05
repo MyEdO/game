@@ -14,7 +14,6 @@ cadre = "ruban"
 
 [resource]
 NomDeCarte/fonts/font = ExtResource("2_carte")
-tenant/fonts/font = ExtResource("4_capitales")
 ville/colors/font_color = Color(0.2, 0.15, 0.1, 1)
 ville/fonts/font = ExtResource("4_capitales")
 ville/styles/ruban = SubResource("RubanDeVille")
