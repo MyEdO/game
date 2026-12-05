@@ -66,11 +66,16 @@ export function ecranDe(o: PartieDeLHote, panneau: PanneauDeLHote): ZonesDeLEcra
 /** Le nombre de membres vivants que la bande aligne pour livrer bataille. MyEdO/game#5201 § 1, § 2 */
 export const MEMBRES_POUR_LIVRER = 5;
 
-/** Le refus de livrer bataille de la partie `etat` : sa bande, la compagnie du groupe, aligne moins de
- *  `MEMBRES_POUR_LIVRER` membres vivants ; `null` si elle se livre. */
+/** Le refus d'un geste qui changerait le chef de la bande pendant la création d'un membre de la partie `etat`, dont
+ *  l'entrée, en chef ou à gages, se fixe à l'ouverture (`optionsDuMembre`) ; `null` sans création en cours. #6048 */
+export const refusPendantLaCreation = (etat: Partie): string | null => (etat.creation ? t('malepierre.refus.creationEnCours') : null);
+
+/** Le refus de livrer bataille de la partie `etat`, où le chef peut tomber : une création en cours
+ *  (`refusPendantLaCreation`), ou sa bande, la compagnie du groupe, qui aligne moins de `MEMBRES_POUR_LIVRER` membres
+ *  vivants ; `null` si elle se livre. */
 export function refusDeLivrer(etat: Partie): string | null {
   const vivants = effectifDeLaCompagnie(etat, etat.compagnieDuGroupe).filter((h) => !h.dead).length;
-  return vivants < MEMBRES_POUR_LIVRER ? t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }) : null;
+  return refusPendantLaCreation(etat) ?? (vivants < MEMBRES_POUR_LIVRER ? t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }) : null);
 }
 
 /** L'entité `e` du titre du groupe (`groupe.titre`) à la fondation de la bande : nommée de sa phase, sa ligne `sous` à

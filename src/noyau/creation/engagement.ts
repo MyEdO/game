@@ -284,23 +284,29 @@ export function candidatsOfferts(s: Parameters<typeof refusDeTransfererLeReservi
     }));
 }
 
-/** Le refus d'un héros nouveau : le refus de son entrée dans la compagnie du groupe pour le siège qui décide
- *  (`refusDEntree`) ; `null` s'il y entre. */
-export const refusDUnNouveauHeros = (s: EtatDeLEntree): string | null => refusDEntree(s, undefined);
+/** Ce qu'une entrée de l'engagement (`EntreeDeLEngagement`) dit de son refus : le héros qu'elle édite, ou la compagnie
+ *  qui lève le brouillon ; sans l'un ni l'autre, un héros nouveau au groupe. */
+export type EntreeAJuger = { heroId?: IdDeHeros } | { compagnie: IdDeCompagnie };
 
-/** Le refus d'engager `d` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
- *  (`refusDeComposerLeHeros`), sinon le refus d'un héros nouveau (`refusDUnNouveauHeros`) ; puis la première étape
- *  invalide (`refusDuBrouillon`). `null` s'il s'engage. */
-export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, heroId?: string): string | null {
-  return (heroId ? refusDeComposerLeHeros(s, heroId, decidingSeat(s)) : refusDUnNouveauHeros(s)) ?? refusDuBrouillon(d, catalogueDu(s));
+/** Le refus de l'entrée `entree` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
+ *  (`refusDeComposerLeHeros`) ; sinon le refus de l'entrée d'un héros nouveau dans la compagnie qui le lève, celle du
+ *  groupe par défaut (`refusDEntree`). `null` s'il entre. */
+export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJuger): string | null {
+  if ('compagnie' in entree) return refusDEntree(s, undefined, entree.compagnie);
+  return entree.heroId ? refusDeComposerLeHeros(s, entree.heroId, decidingSeat(s)) : refusDEntree(s, undefined);
 }
 
-/** Ce que l'engagement de `d` écrit au roster : le héros (l'id `heroId` conservé en édition, sinon un id neuf de
- *  `idDuRoster`), sa Richesse de départ et le brouillon EXACT, que le roster garde pour rouvrir le héros sans perte et
- *  l'engager de nouveau. */
-export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId: IdDeHerosDuRoster | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RosterEntry {
-  const id = heroId ?? idDuRoster('hero');
-  return { hero: { ...buildHero(d, idDuRoster, id, cat), id }, wealth: draftWealth(d, 1, cat).montant, draft: d };
+/** Le refus d'engager `d` par l'entrée `entree` pour le siège qui décide : le refus de l'entrée
+ *  (`refusDeLEntreeDeLEngagement`), puis la première étape invalide (`refusDuBrouillon`). `null` s'il s'engage. */
+export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): string | null {
+  return refusDeLEntreeDeLEngagement(s, entree) ?? refusDuBrouillon(d, catalogueDu(s));
+}
+
+/** Ce que l'engagement de `d` écrit au roster : le héros sous l'id `heroId` (celui du héros édité, ou celui de son
+ *  entrée de roster), les ids de ses possessions tirés de `idDuRoster`, sa Richesse de départ et le brouillon EXACT,
+ *  que le roster garde pour rouvrir le héros sans perte et l'engager de nouveau. */
+export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId: IdDeHerosDuRoster, cat: Catalogue = catalogueDuProcessus()): RosterEntry {
+  return { hero: { ...buildHero(d, idDuRoster, heroId, cat), id: heroId }, wealth: draftWealth(d, 1, cat).montant, draft: d };
 }
 
 /** L'intention qui fait entrer un brouillon engagé au groupe. */

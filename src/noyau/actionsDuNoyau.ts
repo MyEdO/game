@@ -183,8 +183,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  LDB 75 l.5 */
   recruterLeHeros: (heros: HerosEngage, compagnie?: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
   /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le prochain brouillon de la partie, au siège qui décide, à
-   *  engager par `entree` (`intentionDEngagement`) ; refusée et dite quand une autre est en cours
-   *  (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
+   *  engager par `entree` (`intentionDEngagement`) ; refusée et dite quand une autre est en cours ou que l'entrée se
+   *  refuse (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
    *  `fenetreFermer`). */
   ouvrirLaCreation: (entree: EntreeDeLEngagement) => void;
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */

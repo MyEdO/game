@@ -24,8 +24,12 @@ import type { Combatant, Jeton, ResultatDeLAppel, SaveGame } from '../noyau/inde
 import { jetonNeuf } from '../noyau/plateforme';
 import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
-import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
-import { brouillonDeLaPartie } from '../noyau/creation/vueDeLaCreation';
+import { jouerLeJeu, panneauDesEvenements, type PartieDeLHote } from './jouerLeJeu';
+import { zonesDeLaCreation } from './creation';
+import { idDEntropie } from './entropie';
+import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
+import type { Jeu } from './elements';
+import { brouillonDeLaPartie, gestesOfferts } from '../noyau/creation/vueDeLaCreation';
 import { battleRng } from '../noyau/battleRng';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
@@ -272,16 +276,89 @@ describe('la suite des brouillons de la partie, état durable du noyau (#5717)',
     }
   });
 
-  it('l’instantané de l’hôte laisse à l’invité sa suite', () => {
+  it('l’instantané de l’hôte pose chez l’invité la suite de l’hôte, où s’ouvre toute création (#6048)', () => {
     const hote = ouvrirAuGroupe(nouvellesEntrees({ graine: G }), JEU_DE_TEST, () => {}).partie;
     const invite = ouvrirAuGroupe(nouvellesEntrees({ graine: G + 1 }), JEU_DE_TEST, () => {}).partie;
     try {
       hote.tirerUnBrouillon();
       const instantane = instantaneDeLaCoop(hote.etat());
-      expect(appliquerLInstantane(instantane, invite.etat()).etat.suiteDesBrouillons).toEqual({ graine: G + 1, rang: 0 });
+      expect(appliquerLInstantane(instantane, invite.etat()).etat.suiteDesBrouillons).toEqual({ graine: G, rang: 1 });
     } finally {
       hote.fermer();
       invite.fermer();
+    }
+  });
+});
+
+describe('la création en cours à l’écran de l’hôte (#6048)', () => {
+  const tenue = (o: ReturnType<typeof ouvrirAuGroupe>): PartieDeLHote => ({ ...o, lignes: 0, jour: null });
+  const OUVRIR: Jeu = { creation: { geste: 'ouvrir', args: [] } };
+  const DEMANDE: ResultatDeLAppel['evenements'] = [{ type: 'emis', evt: 'heros_a_creer', payload: undefined }];
+  const HOTE = { apresLAppel: () => {}, roster: null };
+  /** La création ouverte au siège 1 de `o`, hôte d'une table à deux sièges (`poserLeReseau`), l'intention jouée en son
+   *  nom (`Intention.siege`). */
+  const ouverteAuSiege1 = (o: PartieDeLHote) => {
+    const { net } = o.partie.etat();
+    o.partie.etat().poserLeReseau({ ...net, mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } });
+    expect(o.partie.envoyer({ type: 'ouvrirLaCreation', args: [{ idDeLEntree: idDEntropie(GENRE_DU_HEROS) }], siege: 1 }).issue, 'témoin : ouverte au siège 1').toBe('appliquee');
+  };
+
+  it('sauvée un geste joué, puis rechargée, « Nouveau héros » la reprend telle quelle à sa première page, sans tirer de brouillon', () => {
+    const o = tenue(ouvrirAuGroupe(nouvellesEntrees({ graine: 7 }), JEU_DE_TEST, () => {}));
+    const { panneau } = jouerLeJeu(o, OUVRIR, null);
+    const { brouillon } = o.partie.etat().creation!;
+    const geste = gestesOfferts(brouillon, o.partie.etat().catalogue).find((g) => g.refus === null)!;
+    jouerLeJeu(o, { creation: geste.geste }, panneau);
+    const avant = o.partie.etat().creation!;
+    expect(avant.brouillon, 'témoin : le geste a changé le brouillon').not.toEqual(brouillon);
+    const save = snapshotSave(o.partie.etat(), '2026-12-05T00:00:00.000Z');
+    o.partie.fermer();
+    const lue = lireSave(exporterLaSauvegarde(save), null);
+    if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+    const r = tenue(rouvrirLaSauvegarde(lue, JEU_DE_TEST, () => {}));
+    try {
+      const suite = r.partie.etat().suiteDesBrouillons;
+      const { panneau: repris } = jouerLeJeu(r, OUVRIR, null);
+      expect([r.partie.etat().creation, r.partie.etat().suiteDesBrouillons], 'la création reprise, aucun brouillon tiré').toEqual([avant, suite]);
+      const z = zonesDeLaCreation(r.partie.etat(), repris && 'creation' in repris ? repris.creation : null);
+      expect(z['creation.titre'].map((l) => l.texte), 'à sa première page').toEqual([expect.stringMatching(/^Race · 1\//)]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('pendant qu’un autre siège crée, « Nouveau héros » est refusé avec sa raison, et un héros demandé n’ouvre rien', () => {
+    const o = tenue(ouvrirAuGroupe(nouvellesEntrees({ graine: 7 }), JEU_DE_TEST, () => {}));
+    try {
+      ouverteAuSiege1(o);
+      const etat = o.partie.etat();
+      const [creer] = zonesDeLaCreation(etat, null)['groupe.gestes'];
+      expect([creer.jeu, creer.refus], 'refusé, nommant le siège qui crée').toEqual([OUVRIR, t('creation.refus.ouverte', { siege: 'Invité' })]);
+      expect(panneauDesEvenements(o, null, DEMANDE, HOTE), 'aucune création montrée').toBeNull();
+      expect(o.partie.etat().creation, 'celle du siège 1 intacte').toEqual(etat.creation);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('un héros demandé (`heros_a_creer`), le groupe avec une place, ouvre la création du siège et la montre', () => {
+    const o = tenue(ouvrirAuGroupe(nouvellesEntrees({ graine: 7 }), JEU_DE_TEST, () => {}));
+    try {
+      expect(panneauDesEvenements(o, null, DEMANDE, HOTE)).toEqual({ creation: { page: null } });
+      expect(o.partie.etat().creation?.brouillon, 'la création ouverte au siège').toBeDefined();
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le groupe plein, « Nouveau héros » est refusé par le refus d’ouvrir la création, son entrée refusée', () => {
+    const o = tenue(ouvrirAuGroupe(nouvellesEntrees({ graine: 7 }), JEU_DE_TEST, () => {}));
+    try {
+      const etat = { ...o.partie.etat(), tailleDuGroupe: 0 };
+      const [creer] = zonesDeLaCreation(etat, null)['groupe.gestes'];
+      expect(creer.refus).toBe(t('pf.partyFull', { max: 0 }));
+    } finally {
+      o.partie.fermer();
     }
   });
 });

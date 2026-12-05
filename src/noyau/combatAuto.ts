@@ -252,6 +252,15 @@ export const gestesDeLaSurface = (def: SurfaceHorsPendingDef): GesteDuJeu[] => [
 
 export const SURFACES_A_ISSUE: readonly SurfaceHorsPendingDef<(typeof SURFACES_HORS_PENDING)[number]['key']>[] = (SURFACES_HORS_PENDING as readonly SurfaceHorsPendingDef<(typeof SURFACES_HORS_PENDING)[number]['key']>[]).filter((d) => d.validation || d.sortie);
 
+/** Les gestes de la création en cours (`SURFACES_HORS_PENDING.creation`, #6048), surface qui ne tient pas la main et que
+ *  `fenetreDuJeu` ne rend pas : le choix d'un geste offert du brouillon (`choixDe`), son engagement (sa validation) et
+ *  son abandon (sa sortie, `issueDe`). */
+export const GESTES_DE_LA_CREATION = ((def: SurfaceHorsPendingDef) => ({
+  jouer: choixDe(def.key)[0],
+  engager: issueDe(def, 'validation')[0],
+  abandonner: issueDe(def, 'sortie')[0],
+}))(SURFACES_A_ISSUE.find((d) => d.key === 'creation')!);
+
 /** Les clés que `fenetreDuJeu` peut rendre : chaque modale (`MODAL_DEFS`), chaque situation hors modale (`HORS_MODAL`),
  *  puis chaque surface partagée qui se valide ou se ferme (`SURFACES_A_ISSUE`). */
 export const CLES_DE_FENETRE: readonly CleDeRegistre[] = [...MODAL_DEFS.map((d) => d.key), ...HORS_MODAL.map((d) => d.key), ...SURFACES_A_ISSUE.map((d) => d.key)];

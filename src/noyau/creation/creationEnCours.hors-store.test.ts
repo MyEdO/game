@@ -9,7 +9,18 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDuChoix } from '../choixDeFenetre';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
-import { brouillonDeLaPartie, cleDuGesteDeCreation, gestesOfferts, porteurDuBrouillon } from './vueDeLaCreation';
+import {
+  brouillonDeLaPartie,
+  cleDuGesteDeCreation,
+  gestesOfferts,
+  pagesDeCreation,
+  porteurDuBrouillon,
+  refusDeLaPage,
+  rubriquesDeLaPage,
+  type GesteDuBrouillon,
+} from './vueDeLaCreation';
+import { creationDuSiege } from './creationEnCours';
+import { fermerLeSiege } from '../sieges';
 import { brouillonComplet } from './engagement.testkit';
 import { t } from '../../i18n';
 
@@ -48,6 +59,39 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     expect(banc.getState().creation!.brouillon, 'le geste offert change le brouillon').not.toEqual(avant);
     const horsOffre = cleDuGesteDeCreation({ geste: 'espece', args: ['inconnue'] } as never);
     expect(refusDuChoix(banc.getState(), 'creation', 'jouer', horsOffre), 'hors des gestes offerts').not.toBeNull();
+  });
+
+  it('l’entrée refusée, groupe plein, l’ouverture est refusée et dite, sans brouillon tiré', () => {
+    const banc = ouvrirLeBanc();
+    banc.setState({ tailleDuGroupe: banc.getState().party.length });
+    const suite = banc.getState().suiteDesBrouillons;
+    const journal = capterLeJournal(banc);
+    banc.getState().ouvrirLaCreation({ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe });
+    expect([journal, banc.getState().creation, banc.getState().suiteDesBrouillons]).toEqual([[t('pf.partyFull', { max: banc.getState().tailleDuGroupe })], null, suite]);
+  });
+
+  it('un geste ouvert d’une page au-delà de la première qui refuse est refusé par la fenêtre, le brouillon intact', () => {
+    const banc = ouverteAuSiege(0);
+    const { brouillon } = banc.getState().creation!;
+    const cat = banc.getState().catalogue;
+    const pages = pagesDeCreation(brouillon, cat);
+    const bloquante = pages.findIndex((p) => refusDeLaPage(brouillon, p, cat) !== null);
+    const [au_dela] = pages.slice(bloquante + 1).filter((p) => p !== 'presentation').flatMap((p) => rubriquesDeLaPage(brouillon, p, undefined, cat))
+      .flatMap((r): { geste: GesteDuBrouillon; refus: string | null }[] => (r.genre === 'geste' ? [r] : r.genre === 'choix' ? r.options : [])).filter((o) => o.refus === null);
+    expect(au_dela, 'témoin : un geste ouvert à l’écran d’une page au-delà').toBeDefined();
+    const cle = cleDuGesteDeCreation(au_dela.geste);
+    const refus = refusDuChoix(banc.getState(), 'creation', 'jouer', cle);
+    expect(refus, 'témoin : la fenêtre ne l’ouvre pas').not.toBeNull();
+    const journal = capterLeJournal(banc);
+    appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', cle]);
+    expect([journal, banc.getState().creation!.brouillon], 'refusé et dit, le brouillon intact').toEqual([[refus], brouillon]);
+  });
+
+  it('le siège qui crée parti, son porteur revient à l’hôte, qui tient la création', () => {
+    const banc = ouverteAuSiege(1);
+    expect(creationDuSiege(banc.getState()), 'témoin : celle de l’invité').toBeNull();
+    banc.getState().poserLeReseau(fermerLeSiege(banc.getState().net, 1));
+    expect(creationDuSiege(banc.getState())).toEqual(banc.getState().creation);
   });
 
   it('un autre siège ne joue, n’engage ni n’abandonne la création', () => {

@@ -111,7 +111,7 @@ export function engagerLeHeros(
   idDeLEntree: IdDeHerosDuRoster,
   heroId?: string,
 ): { refus: string } | { entree: EntreeDeLEngagement } {
-  const refus = refusDEngagement(etat, d, heroId);
+  const refus = refusDEngagement(etat, d, { heroId });
   if (refus) return { refus };
   const edite = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
   const entree = engagement(d, idDuRoster, (edite && idDeRosterDuHeros(chargerLeRoster(r, etat.catalogue), edite, etat.catalogue)) ?? idDeLEntree, etat.catalogue);

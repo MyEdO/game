@@ -8,7 +8,7 @@
  */
 import type { CreatorDraft } from './brouillon';
 import { apresLeGeste, brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon } from './vueDeLaCreation';
-import { intentionDEngagement, type EntreeDeLEngagement } from './engagement';
+import { intentionDEngagement, refusDeLEntreeDeLEngagement, type EntreeAJuger, type EntreeDeLEngagement } from './engagement';
 import type { Jeu } from '../etat';
 import type { Get, Set, SetDesClesReservees } from '../flowTypes';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
@@ -35,9 +35,10 @@ export interface CreationEnCours {
 /** Un brouillon tiré de la suite de la partie : le brouillon et son porteur. */
 export type BrouillonTire = Pick<CreationEnCours, 'brouillon' | 'porteur'>;
 
-/** Le refus d'ouvrir une création : une autre est en cours, nommée par le siège de son porteur ; `null` sinon. */
-export const refusDOuvrirLaCreation = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>): string | null =>
-  (s.creation ? t('creation.refus.ouverte', { siege: nomDuSiege(s.net, siegeDe(s, s.creation.porteur)) }) : null);
+/** Le refus d'ouvrir une création à engager par `entree` : une autre est en cours, nommée par le siège de son porteur ;
+ *  sinon le refus de l'entrée (`refusDeLEntreeDeLEngagement`) ; `null` si elle s'ouvre. */
+export const refusDOuvrirLaCreation = (s: Pick<Jeu, 'creation'> & Parameters<typeof refusDeLEntreeDeLEngagement>[0], entree: EntreeAJuger): string | null =>
+  (s.creation ? t('creation.refus.ouverte', { siege: nomDuSiege(s.net, siegeDe(s, s.creation.porteur)) }) : refusDeLEntreeDeLEngagement(s, entree));
 
 /** La création en cours que tient le siège qui décide (`decidingSeat`) ; `null` sans création, ou celle d'un autre siège. */
 export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>): CreationEnCours | null =>
@@ -55,26 +56,28 @@ export function creerSuiteDesBrouillons(get: Get, set: SetDesClesReservees) {
   } satisfies Pick<MachinerieDuNoyau, 'tirerUnBrouillon'>;
 }
 
-/** La création posée (`null` : retirée), son porteur attribué au siège `siege` ou rendu. */
-function poserLaCreation(get: Get, set: Set, creation: CreationEnCours | null, siege?: number): void {
+/** La création `pose.creation` posée, son porteur attribué au siège `pose.siege` ; `null` : la création retirée, son
+ *  porteur rendu. */
+function poserLaCreation(get: Get, set: Set, pose: { creation: CreationEnCours; siege: number } | null): void {
   const { net, creation: avant } = get();
   const ownership = { ...net.ownership };
   if (avant) delete ownership[avant.porteur];
-  if (creation && siege !== undefined) ownership[creation.porteur] = siege;
-  set({ creation, net: { ...net, ownership } });
+  if (pose) ownership[pose.creation.porteur] = pose.siege;
+  set({ creation: pose?.creation ?? null, net: { ...net, ownership } });
 }
 
 /** L'ouverture de la création en cours sur le prochain brouillon de la partie, à engager par `entree`, au siège qui
- *  décide (`decidingSeat`) ; refusée et dite quand une autre est en cours (`refusDOuvrirLaCreation`). */
+ *  décide (`decidingSeat`) ; refusée et dite quand une autre est en cours ou que l'entrée se refuse
+ *  (`refusDOuvrirLaCreation`). */
 export function creerActionsDeLaCreation(get: Get, set: Set) {
   return {
     ouvrirLaCreation: (entree: EntreeDeLEngagement) => {
-      const refus = refusDOuvrirLaCreation(get());
+      const refus = refusDOuvrirLaCreation(get(), entree);
       if (refus) {
         refuserGeste(get, set, refus);
         return;
       }
-      poserLaCreation(get, set, { ...get().tirerUnBrouillon(), entree }, decidingSeat(get()));
+      poserLaCreation(get, set, { creation: { ...get().tirerUnBrouillon(), entree }, siege: decidingSeat(get()) });
     },
   } satisfies Pick<ActionsDuNoyau, 'ouvrirLaCreation'>;
 }

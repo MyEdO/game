@@ -6,8 +6,9 @@ import {
 } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu } from '../../../src/hote/elements';
-import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { garder, leverLaBande, MEMBRES_POUR_LIVRER, ouvrir, refusDeLivrer, reprendre } from '../partie';
+import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { garder, leverLaBande, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre } from '../partie';
+import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
@@ -285,6 +286,19 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(refusDeLivrer(o.partie.etat())).toBe(t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }));
     leverLaBande(o, 1);
     expect(refusDeLivrer(o.partie.etat())).toBeNull();
+    o.partie.fermer();
+  });
+
+  it('une création ouverte à gages, la bataille, où le chef peut tomber, est refusée et dite ; abandonnée, elle se livre (#6048)', () => {
+    const o = ouvrir(3);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    const compagnie = o.partie.etat().compagnieDuGroupe;
+    const options = optionsDuMembre(o, compagnie);
+    expect(options, 'témoin : la bande a son chef, le membre suivant est à gages').toEqual({ aGages: true });
+    const { panneau } = jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options }] }, null);
+    expect(refusDeLivrer(o.partie.etat())).toBe(t('malepierre.refus.creationEnCours'));
+    jouerLeJeu(o, { creation: null }, panneau);
+    expect([o.partie.etat().creation, refusDeLivrer(o.partie.etat())]).toEqual([null, null]);
     o.partie.fermer();
   });
 });

@@ -94,8 +94,9 @@ export interface Appel { type: string; args: unknown[] }
 export interface FicheOuverte { porteur: string; objet?: string }
 
 /** La création d'un héros qu'un hôte montre : la page ouverte de la création en cours de son siège (`Jeu.creation`,
- *  `creationDuSiege`). Un état de l'hôte, jamais de la partie. */
-export interface CreationOuverte { page: PageDeCreation }
+ *  `creationDuSiege`), `null` pour la première, que `zonesDeLaCreation` lit au brouillon quand il arrive. Un état de
+ *  l'hôte, jamais de la partie. */
+export interface CreationOuverte { page: PageDeCreation | null }
 
 /** Le Compendium qu'un hôte tient en panneau : sa session, et la fiche d'où un renvoi l'a ouvert, que sa fermeture
  *  rouvre (`null` sans elle). Un état de l'hôte, jamais de la partie. */
@@ -121,7 +122,7 @@ export type EntreeDeLAccueil = 'jouer' | 'reprendre' | 'salon' | 'combat' | 'ate
 /** L'intention qu'un geste joue : un verbe de la partie et ses arguments, celui d'une offre de l'actif compris
  *  (`Offre.geste`), une suite de verbes
  *  joués l'un après l'autre (un geste d'exploration : marcher jusqu'à une case, puis y agir), la fiche que l'hôte
- *  montre (`null` : aucune), qui ne touche pas la partie, un geste de la création d'un héros (`null` : la ferme), un
+ *  montre (`null` : aucune), qui ne touche pas la partie, un geste de la création d'un héros (`null` : l'abandonne), un
  *  geste de l'éditeur de carte (`editeur.ts`), avant toute partie, un geste du Compendium (`compendium.ts`, `null` :
  *  le ferme), l'id du scénario de test à démarrer
  *  (`scenarios.ts`), le groupe composé, l'id de la campagne du jeu à lancer, la partie à quitter, un geste sur le

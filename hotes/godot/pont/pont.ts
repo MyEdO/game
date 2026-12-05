@@ -1194,9 +1194,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    * La création d'un héros est à la partie (`Jeu.creation`, #6048 : le brouillon en cours, une création à la fois, que
    * seul le siège qui l'ouvre joue) ; sa page ouverte est un état du pont (`CreationOuverte`). `{ geste: 'ouvrir' }`
    * l'ouvre sur le prochain brouillon de la partie (`ouvrirLaCreation`), à engager au roster sous un id de l'entropie
-   * du pont, ou reprend celle que le siège a en cours, à sa première page, et ferme la fiche (`PanneauDeLHote`,
-   * `src/hote/elements.ts` : la fiche ou la création, une seule à la fois) ; refusée avec sa raison quand un autre
-   * siège crée. Un appel dont le noyau émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même,
+   * du pont, ou reprend celle que le siège a en cours, à sa première page, montrée quand la création arrive (chez un
+   * invité, l'ouverture part à l'hôte), et ferme la fiche (`PanneauDeLHote`, `src/hote/elements.ts` : la fiche ou la
+   * création, une seule à la fois) ; refusée avec sa raison quand un autre siège crée ou que le groupe n'accueille
+   * aucun héros nouveau (`refusDOuvrirLaCreation`). Un appel dont le noyau émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même,
    * sauf si une création est déjà montrée ou en cours chez un autre siège ; ouvrir la fiche ne l'abandonne pas. Chaque
    * geste se joue tel qu'un bouton de l'écran l'offre (égal en profondeur), et ce bouton refusé se refuse avec sa
    * raison : `{ geste: 'page' }` va à une page (`pagesDeCreation`), la suivante tant que la page ouverte ne se quitte
@@ -1225,15 +1226,16 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** La suite de tout ce que la file de `o` tient, la partie relevée d'abord, qu'elle vide, le drapeau `aDire`
    *  baissé : ses jetons numérotés résultat par résultat, ses
    *  événements et son journal joints dans l'ordre de la file ; un héros neuf demandé (`demandeUnHeros`) ouvre la
-   *  création, sauf déjà ouverte ; un point de reprise posé (`estUnPointDeReprise`, surface du noyau) se garde
-   *  (`garderLePointDeReprise`). Seul constructeur d'une `Suite`. */
+   *  création, sauf déjà ouverte, l'appel d'ouverture et son refus joints à la suite ; un point de reprise posé
+   *  (`estUnPointDeReprise`, surface du noyau) se garde (`garderLePointDeReprise`). Seul constructeur d'une `Suite`. */
   const suite = (o: Tenue): Suite => {
     o.partie.relever();
     const resultats = o.file.splice(0);
+    o.panneau = panneauDesEvenements(o, o.panneau, resultats.flatMap((r) => r.evenements), hoteDe(o));
+    resultats.push(...o.file.splice(0));
     const jetonsParAppel = resultats.map((r) => o.jetons.programmes(r));
     const evenements = resultats.flatMap((r) => r.evenements);
     const journal = resultats.flatMap((r) => r.journal);
-    o.panneau = panneauDesEvenements(o, o.panneau, evenements, hoteDe(o));
     if (evenements.some(estUnPointDeReprise)) garderLePointDeReprise(o);
     const zones = { 'journal.lignes': lignesSuivantes(o, journal) };
     const etat = o.partie.etat();

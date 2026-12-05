@@ -1,6 +1,6 @@
 /**
- * LA CRÉATION D'UN HÉROS À L'ÉCRAN D'UN HÔTE (#3328) : le bouton qui l'ouvre ou la ferme, puis la page ouverte, une à
- * la fois (`pagesDeCreation`) : son titre et son rang, ses rubriques, publiées en données (`rubriquesDeLaPage`) et
+ * LA CRÉATION D'UN HÉROS À L'ÉCRAN D'UN HÔTE (#3328) : le bouton qui l'ouvre, la reprend ou l'abandonne, puis la page
+ * ouverte, une à la fois (`pagesDeCreation`) : son titre et son rang, ses rubriques, publiées en données (`rubriquesDeLaPage`) et
  * composées ici en éléments, ses gestes (la page précédente, la suivante refusée tant que la page ne se quitte pas,
  * l'engagement à la dernière). Le brouillon est la création en cours du siège dans la partie (`creationDuSiege`, #6048),
  * que ses gestes changent par les verbes de sa fenêtre (`panneauApres`, `src/hote/jouerLeJeu.ts`) ; la page ouverte est
@@ -18,7 +18,6 @@ import {
   refusDeLaPage,
   refusDEngagement,
   refusDOuvrirLaCreation,
-  refusDUnNouveauHeros,
   rubriquesDeLaPage,
   type Gain,
   type GesteDuBrouillon,
@@ -219,14 +218,14 @@ function element(r: RubriqueDeCreation): Element {
 
 /**
  * @contrat Vue
- * Les zones de la création : le bouton qui l'ouvre ou la ferme, puis la création ouverte (`rubriquesDeLaPage`, surface
- * du noyau).
+ * Les zones de la création : le bouton qui l'ouvre, la reprend ou l'abandonne, puis la création ouverte
+ * (`rubriquesDeLaPage`, surface du noyau).
  */
 export interface ZonesDeLaCreation {
   /**
    * « Nouveau héros », qui ouvre la création, ou reprend celle que le siège a en cours, refusé quand une autre est en
-   * cours (`refusDOuvrirLaCreation`) ou que le groupe n'accueille aucun héros (`refusDUnNouveauHeros`), pressé quand
-   * elle est montrée, qu'il abandonne.
+   * cours ou que le groupe n'accueille aucun héros nouveau (`refusDOuvrirLaCreation`), pressé quand elle est montrée,
+   * qu'il abandonne.
    */
   'groupe.gestes': Bouton[];
   /** la page et son rang parmi les pages. */
@@ -245,27 +244,30 @@ export interface ZonesDeLaCreation {
 }
 
 /** Les zones de la page ouverte `c` de la création en cours du siège dans la partie `etat` (`creationDuSiege`) : le bouton
- *  qui l'ouvre ou la reprend, refusé quand une autre est en cours (`refusDOuvrirLaCreation`) ou que le groupe n'accueille
- *  aucun héros nouveau (`refusDUnNouveauHeros`), ou qui l'abandonne, pressé ; puis sa page, son titre et son rang, ses
- *  rubriques, ses gestes : la précédente, la suivante, refusée par `refusDeLaPage`, et à la dernière l'engagement,
- *  refusé par `refusDEngagement`, en focus. Sans page ou sans création du siège, ses zones sont vides. */
+ *  qui l'ouvre ou la reprend, refusé quand une autre est en cours ou que le groupe n'accueille aucun héros nouveau
+ *  (`refusDOuvrirLaCreation`), ou qui l'abandonne, pressé ; puis sa page, la première quand `c.page` n'est pas l'une des
+ *  pages du brouillon (aucune choisie, ou la création arrivée d'un hôte après son ouverture), son titre et son rang, ses
+ *  rubriques, ses gestes : la précédente, la suivante, refusée par `refusDeLaPage`, et à la dernière l'engagement par
+ *  l'entrée de la création, refusé par `refusDEngagement`, en focus. Sans page ou sans création du siège, ses zones sont
+ *  vides. */
 export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] & Parameters<typeof creationDuSiege>[0], c: CreationOuverte | null): ZonesDeLaCreation {
   const enCours = creationDuSiege(etat);
   const montree = enCours && c;
-  const refusDOuvrir = enCours ? null : refusDOuvrirLaCreation(etat) ?? refusDUnNouveauHeros(etat);
+  const refusDOuvrir = enCours ? null : refusDOuvrirLaCreation(etat, {});
   const creer = bouton('creation', t('ecran.creation.creer'), montree ? null : { geste: 'ouvrir', args: [] }, montree ? null : refusDOuvrir, !!montree);
   if (!montree) return { 'groupe.gestes': [creer], 'creation.titre': [], 'creation.corps': [], 'creation.gestes': [] };
   const cat = etat.catalogue;
-  const { brouillon } = enCours;
+  const { brouillon, entree } = enCours;
   const pages = pagesDeCreation(brouillon, cat);
-  const rang = pages.indexOf(c.page);
+  const rang = Math.max(0, c.page === null ? -1 : pages.indexOf(c.page));
+  const page = pages[rang];
   const precedente = pages[rang - 1];
   const suivante = pages[rang + 1];
-  const refus = suivante ? refusDeLaPage(brouillon, c.page, cat) : refusDEngagement(etat, brouillon);
+  const refus = suivante ? refusDeLaPage(brouillon, page, cat) : refusDEngagement(etat, brouillon, entree);
   return {
     'groupe.gestes': [creer],
-    'creation.titre': [ligne('page', t('ecran.creation.page', { page: t(`crea.page.${c.page}`), rang: rang + 1, total: pages.length }))],
-    'creation.corps': rubriquesDeLaPage(brouillon, c.page, undefined, cat).map(element),
+    'creation.titre': [ligne('page', t('ecran.creation.page', { page: t(`crea.page.${page}`), rang: rang + 1, total: pages.length }))],
+    'creation.corps': rubriquesDeLaPage(brouillon, page, undefined, cat).map(element),
     'creation.gestes': [
       ...(precedente ? [bouton('precedente', t('ecran.creation.precedent'), { geste: 'page', args: [precedente] })] : []),
       suivante

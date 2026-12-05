@@ -627,7 +627,8 @@ export interface EtatDeJeu {
   /** La suite des brouillons de création de la partie (`brouillonDeLaPartie`) : sa graine et le rang du prochain. Clé
    *  réservée, écrite par `tirerUnBrouillon` (`creationEnCours.ts`). #5717 */
   suiteDesBrouillons: { graine: number; rang: number };
-  /** La création en cours (`creationEnCours.ts`) : son brouillon, son porteur et le siège qui la crée ; `null` sans. #6048 */
+  /** La création en cours (`creationEnCours.ts`) : son brouillon, son porteur, que `net.ownership` attribue au siège qui la
+   *  crée, et l'entrée de son engagement ; `null` sans. #6048 */
   creation: CreationEnCours | null;
   partyPos: Pt;
   /** Niveau de lumière de scène (mise en scène) : 0 = noir, 1 = plein jour ; null = auto
