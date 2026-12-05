@@ -59,7 +59,7 @@ const METAL = [
   'surin-de-l-aigle', 'silence', 'dague-voleuse-de-chance', 'epee-de-retenue', 'hache-de-fureur-incessante', 'arme-caudale',
   'dague-coup-de-poing', 'lame-de-corruption', 'lame-de-nurglitch', 'lame-malemaudite', 'epee-de-peste', 'lame-du-dragon',
   'lames-rouges', 'epee-de-distorsion', 'poing-de-fer', 'boulet', 'encensoir-de-la-peste', 'fleau-d-attention-non-sollicitee',
-  'dechireur-de-sociabilite', 'poings-d-ignominie',
+  'dechireur-de-sociabilite', 'poings-d-ignominie', 'drakesmalice',
 ];
 const trappings = new Map(doc(F.trappings).map((t) => [t.id, t]));
 for (const id of METAL) {

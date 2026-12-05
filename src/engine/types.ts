@@ -304,11 +304,6 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   type: 'melee' | 'distance';
   /** Dégâts d'arme STRUCTURÉS (cf. `WeaponDamageSpec`) — ex. `{plusBF:true,flat:4}` (« +BF+4 »). */
   damage: WeaponDamageSpec;
-  /** Allonge de MÊLÉE — vocabulaire FERMÉ `ReachValue`. Le RANG se lit par `reachRankOf`/`meleeReachRank`. */
-  reach?: ReachValue | null;
-  /** Portée de tir — SPEC non résolue (cf. `WeaponRangeSpec`) : mètres fixes OU `{bf}`. Résolue à
-   *  l'usage par `effectiveRange(weapon.range, BF du tireur)` aux sites combat/affichage. */
-  range?: WeaponRangeSpec | null;
   qualities: QualityInstance[];
   /** AA 08 l.69-77 */
   atoutOptionnel?: string;
@@ -344,15 +339,6 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** `id` de munition REPRÉSENTATIVE de l'arme (la première de `TrappingData.munitions`), là où `subType` seul ne
    *  la nomme pas. Lu par `ammoFamilyLabel` pour le hint joueur. */
   defaultAmmo?: string;
-  /** Qualités que l'arme perd tirée sans équipe (`armeSansEquipe`, `WeaponContext.sansEquipe`). AA 10 l.148 ;
-   *  ZI 13 l.193 */
-  perteSansEquipe?: PerteSansEquipe;
-  /** Bouclier que tient le partenaire au contact du tireur de cette arme (`bouclierDuBinome`). ZI 13 l.193 ; #4202 */
-  bouclierDEquipe?: { id: string };
-  /** Pièce à TIR INDIRECT (mortier/catapulte — « arc élevé », AA 10 l.169-171) : peut viser une CASE au sol
-   *  (pas forcément un combattant) ; son Atout Explosion/Tir de zone frappe le rayon autour de la case. Lu
-   *  par `availableAttacks` (ciblage de case vs combattant). Absent = tir DIRECT (canon, baliste, pierrier). */
-  indirect?: boolean;
   /** Nombre de mains requises (1 ou 2). Dérivé de `(2M)` / arc / arbalète. */
   hands?: 1 | 2;
   /** Main qui tient l'arme dans le loadout actif ('secondaire' → pénalité de main secondaire). */
@@ -383,9 +369,6 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Attaque NATURELLE de corps (morsure/griffes/cornes…) : aucune arme tenue : ce que porte
    *  un combattant l'écarte (`porteeDuCombattant`). Stampé au spawn depuis `TraitInstance.natural` / la capacité `naturalWeapon`. */
   natural?: boolean;
-  /** Taille PRÉVUE pour l'arme (ADE II 2 l.749-753) — propagée depuis `ItemInstance.sizeFor`. Différente
-   *  de la Taille du porteur → −20 à tous les Tests avec cette arme (`attackModifiers`). */
-  sizeFor?: import('./size').SizeCategory;
   /** Trait « Arme +N » générique SANS objet de catalogue identifié (`creatureEquip.weaponFromTrait`) :
    *  ≠ `natural` — exempte SEULEMENT du
    *  mismatch de Taille (`attackModifiers`), n'étant pas une POSSESSION manufacturée réelle. */
@@ -395,20 +378,10 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Uid de l'objet PORTÉ dont l'arme est DÉRIVÉE (`TrappingData.derivedWeapon`, prothèse-arme : Crochet),
    *  posé par `recomputeLoadout` : une arme dérivée n'est pas une arme tenue que l'on lâche. */
   derivedFromItem?: string;
-  /** Effets « à la touche » : repliés depuis l'enchantement de l'arme (op `augmentWeapon` / arme
-   *  invoquée) par `recomputeLoadout`, OU portés en DONNÉE par le catalogue (`TrappingData.onHitEffects` —
-   *  Canon à flammes nain « 2 + DR En flammes à chaque cible affectée », ADE II 8 l.243) → lus par
-   *  `effectsOf` (noyau/triggeredEffects), dispatchés à la touche (primaire ET zone d'Explosion). */
-  onHitEffects?: import('./flowCore').TriggeredEffect[];
   /** Traits CONFÉRÉS aux touches de l'attaque par le Trait d'attaque dont l'arme naît (`TraitInstance.confere`,
    *  `weaponFromTrait`, `freeAttackWeapon`) → leurs effets ne tirent qu'à ses touches (`effectSourcesOf`).
    *  ZI 03 l.75, l.77 ; ZI 06 l.32 */
   traitsConferes?: import('./statEntry').TraitInstance[];
-  /** PORTÉE MINIMALE : bande de portée la plus BASSE à laquelle l'arme peut tirer (ADE II 8 l.251/253).
-   *  Une cible plus proche que cette bande REFUSE le tir (`firedAttackBlock`, `belowMinRangeBand`), ce n'est
-   *  PAS un malus. Machines de siège à distance = `'courte'` (pas de Bout Portant, l.253) ; trébuchet/mortier
-   *  = `'moyenne'` (« distance inférieure à leur Portée Courte » interdite, l.251). Absent = aucune minimale. */
-  minRangeBand?: RangeBandId;
   /** Nature d'attaque NATURELLE (morsure/cornes/caudale/tentacules/pietinement…) STAMPÉE à la
    *  construction de l'arme (depuis le `kind` de la manœuvre/attaque gratuite qui la connaît). Clé de
    *  POSE (même domaine que le retour de `creatureAttackKind`) lue pour l'anim et la Condition Flow
@@ -1073,9 +1046,6 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   label: string;
   kind: ItemKind;
   damage?: WeaponDamageSpec; // armes
-  /** Allonge de MÊLÉE — cf. `Weapon.reach` (même vocabulaire `ReachValue`, même lecture de rang). */
-  reach?: ReachValue | null;
-  range?: WeaponRangeSpec | null; // SPEC de Portée non résolue (mètres fixes ou {bf}) — cf. WeaponRangeSpec
   /** MUNITION : modificateur de la Portée de l'arme de tir (cf. `AmmoRangeMod`) — lu par `porteeDeTir`
    *  quand cette munition est sélectionnée. Copié du trapping ; absent sur une arme/objet non-munition. */
   ammoRangeMod?: AmmoRangeMod | null;
@@ -1094,12 +1064,6 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
    *  objet non-bourse. Compte de pièces (pas la valeur en sous) : `totalEncumbrance` en dérive l'Enc
    *  (1 Enc / 200 pièces, LDB 61 l.29). Manipulé par les primitives `noyau/bourseFlow.ts`. */
   money?: import('./money').Money;
-  /** Taille PRÉVUE pour l'objet (ADE II 2 l.749-753 : « la version ogre de la plupart des possessions
-   *  vaut deux fois l'Encombrement classique ») — copiée du catalogue (`TrappingData.sizeFor`), propagée
-   *  à `Weapon.sizeFor`. Absent = taille Moyenne (le standard implicite, `effectiveSize`). Plus grande que
-   *  Moyenne → Enc effectif ×2 (`totalEncumbrance`) ; manié/porté par un combattant d'une AUTRE taille →
-   *  −20 à tous les Tests avec cet objet (l.710, `attackModifiers`). */
-  sizeFor?: import('./size').SizeCategory;
   equipped: boolean;
   desc?: string;
   /** Durée d'HORLOGE des effets durables du consommable (LDB 71/72 « Durée : … ») — copiée du trapping,
@@ -1115,18 +1079,6 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Arme DÉRIVÉE conférée tant que l'objet est équipé (`TrappingData.derivedWeapon`, armée à la naissance
    *  par `armeDeLaDonnee`). */
   derivedWeapon?: Weapon;
-  /** Cf. `Weapon.perteSansEquipe` — propagé à l'arme dérivée. */
-  perteSansEquipe?: PerteSansEquipe;
-  /** Cf. `Weapon.bouclierDEquipe`. */
-  bouclierDEquipe?: { id: string };
-  /** Pièce à TIR INDIRECT (mortier/catapulte, cf. `Weapon.indirect`) — propagé à l'arme dérivée. */
-  indirect?: boolean;
-  /** Effets « à la touche » portés en DONNÉE par le catalogue (`TrappingData.onHitEffects`) — propagés à
-   *  l'arme dérivée (`Weapon.onHitEffects`). Ex. Canon à flammes nain (ADE II 8 l.243). */
-  onHitEffects?: import('./flowCore').TriggeredEffect[];
-  /** PORTÉE MINIMALE de tir (bande, cf. `Weapon.minRangeBand`) — propagée à l'arme dérivée. Machines de
-   *  siège à distance (ADE II 8 l.251/253). */
-  minRangeBand?: RangeBandId;
   /** #2967 */
   apparence?: string;
   /** Composant d'incantation (`isSpellComponent`) : id du Sort qu'il favorise ; absent, le composant reste à lier. LDB 46 l.113 */
@@ -1135,9 +1087,6 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   hands?: 1 | 2;
   /** Quantité (paquet de munitions, ex. « (12) » → 12). */
   qty?: number;
-  /** Arme INHABITUELLE (ACE 12 l.17-21) : exige la maîtrise (`Combatant.masteredWeapons`) pour
-   *  être maniée avec la Compétence du Groupe — copié du catalogue (`TrappingData.requiresMastery`). */
-  requiresMastery?: boolean;
   /** Dégâts subis par l'arme (LDB 62 l.135), persistés sur le trapping ; propagé au Weapon actif. */
   damageTaken?: number;
   /** PA perdus par une pièce d'ARMURE, par Emplacement endommagé. LDB 63 l.19, l.21 */
