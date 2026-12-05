@@ -9,7 +9,7 @@ import type { EntreeDuJournal, RecapTone } from '../engine/journal';
 
 /** Le sens du fait pour sa cible : gain (Blessures et Avantage regagnés, État retiré, Corruption retirée ou
  *  écartée, argent reçu, prix d'achat baissé ou de vente monté), perte (dont la Localisation qu'une Blessure critique
- *  frappe, la séquelle posée, l'objet entamé, brisé ou lâché), ou `null` pour un fait sans variation hors Corruption écartée, un effet nommé ou
+ *  frappe, la séquelle posée, l'objet entamé, brisé ou lâché), ou `null` pour un fait sans variation hors Corruption écartée, une op posée ou
  *  une affliction psychologique. */
 function sensPourLaCible(f: FaitApplique): 'gain' | 'perte' | null {
   if (f.genre === 'localisation' || f.genre === 'sequelle') return 'perte';

@@ -249,8 +249,7 @@ export const champsDAura = <P extends z.ZodType>(passive: P) => ({
 });
 export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, affects: { label: 'Cibles affectées' }, passive: { label: 'Passifs' } };
 
-/** SENS engagé par un Test (`FlowTest.sense` — Perception : vue ou ouïe) ; le libellé est celui de la
- *  phrase qui le montre au joueur (op `senseLoss` : « perd la vue »). */
+/** SENS engagé par un Test (`FlowTest.sense` — Perception : vue ou ouïe), ou que touche une séquelle (op `senseLoss`). */
 export const senseSchema = enumNomme({ vue: 'la vue', ouie: "l'ouïe" });
 
 /** Les tables de CIBLES : chaque rangée désigne un Groupe (`groups.json`), la Cible tirée d'un Trait ciblé.

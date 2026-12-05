@@ -385,7 +385,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(applyOps(sain, [{ op: 'removeCondition' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest }).map((e) => texteDe(e))).toEqual([]);
   });
 
-  it('charMod : durée du contexte (sort), agrégé en UNE ligne de journal', () => {
+  it('charMod : durée du contexte (sort), un fait `effet` par Caractéristique', () => {
     const c = hero();
     const lines = applyOps(
       c,
@@ -397,8 +397,10 @@ describe('applyOps — opérations unitaires', () => {
     );
     expect(c.activeEffects).toHaveLength(2);
     expect(c.activeEffects![0]).toMatchObject({ label: 'Écorce', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 6 } });
-    expect(lines).toHaveLength(1);
-    expect(texteDe(lines[0])).toBe('Cobaye : Écorce (-10 Agilité, -10 Dextérité, 6 rounds).');
+    expect(faitsDe(lines)).toEqual([
+      { genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'charMod', characteristic: 'agilite', mod: -10 }, valeur: 1, duree: { rounds: 6 } },
+      { genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'charMod', characteristic: 'dexterite', mod: -10 }, valeur: 1, duree: { rounds: 6 } },
+    ]);
   });
 
   it('sourceSpell : marque les ActiveEffect POSÉS du sort (NI/identité), pas les pré-existants (Dissipation LDB 46)', () => {
@@ -411,11 +413,11 @@ describe('applyOps — opérations unitaires', () => {
     expect(posed.spell).toEqual(spell); // posé par CE sort : marqué (identité + NI)
   });
 
-  it('charMod : durée permanente par défaut → « durée hors combat » au journal', () => {
+  it('charMod : durée permanente par défaut → un fait sans durée', () => {
     const c = hero();
     const lines = applyOps(c, [{ op: 'charMod', characteristic: 'endurance', mod: 20 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Armure' });
     expect(c.activeEffects![0].duration).toEqual({ scale: "permanent" });
-    expect(texteDe(lines[0])).toMatch(/durée hors combat/);
+    expect(faitsDe(lines)).toEqual([{ genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'charMod', characteristic: 'endurance', mod: 20 }, valeur: 1 }]);
   });
 
   // #125 — Aux Armes « main/bras inutilisable Nd10[-BE] Rounds » (l.2557/2562/2588) : effet TEMPORAIRE,

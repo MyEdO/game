@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { opPoseeDe, texteDe } from '../engine/journal.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { isRation } from '../engine/provisions';
 import { contractDisease } from '../engine/disease';
@@ -595,7 +595,7 @@ describe('le logement de la réserve', () => {
     draineCascade(banc.getState);
     expect(extenue(membre(banc, 'aLAbri').heros) - extenue(membre(banc, 'temoinAbri').heros)).toBe(1);
     expect(extenue(membre(banc, 'auVillage').heros) - extenue(membre(banc, 'temoinVillage').heros)).toBe(0);
-    expect(banc.getState().journal.some((e) => texteDe(e).includes('gagne le Trait'))).toBe(true);
+    expect(banc.getState().journal.some((e) => opPoseeDe(e)?.op === 'grantTrait')).toBe(true);
   });
 });
 

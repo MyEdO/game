@@ -18,6 +18,8 @@ import {
   refLabel,
   shipLocationLabel,
   SIZE_LABEL,
+  libelleDeSequelle,
+  traumaFicheById,
   stepDetail,
   stepPrecision,
   strandingPenalty,
@@ -26,7 +28,7 @@ import {
   toDate,
   tonDuFait,
   type ContexteDuJet,
-  type DureeDEtat,
+  type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
   type IncidentDuCoup,
@@ -34,6 +36,10 @@ import {
   type FaitApplique,
   type FaitDAcquisition,
   type FaitDeBlessures,
+  type FaitDeSequelle,
+  humanizeLevee,
+  humanizeOp,
+  MINUTES_PER_DAY,
   type CritiqueDuCombattant,
   type CritiqueDuNavire,
   type CritiqueDeStructure,
@@ -46,16 +52,13 @@ import {
   type MarqueDEtat,
   type SourceDuFait,
   CATEGORY_BY_SOURCE_KIND,
-  libelleDeSequelle,
-  traumaFicheById,
-  type FaitDeSequelle,
 } from '../noyau/index';
 
 /** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
 export const libelleDeLEntite = (e: EffectSource): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id });
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
-const LIBELLE_DE_LA_PERTE = { tour: 'ecran.effet.tourPerdu', action: 'ecran.effet.actionPerdue', mouvement: 'ecran.effet.mouvementPerdu' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
+const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
 
 /** Le nom de l'entité `e` portée à la valeur `valeur` : son nom, suivi de sa valeur au-delà d'un. */
 const nomALaValeur = (e: EffectSource, valeur: number): PlayerText => {
@@ -459,11 +462,16 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
 }
 
 /** Le fragment d'une durée bornée, en Rounds ou à l'horloge. */
-function texteDeDuree(d: Exclude<DureeDEtat, { parRound: number }>): string {
+function texteDeDuree(d: Exclude<DureeDuFait, { parRound: number }>): string {
   if ('rencontre' in d) return t('op.frag.finDeRencontre');
   if ('minutes' in d) {
     const min = d.minutes;
-    return min >= 60 ? t('op.frag.heures', { n: Math.round(min / 60), s: min >= 120 ? 's' : '' }) : t('op.frag.minutes', { n: min });
+    if (min >= MINUTES_PER_DAY) {
+      const jours = Math.round(min / MINUTES_PER_DAY);
+      return t('op.frag.jours', { n: jours, s: pluriel(jours) });
+    }
+    const heures = Math.round(min / 60);
+    return min >= 60 ? t('op.frag.heures', { n: heures, s: pluriel(heures) }) : t('op.frag.minutes', { n: min });
   }
   return t('op.frag.plafondDeRounds', { n: d.rounds, s: d.rounds > 1 ? 's' : '' });
 }
@@ -524,18 +532,6 @@ function texteDeSequelle(f: FaitDeSequelle, name: string): string {
   return t(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name, count: f.cumul.nombre, source: libelleDeSequelle(source), label, effet });
 }
 
-const TEXTE_D_EFFET = {
-  bonusDeDr: { pose: 'op.bonusDeDr' },
-  chanceInterdite: { pose: 'op.chanceInterdite' },
-  maladresseIgnoree: { pose: 'op.maladresseIgnoree', retire: 'cf.maladresseIgnoree' },
-  effetDurable: { pose: 'op.effetDurable', retire: 'op.effetDurableLeve' },
-  modificateurDAttaqueSubie: { pose: 'op.modificateurDAttaqueSubie' },
-  aura: { pose: 'op.auraPosee' },
-  tourPerdu: { pose: 'op.tourPerdu' },
-  actionPerdue: { pose: 'op.actionPerdue' },
-  mouvementPerdu: { pose: 'op.mouvementPerdu' },
-} satisfies Record<Extract<FaitApplique, { genre: 'effet' }>['effet'], { pose: MsgKey; retire?: MsgKey }>;
-
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
  *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
  *  (`GENRE_AVEC_LIGNE`). */
@@ -584,9 +580,8 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       return f.valeur === 1 ? t('if.inventionPlanOk', { name, label, dr: f.bonus }) : t('if.inventionPlanKo', { name, label });
     }
     case 'effet': {
-      const textes: { pose: MsgKey; retire?: MsgKey } = TEXTE_D_EFFET[f.effet];
-      const cle = f.valeur > 0 ? textes.pose : garanti(textes.retire, f.effet, 'texte d’un effet retiré');
-      return t(cle, { name, ...(f.caracteristique ? { what: CHAR_LABELS[f.caracteristique] } : {}), ...(f.modificateur !== undefined ? { mod: `${f.modificateur >= 0 ? '+' : ''}${f.modificateur}` } : {}), src: nomDeSource({ label: source }) });
+      const duree = f.duree && !('parRound' in f.duree) ? t('op.frag.pendant', { dureeTxt: texteDeDuree(f.duree) }) : '';
+      return t('journal.effet', { name, effet: f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.op), duree, src: nomDeSource({ label: source }) });
     }
     default: return null;
   }
