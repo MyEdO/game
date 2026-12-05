@@ -15,7 +15,8 @@
  */
 import type { Pt } from './path';
 import type { Face, GP } from './volume/types';
-import { sceneMetresPerTile, type SceneDesToits } from './scene';
+import { type SceneDesToits } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { pansDesNappes, resolveNappes } from './volume/toits';
 import { roofMaterial } from './volume/matieres';
 import { blocDeLaCase } from './volume/volume';

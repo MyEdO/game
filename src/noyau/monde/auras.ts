@@ -10,7 +10,8 @@ import { traitAuras } from '../../engine/traits/dispatch';
 import { effectRef, type Combatant } from '../../engine/types';
 import type { CodexTarget } from '../../engine/ruleRefs';
 import { distanceDeCombat } from './footprint';
-import { sceneMetresPerTile, type Scene } from './scene';
+import { type Scene } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 
 type AuraPortee = NonNullable<Combatant['activeEffects']>[number]['aura'] & {};
 

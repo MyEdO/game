@@ -5,7 +5,8 @@
  * rendu comme le noyau. L'EXPLORÉ par scène (`explored[sceneId]`, persistant) en est l'union, que la
  * transition du jeu accumule (`transitionDuJeu.ts`, `exploreAvec`).
  */
-import { Scene, sceneMetresPerTile } from './monde/scene';
+import { Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { Pt } from './monde/path';
 import {
   computeVisible,

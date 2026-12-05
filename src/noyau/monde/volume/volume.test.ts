@@ -16,7 +16,8 @@ import {
 } from './volume';
 import { clearedSpace, nappeKey, shelterField } from './toits';
 import { perimeterWallSegs } from '../../sceneEdit.testkit';
-import { emptyScene, parapetTilesAbove, sceneMetresPerTile, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
+import { emptyScene, parapetTilesAbove, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { decorDuTerrain, terrainAbsent } from '../terrain';
 import { paintTiles, setEdgeWall } from '../../sceneEdit';
 import { collectionDuCatalogue, type Catalogue } from '../../../data/schemas/catalogue/catalogue';

@@ -2820,7 +2820,7 @@ describe('services portuaires (#30)', () => {
     // Bourse insuffisante → refus (il ne reste que 10 CO, la réparation de 40 Blessures en coûte 40).
     set({ vessel: { ...get().vessel!, wounds: { current: 10, max: 50 } } });
     expect(portRepairVessel(get, set)).toEqual([]);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('sv.yardTooExpensive', { cost: 40 }));
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('bourse.montantRefuse', { cost: '40 CO' }));
   });
 
   it('pose d’une Amélioration : coût par bande de Taille (MDG 12) — Nid-de-pie sur une cogue (25 m, Moyenne) = 5 CO', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { entreeDe, type EntreeDuDataset } from './catalogue';
+import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from './catalogue';
 import { catalogueDeTest } from './catalogueDeTest.testkit';
-import { careersForSpecies, offreDuJet, porteurDuDeDeCarrieres, tableDeCarrieres } from './carrieresAleatoires';
+import { careersForSpecies, carriereOuverteA, offreDuJet, porteurDuDeDeCarrieres, tableDeCarrieres } from './carrieresAleatoires';
 
 type Carriere = EntreeDuDataset<'careers'>['id'];
 
@@ -23,6 +23,7 @@ function composerLivre(nom: 'A' | 'B', faces: 10 | 100, milieu: Carriere, portio
       carriere('agitateur'), carriere('artisan'), carriere('bourgeois'), carriere('enqueteur'),
       { ...carriere('marchand'), races: [raceDuMarchand] },
       { ...carriere('milicien'), races: ['humain'], aLaPlaceDe: { id: 'marchand' } },
+      carriere('apothicaire'),
     ],
     'species.json': [{
       id: 'humains-reiklander', type: 'species', label: nom, source, refChar: 'humain', refCareer: 'humain',
@@ -56,17 +57,24 @@ describe('lecteurs du tableau des carrières sous catalogue', () => {
     expect(() => tableDeCarrieres('humain', true, catalogueDeTest({}))).toThrow(/humain/);
   });
 
-  it('résout la variante, sa substitution et les carrières de l’espèce dans le livre demandé', () => {
-    for (const [cat, nom, page, detail] of [
-      [livreA, 'A', 1, ['marchand', 'milicien']],
-      [livreB, 'B', 2, []],
-      [livreA, 'A', 1, ['marchand', 'milicien']],
+  it('résout la variante et sa substitution dans le livre demandé', () => {
+    for (const [cat, detail] of [[livreA, ['marchand', 'milicien']], [livreB, []], [livreA, ['marchand', 'milicien']]] as const) {
+      const espece = entreeDe('species', 'humains-reiklander', cat)!;
+      expect(offreDuJet(espece, { id: 'artisan', second: { id: 'marchand' } }, cat)).toEqual(detail.length ? detail : ['artisan']);
+    }
+  });
+
+  /** LDB 05 l.208, l.310-312 ; CRB 013 l.7 */
+  it('ouvre au choix de l’espèce les carrières de sa table sans `races` et celles dont les `races` portent la sienne, hors table comprises ; ferme une carrière hors table sans `races`', () => {
+    for (const [cat, nom, page, ouvertes] of [
+      [livreA, 'A', 1, ['agitateur', 'artisan', 'bourgeois', 'enqueteur', 'marchand', 'milicien']],
+      [livreB, 'B', 2, ['agitateur', 'artisan', 'bourgeois', 'enqueteur', 'milicien']],
     ] as const) {
       const espece = entreeDe('species', 'humains-reiklander', cat)!;
-      expect(offreDuJet(espece, { id: 'artisan', second: { id: 'marchand' } }, cat))
-        .toEqual(detail.length ? detail : ['artisan']);
       expect(careersForSpecies(espece, false, cat).map(({ id, label, source }) => [id, label, source.page]))
-        .toEqual(['agitateur', 'artisan', 'bourgeois', 'enqueteur', ...detail].map((id) => [id, `${nom} ${id}`, page]));
+        .toEqual(ouvertes.map((id) => [id, `${nom} ${id}`, page]));
+      expect(collectionDuCatalogue('careers', cat).filter((c) => carriereOuverteA(c, espece, cat)).map((c) => c.id)).toEqual(ouvertes);
+      expect(careersForSpecies(espece, true, cat).map((c) => c.id)).toContain('apothicaire');
     }
   });
 });

@@ -50,7 +50,6 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { ReposDAuberge } from './worldMap';
 import { rendreLaRencontre, type RapportDeRencontre } from './tourDeCampagne';
 import type { CreatorDraft } from './creation/brouillon';
-import { brouillonDeLaPartie } from './creation/vueDeLaCreation';
 
 function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
   if (!detientLAutoriteDuJeu(s)) return t('coop.intentRefused');
@@ -131,8 +130,8 @@ export interface Partie {
   /** L'état de la partie, branchée d'abord tant qu'elle est ouverte. */
   etat: Get;
   reprojeterLEquipement: () => void;
-  /** Le prochain brouillon de la suite de la partie (`suiteDesBrouillons`, `brouillonDeLaPartie`), dont il avance le
-   *  rang. #5717 */
+  /** Le prochain brouillon de la suite de la partie (`MachinerieDuNoyau.tirerUnBrouillon`), dont il avance le rang, hors
+   *  de toute création en cours. #5717 */
   tirerUnBrouillon: () => CreatorDraft;
   /** Remplace le catalogue de la partie par `catalogue` (#5069). */
   recomposer: (catalogue: Catalogue) => void;
@@ -352,9 +351,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     },
     tirerUnBrouillon: () => {
       brancheePour('tirerUnBrouillon');
-      const { suiteDesBrouillons: { graine, rang }, catalogue } = get();
-      set({ suiteDesBrouillons: { graine, rang: rang + 1 } });
-      return brouillonDeLaPartie(graine, rang, catalogue);
+      return get().tirerUnBrouillon().brouillon;
     },
     recomposer: (catalogue) => {
       brancheePour('recomposer');

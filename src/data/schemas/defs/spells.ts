@@ -262,6 +262,8 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « chain » : le rebond est celui d’un Projectile magique (« missile »).' });
         }
         if (e.duration != null && e.duration.kind !== 'instant') return;
+        // #6043
+        if (!opsRetenues(e.effects, (n) => n.op === 'atExpiry').next().done) ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.' });
         // #1695
         for (const op of opsRetenues(e.effects, (n) => n.op === 'condition' && n.carried === true && n.durationRounds == null)) {
           ctx.addIssue({ code: 'custom', path: ['effects'], message: messagePorteSansDuree(String((op.id as { id?: unknown }).id)) });

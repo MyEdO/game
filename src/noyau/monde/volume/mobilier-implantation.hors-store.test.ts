@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, isWalkable, sceneMetresPerTile, type Scene, type SceneEntity } from '../scene';
+import { emptyScene, isWalkable, type Scene, type SceneEntity } from '../scene';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { seatSlotsOf, seatIsOccupiable, type ResolvedSeatSlot } from '../seating';
 import { ancreDuDecor } from '../footprint';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';

@@ -16,10 +16,10 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Parité héros/IA sur l'approche (LDB 15 l.35-41) : Charge à portée de Course (2M) quand la Marche
+ * Parité héros/IA sur l'approche (LDB 15 l.35-41) : Charge à portée de Course quand la Marche
  * ne suffit pas à entrer au contact ; Course (Test `course`, pas d'attaque) au-delà.
  */
-/** Les zones du joueur à M 4 (`budgetDeCharge`, `budgetDeCourse`) : Charge 2M, Course nominale M + 2M. */
+/** Les zones du joueur à M 4 et 2 m par case (`budgetDeCharge`, `budgetDeCourse`) : Charge 16 m, Course nominale 8 + 16 m. */
 const BUDGETS_M4 = { charge: 8, course: 12 };
 
 const scene = () =>

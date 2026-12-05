@@ -17,7 +17,7 @@ import {
 } from '../../../data/schemas/props.types';
 import { buildPropVolumes } from './propVolumes';
 import { facePoly, polyNormal } from './worldTris';
-import { sceneMetresPerTile } from '../scene';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { sceneEntitySchema } from '../../../data/schemas/defs-scenes/scene';
 import { validateScene } from '../../validateScene';
 import { DIR4_ORDER, type Dir4 } from '../../../geometry/dir8';

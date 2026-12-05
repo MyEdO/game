@@ -126,8 +126,9 @@ import {
 import { bus, EVT } from './bus';
 import { campRestitue, campSpend } from './combat/advantagePool';
 import { attaqueDeCle } from '../engine/creatureAttacks';
-import { mouvementDeCourse, chargeDmgProxy, defenseDodgeMods } from './mount';
-import { sceneMetresPerTile, type Scene } from './monde/scene';
+import { chargeDmgProxy, defenseDodgeMods } from './mount';
+import { type Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { metresRetenus, phaseDeChute, rangeesDuesDeChute } from './fallMove';
 import { refusDesDeclarationsDues, tombantsNommes } from './refusDeChute';
 import {
@@ -2056,7 +2057,7 @@ export const FLOWS = paresseux({
     // ACCESSEUR DE DÉ : le d100 du Test `course` ; la distance se REPROJETTE par `runFromTest` (engine).
     die: {
       read: (p) => pick4(p.result),
-      write: (s, _p, actor, _g, tr) => (s.battle && actor ? { result: runFromTest(tr, mouvementDeCourse(s.battle, actor)) } : null),
+      write: (s, _p, actor, _g, tr) => (s.battle && actor ? { result: runFromTest(tr) } : null),
       teste: (_s, p) => designeGaranti(p.test, p.test.label),
     },
     rolled: (p) => !!p.result,
@@ -2070,24 +2071,18 @@ export const FLOWS = paresseux({
         // RAW LDB 17 l.68 : avant le jet (result==null → on choisit 01) OU après un échec ; avant le jet,
         // la cible est celle que le dé aurait affrontée (`cibleDuTest`, la même que `rollTest`).
         const tr = forcedTR(jetDuTestNomme(actor, p.test), base?.roll ?? 1, base ? cibleBrute(base) : cibleBrute(ligneDuTestNomme(actor, p.test, catalogueDu(s))), Math.max(0, base?.dr ?? 0));
-        return { result: runFromTest(tr, mouvementDeCourse(s.battle, actor)) };
+        return { result: runFromTest(tr) };
       }
-      // Sprinter : LDB 11 l.41-47 (`mouvementDeCourse`).
-      return { result: runFromTest(jetDeLaLigne(jetDuTestNomme(actor, p.test), ligneDuTestNomme(actor, p.test, catalogueDu(s))), mouvementDeCourse(s.battle, actor)) };
+      return { result: runFromTest(jetDeLaLigne(jetDuTestNomme(actor, p.test), ligneDuTestNomme(actor, p.test, catalogueDu(s)))) };
     },
     outcome: (p) => sealOutcome(!!p.result?.success, p.result?.dr ?? 0, p.result?.roll ?? 0, p.result?.target ?? 0),
-    // Chance « +1 DR » (LDB 17 l.24) s'applique à TOUT Test : sur une Course, +1 DR ALLONGE la distance.
-    // Le porteur du DR est `dr`/`bonusCases` (PAS `sl`) → dérive BESPOKE (pas lentillée). Le DR de Course est
-    // en MÈTRES (LDB 15 l.82), converti en cases comme `resolveRun` (÷2 arrondi, la CONSTANTE réelle — pas +2) :
-    // +1 DR = +[round((dr+1)/2) − round(dr/2)] case(s). N'écrit PAS `success`, qui reste dérivé du d100
-    // (LDB 12 l.11).
+    // Chance « +1 DR » (LDB 17 l.24) : le porteur du DR est `dr` (PAS `sl`) → dérive BESPOKE (pas lentillée), dont
+    // `distanceDeCourse` lit la distance (LDB 15 l.41). N'écrit PAS `success`, dérivé du d100 (LDB 12 l.11).
     bonus: {
       guard: (p) => !!p.result, // pas de +DR avant le jet
       derive: (_s, p) => {
         if (!p.result) return null;
-        const dr = p.result.dr + 1;
-        const bonusCases = p.result.bonusCases + Math.round(dr / 2) - Math.round(p.result.dr / 2);
-        return { result: { ...p.result, dr, bonusCases } };
+        return { result: { ...p.result, dr: p.result.dr + 1 } };
       },
     },
   }),
@@ -2125,7 +2120,7 @@ export const FLOWS = paresseux({
     },
     outcome: (part) => sealOutcome(!!part.result?.success, part.result?.dr ?? 0, part.result?.roll ?? 0, part.result?.target ?? 0),
     // Chance « +1 DR » (LDB 17 l.24) réduit la chute d'1 m de plus (LDB 15 l.82 : « pour chaque DR, 1 m
-    // de moins ») — porteur BESPOKE `dr`/`effectiveMetres` (comme `run`/`bonusCases`), pas `sl`.
+    // de moins ») — porteur BESPOKE `dr`/`effectiveMetres` (comme `course`/`dr`), pas `sl`.
     bonus: {
       guard: (part) => !!part.result,
       derive: (_s, part, _actor, p) => {

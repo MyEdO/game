@@ -5,6 +5,7 @@
  * y compris quand le premier de l'ordre est hors de combat.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
@@ -44,7 +45,7 @@ function budget(id: string) {
 
 /** Le budget attendu de l'ouverture pour le dû `du`. */
 function attendu(du: Du, H: Combatant) {
-  const plein = mountMovement(g().battle!, relu(H.id));
+  const plein = mountMovement(g().battle!, relu(H.id), sceneMetresPerTile(g().scene));
   return {
     actif: true, acted: du === 'loseNextAction',
     movementUsed: du === 'loseNextMovement' || du === 'testDAgir' ? plein : 0,

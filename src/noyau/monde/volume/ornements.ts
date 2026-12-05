@@ -9,7 +9,8 @@
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs';
-import { heightAt, porteNonSecrete, sceneMetresPerTile, wallEnds, type SceneDesToits, type SceneDuBati, type WallSeg } from '../scene';
+import { heightAt, porteNonSecrete, wallEnds, type SceneDesToits, type SceneDuBati, type WallSeg } from '../scene';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { buildingFeatures, massFootBBox, massFootprintCells } from '../buildings';
 import { DEFAUTS_D_OUVERTURE, effectiveArchitecture } from '../../sceneEdit';
 import { interiorCells } from '../../planDefects';

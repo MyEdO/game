@@ -8,8 +8,9 @@ import { bearingPostes, mostArmedSide } from '../../noyau/monde/shipBattery';
 import { maneuverShip, shipManeuverParams } from '../../noyau/shipManeuver';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import { facingToward, DIR8_ORDER } from '../../geometry/dir8';
-import { isMerScene, sceneMetresPerTile } from '../../noyau/monde/scene';
-import { chebyshev } from '../../engine/grid';
+import { isMerScene } from '../../noyau/monde/scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
+import { casesDansLaPortee, chebyshev } from '../../engine/grid';
 import { runEnemyAI, checkBattleOver } from '../../noyau/combatFlow';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { fr } from '../../i18n/messages/fr';
@@ -140,7 +141,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     expect(ship('grimm-duel').wounds.current < before).toBe(reussies.length === 1);
   });
 
-  it('IA DE COQUE sans barreur apte : échec sans jet, refus nommé au journal, la coque avance de M exactement sans virer, Man ignoré (LDB 09 l.30 ; MDG 12 l.50 ; MDG 13 l.68-75, l.119)', () => {
+  it('IA DE COQUE sans barreur apte : échec sans jet, refus nommé au journal, la coque avance de 2·M mètres à l’échelle de la scène sans virer, Man ignoré (LDB 09 l.30 ; MDG 12 l.50 ; MDG 13 l.49, l.68-75, l.119)', () => {
     const b = banc.getState().battle!;
     const cogue = ship('cogue-duel');
     const ko = new Set(cogue.crewIds ?? []);
@@ -155,7 +156,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     expect(banc.getState().facing['cogue-duel'], 'échec : le cap tient').toBe(cap);
     const { baseM, manoeuvre } = shipManeuverParams(ship('cogue-duel'), 'maritime');
     expect(manoeuvre).toBeGreaterThan(0);
-    expect(chebyshev(avant, ship('cogue-duel').pos!), 'la coque avance de M, ni plus ni moins').toBe(baseM);
+    expect(chebyshev(avant, ship('cogue-duel').pos!), 'la coque avance de 2·M mètres, ni plus ni moins').toBe(casesDansLaPortee(2 * baseM, sceneMetresPerTile(banc.getState().scene)));
   });
 });
 
