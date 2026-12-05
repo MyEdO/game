@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { skills, traits, talents, trappings, crewTestTypes, categorieDeLaNiche } from './index';
+import { skills, traits, talents, trappings, crewTestTypes, lieuxServices, categorieDeLaNiche } from './index';
 import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
 import { MOUNT_INCIDENTS } from '../engine/travelTables';
 import { activityById } from '../engine/activities';
@@ -135,6 +135,12 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
       .filter((d) => d.difficultyFrom);
     expect(porteuses.map((d) => d.id)).toEqual(['inspire']);
     expect(porteuses[0].difficultyFrom).toEqual({ gap: 'armyMight', roundTo: 10 });
+  });
+
+  it('SERVICES DE LIEU — chaque offre d’entrée ouvre l’écran de son établissement ; le chantier naval, celui du port (#369, #5476)', () => {
+    const ecrans = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).flatMap((o) => (o.flow.kind === 'effet' && o.flow.effet.type === 'ouvrirLEtablissement' ? [`${o.id}:${o.flow.effet.ecran}`] : []));
+    expect(ecrans(lieuxServices.find((s) => s.id === 'chantier')!)).toEqual(['entrer:port']);
+    expect(lieuxServices.filter((s) => (s.offres ?? []).length > ecrans(s).length).map((s) => s.id), 'une offre de sorte ouvre son écran').toEqual([]);
   });
 
   it('MALADRESSES — la catégorie Codex des lignes de chaque table tirée vient de l’exposition (#1667)', () => {
