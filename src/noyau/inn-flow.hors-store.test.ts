@@ -1,11 +1,14 @@
-import { describe, it, beforeEach, expect } from 'vitest';
+import { describe, it, beforeEach, afterEach, expect } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { recueillirLesRumeurs, innGatherInfoMinutes } from './innFlow';
+import { recueillirLesRumeurs } from './innFlow';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
+import type { Offre } from '../data/schemas/grammaire/offre';
+import type { FormuleSansTirage } from '../engine/ops';
 import { applierDe } from './cascade';
 import { seedBattleRng } from './battleRng';
 import { buildScene } from './mapSpec';
@@ -29,11 +32,17 @@ function hero(advances: number): Combatant {
   });
 }
 
-function tavernMap(): WorldMap {
+const REGLE_DU_BANC = 'auberge-recueillir-informations-minutes';
+
+/** L'offre de rumeurs de l'auberge du banc, au temps `minutes`. */
+const informations = (minutes: FormuleSansTirage): Offre =>
+  ({ id: 'informations', flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'rumeurs' } }, temps: { minutes } });
+
+function tavernMap(minutes: FormuleSansTirage): WorldMap {
   return {
     id: 'm', label: 'Le Reik',
     places: [
-      { id: lieuDeTest('A'), label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: etablissementDeTest('cerf'), kind: { id: 'auberge' } }] },
+      { id: lieuDeTest('A'), label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: etablissementDeTest('cerf'), kind: { id: 'auberge' }, offres: [informations(minutes)] }] },
       { id: lieuDeTest('B'), label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'altdorf-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre'] } },
     ],
     routes: [],
@@ -42,12 +51,14 @@ function tavernMap(): WorldMap {
 
 const scene = () => buildScene({ id: 'auberge-a', label: 'Auberge du Cerf', desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] });
 
-function launch(advances: number, seed: number): void {
+/** Le groupe à l'auberge du Cerf, dont l'offre de rumeurs prend `minutes`, l'écran du lieu ouvert. */
+function launch(advances: number, seed: number, minutes: FormuleSansTirage = { rule: REGLE_DU_BANC }): void {
   seedBattleRng(seed);
   const g = get();
   g.fixerLeGroupe([hero(advances)]);
-  g.chargerLeProjet({ scenes: [scene()], entryId: 'auberge-a', worldMap: tavernMap(), projet: null });
+  g.chargerLeProjet({ scenes: [scene()], entryId: 'auberge-a', worldMap: tavernMap(minutes), projet: null });
   set({ tradeRumours: [], journal: [] });
+  g.ouvrirLeLieu();
 }
 
 /** Draine la cascade influençable ouverte par `openRoll` (héros piloté-humain → modale, #274). */
@@ -61,26 +72,47 @@ function drainCascade(): void {
   }
 }
 
-describe('#352 — Recueillir des informations à l’auberge (activité canonique, contexte étendu)', () => {
-  it('succès (Ragot élevé) : une rumeur ajoutée au board tradeRumours, aucun Exténué, l’horloge avance', () => {
+/** EDOC 08 l.133, l.151-153 ; #5477 */
+describe('#352 — Recueillir des informations à l’auberge, par l’offre `informations` de l’établissement', () => {
+  beforeEach(() => reglerLaPartie(REGLE_DU_BANC, 90));
+  afterEach(() => retablirLaPartie(REGLE_DU_BANC));
+
+  it('succès (Ragot élevé) : une rumeur ajoutée au board tradeRumours, aucun Exténué, l’horloge avance du temps de la règle', () => {
     launch(60, 7);
     const before = get().gameTime;
-    recueillirLesRumeurs(get, set, 'cerf');
+    get().prendreLOffre('cerf', 'informations');
     drainCascade();
     expect(get().tradeRumours.length).toBe(1);
     expect(get().tradeRumours[0].placeId).toBe('B'); // AUTRE Lieu à `market`
     expect(stacks(get().party[0], 'extenue')).toBe(0);
-    expect(get().gameTime).toBe(before + innGatherInfoMinutes(get().catalogue));
+    expect(get().gameTime).toBe(before + 90);
   });
 
-  it('échec : aucune rumeur, Exténué octroyé et horloge avancée', () => {
+  it('échec : aucune rumeur, Exténué octroyé, l’horloge avance du temps de la règle', () => {
     launch(0, 42);
     const before = get().gameTime;
-    recueillirLesRumeurs(get, set, 'cerf');
+    get().prendreLOffre('cerf', 'informations');
     drainCascade();
     expect(get().tradeRumours.length).toBe(0);
     expect(stacks(get().party[0], 'extenue')).toBeGreaterThan(0);
-    expect(get().gameTime).toBe(before + innGatherInfoMinutes(get().catalogue));
+    expect(get().gameTime).toBe(before + 90);
+  });
+
+  it('le temps est celui de l’offre seule : à `temps: { minutes: 0 }`, le Test joué, l’horloge ne bouge pas', () => {
+    launch(60, 7, 0);
+    const before = get().gameTime;
+    get().prendreLOffre('cerf', 'informations');
+    drainCascade();
+    expect(get().tradeRumours.length).toBe(1);
+    expect(get().gameTime).toBe(before);
+  });
+
+  it('une offre à `temps: { minutes: <formule> }` avance de sa valeur évaluée', () => {
+    launch(60, 7, { sum: [15, { times: { of: 2, factor: { rule: REGLE_DU_BANC } } }] });
+    const before = get().gameTime;
+    get().prendreLOffre('cerf', 'informations');
+    drainCascade();
+    expect(get().gameTime).toBe(before + 15 + 2 * 90);
   });
 });
 
@@ -95,7 +127,6 @@ interface OffreDAubergeDuBanc {
   characteristic: CharKey;
   difficulty: Difficulty;
   failExtenue: boolean;
-  minutes: number;
 }
 
 function catalogueAuberge(offre: OffreDAubergeDuBanc, avecEnjeu = true): Catalogue {
@@ -114,10 +145,6 @@ function catalogueAuberge(offre: OffreDAubergeDuBanc, avecEnjeu = true): Catalog
       failExtenue: offre.failExtenue,
       ...(avecEnjeu ? { stake: `Enjeu de ${offre.label}`, stakeForm: 'descripteur' as const } : {}),
     }],
-    'reglesOptionnelles.json': [{
-      id: 'auberge-recueillir-informations-minutes', type: 'reglesOptionnelles', label: 'Durée du banc',
-      ref: 'EDOC 08 l.151-153', group: 'Activités', kind: 'param', default: offre.minutes, min: 30, max: 480,
-    }],
   });
 }
 
@@ -129,16 +156,16 @@ function sousCatalogue(catalogue: Catalogue): Banc['getState'] {
 describe('Recueillir des informations sous le Catalogue du jeu', () => {
   const offreA = {
     label: 'Nouvelles du guet', skillLabel: 'Tisser des liens', characteristic: 'sociabilite',
-    difficulty: 'accessible', failExtenue: true, minutes: 30,
+    difficulty: 'accessible', failExtenue: true,
   } as const;
   const offreB = {
     label: 'Nouvelles du marché', skillLabel: 'Recouper des récits', characteristic: 'intelligence',
-    difficulty: 'complexe', failExtenue: false, minutes: 60,
+    difficulty: 'complexe', failExtenue: false,
   } as const;
   const a = { offre: offreA, cat: catalogueAuberge(offreA), porteurId: 'h-artur', base: 34, target: 54 };
   const b = { offre: offreB, cat: catalogueAuberge(offreB), porteurId: 'h-lise', base: 66, target: 56 };
 
-  it('monte le Test et applique son échec avec les valeurs de A, B, puis A', () => {
+  it('monte le Test et applique son échec avec les valeurs de A, B, puis A, sans toucher l’horloge (l’offre la porte)', () => {
     const avant = dayIndex(get().gameTime) * MINUTES_PER_DAY + 8 * 60;
     for (const { offre, cat, porteurId, base, target } of [a, b, a]) {
       const party = [
@@ -148,7 +175,7 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
       const porteur = party.find((c) => c.id === porteurId)!;
       set({ party, pendingCascade: null, gameTime: avant, worldMap: null, ...avecLaPosition(get(), null) });
       const lire = sousCatalogue(cat);
-      recueillirLesRumeurs(lire, set);
+      recueillirLesRumeurs(lire, set, 'cerf');
       const step = get().pendingCascade?.participants[0];
       expect(step).toMatchObject({
         kind: 'rumeurDAuberge', actorId: porteur.id, difficulty: offre.difficulty,
@@ -161,20 +188,20 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
       const echec = { ...step, result: { roll: 98, target: step.target!, sl: -3, success: false, isDouble: false } };
       set({ pendingCascade: null });
       applierDe(step.kind)!(lire, set, echec, porteur, { steps: [echec], index: 0 });
-      expect(get().gameTime).toBe(avant + offre.minutes);
+      expect(get().gameTime).toBe(avant);
       expect(stacks(get().party.find((c) => c.id === porteur.id)!, 'extenue')).toBe(offre.failExtenue ? 1 : 0);
     }
   });
 
   it('laisse la fenêtre fermée si le Catalogue omet l’activité', () => {
     set({ party: [hero(0)], pendingCascade: null, worldMap: null, ...avecLaPosition(get(), null) });
-    recueillirLesRumeurs(sousCatalogue(catalogueDeTest({})), set);
+    recueillirLesRumeurs(sousCatalogue(catalogueDeTest({})), set, 'cerf');
     expect(get().pendingCascade).toBeNull();
   });
 
   it('refuse l’ouverture si le Catalogue omet l’enjeu de l’activité déclarée', () => {
     set({ party: [hero(0)], pendingCascade: null, worldMap: null, ...avecLaPosition(get(), null) });
-    expect(() => recueillirLesRumeurs(sousCatalogue(catalogueAuberge(offreA, false)), set))
+    expect(() => recueillirLesRumeurs(sousCatalogue(catalogueAuberge(offreA, false)), set, 'cerf'))
       .toThrow("stakeRef('activite/recueillir-informations')");
     expect(get().pendingCascade).toBeNull();
   });

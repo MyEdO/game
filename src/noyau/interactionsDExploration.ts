@@ -38,6 +38,7 @@ import { entityBlockedAt } from './monde/sceneRules';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { enEmbuscade, entiteConnue } from './visionDuGroupe';
 import { TIME_COST } from '../engine/timeCost';
+import { valeurSansTirage } from '../engine/formule';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -147,15 +148,23 @@ interface PriseDOffre {
   clotures: Suite;
 }
 
+/** Les minutes d'horloge de l'offre `offre` : sa formule `temps.minutes` lue sur le meneur du monde (`valeurSansTirage`,
+ *  sous le catalogue de la partie), absente `TIME_COST.search`. PUR. */
+function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: Offre): number {
+  if (!offre.temps) return TIME_COST.search;
+  return valeurSansTirage(offre.temps.minutes, garanti(meneurDuMonde(s), 'meneur', 'référent du temps de l’offre'), catalogueDu(s));
+}
+
 /** PREND l'offre `offre`, que `refusDeLOffre` a laissée passer : la ligne de journal, son prix payé (`payerLePrix`), le
- *  Flow `flow` joué sans porteur (`runFlow`), puis l'horloge (`minutes`, absent : `TIME_COST.search`) et les clôtures du
- *  porteur (`cloturer`). Le cœur COMMUN de `jouerAction` et de `prendreLOffre`. */
+ *  Flow `flow` joué sans porteur (`runFlow`), puis l'horloge (`minutesDeLOffre`) et les clôtures du porteur
+ *  (`cloturer`). Le cœur COMMUN de `jouerAction` et de `prendreLOffre`. */
 export function prendreUneOffre(get: Get, set: Set, { offre, flow, nom, libelle, clotures }: PriseDOffre): void {
   get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: libelle })));
   if (offre.prix) payerLePrix(get, set, prixHorsChoix(get(), offre.prix));
+  const minutes = minutesDeLOffre(get(), offre);
   // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
   // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
-  cloturer(get, set, runFlow(get, set, flow, nom ?? libelle), [{ verbe: 'avancerHorloge', minutes: offre.minutes ?? TIME_COST.search }, ...clotures]);
+  cloturer(get, set, runFlow(get, set, flow, nom ?? libelle), [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
 }
 
 /** Une offre d'exploration : l'offre d'`actionsDe` à son prix (`offresDe`) et son verdict, le refus de la jouer (`refusDeJouerAction`), sinon

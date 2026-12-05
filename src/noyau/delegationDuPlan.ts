@@ -11,7 +11,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeMembre } from './designations';
 import { offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat } from './monde/planDuNiveau';
 import { selectionDuLieu } from './merchantFlow';
-import { echoppesDuLieu, refusDuService } from './lieuFlow';
+import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { refusDuChoixNomme } from './choixDeFenetre';
@@ -55,15 +55,16 @@ function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: stri
   return null;
 }
 
-/** L'achat de l'objet `a` par le héros `heroId`, à la première échoppe ouverte du lieu de sa compagnie dont l'étal le porte.
- *  L'étal est une décision de groupe (`refusDeDecisionDeGroupe`), refusée avant de l'ouvrir ; l'étal dont le tirage pose
- *  son jet au lieu de s'ouvrir (#273) rend `plan.refus.tirageEnAttente`. */
+/** L'achat de l'objet `a` par le héros `heroId`, à la première échoppe du lieu de sa compagnie dont l'offre d'achat se
+ *  prend (`echoppesAchetables`, `refusDeLOffreDuService`, `prendreLOffre`) et dont l'étal le porte. L'étal est une
+ *  décision de groupe (`refusDeDecisionDeGroupe`), refusée avant de l'ouvrir ; l'étal dont le tirage pose son jet au lieu
+ *  de s'ouvrir (#273) rend `plan.refus.tirageEnAttente`. */
 function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): string | null {
   const duGroupe = refusDeDecisionDeGroupe(get());
   if (duGroupe) return duGroupe;
   const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
-  for (const svc of echoppesDuLieu(get(), compagnie).filter((x) => refusDuService(get(), x, compagnie) === null)) {
-    actions.ouvrirLaBoutique(svc.id, compagnie);
+  for (const { echoppe: svc, offre } of echoppesAchetables(get(), compagnie).filter((x) => refusDeLOffreDuService(get(), x.echoppe.id, x.offre.id, compagnie) === null)) {
+    actions.prendreLOffre(svc.id, offre.id, compagnie);
     if (!get().merchant && get().pendingCascade) return t('plan.refus.tirageEnAttente');
     if (get().merchant?.stock.some((l) => l.id === a.ref.id && l.qty > 0)) return payerALEtal(actions, get, heroId, a.ref.id);
     fermerLEtal(actions, get);

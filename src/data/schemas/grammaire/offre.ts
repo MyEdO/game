@@ -1,5 +1,5 @@
 /**
- * L'OFFRE : ce qu'un porteur offre au groupe, jouée par un Flow (`flow`), au coût d'horloge `minutes` (absent :
+ * L'OFFRE : ce qu'un porteur offre au groupe, jouée par un Flow (`flow`), au temps `temps` (absent :
  * `TIME_COST.search`, `engine/timeCost.ts`), au prix `prix`, sous l'accès réservé `when`/`refus` (`champsDAcces`). L'action
  * authorée d'une entité de scène (`actionAuthoreeSchema`, `defs-scenes/scene.ts`), l'offre d'un établissement de la carte
  * (`placeServiceSchema.offres`, `defs-scenes/worldmap.ts`) et celle d'un type d'établissement du catalogue
@@ -13,6 +13,11 @@ import { sceneFlowSchema } from '../defs-scenes/effets';
 import { estUneCle } from '../../../i18n';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { PORTEES_DE_LA_SCENE } from '../defs-scenes/communs';
+import { formuleSansTirageSchema } from './valeurs';
+
+/** Le temps d'une offre : les minutes d'horloge qu'elle avance, une formule lue avant tout jet (`{ rule }` compris).
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+const tempsDeLOffreSchema = nommerChamps(z.strictObject({ minutes: formuleSansTirageSchema }), { minutes: { label: 'minutes' } });
 
 /** Le catalogue i18n nomme-t-il l'offre d'identifiant `id` (clé `usable.<id>`) ? */
 export const actionNommeeAuCatalogue = (id: string): boolean => estUneCle(`usable.${id}`);
@@ -23,14 +28,14 @@ export const offreSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().optional(),
   flow: sceneFlowSchema,
-  minutes: z.number().min(0).optional(),
+  temps: tempsDeLOffreSchema.optional(),
   prix: prixSchema.optional(),
   ...champsDAcces,
 }).superRefine((offre, ctx) => {
   if (offre.label === undefined && !actionNommeeAuCatalogue(offre.id))
     ctx.addIssue({ code: 'custom', path: ['label'], message: 'libellé requis : aucun libellé du catalogue ne nomme cet identifiant d’action.' });
   refuserLAccesMuet(offre, ctx, 'une offre');
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, minutes: { label: "minutes" }, prix: { label: "prix" }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, temps: { label: "temps" }, prix: { label: "prix" }, ...META_DE_L_ACCES });
 
 /** Une offre (`offreSchema`). */
 export type Offre = z.output<typeof offreSchema>;

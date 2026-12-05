@@ -1189,8 +1189,8 @@ describe('les actions d’un décor au formulaire tiré du schéma (#3606 M1e)',
     expect(choixDuDecor(une, ['usable', 'actions', 1]), 'hors de l’identifiant du catalogue, l’action neuve porte son libellé').toEqual([seconde]);
     const deux = jouer(une, valeur(une, ['usable', 'actions'], [fouille('fouiller'), seconde]));
     const ecrite = jouer(deux, valeur(deux, ['usable', 'actions', 1, 'label'], 'Ouvrir le coffre'), valeur(deux, ['usable', 'actions', 1, 'consume'], true),
-      valeur(deux, ['usable', 'actions', 1, 'unique'], false), valeur(deux, ['usable', 'actions', 1, 'minutes'], 5));
-    expect(decor(ecrite).usable?.actions?.[1]).toEqual({ id: 'fouiller-2', label: 'Ouvrir le coffre', flow: { kind: 'sequence', etapes: [] }, consume: true, unique: false, minutes: 5 });
+      valeur(deux, ['usable', 'actions', 1, 'unique'], false), valeur(deux, ['usable', 'actions', 1, 'temps'], { minutes: 0 }), valeur(deux, ['usable', 'actions', 1, 'temps', 'minutes'], 5));
+    expect(decor(ecrite).usable?.actions?.[1]).toEqual({ id: 'fouiller-2', label: 'Ouvrir le coffre', flow: { kind: 'sequence', etapes: [] }, consume: true, unique: false, temps: { minutes: 5 } });
     expect(refusDeLaValeur(ecrite, valeur(ecrite, ['usable', 'actions', 1, 'id'], 'coffre')), 'l’identifiant ne s’écrit qu’à son geste dédié').toBe('nonOffert');
     const pas = flowFromEffects([{ type: 'endDialogue' }]);
     const enchainee = jouer(ecrite, valeur(ecrite, ['usable', 'actions', 1, 'flow'], pas));
@@ -2249,8 +2249,8 @@ describe('les points d’intérêt d’un lieu, sur le plan du lieu de la carte 
     expect(choix(s, []), 'les offres absentes se posent avec la première').toEqual([[neuve('offre')]]);
     const une = jouer(s, valeur([], [neuve('offre')]));
     expect(choix(une, [1]), 'l’offre neuve prend le premier identifiant libre').toEqual([neuve('offre-2')]);
-    const ecrite = jouer(une, valeur([0, 'label'], 'Boire un verre'), valeur([0, 'minutes'], 30));
-    expect(offres(ecrite)).toEqual([{ ...neuve('offre'), label: 'Boire un verre', minutes: 30 }]);
+    const ecrite = jouer(une, valeur([0, 'label'], 'Boire un verre'), valeur([0, 'temps'], { minutes: 0 }), valeur([0, 'temps', 'minutes'], 30));
+    expect(offres(ecrite)).toEqual([{ ...neuve('offre'), label: 'Boire un verre', temps: { minutes: 30 } }]);
     expect(refusDeLaValeur(ecrite, valeur([0, 'id'], 'boire')), 'l’identifiant ne s’écrit qu’à son geste dédié').toBe('nonOffert');
     const renommee = jouer(ecrite, { geste: 'identifier', element: 'offre', parent: 'auberge', id: ' boire ' });
     expect(offres(renommee)?.map((o) => o.id)).toEqual(['boire']);
