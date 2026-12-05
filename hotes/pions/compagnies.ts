@@ -6,22 +6,12 @@
  * jusqu'au lieu qu'elle vise, fléché ; les rencontres marquées à leur lieu ou au milieu de leur route. Chaque marque
  * garde sa taille à l'écran : sa taille au plan divisée par le zoom du niveau, comme le symbole d'un lieu.
  */
-import { poseDeLEmbleme, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
+import { ecu, poseDeLEmbleme, teintesDesFactions, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
 import { horsDesNoms } from '../../src/hote/projection';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Une compagnie du plan. */
 export type CompagnieAMontrer = MondeAMontrer['compagnies'][number];
-
-/** Le nombre de teintes de faction (`--teinte-<n>` de `pions.css`) ; au-delà, elles reviennent. */
-const TEINTES = 12;
-
-/** La teinte de chaque faction des compagnies `compagnies` : son rang parmi leurs factions triées par id, que
- *  `pions.css` peint (`teinte-<n>`) ; une compagnie sans faction est `sans-faction`. */
-export function teintesDesFactions(compagnies: readonly CompagnieAMontrer[]): (c: CompagnieAMontrer) => string {
-  const ids = [...new Set(compagnies.flatMap((c) => (c.faction ? [c.faction.id] : [])))].sort();
-  return (c) => (c.faction ? `teinte-${ids.indexOf(c.faction.id) % TEINTES}` : 'sans-faction');
-}
 
 /** Le point du lieu `id` du plan `monde`, en fractions du plan. */
 const pointDuLieu = (monde: MondeAMontrer, id: string) => {
@@ -70,13 +60,6 @@ export function piedsDesPions(monde: MondeAMontrer, niveau: number, echelle: num
   }));
 }
 
-/** L'écu d'un pion large de `l`, sa pointe à l'origine. */
-const ecu = (l: number) => {
-  const a = l / 2;
-  const h = l * 1.2;
-  return `M${-a} ${-h}H${a}V${-h * 0.45}Q${a} ${-h * 0.12} 0 0Q${-a} ${-h * 0.12} ${-a} ${-h * 0.45}Z`;
-};
-
 /** Le contenu d'un écu large de `l`, sa pointe à l'origine : l'écu, et son effectif ; sous l'emblème `embleme` (document
  *  SVG), sur son disque, quand la faction en a un, l'effectif plus petit vers la pointe. */
 const contenuDeLEcu = (l: number, effectif: number, embleme: string | undefined): string =>
@@ -121,7 +104,7 @@ export function pointDeLaRencontre(monde: MondeAMontrer, r: RencontreAMarquer): 
 export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, echelle: number, m: MarquesDesCompagnies): string {
   const { w: L, h: H } = monde.cadre;
   const cote = (monde.symbole * L) / monde.niveaux[niveau];
-  const teinte = teintesDesFactions(monde.compagnies);
+  const teinte = teintesDesFactions(monde);
   const pieds = piedsDesPions(monde, niveau, echelle);
   const rencontres = m.rencontres.map((r) => {
     const p = pointDeLaRencontre(monde, r);
@@ -141,13 +124,13 @@ export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, eche
     const pointe = `M${bx} ${by}L${bx - ux * f * 1.6 - uy * f} ${by - uy * f * 1.6 + ux * f}L${bx - ux * f * 1.6 + uy * f} ${by - uy * f * 1.6 - ux * f}Z`;
     const choisie = c.id === m.choisie ? ' choisie' : '';
     const trait = `x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}"`;
-    return [`<g class="trajet ${teinte(c)}${choisie}" data-trajet="${esc(c.id)}"><line class="sous-trait" ${trait}/><line ${trait} stroke-dasharray="${cote * 0.11} ${cote * 0.07}"/><path d="${pointe}"/></g>`];
+    return [`<g class="trajet ${teinte(c.faction)}${choisie}" data-trajet="${esc(c.id)}"><line class="sous-trait" ${trait}/><line ${trait} stroke-dasharray="${cote * 0.11} ${cote * 0.07}"/><path d="${pointe}"/></g>`];
   });
   const largeur = cote * LARGEUR_DU_PION;
   const pions = monde.compagnies.map((c) => {
     const p = pieds.get(c.id)!;
     const choisie = c.id === m.choisie;
-    return `<g class="pion-de-compagnie ${teinte(c)}${choisie ? ' choisie' : ''}" data-compagnie="${esc(c.id)}" transform="translate(${p.x} ${p.y})" role="button" tabindex="-1"${apercuDe(m.apercu(c))}>`
+    return `<g class="pion-de-compagnie ${teinte(c.faction)}${choisie ? ' choisie' : ''}" data-compagnie="${esc(c.id)}" transform="translate(${p.x} ${p.y})" role="button" tabindex="-1"${apercuDe(m.apercu(c))}>`
       + (choisie ? `<ellipse class="anneau" cx="0" cy="0" rx="${largeur * 0.75}" ry="${largeur * 0.3}"/>` : '')
       + `${contenuDeLEcu(largeur, c.membres.length, emblemeDeLaCompagnie(c, m.emblemes))}</g>`;
   });

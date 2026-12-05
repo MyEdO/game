@@ -4,10 +4,12 @@
  * (`dessinerLeSol`), le même à tous les niveaux de zoom : le décor du plan (`DecorDuPlan`), ses fragments tels que le
  * noyau les compose, son sol d'abord, ses poses à l'échelle de la carte, et chaque route en segment d'un lieu à l'autre.
  * Les lieux (`dessinerLaCarte`), à l'un des niveaux : chaque lieu du plan à sa position, son symbole entier et son nom au
- * coin que le plan pose à partir de son niveau d'apparition, son symbole réduit avant lui, le nom suivi de son tenant et
- * dessiné après toutes les marques des lieux. Un lieu ou une pose à symbole cite son dessin, que le projet donne
- * (`DessinsDeLaCarte`), posé une fois ; un lieu à emblème, le sien, en pastille au coin de sa marque (MyEdO/game#5638). Un nom en cartouche s'écrit sur le ruban que le plan pose, à la largeur qu'il lui
- * donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651, MyEdO/game#5652, MyEdO/game#5728
+ * coin que le plan pose à partir de son niveau d'apparition, son symbole réduit avant lui, le nom dessiné après toutes
+ * les marques des lieux. Un lieu ou une pose à symbole cite son dessin, que le projet donne (`DessinsDeLaCarte`), posé
+ * une fois ; un lieu à emblème, le sien, en pastille au coin de sa marque (MyEdO/game#5638) ; un lieu tenu, l'écu de son
+ * tenant à la teinte de sa faction, à l'autre coin (MyEdO/game#5989). Un nom en cartouche s'écrit sur le ruban que le
+ * plan pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
+ * MyEdO/game#5652, MyEdO/game#5728
  */
 import { etiquetteAuNiveau, marqueAuNiveau, type Projection } from '../../src/hote/projection';
 import { groupeDuDecor, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
@@ -37,6 +39,36 @@ export const poseDeLEmbleme = (svg: string, x: number, y: number, l: number): st
 
 /** La largeur de la pastille de l'emblème d'un lieu, en largeurs de sa marque. */
 const PASTILLE_DE_L_EMBLEME = 0.5;
+/** La largeur de l'écu du tenant d'un lieu, en largeurs de sa marque. */
+const ECU_DU_TENANT = 0.36;
+
+/** Le nombre de teintes de faction (`--teinte-<n>` de `pions.css`) ; au-delà, elles reviennent. */
+const TEINTES = 12;
+
+/** La teinte de chaque faction du plan `monde`, celles de ses compagnies et des tenants de ses lieux : son rang parmi
+ *  elles triées par id, que `pions.css` peint (`teinte-<n>`) ; sans faction, `sans-faction`. MyEdO/game#5858,
+ *  MyEdO/game#5989 */
+export function teintesDesFactions(monde: Pick<MondeAMontrer, 'compagnies' | 'lieux'>): (faction: { id: string } | null) => string {
+  const ids = [...new Set([
+    ...monde.compagnies.flatMap((c) => (c.faction ? [c.faction.id] : [])),
+    ...monde.lieux.flatMap((l) => (l.tenant?.genre === 'faction' ? [l.tenant.id] : [])),
+  ])].sort();
+  return (f) => (f ? `teinte-${ids.indexOf(f.id) % TEINTES}` : 'sans-faction');
+}
+
+/** La faction du tenant du lieu `l` du plan `monde` : la sienne, celle de la compagnie qui le tient ; `null` : aucune. */
+export function factionDuTenant(monde: MondeAMontrer, l: LieuAMontrer): { id: string } | null {
+  const t = l.tenant;
+  if (t?.genre === 'faction') return { id: t.id };
+  return t?.genre === 'compagnie' ? monde.compagnies.find((c) => c.id === t.id)?.faction ?? null : null;
+}
+
+/** Le tracé d'un écu large de `l`, sa pointe à l'origine. */
+export const ecu = (l: number) => {
+  const a = l / 2;
+  const h = l * 1.2;
+  return `M${-a} ${-h}H${a}V${-h * 0.45}Q${a} ${-h * 0.12} 0 0Q${-a} ${-h * 0.12} ${-a} ${-h * 0.45}Z`;
+};
 
 /** Ce que la page montre du plan : l'indice de son niveau de zoom (`MondeAMontrer.niveaux`) et le centre de sa fenêtre,
  *  en fractions du plan. */
@@ -83,23 +115,22 @@ export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet): str
 }
 
 /** Le `<svg>` des lieux du plan `monde` à la vue `vue`, au repère de son cadre, par-dessus son sol (`dessinerLeSol`) :
- *  chaque lieu à sa position, son symbole dessiné par `motifs`, et le nom de chaque lieu nommé au niveau, suivi de
- *  celui de son tenant (une compagnie se dessine en pion, `dessinerLesCompagnies`). */
+ *  chaque lieu à sa position, son symbole dessiné par `motifs`, et le nom de chaque lieu nommé au niveau (une compagnie
+ *  se dessine en pion, `dessinerLesCompagnies`). */
 export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, vue: VueDeLaCarte, o: OptionsDeLaCarte = {}): string {
   const { w: L, h: H } = monde.cadre;
   const { niveau } = bornerLaVue(monde, vue);
   const z = monde.niveaux[niveau];
   const k = o.echelle ?? 1;
   const cote = (monde.symbole * L) / z;
-  const corps = (monde.corps * L) / z;
+  const teinte = teintesDesFactions(monde);
   const point = new Map(monde.lieux.map((l) => [l.id, [l.x * L, l.y * H] as const]));
   const ref = refDesMotifs(monde.lieux.flatMap((l) => (l.symbole ? [l.symbole] : [])), '');
   const refEmblemes = refDesMotifs(monde.lieux.flatMap((l) => (l.embleme ? [l.embleme] : [])), 'embleme-');
   /** Le corps `c` et son halo, en style d'un `<tspan>`. */
   const style = (c: number) => `font-size:${c}px;stroke-width:${monde.halo * c}px`;
   /** Le nom posé `e` du lieu `l` à la position `x`, `y` : son ruban s'il est en cartouche, son nom (à la largeur que le
-   *  plan lui donne, en cartouche), puis son tenant, sous le ruban ou à une interligne du nom ; le tout à
-   *  l'échelle `k` autour de son ancre. */
+   *  plan lui donne, en cartouche) ; le tout à l'échelle `k` autour de son ancre. */
   const nomPose = (l: LieuAMontrer, x: number, y: number, e: NonNullable<LieuAMontrer['etiquette']>) => {
     const corpsDuNom = (e.corps * L) / z;
     const ex = x + (e.dx * L) / z;
@@ -107,16 +138,15 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const c = 'cartouche' in e ? e.cartouche : null;
     const ruban = c ? `<rect class="cartouche ${l.bandeau}" x="${x + (c.dx * L) / z}" y="${y + (c.dy * H) / z}" width="${(c.largeur * L) / z}" height="${(c.hauteur * H) / z}"/>` : '';
     const largeur = 'cartouche' in e ? ` textLength="${(e.largeur * L) / z}" lengthAdjust="spacing"` : '';
-    const sousLeNom = c ? ((c.dy + c.hauteur - e.dy) * H) / z : corpsDuNom * monde.interligne;
     const nom = `${ruban}<text x="${ex}" y="${ey}" text-anchor="${ANCRE[e.ancre]}"><tspan class="nom" x="${ex}"${largeur} style="${style(corpsDuNom)}">${esc(l.nom)}</tspan>`
-      + (l.tenant ? `<tspan class="tenant" x="${ex}" dy="${sousLeNom}" style="${style(corps)}">${esc(l.tenant)}</tspan>` : '')
       + '</text>';
     return k === 1 ? nom : `<g transform="matrix(${k} 0 0 ${k} ${ex * (1 - k)} ${ey * (1 - k)})">${nom}</g>`;
   };
   /** Le nœud du lieu `l`, sa classe et son id, autour de `contenu`. */
   const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
   /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), son cercle
-   *  sans symbole, la pastille de son emblème au coin haut droit de sa marque, et sa prise, un disque sans peinture large
+   *  sans symbole, la pastille de son emblème au coin haut droit de sa marque, l'écu de son tenant à la teinte de sa
+   *  faction (`factionDuTenant`) centré sur son coin haut gauche, et sa prise, un disque sans peinture large
    *  d'un symbole qui reçoit le pointeur, cerclée au lieu choisi. */
   const marques = monde.lieux.map((l) => {
     const [x, y] = point.get(l.id)!;
@@ -130,8 +160,12 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const embleme = l.embleme
       ? `<g class="embleme-du-lieu" data-embleme="${esc(l.embleme)}"><circle cx="${px}" cy="${py}" r="${p * 0.62}"/><use href="#${esc(refEmblemes.get(l.embleme)!)}" x="${px - p / 2}" y="${py - p / 2}" width="${p}" height="${p}"/></g>`
       : '';
+    const lEcu = large * ECU_DU_TENANT;
+    const tenant = l.tenant
+      ? `<g class="tenant-du-lieu ${teinte(factionDuTenant(monde, l))}" data-tenant="${esc(l.tenant.id)}" transform="translate(${x - large / 2} ${py + lEcu * 0.6})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
+      : '';
     const anneau = l.id === o.choisi ? `<circle class="anneau-du-lieu" cx="${x}" cy="${y}" r="${cote * 0.62}"/>` : '';
-    return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${anneau}${marque}${embleme}<circle class="prise" cx="${x}" cy="${y}" r="${cote / 2}"/>`);
+    return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${anneau}${marque}${embleme}${tenant}<circle class="prise" cx="${x}" cy="${y}" r="${cote / 2}"/>`);
   });
   /** Le nom de chaque lieu nommé au niveau (`etiquetteAuNiveau`), au-dessus de toutes les marques. */
   const noms = monde.lieux.flatMap((l) => {

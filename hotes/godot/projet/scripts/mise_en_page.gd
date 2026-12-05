@@ -1169,22 +1169,6 @@ static func origine_du_texte(coin: Vector2, ascendante: float) -> Vector2:
 	return coin + Vector2(0.0, ascendante)
 
 
-## Le haut du tenant sous un nom dont le haut est à `haut_du_nom`, à `sous_le_nom` pixels de lui.
-static func haut_du_tenant(haut_du_nom: float, sous_le_nom: float) -> float:
-	return haut_du_nom + sous_le_nom
-
-
-## L'écart, en pixels, du haut d'un nom à celui de son tenant : sous son ruban (haut à `haut_du_ruban`, haut de
-## `hauteur_du_ruban` fractions de la hauteur du cadre, le nom à `haut_du_nom`) d'un cadre haut de `echelle_y` pixels.
-static func sous_le_ruban(haut_du_ruban: float, hauteur_du_ruban: float, haut_du_nom: float, echelle_y: float) -> float:
-	return (haut_du_ruban + hauteur_du_ruban - haut_du_nom) * echelle_y
-
-
-## L'interligne `interligne` (en corps) d'un texte de `corps` pixels.
-static func interligne_au_corps(interligne: float, corps: float) -> float:
-	return interligne * corps
-
-
 ## Le lieu, au sol, de la cible de la vitrine des effets de l'atelier, à `distance_m` mètres de l'auteur posé à l'origine
 ## (#3777).
 static func lieu_de_la_cible(distance_m: float) -> Vector3:
