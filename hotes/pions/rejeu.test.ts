@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { tableTotale } from '../../src/lib/tableTotale';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
@@ -318,7 +319,7 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
   type Effet = Pas['effets'][number];
   const son = (id: string): Son => ({ id, fichiers: [`${id}.ogg`], volume: 0.5, canal: 'effets' });
   const phase = (id: string) => ({ visuel: null, son: son(id) });
-  const sansMarque = Object.fromEntries(Object.keys(base.marques).map((id) => [id, []]));
+  const sansMarque: Pas['marques'] = tableTotale(Object.keys(base.marques), () => []);
   const pasAvec = (effets: Effet[], marques: Pas['marques'] = sansMarque): Pas => ({ ...base, effets, marques, coups: [], journal: [] });
   let ecran: HTMLElement;
   let audio: ReturnType<typeof audioEnregistre>;
