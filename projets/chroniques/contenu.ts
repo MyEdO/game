@@ -72,8 +72,8 @@ const CULTE = { conquerir: 1 } as const;
 
 /** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, garnison de 5, répurgateurs de 4, harde
  *  de 6, bande de mutants de 4, bande de brigands de 5, équipage de pirates de 4, bande de gobelins de 6, cellule de culte
- *  de 4. EDOC 10 l.7 ; MSRC 14 l.5 ; LDB 55 l.181 ; ACE 05 l.1329 ; LDB 83 l.11 ; EDOC 12 l.42 ; LDB 77 l.89 ;
- *  MSRC 14 l.9 ; ZI 01 l.140 ; ACE 11 l.20 ; ACE 11 l.34. Valeur d'adaptation MyEdO/game#5958 */
+ *  de 4, chacun aux membres que la source de sa faction cite (`src/data/factions.json`). Valeur d'adaptation
+ *  MyEdO/game#5958 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier')),
   'patrouille-fluviale': profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')),
