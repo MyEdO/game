@@ -19,7 +19,8 @@
         "ranged": true
       }
     },
-    "attaque": true
+    "attaque": true,
+    "horsDeLaCreation": true
   },
   {
     "id": "a-sang-froid",
@@ -148,7 +149,8 @@
     ],
     "standard": true,
     "attaque": true,
-    "bfInclus": true
+    "bfInclus": true,
+    "horsDeLaCreation": true
   },
   {
     "id": "armure",
@@ -164,7 +166,8 @@
       "page": 338
     },
     "standard": true,
-    "parLocalisation": true
+    "parLocalisation": true,
+    "horsDeLaCreation": true
   },
   {
     "id": "attaque-caudale",

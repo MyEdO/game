@@ -37,6 +37,10 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
     expect(traits.filter((t) => t.nonTransferable).map((t) => t.id)).toEqual(['bestial']);
   });
 
+  it('TRAITS — `horsDeLaCreation` : exactement Arme, Armure et À distance (LDB 85 l.9, l.33, l.39 ; #6003)', () => {
+    expect(traits.filter((t) => t.horsDeLaCreation).map((t) => t.id).sort()).toEqual(['a-distance', 'arme', 'armure']);
+  });
+
   it('POSSESSIONS — `unarmed` : les Mains nues, et le prédicat du moteur les lit', () => {
     expect(trappings.filter((t) => t.unarmed).map((t) => t.id)).toContain('mains-nues');
     expect(isUnarmed(itemFromTrappingById('mains-nues', idsDeTest)!)).toBe(true);

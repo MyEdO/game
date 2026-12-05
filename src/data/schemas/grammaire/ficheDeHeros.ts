@@ -5,7 +5,7 @@
  * `FicheDeHeros` par `partDeLaFiche`. EDOC 16 l.421
  */
 import { z } from 'zod';
-import { recordDIds, ref, refOuSpec, refs } from './ref';
+import { idDe, recordDIds, ref, refOuSpec, refs } from './ref';
 import { charKeySchema, type CountSpec } from './valeurs';
 import { nommerChamps, nommerNoeud } from './meta';
 import { dotationDeCatalogueSchema, dotationDeTexteSchema, talentRefSchema } from './reference';
@@ -35,6 +35,11 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
   spells: refs('spell'),
   fate: entier(0),
   resilience: entier(0),
+  /** `ReferenceDeVariante` (`engine/character.ts`), seule source de ce que la variante apporte. #6003 */
+  variante: nommerChamps(z.strictObject({ facultatif: z.string(), mutation: idDe('mutation').optional() }), {
+    facultatif: { label: 'Facultatif', hint: 'La clé du Facultatif offert par le profil standard de l’espèce' },
+    mutation: { label: 'Mutation', hint: 'La mutation tirée pour un Trait de mutation' },
+  }).optional(),
 }), {
   species: { label: 'Espèce', hint: 'Espèce imprimée sur la fiche' },
   carrieres: { label: 'Parcours de carrière', hint: 'Chaque carrière au Niveau atteint ; la dernière est la carrière actuelle' },
@@ -46,6 +51,7 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
   spells: { label: 'Sorts', hint: 'Sorts et Prières de la fiche' },
   fate: { label: 'Destin' },
   resilience: { label: 'Résilience' },
+  variante: { label: 'Variante d’espèce', hint: 'Le Facultatif d’espèce que porte le héros (règle `facultatifs-a-la-creation`)' },
 }), { raison: 'la fiche figée d’un PNJ créé façon PJ, dont le prétiré compose les champs à la racine de son entrée', ticket: 5704 });
 
 /** La fiche de héros en donnée, forme de sortie de `ficheDeHerosSchema`. */
@@ -61,7 +67,7 @@ export const quantiteImprimee = (count: CountSpec | undefined): number => (count
 
 /** Ce qu'une fiche de héros porte hors de sa part mécanique : son identité. */
 export type IdentiteDeLaFiche = Omit<FicheDeHeros, keyof PartDeLaFiche>;
-type PartDeLaFiche = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'fate' | 'resilience'>;
+type PartDeLaFiche = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'fate' | 'resilience' | 'variante'>;
 
 /** La part mécanique de la fiche de héros `d` (`ficheDeHerosSchema`) : ses possessions à compte fixe ou texte, sans dé
  *  (`possessionsAuxDes` porte les autres). */
@@ -77,6 +83,7 @@ export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
     spells: d.spells,
     fate: d.fate,
     resilience: d.resilience,
+    ...(d.variante ? { variante: d.variante } : {}),
   };
 }
 
