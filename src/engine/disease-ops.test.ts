@@ -119,8 +119,8 @@ describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larm
     const c = dummy({
       criticalWounds: 3,
       traumas: avecSequelles([], [
-        { label: 'Déchirure mineure', location: 'jambeD', kind: 'dechirure', severity: 'mineur' },
-        { label: 'Fracture majeure', location: 'brasG', kind: 'fracture', severity: 'majeur', needsSurgery: true },
+        { label: 'Déchirure mineure', traumaId: 'dechirure-jambe-mineure', location: 'jambeD', kind: 'dechirure', severity: 'mineur' },
+        { label: 'Fracture majeure', traumaId: 'fracture-bras-majeure', location: 'brasG', kind: 'fracture', severity: 'majeur', needsSurgery: true },
         { label: 'Main/bras amputé (brasD)', location: 'brasD', ops: [{ op: 'maxWeaponHands', hands: 1 }] },
       ]),
     });

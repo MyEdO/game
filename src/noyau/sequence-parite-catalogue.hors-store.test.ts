@@ -24,7 +24,7 @@ import { riverForceLabel } from '../engine/riverNavigation';
 import { DIFFICULTY_LABELS, locationLabel } from '../engine/types';
 import { shipLocationLabel } from '../engine/shipCritical';
 import { riverLocLabel } from './riverVoyageFlow';
-import { diseaseLabel, refLabel, findCareerById, trappingRefLabel } from '../data';
+import { refLabel, findCareerById, trappingRefLabel } from '../data';
 import type { PlayerText } from '../i18n/playerText';
 import { ammoFamilyLabel } from '../engine/items';
 import { spellMoney } from '../engine/money';
@@ -405,7 +405,7 @@ const V8C2: Site[] = [
  * citée et l'ASPECT du vent étaient rendus en ID brut (« la déchirure (jambeG) », « la durée de
  * « peste-noire » », « vent arriere ») — la parité avec un bug n'est pas un abri (précédent V8c₂). */
 
-const MALADIE3 = 'Peste Noire', CHANSON = 'Le Roi des mers';
+const CHANSON = 'Le Roi des mers';
 
 const V8C3: Site[] = [
   {
@@ -440,11 +440,6 @@ const V8C3: Site[] = [
     site: "healing.ts — hémorragie qui ne cède pas (apostrophe droite)",
     avant: `${HEROS3} : l'hémorragie ne cède pas.`,
     apres: t('heal.bleedResists', { name: HEROS3 }),
-  },
-  {
-    site: 'rest.ts — durée de maladie raccourcie (MALADIE lue à la donnée, « », pluriel)',
-    avant: `${HEROS3} : la durée de « ${MALADIE3} » est réduite de ${2} jour${'s'} (reste ${5} j).`,
-    apres: t('rest.diseaseShortened', { name: HEROS3, disease: diseaseLabel('peste-noire'), days: 2, s: 's', left: 5 }),
   },
   {
     site: 'rest.ts — aucune maladie à soulager (DEUX fragments optionnels enchaînés)',
@@ -626,11 +621,7 @@ const V8C4: Site[] = [
 const HEROS5 = 'Sigrid';
 
 const V8C5: Site[] = [
-  {
-    site: 'drunkenness.ts — échec de Résistance à l’alcool (plafond en fragment, U+2212)',
-    avant: `${HEROS5} tient mal l'alcool (échec ${3}) : −10 aux CC/CT/Ag/Dex/Int${' (plafond −30)'}.`,
-    apres: t('drunk.failedTest', { name: HEROS5, n: 3, cap: t('drunk.fragCap') }),
-  },
+
   {
     site: 'drunkenness.ts — gueule de bois (2ᵉ Test du dessoûlage)',
     avant: `${HEROS5} a la gueule de bois : 1 Exténué pendant ${4} h.`,
@@ -752,10 +743,10 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(6);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(15);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(22);
-    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(18);
+    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(17);
     expect(V8C4.length, 'échantillons des QUATORZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(18);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(20);
-    expect(TOUS.length).toBe(116);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(19);
+    expect(TOUS.length).toBe(114);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

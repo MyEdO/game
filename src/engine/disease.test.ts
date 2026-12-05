@@ -385,7 +385,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
         id: 'infection-mineure', phase: 'incubation',
         minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 5 * MINUTES_PER_DAY,
       }]);
-      expect(log.some((l) => /contracte/.test(l))).toBe(true);
+      expect(log).toEqual([expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'maladie', cible: c.id, id: 'infection-mineure', valeur: 1 }) })]);
     });
 
     it('déjà porteur de la maladie → une seule instance', () => {

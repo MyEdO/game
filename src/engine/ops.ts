@@ -1248,9 +1248,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'heal': {
         const n = soinMagiqueOperant(target) ? Math.max(0, formuleDuCtx(o.amount, ref, ctx) + slBonus(ctx.sl, o.perSL)) : 0; // AA 10 l.134
-        // Plafonné par munition Empaleuse logée (LDB 62 l.250) ; aucun verrou « soin de rencontre » (Guérison seulement).
+        // LDB 62 l.250 ; LDB 09 l.260
         soigner(target, n, ctx.sourceSpellId != null);
-        lines.push(...receiveMedicalAid(target).map((x) => ligneDeTexte(x))); // sort/prière de soin = Aide Médicale (LDB 18 l.311)
+        absorber(receiveMedicalAid(target)); // LDB 18 l.311
         absorber(releaseConditionLocks(target, ctx.sourceSpellId != null ? 'magic' : 'medicalAid', cat)); // LDB 18 l.53, l.308-311
         break;
       }
@@ -1258,7 +1258,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const who = ctx.caster ?? target;
         const n = Math.max(0, formuleDuCtx(o.amount, ref, ctx));
         soigner(who, n, true);
-        lines.push(...receiveMedicalAid(who).map((x) => ligneDeTexte(x))); // sort/prière de soin = Aide Médicale (LDB 18 l.311)
+        absorber(receiveMedicalAid(who)); // LDB 18 l.311
         absorber(releaseConditionLocks(who, 'magic', cat)); // LDB 18 l.53, l.308-311
         break;
       }
@@ -1669,11 +1669,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'reduceDiseaseDays': {
-        // `dice` (Rouille mouchetée : 1d10 jours) tiré à l'application ; `disease` = filtre par id ;
-        // `oncePerDisease` = verrou « une fois par maladie » (Bénédiction de Convalescence, LDB 41) ;
-        // `daysPerSL` = échelle sur le DR du Test précédent (Gesundheit, MSRC 04 l.184-186).
+        // LDB 41 l.84 ; MSRC 04 l.186, l.241
         const days = (o.dice ? rollDice(o.dice, rng) : (o.days ?? 1)) + slBonus(ctx.sl, o.daysPerSL);
-        lines.push(...blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease })!, days, o.oncePerDisease, cat).map((x) => ligneDeTexte(x)));
+        absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease })!, days, o.oncePerDisease));
         break;
       }
       case 'preventInfection': {
@@ -1682,7 +1680,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'aideMedicale': {
-        lines.push(...receiveMedicalAid(target).map((x) => ligneDeTexte(x)));
+        absorber(receiveMedicalAid(target));
         absorber(releaseConditionLocks(target, 'medicalAid', cat)); // LDB 18 l.308-311
         break;
       }
@@ -1692,9 +1690,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'contractDisease': {
-        // Contraction instantanée (incubation 0) — délègue à la machinerie de maladie (cycle-safe :
-        // disease.ts n'importe `ops` qu'en type). Inerte si déjà porteur.
-        lines.push(...contractDiseaseOnce(target, o.disease.id, rng, undefined, cat).map((x) => ligneDeTexte(x)));
+        // LDB 20 l.27 ; EDOC 08 l.122
+        absorber(contractDiseaseOnce(target, o.disease.id, rng, undefined, cat));
         break;
       }
       case 'kill': {
@@ -1709,7 +1706,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'cureCriticalWound': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx.sl, o.countPerSL));
-        lines.push(...cureCriticalWounds(target, n).map((x) => ligneDeTexte(x)));
+        absorber(cureCriticalWounds(target, n));
         break;
       }
       case 'amputer': {
@@ -1948,24 +1945,21 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'aggravateSymptom': {
-        // EDOC 08 l.104-108 : échelon d'aggravation. Le symptôme est DÉJÀ à cette sévérité →
-        // l'échelon `otherwise` ; symptôme ABSENT → rien (l'échelon suivant ne s'ouvre pas).
-        const r = aggravateDiseaseSymptom(target, o.disease.id, o.symptom.id, o.severity, cat);
-        lines.push(...r.log.map((x) => ligneDeTexte(x)));
-        if (r.etat === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
+        // EDOC 08 l.104-108
+        if (aggravateDiseaseSymptom(target, o, sourceDuLot(ctx), sortie) === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
         break;
       }
       case 'attenuateSymptom': {
-        // LDB 20 l.159 : l'échelon REDESCEND d'un cran, À DURÉE (celle que déclare le porteur — même
-        // canal que `suppressSymptom`). Plus rien à atténuer → l'échelon `otherwise` ; symptôme ABSENT
-        // → rien (symétrique exact d'`aggravateSymptom`).
-        const r = attenuateDiseaseSymptom(target, o.disease.id, o.symptom.id, durationFromCtx(ctx), nomDeSource(ctx), cat);
-        lines.push(...r.log.map((x) => ligneDeTexte(x)));
-        if (r.etat === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
+        // LDB 20 l.159
+        const duree = durationFromCtx(ctx);
+        const issue = attenuateDiseaseSymptom(target, o.disease.id, o.symptom.id, duree, nomDeSource(ctx));
+        const { otherwise: _echelonSuivant, ...attenuation } = o;
+        if (issue === 'bouge') appliquer(attenuation, duree);
+        else if (issue === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
         break;
       }
       case 'grantSymptom': {
-        lines.push(...grantDiseaseSymptom(target, o.disease.id, o.symptom.id, o.severity, cat).map((x) => ligneDeTexte(x)));
+        absorber(grantDiseaseSymptom(target, o, sourceDuLot(ctx)));
         break;
       }
       case 'testDAgir': {
@@ -2559,15 +2553,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'intoxicate': {
-        // Boisson alcoolisée (LDB 09 l.475) : un échec de Résistance à l'alcool → −10 aux CC/CT/Ag/Dex/Int,
-        // Ivresse (1d10) au seuil BE. Le Test lui-même est le nœud `test` du Flow de consommable (branche fail).
-        const be = bonus(effectiveChar(target, 'endurance', cat));
-        const { log, drunkOps } = applyAlcoholTest(target, false, be, rng);
-        lines.push(...log.map((x) => ligneDeTexte(x)));
+        // LDB 09 l.475
+        const drunkOps = applyAlcoholTest(target, bonus(effectiveChar(target, 'endurance', cat)), rng, sortie);
         // La MÉCANIQUE du résultat d'Ivresse (Bravoure/meilleur ami/belligérant, `drunkenness.json`)
         // est un `GameOp[]`, comme `tantQuIvre` — exécutés ICI, sous le ctx imbriqué de l'op (`EFFET_D_IVRESSE` marque les
         // ActiveEffect posés, retirés en bloc par `soberUpDissipate`).
-        const sousIvresse = [...(drunkOps ?? []), ...(o.tantQuIvre ?? [])];
+        const sousIvresse = [...drunkOps, ...(o.tantQuIvre ?? [])];
         if (sousIvresse.length) absorber(applyOps(target, sousIvresse, imbrique({ effectId: EFFET_D_IVRESSE })));
         break;
       }

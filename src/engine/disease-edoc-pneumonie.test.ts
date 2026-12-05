@@ -16,6 +16,9 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from './journal.testkit';
+import type { Applique } from './faits';
+import { nomDe } from './nom';
+import { campOf } from './relations';
 
 const vide = catalogueDeTest({});
 const symptome = (id: string) => idDeFixtureSousCatalogue('symptome', id, undefined, vide);
@@ -194,17 +197,23 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
 
 describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC 08 l.104-108)', () => {
   const onFail = () => spellOps(diseaseDefs(cat)['pneumonie'].dailyTest!.test.echec, 'target');
+  const fievreGrave = { op: 'aggravateSymptom', disease: { id: pneumonie }, symptom: { id: symptome('fievre') }, severity: 'grave' } as const;
+  /** L'issue de l'aggravation de la Fièvre en Grave sur `c`, et ce qu'elle a dit. */
+  const aggraver = (c: Combatant): [string, Applique] => {
+    const a: Applique = [];
+    return [aggravateDiseaseSymptom(c, fievreGrave, undefined, a), a];
+  };
 
-  it('symptôme présent, PAS encore à cette sévérité → `aggrave` (et rien de l’échelon suivant)', () => {
+  it('symptôme présent, PAS encore à cette sévérité → `bouge`, dit par l’op appliquée (et rien de l’échelon suivant)', () => {
     const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
-    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave', cat).etat).toBe('aggrave');
+    expect(aggraver(c)).toEqual(['bouge', [{ sorte: 'fait', nom: nomDe(c), fait: { genre: 'effet', cible: c.id, camp: campOf(c), op: fievreGrave, valeur: 1 } }]]);
     expect(symptomIds(c)).not.toContain('toxine');
   });
 
   it('symptôme DÉJÀ à cette sévérité → `deja` : c’est CE cas, et lui seul, qui ouvre l’échelon suivant', () => {
     const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue: cat }); // Fièvre → Grave
-    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave', cat).etat).toBe('deja');
+    expect(aggraver(c), 'rien ne bouge, rien ne se dit').toEqual(['deja', []]);
     applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
     expect(symptomIds(c)).toContain('toxine');
   });
@@ -213,7 +222,7 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
     const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const dz = c.diseases![0];
     dz.symptoms = dz.symptoms.filter((s) => s.symptomId !== 'fievre'); // aucune Fièvre portée
-    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave', cat).etat).toBe('absent');
+    expect(aggraver(c)).toEqual(['absent', []]);
     // L'État *Exténué* que le Malaise PORTE (LDB 20 l.188) est posé d'avance : il n'appartient pas à
     // la chaîne d'aggravation, et ce test-ci ne juge QU'elle.
     syncDerivedConditions(c, cat);
@@ -224,7 +233,7 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
 
   it('maladie non portée → `absent` (même verdict, même silence)', () => {
     const c = hero({ diseases: [] });
-    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave', cat).etat).toBe('absent');
+    expect(aggraver(c)).toEqual(['absent', []]);
   });
 });
 
@@ -268,7 +277,7 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
 });
 
 describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposition`, EDOC 08 l.122)', () => {
-  it('porteur d’une maladie qui porte `reExposition` → durée prolongée du temps authoré + ligne rendue', () => {
+  it('porteur d’une maladie qui porte `reExposition` → durée prolongée du temps authoré, dite par sa Durée allongée', () => {
     const dz = contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 5 }, cat)!;
     dz.phase = 'active';
     dz.minutesLeft = dz.durationMinutes;
@@ -277,7 +286,7 @@ describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposi
     expect(c.diseases!.length, 'aucune 2ᵉ instance contractée').toBe(1);
     expect(dz.durationMinutes).toBe((5 + 7) * MINUTES_PER_DAY);
     expect(dz.minutesLeft).toBe((5 + 7) * MINUTES_PER_DAY);
-    expect(log.some((l) => /de nouveau exposé, « Rhume commun » traîne 7 jour/.test(l))).toBe(true);
+    expect(log).toEqual([expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'dureeDeMaladie', cible: c.id, id: 'rhume-commun', valeur: 7 }) })]);
   });
 
   it('porteur d’une maladie SANS `reExposition` → rien (aucune prolongation inventée)', () => {

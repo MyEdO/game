@@ -9,9 +9,11 @@ export function alcoholFailures(c: Combatant): number {
 }
 
 /** LDB 09 l.475 */
+export const penaliteDIvresse = (echecs: number): number => (echecs > 0 ? -10 * Math.min(3, echecs) : 0);
+
+/** LDB 09 l.475 */
 export function drunkPenalty(c: Combatant): number {
-  const f = alcoholFailures(c);
-  return f > 0 ? -10 * Math.min(3, f) : 0;
+  return penaliteDIvresse(alcoholFailures(c));
 }
 
 /** LDB 09 l.475 */

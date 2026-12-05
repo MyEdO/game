@@ -105,7 +105,7 @@ import {
 } from './shipCrew';
 import { harvestProfileFor, harvestSizeOf, harvestYield, testsDeRecolte } from '../engine/harvest';
 import { applySummon } from './summonFlow';
-import { contractDisease, contractDiseaseOnce, exposerALaMaladie, applyContraction, diseaseDefs } from '../engine/disease';
+import { contractDiseaseOnce, exposerALaMaladie, applyContraction, diseaseDefs } from '../engine/disease';
 import { memoParVersion } from '../data/versionDataset';
 import { HEAL_SKILL } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
@@ -1238,8 +1238,7 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
     if (o.op !== 'exposeDisease' && o.op !== 'contractDisease') { ecartees++; continue; }
     if (env.get().battle) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
     if (o.op === 'exposeDisease') { expositions = exposerALaMaladie(expositions, o); continue; }
-    contractDiseaseOnce(equipage.porteur, o.disease.id, ctx.rng, undefined, env.get().catalogue)
-      .forEach((l) => env.get().ecrireAuJournal(ligneDeTexte(l)));
+    contractDiseaseOnce(equipage.porteur, o.disease.id, ctx.rng, undefined, env.get().catalogue).forEach((l) => env.get().ecrireAuJournal(l));
     equipage.ecrire();
   }
   if (ecartees) env.get().ecrireAuJournal(ligneDeTexte(t('eff.membreAuHasardMarin')));
@@ -2439,22 +2438,21 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         : null;
     },
     apply: (e, env) => {
-      // LDB 20 l.10-14
-      const porte = (h: Combatant) => porteLaMaladie(h, e.disease);
+      // LDB 20 l.10-14, l.127-129
       const cible = env.hero(e.heroId);
-      if (!cible || porte(cible)) return;
+      if (!cible) return;
       const { catalogue } = env.get();
-      const dz = contractDisease(e.disease, battleRng(), undefined, catalogue);
-      if (!dz) return;
-      const whoId = cible.id;
-      const who = env.mutateHero(whoId, (h) => (porte(h) ? h : { ...h, diseases: [...(h.diseases ?? []), { ...dz }] }));
-      if (who) {
-        const disease = refLabelDuCatalogue('maladies', { id: e.disease }, undefined, catalogue);
-        const line = ligneDeTexte(t('eff.maladieContractee', { name: nomDe(who), disease }));
-        env.get().ecrireAuJournal(line);
-        // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
-        env.pushReveal({ kind: 'effet', title: t('eff.titreDeMaladie', { disease }), lines: [line], subjectId: whoId });
-      }
+      let applique: Applique = [];
+      env.mutateHero(cible.id, (h) => {
+        const copie = { ...h };
+        applique = applyContraction(copie, e.disease, false, battleRng(), undefined, catalogue);
+        return applique.length ? copie : h;
+      });
+      if (!applique.length) return;
+      for (const l of applique) env.get().ecrireAuJournal(l);
+      // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
+      const disease = refLabelDuCatalogue('maladies', { id: e.disease }, undefined, catalogue);
+      env.pushReveal({ kind: 'effet', title: t('eff.titreDeMaladie', { disease }), lines: applique, subjectId: cible.id });
     },
   },
   inflictHunger: {
@@ -3018,7 +3016,7 @@ const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => 
   return {
     applique: [
       ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: refLabelDuCatalogue('maladies', { id: draw.disease }, undefined, cat) })),
-      ...(lines.length ? lines : [t('eff.eauDejaPorteur', { name: nomDe(hero) })]).map((x) => ligneDeTexte(x)),
+      ...(lines.length ? lines : [ligneDeTexte(t('eff.eauDejaPorteur', { name: nomDe(hero) }))]),
     ],
   };
 };
@@ -3215,8 +3213,7 @@ export const TABLES = {
     },
     /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.161 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
-      applique: (step.participants ?? []).flatMap((row) =>
-        contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })?.lignes ?? []).map((x) => ligneDeTexte(x)),
+      applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })),
     }),
     chuteDe: (get, set, step, hero) => {
       const metres = step.meta?.chuteMetres;
