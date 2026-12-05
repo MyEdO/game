@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE, decorBoiteDeTest, structureDeTest } from './monde/sceneCatalogue.testkit';
 import { edgeOf, emptyScene, type Scene, type WallSeg } from './monde/scene';
 import type { RoomPortal } from './monde/roomPortals';
 import { cloisons, piece } from './pieces.fixture';
@@ -15,6 +17,12 @@ import {
   type ContexteAretes,
 } from './aretes';
 
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'structures.json': [structureDeTest('mur-a-ossature-en-bois', 'mur')],
+  'props.json': [{ ...decorBoiteDeTest('brasero'), solid: true }],
+});
+
 /**
  * PARITÉ DÉRIVEUR ⇄ PEINTRE (#1687, lot 1b-1) — chaque banc reprend la scène du banc de rendu
  * correspondant (`escalade-et-chute-par-l-arete.test.tsx`, `structure-par-l-arete.test.tsx`,
@@ -26,7 +34,7 @@ import {
 /** Escalade : une arête grimpable en (1,1,E) — la case d'en face (2,1) est 4 m plus
  *  haut — et une seconde en (3,3,E), que rien ne borde. */
 function scèneGrimpable(): Scene {
-  const s = emptyScene('scene-test', 5, 4);
+  const s = emptyScene('scene-test', 5, 4, CAT);
   const h = new Array(5 * 4).fill(0) as number[];
   h[1 * 5 + 2] = 4;
   s.layers[0].height = h;
@@ -40,7 +48,7 @@ function scèneGrimpable(): Scene {
 /** Chute : une CORNICHE — toute la rangée y=0 à 4 m, le reste au sol, sans arête
  *  `climb`. Depuis (2,0), seul le cardinal SUD descend. */
 function scèneDeFalaise(): Scene {
-  const s = emptyScene('scene-test', 4, 4);
+  const s = emptyScene('scene-test', 4, 4, CAT);
   const h = new Array(4 * 4).fill(0) as number[];
   for (let x = 0; x < 4; x += 1) h[0 * 4 + x] = 4;
   s.layers[0].height = h;
@@ -49,7 +57,7 @@ function scèneDeFalaise(): Scene {
 
 /** `structure-par-l-arete.test.tsx` : une fortification d'arête en (1,1,E). */
 function scèneFortifiée(): Scene {
-  const s = emptyScene('scene-test', 5, 4);
+  const s = emptyScene('scene-test', 5, 4, CAT);
   s.walls = [{ x: 1, y: 1, side: 'E', structure: 'mur-a-ossature-en-bois' }];
   return s;
 }
@@ -62,7 +70,7 @@ const bataille = (combatants: Combatant[]): BattleState =>
 /** Deux pièces d'une case, (1,1) et (2,1), reliées par l'arête (1,1,E) — `seuil` absent = passage ;
  *  les trois autres côtés de la première sont murés, son seul accès est donc celui-là. */
 function scèneÀDeuxPièces(seuil?: WallSeg): Scene {
-  const s = emptyScene('scene-test', 5, 4);
+  const s = emptyScene('scene-test', 5, 4, CAT);
   s.effectZones = [piece('room-a', 1, 1), piece('room-b', 2, 1)];
   s.walls = [...cloisons(1, 1, ['N', 'S', 'O']), ...(seuil ? [seuil] : [])];
   return s;
@@ -86,6 +94,7 @@ const VU_11 = new Set(['1,1,0', '2,1,0']);
 describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlays peignent', () => {
   it('ESCALADE : la seule arête grimpable que le contrôleur BORDE, ancrée sur sa case', () => {
     const aretes = aretesUtilisables({
+      catalogue: CAT,
       scene: scèneGrimpable(),
       visible: new Set(['1,1,0', '2,1,0', '3,3,0', '4,3,0']),
       controleur: { x: 1, y: 1, z: 0 },
@@ -108,6 +117,7 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     // (le quatrième, vers (1,1), porte l'arête grimpable — `planFranchissement` s'y refuse). Gestes distincts
     // sur arêtes distinctes : la priorité n'a rien à départager ici.
     const aretes = aretesUtilisables({
+      catalogue: CAT,
       scene: scèneGrimpable(),
       visible: VU_11,
       controleur: { x: 2, y: 1, z: 0 },
@@ -123,6 +133,7 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
 
   it('ESCALADE : un contrôleur qui ne borde aucune arête grimpable n’offre rien', () => {
     expect(aretesUtilisables({
+      catalogue: CAT,
       scene: scèneGrimpable(),
       visible: new Set(['1,1,0', '2,1,0', '3,3,0', '4,3,0']),
       controleur: { x: 0, y: 3, z: 0 },
@@ -132,6 +143,7 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
 
   it('CHUTE : le seul cardinal qui descend, avec sa hauteur au libellé', () => {
     const aretes = aretesUtilisables({
+      catalogue: CAT,
       scene: scèneDeFalaise(),
       visible: new Set(['2,0,0', '2,1,0']),
       controleur: { x: 2, y: 0, z: 0 },
@@ -151,6 +163,7 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
 
   it('STRUCTURE : l’arête fortifiée ENRÔLÉE en combat, nommée par son Combattant et ancrée sur la case du MUR', () => {
     const aretes = aretesUtilisables({
+      catalogue: CAT,
       scene: scèneFortifiée(),
       visible: VU_11,
       controleur: { x: 0, y: 1, z: 0 },
@@ -173,16 +186,17 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
 
   it('STRUCTURE : aucune arête sans Combattant qui la tienne, hors combat, ou hors de mon tour', () => {
     const ctx = { scene: scèneFortifiée(), visible: VU_11, controleur: { x: 0, y: 1, z: 0 }, activeZ: 0 };
-    expect(aretesUtilisables({ ...ctx, battle: bataille([]) })).toEqual([]);
-    expect(aretesUtilisables(ctx), 'hors combat, la structure n’est pas une cible').toEqual([]);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT, battle: bataille([]) })).toEqual([]);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT }), 'hors combat, la structure n’est pas une cible').toEqual([]);
     expect(
-      aretesUtilisables({ ...ctx, controleur: null, battle: bataille([mur]) }),
+      aretesUtilisables({ ...ctx, catalogue: CAT, controleur: null, battle: bataille([mur]) }),
       'sans héros en main (hors de mon tour), une enceinte ne se frappe pas',
     ).toEqual([]);
   });
 
   it('PORTE : l’accès de la pièce du contrôleur, ancré sur la case de départ', () => {
     const aretes = aretesUtilisables({
+      catalogue: CAT,
       scene: scèneÀDeuxPièces(),
       visible: VU_11,
       controleur: { x: 1, y: 1, z: 0 },
@@ -206,15 +220,15 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     scene.effectZones!.push(piece('haut-a', 1, 1, 1, 1, 1), piece('haut-b', 2, 1, 1, 1, 1));
     const ctx = { scene, visible: new Set(['1,1,1', '2,1,1']), controleur: { x: 1, y: 1, z: 1 } };
 
-    expect(aretesUtilisables({ ...ctx, activeZ: 0 })).toEqual([]);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT, activeZ: 0 })).toEqual([]);
     expect(
-      aretesUtilisables({ ...ctx, activeZ: 1 }).filter((a) => a.capacite === 'porte').map((a) => a.cle),
+      aretesUtilisables({ ...ctx, catalogue: CAT, activeZ: 1 }).filter((a) => a.capacite === 'porte').map((a) => a.cle),
       'sur sa propre couche, le même accès est offert',
     ).toContain('1,1,E,1');
   });
 
   it('PORTE : sans contrôleur, aucun accès', () => {
-    expect(aretesUtilisables({ scene: scèneÀDeuxPièces(), visible: VU_11, controleur: null, activeZ: 0 })).toEqual([]);
+    expect(aretesUtilisables({ catalogue: CAT, scene: scèneÀDeuxPièces(), visible: VU_11, controleur: null, activeZ: 0 })).toEqual([]);
   });
 
   it('les six libellés d’accès, un par nature de portail', () => {
@@ -233,9 +247,9 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
       controleur: { x: 1, y: 1, z: 0 },
       activeZ: 0,
     };
-    expect(aretesUtilisables(ctx).map((a) => a.capacite), 'hors combat, la même arête est une porte').toEqual(['porte']);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT }).map((a) => a.capacite), 'hors combat, la même arête est une porte').toEqual(['porte']);
 
-    const aretes = aretesUtilisables({ ...ctx, battle: bataille([mur]) });
+    const aretes = aretesUtilisables({ ...ctx, catalogue: CAT, battle: bataille([mur]) });
     expect(aretes, 'la même arête ne peut offrir qu’un geste').toHaveLength(1);
     expect(aretes[0].capacite).toBe('structure');
     expect(aretes[0].cid).toBe(ID_MUR);
@@ -246,6 +260,7 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     scene.walls = [...scene.walls!, { x: 1, y: 1, side: 'N', structure: 'mur-a-ossature-en-bois' }];
 
     const aretes = aretesUtilisables({
+      catalogue: CAT,
       scene,
       visible: new Set(['1,1,0', '2,1,0', '1,0,0']),
       controleur: { x: 1, y: 1, z: 0 },
@@ -262,22 +277,22 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     scene.walls = [...scene.walls!, { x: 1, y: 1, side: 'N', climb: { kind: 'surface' } }];
     const ctx = { scene, visible: new Set(['1,1,0', '2,1,0', '1,0,0']), controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 };
 
-    expect(aretesUtilisables(ctx).map((a) => a.capacite)).toEqual(['escalade', 'porte']);
-    expect(aretesUtilisables(ctx, ['porte']).map((a) => a.capacite)).toEqual(['porte']);
-    expect(aretesUtilisables(ctx, ['porte', 'escalade']).map((a) => a.capacite)).toEqual(['escalade', 'porte']);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT }).map((a) => a.capacite)).toEqual(['escalade', 'porte']);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT }, ['porte']).map((a) => a.capacite)).toEqual(['porte']);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT }, ['porte', 'escalade']).map((a) => a.capacite)).toEqual(['escalade', 'porte']);
   });
 
   it('DÉNIVELÉS : une scène changée (nouvelle référence) rend ses dénivelés, pas ceux de la précédente', () => {
     const avant = scèneGrimpable();
     const ctx = { visible: VU_11, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 };
-    expect(aretesUtilisables({ ...ctx, scene: avant }).map((a) => a.capacite)).toEqual(['escalade']);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT, scene: avant }).map((a) => a.capacite)).toEqual(['escalade']);
 
     const sansEchelle: Scene = { ...avant, walls: [] };
-    expect(aretesUtilisables({ ...ctx, scene: sansEchelle }), 'l’arête grimpable ôtée, plus d’escalade').toEqual([]);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT, scene: sansEchelle }), 'l’arête grimpable ôtée, plus d’escalade').toEqual([]);
 
     const aplanie: Scene = { ...avant, layers: [{ ...avant.layers[0], height: undefined }] };
-    expect(aretesUtilisables({ ...ctx, scene: aplanie }).map((a) => a.libelle), 'le plateau aplani, on ne monte plus').toEqual(['Descendre en escalade']);
-    expect(aretesUtilisables({ ...ctx, scene: avant }).map((a) => a.libelle)).toEqual(['Escalader']);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT, scene: aplanie }).map((a) => a.libelle), 'le plateau aplani, on ne monte plus').toEqual(['Descendre en escalade']);
+    expect(aretesUtilisables({ ...ctx, catalogue: CAT, scene: avant }).map((a) => a.libelle)).toEqual(['Escalader']);
   });
 
   it('DÉNIVELÉS : sur une même scène, chaque case et chaque couche du contrôleur a les siens', () => {
@@ -285,7 +300,7 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     scene.layers = [scene.layers[0], { z: 1, tiles: [...scene.layers[0].tiles] }];
     const visible = new Set([0, 1].flatMap((z) => [0, 1, 2, 3].flatMap((y) => [0, 1, 2, 3].map((x) => `${x},${y},${z}`))));
     const deniveles = (x: number, y: number, z: number) =>
-      aretesUtilisables({ scene, visible, controleur: { x, y, z }, activeZ: z }).map((a) => `${a.libelle} ${a.cle} depuis ${a.ancrage.x},${a.ancrage.y},${a.ancrage.z}`);
+      aretesUtilisables({ catalogue: CAT, scene, visible, controleur: { x, y, z }, activeZ: z }).map((a) => `${a.libelle} ${a.cle} depuis ${a.ancrage.x},${a.ancrage.y},${a.ancrage.z}`);
 
     expect(deniveles(2, 0, 0)).toEqual(['Sauter en bas (4 m) 2,1,N,0 depuis 2,0,0']);
     expect(deniveles(1, 0, 0)).toEqual(['Sauter en bas (4 m) 1,1,N,0 depuis 1,0,0']);
@@ -298,28 +313,28 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     const scene = scèneDeFalaise();
     scene.layers = [scene.layers[0], { z: 1, tiles: [...scene.layers[0].tiles] }];
 
-    expect(casesADenivele(scene, 1), 'la couche du dessus est plane').toEqual([]);
-    expect(casesADenivele(scene, 0), 'le bord de la corniche').toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }]);
+    expect(casesADenivele(scene, 1, CAT), 'la couche du dessus est plane').toEqual([]);
+    expect(casesADenivele(scene, 0, CAT), 'le bord de la corniche').toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }]);
   });
 
   it('DÉNIVELÉS : un décor solide à l’étage n’offre aucune chute à ses voisins, et sa case n’est pas une case à dénivelé (#4576)', () => {
-    const scene = emptyScene('scene-test', 4, 3);
+    const scene = emptyScene('scene-test', 4, 3, CAT);
     const tiles = [...scene.layers[0].tiles];
     for (let y = 0; y < 3; y++) tiles[y * 4 + 3] = 'vide';
     scene.layers.push({ z: 1, tiles, height: new Array(12).fill(3) });
     scene.entities = [{ id: 'lit', kind: 'prop', decor: { id: 'brasero' }, pos: { x: 2, y: 1 }, z: 1 }];
     const visible = new Set([0, 1, 2].flatMap((y) => [0, 1, 2, 3].map((x) => `${x},${y},1`)));
 
-    expect(aretesUtilisables({ scene, visible, controleur: { x: 1, y: 1, z: 1 }, activeZ: 1 }), 'le voisin du décor, au milieu du plancher').toEqual([]);
-    expect(casesADenivele(scene, 1), 'le bord du plancher, hors de la case du décor').toEqual([{ x: 2, y: 0 }, { x: 2, y: 2 }]);
+    expect(aretesUtilisables({ catalogue: CAT, scene, visible, controleur: { x: 1, y: 1, z: 1 }, activeZ: 1 }), 'le voisin du décor, au milieu du plancher').toEqual([]);
+    expect(casesADenivele(scene, 1, CAT), 'le bord du plancher, hors de la case du décor').toEqual([{ x: 2, y: 0 }, { x: 2, y: 2 }]);
   });
 
   it('BROUILLARD : une arête dont aucune extrémité n’est éclaircie n’existe pas', () => {
     const rien = new Set<string>();
-    expect(aretesUtilisables({ scene: scèneGrimpable(), visible: rien, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 })).toEqual([]);
-    expect(aretesUtilisables({ scene: scèneDeFalaise(), visible: rien, controleur: { x: 2, y: 0, z: 0 }, activeZ: 0 })).toEqual([]);
-    expect(aretesUtilisables({ scene: scèneFortifiée(), visible: rien, controleur: null, activeZ: 0, battle: bataille([mur]) })).toEqual([]);
-    expect(aretesUtilisables({ scene: scèneÀDeuxPièces(), visible: rien, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 })).toEqual([]);
+    expect(aretesUtilisables({ catalogue: CAT, scene: scèneGrimpable(), visible: rien, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 })).toEqual([]);
+    expect(aretesUtilisables({ catalogue: CAT, scene: scèneDeFalaise(), visible: rien, controleur: { x: 2, y: 0, z: 0 }, activeZ: 0 })).toEqual([]);
+    expect(aretesUtilisables({ catalogue: CAT, scene: scèneFortifiée(), visible: rien, controleur: null, activeZ: 0, battle: bataille([mur]) })).toEqual([]);
+    expect(aretesUtilisables({ catalogue: CAT, scene: scèneÀDeuxPièces(), visible: rien, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 })).toEqual([]);
   });
 
   it('la largeur de prise est PAR capacité — jamais un trait uniforme', () => {
@@ -339,7 +354,7 @@ const CONTEXTES: ReadonlyArray<readonly [string, ContexteAretes]> = [
 
 describe('caseOpposee — l’ancrage BORDE l’arête, sur les quatre dériveurs', () => {
   it.each(CONTEXTES)('%s : l’ancrage et la case d’en face sont les deux cases que l’arête sépare', (capacite, ctx) => {
-    const aretes = aretesUtilisables(ctx).filter((a) => a.capacite === capacite);
+    const aretes = aretesUtilisables({ ...ctx, catalogue: CAT }).filter((a) => a.capacite === capacite);
     expect(aretes, 'le contexte offre bien cette capacité').toHaveLength(1);
 
     const [arete] = aretes;

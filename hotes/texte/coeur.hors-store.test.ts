@@ -243,6 +243,9 @@ describe('une réponse dit ce qui attendait le geste suivant, et qui tient la ma
     const apercu = t.jouer(verbe('armerLIntention', 'charge'), clic);
     expect(apercu.erreur, apercu.texte).toBeNull();
     expect(apercu.texte).toMatch(/^aperçu : charge → enemy-enc-dome-1 \(le même clic confirme\)$/m);
-    expect(t.jouer(clic).texte).toMatch(/Ilyanwe la Voilée charge Orc/);
+    const charge = t.jouer(clic).texte;
+    const cible = /^enemy-enc-dome-1 (.+?) · ennemi/m.exec(charge)?.[1];
+    expect(cible, charge).toBeTruthy();
+    expect(charge, 'la Charge nomme sa cible comme la vue la nomme').toContain(`Ilyanwe la Voilée charge ${cible}`);
   });
 });

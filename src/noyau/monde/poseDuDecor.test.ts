@@ -12,11 +12,12 @@ import { tileBlocksSight } from './lineOfSight';
 import { appuiSous, emporterLesObjets, fauteDAppui, normaliserLesAppuis, piedDuDecor, poseDeLAncre } from './poseDuDecor';
 import { emptyScene, type Scene, type SceneEntity } from './scene';
 import { volumeDuMonde, type VolumeDuMonde } from './volume/volume';
+import { LIVRE_DE_SCENE, decorBoiteDeTest } from './sceneCatalogue.testkit';
 
 const decor = (id: string, ref: string, x: number, y: number, plus: Partial<SceneEntity> = {}): SceneEntity =>
   ({ id, kind: 'prop', decor: { id: ref }, pos: { x, y }, ...plus });
 const scene = (entities: SceneEntity[], metresPerTile?: number): Scene =>
-  ({ ...emptyScene('pose-du-decor', 6, 4), entities, ...(metresPerTile ? { metresPerTile } : {}) });
+  ({ ...emptyScene('pose-du-decor', 6, 4, cat), entities, ...(metresPerTile ? { metresPerTile } : {}) });
 
 type Primitive = PropData['volume']['primitives'][number];
 
@@ -53,7 +54,10 @@ const tableRonde = avecVolume('table-ronde-4-tabourets', {
 });
 const lit = avecVolume('lit', boite(2, 0.8, 0.62), boite(0.35, 0.8, 0.66, -0.8));
 const lettrePosee = avecVolume('lettre', boite(0.36, 0.28, 0.022));
-const cat = catalogueDeTest({ 'props.json': [coffre, tableHaute, tableRonde, lit, lettrePosee] });
+const cat = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'props.json': [coffre, tableHaute, tableRonde, lit, lettrePosee, decorBoiteDeTest('tonneau'), { ...decorBoiteDeTest('paravent'), opaque: true }],
+});
 
 describe('calage d’un décor dans le jeu libre de son empreinte', () => {
   it('à 2 m/case, un coffre plaqué au nord recule de son jeu libre, sa serrure comprise ; centré sans calage', () => {
@@ -175,14 +179,14 @@ describe('ce que le monde lit d’un décor posé', () => {
 
   it('le volume pose la lettre sur le plateau de la table, à 0,78 m', () => {
     const table = decor('table-1', 'table', 2, 1);
-    const seule = new Set(triangles(volumeDuMonde(scene([table]))).map((t) => t.cle));
-    const lettre = triangles(volumeDuMonde(scene([table, decor('lettre-1', 'lettre', 2, 1, { sur: 'table-1' })]))).filter((t) => !seule.has(t.cle));
+    const seule = new Set(triangles(volumeDuMonde(scene([table]), undefined, cat)).map((t) => t.cle));
+    const lettre = triangles(volumeDuMonde(scene([table, decor('lettre-1', 'lettre', 2, 1, { sur: 'table-1' })]), undefined, cat)).filter((t) => !seule.has(t.cle));
     expect(lettre.length).toBeGreaterThan(0);
     expect(Math.min(...lettre.flatMap((t) => t.ys))).toBeCloseTo(0.78);
   });
 
   it('un décor opaque coupe la vue même quand il n’est pas le premier de sa case', () => {
-    expect(tileBlocksSight(scene([decor('t', 'tonneau', 1, 1), decor('p', 'paravent', 1, 1)]), 1, 1)).toBe(true);
-    expect(tileBlocksSight(scene([decor('t', 'tonneau', 1, 1)]), 1, 1)).toBe(false);
+    expect(tileBlocksSight(scene([decor('t', 'tonneau', 1, 1), decor('p', 'paravent', 1, 1)]), 1, 1, cat)).toBe(true);
+    expect(tileBlocksSight(scene([decor('t', 'tonneau', 1, 1)]), 1, 1, cat)).toBe(false);
   });
 });

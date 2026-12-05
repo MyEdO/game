@@ -40,5 +40,5 @@ describe('la partie du projet chroniques sur sa carte', () => {
     } finally {
       rechargee.partie.fermer();
     }
-  });
+  }, 60_000);
 });

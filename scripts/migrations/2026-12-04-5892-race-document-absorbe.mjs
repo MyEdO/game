@@ -12,9 +12,9 @@
  *
  * ENTRÉES : `src/data/races.json`, `src/data/species.json` — seuls documents lus et écrits.
  *
- * MARQUEUR D'IDEMPOTENCE : aucun `family` dans `species.json`, un `groupe` à chaque race et `LDB 05 l.716` à la
- * provenance des yeux de chaque race = rejeu, aucune écriture, sortie 0. ARRÊT nominatif (sortie 1), AUCUNE écriture :
- * un fichier non canonique, un état à moitié migré, une race dont les espèces portent plusieurs `family` ou aucune.
+ * MARQUEUR D'IDEMPOTENCE : aucun `family` dans `species.json`, un `groupe` et un `eyes.tirages` à chaque race = rejeu,
+ * aucune écriture, sortie 0. ARRÊT nominatif (sortie 1), AUCUNE écriture : un fichier non canonique, un état à moitié
+ * migré, une race dont les espèces portent plusieurs `family` ou aucune.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -50,16 +50,15 @@ const races = lire(RACES);
 const especes = lire(ESPECES);
 const avecFamille = especes.filter((s) => Object.hasOwn(s, 'family'));
 const avecGroupe = races.filter((r) => Object.hasOwn(r, 'groupe'));
-const tiragesSources = (race) => race.eyes.source?.note?.endsWith(` ; ${REF_DES_TIRAGES}`);
-const avecTiragesSources = races.filter(tiragesSources);
+const avecTirages = races.filter((race) => Object.hasOwn(race.eyes, 'tirages'));
 
 const groupesFaits = !avecFamille.length && avecGroupe.length === races.length;
-if (groupesFaits && avecTiragesSources.length === races.length) {
+if (groupesFaits && avecTirages.length === races.length) {
   console.log('Migration #5892 L1c : no-op (groupe, tirages des yeux sourcés et nom d’emprunt déjà au document de race).');
   process.exit(0);
 }
 if (!groupesFaits && (avecFamille.length !== especes.length || avecGroupe.length)) arreter('état à moitié migré (family ou groupe partiels)');
-if (avecTiragesSources.length) arreter(`état à moitié migré (${REF_DES_TIRAGES} à ${avecTiragesSources.length} provenance(s) des yeux sur ${races.length})`);
+if (avecTirages.length) arreter(`état à moitié migré (tirages des yeux à ${avecTirages.length} race(s) sur ${races.length})`);
 
 /** Ajoute la règle des tirages à la provenance du tableau des yeux, après sa réf. */
 const sourcerLesTirages = (eyes, id) => {

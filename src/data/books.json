@@ -445,5 +445,14 @@
     "abbr": "BNO",
     "language": "VF",
     "folder": "Contenu fan"
+  },
+  {
+    "id": "peuples-du-bestiaire",
+    "type": "books",
+    "label": "Peuples du bestiaire",
+    "abbr": "PDB",
+    "language": "VF",
+    "folder": "Contenu fan",
+    "sansFolio": true
   }
 ]

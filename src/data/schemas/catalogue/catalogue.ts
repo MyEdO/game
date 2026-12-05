@@ -8,7 +8,6 @@ import type { ValeurDeRegle } from '../_ids.generated';
 import { suivreLeChemin } from '../grammaire/cle-d-espace';
 import { entreeEffective, remplacerLesChamps, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
 import type { RegleOptionnelleId, RuleValue } from '../../../engine/policy';
-import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { t } from '../../../i18n';
 import type { Livre, LivreJuge, ModificationsJugees } from './composition';
@@ -51,15 +50,19 @@ export const actionDuVerbe = (cat: Catalogue, run: string, regle?: string) =>
 
 /** L'index par `id` d'une collection, mémoïsé par son identité et par celle du catalogue : le fossile 1
  *  (`src/data/catalogueDuProcessus.ts`) compose sur la base que `src/data/overrides.ts` mute en place. */
-const indexDe = memoParIdentiteEtDeps<readonly { readonly id: string }[], ReadonlyMap<string, unknown>>();
+const indexDe = new WeakMap<readonly { readonly id: string }[], { readonly cat: Catalogue; readonly index: ReadonlyMap<string, unknown> }>();
 
 /** Entrée d'une collection déjà résolue par un lecteur de catalogue. */
 export function entreeDeLaCollection<E extends { readonly id: string }>(
   collection: readonly E[], id: string | null | undefined, cat: Catalogue,
 ): E | undefined {
   if (id == null) return undefined;
-  const index = indexDe(collection, [cat], () => new Map(collection.map((e) => [e.id, e])));
-  return index.get(id) as E | undefined;
+  let retenu = indexDe.get(collection);
+  if (retenu?.cat !== cat) {
+    retenu = { cat, index: new Map(collection.map((e) => [e.id, e])) };
+    indexDe.set(collection, retenu);
+  }
+  return retenu.index.get(id) as E | undefined;
 }
 
 /** L'entrée `id` du dataset `cle` de `cat`, `undefined` si aucune. */

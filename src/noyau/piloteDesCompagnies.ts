@@ -17,7 +17,7 @@ import type { HerosEngage } from './creation/engagement';
 import type { Combatant } from '../engine/types';
 import { hashSeed } from '../engine/dice';
 import { fluxDeCreation } from '../engine/character';
-import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, membreParId } from './compagnies';
+import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membreParId, videeParLaMort } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { entreesDesOpsDuMonde } from './combatEffects';
@@ -91,13 +91,24 @@ export function engagerLEffectifDeDepart(get: Get, compagnie: IdDeCompagnie, p: 
   for (const r of recruesManquantes(p, vivantsDe(get(), compagnie))) engagerLaRecrue(get, jouer, compagnie, p, r, graine, 'pose');
 }
 
-/** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : il engage la première recrue
- *  manquante (`recruesManquantes`) que le recrutement admet (`engagerLaRecrue`, sous le marqueur du tour), puis fait
- *  suivre son plan à chaque membre vivant, à son siège. Il ne lit que l'état (`lire`) et ne joue que les verbes du
- *  joueur (`jouer`). */
+/** La compagnie `compagnie` lève-t-elle une recrue sur `s` : pas si la mort l'a vidée (`videeParLaMort`) ; une compagnie
+ *  d'une faction posée sur la carte (à un lieu, ou en marche par un trajet du tour) seulement à un lieu de sa faction
+ *  (`estUnLieuDeSaFaction`) ; toute autre, toujours. MyEdO/game#5959 */
+function leveUneRecrue(s: ReturnType<Get>, compagnie: IdDeCompagnie): boolean {
+  if (videeParLaMort(s, compagnie)) return false;
+  const c = compagnieParId(s, compagnie)!;
+  if (c.faction === undefined) return true;
+  if (!c.position) return !s.tourDeCampagne?.trajets[compagnie];
+  return estUnLieuDeSaFaction(s, c, c.position.lieu);
+}
+
+/** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : s'il lève une recrue
+ *  (`leveUneRecrue`), il engage la première recrue manquante (`recruesManquantes`) que le recrutement admet
+ *  (`engagerLaRecrue`, sous le marqueur du tour), puis fait suivre son plan à chaque membre vivant, à son siège. Il ne lit
+ *  que l'état (`lire`) et ne joue que les verbes du joueur (`jouer`). */
 function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, tour: number): void {
   const graine = battleRng().graine();
-  recruesManquantes(p, vivantsDe(lire(), compagnie)).some((r) => engagerLaRecrue(lire, jouer, compagnie, p, r, graine, `${tour}`));
+  if (leveUneRecrue(lire(), compagnie)) recruesManquantes(p, vivantsDe(lire(), compagnie)).some((r) => engagerLaRecrue(lire, jouer, compagnie, p, r, graine, `${tour}`));
   for (const { id } of vivantsDe(lire(), compagnie)) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));
 }
 

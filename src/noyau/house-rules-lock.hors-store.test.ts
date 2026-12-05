@@ -8,11 +8,12 @@
  * l'Avantage individuel de TOUS les combattants. La porte vit au point d'ÉCRITURE joueur
  * (`noyau/reglesMaison`, consulté par `hote/reglesMaison`), pas dans l'UI, et vaut pour la CLASSE entière (aucun id nommé).
  */
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { reglesMaisonMutables } from './reglesMaison';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
-import { resetRule, setRule, OPTIONAL_RULES } from '../engine/policy';
+import { resetRule, OPTIONAL_RULES } from '../engine/policy';
 import { resolveRoundBoundary } from './combatFlow';
 import { createHero } from '../engine/character';
 import { findTrappingById } from '../data';
@@ -83,9 +84,9 @@ describe('Règles optionnelles — verrouillées tant qu’un combat est en cour
   });
 });
 
-/** Contre-preuve : la MÊME bascule, forcée sous le registre du moteur (chemin que la porte ferme au
+/** Contre-preuve : la MÊME bascule, écrite directement dans le catalogue de la partie (chemin que la porte ferme au
  *  joueur), détruit bien l'Avantage — c'est le bug que le verrou rend inatteignable. */
-describe('#564 — le bug, sans la porte (écriture directe du registre moteur)', () => {
+describe('#564 — le bug, sans la porte (écriture directe du catalogue de la partie)', () => {
   beforeEach(() => {
     banc.setState({ battle: null, pendingCascade: null, pendingRoundStart: null });
     for (const r of OPTIONAL_RULES) resetRule(r.id);
@@ -100,7 +101,7 @@ describe('#564 — le bug, sans la porte (écriture directe du registre moteur)'
     const battle = startFixtureCombat();
     const hero = battle.combatants.find((c) => c.kind === 'heros')!;
     hero.advantage = 4;
-    setRule('combat-aa-avantage-groupe', true); // primitive PURE du moteur : ne connaît pas la partie
+    reglerLaPartie('combat-aa-avantage-groupe', true); // contourne la porte de l’hôte
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === hero.id)!.advantage).toBe(0);
   });

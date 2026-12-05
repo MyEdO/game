@@ -13088,6 +13088,12 @@
       }
      }
     ],
+    "presences": [
+     "service-imperial-des-patrouilleurs-routiers",
+     "patrouille-fluviale-imperiale",
+     "repurgateurs",
+     "main-pourpre"
+    ],
     "compagnies": [
      {
       "label": "Patrouille routière d'Altdorf",
@@ -13235,6 +13241,9 @@
       }
      }
     ],
+    "presences": [
+     "hommes-betes"
+    ],
     "compagnies": [
      {
       "label": "Harde de Holthusen",
@@ -13256,6 +13265,9 @@
     "scene": {
      "id": "rencontre-tour-noire"
     },
+    "presences": [
+     "armee-reguliere-du-reikland"
+    ],
     "compagnies": [
      {
       "label": "Garnison de la Tour noire",
@@ -13329,6 +13341,9 @@
       }
      }
     ],
+    "presences": [
+     "armee-reguliere-du-reikland"
+    ],
     "compagnies": [
      {
       "label": "Garnison de Wheburg",
@@ -13369,6 +13384,9 @@
        "id": "forgeron"
       }
      }
+    ],
+    "presences": [
+     "armee-reguliere-du-reikland"
     ],
     "compagnies": [
      {
@@ -13411,6 +13429,9 @@
       }
      }
     ],
+    "presences": [
+     "service-imperial-des-patrouilleurs-routiers"
+    ],
     "compagnies": [
      {
       "label": "Patrouille routière de Bögenhafen",
@@ -13451,6 +13472,9 @@
        "id": "forgeron"
       }
      }
+    ],
+    "presences": [
+     "mutants-hors-la-loi"
     ],
     "compagnies": [
      {
@@ -13589,6 +13613,9 @@
       }
      }
     ],
+    "presences": [
+     "service-imperial-des-patrouilleurs-routiers"
+    ],
     "compagnies": [
      {
       "label": "Patrouille routière d'Ubersreik",
@@ -13629,6 +13656,9 @@
        "id": "forgeron"
       }
      }
+    ],
+    "presences": [
+     "service-imperial-des-patrouilleurs-routiers"
     ],
     "compagnies": [
      {
@@ -13671,6 +13701,9 @@
       }
      }
     ],
+    "presences": [
+     "gobelins-des-forets"
+    ],
     "compagnies": [
      {
       "label": "Gobelins de Dunkelberg",
@@ -13711,6 +13744,11 @@
        "id": "forgeron"
       }
      }
+    ],
+    "presences": [
+     "service-imperial-des-patrouilleurs-routiers",
+     "patrouille-fluviale-imperiale",
+     "couronne-rouge"
     ],
     "compagnies": [
      {
@@ -13766,6 +13804,9 @@
        "id": "forgeron"
       }
      }
+    ],
+    "presences": [
+     "patrouille-fluviale-imperiale"
     ],
     "compagnies": [
      {
@@ -14054,6 +14095,9 @@
     "scene": {
      "id": "rencontre-worlin"
     },
+    "presences": [
+     "hommes-betes"
+    ],
     "compagnies": [
      {
       "label": "Harde de Wörlin",
@@ -14115,6 +14159,9 @@
       }
      }
     ],
+    "presences": [
+     "pirates-des-rivieres"
+    ],
     "compagnies": [
      {
       "label": "Pirates de Kalegan",
@@ -14149,6 +14196,9 @@
        "id": "taverne"
       }
      }
+    ],
+    "presences": [
+     "pirates-des-rivieres"
     ],
     "compagnies": [
      {
@@ -14185,6 +14235,9 @@
       }
      }
     ],
+    "presences": [
+     "hommes-betes"
+    ],
     "compagnies": [
      {
       "label": "Harde de Gient",
@@ -14219,6 +14272,9 @@
        "id": "taverne"
       }
      }
+    ],
+    "presences": [
+     "hommes-betes"
     ],
     "compagnies": [
      {
@@ -14281,6 +14337,9 @@
       }
      }
     ],
+    "presences": [
+     "bandits"
+    ],
     "compagnies": [
      {
       "label": "Brigands de Drakenburg",
@@ -14342,6 +14401,9 @@
       }
      }
     ],
+    "presences": [
+     "bandits"
+    ],
     "compagnies": [
      {
       "label": "Brigands de Schrabwald",
@@ -14376,6 +14438,9 @@
        "id": "taverne"
       }
      }
+    ],
+    "presences": [
+     "gobelins-des-forets"
     ],
     "compagnies": [
      {
@@ -14412,6 +14477,9 @@
       }
      }
     ],
+    "presences": [
+     "mutants-hors-la-loi"
+    ],
     "compagnies": [
      {
       "label": "Mutants de Havelfurt",
@@ -14446,6 +14514,9 @@
        "id": "taverne"
       }
      }
+    ],
+    "presences": [
+     "bandits"
     ],
     "compagnies": [
      {
@@ -14482,6 +14553,9 @@
       }
      }
     ],
+    "presences": [
+     "patrouille-fluviale-imperiale"
+    ],
     "compagnies": [
      {
       "label": "Patrouille fluviale de Weissbruck",
@@ -14516,6 +14590,9 @@
        "id": "taverne"
       }
      }
+    ],
+    "presences": [
+     "mutants-hors-la-loi"
     ],
     "compagnies": [
      {
@@ -14656,6 +14733,9 @@
       }
      }
     ],
+    "presences": [
+     "pirates-des-rivieres"
+    ],
     "compagnies": [
      {
       "label": "Pirates de Diesdorf",
@@ -14743,6 +14823,9 @@
       }
      }
     ],
+    "presences": [
+     "bandits"
+    ],
     "compagnies": [
      {
       "label": "Brigands de Stromdorf",
@@ -14816,6 +14899,9 @@
     "scene": {
      "id": "rencontre-grissenwald-hameau"
     },
+    "presences": [
+     "couronne-rouge"
+    ],
     "compagnies": [
      {
       "label": "Couronne rouge de Grissenwald",
@@ -14851,6 +14937,9 @@
        "id": "taverne"
       }
      }
+    ],
+    "presences": [
+     "armee-reguliere-du-reikland"
     ],
     "compagnies": [
      {
@@ -15563,6 +15652,9 @@
       }
      }
     ],
+    "presences": [
+     "pirates-des-rivieres"
+    ],
     "compagnies": [
      {
       "label": "Pirates d'Achern",
@@ -15650,6 +15742,9 @@
       }
      }
     ],
+    "presences": [
+     "gobelins-des-forets"
+    ],
     "compagnies": [
      {
       "label": "Gobelins de Lilahalle",
@@ -15684,6 +15779,9 @@
        "id": "taverne"
       }
      }
+    ],
+    "presences": [
+     "gobelins-des-forets"
     ],
     "compagnies": [
      {
@@ -15742,6 +15840,10 @@
     "scene": {
      "id": "rencontre-reikwald-circle"
     },
+    "presences": [
+     "couronne-rouge",
+     "hommes-betes"
+    ],
     "compagnies": [
      {
       "label": "Couronne rouge du Reikwald",

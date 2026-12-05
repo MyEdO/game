@@ -21,13 +21,86 @@ import { METRES_PER_LEVEL } from './monde/relief';
 import type { WorldMap, MapPlace, PlacePoi } from './worldMap';
 import type { SeatAssignments } from './monde/seating';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { catalogueDuBanc } from './banc.testkit';
+import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, TABLE_DU_BANC, structureDeTest, terrainDeTest } from './monde/sceneCatalogue.testkit';
+import { profilDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-const CAT = catalogueDuBanc();
+const source = { book: 'livre-de-base', page: 1 };
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  ...LIVRE_DU_PERSONNAGE,
+  'terrains.json': [
+    ...LIVRE_DE_SCENE['terrains.json'], terrainDeTest('pave', { built: true }), terrainDeTest('eau', { walkable: false }),
+  ],
+  'materials.json': [
+    ...LIVRE_DE_SCENE['materials.json'],
+    { id: 'plan-du-banc', type: 'materials', label: 'Plan du banc', domain: 'roof', vueDeDessus: true },
+  ],
+  'structures.json': [
+    structureDeTest('porte', 'porte'), structureDeTest('solide-porte-en-bois', 'porte'),
+    structureDeTest('mur-a-ossature-en-bois', 'mur'), structureDeTest('mur-en-bois', 'mur'),
+  ],
+  'structureAppearance.json': ['mur', 'auberge-relais-imperiale'].map((id) => ({
+    id, type: 'structureAppearance', label: id, kit: 'colombage', face: '#665544', post: '#554433',
+  })),
+  'creatures.json': [...LIVRE_DU_PERSONNAGE['creatures.json'], {
+    ...LIVRE_DU_PERSONNAGE['creatures.json'][0], id: 'brute', label: 'Brute de la scène de test',
+  }],
+  'species.json': [{
+    id: 'humains-reiklander', type: 'species', label: 'Espèce jouable du banc', refChar: 'humain', refCareer: 'humain',
+    movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source,
+  }],
+  'planDeBestiaire.json': [
+    ...LIVRE_DU_PERSONNAGE['planDeBestiaire.json'],
+    ...['amibe', 'goule', 'sangsue-geante'].map((id) => ({ id, type: 'planDeBestiaire' as const, label: id, omis: 'Pas de rendu attendu.' })),
+  ],
+  'traits.json': [{ id: 'corruption', type: 'traits', label: 'Corruption', specsSource: 'exposureLevels', source }],
+  'props.json': [
+    TABLE_DU_BANC,
+    ...['coffre', 'bureau', 'chaise', 'stalle-ecurie', 'abreuvoir'].map((id) => ({
+      id, type: 'props' as const, label: id, volume: { capIdentite: 'S' as const, primitives: [] },
+    })),
+    { id: 'brasero', type: 'props', label: 'Brasero de test', solid: true, volume: { capIdentite: 'S', primitives: [
+      { kind: 'box', center: { xM: 0, yM: 0, hM: 0.4 }, size: { xM: 0.8, yM: 0.8, hM: 0.8 }, material: 'bois-chene' },
+    ] } },
+  ],
+  'lieux-services.json': [
+    { id: 'auberge', type: 'lieux-services', label: 'Auberge', icon: 'repos/lit', hebergement: true },
+    { id: 'temple', type: 'lieux-services', label: 'Temple', icon: 'foi/chapelle' },
+    { id: 'port', type: 'lieux-services', label: 'Port', icon: 'voyage/ancre', opensScreen: 'port' },
+  ],
+  'vehicles.json': [{
+    id: 'diligence', type: 'vehicles', label: 'Diligence de test', icon: 'voyage/diligence', source,
+    hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', propulsion: 'terrestre', footprint: 2 },
+  }],
+  'apparences.json': [
+    { id: 'epee', type: 'apparences', label: 'Épée' },
+    { id: 'hache', type: 'apparences', label: 'Hache' },
+    { id: 'hache_naine', type: 'apparences', label: 'Hache naine', forme: { id: 'hache' } },
+  ],
+  'weaponGroups.json': [{ id: 'base', type: 'weaponGroups', label: 'Groupe de test', kind: 'weapon', maniement: 'lame1m', source }],
+  'activities.json': [{
+    id: 'charge', type: 'activities', label: 'Charge du banc', icon: 'journal/charge', sceneKind: 'combat', contexts: ['bataille-round'],
+    rounds: 2, source,
+  }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre du banc', abbr: 'Banc', language: 'fr', folder: null }],
+  'skills.json': [
+    { id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'force', acces: 'base', source },
+    { id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source },
+  ],
+  'disponibilite.json': {
+    id: 'disponibilite', type: 'disponibilite', label: 'Disponibilité au port du banc',
+    dispoPct: [], barterRatios: [], colonneParTaille: { 1: 'village' }, provenanceDeColonneParTaille: { maison: 'Taille du port de test.' },
+  },
+  'trappings.json': [{
+    id: 'arme-simple', type: 'trappings', label: 'Arme de test', categorie: 'melee', subType: { id: 'base' },
+    enc: 1, availability: 'commune', reach: 'Moyenne', loc: null, pa: null, damage: { plusBF: true, flat: 4 },
+    qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source,
+  }],
+});
 
 function base() {
-  const s = emptyScene('scene-test', 5, 5);
+  const s = emptyScene('scene-test', 5, 5, CAT);
   s.id = 'A';
   return s;
 }
@@ -38,9 +111,9 @@ describe('validateScene', () => {
     const objet = objetDeCampagne({ id: 'hache-du-projet', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
     const narratif = { ...emptyNarratif(), objets: [objet] };
     const s = base();
-    s.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 },
+    s.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 1, y: 1 },
       appearance: { apparencesObjets: { [objet.id]: { id: 'hache_naine' } } } });
-    const erreurs = (n: typeof narratif) => validateScene([s], undefined, n).filter((w) => w.level === 'error');
+    const erreurs = (n: typeof narratif) => validateScene([s], undefined, n, CAT).filter((w) => w.level === 'error');
     expect(erreurs(narratif)).toEqual([]);
     const change = erreurs({ ...narratif, objets: [{ ...objet, shape: { id: 'epee' }, formChoices: ['epee'] }] });
     expect(change.some((w) => w.message.includes(objet.id) && w.message.includes('hache_naine'))).toBe(true);
@@ -50,20 +123,20 @@ describe('validateScene', () => {
     const s = base();
     s.entities.push({ id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 2, y: 2 },
       usable: { actions: [{ id: 'ouvrir', label: 'Ouvrir', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'giveTrapping', objet: { id: 'objet-fantome' } }] } } }] } });
-    expect(validateScene([s], undefined, narratif).filter((w) => w.level === 'error').map((w) => `${w.scope}/${w.refId} :: ${w.message}`)).toEqual([
+    expect(validateScene([s], undefined, narratif, CAT).filter((w) => w.level === 'error').map((w) => `${w.scope}/${w.refId} :: ${w.message}`)).toEqual([
       'entity/coffre :: entité « coffre » › utilisable › actions « Ouvrir » › effet Effets mécaniques › opérations 1 › objet › identifiant : « objet-fantome » est absent du catalogue des objets de la campagne (collection « narratif.objets » du document).',
     ]);
   });
   it('scène propre = 0 avertissement', () => {
-    expect(validateScene([base()])).toEqual([]);
+    expect(validateScene([base()], undefined, undefined, CAT)).toEqual([]);
   });
 
   /** L'espèce d'apparence est jugée au schéma (`especeDApparenceSchema`, `grammaire/valeurs.ts`). */
   it('apparence : espèce hors domaine → erreur nominative ; les deux catalogues du domaine passent', () => {
     const avec = (appearance: object) => {
       const s = base();
-      s.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, appearance });
-      return msgs(validateScene([s]).filter((x) => x.scope === 'entity' && x.refId === 'pnj' && x.level === 'error'));
+      s.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 1, y: 1 }, appearance });
+      return msgs(validateScene([s], undefined, undefined, CAT).filter((x) => x.scope === 'entity' && x.refId === 'pnj' && x.level === 'error'));
     };
     for (const faute of ['zorglub', 'rat-geants'])
       expect(avec({ species: faute })).toEqual([`entité « pnj » › apparence › espèce : espèce « ${faute} » inconnue : ni espèce jouable, ni espèce du plan de bestiaire (planDeBestiaire.json).`]);
@@ -77,20 +150,20 @@ describe('validateScene', () => {
     const erreurs = (entite: object) => {
       const s = base();
       s.entities.push({ id: 'pnj', kind: 'personnage', pos: { x: 1, y: 1 }, ...entite } as Scene['entities'][number]);
-      return msgs(validateScene([s]).filter((x) => x.scope === 'entity' && x.refId === 'pnj' && x.level === 'error')).join('\n');
+      return msgs(validateScene([s], undefined, undefined, CAT).filter((x) => x.scope === 'entity' && x.refId === 'pnj' && x.level === 'error')).join('\n');
     };
     const statblock = (traits: object[]) => ({ statblock: { type: 'statblock', label: 'Mutant', char: {}, traits } });
     expect(erreurs(statblock([{ id: 'trait-fantome' }]))).toMatch(/trait-fantome.*traits\.json/);
-    expect(erreurs({ creature: { id: 'humain' }, combat: { optionals: [{ id: 'trait-fantome' }] } })).toMatch(/trait-fantome.*traits\.json/);
+    expect(erreurs({ creature: { id: PERSONNAGE_DE_SCENE }, combat: { optionals: [{ id: 'trait-fantome' }] } })).toMatch(/trait-fantome.*traits\.json/);
     expect(erreurs(statblock([{ id: 'corruption', arg: 'Mineure' }]))).toMatch(/« Mineure »/);
-    expect(erreurs({ creature: { id: 'humain' }, combat: { optionals: [{ id: 'corruption', arg: 'Mineure' }] } })).toMatch(/« Mineure »/);
-    expect(erreurs({ creature: { id: 'humain' }, ...statblock([{ id: 'corruption', arg: 'mineure' }]), combat: { optionals: [{ id: 'corruption', arg: 'majeure' }] } })).toBe('');
+    expect(erreurs({ creature: { id: PERSONNAGE_DE_SCENE }, combat: { optionals: [{ id: 'corruption', arg: 'Mineure' }] } })).toMatch(/« Mineure »/);
+    expect(erreurs({ creature: { id: PERSONNAGE_DE_SCENE }, ...statblock([{ id: 'corruption', arg: 'mineure' }]), combat: { optionals: [{ id: 'corruption', arg: 'majeure' }] } })).toBe('');
   });
 
   it("dialogueId d'entité inexistant → erreur", () => {
     const s = base();
-    s.entities.push({ id: 'e-0', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, dialogueId: { id: 'manque' } });
-    const w = validateScene([s]);
+    s.entities.push({ id: 'e-0', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 1, y: 1 }, dialogueId: { id: 'manque' } });
+    const w = validateScene([s], undefined, undefined, CAT);
     expect(w.some((x) => x.scope === 'entity' && x.refId === 'e-0' && /« manque » est absent du catalogue des dialogues de la scène/.test(x.message))).toBe(true);
   });
 
@@ -103,40 +176,40 @@ describe('validateScene', () => {
   it('décor VOLUMIQUE au cap diagonal → erreur nominative ; un décor hors catalogue n’en reçoit pas d’orientation', () => {
     const s = base();
     s.entities.push({ id: 'table', kind: 'prop', pos: { x: 1, y: 1 }, decor: { id: 'table-ronde-4-tabourets' }, facing: 'NE' });
-    const w = validateScene([s]).filter((x) => x.scope === 'entity' && x.refId === 'table' && x.level === 'error');
+    const w = validateScene([s], undefined, undefined, CAT).filter((x) => x.scope === 'entity' && x.refId === 'table' && x.level === 'error');
     expect(msgs(w)).toEqual(['entité « table » › orientation : décor volumique « table-ronde-4-tabourets » au cap NE — un décor volumique ne prend qu\'un cap cardinal (N/E/S/O)']);
 
     const cardinal = base();
     cardinal.entities.push({ id: 'table', kind: 'prop', pos: { x: 1, y: 1 }, decor: { id: 'table-ronde-4-tabourets' }, facing: 'E' });
-    expect(validateScene([cardinal])).toEqual([]);
+    expect(validateScene([cardinal], undefined, undefined, CAT)).toEqual([]);
 
     const billboard = base();
     billboard.entities.push({ id: 'brasero-1', kind: 'prop', pos: { x: 1, y: 1 }, decor: { id: 'decor-hors-catalogue' }, facing: 'NE' });
-    expect(msgs(validateScene([billboard])).filter((m) => /orientation/.test(m))).toEqual([]);
+    expect(msgs(validateScene([billboard], undefined, undefined, CAT)).filter((m) => /orientation/.test(m))).toEqual([]);
   });
 
   it('entité sur un étage inexistant → avertissement', () => {
     const s = base(); // un seul niveau z=0
-    s.entities.push({ id: 'e-z', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, z: 2 });
-    expect(msgs(validateScene([s])).some((m) => /étage 2 inexistant/.test(m))).toBe(true);
+    s.entities.push({ id: 'e-z', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 1, y: 1 }, z: 2 });
+    expect(msgs(validateScene([s], undefined, undefined, CAT)).some((m) => /étage 2 inexistant/.test(m))).toBe(true);
   });
 
   it('effet transition vers scène inconnue → erreur', () => {
     const s = base();
     s.triggers.push({ id: 't-0', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'transition', scene: { id: 'nope' } }]) });
-    expect(msgs(validateScene([s])).some((m) => /scène inexistante/.test(m))).toBe(true);
+    expect(msgs(validateScene([s], undefined, undefined, CAT)).some((m) => /scène inexistante/.test(m))).toBe(true);
   });
 
   it('trigger hors carte → avertissement', () => {
     const s = base();
     s.triggers.push({ id: 't-1', rect: { x: 4, y: 4, w: 3, h: 3 }, flow: flowFromEffects([]) });
-    expect(msgs(validateScene([s])).some((m) => /déborde/.test(m))).toBe(true);
+    expect(msgs(validateScene([s], undefined, undefined, CAT)).some((m) => /déborde/.test(m))).toBe(true);
   });
 
   it('ids dupliqués → erreur', () => {
     const s = base();
     s.entities.push({ id: 'dup', kind: 'prop', pos: { x: 0, y: 0 } }, { id: 'dup', kind: 'prop', pos: { x: 1, y: 1 } });
-    expect(msgs(validateScene([s])).some((m) => /dupliqué/.test(m))).toBe(true);
+    expect(msgs(validateScene([s], undefined, undefined, CAT)).some((m) => /dupliqué/.test(m))).toBe(true);
   });
 
   it('ids de zones d’effet dupliqués → erreur', () => {
@@ -145,7 +218,7 @@ describe('validateScene', () => {
       { id: 'zone', label: 'Une', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 } },
       { id: 'zone', label: 'Deux', area: { kind: 'rect', x: 1, y: 0, w: 1, h: 1 } },
     ];
-    expect(validateScene([s]).some((w) => w.scope === 'scene' && w.refId === 'zone' && /dupliqué/.test(w.message))).toBe(true);
+    expect(validateScene([s], undefined, undefined, CAT).some((w) => w.scope === 'scene' && w.refId === 'zone' && /dupliqué/.test(w.message))).toBe(true);
   });
 
   it.each([
@@ -161,7 +234,7 @@ describe('validateScene', () => {
       masses: [{ id: 'toit', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
     }];
     Object.assign(s.architecture[0].masses[0], patch);
-    expect(validateScene([s]).some((w) => w.scope === 'architecture' && w.level === 'error')).toBe(true);
+    expect(validateScene([s], undefined, undefined, CAT).some((w) => w.scope === 'architecture' && w.level === 'error')).toBe(true);
   });
 
   /** Une masse de toit ne se coiffe que d'un matériau que la DONNÉE déclare couvrant
@@ -179,7 +252,7 @@ describe('validateScene', () => {
     return s;
   };
   const erreursDeToit = (materiau: string) =>
-    validateScene([massesToit(materiau)]).filter((w) => w.scope === 'architecture' && w.refId === 'toit' && w.level === 'error');
+    validateScene([massesToit(materiau)], undefined, undefined, CAT).filter((w) => w.scope === 'architecture' && w.refId === 'toit' && w.level === 'error');
 
   it('architecture : toute couverture DÉCLARÉE par la donnée est admise sur une masse', () => {
     const couvertures = matieresDuCatalogue('roof', CAT).filter((m) => m.couverture).map((m) => m.id);
@@ -218,7 +291,7 @@ describe('validateScene', () => {
       facades: [],
       masses: [],
     }];
-    const w = validateScene([s]);
+    const w = validateScene([s], undefined, undefined, CAT);
     expect(w.some((x) => x.scope === 'architecture' && x.refId === 'rez' && x.level === 'error')).toBe(true);
     expect(w.some((x) => x.scope === 'architecture' && x.refId === 'etage' && x.level === 'error')).toBe(true);
   });
@@ -231,16 +304,16 @@ describe('validateScene', () => {
       masses: [{ id: 'toit', z: 1, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
     }];
     // Couche d'étage NON cotée : plancher, murs et toiture de l'étage retombent tous au rez.
-    expect(validateScene([s]).some((w) => w.scope === 'architecture' && w.refId === 'toit' && w.level === 'error' && /plancher/.test(w.message))).toBe(true);
+    expect(validateScene([s], undefined, undefined, CAT).some((w) => w.scope === 'architecture' && w.refId === 'toit' && w.level === 'error' && /plancher/.test(w.message))).toBe(true);
     // Une scène validée est IMMUABLE (`memoByRefDeps`) : chaque cotation est une COPIE.
     const cotee = (hauteurs: Record<number, number>): Scene => ({
       ...s,
       layers: s.layers.map((layer) => (layer.z in hauteurs ? { ...layer, height: new Array(25).fill(hauteurs[layer.z]) } : layer)),
     });
     // CONTRE-ÉPREUVE : cotée au sommet des murs du rez, la même masse ne dit plus rien.
-    expect(validateScene([cotee({ 1: METRES_PER_LEVEL })]).filter((w) => w.scope === 'architecture')).toEqual([]);
+    expect(validateScene([cotee({ 1: METRES_PER_LEVEL })], undefined, undefined, CAT).filter((w) => w.scope === 'architecture')).toEqual([]);
     // RELIEF LIBRE : bâtiment sur une BUTTE — les deux couches montent ensemble, l'empilement tient.
-    expect(validateScene([cotee({ 0: 6, 1: 6 + METRES_PER_LEVEL })]).filter((w) => w.scope === 'architecture')).toEqual([]);
+    expect(validateScene([cotee({ 0: 6, 1: 6 + METRES_PER_LEVEL })], undefined, undefined, CAT).filter((w) => w.scope === 'architecture')).toEqual([]);
   });
 
   it('architecture : refuse ids dupliqués, arêtes invalides et valeurs de masse incohérentes', () => {
@@ -256,7 +329,7 @@ describe('validateScene', () => {
     }, {
       id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [],
     }];
-    const w = validateScene([s]).filter((x) => x.scope === 'architecture' && x.level === 'error');
+    const w = validateScene([s], undefined, undefined, CAT).filter((x) => x.scope === 'architecture' && x.level === 'error');
     expect(w.length).toBeGreaterThanOrEqual(10);
   });
 
@@ -276,7 +349,7 @@ describe('validateScene', () => {
         features: [{ id: 'feature', kind: 'gable', edge: { x: 2, y: 2, side: 'N' }, ...patch }],
       }],
     }];
-    expect(validateScene([s]).some((warning) =>
+    expect(validateScene([s], undefined, undefined, CAT).some((warning) =>
       warning.scope === 'architecture' && warning.refId === 'feature' && champ.test(warning.message))).toBe(true);
   });
 
@@ -310,7 +383,7 @@ describe('validateScene', () => {
       }],
     }];
 
-    const warnings = validateScene([s]);
+    const warnings = validateScene([s], undefined, undefined, CAT);
     expect(warnings.find((warning) => warning.refId === 'partie')?.architectureRef).toEqual({
       type: 'architecturePart',
       bodyId: 'corps',
@@ -389,7 +462,7 @@ describe('validateScene', () => {
       masses: [],
     }];
 
-    const warnings = validateScene([s]).filter((warning) => warning.scope === 'architecture');
+    const warnings = validateScene([s], undefined, undefined, CAT).filter((warning) => warning.scope === 'architecture');
     expect(warnings.every((warning) => warning.architectureRef !== undefined)).toBe(true);
     expect(warnings.find((warning) => warning.refId === 'corps')?.architectureRef).toEqual({
       type: 'architectureBody',
@@ -435,14 +508,14 @@ describe('validateScene', () => {
       rect: { x: 0, y: 0, w: 1, h: 1 },
       flow: testFlow({ skill: { id: 'perception' }}, flowFromEffects([{ type: 'startDialogue', dialogue: { id: 'absent' } }]), EMPTY_FLOW),
     });
-    expect(msgs(validateScene([s])).some((m) => m.includes('« absent » est absent du catalogue des dialogues de la scène'))).toBe(true);
+    expect(msgs(validateScene([s], undefined, undefined, CAT)).some((m) => m.includes('« absent » est absent du catalogue des dialogues de la scène'))).toBe(true);
   });
 
   it('une référence locale morte d’un effet : une faute, une seule erreur, celle du parse (#3606 M2d)', () => {
     const erreursSur = (id: string, effet: Effect) => {
       const s = base();
       s.triggers.push({ id: 't-mort', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([effet]) });
-      return validateScene([s]).filter((w) => w.level === 'error' && w.message.includes(`« ${id} »`)).map((w) => w.message);
+      return validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error' && w.message.includes(`« ${id} »`)).map((w) => w.message);
     };
     expect(erreursSur('dlg-fantome', { type: 'startDialogue', dialogue: { id: 'dlg-fantome' } })).toEqual([expect.stringContaining('« dlg-fantome » est absent du catalogue des dialogues de la scène')]);
     expect(erreursSur('fantome', { type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'fantome' } })).toEqual([expect.stringContaining('« fantome » est absent du catalogue des personnages de la scène')]);
@@ -456,15 +529,15 @@ describe('validateScene', () => {
       return s;
     };
     const combat = (id: string): Effect => ({ type: 'startCombat', encounter: { id } });
-    const poursuite = (id: string): Effect => ({ type: 'startPursuit', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'humain' }], encounter: { id } });
+    const poursuite = (id: string): Effect => ({ type: 'startPursuit', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: PERSONNAGE_DE_SCENE }], encounter: { id } });
     const bataille = (id: string): Effect => ({ type: 'startMassBattle', battle: { puissanceAlliee: 50, puissanceEnnemie: 50, sceneEncounters: { charge: { id } } } });
-    const surRencontres = (s: Scene) => msgs(validateScene([s])).filter((m) => m.includes('catalogue des rencontres de la scène'));
+    const surRencontres = (s: Scene) => msgs(validateScene([s], undefined, undefined, CAT)).filter((m) => m.includes('catalogue des rencontres de la scène'));
     expect(surRencontres(scene(combat('enc-fantome')))).toEqual([expect.stringContaining('« enc-fantome » est absent du catalogue des rencontres de la scène')]);
     expect(surRencontres(scene(poursuite('enc-fantome')))).toEqual([expect.stringContaining('« enc-fantome » est absent du catalogue des rencontres de la scène')]);
-    expect(msgs(validateScene([scene(combat('enc-fantome'))])).filter((m) => m.includes('« enc-fantome »'))).toHaveLength(1);
+    expect(msgs(validateScene([scene(combat('enc-fantome'))], undefined, undefined, CAT)).filter((m) => m.includes('« enc-fantome »'))).toHaveLength(1);
     expect(surRencontres(scene(combat('enc-presente')))).toEqual([]);
     expect(surRencontres(scene(poursuite('enc-presente')))).toEqual([]);
-    expect(msgs(validateScene([scene(bataille('enc-fantome'))])).filter((m) => m.includes('« enc-fantome »'))).toEqual([expect.stringContaining('« enc-fantome » est absent du catalogue des rencontres de la scène')]);
+    expect(msgs(validateScene([scene(bataille('enc-fantome'))], undefined, undefined, CAT)).filter((m) => m.includes('« enc-fantome »'))).toEqual([expect.stringContaining('« enc-fantome » est absent du catalogue des rencontres de la scène')]);
     expect(surRencontres(scene(bataille('enc-presente')))).toEqual([]);
   });
 
@@ -481,7 +554,7 @@ describe('validateScene', () => {
       rect: { x: 0, y: 0, w: 1, h: 1 },
       flow: testFlow({ skill: { id: 'perception' }, label: 'Guetter la ruelle' }, EMPTY_FLOW, EMPTY_FLOW),
     });
-    const muet = validateScene([s]);
+    const muet = validateScene([s], undefined, undefined, CAT);
     expect(muet.some((w) => w.level === 'error' && w.refId === 't-muet' && /sans enjeu/.test(w.message))).toBe(true);
 
     const dote = base();
@@ -493,7 +566,7 @@ describe('validateScene', () => {
         EMPTY_FLOW, EMPTY_FLOW,
       ),
     });
-    expect(validateScene([dote])).toEqual([]);
+    expect(validateScene([dote], undefined, undefined, CAT)).toEqual([]);
   });
 
   it('le jet d’un Flow d’INTERACTION d’entité est validé lui aussi (même porte)', () => {
@@ -502,7 +575,7 @@ describe('validateScene', () => {
       id: 'coffre', kind: 'prop', pos: { x: 1, y: 1 },
       usable: { actions: [{ id: 'crocheter', flow: testFlow({ skill: { id: 'crochetage' }, label: 'Crocheter' }, EMPTY_FLOW, EMPTY_FLOW) }] },
     });
-    expect(validateScene([s]).some((w) => w.level === 'error' && w.refId === 'coffre›crocheter' && /sans enjeu/.test(w.message))).toBe(true);
+    expect(validateScene([s], undefined, undefined, CAT).some((w) => w.level === 'error' && w.refId === 'coffre›crocheter' && /sans enjeu/.test(w.message))).toBe(true);
   });
 
   /**
@@ -518,7 +591,7 @@ describe('validateScene', () => {
       rect: { x: 0, y: 0, w: 1, h: 1 },
       flow: testFlow({ skill: { id: 'perception' }, label: 'Guetter', stake: { authored: '   ' } }, EMPTY_FLOW, EMPTY_FLOW),
     });
-    const w = validateScene([s]).filter((x) => x.level === 'error' && /sans enjeu/.test(x.message));
+    const w = validateScene([s], undefined, undefined, CAT).filter((x) => x.level === 'error' && /sans enjeu/.test(x.message));
     expect(w).toHaveLength(1);
     expect(enjeuParle({ authored: '   ' }), 'le critère du runtime refuse le même blanc').toBe(false);
   });
@@ -537,11 +610,11 @@ describe('validateScene', () => {
       rect: { x: 0, y: 0, w: 1, h: 1 },
       flow: flowFromEffects([{ type: 'petitePriere', reward: muet }]),
     });
-    const porte = validateScene([s]).filter((w) => w.level === 'error' && /sans enjeu/.test(w.message));
+    const porte = validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error' && /sans enjeu/.test(w.message));
 
     const temoin = base();
     temoin.triggers.push({ id: 't-temoin', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: muet });
-    const direct = validateScene([temoin]).filter((w) => w.level === 'error' && /sans enjeu/.test(w.message));
+    const direct = validateScene([temoin], undefined, undefined, CAT).filter((w) => w.level === 'error' && /sans enjeu/.test(w.message));
 
     expect(porte.map((w) => w.message), 'le Flow porté doit dire EXACTEMENT ce que dit le témoin').toEqual(direct.map((w) => w.message));
     expect(porte).toHaveLength(1);
@@ -554,13 +627,13 @@ describe('validateScene', () => {
       rect: { x: 0, y: 0, w: 1, h: 1 },
       flow: flowFromEffects([{ type: 'delayedEffect', afterMinutes: 10, flow: testFlow({ skill: { id: 'perception' }, label: 'Plus tard' }, EMPTY_FLOW, EMPTY_FLOW) }]),
     });
-    expect(validateScene([s]).some((w) => w.level === 'error' && /sans enjeu/.test(w.message))).toBe(true);
+    expect(validateScene([s], undefined, undefined, CAT).some((w) => w.level === 'error' && /sans enjeu/.test(w.message))).toBe(true);
   });
 
   it('zoneBlast : aucun effet mécanique → erreur ; centre hors carte → avertissement', () => {
     const s = base(); // 5×5
     s.triggers.push({ id: 't-zb', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'zoneBlast', center: { x: 9, y: 9 }, radius: 2, ops: [] }]) });
-    const m = msgs(validateScene([s]));
+    const m = msgs(validateScene([s], undefined, undefined, CAT));
     expect(m.some((x) => /aucun effet mécanique/.test(x))).toBe(true);
     expect(m.some((x) => /centre.*hors de la carte/.test(x))).toBe(true);
   });
@@ -568,14 +641,14 @@ describe('validateScene', () => {
   it('zoneBlast bien formé = 0 avertissement', () => {
     const s = base();
     s.triggers.push({ id: 't-zb2', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'zoneBlast', center: { x: 2, y: 2 }, radius: 2, ops: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 15 } } }] }]) });
-    expect(validateScene([s]).filter((w) => /zone/i.test(w.message))).toEqual([]);
+    expect(validateScene([s], undefined, undefined, CAT).filter((w) => /zone/i.test(w.message))).toEqual([]);
   });
 
   it('musique de scène inconnue au registre → avertissement ; piste réelle / silence / auto = OK', () => {
     const s = base();
-    expect(msgs(validateScene([{ ...s, music: { ambient: 'piste-fantome', combat: 'musique-combat' } }])).some((m) => /Musique .*piste-fantome/.test(m))).toBe(true);
-    expect(validateScene([{ ...s, music: { ambient: null, combat: 'musique-combat' } }])).toEqual([]); // silence + piste réelle
-    expect(validateScene([{ ...s, music: undefined }])).toEqual([]); // automatique
+    expect(msgs(validateScene([{ ...s, music: { ambient: 'piste-fantome', combat: 'musique-combat' } }], undefined, undefined, CAT)).some((m) => /Musique .*piste-fantome/.test(m))).toBe(true);
+    expect(validateScene([{ ...s, music: { ambient: null, combat: 'musique-combat' } }], undefined, undefined, CAT)).toEqual([]); // silence + piste réelle
+    expect(validateScene([{ ...s, music: undefined }], undefined, undefined, CAT)).toEqual([]); // automatique
   });
 });
 
@@ -586,7 +659,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
   const wm = (poi: MapPlace['poi'], services?: MapPlace['services']): WorldMap => ({ id: 'w', label: 'Carte', places: [place(poi, services)], routes: [] });
 
   it('POI bien formé ciblant une scène du projet → aucune erreur', () => {
-    const w = validateScene([base()], wm([{ id: 'poi-1', label: 'Entrée', pos: { x: 10, y: 10 }, sceneId: { id: 'A' } }]));
+    const w = validateScene([base()], wm([{ id: 'poi-1', label: 'Entrée', pos: { x: 10, y: 10 }, sceneId: { id: 'A' } }]), undefined, CAT);
     expect(w.filter((x) => x.level === 'error')).toEqual([]);
   });
 
@@ -594,7 +667,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
     const w = validateScene([base()], wm(
       [{ id: 'poi-1', pos: { x: 10, y: 10 }, service: { id: 'auberge-miteuse' } }],
       [{ id: etablissementDeTest('auberge-miteuse'), kind: { id: 'auberge' }, label: 'Les lits miteux' }],
-    ));
+    ), undefined, CAT);
     expect(w.filter((x) => x.level === 'error')).toEqual([]);
   });
 
@@ -607,7 +680,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
         poi: [{ id: 'poi-1', pos: { x: 10, y: 10 }, service: { id: 'port' } }],
       }],
       routes: [],
-    });
+    }, undefined, CAT);
     expect(w.filter((x) => x.level === 'error')).toEqual([]);
   });
 
@@ -615,7 +688,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
     const w = validateScene([base()], wm([
       { id: 'poi-1', label: 'A', pos: { x: 1, y: 1 }, sceneId: { id: 'A' } },
       { id: 'poi-1', label: 'B', pos: { x: 2, y: 2 }, sceneId: { id: 'A' } },
-    ]));
+    ]), undefined, CAT);
     expect(w.filter((x) => x.level === 'error')).toEqual([
       expect.objectContaining({ scope: 'worldMap', refId: 'poi-1', message: 'points d’intérêt « B » : « poi-1 » dupliqué : « id » identifie l’élément dans sa liste, il y est unique.' }),
     ]);
@@ -628,19 +701,19 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
         { ...place([{ id: 'poi-1', label: 'A', pos: { x: 1, y: 1 }, sceneId: { id: 'A' } }]), id: lieuDeTest('lieu-1'), label: 'Lieu 1' },
         { ...place([{ id: 'poi-1', label: 'B', pos: { x: 2, y: 2 }, sceneId: { id: 'A' } }]), id: lieuDeTest('lieu-2'), label: 'Lieu 2' },
       ],
-    });
+    }, undefined, CAT);
     expect(w.filter((x) => x.level === 'error')).toEqual([
       expect.objectContaining({ scope: 'worldMap', refId: 'poi-1', message: 'points d’intérêt « B » : POI « poi-1 » déjà posé au lieu « lieu-1 » : un id de POI est unique sur la carte.' }),
     ]);
   });
 
   it('ni scène ni service (cible absente) → erreur EXCLUSIVE', () => {
-    const w = validateScene([base()], wm([{ id: 'poi-1', label: 'Rien', pos: { x: 1, y: 1 } } as unknown as PlacePoi]));
+    const w = validateScene([base()], wm([{ id: 'poi-1', label: 'Rien', pos: { x: 1, y: 1 } } as unknown as PlacePoi]), undefined, CAT);
     expect(msgs(w).some((m) => /cible EXCLUSIVE/.test(m))).toBe(true);
   });
 
   it('scène ET service à la fois → erreur EXCLUSIVE', () => {
-    const w = validateScene([base()], wm([{ id: 'poi-1', label: 'Les deux', pos: { x: 1, y: 1 }, sceneId: { id: 'A' }, service: { id: 'auberge' } } as unknown as PlacePoi]));
+    const w = validateScene([base()], wm([{ id: 'poi-1', label: 'Les deux', pos: { x: 1, y: 1 }, sceneId: { id: 'A' }, service: { id: 'auberge' } } as unknown as PlacePoi]), undefined, CAT);
     expect(msgs(w).some((m) => /cible EXCLUSIVE/.test(m))).toBe(true);
   });
 
@@ -648,7 +721,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
     const w = validateScene([base()], wm([
       { id: 'poi-1', pos: { x: 1, y: 1 }, sceneId: { id: 'A' } } as unknown as PlacePoi,
       { id: 'poi-2', label: 'Copie', pos: { x: 2, y: 2 }, service: { id: 'auberge' } } as unknown as PlacePoi,
-    ], [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]));
+    ], [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]), undefined, CAT);
     expect(msgs(w).filter((m) => /« label »/.test(m))).toEqual([
       expect.stringContaining('un point d’intérêt qui mène à une scène porte son « label »'),
       expect.stringContaining('un point d’intérêt qui vise un service ne porte aucun « label »'),
@@ -656,24 +729,24 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
   });
 
   it('sceneId inexistant → erreur', () => {
-    const w = validateScene([base()], wm([{ id: 'poi-1', label: 'Fantôme', pos: { x: 1, y: 1 }, sceneId: { id: 'nope' } }]));
+    const w = validateScene([base()], wm([{ id: 'poi-1', label: 'Fantôme', pos: { x: 1, y: 1 }, sceneId: { id: 'nope' } }]), undefined, CAT);
     expect(msgs(w).some((m) => /scène inexistante/.test(m))).toBe(true);
   });
 
   it('POI vers un établissement que le lieu ne déclare pas → erreur du SCHÉMA (les établissements du lieu nommés) et du lieu', () => {
-    const w = validateScene([base()], wm([{ id: 'poi-1', pos: { x: 1, y: 1 }, service: { id: 'nawak' } }], [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]));
+    const w = validateScene([base()], wm([{ id: 'poi-1', pos: { x: 1, y: 1 }, service: { id: 'nawak' } }], [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]), undefined, CAT);
     const erreurs = msgs(w.filter((x) => x.level === 'error'));
     expect(erreurs.some((m) => /nawak/.test(m) && /établissements du lieu/.test(m)), erreurs.join('\n')).toBe(true);
     expect(erreurs).toContain('POI « nawak » → service absent du lieu « nawak »');
   });
 
   it('POI vers un type du catalogue que le lieu n’offre pas → erreur, le POI nommé par son id faute de service', () => {
-    const w = validateScene([base()], wm([{ id: 'poi-1', pos: { x: 1, y: 1 }, service: { id: 'temple' } }]));
+    const w = validateScene([base()], wm([{ id: 'poi-1', pos: { x: 1, y: 1 }, service: { id: 'temple' } }]), undefined, CAT);
     expect(msgs(w.filter((x) => x.level === 'error'))).toEqual(['POI « temple » → service absent du lieu « temple »']);
   });
 
   it('deux établissements du même id dans un lieu → erreur du SCHÉMA', () => {
-    const w = validateScene([base()], wm(undefined, [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }, { id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]));
+    const w = validateScene([base()], wm(undefined, [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }, { id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]), undefined, CAT);
     expect(msgs(w.filter((x) => x.level === 'error')).some((m) => /« auberge » dupliqué/.test(m))).toBe(true);
   });
 
@@ -684,13 +757,13 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
         ...place(undefined, [{ id: etablissementDeTest('port'), kind: { id: 'temple' } }]),
         port: { ref: undefined, taille: 1, richesse: 1, production: [] } as unknown as MapPlace['port'],
       }],
-    });
+    }, undefined, CAT);
     expect(msgs(w.filter((x) => x.level === 'error'))).toEqual(['Lieu « Lieu » → deux services du lieu portent l’identifiant « port »']);
   });
 
   it('établissement sous l’id `auberge` alors que la scène du lieu offre l’auberge : refusé en doublon s’il n’héberge pas, l’auberge de la scène refusée s’il héberge', () => {
     const scene = { ...base(), rest: { auberge: true } };
-    const erreurs = (services: MapPlace['services']) => msgs(validateScene([scene], wm(undefined, services)).filter((x) => x.level === 'error'));
+    const erreurs = (services: MapPlace['services']) => msgs(validateScene([scene], wm(undefined, services), undefined, CAT).filter((x) => x.level === 'error'));
     expect(erreurs([{ id: etablissementDeTest('auberge'), kind: { id: 'temple' } }]), 'un temple nommé « auberge » croise l’auberge de la scène')
       .toEqual(['Lieu « Lieu » → deux services du lieu portent l’identifiant « auberge »']);
     expect(erreurs([{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]), 'l’auberge déclarée porte seule l’offre de repos')
@@ -710,14 +783,14 @@ describe('validateScene — assise authorée (`Scene.seatAssignments`)', () => {
   function attable(seatAssignments: SeatAssignments, pnjPos = ABORD.nord) {
     const s = base();
     s.entities.push({ id: 'table-1', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: 'table-ronde-4-tabourets' }, facing: 'N' });
-    s.entities.push({ id: 'pnj-1', kind: 'personnage', creature: { id: 'humain' }, pos: pnjPos });
+    s.entities.push({ id: 'pnj-1', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: pnjPos });
     s.seatAssignments = seatAssignments;
     return s;
   }
 
   it('assise saine (PNJ posé sur l’abord de sa place) = 0 avertissement', () => {
-    expect(validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } })])).toEqual([]);
-    expect(validateScene([attable({ 'table-1': { 'place-4': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, ABORD.ouest)])).toEqual([]);
+    expect(validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } })], undefined, undefined, CAT)).toEqual([]);
+    expect(validateScene([attable({ 'table-1': { 'place-4': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, ABORD.ouest)], undefined, undefined, CAT)).toEqual([]);
   });
 
   it('juge la même assise selon les places du meuble dans chaque catalogue privé', () => {
@@ -735,39 +808,39 @@ describe('validateScene — assise authorée (`Scene.seatAssignments`)', () => {
 
   it('meuble, place et personnage inexistants portent chacun leur erreur NOMMÉE', () => {
     const absent = attable({ 'nulle-part': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } });
-    expect(msgs(validateScene([absent])).some((m) => /« nulle-part\/place-1 ».*« pnj-1 ».*aucun décor/.test(m))).toBe(true);
+    expect(msgs(validateScene([absent], undefined, undefined, CAT)).some((m) => /« nulle-part\/place-1 ».*« pnj-1 ».*aucun décor/.test(m))).toBe(true);
 
     const place = attable({ 'table-1': { plafond: { kind: 'entite', entityId: { id: 'pnj-1' } } } });
-    expect(msgs(validateScene([place])).some((m) => /« table-1\/plafond ».*n'offre pas de place « plafond »/.test(m))).toBe(true);
+    expect(msgs(validateScene([place], undefined, undefined, CAT)).some((m) => /« table-1\/plafond ».*n'offre pas de place « plafond »/.test(m))).toBe(true);
 
     const corps = attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'fantome' } } } });
-    expect(msgs(validateScene([corps])).some((m) => /« table-1\/place-1 ».*aucun personnage « fantome »/.test(m))).toBe(true);
+    expect(msgs(validateScene([corps], undefined, undefined, CAT)).some((m) => /« table-1\/place-1 ».*aucun personnage « fantome »/.test(m))).toBe(true);
   });
 
   it('un PNJ assis POSÉ ailleurs que sur l’ABORD de sa place est une erreur qui dit les deux cases', () => {
-    const w = validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, { x: 4, y: 0 })]);
+    const w = validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, { x: 4, y: 0 })], undefined, undefined, CAT);
     expect(w.some((x) => x.refId === 'pnj-1' && /est posé en \(4,0\) alors que l’abord de sa place est en \(2,1\)/.test(x.message))).toBe(true);
   });
 
   it('un PNJ posé sur la case du MEUBLE est REFUSÉ (l’ancienne règle inversée ne doit pas revenir)', () => {
-    const w = validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, { x: 2, y: 2 })]);
+    const w = validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, { x: 2, y: 2 })], undefined, undefined, CAT);
     expect(w.some((x) => x.refId === 'pnj-1' && /est posé en \(2,2\) alors que l’abord de sa place est en \(2,1\)/.test(x.message))).toBe(true);
   });
 
   it('chaque place a SON abord : la même `pos` ne vaut pas pour deux places différentes', () => {
     // `pnj-1` posé sur l'abord NORD mais affecté à l'EST → refus nommant l'abord de l'est.
-    const w = validateScene([attable({ 'table-1': { 'place-2': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, ABORD.nord)]);
+    const w = validateScene([attable({ 'table-1': { 'place-2': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, ABORD.nord)], undefined, undefined, CAT);
     expect(w.some((x) => x.refId === 'pnj-1' && /« table-1\/place-2 ».*\(2,1\).*l’abord de sa place est en \(3,2\)/.test(x.message))).toBe(true);
   });
 
   it('une place tenue par le GROUPE ne réclame aucune entité de scène', () => {
-    expect(validateScene([attable({ 'table-1': { 'place-2': { kind: 'groupe', rang: 1 } } })])).toEqual([]);
+    expect(validateScene([attable({ 'table-1': { 'place-2': { kind: 'groupe', rang: 1 } } })], undefined, undefined, CAT)).toEqual([]);
   });
 });
 
 describe('validateScene — point d’entrée hors de la convention de pose (`borneALaCarte`)', () => {
   const entrees = (entryPoints: Scene['entryPoints']) =>
-    validateScene([{ ...base(), entryPoints }]).filter((w) => w.message.startsWith('Point d\'entrée'));
+    validateScene([{ ...base(), entryPoints }], undefined, undefined, CAT).filter((w) => w.message.startsWith('Point d\'entrée'));
 
   it('signale un point d’entrée hors carte ou hors d’une case entière, rattaché à son id', () => {
     const avis = entrees({ dehors: { x: 5, y: 0 }, negatif: { x: 1, y: -1 }, demi: { x: 1.5, y: 2 } });
@@ -821,8 +894,8 @@ describe('validateScene — une écriture rend les avertissements d’une valida
     ['peindre une case', (s) => paintTiles(s, { x: 1, y: 1 }, 'dalle', 1)],
     ['poser un mur', (s) => toggleEdgeWall(s, 5, 5, 'E', 0, 'wall')],
     ['retirer le mur', (s) => toggleEdgeWall(s, 5, 5, 'E', 0, 'wall')],
-    ['poser une entité', (s) => addEntity(s, { id: 'pnj-sonde', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 3 } })],
-    ['retirer l’entité', (s) => deleteSel(s, { type: 'entity', id: 'pnj-sonde' })],
+    ['poser une entité', (s) => addEntity(s, { id: 'pnj-sonde', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 3, y: 3 } }, undefined, CAT)],
+    ['retirer l’entité', (s) => deleteSel(s, { type: 'entity', id: 'pnj-sonde' }, CAT)],
     ['renommer la scène', (s) => setSceneLabel(s, `${s.label} (retouchée)`)],
     ['décrire', (s) => setSceneScalaires(s, { desc: 'Une description retouchée.' })],
     ['changer la météo', (s) => setSceneScalaires(s, { weather: 'brouillard' })],
@@ -856,7 +929,7 @@ describe('validateScene — une écriture rend les avertissements d’une valida
     vi.restoreAllMocks();
     return n;
   }
-  const audits = (s: Scene) => { scenePlanDefects(s); const depart = startOf(s); if (depart) unreachableDescriptiveZones(s, depart); };
+  const audits = (s: Scene) => { scenePlanDefects(s, CAT); const depart = startOf(s); if (depart) unreachableDescriptiveZones(s, depart, CAT); };
 
   it('un libellé ne refait ni les défauts de plan ni la connexité ; une case peinte ne refait que ceux de SA scène', () => {
     const { scenes } = projetDeTest();
@@ -870,19 +943,18 @@ describe('validateScene — une écriture rend les avertissements d’une valida
 
 describe('validateScene — l’offre de repos d’un lieu à hébergement a un porteur, l’établissement (#4277)', () => {
   const carte = (services: MapPlace['services']): WorldMap => ({ id: 'w', label: 'Carte', places: [{ id: lieuDeTest('lieu'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'A' }, services }], routes: [] });
-  const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
   const asile: MapPlace['services'] = [{ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, label: 'L’asile' }];
-  const erreurs = (scene: Scene, services: MapPlace['services']) => msgs(validateScene([scene], carte(services)).filter((w) => w.level === 'error'));
+  const erreurs = (scene: Scene, services: MapPlace['services']) => msgs(validateScene([scene], carte(services), undefined, CAT).filter((w) => w.level === 'error'));
 
   it('la qualité du repos de la scène du lieu est refusée, à la scène', () => {
     const s = { ...base(), rest: { quality: 'grande' as const } };
-    const w = validateScene([s], carte(asile)).filter((x) => x.level === 'error');
+    const w = validateScene([s], carte(asile), undefined, CAT).filter((x) => x.level === 'error');
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', s.id, `Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la de la scène`]]);
   });
 
   it('les offres d’auberge de la scène du lieu sont refusées, à la scène (#5149)', () => {
-    const s = { ...base(), rest: { offres: [{ id: 'repas' as const, prix: { brass: 0 }, source: ACE }] } };
-    const w = validateScene([s], carte(asile)).filter((x) => x.level === 'error');
+    const s = { ...base(), rest: { offres: [{ id: 'repas' as const, prix: { brass: 0 }, source }] } };
+    const w = validateScene([s], carte(asile), undefined, CAT).filter((x) => x.level === 'error');
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', s.id, `Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : les offres d’auberge se règlent sur l’établissement, retire-les de la scène`]]);
   });
 
@@ -902,13 +974,13 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
   });
 
   it('deux offres de même id dans un établissement sont refusées', () => {
-    const doublon: MapPlace['services'] = [{ ...asile[0], rest: { offres: [{ id: 'commune', source: ACE }, { id: 'commune', prix: { brass: 5 }, source: ACE }] } }];
+    const doublon: MapPlace['services'] = [{ ...asile[0], rest: { offres: [{ id: 'commune', source }, { id: 'commune', prix: { brass: 5 }, source }] } }];
     expect(erreurs(base(), doublon)).toEqual(['lieux « Lieu » › services « L’asile » › repos › offres « commune » : « commune » dupliqué : « id » identifie l’élément dans sa liste, il y est unique.']);
   });
 
   it('la qualité du repos de la scène d’un hébergement (`PlaceService.scene`) est refusée, à cette scène (MyEdO/game#5474)', () => {
-    const chambre: Scene = { ...emptyScene('scene-test', 5, 5), id: 'B', label: 'Chambre', rest: { quality: 'grande' } };
-    const w = validateScene([base(), chambre], carte([{ ...asile[0], scene: { id: 'B' } }])).filter((x) => x.level === 'error');
+    const chambre: Scene = { ...emptyScene('scene-test', 5, 5, CAT), id: 'B', label: 'Chambre', rest: { quality: 'grande' } };
+    const w = validateScene([base(), chambre], carte([{ ...asile[0], scene: { id: 'B' } }]), undefined, CAT).filter((x) => x.level === 'error');
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', 'B', 'Scène « Chambre » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la de la scène']]);
   });
 
@@ -923,9 +995,9 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
 });
 
 describe('validateScene — l’empreinte d’un membre se juge hors de son propre corps (#4471)', () => {
-  const avisDEmpreinte = (s: Scene) => validateScene([s]).filter((w) => w.refId === 'dil' && w.message.includes('empreinte'));
+  const avisDEmpreinte = (s: Scene) => validateScene([s], undefined, undefined, CAT).filter((w) => w.refId === 'dil' && w.message.includes('empreinte'));
   const cour = (...decors: Scene['entities']): Scene => {
-    const s = emptyScene('cour', 12, 10);
+    const s = emptyScene('cour', 12, 10, CAT);
     s.entities = [{ id: 'dil', kind: 'personnage', vehicule: { id: 'diligence' }, pos: { x: 4, y: 4 } }, ...decors];
     s.encounters = [{ id: 'enc', members: [{ entityId: { id: 'dil' } }] }];
     return s;

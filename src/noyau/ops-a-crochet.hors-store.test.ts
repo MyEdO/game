@@ -5,12 +5,15 @@
  *  - la zone d'un sort lancé par l'Effet d'auteur `castSpell` `mode: 'forcerLaReussite'` est posée comme au lancer
  *    (`lancerLeSortGaranti` → `poserLaZoneDuSort`).
  */
-import { describe, it, expect, vi } from 'vitest';
-import { ouvrirLeBanc } from './banc.testkit';
+import { describe, it, expect } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { applyTriggeredEffects } from './triggeredEffects';
 import { runFlow, jouerFlowEntier } from './combatEffects';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import * as donnees from '../data';
+import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { file as fichierDesSorts } from '../data/schemas/defs/spells';
+import type { EntreeVivante } from '../data/schemas/datasets';
 import { makeRNG } from '../engine/dice';
 import type { Flow, TriggeredEffect } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -38,23 +41,20 @@ describe('zone de la branche d’un Test déclenché résolu inline (#5676)', ()
 });
 
 describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () => {
-  const sort = {
-    id: 'sort-de-zone-5676', label: 'Zone de test', family: 'arcane', ecole: 'Arcanes', subType: null,
-    cn: 2, range: null, target: null, duration: null,
+  const sort: EntreeVivante<EntreeDuDataset<'spells'>> = {
+    id: 'sort-de-zone-5676', type: 'spells', label: 'Zone de test', family: 'arcane', ecole: 'Arcanes', subType: null,
+    cn: 2, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 1 },
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: [{ op: 'heal', amount: 1 }] }] } },
   };
 
   it('la zone du sort se pose à son ancrage', () => {
-    const ns = donnees as unknown as Record<string, unknown>;
-    const vrai = ns.findSpellById as (id: string) => unknown;
-    vi.spyOn(ns, 'findSpellById', 'get').mockReturnValue((id: string) => (id === sort.id ? sort : vrai(id)));
+    const base = catalogueDuBanc();
+    const catalogue = catalogueDeTest({ ...livreDe(base), [fichierDesSorts]: [...collectionDuCatalogue('spells', base), sort] });
     const lanceur = combattantDeTest({ id: 'lanceur', kind: 'heros', pos: { x: 2, y: 2 } });
     const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 6, y: 2 } });
-    const banc = ouvrirLeBanc({ etat: bataille([lanceur, cible]) });
+    const banc = ouvrirLeBanc({ catalogue, etat: bataille([lanceur, cible]) });
     const garanti = { kind: 'effet', effet: { type: 'castSpell', casterId: lanceur.id, sort: { id: sort.id }, targetId: cible.id, mode: 'forcerLaReussite' } } as unknown as Flow;
-    try {
-      jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));
-    } finally { vi.restoreAllMocks(); }
+    jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));
     expect((banc.getState().battle?.zones ?? []).map((z) => z.perRound)).toEqual([[{ op: 'heal', amount: 1 }]]);
   });
 });
