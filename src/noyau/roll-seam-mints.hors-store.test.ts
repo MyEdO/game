@@ -10,7 +10,8 @@
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { virtualProgram } from '../../scripts/guards/lib/tsProgram.mjs';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { battleRng } from './battleRng';
 import type { Jeu } from './etat';
 import {
@@ -29,7 +30,7 @@ import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { nightBands } from './nightBands';
 import type { Combatant, Weapon } from '../engine/types';
-import { combatStakeRef, type StakeRef } from '../data';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -38,8 +39,9 @@ import { fermeturesDuFlux } from './verbesOuverts';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { ligneDeTexte } from '../engine/journal';
 
+const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 const hero = (id: string): Combatant =>
   combattantDeTest({
@@ -55,7 +57,7 @@ const KIND_A_PLI = cleDeFixture('test-mints-kind-a-pli');
 /** ENJEU de sonde (#1262 V2 L6d) : `MonoSpec.stake` est REQUIS — une étape mono ne se DÉCLARE plus
  *  sans dire ce qui se joue. Les tests ci-dessous mesurent d'autres champs, mais ils le déclarent
  *  comme tout producteur réel : c'est précisément ce que le murage rend inévitable. */
-const ENJEU: StakeRef = combatStakeRef('combat-fatigue');
+const ENJEU = combatStakeRef('combat-fatigue', undefined, CATALOGUE);
 
 beforeEach(() => {
   banc.setState({ battle: null, party: [hero('H1')], pendingCascade: null, suspendedCascades: [] } as never);
@@ -77,7 +79,7 @@ const etapes = (): CascadeStep[] => banc.getState().pendingCascade?.participants
 
 describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
   it('pose la POSSESSION et la SURFACE, et monte sa ligne par le monteur canonique', () => {
-    const step = monoStep({ id: 'calme', kind: cleDeFixture('psych'), label: fixtureText('Garder son calme'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } })!;
+    const step = monoStep({ id: 'calme', kind: cleDeFixture('psych'), label: fixtureText('Garder son calme'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE)!;
     expect(step.actorId, 'le mint NOMME le porteur — c’est ce qui donne à l’arbitre un owner à router (sans lui : fenêtre hôte seul)').toBe('H1');
     expect(step.result, 'le dé n’est pas tombé : c’est la fenêtre qui le jette').toBeNull();
     expect(step.target, 'FM 40, Difficulté intermédiaire +0').toBe(40);
@@ -90,7 +92,7 @@ describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
     expect(() => monoStep({
       id: 'fantome', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU,
       ligne: { valeur: Number.NaN, valeurEtrangere: true }, teste: TESTE_DE_TEST,
-    })).toThrow(/cible non calculable/);
+    }, CATALOGUE)).toThrow(/cible non calculable/);
   });
 
   it('les slots HYBRIDES (révélation, lignes de conséquence) voyagent tels quels', () => {
@@ -98,7 +100,7 @@ describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
       id: 'h', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU,
       ligne: { test: { characteristic: 'force-mentale' } },
       reveal: { kind: 'effet', title: 'Ce qui vient d’arriver', lines: [ligneDeTexte('a')] },
-    })!;
+    }, CATALOGUE)!;
     expect(step.reveal!.title).toBe('Ce qui vient d’arriver');
   });
 
@@ -116,7 +118,7 @@ describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
   it('enjeu MUET → l’étape s’ouvre QUAND MÊME, et le refus est journalisé (PROD simulée)', () => {
     vi.stubEnv('DEV', false);
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const step = monoStep({ id: 'muet', kind: cleDeFixture('k'), label: fixtureText('Jet dû'), actor: hero('H1'), difficulty: 'intermediaire', stake: undefined, ligne: { test: { characteristic: 'force-mentale' } } });
+    const step = monoStep({ id: 'muet', kind: cleDeFixture('k'), label: fixtureText('Jet dû'), actor: hero('H1'), difficulty: 'intermediaire', stake: undefined, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE);
     expect(step, 'le jet DÛ ne disparaît pas : l’étape existe').toBeTruthy();
     expect(step!.target, 'et elle lance pour de vrai (cible calculée)').toBe(40);
     expect(stepInteraction(step!)).toBe('jet');
@@ -126,7 +128,7 @@ describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
 
   it('enjeu MUET en DEV → THROW : la dégradation se voit au premier passage', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => monoStep({ id: 'muet', kind: cleDeFixture('k'), label: fixtureText('Jet dû'), actor: hero('H1'), difficulty: 'intermediaire', stake: undefined, ligne: { test: { characteristic: 'force-mentale' } } }))
+    expect(() => monoStep({ id: 'muet', kind: cleDeFixture('k'), label: fixtureText('Jet dû'), actor: hero('H1'), difficulty: 'intermediaire', stake: undefined, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE))
       .toThrow(/enjeu MUET/);
   });
 });
@@ -145,7 +147,7 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
     set({ net: { ...get().net, mode: 'hote', gmSeat } });
     const etapesDeTable = [
       ['tableStep', tableStep(tableDuMonde)!],
-      ['tableStepDone', tableStepDone({ ...tableDuMonde, result: { roll: 60, die: 60, id: 'haute', lines: ['ligne 60'] } })!],
+      ['tableStepDone', tableStepDone({ ...tableDuMonde, result: { roll: 60, die: 60, id: 'haute', lines: ['ligne 60'] } }, CATALOGUE)!],
     ] as const;
     for (const [porte, etape] of etapesDeTable) {
       openSequence(get, set, { title: 'Météo', purpose: 'test', steps: [etape] });
@@ -170,7 +172,7 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
 
     set({ pendingCascade: null });
     tirer.mockClear();
-    openSequence(get, set, { title: 'Météo', purpose: 'test', steps: [tableStepDone({ ...tableDuMonde, result: resultat })!] });
+    openSequence(get, set, { title: 'Météo', purpose: 'test', steps: [tableStepDone({ ...tableDuMonde, result: resultat }, CATALOGUE)!] });
     expect(stepInteraction(etapes()[0])).toBe('affichage');
     expect(fermeturesDuFlux(get(), 'cascadeTirage', id).lancer).toBe('jetLance');
     get().jetLancer('cascadeTirage', id);
@@ -199,7 +201,7 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
       table: { tableId: TABLE },
       result: { roll: 60, die: 60, id: 'haute', lines: ['ligne 60'] },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    })!;
+    }, CATALOGUE)!;
     expect(step.table!.result!.id).toBe('haute');
     expect(stepInteraction(step), 'une table résolue s’affiche, elle ne se retire pas').toBe('affichage');
     expect(step.stake, 'la ligne jouée, pas le kind').toHaveProperty('key.entryId', 'haute');
@@ -216,7 +218,7 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
     // @ts-expect-error — `stake` manquant : un tirage qui LANCE dit ce qu'il met en jeu
     expect(() => tableStep({ id: 'muet', kind: 'mutation', label: 'Tirage', actorId: 'H1', table: { tableId: TABLE } })).toBeTypeOf('function');
     // @ts-expect-error — même exigence sur la table DÉJÀ tirée (`TableDoneSpec` hérite de `TableSpec`)
-    expect(() => tableStepDone({ id: 'muet2', kind: 'mutation', label: 'Tirage', actorId: 'H1', table: { tableId: TABLE }, result: { roll: 60, die: 60, id: 'haute', lines: [] } })).toBeTypeOf('function');
+    expect(() => tableStepDone({ id: 'muet2', kind: 'mutation', label: 'Tirage', actorId: 'H1', table: { tableId: TABLE }, result: { roll: 60, die: 60, id: 'haute', lines: [] } }, CATALOGUE)).toBeTypeOf('function');
   });
 
   /**
@@ -231,7 +233,7 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
       id: 'plie', kind: KIND_A_PLI, label: fixtureText('Tirage'), actorId: 'H1',
       table: { tableId: TABLE }, result: { roll: 60, die: 60, id: 'haute', lines: ['x'] },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    })).toThrow(/PLI post-dé/);
+    }, CATALOGUE)).toThrow(/PLI post-dé/);
     // PROD : le canal journalise au lieu de lever, et le mint rend `undefined` (rien à pousser).
     const dev = import.meta.env.DEV;
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -241,7 +243,7 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
         id: 'plie2', kind: KIND_A_PLI, label: fixtureText('Tirage'), actorId: 'H1',
         table: { tableId: TABLE }, result: { roll: 60, die: 60, id: 'haute', lines: ['x'] },
         stake: { key: { dataset: 'combat', kind: 'mutation' } },
-      }), 'aucune étape rendue : le refus est explicite, pas un drop').toBeUndefined();
+      }, CATALOGUE), 'aucune étape rendue : le refus est explicite, pas un drop').toBeUndefined();
       expect(console.error, 'un refus PROD se journalise').toHaveBeenCalled();
     } finally { (import.meta.env as { DEV: boolean }).DEV = dev; vi.restoreAllMocks(); }
     // TÉMOIN : le MÊME appel sur un `kind` SANS pli passe — c'est bien le pli qui refuse.
@@ -249,7 +251,7 @@ describe('#1262 — tableStep / tableStepDone : DEUX entrées, jamais un drapeau
       id: 'sans-pli', kind: 'mutation', label: fixtureText('Tirage'), actorId: 'H1',
       table: { tableId: TABLE }, result: { roll: 60, die: 60, id: 'haute', lines: ['x'] },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    })).toBeTruthy();
+    }, CATALOGUE)).toBeTruthy();
   });
 });
 
@@ -310,7 +312,7 @@ describe('#1262 — la MARQUE mure la porte', () => {
   });
 
   it('`openSequence` ouvre la séquence d’une étape MINTÉE', () => {
-    const step = monoStep({ id: 'm', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } })!;
+    const step = monoStep({ id: 'm', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE)!;
     openSequence(banc.getState, banc.setState, { title: 'Titre', purpose: 'test', steps: [step] });
     expect(banc.getState().pendingCascade!.title).toBe('Titre');
     expect(etapes()).toHaveLength(1);
@@ -337,7 +339,7 @@ describe('#1262 — la MARQUE mure la porte', () => {
   });
 
   it('`pushCombatStep` accepte l’étape MINTÉE (la voie qui reste ouverte)', () => {
-    const step = monoStep({ id: 'm', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } })!;
+    const step = monoStep({ id: 'm', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE)!;
     pushCombatStep(banc.setState, step);
     expect(etapes().map((s) => s.id)).toEqual(['m']);
     expect(banc.getState().pendingCascade!.purpose).toBe('combat');
@@ -346,20 +348,20 @@ describe('#1262 — la MARQUE mure la porte', () => {
 
 describe('#1262 — les portes d’APPEND', () => {
   it('l’appelant ne fournit NI titre NI purpose : l’étape rejoint la séquence de combat', () => {
-    pushMono(banc.setState, { id: 'a', kind: cleDeFixture('k'), label: fixtureText('Étape A'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } });
+    pushMono(banc.setState, { id: 'a', kind: cleDeFixture('k'), label: fixtureText('Étape A'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE);
     expect(banc.getState().pendingCascade!.purpose).toBe('combat');
     expect(etapes()[0].id).toBe('a');
   });
 
   it('FABRIQUE-INDEX : deux étapes de MÊME clé prennent des ids DISTINCTS dans la séquence', () => {
     const decl = (index: number) => ({ id: `miscast-${index}`, kind: cleDeFixture('k'), label: fixtureText('Imparfaite'), actor: hero('H1'), difficulty: 'intermediaire' as const, stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' as const } } });
-    pushMono(banc.setState, decl);
-    pushMono(banc.setState, decl);
+    pushMono(banc.setState, decl, CATALOGUE);
+    pushMono(banc.setState, decl, CATALOGUE);
     expect(etapes().map((s) => s.id)).toEqual(['miscast-0', 'miscast-1']);
   });
 
   it('une déclaration REFUSÉE par son mint n’appende RIEN', () => {
-    pushMono(banc.setState, { id: 'ok', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } });
+    pushMono(banc.setState, { id: 'ok', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE);
     expect(() => pushTable(banc.setState, {
       id: 'ko', kind: cleDeFixture('k'), label: fixtureText('L'), actorId: 'H1',
       table: { tableId: TABLE, result: { roll: 60, die: 60, id: 'haute', lines: [] } },
@@ -397,7 +399,7 @@ describe('#1262 — les portes d’APPEND', () => {
       result: { roll: 60, die: 60, id: 'haute', lines: ['ligne 60'] },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
       outcome: [{ entree: ligneDeTexte('ligne 60') }],
-    });
+    }, CATALOGUE);
     const [st] = etapes();
     expect(st.table!.result!.id).toBe('haute');
     expect(st.stake, 'un append ne court-circuite pas la re-pose post-tirage').toHaveProperty('key.entryId', 'haute');
@@ -473,7 +475,7 @@ describe('#1262 V2 — la FILE d’entretien et la FABRIQUE de nuit n’accepten
   const minte = (): BuiltCascadeStep => monoStep({
     id: 'faim-H1', kind: 'faim', actor: hero('H1'), label: fixtureText('Faim'), rollLabel: 'Résistance',
     difficulty: 'intermediaire', stake: ENJEU, teste: TESTE_DE_TEST, montee: { base: 40, target: 40 }, meta: { day: 1 },
-  })!;
+  }, CATALOGUE)!;
 
   it('la FILE refuse une étape manuscrite, accepte le produit de la porte', () => {
     const file = (steps: Jeu['deferredUpkeepQueue']): number => steps.length;
@@ -494,7 +496,7 @@ describe('#1262 V2 — la FILE d’entretien et la FABRIQUE de nuit n’accepten
     const st = monoStep({
       id: 'faim-H1', kind: 'faim', actor: hero('H1'), label: fixtureText('Faim'), difficulty: 'complexe', stake: ENJEU,
       teste: TESTE_DE_TEST, montee: { base: 33, target: 23, mods: [{ label: 'Faim (2ᵉ Test)', value: -10, famille: 'jet' }] },
-    })!;
+    }, CATALOGUE)!;
     expect(st.base, 'la base vient du producteur, pas d’un second calcul').toBe(33);
     expect(st.target, 'la Difficulté DÉCLARÉE n’est pas ré-appliquée à une cible déjà montée').toBe(23);
     expect(st.mods).toHaveLength(1);
@@ -509,22 +511,22 @@ describe('#1262 V2 — la FILE d’entretien et la FABRIQUE de nuit n’accepten
   it('`montee` fige la ligne du MOMENT DU MONTAGE — `ligne`, elle, suit le héros', () => {
     const h = hero('H1');
     h.characteristics.endurance = 34;
-    const dejaMontee = rollStep({ actor: h, test: { characteristic: 'endurance' }, difficulty: 'intermediaire' });
+    const dejaMontee = rollStep({ actor: h, test: { characteristic: 'endurance' }, difficulty: 'intermediaire' }, CATALOGUE);
     expect(dejaMontee.target, 'prémisse : la ligne est montée pendant que l’Endurance vaut 34').toBe(34);
 
     h.characteristics.endurance = 19; // l'entretien a frappé entre le montage et l'assemblage
 
-    const figee = monoStep({ id: 'faim-H1', kind: 'faim', actor: h, label: fixtureText('Faim'), difficulty: 'intermediaire', stake: ENJEU, teste: { characteristic: 'endurance' }, montee: dejaMontee })!;
+    const figee = monoStep({ id: 'faim-H1', kind: 'faim', actor: h, label: fixtureText('Faim'), difficulty: 'intermediaire', stake: ENJEU, teste: { characteristic: 'endurance' }, montee: dejaMontee }, CATALOGUE)!;
     expect(figee.base, 'la ligne DUE est celle du moment où le Test était dû').toBe(34);
     expect(figee.target).toBe(34);
 
-    const remontee = monoStep({ id: 'faim-H1', kind: 'faim', actor: h, label: fixtureText('Faim'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'endurance' } } })!;
+    const remontee = monoStep({ id: 'faim-H1', kind: 'faim', actor: h, label: fixtureText('Faim'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'endurance' } } }, CATALOGUE)!;
     expect(remontee.target, 'remontée à l’assemblage : un AUTRE jet — c’est ce que `montee` évite').toBe(19);
   });
 
   it('les deux régimes de ligne sont EXCLUSIFS (déclarer ET fournir ne compile pas)', () => {
     // @ts-expect-error — `ligne` et `montee` ne peuvent pas coexister : une seule source de ligne.
-    const st = monoStep({ id: 'x', kind: 'faim', actor: hero('H1'), label: 'Faim', difficulty: 'complexe', stake: ENJEU, montee: { base: 1, target: 1 }, ligne: { test: { characteristic: 'force-mentale' } } });
+    const st = monoStep({ id: 'x', kind: 'faim', actor: hero('H1'), label: 'Faim', difficulty: 'complexe', stake: ENJEU, montee: { base: 1, target: 1 }, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE);
     expect(st).toBeDefined();
   });
 
@@ -542,8 +544,8 @@ describe('#1262 V2 — la FILE d’entretien et la FABRIQUE de nuit n’accepten
     const cumul = [{ label: '−5 cumulatif (Round 2)', value: -5, famille: 'jet' as const }];
     const commun = { id: 'right-1', kind: 'fleuveRedressement' as const, actor: h, label: fixtureText('Redressement'), difficulty: 'accessible' as const, stake: ENJEU };
 
-    const parLigne = monoStep({ ...commun, ligne: { valeur: 42, valeurEtrangere: true, surLaCible: cumul }, teste: TESTE_DE_TEST })!;
-    const parMontee = monoStep({ ...commun, montee: rollStep({ difficulty: 'accessible', valeur: 42, valeurEtrangere: true, surLaCible: cumul }), teste: TESTE_DE_TEST })!;
+    const parLigne = monoStep({ ...commun, ligne: { valeur: 42, valeurEtrangere: true, surLaCible: cumul }, teste: TESTE_DE_TEST }, CATALOGUE)!;
+    const parMontee = monoStep({ ...commun, montee: rollStep({ difficulty: 'accessible', valeur: 42, valeurEtrangere: true, surLaCible: cumul }, CATALOGUE), teste: TESTE_DE_TEST }, CATALOGUE)!;
 
     expect(parLigne.base, 'la valeur fournie EST la base (aucune décomposition possible)').toBe(42);
     expect(parLigne.target, '42 + 20 (Accessible) − 5 (cumulatif)').toBe(57);

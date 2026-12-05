@@ -70,13 +70,14 @@ import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings';
 import { cadenceAuto } from '../engine/cadence';
 import { resoluSousOrdres } from './voyageCadence';
-import { dataLabel, testSkillLabel, type StakeRef } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { testSkillLabel as testSkillLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import { rollTest, clampTarget, cibleDuTest, ligneSansJet, refusSansJet, type CeQueTeste, type EchecSansJet } from '../engine/tests';
-import type { TestPolicy } from '../engine/testPolicy';
+import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
 import { type RNG, type DiceSpec } from '../engine/dice';
 import type { TestResult } from '../engine/tests';
 import { battleRng } from './battleRng';
@@ -122,6 +123,7 @@ export interface RollRequest {
 
 /** Trois surfaces (Décision 3) : Modale influençable / Visible-lançable MJ / Inline-PV. */
 type Surface = 'M' | 'V' | 'I';
+type StakeRef = NonNullable<CascadeStep['stake']>;
 
 /** Cible EFFECTIVE d'un Test skill/characteristic AVEC l'écrêtage RÉELLEMENT subi — même arithmétique que
  *  `rollTest`, par la primitive PARTAGÉE `clampTarget` (`engine/tests.ts`, plus de `clamp` recopié
@@ -130,14 +132,14 @@ type Surface = 'M' | 'V' | 'I';
  *  `baseOverride` couvre une valeur que l'appelant a DÉJÀ résolue sans acteur à qui la demander (valeur
  *  de table d'un adversaire abstrait, `tavernFlow.combinedSecondTarget`) : un acteur désigné calcule
  *  TOUJOURS `testValue` ICI. */
-export function effectiveTargetClamped(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride?: number): { target: number; clamped?: number } {
-  const value = baseOverride ?? (actor ? testValue(actor, test, test.sense) : 0);
-  return clampTarget(cibleDuTest(value, difficulty));
+export function effectiveTargetClamped(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { target: number; clamped?: number } {
+  const value = baseOverride ?? (actor ? testValue(actor, test, test.sense, cat) : 0);
+  return clampTarget(cibleDuTest(value, difficulty), getTestPolicy(cat));
 }
 
 /** Cible EFFECTIVE seule — pour les sites dont la base ne peut pas franchir les bornes. */
-export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride?: number): number {
-  return effectiveTargetClamped(actor, test, difficulty, baseOverride).target;
+export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return effectiveTargetClamped(actor, test, difficulty, baseOverride, cat).target;
 }
 
 /**
@@ -150,10 +152,10 @@ export function effectiveTarget(actor: Combatant | undefined, test: RollRequest[
  * Dériver d'abord écraserait l'authoré à chaque fois : un `FlowTest.opposed` nomme TOUJOURS sa
  * Caractéristique (`attacker` est requis).
  */
-export function opposedAttackerLabel(opp: { test: { characteristic: CharKey }; attackerLabel?: string }): PlayerText;
-export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): PlayerText | undefined;
-export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): PlayerText | undefined {
-  return opp?.attackerLabel != null ? dataLabel(opp.attackerLabel) : opp?.test ? testSkillLabel(opp.test) : undefined;
+export function opposedAttackerLabel(opp: { test: { characteristic: CharKey }; attackerLabel?: string }, cat?: Catalogue): PlayerText;
+export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined, cat?: Catalogue): PlayerText | undefined;
+export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
+  return opp?.attackerLabel != null ? dataLabel(opp.attackerLabel) : opp?.test ? testSkillLabel(opp.test, cat) : undefined;
 }
 
 /** Cible Codex du NOM d'un jet (la Compétence ou la Caractéristique lancée) — identité STABLE, jamais un
@@ -175,7 +177,7 @@ export interface RollLabelRef {
  *  MINTEUR (c) de `PlayerText` (#1318 V8a₀) — la FABRIQUE DE FORME du seam : elle est déjà l'unique
  *  composeur de ce sous-titre, elle en devient donc l'unique origine typée. */
 export function composeRollLabel(actor: Combatant | undefined, action: string, test: RollRequest['test'], cat: Catalogue = catalogueDuProcessus()): PlayerText {
-  const detail = testSkillLabelSousCatalogue(test, cat);
+  const detail = testSkillLabel(test, cat);
   // eslint-disable-next-line murs/marques -- #1318 : minteur de `PlayerText` — composer le libellé de jet est le corps de `composeRollLabel`.
   return `${actor ? `${nomDe(actor)} — ` : ''}${action}${detail ? ` (${detail})` : ''}` as PlayerText;
 }
@@ -588,7 +590,7 @@ export type LigneMontee = { base: number; mods?: ModLine[]; target: number; clam
  *  jour où l'un le fait, il lui faut relayer les deux champs ensemble — sans quoi les chips
  *  amputées de leurs circonstances laisseraient un écart « autres ». Verrouillé par la garde
  *  « `rollStep` + `plafond` » (`src/noyau/roll-line-combat.hors-store.test.ts`). */
-export function rollStep(spec: RollLineSpec, cat?: Catalogue): LigneMontee {
+export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): LigneMontee {
   const line = rollLine(spec, cat);
   return {
     base: line.base,
@@ -629,7 +631,7 @@ function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Cas
     // valeur est déjà comprise dans `target` (`rollLine`).
     difficulty: req.difficulty,
     // Compétence DÉRIVÉE du catalogue (`testSkillLabel`) — jamais `req.actionLabel` sauf repli.
-    rollLabel: testSkillLabelSousCatalogue(req.test, cat) ?? req.actionLabel,
+    rollLabel: testSkillLabel(req.test, cat) ?? req.actionLabel,
     teste,
     base: line.base,
     ...(line.mods.length ? { mods: line.mods } : {}),
@@ -735,7 +737,7 @@ export function openWorldTest(
 ): CascadeStep[] | undefined {
   const step = worldStep({
     id: kind, kind,
-    label: composeRollLabel(undefined, spec.actionLabel, {}),
+    label: composeRollLabel(undefined, spec.actionLabel, {}, catalogueDu(get())),
     rollLabel: spec.actionLabel,
     cible: spec.cible,
     verdict: spec.verdict,
@@ -824,7 +826,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
   const teste = designeDuSujet(test);
   const id = p.monde ? WORLD_STEP_OWNER : p.actor.id;
   if (!teste) return refusSansSujet(`rangée « ${id} »`);
-  const label = p.label ?? testSkillLabelSousCatalogue(test ?? {}, cat);
+  const label = p.label ?? testSkillLabel(test ?? {}, cat);
   return {
     id,
     result: null,
@@ -1173,7 +1175,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(actor ? { actorId: actor.id } : { worldOwner: true }),
     difficulty: spec.difficulty,
-    rollLabel: spec.rollLabel ?? testSkillLabelSousCatalogue(spec.ligne?.test ?? {}, cat) ?? spec.label,
+    rollLabel: spec.rollLabel ?? testSkillLabel(spec.ligne?.test ?? {}, cat) ?? spec.label,
     teste,
     ...parts,
     result: parts.result ?? null,
@@ -1737,5 +1739,5 @@ export function rollSansPilote(
     console.error(msg);
     if (import.meta.env?.DEV) throw new Error(msg);
   }
-  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy);
+  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy ?? getTestPolicy(catalogueDu(get())));
 }
