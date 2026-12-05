@@ -1365,10 +1365,6 @@ const creatureParId = indexParId('creatures', creatures);
 export function findCreatureById(id: string | undefined): CreatureData | undefined {
   return creatureParId(id);
 }
-/** Libellé d'affichage d'une créature par son id (repli sur l'id si introuvable). */
-export function creatureLabel(id: string): PlayerText {
-  return dataLabel(creatureParId(id)?.label, id);
-}
 export { isNamed } from './schemas/catalogue/porteurs';
 /** Sort par LIBELLÉ — bord AUTHORING/affichage ; rend l'entrée EFFECTIVE, comme `findSpellById`. */
 export function findSpell(label: string): SpellData | undefined {

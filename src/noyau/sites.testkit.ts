@@ -4,6 +4,7 @@
  * Lustria 84 l.9-51 ; Lustria 85 l.27.
  */
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { ActivityDef } from '../engine/activities';
 
 /** Les rangées de fixture : le dé de la table livrée (d100) les tire, la dernière ouverte. */
@@ -31,6 +32,7 @@ export const CONSEQUENCES = { or: 'regle-fixture-or', stele: 'regle-fixture-stel
 export const REGLE_DU_SITE = 'regle-fixture-defenses';
 
 const SOURCE = { book: 'lustria', page: 208 } as const;
+const ADRESSE = adresseDeTest(SOURCE.book);
 const PERCEPTION = [{ skill: { id: 'perception' }, difficulty: 'complexe' }] as const;
 const ENJEU = { stake: 'Une trouvaille.', stakeForm: 'descripteur' } as const;
 const donne = (id: string) => ({ op: 'giveTrapping', objet: { id } }) as const;
@@ -52,14 +54,16 @@ const objet = (id: string, consequence: string) => ({
   consequences: [consequence],
 });
 
-/** Pose la table des sites de fixture, ses Activités et ses objets, pour chaque test du fichier. */
+/** Pose la table des sites de fixture, les règles que désignent ses Activités et les conséquences de ses objets, ses
+ *  Activités et ses objets, pour chaque test du fichier. */
 export function poserLaTableDesSites(): void {
   poserLeDataset('citesTemples', () => [
-    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', fouilles: [FOUILLES.sansTest] },
-    { id: RANGEES.ensevelie, min: 26, max: 50, label: 'Ensevelie', fouilles: [FOUILLES.aTest] },
-    { id: RANGEES.piste, min: 51, max: 75, label: 'Piste', fouilles: [FOUILLES.dePiste], surPiste: true },
-    { id: RANGEES.vivante, min: 76, max: null, label: 'Vivante', fouilles: [FOUILLES.aTestRepetable], repetable: true },
+    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', descRef: ADRESSE, fouilles: [FOUILLES.sansTest] },
+    { id: RANGEES.ensevelie, min: 26, max: 50, label: 'Ensevelie', descRef: ADRESSE, fouilles: [FOUILLES.aTest] },
+    { id: RANGEES.piste, min: 51, max: 75, label: 'Piste', descRef: ADRESSE, fouilles: [FOUILLES.dePiste], surPiste: true },
+    { id: RANGEES.vivante, min: 76, max: null, label: 'Vivante', descRef: ADRESSE, fouilles: [FOUILLES.aTestRepetable], repetable: true },
   ] as never);
+  poserLeDataset('regles', (livre) => [...livre, ...[REGLE_DU_SITE, ...Object.values(CONSEQUENCES)].map((id) => ({ id, type: 'regles', label: id, descRef: ADRESSE, source: SOURCE }))] as typeof livre);
   poserLeDataset('activities', (livre) => [...livre, ...ACTIVITES]);
   poserLeDataset('trappings', (livre) => [...livre, objet(OBJETS.or, CONSEQUENCES.or), objet(OBJETS.stele, CONSEQUENCES.stele)] as typeof livre);
 }

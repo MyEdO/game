@@ -549,6 +549,18 @@ test('folioCitationsFromJson : slug inconnu de books.json → fail-fast', () => 
   )
 })
 
+test('folioCitationsFromJson : le livre d’un projet déclare ses livres (`books.json`) ; un livre `sansFolio` déclaré passe, le même slug non déclaré lève toujours', () => {
+  const entree = '{ "id": "a", "source": { "book": "livre-forge", "note": "x" } }'
+  const declare = `{\n  "books.json": [{ "id": "livre-forge", "type": "books", "sansFolio": true }],\n  "species.json": [${entree}]\n}\n`
+  const stats = freshStats()
+  assert.equal(folioCitationsFromJson('projets/p/livre.json', declare, { ...AA_MAP, stats }).length, 0)
+  assert.equal(stats.noPage, 1)
+  assert.throws(
+    () => folioCitationsFromJson('projets/p/livre.json', `{\n  "species.json": [${entree}]\n}\n`, { ...AA_MAP, stats: freshStats() }),
+    /inconnu de books\.json : "livre-forge"/,
+  )
+})
+
 test('folioCitationsFromJson : slug hors Atlas / folio introuvable → 0 match (jamais inventé), compté', () => avecAa((lecteur) => {
   const s1 = freshStats()
   assert.equal(folioCitationsFromJson('src/data/x.json',

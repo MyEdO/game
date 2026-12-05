@@ -21,7 +21,7 @@ import {
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
-import { avecCout, bouton, jauge, ligne, puce, type Bouton, type Entite, type Ligne, type Puce } from './elements';
+import { avecCout, bouton, jauge, ligne, puce, type Bouton, type Entite, type Ligne, type Portrait, type Puce } from './elements';
 import type { ContenuDUnJeu } from './contenu';
 import type { RosterMontre } from './roster';
 
@@ -39,7 +39,8 @@ export interface ZonesDeLaPartie {
   'groupe.titre': Entite[];
   /**
    * chaque candidat en entité (`candidatsOfferts`, surface du noyau : un membre de la réserve d'une autre compagnie au
-   * lieu de la compagnie du groupe) : son nom, son espèce et sa carrière, ses gages de la semaine en puce, et
+   * lieu de la compagnie du groupe) : son nom, son espèce et sa carrière, son portrait (`Portrait`, le combattant que
+   * `combattantDeLEcran` résout), ses gages de la semaine en puce, et
    * « Engager » au prix de sa première semaine, dont le `jeu` est l'intention du noyau qui le fait passer à gages à la
    * compagnie du groupe, refusé avec la raison du noyau (`refusDeTransfererLeReserviste`).
    */
@@ -83,9 +84,10 @@ export interface ZonesDeLaPartie {
   'partie.menu': Entite[];
 }
 
-/** La carte d'un héros que le groupe recrute : son nom, son espèce et sa carrière, puis ses puces et ses boutons. */
-const carte = (id: string, h: { nom: string; espece: string | null; carriere: string | null }, boutons: (Puce | Bouton)[]): Entite => ({
-  type: 'entite', id, ton: 'neutre', nom: h.nom, elements: [ligne('fiche', [h.espece, h.carriere].filter((x) => x !== null).join(t('ecran.separateur'))), ...boutons],
+/** La carte d'un héros que le groupe recrute : son nom, son espèce et sa carrière, puis son portrait, ses puces et ses
+ *  boutons. */
+const carte = (id: string, h: { nom: string; espece: string | null; carriere: string | null }, elements: (Portrait | Puce | Bouton)[]): Entite => ({
+  type: 'entite', id, ton: 'neutre', nom: h.nom, elements: [ligne('fiche', [h.espece, h.carriere].filter((x) => x !== null).join(t('ecran.separateur'))), ...elements],
 });
 
 /** Les zones de la partie `etat` hors de sa scène : le geste qui ouvre ses sauvegardes, celui qui la quitte, et,
@@ -115,6 +117,7 @@ export function zonesDeLaPartie(
         puce('bourse', t('ecran.bourse'), formatMoney(bourseDeLaCompagnie(etat, etat.compagnieDuGroupe)))],
     }],
     'groupe.candidats': candidatsOfferts(etat).map((c) => carte(`candidat/${c.id}`, c, [
+      { type: 'portrait', id: 'portrait', combattant: c.id },
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
       bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, c.refus),
     ])),
