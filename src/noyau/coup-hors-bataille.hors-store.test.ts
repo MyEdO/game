@@ -4,7 +4,8 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { heroDuDuel } from './combatDeTest.testkit';
-import { catalogueDeCibleInconsciente, frapper, horsBataille } from './coupHorsBataille.testkit';
+import { catalogueDeCibleInconsciente, frapper, frapperEnPrevoyant, horsBataille } from './coupHorsBataille.testkit';
+import { faitsDe } from '../engine/faits';
 import { catalogueDuBanc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { blesseDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -94,12 +95,17 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: pretre.id }] as never;
     const hAvant = H.wounds.current;
     const pAvant = pretre.wounds.current;
-    const res = frapper(banc, E, H, [23, 95]);
+    const { res, prevu } = frapperEnPrevoyant(banc, E, H, [23, 95]);
     expect(res.hit).toBe(true);
     expect(H.wounds.current).toBe(hAvant);
     const encaisse = pAvant - pretre.wounds.current;
     expect(encaisse).toBeGreaterThan(0);
-    expect(banc.getState().journal.map((e) => texteRedige(e)).join(' ')).toContain(tr('cf.martyrEncaisse', { priest: nomDe(pretre), name: nomDe(H), taken: encaisse }));
+    const appliques = faitsDe(banc.getState().journal).filter((f) => f.genre === 'blessures' && f.cible === pretre.id);
+    expect(appliques, 'la perte réelle du prêtre, une fois').toEqual([{ genre: 'blessures', cible: pretre.id, camp: 'groupe', valeur: -encaisse }]);
+    expect(prevu.filter((f) => f.genre === 'blessures' && f.cible === pretre.id), 'le tiers prévu au jet est le fait appliqué').toEqual(appliques);
+    const coup = banc.getState().journal.find((e) => e.sorte === 'coup')!;
+    expect(texteRedige(coup)).toContain(tr('cf.martyrEncaisse', { priest: nomDe(pretre), name: nomDe(H) }));
+    expect(texteRedige(coup), 'la ligne du coup ne dit pas la perte, son fait la dit').not.toMatch(/\d+ PB/);
   });
 });
 

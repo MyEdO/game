@@ -2485,7 +2485,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, env.get().catalogue);
+        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
@@ -2510,7 +2510,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, env.get().catalogue);
+        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
@@ -3236,14 +3236,10 @@ export const TABLES = {
       if (typeof metres !== 'number' || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
-      const avant = hero.wounds.current;
       const chute: Applique = [];
       applyFall(hero, metres, step.de.result.total, chute);
-      // Ce que LA CHUTE a coûté, lu IMMÉDIATEMENT après elle : la ligne dit sa propre conséquence, pas le
-      // solde de tout ce qui suivra (la suite confiée à l'étape est rejouée par le goulot, plus tard).
-      const perte = avant - hero.wounds.current;
       set(touchActors(get()));
-      return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres, lost: perte })), ...chute] };
+      return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres })), ...chute] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

@@ -263,8 +263,8 @@ export interface FaitDePsychologie extends FaitSurUneCible {
 export type IssueDePrivation =
   /** Elle y tombe. */
   | { valeur: 1 }
-  /** Elle s'y aggrave : les Dégâts de l'aggravation, que retire le fait de Blessures qui la suit. */
-  | { valeur: 1; degats: number }
+  /** Elle s'y aggrave : ses Dégâts, que retire le fait de Blessures qui la suit. LDB 18 l.340, l.342 */
+  | { valeur: 1; aggrave: true }
   /** Elle en sort. */
   | { valeur: -1 };
 

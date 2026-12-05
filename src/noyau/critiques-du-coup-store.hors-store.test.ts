@@ -24,7 +24,6 @@ import { locationLabel, type Combatant, type ItemInstance, type Weapon } from '.
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
-import { talentCritExtraWounds } from '../engine/combatFeatures/dispatch';
 import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
 import { texteDe } from '../engine/journal.testkit';
@@ -487,9 +486,9 @@ describe('véhicule routier : la coque refuse le Critique (EDOC 07 l.334)', () =
 
   it('Frappe blessante et double sur une diligence : aucune Blessure en plus, `critiques` nul', () => {
     const temoin = surLaDiligence({});
-    const { H, cible, emis } = surLaDiligence({ frappeBlessante: true });
+    const { cible, emis } = surLaDiligence({ frappeBlessante: true });
     expect(cible.wounds.current).toBe(temoin.cible.wounds.current);
-    expect(journal()).not.toContain(tr('cf.coupBlessant', { name: nomDe(cible), n: talentCritExtraWounds(H) }));
+    expect(journal()).not.toContain(tr('cf.coupBlessant', { name: nomDe(cible) }));
     expect(emis.every((n) => !n), '`critiques` 0 ou absent').toBe(true);
   });
 

@@ -53,6 +53,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { jetsEnVue } from './jetsEnVue';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -296,10 +297,25 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
     expect(200 - par('h1').wounds.current).toBe(3 * 4 + 8 - BE);
     expect(hasCondition(par('h1'), 'a-terre'), 'perte (17) > BE (3), LDB 15 l.84').toBe(true);
     const j = banc.getState().journal;
-    const iChute = j.findIndex((e) => texteDe(e) === 'h1 — chute de 4 m : 17 Blessure(s).');
+    const iChute = j.findIndex((e) => texteDe(e) === 'h1 — chute de 4 m.');
+    const iPerte = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === par('h1').id);
     const iTerre = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'a-terre' && e.fait.cible === par('h1').id && e.fait.valeur === 1);
-    expect(iTerre, `le fait d’À Terre suit la ligne de chute : ${JSON.stringify(j)}`).toBeGreaterThan(iChute);
     expect(iChute, JSON.stringify(j)).toBeGreaterThanOrEqual(0);
+    expect(iPerte, `le fait de la perte suit la ligne de chute : ${JSON.stringify(j)}`).toBe(iChute + 1);
+    expect(j[iPerte], 'LDB 15 l.80').toEqual(expect.objectContaining({ fait: expect.objectContaining({ valeur: -17, mitigation: { pa: 'ignores', be: 'deduit' } }) }));
+    expect(iTerre, `le fait d’À Terre suit la perte : ${JSON.stringify(j)}`).toBeGreaterThan(iPerte);
+  });
+
+  it('l’étape garde le fait de la perte, et sa rangée le publie (LDB 15 l.80)', () => {
+    ouvrirChute(banc.setState, par('h1'), 4);
+    ouvrirChute(banc.setState, par('h2'), 4);
+    banc.getState().jetImposerLeResultat('cascadeTirage', 8, banc.getState().pendingCascade!.participants[0].id);
+    banc.getState().jetValider('cascade');
+    const p = banc.getState().pendingCascade!;
+    const mitigation = { pa: 'ignores', be: 'deduit' } as const;
+    expect(p.participants[0].faits?.filter((f) => f.genre === 'blessures')).toEqual([{ genre: 'blessures', cible: 'h1', camp: 'groupe', valeur: -17, mitigation }]);
+    const lignes = jetsEnVue({ ...banc.getState(), pendingCascade: { ...p, cursor: p.participants.length } }).flatMap((j) => j.lignes);
+    expect(lignes.flatMap((l) => l.consequences ?? []).filter((c) => c.genre === 'blessures')).toEqual([expect.objectContaining({ genre: 'blessures', valeur: -17, qui: 'h1', detail: { mitigation } })]);
   });
 
   it('l’étape est FIXABLE par le siège du tombant', () => {
@@ -338,9 +354,9 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
     banc.getState().jetImposerLeResultat('cascadeTirage', 8, st.id); // 3×4 + 8 − BE 3 = 17
     banc.getState().jetValider('cascade');
     const j = banc.getState().journal;
-    const iChute = j.findIndex((l) => texteDe(l).includes('17 Blessure(s)'));
+    const iChute = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur === -17);
     const iSoin = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur === 27);
-    expect(iChute, `la ligne de chute annonce SA perte (17) — journal : ${JSON.stringify(j)}`).toBeGreaterThanOrEqual(0);
+    expect(iChute, `le fait de chute dit SA perte (17) — journal : ${JSON.stringify(j)}`).toBeGreaterThanOrEqual(0);
     expect(iSoin, 'le soin a bien été rejoué').toBeGreaterThanOrEqual(0);
     expect(iSoin, 'la cause est dite AVANT la suite qu’elle a fait attendre').toBeGreaterThan(iChute);
   });
@@ -654,7 +670,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     const s = banc.getState();
     expect(s.gameTime, 'la clôture d’horloge a joué').toBeGreaterThan(1000);
     expect(s.scheduledEffects, 'l’événement programmé a été consommé APRÈS').toHaveLength(0);
-    const iChute = s.journal.findIndex((l) => texteDe(l).includes('17 Blessure(s)'));
+    const iChute = s.journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur === -17);
     const iEvt = s.journal.findIndex((l) => texteDe(l).includes('événement programmé'));
     expect(iChute).toBeGreaterThanOrEqual(0);
     expect(iEvt, 'la cause avant la clôture qu’elle a fait attendre').toBeGreaterThan(iChute);
@@ -827,7 +843,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     ], cleDeFixture('terre'));
     expect(draineCascade(banc.getState)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
     const j = banc.getState().journal;
-    const iChute = j.findIndex((l) => texteDe(l).includes('Blessure'));
+    const iChute = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur < 0);
     const iP2 = j.findIndex((l) => texteDe(l).includes('PERIL-2'));
     expect(iChute, 'la chute a bien encaissé').toBeGreaterThanOrEqual(0);
     expect(iP2, 'le péril 2 a joué').toBeGreaterThanOrEqual(0);
@@ -1124,7 +1140,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     draineCascade(banc.getState); // les deux dés de chute sont LANCÉS, jamais posés
     // La chute est jouée EN COMBAT : sa ligne se lit au journal de COMBAT (`combatLog.journaliser`),
     // seule surface ouverte au joueur pendant un combat — pas au journal d'exploration.
-    const ligne = banc.getState().battle!.log.map((e) => e.entree).find((l) => texteDe(l).includes('Blessure'));
+    const ligne = banc.getState().battle!.log.map((e) => e.entree).find((l) => texteDe(l).includes('chute de'));
     expect(ligne, 'la chute a bien été dite').toBeDefined();
     expect(ligne!.deFixe, 'aucun dé de LA CHUTE n’a été saisi : la provenance serait un mensonge').toBeUndefined();
   });
