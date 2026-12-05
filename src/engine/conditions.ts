@@ -1164,7 +1164,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   if (c.focus?.roundsLeft != null) {
     if (c.focus.roundsLeft > 1) c.focus.roundsLeft -= 1;
     else {
-      log.push(ligneDeTexte(t('cf.focalisationPerdue', { name: nomDe(c), dr: c.focus.dr, spell: libelleDeRef('spells', { id: c.focus.spell }, undefined, cat) })));
+      log.push({ sorte: 'focalisation', lanceur: nomDe(c), sort: { id: c.focus.spell }, issue: { id: 'perdue', dr: c.focus.dr } });
       c.focus = undefined;
     }
   }

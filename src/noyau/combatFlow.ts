@@ -3932,7 +3932,7 @@ export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant)
   if (!focuser.focus || focuser.focus.dr <= 0) return; // garde (le composant/DR a pu changer entre Test et conséquence)
   const focusedSpellId = focuser.focus.spell;
   const sort = resolveSpell(focusedSpellId, get().catalogue);
-  const lines: EntreeDuJournal[] = [ligneDeTexte(tr('cf.focalisationPerdue', { name: nomDe(focuser), dr: focuser.focus.dr, spell: sort?.label ?? focusedSpellId }))];
+  const lines: EntreeDuJournal[] = [{ sorte: 'focalisation', lanceur: nomDe(focuser), sort: { id: focusedSpellId }, issue: { id: 'perdue', dr: focuser.focus.dr } }];
   focuser.focus = undefined;
   const compUsed = useSpellComponent(focuser, focusedSpellId, lines); // un composant couvre aussi la Focalisation (incantation en cours)
   lines.push(...applyMiscast(get, set, focuser, 'mineure', { componentDowngrade: compUsed, domainId: sort?.domainId?.id }));

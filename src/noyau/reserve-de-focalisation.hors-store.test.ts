@@ -8,6 +8,7 @@ import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
+import type { EntreeDuJournal } from '../engine/journal';
 import { buildAiInput, castSpell, checkFocusInterruption, franchirLeTour, withPreRollFixedDie } from './combatFlow';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { TIME_COST } from '../engine/timeCost';
@@ -190,7 +191,7 @@ describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144
   const coeurs = () => findSpellById('coeurs-ardents')!;
   const aboutie = () => { reglerLaPartie('magie-vdm-incantation', false); return auCombat({ spellId: coeurs().id, dr: coeurs().cn! }); };
   const reserveDe = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.focus;
-  const perteAuJournal = (entrees: readonly unknown[]) => entrees.some((e) => JSON.stringify(e).includes(`perd les ${coeurs().cn} DR focalisés`));
+  const perteAuJournal = (entrees: readonly EntreeDuJournal[]) => entrees.some((e) => e.sorte === 'focalisation' && e.issue.id === 'perdue' && e.issue.dr === coeurs().cn);
   /** Fin de Round par le franchissement réel (crochets `onRoundEnd`, puis `resolveRoundBoundary`). */
   const finDeRound = () => {
     const battle = banc.getState().battle!;
@@ -205,7 +206,7 @@ describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144
     const avant = banc.getState().battle!.log.length;
     finDeRound();
     expect(reserveDe(lanceur.id)).toBeUndefined();
-    expect(perteAuJournal(banc.getState().battle!.log.slice(avant))).toBe(true);
+    expect(perteAuJournal(banc.getState().battle!.log.slice(avant).map((e) => e.entree))).toBe(true);
   });
 
   it('lancée au Round suivant : NI 0 servi', () => {
