@@ -7,6 +7,7 @@
  */
 import type { CharKey, Characteristics } from './types';
 import { skillCharacteristicById } from './character';
+import { t } from '../i18n';
 import type { QuotasDeSorts } from './sortsDuPnj';
 import {
   emplacementsDeDotation,
@@ -45,15 +46,15 @@ const meme = (a: Designation, b: Designation): boolean => a.id === b.id && memeS
 function designer(e: Emplacement, retenus: readonly Designation[], ds: 'skills' | 'talents', cat: Catalogue): { designations: (Designation & { times?: number })[] } | { faute: string } {
   if ('pick' in e) {
     const options = e.of.flatMap((o) => ('pick' in o ? [] : [o]));
-    const pris = retenus.filter((r) => options.some((o) => o.id === r.id && (o.choix === undefined ? refCouvre(o, r) : specsAdmises(o, ds, cat).includes(r.spec))));
-    if (pris.length !== e.pick || pris.some((r, i) => pris.findIndex((x) => meme(x, r)) !== i)) return { faute: `${e.pick} parmi ${options.map((o) => (o.spec ? `${o.id} (${o.spec})` : o.id)).join(', ')} : ${pris.length} retenu(s)` };
+    const pris = retenus.filter((r) => options.some((o) => o.id === r.id && (o.choix === undefined ? meme(o, r) : specsAdmises(o, ds, cat).includes(r.spec))));
+    if (pris.length !== e.pick || pris.some((r, i) => pris.findIndex((x) => meme(x, r)) !== i)) return { faute: t('gabarits.refus.parmi', { n: e.pick, options: options.map((o) => (o.spec ? `${o.id} (${o.spec})` : o.id)).join(', '), retenus: pris.length }) };
     return { designations: pris.map((r) => ({ ...r, ...(options.find((o) => o.id === r.id)?.times ? { times: options.find((o) => o.id === r.id)!.times } : {}) })) };
   }
   if (e.choix === 'toutes') return { designations: specsAdmises(e, ds, cat).map((spec) => ({ id: e.id, spec })) };
   if (e.choix === undefined) return { designations: [{ id: e.id, ...(e.spec ? { spec: e.spec } : {}), ...(e.times ? { times: e.times } : {}) }] };
   const admises = specsAdmises(e, ds, cat);
   const r = retenus.find((x) => x.id === e.id && admises.includes(x.spec));
-  return r ? { designations: [{ id: r.id, spec: r.spec, ...(e.times ? { times: e.times } : {}) }] } : { faute: `${e.id} : spécialisation à retenir parmi ${admises.join(', ')}` };
+  return r ? { designations: [{ id: r.id, spec: r.spec, ...(e.times ? { times: e.times } : {}) }] } : { faute: t('gabarits.refus.specialisation', { id: e.id, specs: admises.join(', ') }) };
 }
 
 /** Le gabarit `id` du catalogue ; lève s'il en est absent. */
@@ -117,18 +118,18 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
     const def = entreeDe('creatureTemplates', g.id, cat);
     if (!def) return [];
     const fautes: string[] = [];
-    if (creature !== undefined && def.exclut?.some((x) => x === creature)) fautes.push(`gabarit « ${g.id} » exclu pour la créature « ${creature} »`);
+    if (creature !== undefined && def.exclut?.some((x) => x === creature)) fautes.push(t('gabarits.refus.exclu', { gabarit: g.id, creature }));
     for (const e of def.competences.flatMap((c) => c.emplacements)) {
       const d = designer(e as Emplacement, g.choix?.competences ?? [], 'skills', cat);
-      if ('faute' in d) fautes.push(`gabarit « ${g.id} », Compétence ${d.faute}`);
+      if ('faute' in d) fautes.push(t('gabarits.refus.competence', { gabarit: g.id, faute: d.faute }));
     }
     for (const e of def.talents ?? []) {
       const d = designer(e as Emplacement, g.choix?.talents ?? [], 'talents', cat);
-      if ('faute' in d) fautes.push(`gabarit « ${g.id} », Talent ${d.faute}`);
+      if ('faute' in d) fautes.push(t('gabarits.refus.talent', { gabarit: g.id, faute: d.faute }));
     }
     const choix = (g.choix?.dotations ?? {}) as ChoixDeDotation;
     for (const e of emplacementsDeDotation(def.dotations ?? [])) {
-      if (e.chemin.length === 1 && !emplacementTranche(e, choix)) fautes.push(`gabarit « ${g.id} », dotation ${e.adresse} sans choix`);
+      if (e.chemin.length === 1 && !emplacementTranche(e, choix)) fautes.push(t('gabarits.refus.dotation', { gabarit: g.id, adresse: e.adresse }));
     }
     return fautes;
   });

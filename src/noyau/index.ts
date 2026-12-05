@@ -205,7 +205,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
-export { choixOuvertsDuGabarit, choixParDefautDuGabarit, quotasDesGabarits, refusDesGabarits, type ChoixOuvertDeGabarit } from '../engine/gabaritsDeCreature';
+export { choixOuvertsDuGabarit, choixParDefautDuGabarit, quotasDesGabarits } from '../engine/gabaritsDeCreature';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
 export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
@@ -219,7 +219,9 @@ export {
 export {
   dotationsDuPnj,
   emplacementsDeDotation,
+  emplacementsOuverts,
   estEmplacementRacine,
+  libelleDeLEmplacement,
   libelleDeLaValeur,
   porteurDuProfil,
   sousEmplacementActif,

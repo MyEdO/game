@@ -227,6 +227,12 @@ export const fr = {
   'parcours.refus.competencesHorsParcours': 'Compétences de la carrière « {carriere} », absente du parcours.',
   'parcours.refus.competence': 'La Compétence « {competence} » ne désigne aucun emplacement à choix libre de « {carriere} ».',
   'parcours.refus.emplacement': '« {adresse} » n’est pas un emplacement de dotation de « {carriere} » au Niveau {niveau}.',
+  'gabarits.refus.exclu': 'Le gabarit « {gabarit} » exclut la créature « {creature} ».',
+  'gabarits.refus.competence': 'Gabarit « {gabarit} », Compétence : {faute}',
+  'gabarits.refus.talent': 'Gabarit « {gabarit} », Talent : {faute}',
+  'gabarits.refus.dotation': 'Gabarit « {gabarit} » : la dotation « {adresse} » attend son choix.',
+  'gabarits.refus.parmi': '{n} à retenir parmi {options} ; {retenus} retenu(s), distincts.',
+  'gabarits.refus.specialisation': '{id} : spécialisation à retenir parmi {specs}.',
   'parcours.refus.valeur': '« {valeur} » n’est pas une valeur de l’emplacement de dotation « {adresse} ».',
   // Ce qui refuse les sorts choisis pour un PNJ (`refusDesSortsChoisis`, `engine/sortsDuPnj.ts`).
   'sortsDuPnj.refus.imprimes': 'Le profil imprime ses sorts : ils font foi, sans choix d’auteur.',

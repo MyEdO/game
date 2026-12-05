@@ -43,14 +43,12 @@ import {
   choixOuvertsDuGabarit,
   choixParDefautDuGabarit,
   emplacementsDeDotation,
-  estEmplacementRacine,
+  emplacementsOuverts,
   libelleDeLaValeur,
   porteurDuProfil,
   quotasDesGabarits,
-  sousEmplacementActif,
   valeursDeLEmplacement,
   type ChoixDeDotation,
-  type EmplacementDeDotation,
   newDraft,
   nomDEntite,
   parseRefKey,
@@ -564,16 +562,6 @@ export interface GabaritDuPersonnage { rang: number; id: string; libelle: string
 const libelleDeDesignation = (ds: 'skills' | 'talents', d: { id: string; spec?: string }): string =>
   `${libelleDe(ds, d.id)}${d.spec ? ` (${specialisationsDe(ds, d.id)?.find((c) => c.id === d.spec)?.label ?? d.spec})` : ''}`;
 
-/** Les emplacements de dotation des dotations `dotations` que les choix `choisis` ouvrent : chaque racine, puis celui
- *  que sa valeur retenue ouvre (`sousEmplacementActif`). */
-function dotationsOuvertes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: ChoixDeDotation): EmplacementDeDotation[] {
-  const suite = (e: EmplacementDeDotation): EmplacementDeDotation[] => {
-    const sous = sousEmplacementActif(e, choisis);
-    return [e, ...(sous ? suite(sous) : [])];
-  };
-  return emplacementsDeDotation(dotations).filter(estEmplacementRacine).flatMap(suite);
-}
-
 /** Les gabarits que `ent` applique, chacun ses choix ouverts (`choixOuvertsDuGabarit`) et ses dotations au choix. */
 export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
   return gabaritsDe(ent).map((g, rang) => {
@@ -587,7 +575,7 @@ export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
       };
     });
     const choisis = (g.choix?.dotations ?? {}) as ChoixDeDotation;
-    const dotations = dotationsOuvertes(def.dotations ?? [], choisis).map((e) => ({
+    const dotations = emplacementsOuverts(def.dotations ?? [], choisis).map((e) => ({
       cle: e.adresse, libelle: 'Dotation',
       valeurs: valeursDeLEmplacement(e, porteurDe(ent), CATALOGUE).map((v) => ({ id: String(v), label: libelleDeLaValeur(e, v, CATALOGUE) })),
       valeur: choisis[e.adresse] === undefined ? undefined : String(choisis[e.adresse]),
