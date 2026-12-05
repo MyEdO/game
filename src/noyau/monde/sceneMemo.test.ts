@@ -40,8 +40,9 @@ describe('memoByRef — le contrat d’identité, tenu par le gel en développem
 
 describe('memoByRef et memoByRefDeps — identités des catalogues privés', () => {
   it('memoByRef retient séparément deux catalogues de même contenu', () => {
-    const a = catalogueDeTest(BASE);
-    const b = catalogueDeTest(BASE);
+    // Le mémo gèle sa clé. Ces deux catalogues ne portent aucun document du banc.
+    const a = catalogueDeTest({});
+    const b = catalogueDeTest({});
     const lire = memoByRef((cat: Catalogue) => ({ cat }));
     const va = lire(a);
     const vb = lire(b);
