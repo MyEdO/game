@@ -17,10 +17,11 @@ const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche'][
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
- *  d'un kilomètre, la traversée de la ville, et huit heures de marche par jour. Valeur d'adaptation MyEdO/game#5994 */
+ *  d'un kilomètre, la traversée de la ville, huit heures de marche par jour, et un repli sous la moitié de son effectif.
+ *  Valeur d'adaptation MyEdO/game#5994, MyEdO/game#6081 */
 const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 1, heuresParJour: 8 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 1, heuresParJour: 8, seuilDeRepli: 1 / 2 },
 });
 
 /** Les profils, un par puissance de la ville, chacun des membres que le livre d'Ubersreik de la Boîte d'initiation lui
@@ -35,9 +36,18 @@ const PROFILS: ProfilsDeCompagnie = {
   'doigts-crochus': profil({ defendre: 1 }, [...creatures(2, 'voleur'), ...creatures(1, 'voleur-aguerri'), ...creatures(1, 'pretre-voleur-de-ranald-niveau-2')]),
 };
 
-/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu et la scène des rues `rencontre-en-chemin`.
- *  Valeur d'adaptation MyEdO/game#5994 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin' };
+/** La levée de chaque puissance de la ville, sous le profil de ses compagnies de départ, au plafond de celles-ci plus
+ *  une : les gangs chaque semaine, le Guet et les Doigts Crochus chaque quinzaine. Valeur d'adaptation MyEdO/game#6081 */
+const LEVEES: NonNullable<ReglageDuTour['levees']> = {
+  'guet-d-ubersreik': { profil: 'patrouille-du-guet', label: 'Levée du Guet', rythme: 14, plafond: 4 },
+  'gangs-du-baron': { profil: 'bande-du-baron', label: 'Levée du Baron', rythme: 7, plafond: 3 },
+  'clan-havrebas': { profil: 'bande-havrebas', label: 'Levée des Havrebas', rythme: 7, plafond: 3 },
+  'doigts-crochus': { profil: 'doigts-crochus', label: 'Levée des Doigts Crochus', rythme: 14, plafond: 2 },
+};
+
+/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu, la scène des rues `rencontre-en-chemin` et les
+ *  levées (`LEVEES`). Valeur d'adaptation MyEdO/game#5994, MyEdO/game#6081 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin', levees: LEVEES };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison ; sa
