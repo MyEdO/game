@@ -16,7 +16,7 @@ import { jouerLesGestesAttendus, type EcouteDeLaRencontre } from './rencontre';
 import { intentionDuGeste } from './geste';
 
 /** Une rencontre du tour jouée dans sa partie dérivée : où elle se tient, le combat tel que `jouerLeCombat` l'a rendu
- *  (son issue au camp du groupe, ses pas pour le rejeu `pions`) et le rapport rendu au monde. */
+ *  (son issue au camp du groupe, ses pas, que l'écran de combat des `pions` revoit) et le rapport rendu au monde. */
 export type RencontreJouee = OuDeLaRencontre & {
   combat: IssueDuCombat;
   rapport: RapportDeRencontre;

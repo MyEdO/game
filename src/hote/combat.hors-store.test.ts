@@ -161,7 +161,7 @@ function jeuPresse(o: PartieDeLHote): Bouton['jeu'] | null {
   return (valider ?? fin)?.jeu ?? null;
 }
 
-describe('le combat tenu en cadence manuel, par les gestes communs (#5209)', () => {
+describe('le combat joué en cadence manuel, par les gestes communs (#5209)', () => {
   sousLaCadence();
 
   it('le relevé des pas (`releveDesPas`), écoute de `jouerLeJeu`, relève les pas de chaque geste', () => {

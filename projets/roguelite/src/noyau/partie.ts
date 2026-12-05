@@ -105,8 +105,8 @@ export const JEU_DU_ROGUELITE = {
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 
 /** Pose les préférences du joueur que `stockage` garde, chacune à son défaut sans valeur gardée
- *  (`chargerLesPreferences`) : la partie de `o` tient la cadence et les dés fixés du joueur le temps d'un combat tenu à
- *  l'écran. Rend la reprise de ses automates quand la cadence change (`Partie.reprendreLaCadence`), `null` sinon. */
+ *  (`chargerLesPreferences`) : la partie de `o` tient la cadence et les dés fixés du joueur le temps d'un combat joué dans
+ *  l'écran de combat. Rend la reprise de ses automates quand la cadence change (`Partie.reprendreLaCadence`), `null` sinon. */
 export function poserLesPreferencesDuJoueur(o: PartieAuGroupe, stockage: Stockage | null): Resultat | null {
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();
@@ -115,8 +115,8 @@ export function poserLesPreferencesDuJoueur(o: PartieAuGroupe, stockage: Stockag
   return cadence.get() === avant ? null : o.partie.reprendreLaCadence();
 }
 
-/** Rend à la partie sa cadence et ses dés fixés (`PILOTAGE`), sous lesquels le roguelite joue hors du combat tenu à
- *  l'écran (`poserLesPreferencesDuJoueur`). */
+/** Rend à la partie sa cadence et ses dés fixés (`PILOTAGE`), sous lesquels le roguelite joue hors de l'écran de combat
+ *  (`poserLesPreferencesDuJoueur`). */
 export function reprendreLePilotage(): void {
   preferenceDef('combat-cadence')!.set(PILOTAGE.cadence);
   preferenceDef('des-fixes')!.set(PILOTAGE.desFixes);
@@ -207,25 +207,23 @@ export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly 
   }
 }
 
-/** Un combat entré dans la partie de la compagnie : le résultat de son entrée, que l'écran du combat ne reprend pas,
- *  et le ramassage qui suit sa rencontre close. */
-export interface CombatEntre {
-  entree: Resultat;
-  /** Le groupe vainqueur reprend les lots que ses héros ont laissés au sol (`RencontreClose.auSol`), chaque pièce dans
-   *  la main de la panoplie où elle était à l'entrée ; rien après une défaite. */
-  ramasser: (close: RencontreClose) => void;
-}
-
-/** Les adversaires de la salle entrent dans la partie de la compagnie, et la victoire y joue son Flow. */
-export function entrerEnCombat(o: PartieAuGroupe, ennemis: readonly string[], lieu: { lumiere: string; terrain?: string }, victoire?: FlowDeScene): CombatEntre {
+/** Les adversaires de la salle entrent dans la partie de la compagnie, et la victoire y joue son Flow : rend le résultat
+ *  de l'entrée, que l'écran du combat ne reprend pas. */
+export function entrerEnCombat(o: PartieAuGroupe, ennemis: readonly string[], lieu: { lumiere: string; terrain?: string }, victoire?: FlowDeScene): Resultat {
   const etat = o.partie.etat();
-  const panopliesAvant = new Map(etat.party.map((h) => [
-    h.id, (h.loadouts ?? []).map(({ id, main, secondaire }) => ({ id, main, secondaire })),
-  ]));
   const arene = areneDuCombat({ effectif: etat.party.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain });
   const scene = { ...arene, id: etat.forgerUnId('scene') };
-  const entree = o.partie.entrer({ scene, combat: { rencontre: RENCONTRE_DE_L_ARENE, onVictory: victoire } });
-  const ramasserLesLots = (close: RencontreClose): void => {
+  return o.partie.entrer({ scene, combat: { rencontre: RENCONTRE_DE_L_ARENE, onVictory: victoire } });
+}
+
+/** Le ramassage qui suit la rencontre close de la partie de la compagnie : le groupe vainqueur reprend les lots que ses
+ *  héros ont laissés au sol (`RencontreClose.auSol`), chaque pièce dans la main de la panoplie où elle était à l'appel ;
+ *  rien après une défaite. */
+export function ramassageDesLots(o: PartieAuGroupe): (close: RencontreClose) => void {
+  const panopliesAvant = new Map(o.partie.etat().party.map((h) => [
+    h.id, (h.loadouts ?? []).map(({ id, main, secondaire }) => ({ id, main, secondaire })),
+  ]));
+  return (close) => {
     if (close.issue !== 'victoire') return;
     const pilote = piloterLaPartie(o, () => {});
     for (const lot of close.auSol) {
@@ -261,7 +259,6 @@ export function entrerEnCombat(o: PartieAuGroupe, ennemis: readonly string[], li
       }
     }
   };
-  return { entree, ramasser: ramasserLesLots };
 }
 
 /** Joue sans écran, jusqu'à son issue, le combat entré dans la partie de la compagnie (`entrerEnCombat`), le résultat de

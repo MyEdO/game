@@ -143,7 +143,7 @@ export interface SourceFigee {
 }
 
 /** La source vivante : la `partie` dont la rencontre est ouverte, les résultats `recus` de son lancement, pas encore
- *  repris ; les `dessins` des éléments de la main ; `fin`, qui reprend la main avec l'issue du combat, la rencontre close
+ *  repris (aucun : l'écran relève l'état de la partie, `Partie.relever`) ; les `dessins` des éléments de la main ; `fin`, qui reprend la main avec l'issue du combat, la rencontre close
  *  et ses pas relevés (`releveDuCombat`). */
 export interface SourceVivante {
   partie: PartieDeLHote;
@@ -322,7 +322,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     const reprise = regler();
     return reprise && jouerLeResultat(v.partie, reprise, v.panneau, v.releve.relever);
   }));
-  for (const r of source.recus) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
+  for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
   mettreALEchelle();
 }
 
@@ -532,7 +532,7 @@ function calque(): CalqueDEffets {
   return r.calque;
 }
 
-/** Pose `dessin` sur le calque dans `ms` millisecondes du enCours. */
+/** Pose `dessin` sur le calque dans `ms` millisecondes de l'écran de combat (à la vitesse 1). */
 const peindre = (dessin: Dessin, ms: number) => plusTard(ms, () => calque().poser(dessin));
 
 /** Joue `faire` dans `ms` millisecondes de l'écran de combat (à la vitesse 1) ; « Passer » et la fermeture l'annulent. */
@@ -583,7 +583,7 @@ function fendre(el: HTMLElement, [ux, uy]: Point) {
   ], { duration: duree / enCours!.vitesse });
 }
 
-/** Joue le son `son` (aucun : rien) dans `ms` millisecondes du enCours. */
+/** Joue le son `son` (aucun : rien) dans `ms` millisecondes de l'écran de combat (à la vitesse 1). */
 const sonner = (son: Son | null | undefined, ms: number) => {
   if (son) plusTard(ms, () => sons.jouer(son));
 };

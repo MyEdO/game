@@ -8,17 +8,20 @@ import * as J from '../jeu';
 import { poserLesPreferencesDuJoueur, reprendreLePilotage, type IssueDuCombat } from '../noyau';
 import { ouvrirLeCombat } from '../../../../hotes/pions/ecranDeCombat';
 import { dessinsDeLaPage } from '../../../../hotes/pions/page';
-import { stockage } from '../sauvegarde';
+import { sauver, stockage } from '../sauvegarde';
 import { habillageDe } from './habillage';
 
-/** Ouvre l'écran du combat entré `combat` de la partie `e`, habillé de la destination `destination`, à la cadence et
- *  aux dés fixés du joueur (`poserLesPreferencesDuJoueur`), dont la reprise suit le résultat de l'entrée ; la rencontre close, la partie reprend son pilotage
- *  (`reprendreLePilotage`) et `fin` reçoit le récit de la salle soldée, avec son combat. */
-export function ouvrirLeCombatDeSalle(e: J.PartieDuRoguelite, combat: J.CombatDeSalle, destination: string, fin: (recit: J.RecitDeSalle) => void): void {
+/** Sauve la partie `e` dont le `combat` de la salle est ouvert, puis ouvre son écran, habillé de la destination
+ *  `destination`, à la cadence et aux dés fixés du joueur (`poserLesPreferencesDuJoueur`) : le combat entré y reprend
+ *  le résultat de son entrée, puis la reprise de ses automates quand la cadence change ; le combat repris d'une partie
+ *  rechargée (`J.combatRepris`), la reprise de ses automates (`reprendreLaCadence`). La rencontre close, la partie
+ *  reprend son pilotage (`reprendreLePilotage`) et `fin` reçoit le récit de la salle soldée, avec son combat. */
+export function ouvrirLeCombatDeSalle(e: J.PartieDuRoguelite, combat: J.CombatDeSalle | Pick<J.CombatDeSalle, 'solder'>, destination: string, fin: (recit: J.RecitDeSalle) => void): void {
+  sauver(e);
   const reprise = poserLesPreferencesDuJoueur(e.session, stockage());
   ouvrirLeCombat(document.querySelector<HTMLElement>('#combat')!, {
     partie: { ...e.session, lignes: 0, jour: null },
-    recus: reprise ? [combat.entree, reprise] : [combat.entree],
+    recus: 'entree' in combat ? [combat.entree, ...(reprise ? [reprise] : [])] : [reprise ?? e.session.partie.reprendreLaCadence()],
     dessins: dessinsDeLaPage(() => e.session.partie.etat()),
     stockage: stockage(),
     habillage: habillageDe(destination),

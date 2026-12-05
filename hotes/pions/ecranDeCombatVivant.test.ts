@@ -164,47 +164,93 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
-  /** Les fusions perdues d'une rencontre jouée au clic : d'un clic au suivant, le dernier pas posé que le relevé a grandi
-   *  sans pas neuf (`releveDesPas`), dont la queue n'est ni entrée au journal ni sonnée. */
-  for (const mode of ['manuel', 'rapide'] as const) {
-    for (const graine of [1, 2, 3, 4, 5]) {
-      it(`aucune fusion du relevé dans le pas déjà posé n’est perdue (${mode}, graine ${graine})`, () => {
-        const ns = combat as unknown as Record<string, unknown>;
-        const vrai = combat.releveDuCombat;
-        let pas: Pas[] = [];
-        vi.spyOn(ns, 'releveDuCombat', 'get').mockReturnValue((...a: Parameters<typeof vrai>) => {
-          const r = vrai(...a);
-          pas = r.pas;
-          return r;
-        });
-        reglerUnePreference(null, 'combat-cadence', mode);
-        const t = ouvrir(mode, graine);
-        const fusions: string[] = [];
-        let avant: { p: Pas; journal: number; effets: number; lignes: number; sons: number } | null = null;
-        const verifier = () => {
-          if (!avant || avant.p !== pas[pas.length - 1]) return;
-          const { p } = avant;
-          const lignes = p.journal.slice(avant.journal).flatMap((e) => redigerLEntree(e) ?? []);
-          const sons = p.effets.slice(avant.effets).flatMap((e) => (e.quoi === 'son' ? [e.son.fichiers] : []));
-          const ecrites = lignesDuJournal(t.ecran).slice(avant.lignes);
-          const sonnes = audio.lus.slice(avant.sons).map((a) => a.src.split('/').pop()!);
-          const perdues = [...lignes.filter((l) => !ecrites.includes(l)), ...sons.filter((f) => !sonnes.some((s) => f.includes(s))).map((f) => f.join(','))];
-          if (perdues.length) fusions.push(`pas #${pas.indexOf(p)} : ${perdues.join(' ; ')}`);
-        };
-        t.ecran.addEventListener('click', () => {
-          verifier();
-          const p = pas[pas.length - 1];
-          avant = p ? { p, journal: p.journal.length, effets: p.effets.length, lignes: lignesDuJournal(t.ecran).length, sons: audio.lus.length } : null;
-        }, { capture: true });
-        try {
-          jouerAuClic(t.ecran, () => !!t.close());
-          verifier();
-          expect(t.close(), 'la rencontre sans issue').toBeTruthy();
-          expect(fusions).toEqual([]);
-        } finally {
-          t.fermer();
-        }
+  /** Les fusions d'une rencontre jouée au clic : d'un clic au suivant, le dernier pas posé que le relevé a grandi sans
+   *  pas neuf (`releveDesPas`) ; sa queue, perdue si elle n'est ni entrée au journal ni sonnée. Les graines où le relevé
+   *  fusionne. */
+  for (const graine of [1, 2, 3]) {
+    it(`aucune fusion du relevé dans le pas déjà posé n’est perdue (manuel, graine ${graine})`, () => {
+      const ns = combat as unknown as Record<string, unknown>;
+      const vrai = combat.releveDuCombat;
+      let pas: Pas[] = [];
+      vi.spyOn(ns, 'releveDuCombat', 'get').mockReturnValue((...a: Parameters<typeof vrai>) => {
+        const r = vrai(...a);
+        pas = r.pas;
+        return r;
       });
-    }
+      reglerUnePreference(null, 'combat-cadence', 'manuel');
+      const t = ouvrir('manuel', graine);
+      const fusions: string[] = [];
+      let queues = 0;
+      let avant: { p: Pas; journal: number; effets: number; lignes: number; sons: number } | null = null;
+      const verifier = () => {
+        if (!avant || avant.p !== pas[pas.length - 1]) return;
+        const { p } = avant;
+        const lignes = p.journal.slice(avant.journal).flatMap((e) => redigerLEntree(e) ?? []);
+        const sons = p.effets.slice(avant.effets).flatMap((e) => (e.quoi === 'son' ? [e.son.fichiers] : []));
+        if (lignes.length || p.effets.length > avant.effets) queues++;
+        const ecrites = lignesDuJournal(t.ecran).slice(avant.lignes);
+        const sonnes = audio.lus.slice(avant.sons).map((a) => a.src.split('/').pop()!);
+        const perdues = [...lignes.filter((l) => !ecrites.includes(l)), ...sons.filter((f) => !sonnes.some((s) => f.includes(s))).map((f) => f.join(','))];
+        if (perdues.length) fusions.push(`pas #${pas.indexOf(p)} : ${perdues.join(' ; ')}`);
+      };
+      t.ecran.addEventListener('click', () => {
+        verifier();
+        const p = pas[pas.length - 1];
+        avant = p ? { p, journal: p.journal.length, effets: p.effets.length, lignes: lignesDuJournal(t.ecran).length, sons: audio.lus.length } : null;
+      }, { capture: true });
+      try {
+        jouerAuClic(t.ecran, () => !!t.close());
+        verifier();
+        expect(t.close(), 'la rencontre sans issue').toBeTruthy();
+        expect(queues, 'aucune queue fusionnée dans un pas déjà posé').toBeGreaterThan(0);
+        expect(fusions).toEqual([]);
+      } finally {
+        t.fermer();
+      }
+    });
   }
+
+  it('ouvert sur une rencontre sans résultat reçu, l’écran pose l’état courant de la partie puis la main', () => {
+    const ouverte = partieDuScenario('salle-et-reduit', 3, 'manuel');
+    const ecran = document.createElement('div');
+    document.body.replaceChildren(ecran);
+    try {
+      ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [], dessins: DESSINS, stockage: null, fin: () => {} });
+      vi.runAllTimers();
+      const racine = ecran.firstElementChild as HTMLElement;
+      const combattants = ouverte.partie.etat().battle!.combatants.filter((c) => c.pos).length;
+      expect([racine.querySelectorAll('.pion').length, mainPosee(racine)], 'les pions de la rencontre et la main').toEqual([combattants, true]);
+    } finally {
+      ouverte.partie.fermer();
+    }
+  });
+
+  it('aucun clic ni changement dans l’écran ne remonte à la page qui l’entoure (vitesse, main, cadence, son, journal)', () => {
+    const ouverte = partieDuScenario('salle-et-reduit', 3, 'manuel');
+    const page = document.createElement('div');
+    const ecran = document.createElement('div');
+    page.append(ecran);
+    document.body.replaceChildren(page);
+    let recus = 0;
+    for (const type of ['click', 'change']) page.addEventListener(type, () => recus++);
+    try {
+      ouvrirLeCombat(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
+      vi.runAllTimers();
+      const racine = ecran.firstElementChild as HTMLElement;
+      const presses = ['[data-v="2"]', '.main [data-jeu]', '.cadence [data-jeu]', '[data-options-du-son]', '.options-du-son [data-jeu]', '[data-coupure]', '[data-j]', '[data-v="0"]'].map((sel) => {
+        const el = racine.querySelector(sel);
+        if (el) cliquer(el);
+        vi.runAllTimers();
+        return [sel, !!el];
+      });
+      const curseur = racine.querySelector<HTMLInputElement>('.options-du-son [data-id="preference/volume-effets"] input');
+      if (curseur) curseur.dispatchEvent(new Event('change', { bubbles: true }));
+      expect([...presses, ['curseur', !!curseur]].filter(([, trouve]) => !trouve), 'des commandes absentes').toEqual([]);
+      expect(recus, 'des clics remontés à la page').toBe(0);
+    } finally {
+      reglerUnePreference(null, 'son-coupe', false);
+      reglerUnePreference(null, 'volume-effets', 1);
+      ouverte.partie.fermer();
+    }
+  });
 });

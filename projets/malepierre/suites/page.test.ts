@@ -132,7 +132,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(p.$('[data-zone="fiche.porteur"]')?.textContent).toContain(membres[0]!.label);
   }, 60_000);
 
-  it('la bataille contre une bande adverse levée se rejoue et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
+  it('la bataille contre une bande adverse levée se joue dans l’écran de combat et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
     let mort = '';
     const stockage = stockageDUneBande(11, MEMBRES_POUR_LIVRER + 1, (o) => {
       expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');

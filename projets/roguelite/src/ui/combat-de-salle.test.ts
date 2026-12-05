@@ -2,9 +2,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { poserLesReglesDuRoguelite } from '../noyau';
 import { preferenceDef } from '../../../../src/noyau';
-import { avancer, type RecitDeSalle } from '../jeu';
+import { avancer, combatRepris, type RecitDeSalle } from '../jeu';
 import { enRoute } from '../jeu/salles.testkit';
-import { stockage } from '../sauvegarde';
+import { charger, sauver, stockage } from '../sauvegarde';
 import { reglerUnePreference } from '../../../../src/hote/preferences';
 import { sousLaCadence } from '../../../../src/hote/cadence.testkit';
 import { poserLEcranDeJsdom } from '../../../../hotes/kit/ecranDeJsdom.testkit';
@@ -40,6 +40,36 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       expect(recit, 'la salle soldée depuis la rencontre close').toMatchObject({ titre: 'Embuscade', franchie: true });
       expect([ecran.hidden, preferenceDef('combat-cadence')!.get(), e.expedition!.index]).toEqual([true, 'auto', 1]);
     } finally { e.session.partie.fermer(); }
+  }, 60_000);
+
+  it('rechargée en plein combat, la partie rouvre l’écran sur la même rencontre ; finie, la salle se solde une fois', () => {
+    reglerUnePreference(stockage(), 'combat-cadence', 'manuel');
+    const e = enRoute(3, [{ type: 'combat', ennemis: ['snotling'], faite: false }]);
+    let relue: ReturnType<typeof charger> = null;
+    try {
+      document.body.innerHTML = '<div id="combat" hidden></div>';
+      const ecran = document.querySelector<HTMLElement>('#combat')!;
+      sauver(e);
+      const combat = avancer(e);
+      if (!combat || !('solder' in combat)) throw new Error('la salle de combat rend son combat entré');
+      const rencontre = e.etat.battle!.combatants.map((c) => c.id).sort();
+      const butin = e.expedition!.salles[0].butin;
+      const recits: RecitDeSalle[] = [];
+      ouvrirLeCombatDeSalle(e, combat, 'reikwald', (r) => recits.push(r));
+      let clics = 0;
+      jouerAuClic(ecran, () => clics++ >= 3);
+      e.session.partie.fermer();
+      relue = charger();
+      const repris = relue && combatRepris(relue);
+      expect(repris, 'la partie rechargée a sa bataille ouverte').toBeTruthy();
+      expect(relue!.etat.battle!.combatants.map((c) => c.id).sort(), 'la même rencontre').toEqual(rencontre);
+      ouvrirLeCombatDeSalle(relue!, repris!, 'reikwald', (r) => recits.push(r));
+      expect([ecran.hidden, [...ecran.querySelectorAll<HTMLElement>('.pion')].map((p) => p.dataset.id).sort()], 'l’écran rouvert sur ses pions').toEqual([false, rencontre]);
+      jouerAuClic(ecran, () => recits.length > 0);
+      expect(recits, 'une solde').toHaveLength(1);
+      expect(recits[0]).toMatchObject({ titre: 'Embuscade', franchie: true, lignes: expect.arrayContaining([expect.stringMatching(new RegExp(`^Butin : ${butin} CO`))]) });
+      expect([relue!.expedition!.index, relue!.etat.battle, preferenceDef('combat-cadence')!.get()]).toEqual([1, null, 'auto']);
+    } finally { relue?.session.partie.fermer(); }
   }, 60_000);
 
   it('revoir le combat d’une salle l’ouvre en source figée, sur les pas relevés pendant le combat joué', () => {

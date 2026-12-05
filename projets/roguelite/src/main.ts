@@ -94,6 +94,18 @@ function raconterLAction(action: J.ActionDeSalle, herosId?: string) {
   rendre();
 }
 
+/** Sauve la partie et raconte en carton le `recit` de la `salle`, lue avant qu'elle se joue. */
+function raconterLaSalle(recit: J.RecitDeSalle, salle: ReturnType<typeof salleCourante>) {
+  sauver(etat);
+  derniereSalle = recitDeLaSalle(recit, salle);
+  ouvert = derniereSalle;
+  rendre();
+}
+
+/** Ouvre l'écran du `combat` de la `salle` courante, entré ou repris (`J.combatRepris`), qui raconte la salle soldée. */
+const combattreDansLaSalle = (combat: Parameters<typeof ouvrirLeCombatDeSalle>[1], salle: ReturnType<typeof salleCourante>) =>
+  ouvrirLeCombatDeSalle(etat, combat, salle.destination, (recit) => raconterLaSalle(recit, salle));
+
 /** La fiche ouverte, plein écran ; ou le panneau du service ouvert, posé sur le lieu (hameau, ou salle de l'expédition). */
 const ficheOuverte = (): string => (panneau?.type === 'heros' ? ecranDuHeros({ e: etat, congediement }, panneau.id, panneau.onglet) : '');
 function serviceOuvert() {
@@ -134,7 +146,8 @@ const basculer = (p: Panneau) => {
   rendre();
 };
 
-/** Rouvre la partie sauvegardée ou ouvre une partie neuve, puis branche les gestes de l’hôte. */
+/** Rouvre la partie sauvegardée ou ouvre une partie neuve, puis branche les gestes de l’hôte ; une partie rouverte en
+ *  plein combat rouvre l'écran de ce combat (`J.combatRepris`). */
 function demarrer(): void {
   etat = charger() ?? J.nouvellePartie(Date.now() % 100000);
   document.addEventListener('click', (ev) => {
@@ -212,11 +225,10 @@ function demarrer(): void {
         choixDAction = null;
         const salle = salleCourante();
         const r = J.avancer(etat);
-        const raconter = (recit: J.RecitDeSalle) => { sauver(etat); derniereSalle = recitDeLaSalle(recit, salle); ouvert = derniereSalle; rendre(); };
         if (!r) { sauver(etat); return rendre(); }
-        if (!('solder' in r)) return raconter(r);
+        if (!('solder' in r)) return raconterLaSalle(r, salle);
         rendre();
-        return ouvrirLeCombatDeSalle(etat, r, salle.destination, raconter);
+        return combattreDansLaSalle(r, salle);
       }
       case 'action': {
         const action = k as J.ActionDeSalle;
@@ -286,6 +298,11 @@ function demarrer(): void {
   brancherLeSon($('#jeu'), STOCKAGE_DE_LA_PAGE, rendre);
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   poserLesTextures();
+  const repris = J.combatRepris(etat);
+  if (repris) {
+    rendre();
+    return combattreDansLaSalle(repris, salleCourante());
+  }
   sauver(etat);
   rendre();
 }

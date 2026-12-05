@@ -12,6 +12,7 @@ import {
   type FlowDeScene,
   entrerEnCombat,
   jouerLeCombatDansLaPartie,
+  ramassageDesLots,
   jouerLEpreuveDans,
   partiesDuTest,
   isConditionLocked,
@@ -31,7 +32,7 @@ import {
   verdictDuSoin,
   previsualiserLeTest,
   viseeDuSoin,
-  type CombatEntre,
+  type Resultat,
   type IssueDuCombat,
   type RencontreClose,
   type Visee,
@@ -251,8 +252,8 @@ export interface RecitDeSalle { titre: string; lignes: string[]; combat?: IssueD
 
 /** Le combat d'une salle, entré dans la partie de la compagnie (`entrerEnCombat`) : le résultat de son entrée, que
  *  l'écran du combat ne reprend pas, et sa solde, qui rend le récit de la salle depuis l'issue du combat, sa rencontre
- *  close. */
-export interface CombatDeSalle { entree: CombatEntre['entree']; solder: (combat: IssueDuCombat & RencontreClose) => RecitDeSalle }
+ *  close (`soldeDuCombat`). Repris d'une partie rechargée, sa bataille ouverte, il n'a que sa solde (`combatRepris`). */
+export interface CombatDeSalle { entree: Resultat; solder: (combat: IssueDuCombat & RencontreClose) => RecitDeSalle }
 
 /** Une action d'une salle à choix : une action à jet, passer son chemin, ou au camp se reposer. */
 export type ActionDeSalle = IdActionAJet | 'passer' | 'reposer';
@@ -382,24 +383,41 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
   return { titre: s.titre, lignes, epreuve, combatAVenir: true };
 }
 
-/** Le groupe valide entre en combat contre les `ennemis`, la victoire lui octroyant son `butin`. Sa solde, depuis
- *  l'issue du combat : le groupe vainqueur reprend ce qu'il a laissé au sol, chacun revient tel que le noyau le laisse,
- *  les morts sont enterrés et `apres` rend le récit de la salle de ce qu'ils laissent ; une défaite ramène le groupe
- *  au hameau en déroute ; le récit porte le combat. */
-function combattre(e: PartieDuRoguelite, ennemis: string[], victoire: FlowDeScene | undefined, apres: (lignes: string[]) => RecitDeSalle): CombatDeSalle {
-  composerLeGroupe(e, ordreDEntree(herosDuGroupe(e)).map((h) => h.c.id));
-  const { entree, ramasser } = entrerEnCombat(e.session, ennemis, destinationCourante(e)!, victoire);
-  return {
-    entree,
-    solder: (combat) => {
-      ramasser(combat);
-      const refusDeSejour = installerLesResidents(e);
-      if (refusDeSejour) noter(e, refusDeSejour);
-      if (combat.issue === 'defaite') return { titre: 'Déroute', fin: 'defaite', lignes: terminerEnDeroute(e, combat), combat };
-      return { ...apres(releverLesMorts(e)), combat };
-    },
+/** Le titre du récit d'une salle de combat, selon son type. */
+const titreDuCombat = (type: TypeDeSalle): string => (type === 'boss' ? 'Le cœur du mal' : type === 'elite' ? 'Un adversaire redoutable' : 'Embuscade');
+
+/** La solde du combat de la salle courante, depuis l'issue du combat : le groupe vainqueur reprend ce qu'il a laissé au
+ *  sol (`ramassageDesLots`), chacun revient tel que le noyau le laisse, les morts sont enterrés et la salle est franchie,
+ *  son récit fait de ce qu'ils laissent, sous le titre de son épreuve pour une salle à choix, sinon sous celui de son
+ *  combat avec son butin ; une défaite ramène le groupe au hameau en déroute ; le récit porte le combat. */
+function soldeDuCombat(e: PartieDuRoguelite): CombatDeSalle['solder'] {
+  const ramasser = ramassageDesLots(e.session);
+  const x = e.expedition!;
+  const { type, butin } = x.salles[x.index];
+  const apres = (lignes: string[]): RecitDeSalle => (SALLES_A_CHOIX.has(type)
+    ? franchir(e, { titre: EPREUVES[type as SalleAJet].titre, lignes })
+    : franchir(e, { titre: titreDuCombat(type), lignes: [`Butin : ${butin} CO · ${PX_PAR_SALLE[type]} PX chacun.`, ...lignes] }));
+  return (combat) => {
+    ramasser(combat);
+    const refusDeSejour = installerLesResidents(e);
+    if (refusDeSejour) noter(e, refusDeSejour);
+    if (combat.issue === 'defaite') return { titre: 'Déroute', fin: 'defaite', lignes: terminerEnDeroute(e, combat), combat };
+    return { ...apres(releverLesMorts(e)), combat };
   };
 }
+
+/** Le groupe valide entre en combat contre les `ennemis` de la salle courante, la victoire lui octroyant son butin
+ *  (`victoire`), et sa solde (`soldeDuCombat`). */
+function combattre(e: PartieDuRoguelite, ennemis: string[], victoire?: FlowDeScene): CombatDeSalle {
+  composerLeGroupe(e, ordreDEntree(herosDuGroupe(e)).map((h) => h.c.id));
+  const solder = soldeDuCombat(e);
+  return { entree: entrerEnCombat(e.session, ennemis, destinationCourante(e)!, victoire), solder };
+}
+
+/** Le combat de la salle courante d'une partie rechargée dont la bataille est ouverte : sa solde (`soldeDuCombat`) ;
+ *  `null` sans bataille ouverte en expédition. */
+export const combatRepris = (e: PartieDuRoguelite): Pick<CombatDeSalle, 'solder'> | null =>
+  (e.expedition && e.etat.battle ? { solder: soldeDuCombat(e) } : null);
 
 /** Les salles à choix : le camp (`CAMP`) et celles de `EPREUVES`. */
 const SALLES_A_CHOIX: ReadonlySet<TypeDeSalle> = new Set<TypeDeSalle>(['camp', ...(Object.keys(EPREUVES) as SalleAJet[])]);
@@ -420,7 +438,7 @@ export function avancer(e: PartieDuRoguelite): RecitDeSalle | CombatDeSalle | nu
       e.modifierContenu((c) => { c.expedition!.salles[x.index].ouverte = true; });
       return null;
     }
-    return combattre(e, salle.ennemis, undefined, (lignes) => franchir(e, { titre: EPREUVES[salle.type as SalleAJet].titre, lignes }));
+    return combattre(e, salle.ennemis);
   }
   const rng = tirer(e);
   const { facteur, ecart } = BUTIN_DES_SALLES;
@@ -431,8 +449,8 @@ export function avancer(e: PartieDuRoguelite): RecitDeSalle | CombatDeSalle | nu
     : salle.type === 'elite' && rng.int(1, 100) <= TROPHEES.elite ? 1 : 0;
   if (trophees) etapes.push({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'giveTrapping', objet: { id: TROPHEE }, count: trophees }] } });
   if (victoireDuBoss) etapes.push({ kind: 'effet', effet: { type: 'setFlag', flag: drapeauDuBoss(d.id) } });
-  const titre = salle.type === 'boss' ? 'Le cœur du mal' : salle.type === 'elite' ? 'Un adversaire redoutable' : 'Embuscade';
-  return combattre(e, salle.ennemis, { kind: 'sequence', etapes }, (lignes) => franchir(e, { titre, lignes: [`Butin : ${or} CO · ${PX_PAR_SALLE[salle.type]} PX chacun.`, ...lignes] }));
+  e.modifierContenu((c) => { c.expedition!.salles[x.index].butin = or; });
+  return combattre(e, salle.ennemis, { kind: 'sequence', etapes });
 }
 
 /** `avancer`, le combat de la salle joué sans écran jusqu'à son issue (`jouerLeCombatDansLaPartie`) puis soldé : le
