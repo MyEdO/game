@@ -6,7 +6,8 @@
  */
 import { buildOperaFloorplan, parterreSeatCells } from '../../src/scenes/opera/floorplan';
 import { scenarioEntities } from '../../src/scenes/opera/furnished';
-import { sceneMetresPerTile, tileAt } from '../../src/noyau/monde/scene';
+import { tileAt } from '../../src/noyau/monde/scene';
+import { sceneMetresPerTile } from '../../src/geometry/grid';
 import { propFootTiles } from '../../src/noyau/monde/footprint';
 import { terrainWalkable } from '../../src/noyau/monde/terrain';
 import { composerLeJeu } from '../../src/hote/catalogue';

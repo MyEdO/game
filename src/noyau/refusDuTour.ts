@@ -8,7 +8,8 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BattleState } from './etat';
-import type { Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { canTakeAction, conditionGating, isActionLocked } from '../engine/conditions';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { bouclierDuBinome } from './combat/surnombre';
@@ -52,8 +53,8 @@ export function refusEngage(roster: readonly Combatant[], c: Combatant): string 
 }
 
 /** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier). */
-export function refusSansMouvement(battle: BattleState, c: Combatant): string | null {
-  return mountMovement(battle, c) <= 0 ? t('agate.cannotMove') : null;
+export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant): string | null {
+  return mountMovement(battle, c, sceneMetresPerTile(scene)) <= 0 ? t('agate.cannotMove') : null;
 }
 
 /** Le Mouvement du Tour est déjà entamé. */
@@ -86,16 +87,16 @@ function refusDeCourseDuPorteur(roster: readonly Combatant[], c: Combatant, cat:
 
 /** Verdict de la Course (LDB 15 l.41), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return refusActionDepensee(battle) ?? refusDeCourseDuPorteur(battle.combatants, c, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(battle, c);
+  return refusActionDepensee(battle) ?? refusDeCourseDuPorteur(battle.combatants, c, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c);
 }
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
-export function refusDeCharge(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(battle, c) ?? refusMouvementEntame(battle);
+export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
 }
 
 /** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les
  *  refuse (`refusDeCharge`, `refusDeCourse`). LDB 15 l.35-41 */
 export function budgetsDAllure(scene: Scene | null, battle: BattleState, c: Combatant, budgets: { charge: number; course: number }, cat: Catalogue = catalogueDuProcessus()): { charge: number | null; course: number | null } {
-  return { charge: refusDeCharge(battle, c, cat) ? null : budgets.charge, course: refusDeCourse(scene, battle, c, cat) ? null : budgets.course };
+  return { charge: refusDeCharge(scene, battle, c, cat) ? null : budgets.charge, course: refusDeCourse(scene, battle, c, cat) ? null : budgets.course };
 }

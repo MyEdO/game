@@ -8,7 +8,6 @@
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 import {
   dialoguesDeLaScene,
-  sceneMetresPerTile,
   type Dialogue,
   type DialogueChoice,
   type DialogueNode,
@@ -26,6 +25,7 @@ import {
   canonEdge,
   porteAuteur,
 } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {

@@ -145,7 +145,7 @@ import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
 import { pickActiveModalKey } from './modalArbiter';
 import { champAttendSaFenetre } from './targetingHolder';
 import { refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
-import { mountMovement, mouvementDeMarche, mountUp, harnacher, dismount, mountOf, mountablesNear, isControlledMount, insertByInitiative } from './mount';
+import { mountMovement, budgetDuTourDeCourse, mountUp, harnacher, dismount, mountOf, mountablesNear, isControlledMount, insertByInitiative } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
@@ -205,7 +205,6 @@ import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/com
 import { teamCommandTargets } from './monde/commandTeam';
 import { consommableDe } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
-import { effectiveMovement } from '../engine/encumbrance';
 import {
   isOutOfAction,
   removeCondition,
@@ -337,7 +336,8 @@ import { moveReachFor, tileKey, Pt } from './monde/path';
 import { chebyshev } from '../engine/grid';
 import { distanceDeCombat, distanceDeContact } from './monde/footprint';
 import { combatOrder, rollInitiative } from './combatSetup';
-import { dansLaZoneJouable, isMerScene, sceneMetresPerTile } from './monde/scene';
+import { dansLaZoneJouable, isMerScene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
 import {
   advanceCascade,
@@ -922,7 +922,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
       const b2 = get().battle;
       if (b2) {
         const { tirImmobile: _depensee, ...restantes } = b2.stances?.[attacker.id] ?? {};
-        set({ battle: { ...b2, movementUsed: mountMovement(b2, attacker), stances: { ...b2.stances, [attacker.id]: restantes } } });
+        set({ battle: { ...b2, movementUsed: mountMovement(b2, attacker, sceneMetresPerTile(get().scene)), stances: { ...b2.stances, [attacker.id]: restantes } } });
       }
     }
     // CE QUE CE SITE FERA APRÈS LE COUP (#1508) — donnée d'ENTRÉE : tout ce qui DÉPEND de l'issue du
@@ -1016,7 +1016,7 @@ export function createCombatSlice(get: Get, set: Set) {
         orderPatch.baseOrder = (battle.baseOrder ?? battle.order).filter((id) => id !== mount.id);
         if (mIdx >= 0 && mIdx < battle.turn) orderPatch.turn = battle.turn - 1;
       }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'mise-en-selle', ligneDeTexte(t('cs.mount', { name: nomDe(active), mount: nomDe(mount) })), active.id)] } });
+      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'mise-en-selle', ligneDeTexte(t('cs.mount', { name: nomDe(active), mount: nomDe(mount) })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     mettrePiedATerre: () => {
@@ -1035,7 +1035,7 @@ export function createCombatSlice(get: Get, set: Set) {
         orderPatch.baseOrder = insertByInitiative(battle.baseOrder ?? battle.order, battle.combatants, mount.id);
         orderPatch.turn = orderPatch.order.indexOf(active.id); // garder le pointeur sur le cavalier qui descend
       }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'pied-a-terre', ligneDeTexte(t('cs.dismount', { name: nomDe(active), mount: mountName })), active.id)] } });
+      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'pied-a-terre', ligneDeTexte(t('cs.dismount', { name: nomDe(active), mount: mountName })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1426,7 +1426,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!inst || isConditionLocked(inst, active, get().catalogue)) return;
       const sortie: Applique = [];
       removeCondition(active, COND.aTerre, 1, sortie, get().catalogue);
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, active), action: null, log: [...battle.log, evDAction('deplacement', 'relevement', ligneDeTexte(t('cs.standUp', { name: nomDe(active) })), active.id), ...evLines(sortie, 'etat', active.id)] } });
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, log: [...battle.log, evDAction('deplacement', 'relevement', ligneDeTexte(t('cs.standUp', { name: nomDe(active) })), active.id), ...evLines(sortie, 'etat', active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -2650,11 +2650,12 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         // L'hôte `desengagement` se clôt par la sortie d'hôte (#4255) : l'issue est sa suite.
         sortirDeLHote(get, set, { pendingDisengage: null }, () => {
           const b = get().battle!;
+          const geom = mountOf(b, mover) ?? mover;
           set({
             battle: {
               ...b,
               action: null, // LDB 15 l.47
-              reachable: moveReachFor(mover, scene, mover.pos!, effectiveMovement(mover), moveEnv(b, mover), get().catalogue),
+              reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom), get().catalogue),
               log: [...b.log, evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageSacrifice', { name: nomDe(mover) })), mover.id)],
             },
           });
@@ -2891,8 +2892,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
             .filter((c): c is Combatant => !!c);
           for (const f of foes) disengageFrom(mover, f);
           log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageDodge', { name: nomDe(mover) })), mover.id, foe.id));
+          const geom = mountOf(b, mover) ?? mover;
           set({
-            battle: { ...b, action: null, reachable: moveReachFor(mover, scene, mover.pos!, effectiveMovement(mover), moveEnv(b, mover), get().catalogue), log },
+            battle: { ...b, action: null, reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom), get().catalogue), log },
           });
         } else if (pd.result === 'egalite') {
           // LDB 12 l.160 ; LDB 15 l.49
@@ -3014,7 +3016,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       set({ pendingDistraire: null });
       if (!mover || !foe) return;
       const line = resolveDistraire(mover, foe, lance, pd.defRoll); // MUTE le foe (distractedRounds) sur une victoire
-      set({ battle: { ...get().battle!, action: null, movementUsed: mountMovement(get().battle!, mover), reachable: new Map(), log: [...get().battle!.log, evDAction('attaque', 'distraire', line, mover.id, foe.id)] } });
+      set({ battle: { ...get().battle!, action: null, movementUsed: mountMovement(get().battle!, mover, sceneMetresPerTile(get().scene)), reachable: new Map(), log: [...get().battle!.log, evDAction('attaque', 'distraire', line, mover.id, foe.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
       checkBattleOver(get, set);
     },
@@ -3053,8 +3055,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!c) return;
       // Combat monté : Course au Mouvement de la monture, empreinte/collisions de la monture (couple solidaire).
       const geom = mountOf(battle, c) ?? c;
-      // LDB 15 l.41 : budget du Tour = Marche + (Course + DR) ; portée depuis la case courante = restant + (Course + DR).
-      const runBudget = mouvementDeMarche(battle, c) + lance.bonusCases;
+      // Budget du Tour de Course (`budgetDuTourDeCourse`) ; portée depuis la case courante = budget moins le parcouru.
+      const runBudget = budgetDuTourDeCourse(battle, c, lance.dr, sceneMetresPerTile(scene));
       const range = Math.max(0, runBudget - (battle.movementUsed ?? 0));
       const env = moveEnv(battle, geom);
       // Le jet peut porter MOINS loin que la destination demandée : on suit le chemin et on s'arrête au

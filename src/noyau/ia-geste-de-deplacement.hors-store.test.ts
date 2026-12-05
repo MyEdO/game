@@ -9,7 +9,8 @@ import { reachable, tileFromKey } from './monde/path';
 import { jouerLesFenetresDuPiloteIA } from './cascade';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import type { Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
@@ -171,10 +172,11 @@ function heroAuTour(vol: number | null): Combatant {
 describe('le Vol porte le Déplacement, pas la Course ni la Charge (LDB 85 l.433 ; LDB 15 l.18-31)', () => {
   it('Vol 20, M 4 : les budgets de Course et de Charge sont ceux de M 4 ; le Déplacement, celui du Vol', () => {
     const marcheur = heroAuTour(null);
-    const aPied = { charge: budgetDeCharge(g().battle!, marcheur), course: budgetDeCourse(g().battle!, marcheur) };
+    const mpt = sceneMetresPerTile(g().scene);
+    const aPied = { charge: budgetDeCharge(g().battle!, marcheur, mpt), course: budgetDeCourse(g().battle!, marcheur, mpt) };
     const volant = heroAuTour(20);
-    expect({ charge: budgetDeCharge(g().battle!, volant), course: budgetDeCourse(g().battle!, volant) }).toEqual(aPied);
-    expect(mountMovement(g().battle!, volant), 'Vol 20 m : 10 cases de Déplacement').toBe(10);
+    expect({ charge: budgetDeCharge(g().battle!, volant, mpt), course: budgetDeCourse(g().battle!, volant, mpt) }).toEqual(aPied);
+    expect(mountMovement(g().battle!, volant, mpt), 'Vol 20 m : 10 cases de Déplacement').toBe(20 / mpt);
   });
 
   it('la Course d’un volant que le jet porte moins loin s’arrête au plus loin de sa ligne, comme celle d’un marcheur', () => {
@@ -183,7 +185,7 @@ describe('le Vol porte le Déplacement, pas la Course ni la Charge (LDB 85 l.433
     const [x, y] = cle.split(',').map(Number);
     g().cliquerLaCase({ x, y }, undefined, { confirm: true, intentionId: 'course' });
     const pr = g().pendingRun!;
-    banc.setState({ pendingRun: { ...pr, result: { success: false, roll: 96, target: 40, dr: -3, bonusCases: 1 } } as never });
+    banc.setState({ pendingRun: { ...pr, result: { success: false, roll: 96, target: 40, dr: -3 } } as never });
     g().jetValider('course');
     const h = ici(H.id);
     expect(chebyshev(h.pos!, { x: 10, y: 10 }), 'il a avancé sur sa ligne').toBeGreaterThan(0);

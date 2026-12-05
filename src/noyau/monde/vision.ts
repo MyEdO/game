@@ -11,7 +11,8 @@
  * sont canon ; la DONNÉE les porte en mètres et `rayonEnCases` les convertit à l'échelle de la scène
  * (`Scene.metresPerTile`, défaut `LDB 15 l.12`).
  */
-import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, edgeOf, sceneMetresPerTile, areteOcculte, tileAt, wallOnSight } from './scene';
+import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, edgeOf, areteOcculte, tileAt, wallOnSight } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
 import {
   caseDansGrille,

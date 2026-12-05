@@ -10,7 +10,7 @@ import { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type Fami
 import { terrainKitDEscalier } from './terrain';
 import { METRES_PER_LEVEL } from './relief';
 import { roofMaterial } from './volume/matieres';
-import { sceneMetresPerTile } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 

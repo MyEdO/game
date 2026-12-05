@@ -15,6 +15,7 @@ import {
   activeCombatant,
   distanceDeCombat,
   mouvementDuTour,
+  sceneMetresPerTile,
   porteesDuTour,
   CLIC_DU_CHAMP,
   cleDuGeste,
@@ -74,7 +75,7 @@ describe('la projection lit les lecteurs du jeu', () => {
       const etat = r.partie.etat();
       const b = etat.battle!;
       const actif = activeCombatant(b)!;
-      const jauge = mouvementDuTour(b, actif);
+      const jauge = mouvementDuTour(b, actif, sceneMetresPerTile(etat.scene));
       expect(projeter(etat, 1, r.journal.length).combat!.actif!.mouvement).toEqual([jauge.restant, jauge.total]);
     });
   });
