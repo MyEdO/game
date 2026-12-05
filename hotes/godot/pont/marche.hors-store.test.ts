@@ -15,8 +15,8 @@ import { t } from '../../../src/i18n';
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
 
-/** Une partie du scénario `scenario` entrée par son service `verbe` dans le marché `cle`. */
-function marche(scenario: string, verbe: string, cle: string) {
+/** Une partie du scénario `scenario` entrée par l'offre `entrer` de son service `service` dans le marché `cle`. */
+function marche(scenario: string, service: string, cle: string) {
   const { pont, appel } = table();
   ouvert = pont;
   const jouer = (jeu: Bouton['jeu']): Suite => drainer(appel, appel('jouer', jeu)).suite;
@@ -30,7 +30,7 @@ function marche(scenario: string, verbe: string, cle: string) {
   };
   vider('ecranDuLieu');
   if (!s.vue.projection.fenetre) s = jouer(s.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Le lieu')!.jeu);
-  s = jouer((s.vue.zones['fenetre.corps'].flatMap((e) => (e.type === 'entite' ? e.elements : [])).find((b) => b.type === 'bouton' && 'type' in b.jeu && b.jeu.type === verbe) as Bouton).jeu);
+  s = jouer((s.vue.zones['fenetre.corps'].flatMap((e) => (e.type === 'entite' ? e.elements : [])).find((b) => b.type === 'bouton' && 'type' in b.jeu && b.jeu.type === 'prendreLOffre' && b.jeu.args[0] === service) as Bouton).jeu);
   vider(cle);
   return { suite: s, jouer };
 }
@@ -42,7 +42,7 @@ const CHOIX_PORTEUR = 'fenetreChoisir@marcheDeTerre#porteur';
 
 describe('le marché de cargaison par le pont', () => {
   it('la halle : chaque offre, son Enc et son prix par Enc, son achat composé sur un porteur de vrac', () => {
-    const { suite, jouer } = marche('commerce-fluvial', 'ouvrirLeMarche', 'marcheDeTerre');
+    const { suite, jouer } = marche('commerce-fluvial', 'marche', 'marcheDeTerre');
     expect(suite.vue.disposition, 'la halle a son écran').toBe('marcheDeTerre');
     const c = corps(suite);
     expect(c['bourse'], 'la bourse du groupe : les 5000 CO du scénario et les 3d10 pistoles de Berta, Marchande (LDB 08 l.419)').toMatchObject({ type: 'puce', valeur: expect.stringMatching(/^5000 CO \d+\/–$/) });
@@ -63,7 +63,7 @@ describe('le marché de cargaison par le pont', () => {
   });
 
   it('un lot acheté : son porteur et son Enc, sa vente, son bradage, son transfert vers la mule', () => {
-    const { suite, jouer } = marche('commerce-fluvial', 'ouvrirLeMarche', 'marcheDeTerre');
+    const { suite, jouer } = marche('commerce-fluvial', 'marche', 'marcheDeTerre');
     const compose = jouer((dans(corps(suite)['offre/laine-terre'], 'acheter') as Bouton).jeu);
     const porteurs = compose.vue.zones['fenetre.reglages'].find((e) => e.id === CHOIX_PORTEUR) as Choix;
     jouer(porteurs.valeurs[0].jeu);
@@ -103,7 +103,7 @@ describe('le marché de cargaison par le pont', () => {
   });
 
   it('le port : la cale du navire de campagne, sa bourse, son écran', () => {
-    const { suite } = marche('voyage-maritime', 'ouvrirLePort', 'port');
+    const { suite } = marche('voyage-maritime', 'port', 'port');
     expect(suite.vue.disposition, 'le port a son écran').toBe('port');
     expect(corps(suite)['bourse'], 'la bourse du groupe').toMatchObject({ valeur: '40 CO' });
   });

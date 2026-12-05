@@ -16,6 +16,7 @@ import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
+import { offresDEtablissementSchema } from '../grammaire/offre';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
 import { LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, routeBilletSchema, provenancesDeRouteSchema, travelModeSchema } from '../grammaire/route';
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, type PorteeLocale } from '../grammaire/ref';
@@ -96,7 +97,8 @@ export const SERVICES_DU_LIEU: PorteeLocale<IdDEtablissement> = { collection: 's
 /** `PlaceService` — établissement d'un lieu (`id` stable, unique dans le lieu ; `kind` = id de `lieux-services.json`),
  *  hors port/marché qui portent leur schéma riche. `rest` = qualité et couchages d'auberge d'un établissement
  *  d'hébergement ; `couchages` absent : ceux du livre ; `scene` : la scène de l'établissement, l'unique lien
- *  établissement → scène ; `when`/`refus` : son accès réservé (`champsDAcces`). #4277 ; MyEdO/game#5474 */
+ *  établissement → scène ; `offres` : ce qu'il offre en plus de son type, ou à sa place sous le même id (`placeServices`) ;
+ *  `when`/`refus` : son accès réservé (`champsDAcces`). #4277 ; MyEdO/game#5474 */
 export const placeServiceSchema = nommerChamps(z.strictObject({
   id: idDEtablissementSchema,
   kind: ref('serviceDeLieu'),
@@ -105,8 +107,9 @@ export const placeServiceSchema = nommerChamps(z.strictObject({
   scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),
   presences: refs('faction').optional(),
+  offres: offresDEtablissementSchema.optional(),
   ...champsDAcces,
-}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
+}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
 
 const libelleDuPoiSchema = z.string();
 

@@ -12,6 +12,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { lieuDeLaFaction } from '../engine/factions';
+import { isOutOfAction } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
@@ -53,6 +54,12 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
 
+/** Les membres debout de la compagnie `id` : son effectif (`effectifDeLaCompagnie`) sans ceux qui sont hors de combat
+ *  (`isOutOfAction`), morts compris, sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
+ *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
+export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
+  effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
+
 /** La compagnie `id` est-elle vidée par la mort : des membres (`effectifDeLaCompagnie`), tous morts ; une compagnie vide
  *  qui vient de naître ne l'est pas. Lu par le recrutement du pilote et la dissolution du tour. MyEdO/game#5959 */
 export function videeParLaMort(s: EtatDesCompagnies, id: IdDeCompagnie): boolean {
@@ -84,11 +91,11 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
-/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, son travail retiré
- *  (`Compagnie.travail`) : l'écriture unique de la position d'une compagnie. MyEdO/game#5474 ; MyEdO/game#5753 ;
+/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, son travail
+ *  (`Compagnie.travail`) et sa défaite (`Compagnie.vaincue`) retirés : l'écriture unique de la position d'une compagnie. MyEdO/game#5474 ; MyEdO/game#5753 ;
  *  MyEdO/game#5906 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ travail: _travail, ...c }) => ({ ...c, position })) });
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ travail: _travail, vaincue: _vaincue, ...c }) => ({ ...c, position })) });
 
 /** La compagnie que désigne une op du monde (`deplacerCompagnie`, `changerDeFaction`) : la sienne, ou celle du groupe.
  *  MyEdO/game#5753 */

@@ -12,7 +12,8 @@ describe('#4234 — chaque champ de la carte du monde a un chemin d’écriture 
   // les 51 clés de MassBattleSpec.sceneEncounters qui désignaient d’autres Activités.
   // #1468 : 1 293 champs après composition des trois algèbres et 135 opérations jouées par le pont.
   // Le rejeu des gestes et l’audit de la carte prennent ensemble 124 s sur War.
-  const { audit, ecritures } = garderLaRacine('carte', ecrituresDeLaCarte, { plancher: 1_293, delai: 220_000 });
+  // #5476 : l'offre d'un établissement joue le vocabulaire entier d'un Flow de scène, souffle compris : 256 à 343 s en conteneur.
+  const { audit, ecritures } = garderLaRacine('carte', ecrituresDeLaCarte, { plancher: 1_293, delai: 400_000 });
 
   it('prouve la saisie des entrées de vitesse, de couverture et de Scène de Round, et le seul ordre d’une montée', { timeout: 80_000 }, () => {
     for (const id of ['Omit.speed{}', 'MapPlace.couvre[]', 'MassBattleSpec.scenes[]']) {

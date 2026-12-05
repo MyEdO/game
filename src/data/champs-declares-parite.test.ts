@@ -141,10 +141,10 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses[0].difficultyFrom).toEqual({ gap: 'armyMight', roundTo: 10 });
   });
 
-  it('SERVICES DE LIEU — `opensScreen` : le chantier naval (porte de l’écran de port, #369)', () => {
-    expect(lieuxServices.filter((s) => s.opensScreen).map((s) => `${s.id}:${s.opensScreen}`)).toContain('chantier:port');
-    // Un service qui porte vers un écran porte son libellé d'entrée (sinon le bouton retombe sur un repli).
-    expect(lieuxServices.filter((s) => s.opensScreen && !s.enterLabel)).toEqual([]);
+  it('SERVICES DE LIEU — chaque offre d’entrée ouvre l’écran de son établissement ; le chantier naval, celui du port (#369, #5476)', () => {
+    const ecrans = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).flatMap((o) => (o.flow.kind === 'effet' && o.flow.effet.type === 'ouvrirLEtablissement' ? [`${o.id}:${o.flow.effet.ecran}`] : []));
+    expect(ecrans(lieuxServices.find((s) => s.id === 'chantier')!)).toEqual(['entrer:port']);
+    expect(lieuxServices.filter((s) => (s.offres ?? []).length > ecrans(s).length).map((s) => s.id), 'une offre de sorte ouvre son écran').toEqual([]);
   });
 
   it('MALADRESSES — la catégorie Codex des lignes de chaque table tirée vient de l’exposition (#1667)', () => {

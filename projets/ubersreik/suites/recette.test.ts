@@ -3,7 +3,7 @@
  *  jouées pas à pas ; la partie sauvée puis rechargée par son point d'entrée rejoue le jour suivant à l'identique de la
  *  partie qui ne l'a pas été. */
 import { afterAll, describe, expect, it } from 'vitest';
-import { exporterLaSauvegarde, lireSave } from '../../../src/noyau';
+import { exporterLaSauvegarde, lireSave, placeServices } from '../../../src/noyau';
 import type { RencontreJouee } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { jouerLeTour, ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
@@ -31,6 +31,14 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const attendues = carte.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
     const posees = o.partie.etat().compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);
+  });
+
+  it('chaque établissement du plan offre ses services au groupe : l’auberge de la Maison du Pont, dormir et s’informer ; les quais, y entrer (#5476)', () => {
+    const { worldMap, catalogue } = o.partie.etat();
+    const offres = (lieu: string, etablissement: string) =>
+      placeServices(worldMap!.places.find((p) => p.id === lieu)!, undefined, catalogue).find((sv) => sv.id === etablissement)?.offres.map((x) => x.id);
+    expect(offres('artisans', 'maison-du-pont')).toEqual(['dormir', 'informations']);
+    expect(offres('teubrucke', 'quais')).toEqual(['entrer']);
   });
 
   it('trois jours à la graine 1 : des marches, des rencontres jouées pas à pas', () => {

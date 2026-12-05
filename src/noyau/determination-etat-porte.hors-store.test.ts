@@ -5,7 +5,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { applyOps } from '../engine/ops';
 import { deFixe } from '../engine/dice.testkit';
@@ -16,7 +16,8 @@ import { conditionLabel } from '../data';
 import { createHero } from '../engine/character';
 import { hasCondition } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
@@ -69,8 +70,9 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
     expect(hasCondition(vivant(h.id), 'inconscient'), 'le retrait A LIEU (LDB 17 l.61)').toBe(false);
     expect(vivant(h.id).resolve).toBe(0);
-    expect(banc.getState().battle!.log.slice(-2).map((e) => e.entree), 'la dépense dit le retrait une fois, puis la sortie du pion porté').toEqual([
+    expect(banc.getState().battle!.log.slice(-3).map((e) => e.entree), 'la dépense dit le retrait une fois, le point dépensé, puis la sortie du pion porté').toEqual([
       ligneDeTexte(t('cs.determinationRemove', { name: 'H', cond: conditionLabel('inconscient'), extra: '' })),
+      { sorte: 'fait', fait: { genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }, nom: 'H' },
       expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: 1 } }),
     ]);
 
@@ -90,5 +92,28 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
     expect(hasCondition(vivant(h.id), 'inconscient'), 'l’État tient tant que son porteur dure').toBe(true);
     finDeRound();
     expect(hasCondition(vivant(h.id), 'inconscient')).toBe(false);
+  });
+});
+
+describe('le Point de Détermination dépensé ou regagné est un fait `reserve` (LDB 17 l.59-61, l.81)', () => {
+  it('chaque option de la dépense écrit EXACTEMENT un fait du point dépensé', () => {
+    for (const option of ['immuniserALaPsychologie', 'ignorerLesCritiques'] as const) {
+      const h = preparer();
+      const l0 = banc.getState().battle!.log.length;
+      banc.getState().depenserLaDetermination(h.id, option);
+      const reserves = faitsDe(banc.getState().battle!.log.slice(l0).map((e) => e.entree)).filter((f) => f.genre === 'reserve');
+      expect(reserves, option).toEqual([{ genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }]);
+    }
+  });
+
+  it('agir selon sa Motivation regagne un point jusqu’au maximum, en fait à sa source ; au maximum, aucun fait', () => {
+    for (const [resolve, attendus] of [[1, [{ genre: 'reserve', cible: 'm', camp: 'groupe', champ: 'resolve', valeur: 1, total: 2 }]], [2, []]] as const) {
+      const m = combattantDeTest({ id: 'm', label: 'M', kind: 'heros', resilience: 2, resolve });
+      banc.setState((s) => ({ battle: null, party: [m], net: { ...s.net, gmSeat: 0 }, finDeSeance: { heros: { m: { motivation: true } }, groupe: {} } }));
+      const entrees = capterLesEntrees(banc);
+      banc.getState().fenetreValider('finDeSeance');
+      const regains = entrees.filter((e) => e.sorte === 'fait' && e.fait.genre === 'reserve');
+      expect(regains, `Détermination ${resolve}`).toEqual(attendus.map((fait) => ({ sorte: 'fait', fait, nom: 'M', source: { libelle: t('codex.fiche.motivation') } })));
+    }
   });
 });

@@ -165,6 +165,7 @@ import { t } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
 import { nomDe } from './nom';
+import { varierLaReserve } from './talentEffects';
 
 export { applyActiveEffect } from './effetsActifs';
 export { resolveFormula } from './formule';
@@ -1149,14 +1150,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const sortie: Applique = lines;
   // LA seule émission d'un fait de la classe (#4574) : le fait et sa ligne, ensemble.
   const emettre = (cible: Combatant, f: FaitAvecLigne) => sortie.push(entreeDeFait(cible, f, sourceDuLot(ctx)));
-  // Une perte de Blessures (`loseWounds`) : sa ligne, puis celles de ses États. LDB 16 l.105
-  const perdre = (cible: Combatant, n: number, mitigation?: Extract<FaitAvecLigne, { genre: 'blessures' }>['mitigation']): number => {
-    const consequences: Applique = [];
-    const perdues = loseWounds(cible, n, auteur, consequences, cat);
-    if (perdues > 0) emettre(cible, { genre: 'blessures', ...sur(cible), valeur: -perdues, ...(mitigation ? { mitigation } : {}) });
-    absorber(consequences);
-    return perdues;
-  };
   const sur = (cible: Combatant) => ({ cible: cible.id, camp: campOf(cible) });
   // La durée d'une pose telle que le fait la porte : ses Rounds, ou ses minutes d'horloge depuis `ctx.now` ; une pose
   // permanente ou d'aventure n'en porte aucune (l'op dit « prochaine aventure »).
@@ -1227,7 +1220,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // (Perforante/Empaleuse), armure à la `ctx.location` et BE, sans dupliquer la mitigation.
         if (o.weaponHit && ctx.weapon) {
           const n = woundsFromHit(ctx.weapon, target, ctx.location ?? 'corps', raw, o.extraAP ?? 0, o.min ?? 1, ctx.caster?.size, cat);
-          ctx.woundsDealt = perdre(target, n); // PB réellement perdus (drain/Vol de vie suivant)
+          ctx.woundsDealt = loseWounds(target, n, auteur, sortie, null, cat); // PB réellement perdus (drain/Vol de vie suivant)
           break;
         }
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
@@ -1246,7 +1239,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const mitigation = o.ignoreTB === false || o.ignoreAP === false
           ? { pa: o.ignoreAP === false ? 'touches' as const : 'ignores' as const, be: o.ignoreTB === false ? 'deduit' as const : 'ignore' as const }
           : 'sans' as const;
-        ctx.woundsDealt = perdre(target, n, mitigation); // perte centralisée (−Avantage + À Terre à 0)
+        ctx.woundsDealt = loseWounds(target, n, auteur, sortie, mitigation, cat);
         break;
       }
       case 'heal': {
@@ -1494,11 +1487,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'sinMod': {
-        // Péché ±N (LDB 40 l.36 ; ACE Annexe I « Pénitence ») — plancher 0, delta RÉEL journalisé.
+        // LDB 40 l.25, l.50 ; ACE Annexe I
         const before = target.sinPoints ?? 0;
         target.sinPoints = Math.max(0, before + o.amount);
-        const delta = target.sinPoints - before;
-        lines.push(ligneDeTexte(t(delta > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name: nomDe(target), amount: Math.abs(delta), total: target.sinPoints })));
+        emettre(target, { genre: 'peche', ...sur(target), valeur: target.sinPoints - before, total: target.sinPoints });
         break;
       }
       case 'corruptionExposure': {
@@ -1524,24 +1516,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `amount` négatif = RETRAIT (VDM 12 l.833). Seul le COMPTEUR porte un plancher (0) ; l'argument
         // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
         const n = o.amount + slBonus(ctx.sl, o.perSL);
-        if (n === 0) break;
-        const fate = o.resource === 'fate';
-        const key = fate ? 'fate' : 'fortune';
-        const before = target[key] ?? 0;
-        target[key] = Math.max(0, before + n);
-        if (o.temporary && n > 0) {
+        const fait = varierLaReserve(target, o.resource, n);
+        if (!fait) break;
+        const duree = o.temporary && n > 0 ? durationFromCtx(ctx) : undefined;
+        if (duree) {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
-            label: nomDeSource(ctx), bonus: 0,
-            duration: durationFromCtx(ctx),
-            ...(fate ? { grantedFate: n } : { grantedFortune: n }),
+            label: nomDeSource(ctx), bonus: 0, duration: duree,
+            ...(o.resource === 'fate' ? { grantedFate: n } : { grantedFortune: n }),
           });
         }
-        const moved = Math.abs(target[key] - before);
-        // Le journal dit ce qui a BOUGÉ : compteur déjà à 0, rien n'est retiré, rien ne se journalise
-        // (« −0 Point » serait un événement inventé).
-        if (n > 0) lines.push(ligneDeTexte(t('op.ressourceGagnee', { name: nomDe(target), n, s: n > 1 ? 's' : '', res: t(fate ? 'op.ressourceDestin' : 'op.ressourceFortune'), temp: o.temporary ? t('op.fragmentDeDureeDeSort') : '', total: target[key] })));
-        else if (moved > 0) lines.push(ligneDeTexte(t('op.ressourcePerdue', { name: nomDe(target), n: moved, s: moved > 1 ? 's' : '', res: t(fate ? 'op.ressourceDestin' : 'op.ressourceFortune'), total: target[key] })));
+        emettre(target, { ...fait, ...dureeDuFait(duree) });
         break;
       }
       case 'castPenalty': {
@@ -1780,10 +1765,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'reduceToZero': {
-        // PB à 0 SEUL ; l'Inconscient ou l'Enflammé est posé par une op `condition` séparée
-        // dans l'entrée appelante (ex. Châtiment ajoute inconscient, Tonnerre ajoute en-flammes).
-        basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
-        lines.push(ligneDeTexte(t('op.reduitAZero', { name: nomDe(target) })));
+        // LDB 40 l.79, l.84 ; LDB 18 l.15
+        loseWounds(target, target.wounds.current, auteur, sortie, null, cat);
         break;
       }
       case 'banish': {
@@ -2191,11 +2174,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ? de('hauteur')
           : formuleDuCtx(hauteur, ref, ctx);
         const d10Chute = de('degats');
-        const avant = target.wounds.current;
-        // La ligne de chute, puis celles des États que `applyFall` pose (LDB 15 l.84).
+        // La ligne de chute, puis les faits que `applyFall` émet (LDB 15 l.80, l.84).
         const chute: Applique = [];
         applyFall(target, metres, d10Chute, chute);
-        lines.push(ligneDeTexte(t('op.chute', { name: nomDe(target), table, m: metres, n: avant - target.wounds.current })));
+        lines.push(ligneDeTexte(t('op.chute', { name: nomDe(target), table, m: metres })));
         absorber(chute);
         break;
       }
