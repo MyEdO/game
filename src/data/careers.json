@@ -5535,7 +5535,9 @@
     ],
     "mutationALEntreeDeNiveau": {
       "chance": 50,
-      "colonnePhysique": "tzeentch"
+      "colonnes": {
+        "physique": "tzeentch"
+      }
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",

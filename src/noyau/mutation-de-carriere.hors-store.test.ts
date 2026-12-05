@@ -6,6 +6,7 @@
  *
  * Carrières et niveaux DÉCLARÉS par la suite.
  */
+import { tableTotale } from '../lib/tableTotale';
 import { describe, expect, it } from 'vitest';
 import { battleRng, poserBattleRng } from './battleRng';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
@@ -35,7 +36,7 @@ const CARACTERISTIQUES_DU_N1 = ['capacite-de-combat', 'endurance', 'force-mental
 const CATALOGUE = catalogueAvec({
   'careers.json': [
     { id: CULTE, type: 'careers', label: 'Carrière à mutation', desc: 'Carrière de fixture.', class: { id: 'lettres' }, source: SOURCE, races: ['humain'],
-      mutationALEntreeDeNiveau: { chance: 50, colonnePhysique: 'tzeentch' } },
+      mutationALEntreeDeNiveau: { chance: 50, colonnes: { physique: 'tzeentch' } } },
     { id: SANS, type: 'careers', label: 'Carrière sans mutation', desc: 'Carrière de fixture.', class: { id: 'lettres' }, source: SOURCE, races: ['humain'] },
   ],
   'careerLevels.json': ([CULTE, SANS] as const).flatMap((career) => ([
@@ -52,7 +53,7 @@ function bancDuHeros(career: string, careerHistory?: Record<string, number>): Ba
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const h = combattantDeTest({
     id: 'h', kind: 'heros', species: HUMAIN, career, careerLevel: 1, xp: 1000, ...(careerHistory ? { careerHistory } : {}),
-    charAdvances: Object.fromEntries(CARACTERISTIQUES_DU_N1.map((k) => [k, 5])),
+    charAdvances: tableTotale(CARACTERISTIQUES_DU_N1, () => 5),
     skills: COMPETENCES.map(({ id }) => ({ id, characteristic: skillCharacteristicById(id, CATALOGUE), advances: 5 })), talents: [{ talentId: 'infatigable', times: 1 }],
   });
   h.corruption = 6;

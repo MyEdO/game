@@ -9,10 +9,18 @@ import { describe, expect, it } from 'vitest';
 import { battleRng, poserBattleRng } from './battleRng';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineEtapes, draineEtLit } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, draineEtLit } from './cascade.testkit';
 import { applyMutation, mutationTableIdFor } from './corruptionFlow';
 import { DEUX_JETS, stepDetail, type DeuxJets, type TableSpec } from './rollSeam';
 import { tablesPosees } from './tablesPosees';
+import { obsessionsDie } from '../data/schemas/catalogue/obsessions';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { findTableEntry } from '../engine/tables';
+import { pushStep } from './cascade';
+import { tableStep } from './rollSeam';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { tablesDeCiblesSchema } from '../data/schemas/grammaire/mecanique';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { fenetreSansTemoin } from './combatAuto';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
@@ -31,6 +39,9 @@ const HUMAIN = 'humains-reiklander';
 const FM_MOINS = 'mutation-fm-moins-dix-de-fixture';
 const FM_PLUS = 'mutation-fm-plus-dix-de-fixture';
 const SANS_MOD = 'mutation-sans-modificateur-de-fixture';
+/** Une mutation de fixture dont le Trait octroyé tire sa Cible sur le Tableau des Obsessions, seule rangée de sa table. */
+const CIBLEE = 'mutation-a-cible-de-fixture';
+const TABLE_CIBLEE = 'table-de-la-mutation-a-cible-de-fixture';
 const mutationMentale = (id: string, mod?: number) => ({
   id, type: 'mutations', label: id, desc: 'Mutation de fixture.', kind: 'mentale', source: { book: 'livre-de-base', page: 1 },
   ...(mod ? { passive: [{ op: 'charMod', characteristic: 'force-mentale', mod }] } : {}),
@@ -40,7 +51,13 @@ const CATALOGUE = catalogueAvec({
     id: DEUX_JETS_DE_MUTATION, type: 'talents', label: 'Deux jets de mutation', max: null, test: null, specs: [],
     desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { deuxJets: ['mutation'] },
   }],
-  'mutations.json': [mutationMentale(FM_MOINS, -10), mutationMentale(FM_PLUS, 10), mutationMentale(SANS_MOD)],
+  'mutations.json': [mutationMentale(FM_MOINS, -10), mutationMentale(FM_PLUS, 10), mutationMentale(SANS_MOD), {
+    ...mutationMentale(CIBLEE), passive: [{ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }],
+  }],
+  'mutationTables.json': [{
+    id: TABLE_CIBLEE, type: 'mutationTables', label: 'Table de fixture', die: { n: 1, sides: 10 },
+    entries: [{ id: CIBLEE, min: 1, max: 10 }], source: { book: 'livre-de-base', page: 1 },
+  }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
 /** Les dés naturels des deux natures de l'espèce (première rangée de chacune). */
@@ -152,5 +169,60 @@ describe('politique de garde de la table de Corruption : la mutation dont l’at
 
   it('à une mutation de sa Limite mentale, celle qui abaisse la Force Mentale damne : celle sans modificateur est gardée, dans les deux ordres', () => {
     expect([gardeDOffice(1, [FM_MOINS, SANS_MOD]), gardeDOffice(1, [SANS_MOD, FM_MOINS])]).toEqual([1, 0]);
+  });
+});
+
+/** Les dés naturels extrêmes du Tableau des Obsessions et la Cible que chacun désigne. */
+const OBSESSIONS = (() => {
+  const de = obsessionsDie(CATALOGUE);
+  const cible = (roll: number) => ({ roll, id: findTableEntry(collectionDuCatalogue('obsessions', CATALOGUE), roll).id, faces: Array<number>(de.n).fill(roll / de.n) });
+  return { bas: cible(de.n), haut: cible(de.n * de.sides) };
+})();
+
+/** Le héros, tenu par un humain, tire la mutation de sa table de fixture (`TABLE_CIBLEE`) sous les dés `faces` : la séquence, le journal des
+ *  dés et l'`arg` de la Haine attachée. EDOC 12 l.241 */
+function tirerLaMutationACible(talent: boolean, faces: readonly number[]) {
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
+  const h = combattantDeTest({ id: 'h', kind: 'heros', species: HUMAIN, aiControlled: false, talents: talent ? [{ talentId: DEUX_JETS_DE_MUTATION, times: 1 }] : [] });
+  banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [] });
+  const avant = battleRng();
+  poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 1 })));
+  try {
+    pushStep(banc.setState, () => tableStep({
+      id: 'mutation-a-cible', kind: 'mutationTable', label: t('step.mutation'), actorId: 'h', table: { tableId: TABLE_CIBLEE },
+      mutation: { heroId: 'h', tableId: TABLE_CIBLEE, kind: 'mentale', natureRoll: 1 }, stake: combatStakeRef('mutation-tableau', undefined, CATALOGUE),
+    }), 'test');
+    const vues = new Map<string, CascadeStep>();
+    const journal: string[] = [];
+    while (banc.getState().pendingCascade) {
+      for (const e of banc.getState().pendingCascade!.participants) vues.set(e.id, e);
+      avanceEtapeCascade(banc.getState);
+      for (const e of banc.getState().pendingCascade?.participants ?? []) vues.set(e.id, e);
+      for (const e of vues.values()) for (const l of e.outcome ?? []) if (l.entree.sorte === 'de') journal.push(`${l.entree.libelle} = ${l.entree.roll}`);
+    }
+    const cible = [...vues.values()].find((e) => e.kind === 'mutationCible');
+    return {
+      genres: [...vues.values()].map((e) => e.kind), cible: cible && { libelle: cible.label, jet: cible.table?.result?.roll, ligne: cible.table?.result?.id },
+      des: [...new Set(journal)], arg: heros(banc).traits?.find((x) => x.id === 'haine')?.arg,
+    };
+  } finally { poserBattleRng(avant); }
+}
+const LIBELLE_CIBLE = stepDetail(t('step.mutation'), dataLabel(libelleDeValeur(tablesDeCiblesSchema, 'obsessions')));
+
+describe('la Cible d’un Trait qu’octroie la mutation se tire par la porte des jets (EDOC 12 l.217, l.241 ; MSRC 17 l.307)', () => {
+  it('sans la capacité : une étape à table de Cible sur le Tableau des Obsessions, tracée, sa rangée devient l’`arg` de la Haine', () => {
+    const { bas } = OBSESSIONS;
+    expect(tirerLaMutationACible(false, [5, ...bas.faces])).toEqual({
+      genres: ['mutationTable', 'mutationCible', 'mutation'], cible: { libelle: LIBELLE_CIBLE, jet: bas.roll, ligne: bas.id }, des: [], arg: bas.id,
+    });
+  });
+
+  it('porteur de Corruption choisie : la garde double le dé de la Cible, les deux jets au journal, le plus haut gardé', () => {
+    const { bas, haut } = OBSESSIONS;
+    expect(tirerLaMutationACible(true, [5, ...bas.faces, ...haut.faces])).toEqual({
+      genres: ['mutationTable', DEUX_JETS, 'mutationCible', 'mutation'], cible: { libelle: LIBELLE_CIBLE, jet: haut.roll, ligne: haut.id },
+      des: [`${stepDetail(LIBELLE_CIBLE, t('step.jetEcarte'))} = ${bas.roll}`, `${stepDetail(LIBELLE_CIBLE, t('step.jetGarde'))} = ${haut.roll}`],
+      arg: haut.id,
+    });
   });
 });

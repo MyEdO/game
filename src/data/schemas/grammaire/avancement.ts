@@ -15,7 +15,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
-import { chaosAlignSchema } from './valeurs';
+import { chaosAlignSchema, mutationKindSchema } from './valeurs';
 import { idDe, memeSpecialisation, pick, ref, refOuSpec, tirageSurTable, unionDeFormes, type RefASpecialisation, type TypeEntite } from './ref';
 
 /** LDB 05 l.484, l.514-531 */
@@ -45,6 +45,6 @@ export function rangDeLEmplacement(emplacements: readonly object[], cible: RefAS
 
 /** EDOC 13 l.143 */
 export const mutationALEntreeDeNiveauSchema = structureDuDomaine(nommerChamps(
-  z.strictObject({ chance: z.number().int().min(1).max(100), colonnePhysique: chaosAlignSchema.optional() }),
-  { chance: { label: 'Chance (%)' }, colonnePhysique: { label: 'Colonne du Tableau des mutations physiques' } },
+  z.strictObject({ chance: z.number().int().min(1).max(100), colonnes: z.partialRecord(mutationKindSchema, chaosAlignSchema).optional() }),
+  { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },
 ), { raison: 'le risque de mutation d’une carrière à l’entrée de ses Niveaux, que seule la carrière déclare', ticket: 6002 });
