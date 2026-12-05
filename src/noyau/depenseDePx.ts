@@ -5,6 +5,7 @@
 import { coutDeLAugmentation, mentorBlocks, validateCareerChange, type CareerChangeContext, type CibleDAugmentation } from '../engine/advancement';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -92,12 +93,11 @@ export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { disc
   return talent.kind === 'chaos' && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? t('adv.talentMax') : null;
 }
 
-/** La donnée de la Carrière `careerId` (`races`) la ferme-t-elle à l'Espèce de `hero` ? Valeur maison de l'accord du MJ :
- *  toute carrière que la donnée ouvre à l'Espèce est permise. CRB 048 l.72 */
+/** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
 function especeFermee(hero: Combatant, careerId: string, cat: Catalogue): boolean {
-  const races = entreeDe('careers', careerId, cat)?.races;
-  const race = entreeDe('species', hero.species, cat)?.refChar;
-  return races !== undefined && race !== undefined && !races.includes(race);
+  const carriere = entreeDe('careers', careerId, cat);
+  const espece = entreeDe('species', hero.species, cat);
+  return carriere !== undefined && espece !== undefined && !carriereOuverteA(carriere, espece, cat);
 }
 
 /** Contexte d'un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : niveau courant validé (fourni par
