@@ -1945,24 +1945,21 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'aggravateSymptom': {
-        // EDOC 08 l.104-108 : échelon d'aggravation. Le symptôme est DÉJÀ à cette sévérité →
-        // l'échelon `otherwise` ; symptôme ABSENT → rien (l'échelon suivant ne s'ouvre pas).
-        const r = aggravateDiseaseSymptom(target, o.disease.id, o.symptom.id, o.severity, cat);
-        lines.push(...r.log.map((x) => ligneDeTexte(x)));
-        if (r.etat === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
+        // EDOC 08 l.104-108
+        if (aggravateDiseaseSymptom(target, o, sourceDuLot(ctx), sortie) === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
         break;
       }
       case 'attenuateSymptom': {
-        // LDB 20 l.159 : l'échelon REDESCEND d'un cran, À DURÉE (celle que déclare le porteur — même
-        // canal que `suppressSymptom`). Plus rien à atténuer → l'échelon `otherwise` ; symptôme ABSENT
-        // → rien (symétrique exact d'`aggravateSymptom`).
-        const r = attenuateDiseaseSymptom(target, o.disease.id, o.symptom.id, durationFromCtx(ctx), nomDeSource(ctx), cat);
-        lines.push(...r.log.map((x) => ligneDeTexte(x)));
-        if (r.etat === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
+        // LDB 20 l.159
+        const duree = durationFromCtx(ctx);
+        const issue = attenuateDiseaseSymptom(target, o.disease.id, o.symptom.id, duree, nomDeSource(ctx));
+        const { otherwise: _echelonSuivant, ...attenuation } = o;
+        if (issue === 'bouge') appliquer(attenuation, duree);
+        else if (issue === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
         break;
       }
       case 'grantSymptom': {
-        lines.push(...grantDiseaseSymptom(target, o.disease.id, o.symptom.id, o.severity, cat).map((x) => ligneDeTexte(x)));
+        absorber(grantDiseaseSymptom(target, o, sourceDuLot(ctx)));
         break;
       }
       case 'testDAgir': {

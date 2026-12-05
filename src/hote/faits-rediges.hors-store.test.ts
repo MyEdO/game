@@ -58,6 +58,8 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', valeur: 1, cumul: { nombre: 4, de: 'doigt-ampute' } }, 'Cobaye : Main/bras amputé (Bras droit) — plus d’arme à deux mains (4 × Doigts amputés).'],
   // LDB 18 l.222 ; LDB 43 l.97
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 }, 'Cobaye guérit de : Déchirure musculaire (Mineure) (Bras gauche).'],
+  // EDOC 08 l.104
+  [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
   // LDB 20 l.10-14
   [{ genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
   // EDOC 08 l.122 ; LDB 20 l.200

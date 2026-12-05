@@ -27,7 +27,7 @@ import { RNG, roll, rollDice, formatDice } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
 import { findTableEntry } from './tables';
 import { spellOps, type FlowTestNode } from './flowCore';
-import { entreeDeFait, type Applique } from './faits';
+import { entreeDeFait, type Applique, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -45,7 +45,7 @@ import type { DiseaseSymptom, DiseaseTime } from '../data/schemas/defs/maladies'
 import type { SymptomCapabilities } from '../data/schemas/defs/symptoms';
 import type { SujetContextualise } from './skills';
 import { nomDe } from './nom';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
@@ -298,12 +298,11 @@ function applyOnFailInline(
   c: Combatant, maladieId: string, onFail: GameOp[], contractOnce: (name: string) => boolean, sortie: Applique, cat: Catalogue,
 ): void {
   const log = sortie;
+  const source: SourceDuFait = { entite: { kind: 'maladie', id: maladieId } };
   for (const op of onFail) {
     if (op.op === 'aggravateSymptom') {
-      const r = aggravateDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity, cat);
-      log.push(...r.log.map((x) => ligneDeTexte(x)));
-      if (r.etat === 'deja' && op.otherwise?.length) applyOnFailInline(c, maladieId, op.otherwise, contractOnce, sortie, cat);
-    } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity, cat).map((x) => ligneDeTexte(x)));
+      if (aggravateDiseaseSymptom(c, op, source, log) === 'deja' && op.otherwise?.length) applyOnFailInline(c, maladieId, op.otherwise, contractOnce, sortie, cat);
+    } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op, source));
     else if (op.op === 'contractDisease') contractOnce(op.disease.id);
     else if (op.op === 'kill') {
       const sortie: Applique = [];
@@ -321,66 +320,48 @@ function applyOnFailInline(
   }
 }
 
-/** Issue d'un changement d'ÉCHELON de sévérité (aggravation EDOC 08 l.104, atténuation LDB 20 l.159) —
- *  TROIS états distincts, jamais un booléen : `aggrave` (l'échelon vient de bouger), `deja` (le symptôme
- *  EST là, mais l'échelon visé est déjà le sien), `absent` (la maladie ou le symptôme n'est pas porté).
- *  `deja` et `absent` ne se confondent pas : seul `deja` ouvre l'échelon suivant (EDOC 08 l.106-108). */
-export type IssueAggravation = 'aggrave' | 'deja' | 'absent';
+/** Issue d'un changement d'échelon de sévérité : `bouge` (l'échelon vient de bouger), `deja` (le symptôme est porté à
+ *  l'échelon visé, seul à ouvrir l'échelon suivant), `absent` (la maladie ou le symptôme n'est pas porté). EDOC 08 l.104-108 ;
+ *  LDB 20 l.159 */
+export type IssueAggravation = 'bouge' | 'deja' | 'absent';
+
+/** Le fait du symptôme posé par l'op `op` sur `c`, dont la source est `source`. */
+const entreeDeSymptome = (c: Combatant, op: OpAppliquee, source: SourceDuFait | undefined): EntreeDuJournal =>
+  entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op, valeur: 1 }, source);
 
 /** EDOC 08 l.104 */
 export function aggravateDiseaseSymptom(
-  c: Combatant,
-  diseaseId: string,
-  symptomId: string,
-  severity: 'moderee' | 'grave',
-  cat: Catalogue = catalogueDuProcessus(),
-): { etat: IssueAggravation; log: string[] } {
-  const dz = (c.diseases ?? []).find((d) => d.id === diseaseId);
-  const inst = dz?.symptoms.find((s) => s.symptomId === symptomId);
-  if (!dz || !inst) return { etat: 'absent', log: [] };
-  if (inst.severity === severity) return { etat: 'deja', log: [] };
-  dz.symptoms = dz.symptoms.map((s) => (s === inst ? { ...s, severity } : s));
-  return {
-    etat: 'aggrave',
-    log: [t('dz.symptomAggravated', { name: nomDe(c), symptom: symptomLabel(symptomId, cat), disease: diseaseLabel(diseaseId, cat) })],
-  };
+  c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>, source: SourceDuFait | undefined, a: Applique,
+): IssueAggravation {
+  const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
+  const inst = dz?.symptoms.find((s) => s.symptomId === o.symptom.id);
+  if (!dz || !inst) return 'absent';
+  if (inst.severity === o.severity) return 'deja';
+  dz.symptoms = dz.symptoms.map((s) => (s === inst ? { ...s, severity: o.severity } : s));
+  const { otherwise: _echelonSuivant, ...op } = o;
+  a.push(entreeDeSymptome(c, op, source));
+  return 'bouge';
 }
 
 /** LDB 20 l.159 */
-export function attenuateDiseaseSymptom(
-  c: Combatant,
-  diseaseId: string,
-  symptomId: string,
-  duration: Duration,
-  label: string,
-  cat: Catalogue = catalogueDuProcessus(),
-): { etat: IssueAggravation; log: string[] } {
+export function attenuateDiseaseSymptom(c: Combatant, diseaseId: string, symptomId: string, duration: Duration, label: string): IssueAggravation {
   const dz = (c.diseases ?? []).find((d) => d.id === diseaseId);
   const inst = dz?.symptoms.find((s) => s.symptomId === symptomId);
-  if (!dz || !inst) return { etat: 'absent', log: [] };
-  if (!severiteEffective(c, diseaseId, inst)) return { etat: 'deja', log: [] };
+  if (!dz || !inst) return 'absent';
+  if (!severiteEffective(c, diseaseId, inst)) return 'deja';
   c.activeEffects = [
     ...(c.activeEffects ?? []).filter((e) => !(e.attenuatedSymptom?.disease === diseaseId && e.attenuatedSymptom?.symptomId === symptomId)),
     { label, bonus: 0, duration, attenuatedSymptom: { disease: diseaseId, symptomId } },
   ];
-  return {
-    etat: 'aggrave',
-    log: [t('dz.symptomAttenuated', { name: nomDe(c), symptom: symptomLabel(symptomId, cat), disease: diseaseLabel(diseaseId, cat) })],
-  };
+  return 'bouge';
 }
 
 /** EDOC 08 l.106-108 */
-export function grantDiseaseSymptom(
-  c: Combatant,
-  diseaseId: string,
-  symptomId: string,
-  severity: 'moderee' | 'grave' | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): string[] {
-  const dz = (c.diseases ?? []).find((d) => d.id === diseaseId);
-  if (!dz || dz.symptoms.some((s) => s.symptomId === symptomId)) return [];
-  dz.symptoms = [...dz.symptoms, { symptomId, ...(severity ? { severity } : {}) }];
-  return [t('dz.symptomGained', { name: nomDe(c), symptom: symptomLabel(symptomId, cat), disease: diseaseLabel(diseaseId, cat) })];
+export function grantDiseaseSymptom(c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }>, source: SourceDuFait | undefined): Applique {
+  const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
+  if (!dz || dz.symptoms.some((s) => s.symptomId === o.symptom.id)) return [];
+  dz.symptoms = [...dz.symptoms, { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) }];
+  return [entreeDeSymptome(c, o, source)];
 }
 
 /** Un symptôme (par id) porte-t-il la capacité `cap` (lue sur sa donnée) ? */
