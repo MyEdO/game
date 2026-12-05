@@ -94225,5 +94225,436 @@
       "monstres",
       "serpent"
     ]
+  },
+  {
+    "id": "sanglier-de-guerre",
+    "type": "creatures",
+    "label": "Sanglier de guerre",
+    "title": null,
+    "folder": "Montures des peaux-vertes",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 33,
+      "endurance": 35,
+      "initiative": 33,
+      "agilite": 35,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 35,
+      "sociabilite": 10,
+      "B": 24
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "cornes",
+        "arg": "Défenses",
+        "value": 7
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-magie"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 6
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19
+    },
+    "appearance": {
+      "species": "sanglier"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "loup-geant",
+    "type": "creatures",
+    "label": "Loup géant",
+    "title": null,
+    "folder": "Montures des peaux-vertes",
+    "char": {
+      "M": 9,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 35,
+      "endurance": 30,
+      "initiative": 35,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 15,
+      "sociabilite": 10,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "pisteur"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-magie"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 6
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19
+    },
+    "appearance": {
+      "species": "loup"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "araignee-geante-tt",
+    "type": "creatures",
+    "label": "Araignée géante",
+    "title": null,
+    "folder": "Montures des peaux-vertes",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 35,
+      "endurance": 29,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 14,
+      "force-mentale": 35,
+      "sociabilite": 10,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-magie"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "venin",
+        "arg": "intermediaire"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "Crocs",
+        "natural": true
+      },
+      {
+        "id": "toile",
+        "value": 40
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19
+    },
+    "appearance": {
+      "species": "araignee-geante"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "squig-bondissant",
+    "type": "creatures",
+    "label": "Squig bondissant",
+    "title": null,
+    "folder": "Montures des peaux-vertes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 50,
+      "endurance": 30,
+      "initiative": 10,
+      "agilite": 40,
+      "dexterite": null,
+      "intelligence": 5,
+      "force-mentale": 15,
+      "sociabilite": 10,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "bond"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 9
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19
+    },
+    "appearance": {
+      "species": "squig-des-cavernes"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "squig-geant",
+    "type": "creatures",
+    "label": "Squig géant",
+    "title": null,
+    "folder": "Montures des peaux-vertes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": null,
+      "force": 58,
+      "endurance": 38,
+      "initiative": 10,
+      "agilite": 40,
+      "dexterite": null,
+      "intelligence": 5,
+      "force-mentale": 15,
+      "sociabilite": 10,
+      "B": 24
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "bond"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 9
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19
+    },
+    "appearance": {
+      "species": "squig-des-cavernes"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "mournfang",
+    "type": "creatures",
+    "label": "Mournfang",
+    "title": null,
+    "folder": "Montures des peaux-vertes",
+    "char": {
+      "M": 8,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": null,
+      "force": 55,
+      "endurance": 45,
+      "initiative": 25,
+      "agilite": 35,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 35,
+      "sociabilite": 10,
+      "B": 64
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "cornes",
+        "arg": "Défenses",
+        "value": 9
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "pisteur"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 9
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19
+    },
+    "appearance": {
+      "species": "sanglier"
+    },
+    "grantGroups": [
+      "bete"
+    ]
   }
 ]

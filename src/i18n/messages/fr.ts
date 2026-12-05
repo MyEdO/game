@@ -239,9 +239,12 @@ export const fr = {
   'gabarits.refus.requiert': 'Le gabarit « {gabarit} » requiert « {requis} », appliqué avant lui.',
   'gabarits.refus.option': 'Gabarit « {gabarit} » : « {option} » n’est aucune de ses options, ou se répète.',
   'gabarits.refus.optionRequise': 'Gabarit « {gabarit} » : l’option « {option} » requiert l’option « {requise} ».',
+  'gabarits.refus.optionPour': 'Gabarit « {gabarit} » : l’option « {option} » ne se prend que pour {creatures}.',
+  'gabarits.refus.montures': 'Gabarit « {gabarit} » : une seule monture par personnage, et non {montures}.',
   'parcours.refus.valeur': '« {valeur} » n’est pas une valeur de l’emplacement de dotation « {adresse} ».',
   // Ce qui refuse les sorts choisis pour un PNJ (`refusDesSortsChoisis`, `engine/sortsDuPnj.ts`).
   'sortsDuPnj.refus.imprimes': 'Le profil imprime ses sorts : ils font foi, sans choix d’auteur.',
+  'sortsDuPnj.refus.gabarit': 'Un gabarit donne ses sorts au PNJ : ils font foi, sans choix d’auteur.',
   'sortsDuPnj.refus.horsImprimes': '« {sort} » n’est pas des sorts qu’imprime le profil du PNJ.',
   'sortsDuPnj.refus.horsListes': '« {sort} » n’est d’aucune liste qu’ouvrent les Talents et Traits de lanceur du PNJ.',
   'sortsDuPnj.refus.quota': '« {sort} » dépasse le nombre de Sorts que donne {liste} : {n}.',
