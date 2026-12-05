@@ -1,17 +1,14 @@
 /**
- * L'EFFET NOMMÉ POSÉ PAR UNE OP SE DIT EN DONNÉES (#4574) : le modificateur à l'attaque subie et l'aura émettent le fait
- * `effet` de leur nature (`FaitDEffet`), que l'hôte rédige (`redigerLEntree`) et montre en puce à la révélation d'une
- * étape (`fenetre.corps`) ; la puce porte le modificateur signé quand l'effet en a un.
+ * L'OP POSÉE SE RÉDIGE PAR LE CODEX (#4574) : le fait `effet` d'une op posée se dit au journal par la rédaction
+ * Codex de son op appliquée (`humanizeOp`), sa durée et sa source, et se montre en puce à la révélation d'une étape
+ * par sa rangée Codex (`opRow`) — une seule rédaction des ops pour le Codex, le journal et l'écran.
  */
 import { describe, it, expect } from 'vitest';
-import { applyOps, type GameOp } from '../engine/ops';
 import { faitsDe, type FaitApplique } from '../engine/faits';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { MATRICE_DES_OPS_POSEES, jouerLeCas } from '../engine/opsAppliquees.testkit';
 import { revealToStep } from '../noyau/revealStep';
+import { humanizeOp, opRow, refLabel, type Jeu } from '../noyau/index';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
-import type { Jeu } from '../noyau/index';
 import { fixtureText } from '../i18n/fixtureText';
 import { redigerLEntree } from './journal';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
@@ -23,29 +20,41 @@ import { catalogueDeLaPartie } from './contenu';
 import type { Puce } from './elements';
 
 const CATALOGUE = catalogueDeLaPartie([]);
-const MOD: GameOp = { op: 'incomingAttackMod', mode: 'melee', amount: -10 };
-const AURA: GameOp = { op: 'aura', rangeChar: 'force-mentale', passive: [] };
-
-const appliquer = (op: GameOp, label: string) => {
-  const cobaye = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
-  return { cobaye, entrees: applyOps(cobaye, [op], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label }) };
+const effetsDu = (cas: (typeof MATRICE_DES_OPS_POSEES)[number]) => {
+  const { sortie } = jouerLeCas(cas);
+  return sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet');
 };
 
-describe('l’effet nommé d’une op se dit en données', () => {
-  it('le modificateur à l’attaque subie : son fait porte le modificateur signé, sa phrase le dit', () => {
-    const { cobaye, entrees } = appliquer(MOD, 'Parasite');
-    expect(faitsDe(entrees)).toEqual([{ genre: 'effet', cible: cobaye.id, camp: 'groupe', effet: 'modificateurDAttaqueSubie', valeur: 1, modificateur: -10 }]);
-    expect(entrees.map(redigerLEntree)).toEqual(['Cobaye : -10 au toucher de qui l’attaque (Parasite).']);
+describe('l’op posée se rédige par le Codex', () => {
+  it.each(MATRICE_DES_OPS_POSEES.map((cas) => [cas.nom, cas] as const))('%s : sa phrase dit la rédaction Codex de son op', (_nom, cas) => {
+    for (const e of effetsDu(cas)) {
+      if (e.sorte !== 'fait' || e.fait.genre !== 'effet') throw new Error('fait `effet` attendu');
+      const phrase = redigerLEntree(e);
+      if (e.fait.valeur > 0) expect(phrase).toContain(humanizeOp(e.fait.op));
+      expect(phrase).toContain('Aldric');
+      expect(phrase).toContain(e.source);
+    }
   });
 
-  it('l’aura : son fait la nomme, sa phrase la dit', () => {
-    const { cobaye, entrees } = appliquer(AURA, 'Halo');
-    expect(faitsDe(entrees)).toEqual([{ genre: 'effet', cible: cobaye.id, camp: 'groupe', effet: 'aura', valeur: 1 }]);
-    expect(entrees.map(redigerLEntree)).toEqual(['Cobaye porte une aura (Halo).']);
+  it.each([
+    ['charMod', 'Aldric subit -10 en Agilité pendant 2 Rounds (Sort de test).'],
+    ['suppressSymptom', 'Aldric voit le symptôme Bubons suspendu pendant 2 heures (Sort de test).'],
+    ['diseaseTestMod ciblé', `Aldric subit -10 aux Tests de maladie (${refLabel('maladies', { id: 'peste-noire' })}) (Sort de test).`],
+  ] as const)('%s : sa phrase dit la pose, sa durée et ce qu’elle vise', (nom, phrase) => {
+    const cas = MATRICE_DES_OPS_POSEES.find((c) => c.nom === nom)!;
+    expect(effetsDu(cas).map(redigerLEntree)).toEqual([phrase]);
   });
 
-  it('la révélation d’une étape montre chaque effet en puce, le modificateur signé à sa valeur', () => {
-    const faits: FaitApplique[] = [...faitsDe(appliquer(MOD, 'Parasite').entrees), ...faitsDe(appliquer(AURA, 'Halo').entrees)];
+  it.each([
+    ['skillMod', { op: 'skillMod', skill: { id: 'calme' }, mod: 20 }],
+    ['skillDRBonus', { op: 'skillDRBonus', skill: { id: 'ramer' }, bonus: -1 }],
+  ] as const)('%s : sa phrase nomme la Compétence par son libellé', (_nom, op) => {
+    const [entree] = jouerLeCas({ nom: op.op, ops: [op], attendus: () => [] }).sortie;
+    expect(redigerLEntree(entree)).toContain(refLabel('skills', op.skill));
+  });
+
+  it('la révélation d’une étape montre chaque effet en puce, tirée de la rangée Codex de son op', () => {
+    const faits: FaitApplique[] = MATRICE_DES_OPS_POSEES.flatMap((cas) => faitsDe(effetsDu(cas)));
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
@@ -53,10 +62,12 @@ describe('l’effet nommé d’une op se dit en données', () => {
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
       const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, [])['fenetre.corps'];
       const puces = corps.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('incantationImparfaite/effet/'));
-      expect(puces.map((p) => [p.id, p.libelle, p.valeur])).toEqual([
-        ['incantationImparfaite/effet/modificateurDAttaqueSubie/0', 'Modif. au toucher de l’attaquant', '−10'],
-        ['incantationImparfaite/effet/aura/1', 'Aura', '+1'],
-      ]);
+      expect(puces.map((p) => [p.id, p.libelle, p.valeur])).toEqual(faits.map((f, i) => {
+        if (f.genre !== 'effet') throw new Error('fait `effet` attendu');
+        const rangee = opRow(f.op);
+        const badge = rangee.t === 'ref' ? rangee.badge ?? null : null;
+        return [`incantationImparfaite/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : rangee.text, f.valeur < 0 ? '−1' : badge];
+      }));
     } finally {
       partie.fermer();
     }

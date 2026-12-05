@@ -3840,7 +3840,7 @@ function maladresseIgnoree(get: Get, set: SetFn, porteur: Combatant): EntreeDuJo
   const src = consumeActiveFlag(porteur, 'maladresseIgnoree');
   if (src === null) return null;
   set(touchActors(get()));
-  return entreeDeFait(porteur, { genre: 'effet', cible: porteur.id, camp: campOf(porteur), effet: 'maladresseIgnoree', valeur: -1 }, src);
+  return entreeDeFait(porteur, { genre: 'effet', cible: porteur.id, camp: campOf(porteur), op: { op: 'maladresseIgnoree' }, valeur: -1 }, src);
 }
 
 /** Maladresse de l'ATTAQUANT : son Test d'attaque raté sur un double (LDB 14 l.19), sur l'arme du coup. */

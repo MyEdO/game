@@ -106,6 +106,7 @@ import {
   type DayPhaseId,
   cibleDuCodex,
   ordreDuRoundSuivant,
+  opRow,
   type Renvoyable,
 } from '../noyau/index';
 import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
@@ -1134,7 +1135,11 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'planDInvention': return puce(`${cle}/planDInvention/${i}`, refLabel('trappings', { id: f.ouvrage }),
       f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);
-    case 'effet': return puce(`${cle}/effet/${f.effet}/${i}`, t(`ecran.effet.${f.effet}`), avecSigne(f.modificateur ?? f.valeur), null, ton);
+    case 'effet': {
+      const rangee = opRow(f.op);
+      const [libelle, badge] = rangee.t === 'ref' ? [rangee.show, rangee.badge ?? null] : [rangee.text, null];
+      return puce(`${cle}/effet/${f.op.op}/${i}`, libelle, f.valeur < 0 ? avecSigne(f.valeur) : badge, null, ton);
+    }
     case 'prix': return puce(`${cle}/prix/${i}`, t(`ecran.prix.${f.sens}`), t('ecran.prix.pourcent', { variation: avecSigne(f.valeur) }), null, ton);
     case 'acquisition': return puce(`${cle}/acquisition/${i}`, libelleDeLObjetRecu(f.objet), avecSigne(f.valeur), null, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'arme' in f.objet ? t('ecran.objet.arme') : t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, porteurParId(etat, f.cible)?.bodyShape) }), t(`ecran.objet.${f.issue}`), null, ton);

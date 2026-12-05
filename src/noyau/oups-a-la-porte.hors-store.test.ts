@@ -383,7 +383,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
     expect((hero.activeEffects ?? []).filter((e) => e.maladresseIgnoree), 'l’effet est consommé').toEqual([]);
     expect((banc.getState().battle?.log ?? []).map((l) => l.entree)).toContainEqual({
       sorte: 'fait',
-      fait: { genre: 'effet', cible: hero.id, camp: 'groupe', effet: 'maladresseIgnoree', valeur: -1 },
+      fait: { genre: 'effet', cible: hero.id, camp: 'groupe', op: { op: 'maladresseIgnoree' }, valeur: -1 },
       nom: nomDe(hero),
       source: 'Semaine calme',
     });

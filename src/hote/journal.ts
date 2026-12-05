@@ -5,8 +5,8 @@ import { garanti } from '../lib/garanti';
 import {
   avecSigne, CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, jourImperial, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
   shipLocationLabel, SIZE_LABEL, libelleDeSequelle, traumaFicheById, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, toDate, tonDuFait,
-  type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDeSequelle,
-  type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type FaitDuTour, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
+  type ContexteDuJet, type DureeDuFait, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDeSequelle,
+  humanizeOp, type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type FaitDuTour, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
@@ -393,11 +393,12 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
 }
 
 /** Le fragment d'une durée bornée, en Rounds ou à l'horloge. */
-function texteDeDuree(d: Exclude<DureeDEtat, { parRound: number }>): string {
+function texteDeDuree(d: Exclude<DureeDuFait, { parRound: number }>): string {
   if ('rencontre' in d) return t('op.frag.finDeRencontre');
   if ('minutes' in d) {
     const min = d.minutes;
-    return min >= 60 ? t('op.frag.heures', { n: Math.round(min / 60), s: min >= 120 ? 's' : '' }) : t('op.frag.minutes', { n: min });
+    const heures = Math.round(min / 60);
+    return min >= 60 ? t('op.frag.heures', { n: heures, s: pluriel(heures) }) : t('op.frag.minutes', { n: min });
   }
   return t('op.frag.plafondDeRounds', { n: d.rounds, s: d.rounds > 1 ? 's' : '' });
 }
@@ -458,15 +459,6 @@ function texteDeSequelle(f: FaitDeSequelle, name: string): string {
   return t(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name, count: f.cumul.nombre, source: libelleDeSequelle(source), label, effet });
 }
 
-const TEXTE_D_EFFET = {
-  bonusDeDr: { pose: 'op.bonusDeDr' },
-  chanceInterdite: { pose: 'op.chanceInterdite' },
-  maladresseIgnoree: { pose: 'op.maladresseIgnoree', retire: 'cf.maladresseIgnoree' },
-  effetDurable: { pose: 'op.effetDurable', retire: 'op.effetDurableLeve' },
-  modificateurDAttaqueSubie: { pose: 'op.modificateurDAttaqueSubie' },
-  aura: { pose: 'op.auraPosee' },
-} satisfies Record<Extract<FaitApplique, { genre: 'effet' }>['effet'], { pose: MsgKey; retire?: MsgKey }>;
-
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `source`, le libellé du lot qui l'applique
  *  (`nomDeSource`). `null` pour un genre muet (`GENRE_AVEC_LIGNE`). */
 function texteDuFait(f: FaitApplique, name: string, source?: string): string | null {
@@ -513,9 +505,10 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
       return f.valeur === 1 ? t('if.inventionPlanOk', { name, label, dr: f.bonus }) : t('if.inventionPlanKo', { name, label });
     }
     case 'effet': {
-      const textes: { pose: MsgKey; retire?: MsgKey } = TEXTE_D_EFFET[f.effet];
-      const cle = f.valeur > 0 ? textes.pose : garanti(textes.retire, f.effet, 'texte d’un effet retiré');
-      return t(cle, { name, ...(f.caracteristique ? { what: CHAR_LABELS[f.caracteristique] } : {}), ...(f.modificateur !== undefined ? { mod: `${f.modificateur >= 0 ? '+' : ''}${f.modificateur}` } : {}), src: nomDeSource({ label: source }) });
+      const src = nomDeSource({ label: source });
+      if (f.valeur < 0) return t(f.op.op === 'maladresseIgnoree' ? 'cf.maladresseIgnoree' : 'op.effetDurableLeve', { name, src });
+      const duree = f.duree && !('parRound' in f.duree) ? t('op.frag.pendant', { dureeTxt: texteDeDuree(f.duree) }) : '';
+      return t('journal.effet', { name, effet: humanizeOp(f.op), duree, src });
     }
     default: return null;
   }
