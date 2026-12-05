@@ -8,8 +8,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/valeursNeuves';
-import { semencesDeScene } from '../data';
-import { refusHorsSentinelle } from '../data/valeursNeuves.testkit';
+import { refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
 import { EFFECT_HANDLERS } from './combatEffects';
 import { formulaForShape, newEffect, newOp, paramsDeRegle, shapeOf, valeurNeuveDe, variantesAChoisir, type FormulaShape } from './valeursNeuves';
 import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
@@ -18,21 +17,23 @@ import { DEFS_DE_DOCUMENT } from '../data/schemas/validate';
 import { enfantsDe } from '../data/schemas/grammaire/descente';
 import { unionDuNoeud, varianteCourante } from './codex/editFields';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve parse son schéma, hors sentinelle vide', () => {
   it('newOp : chaque op du vocabulaire (`OP_DEFS`) naît conforme à la famille qui admet tout le vocabulaire', () => {
     for (const op of Object.keys(OP_DEFS)) {
-      expect(refusHorsSentinelle(TOUTES_LES_OPS.gameOp, newOp(op)), op).toEqual([]);
+      expect(refusHorsSentinelle(TOUTES_LES_OPS.gameOp, newOp(op, CAT), CAT), op).toEqual([]);
     }
   });
 
   it('newOp : le terrain d’`offTerrainMod` est le premier terrain électif non franchissable du registre', () => {
-    expect(parserSousCatalogue(gameOpSchema, newOp('offTerrainMod'), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, newOp('offTerrainMod', CAT), CAT).success).toBe(true);
   });
 
   it('les semences d’objet, de fiche et de règle viennent du catalogue passé', () => {
-    const base = catalogueDuProcessus();
+    const base = CAT;
     const objet = trappingsInstanciables(base)[0];
     const regles = collectionDuCatalogue('reglesOptionnelles', base);
     const [a, b] = regles.filter((regle) => regle.kind === 'param');
@@ -70,25 +71,25 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
 
   it('formulaForShape : chaque forme rend une formule de cette forme, conforme à `formulaSinSchema`', () => {
     const formes: FormulaShape[] = ['lit', 'bonus', 'char', 'dice', 'times', 'rolled', 'indice', 'pions', 'ecartAvantage', 'blessuresInfligees', 'blessuresMax', 'bareme', 'dr', 'regle', 'minimum', 'tranches', 'somme', 'peche'];
-    expect(paramsDeRegle().length, 'aucune règle optionnelle numérique : `{rule}` sans défaut').toBeGreaterThan(0);
+    expect(paramsDeRegle(CAT).length, 'aucune règle optionnelle numérique : `{rule}` sans défaut').toBeGreaterThan(0);
     for (const s of formes) {
-      const f = formulaForShape(s, undefined);
+      const f = formulaForShape(s, undefined, CAT);
       expect(shapeOf(f), s).toBe(s);
-      expect(refusHorsSentinelle(formulaSinSchema, f), s).toEqual([]);
+      expect(refusHorsSentinelle(formulaSinSchema, f, CAT), s).toEqual([]);
     }
   });
 
   it('newEffect : chaque type du registre (`EFFECT_HANDLERS`) naît conforme à `effectSchema`', () => {
     for (const t of Object.keys(EFFECT_HANDLERS) as (keyof typeof EFFECT_HANDLERS)[]) {
-      expect(refusHorsSentinelle(effectSchema, newEffect(t)), t).toEqual([]);
+      expect(refusHorsSentinelle(effectSchema, newEffect(t), CAT), t).toEqual([]);
     }
   });
 
   it('Flow : chaque branche, nommée, naît conforme, chaque flux qu’elle porte à la séquence vide, où la récursion s’arrête (#3606 M2b)', () => {
     const vide = { kind: 'sequence', etapes: [] };
     for (const [schema, effet] of [[sceneFlowSchema, { type: 'setFlag', flag: '' }], [flowSchema, { type: 'ops', ops: [] }]] as const) {
-      expect(valeurNeuveDe(schema)).toEqual(vide);
-      const variantes = variantesAChoisir(schema, undefined)!;
+      expect(valeurNeuveDe(schema, CAT)).toEqual(vide);
+      const variantes = variantesAChoisir(schema, undefined, CAT)!;
       expect(variantes.map((v) => [v.cle, v.libelle, v.valeur])).toEqual([
         ['sequence', 'Séquence', vide],
         ['effet', 'Effet', { kind: 'effet', effet: effet }],
@@ -96,15 +97,15 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
         ['test', 'Test', { kind: 'test', test: {}, reussite: vide, echec: vide }],
         ['choix', 'Choix', { kind: 'choix', oui: vide, invite: '' }],
       ]);
-      for (const v of variantes) expect(refusHorsSentinelle(schema, v.valeur), v.cle).toEqual([]);
+      for (const v of variantes) expect(refusHorsSentinelle(schema, v.valeur, CAT), v.cle).toEqual([]);
     }
   });
 
   it('carte du monde : carte, péripétie, port et marché neufs sont conformes à leurs schémas ; le libellé de la carte vient de la semence', () => {
-    const carte = emptyWorldMap('carte-neuve');
-    expect(carte.label).toBe(semencesDeScene.carte);
+    const carte = emptyWorldMap('carte-neuve', CAT);
+    expect(carte.label).toBe(CAT['semences-de-scene.json'].carte);
     expect(worldMapSchema.safeParse(carte).success).toBe(true);
-    expect(parserSousCatalogue(routePerilSchema, peripetieNeuve(), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(routePerilSchema, peripetieNeuve(), CAT).success).toBe(true);
     const lieu = { id: 'l', label: 'L', scene: { id: 's' }, pos: { x: 10, y: 10 }, port: portNeuf(), market: marcheNeuf() };
     expect(mapPlaceSchema.safeParse(lieu).success).toBe(true);
     expect(portNeuf(), 'chaque port neuf est une valeur propre').not.toBe(portNeuf());
@@ -116,8 +117,8 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
     const visiter = (noeud: unknown, chemin: string): void => {
       if (!noeud || typeof noeud !== 'object' || vus.has(noeud)) return;
       vus.add(noeud);
-      const u = unionDuNoeud(noeud);
-      for (const v of (u && variantesAChoisir(noeud, undefined)) ?? []) {
+      const u = unionDuNoeud(noeud, CAT);
+      for (const v of (u && variantesAChoisir(noeud, undefined, CAT)) ?? []) {
         const lue = varianteCourante(u!, v.valeur);
         if (lue?.cle !== v.cle) ombrees.push(`${chemin} : ${v.libelle} → ${lue?.libelle ?? 'aucune'}`);
       }

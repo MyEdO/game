@@ -1,8 +1,7 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/cadre.gd" id="1_cadre"]
 [ext_resource type="FontVariation" path="res://art/police_de_carte.tres" id="2_carte"]
-[ext_resource type="FontVariation" path="res://art/police_de_carte_penchee.tres" id="3_penchee"]
 [ext_resource type="FontVariation" path="res://art/police_des_rubriques.tres" id="4_capitales"]
 
 [sub_resource type="StyleBox" script_class="CadreDeMatiere" id="RubanDeVille"]
@@ -15,8 +14,6 @@ cadre = "ruban"
 
 [resource]
 NomDeCarte/fonts/font = ExtResource("2_carte")
-tenant/fonts/font = ExtResource("4_capitales")
-compagnie/fonts/font = ExtResource("3_penchee")
 ville/colors/font_color = Color(0.2, 0.15, 0.1, 1)
 ville/fonts/font = ExtResource("4_capitales")
 ville/styles/ruban = SubResource("RubanDeVille")

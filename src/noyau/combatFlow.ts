@@ -44,6 +44,7 @@ import {
   Combatant,
   HitLocation,
   Weapon,
+  type WeaponLoadout,
   Difficulty,
   type ShipPoste,
   type CoverClass,
@@ -397,6 +398,7 @@ import { rigDuNavire } from '../engine/shipBuild';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
   recomputeLoadout,
+  armesDuSet,
   weaponWithAmmo,
   loadedAmmo,
   selectedAmmo,
@@ -5523,12 +5525,14 @@ export function aiCreatureFreeAttacks(get: Get, set: SetFn, enemy: Combatant): b
     enemy.chargedThisTurn = false; // consommée
     enemy.pendingFreeAttacks = [...file.zone, ...file.melee];
   }
-  while (enemy.pendingFreeAttacks.length) {
+  for (;;) {
     const b2 = get().battle; if (!b2 || b2.over) break;
-    if (activeCombatant(b2)?.id !== enemy.id) return true; // son tour a fini sous la gratuite précédente
+    // Son tour a fini sous la gratuite précédente (mis hors de combat par la défense, #5992) : `advanceTurn` a levé sa file.
+    if (activeCombatant(b2)?.id !== enemy.id) return true;
     // L'unité se joue par le GESTE du joueur sur son offre (`availableAttacks` : prix, plafond, Avantage minimal) ;
     // sans offre ni cible, elle est sautée. LDB 85 l.387 ; LDB 85 l.314
-    const kind = enemy.pendingFreeAttacks.shift()!;
+    const kind = enemy.pendingFreeAttacks.shift();
+    if (!kind) break;
     const offre = availableAttacks(get().scene, enemy, b2).find((o) => o.kind === kind);
     const cible = offre && cibleDeLaGratuite(get().scene, b2, enemy, offre);
     if (!offre || !cible?.pos) continue;
@@ -9676,21 +9680,12 @@ function describeAiAction(a: EnemyAction): string {
   }
 }
 
-/** Sélection de LOADOUT par l'IA (héros auto + ennemis à plusieurs sets d'armes). Un combattant qui porte un
- *  set À DISTANCE et un set de MÊLÉE dégaine le bon selon la situation : son arme à distance quand AUCUN
- *  adversaire ne l'engage (il tire/kite), son arme de mêlée au contact (ou en Frénésie, qui force la charge).
- *  Maneuver GRATUITE 1/tour (`cs.draw`, comme `prendreLaPanoplie`). Sans ça, un Chasseur dont la fronde est
- *  dans le set 2 (épée active en set 1) ne tirait JAMAIS (retour playtest 2026-06-27 : « le chasseur charge à
- *  l'arme simple alors qu'il a une fronde »). Les ennemis à statbloc (armes posées en dur, sans `loadouts`)
- *  ne passent pas ici. PUR-déterministe (aucun dé) → coop-safe ; seul l'état du combattant (set actif) change. */
+/** Set actif choisi par l'IA d'un porteur qui a un set de tir et un set de mêlée : la mêlée au contact ou en
+ *  Frénésie, le tir sinon. Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. */
 function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, battle: BattleState): void {
   const sets = enemy.loadouts ?? [];
   if (sets.length < 2 || !enemy.pos) return;
-  const items = enemy.items ?? [];
-  const setKind = (lo: { main?: string }): 'distance' | 'melee' | null => {
-    const it = lo.main ? items.find((i) => i.uid === lo.main) : undefined;
-    return it?.kind === 'distance' ? 'distance' : it?.kind === 'melee' ? 'melee' : null;
-  };
+  const setKind = (lo: WeaponLoadout): Weapon['type'] | null => armesDuSet(enemy, lo)[0]?.type ?? null;
   const rangedSet = sets.find((l) => setKind(l) === 'distance');
   const meleeSet = sets.find((l) => setKind(l) === 'melee');
   if (!rangedSet || !meleeSet) return; // pas un hybride tir+mêlée → on ne touche pas au set choisi

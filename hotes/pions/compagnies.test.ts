@@ -3,7 +3,7 @@
  *  marche, les compagnies d'un même lieu côte à côte ; la teinte de chaque faction ; le trajet qui reste, fléché ; les
  *  rencontres marquées ; tout à la taille du niveau. */
 import { describe, expect, it } from 'vitest';
-import { dessinerLesCompagnies, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, teintesDesFactions, type MarquesDesCompagnies } from './compagnies';
+import { dessinerLesCompagnies, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, type MarquesDesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { horsDesNoms } from '../../src/hote/projection';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
@@ -42,7 +42,7 @@ describe('le point d’une compagnie et de son pion', () => {
 
   it('une rangée qui couvrirait un nom montré se plante dessous, à droite ou à gauche de son point, et n’en couvre aucun ; à l’échelle des noms', () => {
     const bourg = MONDE.lieux[0];
-    const auDessus = { ...MONDE, lieux: [{ ...bourg, lignes: [], etiquette: { dx: -0.03, dy: -0.07, ancre: 'debut' as const, corps: 0.014, largeur: 0.06 } }, ...MONDE.lieux.slice(1)] };
+    const auDessus = { ...MONDE, lieux: [{ ...bourg, etiquette: { dx: -0.03, dy: -0.07, ancre: 'debut' as const, corps: 0.014, largeur: 0.06 } }, ...MONDE.lieux.slice(1)] };
     const pions = (monde: typeof MONDE, echelle: number) => {
       const pieds = piedsDesPions(monde, 0, echelle);
       const largeur = monde.symbole * monde.cadre.w * 0.62;
@@ -51,15 +51,6 @@ describe('le point d’une compagnie et de son pion', () => {
     const couverts = (monde: typeof MONDE, echelle: number) => pions(monde, echelle).filter((p) => !horsDesNoms(monde, 0, echelle)(p)).length;
     expect([couverts(auDessus, 1), pions(auDessus, 1)[0].y > 0.3 * 64]).toEqual([0, true]);
     expect([couverts(auDessus, 0.1), pions(auDessus, 0.1)[0].y < 0.3 * 64]).toEqual([0, true]);
-  });
-});
-
-describe('la teinte de chaque faction', () => {
-  it('le rang de la faction parmi celles des compagnies, triées par id ; sans faction, la sienne', () => {
-    const teinte = teintesDesFactions(MONDE.compagnies);
-    expect(MONDE.compagnies.map(teinte)).toEqual(
-      [LANCIERS, GARDE].map((c) => `teinte-${[LANCIERS.faction!.id, GARDE.faction!.id].sort().indexOf(c.faction!.id)}`).concat('sans-faction'),
-    );
   });
 });
 

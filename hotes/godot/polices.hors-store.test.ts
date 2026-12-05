@@ -3,8 +3,8 @@
  * thème celle de `projet/art/police.tres`, sa base puis ses replis dans l'ordre, et celle des bulles ; le thème du projet n'en
  * charge aucune. Celles des titres
  * (`projet/art/police_des_titres.tres`), des rubriques (`projet/art/police_des_rubriques.tres`), à empattements
- * (`projet/art/police_a_empattements.tres`), penchée (`projet/art/police_penchee.tres`) et des noms de carte, droite
- * (`projet/art/police_de_carte.tres`) et penchée (`projet/art/police_de_carte_penchee.tres`), ont les mêmes replis. Dans chaque chaîne, chaque caractère du catalogue de messages
+ * (`projet/art/police_a_empattements.tres`), penchée (`projet/art/police_penchee.tres`) et des noms de carte
+ * (`projet/art/police_de_carte.tres`), ont les mêmes replis. Dans chaque chaîne, chaque caractère du catalogue de messages
  * français (`src/i18n/messages/fr.ts`) a son glyphe dans l'une d'elles, lu dans la table `cmap` du fichier livré ; chaque
  * fichier de `projet/polices/` a l'empreinte que sa provenance déclare.
  */
@@ -63,7 +63,7 @@ function pointsDeCode(police: Buffer): Set<number> {
 
 /** Les fichiers d'une police (`FontVariation`) de `art/`, sa base puis ses replis, dans l'ordre de son fichier. */
 const chaineDe = (police: string) => [...lire(police).toString('utf8').matchAll(/^\[ext_resource type="FontFile" path="([^"]+)"/gm)].map((m) => m[1]);
-const POLICES = ['art/police.tres', 'art/police_des_titres.tres', 'art/police_des_rubriques.tres', 'art/police_a_empattements.tres', 'art/police_penchee.tres', 'art/police_de_carte.tres', 'art/police_de_carte_penchee.tres'];
+const POLICES = ['art/police.tres', 'art/police_des_titres.tres', 'art/police_des_rubriques.tres', 'art/police_a_empattements.tres', 'art/police_penchee.tres', 'art/police_de_carte.tres'];
 const chaine = chaineDe('art/police.tres');
 
 const textes: string[] = [];

@@ -1,7 +1,7 @@
 ## LES NOMS DE LA CARTE DU MONDE (#5644) : le plan de la carte de `commerce-fluvial` (27 lieux), tel que la sonde le
 ## fige (`hotes/godot/recettes/ecran.ts`, sa vue `TITRE` sous `VUES`), posé par `Plan` (`projet/scripts/plan.gd`) à
 ## chaque taille de `TAILLES`, sa zone montrant les points : chaque nom au coin que le noyau donne, et aucun rectangle
-## de nom posé (`Plan.rectangles_des_noms`, son ruban ou son texte et ses lignes, mesurés sur la police rendue) n'en
+## de nom posé (`Plan.rectangles_des_noms`, son ruban ou son texte, mesurés sur la police rendue) n'en
 ## coupe un autre ni la marque d'un lieu nommé (`Plan._marque`, son symbole ou son rond ; le symbole réduit d'un lieu
 ## sans nom passe sous les noms, #5728), et aucun nom en cartouche ne
 ## dépasse son ruban (`Plan._noms_poses`, le texte mesuré à son corps) ; la boîte que le plan porte (`ecran`) posée, elle
@@ -71,7 +71,7 @@ func _recetter() -> void:
 		for pose in plan._noms_poses():
 			if pose.ruban == null:
 				continue
-			var nom: Dictionary = pose.textes[0]
+			var nom: Dictionary = pose.texte
 			var debut: float = nom.origine.x
 			var fin: float = debut + nom.police.get_string_size(nom.texte, HORIZONTAL_ALIGNMENT_LEFT, -1, nom.corps).x
 			if debut < pose.ruban.position.x or fin > pose.ruban.end.x:

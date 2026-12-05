@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
-import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
+import { readFileSync } from 'node:fs';
+import { bornerLaVue, dessinerLaCarte, dessinerLeSol, teintesDesFactions, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
+import { dessinerLesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
@@ -71,11 +73,26 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([texte('bourg'), texte('cite')].map((t) => parseFloat(t.querySelector<SVGElement>('.nom')!.style.fontSize))).toEqual(proches([1.4 / 2, 1.8 / 2]));
   });
 
-  it('écrit sous le nom la ligne de son tenant, à l’interligne du plan au corps du niveau ; une compagnie se dessine en pion, pas en ligne (#5858)', () => {
-    const lignes = (niveau: number) => [...nomDe(carteA({ ...VUE_D_ENSEMBLE, niveau }), 'bourg').querySelectorAll('tspan:not(.nom)')]
-      .map((l) => [l.getAttribute('class'), l.textContent, Number(l.getAttribute('dy'))]);
-    expect(lignes(0)).toEqual([['tenant', 'La Guilde du Sel', expect.closeTo(1.4 * 1.3, 9)]]);
-    expect(lignes(2).map(([, , dy]) => dy)).toEqual(proches([(1.4 / 4) * 1.3]));
+  it('le texte d’un nom, tenu ou non, ne porte que son nom (#5989)', () => {
+    const racine = carteA({ ...VUE_D_ENSEMBLE, niveau: 2 });
+    expect(['bourg', 'tour', 'cite'].map((id) => [...nomDe(racine, id).querySelectorAll('tspan')].map((t) => t.getAttribute('class')))).toEqual([['nom'], ['nom'], ['nom']]);
+  });
+
+  it('marque chaque lieu tenu d’un écu sur son symbole, centré sur son coin haut gauche, à la teinte de la faction de son tenant, celle des pions de ses compagnies ; un lieu sans tenant n’en porte aucun (#5989)', () => {
+    const racine = carteA({ niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    const ecus = [...racine.querySelectorAll<SVGGElement>('.lieux > .lieu .tenant-du-lieu')];
+    expect(ecus.map((g) => [g.closest<SVGGElement>('.lieu')!.dataset.lieu, g.dataset.tenant])).toEqual([['bourg', MONDE.lieux[0].tenant!.id], ['tour', MONDE.lieux[2].tenant!.id], ['cite', 'garde']]);
+    const pions = document.createElement('div');
+    pions.innerHTML = `<svg>${dessinerLesCompagnies(MONDE, 1, 1, { apercu: (c) => ({ nom: c.nom }), emblemes: MOTIFS.emblemes, choisie: null, rencontres: [] })}</svg>`;
+    const teinteDuPion = (id: string) => [...pions.querySelector(`.pion-de-compagnie[data-compagnie="${id}"]`)!.classList].find((c) => c.startsWith('teinte-'));
+    const teinteDeLEcu = (id: string) => [...lieuDe(racine, id).querySelector('.tenant-du-lieu')!.classList].find((c) => c.startsWith('teinte-'));
+    expect([teinteDeLEcu('bourg'), teinteDeLEcu('cite')], 'la guilde des Lanciers, la ligue de la Garde').toEqual([teinteDuPion('lanciers'), teinteDuPion('garde')]);
+    expect(teinteDeLEcu('tour'), 'l’ordre, sans compagnie, a sa propre teinte').not.toBe(teinteDeLEcu('bourg'));
+    const cote = (LARGEUR_DU_SYMBOLE * 100) / 2;
+    const [tx, ty] = lieuDe(racine, 'tour').querySelector('.tenant-du-lieu')!.getAttribute('transform')!.match(/-?[\d.]+/g)!.map(Number);
+    const lEcu = cote * 0.36;
+    expect([tx, ty - lEcu * 0.6], 'le milieu de l’écu au coin haut gauche de la marque').toEqual(proches([80 - cote / 2, 12.8 - cote / 2]));
+    expect(lieuDe(racine, 'tour').querySelector('.tenant-du-lieu .ecu')!.getAttribute('d')).toMatch(new RegExp(`^M${-lEcu / 2} `));
   });
 
   it('un écran pose l’aperçu de chaque lieu au survol, à la place de son nom en titre, et dessine son calque sous les noms, sur les lieux (#5858)', () => {
@@ -128,11 +145,6 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([nomDe(racine, 'bourg').querySelector('rect'), nom('bourg').getAttribute('textLength')], 'un nom sans cartouche, sans ruban ni largeur imposée').toEqual([null, null]);
   });
 
-  it('écrit la première ligne sous un nom en cartouche au bas de son ruban', () => {
-    const garde = nomDe(carteA({ ...VUE_D_ENSEMBLE, niveau: 2 }), 'cite').querySelector('.tenant')!;
-    expect(Number(garde.getAttribute('dy'))).toBeCloseTo(((-0.025 + 0.04 + 0.02) * 64) / 4, 9);
-  });
-
   it('chaque lieu porte sa prise, un disque large d’un symbole au niveau centré sur sa position ; le lieu choisi, marqué, son anneau sous son symbole', () => {
     const racine = document.createElement('div');
     racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } }, { choisi: 'gue' });
@@ -142,13 +154,36 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([...racine.querySelectorAll('.anneau-du-lieu')].map((c) => c.closest<SVGGElement>('.lieu')!.dataset.lieu)).toEqual(['gue']);
   });
 
-  it('à l’échelle que l’écran donne, chaque nom et ses lignes se réduisent autour de leur ancre ; le symbole garde sa taille (#5858)', () => {
+  it('à l’échelle que l’écran donne, chaque nom se réduit autour de son ancre ; le symbole garde sa taille (#5858)', () => {
     const racine = document.createElement('div');
     racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } }, { echelle: 0.5 });
     const [ax, ay] = [20 + 3 / 2, 19.2 - 1.28 / 2];
     const g = nomDe(racine, 'bourg').firstElementChild!;
     expect([g.tagName, g.getAttribute('transform'), ...nombres(g.querySelector('text')!, ['x', 'y'])]).toEqual(['g', `matrix(0.5 0 0 0.5 ${ax * 0.5} ${ay * 0.5})`, ...proches([ax, ay])]);
     expect(nombres(lieuDe(racine, 'tour').querySelector('use.symbole')!, ['width'])).toEqual(proches([(LARGEUR_DU_SYMBOLE * 100) / 2]));
+  });
+});
+
+describe('la teinte de chaque faction (`teintesDesFactions`), la même pour ses compagnies et ses lieux (#5858, #5989)', () => {
+  const [LANCIERS, GARDE] = MONDE.compagnies;
+  const ORDRE = MONDE.lieux[2].tenant!.id;
+
+  it('le rang de la faction parmi celles des compagnies et des tenants des lieux, triées par id ; sans faction, la sienne', () => {
+    const teinte = teintesDesFactions(MONDE);
+    const rang = [LANCIERS.faction!.id, GARDE.faction!.id, ORDRE].sort();
+    expect([LANCIERS.faction, GARDE.faction, { id: ORDRE }, null].map(teinte)).toEqual([...[LANCIERS.faction!.id, GARDE.faction!.id, ORDRE].map((id) => `teinte-${rang.indexOf(id)}`), 'sans-faction']);
+  });
+
+  it('douze factions, douze teintes que `pions.css` peint chacune d’une couleur propre ; la treizième revient à la première (MyEdO/game#5958)', () => {
+    const factions = Array.from({ length: 13 }, (_, i) => ({ id: `f${String(i).padStart(2, '0')}` }));
+    const compagnies = factions.slice(0, 7).map((f, i) => ({ ...LANCIERS, id: `c${i}` as never, faction: { ...LANCIERS.faction!, id: f.id as never } }));
+    const lieux = factions.slice(7).map((f, i) => ({ ...MONDE.lieux[0], id: `l${i}`, tenant: { genre: 'faction' as const, id: f.id, nom: null } }));
+    const teintes = factions.map(teintesDesFactions({ compagnies, lieux }));
+    expect(teintes).toEqual([...Array.from({ length: 12 }, (_, i) => `teinte-${i}`), 'teinte-0']);
+    const css = readFileSync('hotes/pions/pions.css', 'utf8');
+    const couleurs = teintes.slice(0, 12).map((t) => new RegExp(`\\.${t} \\{ --teinte: (#[0-9a-f]{6}); \\}`).exec(css)?.[1]);
+    expect(new Set(couleurs).size, `couleurs : ${couleurs.join(', ')}`).toBe(12);
+    expect(couleurs.every((c) => c !== undefined)).toBe(true);
   });
 });
 

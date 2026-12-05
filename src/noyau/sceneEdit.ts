@@ -997,7 +997,7 @@ function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, cont
   const terrainsAdmis = mer === undefined ? undefined : new Set([mer]);
   const tient = navire || modele.kind === 'prop'
     ? (x: number, y: number) => dansLaCarte(carte, { x, y }) && !tenues.has(cle({ x, y })) && sol(carte, x, y, z, terrainsAdmis, contexte.catalogue)
-    : tientDebout(carte, { ...modele.pos, z }, tenues);
+    : tientDebout(carte, { ...modele.pos, z }, tenues, contexte.catalogue);
   const accepte = (x: number, y: number) => decalages.every((d) => tient(x + d.x, y + d.y));
   const portee = Math.max(carte.dimensions.w, carte.dimensions.h);
   let posee = scene;

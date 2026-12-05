@@ -42,14 +42,14 @@ function endroit(o: PartieAuGroupe, r: RencontreJouee): { ou: RencontreDeLaCarte
   return { ou: { entre: [route.a.id, route.b.id] }, nom: `${placeById(carte, route.a.id)!.label} – ${placeById(carte, route.b.id)!.label}` };
 }
 
-/** Les compagnies de la rencontre `r` de la partie `o`, par leur nom. */
-const compagniesDe = (o: PartieAuGroupe, r: RencontreJouee): string =>
-  r.rapport.compagnies.map(({ id }) => o.partie.etat().compagnies.find((c) => c.id === id)!.label).join(' contre ');
+/** Les compagnies de la rencontre `r`, par leur nom tel que son rapport les porte : une compagnie dissoute depuis n'est
+ *  plus à l'état. MyEdO/game#5959 */
+const compagniesDe = (r: RencontreJouee): string => r.rapport.compagnies.map((c) => c.label).join(' contre ');
 
 /** La rencontre `i` de la session, `r`, à marquer et à revoir. */
 function rencontreDeLaCarte(o: PartieAuGroupe, { numero, jouee }: RencontreDuTour, i: number): RencontreDeLaCarte {
   const { ou, nom } = endroit(o, jouee);
-  return { ou, apercu: { nom: `Rencontre à ${nom}`, nature: `Tour ${numero}`, texte: compagniesDe(o, jouee) }, attrs: `data-revoir="${i}"`, geste: 'Revoir le combat' };
+  return { ou, apercu: { nom: `Rencontre à ${nom}`, nature: `Tour ${numero}`, texte: compagniesDe(jouee) }, attrs: `data-revoir="${i}"`, geste: 'Revoir le combat' };
 }
 
 /** La liste des rencontres `rencontres` de la partie `o`, la dernière en tête, chacune que l'on revoit par son rang. */

@@ -13,9 +13,11 @@
  * appel, de ses panneaux, de ses rencontres) n'est pas lu ici : le projet l'écoute sur la même racine, puis redessine
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
-import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte } from './carte';
 import {
-  dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, teintesDesFactions,
+  bornerLaVue, dessinerLaCarte, dessinerLeSol, teintesDesFactions, viewBoxDeLaVue, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
+} from './carte';
+import {
+  dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre,
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
@@ -88,17 +90,19 @@ const apercuDeLaCompagnie = (monde: MondeAMontrer, c: CompagnieAMontrer): Apercu
 /** L'aperçu du lieu `l` au survol : sa Taille et son tenant, ses établissements, les compagnies qui s'y tiennent ou y
  *  marchent, et au pied le geste qui ouvre son panneau. */
 function apercuDuLieu(monde: MondeAMontrer, l: MondeAMontrer['lieux'][number]): Apercu {
-  const tenant = l.lignes.find((g) => g.genre === 'tenant')?.nom;
-  const nature = [l.taille, tenant ? `tenu par ${tenant}` : ''].filter(Boolean).join(' · ');
+  const nature = [l.taille, l.tenant?.nom ? `tenu par ${l.tenant.nom}` : ''].filter(Boolean).join(' · ');
   const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && c.ou.lieu === l.id).map((c) => c.nom);
   const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && c.ou.marche.vers === l.id).map((c) => c.nom);
   const texte = [l.etablissements.length ? `Établissements : ${l.etablissements.join(', ')}.` : '', ici.length ? `Ici : ${ici.join(', ')}.` : '', viennent.length ? `En route vers lui : ${viennent.join(', ')}.` : ''].filter(Boolean).join(' ');
   return { nom: l.nom, ...(nature ? { nature: nature[0].toUpperCase() + nature.slice(1) } : {}), ...(texte ? { texte } : {}), pied: 'Un clic ouvre sa fiche.' };
 }
 
+/** La teinte de chaque faction du plan (`teintesDesFactions`). */
+type TeinteDesFactions = ReturnType<typeof teintesDesFactions>;
+
 /** La mini-carte du plan `monde` : son sol et ses eaux (les fragments du décor), ses routes, ses lieux en points, ses
  *  compagnies et ses rencontres en marques, et le cadre de la vue `vue`, au repère du cadre. */
-function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: (c: CompagnieAMontrer) => string): string {
+function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactions): string {
   const { monde } = m;
   const { w: L, h: H } = monde.cadre;
   const e = monde.emprise;
@@ -108,7 +112,7 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: (c: CompagnieAM
   const lieux = monde.lieux.map((l) => `<circle class="lieu${l.bandeau ? ` ${l.bandeau}` : ''}" cx="${l.x * L}" cy="${l.y * H}" r="${r * (l.bandeau ? 0.28 : 0.16)}"/>`).join('');
   const compagnies = monde.compagnies.map((c) => {
     const p = pointDeLaCompagnie(monde, c);
-    return `<circle class="compagnie ${teinte(c)}" cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
+    return `<circle class="compagnie ${teinte(c.faction)}" cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
   }).join('');
   const rencontres = m.rencontres.map((x) => {
     const p = pointDeLaRencontre(monde, x);
@@ -141,12 +145,11 @@ function panneauDeLaCompagnie(m: EcranDeLaCarte, c: CompagnieAMontrer, teinte: s
 /** Le panneau du lieu `id` : sa Taille, son tenant, les compagnies qui s'y tiennent et celles qui y marchent, chacune
  *  qu'un clic choisit, les lieux où mènent ses routes, chacun qu'un clic choisit, et les rencontres qui s'y sont
  *  tenues. */
-function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: (c: CompagnieAMontrer) => string): string {
+function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions): string {
   const { monde } = m;
   const l = monde.lieux.find((x) => x.id === id)!;
-  const tenant = l.lignes.find((g) => g.genre === 'tenant')?.nom;
   const ligneDeCompagnie = (c: CompagnieAMontrer) => ligneDeListe({
-    marque: ecuDeLaCompagnie(teinte(c), c.membres.length, 26, emblemeDeLaCompagnie(c, m.motifs.emblemes)), nom: esc(c.nom), precision: esc(c.faction?.nom ?? 'Sans faction'),
+    marque: ecuDeLaCompagnie(teinte(c.faction), c.membres.length, 26, emblemeDeLaCompagnie(c, m.motifs.emblemes)), nom: esc(c.nom), precision: esc(c.faction?.nom ?? 'Sans faction'),
     fin: plaque('Voir', `data-choisir-compagnie="${esc(c.id)}"`, { taille: 'petite' }),
   });
   const liste = (titre: string, cs: CompagnieAMontrer[]) => (cs.length ? `${rubrique({ texte: titre })}${cs.map(ligneDeCompagnie).join('')}` : '');
@@ -158,7 +161,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: (c: CompagnieAMont
   const routes = voisins.length
     ? `${rubrique({ texte: 'Routes vers' })}${voisins.map((v) => ligneDeListe({ marque: puce(), nom: esc(v.nom), precision: esc(v.taille ?? ''), fin: plaque('Voir', `data-choisir-lieu="${esc(v.id)}"`, { taille: 'petite' }) })).join('')}`
     : '';
-  return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Taille', valeur: esc(l.taille ?? 'Hors agglomération') })}${ligne({ libelle: 'Tenu par', valeur: esc(tenant ?? 'Personne') })}`
+  return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Taille', valeur: esc(l.taille ?? 'Hors agglomération') })}${ligne({ libelle: 'Tenu par', valeur: esc(l.tenant?.nom ?? 'Personne') })}`
     + (ici.length || viennent.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) : `<p class="aucun">${glose({ texte: 'Aucune compagnie ici ni en route.' })}</p>`)
     + routes
     + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), fin: plaque(esc(r.geste), r.attrs, { taille: 'petite' }) })).join('')}` : '')
@@ -183,7 +186,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
    *  le glisser transforme d'un bloc. */
   const couches = () => fond.querySelectorAll<SVGSVGElement>('.plan-de-la-carte > svg');
   const plan = () => fond.querySelector<HTMLElement>('.plan-de-la-carte')!;
-  const teinte = () => teintesDesFactions(m.monde.compagnies);
+  const teinte = () => teintesDesFactions(m.monde);
   const compagnieChoisie = () => (choix && 'compagnie' in choix ? choix.compagnie : null);
   /** L'échelle des noms : celle qui donne à une ligne sous un nom le corps que la boîte du plan lui tient
    *  (`Plan.ecran.corps`), aux pixels que le fond donne à une unité du cadre (`xMidYMid slice`, le corps de la ligne
@@ -227,7 +230,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     }
     if ('lieu' in choix) return cadreA(PLACES.panneau, panneauDuLieu(m, choix.lieu, teinte()), { ...o, ruban: esc(nomDuLieu(m.monde, choix.lieu)) });
     const c = m.monde.compagnies.find((x) => x.id === (choix as { compagnie: string }).compagnie)!;
-    return cadreA(PLACES.panneau, panneauDeLaCompagnie(m, c, teinte()(c)), { ...o, ruban: 'Compagnie' });
+    return cadreA(PLACES.panneau, panneauDeLaCompagnie(m, c, teinte()(c.faction)), { ...o, ruban: 'Compagnie' });
   };
   const poserLeHud = () => {
     const t = teinte();
@@ -235,7 +238,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const cartes = m.monde.compagnies.map((c) => carte({
       nom: esc(c.nom), sous: esc('lieu' in c.ou ? `À ${nomDuLieu(m.monde, c.ou.lieu)}` : `Vers ${nomDuLieu(m.monde, c.ou.marche.vers)}`),
       attrs: `data-choisir-compagnie="${esc(c.id)}"`, apercu: apercuDeLaCompagnie(m.monde, c),
-      portrait: `<div class="portrait-de-compagnie">${ecuDeLaCompagnie(t(c), c.membres.length, 44, emblemeDeLaCompagnie(c, m.motifs.emblemes))}</div>`,
+      portrait: `<div class="portrait-de-compagnie">${ecuDeLaCompagnie(t(c.faction), c.membres.length, 44, emblemeDeLaCompagnie(c, m.motifs.emblemes))}</div>`,
       choisie: c.id === compagnieChoisie(),
     }));
     hud.innerHTML = ecran({

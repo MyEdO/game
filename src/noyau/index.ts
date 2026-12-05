@@ -606,7 +606,6 @@ export {
   type Etiquette,
   type LieuDuPlan,
   type LieuMisEnPage,
-  type LigneSousLeNom,
   type PlanDeLaCarte,
   type PlanMisEnPage,
   type TenantEnVue,

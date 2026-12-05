@@ -1,11 +1,6 @@
 /**
- * Sélection de LOADOUT par l'IA (héros auto + ennemis à plusieurs sets) — `aiSelectLoadout` (combatFlow),
- * appelée en tête de `runEnemyAI` AVANT `buildAiInput`. Un combattant qui porte un set À DISTANCE et un set
- * de MÊLÉE dégaine le bon : son arme à distance quand AUCUN adversaire ne l'engage (il tire/kite), son arme
- * de mêlée au contact. Sans ça, un Chasseur dont la fronde est en set 2 (épée active en set 1) ne tirait
- * JAMAIS (retour playtest 2026-06-27 : « le chasseur charge à l'arme simple alors qu'il a une fronde »).
- *
- * Le switch est SYNCHRONE en tête de `runEnemyAI` (avant tout timer) → on le lit juste après l'appel.
+ * `aiSelectLoadout` (combatFlow), appelée de façon synchrone en tête de `runEnemyAI` : on lit le set actif
+ * juste après l'appel. LDB 18 l.263
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -13,6 +8,9 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeVitrineDeScenario, idDuHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { runEnemyAI } from './combatFlow';
+import { applyOps } from '../engine/ops';
+import { deFixe } from '../engine/dice.testkit';
+import { itemFromTrappingById, loadoutSetSlot } from '../engine/items';
 
 const CAT = catalogueDuBanc();
 
@@ -60,5 +58,18 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     const w = banc.getState().battle!.combatants.find((c) => c.id === id)!.weapons!;
     expect(w.some((x) => x.type === 'melee')).toBe(true); // arme de mêlée disponible au contact
     expect(w.find((x) => x.type === 'distance')).toBeUndefined(); // pas la fronde au corps à corps
+  });
+
+  it('set de tir à deux mains, main qui interdit les deux mains, hors contact → ne lève pas et garde la mêlée', () => {
+    const id = setup();
+    const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    const arbalete = itemFromTrappingById('arbalete', idsDeTest, undefined, undefined, CAT)!;
+    ael.items = [...(ael.items ?? []), arbalete];
+    const setDeTir = ael.loadouts!.find((lo) => lo.id !== ael.activeLoadoutId)!;
+    loadoutSetSlot(ael, setDeTir.id, 'main', arbalete.uid, CAT);
+    applyOps(ael, [{ op: 'maxWeaponHands', hands: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Bras blessé', rng: deFixe(1) });
+    expect(() => runEnemyAI(banc.getState, banc.setState, id)).not.toThrow();
+    expect(weaponsOf(id)).toContain('melee');
+    expect(weaponsOf(id)).not.toContain('distance');
   });
 });

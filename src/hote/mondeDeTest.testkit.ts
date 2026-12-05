@@ -12,27 +12,29 @@ const lieuDeTest = (id: string) => idDeLieuSchema.parse(id);
 const factionDeTest = (id: string) => idDeFixtureSousCatalogue('faction', id, undefined, VIDE);
 const GUILDE = factionDeTest('guilde-de-fixture');
 const LIGUE = factionDeTest('ligue-de-fixture');
-/** Un lieu du plan mis en page, sans symbole, cartouche, nom posé, ligne ni établissement sauf `marque`. */
-const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, etiquette: null, apparition: null, lignes: [], etablissements: [], ...marque });
-/** Un lac et deux poses au décor, la seconde à demi-échelle et en miroir ; cinq lieux sur trois niveaux de zoom : le bourg nommé à droite dès le premier, son tenant et une compagnie sous lui, son auberge et sa taverne ; le
- *  gué jamais nommé ; la tour sous son symbole, nommée dessous en cartouche de ville au deuxième ; le fort sous le même
- *  symbole, nommé au-dessus au troisième ; la cité sous son symbole, nommée à gauche en cartouche de capitale dès le
- *  premier, sa garde, son tenant, sous le ruban ; au bourg, les Lanciers de la guilde (deux membres) et la Garde de la
+const ORDRE = factionDeTest('ordre-de-fixture');
+/** Un lieu du plan mis en page, sans symbole, cartouche, nom posé, tenant ni établissement sauf `marque`. */
+const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, etiquette: null, apparition: null, tenant: null, etablissements: [], ...marque });
+/** Un lac et deux poses au décor, la seconde à demi-échelle et en miroir ; cinq lieux sur trois niveaux de zoom : le
+ *  bourg nommé à droite dès le premier, tenu par la guilde, son auberge et sa taverne ; le gué jamais nommé ; la tour
+ *  sous son symbole, nommée dessous en cartouche de ville au deuxième, tenue par l'ordre, qui n'a aucune compagnie ; le
+ *  fort sous le même symbole, nommé au-dessus au troisième ; la cité sous son symbole, nommée à gauche en cartouche de
+ *  capitale dès le premier, tenue par la Garde ; au bourg, les Lanciers de la guilde (deux membres) et la Garde de la
  *  ligue (un membre), la Colonne sans faction ni membre au quart de la route du bourg au gué. */
 export const MONDE: MondeAMontrer = {
   lieux: [
     lieu('bourg', 'Le Bourg', 0.2, 0.3, {
       etiquette: { dx: 0.03, dy: -0.02, ancre: 'debut', corps: 0.014, largeur: 0.05 }, apparition: 0,
-      lignes: [{ genre: 'tenant', nom: 'La Guilde du Sel' }, { genre: 'compagnie', nom: 'Les Lanciers Gris' }], etablissements: ['Auberge', 'Taverne'],
+      tenant: { genre: 'faction', id: GUILDE, nom: 'La Guilde du Sel' }, etablissements: ['Auberge', 'Taverne'],
     }),
     lieu('gue', 'Le Gué', 0.5, 0.5),
     lieu('tour', 'La Tour', 0.8, 0.2, {
-      symbole: 'fixture/tour/1', bandeau: 'ville', apparition: 1,
+      symbole: 'fixture/tour/1', bandeau: 'ville', apparition: 1, tenant: { genre: 'faction', id: ORDRE, nom: 'L’Ordre' },
       etiquette: { dx: 0, dy: 0.05, ancre: 'milieu', corps: 0.014, largeur: 0.06, cartouche: { dx: -0.04, dy: 0.04, largeur: 0.08, hauteur: 0.03 } },
     }),
     lieu('fort', 'Le Fort', 0.7, 0.6, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: -0.08, ancre: 'milieu', corps: 0.014, largeur: 0.04 }, apparition: 2 }),
     lieu('cite', 'La Cité', 0.4, 0.8, {
-      symbole: 'fixture/cite/1', bandeau: 'capitale', apparition: 0, lignes: [{ genre: 'tenant', nom: 'La Garde' }],
+      symbole: 'fixture/cite/1', bandeau: 'capitale', apparition: 0, tenant: { genre: 'compagnie', id: 'garde', nom: 'La Garde' },
       etiquette: { dx: -0.03, dy: -0.02, ancre: 'fin', corps: 0.018, largeur: 0.06, cartouche: { dx: -0.1, dy: -0.025, largeur: 0.08, hauteur: 0.04 } },
     }),
   ],
