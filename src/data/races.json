@@ -11690,5 +11690,532 @@
         }
       ]
     }
+  },
+  {
+    "id": "gobelin",
+    "type": "races",
+    "label": "Gobelin",
+    "individu": "Gobelin",
+    "groupe": "Gobelins",
+    "maison": "Race du livre Peuples du bestiaire (MyEdO/game#5998), valeur d'adaptation MyEdO/game#5216 : listes de noms choisies par l'application ; le seul livre qui en imprime, Tribes and Tribulations (VO, « Goblin Names » et « Orc Names », 03 l.457, l.463), n'est pas un livre autorisé.",
+    "maleFirstNames": [
+      "Gitz",
+      "Grotnik",
+      "Snaga",
+      "Skrag",
+      "Nizgob",
+      "Ratgob",
+      "Squik",
+      "Zogwort"
+    ],
+    "femaleFirstNames": [
+      "Grotta",
+      "Snikka",
+      "Zagga",
+      "Nogga",
+      "Skrigga",
+      "Wazza"
+    ],
+    "lastNames": [
+      "Pied-Pourri",
+      "Nez-Crochu",
+      "Œil-Torve",
+      "Dent-Jaune",
+      "Oreille-Fendue",
+      "Ventre-Creux"
+    ],
+    "age": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 8
+      },
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+    },
+    "taille": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 90
+      },
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+    },
+    "eyes": {
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "tirages": 1,
+      "entries": [
+        {
+          "id": "jaune",
+          "label": "Jaune",
+          "min": 2,
+          "max": 7
+        },
+        {
+          "id": "rouge",
+          "label": "Rouge",
+          "min": 8,
+          "max": 14
+        },
+        {
+          "id": "orange",
+          "label": "Orange",
+          "min": 15,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "entries": [
+        {
+          "id": "chauve",
+          "label": "Chauve",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 6,
+          "max": 11
+        },
+        {
+          "id": "brun",
+          "label": "Brun",
+          "min": 12,
+          "max": 17
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "min": 18,
+          "max": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "orc",
+    "type": "races",
+    "label": "Orc",
+    "individu": "Orc",
+    "groupe": "Orcs",
+    "maison": "Race du livre Peuples du bestiaire (MyEdO/game#5998), valeur d'adaptation MyEdO/game#5216 : listes de noms choisies par l'application ; le seul livre qui en imprime, Tribes and Tribulations (VO, « Goblin Names » et « Orc Names », 03 l.457, l.463), n'est pas un livre autorisé.",
+    "maleFirstNames": [
+      "Ugrok",
+      "Grubnak",
+      "Morgut",
+      "Skragg",
+      "Durzag",
+      "Bugrat",
+      "Gutrot",
+      "Nargash"
+    ],
+    "femaleFirstNames": [
+      "Ugra",
+      "Morga",
+      "Gashka",
+      "Durza",
+      "Skragga",
+      "Burga"
+    ],
+    "lastNames": [
+      "Briseur-de-Crânes",
+      "Mâche-Fer",
+      "Dent-Cassée",
+      "Poing-de-Pierre",
+      "Gueule-Rouge",
+      "Fend-Bouclier"
+    ],
+    "age": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 10
+      },
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+    },
+    "taille": {
+      "dice": {
+        "n": 3,
+        "sides": 10,
+        "plus": 160
+      },
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+    },
+    "eyes": {
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "tirages": 1,
+      "entries": [
+        {
+          "id": "rouge",
+          "label": "Rouge",
+          "min": 2,
+          "max": 7
+        },
+        {
+          "id": "jaune",
+          "label": "Jaune",
+          "min": 8,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 15,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "entries": [
+        {
+          "id": "chauve",
+          "label": "Chauve",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 6,
+          "max": 11
+        },
+        {
+          "id": "brun",
+          "label": "Brun",
+          "min": 12,
+          "max": 17
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "min": 18,
+          "max": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "homme-bete",
+    "type": "races",
+    "label": "Homme-bête",
+    "individu": "Homme-bête",
+    "groupe": "Hommes-bêtes",
+    "maison": "Race du livre Peuples du bestiaire (MyEdO/game#5998), valeur d'adaptation MyEdO/game#5216 : listes de noms choisies par l'application, aucun livre n'en imprimant pour un personnage de cette race.",
+    "maleFirstNames": [
+      "Ghorth",
+      "Brakka",
+      "Uzhar",
+      "Gurthak",
+      "Mhorg",
+      "Rakhar",
+      "Khurgal",
+      "Bhaal"
+    ],
+    "femaleFirstNames": [
+      "Ghorra",
+      "Uzha",
+      "Mhorga",
+      "Rakha",
+      "Khurga",
+      "Brakha"
+    ],
+    "lastNames": [
+      "Corne-Noire",
+      "Sabot-Fendu",
+      "Crin-de-Sang",
+      "Mufle-Gris",
+      "Croc-Brisé",
+      "Œil-de-Bouc"
+    ],
+    "age": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 10
+      },
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+    },
+    "taille": {
+      "dice": {
+        "n": 5,
+        "sides": 10,
+        "plus": 145
+      },
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+    },
+    "eyes": {
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "tirages": 1,
+      "entries": [
+        {
+          "id": "jaune",
+          "label": "Jaune",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "id": "marron",
+          "label": "Marron",
+          "min": 6,
+          "max": 11
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 12,
+          "max": 17
+        },
+        {
+          "id": "rouge",
+          "label": "Rouge",
+          "min": 18,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "entries": [
+        {
+          "id": "fauve",
+          "label": "Fauve",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "id": "brun",
+          "label": "Brun",
+          "min": 5,
+          "max": 8
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 9,
+          "max": 13
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "min": 14,
+          "max": 17
+        },
+        {
+          "id": "blanc",
+          "label": "Blanc",
+          "min": 18,
+          "max": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "goule",
+    "type": "races",
+    "label": "Goule",
+    "individu": "Goule",
+    "groupe": "Goules",
+    "maison": "Race du livre Peuples du bestiaire (MyEdO/game#5998), valeur d'adaptation MyEdO/game#5216 : listes de noms choisies par l'application, aucun livre n'en imprimant pour un personnage de cette race.",
+    "maleFirstNames": [
+      "Hans",
+      "Otto",
+      "Gunther",
+      "Kurt",
+      "Fritz",
+      "Dieter",
+      "Lothar",
+      "Ulrich"
+    ],
+    "femaleFirstNames": [
+      "Greta",
+      "Hilda",
+      "Ilse",
+      "Magda",
+      "Ursula",
+      "Berta"
+    ],
+    "lastNames": [
+      "Ronge-Os",
+      "Fouille-Tombe",
+      "Dent-Noire",
+      "Sans-Nom",
+      "Griffe-Sale",
+      "Bouche-Tordue"
+    ],
+    "age": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 15
+      },
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+    },
+    "taille": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 150
+      },
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+    },
+    "eyes": {
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "tirages": 1,
+      "entries": [
+        {
+          "id": "laiteux",
+          "label": "Laiteux",
+          "min": 2,
+          "max": 7
+        },
+        {
+          "id": "jaune",
+          "label": "Jaune",
+          "min": 8,
+          "max": 14
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 15,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "entries": [
+        {
+          "id": "chauve",
+          "label": "Chauve",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "min": 6,
+          "max": 11
+        },
+        {
+          "id": "blanc",
+          "label": "Blanc",
+          "min": 12,
+          "max": 17
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 18,
+          "max": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "skaven",
+    "type": "races",
+    "label": "Skaven",
+    "individu": "Skaven",
+    "groupe": "Skavens",
+    "maison": "Race du livre Peuples du bestiaire (MyEdO/game#5998), valeur d'adaptation MyEdO/game#5216 : listes de noms choisies par l'application, aucun livre n'en imprimant pour un personnage de cette race.",
+    "maleFirstNames": [
+      "Skritch",
+      "Snikrit",
+      "Throtik",
+      "Vermik",
+      "Kratch",
+      "Skrolk",
+      "Quikrat",
+      "Snitch"
+    ],
+    "femaleFirstNames": [
+      "Skritta",
+      "Snikka",
+      "Vermka",
+      "Kritcha",
+      "Skrolla",
+      "Quikka"
+    ],
+    "lastNames": [
+      "Moulder",
+      "Skryre",
+      "Eshin",
+      "Pestilens",
+      "Rictus",
+      "Mors"
+    ],
+    "age": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 5
+      },
+      "maison": "Jet d'Âge de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.709-711)"
+    },
+    "taille": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 140
+      },
+      "maison": "Jet de Taille de la race, valeur d'adaptation MyEdO/game#5216 sur le patron des races jouables (LDB 05 l.726-728)"
+    },
+    "eyes": {
+      "maison": "Couleurs des yeux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.744-754)",
+      "tirages": 1,
+      "entries": [
+        {
+          "id": "rouge",
+          "label": "Rouge",
+          "min": 2,
+          "max": 7
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 8,
+          "max": 14
+        },
+        {
+          "id": "jaune",
+          "label": "Jaune",
+          "min": 15,
+          "max": 20
+        }
+      ]
+    },
+    "hairs": {
+      "maison": "Couleurs du poil ou des cheveux de la race, valeur d'adaptation MyEdO/game#5216 sur le patron du tableau (LDB 05 l.758-768)",
+      "entries": [
+        {
+          "id": "brun",
+          "label": "Brun",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "min": 6,
+          "max": 11
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "min": 12,
+          "max": 17
+        },
+        {
+          "id": "blanc",
+          "label": "Blanc",
+          "min": 18,
+          "max": 20
+        }
+      ]
+    }
   }
 ]

@@ -182,7 +182,7 @@ export interface TargetingMode {
    *  `emettreIntentInvite` (`reseau.ts`) ne l'envoie pas à l'hôte (`INTENT_ELECTION_LOCALE`), au même titre que l'intention
    *  armée est un mode d'écran qui ne voyage pas. Absent = tout clic de ce mode est un geste de jeu. */
   electionLocale?(get: Get, id: string): boolean;
-  tileValidAt?(get: Get<Jeu>, active: Combatant, pt: Pt): boolean;
+  tileValidAt?(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, pt: Pt): boolean;
   commitTile?(get: Get, set: Set, active: Combatant, pt: Pt): void;
   tilePreview?(get: Get<Jeu>, active: Combatant, pt: Pt): TilePreview | null;
 }
@@ -352,7 +352,7 @@ export function gesteAuTestDArme(get: Get, active: Combatant, target: Combatant,
  * passent tous deux par ici — sinon ils annoncent deux armes, donc deux Difficultés, pour un seul clic.
  */
 export function apercuDuGeste(get: Get, active: Combatant, target: Combatant, option: AttackOption, dest?: Pt): AttackPreview {
-  const weapon = (option.freeKind ? armeDeLaGratuite(active, option.freeKind, option.weaponUid) : null) ?? undefined;
+  const weapon = (option.freeKind ? armeDeLaGratuite(active, option.freeKind, option.weaponUid, get().catalogue) : null) ?? undefined;
   const attaquant = { ...active, ...(dest ? { pos: dest } : {}), advantage: avantageApresDepense(get, active, option.cost.advantage ?? 0) };
   return previewAttack(get, attaquant, target, undefined, { weaponUid: option.weaponUid, weapon });
 }
@@ -512,7 +512,7 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const mode = modesDOuverture(target, active)[0];
   if (!mode) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
   const test = garanti(soinDOuverture(active, mode, target), mode, 'soin ouvert').test;
-  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDeTest(test), base: 0, mod: 0, dmg: null };
+  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDeTest(test, get().catalogue), base: 0, mod: 0, dmg: null };
 }
 
 /** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
@@ -551,11 +551,12 @@ function cleaveAffordance(get: Get, _active: Combatant, target: Combatant): Hove
   const pc = s.pendingCleave!;
   const atk = inBattleId(battle, pc.attackerId);
   if (!atk || !ciblesDuBalayage(s).some((c) => c.id === target.id)) return { kind: 'none' };
-  const weapon = firedWeapon(objetDuNarratif(s.campaignNarratif), s.scene, atk, target, undefined, battle.combatants); // MÊME résolution que la chaîne (resolveAttack, aucun weaponUid)
+  const cat = s.catalogue;
+  const weapon = firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, atk, target, undefined, battle.combatants, undefined, undefined, cat); // MÊME résolution que la chaîne (resolveAttack, aucun weaponUid)
   // L'enchaînement est une VRAIE frappe : son réticule porte la valeur et la Difficulté du jet qu'il
   // ouvrira, comme le ciblage ordinaire (`attackAffordance`) — un interlude n'est pas un ciblage aveugle.
   const p = previewAttack(get, atk, target);
-  return { kind: 'ok', line: 'solid', title: 'Frappe Mortelle', skill: attackTestLabel(atk, weapon, 'melee', catalogueDu(s)), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
+  return { kind: 'ok', line: 'solid', title: 'Frappe Mortelle', skill: attackTestLabel(atk, weapon, 'melee', cat), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
 }
 
 /** Mode 2ᵉ FRAPPE (deux armes, LDB 10 l.767-773) : cibles à portée de la main secondaire. */
@@ -774,7 +775,7 @@ function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): voi
   bus.emit(EVT.ANIM_MOVE, { id: teleporte.id, path: [{ ...pt }] });
   if (mount) bus.emit(EVT.ANIM_MOVE, { id: mount.id, path: [{ ...pt }] });
   const ligne = ev('deplacement', ligneDeTexte(t('cs.teleport', { name: nomDe(teleporte) })), teleporte.id);
-  const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) });
+  const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) }, cat);
   set({ battle: { ...battle, ...suite, preview: null, log: [...battle.log, ligne] } });
   bus.emit(EVT.SCENE_DIRTY);
 }
@@ -896,7 +897,11 @@ const PUSH_MODE = {
 /** Pose libre d'un gabarit de zone (sort de ZdE après jet OU pilonnage indirect de siège). */
 const PLACING_MODE = {
   id: 'poseDeLaZone', label: 'Pose de la zone', consigne: 'consigne.poseDeLaZone',
-  tileValidAt: (get, _active, pt) => { const pz = placingZoneOf(get()); return !!pz && placedZoneValidAt(get, pz, pt); },
+  tileValidAt: (get, _active, pt) => {
+    const s = get();
+    const pz = placingZoneOf(s, catalogueDu(s));
+    return !!pz && placedZoneValidAt(get, pz, pt);
+  },
   commitTile: (get, set, _active, pt) => commitPlacedZone(get, set, pt),
   commitCombatant: placingCommitCombatant,
   tilePreview: (_get, _active, pt) => ({ target: pt, label: 'Poser la zone' }),

@@ -1,9 +1,10 @@
-/** Les espèces du livre de Malepierre (MyEdO/game#5216) : sous la composition du projet, chacune crée un héros complet
+/** Les espèces du livre fan Peuples du bestiaire (MyEdO/game#5216, MyEdO/game#5998) : sous la composition du projet,
+ *  qui pose sa règle, chacune crée un héros complet
  *  par la création de la 5e (nom et physique tirés à la page de l'identité), d'une carrière de sa colonne, levé au groupe
  *  (`leverLeMembre`), puis ce héros dépense des PX par la couture d'achat du noyau (`simulerAchatsDeProgression`) ;
  *  chaque carrière de sa colonne lui est ouverte, et une bande de cette espèce se lève par la levée du projet
- *  (`leverLeMembre`) : un chef sans patron, puis des hommes de main à gages ; et le livre n'ajoute ses entrées qu'à la
- *  composition du projet. CRB 102 l.19 ; CRB 006 l.5 ; CRB 018 l.69 ; CRB 048 l.72 */
+ *  (`leverLeMembre`) : un chef sans patron, puis des hommes de main à gages ; et seule une composition qui pose la règle
+ *  offre ces espèces à la création. LDB 77 l.110 ; CRB 102 l.19 ; CRB 006 l.5 ; CRB 018 l.69 ; CRB 048 l.72 */
 import { describe, expect, it } from 'vitest';
 import {
   apresLeGeste,
@@ -20,22 +21,35 @@ import {
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { brouillonMene, leverLeMembre, ouvrir } from '../partie';
-import livre from '../livre.json';
 
 /** Les PX crédités au héros bâti, donnée de la sonde. */
 const PX = 1000;
 
-/** Les carrières de la colonne de l'espèce `espece` du livre (`refCareer`), lues au livre. */
+/** Le livre fan dont le projet offre les espèces. */
+const LIVRE = 'peuples-du-bestiaire';
+
+/** Le catalogue que la partie du projet compose. */
+const CATALOGUE: Catalogue = (() => {
+  const o = ouvrir(5216);
+  try {
+    return o.partie.etat().catalogue;
+  } finally {
+    o.partie.fermer();
+  }
+})();
+
+/** Les ids des espèces du livre, lues au catalogue composé. */
+const ESPECES_DU_LIVRE = CATALOGUE['species.json'].filter((e) => e.source.book === LIVRE).map((e): string => e.id);
+
+/** Les carrières de la colonne de l'espèce `espece` (`refCareer`), lues au catalogue composé. */
 const colonneDe = (espece: string): string[] => {
-  const colonne = livre['species.json'].find((e) => e.id === espece)!.refCareer;
-  return livre['carrieres-aleatoires.json'].find((c) => c.id === colonne)!.entries.map((r) => r.id);
+  const colonne = entreeDe('species', espece, CATALOGUE)!.refCareer;
+  return entreeDe('carrieresAleatoires', colonne, CATALOGUE)!.entries.map((r) => r.id);
 };
 
-/** Les ids que le catalogue `cat` porte de plus que `base`, collection par collection, triés. */
-const ajoutes = (cat: Catalogue, base: Catalogue): string[] => Object.entries(cat).flatMap(([cle, col]) => {
-  const avant = new Set((Array.isArray(base[cle as keyof Catalogue]) ? (base[cle as keyof Catalogue] as { id: string }[]) : []).map((e) => e.id));
-  return Array.isArray(col) ? (col as { id: string }[]).map((e) => e.id).filter((id) => !avant.has(id)) : [];
-}).sort();
+/** Les ids, parmi les espèces du livre, que la création offre sous le catalogue `cat`. */
+const offertesDuLivre = (cat: Catalogue): string[] =>
+  especesOffertes(newDraft(0, cat), cat).map((e): string => e.id).filter((id) => ESPECES_DU_LIVRE.includes(id));
 
 /** Le brouillon `d` après le geste `id` de sa page de l'identité, que la page doit offrir. */
 function presser(d: CreatorDraft, id: string, cat: Catalogue): CreatorDraft {
@@ -44,10 +58,10 @@ function presser(d: CreatorDraft, id: string, cat: Catalogue): CreatorDraft {
   return apresLeGeste(d, r.geste, cat);
 }
 
-describe('les espèces du livre de Malepierre', () => {
+describe('les espèces du livre Peuples du bestiaire', () => {
   sousLaCadence('auto');
 
-  it.each(livre['species.json'].map((e) => e.id))('l’espèce %s crée un héros complet sous la 5e, puis il dépense des PX', (espece) => {
+  it.each(ESPECES_DU_LIVRE)('l’espèce %s crée un héros complet sous la 5e, puis il dépense des PX', (espece) => {
     const o = ouvrir(5216);
     try {
       const cat = o.partie.etat().catalogue;
@@ -80,7 +94,7 @@ describe('les espèces du livre de Malepierre', () => {
     }
   });
 
-  it.each(livre['species.json'].map((e) => e.id))('chaque carrière de la colonne de l’espèce %s lui est ouverte, et une bande de cette espèce se lève : un chef, puis des hommes de main à gages', (espece) => {
+  it.each(ESPECES_DU_LIVRE)('chaque carrière de la colonne de l’espèce %s lui est ouverte, et une bande de cette espèce se lève : un chef, puis des hommes de main à gages', (espece) => {
     const o = ouvrir(5216);
     try {
       const cat = o.partie.etat().catalogue;
@@ -106,16 +120,15 @@ describe('les espèces du livre de Malepierre', () => {
     }
   });
 
-  it('le livre n’ajoute ses entrées qu’à la composition du projet : un jeu sans ce livre et la création hors partie n’en voient aucune', () => {
-    const o = ouvrir(5216);
-    try {
-      const cat = o.partie.etat().catalogue;
-      const sansLeLivre = composerLeJeu({ regles: cat.composition.regles });
-      expect(ajoutes(cat, sansLeLivre)).toEqual(Object.values(livre).flatMap((entrees) => entrees.map((e) => e.id)).sort());
-    } finally {
-      o.partie.fermer();
-    }
-    const especesDuLivre = new Set(livre['species.json'].map((e): string => e.id));
-    expect(especesOffertes(newDraft(0)).filter((e) => especesDuLivre.has(e.id))).toEqual([]);
+  it('la composition du projet offre les espèces du livre à la création ; un jeu qui ne pose pas sa règle n’en offre aucune, ni en 5e ni en 4e', () => {
+    expect(ESPECES_DU_LIVRE.length, 'le catalogue composé ne porte aucune espèce du livre').toBeGreaterThan(0);
+    expect(newDraft(0, CATALOGUE).procedure).toBe('5e');
+    expect(offertesDuLivre(CATALOGUE)).toEqual(ESPECES_DU_LIVRE);
+    const sansLaRegle5e = composerLeJeu({ regles: { 'creation-5e': true } });
+    expect(newDraft(0, sansLaRegle5e).procedure).toBe('5e');
+    expect(offertesDuLivre(sansLaRegle5e)).toEqual([]);
+    const sansLaRegle4e = composerLeJeu({ regles: {} });
+    expect(newDraft(0, sansLaRegle4e).procedure).toBe('4e');
+    expect(offertesDuLivre(sansLaRegle4e)).toEqual([]);
   });
 });

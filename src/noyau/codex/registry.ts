@@ -1467,15 +1467,11 @@ const CODEX_SPECS = {
 
   especes: {
     label: 'codex.fiche.especes', group: 'personnage',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('species', cat).map((s) => ({
-      id: s.id,
-      label: s.label,
+    build: (_bibliotheque, cat) => collectionDuCatalogue('species', cat).map((s) => depuisEnveloppe(s, {
       group: documentDeRace(s.refChar, cat).groupe,
-      desc: s.desc,
-      source: src(s.source, cat),
       meta: facts(fact(tr('codex.fiche.mouvement'), s.movement), fact(tr('codex.fiche.destin'), s.fate?.fate), fact(tr('codex.fiche.resilience'), s.fate?.resilience)),
       tabs: raceFicheTabs(s, cat),
-    })),
+    }, cat)),
   },
   especesCrb: {
     label: 'codex.fiche.especesCrb', group: 'personnage',

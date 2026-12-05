@@ -2,6 +2,7 @@
  * Frappe Mortelle sous une étape de Blessure critique : la chaîne suspendue reprend à la fermeture, une
  * fois, et seulement sur une mise à mort (LDB 14 l.9 ; LDB 63 l.30 ; #1595 7d-B, #1858).
  */
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -11,7 +12,6 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { isOutOfAction } from '../engine/conditions';
-import { setRule } from '../engine/policy';
 import { bus, EVT } from './bus';
 import { draineCascade, type ChoisitCle } from './cascade.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
@@ -77,7 +77,7 @@ function frappeMortelle(seed: number, cle: 'devier' | 'subir'): { H2: Combatant;
 }
 
 describe('Frappe Mortelle sous une étape de Blessure critique (LDB 14 l.9 ; LDB 63 l.30)', () => {
-  beforeEach(() => { setRule('combat-frappe-mortelle', true); });
+  beforeEach(() => { reglerLaPartie('combat-frappe-mortelle', true); });
 
   it('Subir un Critique qui tue : la chaîne reprend à la fermeture et frappe la suivante une fois', () => {
     const { H2, frappes } = frappeMortelle(SEED_LETAL, 'subir');

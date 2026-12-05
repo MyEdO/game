@@ -7,6 +7,7 @@ import { careersForSpecies, entreeDe, especesOffertes, levelsForCareer, libelleD
 import {
   accrocheDuProfil,
   auRangDuTalent,
+  avecLeTrait,
   brouillonDuPJ,
   carrieresOuvertes,
   especesDeCreation,
@@ -18,11 +19,14 @@ import {
   sortsDuPersonnage,
   specialisationsDe,
   talentsDEspece,
+  traitsAProposer,
   type SceneEntity,
 } from '../atelier';
 import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, page, presser } from './page.testkit';
 import { AUCUN_PROFIL } from '../listes';
 import { CLE_DU_STOCKAGE } from '../mesPnj';
+import { poserLeDataset } from '../../../src/data/datasetDeTest.testkit';
+import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue } from '../../../src/data/schemas/catalogue/catalogueDeTest.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire d'individu anonyme d'une espèce ouverte à des carrières, cette espèce, sa première carrière. */
@@ -428,5 +432,33 @@ describe('Profil, identité et sources des Modif.', () => {
     choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
     presser(racine, 'onglet', 'caracteristiques');
     expect(racine.querySelector('.sources-des-modif')!.textContent).toContain(libelleDe('mutations', mutation));
+  });
+});
+
+describe('Facultatifs proposés au profil (#6006)', () => {
+  const source = { book: 'livre-de-base' as const, page: 1 };
+  const PROFIL = 'gor-de-la-fixture-6006';
+  const ESPECE = idDeFixtureSousCatalogue('species', 'espece-de-la-fixture-6006', undefined, catalogueDeTest({}));
+  const RACE = idDeFixtureSousCatalogue('race', 'race-de-la-fixture-6006', undefined, catalogueDeTest({}));
+  const COLONNE = idDeFixtureSousCatalogue('carrieresAleatoires', 'colonne-de-la-fixture-6006', 'colonne', catalogueDeTest({}));
+  const CHAR = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
+  poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(RACE, source)]);
+  poserLeDataset('carrieresAleatoires', (livre) => [...livre, {
+    id: COLONNE, type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la fixture', source, die: { n: 1, sides: 1 }, entries: [],
+  }]);
+  poserLeDataset('species', (livre) => [...livre, {
+    id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: RACE, refCareer: COLONNE, movement: 4,
+    fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
+  }]);
+  poserLeDataset('creatures', (livre) => [...livre, {
+    id: PROFIL, type: 'creatures', label: 'Gor de la fixture', title: null, folder: null, source, appearance: { species: ESPECE },
+    char: { M: 4, ...CHAR, B: 10 }, traits: [{ id: 'armure', value: 1 }], optionals: [{ id: 'armure', value: 2 }], skills: [], talents: [], trappings: [], spells: [],
+  }]);
+  const proposes = (ent: SceneEntity) => traitsAProposer(ent).facultatifs.map((f) => f.pose);
+
+  it('un Trait au profil n’écarte pas le même Trait d’une autre valeur ; un Facultatif posé à l’identique ne l’est plus', () => {
+    const ent = personnageDuProfil(PROFIL);
+    expect(proposes(ent)).toEqual([{ id: 'armure', value: 2 }]);
+    expect(proposes(avecLeTrait(ent, { id: 'armure', value: 2 }))).toEqual([]);
   });
 });

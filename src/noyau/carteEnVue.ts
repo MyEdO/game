@@ -84,9 +84,11 @@ interface Ruban { dx: number; dy: number; largeur: number; hauteur: number }
 
 /** Le nom posé d'un lieu, en décalage de sa position au premier niveau, en fractions du plan : `dx` son ancre, côté
  *  symbole (`ancre`), `dy` le haut du nom, `corps` son corps et `largeur` la largeur qu'il occupe au plus (fractions de
- *  la largeur) ; en cartouche, son ruban (`cartouche`). Au niveau de zoom `z`, chaque longueur vaut la sienne divisée
- *  par `z`. */
-interface NomPose { dx: number; dy: number; ancre: 'debut' | 'milieu' | 'fin'; corps: number; largeur: number }
+ *  la largeur) ; en cartouche, son ruban (`cartouche`) ; `pivot`, le point autour duquel l'hôte le réduit, celui de son
+ *  bloc qui touche le lieu pour que le nom réduit y reste collé : son ancre pour un nom de côté ou sous le lieu, l'aplomb
+ *  du lieu pour un nom centré qu'un coin décale, le haut du symbole pour un nom au-dessus (MyEdO/game#5994). Au niveau de
+ *  zoom `z`, chaque longueur vaut la sienne divisée par `z`. */
+interface NomPose { dx: number; dy: number; ancre: 'debut' | 'milieu' | 'fin'; corps: number; largeur: number; pivot: { dx: number; dy: number } }
 export type Etiquette = NomPose | (NomPose & { cartouche: Ruban });
 
 /** Un lieu du plan mis en page : son nom posé (`etiquette`), montré avec son symbole entier à partir du niveau d'indice
@@ -335,7 +337,9 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
       marques[n].push(symboles[n][i]);
     });
     const { coin } = pris;
-    const nom: NomPose = { dx: coin.x / CADRE.w, dy: (coin.haut + r) / CADRE.h, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w };
+    const dy = (coin.haut + r) / CADRE.h;
+    const pivot = coin.ancre === 'milieu' ? { dx: 0, dy: coin.haut < 0 ? -demiH / CADRE.h : dy } : { dx: coin.x / CADRE.w, dy };
+    const nom: NomPose = { dx: coin.x / CADRE.w, dy, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w, pivot };
     const etiquette: Etiquette = l.bandeau
       ? { ...nom, cartouche: { dx: coin.gauche / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h } }
       : nom;
@@ -458,7 +462,7 @@ interface TexteDuPlan { id: string; boites: Boite[]; cartouche: { ruban: Boite; 
 
 /** Chaque symbole et chaque texte montré du plan `p` à son niveau d'indice `n`, en unités de son cadre (`montres` : le
  *  lieu s'y montre-t-il, son symbole avec son nom, `montreAuNiveau`) : tailles et décalages divisés par le zoom du
- *  niveau, chaque texte à l'échelle `k` autour de son ancre (celle que l'hôte donne aux noms, 1 au corps du plan). Un nom
+ *  niveau, chaque texte à l'échelle `k` autour de son pivot (`NomPose.pivot`, celle que l'hôte donne aux noms, 1 au corps du plan). Un nom
  *  se mesure à la largeur que le plan lui donne (`largeur`) ; sans cartouche, son halo compris ; en cartouche, dans son
  *  ruban (`ruban`). Chaque texte est ancré comme l'hôte l'ancre. PUR. */
 export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
@@ -473,7 +477,8 @@ export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
     const corpsDuNom = (e.corps * w) / z;
     const x = l.x * w + (e.dx * w) / z;
     const y = l.y * h + (e.dy * h) / z;
-    const autour = (b: Boite): Boite => ({ x: x + (b.x - x) * k, y: y + (b.y - y) * k, l: b.l * k, h: b.h * k });
+    const o = { x: l.x * w + (e.pivot.dx * w) / z, y: l.y * h + (e.pivot.dy * h) / z };
+    const autour = (b: Boite): Boite => ({ x: o.x + (b.x - o.x) * k, y: o.y + (b.y - o.y) * k, l: b.l * k, h: b.h * k });
     const gauche = (larg: number) => ({ debut: x, milieu: x - larg / 2, fin: x - larg })[e.ancre];
     const largeur = (e.largeur * w) / z;
     if (!('cartouche' in e)) {

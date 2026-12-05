@@ -51,10 +51,11 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
     expect($('.trajet.choisie')!.dataset.trajet).toBe('colonne');
   });
 
-  it('un lieu choisit son panneau, cerclé sur la carte : sa Taille, son tenant, ses compagnies, chacune qu’un clic choisit, celle qui y marche, ses routes et ses rencontres', () => {
+  it('un lieu choisit son panneau, cerclé sur la carte : sa Taille, son tenant, ses établissements, ses compagnies, chacune qu’un clic choisit, celle qui y marche, ses routes et ses rencontres', () => {
     cliquer('.lieux .lieu[data-lieu="bourg"] .prise');
     expect([panneau(), racine.querySelector<SVGGElement>('.lieux .lieu .anneau-du-lieu')!.closest<SVGGElement>('.lieu')!.dataset.lieu]).toEqual(['Le Bourg', 'bourg']);
     expect([...racine.querySelectorAll('.panneau-de-la-carte .libelle-valeur .valeur')].slice(0, 2).map((v) => v.textContent)).toEqual(['Hors agglomération', 'La Guilde du Sel']);
+    expect([...racine.querySelectorAll('.panneau-de-la-carte [data-texte="etablissement"]')].map((e) => e.textContent), 'ses établissements').toEqual(['Auberge', 'Taverne']);
     expect([...racine.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-lieu]')].map((b) => b.dataset.choisirLieu), 'ses routes').toEqual(['gue']);
     expect([...racine.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie)).toEqual(['lanciers', 'garde']);
     expect($('.panneau-de-la-carte [data-revoir="0"]')!.textContent).toBe('Revoir');
