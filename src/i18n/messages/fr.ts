@@ -233,6 +233,11 @@ export const fr = {
   'gabarits.refus.dotation': 'Gabarit « {gabarit} » : la dotation « {adresse} » attend son choix.',
   'gabarits.refus.parmi': '{n} à retenir parmi {options} ; {retenus} retenu(s), distincts.',
   'gabarits.refus.specialisation': '{id} : spécialisation à retenir parmi {specs}.',
+  'gabarits.refus.seulement': 'Le gabarit « {gabarit} » ne s’applique qu’à {creatures}.',
+  'gabarits.refus.exclusif': 'Le gabarit « {gabarit} » et « {autre} » sont du même groupe exclusif « {exclusif} ».',
+  'gabarits.refus.requiert': 'Le gabarit « {gabarit} » requiert « {requis} », appliqué avant lui.',
+  'gabarits.refus.option': 'Gabarit « {gabarit} » : « {option} » n’est aucune de ses options, ou se répète.',
+  'gabarits.refus.optionRequise': 'Gabarit « {gabarit} » : l’option « {option} » requiert l’option « {requise} ».',
   'parcours.refus.valeur': '« {valeur} » n’est pas une valeur de l’emplacement de dotation « {adresse} ».',
   // Ce qui refuse les sorts choisis pour un PNJ (`refusDesSortsChoisis`, `engine/sortsDuPnj.ts`).
   'sortsDuPnj.refus.imprimes': 'Le profil imprime ses sorts : ils font foi, sans choix d’auteur.',
