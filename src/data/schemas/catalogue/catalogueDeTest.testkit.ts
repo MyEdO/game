@@ -4,6 +4,7 @@
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
+import type { DescRef } from '../grammaire/valeurs';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, composer, type Catalogue, type Composition } from './catalogue';
 
@@ -54,6 +55,9 @@ const IDS_DE_FIXTURE = { collection: 'ids', catalogue: 'ids de fixture' } as con
 export const idDeFixtureSousCatalogue = <T extends TypeEntite, S extends string | undefined = undefined>(
   type: T, id: string, sousListe: S | undefined, cat: Catalogue,
 ): Id<T, S> => jugerSousCatalogue(cat, () => idDe(type, sousListe, { portee: IDS_DE_FIXTURE }).parse(id));
+
+/** L'adresse de prose d'une entrée de fixture du livre `book` : un bloc de chapitre `01`, à empreinte nulle. */
+export const adresseDeTest = (book: string): DescRef => ({ book, ch: '01', parts: [{ kind: 'blocs', sec: 'test', secOcc: 1, b0: 0, b1: 1, sum: '0000000000000000' }] });
 
 /** Un document de race de fixture, d'id `id`, cité à `source` : ses libellés d'individu et de groupe, une banque de noms,
  *  des dés d'Âge et de Taille, une rangée de couleur des yeux (un tirage) et des cheveux sur le 2d10 de leur tableau.

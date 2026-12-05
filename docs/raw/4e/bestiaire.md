@@ -292,13 +292,19 @@ Une créature plus grande peut effectuer une **Attaque de Piétinement comme Act
 
 ## Caractéristiques aléatoires
 
-**Source RAW** : `LDB 77 l.108` (chapitre Les populations du Reikland)
+**Source RAW** : `LDB 77 l.108-110` (chapitre Les populations du Reikland)
 
 Les profils du Bestiaire présentent leurs Caractéristiques en **nombres ronds** (« comme 20, 25 ou 30 ») ; la règle vaut pour tout le Bestiaire, PNJ humains compris (`LDB 77 l.85`). Bascule d'auteur `combat.randomChars` (« Si vous souhaitez ») :
 
 > « Soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10. » — source `LDB 77 l.108`
 
 Les Caractéristiques inexistantes (« – » → 0) **ne sont pas tirées**.
+
+La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une Carrière appropriée ; le livre prévient qu'il faut alors adapter un peu les règles, sans dire lesquelles (`LDB 77 l.110`) :
+
+> « Cette méthode peut aussi être utilisée pour créer des PJ à partir de races généralement réservées aux PNJ, en utilisant les Caractéristiques aléatoires et en ajoutant une Carrière appropriée, créant, par exemple, un Soldat ogre, un Ingénieur skaven ou un Noble vampire. Cela demandera bien sûr une petite adaptation des règles pour fonctionner, mais si vous désirez jouer avec ce genre de personnages, ce n'est pas bien difficile à faire. » — source `LDB 77 l.110`
+
+Le cœur 5e porte la même règle sans la clause d'adaptation : [`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire) ; ses profils d'espèce : [`../5e/bestiaire.md`](../5e/bestiaire.md).
 
 Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.108` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
 
