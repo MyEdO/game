@@ -7,7 +7,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './
 import { heroDuDuel } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult, faitsAuJet } from './combatFlow';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { resolveMelee } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
@@ -31,8 +31,14 @@ export function horsBataille(scene: Scene, catalogue?: EntreesDuBanc['catalogue'
 
 /** Le coup de `attaquant` sur `cible`, résolu par le moteur aux d100 imposés, puis appliqué ; l'arme, celle du héros par défaut. */
 export function frapper(banc: Banc, attaquant: Combatant, cible: Combatant, des: number[], arme: Weapon = banc.getState().party[0].weapons[0]) {
+  return frapperEnPrevoyant(banc, attaquant, cible, des, arme).res;
+}
+
+/** `frapper`, avec les faits que la rangée du jet prévoit (`faitsAuJet`) avant l'application. */
+export function frapperEnPrevoyant(banc: Banc, attaquant: Combatant, cible: Combatant, des: number[], arme: Weapon = banc.getState().party[0].weapons[0]) {
   imposerLesD100(...des);
   const res = resolveMelee(attaquant, cible, arme, battleRng(), {}, banc.getState().catalogue);
+  const prevu = faitsAuJet(banc.getState(), res, arme, attaquant, cible, undefined, false);
   applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res);
-  return res;
+  return { res, prevu };
 }

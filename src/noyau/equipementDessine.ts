@@ -8,9 +8,9 @@ import { MAINS, type Combatant, type Weapon, type Main } from '../engine/types';
 import {
   apparencesCandidates,
   apparencesObjetsDe,
+  armesRangees,
   deciderApparencesDesArmes,
   estUneVraieArme,
-  objetDeSlot,
   objetsDeLInventaire,
   peutEtreTenu,
   weaponFromItem,
@@ -19,7 +19,6 @@ import {
   type TrappingResolver,
   isShieldItem,
 } from '../engine/items';
-import { isWeaponActive } from '../engine/weaponLoad';
 import { factionDe } from '../engine/groups';
 import { renderWeaponsFromTraits, traitsDevantLEquipement } from '../engine/creatureEquip';
 import type { TraitInstance } from '../engine/statEntry';
@@ -91,22 +90,12 @@ export function emblemeDe(
   );
 }
 
-/** Armes RANGÉES d'un combattant : les objets des slots `main`/`secondaire` de TOUS ses sets (`objetDeSlot`), sauf
- *  ceux qu'il tient (`isWeaponActive`). Un objet porté au fourreau n'est pas manié : aucun veto de maniement. */
-function armesRangees(c: Combatant, maniement: ContexteDeManiement, cat: Catalogue): Weapon[] {
-  const uids = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
-  return [...uids].filter((uid) => !isWeaponActive(c, uid)).flatMap((uid) => {
-    const it = objetDeSlot(c, uid, cat);
-    return it ? [weaponFromItem(it, undefined, maniement, undefined, cat)] : [];
-  });
-}
-
 /** Les armes d'un combattant : tenues, chacune à sa main (`mainsDesArmes`), puis rangées (`armesRangees`, puis le
  *  surplus des mains). */
 export function armesDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { tenues: ArmeTenue[]; rangees: Weapon[] } {
   const maniement: ContexteDeManiement = { mounted: !!c.mountId };
   const { tenues, surplus } = mainsDesArmes(c.weapons ?? [], maniement);
-  return { tenues, rangees: [...armesRangees(c, maniement, cat), ...surplus] };
+  return { tenues, rangees: [...armesRangees(c, cat), ...surplus] };
 }
 
 /** Ce qu'une ENTITÉ de scène déclare de ses armes : apparence d'auteur (`apparencesObjets`), inventaire d'auteur

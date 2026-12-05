@@ -507,9 +507,9 @@ const BETE4 = 'Jument de trait';
 
 const V8C4: Site[] = [
   {
-    site: 'provisions.ts — dépérissement de Faim (apostrophe DROITE au site, U+2212)',
-    avant: `${HEROS3} dépérit : −10 à toutes les autres Caractéristiques, ${3} Blessure(s) (la faim ignore l'armure).`,
-    apres: t('prov.wasting', { name: HEROS3, dmg: 3 }),
+    site: 'provisions.ts — dépérissement de Faim (U+2212)',
+    avant: `${HEROS3} dépérit : −10 à toutes les autres Caractéristiques.`,
+    apres: t('prov.wasting', { name: HEROS3 }),
   },
   {
     // La Compétence lancée est lue dans `skills.json`.
@@ -540,9 +540,9 @@ const V8C4: Site[] = [
     apres: t('suff.holding', { name: HEROS3, s: 18 }),
   },
   {
-    site: 'exposure.ts — Blessures d’Exposition (le VOLET est un fragment, froid/chaleur)',
-    avant: `${HEROS3} souffre ${'du froid'} : ${4} Blessure(s) (ignore les PA).`,
-    apres: t('exp.wounds', { name: HEROS3, what: t('exp.fromCold'), dmg: 4 }),
+    site: 'exposure.ts — Exposition (le VOLET est un fragment, froid/chaleur)',
+    avant: `${HEROS3} souffre ${'du froid'}.`,
+    apres: t('exp.wounds', { name: HEROS3, what: t('exp.fromCold') }),
   },
   {
     site: "exposure.ts — sans manteau ni cape (pénalité maison lue à la policy)",
@@ -565,12 +565,9 @@ const V8C4: Site[] = [
     apres: t('upkeep.sleepDeprived', { name: HEROS3, n: 2, s: 's' }),
   },
   {
-    site: 'medicFlow.ts — passe de Chirurgie (signe du DR + suite conditionnelle)',
-    avant: `${HEROS3} ${'opère'} ${'Kurt'} — passe : DR ${'+2'} (total ${5}/${10})${`, ${4} PB.`}`,
-    apres: t('medic.pass', {
-      healer: HEROS3, verb: t('medic.verbSurgery'), patient: 'Kurt', dr: '+2', cum: 5, target: 10,
-      suite: t('medic.fragPassHarm', { harm: 4 }),
-    }),
+    site: 'medicFlow.ts — passe de Chirurgie (signe du DR)',
+    avant: `${HEROS3} ${'opère'} ${'Kurt'} — passe : DR ${'+2'} (total ${5}/${10}).`,
+    apres: t('medic.pass', { healer: HEROS3, verb: t('medic.verbSurgery'), patient: 'Kurt', dr: '+2', cum: 5, target: 10 }),
   },
   {
     site: 'corruptionFlow.ts — mutation (la NATURE et le MOT de nature en deux clés)',
