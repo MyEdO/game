@@ -1,5 +1,5 @@
 /** LDB 13 l.45-47 */
-import type { ActiveEffect, Combatant } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { flowHasTest, spellOps } from '../engine/flowCore';
@@ -135,10 +135,8 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const avant = comptePorteursDeSuite(get());
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        const echus: ActiveEffect[] = [];
-        const lignes = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, echus);
-        jouerLesFinsDEffet(get, set, c, echus);
-        direLEntretien(get, set, c, lignes);
+        const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue);
+        direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
         if (comptePorteursDeSuite(get()) > avant) {
           set(touchActors(get()));
           confierLaSuite(set, [{ verbe: 'reprendreEntretienDesRounds', reprise: { rounds, porteurs, index, roundActif, entretien } }]);

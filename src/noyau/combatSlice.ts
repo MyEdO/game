@@ -321,6 +321,7 @@ import { aiDriven, controlsCombatant, influencesLocally, decidingSeat, refuserAu
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
 import { appliquerLaRecuperation, entreeDeLaRecuperation, resolveRecoverTest } from './combat/recover';
 import { fireRoundStartTriggers } from './combat/roundHooks';
+import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { declarationDuReglageNomme, type CorpsDesReglages } from './reglagesDuJet';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
@@ -3461,10 +3462,12 @@ export function cloturesDuCombat(get: Get, set: Set) {
         // Les États PORTÉS par le Sort partent à ce geste (#1695) : leurs lignes rejoignent CELLES de
         // l'Action (`finishPlayerAction` ci-dessous).
         const portes: Applique = [];
-        const n = dissipateSpell(b ? b.combatants : get().party, pd.spellId, pd.spellCasterId, portes);
+        const retraits = dissipateSpell(b ? b.combatants : get().party, pd.spellId, pd.spellCasterId, portes);
         logLines.push(...portes);
-        set(touchActors(get()));
+        const n = retraits.length;
         logLines.push(ligneDeTexte(t('cs.dispelDone', { spell: pd.label, extra: n > 1 ? t('cs.fragTargetsFreed', { n }) : '' })));
+        for (const { porteur, echus } of retraits) logLines.push(...jouerLesFinsDEffet(get, set, porteur, echus));
+        set(touchActors(get()));
       } else {
         caster.dispel = { spellId: pd.spellId, spellCasterId: pd.spellCasterId, total };
         logLines.push(ligneDeTexte(t('cs.dispelProgress', { spell: pd.label, total, ni: pd.ni })));

@@ -738,6 +738,7 @@ import {
   rollFrozenOpposedAttacker,
   frozenOpposedBatchStep,
   simpleBatchTestStep,
+  jouerLesFinsDEffet,
 } from './combat/triggeredTest';
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
@@ -3716,8 +3717,9 @@ function appliquerLaTouche(
     const sort = lancee?.conjured ? attacker.activeEffects?.find((e) => e.conjuredSet?.itemUid === lancee.uid)?.spell : undefined;
     if (sort) {
       const portes: Applique = [];
-      dissipateSpell(battle ? battle.combatants : [attacker], sort.spellId, sort.casterId, portes);
+      const retraits = dissipateSpell(battle ? battle.combatants : [attacker], sort.spellId, sort.casterId, portes);
       log.push(...evLines(portes, 'etat', attacker.id), ev('sort', ligneDeFinDEffet(attacker, sort.label), attacker.id));
+      for (const { porteur, echus } of retraits) log.push(...evLines(jouerLesFinsDEffet(get, set, porteur, echus), 'sort', porteur.id));
     } else if (lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer')) lacherAuSol(get, set, lancee, land);
   }
   // Les lignes des flux que le coup a déclenchés (Test d'un Critique, ses États) suivent la ligne qui les porte (#4911).

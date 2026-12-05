@@ -43,7 +43,7 @@ import { groupAdvantage } from '../../engine/advantagePool';
 import { avantageApresPerte } from '../../engine/advantage';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
-import type { ActiveEffect, Combatant } from '../../engine/types';
+import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -215,11 +215,10 @@ export const TABLES = {
         }, catalogue);
         return;
       }
-      const echus: ActiveEffect[] = [];
-      const lines = resolvePlusExtension(hero, offre, false, catalogue, echus);
-      jouerLesFinsDEffet(get, set, hero, echus);
+      const { journal, echus } = resolvePlusExtension(hero, offre, false, catalogue);
+      const fins = jouerLesFinsDEffet(get, set, hero, echus);
       set(touchActors(get()));
-      return { applique: lines };
+      return { applique: [...journal, ...fins] };
     },
     /** Étape-JET « Durée + » (LDB 47 l.311, #543) — Test de Force Mentale poussé par `sortProlongeChoix` sur
      *  « Oui » : succès → +1 Round (dégelé) ; échec → expiration NORMALE. Fonction PARTAGÉE avec la
@@ -228,11 +227,10 @@ export const TABLES = {
       if (!hero || !step.result) return;
       const offre = findAwaitingExtension(hero, step);
       if (!offre) return;
-      const echus: ActiveEffect[] = [];
-      const lines = resolvePlusExtension(hero, offre, step.result.success, get().catalogue, echus);
-      jouerLesFinsDEffet(get, set, hero, echus);
+      const { journal, echus } = resolvePlusExtension(hero, offre, step.result.success, get().catalogue);
+      const fins = jouerLesFinsDEffet(get, set, hero, echus);
       set(touchActors(get()));
-      return { applique: lines };
+      return { applique: [...journal, ...fins] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   crochetsDeCombat: [
@@ -248,8 +246,8 @@ export const TABLES = {
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         for (const c of battle.combatants) {
-          const echus: ActiveEffect[] = [];
-          endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, echus).forEach((e) => sink(e, c)); // machinerie : ops récurrentes + décrément des durées
+          const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue); // machinerie : ops récurrentes + décrément des durées
+          [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           // Dispatch UNIQUE des effets `onRoundEnd` (États : dégâts/dissipation ; Traits/Talents : réactions) —
           // fireTriggers réunit toutes les sources, aucun chemin par-kind. Inerte sans donnée. Pas de réaction
           // de fin de Round pour un combattant HORS COMBAT (un cadavre ne brûle/saigne plus — le dispatcher
@@ -270,10 +268,10 @@ export const TABLES = {
             for (const offre of pendingPlusExtensions(c)) {
               const cible = testValue(c, TEST_PROLONGATION, undefined, catalogue);
               const res = rollSansPilote(get, c, TEST_PROLONGATION, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-              resolvePlusExtension(c, offre, res.success, catalogue, echus).forEach((l) => sink(l, c));
+              const { journal, echus } = resolvePlusExtension(c, offre, res.success, catalogue);
+              [...journal, ...jouerLesFinsDEffet(get, set, c, echus)].forEach((l) => sink(l, c));
             }
           }
-          jouerLesFinsDEffet(get, set, c, echus);
         }
       },
     },

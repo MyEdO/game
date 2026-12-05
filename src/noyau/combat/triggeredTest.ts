@@ -437,14 +437,18 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
 }
 
 /** Joue sur `c`, à la cadence de jet (`runCombatFlow`), le Flow d'expiration (`flowAtExpiry`) de chaque effet de
- *  `echus`, échu naturellement : collecteur UNIQUE de la frontière de Round (`tickDurations`, `resolvePlusExtension`), en
- *  combat comme hors combat, et de la purge d'horloge (`purgeClockEffects`). La Dissipation n'y passe pas. #6043 */
-export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): void {
-  for (const e of echus) {
-    if (!e.flowAtExpiry) continue;
+ *  `echus` : collecteur UNIQUE de tout retrait qui achève un effet — frontière de Round (`tickDurations`,
+ *  `resolvePlusExtension`) en combat comme hors combat, purge d'horloge (`purgeClockEffects`), Dissipation
+ *  (`dissipateSpell`). Rend le journal de ces fins (`drainPendingLog`), que l'appelant verse juste après la ligne de fin
+ *  d'effet. #6043 */
+export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): EntreeDuJournal[] {
+  const fins = echus.flatMap((e) => (e.flowAtExpiry ? [{ e, flow: e.flowAtExpiry }] : []));
+  if (!fins.length) return [];
+  for (const { e, flow } of fins) {
     const opsCtx: ContexteDOps = { label: e.label, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
-    runCombatFlow({ get, set, target: c, caster: c, label: e.label, opsCtx }, e.flowAtExpiry);
+    runCombatFlow({ get, set, target: c, caster: c, label: e.label, opsCtx }, flow);
   }
+  return drainPendingLog(get, set).map((e) => e.entree);
 }
 
 /** Rejoue la CONTINUATION `after` d'un `test` (le reste du `sequence`) sur `c` EN COMBAT (peut ré-appender

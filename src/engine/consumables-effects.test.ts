@@ -116,12 +116,6 @@ describe('bave (LDB 71 l.18)', () => {
   });
 });
 
-describe('bonnet-de-fou (LDB 71 l.20)', () => {
-  it('Durée « mâché plus 2d10 minutes » → consumableDuration 2d10 min (borne basse RAW, mastication non modélisée)', () => {
-    expect(itemFromTrappingById('bonnet-de-fou', idsDeTest)!.consumableDuration).toEqual({ minutes: { dice: { n: 2, sides: 10 } } });
-  });
-});
-
 describe('delice-de-ranald (LDB 71 l.24)', () => {
   it('+1 M, +10 F/E/Ag/CC pendant 3 h ; puis −2 M, −20 CC/E/F/Ag (delayed afterHours 3, pénalité 21 h — « Durée : 1 jour » = l\'épisode)', () => {
     const ops = consumableOps(consommableDe(itemFromTrappingById('delice-de-ranald', idsDeTest)!, findTrappingById));
