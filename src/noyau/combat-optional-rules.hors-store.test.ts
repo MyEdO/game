@@ -4,7 +4,7 @@ import type { BattleState } from './etat';
 import { draineCascade } from './cascade.testkit';
 import { applyAttackResult, applyCoupCritiqueSec, instantaneAvantLeCoup, attackEnv, faitsAuJet } from './combatFlow';
 import { seedBattleRng } from './battleRng';
-import { setRule } from '../engine/policy';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDeCibleInconsciente } from './coupHorsBataille.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -64,7 +64,11 @@ describe('combat-sur-la-defensive — Action « Sur la Défensive » (LDB 13 l.1
   });
 
   it('désactivée : l’Action est refusée (pas de defensiveStance, Action intacte)', () => {
-    setRule('combat-sur-la-defensive', false);
+    const catalogue = catalogueDeTest({
+      ...livreDe(banc.getState().catalogue),
+      regles: { 'combat-sur-la-defensive': false },
+    });
+    banc.setState({ catalogue });
     const h = hero({});
     setBattle([h, enemy({})]);
     banc.getState().prendreLaDefensive();

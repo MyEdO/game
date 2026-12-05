@@ -23,7 +23,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { bus, EVT } from './bus';
 import { spawnEnemy } from './monde/spawn';
 import { setCadence } from '../engine/cadence';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { isOutOfAction } from '../engine/conditions';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
@@ -260,10 +260,10 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     tantQue(() => !g().pendingDefense);
     tantQue(() => !!g().pendingDefense);
     passerEnManuel();
-    setRule('combat-sur-la-defensive', true);
+    reglerLaPartie('combat-sur-la-defensive', true);
     try {
       g().prendreLaDefensive(); // une Action hors attaque : aucune frappe pilotée ne devance la suite (LDB 13 l.118)
-    } finally { resetRule('combat-sur-la-defensive'); }
+    } finally { retablirLaPartie('combat-sur-la-defensive'); }
     remettreLAutoCombat();
     ouvrirUneFenetreNeutre('h');
     banc.reprendreTout();
@@ -693,12 +693,12 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
 
   it('P1 (graine 4) : Sur la Défensive pendant le glissé prend l’Action — la frappe pilotée s’abandonne, le tour reste au joueur', () => {
     chargeManuelle(4, { reactive: false });
-    setRule('combat-sur-la-defensive', true);
+    reglerLaPartie('combat-sur-la-defensive', true);
     try {
       cliquerLaCharge();
       g().prendreLaDefensive();
       banc.reprendreTout();
-    } finally { resetRule('combat-sur-la-defensive'); }
+    } finally { retablirLaPartie('combat-sur-la-defensive'); }
     expect([frappeOuverte(), attaques('h'), b().acted, b().turn], 'aucune frappe, l’Action est prise, le tour tient').toEqual([null, 0, true, 0]);
   });
 
