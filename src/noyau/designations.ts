@@ -7,7 +7,6 @@
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { Combatant } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { herosHorsScene, herosPlaces, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { portesDuMobile } from './marcheDuGroupe';
@@ -37,7 +36,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
-import { actorIn } from './monde/combatants';
+import { actorIn, avecLaBataille } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
 import { adversairesADistraire, adversairesDuBattement, availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
@@ -260,12 +259,6 @@ const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'crewMoraleFactors' | '
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
-/** Chaque combattant une fois par id : sa copie de bataille d'abord, puis les héros de `heros` hors de la bataille. */
-const avecLaBataille = (s: Jeu, heros: readonly Combatant[]) => {
-  const enBataille = s.battle?.combatants ?? [];
-  const engages = new Set(ids(enBataille));
-  return [...enBataille, ...heros.filter((h) => !engages.has(h.id))];
-};
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.party);
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
  *  (`herosHorsScene`). */

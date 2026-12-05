@@ -971,18 +971,13 @@ export function isActionLocked(c: Combatant, cat: Catalogue = catalogueDuProcess
 }
 
 /**
- * Fin de Round : dégâts périodiques (Hémorragique/Empoisonné/En flammes) et
- * dissipation des États temporaires (LDB 16). Retourne un journal.
- *
- * `opts.skipPoisonResist` : NE roule PAS le Test de Résistance d'Empoisonné (les DÉGÂTS sont
- * appliqués quand même). Posé par le hook `end-of-round` pour un HÉROS → le Test devient une étape
- * de cascade influençable (cf. `collectHeroRoundEndUpkeep`). Les DÉGÂTS restent ici pour tous ; seul
- * le Test est différé. ENNEMIS : `opts` absent → comportement (et ORDRE RNG) inchangé.
+ * Fin de Round : ops récurrentes des effets actifs, puis décrément des durées (`tickDurations`). Rend son journal
+ * et les effets échus (`RetraitDEffets`).
  */
 export function endOfRound(
   c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): EntreeDuJournal[] {
+): RetraitDEffets {
   const log: EntreeDuJournal[] = [];
   // Hémorragique : dégâts par-round (« 1 Blessure par pion, en ignorant les modificateurs », l.104) MIGRÉS
   // en données — etats.json hemorragique `effects: onRoundEnd → wounds {stacks:'self'}` (défaut : ignore
@@ -1012,8 +1007,8 @@ export function endOfRound(
   }
   // Décrément des durées (effets/États de sort/contrecoups) — SOURCE UNIQUE extraite, même emplacement
   // qu'avant (fin d'`endOfRound`, après les ops récurrentes). RNG-free.
-  log.push(...tickDurations(c, cat));
-  return log;
+  const tic = tickDurations(c, cat);
+  return { journal: [...log, ...tic.journal], echus: tic.echus };
 }
 
 /** L'effet actif de `c` d'id `effectId`. */
@@ -1092,6 +1087,13 @@ export function pendingPlusExtensions(c: Combatant): ProlongationEnAttente[] {
   return offres;
 }
 
+/** Ce que dit un retrait d'effets actifs, et les effets retirés : l'appelant passe `echus` au collecteur des fins
+ *  (`jouerLesFinsDEffet`), qui joue leur `flowAtExpiry`. #6043 */
+export interface RetraitDEffets {
+  journal: EntreeDuJournal[];
+  echus: ActiveEffect[];
+}
+
 /** La ligne de fin d'un effet porté par `c` : seul rédacteur de `cond.effectExpire`. */
 export function ligneDeFinDEffet(c: Combatant, label: string): EntreeDuJournal {
   return ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label }));
@@ -1103,17 +1105,17 @@ export function ligneDeFinDEffet(c: Combatant, label: string): EntreeDuJournal {
  *  résolution PNJ (inline, hook `end-of-round`) et l'applier de cascade héros (`sortProlongeTest`). */
 export function resolvePlusExtension(
   c: Combatant, offre: ProlongationEnAttente, extended: boolean, cat: Catalogue = catalogueDuProcessus(),
-): EntreeDuJournal[] {
+): RetraitDEffets {
   if (extended) {
     for (const e of offre.effets) {
       e.awaitingExtension = undefined;
       e.duration = { scale: 'rounds', left: 1 };
     }
-    return [ligneDeTexte(t('cond.effectExtended', { name: nomDe(c), label: offre.label }))];
+    return { journal: [ligneDeTexte(t('cond.effectExtended', { name: nomDe(c), label: offre.label }))], echus: [] };
   }
   const porte: Applique = []; // États PORTÉS par les effets gelés (#1695) : leur départ se dit au même journal
-  const removed = removeActiveEffects(c, (x) => offre.effets.includes(x), porte, cat);
-  return [...removed.map((x) => ligneDeFinDEffet(c, x.label)), ...porte];
+  const echus = removeActiveEffects(c, (x) => offre.effets.includes(x), porte, cat);
+  return { journal: [...echus.map((x) => ligneDeFinDEffet(c, x.label)), ...porte], echus };
 }
 
 /**
@@ -1123,8 +1125,9 @@ export function resolvePlusExtension(
  * RNG-FREE (décrément + filtre + retraits) → n'altère pas le flux déterministe.
  * Rejoué hors combat par `outOfCombatUpkeep` (les durées en Rounds tickent aussi à l'horloge).
  */
-export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RetraitDEffets {
   const log: EntreeDuJournal[] = [];
+  let echus: ActiveEffect[] = [];
   // Effets magiques temporisés (Bénédictions, Sorts de bonus) : décrément des durées en Rounds.
   // `tickRound` n'agit que sur l'échelle `rounds` ; les durées d'horloge/permanentes sont inertes ici
   // (les premières sont purgées par l'horloge `purgeClockEffects`).
@@ -1140,8 +1143,8 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
       if (e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension && spellDurationPlusSource(e, cat)) e.awaitingExtension = true;
     }
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
-    const expired = removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension, porte, cat);
-    for (const e of expired) log.push(ligneDeFinDEffet(c, e.label));
+    echus = removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension, porte, cat);
+    for (const e of echus) log.push(ligneDeFinDEffet(c, e.label));
     log.push(...porte);
   }
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.
@@ -1164,7 +1167,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   // Détermination de LDB 20 l.170 se referme ici, et l'État repart. Point d'appel de la frontière de
   // Round (`endOfRound` chaîne ici) ET de toute expiration en Rounds — jamais une copie de la logique.
   log.push(...syncDerivedConditions(c, cat));
-  return log;
+  return { journal: log, echus };
 }
 
 /** Ce que teste la nuit d'un Personnage aux Cauchemars. LDB 21 l.95 */
