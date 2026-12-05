@@ -4506,6 +4506,7 @@ export function maybeOpenDefense(
   // Charge montée (LDB 14 l.183) : Force (Bonus) + Taille de la MONTURE aux DÉGÂTS — la fenêtre porte le
   // proxy, sinon l'opposition différée le perdrait (le chemin inline le passe, resolveAttack).
   const dmgProxy = chargeDmgProxy(get().battle?.combatants, attacker, fromCharge);
+  const mode = bestDefenseMode(target, get().catalogue);
   set({
     pendingDefense: {
       attackerId: attacker.id,
@@ -4516,7 +4517,7 @@ export function maybeOpenDefense(
       env,
       atkCompo,
       ...(dmgProxy ? { dmgProxy } : {}),
-      mode: bestDefenseMode(target, get().catalogue),
+      mode,
       def: null,
       result: null,
       // CE QUE LA FERMETURE JOUERA : la suite que le producteur aurait passée à `applyAttackResult` sur
