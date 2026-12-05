@@ -1497,13 +1497,13 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
     const routier = vehiculeDuLivreDeTest('charrette');
     const ship = { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
     const catA = catalogueDeTest({
-      'terrains.json': [eauDuBassin],
+      'terrains.json': [...CAT['terrains.json'].filter((t) => t.id !== eauDuBassin.id), eauDuBassin],
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', language: 'VF', folder: null }],
       'vehicles.json': [{ ...fiche, ship }, routier],
     });
     const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [{ ...fiche, hull: undefined, ship }, routier] });
     const scene: Scene = {
-      ...emptyScene('quai', 18, 18),
+      ...emptyScene('quai', 18, 18, CAT),
       entities: [
         { id: 'coque-a', kind: 'personnage', vehicule: { id: fiche.id }, pos: { x: 5, y: 5 } },
         { id: 'coque-b', kind: 'personnage', vehicule: { id: fiche.id }, pos: { x: 12, y: 12 } },
