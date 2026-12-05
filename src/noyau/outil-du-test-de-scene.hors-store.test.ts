@@ -11,7 +11,7 @@ import { emptyScene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { evaluateTest } from '../engine/tests';
 import { itemFromTrappingById } from '../engine/items';
-import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -131,7 +131,7 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
       expect(partie.etat().pendingTest).toMatchObject({ roll: de, success: false, isDouble: true });
       partie.envoyer({ type: 'jetValider', args: ['test'] });
       expect(marteauDe(partie).destroyed).toBe(true);
-      expect(partie.etat().journal.some((l) => texteDe(l).includes('se brise'))).toBe(true);
+      expect(faitsDe(partie.etat().journal)).toContainEqual(expect.objectContaining({ genre: 'objet', issue: 'brisee' }));
     } finally {
       partie.fermer();
     }
