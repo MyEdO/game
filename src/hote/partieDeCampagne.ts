@@ -57,6 +57,6 @@ export function endroitDeLaRencontre(o: PartieAuGroupe, r: RencontreJouee): { ou
   return { ou: { entre: [route.a.id, route.b.id] }, nom: `${placeById(carte, route.a.id)!.label} – ${placeById(carte, route.b.id)!.label}` };
 }
 
-/** Les compagnies de la rencontre `r` de la partie `o`, par leur nom. */
-export const compagniesDeLaRencontre = (o: PartieAuGroupe, r: RencontreJouee): string =>
-  r.rapport.compagnies.map(({ id }) => o.partie.etat().compagnies.find((c) => c.id === id)!.label).join(' contre ');
+/** Les compagnies de la rencontre `r`, par leur nom tel que son rapport les porte : une compagnie dissoute depuis n'est
+ *  plus à l'état. MyEdO/game#5959 */
+export const compagniesDeLaRencontre = (r: RencontreJouee): string => r.rapport.compagnies.map((c) => c.label).join(' contre ');

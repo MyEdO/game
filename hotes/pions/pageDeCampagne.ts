@@ -25,7 +25,7 @@ interface ChroniqueDuTour { numero: number; faits: TourJoue['journal'] }
 /** La rencontre `i` de la session, `r`, à marquer et à revoir. */
 function rencontreDeLaCarte(o: PartieAuGroupe, { numero, jouee }: RencontreDuTour, i: number): RencontreDeLaCarte {
   const { ou, nom } = endroitDeLaRencontre(o, jouee);
-  return { ou, apercu: { nom: `Rencontre à ${nom}`, nature: `Tour ${numero}`, texte: compagniesDeLaRencontre(o, jouee) }, attrs: `data-revoir="${i}"`, geste: 'Revoir le combat' };
+  return { ou, apercu: { nom: `Rencontre à ${nom}`, nature: `Tour ${numero}`, texte: compagniesDeLaRencontre(jouee) }, attrs: `data-revoir="${i}"`, geste: 'Revoir le combat' };
 }
 
 /** La liste des rencontres `rencontres` de la partie `o`, la dernière en tête, chacune que l'on revoit par son rang. */

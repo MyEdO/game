@@ -9,6 +9,10 @@ import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { lieuDeLaFaction } from '../engine/factions';
+import { catalogueDu } from '../engine/catalogueDu';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
 import { t } from '../i18n';
@@ -47,6 +51,13 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   const c = compagnieParId(s, id);
   const reserve = c ? herosDeLaReserve(c) : [];
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
+}
+
+/** La compagnie `id` est-elle vidée par la mort : des membres (`effectifDeLaCompagnie`), tous morts ; une compagnie vide
+ *  qui vient de naître ne l'est pas. Lu par le recrutement du pilote et la dissolution du tour. MyEdO/game#5959 */
+export function videeParLaMort(s: EtatDesCompagnies, id: IdDeCompagnie): boolean {
+  const membres = effectifDeLaCompagnie(s, id);
+  return membres.length > 0 && membres.every((h) => h.dead);
 }
 
 /** MyEdO/game#5302 */
@@ -166,6 +177,12 @@ export function factionDuMembre(s: EtatDesCompagnies, c: { id?: string; faction?
   const place = c.id === undefined ? undefined : placeDuHeros(s, c.id);
   return place ? compagnieParId(s, compagnieDeLaPlace(s, place))?.faction : c.faction;
 }
+
+/** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`) ; sans faction, aucun ne l'est. Lu
+ *  par le but `replier` (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`).
+ *  MyEdO/game#5959 */
+export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'faction'>, lieu: IdDeLieu): boolean =>
+  c.faction !== undefined && lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) }, c.faction, lieu);
 
 /** La compagnie tenue par l'IA (`Compagnie.pilotage`) qui tient `id` : la compagnie `id` elle-même, sinon celle de la place
  *  (`placeDuHeros`) du héros `id` ou du propriétaire de la possession `id`. MyEdO/game#5214 */

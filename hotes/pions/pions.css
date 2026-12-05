@@ -89,7 +89,6 @@
 .carte-du-monde .lieu .embleme-du-lieu circle { fill: var(--ivoire); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu .anneau-du-lieu { fill: rgba(255,226,166,.3); stroke: var(--or-eclat); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu text { font-family: "Fell", serif; dominant-baseline: text-before-edge; fill: var(--ivoire); paint-order: stroke; stroke: var(--lit); }
-.carte-du-monde .lieu .tenant { font-family: "Fell SC", serif; fill: var(--or-eclat); }
 .carte-du-monde .cartouche { stroke-width: 1; vector-effect: non-scaling-stroke; }
 .carte-du-monde .cartouche.ville { fill: var(--carte-parchemin); stroke: var(--carte-encre); }
 .carte-du-monde .cartouche.capitale { fill: var(--carte-encre); stroke: var(--carte-or); stroke-width: 2; }
@@ -98,10 +97,10 @@
 .carte-du-monde .lieu.capitale .nom { fill: var(--carte-parchemin); }
 .carte-du-monde .lieu[data-apercu] { cursor: pointer; }
 .carte-du-monde .lieu[data-apercu]:hover use.symbole, .carte-du-monde .lieu[data-apercu]:hover circle { filter: drop-shadow(0 0 3px var(--or-eclat)); }
-/* les compagnies : la teinte de chaque faction, l'écu et son effectif, le trajet fléché, la marque d'une rencontre */
+/* les compagnies et les tenants des lieux : la teinte de chaque faction, l'écu et son effectif, le trajet fléché, la marque d'une rencontre */
 .teinte-0 { --teinte: #9c2a1a; } .teinte-1 { --teinte: #5b2a6e; } .teinte-2 { --teinte: #24497a; } .teinte-3 { --teinte: #2f5e33; } .teinte-4 { --teinte: #2b2624; } .teinte-5 { --teinte: #a8801f; } .teinte-6 { --teinte: #1f6b66; } .teinte-7 { --teinte: #c0621c; } .teinte-8 { --teinte: #8e2f63; } .teinte-9 { --teinte: #3f86b0; } .teinte-10 { --teinte: #6f7a1d; } .teinte-11 { --teinte: #6e4526; } .sans-faction { --teinte: #6b6157; }
 .pion-de-compagnie { cursor: pointer; }
-.pion-de-compagnie .ecu, .ecu-de-compagnie .ecu { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pion-de-compagnie .ecu, .ecu-de-compagnie .ecu, .carte-du-monde .tenant-du-lieu .ecu { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pion-de-compagnie .ecu { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
 .pion-de-compagnie .fond-d-embleme, .ecu-de-compagnie .fond-d-embleme { fill: var(--ivoire); }
 .pion-de-compagnie .effectif, .ecu-de-compagnie .effectif { font-family: "Chiffres", sans-serif; font-weight: 700; fill: var(--ivoire); text-anchor: middle; dominant-baseline: central; pointer-events: none; }

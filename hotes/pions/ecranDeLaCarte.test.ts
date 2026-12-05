@@ -68,8 +68,9 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
     expect($('.panneau-de-la-carte .nom-propre')!.textContent).toBe('La Colonne');
   });
 
-  it('l’aperçu d’un lieu au survol nomme ses établissements ; celui d’un lieu sans établissement n’en dit rien (#5906)', () => {
+  it('l’aperçu d’un lieu au survol nomme son tenant et ses établissements ; celui d’un lieu sans établissement n’en dit rien (#5906, #5989)', () => {
     const apercu = (id: string) => JSON.parse($(`.lieux .lieu[data-lieu="${id}"]`)!.dataset.apercu!);
+    expect([apercu('bourg').nature, apercu('gue').nature]).toEqual(['Tenu par La Guilde du Sel', undefined]);
     expect(apercu('bourg').texte).toBe('Établissements : Auberge, Taverne. Ici : Les Lanciers Gris, La Garde.');
     expect(apercu('gue').texte).toBe('En route vers lui : La Colonne.');
   });

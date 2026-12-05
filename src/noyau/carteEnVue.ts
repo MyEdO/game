@@ -93,10 +93,10 @@ export type Etiquette = NomPose | (NomPose & { cartouche: Ruban });
 
 /** Un lieu du plan mis en page : son nom posé (`etiquette`), montré avec son symbole entier à partir du niveau d'indice
  *  `apparition` de `PlanMisEnPage.niveaux`, son symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) avant lui, ou son point
- *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), le nom de son tenant sous le sien (`tenant`,
- *  `null` : aucun), et le nom de chacun de ses établissements (`placeServices`). MyEdO/game#5728, MyEdO/game#5906,
- *  MyEdO/game#5958 */
-export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; tenant: string | null; etablissements: string[] }
+ *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), son tenant (`tenueDuLieu`, `null` : aucun),
+ *  que l'hôte marque sur son symbole sans lui réserver de place au plan, et le nom de chacun de ses établissements
+ *  (`placeServices`). MyEdO/game#5728, MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#5989 */
+export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; tenant: TenantEnVue | null; etablissements: string[] }
 
 /** L'échelle du symbole d'un lieu aux niveaux qui précèdent son apparition (`montreAuNiveau`), en symboles entiers.
  *  MyEdO/game#5728 */
@@ -259,8 +259,6 @@ const MESURE_DU_NOM: Readonly<Record<RangDuCartouche | 'sans', { corps: number; 
 };
 /** L'ordre de chaque rang de cartouche au placement, avant le nom sans cartouche. */
 const ORDRE_DU_RANG: Readonly<Record<RangDuCartouche, number>> = { capitale: 0, ville: 1 };
-/** La chasse d'un caractère du nom du tenant sous le nom d'un lieu, en corps. */
-const CHASSE_DU_TENANT = 0.85;
 /** La marge de l'emprise autour de ce qu'elle montre, en unités du cadre. */
 const MARGE_DE_L_EMPRISE = 2;
 /** Les zooms de la carte : le premier la cadre sur son emprise, chaque autre la rapproche de son facteur ; un plan des
@@ -290,7 +288,7 @@ const dansLeCadre = (b: Boite) => b.x >= 0 && b.y >= 0 && b.x + b.l <= CADRE.w &
  *  cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Le décor n'arrête aucun nom.
  *  Rend aussi l'emprise des symboles, des noms posés à tous les niveaux et des boîtes du `decor`, aux proportions du
  *  cadre quand `auxProportions`, aux siennes sinon. MyEdO/game#5728 PUR. */
-function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; tenant: string | null }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[], auxProportions: boolean, niveaux: readonly number[], corpsDesLignes: number) {
+function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[], auxProportions: boolean, niveaux: readonly number[], corpsDesLignes: number) {
   const groupe = lieuDuGroupe(s);
   const bouts = new Set(groupe ? routesCliquables(map, groupe.id, ctx).filter((e) => e.ouverte).map((e) => otherEnd(e.route, groupe.id)) : []);
   const demiL = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
@@ -308,23 +306,21 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
   const marques: Boite[][] = niveaux.map(() => []);
   const places: { etiquette: Etiquette | null; apparition: number | null }[] = lieux.map(() => ({ etiquette: null, apparition: null }));
   for (const i of ordre) {
-    const { l, tenant } = lieux[i];
+    const { l } = lieux[i];
     const c = centres[i];
     const mesure = MESURE_DU_NOM[l.bandeau ?? 'sans'];
     const corpsDuNom = mesure.corps * corpsDesLignes * CADRE.w;
-    const corps = corpsDesLignes * CADRE.w;
     const lNom = l.nom.length * mesure.chasse * corpsDuNom;
     const r = l.bandeau ? RUBAN * corpsDuNom : 0;
     const hNom = corpsDuNom * INTERLIGNE + 2 * r;
-    const larg = Math.max(lNom + 2 * r, tenant ? tenant.length * CHASSE_DU_TENANT * corps + 2 * r : 0);
-    const haut = hNom + (tenant ? corps * INTERLIGNE : 0);
+    const larg = lNom + 2 * r;
     const m = HALO * corpsDuNom;
-    const coins: { gauche: number; haut: number; ancre: NomPose['ancre']; x: number; ruban: number }[] = [
-      { gauche: -larg / 2, haut: demiH + m, ancre: 'milieu', x: 0, ruban: -(lNom + 2 * r) / 2 },
-      { gauche: demiL + m, haut: -hNom / 2, ancre: 'debut', x: demiL + m + r, ruban: demiL + m },
-      { gauche: -demiL - m - larg, haut: -hNom / 2, ancre: 'fin', x: -demiL - m - r, ruban: -demiL - m - lNom - 2 * r },
-      { gauche: -larg / 2, haut: -demiH - m - haut, ancre: 'milieu', x: 0, ruban: -(lNom + 2 * r) / 2 },
-      ...[demiH + m, -demiH - m - haut].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f, ruban: -(lNom + 2 * r) / 2 + f }))),
+    const coins: { gauche: number; haut: number; ancre: NomPose['ancre']; x: number }[] = [
+      { gauche: -larg / 2, haut: demiH + m, ancre: 'milieu', x: 0 },
+      { gauche: demiL + m, haut: -hNom / 2, ancre: 'debut', x: demiL + m + r },
+      { gauche: -demiL - m - larg, haut: -hNom / 2, ancre: 'fin', x: -demiL - m - r },
+      { gauche: -larg / 2, haut: -demiH - m - hNom, ancre: 'milieu', x: 0 },
+      ...[demiH + m, -demiH - m - hNom].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f }))),
     ];
     const libre = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b)) && !marques[n].some((o) => coupe(o, b));
     const tient = (b: Boite, n: number, egard: boolean) => {
@@ -332,7 +328,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
       const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
       return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && libre(symboles[n][i], n);
     };
-    const pris = niveaux.flatMap((_, k) => [true, false].flatMap((egard) => coins.map((coin) => ({ k, egard, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: haut + 2 * m } }))))
+    const pris = niveaux.flatMap((_, k) => [true, false].flatMap((egard) => coins.map((coin) => ({ k, egard, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } }))))
       .find(({ k, egard, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard)));
     if (!pris) continue;
     niveaux.forEach((z, n) => {
@@ -345,7 +341,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
     const pivot = coin.ancre === 'milieu' ? { dx: 0, dy: coin.haut < 0 ? -demiH / CADRE.h : dy } : { dx: coin.x / CADRE.w, dy };
     const nom: NomPose = { dx: coin.x / CADRE.w, dy, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w, pivot };
     const etiquette: Etiquette = l.bandeau
-      ? { ...nom, cartouche: { dx: coin.ruban / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h } }
+      ? { ...nom, cartouche: { dx: coin.gauche / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h } }
       : nom;
     places[i] = { etiquette, apparition: pris.k };
   }
@@ -397,7 +393,7 @@ const pixelsDUneUnite = (ecran: EcranDuPlan, e: PlanMisEnPage['emprise']) => Mat
  *  (`decorDuPlan`), mis en page sur ce qu'il montre : chaque lieu visible aux proportions du cadre, ou les seuls lieux
  *  `montres` et les routes qui les relient, sans le décor, aucun autre lieu ni zoom (`SANS_ZOOM`), à leurs propres
  *  proportions ;
- *  le tenant sous chaque nom quand la vue le nomme (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
+ *  le tenant de chaque lieu (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
  *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
  *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
  *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. Une route hors-piste (`MapRoute.horsPiste`) n'y
@@ -406,7 +402,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const ctx = condCtx(() => s);
   const visibles = visiblePlaces(map, ctx);
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
-  const lieux = visibles.filter((p) => !montres || montres.includes(p.id)).map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id), tenant: tenueDuLieu(s, p.id).tenant?.nom ?? null }));
+  const lieux = visibles.filter((p) => !montres || montres.includes(p.id)).map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id), tenant: tenueDuLieu(s, p.id).tenant }));
   const existe = new Set(lieux.map(({ p }) => p.id));
   const decor = decorDuPlan(map);
   const boites = montres ? [] : boitesDuDecor(map, decor);
@@ -467,16 +463,14 @@ interface TexteDuPlan { id: string; boites: Boite[]; cartouche: { ruban: Boite; 
 /** Chaque symbole et chaque texte montré du plan `p` à son niveau d'indice `n`, en unités de son cadre (`montres` : le
  *  lieu s'y montre-t-il, son symbole avec son nom, `montreAuNiveau`) : tailles et décalages divisés par le zoom du
  *  niveau, chaque texte à l'échelle `k` autour de son pivot (`NomPose.pivot`, celle que l'hôte donne aux noms, 1 au corps du plan). Un nom
- *  se mesure à la largeur que le plan lui donne (`largeur`), son tenant sous lui à sa chasse (`CHASSE_DU_TENANT`) ; sans
- *  cartouche, son halo compris, son tenant sous lui dans sa boîte ; en cartouche, dans son ruban (`ruban`), son tenant
- *  sous le ruban. Chaque texte est ancré comme l'hôte l'ancre. PUR. */
+ *  se mesure à la largeur que le plan lui donne (`largeur`) ; sans cartouche, son halo compris ; en cartouche, dans son
+ *  ruban (`ruban`). Chaque texte est ancré comme l'hôte l'ancre. PUR. */
 export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
   const { w, h } = p.cadre;
   const z = p.niveaux[n];
   const cote = (p.symbole * w) / z;
   const haut = (cote * CADRE_DES_MOTIFS.hauteur) / CADRE_DES_MOTIFS.largeur;
   const symboles = p.lieux.map((l): Boite => ({ x: l.x * w - cote / 2, y: l.y * h - haut / 2, l: cote, h: haut }));
-  const corps = (p.corps * w) / z;
   const textes = p.lieux.flatMap((l): TexteDuPlan[] => {
     const e = l.etiquette;
     if (!e || !montreAuNiveau(l, n)) return [];
@@ -486,20 +480,15 @@ export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
     const o = { x: l.x * w + (e.pivot.dx * w) / z, y: l.y * h + (e.pivot.dy * h) / z };
     const autour = (b: Boite): Boite => ({ x: o.x + (b.x - o.x) * k, y: o.y + (b.y - o.y) * k, l: b.l * k, h: b.h * k });
     const gauche = (larg: number) => ({ debut: x, milieu: x - larg / 2, fin: x - larg })[e.ancre];
-    const lTenant = l.tenant ? l.tenant.length * CHASSE_DU_TENANT * corps : 0;
     const largeur = (e.largeur * w) / z;
-    const hTenant = l.tenant ? corps * p.interligne : 0;
     if (!('cartouche' in e)) {
-      const larg = Math.max(largeur, lTenant);
       const halo = (p.halo * corpsDuNom) / 2;
-      return [{ id: l.id, boites: [autour({ x: gauche(larg) - halo, y: y - halo, l: larg + 2 * halo, h: corpsDuNom * p.interligne + hTenant + 2 * halo })], cartouche: null }];
+      return [{ id: l.id, boites: [autour({ x: gauche(largeur) - halo, y: y - halo, l: largeur + 2 * halo, h: corpsDuNom * p.interligne + 2 * halo })], cartouche: null }];
     }
     const c = e.cartouche;
     const ruban: Boite = { x: l.x * w + (c.dx * w) / z, y: l.y * h + (c.dy * h) / z, l: (c.largeur * w) / z, h: (c.hauteur * h) / z };
     const nom: Boite = { x: gauche(largeur), y, l: largeur, h: corpsDuNom * p.interligne };
-    const halo = (p.halo * corps) / 2;
-    const sous = l.tenant ? [{ x: gauche(lTenant) - halo, y: ruban.y + ruban.h, l: lTenant + 2 * halo, h: hTenant + halo }] : [];
-    return [{ id: l.id, boites: [ruban, ...sous].map(autour), cartouche: { ruban: autour(ruban), nom: autour(nom) } }];
+    return [{ id: l.id, boites: [autour(ruban)], cartouche: { ruban: autour(ruban), nom: autour(nom) } }];
   });
   return { symboles, textes, montres: p.lieux.map((l) => montreAuNiveau(l, n)) };
 }

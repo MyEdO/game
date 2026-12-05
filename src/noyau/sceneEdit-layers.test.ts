@@ -1,7 +1,11 @@
+import { catalogueDeTest } from './../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { describe, it, expect } from 'vitest';
 import { emptyScene, surfaceLink } from './monde/scene';
 import { pathTo } from './monde/path';
 import { addLayer, fillTerrainRect, paintHeight } from './sceneEdit';
+
+const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 
 /**
  * Multi-couche à l'éditeur SANS escalier. La façon de relier deux couches : `addLayer` pose la surface
@@ -13,7 +17,7 @@ import { addLayer, fillTerrainRect, paintHeight } from './sceneEdit';
  * Scène 6×3, on travaille la rangée y=1 : sol z=0 (herbe, 0 m) et un tablier z=1 (plancher) en x=1..4.
  */
 function withUpperDeck() {
-  let s = addLayer(emptyScene('scene-test', 6, 3), 1); // z=1 tout « vide » (non marchable) au départ
+  let s = addLayer(emptyScene('scene-test', 6, 3, CAT), 1, CAT); // z=1 tout « vide » (non marchable) au départ
   s = fillTerrainRect(s, { x: 1, y: 1, w: 4, h: 1 }, 'plancher', 1); // tablier marchable en x=1..4, y=1
   return s;
 }
@@ -37,13 +41,13 @@ describe('éditeur multi-couche — rampe qui relie (addLayer + paintHeight)', (
     expect(surfaceLink(s, { x: 3, y: 1, z: 1 }, { x: 4, y: 1, z: 1 })).toEqual({ grade: 'ramp', drop: 1 });
 
     // pathTo monte du sol (z=0) jusqu'au sommet du tablier (z=1) à pied
-    const up = pathTo(s, { x: 0, y: 1 }, { x: 4, y: 1, z: 1 }, { blocked: new Set() });
+    const up = pathTo(s, { x: 0, y: 1 }, { x: 4, y: 1, z: 1 }, { blocked: new Set() }, CAT);
     expect(up).not.toBeNull();
     expect(up![0]).toEqual({ x: 0, y: 1 }); // départ au sol (z=0 omis)
     expect(up![up!.length - 1]).toEqual({ x: 4, y: 1, z: 1 }); // arrivée sur le tablier
 
     // On marche AUSSI DESSOUS : le sol z=0 reste franchissable sous le tablier
-    const under = pathTo(s, { x: 0, y: 1 }, { x: 5, y: 1 }, { blocked: new Set() });
+    const under = pathTo(s, { x: 0, y: 1 }, { x: 5, y: 1 }, { blocked: new Set() }, CAT);
     expect(under).not.toBeNull();
     expect(under![under!.length - 1]).toEqual({ x: 5, y: 1 });
   });
@@ -55,8 +59,8 @@ describe('éditeur multi-couche — rampe qui relie (addLayer + paintHeight)', (
 
     expect(surfaceLink(s, { x: 0, y: 1, z: 0 }, { x: 1, y: 1, z: 1 })).toEqual({ grade: 'cliff', drop: 4 });
     // Aucun accès à pied au tablier : pathTo vers une case z=1 renvoie null
-    expect(pathTo(s, { x: 0, y: 1 }, { x: 4, y: 1, z: 1 }, { blocked: new Set() })).toBeNull();
+    expect(pathTo(s, { x: 0, y: 1 }, { x: 4, y: 1, z: 1 }, { blocked: new Set() }, CAT)).toBeNull();
     // Le sol reste marchable de bout en bout (seule la connexion verticale manque)
-    expect(pathTo(s, { x: 0, y: 1 }, { x: 5, y: 1 }, { blocked: new Set() })).not.toBeNull();
+    expect(pathTo(s, { x: 0, y: 1 }, { x: 5, y: 1 }, { blocked: new Set() }, CAT)).not.toBeNull();
   });
 });

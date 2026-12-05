@@ -11,7 +11,8 @@
  * Sauvegarde : champ OPTIONNEL, absent = 0 = le nord implicite. Ce qui se teste ici, c'est que la valeur
  * authorée SURVIT au round-trip et qu'une scène qui ne le porte pas se sauve et se relit.
  */
-import { sousLeBanc } from '../persistance/save.testkit';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE } from './sceneCatalogue.testkit';
 import { describe, expect, it } from 'vitest';
 import { emptyScene, type Scene } from './scene';
 import { setNorthDeg } from '../sceneEdit';
@@ -19,8 +20,10 @@ import { exporterLaSauvegarde, lireSave, snapshotSave } from '../persistance/sav
 import { etatInitialDuJeu } from '../etat';
 import { FORMAT_SAVE } from '../persistance/formats.generated';
 
+const CAT = catalogueDeTest(LIVRE_DE_SCENE);
+
 describe('setNorthDeg — un cap, pas un compteur', () => {
-  const base = () => emptyScene('scene-test', 6, 6);
+  const base = () => emptyScene('scene-test', 6, 6, CAT);
 
   it('ramène toute valeur dans [0,360[ et retire le champ pour ce qui n’est pas un angle', () => {
     const nord = (v: number | undefined) => setNorthDeg(base(), v).northDeg;
@@ -45,21 +48,21 @@ describe('setNorthDeg — un cap, pas un compteur', () => {
 
 describe('Sauvegarde — le nord authoré voyage, son absence ne casse rien', () => {
   /** L'état initial du jeu, porteur de la scène. */
-  const etat = (scene: Scene) => ({ ...etatInitialDuJeu(), scene, gameTime: 9 * 60 });
+  const etat = (scene: Scene) => ({ ...etatInitialDuJeu(9 * 60), scene, catalogue: CAT });
 
   it('round-trip export → import : `northDeg` survit à l’octet près', () => {
-    const scene = setNorthDeg(emptyScene('scene-test', 5, 5), 90);
-    const save = snapshotSave(sousLeBanc(etat(scene)), '2512-01-01T00:00:00Z');
-    const relu = lireSave(exporterLaSauvegarde(save), null);
+    const scene = setNorthDeg(emptyScene('scene-test', 5, 5, CAT), 90);
+    const save = snapshotSave(etat(scene), '2512-01-01T00:00:00Z');
+    const relu = lireSave(exporterLaSauvegarde(save), null, CAT);
     if (typeof relu === 'string') throw new Error(`save refusée : ${relu}`);
     expect(relu.version).toBe(FORMAT_SAVE);
     expect(relu.data.scene).toMatchObject({ northDeg: 90 });
   });
 
   it('une scène SANS le champ se sauve et se relit, nord implicite', () => {
-    const scene = emptyScene('scene-test', 5, 5);
-    const save = snapshotSave(sousLeBanc(etat(scene)), '2512-01-01T00:00:00Z');
-    const relu = lireSave(exporterLaSauvegarde(save), null);
+    const scene = emptyScene('scene-test', 5, 5, CAT);
+    const save = snapshotSave(etat(scene), '2512-01-01T00:00:00Z');
+    const relu = lireSave(exporterLaSauvegarde(save), null, CAT);
     if (typeof relu === 'string') throw new Error(`save refusée : ${relu}`);
     expect((relu.data.scene as Scene).northDeg).toBeUndefined();
   });

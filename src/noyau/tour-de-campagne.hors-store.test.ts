@@ -1323,3 +1323,160 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
     }
   });
 });
+
+/** La chaîne de `carte` sans tenant d'auteur, A déclarant la ligue présente et B tenu par l'alliée de la ligue. */
+const carteDesRefuges = (): WorldMap => ({
+  ...carte(),
+  places: carte().places.map(({ tenant: _t, ...p }) => (p.id === A ? { ...p, presences: [LIGUE] } : p.id === B ? { ...p, tenant: { faction: { id: ALLIEE } } } : p)),
+});
+/** Les conquérants de trois recrues qui se replient sous la moitié de leur effectif. */
+const REPLIEURS: ProfilDeCompagnie = { ...CONQUERANTS, effectif: 3, recrues: [0, 1, 2].map(() => CONQUERANTS.recrues[0]), ordres: { buts: { conquerir: 1 }, portee: 4, seuilDeRepli: 1 / 2 } };
+/** Les recruteurs sans ordres, une recrue par jour, sous le tour d'un jour. */
+const RECRUTEURS_D_UN_JOUR: JeuOuvert = (() => {
+  const { ordres: _ordres, ...sedentaires } = RECRUTEURS;
+  return { ...JEU_D_UN_JOUR, profilsDeCompagnie: { ...JEU_D_UN_JOUR.profilsDeCompagnie, recruteurs: { ...sedentaires, periode: MINUTES_PER_DAY } } };
+})();
+/** Les membres `morts` de la partie `o` tués, par sa sauvegarde rouverte sous le jeu `jeuOuvert`. */
+const tues = (o: PartieAuGroupe, morts: readonly string[], jeuOuvert: JeuOuvert) => rouvertAvec(o, (h) => (morts.includes(h.id) ? { ...h, dead: true } : h), jeuOuvert);
+
+describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEdO/game#5959)', () => {
+  it('sous son seuil, la compagnie se replie vers le plus proche lieu de sa faction, au même calcul d’utilité ; sans refuge, elle garde ses buts', () => {
+    const jeuOuvert = jeuAuxProfils({ replieurs: REPLIEURS });
+    const o = lancerSur(carteDesRefuges(), jeuOuvert);
+    const ligue = poserSous(o, 'Ligue', ['r1', 'r2', 'r3'], D, LIGUE, 'replieurs');
+    const neutre = poserSous(o, 'Neutre', ['n1', 'n2', 'n3'], D, NEUTRE, 'replieurs');
+    const r = tues(o, ['r1', 'r2', 'n1', 'n2'], jeuOuvert);
+    try {
+      expect(choixDeLIA(r, ligue), 'un vivant sur trois, sous ⌈3 × 1/2⌉ : l’alliée en B à 8 km passe la présence en A à 12 km').toEqual({ ordre: marche(2, C), motif: vise('replier', B) });
+      expect(choixDeLIA(r, neutre), 'la neutre, sans lieu de sa faction, conquiert où elle se tient').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', D) });
+      auSiege(r, 'resoudreLeTour');
+      expect(faitsDuTour(r).find((f) => f.genre === 'ordre' && f.compagnie.id === ligue)).toMatchObject({ vers: { id: C }, but: 'replier', cible: { id: B } });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('au seuil, deux vivants sur trois, la compagnie poursuit ses buts', () => {
+    const jeuOuvert = jeuAuxProfils({ replieurs: REPLIEURS });
+    const o = lancerSur(carteDesRefuges(), jeuOuvert);
+    const ligue = poserSous(o, 'Ligue', ['r1', 'r2', 'r3'], D, LIGUE, 'replieurs');
+    const r = tues(o, ['r1'], jeuOuvert);
+    try {
+      expect(choixDeLIA(r, ligue)).toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', D) });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('une compagnie d’une faction posée sur la carte ne recrute qu’à un lieu de sa faction : où elle est présente, où son alliée tient ; une compagnie sans faction, partout', () => {
+    const o = lancerSur(carteDesRefuges(), RECRUTEURS_D_UN_JOUR);
+    try {
+      const ailleurs = poserSous(o, 'Ligue en C', ['lc'], C, LIGUE, 'recruteurs');
+      const presente = poserSous(o, 'Ligue en A', ['la'], A, LIGUE, 'recruteurs');
+      const alliee = poserSous(o, 'Ligue en B', ['lb'], B, LIGUE, 'recruteurs');
+      const errante = poserSous(o, 'Errants en C', ['ec'], C, null, 'recruteurs');
+      auSiege(o, 'resoudreLeTour');
+      expect([ailleurs, presente, alliee, errante].map((c) => effectifDeLaCompagnie(o.partie.etat(), c).length)).toEqual([1, 2, 2, 2]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('à la clôture du tour, la compagnie pilotée que la mort a vidée se dissout : elle sort de l’état, sa dissolution dite au journal où elle se tenait', () => {
+    const o = lancerSur(carteDesRefuges());
+    const videe = poser(o, 'Ligue', 'l1', E, LIGUE);
+    const vivante = poser(o, 'Guilde', 'g1', A, GUILDE);
+    const r = tues(o, ['l1'], JEU);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().compagnies.map((c) => c.id)).toEqual([r.partie.etat().compagnieDuGroupe, vivante]);
+      expect(faitsDuTour(r).filter((f) => f.genre === 'dissolution')).toEqual([{ genre: 'dissolution', numero: 1, compagnie: { id: videe, nom: 'Ligue' }, lieu: { id: E, nom: 'Lieu 4' } }]);
+      expect(r.partie.etat().tourDeCampagne?.numero, 'le tour est clos').toBe(2);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+});
+
+/** Les conquérants sans ordres : ils tiennent leur lieu. */
+const SEDENTAIRES: ProfilDeCompagnie = (({ ordres: _ordres, ...p }) => p)(CONQUERANTS);
+/** Le jeu des sédentaires dont le réglage `reglage` lève la ligue sous les sédentaires, au rythme `rythme` et au plafond
+ *  `plafond`. */
+const jeuDeLevee = (reglage: ReglageDuTour, rythme: number, plafond: number): JeuOuvert => ({
+  ...jeuAuxProfils({ sedentaires: SEDENTAIRES }),
+  reglageDuTour: { ...reglage, levees: { [LIGUE]: { profil: 'sedentaires', label: 'Levée de la ligue', rythme, plafond } } },
+});
+const leveesDuTour = (o: PartieAuGroupe, numero: number) => faitsDuTour(o).filter((f) => f.genre === 'levee' && f.numero === numero);
+
+describe('les levées (MyEdO/game#5959)', () => {
+  it('la levée est échue au tour dont la fenêtre franchit un multiple de son rythme, et pas avant', () => {
+    const o = lancerSur(carteDesRefuges(), jeuDeLevee(REGLAGE, 1, 10));
+    try {
+      const fenetres: { franchit: boolean; levees: number }[] = [];
+      for (let numero = 1; numero <= 4; numero++) {
+        const debut = o.partie.etat().tourDeCampagne!.debut;
+        auSiege(o, 'resoudreLeTour');
+        const fin = o.partie.etat().gameTime;
+        fenetres.push({ franchit: Math.floor(fin / MINUTES_PER_DAY) > Math.floor(debut / MINUTES_PER_DAY), levees: leveesDuTour(o, numero).length });
+      }
+      expect(fenetres.map((f) => f.levees), 'une levée au seul tour qui franchit minuit').toEqual(fenetres.map((f) => (f.franchit ? 1 : 0)));
+      expect(new Set(fenetres.map((f) => f.franchit)), 'quatre tours de 8 h : des fenêtres qui franchissent minuit et d’autres non').toEqual(new Set([true, false]));
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous son plafond seulement, la faction lève une compagnie par échéance, chacune sous un id neuf', () => {
+    const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 3));
+    try {
+      poserSous(o, 'Ligue', ['l1'], C, LIGUE, 'sedentaires');
+      for (let i = 0; i < 3; i++) auSiege(o, 'resoudreLeTour');
+      expect([1, 2, 3].map((n) => leveesDuTour(o, n).length), 'une compagnie posée, plafond 3 : deux levées, puis rien').toEqual([1, 1, 0]);
+      const levees = o.partie.etat().compagnies.filter((c) => c.label === 'Levée de la ligue');
+      expect(new Set(levees.map((c) => c.id)).size).toBe(2);
+      expect(o.partie.etat().compagnies.filter((c) => c.faction === LIGUE)).toHaveLength(3);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('la levée se tient au lieu de la faction où elle compte le moins de compagnies, sans hostile vivant, égalité par l’ordre de la carte ; fait `levee` au journal', () => {
+    const leveeSur = (poser: (o: PartieOuverte) => void) => {
+      const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 10));
+      try {
+        poser(o);
+        auSiege(o, 'resoudreLeTour');
+        const [fait] = leveesDuTour(o, 1);
+        const c = fait?.genre === 'levee' ? compagnieParId(o.partie.etat(), fait.compagnie.id) : undefined;
+        return { fait, c: c && { faction: c.faction, lieu: c.position?.lieu, profil: c.pilotage?.profil, effectif: effectifDeLaCompagnie(o.partie.etat(), c.id).length } };
+      } finally {
+        o.partie.fermer();
+      }
+    };
+    const egalite = leveeSur(() => {});
+    expect(egalite.fait, 'A et B à zéro compagnie de la ligue : A, premier à la carte').toMatchObject({ genre: 'levee', numero: 1, compagnie: { nom: 'Levée de la ligue' }, lieu: { id: A, nom: 'Lieu 0' } });
+    expect(egalite.c, 'posée à son lieu, ralliée, pilotée sous son profil et engagée à son effectif').toEqual({ faction: LIGUE, lieu: A, profil: 'sedentaires', effectif: 1 });
+    expect(leveeSur((o) => void poserSous(o, 'Ligue', ['l1'], A, LIGUE, 'sedentaires')).fait, 'la ligue compte une compagnie en A : B').toMatchObject({ lieu: { id: B } });
+    expect(leveeSur((o) => {
+      poserSous(o, 'Ligue', ['l1'], A, LIGUE, 'sedentaires');
+      poserSous(o, 'Guilde', ['g1'], B, GUILDE, 'sedentaires');
+    }).fait, 'la guilde hostile vivante en B l’exclut : A').toMatchObject({ lieu: { id: A } });
+  });
+
+  it('l’ouverture et le lancement d’un projet refusent une levée d’une faction hors catalogue, d’un profil non déclaré, d’un rythme ou d’un plafond non entier ou nul', () => {
+    const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+    const levee = { profil: 'conquerants', label: 'Levée', rythme: 7, plafond: 2 };
+    const ouvrir = (levees: ReglageDuTour['levees']) => ouvrirAuGroupe(ENTREES, jeu({ ...REGLAGE, levees }), () => {}, 0, {
+      campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carte(), screen: 'campaign',
+    });
+    const absente = 'faction-absente' as typeof LIGUE;
+    expect(() => ouvrir({ [absente]: levee })).toThrow(t('tour.reglage.leveeFactionInconnue', { faction: absente }));
+    expect(() => ouvrir({ [LIGUE]: { ...levee, profil: 'inconnu' } })).toThrow(t('tour.reglage.leveeProfilInconnu', { faction: LIGUE, profil: 'inconnu' }));
+    expect(() => ouvrir({ [LIGUE]: { ...levee, rythme: 0 } })).toThrow(t('tour.reglage.leveeRythme', { faction: LIGUE, rythme: 0 }));
+    expect(() => ouvrir({ [LIGUE]: { ...levee, plafond: 1.5 } })).toThrow(t('tour.reglage.leveePlafond', { faction: LIGUE, plafond: 1.5 }));
+    const lancer = () => ouvrirLeLancement(ENTREES, jeu({ ...REGLAGE, levees: { [LIGUE]: { ...levee, rythme: -7 } } }), () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    expect(lancer, 'jugé au lancement du projet').toThrow(t('tour.reglage.leveeRythme', { faction: LIGUE, rythme: -7 }));
+    expect(jeuBranche()).toBeNull();
+    ouvrir({ [LIGUE]: levee }).partie.fermer();
+  });
+});
