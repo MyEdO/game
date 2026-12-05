@@ -1134,6 +1134,8 @@ export const fr = {
   'ecran.editeur.identifier': 'Identifier',
   'ecran.editeur.identifiant': 'Identifiant',
   'ecran.editeur.action.identifier': 'Identifier l’action « {id} »',
+  'ecran.editeur.offre.identifier': 'Identifier l’offre « {id} »',
+  'ecran.editeur.offre.neuve': 'Offre',
   'ecran.editeur.noeud.identifier': 'Identifier le nœud « {id} »',
   'ecran.editeur.noeud.porteur': 'le nœud {n}',
   'ecran.editeur.choix.identifier': 'Identifier la réponse « {id} »',
@@ -3147,6 +3149,7 @@ export const fr = {
   'eff.petitePriereSansPriant': 'Personne ne peut faire de Petite Prière ici.',
   'eff.aucuneSceneDOrigine': 'Aucune scène d’où revenir.',
   'eff.portInconnu': 'Lieu « {lieu} » introuvable sur la carte : aucun port à ouvrir.',
+  'eff.etablissementAbsent': 'Aucun établissement du lieu n’est désigné.',
   'eff.testEtenduFerme': '« {label} » ne se tente pas ici.',
   'eff.porteSansHeros': 'Personne pour enfoncer la porte.',
   'eff.aucuneCible': 'Personne n’est visé ici.',
@@ -3205,6 +3208,9 @@ export const fr = {
   'usable.fouiller': 'Fouiller',
   'usable.sasseoir': 'S’asseoir',
   'usable.ramasser': 'Ramasser',
+  'usable.dormir': 'Dormir',
+  'usable.informations': 'Recueillir des informations',
+  'usable.entrer': 'Entrer',
 
   // ── ARÊTES UTILISABLES (`noyau/aretes.ts`, `arete.*`) : les gestes qu'une ARÊTE offre au joueur. ──
   'arete.porteExterieureFermee': 'Porte extérieure fermée',
@@ -4290,13 +4296,13 @@ export const fr = {
 
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
   // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
-  'lieu.entrer': 'Entrer',
   'lieu.carte': 'Ouvrir la carte',
   'lieu.horsDeLEcran': 'Aucun écran de lieu ouvert.',
   'lieu.pointSansScene': '{poi} ne mène à aucune scène de la partie.',
-  'lieu.dormir': 'Dormir',
-  'lieu.informations': 'Recueillir des informations',
   'lieu.hebergementInconnu': 'Ce lieu n’a pas d’hébergement « {service} ».',
+  'lieu.serviceInconnu': 'Ce lieu n’a pas d’établissement « {service} ».',
+  'lieu.sansMarche': 'Ce lieu n’a pas de marché.',
+  'lieu.sansPort': 'Ce lieu n’a pas de port.',
   'repos.refus.enCombat': 'Pas de repos en combat.',
   'repos.refus.nuitARegler': 'Une nuit de repos attend déjà son règlement.',
   'repos.refus.aucunIci': 'Aucun repos possible ici.',

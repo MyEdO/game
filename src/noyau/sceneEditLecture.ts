@@ -128,8 +128,8 @@ import { mergeCreatureProfile, objetDuNarratif, objetInstanciableDuNarratif, pre
 import { entreesDeStades, entreesNarratives, type CleDeReferenceNarrative } from './codex/libellesNarratifs';
 import { REFERENCES_NARRATIVES } from '../data/schemas/defs-scenes/registres-narratifs';
 import { SOUS_REFERENCES, type CleDeSousReference } from '../data/schemas/defs-scenes/refs-narratives';
-import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
-import { emptyWorldMap, estUnHebergement, resolvePortRef, type MapPlace, type MapRoute, type ProjectDoc, type WorldMap } from './worldMap';
+import { marcheNeuf, offreNeuve, peripetieNeuve, portNeuf } from './worldMapEdit';
+import { emptyWorldMap, estUnHebergement, resolvePortRef, type MapPlace, type MapRoute, type PlaceService, type ProjectDoc, type WorldMap } from './worldMap';
 import type { Warning } from './validateScene';
 import { emptyStatblock, ficheDeHerosDuPretire } from '../data/valeursNeuves';
 import { partDeLaFiche } from '../data/schemas/grammaire/ficheDeHeros';
@@ -1013,7 +1013,7 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
 
 /** Les champs qu'offre le formulaire d'un lieu : chacun de son schéma, hors de son identifiant, de sa position sur la
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
- *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, ses factions présentes et sa scène, son type et son identifiant posés à sa création
+ *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
  *  (`etablissementAjoute`), et, s'il héberge
  *  (`estUnHebergement`), la qualité de son repos et, de chacun de ses couchages déclarés, à son rang, chaque champ hors de
  *  son identifiant, le couchage s'ajoutant et se retirant par ses écrivains (`couchageAjoute`, `couchageRetire`) ; de chacun de
@@ -1036,6 +1036,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'tenant'],
     ['services', i, 'presences'],
     ['services', i, 'scene'],
+    ['services', i, 'offres'],
     ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),
@@ -1060,11 +1061,24 @@ const PROFILS_NEUFS_DU_LIEU = {
 const portsDuCatalogue = (cat: Catalogue): readonly ChoixDuContexte[] =>
   collectionDuCatalogue('navalPorts', cat).map((p) => ({ valeur: resolvePortRef({ ref: p.id }, cat), libelle: `${p.label} (${p.region})`, refus: null }));
 
+/** Les offres d'un établissement (`PlaceService.offres`). */
+const OFFRES = ['offres'] as const;
+
+/** Les choix que le contexte de l'établissement `sv` pose au chemin `chemin` de sa donnée : à ses offres absentes, puis au
+ *  rang qui suit sa dernière offre, l'offre neuve que ses offres laissent libre (`offreNeuve`), par son identifiant. #5476 */
+function choixDesOffres(sv: PlaceService | undefined, chemin: readonly Segment[]): readonly ChoixDuContexte[] | undefined {
+  const offres = sv?.offres ?? [];
+  const neuve = offreNeuve(offres);
+  if (chemin.length === 1 && chemin[0] === OFFRES[0]) return sv?.offres ? undefined : [{ valeur: [neuve], libelle: neuve.id, refus: null }];
+  return auRangNeuf(chemin, OFFRES, offres.length) ? poseNeuf(neuve) : undefined;
+}
+
 /** Les choix que le contexte du lieu `lieu` pose au chemin `chemin` de sa donnée : à son point d'entrée, ceux de sa
  *  scène (`entreesDeLaScene`) ; à son port ou à son marché absent, son profil neuf (`PROFILS_NEUFS_DU_LIEU`), et, au
  *  port, chaque port du catalogue (`portsDuCatalogue`). #3606 */
 function choixDuLieu(lieu: MapPlace, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...reste] = chemin;
+  if (cle === 'services' && typeof reste[0] === 'number') return choixDesOffres(lieu.services?.[reste[0]], reste.slice(1));
   if (reste.length) return undefined;
   if (cle === 'entry') return entreesDeLaScene(lieu.scene.id, cadre);
   if ((cle !== 'port' && cle !== 'market') || lieu[cle] !== undefined) return undefined;
