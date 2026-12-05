@@ -18,6 +18,7 @@ import {
   type IconId,
   type Id,
   TAILLE_DU_GROUPE,
+  sortsDuPlan,
 } from '../noyau';
 
 import { profil } from './outils';
@@ -86,23 +87,6 @@ export const BATIMENTS: readonly Batiment[] = [
 
 /** Les Sorts mineurs qu'un lanceur de Collège connaît à la recrue. */
 export const SORTS_MINEURS: readonly string[] = ['flechette', 'choc', 'eblouissant'];
-/** Les sorts et miracles que chaque voie offre, par domaine ou par dieu : ceux que le noyau applique et que l'IA d'un
- *  héros lance en combat automatique avec effet, mesurés par `npx tsx projets/roguelite/balayage.ts sorts`. Arbitrage du
- *  2026-11-23, MyEdO/game#4947, mesure MyEdO/game#4954. Chaque voie range ses sorts par le plus bas niveau de carrière
- *  où la Salle d'armes les propose : un Collège ouvre au niveau 2 les sorts de NI 4 au plus, puis les NI 5 et 6 au
- *  niveau 3, les NI 7 à 9 au niveau 4 ; un culte ouvre ses miracles dès qu'il tient le Talent. */
-export const SORTS_DES_VOIES: Readonly<Record<string, Readonly<Record<number, readonly string[]>>>> = {
-  feu: { 2: ['embrasement', 'flamme-fascinante'] },
-  lumiere: { 2: ['carreau'] },
-  vie: { 2: ['carreau'] },
-  bete: { 2: ['carreau', 'ver-fretillant'] },
-  metal: { 2: ['carreau'] },
-  mort: { 2: ['carreau'] },
-  shallya: { 1: ['larmes-de-shallya'] },
-  sigmar: { 1: ['comete-a-deux-queues', 'marteau-ardent-de-sigmar'] },
-  ulric: { 1: ['jugement-du-roi-de-la-neige', 'hurlement-du-loup'] },
-  myrmidia: { 1: ['devotion-de-la-vierge-guerriere'] },
-};
 
 /** Les Compétences que le roguelite fait jouer, en combat et dans les salles : un id (`skills.json`), ou `id:spec`
  *  pour la seule spécialisation qui joue. */
@@ -155,20 +139,17 @@ export interface Profil {
   devise: string;
   /** Niveaux dont le profil reprend les objets de carrière à l'engagement. */
   possessionsDeCarriere?: readonly number[];
-  voie?: Voie;
+  voie?: Pick<Voie, 'talent' | 'spec'>;
   dieux?: readonly string[];
 }
 
-/** La voie du Talent `talent` spécialisé en `spec` : son libellé et ses sorts choisis (`SORTS_DES_VOIES`). */
-const voie = (talent: Voie['talent'], spec: string): Voie => ({ talent, spec, nom: nomDeTalent({ id: talent, spec }),
-  sorts: Object.entries(SORTS_DES_VOIES[spec] ?? {}).flatMap(([niveau, ids]) => ids.map((id) => ({ id, niveau: Number(niveau) }))) });
 /** Les emplacements « (Au choix) » de Corps à corps et de Projectiles désignés à la recrue, valeur d'adaptation par
  *  profil : la spécialisation qui sert son identité. */
 const cac = (niveau: number, spec: string): Designation => ({ niveau, id: 'corps-a-corps', spec });
 const tir = (niveau: number, spec: string): Designation => ({ niveau, id: 'projectiles', spec });
 /** Une carrière de Collège (VDM ch. 4 à 11) : lanceur, recrutée au niveau 1, sa voie la Magie des Arcanes de son domaine. */
 const college = (id: string, relais: number, domaine: string, devise: string): Profil =>
-  ({ id, relais, niveau: 1, role: 'lanceur', identite: MAGIE_MINEURE, devise, voie: voie('magie-des-arcanes', domaine) });
+  ({ id, relais, niveau: 1, role: 'lanceur', identite: MAGIE_MINEURE, devise, voie: { talent: 'magie-des-arcanes', spec: domaine } });
 const MAGIE_MINEURE: Identite = { talent: { id: 'magie-mineure' }, sortsMineurs: SORTS_MINEURS };
 
 export const PROFILS: readonly Profil[] = [
@@ -176,7 +157,7 @@ export const PROFILS: readonly Profil[] = [
   { id: 'chasseur', relais: 0, niveau: 1, role: 'tireur', identite: { talent: { id: 'dur-a-cuire' } }, devise: 'Tire de loin, encaisse de près. Dur à cuire.' },
   { id: 'ratier', relais: 0, niveau: 1, role: 'eclaireur', identite: { talent: { id: 'coup-puissant' }, designations: [{ niveau: 1, id: 'discretion', spec: 'souterrains' }] }, devise: 'Fouille les caves, frappe fort. Coup puissant.' },
   { id: 'nonne', relais: 0, niveau: 1, role: 'soigneur', identite: { talent: { id: 'beni', spec: 'shallya' }, designations: [cac(2, 'base')] }, devise: 'Soigne et protège. Bénie de Shallya.',
-    voie: voie('invocation', 'shallya') },
+    voie: { talent: 'invocation', spec: 'shallya' } },
   college('pyromancien', 0, 'feu', 'Le Collège Flamboyant. Magie mineure.'),
   college('hierophante', 0, 'lumiere', 'Le Collège Lumineux. Magie mineure.'),
   { id: 'tueur', relais: 1, niveau: 1, role: 'front', identite: { talent: { id: 'tueur' } }, devise: 'Cherche une mort glorieuse. Tueur.' },
@@ -196,11 +177,13 @@ export const PROFILS: readonly Profil[] = [
 ];
 /** Le dieu d'un héros : la spécialisation de son Talent Béni. */
 export const dieuDe = (c: Pick<Combatant, 'talents'>): string | undefined => c.talents.find((t) => t.talentId === 'beni')?.spec;
-/** La voie de lanceur de la carrière `carriere` ; celle d'une carrière à dieu tiré suit le dieu du héros `c`. */
+/** La voie de lanceur de la carrière `carriere` ; celle d'une carrière à dieu tiré suit le dieu du héros `c`. Ses sorts
+ *  sont ceux du plan de carrière que la voie ouvre (`sortsDuPlan`). */
 export const voieDe = (carriere: string | undefined, c: Pick<Combatant, 'talents'>): Voie | undefined => {
   const p = profil(carriere);
   const dieu = p?.dieux ? dieuDe(c) : undefined;
-  return dieu ? voie('invocation', dieu) : p?.voie;
+  const v = dieu ? { talent: 'invocation' as const, spec: dieu } : p?.voie;
+  return p && v && { ...v, nom: nomDeTalent({ id: v.talent, spec: v.spec }), sorts: sortsDuPlan(p.id, v.talent, v.spec) };
 };
 export const deviseDe = (carriere: string | undefined): string => profil(carriere)?.devise ?? '';
 /** Le rôle d'une carrière, s'il est au roster (`PROFILS`). */

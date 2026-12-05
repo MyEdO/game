@@ -516,7 +516,7 @@ describe('applyOps — opérations unitaires', () => {
     });
   });
 
-  // #153 — Aux Armes « Vous lâchez ce que vous teniez dans cette main » (bras/corps) : op `disarm`.
+  // AA 07 l.144
   describe("op disarm (#153 — « lâche l'objet tenu »)", () => {
     const withWeapon = (): Combatant => {
       const c = hero({ items: [{ uid: 'w1', label: 'Épée', kind: 'melee', equipped: true, qualities: [], enc: 1 } as never] });
@@ -530,7 +530,8 @@ describe('applyOps — opérations unitaires', () => {
       const c = withWeapon();
       const lines = applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
       expect(c.loadouts![0].main).toBeUndefined();
-      expect(texteDe(lines[0])).toMatch(/Épée/);
+      expect(lines.map((e) => e.sorte), 'le fait est la seule voix du lâcher').toEqual(['fait']);
+      expect(faitsDe(lines)).toEqual([{ genre: 'objet', cible: c.id, camp: 'groupe', objet: { id: 'w1', nom: 'Épée' }, valeur: 0, issue: 'lachee' }]);
     });
 
     it("ctx.location='brasG' → cible la main SECONDAIRE (off), la MAIN n'est pas touchée", () => {
@@ -568,7 +569,7 @@ describe('applyOps — opérations unitaires', () => {
       const c = hero({ kind: 'ennemi', items: [], weapons: [{ uid: 'sb-epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon] });
       const lines = applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
       expect(c.weapons.map(isUnarmed)).toEqual([true]);
-      expect(texteDe(lines[0])).toMatch(/lâche Épée/);
+      expect(faitsDe(lines), 'le statbloc n’a plus l’épée : le fait la nomme à sa naissance').toEqual([{ genre: 'objet', cible: c.id, camp: 'hostile', objet: { id: 'sb-epee', nom: 'Épée' }, valeur: 0, issue: 'lachee' }]);
     });
 
     it('héros à DEUX sets tenant la même lame : aucun set ne la référence plus, elle reste lâchée après recomputeLoadout', () => {
@@ -589,7 +590,7 @@ describe('applyOps — opérations unitaires', () => {
       recomputeLoadout(c, cat);
       expect(c.weapons.some((w) => w.label === 'Crochet')).toBe(true);
       const lines = applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
-      expect(lines.some((l) => /lâche Crochet/.test(texteDe(l))), lines.map((e) => texteDe(e)).join(' | ')).toBe(false);
+      expect(faitsDe(lines).filter((f) => f.genre === 'objet')).toEqual([]);
       recomputeLoadout(c, cat);
       expect(c.weapons.some((w) => w.label === 'Crochet')).toBe(true);
     });
@@ -602,7 +603,7 @@ describe('applyOps — opérations unitaires', () => {
       recomputeLoadout(c, cat);
       expect(c.weapons.find((w) => w.uid === 'h1')?.hands).toBe(2);
       const lines = applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasG' });
-      expect(texteDe(lines[0])).toMatch(/lâche Hallebarde/);
+      expect(faitsDe(lines)).toMatchObject([{ genre: 'objet', objet: { id: 'hallebarde' }, issue: 'lachee' }]);
       expect(c.weapons.some((w) => w.uid === 'h1')).toBe(false);
     });
 
@@ -610,8 +611,43 @@ describe('applyOps — opérations unitaires', () => {
       const c = withWeapon();
       const lines = applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
       expect(c.loadouts![0].main).toBeUndefined();
-      expect(texteDe(lines[0])).toMatch(/lâche/);
+      expect(faitsDe(lines)).toMatchObject([{ genre: 'objet', issue: 'lachee' }]);
     });
+
+    // AA 08 l.236
+    it('gantelet verrouillé : le 1ᵉʳ évènement pose la retenue, dite par son seul fait `effet` ; le 2ᵉ fait lâcher', () => {
+      const c = hero({ items: [{ ...itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, cat)!, uid: 'w1', equipped: true }, { ...itemFromTrappingById('gantelet-verrouille', idsDeTest, undefined, undefined, cat)!, uid: 'g1', equipped: true }] });
+      c.loadouts = [{ id: 'l1', main: 'w1' }];
+      c.activeLoadoutId = 'l1';
+      recomputeLoadout(c, cat);
+      const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' as const };
+      const premier = applyOps(c, [{ op: 'disarm' }], ctx);
+      expect(premier, 'aucun lâcher, exactement la retenue posée, sans durée').toEqual([{
+        sorte: 'fait', nom: c.label, source: { entite: { kind: 'objet', id: 'gantelet-verrouille' } },
+        fait: { genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'main' }, valeur: 1 },
+      }]);
+      expect(c.loadouts![0].main).toBe('w1');
+      const second = applyOps(c, [{ op: 'disarm' }], ctx);
+      expect(faitsDe(second)).toMatchObject([{ genre: 'objet', objet: { id: 'arme-simple' }, issue: 'lachee' }]);
+      expect(second.map((e) => e.sorte)).toEqual(['fait']);
+    });
+  });
+
+  // LDB 85 l.325, l.447
+  it('damageWornGear : chaque usure se dit par son seul fait, une pièce par Localisation, l’arme tenue par son nom', () => {
+    const c = hero({ items: [
+      { uid: 'veste', label: 'Veste', kind: 'armor', pa: 1, locs: ['brasG', 'brasD', 'corps'], equipped: true, qualities: [], enc: 1 } as never,
+      { uid: 'w1', label: 'Épée', kind: 'melee', equipped: true, qualities: [], enc: 1, damage: { plusBF: true, flat: 4 } } as never,
+    ] });
+    c.loadouts = [{ id: 'l1', main: 'w1' }];
+    c.activeLoadoutId = 'l1';
+    recomputeLoadout(c, cat);
+    const lines = applyOps(c, [{ op: 'damageWornGear' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Vomissement' });
+    expect(lines.map((e) => e.sorte)).toEqual(['fait', 'fait', 'fait', 'fait']);
+    expect(faitsDe(lines)).toEqual([
+      ...(['brasG', 'brasD', 'corps'] as const).map((armure) => ({ genre: 'objet', cible: c.id, camp: 'groupe', objet: { armure }, valeur: -1, issue: 'usee' })),
+      { genre: 'objet', cible: c.id, camp: 'groupe', objet: { id: 'w1', nom: 'Épée' }, valeur: -1, issue: 'usee' },
+    ]);
   });
 
   it('reduceToZero seul : PB à 0, SANS Inconscient automatique (LDB 40)', () => {

@@ -154,7 +154,7 @@ describe('la fenêtre d’une Blessure critique prévoit ce que « Subir » appl
     banc.getState().jetRegler('cascade', 'choix', 'devier', fenetre.id);
     const devie = validee(fenetre.id)!;
     expect(devie.committed).toBe(true);
-    expect(faitsDeLEtape(banc.getState(), devie)).toEqual([{ genre: 'objet', cible: 'hilda', camp: 'groupe', objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }]);
+    expect(faitsDeLEtape(banc.getState(), devie)).toEqual([{ genre: 'objet', cible: 'hilda', camp: 'groupe', objet: { armure: 'corps' }, forme: 'humanoide', valeur: -1, issue: 'usee' }]);
   });
 });
 

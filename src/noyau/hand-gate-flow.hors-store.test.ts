@@ -12,7 +12,7 @@ import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
@@ -107,7 +107,7 @@ describe('openAttackCascade — point PARTAGÉ des déclarations d\'attaque (jou
     expect(s.pendingAttack).toBeNull(); // l'attaque n'a pas lieu
     const hero = s.battle!.combatants.find((c) => c.id === 'h')!;
     expect(hero.loadouts![0].main).toBeUndefined(); // arme lâchée
-    expect(s.battle!.log.some((l) => /lâche/i.test(texteDe(l.entree)))).toBe(true);
+    expect(faitsDe(s.battle!.log.map((l) => l.entree))).toContainEqual(expect.objectContaining({ genre: 'objet', cible: 'h', issue: 'lachee' }));
   });
 
   it('jetAnnuler@mainEnsanglantee referme sans coût (avant le jet)', () => {

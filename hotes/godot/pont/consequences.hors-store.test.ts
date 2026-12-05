@@ -58,7 +58,7 @@ describe('projection.jets[].consequences', () => {
 
 describe('projection.jets[].consequences : la prévision d’attaque', () => {
   it('la touche de Taille tranchée, avant sa validation : la Localisation par son id et l’armure entamée (LDB 62 l.307)', () => {
-    const { sauvegarde, cible } = surUnBancHorsTest((banc) => {
+    const { sauvegarde, cible, forme } = surUnBancHorsTest((banc) => {
       const g = banc.getState;
       lancerLeScenario(g, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
       g().fenetreValider('debutDuRound');
@@ -73,7 +73,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
         } },
         pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: heros.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
       });
-      return { sauvegarde: snapshotSave(g(), '2026-11-23T12:00:00Z'), cible: ennemi.id };
+      return { sauvegarde: snapshotSave(g(), '2026-11-23T12:00:00Z'), cible: ennemi.id, forme: ennemi.bodyShape };
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;
@@ -82,7 +82,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
     const json = JSON.parse(JSON.stringify(suite.vue.projection.jets)) as typeof suite.vue.projection.jets;
     const consequences = json.find((j) => j.flux === 'attaque')?.lignes[0]?.consequences;
     expect(consequences).toContainEqual({ genre: 'localisation', valeur: 'corps', qui: cible, ton: 'reussite' });
-    expect(consequences).toContainEqual({ genre: 'objet', valeur: -1, qui: cible, ton: 'reussite', detail: { objet: { armure: 'corps' }, issue: 'usee' } });
+    expect(consequences).toContainEqual({ genre: 'objet', valeur: -1, qui: cible, ton: 'reussite', detail: { objet: { armure: 'corps' }, ...(forme ? { forme } : {}), issue: 'usee' } });
   });
 });
 

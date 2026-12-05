@@ -39,6 +39,7 @@ function retenuALaSalle(h: Heros): (achat: Exclude<Parameters<SelectionDuJeu>[0]
   return (achat) => {
     if (achat.genre === 'carac') return true;
     if (achat.genre === 'competence') return estUtile(achat.ref);
+    if (achat.genre === 'sort') return sortsProposes(h).includes(achat.id);
     if (voie && achat.ref.id === voie.talent) return memeSpecialisation(achat.ref.spec, voie.spec);
     return talentDeCombat(achat.ref.id) && !TALENTS_HORS_DU_COMBAT.has(achat.ref.id);
   };
@@ -80,7 +81,7 @@ export function offresDeCarriere(h: Heros): Omit<Progression, 'competences'> & {
 }
 
 /** Les sorts de sa voie que la Salle d'armes propose au héros : ceux de son niveau de carrière ou en dessous
- *  (`SORTS_DES_VOIES`) que le noyau le laisse apprendre (`prixDuSort`). */
+ *  (`voieDe`, `sortsDuPlan`) que le noyau le laisse apprendre (`prixDuSort`). */
 export function sortsProposes(h: Heros): string[] {
   const niveau = h.c.careerLevel ?? 1;
   return (voieDe(h.c.career, h.c)?.sorts ?? []).filter((s) => s.niveau <= niveau && prixDuSort(h.c, s.id) !== null).map((s) => s.id);

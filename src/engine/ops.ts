@@ -69,7 +69,6 @@ import {
   entreeDeFait,
   faitDAcquisition,
   faitDArgent,
-  faitDObjet,
   nomDeSource,
   type Applique,
   type DureeDuFait,
@@ -115,7 +114,7 @@ import {
   damageString,
   recevoirLObjet,
   lacherLArme,
-  laisserTomber,
+  lacherLaTenue,
   armeNaturelleAccordee,
   estUneVraieArme,
   ficheDObjetPorte,
@@ -152,7 +151,6 @@ import {
   Combatant,
   type ModLine,
   HitLocation,
-  HIT_LOCATION_LABELS,
   ItemInstance,
   Weapon,
 } from './types';
@@ -1850,16 +1848,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'damageArmour': {
-        const loc = damageLeatherArmour(target, cat);
-        if (loc) sortie.push(entreeDeFait(target, faitDObjet(target, { armure: loc }, 'usee')));
-        lines.push(ligneDeTexte(loc
-          ? t('op.cuirRetreci', { name: nomDe(target), loc: HIT_LOCATION_LABELS[loc] })
-          : t('op.sansCuirAPourrir', { name: nomDe(target) })));
+        const fait = damageLeatherArmour(target, cat);
+        if (fait) emettre(target, fait);
+        else lines.push(ligneDeTexte(t('op.sansCuirAPourrir', { name: nomDe(target) })));
         break;
       }
       case 'damageWornGear': {
-        const { localisations, armes } = endommagerLEquipementPorte(target, cat);
-        lines.push(ligneDeTexte(t('op.equipementAbime', { name: nomDe(target), localisations, armes })));
+        for (const fait of endommagerLEquipementPorte(target, cat)) emettre(target, fait);
         break;
       }
       case 'suppressPsych': {
@@ -2482,8 +2477,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'disarm': {
-        // Main RÉSOLUE depuis la localisation du coup courant (convention DROITIER, `handAmputated`) ;
-        // `corps`/absente (« au hasard l'un de vos deux bras ») → tirage aléatoire.
+        // Main RÉSOLUE depuis la localisation du coup courant (convention DROITIER, `handAmputated`) ; `corps`/absente :
+        // AA 07 l.144.
         const hand: Main = ctx.location === 'brasG' ? 'secondaire' : ctx.location === 'brasD' ? 'main' : rng.int(0, 1) === 0 ? 'main' : 'secondaire';
         const tenue = (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null
           && (w.hands === 2 || (w.hand === 'secondaire') === (hand === 'secondaire')));
@@ -2495,16 +2490,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         } else if (!tenue) {
           lines.push(ligneDeTexte(t('op.desarmementVain', { name: nomDe(target) })));
         } else {
-          const retenue = ganteletRetient(target, tenue, cat);
-          if (retenue) lines.push(ligneDeTexte(t('op.ganteletRetient', { name: nomDe(target), item: tenue.label, mod: retenue.testMod })));
-          else {
-            if (!ctx.onLacher) lacherLArme(target, tenue, cat);
-            else {
-              const tombe = laisserTomber(target, tenue, ctx.idNeuf, cat);
-              if (tombe) ctx.onLacher(target, tombe);
-            }
-            lines.push(ligneDeTexte(t('op.desarmement', { name: nomDe(target), item: tenue.label })));
-          }
+          if (!ganteletRetient(target, tenue, sortie, cat)) emettre(target, lacherLaTenue(target, tenue, ctx.idNeuf, ctx.onLacher, cat));
         }
         break;
       }

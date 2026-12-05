@@ -142,6 +142,12 @@ export function buyTalent(hero: Combatant, talentId: string, spec: string | unde
   return { ok: true, cost };
 }
 
+/** Mémorise le sort `spellId` contre `cost` PX, prix et refus jugés par l'appelant. Mute le héros. LDB 46 l.20 */
+export function buySpell(hero: Combatant, spellId: string, cost: number): void {
+  hero.xp = (hero.xp ?? 0) - cost;
+  hero.spells = [...(hero.spells ?? []), spellId];
+}
+
 // ── Changer de Carrière (LDB 07 l.111-140) ──
 
 /** Nombre d'Augmentations requis pour COMPLÉTER le Niveau de Carrière `level`. LDB 07 l.126-131 */

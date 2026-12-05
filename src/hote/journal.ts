@@ -15,6 +15,7 @@ import {
   libelleDuStatut,
   locationLabel,
   nomDeSource,
+  surUnePieceDArmure,
   refLabel,
   shipLocationLabel,
   SIZE_LABEL,
@@ -39,6 +40,8 @@ import {
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
+  type FaitDObjet,
+  type IssueDObjet,
   penaliteDIvresse,
   rangeeDIvresse,
   humanizeLevee,
@@ -83,13 +86,13 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
 export const libelleDeLObjetRecu = (objet: FaitDAcquisition['objet']): string => ('trapping' in objet ? objet.nom : objet.custom);
 
-/** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre. */
+/** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre, ou un objet sans changement. */
 export function redigerLEntree(e: EntreeDuJournal): string | null {
   const texte = redigerSansRattache(e);
   return texte !== null && e.rattache ? t('journal.rattache', { texte }) : texte;
@@ -564,9 +567,22 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
   return f.ivre ? `${echecs} ${t('drunk.isDrunk', { name, desc: rangeeDIvresse(f.ivre).desc })}` : echecs;
 }
 
+/** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : rien n'a changé. */
+const TEXTE_DE_L_OBJET_TENU = {
+  usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', intacte: null, sauvee: null, imperdable: null,
+} as const satisfies Record<IssueDObjet, MsgKey | null>;
+
+/** La phrase d'un fait d'objet : la pièce d'armure par sa Localisation, l'objet tenu par son nom ; `null` pour un objet
+ *  sans changement. */
+function texteDObjet(f: FaitDObjet, name: string): string | null {
+  if (surUnePieceDArmure(f)) return t(`journal.objet.armure.${f.issue}`, { name, lieu: locationLabel(f.objet.armure, f.forme) });
+  const cle = TEXTE_DE_L_OBJET_TENU[f.issue];
+  return cle && t(cle, { name, objet: f.objet.nom });
+}
+
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
  *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
- *  (`GENRE_AVEC_LIGNE`). */
+ *  (`GENRE_AVEC_LIGNE`) ou un objet sans changement. */
 function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string | null {
   if (!GENRE_AVEC_LIGNE[f.genre]) return null;
   const source = lot && libelleDeLaSource(lot);
@@ -616,6 +632,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
         : t(f.sens === 'achat' ? 'prix.achat' : 'prix.vente', { name, variation });
     }
     case 'acquisition': return t('op.objetDonne', { name, count: f.valeur > 1 ? `${f.valeur}× ` : '', item: libelleDeLObjetRecu(f.objet), src: nomDeSource({ label: source }) });
+    case 'objet': return texteDObjet(f, name);
     case 'px': return t('op.px', { name, n: f.valeur, src: nomDeSource({ label: source }) });
     case 'planDInvention': {
       const label = refLabel('trappings', { id: f.ouvrage });

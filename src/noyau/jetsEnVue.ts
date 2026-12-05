@@ -184,8 +184,11 @@ export interface DetailDePrix {
  * Le détail d'une conséquence de genre `objet`.
  */
 export interface DetailDObjet {
-  /** L'objet : `arme` (son id), ou `armure` (la Localisation qu'elle protège). */
-  objet: { arme: string } | { armure: HitLocation };
+  /** L'objet : `armure` (la Localisation qu'elle protège), ou l'objet tenu (son `id` stable et son `nom` à la naissance du
+   *  fait). */
+  objet: { armure: HitLocation } | { id: string; nom: string };
+  /** La silhouette du porteur de la pièce d'armure, qui nomme sa Localisation. */
+  forme?: BodyShape;
   /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `intacte` (Incassable), `sauvee` (Sauvegarde Solide
    *  tenue sur son dé) ou `imperdable` (sauvée sans dé). */
   issue: IssueDObjet;
