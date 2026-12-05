@@ -952,10 +952,10 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
     expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', s.id, `Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la de la scène`]]);
   });
 
-  it('les offres d’auberge de la scène du lieu sont refusées, à la scène (#5149)', () => {
-    const s = { ...base(), rest: { offres: [{ id: 'repas' as const, prix: { brass: 0 }, source }] } };
+  it('les couchages d’auberge de la scène du lieu sont refusées, à la scène (#5149)', () => {
+    const s = { ...base(), rest: { couchages: [{ id: 'repas' as const, prix: { brass: 0 }, source }] } };
     const w = validateScene([s], carte(asile), undefined, CAT).filter((x) => x.level === 'error');
-    expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', s.id, `Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : les offres d’auberge se règlent sur l’établissement, retire-les de la scène`]]);
+    expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', s.id, `Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : les couchages d’auberge se règlent sur l’établissement, retire-les de la scène`]]);
   });
 
   it('l’auberge de la scène du lieu est refusée, à la scène', () => {
@@ -973,9 +973,9 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
     expect(erreurs(s, asile)).toEqual([`Scène « ${s.label} » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`]);
   });
 
-  it('deux offres de même id dans un établissement sont refusées', () => {
-    const doublon: MapPlace['services'] = [{ ...asile[0], rest: { offres: [{ id: 'commune', source }, { id: 'commune', prix: { brass: 5 }, source }] } }];
-    expect(erreurs(base(), doublon)).toEqual(['lieux « Lieu » › services « L’asile » › repos › offres « commune » : « commune » dupliqué : « id » identifie l’élément dans sa liste, il y est unique.']);
+  it('deux couchages de même id dans un établissement sont refusées', () => {
+    const doublon: MapPlace['services'] = [{ ...asile[0], rest: { couchages: [{ id: 'commune', source }, { id: 'commune', prix: { brass: 5 }, source }] } }];
+    expect(erreurs(base(), doublon)).toEqual(['lieux « Lieu » › services « L’asile » › repos › couchages « commune » : « commune » dupliqué : « id » identifie l’élément dans sa liste, il y est unique.']);
   });
 
   it('la qualité du repos de la scène d’un hébergement (`PlaceService.scene`) est refusée, à cette scène (MyEdO/game#5474)', () => {

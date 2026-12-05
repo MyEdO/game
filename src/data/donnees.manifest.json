@@ -53,6 +53,12 @@
         },
         {
           "files": [
+            "creatureTemplates.json"
+          ],
+          "desc": "Gabarits de créature (CRB 113, Tribes and Tribulations) : Caractéristiques, Compétences, Talents, Traits retirés, dotations et quotas de sorts qu'un gabarit ajoute à une créature au spawn"
+        },
+        {
+          "files": [
             "classes.json"
           ],
           "desc": "Classes (regroupements de carrières)"

@@ -122,6 +122,7 @@ function fiche(
     optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, graineDuTirage: ent.combat?.graineDuTirage, // LDB 76/78
     skills: ent.combat?.skills, // AA 10 l.142-146
     talents: ent.combat?.talents, charAdvances: ent.combat?.charAdvances, // LDB 10 l.9 ; LDB 05 l.463
+    gabarits: ent.combat?.gabarits, // CRB 113 ; MyEdO/game#6005
     crewIds: ent.crewIds, // MDG 14
     postes: ent.postes, // MDG 12-13
     upgrades: ent.upgrades, // MDG 12

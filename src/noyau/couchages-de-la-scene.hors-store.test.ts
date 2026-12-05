@@ -1,6 +1,6 @@
 /**
- * LES OFFRES DE LA SCÈNE (#5149) : `ouvrirLeRepos` sans argument, hors lieu de la carte, ouvre la nuit aux offres
- * d'auberge que la scène déclare (`Scene.rest.offres`), une liste vide comprise, et à celles du catalogue sans elles.
+ * LES COUCHAGES DE LA SCÈNE (#5149) : `ouvrirLeRepos` sans argument, hors lieu de la carte, ouvre la nuit aux couchages
+ * d'auberge que la scène déclare (`Scene.rest.couchages`), une liste vide comprise, et à ceux du catalogue sans eux.
  * LDB 66 l.5
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -26,10 +26,10 @@ const heros = (id: string): Combatant => blessuresSurLeProfil({
   wounds: blessuresDeBase(12), movement: 4, items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
 } as Combatant) as Combatant;
 
-/** Le relais : une auberge piètre de scène, aux offres `offres` s'il en porte ; le groupe à bourse vide sur la scène. */
-function auRelais(offres?: NonNullable<Scene['rest']>['offres']): void {
+/** Le relais : une auberge piètre de scène, aux couchages `couchages` s'il en porte ; le groupe à bourse vide sur la scène. */
+function auRelais(couchages?: NonNullable<Scene['rest']>['couchages']): void {
   const scene = emptyScene('relais', 10, 10);
-  scene.rest = { auberge: true, quality: 'pietre', ...(offres ? { offres } : {}) };
+  scene.rest = { auberge: true, quality: 'pietre', ...(couchages ? { couchages } : {}) };
   banc.setState({ mode: 'exploration', battle: null, party: [heros('h1'), heros('h2')], pendingRest: null, pendingCascade: null, scene, partyPos: { x: 1, y: 1 } } as never);
 }
 
@@ -50,7 +50,7 @@ describe('une auberge de scène au séjour déjà payé (LDB 66 l.5)', () => {
     expect(toBrass(totalDesBourses(g().party))).toBe(0);
   });
 
-  it('sans offres déclarées, la même auberge facture le livre : la note n’est pas couverte et la nuit reste à régler', () => {
+  it('sans couchages déclarées, la même auberge facture le livre : la note n’est pas couverte et la nuit reste à régler', () => {
     auRelais();
     g().ouvrirLeRepos();
     g().fenetreValider('repos');
@@ -58,9 +58,9 @@ describe('une auberge de scène au séjour déjà payé (LDB 66 l.5)', () => {
     expect(g().pendingCascade).toBeNull();
   });
 
-  it('une liste d’offres déclarée vide ne vend rien, et ne retombe pas sur le catalogue', () => {
+  it('une liste d’couchages déclarée vide ne vend rien, et ne retombe pas sur le catalogue', () => {
     auRelais([]);
     g().ouvrirLeRepos();
-    expect(g().pendingRest!.offres).toEqual([]);
+    expect(g().pendingRest!.couchages).toEqual([]);
   });
 });

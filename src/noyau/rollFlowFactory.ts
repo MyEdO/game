@@ -267,7 +267,7 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
   actorTR: (slot: Slot) => TestResult | null;
   /** Re-dérive le patch du slot depuis un TestResult acteur canonique — FINISHER PUR (aucun RNG) : re-oppose
    *  contre le figé si opposé, projette vers la forme concrète. `null` = cas interdit (pas de dépense). */
-  applyRoll: (s: Jeu, slot: Slot, actor: Combatant, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
+  applyRoll: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
   /** Cible du dé de l'acteur (valeur ≤ = réussite) → source de `maxForcedRoll`/`evaluateTest`. ABSENT ⇒ le
    *  flux ne construit jamais de dé forcé (opposé binaire → `forceWin` ; pas de picker → pas de setForcedRoll). */
   dieTarget?: (slot: Slot, actor: Combatant, s?: Jeu & Partial<CatalogueDeLaPartie>) => number | null;
@@ -278,7 +278,7 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
   forceWin?: (slot: Slot, actor: Combatant, tr: TestResult | null) => Partial<Slot> | null;
   /** Ce que teste le dé de l'acteur (#4848), le sujet qui calcule sa cible : le jet que la fabrique construit
    *  (`forcedTR`, `jeterLeDe`) le nomme. */
-  teste: (s: Jeu, slot: Slot, actor: Combatant, p: P) => CeQueTeste;
+  teste: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, p: P) => CeQueTeste;
 }
 
 export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = P> {
@@ -296,7 +296,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Flux SÉQUENTIEL : le refus du slot `pid` qui ne se joue pas maintenant, `null` s'il se joue. Un verbe refusé
      *  le dit (`refuserGeste`) et ne fait rien ; une lecture (`reverseAvailable`) n'en écrit rien. Absent : tout slot
      *  se joue. */
-    refusDuSlot?: (s: Jeu, pid: string) => string | null;
+    refusDuSlot?: (s: Jeu & Partial<CatalogueDeLaPartie>, pid: string) => string | null;
     /** Le jet sans rangée de la fenêtre, quand il n'est pas celui de chaque rangée à lancer (`rangeesALancer`) : la
      *  séquence entière (« Tout résoudre », `cascade`). Absent : chaque rangée à lancer. */
     sansRangee?: (get: Get, set: Set) => void;
@@ -304,7 +304,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Le jet a-t-il déjà été lancé ? (`slot.result != null` / `slot.roll != null`). */
   rolled: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => boolean;
   /** L'acteur qui dépense Chance/Résilience. `undefined` → l'action de dépense est ignorée. */
-  actor: (s: Jeu, slot: Slot, p: P) => Combatant | undefined;
+  actor: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P) => Combatant | undefined;
   /**
    * Patch du SLOT qui pose le jet (appelle le moteur + RNG). `null` → abandon silencieux
    * (précondition manquante : cible disparue, sort introuvable…) — AVANT toute dépense de point.
@@ -313,9 +313,9 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * (seulement si `caps.forcer`) : Résilience — cf. `ForcedResolve`. Absent → jet normal. `p` (dernier
    * arg) : le pending parent, pour un flux multi qui lit un contexte partagé (MONO : `slot === p`).
    */
-  resolve: (s: Jeu, slot: Slot, actor: Combatant | undefined, get: Get, forced?: ForcedResolve, p?: P) => Partial<Slot> | null;
+  resolve: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, get: Get, forced?: ForcedResolve, p?: P) => Partial<Slot> | null;
   /** Patch de RELANCE (défaut : `resolve`) — utile en Test opposé où l'adversaire garde son jet figé. */
-  reresolve?: (s: Jeu, slot: Slot, actor: Combatant, get: Get, p?: P) => Partial<Slot> | null;
+  reresolve?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, get: Get, p?: P) => Partial<Slot> | null;
   /**
    * ISSUE CANONIQUE du slot, SCELLÉE (#275 Décision 2 : seul `TestOutcome.seal` la construit) : SOURCE UNIQUE de « réussi + de combien ». La fabrique
    * DÉRIVE d'elle le gating de la Chance/Pacte/Résistance (`failed = !outcome(slot).won`), sans
@@ -335,13 +335,13 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   reverse?: {
     /** Test de CE jet (Compétence `{skill, spec}` et contexte), matché STRUCTURÉ contre Talent/jeton.
      *  `null` → non concerné. */
-    skillOf: (s: Jeu, slot: Slot, actor: Combatant, get: Get<Jeu>, p: P) => ReverseQuery | null;
+    skillOf: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, get: Get<Jeu>, p: P) => ReverseQuery | null;
     /** Dé/cible ACTEUR courants (post-jet, avant inversion). `null` → rien à inverser. */
     current: (slot: Slot, p: P) => { roll: number; target: number } | null;
     /** ÉVALUATION de la rangée pour le Test naturel `tr` (dé contre la cible de `current`) : le patch du
      *  slot et l'issue qu'il porte. SOURCE UNIQUE de l'offre du Talent (« si cela entraîne un succès »),
      *  de l'aperçu et de l'application — `success` REFLÈTE le jet réel, jamais forcé. */
-    evaluate: (s: Jeu, slot: Slot, actor: Combatant, get: Get<Jeu>, tr: IssueDuDe, p: P) => { patch: Partial<Slot>; issue: IssueDuDe } | null;
+    evaluate: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant, get: Get<Jeu>, tr: IssueDuDe, p: P) => { patch: Partial<Slot>; issue: IssueDuDe } | null;
   };
   /** Lentille de dérivation des verbes d'influence (cf. `RollFlowLens`). PRÉSENTE ⇒ la fabrique compose
    *  bonusSL/forceSuccess/setForcedRoll/resist depuis elle (le `bonus` et la branche `if(forced)` de
@@ -363,7 +363,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    */
   die?: {
     read: (slot: Slot, actor: Combatant | undefined, p?: P, s?: Jeu & Partial<CatalogueDeLaPartie>) => ForcedPick | null;
-    write: (s: Jeu, slot: Slot, actor: Combatant | undefined, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
+    write: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
     /** LDB 12 l.28, l.77, l.102 */
     policy?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => TestPolicy | undefined;
     /** POLITIQUE Résilience : plancher de DR d'une réussite forcée (défaut 1). Un Test OPPOSÉ le porte à
@@ -373,10 +373,10 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     floorSL?: (slot: Slot, actor: Combatant | undefined, p: P) => number;
     /** ÉCRIVAIN de la seule voie RÉSILIENCE, quand la réussite achetée entraîne plus qu'une projection
      *  (incantation : DR de Talent, doublement de malepierre, plancher de NI). Absent = `write`. */
-    resilience?: (s: Jeu, slot: Slot, actor: Combatant | undefined, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
+    resilience?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
     /** Ce que teste le dé du slot (#4848), le sujet qui calcule sa cible : le jet que la fabrique construit sur un dé
      *  choisi ou fixé le nomme. `undefined` : un dé qui n'est pas un Test (pourcentage, dé de table, dé d'étal). */
-    teste: (s: Jeu, slot: Slot, actor: Combatant | undefined, p: P) => CeQueTeste | undefined;
+    teste: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => CeQueTeste | undefined;
   };
   /**
    * Traits déclaratifs du flux. `forcer` : ce flux offre la Résilience (LDB 17 l.68, GLOBALE),
@@ -425,7 +425,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Ce qui ferme l'annulation du pending au-delà de son jet, lu sur l'état `s` (`null` : rien). Absent : rien. */
   annulation?: (p: P, s: Jeu) => FermetureDuJet | null;
   /** Ce qui ferme la clôture (`valider`) du jet posé, lu sur l'état `s` (`null` : rien). Absent : rien. */
-  cloture?: (p: P, s: Jeu) => FermetureDuJet | null;
+  cloture?: (p: P, s: Jeu & Partial<CatalogueDeLaPartie>) => FermetureDuJet | null;
   /** Test OPPOSÉ : le slot PERD l'opposition, jet propre réussi compris (`RollInfluenceView.lost`, LDB 17 l.68). */
   perdu?: (slot: Slot) => boolean;
 }

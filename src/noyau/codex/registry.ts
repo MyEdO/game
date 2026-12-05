@@ -2291,6 +2291,10 @@ const CODEX_SPECS = {
     // ADE II 03 l.504-512, l.514
     build: (_bibliotheque, cat) => collectionDuCatalogue('celestialHouses', cat).map((h) => depuisEnveloppe(h, { sub: fourchette(h.min, h.max) }, cat)),
   },
+  creatureTemplates: {
+    label: 'codex.fiche.gabaritsDeCreature', group: 'monde',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('creatureTemplates', cat).map((g) => depuisEnveloppe(g, undefined, cat)),
+  },
   groups: {
     label: 'codex.fiche.groupesCible', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('groups', cat).map((g) => depuisEnveloppe(g, undefined, cat)),

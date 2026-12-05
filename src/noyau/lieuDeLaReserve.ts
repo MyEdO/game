@@ -49,10 +49,10 @@ export const sceneDuLogement = (ref: RefDeLieu, carte: WorldMap | null, cat: Cat
 
 /** Ce qu'un logement sert à un membre : la nuit qu'il offre, le couchage sous toit et la pitance que le membre y prend. */
 export interface ServiceDuLieu {
-  nuit: Pick<PendingRest, 'places' | 'offres' | 'quality'>;
+  nuit: Pick<PendingRest, 'places' | 'couchages' | 'quality'>;
   /** Le couchage sous toit le moins cher ; `null` : le logement n'offre aucun toit, le membre n'y dort pas. */
   couchage: RestLodging | null;
-  /** Le repas d'une offre, sinon la table du logis ; `null` : le membre mange son sac. */
+  /** Le repas des couchages, sinon la table du logis ; `null` : le membre mange son sac. */
   pitance: Extract<RestFood, 'repas' | 'maison'> | null;
 }
 
@@ -78,7 +78,7 @@ export function noteDuJour(h: Combatant, ref: RefDeLieu, carte: WorldMap | null,
     + (pitance ? toBrass(noteDuService(h, nuit, { lodging: 'dehors', food: pitance }, cat)) : 0);
 }
 
-const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale', offres: [] };
+const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale', couchages: [] };
 
 const nuitDuLogement = (etablissement: ResolvedPlaceService | undefined): ServiceDuLieu['nuit'] => etablissement?.rest ?? NUIT_SANS_SERVICE;
 

@@ -1206,7 +1206,7 @@ export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogu
  *  Portée réglable (`combat-mort-subite`) — JAMAIS les PJ : 'figurants' (défaut) = hors PNJ importants
  *  (`ldb`) ou hors PNJ à Talent Chanceux (`aa`) ; 'tous' = tout PNJ ; 'off' = personne. Jamais un objet
  *  inanimé : AA 10 l.114, MDG 13 l.656, MSRC 07 l.74, EDOC 07 l.334. SOURCE UNIQUE (consommée par
- *  `isOutOfAction`, `endState` et la résolution de Blessure critique). */
+ *  `isOutOfAction` et la résolution de Blessure critique). */
 export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (estUnHeros(c) || campOf(c) === 'groupe') return false; // LDB 18 l.46 (PJ ; adversaires) ; AA 07 l.67
   if (isInanimate(c)) return false;
@@ -1260,26 +1260,6 @@ export function poserInconscientSiAbsent(c: Combatant, auteur: string | null, ca
 /** La sortie vivante de la rencontre, pour `raison`, par `auteur` : LDB 17 l.31 ; #215 ; #237. */
 export function sortirDeLaRencontre(c: Combatant, raison: NonNullable<Combatant['exitReason']>, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(c, auteur, () => { c.outOfRencontre = true; c.exitReason = raison; }, cat);
-}
-
-/** Catégorie d'état de FIN d'un combattant, pour l'AFFICHAGE (#237). */
-export type EndState = 'mort' | 'inconscient' | 'rendu' | 'hors-combat';
-
-/** État de FIN d'un combattant pour le RENDU (#237) — SOURCE UNIQUE consommée par les trois surfaces
- *  (token iso, portrait, frise d'initiative) ; distinct de `isOutOfAction` (booléen de règle), il
- *  renvoie la CATÉGORIE lisible. `mort` (définitif) → `rendu` (reddition #215 / coque amenée, pavillon
- *  baissé) → `hors-combat` (éjecté vivant : Destin, naufrage, Mort Subite d'un figurant, coque coulée)
- *  → `inconscient` (KO conscient perdu). `rendu` vs `hors-combat` repose sur `exitReason` (seul champ
- *  qui les distingue). `null` = en état de se battre (un héros à 0 PB reste À Terre, PAS un état de fin).
- *  Un OBJET INERTE (affût servi, 0 PB permanent immune) n'a jamais d'état de fin. */
-export function endState(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EndState | null {
-  if (c.inert) return null;
-  if (c.dead) return 'mort';
-  if (c.outOfRencontre) return c.exitReason === 'reddition' || c.exitReason === 'prise' ? 'rendu' : 'hors-combat';
-  if (isVehicle(c)) return isOutOfAction(c, cat) ? 'hors-combat' : null; // MDG 13 l.674
-  if (horsDeCombatParMortSubite(c, cat)) return 'hors-combat'; // AA 07 l.65
-  if (!c.dead && porteEtat(c, COND.inconscient)) return 'inconscient'; // vivant mais KO (même gate de cycle de vie qu'isOutOfAction)
-  return null;
 }
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */

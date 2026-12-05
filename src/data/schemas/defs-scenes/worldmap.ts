@@ -94,8 +94,8 @@ export const landMarketProfileSchema = nommerChamps(z.strictObject({
 export const SERVICES_DU_LIEU: PorteeLocale<IdDEtablissement> = { collection: 'services', catalogue: 'établissements du lieu' };
 
 /** `PlaceService` — établissement d'un lieu (`id` stable, unique dans le lieu ; `kind` = id de `lieux-services.json`),
- *  hors port/marché qui portent leur schéma riche. `rest` = qualité et offres d'auberge d'un établissement
- *  d'hébergement ; `offres` absent : les offres du livre ; `scene` : la scène de l'établissement, l'unique lien
+ *  hors port/marché qui portent leur schéma riche. `rest` = qualité et couchages d'auberge d'un établissement
+ *  d'hébergement ; `couchages` absent : ceux du livre ; `scene` : la scène de l'établissement, l'unique lien
  *  établissement → scène ; `when`/`refus` : son accès réservé (`champsDAcces`). #4277 ; MyEdO/game#5474 */
 export const placeServiceSchema = nommerChamps(z.strictObject({
   id: idDEtablissementSchema,

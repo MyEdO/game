@@ -193,5 +193,29 @@
     "type": "raw.manifest",
     "label": "Atlas RAW — Crime organisé (Deft Steps, Light Fingers)",
     "ticket": "#5361"
+  },
+  {
+    "id": "5e/bestiaire#options-du-chef-et-du-seigneur-de-guerre",
+    "type": "raw.manifest",
+    "label": "Options du Chef et du Seigneur de guerre",
+    "bloque": "TT p.16-17 : une dotation et une Compétence facultatives, liées ; un gabarit (`creatureTemplates.json`) n’a aucun emplacement facultatif, tout ce qu’il porte s’applique."
+  },
+  {
+    "id": "5e/bestiaire#monture-d-un-gabarit",
+    "type": "raw.manifest",
+    "label": "Monture d'un gabarit",
+    "bloque": "TT p.16 : un gabarit ne pose aucune monture ni la Compétence qu’elle ajoute ; aucun champ de `creatureTemplates.json` ne les porte."
+  },
+  {
+    "id": "5e/bestiaire#ogres-et-gabarits",
+    "type": "raw.manifest",
+    "label": "Ogres et gabarits",
+    "bloque": "TT p.72-74 : substitutions propres aux Ogres (objet, Compétence, Caractéristique de Langue (Magick)) qu’aucun champ de gabarit ne porte ; le Chef et le Seigneur de guerre, eux, s’appliquent aux Ogres (TT p.14)."
+  },
+  {
+    "id": "5e/bestiaire#gabarits-de-troll",
+    "type": "raw.manifest",
+    "label": "Gabarits de Troll",
+    "bloque": "TT p.88-89 : gabarits de type (un seul) et de personnage (cumulables) propres aux Trolls, non entrés à `creatureTemplates.json`."
   }
 ]
