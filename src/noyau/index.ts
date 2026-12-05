@@ -25,6 +25,7 @@ export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
   effectifDeLaCompagnie,
+  herosPlaces,
   membreParId,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
