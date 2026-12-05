@@ -82,8 +82,11 @@ describe('lireSave — format courant', () => {
     const banc = ouvrirLeBanc({ etat: { party: [fiche] } });
     const decor = testScene();
     const scene = avecRencontres(decor, [{
-      id: 'enc-ours',
-      enemies: [{ creature: { id: 'ours' }, pos: { x: 12, y: 10 } }],
+      id: 'enc-porteur',
+      enemies: [{
+        statblock: { type: 'statblock', label: 'Porteur', char: { force: 39, endurance: 32 }, traits: [{ id: 'arme', value: 8 }, { id: 'morsure', value: 9 }] },
+        pos: { x: 12, y: 10 },
+      }],
     }]);
     const [encounter] = scene.encounters;
     scene.encounters.unshift(...decor.encounters);
@@ -91,24 +94,24 @@ describe('lireSave — format courant', () => {
     banc.getState().lancerLeCombat(encounter.id);
     const etat = banc.getState();
     const bataille = garanti(etat.battle, encounter.id, 'rencontre ouverte');
-    const oursId = encounter.members![0].entityId.id;
+    const adverseId = encounter.members![0].entityId.id;
     const porteur = garanti(bataille.combatants.find((c) => c.id === fiche.id), fiche.id, 'combattant');
-    const ours = garanti(bataille.combatants.find((c) => c.id === oursId), oursId, 'adversaire');
-    const arme = garanti(ours.weapons.find(estUneVraieArme), oursId, 'arme de Trait');
-    expect(ours.items ?? []).toEqual([]);
+    const adverse = garanti(bataille.combatants.find((c) => c.id === adverseId), adverseId, 'adversaire');
+    const arme = garanti(adverse.weapons.find(estUneVraieArme), adverseId, 'arme de Trait');
+    expect(adverse.items ?? []).toEqual([]);
 
     applyOps(porteur, [{ op: 'grantTrait', trait: { id: 'armure', value: 2, matiere: 'peau' }, durationRounds: 1 }], { auteurId: null,
       idNeuf: idsDeTest, rng: makeRNG(1), source: { kind: 'trait', id: 'metamorphose' },
     });
     expect(damageArmour(porteur, 'corps')).toMatchObject({ genre: 'objet', valeur: -1, issue: 'usee' });
-    lacherLArme(ours, arme);
+    lacherLArme(adverse, arme);
 
     const save = snapshotSave(etat, '2026-11-21T06:30:00.000Z');
     const lue = lireSave(exporterLaSauvegarde(save), null);
     if (typeof lue === 'string') throw new Error(lue);
     const relue = garanti(chargerLaSave(lue).etat.battle, encounter.id, 'rencontre relue');
     const protege = garanti(relue.combatants.find((c) => c.id === fiche.id), fiche.id, 'combattant relu');
-    const desarme = garanti(relue.combatants.find((c) => c.id === oursId), oursId, 'adversaire relu');
+    const desarme = garanti(relue.combatants.find((c) => c.id === adverseId), adverseId, 'adversaire relu');
     expect([effectiveArmourAt(protege, 'corps'), effectiveArmourAt(protege, 'tete')]).toEqual([1, 2]);
     recomputeLoadout(protege);
     recomputeLoadout(desarme);

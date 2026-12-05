@@ -2020,7 +2020,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'effetsDeclenches': {
-        poserUnPorteur(target, { effects: stampSource(o.effects, sourceDuCtx(ctx)) }, ctx);
+        poserUnPorteur(target, { effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)) }, ctx);
         break;
       }
       case 'rollThreshold': {
