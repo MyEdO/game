@@ -5,14 +5,15 @@
  * marche y jugeant sa fatigue, puis, à la fin du tour, fait arriver celles dont la marche s'achève, révèle les rencontres
  * des camps hostiles qui se croisent sur une route ou se réunissent à un même lieu, donne à une faction seule le lieu
  * qu'elle doit conquérir, et clôt le tour quand aucune n'attend. Une partie neuve pose les compagnies de départ de sa
- * carte (`poserLesCompagniesDeDepart`, plan § 3.12). Un seul écrivain de la position : l'op `deplacerCompagnie`.
+ * carte (`poserLesCompagniesDeDepart`, plan § 3.12) ; la clôture d'un tour lève les compagnies échues de chaque faction
+ * (`leverLesCompagnies`, MyEdO/game#5959). Un seul écrivain de la position : l'op `deplacerCompagnie`.
  */
 import type { Get, Set } from './flowTypes';
 import type { Compagnie, Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
-import type { IdDeCompagnie, IdDeRoute } from './designations';
+import type { IdDeCompagnie, IdDeProfil, IdDeRoute } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe, type EntreeDuJournal, type FaitDuTour, type OuDuFait } from '../engine/journal';
@@ -23,10 +24,10 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
-import { attitudeEnvers, memeTenant, noeudDe, tenantDe } from '../engine/factions';
+import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, videeParLaMort } from './compagnies';
 import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
@@ -52,7 +53,7 @@ import { t } from '../i18n';
 import { fluxDerive, makeRNG } from '../engine/dice';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Scene } from './monde/scene';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, ou marcher par la route `route` vers le lieu `vers`, à
@@ -89,10 +90,18 @@ export interface TourDeCampagne {
   rencontres: RencontreDuTour[];
 }
 
+/** La levée d'une faction : le profil (`profil`) et le libellé (`label`) de la compagnie qu'elle lève, son rythme en jours
+ *  (`rythme`) et le plafond des compagnies de la faction (`plafond`). MyEdO/game#5959 */
+export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: number; plafond: number }
+
 /** Ce que le jeu déclare du tour : sa durée en minutes, l'id de la rencontre, à ancre `adversaire`, que porte la scène de
- *  chaque lieu de la carte (`MapPlace.scene`), et l'id de la scène de route (`sceneDeRoute`) qui porte la même rencontre,
- *  où se joue une rencontre en chemin (plan § 3.13). */
-export interface ReglageDuTour { duree: number; rencontre: string; sceneDeRoute: string }
+ *  chaque lieu de la carte (`MapPlace.scene`), l'id de la scène de route (`sceneDeRoute`) qui porte la même rencontre,
+ *  où se joue une rencontre en chemin (plan § 3.13), et la levée de chaque faction qui en a une (`levees`,
+ *  MyEdO/game#5959). */
+export interface ReglageDuTour { duree: number; rencontre: string; sceneDeRoute: string; levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>> }
+
+/** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
+const leveesDu = (r: ReglageDuTour) => Object.entries(r.levees ?? {}) as [Id<'faction'>, LeveeDeFaction][];
 
 const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 
@@ -101,12 +110,21 @@ const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCampagne =>
   ({ numero: 1, debut, graine: makeRNG(graineDeLaPartie).graine(), ordres: {}, motifs: {}, trajets: {}, rencontres: [] });
 
-/** Ce qui refuse le réglage `r` sur la carte de `s` et les scènes de la partie (`sceneDe`) : une durée non entière ou
- *  nulle, la scène d'un lieu ou, sur une carte qui a des routes, la scène de route, qui manque aux scènes de la partie ou
- *  ne porte pas la rencontre du réglage à ancre `adversaire` ; `null` s'il est admis. Jugé à l'ouverture d'une partie
+/** Ce qui refuse le réglage `r` sur la carte, les profils de compagnie et le catalogue de `s` et les scènes de la partie
+ *  (`sceneDe`) : une durée non entière ou nulle, la scène d'un lieu ou, sur une carte qui a des routes, la scène de route,
+ *  qui manque aux scènes de la partie ou ne porte pas la rencontre du réglage à ancre `adversaire`, une levée d'une
+ *  faction absente du catalogue, d'un profil que le jeu ne déclare pas, ou d'un rythme ou d'un plafond non entier ou nul
+ *  (MyEdO/game#5959) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
-export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap'>, sceneDe: (id: string) => Scene | undefined): string | null {
+export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): string | null {
   if (!Number.isInteger(r.duree) || r.duree <= 0) return t('tour.reglage.duree', { duree: r.duree });
+  const entier = (n: number) => Number.isInteger(n) && n > 0;
+  for (const [faction, { profil, rythme, plafond }] of leveesDu(r)) {
+    if (!entreeDe('factions', faction, catalogueDu(s))) return t('tour.reglage.leveeFactionInconnue', { faction });
+    if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return t('tour.reglage.leveeProfilInconnu', { faction, profil });
+    if (!entier(rythme)) return t('tour.reglage.leveeRythme', { faction, rythme });
+    if (!entier(plafond)) return t('tour.reglage.leveePlafond', { faction, plafond });
+  }
   const deRoute = s.worldMap?.routes.length ? sceneDe(r.sceneDeRoute) : null;
   if (deRoute === undefined) return t('tour.reglage.sceneDeRouteAbsente', { scene: r.sceneDeRoute });
   if (deRoute && !deRoute.encounters?.some((e) => e.id === r.rencontre && e.adversaire !== undefined)) {
@@ -136,20 +154,25 @@ export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, prof
 const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
   void jouerLesOpsDuMonde(get, set, ops, { rng: battleRng(), referent: () => undefined, heros: () => [] });
 
+/** Pose au lieu `lieu` la compagnie `label` du profil `profil`, ralliée à la faction `faction`, et rend son id : créée sous
+ *  son profil (`creerLaCompagnie`), posée à son lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et
+ *  `changerDeFaction`, engagée à son effectif (`engagerLEffectifDeDepart`), puis logée à son lieu
+ *  (`logerLaCompagnieASonLieu`). Geste UNIQUE de la pose de départ et de la levée. MyEdO/game#5959 */
+function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil, faction: Id<'faction'>, lieu: IdDeLieu): IdDeCompagnie {
+  creerLaCompagnie(get, set, label, profil);
+  const { compagnies } = get();
+  const { id } = compagnies[compagnies.length - 1];
+  jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }]);
+  engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil]);
+  logerLaCompagnieASonLieu(get, set, id);
+  return id;
+}
+
 /** Pose les compagnies de départ de la carte de `get` (`MapPlace.compagnies`, admises par `refusDesCompagniesDeDepart`),
- *  dans l'ordre de `worldMap.places` puis de chaque liste : chacune créée sous son profil (`creerLaCompagnie`), posée à son
- *  lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et `changerDeFaction`, engagée à son
- *  effectif (`engagerLEffectifDeDepart`), puis logée à son lieu (`logerLaCompagnieASonLieu`). */
+ *  dans l'ordre de `worldMap.places` puis de chaque liste, chacune à son lieu (`poserUneCompagnie`). */
 function poserLesCompagniesDeDepart(get: Get, set: Set): void {
   for (const lieu of get().worldMap?.places ?? []) {
-    for (const { label, profil, faction } of lieu.compagnies ?? []) {
-      creerLaCompagnie(get, set, label, profil);
-      const { compagnies } = get();
-      const { id } = compagnies[compagnies.length - 1];
-      jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu.id } } }, { op: 'changerDeFaction', compagnie: { id }, faction }]);
-      engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil]);
-      logerLaCompagnieASonLieu(get, set, id);
-    }
+    for (const { label, profil, faction } of lieu.compagnies ?? []) poserUneCompagnie(get, set, label, profil, faction.id, lieu.id);
   }
 }
 
@@ -305,8 +328,8 @@ function lieuxDesHostiles(s: Jeu, c: Compagnie): ReadonlySet<IdDeLieu> {
 
 /** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux` : `conquerir`, ceux qu'elle peut prendre
  *  (`aPrendre`) ; `defendre`, ceux que sa faction tient où se trouve, ou vers lesquels marche, une compagnie
- *  hostile (`lieuxDesHostiles`) ; `chasser`, ceux où se trouve, ou vers lesquels marche, une compagnie hostile.
- *  MyEdO/game#5956 */
+ *  hostile (`lieuxDesHostiles`) ; `chasser`, ceux où se trouve, ou vers lesquels marche, une compagnie hostile ;
+ *  `replier`, les lieux de sa faction (`estUnLieuDeSaFaction`). MyEdO/game#5956, MyEdO/game#5959 */
 const CANDIDATS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, lieux: readonly IdDeLieu[]) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
   defendre: (s, c, lieux) => {
@@ -317,6 +340,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, lieux: readonly Id
     const proies = lieuxDesHostiles(s, c);
     return lieux.filter((l) => proies.has(l));
   },
+  replier: (s, c, lieux) => lieux.filter((l) => estUnLieuDeSaFaction(s, c, l)),
 };
 
 /** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : au travail hors borne de semaine
@@ -324,23 +348,32 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, lieux: readonly Id
  *  (`CANDIDATS`) atteint par les routes ouvertes (`cheminsDepuis`) vaut `poids ÷ (1 + km ÷ portee)`, et la plus grande
  *  utilité positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
  *  route du premier pas vers son lieu, à l'allure du profil (`ordres.heuresParJour`), ou tenir sur ce lieu même ; sans
- *  utilité positive, tenir, sans motif. Aucun dé. PUR. MyEdO/game#5956 */
+ *  utilité positive, tenir, sans motif. Ses vivants sous `⌈effectif × ordres.seuilDeRepli⌉`, les poids sont
+ *  `{ replier: 1 }`, et ses buts (`ordres.buts`) seulement sans refuge atteint. Aucun dé. PUR. MyEdO/game#5956,
+ *  MyEdO/game#5959 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
-  const ordres = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil]?.ordres : undefined;
+  const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
+  const ordres = profil?.ordres;
   const depart = c?.position?.lieu;
   if (!ordres || depart === undefined || retenueAuTravail(s, id)) return { ordre: TENIR };
   const { distance, premierPas } = cheminsDepuis(s, depart);
   const lieux = [...distance.keys()].sort();
-  let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
-  for (const but of BUTS_DE_CAMPAGNE) {
-    const poids = ordres.buts[but] ?? 0;
-    if (poids <= 0) continue;
-    for (const lieu of CANDIDATS[but](s, c!, lieux)) {
-      const utilite = poids / (1 + distance.get(lieu)! / ordres.portee);
-      if (utilite > (meilleur?.utilite ?? 0)) meilleur = { utilite, motif: { but, cible: { lieu } } };
+  const choisir = (buts: Partial<Record<ButDeCampagne, number>>) => {
+    let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
+    for (const but of BUTS_DE_CAMPAGNE) {
+      const poids = buts[but] ?? 0;
+      if (poids <= 0) continue;
+      for (const lieu of CANDIDATS[but](s, c!, lieux)) {
+        const utilite = poids / (1 + distance.get(lieu)! / ordres.portee);
+        if (utilite > (meilleur?.utilite ?? 0)) meilleur = { utilite, motif: { but, cible: { lieu } } };
+      }
     }
-  }
+    return meilleur;
+  };
+  const vivants = effectifDeLaCompagnie(s, id).filter((h) => !h.dead).length;
+  const sousLeSeuil = ordres.seuilDeRepli !== undefined && vivants < Math.ceil(profil!.effectif * ordres.seuilDeRepli);
+  const meilleur = (sousLeSeuil ? choisir({ replier: 1 }) : undefined) ?? choisir(ordres.buts);
   if (!meilleur) return { ordre: TENIR };
   const { motif } = meilleur;
   const pas = premierPas.get(motif.cible.lieu);
@@ -641,8 +674,64 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
   cloreLeTour(get, set);
 }
 
-/** Étape 6, la clôture du tour : numéro suivant, début à `gameTime`, ordres et motifs vidés, graine de reprise du tirage. */
+/** La dissolution, avant la clôture du tour : chaque compagnie pilotée que la mort a vidée (`videeParLaMort`), à un lieu
+ *  ou en marche, clôt son logement (`quitterLeLogement`), fait `dissolution` au journal, où elle se tenait (son lieu, ou la
+ *  route de son trajet), puis sort de l'état, son trajet et les possessions de ses membres avec elle. MyEdO/game#5959 */
+function dissoudreLesCompagniesVideesParLaMort(get: Get, set: Set): void {
+  for (const { id } of get().compagnies) {
+    const s = get();
+    const c = compagnieParId(s, id)!;
+    const trajet = s.tourDeCampagne!.trajets[id];
+    const ou: OuDeLaRencontre | null = c.position ? { lieu: c.position } : trajet ? { route: trajet.route } : null;
+    if (!c.pilotage || !ou || !videeParLaMort(s, id)) continue;
+    quitterLeLogement(get, set, id);
+    journaliser(get, { genre: 'dissolution', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), ...designeOu(s, ou) });
+    const membres = new Set(idsDesMembres(c));
+    set((etat: Jeu) => ({ compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)) }));
+    avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([x]) => x !== id)) }));
+  }
+}
+
+/** Le lieu où la faction `faction` lève une compagnie dans le monde `s` : parmi les lieux de la faction
+ *  (`lieuDeLaFaction`) où ne se tient aucune compagnie à membre vivant d'une faction hostile (`factionsHostiles`), celui
+ *  où elle compte le moins de compagnies, égalité par l'ordre de `worldMap.places` ; `undefined` sans tel lieu. PUR.
+ *  MyEdO/game#5959 */
+function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>): IdDeLieu | undefined {
+  const monde = { worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) };
+  const hostile = (c: Compagnie) => c.faction !== undefined && factionsHostiles(monde, faction, c.faction) && aUnMembreVivant(s, c.id);
+  let choisi: { lieu: IdDeLieu; siennes: number } | undefined;
+  for (const { id: lieu } of s.worldMap?.places ?? []) {
+    const presentes = s.compagnies.filter((c) => c.position?.lieu === lieu);
+    if (!lieuDeLaFaction(monde, faction, lieu) || presentes.some(hostile)) continue;
+    const siennes = presentes.filter((c) => c.faction === faction).length;
+    if (!choisi || siennes < choisi.siennes) choisi = { lieu, siennes };
+  }
+  return choisi?.lieu;
+}
+
+/** Les levées, à la clôture du tour : la levée de chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
+ *  échue quand la fenêtre du tour, de son début à `gameTime`, franchit un multiple de son rythme, lève sous son plafond
+ *  (les compagnies de la faction) une compagnie à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), fait `levee` au
+ *  journal ; sans lieu, aucune. Aucun dé. MyEdO/game#5959 */
+function leverLesCompagnies(get: Get, set: Set): void {
+  for (const [faction, { profil, label, rythme, plafond }] of leveesDu(get().reglageDuTour!)) {
+    const s = get();
+    const periode = rythme * MINUTES_PER_DAY;
+    if (Math.floor(s.gameTime / periode) === Math.floor(s.tourDeCampagne!.debut / periode)) continue;
+    if (s.compagnies.filter((c) => c.faction === faction).length >= plafond) continue;
+    const lieu = lieuDeLaLevee(s, faction);
+    if (lieu === undefined) continue;
+    const id = poserUneCompagnie(get, set, label, profil, faction, lieu);
+    journaliser(get, { genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), { lieu }) });
+  }
+}
+
+/** Étape 6, la clôture du tour : les compagnies que la mort a vidées dissoutes
+ *  (`dissoudreLesCompagniesVideesParLaMort`), puis les levées échues (`leverLesCompagnies`), numéro suivant, début à
+ *  `gameTime`, ordres et motifs vidés, graine de reprise du tirage. */
 function cloreLeTour(get: Get, set: Set): void {
+  dissoudreLesCompagniesVideesParLaMort(get, set);
+  leverLesCompagnies(get, set);
   const numero = get().tourDeCampagne!.numero;
   avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {}, motifs: {} }));
   journaliser(get, { genre: 'cloture', numero });

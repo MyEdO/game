@@ -2343,6 +2343,9 @@ export const effectTargetingSchema = z.union([
  *  reddition et Destin compris ; `onKill` est émis en même temps sur son auteur (`misHorsDeCombatPar`) quand il est
  *  debout et adversaire. `onDeath` : le porteur vient de MOURIR (`dead`), sans `onKill`. Chacun est émis UNE fois
  *  par bascule (gardes `slainNotified`, `mortNotifiee`), par le balayage `constaterLesMisesHorsDeCombat`. #5347
+ *  `onCorpseFound` : le porteur finit son tour au contact d'un cadavre récent qu'il n'a ni déjà rencontré
+ *  (`cadavresRencontres`) ni mis lui-même hors de combat (`misHorsDeCombat`), une fois par tour (`fireTurnEndTriggers`,
+ *  règle maison `combat-cadavre-recent`). LDB 85 l.17 ; #5576
  *  Cycle de vie du COMBAT (au point de hook correspondant — cf. `combatHooks`) : `onCombatStart` (le
  *  combat débute), `onCombatEnd` (le combat se résout, AVANT l'écran de victoire), `onRoundEnd` (fin de
  *  Round, après l'entretien), `onTurnStart`/`onTurnEnd` (début/fin du tour du porteur).
@@ -2360,6 +2363,7 @@ export const effectTriggerSchema = enumNomme({
   onRoundStart: 'Au début du Round',
   onStartled: 'Surpris (magie / bruit)',
   onKill: 'En tuant un adversaire',
+  onCorpseFound: 'En tombant sur un cadavre récent',
   onCharged: 'Quand Chargé',
   onGainCondition: 'En gagnant un État',
   onCombatStart: 'Au début du combat',

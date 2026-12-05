@@ -166,7 +166,7 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  brouillons part de la graine des entrées, celle d'une sauvegarde reprise telle qu'elle (#5717). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
  *  format du contenu de son projet, la succession d'un patron mort, s'il tient une réserve, la richesse de départ d'une compagnie
  *  ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie, branché par sa création,
- *  et le réglage de son tour, admis par `refusDuReglageDuTour` sur la carte et les scènes de la partie : un profil ou un
+ *  et le réglage de son tour, admis par `refusDuReglageDuTour` sur la carte, les profils, le catalogue et les scènes de la partie : un profil ou un
  *  réglage refusé ferme la partie. Une partie neuve (aucune compagnie remise par `etat`) pose les compagnies de départ de
  *  sa carte (`poserLesCompagniesDeDepart`), chacune d'un profil que le jeu déclare (`refusDesCompagniesDeDepart`), sans
  *  quoi la partie se ferme. Une partie sans tour (`EtatDeJeu.tourDeCampagne`, celui d'une sauvegarde rouverte)

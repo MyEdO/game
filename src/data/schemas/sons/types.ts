@@ -6,13 +6,13 @@ export type MusicContext = 'exploration' | 'interieur' | 'combat';
 export const CANAUX_DE_SON = ['musique', 'ambiance', 'effets', 'interface'] as const;
 export type CanalDeSon = (typeof CANAUX_DE_SON)[number];
 
-/** Définition d'un SON du jeu (assets CC0 — Kenney.nl/OpenGameArt). Une def = un id logique + ses VARIANTES (une est
- *  tirée au hasard à la lecture — évite la répétition). */
+/** Définition d'un SON du jeu (assets CC0 — Kenney.nl/OpenGameArt). Une def = un id logique + ses VARIANTES (jouées
+ *  chacune à son tour — évite la répétition). */
 export interface SoundDef {
   id: string;
   label: string;
-  /** Noms nus des fichiers (variantes du même son), que chaque hôte résout dans son dossier : `public/audio/` pour le
-   *  web, `hotes/godot/projet/sons/` (dossier épinglé, `provenance.json`) pour Godot. */
+  /** Noms nus des fichiers (variantes du même son), que chaque hôte résout dans son dossier : `sons/` du site des pages
+   *  pour le web, `hotes/godot/projet/sons/` (dossier épinglé, `provenance.json`) pour Godot. */
   files: string[];
   /** Volume propre 0..1 (multiplié par le volume de son canal). Défaut 1. */
   volume?: number;

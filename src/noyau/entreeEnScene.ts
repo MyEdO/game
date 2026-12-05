@@ -113,7 +113,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         if (refus) throw new Error(`chargerLeProjet : profil de compagnie « ${id} » refusé : ${refus}`);
       }
       const { reglageDuTour } = get();
-      const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null }, (id) => scenes.find((s) => s.id === id));
+      const refusDuReglage = reglageDuTour && refusDuReglageDuTour(reglageDuTour, { worldMap: worldMap ?? null, profilsDeCompagnie: get().profilsDeCompagnie, catalogue: get().catalogue }, (id) => scenes.find((s) => s.id === id));
       if (refusDuReglage) throw new Error(`chargerLeProjet : ${refusDuReglage}`);
       const cat = get().catalogue;
       for (const s of scenes) registerScene(s, cat);

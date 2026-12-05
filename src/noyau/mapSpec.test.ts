@@ -12,11 +12,59 @@ import { PENTE_TOIT_DEG, type Terrain } from '../data/schemas/defs-scenes/scene'
 import { builtTerrains, groundTerrains } from './planDefects';
 import { tousLesTerrains } from './monde/terrain';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from './banc.testkit';
+import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, structureDeTest, terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 
-const CAT = catalogueDuBanc();
+const source = { book: 'livre-de-base', page: 1 };
+const canonDeTest = {
+  id: 'canon-petit', type: 'siege-engines', label: 'Canon du plan de test',
+  categorie: 'distance', subType: { id: 'armes-de-siege' }, siegeFootprint: 2,
+  availability: 'limitee', qualities: [], price: { gold: 0, silver: 0, brass: 0 }, source,
+} satisfies NonNullable<LivreDeTest['siege-engines.json']>[number];
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  ...LIVRE_DU_PERSONNAGE,
+  'terrains.json': [
+    ...LIVRE_DE_SCENE['terrains.json'],
+    terrainDeTest('pave', { built: true }), terrainDeTest('marbre', { built: true }),
+    terrainDeTest('planches', { built: true }),
+    terrainDeTest('eau', { ascii: '~', walkable: false }),
+  ],
+  'buildings.json': [
+    ...LIVRE_DE_SCENE['buildings.json'],
+    ...['forge', 'chapelle', 'taverne', 'echoppe'].map((id) => ({
+      id, type: 'buildings' as const, label: id, maison: 'Type de bâtiment de la vitrine de test.',
+      roofMaterial: { id: 'toit-ardoise' as const },
+    })),
+  ],
+  'materials.json': [
+    ...LIVRE_DE_SCENE['materials.json'],
+    { id: 'chaume', type: 'materials', label: 'Chaume de test', domain: 'roof', couverture: true },
+  ],
+  'props.json': ['enseigne', 'cheminee', 'clocheton', 'etal-marche'].map((id) => ({
+    id, type: 'props', label: id, volume: { capIdentite: 'S', primitives: [] },
+  })),
+  'structureAppearance.json': [
+    ...['mur-en-bois', 'herse', 'mur-a-ossature-en-bois', 'cloison-basse-a-ossature-en-bois'].map((id) => ({
+      id, type: 'structureAppearance' as const, label: id, kit: 'colombage' as const, face: '#665544', post: '#554433',
+    })),
+    {
+      id: 'mur-en-pierre', type: 'structureAppearance', label: 'Mur crénelé du plan de test', kit: 'moellons',
+      face: '#665544', post: '#554433',
+      parapet: { heightLevelFrac: 0.32, merlonCount: 5, merlonStep: 2, merlonHeightPx: 6, bandThickPx: 2.4, parapetBandFrac: 0.72, arasePx: 3 },
+    },
+  ],
+  'structures.json': [
+    structureDeTest('mur-en-bois', 'mur'), structureDeTest('mur-en-pierre', 'mur'),
+    structureDeTest('mur-a-ossature-en-bois', 'mur'), structureDeTest('porte-de-ville', 'porte'),
+    structureDeTest('herse', 'porte', 'mur'),
+  ],
+  'creatures.json': ['gobelin', 'brute'].map((id) => ({
+    ...LIVRE_DU_PERSONNAGE['creatures.json'][0], id, label: id,
+  })),
+  'siege-engines.json': [canonDeTest, { ...canonDeTest, id: 'baliste', label: 'Baliste du plan de test' }],
+});
 const zonesPiecesConstruit = zonesPieces.construire(idsDeTest, CAT);
 
 /** GOLDEN = spécification exécutable du format `MapSpec`. Chaque bloc verrouille une section de la
@@ -31,7 +79,7 @@ describe('buildScene — cas trivial + scalaires', () => {
   const s = buildScene({
     id: 't', label: 'T', size: [4, 3], terrain: 'pave', heroStart: [1, 1],
     ambiance: 'interieur', metresPerTile: 10, flags: { ouvert: true },
-  });
+  }, CAT);
   it('pose dimensions, une couche pleine, le départ héros et les scalaires', () => {
     expect(s.dimensions).toEqual({ w: 4, h: 3 });
     expect(s.layers).toHaveLength(1);
@@ -53,7 +101,7 @@ describe('buildScene — multi-niveaux + relief métrique', () => {
       { rect: [0, 2, 2, 2], height: 4, z: 1 }, // rangée du bas de z1 à 4 m
       { ramp: [0, 0, 0, 2], from: 0, to: 2, z: 0 }, // colonne x=0 de z0 : 0→1→2 m
     ],
-  });
+  }, CAT);
   it('crée deux couches, la légende s’applique, les hauteurs sont posées', () => {
     expect(s.layers.map((l) => l.z)).toEqual([0, 1]);
     expect(layerTiles(s, 0).every((t) => t === 'herbe')).toBe(true); // base z0 par défaut
@@ -77,7 +125,7 @@ describe('buildScene — peintures rectangulaires de terrain', () => {
         { rect: [1, 0, 2, 2], terrain: 'plancher' },
         { rect: [0, 1, 1, 1], terrain: 'dalle', z: 1 },
       ],
-    });
+    }, CAT);
     expect(layerTiles(s, 0)).toEqual([
       'herbe', 'plancher', 'plancher', 'herbe',
       'herbe', 'plancher', 'plancher', 'herbe',
@@ -106,7 +154,7 @@ describe('buildScene — grille `walled` (box-drawing : tuiles + murs d’arête
       ].join('\n'),
     },
     legend: { P: 'planches' },
-  });
+  }, CAT);
   it('parse les tuiles de l’ASCII box-drawing', () => {
     expect(s.layers).toHaveLength(1);
     expect(layerTiles(s, 0)).toEqual(['planches', 'planches', 'planches', 'planches']);
@@ -136,7 +184,7 @@ describe('buildScene — `walled` : `wallLegend`, ce qu’un char d’arête ÉC
   };
 
   it('un char porte une STRUCTURE, une APPARENCE, ou les deux — et vaut mur dans les trois cas', () => {
-    const s = buildScene(spec(LEGENDE));
+    const s = buildScene(spec(LEGENDE), CAT);
     const interieures = (s.walls ?? []).filter((w) => w.side === 'E' && w.x >= 0);
     expect(interieures).toEqual([
       { x: 0, y: 0, side: 'E', structure: 'mur-en-pierre' },
@@ -148,17 +196,17 @@ describe('buildScene — `walled` : `wallLegend`, ce qu’un char d’arête ÉC
   });
 
   it('une APPARENCE seule ne pose AUCUNE structure (look sans PV) ; l’arête reste un mur nu au combat', () => {
-    const s = buildScene(spec({ w: { appearance: 'mur-en-bois' } }));
+    const s = buildScene(spec({ w: { appearance: 'mur-en-bois' } }), CAT);
     const seg = (s.walls ?? []).find((wl) => wl.x === 1 && wl.y === 0 && wl.side === 'E')!;
     expect(seg.structure).toBeUndefined();
     expect(seg.appearance).toBe('mur-en-bois');
   });
 
   it('`wallLegend` à l’id INCONNU → throw nommant le char, l’id et le catalogue', () => {
-    expect(() => buildScene(spec({ w: { appearance: 'mur-en-chocolat' } }))).toThrow(
+    expect(() => buildScene(spec({ w: { appearance: 'mur-en-chocolat' } }), CAT)).toThrow(
       /wallLegend\['w'\].*mur-en-chocolat.*structureAppearance\.json/s,
     );
-    expect(() => buildScene(spec({ w: { structure: 'mur-en-chocolat' } }))).toThrow(
+    expect(() => buildScene(spec({ w: { structure: 'mur-en-chocolat' } }), CAT)).toThrow(
       /wallLegend\['w'\].*mur-en-chocolat.*structures\.json/s,
     );
   });
@@ -166,7 +214,7 @@ describe('buildScene — `walled` : `wallLegend`, ce qu’un char d’arête ÉC
   it('un id faux POSÉ sur la grille est rapporté UNE fois, à la source la plus proche de l’auteur', () => {
     let msg = '';
     try {
-      buildScene(spec({ w: { appearance: 'mur-en-chocolat' } }));
+      buildScene(spec({ w: { appearance: 'mur-en-chocolat' } }), CAT);
     } catch (e) {
       msg = String(e);
     }
@@ -175,14 +223,14 @@ describe('buildScene — `walled` : `wallLegend`, ce qu’un char d’arête ÉC
   });
 
   it('un char de `wallLegend` DÉCLARÉ mais absent de la grille est validé lui aussi', () => {
-    expect(() => buildScene(spec({ ...LEGENDE, z: { structure: 'mur-en-chocolat' } }))).toThrow(
+    expect(() => buildScene(spec({ ...LEGENDE, z: { structure: 'mur-en-chocolat' } }), CAT)).toThrow(
       /wallLegend\['z'\].*mur-en-chocolat.*structures\.json/s,
     );
   });
 
   it('`walls[]` à l’apparence INCONNUE → throw nommant l’arête et l’étage', () => {
     expect(() =>
-      buildScene({ ...spec(LEGENDE), walls: [{ x: 3, y: 0, side: 'N', appearance: 'mur-en-chocolat' }] }),
+      buildScene({ ...spec(LEGENDE), walls: [{ x: 3, y: 0, side: 'N', appearance: 'mur-en-chocolat' }] }, CAT),
     ).toThrow(/arête \(3,0,N\) z0.*mur-en-chocolat/s);
   });
 
@@ -193,7 +241,7 @@ describe('buildScene — `walled` : `wallLegend`, ce qu’un char d’arête ÉC
         levels: { z0: 'WW' },
         legend: { W: 'pierre' },
         elevate: { W: { height: 4, parapet: 'mur-en-chocolat' } },
-      }),
+      }, CAT),
     ).toThrow(/elevate\.W\.parapet.*mur-en-chocolat/s);
   });
 });
@@ -212,7 +260,7 @@ describe('buildScene — `walled` : arête FENÊTRE `o` (#779)', () => {
       ].join('\n'),
     },
     legend: { P: 'planches' },
-  });
+  }, CAT);
   it('la fenêtre verticale (E de (0,0)) reste un mur PLEIN et porte window:true', () => {
     expect(edgeWallState(s, 0, 0, 'E')).toBe('wall');
     const seg = s.walls!.find((w) => w.x === 0 && w.y === 0 && w.side === 'E');
@@ -231,7 +279,7 @@ describe('buildScene — `walled` multi-étages + relief (l’étage porté à 4
     walled: { z0: [' - - ', '|P|P|', ' - - '].join('\n'), z1: [' - - ', '|M|M|', ' - - '].join('\n') },
     legend: { P: 'planches', M: 'marbre' },
     relief: [{ rect: [0, 0, 1, 0], height: 4, z: 1 }],
-  });
+  }, CAT);
   it('crée deux couches (z0 sol + z1 vide), la base z>0 = vide, relief posé', () => {
     expect(s.layers.map((l) => l.z)).toEqual([0, 1]);
     expect(layerTiles(s, 0)).toEqual(['planches', 'planches']);
@@ -252,7 +300,7 @@ describe('buildScene — murs d’arête explicites', () => {
       { x: 1, y: 0, side: 'N', structure: 'mur-a-ossature-en-bois', appearance: 'cloison-basse-a-ossature-en-bois' },
       { x: 2, y: 0, side: 'N', climb: { kind: 'surface', difficulty: 'difficile' } },
     ],
-  });
+  }, CAT);
   it('pose cloisons, portes et structures brèchables', () => {
     expect(edgeWallState(s, 1, 1, 'N')).toBe('wall');
     expect(edgeWallState(s, 1, 1, 'E')).toBe('door');
@@ -276,7 +324,7 @@ describe('buildScene — diagonales (side \\\\/\\/) : attributs riches (#554)', 
         { x: 1, y: 1, side: 'O' },
         { x: 1, y: 1, side: '\\', window: true },
       ],
-    });
+    }, CAT);
     const seg = s.walls!.find((w) => w.x === 1 && w.y === 1 && w.side === '\\');
     expect(seg?.window).toBe(true);
   });
@@ -286,7 +334,7 @@ describe('buildScene — diagonales (side \\\\/\\/) : attributs riches (#554)', 
       buildScene({
         id: 'diag2', label: 'Diag2', size: [3, 3], terrain: 'pave',
         walls: [{ x: 1, y: 1, side: '\\', climb: { kind: 'ladder' } }],
-      }),
+      }, CAT),
     ).toThrow('cloison oblique (`\\`) avec `climb`');
   });
 
@@ -295,7 +343,7 @@ describe('buildScene — diagonales (side \\\\/\\/) : attributs riches (#554)', 
       buildScene({
         id: 'diag3', label: 'Diag3', size: [3, 3], terrain: 'pave',
         walls: [{ x: 1, y: 1, side: '/', structure: 'porte-de-ville' }],
-      }),
+      }, CAT),
     ).toThrow('cloison oblique (`/`) avec `structure`');
   });
 
@@ -304,7 +352,7 @@ describe('buildScene — diagonales (side \\\\/\\/) : attributs riches (#554)', 
       buildScene({
         id: 'diag4', label: 'Diag4', size: [3, 3], terrain: 'pave',
         walls: [{ x: 1, y: 1, side: '\\', door: true }],
-      }),
+      }, CAT),
     ).toThrow('cloison oblique (`\\`) avec `door`');
   });
 });
@@ -318,7 +366,7 @@ describe('buildScene — pan diagonal doit adosser un coin orthogonal fermé (#7
         { x: 1, y: 1, side: 'O' },
         { x: 1, y: 1, side: '\\' },
       ],
-    });
+    }, CAT);
     expect(s.walls!.find((w) => w.x === 1 && w.y === 1 && w.side === '\\')).toBeTruthy();
   });
 
@@ -327,7 +375,7 @@ describe('buildScene — pan diagonal doit adosser un coin orthogonal fermé (#7
       buildScene({
         id: 'diag6', label: 'Diag6', size: [3, 3], terrain: 'pave',
         walls: [{ x: 1, y: 1, side: '\\' }],
-      }),
+      }, CAT),
     ).toThrow(/pan diagonal \(1,1\) sans coin orthogonal muré/);
   });
 
@@ -339,7 +387,7 @@ describe('buildScene — pan diagonal doit adosser un coin orthogonal fermé (#7
         { x: 1, y: 1, side: 'O' },
         { x: 1, y: 1, side: '/' },
       ],
-    });
+    }, CAT);
     expect(s.walls!.find((w) => w.x === 1 && w.y === 1 && w.side === '/')).toBeTruthy();
   });
 
@@ -348,7 +396,7 @@ describe('buildScene — pan diagonal doit adosser un coin orthogonal fermé (#7
       buildScene({
         id: 'diag8', label: 'Diag8', size: [3, 3], terrain: 'pave',
         walls: [{ x: 1, y: 1, side: '/' }],
-      }),
+      }, CAT),
     ).toThrow(/pan diagonal \(1,1\) sans coin orthogonal muré/);
   });
 });
@@ -365,7 +413,7 @@ describe('buildScene — `cells` (recette par LETTRE de case : enceinte pleine +
       D: { terrain: 'pierre', gate: { structure: 'porte-de-ville', facing: 'N' } },
       H: { terrain: 'pave', hero: true },
     },
-  });
+  }, CAT);
   const idx = (x: number, y: number) => y * s.dimensions.w + x;
 
   it('MASSE = BLOC PLEIN `mur` au sol (z0, comme un bâtiment) + CHEMIN DE RONDE `pierre` marchable posé par-dessus (z1, 4 m)', () => {
@@ -381,7 +429,7 @@ describe('buildScene — `cells` (recette par LETTRE de case : enceinte pleine +
     for (const y of [2, 3]) for (const x of [0, 1, 2, 3, 4]) {
       expect(z1.tiles[idx(x, y)]).toBe('pierre');
       expect(z1.height![idx(x, y)]).toBe(4);
-      expect(isWalkable(s, x, y, 1)).toBe(true);
+      expect(isWalkable(s, x, y, 1, undefined, CAT)).toBe(true);
     }
     // Le SOLIDE vient du TERRAIN (bloc plein `mur`), comme un bâtiment ; la seule donnée z1 est la CRÉNELURE
     // (décoration de rendu, n'affecte NI passabilité NI LdV).
@@ -395,9 +443,9 @@ describe('buildScene — `cells` (recette par LETTRE de case : enceinte pleine +
 
   it('MASSE DE MUR : une case de courtine (z0) est ENSEVELIE → IMPASSABLE ; le TUNNEL de porte reste PASSABLE', () => {
     // Courtine pleine : z0 sous le rempart = impassable (on ne traverse pas la masse).
-    for (const y of [2, 3]) for (const x of [0, 1, 3, 4]) expect(isWalkable(s, x, y, 0)).toBe(false);
+    for (const y of [2, 3]) for (const x of [0, 1, 3, 4]) expect(isWalkable(s, x, y, 0, undefined, CAT)).toBe(false);
     // Tunnel de porte (col 2, TOUTE l'épaisseur) : z0 marchable.
-    for (const y of [2, 3]) expect(isWalkable(s, 2, y, 0)).toBe(true);
+    for (const y of [2, 3]) expect(isWalkable(s, 2, y, 0, undefined, CAT)).toBe(true);
   });
 
   it('HERSE sur la BOUCHE extérieure seule (facing N) : intacte elle coupe champ↔cour ; abattue, la brèche ouvre', () => {
@@ -408,10 +456,10 @@ describe('buildScene — `cells` (recette par LETTRE de case : enceinte pleine +
     // INTACTE : aucun chemin z0 champ (2,0) → cour (2,4).
     const field = { x: 2, y: 0, z: 0 }, cour = { x: 2, y: 4, z: 0 };
     expect(wallBetween(s, 2, 1, 2, 2)).toBe(true); // la bouche bloque
-    expect(pathTo(s, field, cour, { blocked: new Set() })).toBeNull();
+    expect(pathTo(s, field, cour, { blocked: new Set() }, CAT)).toBeNull();
     // ABATTUE : le tunnel s'ouvre et traverse les 2 cases de la bande.
     const breached = setStructureDown(s, 2, 2, 'N', 0, true);
-    const path = pathTo(breached, field, cour, { blocked: new Set() });
+    const path = pathTo(breached, field, cour, { blocked: new Set() }, CAT);
     expect(path).not.toBeNull();
     expect(path!.some((p) => p.x === 2 && p.y === 2 && (p.z ?? 0) === 0)).toBe(true);
     expect(path!.some((p) => p.x === 2 && p.y === 3 && (p.z ?? 0) === 0)).toBe(true);
@@ -436,16 +484,16 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
   };
 
   it('rampe interpolée Δ≤STEP_MAX_M (hauteurs 2/3/4 m) + connexité verticale z0→z1 DÉRIVÉE (départ ≠ 0)', () => {
-    const s = buildScene({ ...base, cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } } });
+    const s = buildScene({ ...base, cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } } }, CAT);
     expect(heightAt(s, 1, 1, 0)).toBe(2);
     expect(heightAt(s, 2, 1, 0)).toBe(3);
     expect(heightAt(s, 3, 1, 0)).toBe(4);
-    expect(tileAt(s, 1, 1, 1)).toBe('vide'); // trémie z1 laissée ouverte au-dessus de la volée
-    expect(tileAt(s, 2, 1, 1)).toBe('vide');
-    expect(tileAt(s, 3, 1, 1)).toBe('vide');
+    expect(tileAt(s, 1, 1, 1, CAT)).toBe('vide'); // trémie z1 laissée ouverte au-dessus de la volée
+    expect(tileAt(s, 2, 1, 1, CAT)).toBe('vide');
+    expect(tileAt(s, 3, 1, 1, CAT)).toBe('vide');
     // Preuve de connexité CROSS-COUCHE : le haut de la volée (3,1,z0) rejoint la galerie (3,0,z1) à pied.
-    expect(walkNeighbors(s, { x: 3, y: 1, z: 0 }).some((n) => n.x === 3 && n.y === 0 && n.z === 1)).toBe(true);
-    const reach = reachable(s, { x: 0, y: 1, z: 0 }, 20, { blocked: new Set() });
+    expect(walkNeighbors(s, { x: 3, y: 1, z: 0 }, CAT).some((n) => n.x === 3 && n.y === 0 && n.z === 1)).toBe(true);
+    const reach = reachable(s, { x: 0, y: 1, z: 0 }, 20, { blocked: new Set() }, CAT);
     expect(reach.has('3,0,1')).toBe(true); // du foyer (z0) à la galerie (z1) en passant par la volée
   });
 
@@ -454,11 +502,11 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
       ...base,
       levels: { ...base.levels, z0: ['....', 'FEDE', '....'].join('\n') },
       cells: { E: { terrain: 'pierre', stair: { to: 'z1' } }, D: { terrain: 'pierre', stair: { to: 'z1' } } },
-    });
+    }, CAT);
     expect(heightAt(s, 1, 1, 0)).toBe(2);
     expect(heightAt(s, 2, 1, 0)).toBe(3);
     expect(heightAt(s, 3, 1, 0)).toBe(4);
-    expect(walkNeighbors(s, { x: 3, y: 1, z: 0 }).some((n) => n.x === 3 && n.y === 0 && n.z === 1)).toBe(true);
+    expect(walkNeighbors(s, { x: 3, y: 1, z: 0 }, CAT).some((n) => n.x === 3 && n.y === 0 && n.z === 1)).toBe(true);
   });
 
   it('run RAMIFIÉ (T, degré 3) → rejeté', () => {
@@ -466,7 +514,7 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
       id: 't', label: 'T', size: [4, 4],
       levels: { z0: ['....', '.EEE', '..E.', '....'].join('\n') },
       cells: { E: { stair: { to: 'z1' } } },
-    })).toThrow(/non-linéaire\/ramifiée/);
+    }, CAT)).toThrow(/non-linéaire\/ramifiée/);
   });
 
   it('run trop COURT pour son Δh (2 cases, Δ=3 m, minimum 3) → rejeté', () => {
@@ -476,7 +524,7 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
       legend: { F: 'pave', G: 'pierre' },
       elevate: { F: 1, G: 4 },
       cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } },
-    })).toThrow(/insuffisante/);
+    }, CAT)).toThrow(/insuffisante/);
   });
 
   it('TRÉMIE bouchée (case `to` non vide au-dessus du run) → rejetée', () => {
@@ -485,7 +533,7 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
       levels: { ...base.levels, z1: ['...G', '.X..', '....'].join('\n') },
       legend: { ...base.legend, X: 'pierre' },
       cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } },
-    })).toThrow(/trémie bouchée/);
+    }, CAT)).toThrow(/trémie bouchée/);
   });
 
   it('étage `to` inexistant → rejeté', () => {
@@ -493,7 +541,7 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
       id: 'z5', label: 'Z5', size: [2, 2],
       levels: { z0: 'E.\n..' },
       cells: { E: { stair: { to: 'z5' } } },
-    })).toThrow(/étage to=z5 inexistant/);
+    }, CAT)).toThrow(/étage to=z5 inexistant/);
   });
 
   it('les DEUX extrémités atteignent `to` → orientation ambiguë, rejetée', () => {
@@ -503,7 +551,7 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
       legend: { G: 'pierre' },
       elevate: { G: 4 },
       cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } },
-    })).toThrow(/ambiguë/);
+    }, CAT)).toThrow(/ambiguë/);
   });
 
   it('extrémité basse SANS surface d’appui (aucun voisin marchable) → rejetée', () => {
@@ -513,7 +561,7 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
       legend: { G: 'pierre' },
       elevate: { G: 4 },
       cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } },
-    })).toThrow(/extrémité basse sans surface/);
+    }, CAT)).toThrow(/extrémité basse sans surface/);
   });
 
   // Volée d'UNE case (L=1) : la case est À LA FOIS l'extrémité haute (touche `to`) et basse (appui z).
@@ -525,16 +573,16 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
   };
 
   it('L=1 nominal (Δ=1 m) : case unique affleure `to`, connexité z0→z1 DÉRIVÉE', () => {
-    const s = buildScene({ ...one, elevate: { F: 1, G: 2 }, cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } } });
+    const s = buildScene({ ...one, elevate: { F: 1, G: 2 }, cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } } }, CAT);
     expect(heightAt(s, 1, 1, 0)).toBe(2); // la case affleure hHigh (Δ=1, minCells=1)
-    expect(tileAt(s, 1, 1, 1)).toBe('vide'); // trémie z1 laissée ouverte au-dessus de la case
-    expect(walkNeighbors(s, { x: 1, y: 1, z: 0 }).some((n) => n.x === 1 && n.y === 0 && n.z === 1)).toBe(true);
-    const reach = reachable(s, { x: 0, y: 1, z: 0 }, 20, { blocked: new Set() });
+    expect(tileAt(s, 1, 1, 1, CAT)).toBe('vide'); // trémie z1 laissée ouverte au-dessus de la case
+    expect(walkNeighbors(s, { x: 1, y: 1, z: 0 }, CAT).some((n) => n.x === 1 && n.y === 0 && n.z === 1)).toBe(true);
+    const reach = reachable(s, { x: 0, y: 1, z: 0 }, 20, { blocked: new Set() }, CAT);
     expect(reach.has('1,0,1')).toBe(true); // du pied (F, z0) à la galerie (G, z1) via la case unique
   });
 
   it('L=1 trop raide (Δ=2 m > STEP_MAX_M) → rejetée avec le BON message (pas « ambiguë »)', () => {
-    expect(() => buildScene({ ...one, elevate: { F: 1, G: 3 }, cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } } }))
+    expect(() => buildScene({ ...one, elevate: { F: 1, G: 3 }, cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } } }, CAT))
       .toThrow(/insuffisante/);
   });
 
@@ -545,7 +593,7 @@ describe('buildScene — `cells.stair` (#780 : volée d’escalier → rampe int
       legend: { F: 'pave' },
       elevate: { F: 1 },
       cells: { E: { terrain: 'pierre', stair: { to: 'z1' } } },
-    })).toThrow(/ne touche pas le plancher de to/);
+    }, CAT)).toThrow(/ne touche pas le plancher de to/);
   });
 });
 
@@ -559,7 +607,7 @@ describe('buildScene — bind (marqueurs → poses)', () => {
       k: { emplacement: 'canon-petit', crew: 'crew-0' },
       A: { kind: 'personnage', creature: { id: 'brute' }, inventaire: { arc: false } },
     },
-  });
+  }, CAT);
   it('interprète départ, emplacement+équipage et entité-modèle aux positions des marqueurs', () => {
     expect(s.entities.find((e) => e.kind === 'heroStart')?.pos).toEqual({ x: 0, y: 0 });
     const empl = s.entities.find((e) => e.postes?.length);
@@ -595,7 +643,7 @@ describe('buildScene — encounters (terse → entités + members)', () => {
   const s = buildScene({
     id: 'e', label: 'E', size: [10, 6], terrain: 'herbe', heroStart: [1, 3],
     encounters: [{ id: 'enc', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 8, y: 3 } }] }],
-  });
+  }, CAT);
   it('expanse les ennemis en entités + rencontre (VISIBLES par défaut, RAW)', () => {
     expect(s.encounters).toHaveLength(1);
     expect(s.encounters[0].id).toBe('enc');
@@ -611,7 +659,7 @@ describe('buildScene — encounters `hidden` (embuscade : entités invisibles ju
   const s = buildScene({
     id: 'h', label: 'H', size: [10, 6], terrain: 'herbe', heroStart: [1, 3],
     encounters: [{ id: 'amb', hidden: true, surprise: 'groupe', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 8, y: 3 } }] }],
-  });
+  }, CAT);
   it('propage `hidden` sur les entités enrôlées (combat.hiddenUntilCombat)', () => {
     expect(s.encounters[0].surprise).toBe('groupe');
     expect(s.entities.find((e) => e.id === 'enemy-amb-0')?.combat?.hiddenUntilCombat).toBe(true);
@@ -628,7 +676,7 @@ describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrab
       terrain: { camp: 'groupe', heavy: true },
       enemies: [{ creature: { id: 'gobelin' }, pos: { x: 8, y: 3 } }],
     }],
-  });
+  }, CAT);
   it('la rencontre buildée porte maneuverability/threat/terrain — parité avec surprise', () => {
     const enc = s.encounters[0];
     expect(enc.maneuverability).toBe('groupe');
@@ -655,7 +703,7 @@ describe('buildScene — encounters : victoryCondition (#197) forwardée par le 
       victoryCondition: { type: 'destroyStructure', edge: { x: 5, y: 4, side: 'N' } },
       enemies: [{ creature: { id: 'gobelin' }, pos: { x: 8, y: 3 } }],
     }],
-  });
+  }, CAT);
   it('la rencontre buildée porte victoryCondition', () => {
     expect(s.encounters[0].victoryCondition).toEqual({ type: 'destroyStructure', edge: { x: 5, y: 4, side: 'N' } });
   });
@@ -669,7 +717,7 @@ describe('buildScene — markerFill + emplacement hérite du z du marqueur', () 
     markerFill: { B: 'W' }, // sous B : laisser 'W' (pierre marchable) au lieu d'un trou 'vide'
     relief: [{ rect: [0, 0, 3, 1], height: 4, z: 1 }],
     bind: { B: { emplacement: 'baliste', facing: 'N', member: { enc: 'def', side: 'allie' } } },
-  });
+  }, CAT);
   it('l’affût est posé sur l’étage du marqueur (z1), orienté, et sa case reste marchable', () => {
     const empl = s.entities.find((e) => e.postes?.length)!;
     expect(empl.z).toBe(1); // sur le rempart, pas au sol
@@ -688,7 +736,7 @@ describe('buildScene — bind enrôle les entités posées dans une rencontre', 
       A: { entity: { kind: 'personnage', creature: { id: 'brute' } }, member: { enc: 'def', side: 'allie', ai: true } },
     },
     encounters: [{ id: 'def' }], // roster vide — rempli par les marqueurs bind
-  });
+  }, CAT);
   it('emplacement et entité-template posés aux marqueurs deviennent members (id généré → enrôlé)', () => {
     const empl = s.entities.find((e) => e.postes?.length)!;
     const garde = s.entities.find((e) => e.creature?.id === 'brute')!;
@@ -712,7 +760,7 @@ describe('buildScene — encounters à membres PRÉ-DÉCLARÉS (roster mixte)', 
       // terse (entité fraîche cachée) + membre référençant une entité DÉJÀ posée (visible, dialogue…)
       { id: 'mix', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 8, y: 3 } }], members: [{ entityId: { id: 'pnj-1' }, side: 'allie', ai: true }] },
     ],
-  });
+  }, CAT);
   it('fusionne les members terse et les members pré-déclarés, sans dupliquer l’entité existante', () => {
     expect(s.encounters[0].members).toEqual([
       { entityId: { id: 'enemy-mix-0' } },
@@ -734,7 +782,7 @@ describe('buildScene — `zoneMap`/`zoneLegend` (#782 : zones descriptives de pi
       z1: '..BB\n..BB\n....',
     },
     zoneLegend: { A: { label: 'Cave' }, B: { label: 'Chambre' } },
-  });
+  }, CAT);
   it('compile une zone descriptive par (char, étage), bounding-box exacte + bon label + bon z', () => {
     const cave = s.effectZones!.find((z) => z.id === 'zone-A-z0')!;
     expect(cave.label).toBe('Cave');
@@ -759,7 +807,7 @@ describe('buildScene — `zoneMap`/`zoneLegend` (#782 : zones descriptives de pi
         A: { label: 'Coursive', presentation: 'interior' },
         B: { label: 'Cour', presentation: 'exterior' },
       },
-    });
+    }, CAT);
     const coursive = masked.effectZones!.find((z) => z.id === 'zone-A-z0')!;
     const cour = masked.effectZones!.find((z) => z.id === 'zone-B-z0')!;
     expect(coursive.area).toEqual({ kind: 'rect', x: 0, y: 0, w: 3, h: 3 });
@@ -780,7 +828,7 @@ describe('buildScene — `zoneMap`/`zoneLegend` (#782 : zones descriptives de pi
       levels: { z0: '..\n..', z1: '..\n..' },
       zoneMap: { z0: 'CC\nCC', z1: 'CC\nCC' },
       zoneLegend: { C: { label: 'Salle' } },
-    });
+    }, CAT);
     expect(s2.effectZones).toHaveLength(2);
     expect(s2.effectZones!.map((z) => z.id).sort()).toEqual(['zone-C-z0', 'zone-C-z1']);
     expect(s2.effectZones!.find((z) => z.id === 'zone-C-z0')!.z).toBe(0);
@@ -793,7 +841,7 @@ describe('buildScene — `zoneMap`/`zoneLegend` (#782 : zones descriptives de pi
         id: 'zmbad', label: 'ZMBAD', size: [2, 2], terrain: 'pave',
         zoneMap: { z0: 'X.\n..' },
         zoneLegend: {},
-      }),
+      }, CAT),
     ).toThrow(/char inconnu/);
   });
 });
@@ -812,7 +860,7 @@ describe('buildScene — architecture authorée', () => {
       zoneLegend: { S: { id: 'salle', label: 'Salle', presentation: 'interior' as const } },
       walls: perimeterEdges([{ x: 1, y: 1, w: 4, h: 3 }, { x: 4, y: 4, w: 1, h: 1 }]),
     };
-    const scene = buildScene(spec);
+    const scene = buildScene(spec, CAT);
     expect(scene.effectZones?.[0]?.id).toBe('salle');
     expect(scene.architecture?.[0]?.masses[0]?.id).toBe('toit-nef');
     const corps = scene.architecture![0];
@@ -831,7 +879,7 @@ describe('buildScene — architecture authorée', () => {
       levels: { z0: '..\n..', z1: '..\n..' },
       zoneMap: { z0: 'A.\n..', z1: 'B.\n..' },
       zoneLegend: { A: { id: 'salle', label: 'Salle' }, B: { id: 'salle', label: 'Chambre' } },
-    })).toThrow(/zones d’effet « salle ».*« salle » dupliqué/);
+    }, CAT)).toThrow(/zones d’effet « salle ».*« salle » dupliqué/);
   });
 });
 
@@ -884,17 +932,17 @@ describe('buildScene — validation FAIL-FAST des masses de bâtiment (#823)', (
   });
 
   it('contrôle positif : une masse valide ne lève pas', () => {
-    expect(() => buildScene(specWith([goodMass]))).not.toThrow();
+    expect(() => buildScene(specWith([goodMass]), CAT)).not.toThrow();
   });
 
   it('règle 1 — une case déclarée dans une masse hors du plancher réel → lève', () => {
-    expect(() => buildScene(specWith([{ ...goodMass, footprint: [{ x: 1, y: 1, w: 5, h: 5 }] }])))
+    expect(() => buildScene(specWith([{ ...goodMass, footprint: [{ x: 1, y: 1, w: 5, h: 5 }] }]), CAT))
       .toThrow(/hors du plancher réel/);
   });
 
   it('règle 2 (révisée #829) — une case de plancher orpheline (masse déclarée trop petite) est DÉRIVÉE, ne lève plus', () => {
     const spec = specWith([{ ...goodMass, footprint: [{ x: 1, y: 1, w: 2, h: 2 }] }]);
-    const scene = buildScene(spec);
+    const scene = buildScene(spec, CAT);
     const corps = scene.architecture!.find((b) => b.id === 'corps')!;
     // la masse déclarée (surcharge, 2×2) + au moins une masse DÉRIVÉE qui couvre le reste de la salle.
     expect(corps.masses.length).toBeGreaterThan(1);
@@ -907,7 +955,7 @@ describe('buildScene — validation FAIL-FAST des masses de bâtiment (#823)', (
   });
 
   it('règle 3 — deux masses se chevauchent → lève', () => {
-    expect(() => buildScene(specWith([goodMass, { ...goodMass, id: 'm2' }])))
+    expect(() => buildScene(specWith([goodMass, { ...goodMass, id: 'm2' }]), CAT))
       .toThrow(/CHEVAUCHÉE/);
   });
 
@@ -929,26 +977,26 @@ describe('buildScene — validation FAIL-FAST des masses de bâtiment (#823)', (
     expect(() => buildScene(specWith(
       [{ ...goodMass, footprint: [{ x: 1, y: 1, w: 1, h: 1 }, { x: 3, y: 3, w: 1, h: 1 }] }],
       { zoneMap: { z0: zoneMap } },
-    ))).toThrow(/NON CONTIGUË/);
+    ), CAT)).toThrow(/NON CONTIGUË/);
   });
 
   it('règle 5 — masse carrée (gable/hip) sans `ridge` déclaré → lève ; déclaré = passe', () => {
-    expect(() => buildScene(specWith([{ ...goodMass, ridge: undefined }])))
+    expect(() => buildScene(specWith([{ ...goodMass, ridge: undefined }]), CAT))
       .toThrow(/faîtage.*est ambigu/);
-    expect(() => buildScene(specWith([goodMass]))).not.toThrow(); // même emprise carrée, ridge déclaré
+    expect(() => buildScene(specWith([goodMass]), CAT)).not.toThrow(); // même emprise carrée, ridge déclaré
   });
 
   /** #1716 — la plage est celle du SCHÉMA de scène (`PENTE_TOIT_DEG`, source unique du parse et de la
    *  validation) : le test la LIT, il ne la récite pas. Contrat : hors plage ⇒ lève, AUX BORNES ⇒ passe. */
   it('règle 6 — pente hors de la plage sensée `PENTE_TOIT_DEG` → lève ; aux bornes → passe', () => {
-    expect(() => buildScene(specWith([{ ...goodMass, pitchDeg: PENTE_TOIT_DEG.min - 1 }]))).toThrow(/pente .* hors plage sensée/);
-    expect(() => buildScene(specWith([{ ...goodMass, pitchDeg: PENTE_TOIT_DEG.max + 1 }]))).toThrow(/pente .* hors plage sensée/);
-    expect(() => buildScene(specWith([{ ...goodMass, pitchDeg: PENTE_TOIT_DEG.min }]))).not.toThrow();
-    expect(() => buildScene(specWith([{ ...goodMass, pitchDeg: PENTE_TOIT_DEG.max }]))).not.toThrow();
+    expect(() => buildScene(specWith([{ ...goodMass, pitchDeg: PENTE_TOIT_DEG.min - 1 }]), CAT)).toThrow(/pente .* hors plage sensée/);
+    expect(() => buildScene(specWith([{ ...goodMass, pitchDeg: PENTE_TOIT_DEG.max + 1 }]), CAT)).toThrow(/pente .* hors plage sensée/);
+    expect(() => buildScene(specWith([{ ...goodMass, pitchDeg: PENTE_TOIT_DEG.min }]), CAT)).not.toThrow();
+    expect(() => buildScene(specWith([{ ...goodMass, pitchDeg: PENTE_TOIT_DEG.max }]), CAT)).not.toThrow();
   });
 
   it('profil `shed` sans `eaveSide` déclaré → lève', () => {
-    expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined }])))
+    expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined }]), CAT))
       .toThrow(/sans .eaveSide. déclaré/);
   });
 
@@ -957,8 +1005,8 @@ describe('buildScene — validation FAIL-FAST des masses de bâtiment (#823)', (
       relief: [{ rect: [0, 0, 11, 11], height: 4, z: 1 }],
       terrainRects: [{ rect: [8, 8, 1, 1], terrain: 'plancher' as const, z: 1 }],
     });
-    expect(() => buildScene(spec)).toThrow(/posée sur/);
-    expect(() => buildScene({ ...spec, knownUnsupportedFloor: [{ x: 8, y: 8, z: 1 }] })).not.toThrow();
+    expect(() => buildScene(spec, CAT)).toThrow(/posée sur/);
+    expect(() => buildScene({ ...spec, knownUnsupportedFloor: [{ x: 8, y: 8, z: 1 }] }, CAT)).not.toThrow();
   });
 
   /** #1716 — l'ensemble des sols qui ne portent RIEN est dérivé de `terrains.json › built` (primitive
@@ -974,11 +1022,11 @@ describe('buildScene — validation FAIL-FAST des masses de bâtiment (#823)', (
       ],
     });
     const leve = (id: string) => {
-      try { buildScene(sur(id)); return false; } catch (e) { return /posée sur/.test(String(e)); }
+      try { buildScene(sur(id), CAT); return false; } catch (e) { return /posée sur/.test(String(e)); }
     };
-    expect(groundTerrains().size, 'aucun sol nu au dataset : la règle mesure un vocabulaire mort').toBeGreaterThan(0);
-    expect(builtTerrains().size, 'aucune surface bâtie au dataset : le contrôle positif ne prouve rien').toBeGreaterThan(0);
-    expect(new Set(tousLesTerrains().map((t) => t.id).filter(leve))).toEqual(groundTerrains());
+    expect(groundTerrains(CAT).size, 'aucun sol nu au dataset : la règle mesure un vocabulaire mort').toBeGreaterThan(0);
+    expect(builtTerrains(CAT).size, 'aucune surface bâtie au dataset : le contrôle positif ne prouve rien').toBeGreaterThan(0);
+    expect(new Set(tousLesTerrains(CAT).map((t) => t.id).filter(leve))).toEqual(groundTerrains(CAT));
   });
 });
 
@@ -1007,7 +1055,7 @@ describe('buildScene — dérivation par défaut des masses de bâtiment (#829)'
   });
 
   it('AUCUNE masse déclarée → la toiture couvre tout le bâti sans qu\'un auteur ait rien authoré', () => {
-    const scene = buildScene(baseSpec({ architecture: [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [] }] }));
+    const scene = buildScene(baseSpec({ architecture: [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [] }] }), CAT);
     const corps = scene.architecture!.find((b) => b.id === 'corps')!;
     expect(corps.masses.length).toBeGreaterThan(0);
     const covered = new Set<string>();
@@ -1024,7 +1072,7 @@ describe('buildScene — dérivation par défaut des masses de bâtiment (#829)'
         id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [],
         roofExclusions: [{ z: 0, rect: { x: 2, y: 2, w: 2, h: 2 } }],
       }],
-    }));
+    }), CAT);
     const corps = scene.architecture!.find((b) => b.id === 'corps')!;
     const covered = new Set<string>();
     for (const mass of corps.masses)
@@ -1057,7 +1105,7 @@ describe('buildScene — dérivation par défaut des masses de bâtiment (#829)'
       zoneMap: { z0: biggerZoneMap },
       walls: perimeterEdges([{ x: 1, y: 1, w: 5, h: 5 }]), // le mur agrandi lui aussi (#881, walls = source de la pièce)
       architecture: [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [] }],
-    }));
+    }), CAT);
     const corps = scene.architecture!.find((b) => b.id === 'corps')!;
     const covered = new Set<string>();
     for (const mass of corps.masses)
@@ -1074,7 +1122,7 @@ describe('buildScene — dérivation par défaut des masses de bâtiment (#829)'
     ];
     for (const architecture of [deux, [...deux].reverse()]) {
       let message = '';
-      expect(() => { try { buildScene(baseSpec({ architecture })); } catch (e) { message = (e as Error).message; throw e; } })
+      expect(() => { try { buildScene(baseSpec({ architecture }), CAT); } catch (e) { message = (e as Error).message; throw e; } })
         .toThrow(/NON BORNÉS en concurrence/);
       expect(message).toContain('« diligence »');
       expect(message).toContain('« architecture-0 »');
@@ -1088,7 +1136,7 @@ describe('buildScene — dérivation par défaut des masses de bâtiment (#829)'
       { id: 'salle', style: { id: 'maison' }, storeys: [{ id: 'z0', z: 0, parts: [{ id: 'p', foot: { x: 1, y: 1, w: 4, h: 4 } }], roomZoneIds: [] }], facades: [], masses: [] },
       { id: 'architecture-0', style: { id: 'maison' }, storeys: [{ id: 'z0', z: 0, parts: [], roomZoneIds: [] }], facades: [], masses: [] },
     ];
-    expect(() => buildScene(baseSpec({ architecture }))).toThrow(/« architecture-0 ».*donnée MORTE/s);
+    expect(() => buildScene(baseSpec({ architecture }), CAT)).toThrow(/« architecture-0 ».*donnée MORTE/s);
   });
 
   it('un SEUL résiduel reste toléré et dérive tout le plancher que les corps bornés n’ont pas pris', () => {
@@ -1097,7 +1145,7 @@ describe('buildScene — dérivation par défaut des masses de bâtiment (#829)'
         { id: 'aile', style: { id: 'maison' }, storeys: [{ id: 'z0', z: 0, parts: [{ id: 'p', foot: { x: 1, y: 1, w: 4, h: 2 } }], roomZoneIds: [] }], facades: [], masses: [] },
         { id: 'residuel', style: { id: 'maison' }, storeys: [], facades: [], masses: [] },
       ],
-    }));
+    }), CAT);
     const covered = new Map<string, string>();
     for (const body of scene.architecture!)
       for (const mass of body.masses)
@@ -1130,16 +1178,16 @@ describe('buildScene — la nappe passe AU-DESSUS de la trémie d’une volée (
   };
 
   it('la volée ouvre bien une trémie dans le plancher de l’étage', () => {
-    const scene = buildScene(spec);
+    const scene = buildScene(spec, CAT);
     for (const key of VOLEE) {
       const [x, y] = key.split(',').map(Number);
-      expect(tileAt(scene, x, y, 1)).toBe('vide');
-      expect(tileAt(scene, x, y, 0)).not.toBe('vide');
+      expect(tileAt(scene, x, y, 1, CAT)).toBe('vide');
+      expect(tileAt(scene, x, y, 0, CAT)).not.toBe('vide');
     }
   });
 
   it('la trémie est COUVERTE par la masse de l’étage — et la garde de complétude l’accepte', () => {
-    const scene = buildScene(spec); // ne lève pas : la colonne est bâtie sous la nappe qui la coiffe
+    const scene = buildScene(spec, CAT); // ne lève pas : la colonne est bâtie sous la nappe qui la coiffe
     const cellsOfMass = (mass: BuildingMass) => {
       const out = new Set<string>();
       for (const rect of mass.footprint)
@@ -1191,13 +1239,13 @@ describe('buildScene — règle 1 : seule une OUVERTURE adoptable dispense du pl
 
   it('une encoche de BORD est refusée à 1 comme à 2 niveaux — la plage ne la rend pas bâtie', () => {
     for (const levels of [1, 2])
-      expect(() => buildScene(specTrou(ENCOCHE_DE_BORD, levels) as never), `levels=${levels}`)
+      expect(() => buildScene(specTrou(ENCOCHE_DE_BORD, levels) as never, CAT), `levels=${levels}`)
         .toThrow(/case \(6,4\) hors du plancher réel de l'étage 1/);
   });
 
   it('un trou ENCLOS de la nappe passe, dès que la masse descend jusqu’au plancher qui le porte', () => {
-    expect(() => buildScene(specTrou(TROU_ENCLOS, 2) as never)).not.toThrow();
-    expect(() => buildScene(specTrou(TROU_ENCLOS, 1) as never)).toThrow(/case \(5,3\) hors du plancher réel de l'étage 1/);
+    expect(() => buildScene(specTrou(TROU_ENCLOS, 2) as never, CAT)).not.toThrow();
+    expect(() => buildScene(specTrou(TROU_ENCLOS, 1) as never, CAT)).toThrow(/case \(5,3\) hors du plancher réel de l'étage 1/);
   });
 });
 
@@ -1236,12 +1284,12 @@ describe('buildScene — la couverture des masses se juge sur l\'EMPRISE du corp
   });
 
   it('deux corps DISJOINTS, chacun couvrant sa propre emprise → compile', () => {
-    expect(() => buildScene(specOf([body('corps-a', A), body('corps-b', B)], [A, B]))).not.toThrow();
+    expect(() => buildScene(specOf([body('corps-a', A), body('corps-b', B)], [A, B]), CAT)).not.toThrow();
   });
 
   it('une case de SA PROPRE emprise laissée nue par la masse authorée est DÉRIVÉE — par CE corps, jamais par le voisin', () => {
     const trou: Foot = { x: B.x, y: B.y, w: B.w, h: B.h - 1 }; // la rangée y=3 de « corps-b » reste nue
-    const scene = buildScene(specOf([body('corps-a', A), body('corps-b', B, [trou])], [A, B]));
+    const scene = buildScene(specOf([body('corps-a', A), body('corps-b', B, [trou])], [A, B]), CAT);
     const b = scene.architecture!.find((bd) => bd.id === 'corps-b')!;
     const comble = b.masses.find((m) => m.derived);
     expect(comble?.footprint).toEqual([{ x: B.x, y: B.y + B.h - 1, w: B.w, h: 1 }]);
@@ -1251,7 +1299,7 @@ describe('buildScene — la couverture des masses se juge sur l\'EMPRISE du corp
   });
 
   it('non-régression mono-corps : la masse couvrant toute l\'emprise compile, et la couvre bien', () => {
-    const scene = buildScene(specOf([body('corps-a', A)], [A]));
+    const scene = buildScene(specOf([body('corps-a', A)], [A]), CAT);
     const corps = scene.architecture!.find((b) => b.id === 'corps-a')!;
     const covered = new Set<string>();
     for (const mass of corps.masses)
@@ -1268,7 +1316,7 @@ describe('buildScene — la couverture des masses se juge sur l\'EMPRISE du corp
     // l'emprise de « corps-b » — matériau et pente du MAUVAIS corps, et « corps-b » restait nu.
     // Portée : les corps à `storeys` déclarés. Un corps SANS volume (`storeys: []`) reste non borné,
     // donc sensible à l'ordre — cas suivant, et #1172.
-    const scene = buildScene(specOf([body('corps-a', A), { ...body('corps-b', B), masses: [] }], [A, B]));
+    const scene = buildScene(specOf([body('corps-a', A), { ...body('corps-b', B), masses: [] }], [A, B]), CAT);
     const [a, b] = scene.architecture!;
     const cellsOf = (bd: typeof a): Set<string> => {
       const out = new Set<string>();
@@ -1295,7 +1343,7 @@ describe('buildScene — la couverture des masses se juge sur l\'EMPRISE du corp
       { ...body('corps-a', A), masses: [...body('corps-a', A).masses, ...body('corps-b', B).masses] },
       { ...body('corps-b', B), masses: [] },
     ], [A, B]);
-    expect(() => buildScene(spec))
+    expect(() => buildScene(spec, CAT))
       .toThrow(/corps « corps-b » : case de plancher \(\d+,\d+\) à l'étage 0 n'appartient à AUCUNE masse/);
   });
 
@@ -1305,7 +1353,7 @@ describe('buildScene — la couverture des masses se juge sur l\'EMPRISE du corp
       levels: { z0: Array.from({ length: 12 }, () => '.'.repeat(12)).join('\n') },
       walls: perimeterEdges([A]),
       architecture: [{ id: 'corps-sans-volume', style: { id: 'maison' }, storeys: [], facades: [], masses: [] }],
-    });
+    }, CAT);
     expect(scene.architecture![0].masses.length).toBeGreaterThan(0);
   });
 });
@@ -1362,7 +1410,7 @@ describe('buildScene — couverture PAR ÉTAGE et COMPLÉTUDE de scène (#1158)'
   };
 
   it('bâtiment en DEUX corps (rez à z0, étage en retrait à z1) : compile, chaque corps gardant SES masses', () => {
-    const scene = buildScene(deuxCorps);
+    const scene = buildScene(deuxCorps, CAT);
     const rez = scene.architecture!.find((b) => b.id === 'corps-rez')!;
     const et = scene.architecture!.find((b) => b.id === 'corps-etage')!;
     expect(rez.masses.map((m) => ({ id: m.id, z: m.z }))).toEqual([{ id: 'toit-rez', z: 0 }]);
@@ -1380,12 +1428,12 @@ describe('buildScene — couverture PAR ÉTAGE et COMPLÉTUDE de scène (#1158)'
   });
 
   it('un `foot` plus PETIT que l\'intérieur clos par les murs LÈVE — la différence ne restait couverte par rien', () => {
-    expect(() => buildScene(avecFoot({ x: 1, y: 1, w: 2, h: 2 })))
+    expect(() => buildScene(avecFoot({ x: 1, y: 1, w: 2, h: 2 }), CAT))
       .toThrow(/case de plancher \(\d+,\d+\) à l'étage 0 n'est couverte par AUCUN corps/);
   });
 
   it('contrôle — corps SANS volume déclaré (dérivation non bornée) : compile et coiffe TOUT l\'intérieur', () => {
-    const scene = buildScene(avecFoot(null));
+    const scene = buildScene(avecFoot(null), CAT);
     expect(toitees(scene).size).toBe(salle.w * salle.h);
   });
 });
@@ -1404,7 +1452,7 @@ describe('vitrine des bâtiments — chaque corps porte SON toit (#1158)', () =>
       ...vitrineSpec,
       architecture: vitrineSpec.architecture!.map((body) => (body.id === 'vit-maison' ? { ...body, masses: [] } : body)),
     };
-    const scene = buildScene(spec);
+    const scene = buildScene(spec, CAT);
     const maison = scene.architecture!.find((b) => b.id === 'vit-maison')!;
     const taverne = scene.architecture!.find((b) => b.id === 'vit-taverne')!;
     // La maison couvre son emprise (21,4)-(27,10) par une masse DÉRIVÉE…

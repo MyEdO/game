@@ -95,7 +95,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   ];
   const choix = <V extends string | boolean>(reglage: ReglageDu<'defense'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('defense', reglage)): ChoixNomme<V> => ({ geste: gesteDuReglage('defense', reglage), libelle, choisie, options });
   const res = pd.result;
-  const gagnee = !!res && defenseGagneeEnMelee(attaquant, defenseur, pd.weapon, res);
+  const gagnee = !!res && defenseGagneeEnMelee(attaquant, defenseur, pd.weapon, res, cat);
   const jetLance = t('defense.refus.jetLance');
   // AA 13 l.84 ; LDB 13 l.123
   const coutDuBouclier = pd.mode === 'parade' ? shieldReactionCost(defenseur, parade, cat) : 0;
