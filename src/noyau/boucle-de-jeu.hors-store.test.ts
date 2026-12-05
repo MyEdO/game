@@ -343,6 +343,23 @@ describe('Boucle de jeu (store)', () => {
     expect(typeof banc.getState().pendingTest!.isDouble).toBe('boolean');
   });
 
+  // LDB 60 l.50
+  it('jetValider@test : l’outil Bâclé d’un Test raté sur un double se brise, et le journal le dit par son seul fait', () => {
+    const outil = { uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [{ id: 'bacle' }], enc: 0, equipped: false } as unknown as ItemInstance;
+    const hero = combattantDeTest({ id: 'h1', label: 'Lest', kind: 'heros', items: [outil] });
+    banc.setState({
+      party: [hero], flags: {}, journal: [],
+      pendingTest: {
+        sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire', itemUid: 't2',
+        requireSL: 0, target: 50, roll: 66, success: false, sl: -1, isDouble: true, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
+      },
+    });
+    banc.getState().jetValider('test');
+    expect(banc.getState().party[0].items![0].destroyed).toBe(true);
+    expect(banc.getState().journal.map((e) => e.sorte)).toEqual(['fait']);
+    expect(faitsDe(banc.getState().journal)).toEqual([{ genre: 'objet', cible: 'h1', camp: 'groupe', objet: { id: 'outils-de-crochetage', nom: 'Rossignols' }, valeur: -1, issue: 'brisee' }]);
+  });
+
   it('jetValider@test : un Test raté suit sa branche d’échec', () => {
     const hero = combattantDeTest({
       id: 'h1', label: 'Lest', kind: 'heros',

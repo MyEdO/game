@@ -3214,7 +3214,6 @@ export const fr = {
   'store.doorYields': '{label} cède ! ({n} dégât{s})',
   'store.armeDEnfoncementIndisponible': 'Cette arme ne peut pas servir à enfoncer la porte, ou le coup est déjà porté.',
   'store.doorHolds': '{label} : {n} dégât{s}, reste {left} Blessure{sB}.',
-  'store.toolBroken': '{tool} (Bâclé) se brise sur la Maladresse de {name}.',
 
   // ── #1318 V8c₂ — VOYAGE TERRESTRE (`noyau/travelFlow.ts`, `tf.*`). Les titres d'ÉTAPE de ce flux
   // vivent déjà en `step.*` (V8a₁) : ici, les lignes de journal, les verdicts de rangée de récap et
