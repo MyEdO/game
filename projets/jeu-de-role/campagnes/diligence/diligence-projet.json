@@ -3649,6 +3649,606 @@
           }
          }
         ]
+       },
+       {
+        "espece": "gobelin",
+        "sexe": "M",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Gitz Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Cher Herr Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "le dernier parent vivant de feu le baronet Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Herr Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Gitz Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "gobelin",
+        "sexe": "F",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Grotta Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Chère Frau Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "la dernière parente vivante de feu le baronet Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Frau Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Grotta Pied-Pourri",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "orc",
+        "sexe": "M",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Ugrok Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Cher Herr Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "le dernier parent vivant de feu le baronet Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Herr Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Ugrok Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "orc",
+        "sexe": "F",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Ugra Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Chère Frau Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "la dernière parente vivante de feu le baronet Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Frau Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Ugra Briseur-de-Crânes",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "homme-bete",
+        "sexe": "M",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Khurgal Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Cher Herr Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "le dernier parent vivant de feu le baronet Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Herr Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Khurgal Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "homme-bete",
+        "sexe": "F",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Khurga Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Chère Frau Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "la dernière parente vivante de feu le baronet Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Frau Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Khurga Corne-Noire",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "goule",
+        "sexe": "M",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Kurt Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Cher Herr Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "le dernier parent vivant de feu le baronet Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Herr Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Kurt Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "goule",
+        "sexe": "F",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Greta Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Chère Frau Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "la dernière parente vivante de feu le baronet Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Frau Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Greta Ronge-Os",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "skaven",
+        "sexe": "M",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Kratch Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Cher Herr Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "le dernier parent vivant de feu le baronet Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Herr Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Kratch Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "skaven",
+        "sexe": "F",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Kritcha Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Chère Frau Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "la dernière parente vivante de feu le baronet Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Frau Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Kritcha Moulder",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
        }
       ]
      }

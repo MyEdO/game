@@ -102,5 +102,65 @@
     "icon": "objet/divers",
     "opensScreen": "port",
     "enterLabel": "Entrer au chantier"
+  },
+  {
+    "id": "boutique",
+    "type": "lieux-services",
+    "label": "Boutique",
+    "icon": "marchand/ballot",
+    "merchantArchetype": {
+      "id": "avitailleur"
+    }
+  },
+  {
+    "id": "apothicairerie",
+    "type": "lieux-services",
+    "label": "Apothicairerie",
+    "icon": "objet/pot",
+    "merchantArchetype": {
+      "id": "herboriste"
+    }
+  },
+  {
+    "id": "administration",
+    "type": "lieux-services",
+    "label": "Administration",
+    "icon": "fichier/document"
+  },
+  {
+    "id": "demeure",
+    "type": "lieux-services",
+    "label": "Demeure",
+    "icon": "repos/chez-soi"
+  },
+  {
+    "id": "caserne",
+    "type": "lieux-services",
+    "label": "Caserne",
+    "icon": "objet/bouclier"
+  },
+  {
+    "id": "hospice",
+    "type": "lieux-services",
+    "label": "Hospice",
+    "icon": "foi/coeur"
+  },
+  {
+    "id": "spectacle",
+    "type": "lieux-services",
+    "label": "Salle de spectacle",
+    "icon": "scenario/opera"
+  },
+  {
+    "id": "entrepot",
+    "type": "lieux-services",
+    "label": "Entrepôt",
+    "icon": "objet/tonneau"
+  },
+  {
+    "id": "place",
+    "type": "lieux-services",
+    "label": "Place",
+    "icon": "scenario/puits"
   }
 ]

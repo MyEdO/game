@@ -6,6 +6,7 @@ import type { PropData } from '../../../data/schemas/props.types';
 import { GLYPHES_RESERVES } from '../../../data/schemas/grammaire/carte-ascii';
 import { grilleDesMasses } from '../opacite';
 import { emptyScene, type Scene } from '../scene';
+import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import {
   tousLesTerrains, terrainIds, terrainEntree, terrainLabel, terrainWalkable, terrainPriority,
   terrainOpaque, terrainBuilt, terrainSolidHeightM, decorDuTerrain, terrainsElectifs,
@@ -37,7 +38,7 @@ const bois = terrain('bois', { overlayProps: essences });
 const eau = terrain('eau');
 const coque = terrain('coque', { coqueDeNavire: true });
 const terrains = [herbe, pave, vide, mur, bois, eau, coque];
-const cat = catalogueDeTest({ 'terrains.json': terrains });
+const cat = catalogueDeTest({ 'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'], 'terrains.json': terrains });
 
 describe('lectures des terrains', () => {
   it('énumère les entrées dans l’ordre du catalogue fourni', () => {
@@ -123,7 +124,7 @@ describe('décor posé par le terrain', () => {
 
 describe('masses opaques', () => {
   it('une même scène change de masses quand le sol et le décor changent de catalogue', () => {
-    const base = emptyScene('opacite-banc', 2, 1);
+    const base = emptyScene('opacite-banc', 2, 1, cat);
     const scene: Scene = {
       ...base,
       layers: [{ ...base.layers[0], tiles: ['herbe', 'pave'] }],

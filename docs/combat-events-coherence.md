@@ -76,6 +76,13 @@ appelé par `checkBattleOver`, avant le calcul de victoire, et à la fin de chaq
 `constaterDeces`, `poserInconscient`, `sortirDeLaRencontre` et les ops `kill`/`banish`/`reduceToZero`
 (`OpsCtx.caster`, ou la source de l'État qui joue les ops) : chaque appelant passe son auteur, ou `null`.
 
+**Cadavre rencontré (#5576).** `onCorpseFound` part à la fin du tour du porteur, juste avant `onTurnEnd`
+(`fireTurnEndTriggers`, `src/noyau/combat/turnHooks.ts`), une fois par tour, quand il finit au contact
+(`distanceDeContact` de `combatGeomOf`) d'au moins un combattant `dead` qu'il n'a ni déjà rencontré
+(`Combatant.cadavresRencontres`, vidé à l'entrée en rencontre) ni mis lui-même hors de combat
+(`Combatant.misHorsDeCombat`, déjà servi par `onKill`) ; tous ces cadavres sont alors notés rencontrés. « Récent » est
+la règle maison `combat-cadavre-recent` (`src/data/reglesOptionnelles.json`) : mort pendant la rencontre en cours.
+
 **Attaques gratuites — un seul émetteur, kind-agnostique.** Un Flow qui porte `grantFreeAttack`
 (`flowHasFreeAttack`) est SAUTÉ par le bus (`applyTriggeredEffects`) et joué ENTIER par
 `resolveFreeAttacks`, une fois par déclencheur (LDB 10 l.500). Celui-ci itère `freeAttackSourcesOf(actor,

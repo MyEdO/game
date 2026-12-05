@@ -10,7 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
 import { redigerLEntree } from '../../../src/hote/journal';
-import { dansLaChronique, demarrer } from '../page';
+import { dansLaChronique } from '../../../src/hote/partieDeCampagne';
+import { demarrer } from '../page';
 import { jouerLeTour, ouvrir } from '../partie';
 
 /** Les faits rédigés de chacun des `n` premiers tours de la partie à la graine 1, et le journal de son état après eux. */

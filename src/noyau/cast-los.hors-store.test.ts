@@ -9,12 +9,15 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { castSpell, overcastTargetCandidates, castOutOfSightTargetIds } from './combatFlow';
 import { ciblesHorsDeVue } from './targetingModes';
 import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
-import { findSpellById } from '../data';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { file as fichierDesSorts } from '../data/schemas/defs/spells';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
 
@@ -42,8 +45,9 @@ function setup() {
   const w = wiz();
   w.pos = { x: 2, y: 0 };
   w.characteristics['force-mentale'] = 40; // Carreau (FM mètres) → 20 cases : tout le plateau est À PORTÉE
-  const seen = spawnEnemy({ ref: 'humain' }, 'e-vu', { x: 16, y: 0 });
-  const hidden = spawnEnemy({ ref: 'humain' }, 'e-cache', { x: 16, y: 4 });
+  const cat = banc.getState().catalogue;
+  const seen = spawnEnemy({ ref: 'humain' }, 'e-vu', { x: 16, y: 0 }, undefined, cat);
+  const hidden = spawnEnemy({ ref: 'humain' }, 'e-cache', { x: 16, y: 4 }, undefined, cat);
   const battle = {
     combatants: [w, seen, hidden], order: [w.id, 'e-vu', 'e-cache'], baseOrder: [w.id, 'e-vu', 'e-cache'],
     turn: 0, round: 1, action: 'incantation', selectedSpellId: 'carreau', reachable: new Map(),
@@ -72,6 +76,28 @@ describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
     const { w, seen } = setup();
     castSpell(banc.getState, banc.setState, w, seen, 'carreau');
     expect(banc.getState().pendingCast?.targetId).toBe('e-vu');
+  });
+
+  it('ouvre la fenêtre pour un sort propre au catalogue de la partie', () => {
+    const base = catalogueDuBanc();
+    const id = 'carreau-du-temoin-prive';
+    const carreau = entreeDe('spells', 'carreau', base)!;
+    const prive = catalogueDeTest({
+      ...bibliothequeDe(base),
+      [fichierDesSorts]: [...collectionDuCatalogue('spells', base), { ...carreau, id, label: 'Carreau du témoin' }],
+    });
+    const lireLeSortJoue = (catalogue: Catalogue) => {
+      banc.abandonner();
+      banc.setState({ pendingCast: null, pendingCascade: null });
+      const { w, seen } = setup();
+      w.spells = [...(w.spells ?? []), id];
+      castSpell(() => ({ ...banc.getState(), catalogue }), banc.setState, w, seen, id);
+      return banc.getState().pendingCast?.spellId ?? null;
+    };
+
+    expect(entreeDe('spells', id, catalogueDu({}))).toBeUndefined();
+    expect([lireLeSortJoue(prive), lireLeSortJoue(base), lireLeSortJoue(prive)]).toEqual([id, null, id]);
+    expect(entreeDe('spells', id, catalogueDu({}))).toBeUndefined();
   });
 
   it('cibler un ALLIÉ derrière un mur → refusé aussi (le gate ignore l’équipe — buffs compris)', () => {
@@ -126,10 +152,10 @@ describe('Surincantation « +Cible » — candidats filtrés par LdV (sight four
   it('candidat derrière un mur exclu AVEC sight, inclus SANS (compat hors combat)', () => {
     const { w, seen, hidden } = setup();
     const pool: Combatant[] = [w, seen, hidden];
-    const spell = findSpellById('carreau')!;
-    const sansSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 'arcane', 0).map((c) => c.id);
+    const spell = entreeDe('spells', 'carreau', banc.getState().catalogue)!;
+    const sansSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 'arcane', 0, undefined, banc.getState().catalogue).map((c) => c.id);
     expect(sansSight).toContain('e-cache');
-    const avecSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 'arcane', 0, { scene: banc.getState().scene! as never, smoke: [] }).map((c) => c.id);
+    const avecSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 'arcane', 0, { scene: banc.getState().scene! as never, smoke: [] }, banc.getState().catalogue).map((c) => c.id);
     expect(avecSight).not.toContain('e-cache');
   });
 });

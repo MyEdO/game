@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { aiCreatureFreeAttacks, resolveRoundBoundary, runEnemyAI } from './combatFlow';
+import { activeCombatant, aiCreatureFreeAttacks, resolveRoundBoundary, runEnemyAI } from './combatFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
@@ -11,6 +11,8 @@ import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { isOutOfAction } from '../engine/conditions';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -344,5 +346,24 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(e.freeAttacksThisTurn?.tentacules, 'une gratuite par tentacule').toBe(1);
     expect(banc.getState().pendingDefense ?? null, 'aucune frappe de tentacule en plus').toBeNull();
     expect(e.pendingFreeAttacks ?? [], 'la file ne porte plus de tentacule').not.toContain('tentacules');
+  });
+
+  // #5992 : la créature mise hors de combat par la Blessure critique défensive de sa gratuite (LDB 13 l.183) voit
+  // son tour finir sous la file (`advanceTurn` la lève) ; la file s'arrête, elle ne relit pas la file levée.
+  it('gratuite qui met la créature hors de combat par le Critique de la Parade adverse : son tour finit, la file s’arrête', () => {
+    const { H, E } = setup();
+    E.traits = [{ id: 'morsure', value: 14 }]; E.advantage = 5; E.important = true;
+    E.characteristics['capacite-de-combat'] = 30; E.wounds = blessuresDeBase(40, 40, E);
+    H.conditions = []; H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
+    const T = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat
+    imposerLesD100(95, 11, 54, 95, 99, 99, 99, 99, 99, 99);
+    const suspendu = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
+    const b = banc.getState().battle!;
+    const e = b.combatants.find((c) => c.id === E.id)!;
+    expect(isOutOfAction(e), 'la Blessure critique défensive met la créature hors de combat').toBe(true);
+    expect(activeCombatant(b)?.id, 'son tour a fini sous sa gratuite').not.toBe(E.id);
+    expect(suspendu, 'le tour est passé : l’appelant ne le reprend pas').toBe(true);
+    expect(e.pendingFreeAttacks, 'la file levée au passage du tour se repose au prochain tour de la créature').toBeUndefined();
   });
 });

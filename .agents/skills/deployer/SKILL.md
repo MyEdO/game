@@ -46,7 +46,9 @@ Depuis un fil de projet cloud, sans `gh workflow` : l'outil GitHub `actions_run_
 
 https://myedo.github.io/game/ : l'accueil et chaque page de `PAGES` (`scripts/web/accueil/accueil.ts`), celle de chaque
 projet et la planche du kit (`kit/`), construites par `node scripts/web/construire-le-site.mjs` sous `dist/site/`. `pages.yml` les publie sur GitHub Pages à
-chaque push sur `main`, sans accord à demander : seul le dépôt committé part, jamais une illustration des livres. Le
+chaque push sur `main`, sans accord à demander : seul le dépôt committé part, jamais une illustration des livres, avec
+les sons d'effet du registre (CC0), une fois sous `sons/`, tirés de leur Release par la voie des fichiers épinglés
+(`recupererEpingles`, `deposerLesSons`). Le
 réglage du dépôt Settings → Pages → Source vaut « GitHub Actions ».
 
 ## Exécutable de bureau

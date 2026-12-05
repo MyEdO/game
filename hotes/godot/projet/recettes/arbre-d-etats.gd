@@ -13,7 +13,8 @@ extends SceneTree
 ## (`Combattant.est_vetu`), son gabarit mesuré, sur la première image de son clip de repos posée sur le repos du
 ## squelette, quelle que soit la pose d'avant, et la pose figée (`Combattant.figer`) ne repart pas ; un combattant sans
 ## corps garde son arbre inactif ; hors de combat, un tombé joue la mort, un sorti de la rencontre (`sorti`, #5556) reste
-## au repos, sa sélection masquée.
+## au repos, sa sélection masquée ; en jeu, une marque qui couche son porteur (`MarqueDEtat.couche`, #5866) le met à la
+## mort, qu'un coup ne relève pas, et sans elle il regagne le repos par un fondu depuis la mort.
 
 const RECETTE_AUTONOME := true
 const FIGE := "res://recettes/vues/repos.json"
@@ -50,6 +51,7 @@ func _recetter() -> void:
 	var base: Dictionary = lu.modeles.bases.filter(func(b: Dictionary) -> bool: return b.id == BASE)[0]
 	await _sans_corps()
 	await _sorti_ou_tombe()
+	await _couche_puis_releve()
 	var combattant: Combattant = (load("res://scenes/Combattant.tscn") as PackedScene).instantiate()
 	root.add_child(combattant)
 	var montage: MontageDeComposition = combattant.get_node("Modele")
@@ -294,7 +296,7 @@ func _studio() -> void:
 func _sans_corps() -> void:
 	var combattant: Combattant = (load("res://scenes/Combattant.tscn") as PackedScene).instantiate()
 	root.add_child(combattant)
-	combattant.montrer({id = "seul", nom = "Seul", pb = [0, 5], horsCombat = true, sorti = false}, Vector3.ZERO, true, null, null, 2.0)
+	combattant.montrer({id = "seul", nom = "Seul", pb = [0, 5], horsCombat = true, horsDAction = true, sorti = false}, Vector3.ZERO, true, null, null, 2.0)
 	for i in 5:
 		await process_frame
 	var arbre: EtatsDuCorps = combattant.get_node("Etats")
@@ -310,7 +312,7 @@ func _sorti_ou_tombe() -> void:
 		var combattant: Combattant = (load("res://scenes/Combattant.tscn") as PackedScene).instantiate()
 		root.add_child(combattant)
 		var montage: MontageDeComposition = combattant.get_node("Modele")
-		combattant.montrer({id = "hors", nom = "Hors", pb = [0, 5], horsCombat = true, sorti = sorti}, Vector3.ZERO, true, {base = BASE}, null, 2.0)
+		combattant.montrer({id = "hors", nom = "Hors", pb = [0, 5], horsCombat = true, horsDAction = true, sorti = sorti}, Vector3.ZERO, true, {base = BASE}, null, 2.0)
 		await _attendre(func() -> bool: return montage.lecteur != null)
 		for i in 10:
 			await process_frame
@@ -322,6 +324,40 @@ func _sorti_ou_tombe() -> void:
 		print("[arbre-d-etats] %s : état %s" % [cas, etat])
 		combattant.queue_free()
 		await process_frame
+
+
+## Un combattant en jeu vêtu de la base : une de ses marques couche son porteur (`Combattant.coucher`), il gagne la mort
+## et la tient sous un coup (`subir`), sans s'éteindre ; hors de combat (`horsDAction`), son étiquette s'estompe et son
+## anneau se cache, puis se rallument quand il ne l'est plus ; aucune marque ne le couche plus, il regagne le repos par un
+## fondu qui quitte la mort.
+func _couche_puis_releve() -> void:
+	var combattant: Combattant = (load("res://scenes/Combattant.tscn") as PackedScene).instantiate()
+	root.add_child(combattant)
+	var montage: MontageDeComposition = combattant.get_node("Modele")
+	var lecture := (combattant.get_node("Etats") as EtatsDuCorps).lecture()
+	var montrer := func(hors_d_action: bool) -> void: combattant.montrer({id = "couche", nom = "Couché", pb = [5, 5], horsCombat = false, horsDAction = hors_d_action, sorti = false}, Vector3.ZERO, true, {base = BASE}, null, 2.0)
+	var eteint := func() -> Array: return [(combattant.get_node("Etiquette") as Label3D).modulate.a < 1.0, not (combattant.get_node("Selection") as MeshInstance3D).visible]
+	montrer.call(false)
+	await _attendre(func() -> bool: return montage.lecteur != null)
+	await _attendre(func() -> bool: return lecture.get_current_node() == Noyau.Role.REPOS)
+	combattant.coucher([{couche = false}, {couche = true}])
+	await _attendre(func() -> bool: return lecture.get_current_node() == Noyau.Role.MORT)
+	_verifier(eteint.call() == [false, false], "couché sans être hors de combat : éteint %s, attendu ni étiquette estompée ni anneau caché" % [eteint.call()])
+	montrer.call(true)
+	_verifier(eteint.call() == [true, true], "hors de combat (`horsDAction`) : éteint %s, attendu étiquette estompée et anneau caché" % [eteint.call()])
+	montrer.call(false)
+	_verifier(eteint.call() == [false, false], "revenu en état d'agir : éteint %s, attendu rallumé" % [eteint.call()])
+	combattant.subir()
+	for i in 30:
+		await process_frame
+	_verifier(lecture.get_current_node() == Noyau.Role.MORT, "couché : état %s sous un coup, attendu la mort tenue" % lecture.get_current_node())
+	combattant.coucher([{couche = false}])
+	await _attendre(func() -> bool: return lecture.get_current_node() == Noyau.Role.REPOS)
+	var quitte := lecture.get_fading_from_node()
+	_verifier(quitte == Noyau.Role.MORT, "relevé : repos gagné sans fondu depuis la mort (quitté : %s)" % quitte)
+	print("[arbre-d-etats] couché puis relevé : repos gagné depuis %s" % quitte)
+	combattant.queue_free()
+	await process_frame
 
 
 ## L'alias `role/<role>` du lecteur joue-t-il le clip `clip` : la même ressource, ou sa copie à la boucle de son rôle

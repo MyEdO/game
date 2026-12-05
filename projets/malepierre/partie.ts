@@ -16,19 +16,17 @@ import {
   intentionDeCreationDeCompagnie, pagesDeCreation, refusDEngager, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
   type AdversaireDuCombat, type Catalogue, type Jeu as Partie, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
-import livre from './livre.json';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
  *  (MyEdO/game#5197, MyEdO/game#5250), aucun contenu de projet, la succession d'un patron mort, son meilleur Homme
  *  de main en Commandement, valeur d'adaptation (MyEdO/game#5276), une réserve (MyEdO/game#5474), et la richesse de
  *  départ d'une bande, 100 CO au premier membre de chaque compagnie, valeur d'adaptation (MyEdO/game#5201 § 7). Sa
- *  composition : création, carrières et PX de la 5e, combat de la 4e (MyEdO/game#5201), son livre (`livre.json`) : les
- *  races et les espèces de ses bandes, dérivées des profils du bestiaire, et la colonne de carrières de chacune
- *  (MyEdO/game#5216). CRB 005 l.13 ; CRB 102 l.19 */
-const JEU: JeuOuvert<typeof livre> & JeuQuiSauvegarde = {
+ *  composition : création, carrières et PX de la 5e, combat de la 4e (MyEdO/game#5201), et les espèces du livre fan
+ *  Peuples du bestiaire, celles de ses bandes (MyEdO/game#5216, MyEdO/game#5998). CRB 005 l.13 ; CRB 102 l.19 */
+const JEU: JeuOuvert & JeuQuiSauvegarde = {
   id: 'malepierre',
   tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
-  richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: { 'creation-5e': true }, livre },
+  richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: { 'creation-5e': true, 'creation-peuples-du-bestiaire': true } },
 };
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
