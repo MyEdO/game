@@ -2124,7 +2124,7 @@ export function computeRunReach(get: Get<JeuAvecCatalogue>): Map<string, number>
   if (battle.reachable.size > 0) return new Map();
   const active = activeCombatant(battle);
   if (!active || !controlsCombatant(get(), active) || !active.pos) return new Map();
-  if (refusDeCourse(scene, battle, active)) return new Map();
+  if (refusDeCourse(scene, battle, active, catalogueDu(get()))) return new Map();
   const geom = mountOf(battle, active) ?? active;
   const reach = moveReachFor(geom, scene, active.pos, budgetDeCourse(battle, active), moveEnv(battle, geom), catalogueDu(get()));
   return briseFleeFilter(scene, battle, active, reach, catalogueDu(get()));
@@ -2150,7 +2150,7 @@ export function computeChargeReach(get: Get<JeuAvecCatalogue>): Map<string, numb
   if (!battle || !scene || battle.over) return new Map();
   const active = activeCombatant(battle);
   if (!active || !controlsCombatant(get(), active) || !active.pos) return new Map();
-  if (refusDeCharge(battle, active)) return new Map();
+  if (refusDeCharge(battle, active, catalogueDu(get()))) return new Map();
   const geom = mountOf(battle, active) ?? active;
   return moveReachFor(geom, scene, active.pos, budgetDeCharge(battle, active, catalogueDu(get())), moveEnv(battle, geom), catalogueDu(get()));
 }
@@ -2297,7 +2297,7 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
   if (isInanimate(target)) return { kind: 'bloque', reason: tr('cf.approcheToiPourFrapper') };
   if (isEngaged(active, battle.combatants)) return { kind: 'bloque', reason: tr('cf.desengageAvantDeRejoindre') };
   const env = moveEnv(battle, geom);
-  if (!refusMouvementEntame(battle) && !refusRampe(active)) {
+  if (!refusMouvementEntame(battle) && !refusRampe(active, get().catalogue)) {
     // Charge (LDB 15 l.35-37) : manœuvre PLEINE, portée de Course (2M × Bond/Foulée), arrivée
     // adjacente la moins chère.
     const M = mouvementDeMarche(battle, active);
@@ -9851,7 +9851,7 @@ function entreraitEnFrenesie(get: Get, enemy: Combatant, input: EnemyTurnInput, 
   if (!actionGate('frenesie', { active: enemy, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime }).ok) return false;
   const frenetique: Combatant = { ...enemy, psychState: [...(enemy.psychState ?? []), { type: PSY.frenesie }] };
   const sA = frappeDeLaFrenesie(get, input, b, frenetique, true);
-  return sA != null && probabiliteDeReussite(cibleBrute(ligneDeFrenesie(enemy))) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
+  return sA != null && probabiliteDeReussite(cibleBrute(ligneDeFrenesie(enemy, get().catalogue))) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
 }
 
 /** S_A, les Blessures espérées de `frenetique`, entré en Frénésie à la place de l'Action décidée `b` (`frappeDuFrenetique`,
@@ -9898,7 +9898,7 @@ function frappeDeLAction(scene: Scene | null, battle: BattleState, input: EnemyT
   if (b.kind !== 'deplacement') return frappeEsperee(input, b);
   if (b.fuite) return 0;
   const enemy = input.enemy;
-  const approche = aiApproachPlan(input, b, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, cat), course: budgetDeCourse(battle, enemy) }), cat);
+  const approche = aiApproachPlan(input, b, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, cat), course: budgetDeCourse(battle, enemy) }, cat), cat);
   if (!approche.auContact || approche.allure === 'course' || approche.plan.kind !== 'deplacement') return 0;
   return frappeEsperee(input, { kind: 'melee', targetId: approche.plan.thenTargetId }, approche.plan.to);
 }
@@ -10157,14 +10157,14 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
     case 'deplacement': {
       if (action.fuite) lacherLeBouclierDuBinome(get, set, enemy); // ZI 13 l.193
       // Les verdicts du joueur bornent l'allure (`budgetsDAllure`). LDB 15 l.35-41
-      const approche = aiApproachPlan(input, action, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, get().catalogue), course: budgetDeCourse(battle, enemy) }), get().catalogue);
+      const approche = aiApproachPlan(input, action, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, get().catalogue), course: budgetDeCourse(battle, enemy) }, get().catalogue), get().catalogue);
       const mv = approche.plan.kind === 'deplacement' ? approche.plan : action;
       // Au contact au bout de l'approche, la Charge ouverte et la frappe jouable (`frappeDArmeJouable`) : le geste
       // d'attaque du joueur, Charge armée, sur la cible (LDB 15 l.35-37) — son chemin, sa Peur (`retenuParLaPeur`) et son
       // Vol sont ceux du joueur.
       const cible = inBattleId(battle, mv.thenTargetId);
       const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
-      if (approche.allure !== 'course' && approche.auContact && !action.fuite && cible && !refusees.includes(cible.id) && !refusDeCharge(battle, enemy) && frappeDArmeJouable(battle, enemy, get().catalogue)) {
+      if (approche.allure !== 'course' && approche.auContact && !action.fuite && cible && !refusees.includes(cible.id) && !refusDeCharge(battle, enemy, get().catalogue) && frappeDArmeJouable(battle, enemy, get().catalogue)) {
         armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: cible.id, charge: true }, TEMPO.aimTelegraph);
         return;
       }

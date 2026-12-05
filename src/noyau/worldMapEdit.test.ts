@@ -7,17 +7,17 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { catalogueDuBanc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import {
-  offresDeLAubergeDeScene,
-  offresDuType,
+  couchagesDeLAubergeDeScene,
+  couchagesDuType,
   routesFrom,
   type MapPlace,
-  type OffreDAuberge,
+  type CouchageDAuberge,
   type PlaceService,
   type MapRoute,
   type WorldMap,
 } from './worldMap';
 import {
-  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, offreAjoutee, offresAuChoix, offresChangees, offresDeLaScene, offresDeLEtablissement, offreRetiree, supprimerLieu, supprimerRoute, typesDEtablissement,
+  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
@@ -191,78 +191,78 @@ describe('établissements d’un lieu (#4277)', () => {
   });
 });
 
-describe('offres d’auberge d’un établissement (#4277)', () => {
+describe('couchages d’auberge d’un établissement (#4277)', () => {
   const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
   /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %), sans chambre. ACE 04 l.247 */
-  const ASILE: OffreDAuberge[] = [
+  const ASILE: CouchageDAuberge[] = [
     { id: 'commune', prix: { brass: 5 }, risque: { maladie: { id: 'verole-urticante' }, pourcent: 5 }, source: ACE },
     { id: 'repas', prix: { brass: 3 }, risque: { maladie: { id: 'courante-galopante' }, pourcent: 5 }, source: ACE },
   ];
   const avec = (...services: PlaceService[]): MapPlace => ({ ...lieu('a', 10), services });
   const auberge: PlaceService = { id: etablissementDeTest('auberge'), kind: { id: 'auberge' } };
-  const asile: PlaceService = { id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { quality: 'pietre', offres: ASILE } };
-  const offresDe = (patch: ReturnType<typeof offreAjoutee>, id: string) => patch?.services?.find((sv) => sv.id === id)?.rest?.offres?.map((o) => o.id);
+  const asile: PlaceService = { id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { quality: 'pietre', couchages: ASILE } };
+  const couchagesDe = (patch: ReturnType<typeof couchageAjoute>, id: string) => patch?.services?.find((sv) => sv.id === id)?.rest?.couchages?.map((o) => o.id);
 
-  it('retirer le repas d’une auberge qui vend les offres du livre lui laisse les trois autres, à leur source', () => {
-    const patch = offreRetiree(avec(auberge), 'auberge', 'repas', CAT);
-    expect(patch?.services?.[0].rest).toEqual({ offres: offresDuType('auberge', CAT).filter((o) => o.id !== 'repas') });
-    expect(offresDe(patch, 'auberge')).toEqual(['commune', 'chambre', 'grande']);
+  it('retirer le repas d’une auberge qui vend les couchages du livre lui laisse les trois autres, à leur source', () => {
+    const patch = couchageRetire(avec(auberge), 'auberge', 'repas', CAT);
+    expect(patch?.services?.[0].rest).toEqual({ couchages: couchagesDuType('auberge', CAT).filter((o) => o.id !== 'repas') });
+    expect(couchagesDe(patch, 'auberge')).toEqual(['commune', 'chambre', 'grande']);
   });
 
-  it('l’asile vend en plus une chambre du livre, sans prix ni risque propres, ses offres déclarées et sa qualité gardées', () => {
-    const patch = offreAjoutee(avec(asile, auberge), 'asile', 'chambre', CAT);
-    expect(patch?.services?.[0].rest).toEqual({ quality: 'pietre', offres: [...ASILE, { id: 'chambre', source: { book: 'livre-de-base', page: 302 } }] });
+  it('l’asile vend en plus une chambre du livre, sans prix ni risque propres, ses couchages déclarées et sa qualité gardées', () => {
+    const patch = couchageAjoute(avec(asile, auberge), 'asile', 'chambre', CAT);
+    expect(patch?.services?.[0].rest).toEqual({ quality: 'pietre', couchages: [...ASILE, { id: 'chambre', source: { book: 'livre-de-base', page: 302 } }] });
     expect(patch?.services?.[1], 'l’autre établissement inchangé').toBe(auberge);
   });
 
-  it('l’asile retire sa commune ; sans plus rien à vendre, sa liste vide reste, qui ne retombe pas sur les offres du livre', () => {
-    const sansCommune = { ...asile, ...offreRetiree(avec(asile), 'asile', 'commune', CAT)!.services![0] };
-    expect(sansCommune.rest?.offres).toEqual([ASILE[1]]);
-    expect(offreRetiree(avec(sansCommune), 'asile', 'repas', CAT)?.services?.[0].rest?.offres).toEqual([]);
+  it('l’asile retire sa commune ; sans plus rien à vendre, sa liste vide reste, qui ne retombe pas sur les couchages du livre', () => {
+    const sansCommune = { ...asile, ...couchageRetire(avec(asile), 'asile', 'commune', CAT)!.services![0] };
+    expect(sansCommune.rest?.couchages).toEqual([ASILE[1]]);
+    expect(couchageRetire(avec(sansCommune), 'asile', 'repas', CAT)?.services?.[0].rest?.couchages).toEqual([]);
   });
 
-  it('une offre déjà vendue ne s’ajoute pas, une offre non vendue ne se retire pas, un établissement absent ou qui n’héberge pas ne vend rien', () => {
+  it('un couchage déjà vendu ne s’ajoute pas, un couchage non vendu ne se retire pas, un établissement absent ou qui n’héberge pas ne vend rien', () => {
     const forge: PlaceService = { id: etablissementDeTest('forge'), kind: { id: 'forgeron' } };
     expect([
-      offreAjoutee(avec(auberge), 'auberge', 'repas', CAT),
-      offreRetiree(avec(asile), 'asile', 'grande', CAT),
-      offreAjoutee(avec(forge), 'forge', 'repas', CAT),
-      offreAjoutee(avec(auberge), 'absent', 'repas', CAT),
+      couchageAjoute(avec(auberge), 'auberge', 'repas', CAT),
+      couchageRetire(avec(asile), 'asile', 'grande', CAT),
+      couchageAjoute(avec(forge), 'forge', 'repas', CAT),
+      couchageAjoute(avec(auberge), 'absent', 'repas', CAT),
     ]).toEqual([undefined, undefined, undefined, undefined]);
-    expect(offresDeLEtablissement(avec(forge), 'forge', CAT)).toBeUndefined();
+    expect(couchagesDeLEtablissement(avec(forge), 'forge', CAT)).toBeUndefined();
   });
 
-  it('chaque offre du schéma, à son libellé, se dit vendue ou non', () => {
-    expect(offresDeLEtablissement(avec(asile), 'asile', CAT)).toEqual([
-      { id: 'commune', libelle: 'Chambre commune', vendue: true },
-      { id: 'chambre', libelle: 'Chambre', vendue: false },
-      { id: 'grande', libelle: 'Grande chambre', vendue: false },
-      { id: 'repas', libelle: 'Repas', vendue: true },
+  it('chaque couchage du schéma, à son libellé, se dit vendu ou non', () => {
+    expect(couchagesDeLEtablissement(avec(asile), 'asile', CAT)).toEqual([
+      { id: 'commune', libelle: 'Chambre commune', vendu: true },
+      { id: 'chambre', libelle: 'Chambre', vendu: false },
+      { id: 'grande', libelle: 'Grande chambre', vendu: false },
+      { id: 'repas', libelle: 'Repas', vendu: true },
     ]);
-    expect(offresDeLEtablissement(avec(auberge), 'auberge', CAT)?.every((o) => o.vendue), 'sans déclaration, les offres du livre').toBe(true);
+    expect(couchagesDeLEtablissement(avec(auberge), 'auberge', CAT)?.every((o) => o.vendu), 'sans déclaration, les couchages du livre').toBe(true);
   });
 });
 
-describe('offres d’auberge d’une scène (#5149)', () => {
+describe('couchages d’auberge d’une scène (#5149)', () => {
   const scene = (rest?: Scene['rest'], restZones?: Scene['restZones']): Scene => ({ ...emptyScene('s', 4, 4, CAT), ...(rest ? { rest } : {}), ...(restZones ? { restZones } : {}) });
-  const NOTE_NULLE: OffreDAuberge = { id: 'chambre', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } };
+  const NOTE_NULLE: CouchageDAuberge = { id: 'chambre', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } };
 
   it('une scène sans auberge, ni en entier ni en zone, ne vend rien', () => {
-    expect([offresDeLaScene(scene(), CAT), offresDeLaScene(scene({ camp: true, offres: [NOTE_NULLE] }), CAT)]).toEqual([undefined, undefined]);
+    expect([couchagesDeLaScene(scene(), CAT), couchagesDeLaScene(scene({ camp: true, couchages: [NOTE_NULLE] }), CAT)]).toEqual([undefined, undefined]);
   });
 
   it('sans déclaration, l’auberge de la scène vend celles de l’auberge de scène ; une zone d’auberge suffit', () => {
-    const attendu = { vendues: offresDeLAubergeDeScene(CAT), duType: offresDeLAubergeDeScene(CAT) };
-    expect(offresDeLaScene(scene({ auberge: true }), CAT)).toEqual(attendu);
-    expect(offresDeLaScene(scene(undefined, [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true } }]), CAT)).toEqual(attendu);
+    const attendu = { vendus: couchagesDeLAubergeDeScene(CAT), duType: couchagesDeLAubergeDeScene(CAT) };
+    expect(couchagesDeLaScene(scene({ auberge: true }), CAT)).toEqual(attendu);
+    expect(couchagesDeLaScene(scene(undefined, [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true } }]), CAT)).toEqual(attendu);
   });
 
-  it('ses offres déclarées se vendent, se disent au choix, s’augmentent à la source du type et se retirent jusqu’à la liste vide', () => {
-    const h = offresDeLaScene(scene({ auberge: true, offres: [NOTE_NULLE] }), CAT)!;
-    expect(offresAuChoix(h, CAT).filter((o) => o.vendue).map((o) => o.id)).toEqual(['chambre']);
-    expect(offresChangees(h, { ajouter: 'repas' })).toEqual([NOTE_NULLE, { id: 'repas', source: offresDeLAubergeDeScene(CAT).find((o) => o.id === 'repas')!.source }]);
-    expect(offresChangees(h, { retirer: 'chambre' })).toEqual([]);
-    expect([offresChangees(h, { ajouter: 'chambre' }), offresChangees(h, { retirer: 'repas' })], 'déjà vendue, ou pas vendue : sans objet').toEqual([undefined, undefined]);
+  it('ses couchages déclarées se vendent, se disent au choix, s’augmentent à la source du type et se retirent jusqu’à la liste vide', () => {
+    const h = couchagesDeLaScene(scene({ auberge: true, couchages: [NOTE_NULLE] }), CAT)!;
+    expect(couchagesAuChoix(h, CAT).filter((o) => o.vendu).map((o) => o.id)).toEqual(['chambre']);
+    expect(couchagesChanges(h, { ajouter: 'repas' })).toEqual([NOTE_NULLE, { id: 'repas', source: couchagesDeLAubergeDeScene(CAT).find((o) => o.id === 'repas')!.source }]);
+    expect(couchagesChanges(h, { retirer: 'chambre' })).toEqual([]);
+    expect([couchagesChanges(h, { ajouter: 'chambre' }), couchagesChanges(h, { retirer: 'repas' })], 'déjà vendu, ou pas vendu : sans objet').toEqual([undefined, undefined]);
   });
 });
 

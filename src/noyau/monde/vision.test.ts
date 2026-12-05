@@ -18,14 +18,14 @@ import { Scene, WallSeg, emptyScene, sceneMetresPerTile, wallBetween } from './s
 import { couvertDArete, losClear } from './lineOfSight';
 import { pathTo } from './path';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDuBanc } from '../banc.testkit';
+import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 import { couvertDepuisDifficulte, cranDeCouvertEnMoins } from '../../engine/cover';
 import { METRES_PER_LEVEL } from './relief';
 import { computeStateVisible, sceneLightSources } from '../visionState';
 import { parseWalledAscii } from './asciiMap';
 import { sceneMer } from '../../scenes/fixtures/volumes.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const structures = collectionDuCatalogue('structures', CAT);
 
 /** L'échelle des scènes de ce fichier — LUE, jamais redite : elles ne déclarent pas de

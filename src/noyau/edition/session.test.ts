@@ -19,7 +19,7 @@ import { emptyScene, heightAt, isWalkable, type Scene } from '../monde/scene';
 import { buildScene, type MapSpec } from '../mapSpec';
 import {
   emptyWorldMap,
-  offresDeLAubergeDeScene,
+  couchagesDeLAubergeDeScene,
   parseProject,
   parseSceneDeProjet,
   placeServices,
@@ -626,74 +626,74 @@ describe('session d’édition, les écrivains dédiés de la scène (#3606)', (
   });
 });
 
-describe('les offres d’auberge de la scène (#5149)', () => {
+describe('les couchages d’auberge de la scène (#5149)', () => {
   const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
   const sur = (patch: Extract<GesteDEdition, { geste: 'scene' }>['patch']): GesteDEdition => ({ geste: 'scene', patch });
-  const offres = (s: SessionDEdition) => sceneEditee(s).rest?.offres?.map((o) => o.id);
+  const couchages = (s: SessionDEdition) => sceneEditee(s).rest?.couchages?.map((o) => o.id);
 
   it('l’auberge de la scène cesse de vendre le repas puis le revend, chacun sur un cran ; vidée, sa liste reste ; ses champs s’écrivent par le geste valeur, sauf l’identifiant ; sans auberge ou sans objet, la session reste', () => {
     const sansAuberge = ouverteSur(emptyScene('session', 4, 4));
-    expect(jouer(sansAuberge, sur({ repos: { offre: { retirer: 'repas' } } })), 'sans auberge : sans objet').toBe(sansAuberge);
+    expect(jouer(sansAuberge, sur({ repos: { couchage: { retirer: 'repas' } } })), 'sans auberge : sans objet').toBe(sansAuberge);
     const s = jouer(sansAuberge, sur({ repos: { lieux: { auberge: true } } }));
-    const sansRepas = jouer(s, sur({ repos: { offre: { retirer: 'repas' } } }));
-    expect([offres(sansRepas), sansRepas.historique.passe.length]).toEqual([['commune', 'chambre', 'grande'], s.historique.passe.length + 1]);
-    const revendu = jouer(sansRepas, sur({ repos: { offre: { ajouter: 'repas' } } }));
-    expect(sceneEditee(revendu).rest?.offres?.[3]).toEqual({ id: 'repas', source: offresDeLAubergeDeScene().find((o) => o.id === 'repas')!.source });
-    expect([jouer(revendu, sur({ repos: { offre: { ajouter: 'repas' } } })), jouer(sansRepas, sur({ repos: { offre: { retirer: 'repas' } } }))], 'déjà vendue, ou pas vendue : sans objet').toEqual([revendu, sansRepas]);
-    const vide = (['commune', 'chambre', 'grande', 'repas'] as const).reduce((x, offre) => jouer(x, sur({ repos: { offre: { retirer: offre } } })), revendu);
-    expect(offres(vide), 'la liste vidée reste, qui ne retombe pas sur celles du catalogue').toEqual([]);
+    const sansRepas = jouer(s, sur({ repos: { couchage: { retirer: 'repas' } } }));
+    expect([couchages(sansRepas), sansRepas.historique.passe.length]).toEqual([['commune', 'chambre', 'grande'], s.historique.passe.length + 1]);
+    const revendu = jouer(sansRepas, sur({ repos: { couchage: { ajouter: 'repas' } } }));
+    expect(sceneEditee(revendu).rest?.couchages?.[3]).toEqual({ id: 'repas', source: couchagesDeLAubergeDeScene().find((o) => o.id === 'repas')!.source });
+    expect([jouer(revendu, sur({ repos: { couchage: { ajouter: 'repas' } } })), jouer(sansRepas, sur({ repos: { couchage: { retirer: 'repas' } } }))], 'déjà vendu, ou pas vendu : sans objet').toEqual([revendu, sansRepas]);
+    const vide = (['commune', 'chambre', 'grande', 'repas'] as const).reduce((x, couchage) => jouer(x, sur({ repos: { couchage: { retirer: couchage } } })), revendu);
+    expect(couchages(vide), 'la liste vidée reste, qui ne retombe pas sur celles du catalogue').toEqual([]);
     const porteur = porteurDeLaSel(revendu.sel, 'scene', idDeLaSceneEditee(revendu))!;
-    const prix = (...cle: string[]) => ['rest', 'offres', 3, 'prix', ...cle];
+    const prix = (...cle: string[]) => ['rest', 'couchages', 3, 'prix', ...cle];
     const note = jouer(revendu, { geste: 'valeur', porteur, chemin: prix(), valeur: {} }, { geste: 'valeur', porteur, chemin: prix('brass'), valeur: 0 });
-    expect(sceneEditee(note).rest?.offres?.[3].prix).toEqual({ brass: 0 });
-    expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur, chemin: ['rest', 'offres', 3, 'id'], valeur: 'commune' }), 'son identifiant ne s’écrit que par son écrivain').toBe('nonOffert');
+    expect(sceneEditee(note).rest?.couchages?.[3].prix).toEqual({ brass: 0 });
+    expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur, chemin: ['rest', 'couchages', 3, 'id'], valeur: 'commune' }), 'son identifiant ne s’écrit que par son écrivain').toBe('nonOffert');
   });
 });
 
-describe('les offres déclarées de la scène se retirent dès qu’elles existent, celles du catalogue revenant (#5149, R3)', () => {
+describe('les couchages déclarées de la scène se retirent dès qu’elles existent, celles du catalogue revenant (#5149, R3)', () => {
   const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
   const sur = (patch: Extract<GesteDEdition, { geste: 'scene' }>['patch']): GesteDEdition => ({ geste: 'scene', patch });
   const BOURG = emptyScene('bourg', 6, 6);
   const HEBERGEMENT: PlaceService[] = [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }];
   const monde = (services?: typeof HEBERGEMENT): WorldMap => ({ ...emptyWorldMap('monde'), places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, ...(services ? { services } : {}) }], routes: [] });
   const ouvrirSur = (scene: Scene, worldMap: WorldMap) => ouvrirLEdition({ scenes: [scene], narratif: NARRATIF_VIDE, worldMap } as ProjetDEdition, { duDepot: false });
-  /** Les erreurs R3 des offres : celles d'une scène de lieu à hébergement qui porte `rest.offres`. */
-  const fautesDesOffres = (s: SessionDEdition) => validateScene(projetEdite(s).scenes, projetEdite(s).worldMap, NARRATIF_VIDE)
-    .filter((w) => w.level === 'error' && w.message.includes('les offres d’auberge se règlent sur l’établissement'));
+  /** Les erreurs R3 des couchages : celles d'une scène de lieu à hébergement qui porte `rest.couchages`. */
+  const fautesDesCouchages = (s: SessionDEdition) => validateScene(projetEdite(s).scenes, projetEdite(s).worldMap, NARRATIF_VIDE)
+    .filter((w) => w.level === 'error' && w.message.includes('les couchages d’auberge se règlent sur l’établissement'));
   const auberge = (oui: boolean) => sur({ repos: { lieux: { auberge: oui } } });
-  const retirer = (offre: 'commune' | 'chambre' | 'grande' | 'repas') => sur({ repos: { offre: { retirer: offre } } });
-  const auCatalogue = sur({ repos: { offres: null } });
-  const offres = (s: SessionDEdition) => sceneEditee(s).rest?.offres?.map((o) => o.id);
+  const retirer = (couchage: 'commune' | 'chambre' | 'grande' | 'repas') => sur({ repos: { couchage: { retirer: couchage } } });
+  const auCatalogue = sur({ repos: { couchages: null } });
+  const couchages = (s: SessionDEdition) => sceneEditee(s).rest?.couchages?.map((o) => o.id);
 
   it('(a) l’auberge d’une scène de lieu à hébergement retire sa dernière offre : la liste vide fautive se retire, sur un cran', () => {
     const vide = jouer(ouvrirSur(BOURG, monde(HEBERGEMENT)), auberge(true), retirer('commune'), retirer('chambre'), retirer('grande'), retirer('repas'));
-    expect([offres(vide), fautesDesOffres(vide).length]).toEqual([[], 1]);
+    expect([couchages(vide), fautesDesCouchages(vide).length]).toEqual([[], 1]);
     const retiree = jouer(vide, auCatalogue);
-    expect(['offres' in sceneEditee(retiree).rest!, fautesDesOffres(retiree), retiree.historique.passe.length]).toEqual([false, [], vide.historique.passe.length + 1]);
-    expect(jouer(retiree, auCatalogue), 'sans offres déclarées : sans objet').toBe(retiree);
+    expect(['couchages' in sceneEditee(retiree).rest!, fautesDesCouchages(retiree), retiree.historique.passe.length]).toEqual([false, [], vide.historique.passe.length + 1]);
+    expect(jouer(retiree, auCatalogue), 'sans couchages déclarées : sans objet').toBe(retiree);
   });
 
-  it('(b) les offres écrites survivent au retrait de l’auberge, de la scène ou de sa zone de repos ; elles se retirent sans elle', () => {
+  it('(b) les couchages écrites survivent au retrait de l’auberge, de la scène ou de sa zone de repos ; elles se retirent sans elle', () => {
     const sansAuberge = jouer(ouvrirSur(BOURG, monde(HEBERGEMENT)), auberge(true), retirer('repas'), auberge(false));
-    expect([offres(sansAuberge), fautesDesOffres(sansAuberge).length]).toEqual([['commune', 'chambre', 'grande'], 1]);
-    expect(fautesDesOffres(jouer(sansAuberge, auCatalogue))).toEqual([]);
+    expect([couchages(sansAuberge), fautesDesCouchages(sansAuberge).length]).toEqual([['commune', 'chambre', 'grande'], 1]);
+    expect(fautesDesCouchages(jouer(sansAuberge, auCatalogue))).toEqual([]);
     const enZone = jouer(ouvrirSur({ ...BOURG, restZones: [{ rect: { x: 0, y: 0, w: 2, h: 2 }, places: { auberge: true } }] }, monde(HEBERGEMENT)), retirer('repas'));
     const zoneRetiree = jouer({ ...enZone, sel: { type: 'restZone', idx: 0 } }, { geste: 'supprimer' });
-    expect([sceneEditee(zoneRetiree).restZones ?? [], offres(zoneRetiree), fautesDesOffres(zoneRetiree).length]).toEqual([[], ['commune', 'chambre', 'grande'], 1]);
-    expect(fautesDesOffres(jouer(zoneRetiree, auCatalogue))).toEqual([]);
+    expect([sceneEditee(zoneRetiree).restZones ?? [], couchages(zoneRetiree), fautesDesCouchages(zoneRetiree).length]).toEqual([[], ['commune', 'chambre', 'grande'], 1]);
+    expect(fautesDesCouchages(jouer(zoneRetiree, auCatalogue))).toEqual([]);
   });
 
-  it('(c) des offres écrites sur la scène, puis un hébergement ajouté à son lieu : elles se retirent de la scène', () => {
+  it('(c) des couchages écrites sur la scène, puis un hébergement ajouté à son lieu : elles se retirent de la scène', () => {
     const ecrites = jouer(ouvrirSur(BOURG, monde()), auberge(true), retirer('repas'), auberge(false));
-    expect(fautesDesOffres(ecrites), 'sans hébergement au lieu, aucune faute').toEqual([]);
+    expect(fautesDesCouchages(ecrites), 'sans hébergement au lieu, aucune faute').toEqual([]);
     const heberge = jouer(ecrites, { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } }, { geste: 'ajouterEtablissement', kind: 'auberge' });
-    expect(fautesDesOffres(heberge)).toHaveLength(1);
-    expect(fautesDesOffres(jouer(heberge, { geste: 'document', document: 'scene' }, auCatalogue))).toEqual([]);
+    expect(fautesDesCouchages(heberge)).toHaveLength(1);
+    expect(fautesDesCouchages(jouer(heberge, { geste: 'document', document: 'scene' }, auCatalogue))).toEqual([]);
   });
 
-  it('les offres écrites survivent à la qualité changée puis au camp basculé', () => {
+  it('les couchages écrites survivent à la qualité changée puis au camp basculé', () => {
     const s = jouer(ouvrirSur(BOURG, monde()), auberge(true), retirer('repas'), sur({ repos: { qualite: 'pietre' } }), sur({ repos: { lieux: { camp: false } } }));
-    expect([offres(s), sceneEditee(s).rest?.quality, sceneEditee(s).rest?.camp]).toEqual([['commune', 'chambre', 'grande'], 'pietre', false]);
+    expect([couchages(s), sceneEditee(s).rest?.quality, sceneEditee(s).rest?.camp]).toEqual([['commune', 'chambre', 'grande'], 'pietre', false]);
   });
 });
 
@@ -2239,25 +2239,25 @@ describe('les points d’intérêt d’un lieu, sur le plan du lieu de la carte 
     expect(carte(jouer(retire, { geste: 'annuler' }))).toEqual(carte(vise));
   });
 
-  it('une auberge du lieu sélectionné cesse de vendre le repas du livre puis le revend, chacun sur un cran ; ses offres déclarées s’écrivent au formulaire sauf leur identifiant ; la carte écrite passe la validation, une offre doublée non (#4277)', () => {
+  it('une auberge du lieu sélectionné cesse de vendre le repas du livre puis le revend, chacun sur un cran ; ses couchages déclarées s’écrivent au formulaire sauf leur identifiant ; la carte écrite passe la validation, une offre doublée non (#4277)', () => {
     const s = jouer(surLePlan(), { geste: 'ajouterEtablissement', kind: 'auberge' }, { geste: 'ajouterEtablissement', kind: 'forgeron' }, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['taille'], valeur: 3 });
-    const sansRepas = jouer(s, { geste: 'retirerOffre', etablissement: 'auberge', offre: 'repas' });
-    expect([carte(sansRepas).places[0].services?.[0].rest?.offres?.map((o) => o.id), sansRepas.historique.passe.length]).toEqual([['commune', 'chambre', 'grande'], s.historique.passe.length + 1]);
-    const revendu = jouer(sansRepas, { geste: 'ajouterOffre', etablissement: 'auberge', offre: 'repas' });
-    expect(carte(revendu).places[0].services?.[0].rest?.offres?.map((o) => o.id)).toEqual(['commune', 'chambre', 'grande', 'repas']);
+    const sansRepas = jouer(s, { geste: 'retirerCouchage', etablissement: 'auberge', couchage: 'repas' });
+    expect([carte(sansRepas).places[0].services?.[0].rest?.couchages?.map((o) => o.id), sansRepas.historique.passe.length]).toEqual([['commune', 'chambre', 'grande'], s.historique.passe.length + 1]);
+    const revendu = jouer(sansRepas, { geste: 'ajouterCouchage', etablissement: 'auberge', couchage: 'repas' });
+    expect(carte(revendu).places[0].services?.[0].rest?.couchages?.map((o) => o.id)).toEqual(['commune', 'chambre', 'grande', 'repas']);
     expect([
-      jouer(revendu, { geste: 'ajouterOffre', etablissement: 'auberge', offre: 'repas' }),
-      jouer(revendu, { geste: 'ajouterOffre', etablissement: 'forgeron', offre: 'repas' }),
-      jouer(revendu, { geste: 'retirerOffre', etablissement: 'absent', offre: 'repas' }),
-    ], 'une offre déjà vendue, un établissement qui n’héberge pas ou absent : sans objet').toEqual([revendu, revendu, revendu]);
-    const prix = jouer(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'rest', 'offres', 3, 'prix'], valeur: {} });
-    expect(carte(prix).places[0].services?.[0].rest?.offres?.[3].prix).toEqual({});
-    expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'rest', 'offres', 3, 'id'], valeur: 'commune' }), 'son identifiant ne s’écrit que par ses écrivains').toBe('nonOffert');
+      jouer(revendu, { geste: 'ajouterCouchage', etablissement: 'auberge', couchage: 'repas' }),
+      jouer(revendu, { geste: 'ajouterCouchage', etablissement: 'forgeron', couchage: 'repas' }),
+      jouer(revendu, { geste: 'retirerCouchage', etablissement: 'absent', couchage: 'repas' }),
+    ], 'un couchage déjà vendu, un établissement qui n’héberge pas ou absent : sans objet').toEqual([revendu, revendu, revendu]);
+    const prix = jouer(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'rest', 'couchages', 3, 'prix'], valeur: {} });
+    expect(carte(prix).places[0].services?.[0].rest?.couchages?.[3].prix).toEqual({});
+    expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'rest', 'couchages', 3, 'id'], valeur: 'commune' }), 'son identifiant ne s’écrit que par ses écrivains').toBe('nonOffert');
     expect(refusDeLaValeur(revendu, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 1, 'rest'], valeur: {} }), 'un forgeron n’héberge pas').toBe('nonOffert');
     const erreurs = (m: WorldMap) => validateScene(projetEdite(revendu).scenes, m, NARRATIF_VIDE).filter((w) => w.level === 'error').map((w) => w.message);
     expect(erreurs(carte(revendu))).toEqual([]);
-    const doublee = { ...carte(revendu), places: carte(revendu).places.map((p, i) => (i ? p : { ...p, services: p.services!.map((sv, j) => (j ? sv : { ...sv, rest: { offres: [...sv.rest!.offres!, sv.rest!.offres![0]] } })) })) };
-    expect(erreurs(doublee).length, 'témoin : la validation lit les offres').toBeGreaterThan(0);
+    const doublee = { ...carte(revendu), places: carte(revendu).places.map((p, i) => (i ? p : { ...p, services: p.services!.map((sv, j) => (j ? sv : { ...sv, rest: { couchages: [...sv.rest!.couchages!, sv.rest!.couchages![0]] } })) })) };
+    expect(erreurs(doublee).length, 'témoin : la validation lit les couchages').toBeGreaterThan(0);
   });
 
   it('l’accès réservé d’un établissement se pose, se modifie et se retire au formulaire du lieu ; la carte écrite passe la validation ; une condition sans raison du refus est refusée, à la validation comme au retrait de la raison (#4277)', () => {
