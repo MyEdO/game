@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isOptionalNote, parseStatEntry, resoudreTrait, statName, traitsDuPorteur } from './statEntry';
+import { facultatifsOfferts, isOptionalNote, parseStatEntry, resoudreTrait, statName, traitsDuPorteur } from './statEntry';
 import { LOCALISATIONS_DE_COUP, type EffectSource } from './types';
 import { creatureToCombatant, porteurDuProfil, statblockToCombatant } from '../noyau/monde/spawn';
 import { findCreatureById } from '../data';
@@ -118,5 +118,19 @@ describe('traitsDuPorteur / resoudreTrait — d’un Trait posé à l’instance
     const tiree = c.traits!.find((t) => t.id === 'armure')!.value!;
     expect([1, 2, 3]).toContain(tiree);
     expect(LOCALISATIONS_DE_COUP.map((loc) => armourPhysiqueAt(c, loc))).toEqual(Array(6).fill(tiree));
+  });
+});
+
+describe('facultatifsOfferts — les Facultatifs posables (#6006)', () => {
+  it('écarte une note et un Trait porté à l’identique, garde un même id d’une autre valeur', () => {
+    const offerts = facultatifsOfferts(
+      [{ note: 'all-traits', label: 'Note de la fixture' }, { id: 'armure', value: 1 }, { id: 'armure', value: 2 }],
+      [{ id: 'armure', value: 1 }],
+    );
+    expect(offerts).toEqual([{ id: 'armure', value: 2 }]);
+  });
+
+  it('écarte une pose à fourchette dont le porteur a tiré le même Trait', () => {
+    expect(facultatifsOfferts([{ id: 'armure', plage: { min: 1, max: 3 } }], [{ id: 'armure', value: 2 }])).toEqual([]);
   });
 });

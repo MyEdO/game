@@ -1,4 +1,4 @@
-/** #5962 — un Trait (id, argument, valeur) se range au profil OU en Facultatif, jamais aux deux. LDB 76 l.44-45 */
+/** #5962 ; #6006 — un Trait (id, argument, valeur, fourchette) se range au profil OU en Facultatif, jamais aux deux. LDB 76 l.44-45 */
 import { describe, expect, it } from 'vitest';
 import { schema } from './creatures';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -17,10 +17,11 @@ const fautes = (traits: unknown[], optionals: unknown[]): string[] => {
 describe('creatures.json — un Trait au profil ou en Facultatif', () => {
   it('REFUSE, en le nommant, un même Trait dans `traits` et `optionals`', () => {
     expect(fautes([{ id: 'vision-nocturne' }, { id: 'maladie', arg: 'fievre-du-rongeur' }], [{ id: 'furtif' }, { id: 'maladie', arg: 'fievre-du-rongeur' }]))
-      .toEqual([expect.stringMatching(/^0\.optionals\.1 .*\["maladie","fievre-du-rongeur",null\].*`traits`.*`optionals`/)]);
+      .toEqual([expect.stringMatching(/^0\.optionals\.1 .*\["maladie","fievre-du-rongeur",null,null\].*`traits`.*`optionals`/)]);
   });
 
-  it('accepte le même id à un autre argument ou à une autre valeur', () => {
-    expect(fautes([{ id: 'armure', value: 1 }, { id: 'taille', arg: 'petite' }], [{ id: 'armure', value: 2 }, { id: 'taille', arg: 'moyenne' }])).toEqual([]);
+  it('accepte le même id à un autre argument, à une autre valeur ou à une autre fourchette', () => {
+    expect(fautes([{ id: 'armure', value: 1 }, { id: 'taille', arg: 'petite' }, { id: 'peur', plage: { min: 1, max: 2 } }],
+      [{ id: 'armure', value: 2 }, { id: 'taille', arg: 'moyenne' }, { id: 'peur', plage: { min: 2, max: 3 } }])).toEqual([]);
   });
 });

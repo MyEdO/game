@@ -531,6 +531,15 @@
     "verrou": "src/engine/statEntry.test.ts"
   },
   {
+    "id": "facultatifsOfferts",
+    "type": "primitives.manifest",
+    "label": "cleDuTrait/facultatifsOfferts",
+    "fichier": "src/engine/statEntry.ts",
+    "concept": "la clé d'un Trait posé (id, argument, valeur), une seule pour tout lecteur qui compare des Traits ; `facultatifsOfferts` rend les Facultatifs d'un profil posables sur qui porte déjà des Traits, sans catalogue : ni note (`isOptionalNote`), ni Trait porté à l'identique par `cleDuTrait`",
+    "perimetre": "raffinement de `creatures.json` qui refuse un Trait à la fois au profil et en Facultatif (`sansTraitAussiFacultatif`), puces des Facultatifs de l'atelier des PNJ (`traitsAProposer`)",
+    "verrou": "src/engine/statEntry.test.ts"
+  },
+  {
     "id": "classerParenthese",
     "type": "primitives.manifest",
     "label": "classerParenthese",
