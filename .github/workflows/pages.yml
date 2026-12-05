@@ -1,7 +1,7 @@
 name: Pages
 
-# Le site des pages web des projets (`scripts/web/construire-le-site.mjs`, #5804) publié sur GitHub Pages à chaque push
-# sur `main` : l'accueil et la page de chaque projet, à https://myedo.github.io/game/. Un artefact Pages par déploiement,
+# Le site des pages web du dépôt (`scripts/web/construire-le-site.mjs`, #5804) publié sur GitHub Pages à chaque push
+# sur `main` : l'accueil, la page de chaque projet et la planche du kit, à https://myedo.github.io/game/. Un artefact Pages par déploiement,
 # sans historique ; Pages a pour source « GitHub Actions » (réglage du dépôt). Seul le dépôt construit part.
 on:
   push:
