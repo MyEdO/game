@@ -2,9 +2,6 @@ import { describe, it, expect } from 'vitest';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 import {
   crenellatedAt,
-  DEFAULT_RELIEF_DEFAULTS,
-  DEFAULT_ROOF_DEFAULTS,
-  DEFAULT_TERRAIN,
   emptyScene,
   tileAt,
   type ArchitectureBody,
@@ -12,7 +9,7 @@ import {
   type Scene,
 } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
-import { semencesDeScene } from '../data';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { METRES_PER_LEVEL } from './monde/relief';
 import {
   addArchitectureBody,
@@ -200,7 +197,7 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
 
   /**
    * FORME COMPLÈTE d'une scène neuve (#1716) — l'attendu est un objet LITTÉRAL GELÉ, jamais la
-   * semence relue (`semencesDeScene`) : comparer `emptyScene` au dataset qu'il vient de lire ne
+   * semence relue : comparer `emptyScene` au dataset qu'il vient de lire ne
    * prouverait rien. Ce test est le témoin du passage des littéraux de code à la DONNÉE : la scène
    * créée est byte-identique à celle d'avant le lot, `id` horodaté mis à part.
    */
@@ -226,12 +223,21 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
     expect(ROOF_GABLE_SPAN_MAX_M).toBe(8);
   });
 
-  /** Les deux DÉRIVÉES publiques sont la semence elle-même : onze modules les importent (fixtures de
-   *  scène, gardes de plan, panneaux) — elles doivent SUIVRE l'édition, pas figer une copie. */
-  it('`DEFAULT_RELIEF_DEFAULTS`/`DEFAULT_ROOF_DEFAULTS`/`DEFAULT_TERRAIN` sont les semences du dataset (#1716)', () => {
-    expect(DEFAULT_RELIEF_DEFAULTS).toEqual(semencesDeScene.reliefDefaults);
-    expect(DEFAULT_ROOF_DEFAULTS).toEqual(semencesDeScene.roofDefaults);
-    expect(DEFAULT_TERRAIN).toBe(semencesDeScene.terrain.id);
+  it('une scène neuve prend une semence privée et possède ses propres matières et toiture', () => {
+    const base = CAT['semences-de-scene.json'];
+    const semence = {
+      ...base, terrain: { id: 'dalle' },
+      reliefDefaults: { ...base.reliefDefaults, cliff: { id: 'pierre' } },
+      roofDefaults: { ...base.roofDefaults, pitchDeg: 25 },
+    } satisfies typeof base;
+    const prive = catalogueDeTest({ 'semences-de-scene.json': semence });
+    const neuve = emptyScene('prive', 2, 1, prive);
+    expect(neuve.layers[0].tiles).toEqual(['dalle', 'dalle']);
+    expect(neuve.reliefDefaults.cliff).toEqual({ id: 'pierre' });
+    expect(neuve.roofDefaults.pitchDeg).toBe(25);
+    expect(neuve.reliefDefaults).not.toBe(semence.reliefDefaults);
+    expect(neuve.roofDefaults).not.toBe(semence.roofDefaults);
+    expect(emptyScene('base', 2, 1, CAT).roofDefaults.pitchDeg).toBe(45);
   });
 
   /** #1715 — la pente de RÉFÉRENCE est une donnée de la SCÈNE : la dérivation la lit, elle n'en
@@ -886,7 +892,7 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
   describe('resizeGrid — le redimensionnement POSE par `putLayer` (#1789)', () => {
     it('agrandit chaque couche au cardinal, garde la zone commune et sème le reste SELON LA COUCHE : sol de départ à la base, absence à l’étage', () => {
       const avant = putLayer(putLayer(grille(), 0, pleines(16, 'pierre')), 1, pleines(16, 'mur'), new Array(16).fill(4));
-      const apres = resizeGrid(avant, 6, 5);
+      const apres = resizeGrid(avant, 6, 5, undefined, CAT);
       expect(apres.dimensions).toEqual({ w: 6, h: 5 });
       expect(apres.layers.map((l) => l.z)).toEqual([0, 1]);
       for (const couche of apres.layers) {
@@ -894,7 +900,7 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
         if (couche.height) expect(couche.height, `hauteurs z=${couche.z}`).toHaveLength(30);
       }
       expect(tileAt(apres, 3, 3, 0)).toBe('pierre'); // zone commune préservée
-      expect(tileAt(apres, 5, 4, 0)).toBe(DEFAULT_TERRAIN); // DERNIÈRE case de la grille agrandie
+      expect(tileAt(apres, 5, 4, 0)).toBe(CAT['semences-de-scene.json'].terrain.id); // DERNIÈRE case de la grille agrandie
       expect(tileAt(apres, 5, 4, 1)).toBe(terrainAbsent()); // un ÉTAGE naît absent, jamais bâti
     });
 
@@ -905,13 +911,13 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
      */
     it('les cases NEUVES d’un étage sont ABSENTES, celles de la base reçoivent la semence de sol', () => {
       const avant = putLayer(putLayer(grille(), 0, pleines(16, 'pierre')), 1, pleines(16, 'plancher'));
-      const apres = resizeGrid(avant, 6, 5);
+      const apres = resizeGrid(avant, 6, 5, undefined, CAT);
       for (let y = 0; y < 5; y++)
         for (let x = 0; x < 6; x++) {
           const neuve = x >= 4 || y >= 4;
           if (!neuve) continue;
           expect(estAbsent(tileAt(apres, x, y, 1)), `étage : case neuve (${x},${y})`).toBe(true);
-          expect(tileAt(apres, x, y, 0), `base : case neuve (${x},${y})`).toBe(DEFAULT_TERRAIN);
+          expect(tileAt(apres, x, y, 0), `base : case neuve (${x},${y})`).toBe(CAT['semences-de-scene.json'].terrain.id);
         }
       expect(tileAt(apres, 3, 3, 1), 'la zone COMMUNE de l’étage est intacte').toBe('plancher');
     });
@@ -934,7 +940,7 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
     it('agrandir une scène à étage PLEIN n’ouvre aucun avertissement d’étage sans appui', () => {
       const avant = putLayer(putLayer(grille(), 0, pleines(16, 'herbe')), 1, pleines(16, 'plancher'));
       const neufs = (s: Scene) => validateScene([s]).filter((w) => w.message.includes('Étage sans appui')).length;
-      expect(neufs(resizeGrid(avant, 6, 5)) - neufs(avant)).toBe(0);
+      expect(neufs(resizeGrid(avant, 6, 5, undefined, CAT)) - neufs(avant)).toBe(0);
     });
 
     it('rétrécit au cardinal de la NOUVELLE grille, sans une entrée de trop', () => {
@@ -948,7 +954,7 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
     it('un MERLON de la zone commune survit à l’agrandissement et part avec la case que le rétrécissement exclut', () => {
       const avant = paintCrenellated(putLayer(grille(), 0, pleines(16, 'pierre')), { x: 1, y: 1 }, 'creneau-x', 1);
       expect(crenellatedAt(avant, 1, 1, 0)).toBe('creneau-x');
-      const agrandie = resizeGrid(avant, 6, 5);
+      const agrandie = resizeGrid(avant, 6, 5, undefined, CAT);
       expect(agrandie.layers[0].crenellated, 'crénelure au cardinal de la grille agrandie').toHaveLength(30);
       expect(crenellatedAt(agrandie, 1, 1, 0), 'le merlon (1,1) a sauté l’agrandissement').toBe('creneau-x');
       const retrecie = resizeGrid(avant, 1, 1);

@@ -14,11 +14,11 @@ import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 /** Alvéole HÔTE minimale (une entrée de grille ordinaire) et son geste secondaire. */
 const HOTE = {
   id: 'incantation', type: 'actions', label: 'Incanter', icon: 'magie/puissance', surface: 'grille',
-  gate: 'action-libre-hors-frenesie', run: 'incanterLeSort', candidates: 'sorts-du-heros', coutAction: 'action',
+  gate: 'action-libre-hors-frenesie', run: 'incanterLeSort', candidates: 'sorts-du-heros', coutAction: 'action', rendu: null,
 } as const;
 const GESTE = {
   id: 'focalisation', type: 'actions', label: 'Focaliser', icon: 'drapeau/focalisation', surface: 'geste-secondaire',
-  hote: { id: 'incantation' }, gate: 'sort-focalisable', run: 'focaliserLeSort', candidates: 'sorts-du-heros', coutAction: 'action',
+  hote: { id: 'incantation' }, gate: 'sort-focalisable', run: 'focaliserLeSort', candidates: 'sorts-du-heros', coutAction: 'action', rendu: null,
 } as const;
 
 const sans = <T extends object, K extends keyof T>(o: T, k: K): Omit<T, K> => {

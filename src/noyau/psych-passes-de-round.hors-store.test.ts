@@ -137,8 +137,7 @@ describe('Traits ciblés : premier Test au début, re-test selon l’entrée (LD
       expect(reTestHeros()).toEqual([[type, 1]]);
       jouer();
       for (const id of [h, e]) expect(psy(id, type).map((p) => [p.active, p.lastTestRound])).toEqual([[true, 1]]);
-      expect(g().journal.filter(tombe(h))).toHaveLength(1);
-      expect(g().battle!.log.filter((l) => tombe(e)(l.entree))).toHaveLength(1);
+      for (const id of [h, e]) expect(g().battle!.log.filter((l) => tombe(id)(l.entree))).toHaveLength(1);
       fin(1);
       expect(reTestHeros()).toEqual([]);
       expect(psy(e, type)[0].lastTestRound).toBe(1);
@@ -150,8 +149,7 @@ describe('Traits ciblés : premier Test au début, re-test selon l’entrée (LD
       expect(psy(e, type)[0].lastTestRound).toBe(2);
       jouer();
       expect(psy(h, type)[0].lastTestRound).toBe(2);
-      expect(g().journal.filter(tombe(h))).toHaveLength(1);
-      expect(g().battle!.log.filter((l) => tombe(e)(l.entree))).toHaveLength(1);
+      for (const id of [h, e]) expect(g().battle!.log.filter((l) => tombe(id)(l.entree))).toHaveLength(1);
       fin(3);
       expect(reTestHeros(), 'le repère voyage sur la bande').toEqual([[type, 3]]);
       expect(psy(e, type)[0].lastTestRound).toBe(3);

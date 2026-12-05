@@ -2,7 +2,7 @@
  *  tenue comme un hôte web la tient (`PartieDeLHote`), et la levée de ses bandes (MyEdO/game#5202) ; la façade du noyau de
  *  sa page (`construire.mjs`). */
 import { zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Ligne, PanneauDeLHote } from '../../src/hote/elements';
+import { ligne, type Entite, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../../src/hote/partie';
@@ -74,6 +74,14 @@ export function refusDeLivrer(etat: Partie): string | null {
   const vivants = effectifDeLaCompagnie(etat, etat.compagnieDuGroupe).filter((h) => !h.dead).length;
   return vivants < MEMBRES_POUR_LIVRER ? t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }) : null;
 }
+
+/** L'entité `e` du titre du groupe (`groupe.titre`) à la fondation de la bande : nommée de sa phase, sa ligne `sous` à
+ *  l'aide de la phase, qui compte les hommes de main que `MEMBRES_POUR_LIVRER` demande avec le chef. MyEdO/game#5742 */
+export const titreDeLaFondation = (e: Entite): Entite => ({
+  ...e,
+  nom: t('malepierre.fonder.titre'),
+  elements: e.elements.map((x) => (x.type === 'ligne' && x.id === 'sous' ? ligne('sous', t('malepierre.fonder.aide', { n: MEMBRES_POUR_LIVRER - 1 })) : x)),
+});
 
 /** L'interlude d'une semaine qui suit la bataille (MyEdO/game#5673). */
 const INTERLUDE = flowFromEffects([{ type: 'interlude', weeks: 1 }]);

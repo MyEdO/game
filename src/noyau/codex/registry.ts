@@ -33,6 +33,7 @@ import { file as fichierCompetences } from '../../data/schemas/defs/skills';
 import { file as fichierGroupesDArmes } from '../../data/schemas/defs/weaponGroups';
 import { file as fichierMutations } from '../../data/schemas/defs/mutations';
 import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
+import { file as fichierActions } from '../../data/schemas/defs/actions';
 import { file as fichierOups } from '../../data/schemas/defs/oups';
 import { file as fichierMateriaux } from '../../data/schemas/defs/materials';
 import { file as fichierDoctrines } from '../../data/schemas/defs/doctrines';
@@ -2819,6 +2820,14 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('montures', cat).map((p) => depuisEnveloppe(p, {
       meta: facts(fact(tr('codex.fiche.mouvement'), p.m), fact(tr('codex.fiche.endurance'), p.e), fact(tr('codex.fiche.trotte'), p.trot ? tr('codex.fiche.oui') : tr('codex.fiche.non'))),
       sections: sections(chips(tr('codex.fiche.betesLiees'), p.creatureIds.map((id) => idRefRow('creatures', id, undefined, undefined, cat)))),
+    }, cat)),
+  },
+  // Une action de combat nomme le geste joué (l'`EffectSource` d'un geste) ; sa règle est la fiche de son foyer (`rule`).
+  actions: {
+    label: 'codex.fiche.actions', group: 'effets',
+    build: (bibliotheque, cat) => collectionDuCatalogue('actions', cat).map((a) => depuisEnveloppe(a, {
+      meta: facts(fact(tr('codex.fiche.coutAction'), valeurFR(fichierActions, 'coutAction', a.coutAction))),
+      sections: sections(regleChips(a.rule, cat), ...reverseSections('actions', a.id, bibliotheque, cat)),
     }, cat)),
   },
   tavernGames: {

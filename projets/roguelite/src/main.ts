@@ -10,7 +10,7 @@ import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
 import { poserLesTextures } from '../../../hotes/kit/kit';
-import { installerLesSurvols } from '../../../hotes/kit/survols';
+import { installerLaPage } from '../../../hotes/pions/page';
 import { ajusterLaScene } from '../../../hotes/kit/ecran';
 import { choisirLaTaille, hauteurDeVue, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
@@ -27,7 +27,7 @@ import {
   type ChoixDeSalle,
 } from './ui/lieux';
 import { ecranDuHeros, type Onglet } from './ui/fiche';
-import { gloserDans, texteDuLivre } from './ui/bulles';
+import { texteDuLivre } from './ui/bulles';
 import { ouvrirLeRejeu } from './ui/rejeu';
 import { cliquerDansLeRejeu, fermerLeRejeu, mettreALEchelle, rejeuOuvert } from '../../../hotes/pions/rejeu';
 
@@ -47,6 +47,8 @@ let congediement: string | null = null;
 /** L'action de la salle ouverte qui attend son héros (son soigneur, puis son blessé) au socle. */
 let choixDAction: ChoixDeSalle | null = null;
 let panoramaCentre = false;
+/** Ce qui pose chaque vue rendue de la page (`installerLaPage`). */
+let poserLaVue: ReturnType<typeof installerLaPage>;
 
 function toast(msg: string | null) {
   if (!msg) return;
@@ -111,9 +113,8 @@ function rendre() {
     if (avant != null && panoramaCentre) pano.scrollLeft = avant;
     else { pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42; panoramaCentre = true; }
   }
-  ajusterLaScene(hauteurDeVue());
+  poserLaVue($('#jeu'), hauteurDeVue());
   ajusterLeFond();
-  gloserDans($('#jeu'));
 }
 
 // ─── Gestes ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -286,7 +287,7 @@ function demarrer(): void {
     if (pano) pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42;
   });
 
-  installerLesSurvols(texteDuLivre);
+  poserLaVue = installerLaPage(texteDuLivre);
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   poserLesTextures();
   sauver(etat);

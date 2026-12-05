@@ -23,11 +23,11 @@ import { dessinerLesZones } from './elements';
 import type { Habillage } from './plateau';
 import { cadrerLePlateau, poserLePas } from './rejeu';
 
-/** Ce que le projet donne au combat tenu : l'`habillage` du plateau, ses `dessins` des éléments, le `stockage` où la
- *  bascule de cadence persiste sa préférence (`null` sans), et `fin`, qui reprend la main ; l'issue se lit à l'état de
- *  la partie. */
+/** Ce que le projet donne au combat tenu : l'`habillage` du plateau, absent sans habillage, ses `dessins` des éléments,
+ *  le `stockage` où la bascule de cadence persiste sa préférence (`null` sans), et `fin`, qui reprend la main ; l'issue
+ *  se lit à l'état de la partie. */
 export interface CombatTenuDuProjet {
-  habillage: Habillage;
+  habillage?: Habillage;
   dessins: DessinsDeLHote;
   stockage: Stockage | null;
   fin: () => void;

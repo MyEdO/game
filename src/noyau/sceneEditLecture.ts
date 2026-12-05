@@ -107,15 +107,8 @@ import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { walkFlow } from '../engine/flowCore';
 import { isDoorEdgeStructure, isWallEdgeStructure } from '../engine/structures';
 import type { Combatant, StructureData } from '../engine/types';
-import {
-  libelleDAuteur,
-  refEstVolumique,
-  spells,
-  structureAppearances,
-  structures,
-  traits,
-  type CreatureData,
-} from '../data';
+import { libelleDAuteur } from '../data/schemas/catalogue/libelles';
+import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
 import { ficheDuPersonnage, ficheNommee, nomDEntite } from './monde/sceneNpc';
@@ -148,7 +141,7 @@ import { aretesA } from './monde/wallIndex';
 import type { Pt, EffectZoneSeed } from './sceneEdit';
 import { champsDuFormulaire, type CheminsOfferts, type FormeDuFormulaire, type Segment } from './edition/formulaire';
 import { tableTotale } from '../lib/tableTotale';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { validateDocument, type Faute } from '../data/schemas/validate';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
@@ -213,12 +206,13 @@ export const FACES_D_ARETE = optionsDuNoeud(faceDAreteSchema) as [FaceDArete, st
 /** Les apparences à parapet que le pinceau de crénelage peut poser sous `cat`. */
 export function apparencesCrenelables(cat: Catalogue = catalogueDuProcessus()) {
   const admises = idsDe('apparenceCrenelee', cat);
-  return structureAppearances.filter((apparence) => admises.has(apparence.id));
+  return (cat['structureAppearance.json'] ?? []).filter((apparence) => admises.has(apparence.id));
 }
 
 /** Les structures que l'outil murs pose au sous-mode `paint` : un mur sur une cloison, une fermeture sur une porte,
  *  aucune sur une diagonale (#830). */
-export function structuresDeLArete(paint: WallPaint): StructureData[] {
+export function structuresDeLArete(paint: WallPaint, cat: Catalogue = catalogueDuProcessus()): StructureData[] {
+  const structures = collectionDuCatalogue('structures', cat);
   if (paint === 'wall') return structures.filter(isWallEdgeStructure);
   return paint === 'door' ? structures.filter(isDoorEdgeStructure) : [];
 }
@@ -297,11 +291,11 @@ export function dansLaCarte(scene: Scene, p: Pt): boolean {
  *  table) : celle dont l'ANCRE est la plus proche du point visé `point` (cases continues, défaut le centre de la case)
  *  se désigne, et à égalité celle qui est posée sur l'autre. Un corps debout sur une case d'empreinte se désigne donc
  *  lui-même, pas le meuble sous ses pieds. */
-export function entityAt(scene: Scene, p: Pt, z = 0, point: Pt = p): SceneEntity | undefined {
+export function entityAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogue = catalogueDuProcessus()): SceneEntity | undefined {
   const mpt = sceneMetresPerTile(scene);
-  const candidates = [...new Set([...entitesEnCaseEtage(scene, p.x, p.y, z), ...decorsEnCaseEtage(scene, p.x, p.y, z)])];
+  const candidates = [...new Set([...entitesEnCaseEtage(scene, p.x, p.y, z, cat), ...decorsEnCaseEtage(scene, p.x, p.y, z, cat)])];
   const ecart = (e: SceneEntity) => {
-    const a = e.kind === 'prop' ? ancreDuDecor(e, mpt) : e.pos;
+    const a = e.kind === 'prop' ? ancreDuDecor(e, mpt, cat) : e.pos;
     return Math.hypot(a.x - point.x, a.y - point.y);
   };
   const porte = (a: SceneEntity, b: SceneEntity) => (portePar(scene, a, b.id) ? -1 : portePar(scene, b, a.id) ? 1 : 0);
@@ -351,10 +345,10 @@ export function sameSel(a: Sel, b: Sel): boolean {
  *  Architecture, #841 FU-C) : un clic qui ne touche aucune feuille désigne le CONTENEUR actif — l'étage
  *  à `currentLayer` s'il existe, sinon le corps lui-même (seul moyen de sélectionner/supprimer un corps
  *  ou un étage encore sans partie/masse/façade au clic). Jamais hors mode architecture (undefined). */
-export function hitAt(scene: Scene, p: Pt, layers: Layers, currentLayer = 0, activeBodyId?: string, point: Pt = p): Sel {
+export function hitAt(scene: Scene, p: Pt, layers: Layers, currentLayer = 0, activeBodyId: string | undefined = undefined, point: Pt = p, cat: Catalogue = catalogueDuProcessus()): Sel {
   // `entityAt` = prédicat UNIQUE position×couche (#835 FU-3) : une entité d'une AUTRE couche ne
   // masque plus le picking des couches d'annotation/toit sous-jacentes.
-  const ent = entityAt(scene, p, currentLayer, point);
+  const ent = entityAt(scene, p, currentLayer, point, cat);
   if (ent && (layers.spawns || !ent.combat?.hiddenUntilCombat)) return { type: 'entity', id: ent.id };
   if (layers.entries)
     for (const [name, pos] of Object.entries(scene.entryPoints ?? {}))
@@ -474,7 +468,7 @@ export function pickWallEdge(scene: Scene, fx: number, fy: number, z: number): {
 }
 
 /** Le libellé de la structure `id` du catalogue, `undefined` sans structure. */
-export const libelleDeStructure = (id: string | undefined): string | undefined => structures.find((st) => st.id === id)?.label;
+export const libelleDeStructure = (id: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined => entreeDe('structures', id, cat)?.label;
 
 /** L'entité que la sélection `sel` désigne, `undefined` hors d'une entité sélectionnée. */
 export function entiteDeLaSelection(scene: Scene, sel: Sel): SceneEntity | undefined {
@@ -503,7 +497,9 @@ export const lumiereAllumee = (ent: SceneEntity): NonNullable<SceneEntity['light
  *  cardinaux seuls pour un décor volumique (`capDecorAdmis`) ou un navire à ponts (`estUnNavireAPonts`). */
 export function capsOfferts(ent: SceneEntity, cat: Catalogue): Dir8[] {
   if (ent.kind === 'personnage' && estUnNavireAPonts(ent.vehicule?.id, cat)) return DIR8_ORDER.filter(estCardinal);
-  return DIR8_ORDER.filter((cap) => capDecorAdmis(refEstVolumique(ent.decor?.id, cat), cap));
+  const decor = ent.decor?.id;
+  const volumique = decor !== undefined && porteLeMarqueur('prop', 'volume', decor, cat);
+  return DIR8_ORDER.filter((cap) => capDecorAdmis(volumique, cap));
 }
 
 /** Les caps de l'entité `ent` de `scene` à l'inspecteur (`capsOfferts`), chacun avec le refus, sous `cat`, de ses ponts
@@ -517,18 +513,18 @@ export function capsDeLaPose(scene: Scene, ent: SceneEntity, cat: Catalogue): { 
 }
 
 /** Une créature est une fiche de personnage si elle a des Blessures (`char.B`, #1882). */
-const estUneFiche = (c: CreatureData): boolean => typeof c.char.B === 'number';
+const estUneFiche = (c: EntreeDuDataset<'creatures'>): boolean => typeof c.char.B === 'number';
 
 /** Les fiches qu'un personnage posé peut nommer sous `cat` (`estUneFiche`) : les créatures de son bestiaire, les profils
  *  standard de ses espèces (`LDB 77 l.7`, `profilsStandardDe`) en tête. */
-export function fichesDePersonnage(cat: Catalogue): CreatureData[] {
+export function fichesDePersonnage(cat: Catalogue): EntreeDuDataset<'creatures'>[] {
   const standard = new Set(profilsStandardDe(collectionDuCatalogue('species', cat)));
   const fiches = collectionDuCatalogue('creatures', cat).filter(estUneFiche);
   return [...fiches.filter((c) => standard.has(c.id)), ...fiches.filter((c) => !standard.has(c.id))];
 }
 
 /** La fiche de personnage `id` de `cat` (`estUneFiche`), `undefined` si `cat` n'en porte pas. */
-export function ficheDePersonnage(id: string | undefined, cat: Catalogue): CreatureData | undefined {
+export function ficheDePersonnage(id: string | undefined, cat: Catalogue): EntreeDuDataset<'creatures'> | undefined {
   const creature = entreeDe('creatures', id, cat);
   return creature && estUneFiche(creature) ? creature : undefined;
 }
@@ -729,7 +725,7 @@ function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, cat
   const preset = ent.presetId !== undefined || narratif.presetsPnj.length ? [['presetId']] : [];
   const dialogue = ent.dialogueId !== undefined || dialoguesDeLaScene(scene).size ? [['dialogueId']] : [];
   const fiche = ent.combat?.spells?.length ? undefined : ficheEditee(ent, narratif, catalogue);
-  const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche) && listesDeSorts(fiche).length) ? [SORTS_CHOISIS] : [];
+  const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche, catalogue) && listesDeSorts(fiche, catalogue).length) ? [SORTS_CHOISIS] : [];
   const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes']] : [];
   const tenus = Object.keys(ent.inventaire ?? {}).map((id) => ['inventaire', id]);
   const champs = [...preset, ...dialogue, ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque];
@@ -745,11 +741,11 @@ function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, cat
 function choixDesSorts(ent: SceneEntity, rang: number, narratif: NarratifBlock, cat: Catalogue): readonly ChoixDuContexte[] {
   const choisis = ent.combat?.spells ?? [];
   const fiche = ficheEditee(ent, narratif, cat);
-  const listes = fiche ? listesDeSorts(fiche) : [];
+  const listes = fiche ? listesDeSorts(fiche, cat) : [];
   const avec = (id: string) => [...choisis.slice(0, rang), id, ...choisis.slice(rang + 1)];
-  return spells
+  return collectionDuCatalogue('spells', cat)
     .filter((sp) => sp.id === choisis[rang] || (!choisis.includes(sp.id) && listes.some((l) => l.admet(sp))))
-    .map((sp) => ({ valeur: sp.id, libelle: sp.label, refus: (fiche && refusDesSortsChoisis(fiche, avec(sp.id))) ?? null }));
+    .map((sp) => ({ valeur: sp.id, libelle: sp.label, refus: (fiche && refusDesSortsChoisis(fiche, avec(sp.id), cat)) ?? null }));
 }
 
 /** Le nœud de l'identifiant d'un Trait posé. */
@@ -757,9 +753,9 @@ const noeudDuTrait = () => champsDeclares(traitInstanceSchema)!.find(([cle]) => 
 
 /** Le rang d'offre de chaque Trait au personnage de fiche `fiche` (LDB 76 l.11, l.35) : ses Traits facultatifs, dans
  *  l'ordre de sa fiche, puis les Traits standard (drapeau `standard`), puis le reste. */
-function rangDOffreDuTrait(fiche: CreatureData | undefined): (id: unknown) => number {
+function rangDOffreDuTrait(fiche: EntreeDuDataset<'creatures'> | undefined, cat: Catalogue): (id: unknown) => number {
   const facultatifs = (fiche?.optionals ?? []).flatMap((o) => (isOptionalNote(o) ? [] : [o.id]));
-  const standard = new Set<string>(traits.filter((t) => t.standard).map((t) => t.id));
+  const standard = new Set<string>(collectionDuCatalogue('traits', cat).filter((t) => t.standard).map((t) => t.id));
   return (id) => {
     const rang = facultatifs.indexOf(id as string);
     return rang >= 0 ? rang : facultatifs.length + (standard.has(id as string) ? 0 : 1);
@@ -774,12 +770,12 @@ function choixDesOptions(ent: SceneEntity, chemin: readonly Segment[], cat: Cata
   if (combat !== 'combat' || optionals !== 'optionals' || typeof rang !== 'number' || rang >= (ent.combat?.optionals?.length ?? 0) || reste.length) return undefined;
   const fiche = entreeDe('creatures', ent.creature?.id, cat);
   if (cle === 'id') {
-    const rangDOffre = rangDOffreDuTrait(fiche);
-    return choixDuNoeud(noeudDuTrait())!.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null })).sort((a, b) => rangDOffre(a.valeur) - rangDOffre(b.valeur));
+    const rangDOffre = rangDOffreDuTrait(fiche, cat);
+    return choixDuNoeud(noeudDuTrait(), cat)!.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null })).sort((a, b) => rangDOffre(a.valeur) - rangDOffre(b.valeur));
   }
   if (cle !== undefined) return undefined;
   const actuelle = ent.combat?.optionals?.[rang];
-  return variantesAChoisir(optionalDeSceneSchema, actuelle)!.flatMap((v) => {
+  return variantesAChoisir(optionalDeSceneSchema, actuelle, cat)!.flatMap((v) => {
     if (v.cle === '') return [{ valeur: v.valeur, libelle: v.libelle, refus: null }];
     const notes = (fiche?.optionals ?? []).filter((o) => isOptionalNote(o) && o.note === v.cle);
     const courante = v.courante && !notes.some((n) => jsonCanonique(n) === jsonCanonique(actuelle)) ? [actuelle] : [];
@@ -795,7 +791,7 @@ function choixDuProfil(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catal
   const copie = creature && statblockDeLaCreature(creature, ent.id, cat);
   const lue = copie && parserSousCatalogue(customStatblockSchema, copie, cat);
   return [
-    { valeur: emptyStatblock(nomDEntite(ent, presetDe, cat)), libelle: t('ecran.editeur.profil.neuf'), refus: null },
+    { valeur: emptyStatblock(nomDEntite(ent, presetDe, cat), cat), libelle: t('ecran.editeur.profil.neuf'), refus: null },
     ...(creature && lue ? [{ valeur: copie, libelle: t('ecran.editeur.profil.copie', { fiche: creature.label }), refus: lue.success ? null : lue.error.issues[0].message }] : []),
   ];
 }
@@ -845,7 +841,7 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
   const postes = ent.postes ?? [];
   const [rang, cle, element, ...plus] = reste;
   if (typeof rang !== 'number' || plus.length) return undefined;
-  const engins = (valeur: (id: string) => unknown) => collectionDuCatalogue('siegeEngines', catalogue).map((e) => ({ valeur: valeur(e.id), libelle: libelleDAuteur(e), refus: null }));
+  const engins = (valeur: (id: string) => unknown) => collectionDuCatalogue('siegeEngines', catalogue).map((e) => ({ valeur: valeur(e.id), libelle: libelleDAuteur(e, catalogue), refus: null }));
   if (cle === undefined) return rang === postes.length ? engins((id) => ({ engin: { id } })) : undefined;
   const poste = postes[rang];
   if (!poste) return undefined;
@@ -955,7 +951,7 @@ const CHAMPS_DE_L_OFFRE = champsSauf(offreDAubergeSchema, ['id']);
  *  identifiant (`CHAMPS_DE_L_OFFRE`) : celles d'un établissement (`champsDuLieu`) et celles de la scène. #4277 #5149 */
 const champsDesOffres = (repos: Segment[], offres: readonly unknown[] | undefined): CheminsOfferts =>
   (offres ?? []).flatMap((_, j) => CHAMPS_DE_L_OFFRE.map(([cle]) => [...repos, 'offres', j, cle]));
-const champsDuLieu = (lieu: MapPlace): CheminsOfferts => [
+const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOfferts => [
   ...CHAMPS_DU_LIEU,
   ...(lieu.amarrage === 'cale-seche' ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
   ...(lieu.services ?? []).flatMap((sv, i) => [
@@ -965,7 +961,7 @@ const champsDuLieu = (lieu: MapPlace): CheminsOfferts => [
     ['services', i, 'tenant'],
     ['services', i, 'presences'],
     ['services', i, 'scene'],
-    ...(estUnHebergement(sv) ? [['services', i, 'rest', 'quality'], ...champsDesOffres(['services', i, 'rest'], sv.rest?.offres)] : []),
+    ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesOffres(['services', i, 'rest'], sv.rest?.offres)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),
 ];
@@ -1127,9 +1123,9 @@ const champsDeLIdentite = (identite: Identite): CheminsOfferts => [
  *  courante (`formeAuPoint`), chaque champ hors de son discriminant, ses valeurs déclarées par élément
  *  (`champsDesElements`), son identité présente par ses champs (`champsDeLIdentite`), absente entière, où elle se pose.
  *  Changer de forme n'y est pas offert. */
-function champsDeLEtat(etat: EtatNarratif): CheminsOfferts {
+function champsDeLEtat(etat: EtatNarratif, { catalogue }: CadreDuPorteur): CheminsOfferts {
   const identite = identiteDe(etat);
-  const forme = champsSauf(formeAuPoint(formeDEtatSchema, etat.forme)!.noeud, ['kind', 'valeurs', ...(identite ? ['identite'] : [])]).map((c) => ['forme', ...c]);
+  const forme = champsSauf(formeAuPoint(formeDEtatSchema, etat.forme, catalogue)!.noeud, ['kind', 'valeurs', ...(identite ? ['identite'] : [])]).map((c) => ['forme', ...c]);
   const valeurs = FORMES_D_ETAT[etat.forme.kind].valeursDeclarees ? champsDesElements(VALEURS_D_ETAT, valeurDEtatSchema, valeursDeclarees(etat)) : [];
   return [...champsSauf(etatNarratifSchema, ['id', 'forme']), ...forme, ...valeurs, ...(identite ? champsDeLIdentite(identite) : [])];
 }
@@ -1364,7 +1360,7 @@ export function projetAvecLePorteur<D>(acces: AccesDuPorteur<D>, projet: ProjetD
  *  retraits déclarés, aucun s'il n'en déclare pas. */
 export function formeDuPorteur<S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], cadre: CadreDuPorteur): FormeDuFormulaire {
   const formulaire: FormulaireDuPorteur<DonneeDuPorteur[S]> = FORMULAIRES[sorte];
-  return { noeud: formeAuPoint(formulaire.schema, donnee)?.noeud, champs: formulaire.champs(donnee, cadre), retraits: retraitsDuPorteur(sorte, donnee) };
+  return { noeud: formeAuPoint(formulaire.schema, donnee, cadre.catalogue)?.noeud, champs: formulaire.champs(donnee, cadre), retraits: retraitsDuPorteur(sorte, donnee) };
 }
 
 /** Les retraits déclarés du porteur de sorte `sorte`, de donnée `donnee` (`FormulaireDuPorteur.retraits`) ; aucun s'il

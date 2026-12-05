@@ -221,12 +221,12 @@ describe('compendium', () => {
   it('offre les psychologies qualifiées d’un Trait, enregistre le choix et peut le vider', () => {
     const source = { book: 'codex-test-livre-psychologie', page: 1 };
     setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTP', language: null, folder: null }]);
-    const initiale = { id: 'codex-test-psychologie-initiale', label: 'Psychologie initiale', type: 'psychology' as const, desc: 'Psychologie de test.', source };
+    const initiale = { id: 'codex-test-psychologie-initiale', label: 'Psychologie initiale', type: 'psychology' as const, rendu: null, desc: 'Psychologie de test.', source };
     const autre = { ...initiale, id: 'codex-test-psychologie-remplacement', label: 'Psychologie de remplacement' };
     const exclue = { ...initiale, id: 'codex-test-psychologie-exclue', label: 'Immunité de test', psychImmune: true };
     setDataset('psychologies', [...datasetArray('psychologies'), initiale, autre, exclue]);
     const porteur = {
-      id: 'codex-test-trait-psychologique', label: 'Trait de test', type: 'traits' as const, desc: 'Trait de test.', source,
+      id: 'codex-test-trait-psychologique', label: 'Trait de test', type: 'traits' as const, desc: 'Trait de test.', source, rendu: null,
       capabilities: { psychType: jugerSousCatalogue(catalogueDuProcessus(), () => traitCapabilitiesSchema.shape.psychType.parse(initiale.id)) },
     };
     setDataset('traits', [...datasetArray('traits'), porteur]);

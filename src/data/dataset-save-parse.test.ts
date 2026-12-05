@@ -105,6 +105,7 @@ describe('sauvegarde éditeur — chaque clé de dataset résout un fichier REGI
       desc: 'prose matérialisée au chargement du module',
       descRef: { book: 'livre-de-base', ch: '21', parts: [{ kind: 'blocs', sec: 'terreur', secOcc: 1, b0: 0, b1: 0, sum: '0'.repeat(16) }] },
       source: { book: 'livre-de-base', page: 190 },
+      rendu: null,
     }];
     const disque = versDisque(runtime) as Record<string, unknown>[];
     expect(disque[0].descRef, 'l’adresse est la SOURCE : elle reste sur le disque').toBeTruthy();

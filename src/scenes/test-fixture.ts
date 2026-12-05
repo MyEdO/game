@@ -1,9 +1,21 @@
-import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, Scene } from '../noyau/monde/scene';
+import type { Scene } from '../noyau/monde/scene';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { buildEncounter } from '../noyau/monde/encounterAuthoring';
 
 const W = 22;
 const H = 16;
+
+const MATIERES_ET_TOIT_DE_TEST = {
+  reliefDefaults: { cliff: { id: 'terre' }, ramp: { id: 'terre' }, deck: { id: 'pierre' }, pilier: { id: 'pilier' } },
+  roofDefaults: { material: { id: 'toit-ardoise' }, pitchDeg: 45, riseMaxStoreys: 1 },
+} satisfies Pick<Scene, 'reliefDefaults' | 'roofDefaults'>;
+
+/** Matières et toit des scènes du banc, indépendants de la semence du jeu à défaut de catalogue. */
+export function reliefEtToitureDeTest(cat?: Catalogue): Pick<Scene, 'reliefDefaults' | 'roofDefaults'> {
+  const { reliefDefaults, roofDefaults } = cat?.['semences-de-scene.json'] ?? MATIERES_ET_TOIT_DE_TEST;
+  return structuredClone({ reliefDefaults, roofDefaults });
+}
 
 /**
  * Scène de FIXTURE pour les tests de combat (neutre, sans contenu de campagne), construite à l'appel
@@ -23,7 +35,7 @@ export function testScene(): Scene {
   });
   return {
     type: 'scene',
-    reliefDefaults: structuredClone(DEFAULT_RELIEF_DEFAULTS), roofDefaults: structuredClone(DEFAULT_ROOF_DEFAULTS),
+    ...reliefEtToitureDeTest(),
     id: 'test-fixture',
     label: 'Terrain de test',
     desc: 'Scène neutre pour les tests de combat.',

@@ -13,6 +13,8 @@ import { builtTerrains, groundTerrains } from './planDefects';
 import { tousLesTerrains } from './monde/terrain';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 
 const CAT = catalogueDuBanc();
 const zonesPiecesConstruit = zonesPieces.construire(idsDeTest, CAT);
@@ -569,6 +571,24 @@ describe('buildScene — bind (marqueurs → poses)', () => {
     // les marqueurs ne laissent pas de terrain parasite (nettoyés → base 'herbe')
     expect(layerTiles(s, 0)[0]).toBe('herbe');
   });
+  it('le marqueur pose uniquement l’engin du catalogue reçu et lui assigne les servants', () => {
+    const id = 'canon-prive-du-quai';
+    const base = garanti(entreeDe('siegeEngines', 'canon-petit', CAT), 'canon-petit', 'engin de référence');
+    const label = 'Canon du quai';
+    const avecLeCanon = catalogueDeTest({ ...livreDe(CAT), 'siege-engines.json': [{ ...base, id, label }] });
+    const spec = {
+      id: 'siege-prive', label: 'Siège du quai', size: [2, 1],
+      levels: { z0: 'k.' },
+      bind: { k: { emplacement: id, crew: 'servant', side: 'tribord', facing: 'E' } },
+    } satisfies MapSpec;
+    expect(buildScene(spec, CAT).entities).toEqual([]);
+    const attendu = {
+      label, engin: { id }, facing: 'E', postes: [{ engin: { id }, crewIds: ['servant'], side: 'tribord' }],
+    };
+    expect(buildScene(spec, avecLeCanon).entities).toMatchObject([attendu]);
+    expect(buildScene(spec, CAT).entities).toEqual([]);
+  });
+
 });
 
 describe('buildScene — encounters (terse → entités + members)', () => {

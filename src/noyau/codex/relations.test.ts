@@ -145,7 +145,7 @@ describe('auto-liage du vocabulaire de la bibliothèque', () => {
       { ...trait, id: 'corruption-trait-de-test', label: 'Corruption' },
     ],
     [fichierDesManoeuvres]: [{
-      id: 'double-de-test', type: 'maneuvers', label: 'Enroulement', kind: 'arme',
+      id: 'double-de-test', type: 'maneuvers', rendu: null, label: 'Enroulement', kind: 'arme',
       activation: 'action', coutEnAvantage: 0, ciblage: 'soi', effects: [], source,
     }],
     [fichierDesEtats]: [{

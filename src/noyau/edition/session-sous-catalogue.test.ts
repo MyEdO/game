@@ -102,6 +102,45 @@ it('l’inspecteur offre un véhicule du catalogue de la session et le geste val
   expect(editer(sousB, geste)).toBe(sousB);
 });
 
+it('le pinceau d’arête propose les murs du seul catalogue de la session', () => {
+  const id = 'mur-prive-du-quai';
+  const mur = {
+    id, type: 'structures', label: 'Mur du quai', kind: 'mur', char: { BE: 2, B: 8 }, traits: [], taille: 'grande',
+    source: { book: 'livre-de-base', page: 294 },
+  } satisfies NonNullable<LivreDeTest['structures.json']>[number];
+  const a = catalogueDeTest({ 'structures.json': [mur] });
+  const b = catalogueDeTest({ 'structures.json': [{ ...mur, id: 'mur-prive-de-la-rive', label: 'Mur de la rive' }] });
+  const scene = { ...bassin(), walls: [{ x: 3, y: 3, side: 'N' as const, structure: id }] };
+  const outils = (cat: Catalogue) => editer(ouverteSous(cat, scene), { geste: 'outil', outil: { mode: 'arete', paint: 'wall' } });
+  const options = (cat: Catalogue) => zonesDeLEditeur(outils(cat))['editeur.options'].flatMap((el) => 'valeurs' in el ? el.valeurs.map((v) => v.id) : []);
+
+  expect(options(a)).toContain(`structure/${id}`);
+  expect(options(b)).toContain('structure/mur-prive-de-la-rive');
+  expect(options(b)).not.toContain(`structure/${id}`);
+  expect(options(a)).toContain(`structure/${id}`);
+});
+
+it('le redimensionnement conserve le sol présent et remplit les nouvelles cases avec la semence de la session', () => {
+  const avecSemence = (id: 'bois' | 'dalle') => catalogueDeTest({
+    'semences-de-scene.json': {
+      id: 'semences-de-scene', type: 'semences-de-scene', label: 'Semences du bassin', maison: 'Catalogue du banc',
+      ambiance: 'exterieur', metresPerTile: 2, terrain: { id },
+      reliefDefaults: { cliff: { id: 'terre' }, ramp: { id: 'terre' }, deck: { id: 'pierre' }, pilier: { id: 'pilier' } },
+      roofDefaults: { material: { id: 'toit-ardoise' }, pitchDeg: 45, riseMaxStoreys: 1 },
+      facade: { id: 'mur-a-ossature-en-bois' }, lieu: 'Quai', carte: 'Rive', profil: 'Batelière',
+    },
+  });
+  const scene = bassin();
+  const jeu = { geste: 'scene', patch: { dimensions: { w: 25, h: 24 } } } as const;
+  const bois = avecSemence('bois');
+  const dalle = avecSemence('dalle');
+  for (const [cat, id] of [[bois, 'bois'], [dalle, 'dalle'], [bois, 'bois']] as const) {
+    const agrandie = sceneEditee(editer(ouverteSous(cat, scene), jeu));
+    expect(agrandie.layers[0].tiles.slice(0, 24)).toEqual(scene.layers[0].tiles.slice(0, 24));
+    expect(agrandie.layers[0].tiles[24]).toBe(id);
+  }
+});
+
 it('le catalogue de session nomme l’établissement et autorise ses offres sur la carte', () => {
   const etablissement = etablissementDeTest('auberge-du-quai');
   const lieu = lieuDeTest('quai');

@@ -337,7 +337,7 @@ it('nomme le Trait psychologique porté et son groupe sous le catalogue de la pa
   const livre = (lettre: string) => catalogueDeTest({
     'groups.json': [{ id: groupe, type: 'groups', label: `Groupe ${lettre}` }],
     'psychology.json': [{
-      id: type, type: 'psychology', label: `Psychologie ${lettre}`, cibles: ['groupe', 'individu'],
+      id: type, type: 'psychology', rendu: null, label: `Psychologie ${lettre}`, cibles: ['groupe', 'individu'],
       source: { book: 'livre-de-base', page: 1 },
     }],
   });

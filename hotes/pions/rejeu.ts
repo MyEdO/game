@@ -9,15 +9,28 @@
  * le projet lui donne ses mots, son habillage et sa suite (`RejeuDuProjet`).
  */
 import type { Coup, IssueDuCombat, Pas } from '../../src/hote/combat';
-import { redigerLEntree } from '../../src/hote/journal';
+import { libelleDeLEntite, redigerLEntree } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { cadre, esc, picto, plaque, portrait, ruban } from '../kit/kit';
-import { calqueDEffets, mouvementReduit, PROJECTILES, secouer, TRAINEES, VISUELS, type CalqueDEffets, type Dessin, type Point } from '../kit/effets';
+import {
+  calqueDEffets,
+  mouvementReduit,
+  PROJECTILES,
+  secouer,
+  TRAINEES,
+  vignetteDuGeste,
+  VISUELS,
+  type CalqueDEffets,
+  type Dessin,
+  type Point,
+} from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Habillage, type Plateau } from './plateau';
 import { buste, figurine, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
+import { traceDeLIcone } from '../../src/hote/elements';
+import { gloserLeLivre } from './page';
 
 /** Le plateau dessiné dans chaque conteneur. */
 const dessines = new WeakMap<HTMLElement, Plateau>();
@@ -102,21 +115,29 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
 // ─── L'écran du rejeu ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** Ce que le projet donne au rejeu de l'`issue` : `suite`, ce que l'issue laisse (le butin), dit sous sa bannière ;
- *  `fin`, qui reprend la main ; l'`habillage` du plateau ; les dessins du cartouche et du bouton du journal
- *  (`icones`) ; `gloser`, ses bulles sur une ligne du journal. */
+ *  `fin`, qui reprend la main ; et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DU_REJEU`) : l'`habillage` du
+ *  plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une ligne du journal. */
 export interface RejeuDuProjet {
   issue: IssueDuCombat;
   suite: string;
   fin: () => void;
-  habillage: Habillage;
-  icones: { combat: string; journal: string };
-  gloser: (el: HTMLElement) => void;
+  habillage?: Habillage;
+  icones?: { combat: string; journal: string };
+  gloser?: (el: HTMLElement) => void;
 }
+
+/** Les défauts de l'hôte du rejeu : le plateau sans habillage, les icônes du combat et du journal, le glossaire du
+ *  livre (`gloserLeLivre`). */
+const DEFAUTS_DU_REJEU: Required<Pick<RejeuDuProjet, 'habillage' | 'icones' | 'gloser'>> = {
+  habillage: {},
+  icones: { combat: traceDeLIcone('action/attaquer'), journal: traceDeLIcone('navigation/compendium') },
+  gloser: gloserLeLivre,
+};
 
 /** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en
  *  vol (`differer`), que `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, et les
  *  animations des pions arrêtées sur image. */
-let rejeu: (RejeuDuProjet & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[] }) | null = null;
+let rejeu: (Required<RejeuDuProjet> & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[] }) | null = null;
 /** La scène et le plateau du dernier rejeu, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
@@ -186,7 +207,8 @@ function differer(f: () => void, ms: number): number {
 }
 
 /** Ouvre dans `ecran` le rejeu que le projet donne (`RejeuDuProjet`), à la place du rejeu encore ouvert. */
-export function ouvrirLeRejeu(ecran: HTMLElement, o: RejeuDuProjet) {
+export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
+  const o = { ...DEFAUTS_DU_REJEU, ...projet };
   if (rejeu) arreterLesEffets();
   scene = ecran;
   ecran.hidden = false;
@@ -313,11 +335,11 @@ export const dureeDesEffets = (effets: readonly Effet[]): number => effets.reduc
 const dureeDuVol = (t: Trajet) => t.dureeS * 1000;
 
 /** Le créneau d'un effet, à la vitesse 1 : celui d'un coup ou d'une zone allongé de son vol, celui d'un coup de son arrêt
- *  sur image, celui d'une incantation, le battement d'un flottant seul ; rien pour un déplacement, que le plateau montre
- *  en posant le pas, sa traînée avec lui, ni pour un son, que l'hôte 2D ne joue pas (#5792). */
+ *  sur image, celui d'une incantation ou d'un geste, le battement d'un flottant seul ; rien pour un déplacement, que le
+ *  plateau montre en posant le pas, sa traînée avec lui, ni pour un son, que l'hôte 2D ne joue pas (#5792). */
 function creneauDe(e: Effet): number {
   if (e.quoi === 'coup' || e.quoi === 'zone') return CRENEAU_MS + Math.max(0, (e.trajet ? dureeDuVol(e.trajet) : 0) - CONTACT_MS) + (e.quoi === 'coup' ? ARRET_MS[e.issue] : 0);
-  if (e.quoi === 'incantation') return CRENEAU_MS;
+  if (e.quoi === 'incantation' || e.quoi === 'geste') return CRENEAU_MS;
   return e.quoi === 'flottant' ? ECART_DES_FLOTTANTS_MS : 0;
 }
 
@@ -448,6 +470,16 @@ function jouerLIncantation(e: Extract<Effet, { quoi: 'incantation' }>, t0: numbe
   flottants(vers, e.flottants, arrivee);
 }
 
+/** Un geste : sa vignette au-dessus de son auteur, au nom de l'entité qui le cause, et le visuel de son rendu sur lui. */
+function jouerLeGeste(e: Extract<Effet, { quoi: 'geste' }>, t0: number, graine: number) {
+  const de = figureDe(e.de);
+  if (!de) return;
+  const k = aLaMesure(echelleDe(de));
+  const [x, pied] = piedDe(de);
+  peindre(vignetteDuGeste(x, pied, libelleDeLEntite(e.entite), { couleur: e.couleur, echelle: k / aLaMesure(1), graine }), t0);
+  if (e.rendu?.visuel) visuel(e.rendu.visuel, [x, pied], e.couleur, k, t0, graine + 1);
+}
+
 /** Une zone : le départ de son auteur, le vol jusqu'à son centre, puis sa nappe sur chacune de ses cases. */
 function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: number) {
   const de = e.de === null ? null : figureDe(e.de);
@@ -487,6 +519,7 @@ function jouerLesEffets(effets: readonly Effet[]) {
     else if (e.quoi === 'incantation') jouerLIncantation(e, t, graine);
     else if (e.quoi === 'zone') jouerLaZone(e, t, graine);
     else if (e.quoi === 'deplacement') jouerLaTrainee(e, t, graine);
+    else if (e.quoi === 'geste') jouerLeGeste(e, t, graine);
     else if (e.quoi === 'flottant') flottants(e.sur === null ? e.case : figureDe(e.sur), [e.flottant], t);
     t += creneauDe(e);
   });

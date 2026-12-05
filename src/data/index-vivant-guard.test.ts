@@ -297,9 +297,9 @@ const objets = trappingsInstanciables(cat);`;
     // CLÉ ≠ NOM DE FICHIER : `miscast.json` porte `imparfaiteMineure`/`imparfaiteMajeure`/`colereDesDieux`.
     const documentNiche = `import miscastJson from '../data/miscast.json';\nconst TABLES = miscastJson as MiscastTableDef[];\nconst PAR_ID = new Map(TABLES.map((t) => [t.id, t]));\n`;
     expect(indexFiges('src/engine/copie.ts', documentNiche, parBinding)).toHaveLength(1);
-    // Un JSON sans clé de dataset (`actions.json`), ou le même nom de fichier ailleurs que sous
+    // Un JSON sans clé de dataset (`localisation.json`), ou le même nom de fichier ailleurs que sous
     // `src/data`, n'entre pas au vocabulaire.
-    expect(nomsVivantsDuFichier('src/engine/copie.ts', `import x from '../data/actions.json';\n`, parBinding).size).toBe(0);
+    expect(nomsVivantsDuFichier('src/engine/copie.ts', `import x from '../data/localisation.json';\n`, parBinding).size).toBe(0);
     expect(nomsVivantsDuFichier('src/engine/copie.ts', `import x from './vehicles.json';\n`, parBinding).size).toBe(0);
   });
 
