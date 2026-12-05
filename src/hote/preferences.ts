@@ -5,6 +5,7 @@
  */
 import { poserLesPreferencesPersistees, preferenceDef, preferencesAPersister, valeurDEntree, type Preference } from '../noyau/index';
 import { lireDictionnaire, type Stockage } from '../lib/stockage';
+import type { SonDEffet } from '../data/schemas/sons/registre';
 
 const CLE = 'wfrp4.prefs';
 
@@ -30,3 +31,8 @@ export function reglerUnePreference(stockage: Stockage | null, id: string, valeu
   }
   return def;
 }
+
+/** Le gain auquel un hôte joue le son `son` (#5792) : son volume propre fois celui de son canal (`volume-<canal>`), nul
+ *  quand tout le son est coupé (`son-coupe`). */
+export const gainDuSon = (son: SonDEffet): number =>
+  preferenceDef('son-coupe')!.get() === true ? 0 : son.volume * (preferenceDef(`volume-${son.canal}`)!.get() as number);

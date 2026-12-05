@@ -14,8 +14,8 @@ export const sonsDEffet: readonly SoundDef[] = SOUND_DEFS.filter((d) => !d.music
  *  défaut). */
 export const canalDuSon = (def: SoundDef): CanalDeSon => (def.music ? 'musique' : (def.canal ?? 'effets'));
 
-/** Un son du registre tel qu'un hôte le joue : ses variantes, dont il tire une au hasard, son volume propre (0..1) et
- *  son canal. */
+/** Un son du registre tel qu'un hôte le joue : ses variantes, qu'il joue chacune à son tour (`Effets.au_tour`,
+ *  `varianteDuSon` du kit), son volume propre (0..1) et son canal. */
 export interface SonDEffet {
   id: string;
   fichiers: string[];
