@@ -525,7 +525,7 @@ const journaliser = (get: Get, fait: FaitDuTour): void => get().ecrireAuJournal(
 function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = compagnieParId(get(), id);
   if (!c?.pilotage) return;
-  for (const m of c.reserve) if (m.lieu) installerLeReserviste(get, set, m.heros.id, undefined, 'toutes');
+  installerLeReserviste(get, set, c.reserve.filter((m) => m.lieu).map((m) => m.heros.id), undefined, 'toutes');
 }
 
 /** Joue l'op du monde `deplacerCompagnie` de la compagnie `id` vers `vers` (`null` : sur la route). */
