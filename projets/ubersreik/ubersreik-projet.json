@@ -2033,6 +2033,20 @@
        "id": "temple"
       },
       "label": "La Chapelle de Saint Arnold"
+     },
+     {
+      "id": "forteresse-de-roche-noire",
+      "kind": {
+       "id": "caserne"
+      },
+      "label": "La Forteresse de Roche Noire"
+     },
+     {
+      "id": "grauer-palast",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "Le Grauer Palast"
      }
     ],
     "tenant": {
@@ -2074,6 +2088,34 @@
        "id": "taverne"
       },
       "label": "Le Seau et la Serpillière"
+     },
+     {
+      "id": "tour-de-magnus",
+      "kind": {
+       "id": "caserne"
+      },
+      "label": "La Tour de Magnus"
+     },
+     {
+      "id": "magasin-de-reiniger",
+      "kind": {
+       "id": "boutique"
+      },
+      "label": "Le Magasin de Vêtements de Reiniger"
+     },
+     {
+      "id": "caserne-du-3e",
+      "kind": {
+       "id": "caserne"
+      },
+      "label": "La Caserne du 3e d’Ubersreik"
+     },
+     {
+      "id": "caserne-du-guet",
+      "kind": {
+       "id": "caserne"
+      },
+      "label": "La Caserne du Guet"
      }
     ],
     "tenant": {
@@ -2151,6 +2193,34 @@
        "id": "forgeron"
       },
       "label": "La Guilde des Forgerons"
+     },
+     {
+      "id": "apothicairerie-de-cordelia",
+      "kind": {
+       "id": "apothicairerie"
+      },
+      "label": "L’apothicairerie de Cordelia"
+     },
+     {
+      "id": "charcuterie-de-satrioli",
+      "kind": {
+       "id": "boutique"
+      },
+      "label": "La Charcuterie de Satrioli"
+     },
+     {
+      "id": "tour-du-sorcier-gris",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "La Tour du Sorcier Gris"
+     },
+     {
+      "id": "guilde-des-couteliers",
+      "kind": {
+       "id": "guilde"
+      },
+      "label": "L’honorable Guilde des Couteliers"
      }
     ]
    },
@@ -2234,6 +2304,20 @@
        "id": "marche"
       },
       "label": "Le Strohmann Markt"
+     },
+     {
+      "id": "bureau-des-douanes",
+      "kind": {
+       "id": "administration"
+      },
+      "label": "Le Bureau des Douanes"
+     },
+     {
+      "id": "pension-de-rugger",
+      "kind": {
+       "id": "auberge"
+      },
+      "label": "La Pension de Rugger"
      }
     ],
     "compagnies": [
@@ -2292,6 +2376,15 @@
     "scene": {
      "id": "rencontre-schwarzehalle"
     },
+    "services": [
+     {
+      "id": "fosse-aux-cochons",
+      "kind": {
+       "id": "place"
+      },
+      "label": "La Fosse aux Cochons"
+     }
+    ],
     "compagnies": [
      {
       "label": "Les rançonneurs Havrebas des Docks",
@@ -2328,6 +2421,34 @@
        "id": "taverne"
       },
       "label": "La Brasserie de Borgun"
+     },
+     {
+      "id": "forteresse-harataken",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "La Forteresse Harataken"
+     },
+     {
+      "id": "khazalgirt",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "Le Khazalgirt"
+     },
+     {
+      "id": "souterre-de-gazul",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "Le Souterre du Seigneur Gazul"
+     },
+     {
+      "id": "nordwander-et-fils",
+      "kind": {
+       "id": "boutique"
+      },
+      "label": "Les Fournitures d’Expédition Nordwander & Fils"
      }
     ]
    },
@@ -2385,6 +2506,34 @@
        "id": "taverne"
       },
       "label": "Le Cochon qui Explose"
+     },
+     {
+      "id": "hotel-de-ville",
+      "kind": {
+       "id": "administration"
+      },
+      "label": "L’Hôtel de Ville"
+     },
+     {
+      "id": "sprichstumpf",
+      "kind": {
+       "id": "place"
+      },
+      "label": "Le Sprichstumpf"
+     },
+     {
+      "id": "theatre-des-varietes",
+      "kind": {
+       "id": "spectacle"
+      },
+      "label": "Le Théâtre des Variétés"
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "caserne"
+      },
+      "label": "Le Poste du Guet"
      }
     ],
     "compagnies": [
@@ -2423,6 +2572,69 @@
        "id": "marche"
       },
       "label": "La Bourse aux Grains de Furlisdottir"
+     },
+     {
+      "id": "enclos-a-chiens",
+      "kind": {
+       "id": "place"
+      },
+      "label": "L’Enclos à Chiens"
+     },
+     {
+      "id": "vieux-grenier",
+      "kind": {
+       "id": "entrepot"
+      },
+      "label": "Le Vieux Grenier à Grains"
+     },
+     {
+      "id": "hopital-saint-bastien",
+      "kind": {
+       "id": "hospice"
+      },
+      "label": "L’hôpital Saint Bastien"
+     },
+     {
+      "id": "boulangerie-des-deux-soeurs",
+      "kind": {
+       "id": "boutique"
+      },
+      "label": "La Boulangerie des Deux Sœurs"
+     },
+     {
+      "id": "spirren-hirsch-et-gartner",
+      "kind": {
+       "id": "administration"
+      },
+      "label": "Spirren-Hirsch et Gärtner"
+     },
+     {
+      "id": "thulmannplatz",
+      "kind": {
+       "id": "place"
+      },
+      "label": "Thulmannplatz"
+     },
+     {
+      "id": "entrepots-unterdaumen",
+      "kind": {
+       "id": "entrepot"
+      },
+      "label": "Les Entrepôts Unterdaumen"
+     },
+     {
+      "id": "boutique-aux-potions",
+      "kind": {
+       "id": "apothicairerie"
+      },
+      "label": "La Boutique aux Potions de Von Holzenauer"
+     },
+     {
+      "id": "ratiers-de-wahlund",
+      "kind": {
+       "id": "guilde"
+      },
+      "label": "Les Ratiers de Wahlund"
      }
     ],
     "compagnies": [
@@ -2455,6 +2667,62 @@
        "id": "auberge"
       },
       "label": "L’hostellerie du Repos de l’Empereur"
+     },
+     {
+      "id": "manoir-aschaffenberg",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "Le Manoir Aschaffenberg"
+     },
+     {
+      "id": "maison-brauninger",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "La Maison Brauninger"
+     },
+     {
+      "id": "palais-bruner",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "Le Palais Bruner"
+     },
+     {
+      "id": "domaine-karstadt",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "Le Domaine Karstadt"
+     },
+     {
+      "id": "luigi-et-salvatore",
+      "kind": {
+       "id": "boutique"
+      },
+      "label": "Le Magasin Luigi & Salvatore"
+     },
+     {
+      "id": "ailes-du-pegase",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Les Ailes du Pégase"
+     },
+     {
+      "id": "chez-madame-beaumarteau",
+      "kind": {
+       "id": "boutique"
+      },
+      "label": "Chez Madame Beaumarteau"
+     },
+     {
+      "id": "auld-odenhaus-pantera",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "L’Auld Odenhaus Pantera"
      }
     ]
    },
@@ -2491,7 +2759,16 @@
     "motif": "lieu/tombe",
     "scene": {
      "id": "rencontre-champ-de-morr"
-    }
+    },
+    "services": [
+     {
+      "id": "champ-de-morr",
+      "kind": {
+       "id": "temple"
+      },
+      "label": "Le Champ de Morr"
+     }
+    ]
    },
    {
     "id": "eperon-d-etain",
@@ -2504,7 +2781,16 @@
     "motif": "lieu/cercle",
     "scene": {
      "id": "rencontre-eperon-d-etain"
-    }
+    },
+    "services": [
+     {
+      "id": "eperon-d-etain",
+      "kind": {
+       "id": "spectacle"
+      },
+      "label": "L’Éperon d’Étain"
+     }
+    ]
    }
   ],
   "routes": [
