@@ -612,7 +612,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const attaquant = actorIn(s, pa.attackerId);
     const cible = actorIn(s, pa.targetId);
     const arme = s.battle && attaquant && cible
-      ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa)
+      ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat)
       : pa.weapon;
     const referenceAttaque = referenceDeLAttaque(attaquant, arme, cat);
     if (pa.result) {
