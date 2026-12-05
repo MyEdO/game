@@ -718,8 +718,8 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             habillage, icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
                             l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière et sa suite
                             (`SourceFigee`) ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
-                            chaque résultat tombe (`releveDesPas`, écoute de `jouerLeJeu`), la cadence en tête, la main du joueur posée quand la file est
-                            rattrapée et rendue au projet avec la `RencontreClose` (`SourceVivante`) ; il branche
+                            chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la cadence en tête, la main du joueur posée quand la file est
+                            rattrapée et rendue au projet avec l'`IssueDuCombat` de la rencontre close (`SourceVivante`) ; il branche
                             lui-même ses clics, qui ne remontent pas à la page), `mainDuJoueur.ts` (`poserLaMain`,
                             `retirerLaMain` : sur le dernier pas posé de la source vivante, les cases atteignables et
                             les combattants désignés portant leur `Jeu`, les zones de la fenêtre et du tour),

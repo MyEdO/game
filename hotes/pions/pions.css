@@ -6,8 +6,10 @@
 .pion { transition: left .45s ease, top .45s ease; }
 .repere { pointer-events: none; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
-.combat-ecran { min-height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; position: relative;
+.combat-ecran { min-height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); gap: 8px; position: relative;
   background: #0b0b12; }
+.combat-ecran:has(> .main) { grid-template-columns: minmax(0, 1fr) min(400px, 34vw); }
+.combat-ecran > :is(.combat-tete, .tour, .combat-pied) { grid-column: 1 / -1; }
 .combat-tete { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .combat-tete > .cadre.de-titre { flex: none; width: 230px; }
 .ordre { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; flex: 1; justify-content: center; }
@@ -45,7 +47,7 @@
 .pion.sorti .figurine { opacity: .45; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
 .combat-ecran .pion[data-jeu] { cursor: pointer; }
-.combat-ecran > .main { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.combat-ecran > .main { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; contain: size; scrollbar-width: thin; }
 .pion.tire .figurine { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }

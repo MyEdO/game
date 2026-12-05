@@ -8,8 +8,10 @@ import { stockage } from '../sauvegarde';
 import { reglerUnePreference } from '../../../../src/hote/preferences';
 import { sousLaCadence } from '../../../../src/hote/cadence.testkit';
 import { poserLEcranDeJsdom } from '../../../../hotes/kit/ecranDeJsdom.testkit';
-import { jouerAuClic } from '../../../../hotes/pions/ecranDeCombat.testkit';
-import { ouvrirLeCombatDeSalle } from './combat';
+import * as combatDeLHote from '../../../../src/hote/combat';
+import type { Pas } from '../../../../src/hote/combat';
+import { cliquer, jouerAuClic } from '../../../../hotes/pions/ecranDeCombat.testkit';
+import { ouvrirLeCombatDeSalle, revoirLeCombat } from './combat';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -37,6 +39,38 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       expect(compte.case + compte.cible + compte.offre, JSON.stringify(compte)).toBeGreaterThan(0);
       expect(recit, 'la salle soldée depuis la rencontre close').toMatchObject({ titre: 'Embuscade', franchie: true });
       expect([ecran.hidden, preferenceDef('combat-cadence')!.get(), e.expedition!.index]).toEqual([true, 'auto', 1]);
+    } finally { e.session.partie.fermer(); }
+  }, 60_000);
+
+  it('revoir le combat d’une salle l’ouvre en source figée, sur les pas relevés pendant le combat joué', () => {
+    const vrai = combatDeLHote.releveDuCombat;
+    let releves: Pas[] | null = null;
+    vi.spyOn(combatDeLHote as unknown as Record<string, unknown>, 'releveDuCombat', 'get').mockReturnValue((...a: Parameters<typeof vrai>) => {
+      const r = vrai(...a);
+      releves = r.pas;
+      return r;
+    });
+    reglerUnePreference(stockage(), 'combat-cadence', 'manuel');
+    const e = enRoute(3, [{ type: 'combat', ennemis: ['snotling'], faite: false }]);
+    try {
+      document.body.innerHTML = '<div id="combat" hidden></div>';
+      const ecran = document.querySelector<HTMLElement>('#combat')!;
+      const combat = avancer(e);
+      if (!combat || !('solder' in combat)) throw new Error('la salle de combat rend son combat entré');
+      let recit: RecitDeSalle | null = null;
+      ouvrirLeCombatDeSalle(e, combat, 'reikwald', (r) => { recit = r; });
+      jouerAuClic(ecran, () => !!recit);
+      const joue = (recit as RecitDeSalle | null)?.combat;
+      expect([joue?.issue, joue?.pas.length]).toEqual(['victoire', releves!.length]);
+      expect(joue!.pas, 'les pas du combat joué, relevés par l’écran vivant').toBe(releves);
+      let revu = false;
+      revoirLeCombat(joue!, 'reikwald', () => { revu = true; });
+      expect([ecran.hidden, !!ecran.querySelector('.main'), !!ecran.querySelector('.cadence')], 'la source figée : ni main ni cadence').toEqual([false, false, false]);
+      cliquer(ecran.querySelector('[data-v="0"]')!);
+      expect([ecran.querySelector('#round')!.textContent, ecran.querySelector('.banniere-issue')?.textContent])
+        .toEqual([`Round ${joue!.pas[joue!.pas.length - 1].round}`, 'Victoire']);
+      cliquer(ecran.querySelector('#combat-fin')!);
+      expect([revu, ecran.hidden]).toEqual([true, true]);
     } finally { e.session.partie.fermer(); }
   }, 60_000);
 });

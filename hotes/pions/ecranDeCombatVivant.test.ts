@@ -170,9 +170,9 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     for (const graine of [1, 2, 3, 4, 5]) {
       it(`aucune fusion du relevé dans le pas déjà posé n’est perdue (${mode}, graine ${graine})`, () => {
         const ns = combat as unknown as Record<string, unknown>;
-        const vrai = combat.releveDesPas;
+        const vrai = combat.releveDuCombat;
         let pas: Pas[] = [];
-        vi.spyOn(ns, 'releveDesPas', 'get').mockReturnValue((...a: Parameters<typeof vrai>) => {
+        vi.spyOn(ns, 'releveDuCombat', 'get').mockReturnValue((...a: Parameters<typeof vrai>) => {
           const r = vrai(...a);
           pas = r.pas;
           return r;

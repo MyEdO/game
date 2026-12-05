@@ -169,6 +169,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   let salles = 0;
   let aVuUnCarton = false;
   let soigne = false;
+  let revu = false;
   for (let n = 0; n < 8; n++) {
     if (!(await p.$('[data-a="avancer"]:not([disabled])'))) break;
     // Entre deux salles, après le premier combat : la Guérison d'un soigneur se choisit au sac, son blessé au socle.
@@ -188,6 +189,13 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
       constater(await p.isVisible('#combat .ordre li') && await p.isVisible('#combat .rang-heros .rang'), 'l’écran du combat montre l’ordre du round et les cartes des héros');
       constater(await jouerLeCombat(p), 'le combat joué jusqu’à son issue rend la main à la page');
       constater(await p.isVisible('.carton [data-a="fermer"]'), 'la salle soldée se raconte au carton');
+      if (!revu) {
+        revu = true;
+        await p.click('.carton [data-a="revoir"]');
+        constater(await p.isVisible('#combat') && !(await p.$('#combat .main')), '« Revoir le combat » rouvre l’écran du combat en source figée');
+        await p.waitForTimeout(400); await p.click('#combat [data-v="0"]'); await p.click('#combat-fin');
+        constater(await p.isVisible('.carton [data-a="fermer"]'), 'revoir le combat rend le carton');
+      }
     }
     salles++;
     if (await p.$('.carton [data-a="action"]')) {
@@ -247,6 +255,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
     if (c) { await c.click(); console.log('  sac :', await p.textContent('#toast')); }
   }
   constater(salles > 0, `${salles} salle(s) franchie(s)`);
+  constater(revu, 'un combat joué s’est revu depuis le carton de sa salle');
   constater(soigne, 'un soigneur a soigné un blessé entre deux salles');
   if (await p.$('[data-a="rentrer"]')) {
     await p.click('[data-a="rentrer"]');

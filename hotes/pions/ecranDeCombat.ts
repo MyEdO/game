@@ -9,12 +9,12 @@
  * lecteur du kit (`hotes/kit/sons.ts`, #5792), la coupure du son et ses réglages (`./son`, #6000), l'ordre du round, la
  * vitesse, le journal, les annonces et l'issue. Sa file de pas a deux sources (`CombatDuProjet`) : figée, l'`IssueDuCombat`
  * d'un combat déjà joué, close par sa bannière ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
- * chaque résultat tombe (`releveDesPas`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
+ * chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
  * jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence en tête, la main
- * rendue au projet à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, son
+ * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, son
  * habillage, le stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
-import { releveDesPas, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
+import { releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
 import type { PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
@@ -143,12 +143,13 @@ export interface SourceFigee {
 }
 
 /** La source vivante : la `partie` dont la rencontre est ouverte, les résultats `recus` de son lancement, pas encore
- *  repris ; les `dessins` des éléments de la main ; `fin`, qui reprend la main avec la rencontre close. */
+ *  repris ; les `dessins` des éléments de la main ; `fin`, qui reprend la main avec l'issue du combat, la rencontre close
+ *  et ses pas relevés (`releveDuCombat`). */
 export interface SourceVivante {
   partie: PartieDeLHote;
   recus: CoupJoue['resultats'];
   dessins: DessinsDeLHote;
-  fin: (close: RencontreClose) => void;
+  fin: (issue: IssueDuCombat & RencontreClose) => void;
 }
 
 /** Ce que le projet donne à l'écran de combat : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DE_L_ECRAN`) :
@@ -170,10 +171,10 @@ const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'habillage' | 'icones' |
   stockage: STOCKAGE_DE_LA_PAGE,
 };
 
-/** La source vivante ouverte : la partie, son relevé des pas, le témoin de sa rencontre et la rencontre close qu'il a
+/** La source vivante ouverte : la partie, le relevé de son combat, le témoin de sa rencontre et la rencontre close qu'il a
  *  rendue (`null` avant), le panneau tenu et le refus du dernier geste. */
 interface Vivant extends SourceVivante {
-  relever: ReturnType<typeof releveDesPas>['relever'];
+  releve: ReturnType<typeof releveDuCombat>;
   clore: ReturnType<typeof temoinDeLaRencontre>;
   close: RencontreClose | null;
   panneau: PanneauDeLHote;
@@ -235,12 +236,15 @@ export function mettreALEchelle() {
   if (cadrePlateau && plateau) cadrerLePlateau(cadrePlateau, plateau);
 }
 
-/** L'échelle du plateau `plateau` dans son cadre `cadrePlateau` : il tient dans l'écran sur un bureau ; sur un écran
- *  étroit, il garde une taille lisible et défile. */
-export function cadrerLePlateau(cadrePlateau: HTMLElement, plateau: Plateau) {
+/** L'échelle du plateau `plateau` dans son cadre `cadrePlateau` : il tient dans ce que le reste de l'écran de combat lui
+ *  laisse, la largeur de son champ et la hauteur de la fenêtre moins celle des autres rangées ; sur un écran étroit, il
+ *  garde une largeur lisible et défile. */
+function cadrerLePlateau(cadrePlateau: HTMLElement, plateau: Plateau) {
   const { x, y, largeur, hauteur } = plateau.cadrage;
-  const dispo = Math.max(240, window.innerHeight - 290);
-  const k = Math.max(0.62 / ECHELLE_DES_FIGURINES, Math.min(1.25 / ECHELLE_DES_FIGURINES, (window.innerWidth - 32) / largeur, dispo / hauteur));
+  const champ = cadrePlateau.parentElement!;
+  const autour = cadrePlateau.closest<HTMLElement>('.combat-ecran')!.offsetHeight - champ.offsetHeight;
+  const dispo = Math.max(240, window.innerHeight - autour);
+  const k = Math.min(1.25 / ECHELLE_DES_FIGURINES, Math.max(0.62 / ECHELLE_DES_FIGURINES, champ.clientWidth / largeur), dispo / hauteur);
   cadrePlateau.style.setProperty('--k', String(k));
   cadrePlateau.style.width = `${largeur * k}px`;
   cadrePlateau.style.height = `${hauteur * k}px`;
@@ -272,7 +276,7 @@ function brancherLesClics(ecran: HTMLElement) {
   });
   brancherLesElements(ecran, (jeu) => {
     const v = enCours?.scene === ecran ? enCours.vivant : null;
-    if (v) jouerDansLaPartie(() => jouerLeJeu(v.partie, jeu, v.panneau, v.relever));
+    if (v) jouerDansLaPartie(() => jouerLeJeu(v.partie, jeu, v.panneau, v.releve.relever));
   });
   for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
 }
@@ -311,19 +315,19 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     mettreALEchelle();
     return planifier();
   }
-  const { relever, pas } = releveDesPas(source.partie);
-  const v: Vivant = { ...source, relever, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null };
-  enCours = { ...etat, i: -1, pas, fige: null, vivant: v };
+  const releve = releveDuCombat(source.partie);
+  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null };
+  enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
   brancherLaCadence($('.cadence'), stockage, v.partie.partie, (regler) => jouerDansLaPartie(() => {
     const reprise = regler();
-    return reprise && jouerLeResultat(v.partie, reprise, v.panneau, v.relever);
+    return reprise && jouerLeResultat(v.partie, reprise, v.panneau, v.releve.relever);
   }));
-  for (const r of source.recus) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.relever));
+  for (const r of source.recus) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
   mettreALEchelle();
 }
 
 /** Joue `coup` dans la partie de la source vivante, sauf rencontre close, ses résultats relevés à mesure qu'ils tombent
- *  (`relever`, écoute de `jouerLeJeu`) : son panneau tenu, le témoin de la rencontre nourri, le refus d'un geste retenu
+ *  (`releveDuCombat`, écoute de `jouerLeJeu`) : son panneau tenu, le témoin de la rencontre nourri, le refus d'un geste retenu
  *  pour la main ; la main retirée, puis la queue que le relevé a fusionnée dans le pas posé jouée, le premier pas neuf
  *  posé si la file était rattrapée, et la file reprise. */
 function jouerDansLaPartie(coup: () => CoupJoue | null) {
@@ -393,7 +397,7 @@ function planifier() {
 }
 
 /** La file rattrapée : la source figée termine (`terminerLeCombat`) ; la vivante pose la main du joueur tant que la
- *  rencontre est ouverte, et close, cache l'écran et la rend au projet. */
+ *  rencontre est ouverte, et close, cache l'écran et rend au projet l'issue du combat (`releveDuCombat`). */
 function rattraper() {
   const r = enCours!;
   const v = r.vivant;
@@ -402,7 +406,7 @@ function rattraper() {
   arreterLesEffets();
   enCours = null;
   r.scene.hidden = true;
-  v.fin(v.close);
+  v.fin(v.releve.issue(v.close));
 }
 
 /** Pose le pas de rang `i` de la file (`poserLePasALEcran`), ou, déjà posé, la queue de journal, de coups et d'effets que

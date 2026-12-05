@@ -54,7 +54,16 @@ if (await p.isVisible('#combat')) {
   for (let t = 0; t < 600 && !(await p.$(FENETRE_DU_COMBAT)); t++) await p.clock.runFor(250);
   await image('combat-fenetre'); await p.clock.resume(); await jouerLeCombat(p);
 }
-if (await p.$('.carton')) { await image('recit'); await p.click('.carton [data-a="fermer"]'); }
+if (await p.$('.carton')) {
+  await image('recit');
+  // Le combat revu depuis le carton de sa salle, en source figée, jusqu'à sa bannière, sur l'horloge arrêtée.
+  if (await p.$('.carton [data-a="revoir"]')) {
+    await p.clock.pauseAt(await p.evaluate(() => Date.now()) + 1000);
+    await p.click('.carton [data-a="revoir"]'); await p.click('#combat [data-v="0"]'); await image('combat-issue'); await p.click('#combat-fin');
+    await p.clock.resume();
+  }
+  await p.click('.carton [data-a="fermer"]');
+}
 await p.click('[data-a="rentrer"]'); await image('retour');
 await p.click('.carton [data-a="fermer"]'); await p.click('[data-a="reglages"]'); await image('reglages');
 await p.click('.carton [data-a="reset"]'); await image('recommencer');

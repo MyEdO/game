@@ -29,16 +29,16 @@ import {
 } from './ui/lieux';
 import { ecranDuHeros, type Onglet } from './ui/fiche';
 import { texteDuLivre } from './ui/bulles';
-import { ouvrirLeCombatDeSalle } from './ui/combat';
+import { ouvrirLeCombatDeSalle, revoirLeCombat } from './ui/combat';
 import { combatOuvert, fermerLeCombat, mettreALEchelle } from '../../../hotes/pions/ecranDeCombat';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 type Panneau = { type: 'batiment'; id: J.IdBatiment } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
 let etat: J.PartieDuRoguelite;
 let panneau: Panneau | null = null;
-type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string };
+type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; destination: string };
 let ouvert: Recit | { type: 'reset' } | { type: 'reglages' } | null = null;
-/** Le récit de la dernière salle de l'expédition en cours, qu'on rouvre pour relire ses lignes. */
+/** Le récit de la dernière salle de l'expédition en cours, qu'on rouvre pour relire ses lignes et revoir son combat. */
 let derniereSalle: Recit | null = null;
 /** Le héros que servent la forge, l'hospice et la salle d'armes. */
 let client: string | null = null;
@@ -77,8 +77,8 @@ function salleCourante() {
 }
 
 /** Le carton du `recit` de la `salle` : sa route, dite franchie quand le récit l'a franchie. */
-const recitDeLaSalle = (recit: J.RecitDeSalle, { type, route }: ReturnType<typeof salleCourante>): Recit =>
-  ({ type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: recit.franchie ? `${route} franchie` : route });
+const recitDeLaSalle = (recit: J.RecitDeSalle, { type, route, destination }: ReturnType<typeof salleCourante>): Recit =>
+  ({ type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: recit.franchie ? `${route} franchie` : route, destination });
 
 /** Joue l'action choisie dans la salle ouverte (`J.agirDansLaSalle`) et raconte son récit en carton ; son refus, en
  *  toast. La salle, sa route et son rang se lisent avant l'action, qui peut ramener le groupe au hameau. Le combat
@@ -235,17 +235,25 @@ function demarrer(): void {
         if (typeof r === 'string') return toast(r);
         choixDAction = null;
         sauver(etat);
-        ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom };
+        ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom, destination: etat.expedition!.destination };
         return rendre();
+      }
+      case 'revoir': {
+        if (ouvert?.type !== 'recit' || !ouvert.recit.combat) return;
+        const m = ouvert;
+        const { combat } = ouvert.recit;
+        ouvert = null; rendre();
+        return revoirLeCombat(combat, m.destination, () => { ouvert = m; rendre(); });
       }
       case 'rentrer': {
         if (!etat.expedition) return;
         panneau = null;
         choixDAction = null;
+        const destination = etat.expedition.destination;
         const surTitre = J.destinationCourante(etat)!.nom;
         const lignes = J.rentrer(etat, false);
         sauver(etat);
-        ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre };
+        ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre, destination };
         return rendre();
       }
       case 'attendre': return agir(() => J.attendreUneSemaine(etat));

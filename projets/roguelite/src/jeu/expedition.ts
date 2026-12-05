@@ -245,13 +245,14 @@ const lignesDeVictime = ({ nom, blessures: b, corruption: c, ...v }: Victime): s
   ...v.maladies.map((m) => `${nom} contracte : ${m}.`),
   ...v.mutations.map((m) => `${nom} mute : ${m}.`),
 ];
-/** Le récit d'une salle ; `combatAVenir` : l'épreuve ratée tourne au combat, que la salle livre au prochain `avancer` ;
- *  `franchie` : la salle est franchie (`franchir`). */
-export interface RecitDeSalle { titre: string; lignes: string[]; fin?: 'defaite' | 'succes'; epreuve?: EpreuveDuRecit; combatAVenir?: true; franchie?: true }
+/** Le récit d'une salle ; `combat` : le combat que la salle a livré, qu'on revoit ; `combatAVenir` : l'épreuve ratée
+ *  tourne au combat, que la salle livre au prochain `avancer` ; `franchie` : la salle est franchie (`franchir`). */
+export interface RecitDeSalle { titre: string; lignes: string[]; combat?: IssueDuCombat; fin?: 'defaite' | 'succes'; epreuve?: EpreuveDuRecit; combatAVenir?: true; franchie?: true }
 
 /** Le combat d'une salle, entré dans la partie de la compagnie (`entrerEnCombat`) : le résultat de son entrée, que
- *  l'écran du combat ne reprend pas, et sa solde, qui rend le récit de la salle depuis la rencontre close. */
-export interface CombatDeSalle { entree: CombatEntre['entree']; solder: (close: RencontreClose) => RecitDeSalle }
+ *  l'écran du combat ne reprend pas, et sa solde, qui rend le récit de la salle depuis l'issue du combat, sa rencontre
+ *  close. */
+export interface CombatDeSalle { entree: CombatEntre['entree']; solder: (combat: IssueDuCombat & RencontreClose) => RecitDeSalle }
 
 /** Une action d'une salle à choix : une action à jet, passer son chemin, ou au camp se reposer. */
 export type ActionDeSalle = IdActionAJet | 'passer' | 'reposer';
@@ -381,21 +382,21 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
   return { titre: s.titre, lignes, epreuve, combatAVenir: true };
 }
 
-/** Le groupe valide entre en combat contre les `ennemis`, la victoire lui octroyant son `butin`. Sa solde, depuis la
- *  rencontre close : le groupe vainqueur reprend ce qu'il a laissé au sol, chacun revient tel que le noyau le laisse,
+/** Le groupe valide entre en combat contre les `ennemis`, la victoire lui octroyant son `butin`. Sa solde, depuis
+ *  l'issue du combat : le groupe vainqueur reprend ce qu'il a laissé au sol, chacun revient tel que le noyau le laisse,
  *  les morts sont enterrés et `apres` rend le récit de la salle de ce qu'ils laissent ; une défaite ramène le groupe
- *  au hameau en déroute. */
+ *  au hameau en déroute ; le récit porte le combat. */
 function combattre(e: PartieDuRoguelite, ennemis: string[], victoire: FlowDeScene | undefined, apres: (lignes: string[]) => RecitDeSalle): CombatDeSalle {
   composerLeGroupe(e, ordreDEntree(herosDuGroupe(e)).map((h) => h.c.id));
   const { entree, ramasser } = entrerEnCombat(e.session, ennemis, destinationCourante(e)!, victoire);
   return {
     entree,
-    solder: (close) => {
-      ramasser(close);
+    solder: (combat) => {
+      ramasser(combat);
       const refusDeSejour = installerLesResidents(e);
       if (refusDeSejour) noter(e, refusDeSejour);
-      if (close.issue === 'defaite') return { titre: 'Déroute', fin: 'defaite', lignes: terminerEnDeroute(e, close) };
-      return apres(releverLesMorts(e));
+      if (combat.issue === 'defaite') return { titre: 'Déroute', fin: 'defaite', lignes: terminerEnDeroute(e, combat), combat };
+      return { ...apres(releverLesMorts(e)), combat };
     },
   };
 }
@@ -436,13 +437,13 @@ export function avancer(e: PartieDuRoguelite): RecitDeSalle | CombatDeSalle | nu
 
 /** `avancer`, le combat de la salle joué sans écran jusqu'à son issue (`jouerLeCombatDansLaPartie`) puis soldé : le
  *  récit de la salle, avec ce combat. Une rencontre en impasse lève. */
-export function avancerEnAuto(e: PartieDuRoguelite): (RecitDeSalle & { combat?: IssueDuCombat }) | null {
+export function avancerEnAuto(e: PartieDuRoguelite): RecitDeSalle | null {
   const r = avancer(e);
   if (!r || !('solder' in r)) return r;
   const combat = jouerLeCombatDansLaPartie(e.session, r.entree);
   const { issue } = combat;
   if (issue === 'impasse') throw new Error('Le combat de la salle s’arrête en impasse.');
-  return { ...r.solder({ ...combat, issue }), combat };
+  return r.solder({ ...combat, issue });
 }
 
 /** La salle courante est franchie : ses PX, la suivante ; le maître vaincu ramène le groupe au hameau. Sa journée passe
