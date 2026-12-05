@@ -27,7 +27,8 @@ export const offreSchema = nommerChamps(z.strictObject({
   prix: prixSchema.optional(),
   ...champsDAcces,
 }).superRefine((offre, ctx) => {
-  if (offre.label === undefined && !actionNommeeAuCatalogue(offre.id))
+  const nommee = offre.label !== undefined || actionNommeeAuCatalogue(offre.id);
+  if (!nommee)
     ctx.addIssue({ code: 'custom', path: ['label'], message: 'libellé requis : aucun libellé du catalogue ne nomme cet identifiant d’action.' });
   refuserLAccesMuet(offre, ctx, 'une offre');
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, minutes: { label: "minutes" }, prix: { label: "prix" }, ...META_DE_L_ACCES });

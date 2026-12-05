@@ -134,7 +134,6 @@ import type { TirageDeTalents } from './schemas/grammaire/avancement';
 import type * as disponibiliteDef from './schemas/defs/disponibilite';
 import type * as navalPortsDef from './schemas/defs/naval-ports';
 import type * as navalTraitsDef from './schemas/defs/naval-traits';
-import type * as lieuxServicesDef from './schemas/defs/lieux-services';
 import type * as shipStationsDef from './schemas/defs/ship-stations';
 import type * as crewRolesDef from './schemas/defs/crew-roles';
 import type * as groupsDef from './schemas/defs/groups';
@@ -226,7 +225,6 @@ import type * as localisationDef from './schemas/defs/localisation';
 import type * as ambianceDef from './schemas/defs/ambiance';
 import navalTraitsJson from './naval-traits.json';
 import navalPortsJson from './naval-ports.json';
-import lieuxServicesJson from './lieux-services.json';
 import seaShantiesJson from './sea-shanties.json';
 import crewRolesJson from './crew-roles.json';
 import crewTestTypesJson from './crew-test-types.json';
@@ -907,11 +905,6 @@ export type SeaCargoData = DatasetDe<typeof seaCargoDef>;
 export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
 
-/** Vocabulaire des SERVICES de lieu (#343, `lieux-services.json`) — catalogue EXTENSIBLE désigné par
- *  `ref('serviceDeLieu')` (`MapPlace.services[].kind`, et `PlacePoi.service` hors des établissements du lieu) et résolu par `placeServices`
- *  (`src/noyau/worldMap.ts`). `port`/`marche` y donnent le libellé, l'icône et le fond par défaut du port et du
- *  marché d'un lieu, qui gardent leur propre schéma riche — id STABLE → libellé/icône d'affichage du hub de lieu. */
-export const lieuxServices = datasetDe<typeof lieuxServicesDef>(lieuxServicesJson);
 /** Chanson de marins (MDG 09 l.218-248), payload du Talent Chanson de marin ; ses ops jouées par `chanterLaChanson`
  *  (`noyau/combatSlice`). */
 export type SeaShantyData = EntreeDe<typeof seaShantiesDef>;

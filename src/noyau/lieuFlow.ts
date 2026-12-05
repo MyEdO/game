@@ -96,13 +96,6 @@ export function refusDuServiceFerme(s: Jeu, id: string | undefined): string | nu
   return svc ? refusDuService(s, svc) : null;
 }
 
-/** Refuse le geste qui ouvre le service `id` du lieu tant que son accès réservé le ferme (`refusDuServiceFerme`) ;
- *  `true` : le refus est prononcé. */
-export function refuserLeServiceFerme(get: Get, set: Set, id: string | undefined): boolean {
-  const refus = refusDuServiceFerme(get(), id);
-  return refus !== null && refuserGeste(get, set, refus);
-}
-
 /** Un service à échoppe : il porte l'archétype de son marchand (`merchantArchetype`). */
 export type Echoppe = ResolvedPlaceService & { id: IdDEtablissement; merchantArchetype: string };
 
