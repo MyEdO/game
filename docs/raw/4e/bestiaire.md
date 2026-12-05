@@ -306,7 +306,7 @@ La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une C
 
 Le cœur 5e porte la même règle sans la clause d'adaptation : [`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire) ; ses profils d'espèce : [`../5e/bestiaire.md`](../5e/bestiaire.md).
 
-La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.110`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.110` ; `LDB 05 l.339` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 05 l.341`). Sous `creation-5e`, la clause du 5 est absente (`CRB 102 l.19`) : base plus 2d10 (#5216).
+La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.110`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.110` ; `LDB 05 l.339` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 05 l.341`). Sous `creation-5e`, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : base plus 2d10 (#5216).
 
 Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.108` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
 

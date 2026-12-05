@@ -520,8 +520,8 @@ export function charRolls(d: CreatorDraft): number[] {
  *  ses d10 dans l'ordre de la paire) : le résultat de dé qu'elle en lit et la part fixe qui s'y ajoute. LDB 77 l.108 ;
  *  CRB 102 l.19 */
 export function jetLu(d: CreatorDraft, base: number, paire: readonly [number, number]): TirageDeCaracteristique {
-  let n = 0;
-  return variationDEspece(base, () => paire[n++], d.procedure);
+  const { des, fixe } = variationDEspece(base, d.procedure);
+  return { jet: paire.slice(0, des).reduce((s, face) => s + face, 0), fixe };
 }
 /** Caractéristiques AVANT Augmentations gratuites et talents (base d'espèce incluse). Un jet, gardé ou réassigné, se
  *  lit sous la procédure du brouillon (`jetLu`). Une Caractéristique inexistante vaut 0 sans jet ni Point, son jet

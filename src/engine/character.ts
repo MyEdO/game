@@ -64,7 +64,7 @@ import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances, slotRef, tientUnTalen
 import type { FabriqueDId } from './fabriqueDId';
 import { blessuresPosees } from './characteristics';
 import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDeProgression';
-import { variationAleatoire, type TirageDeCaracteristique } from './statblock';
+import { variationAleatoire, variationTiree, type VariationDeCaracteristique } from './statblock';
 import { cocherLaDotationDeRang } from './casesDeCarriere';
 
 type SpeciesData = EntreeDuDataset<'species'>;
@@ -392,11 +392,10 @@ export function baseDEspece(sp: Pick<SpeciesData, 'baseChar'>, k: CharKey): numb
 /** Les Caractéristiques que l'espèce `sp` a (`baseDEspece` non nulle), dans l'ordre de `CHAR_KEYS`. LDB 77 l.108 */
 export const caracteristiquesDeLEspece = (sp: Pick<SpeciesData, 'baseChar'>): CharKey[] => CHAR_KEYS.filter((k) => baseDEspece(sp, k) !== null);
 
-/** La Caractéristique d'espèce de base `base` tirée sous l'édition `edition`, chaque d10 lancé par `d10` : en 4e, la
- *  variation du profil que la base retranche de 10 (`variationAleatoire`) ; en 5e, 2d10 plus la base. LDB 05 l.337 ;
- *  LDB 77 l.108, l.110 ; CRB 102 l.19 */
-export function variationDEspece(base: number, d10: () => number, edition: CleDeProgression): TirageDeCaracteristique {
-  return edition === '5e' ? { jet: d10() + d10(), fixe: base } : variationAleatoire(base + 10, d10);
+/** La variation de la Caractéristique d'espèce de base `base` sous l'édition `edition` : en 4e, celle du profil que la
+ *  base retranche de 10 (`variationAleatoire`). LDB 05 l.337 ; LDB 77 l.108, l.110 ; CRB 102 l.19 */
+export function variationDEspece(base: number, edition: CleDeProgression): VariationDeCaracteristique {
+  return edition === '5e' ? { des: 2, fixe: base } : variationAleatoire(base + 10);
 }
 
 /** Les Caractéristiques de l'espèce `sp` tirées sous l'édition `edition` (`variationDEspece`) ; une
@@ -406,8 +405,7 @@ export function rollCharacteristics(sp: SpeciesData, rng: RNG, edition: CleDePro
   for (const k of CHAR_KEYS) {
     const base = baseDEspece(sp, k);
     if (base === null) { chars[k] = 0; continue; }
-    const { jet, fixe } = variationDEspece(base, () => rng.int(1, 10), edition);
-    chars[k] = jet + fixe;
+    chars[k] = variationTiree(variationDEspece(base, edition), rng);
   }
   return chars;
 }
