@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from 'vitest';
-import { poserLaDetermination } from '../../../../src/engine/talentEffects';
+import { determinationDe, varierLaReserve } from '../../../../src/engine/talentEffects';
 import * as J from '../jeu';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
@@ -145,7 +145,7 @@ describe('entre deux salles, « Se relever » sans Détermination dit la raison 
     expect(J.partir(e, J.DESTINATIONS[0].id, e.roster.map((h) => h.c.id))).toBeNull();
     const h = J.herosDuGroupe(e)[0];
     tombeDeTest(h.c);
-    poserLaDetermination(h.c, 0);
+    varierLaReserve(h.c, 'determination', 0 - determinationDe(h.c));
     const hote = document.createElement('div');
     document.body.append(hote);
     hote.innerHTML = ecranDeLExpedition(e, '', null, '', null);

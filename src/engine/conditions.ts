@@ -1029,7 +1029,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   if (!removed.length) return [];
   c.activeEffects = c.activeEffects.filter((e) => !pred(e));
   dropExpiredGrantedTraits(c, removed); // traits accordés (op grantTrait) retirés avec leur effet
-  dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
+  const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), cat); // mutation TEMPORISÉE (op rollMutation) détachée
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
@@ -1037,7 +1037,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
   // INCONDITIONNELLE — un `log?.push(...sync())` l'aurait court-circuitée chez tout appelant sans journal.
   const portes = syncDerivedConditions(c, cat);
-  if (recueil) recueil.push(...portes);
+  if (recueil) recueil.push(...rendus, ...portes);
   c.wounds = blessuresReconciliees(c, cat);
   return removed;
 }
@@ -1120,8 +1120,8 @@ export function resolvePlusExtension(
 
 /**
  * Décrément des DURÉES à la frontière de Round — SOURCE UNIQUE (effets magiques temporisés, États de
- * sort, contrecoups d'incantation en Rounds) : un SEUL point décrémente les
- * `roundsLeft`, branché par le hook `tick-durations` (order 15.5, après les dégâts périodiques).
+ * sort, contrecoups d'incantation en Rounds, réserve de Focalisation aboutie) : un SEUL point décrémente les
+ * `roundsLeft`, appelé par `endOfRound` (hook `end-of-round`, order 10, après les ops récurrentes).
  * RNG-FREE (décrément + filtre + retraits) → n'altère pas le flux déterministe.
  * Rejoué hors combat par `outOfCombatUpkeep` (les durées en Rounds tickent aussi à l'horloge).
  */
@@ -1162,6 +1162,14 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     const done = c.castPenalties.filter((p) => p.roundsLeft != null && p.roundsLeft <= 0);
     for (const p of done) log.push(ligneDeFinDEffet(c, p.label));
     c.castPenalties = c.castPenalties.filter((p) => !(p.roundsLeft != null && p.roundsLeft <= 0));
+  }
+  // Réserve de Focalisation aboutie (`roundsDeReserveAboutie`). LDB 46 l.130, l.136
+  if (c.focus?.roundsLeft != null) {
+    if (c.focus.roundsLeft > 1) c.focus.roundsLeft -= 1;
+    else {
+      log.push({ sorte: 'focalisation', lanceur: nomDe(c), sort: { id: c.focus.spell }, issue: { id: 'perdue', dr: c.focus.dr } });
+      c.focus = undefined;
+    }
   }
   // Un effet qui vient d'EXPIRER peut avoir porté (ou levé) un fait source d'État dérivé : la fenêtre de
   // Détermination de LDB 20 l.170 se referme ici, et l'État repart. Point d'appel de la frontière de

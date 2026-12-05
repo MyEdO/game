@@ -3,6 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { Combatant, type CharKey, type UpkeepDeferTest } from './types';
+import { faitsDe } from './faits';
+import { campOf } from './relations';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import { RNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
@@ -357,6 +359,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     it('Test raté MAIS 1 Point de Destin (LDB 17 l.29-37) → sauvé in extremis, pas mort', () => {
       const { c, tick } = toxine({ fate: 1, wounds: blessuresDeBase(10, 0) });
       const log = consequence(c, tick, { success: false }, desDuTest);
+      expect(faitsDe(log).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: c.id, camp: campOf(c), champ: 'fate', valeur: -1, total: 0 }]);
       expect(c.dead).toBeFalsy();
       expect(c.fate).toBe(0);
       expect(log.some((l) => /sauvé/.test(texteDe(l)))).toBe(true);

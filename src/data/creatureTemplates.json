@@ -647,8 +647,92 @@
         "id": "lance"
       }
     ],
+    "options": [
+      {
+        "id": "monture-sanglier-de-guerre",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "sanglier-de-guerre"
+        },
+        "pour": [
+          "orc",
+          "orc-sauvage"
+        ]
+      },
+      {
+        "id": "monture-loup-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "loup-geant"
+        },
+        "pour": [
+          "gobelin"
+        ]
+      },
+      {
+        "id": "monture-araignee-geante-tt",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "araignee-geante-tt"
+        },
+        "pour": [
+          "gobelin-des-forets"
+        ]
+      },
+      {
+        "id": "monture-squig-bondissant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "squig-bondissant"
+        },
+        "pour": [
+          "gobelin-de-la-nuit"
+        ]
+      }
+    ],
     "exclut": [
-      "troll"
+      "troll",
+      "ogre"
     ]
   },
   {
@@ -757,8 +841,72 @@
         "id": "arme-simple"
       }
     ],
+    "options": [
+      {
+        "id": "monture-sanglier-de-guerre",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "sanglier-de-guerre"
+        },
+        "pour": [
+          "orc",
+          "orc-sauvage"
+        ]
+      },
+      {
+        "id": "monture-loup-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "loup-geant"
+        },
+        "pour": [
+          "gobelin"
+        ]
+      },
+      {
+        "id": "monture-araignee-geante-tt",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "araignee-geante-tt"
+        },
+        "pour": [
+          "gobelin-des-forets"
+        ]
+      }
+    ],
     "exclut": [
-      "troll"
+      "troll",
+      "ogre"
     ]
   },
   {
@@ -859,9 +1007,93 @@
         "id": "bouclier"
       }
     ],
+    "options": [
+      {
+        "id": "monture-sanglier-de-guerre",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "sanglier-de-guerre"
+        },
+        "pour": [
+          "orc",
+          "orc-sauvage"
+        ]
+      },
+      {
+        "id": "monture-loup-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "loup-geant"
+        },
+        "pour": [
+          "gobelin"
+        ]
+      },
+      {
+        "id": "monture-araignee-geante-tt",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "araignee-geante-tt"
+        },
+        "pour": [
+          "gobelin-des-forets"
+        ]
+      },
+      {
+        "id": "monture-squig-bondissant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "squig-bondissant"
+        },
+        "pour": [
+          "gobelin-de-la-nuit"
+        ]
+      }
+    ],
     "exclut": [
       "snotling",
-      "troll"
+      "troll",
+      "ogre"
     ]
   },
   {
@@ -1021,9 +1253,122 @@
         "id": "bouclier"
       }
     ],
+    "options": [
+      {
+        "id": "arc",
+        "dotations": [
+          {
+            "id": "arc"
+          },
+          {
+            "id": "fleche",
+            "count": {
+              "fixed": 12
+            }
+          }
+        ]
+      },
+      {
+        "id": "projectiles-arc",
+        "competences": [
+          {
+            "plus": 10,
+            "emplacements": [
+              {
+                "id": "projectiles",
+                "spec": "arc"
+              }
+            ]
+          }
+        ],
+        "requiert": "arc"
+      },
+      {
+        "id": "monture-sanglier-de-guerre",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "sanglier-de-guerre"
+        },
+        "pour": [
+          "orc",
+          "orc-sauvage"
+        ]
+      },
+      {
+        "id": "monture-loup-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "loup-geant"
+        },
+        "pour": [
+          "gobelin"
+        ]
+      },
+      {
+        "id": "monture-araignee-geante-tt",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "araignee-geante-tt"
+        },
+        "pour": [
+          "gobelin-des-forets"
+        ]
+      },
+      {
+        "id": "monture-squig-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "squig-geant"
+        },
+        "pour": [
+          "gobelin-de-la-nuit"
+        ]
+      }
+    ],
     "exclut": [
       "snotling",
-      "troll"
+      "troll",
+      "ogre"
     ]
   },
   {
@@ -1129,9 +1474,93 @@
       "mineure": 3,
       "domaine": 3
     },
+    "options": [
+      {
+        "id": "monture-sanglier-de-guerre",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "sanglier-de-guerre"
+        },
+        "pour": [
+          "orc",
+          "orc-sauvage"
+        ]
+      },
+      {
+        "id": "monture-loup-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "loup-geant"
+        },
+        "pour": [
+          "gobelin"
+        ]
+      },
+      {
+        "id": "monture-araignee-geante-tt",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "araignee-geante-tt"
+        },
+        "pour": [
+          "gobelin-des-forets"
+        ]
+      },
+      {
+        "id": "monture-squig-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "squig-geant"
+        },
+        "pour": [
+          "gobelin-de-la-nuit"
+        ]
+      }
+    ],
     "exclut": [
       "snotling",
-      "troll"
+      "troll",
+      "ogre"
     ]
   },
   {
@@ -1307,9 +1736,122 @@
         "id": "bouclier"
       }
     ],
+    "options": [
+      {
+        "id": "arc",
+        "dotations": [
+          {
+            "id": "arc"
+          },
+          {
+            "id": "fleche",
+            "count": {
+              "fixed": 12
+            }
+          }
+        ]
+      },
+      {
+        "id": "projectiles-arc",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "projectiles",
+                "spec": "arc"
+              }
+            ]
+          }
+        ],
+        "requiert": "arc"
+      },
+      {
+        "id": "monture-sanglier-de-guerre",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "sanglier-de-guerre"
+        },
+        "pour": [
+          "orc",
+          "orc-sauvage"
+        ]
+      },
+      {
+        "id": "monture-loup-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "loup-geant"
+        },
+        "pour": [
+          "gobelin"
+        ]
+      },
+      {
+        "id": "monture-araignee-geante-tt",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "araignee-geante-tt"
+        },
+        "pour": [
+          "gobelin-des-forets"
+        ]
+      },
+      {
+        "id": "monture-squig-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "squig-geant"
+        },
+        "pour": [
+          "gobelin-de-la-nuit"
+        ]
+      }
+    ],
     "exclut": [
       "snotling",
-      "troll"
+      "troll",
+      "ogre"
     ]
   },
   {
@@ -1450,9 +1992,1441 @@
       "mineure": 6,
       "domaine": 9
     },
+    "options": [
+      {
+        "id": "monture-sanglier-de-guerre",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "sanglier-de-guerre"
+        },
+        "pour": [
+          "orc",
+          "orc-sauvage"
+        ]
+      },
+      {
+        "id": "monture-loup-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "loup-geant"
+        },
+        "pour": [
+          "gobelin"
+        ]
+      },
+      {
+        "id": "monture-araignee-geante-tt",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "araignee-geante-tt"
+        },
+        "pour": [
+          "gobelin-des-forets"
+        ]
+      },
+      {
+        "id": "monture-squig-geant",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "squig-geant"
+        },
+        "pour": [
+          "gobelin-de-la-nuit"
+        ]
+      }
+    ],
     "exclut": [
       "snotling",
+      "troll",
+      "ogre"
+    ]
+  },
+  {
+    "id": "type-troll-des-rivieres",
+    "type": "creatureTemplates",
+    "label": "Troll des rivières",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, River Troll Type Template"
+    },
+    "caracteristiques": {
+      "initiative": 5
+    },
+    "ajouteTraits": [
+      {
+        "id": "amphibie"
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "furtif"
+      },
+      {
+        "id": "limicole"
+      }
+    ],
+    "exclusif": "type-de-troll",
+    "seulement": [
       "troll"
+    ]
+  },
+  {
+    "id": "type-troll-de-pierre",
+    "type": "creatureTemplates",
+    "label": "Troll de pierre",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Stone Troll Type Template"
+    },
+    "caracteristiques": {
+      "endurance": 5
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "escalade"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "rocailleux"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "resistance-a-la-magie",
+        "value": 2
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "exclusif": "type-de-troll",
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "type-troll-du-chaos",
+    "type": "creatureTemplates",
+    "label": "Troll du Chaos",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Chaos Troll Type Template"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 5,
+      "initiative": 5,
+      "force-mentale": 10
+    },
+    "ajouteTraits": [
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      }
+    ],
+    "exclusif": "type-de-troll",
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "type-troll-de-bile",
+    "type": "creatureTemplates",
+    "label": "Troll de bile",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Bile Troll Type Template"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": -10,
+      "endurance": 10,
+      "initiative": 5,
+      "force-mentale": 10
+    },
+    "ajouteTraits": [
+      {
+        "id": "sang-corrosif"
+      },
+      {
+        "id": "corruption",
+        "arg": "moderee"
+      },
+      {
+        "id": "maladie",
+        "arg": "flux-sanglant"
+      },
+      {
+        "id": "perturbant"
+      }
+    ],
+    "exclusif": "type-de-troll",
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "vieux-troll",
+    "type": "creatureTemplates",
+    "label": "Vieux troll",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Old Troll Character Template"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 10,
+      "endurance": 10,
+      "initiative": -5,
+      "force-mentale": 5
+    },
+    "mouvement": -1,
+    "talents": [
+      {
+        "id": "bon-marcheur",
+        "choix": true
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      }
+    ],
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "troll-affame",
+    "type": "creatureTemplates",
+    "label": "Troll affamé",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Hungry Troll Character Template"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "initiative": 10,
+      "agilite": 5,
+      "intelligence": -5,
+      "force-mentale": -10
+    },
+    "mouvement": 1,
+    "ajouteTraits": [
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "affame"
+      }
+    ],
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "troll-massif",
+    "type": "creatureTemplates",
+    "label": "Troll massif",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Hulking Troll Character Template"
+    },
+    "caracteristiques": {
+      "force": 5,
+      "endurance": 5,
+      "initiative": -3,
+      "agilite": -5
+    },
+    "mouvement": -1,
+    "ajouteTraits": [
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      }
+    ],
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "sorciere-troll",
+    "type": "creatureTemplates",
+    "label": "Sorcière troll des rivières",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, River Troll Hag Template"
+    },
+    "caracteristiques": {
+      "force": 10,
+      "endurance": 10,
+      "initiative": 5,
+      "intelligence": 30,
+      "force-mentale": 20
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "spec": "mort"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "mort"
+      },
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "mage-de-guerre"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "souffle",
+        "value": 10,
+        "arg": "poison"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      }
+    ],
+    "sortsConnus": [
+      "reperes",
+      "pas-leger",
+      "drain",
+      "feux-follets",
+      "terrifiant",
+      "protection",
+      "caresse-de-laniph",
+      "vortex-d-ames",
+      "vol-de-vie"
+    ],
+    "requiert": "type-troll-des-rivieres",
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "soldat-ogre",
+    "type": "creatureTemplates",
+    "label": "Soldat ogre",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Soldier ; TT p.72-75, Ogres and Templates : Ironfist compté comme Buckler (Bouclier (Targe))"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 5,
+      "force": 5,
+      "endurance": 5,
+      "initiative": 10,
+      "force-mentale": 5
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "determine"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "bouclier-targe"
+      },
+      {
+        "id": "lance"
+      }
+    ],
+    "seulement": [
+      "ogre"
+    ]
+  },
+  {
+    "id": "chasseur-ogre",
+    "type": "creatureTemplates",
+    "label": "Chasseur ogre",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Skirmisher ; TT p.72-75, Ogres and Templates : Hunter : Projectiles (Lancer) et trois javelots"
+    },
+    "caracteristiques": {
+      "capacite-de-tir": 5,
+      "initiative": 10,
+      "agilite": 10,
+      "force-mentale": 5
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "projectiles",
+            "spec": "lancer"
+          },
+          {
+            "id": "discretion",
+            "choix": [
+              "rurale",
+              "souterrains"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "tir-precis"
+      },
+      {
+        "id": "fuite"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "javelot",
+        "count": {
+          "fixed": 3
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "seulement": [
+      "ogre"
+    ]
+  },
+  {
+    "id": "tripes-de-fer",
+    "type": "creatureTemplates",
+    "label": "Tripes-de-fer",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Elite ; TT p.72-75, Ogres and Templates : Ironguts ; Ironfist compté comme Buckler (Bouclier (Targe))"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 10,
+      "endurance": 10,
+      "initiative": 20,
+      "agilite": 10,
+      "force-mentale": 15
+    },
+    "competences": [
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          }
+        ]
+      },
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast",
+              "deux-mains"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "determine"
+      }
+    ],
+    "dotations": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "armes-d-hast"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "chemise-de-mailles"
+      },
+      {
+        "id": "bouclier-targe"
+      }
+    ],
+    "options": [
+      {
+        "id": "monture-mournfang",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "mournfang"
+        },
+        "pour": [
+          "ogre"
+        ]
+      }
+    ],
+    "seulement": [
+      "ogre"
+    ]
+  },
+  {
+    "id": "cogneur",
+    "type": "creatureTemplates",
+    "label": "Cogneur",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Chief ; l’exemple du Chef Gobelin de la Nuit (TT p.16) donne Force Mentale +15 et Corps à corps +20, contre +25 et +15 à la table du Chief ; TT p.72-75, Ogres and Templates : Bruiser ; Ironfist compté comme Buckler (Bouclier (Targe))"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 10,
+      "force": 15,
+      "endurance": 15,
+      "initiative": 25,
+      "agilite": 20,
+      "intelligence": 10,
+      "force-mentale": 25,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "commandement"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "dotations": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "armes-d-hast"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "chemise-de-mailles"
+          },
+          {
+            "lot": [
+              {
+                "id": "veste-de-cuir"
+              },
+              {
+                "id": "chemise-de-mailles"
+              }
+            ]
+          },
+          {
+            "id": "plastron"
+          }
+        ]
+      },
+      {
+        "id": "bouclier-targe"
+      }
+    ],
+    "options": [
+      {
+        "id": "arc",
+        "dotations": [
+          {
+            "id": "arc"
+          },
+          {
+            "id": "fleche",
+            "count": {
+              "fixed": 12
+            }
+          }
+        ]
+      },
+      {
+        "id": "projectiles-arc",
+        "competences": [
+          {
+            "plus": 10,
+            "emplacements": [
+              {
+                "id": "projectiles",
+                "spec": "arc"
+              }
+            ]
+          }
+        ],
+        "requiert": "arc"
+      },
+      {
+        "id": "monture-mournfang",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "chevaucher",
+                "choix": true
+              }
+            ]
+          }
+        ],
+        "monture": {
+          "id": "mournfang"
+        },
+        "pour": [
+          "ogre"
+        ]
+      }
+    ],
+    "seulement": [
+      "ogre"
+    ]
+  },
+  {
+    "id": "tyran",
+    "type": "creatureTemplates",
+    "label": "Tyran",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Warlord ; TT p.72-75, Ogres and Templates : Tyrant ; Ironfist compté comme Buckler (Bouclier (Targe))"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 10,
+      "force": 25,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 25,
+      "intelligence": 15,
+      "force-mentale": 35,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 25,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "intuition"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "esquive"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "dotations": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "armes-d-hast"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "chemise-de-mailles"
+          },
+          {
+            "lot": [
+              {
+                "id": "veste-de-cuir"
+              },
+              {
+                "id": "chemise-de-mailles"
+              }
+            ]
+          },
+          {
+            "id": "plastron"
+          }
+        ]
+      },
+      {
+        "id": "bouclier-targe"
+      }
+    ],
+    "options": [
+      {
+        "id": "arc",
+        "dotations": [
+          {
+            "id": "arc"
+          },
+          {
+            "id": "fleche",
+            "count": {
+              "fixed": 12
+            }
+          }
+        ]
+      },
+      {
+        "id": "projectiles-arc",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "projectiles",
+                "spec": "arc"
+              }
+            ]
+          }
+        ],
+        "requiert": "arc"
+      }
+    ],
+    "seulement": [
+      "ogre"
+    ]
+  },
+  {
+    "id": "boucher-ogre",
+    "type": "creatureTemplates",
+    "label": "Boucher ogre",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Shaman ; Shamans and Armour (TT p.17) ; TT p.72-75, Ogres and Templates : Butcher : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
+    },
+    "caracteristiques": {
+      "endurance": 10,
+      "initiative": 5,
+      "agilite": 15,
+      "force-mentale": 15,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": true
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "intuition"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "divertissement",
+            "spec": "narration"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "magie-des-arcanes",
+        "spec": "gueule"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "retireTraits": [
+      "armure"
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "text": "Tenue rituelle"
+      },
+      {
+        "id": "baton-de-combat"
+      }
+    ],
+    "sorts": {
+      "mineure": 3,
+      "domaine": 3
+    },
+    "seulement": [
+      "ogre"
+    ]
+  },
+  {
+    "id": "maitre-massacreur",
+    "type": "creatureTemplates",
+    "label": "Maître massacreur",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Shaman Lord ; Shamans and Armour (TT p.17) ; TT p.72-75, Ogres and Templates : Slaughtermaster : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 5,
+      "endurance": 35,
+      "initiative": 20,
+      "agilite": 15,
+      "dexterite": 20,
+      "intelligence": 15,
+      "force-mentale": 30,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": true
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          }
+        ]
+      },
+      {
+        "plus": 25,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "divertissement",
+            "spec": "narration"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "savoir",
+            "spec": "theologie"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "gueule"
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 2
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "retireTraits": [
+      "armure"
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "text": "Tenue rituelle"
+      },
+      {
+        "id": "baton-de-combat"
+      }
+    ],
+    "sorts": {
+      "mineure": 6,
+      "domaine": 9
+    },
+    "seulement": [
+      "ogre"
+    ]
+  },
+  {
+    "id": "ventre-feu",
+    "type": "creatureTemplates",
+    "label": "Ventre-Feu",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Shaman ; Shamans and Armour (TT p.17) ; TT p.72-75, Ogres and Templates : Firebelly : bonus d’Intelligence et d’Endurance échangés, Domaine du Feu"
+    },
+    "caracteristiques": {
+      "endurance": 10,
+      "initiative": 5,
+      "agilite": 15,
+      "force-mentale": 15,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": true
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "intuition"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "divertissement",
+            "spec": "narration"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "magie-des-arcanes",
+        "spec": "feu"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "retireTraits": [
+      "armure"
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "text": "Tenue rituelle"
+      },
+      {
+        "id": "baton-de-combat"
+      }
+    ],
+    "sorts": {
+      "mineure": 3,
+      "domaine": 3
+    },
+    "seulement": [
+      "ogre"
     ]
   }
 ]

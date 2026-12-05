@@ -3889,7 +3889,7 @@ function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, res: Att
  * drainée par l'appelant — `applyAttackResult` / `applyCast`).
  */
 export function checkFocusInterruption(get: Get, set: SetFn, target: Combatant): void {
-  if (!target.focus || target.focus.dr <= 0) return;
+  if (!target.focus || target.focus.dr <= 0 || target.focus.roundsLeft) return; // LDB 46 l.144 : seul celui qui focalise
   // Branche d'échec : marqueur `interruptFocus` sur la cible (le focaliseur) → hook injecté. Succès = rien
   // (concentration maintenue, DR conservés). Le nœud `test` est résolu cadence-aware par `runCombatFlow`.
   const test = testDeRegle('interruption-de-focalisation', 'maintenir', get().catalogue);
@@ -3913,7 +3913,7 @@ export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant)
   if (!focuser.focus || focuser.focus.dr <= 0) return; // garde (le composant/DR a pu changer entre Test et conséquence)
   const focusedSpellId = focuser.focus.spell;
   const sort = resolveSpell(focusedSpellId, get().catalogue);
-  const lines: EntreeDuJournal[] = [ligneDeTexte(tr('cf.focalisationPerdue', { name: nomDe(focuser), dr: focuser.focus.dr, spell: sort?.label ?? focusedSpellId }))];
+  const lines: EntreeDuJournal[] = [{ sorte: 'focalisation', lanceur: nomDe(focuser), sort: { id: focusedSpellId }, issue: { id: 'perdue', dr: focuser.focus.dr } }];
   focuser.focus = undefined;
   const compUsed = useSpellComponent(focuser, focusedSpellId, lines); // un composant couvre aussi la Focalisation (incantation en cours)
   lines.push(...applyMiscast(get, set, focuser, 'mineure', { componentDowngrade: compUsed, domainId: sort?.domainId?.id }));
@@ -5688,8 +5688,8 @@ function sorceryCorruption(get: Get, set: SetFn, caster: Combatant, ctx: Pending
   return ctx.sorceryCorruption && recoitLaCorruption(caster, get().catalogue) ? gainCorruption(get, set, caster, 1) : [];
 }
 
-/** DÉNOUEMENT de l'étape à table (applier `tableDIncantationImparfaite`) : expiation du Péché, ops
- *  immédiats, Corruption de Sorcellerie, étape de révélation, Test imbriqué. Le déclencheur
+/** DÉNOUEMENT de l'étape à table (applier `tableDIncantationImparfaite`) : ops immédiats et expiation
+ *  du Péché, Corruption de Sorcellerie, étape de révélation, Test imbriqué. Le déclencheur
  *  `onMiscast` n'est PAS ici : il vaut par ÉVÉNEMENT d'Imparfaite, donc au site d'`applyMiscast`
  *  (`emitMiscastTriggered`) — une Multiplication d'infortune dénoue DEUX fois. */
 function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, tableId: string, m: MiscastResult, cat: Catalogue): { applique: Applique; affichee: boolean } {
@@ -5705,14 +5705,6 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     lines.push(...a);
     revealLines.push(...a.filter((e) => e.sorte !== 'fait'));
   };
-  // « Après le lancer et avoir appliqué le résultat, réduisez vos Points de Péché
-  // de 1, jusqu'à un minimum de 0 » (LDB 40 l.46). Le total DÉCROÎT depuis sa valeur VIVANTE : un
-  // Péché gagné pendant la fenêtre de pose serait effacé par une réécriture depuis un instantané.
-  if (severity === 'colere' && (caster.sinPoints ?? 0) > 0) {
-    caster.sinPoints = Math.max(0, (caster.sinPoints ?? 0) - 1);
-    lines.push(ligneDeTexte(tr('cf.pecheExpie', { name: nomDe(caster), n: caster.sinPoints })));
-    revealLines.push(ligneDeTexte(tr('cf.pecheExpie', { name: nomDe(caster), n: caster.sinPoints })));
-  }
   // Ops IMMÉDIATS de la rangée (États, Blessures et leur mitigation DÉCLARÉE, Corruption,
   // pénalités/blocages d'incantation, réduction à 0) — applicateur unique, AVANT le Test imbriqué
   // que la même rangée porte (LDB 46 l.55-75, LDB 40 l.56-89).
@@ -5729,7 +5721,8 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     catalogue: cat,
     ...crochetsDeCorruption(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
-  absorber(applyOps(caster, m.ops, opsCtx));
+  // LDB 40 l.46
+  absorber(applyOps(caster, severity === 'colere' ? [...m.ops, { op: 'sinMod', amount: -1 }] : m.ops, opsCtx));
   // « vos cibles » (LDB 40 l.64) : les cibles de l'incantation, le lanceur en contexte (sa divinité).
   if (m.targetOps.length) {
     const cibles = (ctx.targetIds ?? []).map((id) => actorIn(get(), id)).filter((c): c is Combatant => !!c);
@@ -6218,7 +6211,8 @@ export function shareCastStep(get: Get, set: SetFn, playedIds: string[], casterI
 }
 
 /** Ouvre le multijet d'OPPOSITION d'un Sort `spec.opposed` (Fauche-démon → FM, Parole de Tzeentch →
- *  Int) : chaque cible (vivante) oppose son Test à l'incantation FIGÉE, DANS la modale de cast.
+ *  Int) : chaque cible (vivante) dont la garde `opposed.garde` est vraie oppose son Test à l'incantation FIGÉE, DANS
+ *  la modale de cast ; les autres subissent le Sort sans s'opposer (#6035).
  *  Cible dont un siège tient le jet (`jetSurfaced`) = rangée INTERACTIVE ; toute autre = rangée TÉMOIN
  *  (jet auto-roulé ici). MÊME table de vérité que le gate d'affichage de la rangée
  *  (`influencesLocally`) : une rangée marquée interactive que personne ne peut jouer ne
@@ -6229,8 +6223,10 @@ export function openCastOpposition(get: Get, set: SetFn, pc: PendingCast, target
   const opposed = spell?.opposed;
   if (!spell || !opposed) return false;
   const test = testDOppositionDeSort(spell.id, opposed);
+  const caster = actorIn(get(), pc.casterId);
   const participants = targets
     .filter((t) => !isOutOfAction(t, get().catalogue))
+    .filter((t) => !opposed.garde || evalCondition(opposed.garde, combatConditionCtx(t, { caster, now: get().gameTime })))
     .map((t) => ({ id: t.id, interactive: jetSurfaced(get(), t), ligne: rollLine({ actor: t, test, difficulty: 'intermediaire' }, get().catalogue), result: null }));
   if (!participants.length) return false;
   // `menace: 'magie'` : le Test opposé « résiste au Sort » → Résistance (Menace : Magie) offerte (LDB 10).
@@ -6940,11 +6936,10 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
  * `testDeclenche` à la cascade `cast` active (openCastCascade), comme Critique/Maladresse de sort. Il
  * pousse son journal dans la file différée `pendingLogQueue` ; `drainPendingLog` la vide ici et rend ses
  * entrées — la file capte AUSSI les lignes des hooks profonds déclenchés par les ops du sort
- * (`onGainCondition` d'un ennemi → Mâchoires), donc elles ne sont plus orphelines. Aucun sort n'ayant
- * ENCORE de nœud Flow `test`, `runCombatFlow` s'exécute de bout en bout (effet/si seulement).
+ * (`onGainCondition` d'un ennemi → Mâchoires), donc elles ne sont plus orphelines.
  *
  * L'ENTITÉ PORTEUSE (`source: {kind:'spell', id}`) entre dans l'`opsCtx` ICI, une fois pour les trois
- * appelants : c'est elle que les `ActiveEffect` posés portent, et c'est d'elle que les 46 `FlowTest`
+ * appelants : c'est elle que les `ActiveEffect` posés portent, et c'est d'elle que les `FlowTest`
  * authorés dans `spells.json` DÉRIVENT leur enjeu (#1262 V2 L6d) — « ce qui se joue » EST le sort. */
 function runCastFlow(get: Get, set: SetFn, target: Combatant, caster: Combatant, flow: Flow, opsCtx: OpsCtx): EntreeDuJournal[] {
   const source = sourceDuCtx(opsCtx);

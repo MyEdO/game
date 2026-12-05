@@ -227,6 +227,10 @@ export function zoneDe(rel) {
 /** `z` est-il un projet : une zone dont le dossier est sous `projets/` (#4903 H3) ? */
 export const estProjet = (z) => estZone(z) && dossierDe(z).startsWith('projets/');
 
+/** Les zones de code de jeu hors du moteur et du noyau que jugent les gardes du code aiguillé par un id de catalogue
+ *  (#6056) : le commun des hôtes (`hote`), les hôtes TypeScript (`pions`, `texte`) et chaque projet. */
+export const ZONES_HOTES_ET_PROJETS = Object.freeze(['hote', 'pions', 'texte', ...Object.keys(COUCHES).filter(estProjet)]);
+
 /** La zone `vers` est-elle fermée à la zone `de` parce qu'elle est un projet, et `de` une autre zone (#4903 H3) ? Ni
  *  `importe: '*'`, ni une ligne, ni une suite ne l'ouvrent. PURE. */
 export const fermeParLeProjet = (de, vers) => estProjet(vers) && de !== vers;

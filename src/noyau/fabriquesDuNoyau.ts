@@ -40,6 +40,9 @@ import {
 } from './massBattleFlow';
 import { creerActionsDesFaveurs } from './favorFlow';
 import { choixDeLaFinDeSeance, creerActionsDuGroupe, sortiesDuGroupe, validationsDuGroupe } from './partyFlow';
+import {
+  choixDeLaCreation, creerActionsDeLaCreation, creerSuiteDesBrouillons, sortiesDeLaCreation, validationsDeLaCreation,
+} from './creation/creationEnCours';
 import { creerActionsDesPossessions } from './possessionsFlow';
 import { creerActionsDeMarche } from './marcheDuGroupe';
 import { cloturesDeFranchissement, creerActionsDeFranchissement, reglagesDeFranchissement } from './gesteDArete';
@@ -207,7 +210,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'commandes' | 'commission' | 'compagnie' | 'competence' | 'complet' | 'concernes' | 'conclusion' | 'condition' | 'confirmer' | 'conjuree'
   | 'connecte' | 'connexion' | 'connu' | 'conseil' | 'constructeur' | 'contact' | 'contagion' | 'contamine' | 'contour'
   | 'contractee' | 'contre' | 'controle' | 'convalescence' | 'copier' | 'corde' | 'cornes' | 'corps' | 'correct'
-  | 'corruption' | 'couchage' | 'coucher' | 'coup' | 'coups' | 'course' | 'courte' | 'cout' | 'creature' | 'crenelage' | 'critique'
+  | 'corruption' | 'couchage' | 'coucher' | 'coup' | 'coups' | 'course' | 'courte' | 'cout' | 'creation' | 'creature' | 'crenelage' | 'critique'
   | 'critiques' | 'cumuls' | 'curseur' | 'd' | 'dans' | 'de' | 'debout' | 'debris' | 'debut' | 'decaler' | 'declaration'
   | 'declenche' | 'decor' | 'defaite' | 'defense' | 'defenseur' | 'defensive' | 'definition' | 'degagement' | 'degats' | 'degrade' | 'dehors'
   | 'deja' | 'delestage' | 'demande' | 'depart' | 'depecer' | 'depense' | 'deplacement' | 'depot' | 'depots' | 'derive' | 'deroute' | 'des'
@@ -399,6 +402,7 @@ function choixDesFenetres(get: Get, set: SetDesClesReservees): CorpsDesChoix {
     ...choixDuVoyageEnMer(get, set),
     ...choixDeLaSemaineEnMer(get, set),
     ...choixDeLaFinDeSeance(get, set),
+    ...choixDeLaCreation(get, set),
     ...choixDuMarchand(get, set),
     ...choixDuButin(get, set),
     ...choixDuRepos(get, set),
@@ -418,6 +422,7 @@ function sortiesDeFenetre(get: Get, set: SetDesClesReservees): SortiesDeFenetre 
     ...sortiesDeCampagne(get, set),
     ...sortiesDeBatailleDeMasse(get, set),
     ...sortiesDuGroupe(get, set),
+    ...sortiesDeLaCreation(get, set),
     ...sortiesDuMarchand(get, set),
     ...sortiesDeLaTaverne(get, set),
     ...sortiesDIssueDeCombat(get, set),
@@ -443,6 +448,7 @@ function validationsDeFenetre(get: Get, set: SetDesClesReservees): ValidationsDe
     ...validationsDuVoyage(get, set),
     ...validationsDeLaSemaineEnMer(get, set),
     ...validationsDuGroupe(get, set),
+    ...validationsDeLaCreation(get, set),
     ...validationsDeBatailleDeMasse(get, set),
   } satisfies ValidationsDeFenetre;
 }
@@ -473,6 +479,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeBatailleDeMasse(get, set),
     ...creerActionsDesFaveurs(get, set),
     ...creerActionsDuGroupe(get, set),
+    ...creerActionsDeLaCreation(get, set),
+    ...creerSuiteDesBrouillons(get, set),
     ...creerActionsDesPossessions(get, set),
     ...creerActionsDeMarche(get, set),
     ...creerActionsDeFranchissement(get, set),

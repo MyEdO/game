@@ -187,6 +187,7 @@ import {
   spellTargetCount,
   castAfterCrit,
   focusCriticalDR,
+  roundsDeReserveAboutie,
   consumeMalepierre,
   malepierreItemOf,
   niSansFocalisation,
@@ -196,7 +197,7 @@ import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
 import { resolveOpposed, ligneSansJet, cibleMesuree } from '../engine/tests';
 import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
-import { type Applique, type FaitApplique, faitsDe } from '../engine/faits';
+import { type Applique, type FaitApplique, entreeDeFait, faitsDe } from '../engine/faits';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import { recomputeLoadout, loadWeapon, unloadWeapon, choisirLaMunition, loadoutSetActive, loadoutLabel } from '../engine/items';
@@ -357,7 +358,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testDuCavalier } from '../engine/movement';
-import { determinationDe, poserLaDetermination } from '../engine/talentEffects';
+import { varierLaReserve } from '../engine/talentEffects';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 
@@ -717,19 +718,20 @@ export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCriti
 function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, etat: string | undefined, now: number, cat: Catalogue): EntreeDuJournal[] | null {
   switch (option) {
     case 'immuniserALaPsychologie': {
-      const ligne = spendResolveForPsychImmunity(c);
-      return ligne ? [ligneDeTexte(ligne)] : null;
+      const depense = spendResolveForPsychImmunity(c);
+      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense)];
     }
-    case 'ignorerLesCritiques':
-      poserLaDetermination(c, determinationDe(c) - 1);
+    case 'ignorerLesCritiques': {
+      const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
       poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', cat);
-      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) }))];
+      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense)];
+    }
     case 'retirerUnEtat': {
       const sortie: Applique = [];
       const { retire, soigne } = retireEtatParDetermination(c, garanti(etat, c.id, 'État retiré par Détermination'), now, sortie, cat);
       if (!retire) return null;
-      poserLaDetermination(c, determinationDe(c) - 1);
-      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: refLabel('etats', { id: etat! }, etat, cat), extra: soigne > 0 ? t('cs.fragGettingUp') : '' })), ...sortie];
+      const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
+      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: refLabel('etats', { id: etat! }, etat, cat), extra: soigne > 0 ? t('cs.fragGettingUp') : '' })), entreeDeFait(c, depense), ...sortie];
     }
     default: return option satisfies never;
   }
@@ -2308,9 +2310,9 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         if (hero[cle]) hero[cle] = vivants.map((o) => o.id);
         for (const o of vivants) lier(hero, o);
       }
-      hero.fate = (hero.fate ?? 0) - 1;
+      const sacrifice = varierLaReserve(hero, 'fate', -1);
       const anim = acquireAnimositeOnFate(get, set, hero, p.cause.assaillantId); // ADE II 09 l.15
-      journaliser(get, set, [ligneDeTexte(t('cs.fateDodge', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
+      journaliser(get, set, [ligneDeTexte(t('cs.fateDodge', { name: nomDe(hero) })), ...(sacrifice ? [entreeDeFait(hero, sacrifice)] : [])], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
       else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'eviter');
@@ -2359,9 +2361,10 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         const battle = garanti(get().battle, heroId, 'bataille de la pause');
         const hero = garanti(inBattleId(battle, heroId), heroId, 'héros promu');
         const free = freeActFirst(hero);
-        if (!free) hero.fortune = (hero.fortune ?? 0) - 1;
+        const depense = free ? null : varierLaReserve(hero, 'fortune', -1);
         const order = [heroId, ...battle.order.filter((id) => id !== heroId)];
-        set({ battle: { ...battle, order, log: [...battle.log, ev('information', ligneDeTexte(t('cs.actFirst', { name: nomDe(hero), reason: free ? t('cs.reasonFast') : t('cs.reasonLuck') })), hero.id)] } });
+        const ordre = ev('information', ligneDeTexte(t('cs.actFirst', { name: nomDe(hero), reason: free ? t('cs.reasonFast') : t('cs.reasonLuck') })), hero.id);
+        set({ battle: { ...battle, order, log: [...battle.log, ordre, ...(depense ? [ev('information', entreeDeFait(hero, depense), hero.id)] : [])] } });
         bus.emit(EVT.SCENE_DIRTY);
       },
       // LDB 11 l.97-103 : le tir part au clic du combattant visé (`declencherLeTirPreventif`).
@@ -3432,6 +3435,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
           logLines.push(...applyMiscast(get, set, caster, seaMajeure ? 'majeure' : 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
         }
       }
+      const borne = caster.focus.dr >= ni ? roundsDeReserveAboutie() : undefined;
+      if (borne) caster.focus = { ...caster.focus, roundsLeft: borne }; // LDB 46 l.130, l.136
       logLines.push(ligneDeTexte(caster.focus.dr >= ni ? t('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : t('cs.focusProgress', { dr: caster.focus.dr, ni })));
       // Maladresse en Focalisation → Incantation Imparfaite Majeure (LDB 46 l.140).
       if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, 'majeure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));

@@ -1350,6 +1350,12 @@ export function focusCriticalDR(caster: Combatant, dr: number, ni: number, cat: 
     : Math.max(dr, ni);
 }
 
+/** Franchissements de Round que vit une réserve aboutie, comme Distraire (LDB 10 l.364) : LDB 46 l.130, l.136 ;
+ *  aucune borne sous `magie-vdm-incantation` (VDM 02 l.131, l.137). */
+export function roundsDeReserveAboutie(cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  return regle('magie-vdm-incantation', cat) === true ? undefined : 2;
+}
+
 /** Dissiper son PROPRE Sort (`VDM 02 l.186`) : +1 DR au Test de Langue (Magick). Absent du Livre
  *  de base (`LDB 46 l.154-162`). Point de lecture UNIQUE du delta (option `magie-vdm-incantation`). */
 export function dispelOwnSpellDR(ownSpell: boolean, cat: Catalogue = catalogueDuProcessus()): number {
