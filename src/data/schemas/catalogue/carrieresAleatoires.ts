@@ -1,5 +1,6 @@
 import { deDeLaTableTiree, type DeDeTable } from '../../../engine/tables';
 import { garanti } from '../../../lib/garanti';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { tableDeCarrieres as tableAvecPortion } from '../defs/carrieres-aleatoires';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from './catalogue';
 
@@ -70,11 +71,13 @@ export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Ca
   return collectionDuCatalogue('careers', cat).filter((c) => ids.has(c.id));
 }
 
-/** Les carrières de la table de `sp`, avec ou sans le remplacement de sa portion (`carrieresTirables`). */
-const surLaTable = (sp: SpeciesData, cat: Catalogue): Set<string> =>
-  new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id)));
+/** Les carrières de la table de `sp`, avec ou sans le remplacement de sa portion (`carrieresTirables`), mémoïsées par
+ *  identité du catalogue puis de l'espèce. */
+const tablesDuCatalogue = memoParIdentite((cat: Catalogue) => memoParIdentite((sp: SpeciesData): ReadonlySet<string> =>
+  new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id)))));
+const surLaTable = (sp: SpeciesData, cat: Catalogue): ReadonlySet<string> => tablesDuCatalogue(cat)(sp);
 
-const ouverteSelon = (c: CareerData, sp: SpeciesData, table: Set<string>, cat: Catalogue): boolean =>
+const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>, cat: Catalogue): boolean =>
   ouvertParSaRegle(c, cat) && (c.races?.includes(sp.refChar) ?? table.has(c.id));
 
 /** La carrière `c` est-elle ouverte au choix de l'espèce `sp` : ouverte par sa règle, et sa race dans ses `races`, sinon
