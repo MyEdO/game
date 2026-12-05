@@ -17,7 +17,9 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
 import type { ActionDeClasse } from './classesDesActions';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ModLine } from '../engine/types';
+import { memeSource } from '../engine/suspension';
+import { RULE_REF } from '../engine/ruleRefs';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import { attackTestLabel, isHelplessTarget, rangeBandModifier } from '../engine/combat';
@@ -325,15 +327,15 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
  * Ce geste se résout-il par un Test d'ARME — donc par `previewAttack`, donc par une Difficulté de
  * combat composée (`LDB 14 l.91-96`) ?
  *
- * PRÉDICAT UNIQUE, consommé par le réticule (`attackAffordance`) ET par le badge de l'aperçu tap-1
- * (`previewDifficultyOf`) : sans lui, chacun tenait SA liste de `targeting`, et le badge nommait une
- * Difficulté d'arme là où le réticule se taisait — mesuré sur l'Empoignade (Test opposé de FORCE,
- * `LDB 14 l.161`) : réticule « Empoignade · Force » sans Difficulté, badge « Intermédiaire (+0) ».
+ * PRÉDICAT UNIQUE, consommé par le réticule (`attackAffordance`) ET par l'aperçu d'attaque de la
+ * projection (`apercuDuPreview`, lu par `apercuDe`) : sans lui, chacun tenait SA liste de `targeting`,
+ * et l'aperçu nommait une Difficulté d'arme là où le réticule se taisait — mesuré sur l'Empoignade
+ * (Test opposé de FORCE, `LDB 14 l.161`) : réticule « Empoignade · Force » sans Difficulté, aperçu « Intermédiaire (+0) ».
  * Les gestes qui n'en sont PAS : servir une pièce (on rejoint une équipe),
  * zone (Souffle/Vomi/Langue/Regard), « Au contact » (Corps à corps opposé, `LDB 62 l.176`) et
  * Empoignade — tous des Tests dont la Difficulté ne se compose pas depuis une arme.
  */
-export function gesteAuTestDArme(get: Get, active: Combatant, target: Combatant, option: AttackOption): boolean {
+export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption): boolean {
   const battle = get().battle;
   if (target.postes?.length && battle && serveTargetPoste(get().scene, active, target, battle.combatants)) return false;
   return option.targeting === 'melee';
@@ -344,20 +346,20 @@ export function gesteAuTestDArme(get: Get, active: Combatant, target: Combatant,
  * à une frappe sur place : l'attaquant est à sa case d'ARRIVÉE (`dest`), et l'arme est celle que
  * l'option ARMÉE épingle (`option.weaponUid`), ou l'arme synthétisée de sa gratuite (`option.freeKind`,
  * même règle que `attackWeaponOf`), et l'Avantage qui lui RESTE une fois le coût du geste débité
- * (`avantageApresDepense`, le solde que `campSpend` pose au commit). Le réticule au survol et le badge de l'aperçu tap-1
+ * (`avantageApresDepense`, le solde que `campSpend` pose au commit). Le réticule au survol et l'aperçu d'attaque de la projection
  * passent tous deux par ici — sinon ils annoncent deux armes, donc deux Difficultés, pour un seul clic.
  */
-export function apercuDuGeste(get: Get, active: Combatant, target: Combatant, option: AttackOption, dest?: Pt): AttackPreview {
+export function apercuDuGeste(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption, dest?: Pt): AttackPreview {
   const weapon = (option.freeKind ? armeDeLaGratuite(active, option.freeKind, option.weaponUid, get().catalogue) : null) ?? undefined;
   const attaquant = { ...active, ...(dest ? { pos: dest } : {}), advantage: avantageApresDepense(get, active, option.cost.advantage ?? 0) };
   return previewAttack(get, attaquant, target, undefined, { weaponUid: option.weaponUid, weapon });
 }
 
 /**
- * La Difficulté que dira le jet de l'aperçu tap-1 ARMÉ (`battle.preview`) — MÊME chemin que le
- * réticule (option armée, arme épinglée, case d'arrivée). `undefined` hors aperçu à cible.
+ * L'aperçu d'attaque de l'aperçu tap-1 ARMÉ (`battle.preview`) — MÊME chemin que le réticule (option armée, arme
+ * épinglée, case d'arrivée). `undefined` hors aperçu à cible ou hors Test d'arme (`gesteAuTestDArme`).
  */
-export function previewDifficultyOf(get: Get): DifficultyShown | undefined {
+export function apercuDuPreview(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): AttackPreview | undefined {
   const s = get();
   const battle = s.battle;
   const pv = battle?.preview;
@@ -367,8 +369,12 @@ export function previewDifficultyOf(get: Get): DifficultyShown | undefined {
   if (!active || !target) return undefined;
   const option = selectedAttackOption(s.scene, active, battle, catalogueDu(s));
   if (!option || !gesteAuTestDArme(get, active, target, option)) return undefined;
-  return difficultyOf(apercuDuGeste(get, active, target, option, 'dest' in pv ? pv.dest : undefined));
+  return apercuDuGeste(get, active, target, option, 'dest' in pv ? pv.dest : undefined);
 }
+
+/** La ligne du couvert de la cible qu'un aperçu d'attaque applique (`attackEnv`), telle quelle ; `null` sans couvert. */
+export const couvertDeLApercu = (p: AttackPreview): ModLine | null =>
+  [...(p.difficultyParts ?? []), ...p.mods].find((m) => memeSource(m.ref, RULE_REF['cible-sous-couverture'])) ?? null;
 
 /** Ce qui REFUSE l'attaque armée `option` de `active` sur `target` : le code que l'affordance rend en
  *  `invalid`, et le texte que le clic dit. */
@@ -469,7 +475,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
       : { kind: 'none' };
   // === MÊLÉE (Arme + gratuites) : approche-puis-frappe — chemin réel + réticule au survol (le clic commet) ;
   // l'aperçu est calculé depuis la case d'ARRIVÉE. Seul geste dont la Difficulté se compose depuis une arme
-  // (`gesteAuTestDArme`, le prédicat du badge de l'aperçu tap-1).
+  // (`gesteAuTestDArme`, le prédicat de l'aperçu d'attaque de la projection).
   if (!plan || plan.kind === 'bloque') return { kind: 'none' };
   // `option.weaponUid` ÉPINGLE l'arme du poste servi pour l'option DÉDIÉE « Servir » (jamais pour 'arme',
   // qui reste auto-choisie parmi les armes PERSONNELLES — `pickAttackWeaponList`/addendum « un intent, une entrée »).

@@ -1640,7 +1640,7 @@ export function previewAttack(
  *  l'échelle + modificateur combiné quand la composition ne tombe sur aucun cran), que l'affichage met
  *  en mots par l'unique `noyau/difficultyText`. `undefined` sur un aperçu sans cible atteignable (hors
  *  portée / LdV coupée), où `previewAttack` ne compose aucune Difficulté. SOURCE UNIQUE de la question
- *  « que dira le jet de ce geste ? » : réticule au survol comme badge de l'aperçu tap-1. PUR. */
+ *  « que dira le jet de ce geste ? » : réticule au survol comme aperçu d'attaque de la projection. PUR. */
 export function difficultyOf(p: AttackPreview): DifficultyShown | undefined {
   if (p.blocked || !p.inRange) return undefined;
   return { difficulty: p.difficulty, ...(p.difficultyCombined != null ? { difficultyCombined: p.difficultyCombined } : {}) };
