@@ -1022,7 +1022,7 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
         : o.hours != null ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.hours) })
         : o.minutes != null ? tr('codex.fiche.minuteS', { v: miscastAmountLabel(o.minutes) })
         : o.days != null ? tr('codex.fiche.jourS', { v: miscastAmountLabel(o.days) }) : undefined;
-      const eff = effetDeContrecoup({ blocked: !!o.blocked, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined });
+      const eff = effetDeContrecoup({ blocked: !!o.blocked, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined, skill }, cat);
       return skillId
         ? { t: 'ref', category: 'skills', id: skillId, label: refLabelAuCatalogue('skills', skill!, undefined, cat), show: `${eff}${dur ? ` (${dur})` : ''}` }
         : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
@@ -1817,6 +1817,7 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('gods', cat).map((c) => depuisEnveloppe(c, {
       sub: c.title,
       sections: sections(
+        chips(tr('codex.fiche.aspectDe'), c.aspectDe ? [idRefRow('gods', c.aspectDe.id, undefined, undefined, cat)] : []),
         chips(tr('codex.fiche.benedictions'), c.blessings.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.miracles'), c.miracles.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.sortsDuChaos'), (c.chaosSpells ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),

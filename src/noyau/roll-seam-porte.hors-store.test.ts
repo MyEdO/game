@@ -6,7 +6,8 @@
  */
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { openBand, openChoice, choiceStep, bandStep, type BandOpenSpec, type BandPorteur } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { modalOwnerOf } from './modalArbiter';
@@ -24,8 +25,9 @@ import { TESTE_DE_TEST } from './cascade.testkit';
 /** Le Test que nomme une rangée de MONDE (Résistance de l'équipage collectif, `shipCrew.porteursABord`). */
 const RESISTANCE_DU_MONDE = { skill: { id: 'resistance' } };
 
+const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 const hero = (id: string, over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({

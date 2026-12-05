@@ -818,10 +818,6 @@ export const materials = datasetDe<typeof materialsDef>(materialsJson);
  *  rampe, recette, décor posé, bloc plein) dans UNE entrée. Binding muté EN PLACE par `setDataset`
  *  (`data/overrides.ts`) : la façade `src/noyau/monde/terrain` et le catalogue de rendu le lisent VIVANT. */
 export const terrains = datasetDe<typeof terrainsDef>(terrainsJson);
-/** Un terrain, au type de son schéma (`schemas/defs/terrains.ts`). */
-export type TerrainDef = EntreeDe<typeof terrainsDef>;
-/** Les familles de kit 3D d'escalier, une par modèle `escalier--<famille>` (`kitDEscalierSchema`). */
-export type KitDEscalier = NonNullable<TerrainDef['kitDEscalier']>;
 /** Les familles de kit 3D de toit, une par modèle `toit--<famille>` (`kitDeToitSchema`, `kit` d'une couverture). */
 export type KitDeToit = NonNullable<RoofMaterialDef['kit']>;
 
@@ -958,10 +954,7 @@ export const maneuvers = datasetDe<typeof maneuversDef>(maneuversJson);
 /** Niveaux de lumière ambiante app-owned (brouillard de guerre) : `scalar` 0..1 (assombrissement du
  *  rendu) + `baseSightTiles` (rayon de vue de base en cases — réglage MAISON : le LDB ne stat pas la
  *  portée de vue). Édité au Codex. `Scene.ambientLight` réfère un `id` (ou `auto` = suit l'horloge). */
-export type LightLevelDef = EntreeDe<typeof lightLevelsDef>;
 export const lightLevels = datasetDe<typeof lightLevelsDef>(lightLevelsJson);
-const niveauLumiereParId = indexParId('lightLevels', lightLevels);
-export const findLightLevelById: (id: string) => LightLevelDef | undefined = niveauLumiereParId;
 /** TON de lumière app-owned (#1245, L4) : l'APPARENCE d'une source PONCTUELLE — couleur, part
  *  d'intensité (facteur du calage anti-saturation du rendu, jamais une intensité absolue) et
  *  vacillement optionnel. Aucune conséquence de règle : le moteur ne connaît d'une source que son
@@ -1364,10 +1357,6 @@ const creatureParId = indexParId('creatures', creatures);
 /** Résout une créature par son `id` STABLE — référence runtime/données (scènes, encounters). */
 export function findCreatureById(id: string | undefined): CreatureData | undefined {
   return creatureParId(id);
-}
-/** Libellé d'affichage d'une créature par son id (repli sur l'id si introuvable). */
-export function creatureLabel(id: string): PlayerText {
-  return dataLabel(creatureParId(id)?.label, id);
 }
 export { isNamed } from './schemas/catalogue/porteurs';
 /** Sort par LIBELLÉ — bord AUTHORING/affichage ; rend l'entrée EFFECTIVE, comme `findSpellById`. */

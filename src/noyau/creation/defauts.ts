@@ -41,6 +41,7 @@ import {
   dotationsDuBrouillon,
   draftPorteur,
   withTrappingChoice,
+  quotasDEspece,
 } from './brouillon';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -104,7 +105,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   let cur = d;
 
   // 5a — Compétences de race : quotas + Spécialisations (1re libre du pool de l'emplacement).
-  const quotas = procedureDe(cur).competencesDEspece;
+  const quotas = quotasDEspece(cur, cat);
   if (cur.speciesPlus5.length !== quotas.plus5 || cur.speciesPlus3.length !== quotas.plus3) {
     cur = withSpeciesSkillDefaults(cur, cat);
   }

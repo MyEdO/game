@@ -3,7 +3,8 @@
  * l'appel qui la pose ; par feuilles, comme la planche des maquettes (`hotes/godot/cibles/propositions/sources/kit/`).
  * Le kit n'importe rien : ses dessins sont recopiés du catalogue d'icônes (`src/data/schemas/icons/defs/*.ts`, ids en
  * commentaire) ; ses bustes sont les siens (`./bustes`) ; les teintes de ses effets viennent du catalogue des rendus
- * (`src/data/rendus.json`). `planche.html` la monte et en joue les effets (`jouerLesEffets`) ; `npx vite hotes/kit` la sert.
+ * (`src/data/rendus.json`). Point d'entrée de sa page (`index.html`), qu'elle monte et dont elle joue les effets
+ * (`jouerLesEffets`) ; `construire.mjs` la construit, le site des pages la publie sous `kit/` (#5971).
  */
 import {
   actionDeCoin,
@@ -28,6 +29,7 @@ import {
   apercu,
   apercuDe,
   bulle,
+  poserLesTextures,
   type Reglage,
 } from './kit';
 import {
@@ -48,7 +50,8 @@ import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { colonne, defile, issue } from './pages';
-import { caseACocher, champ, listeAChoisir, segments } from './saisies';
+import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments } from './saisies';
+import { installerLesSurvols } from './survols';
 import { dialogue } from './dialogues';
 import { ecran } from './ecran';
 import { fiche } from './fiche';
@@ -254,8 +257,8 @@ const effets = () => feuille('Effets', 'parchemin',
   suite(piece("secouer(el, 7) sous VISUELS['entaille']", effet('visuel', 'entaille', 130, { secoue: true, primitive: 'secouer' }))),
   '</div>');
 
-/** La marque de chaque visuel sur la planche, sous un nom et une teinte de démonstration : ceux d'un État qui la porte
- *  (`src/data/etats.json`) ; `flammeche` et `lueur`, visuels de lumière qu'aucun État ne porte, un nom et une teinte de
+/** La marque de chaque visuel sur la planche, sous un nom et une teinte de démonstration : ceux d'une entité qui la porte
+ *  (`src/data/etats.json`, `psychology.json`, `actions.json`, la Focalisation au violet de l'arcane) ; `flammeche` et `lueur`, visuels de lumière qu'aucun État ne porte, un nom et une teinte de
  *  flamme. */
 const MARQUES_DE_LA_PLANCHE: Record<NomDeMarque, MarqueAPeindre> = {
   feu: { texte: 'En flammes', couleur: '#ff7a2a', visuel: 'feu' },
@@ -271,6 +274,10 @@ const MARQUES_DE_LA_PLANCHE: Record<NomDeMarque, MarqueAPeindre> = {
   'souffle-court': { texte: 'Exténué', couleur: '#8a8aa0', visuel: 'souffle-court' },
   saignement: { texte: 'Hémorragique', couleur: '#d02828', visuel: 'saignement' },
   bulles: { texte: 'Empoisonné', couleur: '#5fc05a', visuel: 'bulles' },
+  rage: { texte: 'Frénésie', couleur: '#c0301e', visuel: 'rage' },
+  mire: { texte: 'Viser', couleur: '#d8c060', visuel: 'mire' },
+  garde: { texte: 'Défensive', couleur: '#7090b0', visuel: 'garde' },
+  concentration: { texte: 'Focaliser', couleur: '#9b7bff', visuel: 'concentration' },
 };
 /** Plusieurs États sur une figure, leurs noms l'un au-dessus de l'autre ; À Terre n'a que son nom. */
 const ENSEMBLE: MarqueAPeindre[] = [MARQUES_DE_LA_PLANCHE.etoiles, MARQUES_DE_LA_PLANCHE.saignement, MARQUES_DE_LA_PLANCHE.bulles, { texte: 'À Terre', couleur: '#b08a5a', visuel: null }];
@@ -321,4 +328,13 @@ export function jouerLesEffets(racine: HTMLElement): void {
     const cle = el.dataset.marques!;
     poserLesMarques(el, cle === 'ensemble' ? ENSEMBLE : [MARQUES_DE_LA_PLANCHE[cle as NomDeMarque]], { ...FIGURE_DE_LA_SCENE, graine: i + 1, finesse });
   });
+}
+
+if (import.meta.main) {
+  const racine = document.getElementById('planche')!;
+  poserLesTextures();
+  racine.innerHTML = planche();
+  jouerLesEffets(racine);
+  installerLesListesAChoisir();
+  installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
 }

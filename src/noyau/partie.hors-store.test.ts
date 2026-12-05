@@ -76,8 +76,8 @@ describe('creerPartie — une attaque jouée par la seule surface du noyau', () 
       expect(confirmation.journal.flatMap((l) => (l.de === 'combat' ? [l.evenement.kind] : [])), 'l’appel ne rend pas les lignes de combat qu’il a écrites').toEqual(expect.arrayContaining(['critique', 'mort']));
       expect(partie.etat().battle!.log.map((l) => l.kind)).toEqual(expect.arrayContaining(['critique', 'mort']));
       expect(combattant(partie, E.id).conditions).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'inconscient' })]));
-      expect(confirmation.evenements, 'l’État gagné par l’appel se rend, une fois').toEqual(expect.arrayContaining([{ type: 'etatGagne', porteur: E.id, etat: 'inconscient' }]));
-      expect(partie.envoyer({ type: 'jetValider', args: ['cascade'] }).evenements.filter((e) => e.type === 'etatGagne' && e.etat === 'inconscient'), 'un État déjà porté ne se regagne pas').toEqual([]);
+      expect(confirmation.evenements, 'l’État gagné par l’appel se rend, une fois').toEqual(expect.arrayContaining([{ type: 'marqueGagnee', porteur: E.id, marque: { kind: 'etat', id: 'inconscient' }, perte: null }]));
+      expect(partie.envoyer({ type: 'jetValider', args: ['cascade'] }).evenements.filter((e) => e.type === 'marqueGagnee' && e.marque.id === 'inconscient'), 'un État déjà porté ne se regagne pas').toEqual([]);
 
       const fin: string[] = [];
       for (let pas = 0; partie.etat().pendingCascade && pas < 10; pas++) {
@@ -88,6 +88,20 @@ describe('creerPartie — une attaque jouée par la seule surface du noyau', () 
       expect(partie.etat().pendingCascade, 'la cascade de fin de combat ne s’est pas close').toBeNull();
       expect(partie.etat().battle!.over).toBe('victoire');
       expect(fin).toContain('battle_over');
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('la marque que gagne le héros actif en combat se rend, lue sur sa fiche de combat (#5876)', () => {
+    const { H, partie } = duel((etat, { H }) => {
+      H.weapons = [...H.weapons, { uid: 'arc-du-duel', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as never];
+      return etat;
+    });
+    try {
+      const visee = partie.envoyer({ type: 'prendreLaVisee', args: [] });
+      expect(combattant(partie, H.id).aiming, 'témoin : le héros vise').toBe(true);
+      expect(visee.evenements.filter((e) => e.type === 'marqueGagnee')).toEqual([{ type: 'marqueGagnee', porteur: H.id, marque: { kind: 'action', id: 'visee' }, perte: null }]);
     } finally {
       partie.fermer();
     }
@@ -391,7 +405,7 @@ describe('creerPartie — le `set` du propriétaire', () => {
 const instantane = (hote: Partie): Record<string, unknown> => JSON.parse(JSON.stringify(instantaneDeLaCoop(hote.etat()))) as Record<string, unknown>;
 const textes = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 const deCombat = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'combat' ? [l.evenement] : []));
-const etatsGagnesDe = ({ evenements }: ResultatDeLAppel) => evenements.filter((e) => e.type === 'etatGagne');
+const etatsGagnesDe = ({ evenements }: ResultatDeLAppel) => evenements.filter((e) => e.type === 'marqueGagnee' && e.marque.kind === 'etat');
 
 /** Joue `jouer` sur une partie d'hôte ouverte sur `depart`, qui pousse à `diffuser` les instantanés qu'elle diffuse ; la ferme. */
 function chezLHote(depart: EtatDeJeu, jouer: (hote: Partie, diffuser: () => void) => void): Record<string, unknown>[] {
@@ -557,7 +571,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     } finally {
       hote.fermer();
     }
-    const inconscient = { type: 'etatGagne', porteur: E.id, etat: 'inconscient' };
+    const inconscient = { type: 'marqueGagnee', porteur: E.id, marque: { kind: 'etat', id: 'inconscient' }, perte: null };
     invite((partie) => {
       const premier = partie.recevoir(apresLeCoup);
       expect(combattant(partie, E.id).conditions.map((c) => c.id), 'témoin : le Mutant reçu n’est pas inconscient').toContain('inconscient');

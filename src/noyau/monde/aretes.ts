@@ -290,11 +290,11 @@ function couronnesAbattues(scene: Scene, dessinees: readonly WallSeg[], cat: Cat
 interface SurUneArete { cle: string; panneau: FacadePanel }
 
 /** Les arêtes dessinées `dessinees` et les côtés de marches de `scene` (`cotesDeMarchesDeLaScene`), sur leur arête. */
-function surLesAretes(scene: Scene, dessinees: readonly WallSeg[]): SurUneArete[] {
+function surLesAretes(scene: Scene, dessinees: readonly WallSeg[], cat: Catalogue): SurUneArete[] {
   const facades = facadeEdges(scene);
   return [
     ...dessinees.map((seg) => { const cle = edgeKey(seg); return { cle, panneau: { ...seg, roomZoneIds: facades.get(cle)?.roomZoneIds } }; }),
-    ...cotesDeMarchesDeLaScene(scene).map(({ cle, case: c, cote }) => {
+    ...cotesDeMarchesDeLaScene(scene, cat).map(({ cle, case: c, cote }) => {
       const [dx, dy] = NEIGHBOURS[cote];
       return { cle, panneau: { ...edgeOf(c.x, c.y, c.x + dx, c.y + dy)!, z: c.z } };
     }),
@@ -303,9 +303,9 @@ function surLesAretes(scene: Scene, dessinees: readonly WallSeg[]): SurUneArete[
 
 /** Ce qui se dresse sur les arêtes de `scene` (`surLesAretes`) que l'espace dégagé `cleared` (`clearedSpace`, la loi
  *  de `architectureVisibility`) abat : au-dessus de la tête d'un allié, et sur le bord de l'espace où il se tient. */
-function aretesDegagees(scene: Scene, dessinees: readonly WallSeg[], cleared: ClearedSpace): AreteDegagee[] {
+function aretesDegagees(scene: Scene, dessinees: readonly WallSeg[], cleared: ClearedSpace, cat: Catalogue): AreteDegagee[] {
   const { w, h } = scene.dimensions;
-  return surLesAretes(scene, dessinees).flatMap(({ cle, panneau }): AreteDegagee[] => {
+  return surLesAretes(scene, dessinees, cat).flatMap(({ cle, panneau }): AreteDegagee[] => {
     const abattueSous = casesDeFace(panneau, 'les-deux').some((c) => cutawayOverhead({ ...c, z: panneau.z }, cleared))
       ? [...CRANS]
       : CRANS.filter((rot) => frontFacadeCutaway(panneau, cleared, { w, h, rot }));
@@ -389,7 +389,7 @@ function retraitDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, ca
  *  sur `allies` (`retraitDuRegard`). PUR. */
 export function masqueDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus()): RetraitDuMonde {
   const { activeZ, couvercle } = retraitDuRegard(scene, allies, regard, cat);
-  return retraitDuMonde(scene, activeZ, couvercle);
+  return retraitDuMonde(scene, activeZ, couvercle, cat);
 }
 
 /** L'empreinte de ce que `provenanceDesNavires` rend de `scene` : les cases, les arêtes et la flottaison de chaque
@@ -519,14 +519,14 @@ export interface PlateauDeLaScene {
  * Les arêtes de toutes les couches de `scene` hors des ponts de ses navires, que la marche garde et que le modèle du
  * navire montre (`aretesHorsDesNavires`, `src/noyau/planDeNavire.ts`), chacune dessinée (`areteDessinee`), et leur
  * empreinte avec celles des côtés de marches et des pièces de toit de la scène (`cle`, `hash32`, `cotesDeMarchesDeLaScene`,
- * `piecesDeToitDeLaScene`). Retenues par
- * scène et par la version des datasets (`versionDesDatasets` : les ponts d'un navire se lisent à la fiche de son véhicule, le pied d'une arête au catalogue des terrains).
+ * `piecesDeToitDeLaScene`). Retenues par scène et catalogue : les ponts d'un navire se lisent à la fiche de son
+ * véhicule, le pied d'une arête et les côtés de marches au catalogue des terrains.
  */
 const aretesRetenues = memoByRefDeps<Scene, { aretes: AreteDessinee[]; cle: string }>();
 
 const aretesEtEmpreinte = (scene: Scene, cat: Catalogue) => aretesRetenues(scene, [cat], () => {
   const aretes = aretesHorsDesNavires(scene, cat).map((seg) => areteDessinee(scene, seg, cat));
-  return { aretes, cle: hash32(...aretes.map(jsonCanonique), ...cotesDeMarchesDeLaScene(scene).map(jsonCanonique), ...piecesDeToitDeLaScene(scene, cat).map(jsonCanonique)).toString(36) };
+  return { aretes, cle: hash32(...aretes.map(jsonCanonique), ...cotesDeMarchesDeLaScene(scene, cat).map(jsonCanonique), ...piecesDeToitDeLaScene(scene, cat).map(jsonCanonique)).toString(36) };
 });
 
 /** Les arêtes dessinées de toutes les couches de `scene` hors des ponts de ses navires (`aretesEtEmpreinte`). */
@@ -556,14 +556,14 @@ function plateauDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, ca
   const { activeZ, couvercle, coupes } = retraitDuRegard(scene, allies, regard, cat);
   const dessinees = aretesHorsDesNavires(scene, cat);
   const aretesRetirees = (): AreteDegagee[] => {
-    if (regard === 'tactique') return aretesDegagees(scene, dessinees, clearedSpace(scene, allies, cat));
+    if (regard === 'tactique') return aretesDegagees(scene, dessinees, clearedSpace(scene, allies, cat), cat);
     if (regard === 'immersion') return [];
-    return surLesAretes(scene, dessinees).filter(({ panneau }) => (panneau.z ?? 0) > coucheDuGroupe(scene, allies, cat)).map(({ cle }) => ({ cle, abattueSous: [...CRANS] }));
+    return surLesAretes(scene, dessinees, cat).filter(({ panneau }) => (panneau.z ?? 0) > coucheDuGroupe(scene, allies, cat)).map(({ cle }) => ({ cle, abattueSous: [...CRANS] }));
   };
   return {
     w, h, zoneJouable: rectJouable(scene), metresParCase: sceneMetresPerTile(scene), oeilM: EYE_H, oeilsSousPlafond: oeilsSousPlafond(scene, cat), regard, regardSuivant: REGARDS[(REGARDS.indexOf(regard) + 1) % REGARDS.length],
     cleDuMonde: cleDuMonde(scene, regard, cat),
-    cleDuRetrait: hash32AuMillieme(octetsDuRetrait(scene, activeZ, couvercle)).toString(36),
+    cleDuRetrait: hash32AuMillieme(octetsDuRetrait(scene, activeZ, couvercle, cat)).toString(36),
     cleDesAretes: aretesEtEmpreinte(scene, cat).cle, aretesDegagees: aretesRetirees(),
     toitsLeves: regard === 'tactique' ? toitsLeves(scene, allies, cat) : regard === 'plateau' ? toutesLesNappes(scene, cat) : [],
     couronnesAbattues: couronnesAbattues(scene, dessinees, cat),

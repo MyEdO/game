@@ -286,6 +286,11 @@
     "label": "Tiléen"
   },
   {
+    "id": "haut-elfe",
+    "type": "groups",
+    "label": "Haut elfe"
+  },
+  {
     "id": "elfe-noir",
     "type": "groups",
     "label": "Elfe noir"

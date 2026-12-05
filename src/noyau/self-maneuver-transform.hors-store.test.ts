@@ -65,7 +65,7 @@ describe('manoeuvrerSurSoi — une forme prise et quittée (activation joueur)',
     expect(effectiveChar(h, 'capacite-de-combat')).toBe(cc0 + 10);
     expect(effectiveChar(h, 'dexterite')).toBe(dex0 - 10);
     expect(g().battle!.acted).toBe(true);
-    expect(h.loseNextAction).toBe(true);
+    expect(h.loseNextAction).toEqual({ kind: 'manoeuvre', id: PRENDRE });
     banc.setState({ battle: { ...g().battle!, acted: false } });
     expect(offertes()).toEqual([QUITTER]);
   });

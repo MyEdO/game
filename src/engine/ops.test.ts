@@ -13,7 +13,7 @@ import { woundsFromHit } from './combat';
 import type { Weapon } from './types';
 import { recomputeLoadout, isUnarmed, itemFromTrappingById, itemFromGive, loadoutSetSlot } from './items';
 import { effectiveChar, blessuresPosees } from './characteristics';
-import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from './combattantDeTest.testkit';
 import { spellOps } from './flowCore';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -45,8 +45,8 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     const source = { book: 'livre-de-base' as const, page: 21 };
     const catalogue = (psychImmune: boolean) => catalogueDeTest({
       'psychology.json': [
-        { id: immunite, type: 'psychology', rendu: null, label: 'Veille immunisante du témoin', source, psychImmune },
-        { id: choc, type: 'psychology', rendu: null, label: 'Choc du témoin', cibles: ['individu'], source },
+        { id: immunite, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Veille immunisante du témoin', source, psychImmune },
+        { id: choc, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Choc du témoin', cibles: ['individu'], source },
       ],
     });
     const avec = catalogue(true);
@@ -385,7 +385,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(applyOps(sain, [{ op: 'removeCondition' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest }).map((e) => texteDe(e))).toEqual([]);
   });
 
-  it('charMod : durée du contexte (sort), agrégé en UNE ligne de journal', () => {
+  it('charMod : durée du contexte (sort), un fait `effet` par Caractéristique', () => {
     const c = hero();
     const lines = applyOps(
       c,
@@ -397,8 +397,10 @@ describe('applyOps — opérations unitaires', () => {
     );
     expect(c.activeEffects).toHaveLength(2);
     expect(c.activeEffects![0]).toMatchObject({ label: 'Écorce', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 6 } });
-    expect(lines).toHaveLength(1);
-    expect(texteDe(lines[0])).toBe('Cobaye : Écorce (-10 Agilité, -10 Dextérité, 6 rounds).');
+    expect(faitsDe(lines)).toEqual([
+      { genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'charMod', characteristic: 'agilite', mod: -10 }, valeur: 1, duree: { rounds: 6 } },
+      { genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'charMod', characteristic: 'dexterite', mod: -10 }, valeur: 1, duree: { rounds: 6 } },
+    ]);
   });
 
   it('sourceSpell : marque les ActiveEffect POSÉS du sort (NI/identité), pas les pré-existants (Dissipation LDB 46)', () => {
@@ -411,11 +413,11 @@ describe('applyOps — opérations unitaires', () => {
     expect(posed.spell).toEqual(spell); // posé par CE sort : marqué (identité + NI)
   });
 
-  it('charMod : durée permanente par défaut → « durée hors combat » au journal', () => {
+  it('charMod : durée permanente par défaut → un fait sans durée', () => {
     const c = hero();
     const lines = applyOps(c, [{ op: 'charMod', characteristic: 'endurance', mod: 20 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Armure' });
     expect(c.activeEffects![0].duration).toEqual({ scale: "permanent" });
-    expect(texteDe(lines[0])).toMatch(/durée hors combat/);
+    expect(faitsDe(lines)).toEqual([{ genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'charMod', characteristic: 'endurance', mod: 20 }, valeur: 1 }]);
   });
 
   // #125 — Aux Armes « main/bras inutilisable Nd10[-BE] Rounds » (l.2557/2562/2588) : effet TEMPORAIRE,
@@ -921,5 +923,18 @@ describe('augmentWeapon — l’arme tenue est celle du set actif résolu', () =
     const lignes = applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'], requiresWeapon: ['dague'] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sonde', defaultDurationRounds: 2 });
     expect(lignes).toEqual(['Cobaye : aucune arme en main à enchanter (Sonde).'].map((x) => ligneDeTexte(x)));
     expect(c.items!.find((i) => i.uid === 'dague')!.enchants).toBeUndefined();
+  });
+});
+
+describe('loseTurn — le tour perdu garde sa cause, l’entité qui joue les ops (#5876)', () => {
+  it('sa `source`, sinon le sort `sourceSpellId` ; sans l’une ni l’autre, l’op lève', () => {
+    const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest };
+    const parSource = combattantDeTest();
+    applyOps(parSource, [{ op: 'loseTurn' }], { ...ctx, source: { kind: 'trait', id: 'trait-de-la-fixture-5876' } });
+    expect([parSource.loseNextAction, parSource.loseNextMovement]).toEqual([{ kind: 'trait', id: 'trait-de-la-fixture-5876' }, { kind: 'trait', id: 'trait-de-la-fixture-5876' }]);
+    const parSort = combattantDeTest();
+    applyOps(parSort, [{ op: 'loseTurn', what: 'movement' }], { ...ctx, sourceSpellId: 'sort-de-la-fixture-5876' });
+    expect([parSort.loseNextAction, parSort.loseNextMovement]).toEqual([undefined, { kind: 'sort', id: 'sort-de-la-fixture-5876' }]);
+    expect(() => applyOps(combattantDeTest(), [{ op: 'loseTurn' }], ctx)).toThrow();
   });
 });

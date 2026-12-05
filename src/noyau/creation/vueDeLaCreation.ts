@@ -7,7 +7,7 @@
  * qu'après.
  */
 import {
-  apercuDuHeros, careerCharKeys, careerSkillEntries, carrieresOffertes, careerTalentOptions, gainDeCarriere, gainDuProchainJet, charRolls, gainDesCaracteristiques, choixDesYeux,
+  apercuDuHeros, careerCharKeys, careerSkillEntries, carrieresOffertes, careerTalentOptions, gainDeCarriere, gainDuProchainJet, charRollPairs, jetLu, gainDesCaracteristiques, choixDesYeux,
   gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
@@ -17,7 +17,7 @@ import {
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
-  withStar, withTrappingChoice, xpTotal,
+  withStar, withTrappingChoice, xpTotal, quotasDEspece,
   type Compteur, type CreatorDraft, type SkillsSub, type StepId,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
@@ -35,7 +35,7 @@ import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/cat
 import { documentDeRace, libelleDeCouleur, starDie, tableDeTalents, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type ReferenceDeCouleur } from '../../engine/types';
-import { cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
+import { baseDEspece, cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
 import { randomSpeciesTable, XP_STAR_ROLLED } from '../../engine/creation';
 import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar } from '../../engine/characteristics';
@@ -332,11 +332,14 @@ const METHODES: readonly CharMode[] = ['tire', 'reassigne', 'repartition'];
  *  (tirée, réassignée à un jet, ou achetée), les 5 Augmentations de carrière, Destin et Résilience. */
 function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const valeurs = draftChars(d, cat);
-  const jets = charRolls(d);
+  const paires = charRollPairs(d);
+  const sp = draftSpecies(d, cat);
   const { cles } = pointsARepartir(d, cat);
   const carac = (cle: CharKey): RubriqueDeCreation => {
     const existe = cles.includes(cle);
-    if (d.charMode === 'reassigne' && d.charsRolled) return choix(`carac/${cle}`, existe ? { genre: 'carac', cle } : { genre: 'jetEcarte' }, jets.map((j, i) => nombre(j, geste('assigner', cle, i), d.assignment[cle] === i)));
+    const base = sp ? baseDEspece(sp, cle) : null;
+    const lu = (paire: [number, number]) => (base === null ? paire[0] + paire[1] : jetLu(d, base, paire).jet);
+    if (d.charMode === 'reassigne' && d.charsRolled) return choix(`carac/${cle}`, existe ? { genre: 'carac', cle } : { genre: 'jetEcarte' }, paires.map((p, i) => nombre(lu(p), geste('assigner', cle, i), d.assignment[cle] === i)));
     if (!existe) return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: valeurs[cle] });
     if (d.charMode === 'repartition') return compteur(d, { genre: 'points', k: cle }, `carac/${cle}`, { genre: 'carac', cle }, cat);
     return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: d.charsRolled ? valeurs[cle] : null });
@@ -375,7 +378,7 @@ const PALIERS = [0, 3, 5] as const;
  *  à un palier que la procédure ouvre, la spécialisation d'un joker. */
 function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat)!;
-  const quotas = procedureDe(d).competencesDEspece;
+  const quotas = quotasDEspece(d, cat);
   const paliers = PALIERS.filter((p) => p === 0 || (p === 5 ? quotas.plus5 : quotas.plus3) > 0);
   const langues = languesDEspece(d, cat);
   return [

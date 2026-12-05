@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { type CascadeApplier } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { openRoll, openSequence, monoStep, rollTitle, composeRollLabel, type RollRequest } from './rollSeam';
@@ -7,7 +8,7 @@ import type { Applique } from '../engine/faits';
 import { ligneDeTexte } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { fixtureText } from '../i18n/fixtureText';
-import { testSkillLabel } from '../data';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { modalOwnerOf } from './modalArbiter';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
 import type { Combatant } from '../engine/types';
@@ -17,8 +18,9 @@ import { tableTotale } from '../lib/tableTotale';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 
+const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 /**
  * SEAM DE JET UNIQUE — Ronde 0 (#275 substrat). Couvre les 3 surfaces (M/V/I) que `openRoll` DÉRIVE
@@ -73,9 +75,9 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
   const ouvreDeMonde = () => openSequence(banc.getState, banc.setState, {
     title: 'Désertion', purpose: 'test',
     steps: [monoStep({
-      id: 'seam-subi', kind: cleDeFixture('seam-subi'), monde: true, label: composeRollLabel(undefined, 'Désertion', {}), difficulty: 'intermediaire',
+      id: 'seam-subi', kind: cleDeFixture('seam-subi'), monde: true, label: composeRollLabel(undefined, 'Désertion', {}, CATALOGUE), difficulty: 'intermediaire',
       ligne: { test: { skill: { id: 'resistance' } }, valeur: 40 }, stake: { key: { dataset: 'combat', kind: 'mutation' } },
-    })!],
+    }, CATALOGUE)!],
   });
 
   it('héros tenu par son joueur, cadence MANUELLE → M (modale influençable)', () => {
@@ -205,7 +207,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
     // La compétence affichée en position de rangée est « Ragot » (catalogue), JAMAIS l'action
     // ("Recueillir des informations") — `testSkillLabel` est la SEULE source, dérivée du skillId.
     expect(step.rollLabel).toBe('Ragot');
-    expect(step.rollLabel).toBe(testSkillLabel(req.test));
+    expect(step.rollLabel).toBe(testSkillLabel(req.test, CATALOGUE));
     expect(step.rollLabel).not.toBe(req.actionLabel);
   });
 
@@ -218,14 +220,14 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
   it('composeRollLabel : compose actor/action/skill — UN seul composeur, jamais réassemblé au call-site', () => {
     banc.setState({ party: [hero()] });
     const h = banc.getState().party[0];
-    expect(composeRollLabel(h, 'Rumeur commerciale', { skill: { id: 'ragot' } })).toBe('Héros — Rumeur commerciale (Ragot)');
+    expect(composeRollLabel(h, 'Rumeur commerciale', { skill: { id: 'ragot' } }, CATALOGUE)).toBe('Héros — Rumeur commerciale (Ragot)');
   });
 
   it('#1072 — le sous-titre NE PORTE PAS la Difficulté : elle vit sur la LIGNE du jet (`step.difficulty`)', () => {
     banc.setState({ party: [hero()] });
     const h = banc.getState().party[0];
     // La porter ICI ET sur la ligne serait le double rendu de classe #352.
-    expect(composeRollLabel(h, 'Rumeur commerciale', { skill: { id: 'ragot' } })).not.toMatch(/Intermédiaire|\(\+0\)/);
+    expect(composeRollLabel(h, 'Rumeur commerciale', { skill: { id: 'ragot' } }, CATALOGUE)).not.toMatch(/Intermédiaire|\(\+0\)/);
   });
 });
 

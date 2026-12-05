@@ -403,11 +403,6 @@ function concatOperand(src: string, from: number): string {
   return src.slice(from);
 }
 
-/** Sites où la parenthèse précise un MODIFICATEUR, pas une Action : clé `fichier — expression`. */
-const PARENTHESE_HORS_ACTION = new Map<string, string>([
-  ['src/engine/ops.ts — CHAR_LABELS[o.characteristic]', 'op.testMod : « +10 (Force) » nomme la Caractéristique du modificateur, aucun jet n’est libellé'],
-]);
-
 /** Le Test de Navigation (MDG 13 l.18-19) : nom de famille du Test de Voile/Ramer, qu'une parenthèse
  *  écrite en dur substitue à la Compétence réellement lancée. */
 const TEST_DE_NAVIGATION = norm((fr as Record<string, string>)['sv.navigation']);
@@ -439,15 +434,9 @@ describe('CLIQUET — « Action (Compétence) » n’est composé que par `compo
 
   it('aucune parenthèse de libellé remplie d’une Compétence hors du composeur', () => {
     const bad: string[] = [];
-    const exemptions = new Set<string>();
     for (const { rel, text } of readCorpus(['src'])) {
-      for (const h of scanManualSkillParenthesis(text)) {
-        const site = `${rel} — ${h.text}`;
-        if (PARENTHESE_HORS_ACTION.has(site)) exemptions.add(site);
-        else bad.push(`${rel}:${h.line} — ${h.text}`);
-      }
+      for (const h of scanManualSkillParenthesis(text)) bad.push(`${rel}:${h.line} — ${h.text}`);
     }
-    expect([...PARENTHESE_HORS_ACTION.keys()].filter((k) => !exemptions.has(k)), 'exemption sans site vivant').toEqual([]);
     expect(bad, ['« Action (Compétence) » composé hors de `composeRollLabel` (Z1, docs/ajouter-un-flux-de-jet.md) :', ...bad].join('\n')).toEqual([]);
   });
 

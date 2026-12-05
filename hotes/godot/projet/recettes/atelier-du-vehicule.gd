@@ -241,16 +241,16 @@ func _durer_et_marquer(atelier: Node, marques_de_la_vitrine: Array) -> void:
 	await process_frame
 	_verifier(zones.get_child_count() == 0, "la zone de feu relâchée reste posée")
 	var marques := atelier.get_node("Cible/Marques") as MarquesDEtats
-	var en_flammes := _controle(atelier, "marque/en-flammes") as Button
+	var en_flammes := _controle(atelier, "marque/etat/en-flammes") as Button
 	en_flammes.button_pressed = true
-	(_controle(atelier, "marque/sonne") as Button).button_pressed = true
+	(_controle(atelier, "marque/etat/sonne") as Button).button_pressed = true
 	var textes := func() -> Array: return marques.get_children().filter(func(n: Node) -> bool: return n is Label3D and not n.is_queued_for_deletion()).map(func(t: Label3D) -> String: return t.text)
 	_verifier(textes.call() == ["En flammes", "Sonné"], "les marques de la vitrine : %s" % [textes.call()])
-	var visuels := marques_de_la_vitrine.filter(func(m: Dictionary) -> bool: return m.id in ["en-flammes", "sonne"] and m.marque.visuel != null).map(func(m: Dictionary) -> String: return m.marque.visuel)
+	var visuels := marques_de_la_vitrine.filter(func(m: Dictionary) -> bool: return m.id in ["etat/en-flammes", "etat/sonne"] and m.marque.visuel != null).map(func(m: Dictionary) -> String: return m.marque.visuel)
 	_verifier(visuels.all(func(v: String) -> bool: return marques.get_node_or_null(v) != null), "les visuels des marques de la vitrine : %s attendus, posés %s" % [visuels, marques.get_children().map(func(n: Node) -> String: return n.name)])
 	en_flammes.button_pressed = false
 	_verifier(textes.call() == ["Sonné"], "la marque relâchée reste posée : %s" % [textes.call()])
-	(_controle(atelier, "marque/sonne") as Button).button_pressed = false
+	(_controle(atelier, "marque/etat/sonne") as Button).button_pressed = false
 	await create_timer(Foyer.SON_LIBERE_S).timeout
 
 

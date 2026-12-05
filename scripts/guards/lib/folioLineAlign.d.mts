@@ -40,6 +40,8 @@ export interface AlignReport {
   ignored: IgnoredEntry[];
 }
 
+export const SIGLE_DE_CITATION: string;
+export function citationsALaLigne(texte: unknown): (LineCitation & { index: number })[];
 export function parseLineCitation(cite: unknown): LineCitation | null;
 export function refsALaLigne(note: unknown): string[];
 export function folioAnchors(lines: string[]): number[];

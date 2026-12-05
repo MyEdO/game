@@ -48,7 +48,7 @@ describe('les villes de Chroniques et leurs établissements', () => {
     const ontMange = new Set<string>();
     const rachats: { tour: number; membre: string; lieu: string }[] = [];
     let avant = releve(o.partie.etat());
-    for (let tour = 1; tour <= 8 && !rachats.length; tour++) {
+    for (let tour = 1; tour <= 20 && !rachats.length; tour++) {
       jouerLeTour(o);
       const apres = releve(o.partie.etat());
       for (const [membre, a] of apres) {

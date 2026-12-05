@@ -57,7 +57,7 @@ function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combat
 /** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
  *  création, un brouillon de création de cette graine, son espèce (celle que la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
  *  création (`fluxDeCreation`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
- *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
+ *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
  *  règles maison changées depuis (`Partie.recomposer`). MyEdO/game#5958 */
 function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Catalogue): HerosEngage | undefined {
   if ('fiche' in r) return { fiche: r.fiche };
@@ -67,7 +67,7 @@ function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Cat
   const choisi = withCareer(withSpecies(vierge, espece), r.carriere);
   const nomme = rollDraftName(choisi, hashSeed(`${graine}/nom`), false, cat);
   const brouillon = fillDraftDefaults(nomme, 'presentation', cat);
-  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
+  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
 }
 
 /** Engage au siège du monde, la décision de groupe qu'est un engagement par budget, la recrue `r` du profil `p` à la

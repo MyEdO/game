@@ -42,7 +42,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   for (const id of plan.poste.crewIds ?? []) {
     if (id === active.id) continue;
     const servant = inBattleId(battle, id);
-    if (servant) servant.loseNextMovement = true;
+    if (servant) servant.loseNextMovement = { kind: 'action', id: 'poussee' };
   }
   const dist = chebyshev(delta, { x: 0, y: 0 });
   const log = [...battle.log, evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id)];

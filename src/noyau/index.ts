@@ -25,6 +25,7 @@ export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
   effectifDeLaCompagnie,
+  herosPlaces,
   membreParId,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
@@ -54,13 +55,15 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
   nomDeSource,
-  type DureeDEtat,
+  type DureeDuFait,
   type FaitApplique,
   type FaitDAcquisition,
   type FaitDeBlessures,
   type FaitDeSequelle,
   type FaitDEtat,
 } from '../engine/faits';
+export { humanizeLevee, humanizeOp } from './codex/humanize';
+export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export {
   ligneDeTexte,
@@ -529,7 +532,7 @@ export {
 export { lumiereDeLaScene, type LumiereDeLaScene } from './lumiereDeLaScene';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
 export { cleDeLaVision, combattantEnVue, coquesEnVue, entiteConnue, nomEnVue, porteurEnVue, visionDuMonde, type VisionDuMonde } from './visionDuGroupe';
-export { marquesDesEtats, texteDeLEtat, type MarqueDEtat } from './marquesDesEtats';
+export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
 export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';

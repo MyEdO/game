@@ -50,10 +50,12 @@ import {
   cleDOption,
   optionsDesTalentsDEspece,
   baseDEspece,
+  variationDEspece,
   caracteristiquesDeLEspece,
   type ChoixDeCreation,
   type ReservesDeDepart,
   type CompetenceDeCarriere,
+  type QuotasDEspece,
 } from '../../engine/character';
 import { adresseDeCreation, deFamille, tirageSous, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import {
@@ -93,6 +95,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { documentDeRace } from '../../data/schemas/catalogue/creation';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
+import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { generateName } from '../../engine/names';
 import { makeRNG, type RNG } from '../../engine/dice';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -286,6 +289,14 @@ export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuPr
 
 /** Race du brouillon — `undefined` tant qu'aucune n'est choisie (page blanche, id vide). */
 export const draftSpecies = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): SpeciesData | undefined => (d.speciesId ? especeDuModele(d.procedure, d.speciesId, cat) : undefined);
+/** Les quotas de Compétences d'espèce du brouillon : ceux de sa procédure (LDB 05 l.484 ; CRB 008 l.59), plafonnés au
+ *  nombre de Compétences de la liste de son espèce, les +5 d'abord. Plafond maison (lacune, règle voisine CRB 008 l.59),
+ *  MyEdO/game#5216. */
+export function quotasDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): QuotasDEspece {
+  const { plus5, plus3 } = procedureDe(d).competencesDEspece;
+  const n = draftSpecies(d, cat)?.skills.length ?? plus5 + plus3;
+  return { plus5: Math.min(plus5, n), plus3: Math.min(plus3, Math.max(0, n - plus5)) };
+}
 /** Porteur d'arme du brouillon : celui de sa race (`porteurDeLEspece`), sans Taille ni Groupe sans race (Moyenne,
  *  `effectiveSize`). */
 export const draftPorteur = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): PorteurDArme => {
@@ -505,12 +516,20 @@ export function charRollPairs(d: CreatorDraft): [number, number][] {
 export function charRolls(d: CreatorDraft): number[] {
   return charRollPairs(d).map(([a, b]) => a + b);
 }
-/** Caractéristiques AVANT Augmentations gratuites et talents (base d'espèce incluse). Une Caractéristique inexistante
- *  vaut 0 sans jet ni Point, son jet réassigné écarté ; un total négatif est ramené à 0 sous la règle
- *  `creation-plancher-des-caracteristiques`. LDB 77 l.108 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 */
+/** Le jet `paire` lu par la Caractéristique de base d'espèce `base` sous la procédure du brouillon (`variationDEspece`,
+ *  ses d10 dans l'ordre de la paire) : le résultat de dé qu'elle en lit et la part fixe qui s'y ajoute. LDB 77 l.108 ;
+ *  CRB 102 l.19 */
+export function jetLu(d: CreatorDraft, base: number, paire: readonly [number, number]): TirageDeCaracteristique {
+  const { des, fixe } = variationDEspece(base, d.procedure);
+  return { jet: paire.slice(0, des).reduce((s, face) => s + face, 0), fixe };
+}
+/** Caractéristiques AVANT Augmentations gratuites et talents (base d'espèce incluse). Un jet, gardé ou réassigné, se
+ *  lit sous la procédure du brouillon (`jetLu`). Une Caractéristique inexistante vaut 0 sans jet ni Point, son jet
+ *  réassigné écarté ; un total négatif est ramené à 0 sous la règle `creation-plancher-des-caracteristiques`.
+ *  LDB 05 l.337-341 ; LDB 77 l.108 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 */
 export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Characteristics {
   const sp = draftSpecies(d, cat);
-  const rolls = charRolls(d);
+  const paires = charRollPairs(d);
   const out = {} as Characteristics;
   if (!sp) { for (const k of CHAR_KEYS) out[k] = 0; return out; } // page blanche : aucune base d'espèce
   const plancher = regle('creation-plancher-des-caracteristiques', cat);
@@ -518,10 +537,11 @@ export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessu
     const k = CHAR_KEYS[i];
     const base = baseDEspece(sp, k);
     if (base === null) { out[k] = 0; continue; }
+    const lu = jetLu(d, base, paires[d.charMode === 'reassigne' ? d.assignment[k] : i]);
     const total = d.charMode === 'repartition'
       ? base + d.pointBuy[k]
       // Agentivité (#393) : avant le geste « Tirer aux dés », aucun jet n'existe — base d'espèce seule.
-      : base + (d.charsRolled ? rolls[d.charMode === 'reassigne' ? d.assignment[k] : i] : 0);
+      : d.charsRolled ? lu.jet + lu.fixe : base;
     out[k] = plancher ? Math.max(0, total) : total;
   }
   return out;
@@ -783,7 +803,7 @@ export function withSpeciesSkillTier(d: CreatorDraft, ref: RefASpecialisation, t
   const retenue = speciesSkillPick(d, ref, cat) ?? (ref.choix == null ? designer('skill', ref, undefined, undefined, undefined, cat) : { id: ref.id });
   const plus5 = d.speciesPlus5.filter((r) => !m(r));
   const plus3 = d.speciesPlus3.filter((r) => !m(r));
-  const quotas = procedureDe(d).competencesDEspece;
+  const quotas = quotasDEspece(d, cat);
   if (tier === 5) {
     if (plus5.length >= quotas.plus5) return d;
     plus5.push(retenue);
@@ -798,7 +818,7 @@ export function withSpeciesSkillTier(d: CreatorDraft, ref: RefASpecialisation, t
 export function withSpeciesSkillDefaults(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const sp = draftSpecies(d, cat);
   if (!sp) return d;
-  const { plus5, plus3 } = speciesSkillDefaults(sp, undefined, procedureDe(d).competencesDEspece, cat);
+  const { plus5, plus3 } = speciesSkillDefaults(sp, undefined, quotasDEspece(d, cat), cat);
   return { ...d, speciesPlus5: plus5, speciesPlus3: plus3 };
 }
 
@@ -1064,7 +1084,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   const sp = draftSpecies(d, cat);
   if (!sp) throw new Error('Aucune race choisie'); // page blanche : previewHero catch → fiche grisée
   const proc = procedureDe(d);
-  const quotas = proc.competencesDEspece;
+  const quotas = quotasDEspece(d, cat);
   const { pas } = proc.competencesDeCarriere;
   const horsPas = Object.entries(d.skillAdvances).find(([, v]) => v % pas !== 0);
   if (horsPas) throw new Error(`Compétence de carrière « ${horsPas[0]} » : ${horsPas[1]} points, hors du pas de ${pas} (CRB 014 l.21 ; CRB 015 l.7).`);
@@ -1214,7 +1234,7 @@ export function withCompteur(d: CreatorDraft, c: Compteur, v: number, cat: Catal
 // tout-ou-rien pour ce qui se joue À L'INTÉRIEUR de l'étape.
 /** 5a — Compétences de race : quotas de la procédure posés, sans doublon, Spécialisations choisies (LDB 05 l.484). */
 function messageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): string | null {
-  const { plus5, plus3 } = procedureDe(d).competencesDEspece;
+  const { plus5, plus3 } = quotasDEspece(d, cat);
   if (d.speciesPlus5.length !== plus5 || d.speciesPlus3.length !== plus3)
     return t(plus3 ? 'crea.competencesDEspece' : 'crea.competencesDEspeceA5', { plus5, plus3 });
   const cles = [...d.speciesPlus5, ...d.speciesPlus3].map((r) => refKey(r.id, r.spec));
@@ -1282,7 +1302,7 @@ export function skillsSubMessage(d: CreatorDraft, sub: SkillsSub, cat: Catalogue
   if (!sp) return t('crea.choisirRace');
   switch (sub) {
     case 'race': {
-      const { plus5, plus3 } = procedureDe(d).competencesDEspece;
+      const { plus5, plus3 } = quotasDEspece(d, cat);
       return messageDesCompetencesDeRace(d, cat) ?? t(plus3 ? 'crea.competencesDeRacePosees' : 'crea.competencesDeRacePoseesA5', { plus5, plus3 });
     }
     case 'career':

@@ -52,7 +52,7 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
     { id: 'charge', type: 'actions', label: 'Charger', icon: 'journal/charge', surface: 'deduite-du-set', gate: 'charge-possible', run: 'armerLIntention', coutAction: 'mouvement', rendu: { id: 'course' } },
     { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'grille', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
   ],
-  'psychology.json': [{ id: 'frenesie', type: 'psychology', label: 'Frénésie', source: SOURCE, rendu: { id: 'fureur' } }],
+  'psychology.json': [{ id: 'frenesie', type: 'psychology', marqueCouleur: '#c0301e', label: 'Frénésie', source: SOURCE, rendu: { id: 'fureur' } }],
   'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } }],
   'maneuvers.json': [
     {
@@ -195,13 +195,14 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
     expect(v.musiques.map((m) => [m.id, m.musique.pistes.map((p) => p.id)])).toEqual(allMusicDefs().map((d) => [d.id, [d.id]]));
   });
 
-  it('chaque rendu qu’une zone qui dure peut porter se pose autour de la cible ; chaque État montre sa marque', () => {
+  it('chaque rendu qu’une zone qui dure peut porter se pose autour de la cible ; chaque entité marquée montre sa marque', () => {
     expect(v.zonesQuiDurent.map((z) => z.id)).toEqual(['arme-blanche', 'canon', 'belier', 'sort-de-feu', 'sort-arcane', 'priere', 'hurlement', 'souffle-de-feu', 'souffle-de-froid', 'fureur']);
     expect(v.zonesQuiDurent.every((z) => z.zone.visuel !== null && z.zone.cases.some((c) => c.x === v.distanceM / v.metresParCase && c.y === 0))).toBe(true);
     expect(v.zonesQuiDurent.find((z) => z.id === 'sort-de-feu')!.zone).toMatchObject({ visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
-    expect(v.marques.map((m) => [m.id, m.marque.texte, m.marque.famille, m.marque.visuel])).toEqual([
-      ['en-flammes', 'Braises', 'flammes', 'feu'],
-      ['sonne', 'Sonné', 'marques', 'etoiles'],
+    expect(v.marques.map((m) => [m.id, m.label, m.marque.id, m.marque.famille, m.marque.visuel])).toEqual([
+      ['etat/en-flammes', 'Braises', { kind: 'etat', id: 'en-flammes' }, 'flammes', 'feu'],
+      ['etat/sonne', 'Sonné', { kind: 'etat', id: 'sonne' }, 'marques', 'etoiles'],
+      ['psychologie/frenesie', 'Frénésie', { kind: 'psychologie', id: 'frenesie' }, null, null],
     ]);
   });
 
@@ -228,13 +229,13 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
     const valeurs = (vitrine: typeof v) => ({
       lame: coupDe(vitrine.armes.find((a) => a.id === 'arme-blanche')!.variantes[0].effet).couleur,
       zone: vitrine.zonesQuiDurent.find((z) => z.id === 'arme-blanche')!.zone.couleur,
-      marque: vitrine.marques.find((m) => m.id === 'en-flammes')!.marque,
+      marque: vitrine.marques.find((m) => m.id === 'etat/en-flammes')!,
       flottant: vitrine.flottants.find((f) => f.id === 'etat')!.label,
     });
-    const premier = { lame: '#654321', zone: '#654321', marque: { texte: 'Braises', couleur: '#ab4321' }, flottant: 'Braises' };
+    const premier = { lame: '#654321', zone: '#654321', marque: { label: 'Braises', marque: { couleur: '#ab4321' } }, flottant: 'Braises' };
     expect(valeurs(v)).toMatchObject(premier);
     expect(valeurs(vitrineDesEffets(autreCatalogue))).toMatchObject({
-      lame: '#8c6130', zone: '#8c6130', marque: { texte: 'Feu bleu', couleur: '#4260a8' }, flottant: 'Feu bleu',
+      lame: '#8c6130', zone: '#8c6130', marque: { label: 'Feu bleu', marque: { couleur: '#4260a8' } }, flottant: 'Feu bleu',
     });
     expect(valeurs(vitrineDesEffets(CATALOGUE))).toMatchObject(premier);
   });

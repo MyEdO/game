@@ -9,7 +9,7 @@
 // jamais une passe (#5573). C'est ce qui rend le chemin d'ÉCHEC de ce CLI (message + code 1) éprouvable de bout en
 // bout par `src/data/progression-schemas.test.ts` sur un livre forgé, et pas seulement son vert.
 import { readFileSync } from 'node:fs'
-import { auditProgressionSchemas, formatViolation, schemasDuSource } from '../guards/lib/progressionSchemas.mjs'
+import { auditProgressionSchemas, formatViolation } from '../guards/lib/progressionSchemas.mjs'
 import { lecteurDuDisque } from '../source/lieux.mjs'
 
 /** Le chemin que porte l'option `--nom`, ou `undefined`. @param {string} nom @returns {string | undefined} */
@@ -32,7 +32,7 @@ function json(nom) {
 
 const racine = chemin('racine')
 const a = auditProgressionSchemas({
-  schemas: racine === undefined ? undefined : schemasDuSource(lecteurDuDisque(racine)).schemas,
+  lecteur: racine === undefined ? undefined : lecteurDuDisque(racine),
   careers: json('careers'),
   careerLevels: json('careerLevels'),
 })

@@ -861,5 +861,70 @@
       "page": 26,
       "note": "LRCC 17 l.120-122"
     }
+  },
+  {
+    "id": "desorientation-lustria",
+    "type": "symptoms",
+    "label": "Désorientation",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-symptoms-disorientation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3d402beb0a05b6be"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "charDRBonus",
+        "characteristic": "agilite",
+        "bonus": -1
+      },
+      {
+        "op": "charDRBonus",
+        "characteristic": "dexterite",
+        "bonus": -1
+      },
+      {
+        "op": "charDRBonus",
+        "characteristic": "intelligence",
+        "bonus": -1
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 188,
+      "note": "Lustria 79 l.140"
+    }
+  },
+  {
+    "id": "parasitisme",
+    "type": "symptoms",
+    "label": "Parasitisme",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parasitization",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "3ede66bff3749b9c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 188,
+      "note": "Lustria 79 l.161"
+    }
   }
 ]
