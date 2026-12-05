@@ -156,6 +156,10 @@ export const COUCHES = Object.freeze({
     affichages: ['pions', 'kit'],
     outillage: { 'projets/atelier-pnj/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
+  ubersreik: ligneDeProjet('projets/ubersreik', {
+    affichages: ['pions', 'kit'],
+    outillage: { 'projets/ubersreik/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
+  }),
   scenes: {
     importe: ['noyau', 'data', 'schemas', 'engine', ...FEUILLES],
     survit: true,

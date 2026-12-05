@@ -22,18 +22,18 @@ const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lie
 export const MONDE: MondeAMontrer = {
   lieux: [
     lieu('bourg', 'Le Bourg', 0.2, 0.3, {
-      etiquette: { dx: 0.03, dy: -0.02, ancre: 'debut', corps: 0.014, largeur: 0.05 }, apparition: 0,
+      etiquette: { dx: 0.03, dy: -0.02, ancre: 'debut', corps: 0.014, largeur: 0.05, pivot: { dx: 0.03, dy: -0.02 } }, apparition: 0,
       tenant: 'La Guilde du Sel', etablissements: ['Auberge', 'Taverne'],
     }),
     lieu('gue', 'Le Gué', 0.5, 0.5),
     lieu('tour', 'La Tour', 0.8, 0.2, {
       symbole: 'fixture/tour/1', bandeau: 'ville', apparition: 1,
-      etiquette: { dx: 0, dy: 0.05, ancre: 'milieu', corps: 0.014, largeur: 0.06, cartouche: { dx: -0.04, dy: 0.04, largeur: 0.08, hauteur: 0.03 } },
+      etiquette: { dx: 0, dy: 0.05, ancre: 'milieu', corps: 0.014, largeur: 0.06, pivot: { dx: 0, dy: 0.05 }, cartouche: { dx: -0.04, dy: 0.04, largeur: 0.08, hauteur: 0.03 } },
     }),
-    lieu('fort', 'Le Fort', 0.7, 0.6, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: -0.08, ancre: 'milieu', corps: 0.014, largeur: 0.04 }, apparition: 2 }),
+    lieu('fort', 'Le Fort', 0.7, 0.6, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: -0.08, ancre: 'milieu', corps: 0.014, largeur: 0.04, pivot: { dx: 0, dy: -0.03 } }, apparition: 2 }),
     lieu('cite', 'La Cité', 0.4, 0.8, {
       symbole: 'fixture/cite/1', bandeau: 'capitale', apparition: 0, tenant: 'La Garde',
-      etiquette: { dx: -0.03, dy: -0.02, ancre: 'fin', corps: 0.018, largeur: 0.06, cartouche: { dx: -0.1, dy: -0.025, largeur: 0.08, hauteur: 0.04 } },
+      etiquette: { dx: -0.03, dy: -0.02, ancre: 'fin', corps: 0.018, largeur: 0.06, pivot: { dx: -0.03, dy: -0.02 }, cartouche: { dx: -0.1, dy: -0.025, largeur: 0.08, hauteur: 0.04 } },
     }),
   ],
   compagnies: [

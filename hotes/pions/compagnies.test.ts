@@ -43,7 +43,7 @@ describe('le point d’une compagnie et de son pion', () => {
 
   it('une rangée qui couvrirait un nom montré se plante dessous, à droite ou à gauche de son point, et n’en couvre aucun ; à l’échelle des noms', () => {
     const bourg = MONDE.lieux[0];
-    const auDessus = { ...MONDE, lieux: [{ ...bourg, tenant: null, etiquette: { dx: -0.03, dy: -0.07, ancre: 'debut' as const, corps: 0.014, largeur: 0.06 } }, ...MONDE.lieux.slice(1)] };
+    const auDessus = { ...MONDE, lieux: [{ ...bourg, tenant: null, etiquette: { dx: -0.03, dy: -0.07, ancre: 'debut' as const, corps: 0.014, largeur: 0.06, pivot: { dx: -0.03, dy: -0.07 } } }, ...MONDE.lieux.slice(1)] };
     const pions = (monde: typeof MONDE, echelle: number) => {
       const pieds = piedsDesPions(monde, 0, echelle);
       const largeur = monde.symbole * monde.cadre.w * 0.62;

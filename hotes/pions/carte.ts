@@ -99,7 +99,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
   const style = (c: number) => `font-size:${c}px;stroke-width:${monde.halo * c}px`;
   /** Le nom posé `e` du lieu `l` à la position `x`, `y` : son ruban s'il est en cartouche, son nom (à la largeur que le
    *  plan lui donne, en cartouche), puis son tenant, sous le ruban ou à une interligne du nom ; le tout à
-   *  l'échelle `k` autour de son ancre. */
+   *  l'échelle `k` autour de son pivot (`pivot`). */
   const nomPose = (l: LieuAMontrer, x: number, y: number, e: NonNullable<LieuAMontrer['etiquette']>) => {
     const corpsDuNom = (e.corps * L) / z;
     const ex = x + (e.dx * L) / z;
@@ -111,7 +111,8 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const nom = `${ruban}<text x="${ex}" y="${ey}" text-anchor="${ANCRE[e.ancre]}"><tspan class="nom" x="${ex}"${largeur} style="${style(corpsDuNom)}">${esc(l.nom)}</tspan>`
       + (l.tenant ? `<tspan class="tenant" x="${ex}" dy="${sousLeNom}" style="${style(corps)}">${esc(l.tenant)}</tspan>` : '')
       + '</text>';
-    return k === 1 ? nom : `<g transform="matrix(${k} 0 0 ${k} ${ex * (1 - k)} ${ey * (1 - k)})">${nom}</g>`;
+    const [ox, oy] = [x + (e.pivot.dx * L) / z, y + (e.pivot.dy * H) / z];
+    return k === 1 ? nom : `<g transform="matrix(${k} 0 0 ${k} ${ox * (1 - k)} ${oy * (1 - k)})">${nom}</g>`;
   };
   /** Le nœud du lieu `l`, sa classe et son id, autour de `contenu`. */
   const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;

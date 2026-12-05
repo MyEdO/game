@@ -304,5 +304,87 @@
         "attitude": "hostile"
       }
     ]
+  },
+  {
+    "id": "guet-d-ubersreik",
+    "type": "factions",
+    "label": "Le Guet d’Ubersreik",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 43,
+      "note": "BI 05 l.191-195 ; BI 01 l.197"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "clan-havrebas"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-du-baron"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "clan-havrebas",
+    "type": "factions",
+    "label": "Le clan Havrebas",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 5,
+      "note": "BI 01 l.197"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "gangs-du-baron"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "guet-d-ubersreik"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "gangs-du-baron",
+    "type": "factions",
+    "label": "Les gangs du Baron",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 24,
+      "note": "BI 04 l.187-191 ; BI 01 l.197"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "clan-havrebas"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "guet-d-ubersreik"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "doigts-crochus",
+    "type": "factions",
+    "label": "Les Doigts Crochus",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 24,
+      "note": "BI 04 l.58-64, l.331 ; BI 03 l.89"
+    }
   }
 ]
