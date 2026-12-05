@@ -21,6 +21,7 @@ import { testValue, partyBest, peutTenter, refusNePeutTenter, refusPersonneNePeu
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
+import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { placementPenalty, translaterFormation } from './monde/shipPostes';
@@ -268,9 +269,6 @@ export function rollShipManeuver(get: Get, shipId: string, helmsmanId?: string):
   const barre = { skill: params.competence };
   return deriveManeuver(params, ship, rollTest({ porteur: helm.id, teste: barre }, testValue(helm, barre, undefined, catalogue), 'intermediaire', battleRng()), nomDe(helm), catalogue);
 }
-
-/** Mètres par point de Mouvement d'un navire. MDG 13 l.49 */
-const METRES_PAR_POINT_DE_MOUVEMENT = 2;
 
 /**
  * APPLIQUE une manœuvre résolue (mutation) : sur réussite, vire de `turnSteps` crans (`virerLeNavire` re-mappe les

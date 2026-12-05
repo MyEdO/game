@@ -58,7 +58,7 @@ export function freeJumpTiles(movement: number, metresPerTile: number): number {
 }
 
 /** Mètres ajoutés au saut libre pour la distance MAXIMALE qu'on peut tenter au prix du Test de la fiche `saut`
- *  (`maison`, lacune : LDB 15 l.76 étend le saut par DR, en centimètres). */
+ *  (`maison`, #6021). LDB 15 l.76 */
 const ALLONGE_DU_SAUT_TENTE_M = 2;
 
 /** Saut tenté maximal en cases : `M/3 + ALLONGE_DU_SAUT_TENTE_M` mètres en portée stricte. LDB 15 l.76 */
