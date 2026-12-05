@@ -55,6 +55,7 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
   nomDeSource,
+  surUnePieceDArmure,
   type DureeDuFait,
   type FaitApplique,
   type FaitDAcquisition,
@@ -63,6 +64,8 @@ export {
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
   type FaitDEtat,
+  type FaitDObjet,
+  type IssueDObjet,
 } from '../engine/faits';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { opRow } from './codex/opRows';

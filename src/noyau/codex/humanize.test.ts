@@ -225,6 +225,12 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'statusMod', amount: -1 })).toBe('perd 1 Standing pour la prochaine aventure');
   });
 
+  // AA 08 l.236
+  it('le modificateur de Test restreint à l’arme d’une main nomme cette main', () => {
+    expect(dit({ op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'secondaire' })).toBe('subit -20 aux Tests de Capacité de Combat avec l’arme de sa main secondaire');
+    expect(dit({ op: 'testMod', amount: 10, weaponHand: 'main' })).toBe('gagne +10 aux Tests avec l’arme de sa main principale');
+  });
+
   it('la Caractéristique s’élide devant une voyelle, jamais « Tests de Agilité »', () => {
     expect(dit({ op: 'testMod', amount: -10, characteristic: 'agilite' })).toBe('subit -10 aux Tests d’Agilité');
     expect(dit({ op: 'chanceInterdite', characteristic: 'intelligence' })).toBe('ne peut dépenser aucun Point de Chance aux Tests d’Intelligence');

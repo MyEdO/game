@@ -217,7 +217,8 @@ describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick
   });
 });
 
-describe('Putréfaction — « le cuir se racornit (perdant 1 PA à 1 Localisation) » (LDB 47)', () => {
+// LDB 47 l.238
+describe('Putréfaction : le cuir porté perd 1 PA à une Localisation', () => {
   const leather = (over: Partial<ItemInstance> = {}): ItemInstance => ({
     uid: 'a1', name: 'Armure de cuir souple', subType: 'cuir-souple', kind: 'armor', pa: 1, locs: ['corps'], equipped: true, enc: 1, qualities: [], ...over,
   } as unknown as ItemInstance);
@@ -225,7 +226,8 @@ describe('Putréfaction — « le cuir se racornit (perdant 1 PA à 1 Localisati
     const c = mk({ items: [leather()] });
     const lines = applyOps(c, [{ op: 'damageArmour', material: 'cuir' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Putréfaction' });
     expect(c.items![0].usure).toEqual({ corps: 1 });
-    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/racornit|pourrit/i);
+    expect(lines.map((e) => e.sorte), 'le fait est la seule voix de l’usure').toEqual(['fait']);
+    expect(faitsDe(lines)).toEqual([{ genre: 'objet', cible: c.id, camp: campOf(c), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }]);
   });
   it('sans cuir porté : rien d’endommagé, journal honnête', () => {
     const c = mk();

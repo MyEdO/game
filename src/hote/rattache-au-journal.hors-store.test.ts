@@ -22,7 +22,7 @@ const gobelin = (): Combatant => (blessuresSurLeProfil({
   weapons: [{ uid: 's1', label: 'Hachoir', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
 }) as unknown as Combatant);
 
-// #4574 : `rattache` remplace le « ↳ » du noyau ; l'hôte en dérive la mise en page. LDB 18 l.107 (« Choc au bras »)
+// #4574 : `rattache` remplace le « ↳ » du noyau ; l'hôte en dérive la mise en page. LDB 18 l.107
 describe('une entrée rattachée par le noyau, du Critique à l’hôte', () => {
   it('arrive en `detail` au journal de combat, rangée sous sa ligne à l’écran et marquée par l’hôte texte', () => {
     const cible = gobelin();
@@ -35,8 +35,8 @@ describe('une entrée rattachée par le noyau, du Critique à l’hôte', () => 
     journaliser(banc.getState, banc.setState, log, 'critique', { targetId: cible.id });
 
     const evenements = banc.getState().battle!.log;
-    const lache = evenements.find((e) => e.entree.sorte === 'ligne' && e.entree.texte === 'Gobelin lâche Hachoir.');
-    expect(lache, 'la ligne de l’arme lâchée est rattachée à la ligne du Critique').toMatchObject({ kind: 'detail', entree: { rattache: true } });
+    const lache = evenements.find((e) => e.entree.sorte === 'fait' && e.entree.fait.genre === 'objet' && e.entree.fait.issue === 'lachee');
+    expect(lache, 'le fait de l’arme lâchée est rattaché à la ligne du Critique').toMatchObject({ kind: 'detail', entree: { rattache: true } });
     expect(evenements[0]).toMatchObject({ kind: 'critique', entree: { sorte: 'critique', critique: crit.critique } });
     expect(evenements[0].entree.rattache).toBeUndefined();
 

@@ -59,6 +59,7 @@ import {
   gestesDeLObjet,
   libelleDuDepot,
   porteurParId,
+  surUnePieceDArmure,
   membreParId,
   placeDuHeros,
   buildAdvancementView,
@@ -1150,7 +1151,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     }
     case 'prix': return puce(`${cle}/prix/${i}`, t(`ecran.prix.${f.sens}`), t('ecran.prix.pourcent', { variation: avecSigne(f.valeur) }), null, ton);
     case 'acquisition': return puce(`${cle}/acquisition/${i}`, libelleDeLObjetRecu(f.objet), avecSigne(f.valeur), null, ton);
-    case 'objet': return puce(`${cle}/objet/${i}`, 'arme' in f.objet ? t('ecran.objet.arme') : t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, porteurParId(etat, f.cible)?.bodyShape) }), t(`ecran.objet.${f.issue}`), null, ton);
+    case 'objet': return puce(`${cle}/objet/${i}`, surUnePieceDArmure(f) ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, f.forme) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
   }
 }
 
