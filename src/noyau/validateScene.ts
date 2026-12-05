@@ -337,6 +337,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // Contexte de réfs PARTAGÉ pour cette scène : les `refs?` des handlers (noyau/combatEffects) le lisent
     // pour valider leurs réfs cassées (scène, personnage) et valeurs invalides (souffle de zone).
     const refCtx: EffectRefCtx = {
+      catalogue: cat,
       sceneIds,
       entityIds: new Set(idsDeLaPortee(sceneSchema, s, PERSONNAGES_DE_LA_SCENE)),
       npcSheet: (id) => sceneNpc(s, id, presetDe, resolveTrapping, cat),

@@ -12,7 +12,10 @@ import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_her
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
-import { chaosSpellsOf, findSpellById } from '../data';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { file as fichierDesSorts } from '../data/schemas/defs/spells';
+import { catalogueDu } from '../engine/catalogueDu';
 import { talentMaxById } from '../engine/careerSlots';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
@@ -28,7 +31,7 @@ beforeEach(() => {
 describe('acheterLeSort', () => {
   it('mémorise contre PX (Magie mineure) ; refuse sans PX suffisants', () => {
     // Sans Talent aléatoire (`talentsRolled: false`) : aucun tirage ne touche la FM.
-    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false }, banc.getState().catalogue);
     // Prémisse CONTRÔLÉE (indépendante du BFM réel du pré-tiré, #421 — les pré-tirés suivent
     // désormais les règles de création, leur quota de sorts mineurs varie avec leur seed) : BFM 2,
     // et 2 sorts mineurs déjà connus (Fléchette, Choc) = ses BFM inclus au Talent. Le suivant est
@@ -73,8 +76,9 @@ describe('acheterLeSort', () => {
 
   it('Magie du Chaos : Maxi = les Sorts du Domaine choisi (LDB 10 l.704)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
-    expect(talentMaxById(w, 'magie-du-chaos', 'tzeentch')).toBe(chaosSpellsOf('tzeentch').length);
-    expect(talentMaxById(w, 'magie-du-chaos'), 'Domaine pas encore choisi').toBeNull();
+    const cat = banc.getState().catalogue;
+    expect(talentMaxById(w, 'magie-du-chaos', 'tzeentch', cat)).toBe(entreeDe('gods', 'tzeentch', cat)!.chaosSpells!.length);
+    expect(talentMaxById(w, 'magie-du-chaos', undefined, cat), 'Domaine pas encore choisi').toBeNull();
   });
 });
 
@@ -94,8 +98,8 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
   // connaissez ce Domaine ; par exemple, pour apprendre les Sorts du Domaine du Feu, vous avez
   // besoin du Talent Magie des Arcanes (Feu). » — #1702 : la garde vaut aussi pour un héros NOMMÉ.
   // `cauteriser` : Sort de Domaine du Feu (spells.json:4347 id / 4451 `domainId: "feu"`).
-  const CAUTERISER = findSpellById('cauteriser')!;
-  const refus = (h: Combatant) => t('pf.spellCannotLearn', { name: nomDe(h), spell: CAUTERISER.label });
+  const cauteriser = () => entreeDe('spells', 'cauteriser', banc.getState().catalogue)!;
+  const refus = (h: Combatant) => t('pf.spellCannotLearn', { name: nomDe(h), spell: cauteriser().label });
   /** Un soldat NOMMÉ, grimoire vide, plus le Talent de lanceur qu'on veut lui donner (aucun par défaut). */
   const soldatNomme = (talent?: { talentId: string; spec?: string; times: number }) => {
     const s = herosDeScenario(idsDeTest, 'soldat');
@@ -116,7 +120,33 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // spec = id de Domaine (domains.json:3)
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toContain('cauteriser');
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.sortAppris', { name: nomDe(s), spell: CAUTERISER.label }));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.sortAppris', { name: nomDe(s), spell: cauteriser().label }));
+  });
+
+  it('joue un apprentissage privé sous le seul catalogue de la partie', () => {
+    const id = 'sort-appris-du-catalogue-prive';
+    const label = 'Feu du livre privé';
+    const base = banc.getState().catalogue;
+    const prive = catalogueDeTest({
+      ...bibliothequeDe(base),
+      [fichierDesSorts]: [...collectionDuCatalogue('spells', base), { ...cauteriser(), id, label }],
+    });
+    expect(entreeDe('spells', id, catalogueDu({}))).toBeUndefined();
+
+    const jouer = (catalogue: Catalogue, appris: boolean) => {
+      const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
+      banc.setState({ journal: [] });
+      const get = () => ({ ...banc.getState(), catalogue });
+      applyEffects(get, banc.setState, [{ type: 'learnSpell', sort: { id }, heroId: s.id }]);
+      expect(banc.getState().party[0].spells).toEqual(appris ? [id] : []);
+      expect(banc.getState().journal.map((entree) => texteDe(entree))).toEqual(
+        appris ? [t('eff.sortAppris', { name: nomDe(s), spell: label })] : [],
+      );
+      expect(entreeDe('spells', id, catalogueDu({}))).toBeUndefined();
+    };
+    jouer(prive, true);
+    jouer(base, false);
+    jouer(prive, true);
   });
 
   it('Sort de Domaine + Talent d’un AUTRE Domaine : refus nommé', () => {
@@ -132,9 +162,9 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     banc.setState({ party: [s] as Combatant[] });
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toEqual(['cauteriser']);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('pf.spellAlreadyKnown', { name: nomDe(s), spell: CAUTERISER.label }));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('pf.spellAlreadyKnown', { name: nomDe(s), spell: cauteriser().label }));
     expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain(refus(s));
-    expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain(t('eff.sortAppris', { name: nomDe(s), spell: CAUTERISER.label }));
+    expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain(t('eff.sortAppris', { name: nomDe(s), spell: cauteriser().label }));
   });
 
   it('`heroId` authoré absent du groupe : le journal dit l’ID introuvable, pas le refus de GROUPE', () => {
@@ -142,21 +172,22 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: 'heros-qui-nexiste-pas' }]);
     expect(banc.getState().party[0].spells).toEqual([]);
     expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.herosInconnu', { id: 'heros-qui-nexiste-pas' }));
-    expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain(t('eff.sortSansApprenti', { spell: CAUTERISER.label }));
+    expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain(t('eff.sortSansApprenti', { spell: cauteriser().label }));
   });
 
   it('sans héros désigné et personne d’éligible : rien d’appris, refus de GROUPE au journal', () => {
     soldatNomme();
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' } }]);
     expect(banc.getState().party[0].spells).toEqual([]);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.sortSansApprenti', { spell: CAUTERISER.label }));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.sortSansApprenti', { spell: cauteriser().label }));
   });
 });
 
 describe('lecture au grimoire — NI doublé dans le flux', () => {
   it('effectiveSpellOf double le NI quand pendingCast.grimoire', () => {
-    const base = effectiveSpellOf({ spellId: 'arme-aethyrique' });
-    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', grimoire: true });
+    const cat = banc.getState().catalogue;
+    const base = effectiveSpellOf({ spellId: 'arme-aethyrique' }, cat);
+    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', grimoire: true }, cat);
     expect(doubled!.cn).toBe((base!.cn ?? 0) * 2);
   });
 
