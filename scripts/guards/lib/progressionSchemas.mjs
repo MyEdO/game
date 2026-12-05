@@ -16,7 +16,8 @@
 // Caractéristique, niveau par niveau, et refuse nommément une table hors de sa forme canonique (`horsForme`).
 //
 // JOINTURE : par TITRE imprimé, dans le livre des NIVEAUX de la Carrière (celui qui imprime son Schéma),
-// sous son `label`, son `labelF` ou la `quote` de son emplacement `alsoIn` dans ce livre. Les titres d'une
+// sous son `label`, son `labelF`, la `quote` de son emplacement `alsoIn` dans ce livre, ou le titre de la section
+// qu'adresse son `descRef` dans ce livre (`sectionDe`, le titre imprimé d'une Carrière d'un livre VO au label FR). Les titres d'une
 // table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
 // que nomme sa légende imprimée (`titresDeTable`), comparés à l'égalité après `normTitle` ; deux tables
 // qui réclament la même Carrière sont départagées par le titre imprimé, qui prime la légende. Le folio
@@ -39,7 +40,7 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { REGISTRE_LIVRES, estLivreExtrait } from '../../raw/_lib.mjs'
 import { LECTEUR_DU_DISQUE, chapitresDuLecteur } from '../../source/lieux.mjs'
-import { tablesOf } from '../../../src/data/schemas/source/decoupe.ts'
+import { sectionDe, tablesOf } from '../../../src/data/schemas/source/decoupe.ts'
 import {
   EN_TETES_DE_SCHEMA, defautDeSchema, estSchemaDeProgression, lireEnTetes, niveauDeCellule,
 } from '../../raw/lib/schema-de-progression.mjs'
@@ -176,14 +177,26 @@ export function schemasDuSource(lecteur = LECTEUR_DU_DISQUE) {
   return lu
 }
 
+/** Le titre de la section qu'adresse le `descRef` d'une Carrière dans le livre `book`, lu au `lecteur`, ou `undefined`.
+ *  @param {any} career @param {string} book @param {Parameters<typeof chapitresDuLecteur>[1]} lecteur @returns {string | undefined} */
+function titreDeLaProse(career, book, lecteur) {
+  const ref = career.descRef
+  if (ref?.book !== book) return undefined
+  const chapitre = lecteur.lire(ref.book, ref.ch)
+  return chapitre ? sectionDe(chapitre, ref.parts[0])?.title : undefined
+}
+
 /**
  * Compare les schémas du `Source/` à `careerLevels.json`.
- * @param {{ schemas?: import('./progressionSchemas.d.mts').SchemaDuSource[], careers?: unknown, careerLevels?: unknown }} [sources]
- *   Injection de test : par défaut, les tables du `Source/` et les fichiers de `src/data/`.
+ * @param {{ schemas?: import('./progressionSchemas.d.mts').SchemaDuSource[], careers?: unknown, careerLevels?: unknown,
+ *   lecteur?: Parameters<typeof chapitresDuLecteur>[1] }} [sources]
+ *   Injection de test : par défaut, les tables du `Source/` et les fichiers de `src/data/` ; `lecteur` sert les tables
+ *   (sans `schemas`) et la prose adressée des Carrières.
  * @returns {import('./progressionSchemas.d.mts').ProgressionAudit}
  */
 export function auditProgressionSchemas(sources = {}) {
-  const duSource = sources.schemas ? null : schemasDuSource()
+  const lecteur = sources.lecteur ?? LECTEUR_DU_DISQUE
+  const duSource = sources.schemas ? null : schemasDuSource(lecteur)
   const schemas = sources.schemas ?? /** @type {NonNullable<typeof duSource>} */ (duSource).schemas
   const livres = sources.schemas ? [...new Set(schemas.map((s) => s.book))] : /** @type {NonNullable<typeof duSource>} */ (duSource).livres
   const careers = /** @type {any[]} */ (sources.careers ?? readJson('careers.json'))
@@ -207,7 +220,7 @@ export function auditProgressionSchemas(sources = {}) {
     // Le `label` porte parfois un qualifiant que la page n'imprime PAS dans son titre : la Mer des
     // Griffes titre « MARIN » folio 68 là où la donnée distingue « Marin (Côtier) » du Marin du LDB.
     // La clé étant portée par le LIVRE, indexer aussi la forme sans parenthèse ne crée pas de collision.
-    const labels = [c.label, c.labelF, emplacement.quote].filter((x) => typeof x === 'string')
+    const labels = [c.label, c.labelF, emplacement.quote, titreDeLaProse(c, book, lecteur)].filter((x) => typeof x === 'string')
     for (const label of [...labels, ...labels.map((l) => l.replace(/\s*\([^)]*\)/g, ''))]) {
       const key = `${book}::${normTitle(label)}`
       const bucket = byBookTitle.get(key) ?? []

@@ -1,8 +1,8 @@
 # Inventaire de complétude — ADE3, DSLF, Lustria (VO)
 
-Ticket: #5915, #5931
+Ticket: #5915, #5931, #5934, #5966
 
-> Artefact DATÉ 2026-12-04 — sortie de l'inventaire par TYPE d'entité de `docs/ajouter-un-livre-source.md` § 5 (patron `docs/plans/2026-07-22-vdm-inventaire-entites.md`), un agent par livre, réconcilié contre `src/data/` et `projets/`. Sert de base aux tickets de système (#5358, #5361, #5480, #5481, #5482) et à la curation #5931 ; se supprime quand #5931 est soldé.
+> Artefact DATÉ 2026-12-04 — sortie de l'inventaire par TYPE d'entité de `docs/ajouter-un-livre-source.md` § 5 (patron `docs/plans/2026-07-22-vdm-inventaire-entites.md`), un agent par livre, réconcilié contre `src/data/` et `projets/`. Sert de base aux tickets de système (#5358, #5361, #5480, #5481, #5482) et à la curation #5931, soldée par la section « Curation #5931 » ; se supprime quand #5934 et #5966 sont soldés.
 
 Périmètre de chaque ligne (colonne finale ou crochets) : `vf:<livre>` (déjà porté par un livre VF : emplacement ou variante, jamais une seconde entité) · `systeme:#N` (système porté par le ticket N) · `donnee-vo` (entité absente de la VF, à curer en #5931, prose VO verbatim adressée).
 
@@ -19,6 +19,22 @@ Périmètre de chaque ligne (colonne finale ou crochets) : `vf:<livre>` (déjà 
 | DSLF | crime organisé (ch.IV, 056-067) | système | #5361, gang #5482 |
 | DSLF | miracles de Ranald et de Taal, carrières, outils, contacts, lois, hors-la-loi, chasseurs de primes, voyage | donnée | #5931 ; activités de voyage d'EDOC et PNJ HCVM homonymes = variantes ; `spells#piste-froide` = variante |
 
+
+## Curation #5931 (dispositions)
+
+Toute entité `donnee-vo` créée porte `source {book, page, note}` et sa prose VO par `descRef` ; chaque chapitre cité est au catalogue de l'Atlas (`scripts/raw/chapitres.json`, `enCatalogue`). Ce qui n'est pas créé l'est pour le motif de sa ligne ci-dessous.
+
+| Famille | Créé | Non créé, motif |
+|---|---|---|
+| Créatures et PNJ | Lustria : 34 du bestiaire, 15 PNJ nommés (dont Adella, Luthor Harkon, Lord Finrian, Lokhir Fellheart, Anomoq, Tlat'l, Lord Skrolk, Crotaz'l) ; DSLF : 5 chiens et faucons à prix d'achat, 7 PNJ ; ADE3 : 6 familiers, suite de Knopp-Inzel, Grafina Griselda | variantes : Skink, Skink caméléon, Saurus, Kroxigor, Coatl, Slann (et ses générations), Cold One, Salamander, Terradon, Culchan, Jaguar, Giant Bat, Stegadon, Carnosaur, Horned One (`creatures#cornu`), PNJ HCVM (`receleur`, `faussaire`, `racketteur`, `charlatan`, `homme-du-guet`, `sergent-du-guet`, `brigand`, `chef-de-bande`) → #5934 ; Malformed Saurus Spawn (maladie sans forme) → #5966 |
+| Traits, qualités | 24 Traits (Télépathie, Caméléon, Attaquant immobile, Dressés de chasse, Traits de compagnon, Facilement confus, Regard vampirique…), qualité Volée ; Redoutable reçoit l'emplacement Lustria (Grim) | Experimental (véhicule absent) → #5966 ; Flammable = variante de `inflammable` → #5934 |
+| Objets | 28 objets et objets magiques (armes d'obsinite, Épée de peste, Lame du dragon, Heaume du Kraken, outils de voleur DSLF, Tenue de chasseur…) ; forme 3D des armes de PNJ | armures d'ADE3 22-27 et Soft Kit, sarbacane, Starmetal, véhicules et machines de guerre → #5966 ; armures LDB réimprimées, Liber Bubonicus, Smoke Bomb, Great Helm → #5934 |
+| Maladies, symptômes | 4 maladies, 2 symptômes | 8 maladies que `4e/maladies#maladie-type` n'exprime pas → #5966 ; Bleeding Eyerot, Organ Failure → #5934 |
+| Sorts, miracles, domaines | 71 sorts et miracles (Ranald par aspect, Taal, Mathlann, Haute Magie, WAAAGH!, Handrich, Solkan, Rhya, Magie naturelle) ; domaine `haute-magie` ; emplacements `waaagh-majeure`, `bonne-volonte`, `charme-protecteur` | variantes : The Heat Is Off (`piste-froide`), 'Eadbutt! (`coup-d-boule`), Mirkride, Nepenthe, Nostrum, Part the Branches → #5934 ; sort sans titre de Lustria 78 l.91-93 (défaut d'extraction) ; 24 cants, Spirit-Bonding → #5966 |
+| Dieux | 4 aspects de Ranald (`aspectDe`), Solkan, 26 dieux de Lustria (fiches de saveur) ; Handrich et Rhya complétés | Mathlann elfe (règle à trancher), Vieille Foi, strictures → #5966 |
+| Carrières, talents, compétences, espèces | 16 carrières, 3 talents, spécialisations, groupe `haut-elfe`, origines d'Altdorf d'ADE3 | variantes de carrières (Prêtre de Ranald, Pickpocket, Burglar, Embezzler, Prêtre de Taal, Nonne du Cerf blanc, Scout, Sorcier de village) → #5934 ; Skink jouable, Power Familiar → #5966 ; remplacements Lustria (`aLaPlaceDe`) → #5358 |
+| Règles, tables, activités | 144 règles (lois, vol, recel, Guet, peines, prison, hors-la-loi, chasseurs de primes, voyage, chasse, hommes-lézards, Slann, Skinks, armures récupérées et réparées, Vieille Foi) ; 13 Activités `blocked` vers #5966 | systèmes de voyage en étapes, Contacts, prison, chasse → #5966 ; Activités de voyage homologues d'EDOC → #5934 ; lignes de scénario (Lustria 26 l.119, 31 l.25, 44 l.31, 47 l.139) → adaptation des aventures |
+| Vocabulaire | — | manques nommés aux raisons de `JOURNAL_MJ` (`src/engine/traits/parity.test.ts`) et au stock `SPELL_NARRATIF_STOCK` → #5966 |
 
 ## Lustria
 

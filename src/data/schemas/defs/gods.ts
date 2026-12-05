@@ -5,7 +5,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { refs } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
 export const file = 'gods.json';
@@ -19,6 +19,8 @@ const doc = document(
      *  `grantSpecGroups` et dont la spécialisation nomme ce dieu (`groupesDe`). Absent = aucun Groupe. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     title: z.string().optional(),
+    /** DSLF 005 l.3 ; DSLF 016 l.31, l.37. */
+    aspectDe: ref('god').optional(),
     blessings: refs('spell'),
     miracles: refs('spell'),
     /** LDB 10. */
@@ -31,6 +33,7 @@ const doc = document(
   {
     grantGroups: { label: 'Groupes accordés' },
     title: { label: 'Épithète', hint: 'Sous-titre affiché sous le nom du dieu' },
+    aspectDe: { label: 'Aspect de', hint: 'Dieu dont ce culte est un aspect : l’aspect porte ses Miracles, le dieu ses Bénédictions' },
     blessings: { label: 'Bénédictions', inverseCodex: { detail: 'Bénédiction' } },
     miracles: { label: 'Miracles', inverseCodex: { detail: 'Miracle' } },
     chaosSpells: { label: 'Sorts du Chaos accordés', inverseCodex: { detail: 'Sort du Chaos' } },

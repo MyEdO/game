@@ -43,6 +43,15 @@ test('catalogueBlocksOf : les headings sont NORMALISÉS (markdown/casse/accents 
   assert.ok(blocks.get('LDB 9').includes('empreint de la magie'))
 })
 
+test('catalogChaptersOf : seul l\'en-tête `## [ABBR NN]` d\'un bloc crédite son chapitre, jamais le nom du livre dans le verbatim (#5931)', () => {
+  const docs = [{
+    file: 'catalogue-x.md',
+    classe: 'catalogue',
+    text: ['## [Lustria 73] Profils', '**Skills:** Lore (Dark Magic 87, Lustria 82, Magic 97)'].join('\n'),
+  }]
+  assert.deepEqual([...catalogChaptersOf(docs)], ['Lustria 73'])
+})
+
 /** Le chapitre forgé `NADJ 901` : un titre, une intro, puis trois sections H2 inventées. */
 const CLE = 'NADJ 901'
 const TITRES = ['Alpha forgée', 'Beta forgée', 'Gamma forgée']

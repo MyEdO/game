@@ -7,7 +7,7 @@ import { listerArbre } from './lister.mjs'
 
 const DATE = /\b20\d{2}-\d{2}(?:-\d{2})?\b/
 const ATTRIBUTION = /\b(?:utilisateurs?|users?|cl[ée]ment|arbitrages?)\b|\bverbatims?\b(?=[*_\s]*(?:\([^)]*\b20\d{2}-\d{2}|(?:du\s+)?20\d{2}-\d{2}))|#\d+\s*,\s*20\d{2}-\d{2}(?:-\d{2})?\s*:/i
-const REFERENCE_SOURCE = /\b[A-ZÀ-ÖØ-Þ]{2,}(?:\s+(?:\d+|[IVX]+))\s+l\.\s*\d+/
+const REFERENCE_SOURCE = /\b[A-ZÀ-ÖØ-Þ]{2,}\d*(?:\s+(?:\d+|[IVX]+))\s+l\.\s*\d+/
 const RACINES = ['.claude/rules', '.claude/skills', '.claude/agents', '.agents', '.codex/agents', 'docs']
 const FICHIERS = ['AGENTS.md', '.claude/credo.md', '.claude/sous-agents.md']
 const EXTENSIONS_DE_CONTEXTE = [...EXTENSIONS_DE_SCRIPT, '.md', '.toml', '.yaml', '.yml', '.txt', '.json']

@@ -200,13 +200,34 @@
     "type": "gods",
     "label": "Handrich",
     "title": "Dieu du Commerce",
-    "blessings": [],
-    "miracles": [],
+    "blessings": [
+      "benediction-de-chance",
+      "benediction-de-charisme",
+      "benediction-de-protection",
+      "benediction-de-sagesse",
+      "benediction-de-vigueur",
+      "benediction-de-vivacite"
+    ],
+    "miracles": [
+      "l-offre-et-la-demande",
+      "marche-conclu",
+      "porte-mes-fardeaux",
+      "revers-de-fortune",
+      "ruissellement",
+      "topez-la"
+    ],
     "desc": "L'Empire héberge une vaste variété de divinités – patrons de provinces, de villes, de forêts, de lacs, de rivières, de métiers et bien plus encore. Regroupés en panthéons complexes par des légendes et des mythes locaux, les dieux provinciaux ont souvent de petits cultes qui leur sont dédiés, mais peu possèdent de l'influence. Il y a toutefois des exceptions : se tenant bien au-dessus des autres dieux provinciaux, le Culte de Handrich, le dieu du Commerce, s'est largement répandu grâce aux échanges commerciaux et se vante à présent d'une présence importante parmi la Classe marchande en expansion de l'Empire.\n\n### Le Grand Conclave\n\nBien que d'autres cultes influents existent – tels que le Culte d'Handrich, qui fait actuellement pression pour obtenir sa place au Conclave – les dix y siégeant de nos jours sont unanimement considérés comme les plus importants de l'Empire.",
     "source": {
       "book": "livre-de-base",
       "page": 202
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-3",
+        "page": 47,
+        "quote": "Priests of Handrich can access the following Blessings"
+      }
+    ]
   },
   {
     "id": "hoeth",
@@ -552,10 +573,14 @@
       "benediction-de-vivacite"
     ],
     "miracles": [
+      "embobiner",
+      "empathie-parfaite",
       "grace-de-ranald",
       "invitation",
       "que-la-chance-persiste",
       "riche-pauvre-mendiant-voleur",
+      "s-en-sortir-a-la-parole",
+      "visage-oublie",
       "vous-ne-m-avez-pas-vu-n-est-ce-pas",
       "yeux-de-chat"
     ],
@@ -574,6 +599,180 @@
     "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Duperie, voleurs, chance » et des Adorateurs « Voleurs, parieurs »."
   },
   {
+    "id": "ranald-le-joueur",
+    "type": "gods",
+    "label": "Ranald, le Joueur",
+    "aspectDe": {
+      "id": "ranald"
+    },
+    "grantGroups": [
+      "religion"
+    ],
+    "blessings": [],
+    "miracles": [
+      "crise-de-confiance",
+      "empathie-parfaite",
+      "faire-monter-les-enjeux",
+      "forcer-la-main-du-hasard",
+      "fortune-genereuse",
+      "grace-de-ranald",
+      "le-maitre-du-jeu",
+      "que-la-chance-persiste",
+      "riche-pauvre-mendiant-voleur",
+      "yeux-de-chat"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "005",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "supreme-chancer-a-nd-pusher-of-luck",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2ace7b0ed3fe67eb"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 5,
+      "note": "DSLF 005 l.15"
+    }
+  },
+  {
+    "id": "ranald-le-protecteur",
+    "type": "gods",
+    "label": "Ranald, le Protecteur",
+    "aspectDe": {
+      "id": "ranald"
+    },
+    "grantGroups": [
+      "religion"
+    ],
+    "blessings": [],
+    "miracles": [
+      "invitation",
+      "libere-ton-esprit",
+      "lutte-des-classes",
+      "moment-de-lucidite",
+      "que-la-chance-persiste",
+      "retour-a-l-envoyeur",
+      "riche-pauvre-mendiant-voleur",
+      "serrez-les-rangs",
+      "sous-ma-protection",
+      "vous-ne-m-avez-pas-vu-n-est-ce-pas",
+      "yeux-de-chat"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "005",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protector-of-the-powerless-humbler-of-the-powerful",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "52d01eb31700d14a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 5,
+      "note": "DSLF 005 l.23"
+    }
+  },
+  {
+    "id": "ranald-le-rodeur-nocturne",
+    "type": "gods",
+    "label": "Ranald, le Rôdeur nocturne",
+    "aspectDe": {
+      "id": "ranald"
+    },
+    "grantGroups": [
+      "religion"
+    ],
+    "blessings": [],
+    "miracles": [
+      "ecouler-le-butin",
+      "grace-de-ranald",
+      "invitation",
+      "longue-allonge",
+      "que-la-chance-persiste",
+      "regne-du-silence",
+      "s-en-sortir-a-la-parole",
+      "sons-lointains",
+      "visage-du-pauvre",
+      "vous-ne-m-avez-pas-vu-n-est-ce-pas",
+      "yeux-de-chat"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "005",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stealthy-creeper-and-light-fingered-knave",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "91880c8eabd02e7b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 5,
+      "note": "DSLF 005 l.7"
+    }
+  },
+  {
+    "id": "ranald-le-trompeur",
+    "type": "gods",
+    "label": "Ranald, le Trompeur",
+    "aspectDe": {
+      "id": "ranald"
+    },
+    "grantGroups": [
+      "religion"
+    ],
+    "blessings": [],
+    "miracles": [
+      "embobiner",
+      "grace-de-ranald",
+      "malice-de-ranald",
+      "que-la-chance-persiste",
+      "riche-pauvre-mendiant-voleur",
+      "un-mensonge-colossal",
+      "un-pigeon-ideal",
+      "visage-oublie",
+      "vous-ne-m-avez-pas-vu-n-est-ce-pas",
+      "yeux-de-chat"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "005",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elemental-force-of-mischief-humour-and-deception",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "5010107a0e615a8b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 5,
+      "note": "DSLF 005 l.31"
+    }
+  },
+  {
     "id": "rhya",
     "type": "gods",
     "label": "Rhya",
@@ -590,11 +789,17 @@
       "benediction-de-souffle"
     ],
     "miracles": [
+      "abondance-de-rhya",
       "abri-de-rhya",
+      "apprivoisement-de-rhya",
       "caresse-de-rhya",
+      "domination-de-rhya",
       "enfants-de-rhya",
+      "exigence-de-rhya",
+      "rage-de-rhya",
       "recolte-de-rhya",
       "secours-de-rhya",
+      "troupeau-de-rhya",
       "union-de-rhya"
     ],
     "desc": "**Sphères:** Fertilité, vie, été\n\n**Adorateurs:** Fermiers, herboristes, sages-femmes\n\n**Offrandes:** Premières récoltes, froment, fruit\n\n**Siège du pouvoir:** Aucun siège officiel\n\n**Chef du Culte:** Aucun\n\n**Principaux Ordres:** Aucun\n\n**Festivités majeures:** Le Solstice d'été et les équinoxes\n\n**Livres sacrés populaires:** Aucun, mais beaucoup de traditions orales existent\n\n**Symboles sacrés courants:** Gerbes de blé, fruit, spirales\n\nRhya la généreuse est la déesse de la Fertilité et de l'Été, souvent reconnue comme la Terre Mère et Celle qui maintient la Vie. Bien que généralement décrite comme la femme de Taal, les mythes la lie à beaucoup de dieux, et ses enfants sont issus de nombre de ces relations. Elle est le plus souvent représentée comme une très belle femme de haute taille, couronnée de feuilles et parée de fruits, et en principe nue, enceinte et entourée de ses enfants. Beaucoup de théologiens associent Rhya à l'Ancienne Foi, un culte préhistorique de fermiers et chasseurs de jadis, qui vivaient de la terre avant la naissance de l'Empire, vivant encore à ce jour dans les communautés isolées.\n\n**\n\n### Les adorateurs\n\n**La population rurale à travers le Vieux Monde vénère Rhya, comptant sur elle pour fournir les récoltes dont dépendent leurs vies. Les femmes forment le gros du culte, et la plupart des sages-femmes approuvent au moins du bout des lèvres la Sagesse de Rhya, un ensemble de traditions orales entourant la naissance. Bien qu'elle ne soit pas explicitement vénérée dans les villes – les citadins se tournent plus souvent vers Shallya – son nom est fréquemment associé à celui de Taal, et y reste donc populaire.\n\nParce que le culte ne possède pas de grands temples et ne protège ni livres sacrés ni reliques importantes, beaucoup d'érudits pensent que sa vénération est en déclin, et probablement déjà oubliée. Et ses nombreux adeptes ne font rien pour les contredire.\n\nLes adeptes de Rhya n'ont pas de tenues préférées ou particulières, bien que les tons de vert soient très appréciés, tout comme l'utilisation de plantes, de fleurs ou d'herbes pour orner les vêtements. Ils s'habillent souvent d'une façon jugée beaucoup trop révélatrice par la doctrine de Sigmar, ce qui peut causer des tensions, car les rhyens croient que céder à un tel puritanisme équivaut à encourager le Prince des excès dans nos vies, car cela fait naître des désirs interdits. Les dévots de Sigmar les désapprouvent systématiquement, persuadés que l'abstinence et l'absence de tentations sont de meilleures réponses à de tels dangers que la complaisance.\n\n**\n\n### Les sites sacrés\n\n**Rhya ne possède pas de grands temples, bien que beaucoup d'anciens sites constitués d'oghams (des pierres dressées) sont au centre des croyances de son culte. Certains résonnent encore à chaque équinoxe des cris de fervents célébrants.\n\nLes sanctuaires de Rhya consistent généralement en de simples statues de la déesse, devant lesquelles s'entassent souvent des offrandes de nourriture et de boisson. Les plus anciens oratoires sont souvent constitués de petites pierres dressées et gravées de motifs usés de spirales.\n\n**\n\n### Les pénitences\n\n**Les pénitences de Rhya peuvent impliquer de replanter des zones dévastées, d'aider les ménages brisés et d'entretenir les clairières sacrées. Des rhyens se chargent souvent de protéger des familles sans défense, ce qui crée généralement des conflits avec les forces de l'ordre et les huissiers locaux.\n\n**\n\n### Commandements\n\n**\n\n-   Défendre les familles, les enfants et les cultures contre tous les maux.\n-   Ne jamais avoir honte de la chair que Rhya vous a donnée.\n-   La vie est sacrée, ne jamais faire de mal à moins qu'une autre vie soit en danger.\n-   Ne jamais juger les amours d'autrui.\n-   Interrompre l'œuvre du Prince des excès partout où il intervient.",
@@ -740,6 +945,53 @@
     ]
   },
   {
+    "id": "solkan",
+    "type": "gods",
+    "label": "Solkan",
+    "grantGroups": [
+      "religion"
+    ],
+    "blessings": [
+      "benediction-de-bataille",
+      "benediction-de-conscience",
+      "benediction-de-courage",
+      "benediction-de-puissance",
+      "benediction-de-tenacite",
+      "benediction-de-vigueur"
+    ],
+    "miracles": [
+      "apaiser-les-vents",
+      "fureur-du-soleil-vertueux",
+      "lame-ardente",
+      "lumiere-de-stase",
+      "poing-de-la-vengeance",
+      "purete-absolue"
+    ],
+    "sinLocks": {
+      "invocation": 1,
+      "beni": 1
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-cult-of-solkan",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 8,
+          "sum": "486e0c94957d9b5b"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 52,
+      "note": "ADE3 43 l.3"
+    }
+  },
+  {
     "id": "stromfels",
     "type": "gods",
     "label": "Stromfels",
@@ -799,12 +1051,20 @@
       "benediction-de-vigueur"
     ],
     "miracles": [
+      "benediction-de-la-riviere",
       "bondissant-comme-un-cerf",
+      "coeur-d-aurochs",
       "dent-et-griffe",
       "enchevetrement-2",
+      "festin-de-la-nature",
       "instincts-animaux",
+      "paix-de-taal",
+      "patte-dechirante",
       "roi-de-la-nature",
-      "seigneur-de-la-chasse"
+      "secousse-de-taal",
+      "seigneur-de-la-chasse",
+      "vent-sauvage",
+      "voie-des-terres-sauvages"
     ],
     "desc": "**Sphères:** Régions sauvages, printemps, Talabecland\n\n**Adorateurs:** Bergers, forestiers, et autre population rurale\n\n**Offrandes:** Les régions sauvages, premier gibier tué lors d'une chasse, animaux\n\n**Siège du pouvoir:** Talabheim, Talabecland\n\n**Chef du Culte:** Le Hiérarque\n\n**Principaux Ordres:** Ordre de la Ramure, Les Coureurs des bois\n\n**Festivités majeures:** Équinoxe de printemps (on fête également l'équinoxe d'automne et les solstices)\n\n**Livres sacrés populaires:** Le Livre des verts feuillages, Les Rites de l'ancien bosquet, Les sentiers de l'Été\n\n**Symboles sacrés courants:** Ramures, chênes, haches de pierre\n\nTaal est le dieu des régions sauvages et des animaux, et le Roi de la Nature, mari de Rhya et père de Manann. Il est considéré par les taalites comme le roi des dieux, ce qui bien sûr est contesté par d'autres cultes. Toute la nature est sous sa responsabilité, des rivières sinueuses aux plus grandes montagnes, du plus petit insecte à la plus grande bête. Généralement décrit comme un homme viril à l'imposante carrure et aux longs cheveux en bataille, il est couronné d'une majestueuse ramure. Ses humeurs changeantes et son besoin de chasser sont notoires.\n\n**\n\n### Les adorateurs\n\n**La population rurale du Vieux Monde vénère Taal, et ceux qui tirent leur subsistance des régions sauvages prennent garde de ne pas l'offenser. Taal est la divinité tutélaire de Talabecland dans l'Empire, où son culte exerce une influence significative sur tous les niveaux de la société.\n\nLe Culte de Taal englobe de plus petits ordres dédiés aux sites sacrés et aux clairières à travers le Vieux Monde, mais deux ordres font progresser le Culte. L'Ordre de la Ramure est constitué des prêtres chargés d'enseigner les voies de Taal et de protéger les régions sauvages des intrusions.\n\nCes taalites sont particulièrement répandus en Talabecland, et leurs temples sylvestres offrent des centres d'activités à la population rurale. Les Coureurs des bois comprennent à la fois des prêtres guerriers et des Templiers errant généralement seuls, pour purifier les régions sauvages de Taal de la Corruption et veillant à ce que les communautés rurales ne contrarient en rien Père Taal.\n\n**\n\n### Les sites sacrés\n\n**En principe, les temples de Taal sont petits, rustiques, toujours construits de la même façon, de bois et de pierres brutes, depuis un nombre incalculable de siècles. Ils se trouvent généralement près de merveilles naturelles, comme des chutes d'eau, des bassins tourbillonnants et des montagnes, et sont souvent dotés de petites huttes. Le Grand temple de Taal en Talabheim ressemble, en comparaison, à une anomalie. Noble jardin joliment entretenu, bien que sauvage, plus qu'un temple, il propose des services importants chaque semaine sous les branches des sorbiers.\n\nOfficiellement, le Hiérarque dirige le culte depuis ce temple, bien qu'il passe la majeure partie de son temps dans les clairières sauvages de la forêt Taalgrunhaar toute proche. Les sanctuaires de Taal sont à peine des structures. Certains vieux arbres sont considérés comme sacrés, et les offrandes s'entassent à leur pied. Les grottes, les clairières et autres endroits naturels sont aussi utilisés comme sanctuaires, et seul un habitant du coin, ou un adepte dévoué de Taal, peut généralement les dénicher.\n\n**\n\n### Les pénitences\n\n**Les pénitences de Taal impliquent en général l'élimination des monstres malades ou mutants des régions sauvages, la plantation des arbres sacrés et l'entretien des clairières importantes pour le culte. Un adepte peut aussi se voir ordonner d'escalader une haute montagne pour y laisser une pierre au sommet d'un cairn, ou de se rendre en amont d'une chute d'eau pour ôter ce qui l'obstrue. Quelle que soit la tâche spécifique entreprise, les pénitences de Taal mettent presque toujours les adeptes au défi de survivre dans la nature.\n\n**\n\n### Commandements\n\n**\n\n-   Offrir une Prière de remerciements pour chaque animal tué.\n-   Passer une semaine une fois par an, tout seul à communier avec la nature.\n-   Éviter les armures en métal ; se revêtir des peaux de Taal.\n-   Se fier à ses propres compétences, non aux progrès de la poudre et des armes technologiques.\n-   Ne jamais blesser un animal, sauf en cas de légitime défense, pour se nourrir ou pour un sacrifice.",
     "source": {
@@ -940,5 +1200,701 @@
       "intuition"
     ],
     "maison": "Compétences associées « déterminées par le MJ » (LDB 40 l.61, l.70) : liste d'adaptation (arbitrage #1653, 2026-11-05) déduite des Sphères « Apprentissage, justice, sagesse » et des Adorateurs « Scribes, juristes, érudits »."
+  },
+  {
+    "id": "chotec",
+    "type": "gods",
+    "label": "Chotec",
+    "title": "Le dieu solaire",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chotec-the-solar-god",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "0dd3ba6d320d2a3c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 118
+    }
+  },
+  {
+    "id": "tzunki",
+    "type": "gods",
+    "label": "Tzunki",
+    "title": "Le dieu de l’eau",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tzunki-the-water-god",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a518d1efc3bc5c22"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 118
+    }
+  },
+  {
+    "id": "tepok",
+    "type": "gods",
+    "label": "Tepok",
+    "title": "L’Insondable",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tepok-the-inscrutable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "48bd8f374357b0bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 118
+    }
+  },
+  {
+    "id": "tlazcotl",
+    "type": "gods",
+    "label": "Tlazcotl",
+    "title": "L’Impassible",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tlazcotl-the-impassive",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d70df024a8caa20f"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 118
+    }
+  },
+  {
+    "id": "huanchi",
+    "type": "gods",
+    "label": "Huanchi",
+    "title": "Le dieu jaguar",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "huanchi-the-jaguar-god",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b2fbdfa0ba71c135"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 118
+    }
+  },
+  {
+    "id": "quetzl",
+    "type": "gods",
+    "label": "Quetzl",
+    "title": "Le dieu protecteur",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "quetzl-the-protector-god",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bea6d1de8e1e3ba3"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 118
+    }
+  },
+  {
+    "id": "itzl",
+    "type": "gods",
+    "label": "Itzl",
+    "title": "Maître des bêtes",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "itzl-ruler-of-beasts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e20a198ff3b960b4"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.65"
+    }
+  },
+  {
+    "id": "sotek",
+    "type": "gods",
+    "label": "Sotek",
+    "title": "Le dieu serpent",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sotek",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c840d556215cf6f3"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 120,
+      "note": "Lustria 50 l.100"
+    }
+  },
+  {
+    "id": "axlberyn",
+    "type": "gods",
+    "label": "Axlberyn",
+    "title": "Le Firmament",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Axlberyn",
+          "col": "Additional Information",
+          "sum": "a06078f6232cb995"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.81"
+    }
+  },
+  {
+    "id": "caxuatn",
+    "type": "gods",
+    "label": "Caxuatn",
+    "title": "Les prédateurs, l’immobilité",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Caxuatn",
+          "col": "Additional Information",
+          "sum": "a767dd100f331181"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.82"
+    }
+  },
+  {
+    "id": "conalxa",
+    "type": "gods",
+    "label": "Conalxa",
+    "title": "La dissimulation",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Conalxa",
+          "col": "Additional Information",
+          "sum": "95fc5b4d426b1730"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.83"
+    }
+  },
+  {
+    "id": "inhamex",
+    "type": "gods",
+    "label": "Inhamex",
+    "title": "La droiture",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Inhamex",
+          "col": "Additional Information",
+          "sum": "b64c571f204dbefe"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.84"
+    }
+  },
+  {
+    "id": "potec",
+    "type": "gods",
+    "label": "Potec",
+    "title": "La protection contre le surnaturel",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Potec",
+          "col": "Additional Information",
+          "sum": "ac6df83e6fcc1eb7"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.85"
+    }
+  },
+  {
+    "id": "quatl",
+    "type": "gods",
+    "label": "Quatl",
+    "title": "L’Obscur",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Quatl",
+          "col": "Additional Information",
+          "sum": "8223b35a4813760b"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.86"
+    }
+  },
+  {
+    "id": "quetli",
+    "type": "gods",
+    "label": "Quetli",
+    "title": "Protecteur de la vraie voie",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Quetli",
+          "col": "Additional Information",
+          "sum": "123505564e24cb9b"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.87"
+    }
+  },
+  {
+    "id": "rigg",
+    "type": "gods",
+    "label": "Rigg",
+    "title": "La Bannie",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Rigg",
+          "col": "Additional Information",
+          "sum": "ffde3bce6ef53925"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.88"
+    }
+  },
+  {
+    "id": "tlanxa",
+    "type": "gods",
+    "label": "Tlanxa",
+    "title": "La tactique et la stratégie",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Tlanxa",
+          "col": "Additional Information",
+          "sum": "51353c1c254aad17"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.89"
+    }
+  },
+  {
+    "id": "tzcalli",
+    "type": "gods",
+    "label": "Tzcalli",
+    "title": "L’exercice du pouvoir",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Tzcalli",
+          "col": "Additional Information",
+          "sum": "8e8f4dbc66cac665"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.90"
+    }
+  },
+  {
+    "id": "tzcatli",
+    "type": "gods",
+    "label": "Tzcatli",
+    "title": "La force de l’attaque",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Tzcatli",
+          "col": "Additional Information",
+          "sum": "bc39c3431b747226"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.91"
+    }
+  },
+  {
+    "id": "uxmac",
+    "type": "gods",
+    "label": "Uxmac",
+    "title": "Messager des Anciens",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Uxmac",
+          "col": "Additional Information",
+          "sum": "bd6017379c1a1d70"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.92"
+    }
+  },
+  {
+    "id": "xapati",
+    "type": "gods",
+    "label": "Xapati",
+    "title": "Le rétablissement de l’ordre",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Xapati",
+          "col": "Additional Information",
+          "sum": "20acdb397c405e7a"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.93"
+    }
+  },
+  {
+    "id": "xhotl",
+    "type": "gods",
+    "label": "Xhotl",
+    "title": "Le destin, qui choisit les élus",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Xhotl",
+          "col": "Additional Information",
+          "sum": "b748ab812794ea6c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.94"
+    }
+  },
+  {
+    "id": "xholanka",
+    "type": "gods",
+    "label": "Xholanka",
+    "title": "L’Égaré",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Xholanka",
+          "col": "Additional Information",
+          "sum": "a6419bc551c156c4"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.95"
+    }
+  },
+  {
+    "id": "xokha",
+    "type": "gods",
+    "label": "Xokha",
+    "title": "La pierre et le devoir",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Xokha",
+          "col": "Additional Information",
+          "sum": "6c5fe854dbb0c69b"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.96"
+    }
+  },
+  {
+    "id": "xoloc",
+    "type": "gods",
+    "label": "Xoloc",
+    "title": "La précision",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Xoloc",
+          "col": "Additional Information",
+          "sum": "1d1b80e1ffe9abda"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.97"
+    }
+  },
+  {
+    "id": "yuxa",
+    "type": "gods",
+    "label": "Yuxa",
+    "title": "Le langage et la parole",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "lustria",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "lesser-old-ones",
+          "secOcc": 1,
+          "row": "Yuxa",
+          "col": "Additional Information",
+          "sum": "3f43b05a822322ad"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 119,
+      "note": "Lustria 50 l.98"
+    }
   }
 ]
