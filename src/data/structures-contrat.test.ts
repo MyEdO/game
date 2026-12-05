@@ -635,7 +635,7 @@ describe('les concepts de VALEUR sont reconnus à leur noyau (contrats positifs)
     const service = { id: 'offrir', label: 'Offrir', prix: {} };
     expect(classement(service, 'actions', PAQUET_DE_TEST), 'la clé `prix` seule ne nomme aucun concept.').toBeNull();
     expect(classement({ prix: {} }, 'choices', PAQUET_DE_TEST)).toBeNull();
-    expect(classerValeur('id,prix,source', ['id', 'prix', 'source'], { dataset: PAQUET_DE_TEST, champ: 'offres', poses: new Set(['offre-d-auberge']) })).toMatchObject({ concept: 'offre-d-auberge', statut: 'cible' });
+    expect(classerValeur('id,prix,source', ['id', 'prix', 'source'], { dataset: PAQUET_DE_TEST, champ: 'couchages', poses: new Set(['offre-d-auberge']) })).toMatchObject({ concept: 'offre-d-auberge', statut: 'cible' });
   });
 
   it('une clé RÉSERVÉE encore homonyme ne force aucun concept (`count`, `cost`, `skill`)', () => {

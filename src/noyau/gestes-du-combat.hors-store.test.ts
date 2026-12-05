@@ -31,10 +31,13 @@ const SOURCE = { book: 'livre-de-base', page: 1 };
 
 function catalogueDesGestes() {
   const base = livreDe(catalogueDuBanc(SANS_DEROUTE));
+  const actions = (base['actions.json'] ?? []).map((action) =>
+    action.run === 'seRemettreDeLEtat' && action.rule?.id === 'empetre'
+      ? { ...action, id: LIBERATION, label: 'Libération de la fixture' }
+      : action);
   return catalogueDeTest({
     ...base,
-    // La libération de l'Empêtré est celle de la fixture : celle de la base se retire.
-    'actions.json': [...(base['actions.json'] ?? []).filter((a) => !(a.run === 'seRemettreDeLEtat' && a.rule?.id === 'empetre')), { id: LIBERATION, type: 'actions', label: 'Libération de la fixture', run: 'seRemettreDeLEtat', rule: { id: 'empetre', type: 'etat' }, rendu: null }] as never,
+    'actions.json': actions,
     'traits.json': [...(base['traits.json'] ?? []), {
       id: TRAIT, type: 'traits', label: 'Trait de la fixture', desc: 'Texte.', source: SOURCE, rendu: null,
       effects: [{ trigger: 'onRoundStart', on: 'soi', flow: {

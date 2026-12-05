@@ -855,7 +855,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     return p && vue('focalisation', [ligneFixe(p.casterId, 'focalisation', r && { roll: r.roll, target: r.target, sl: r.sl ?? r.dr, success: r.success }, undefined, undefined, cat)]);
   },
   dissipation: (s, cat) => s.pendingDispel && vue('dissipation', [ligneFixe(s.pendingDispel.casterId, 'langue-magick', s.pendingDispel.result, undefined, undefined, cat)]),
-  frenesie: (s, cat) => s.pendingFrenzy && vue('frenesie', [ligneFixe(s.pendingFrenzy.combatantId, 'force-mentale', s.pendingFrenzy.result, cibleDuLecteur(s, s.pendingFrenzy.combatantId, ligneDeFrenesie), undefined, cat)]),
+  frenesie: (s, cat) => s.pendingFrenzy && vue('frenesie', [ligneFixe(s.pendingFrenzy.combatantId, 'force-mentale', s.pendingFrenzy.result, cibleDuLecteur(s, s.pendingFrenzy.combatantId, (c) => ligneDeFrenesie(c, cat)), undefined, cat)]),
   approche: (s, cat) => {
     const p = s.pendingApproach;
     return p && vue('approche', [ligne(p.combatantId, libelleDuTestNomme(p.test, cat), p.result, cibleDuLecteur(s, p.combatantId, (c) => ligneDuTestNomme(c, p.test, cat)), { reference: referenceDuSujet(p.test) }, cat)]);
