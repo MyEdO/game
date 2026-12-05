@@ -1803,8 +1803,6 @@ export const fr = {
   // #1318 V8c₅ — « Se fatiguer » (règle optionnelle, LDB 16 l.97), `noyau/combat/roundHooks.ts`.
   'turn.exhausted': "{name} s'épuise (effort soutenu) : Exténué.",
   'turn.effortHeld': '{name} tient bon malgré l’effort.',
-  // Surnombre (LDB 14 l.110, Maîtrise du combat LDB 10) — `noyau/combat/roundHooks.ts`.
-  'turn.outnumbered': '{name} est surpassé en nombre ({foes} c.{allies}) : −1 Avantage.',
   'turn.psychSuperseded': '{name} : {psych} cède devant un effet psychologique plus fort.',
   'turn.redoutableOpposingFeed': '{name} (Redoutable) génère {n} Avantage(s) pour la réserve adverse.',
   // ── Phase C : narration de manœuvres de créature (noyau/combatManeuvers). ──
@@ -2219,7 +2217,6 @@ export const fr = {
   'cf.siegeSansCible': '{name} ne voit aucune cible à pilonner dans ce secteur.',
   'cf.composanteConsommee': "{name} : composant d'incantation consumé.",
   'cf.faimALIncantation': '{name} lance {spell} sans composant ni Vivres : {n} Blessure(s) perdue(s).',
-  'cf.pecheExpie': '{name} : 1 Point de Péché expié (reste {n}).',
   'cf.zoneHorsDePortee': '{spell} : zone hors de portée ({range} cases).',
   'cf.sansLigneDeVue': '{spell} : pas de ligne de vue.',
   'cf.ligneDeVueMasquee': 'Pas de ligne de vue (cible masquée).',

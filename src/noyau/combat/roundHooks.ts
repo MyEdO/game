@@ -53,6 +53,8 @@ import { stepProlonger } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
+import { entreeDeFait } from '../../engine/faits';
+import { campOf } from '../../engine/relations';
 
 /** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
  *  l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`). */
@@ -310,8 +312,9 @@ export const TABLES = {
           if (isOutOfAction(c, catalogue) || (c.advantage ?? 0) <= 0) continue;
           const surnombre = surnombreSubi(battle.combatants, c, catalogue);
           if (!surnombre) continue;
+          const avant = c.advantage ?? 0;
           c.advantage = avantageApresPerte(c.advantage, 1);
-          sink(ligneDeTexte(t('turn.outnumbered', { name: nomDe(c), foes: surnombre.attaquants, allies: surnombre.defenseurs })), c);
+          sink(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: c.advantage - avant, total: c.advantage }, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
         }
       },
     },
