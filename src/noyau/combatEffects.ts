@@ -2640,7 +2640,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'giveSin', amount: 1, heroId: '' }),
     refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
     apply: (e, env) => {
-      // Points de Péché (LDB 40 l.36) : sanction d'auteur, 1 à 3 selon la gravité — appliquée par
+      // Points de Péché (LDB 40 l.25) : sanction d'auteur, 1 à 3 selon la gravité — appliquée par
       // l'op `sinMod` (COUTURE UNIQUE du Péché, partagée avec les issues d'Activité ACE).
       // Cible : héros désigné, sinon le premier sachant Prier (le Péché vise un Bienheureux).
       const amount = Math.max(1, e.amount ?? 1);

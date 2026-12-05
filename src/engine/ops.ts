@@ -164,6 +164,7 @@ import { t } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
 import { nomDe } from './nom';
+import { varierLaReserve } from './talentEffects';
 
 export { applyActiveEffect } from './effetsActifs';
 export { resolveFormula } from './formule';
@@ -1493,11 +1494,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'sinMod': {
-        // Péché ±N (LDB 40 l.36 ; ACE Annexe I « Pénitence ») — plancher 0, delta RÉEL journalisé.
+        // LDB 40 l.25, l.50 ; ACE Annexe I
         const before = target.sinPoints ?? 0;
         target.sinPoints = Math.max(0, before + o.amount);
-        const delta = target.sinPoints - before;
-        lines.push(ligneDeTexte(t(delta > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name: nomDe(target), amount: Math.abs(delta), total: target.sinPoints })));
+        emettre(target, { genre: 'peche', ...sur(target), valeur: target.sinPoints - before, total: target.sinPoints });
         break;
       }
       case 'corruptionExposure': {
@@ -1523,24 +1523,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `amount` négatif = RETRAIT (VDM 12 l.833). Seul le COMPTEUR porte un plancher (0) ; l'argument
         // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
         const n = o.amount + slBonus(ctx.sl, o.perSL);
-        if (n === 0) break;
-        const fate = o.resource === 'fate';
-        const key = fate ? 'fate' : 'fortune';
-        const before = target[key] ?? 0;
-        target[key] = Math.max(0, before + n);
-        if (o.temporary && n > 0) {
+        const fait = varierLaReserve(target, o.resource, n);
+        if (!fait) break;
+        const duree = o.temporary && n > 0 ? durationFromCtx(ctx) : undefined;
+        if (duree) {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
-            label: nomDeSource(ctx), bonus: 0,
-            duration: durationFromCtx(ctx),
-            ...(fate ? { grantedFate: n } : { grantedFortune: n }),
+            label: nomDeSource(ctx), bonus: 0, duration: duree,
+            ...(o.resource === 'fate' ? { grantedFate: n } : { grantedFortune: n }),
           });
         }
-        const moved = Math.abs(target[key] - before);
-        // Le journal dit ce qui a BOUGÉ : compteur déjà à 0, rien n'est retiré, rien ne se journalise
-        // (« −0 Point » serait un événement inventé).
-        if (n > 0) lines.push(ligneDeTexte(t('op.ressourceGagnee', { name: nomDe(target), n, s: n > 1 ? 's' : '', res: t(fate ? 'op.ressourceDestin' : 'op.ressourceFortune'), temp: o.temporary ? t('op.fragmentDeDureeDeSort') : '', total: target[key] })));
-        else if (moved > 0) lines.push(ligneDeTexte(t('op.ressourcePerdue', { name: nomDe(target), n: moved, s: moved > 1 ? 's' : '', res: t(fate ? 'op.ressourceDestin' : 'op.ressourceFortune'), total: target[key] })));
+        emettre(target, { ...fait, ...dureeDuFait(duree) });
         break;
       }
       case 'castPenalty': {

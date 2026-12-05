@@ -41,6 +41,7 @@ import {
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
   type FaitDObjet,
+  type ChampDeReserve,
   type IssueDObjet,
   penaliteDIvresse,
   rangeeDIvresse,
@@ -86,8 +87,13 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, reserve: true, peche: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
 };
+
+/** Le libellé de la réserve qu'écrit un fait `reserve`, celui de la fiche. */
+export const LIBELLE_DE_RESERVE = {
+  fate: 'ecran.destin', fortune: 'ecran.fiche.chance', resilience: 'ecran.fiche.resilience', resolve: 'ecran.fiche.determination', fortuneDeBase: 'ecran.fiche.baseDeChance',
+} as const satisfies Record<ChampDeReserve, MsgKey>;
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
 export const libelleDeLObjetRecu = (objet: FaitDAcquisition['objet']): string => ('trapping' in objet ? objet.nom : objet.custom);
@@ -589,7 +595,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
   switch (f.genre) {
     case 'blessures': return texteDesBlessures(f, name);
     case 'avantage':
-      if (f.valeur < 0) return t('op.avantageDepense', { name });
+      if (f.valeur < 0) return f.total === 0 ? t('op.avantageDepense', { name }) : t('op.avantagePerdu', { name, n: -f.valeur, s: pluriel(-f.valeur), total: f.total });
       return f.complete ? t('op.avantageComplete', { name, n: f.total }) : t('op.gainDAvantage', { name, n: f.valeur, s: pluriel(f.valeur) });
     case 'etat': return texteDEtat(f, name, source);
     case 'corruption':
@@ -619,7 +625,13 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       if (f.valeur < 0) return t(textes.sort, { name });
       return 'degats' in f ? t(textes.aggrave, { name, dmg: f.degats }) : t(textes.tombe, { name });
     }
-    case 'resilience': return t('resilience.sacrifiee', { name });
+    case 'reserve': {
+      const n = Math.abs(f.valeur);
+      const fragments = { name, n, s: pluriel(n), res: t(LIBELLE_DE_RESERVE[f.champ]), src: source ? ` (${source})` : '', total: f.total };
+      if (f.valeur < 0) return t('op.ressourcePerdue', fragments);
+      return t('op.ressourceGagnee', { ...fragments, duree: f.duree && !('parRound' in f.duree) ? t('op.frag.pendant', { dureeTxt: texteDeDuree(f.duree) }) : '' });
+    }
+    case 'peche': return t(f.valeur > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name, n: Math.abs(f.valeur), s: pluriel(Math.abs(f.valeur)), total: f.total });
     case 'sequelle': return texteDeSequelle(f, name);
     case 'maladie': return t('dz.contract', { name, disease: refLabel('maladies', { id: f.id }) });
     case 'dureeDeMaladie': return texteDeDureeDeMaladie(f, name);
