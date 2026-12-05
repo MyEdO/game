@@ -950,7 +950,7 @@ export const TABLES = {
       if (hullId && !hull) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       const journal: EntreeDuJournal[] = [];
       for (const part of step.participants) {
-        const hero = actorIn(get(), part.id);
+        const hero = porteurParId(get(), part.id);
         if (!hero || !part.result) continue;
         const oc = { ...(caster ? { caster } : {}), ...(hull ? { hull } : {}), ...(step.meta?.source ? { source: step.meta.source } : {}) };
         journal.push(...applyTriggeredTestBranch(hero, part.result, { onSuccess, onFail }, { get, set, opsCtx: oc }));

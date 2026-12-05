@@ -6047,7 +6047,7 @@ export function bestCounterspeller(candidates: readonly Combatant[], cat: Catalo
 
 /** Combattants d'une fenêtre de Contre-sort (rangées → acteurs vivants de l'état). PUR. */
 export function counterspellActors(s: Jeu, pcs: PendingCounterspell | null | undefined): Combatant[] {
-  return (pcs?.participants ?? []).map((p) => actorIn(s, p.id)).filter((c): c is Combatant => !!c);
+  return (pcs?.participants ?? []).map((p) => porteurParId(s, p.id)).filter((c): c is Combatant => !!c);
 }
 
 /** Cette rangée peut-elle S'UNIR au Test Soutenu ? — au moins un AUTRE candidat de la fenêtre partage
@@ -6849,7 +6849,7 @@ export function applyCounterspellFallback(get: Get, set: SetFn, pcs: PendingCoun
   const etat = get();
   const ia = bestCounterspeller(pcs.participants
     .filter((p) => !p.interactive)
-    .map((p) => actorIn(etat, p.id))
+    .map((p) => porteurParId(etat, p.id))
     .filter((c): c is Combatant => !!c), etat.catalogue);
   if (ia) applyCounterspell(get, set, ia);
 }
@@ -7882,7 +7882,7 @@ function routeBandByPilot(
   get: Get, set: SetFn, band: BuiltCascadeStep, steps: BuiltCascadeStep[], manual: (id: string) => boolean,
 ): void {
   if (!band.participants) {
-    const c = band.actorId ? actorIn(get(), band.actorId) : undefined;
+    const c = band.actorId ? porteurParId(get(), band.actorId) : undefined;
     if (c && manual(c.id)) steps.push(band);
     else runCascadeImmediate(get, set, [band]);
     return;
@@ -8020,7 +8020,7 @@ function bandeDeFinDeCombat(
   return (get, set, step) => {
     if (!step.participants) return;
     for (const row of step.participants) {
-      const hero = actorIn(get(), row.id);
+      const hero = porteurParId(get(), row.id);
       if (!hero || !row.result) { row.outcome = []; continue; }
       for (const l of denouerLaRangee(row, rowFn(get, set as SetFn, step, row, hero, combatEndRowMeta(step, row)))) get().ecrireAuJournal(l.entree);
     }
@@ -8039,7 +8039,7 @@ function gainDeLaRangeeDExposition(band: CascadeStep, row: BatchParticipant): nu
 /** Les faits que prévoit la rangée `row` de la bande `band`, jetée et non validée (#4574) : ceux que son applier
  *  appliquera ; l'Exposition à la Corruption, le fait de son gain (`faitDuGainDeCorruption`). */
 export function faitsPrevusDeLaRangee(s: JeuAvecCatalogue, band: CascadeStep, row: BatchParticipant): FaitApplique[] {
-  const hero = actorIn(s, row.id);
+  const hero = porteurParId(s, row.id);
   if (band.kind !== 'corruptionDeFinDeCombat' || !hero || !row.result) return [];
   const gain = gainDeLaRangeeDExposition(band, row);
   const fait = gain > 0 ? faitDuGainDeCorruption(s, hero, gain, catalogueDu(s)) : null;
@@ -10409,7 +10409,7 @@ export const TABLES = {
       const cp = step.psychologieDeCombat;
       if (!cp || !step.participants) return;
       for (const part of step.participants) {
-        const hero = actorIn(get(), part.id);
+        const hero = porteurParId(get(), part.id);
         if (!hero || !part.result) { part.outcome = []; continue; }
         journaliserPsy(get, set, hero, cp.kind, denouerLaRangee(part, resolveCombatPsychRow(get, set, hero, cp, psychRowMeta(part), part.result, !!part.immune)).map((l) => l.entree));
       }

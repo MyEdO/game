@@ -251,7 +251,7 @@ import { t, t as tr } from '../i18n';
  // `tr` : alias pour les portées où `t` est un identifiant local (résultat de jet)
 
 import { stepPrecision, idDansLaSequence, dieStep } from './rollSeam';
-import { actorIn, coqueParId, equipageApte, inBattleId } from './monde/combatants';
+import { coqueParId, equipageApte, inBattleId, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
 import { lierLesRetoursDesMarins, referentDuNavire, scinderLeRetourDesMarins } from './navireOps';
@@ -3322,7 +3322,7 @@ export const TABLES = {
       // BANDE : le verdict se lit RANGÉE PAR RANGÉE, dans l'ordre de la partie — le dé de contraction
       // d'un porteur qui échoue tombe au rang de SA rangée.
       for (const row of step.participants ?? []) {
-        const hero = actorIn(get(), row.id);
+        const hero = porteurParId(get(), row.id);
         if (!hero || !row.result || row.result.success) continue;
         lignes.push(...applyContraction(hero, 'mal-de-mer', false, battleRng(), undefined, catalogue));
       }
@@ -3349,7 +3349,7 @@ export const TABLES = {
     'mer-epuisement': (get, set, step) => {
       const lignes: EntreeDuJournal[] = [];
       for (const row of step.participants ?? []) {
-        const hero = actorIn(get(), row.id);
+        const hero = porteurParId(get(), row.id);
         // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
         // Succès sans effet (rien à ajouter) → aucune conséquence.
         if (!hero || !row.result || row.result.success) continue;
