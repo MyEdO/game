@@ -4,13 +4,12 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { heroDuDuel } from './combatDeTest.testkit';
-import { frapper, horsBataille } from './coupHorsBataille.testkit';
+import { catalogueDeCibleInconsciente, frapper, horsBataille } from './coupHorsBataille.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { blesseDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { coupApplique } from '../engine/combat';
 import { addCondition, hasCondition, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
-import { setRule, resetRule } from '../engine/policy';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
@@ -21,7 +20,6 @@ import { porteurParId } from './monde/combatants';
 
 afterEach(() => {
   vi.restoreAllMocks();
-  resetRule('combat-cible-inconsciente');
 });
 
 describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
@@ -69,8 +67,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
   });
 
   it('mort-auto d’un héros Inconscient, Destin > 0 : `pendingFateSave` posé, rien ne lève : LDB 16 l.113', () => {
-    const { banc, H, E } = horsBataille(testScene());
-    setRule('combat-cible-inconsciente', 'mort-auto');
+    const { banc, H, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
     poserEtatAAuteur(H, 'inconscient', 1, null);
     const res = frapper(banc, E, H, [23]);
     expect(res.autoKill).toBe(true);
@@ -78,8 +75,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
   });
 
   it('mort-auto d’un héros Inconscient sans Destin : mort, constatée par le balayage du verbe : LDB 16 l.113 ; #5347', () => {
-    const { banc, H, E } = horsBataille(testScene());
-    setRule('combat-cible-inconsciente', 'mort-auto');
+    const { banc, H, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
     H.fate = 0;
     poserEtatAAuteur(H, 'inconscient', 1, null);
     frapper(banc, E, H, [23]);

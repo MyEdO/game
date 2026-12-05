@@ -8,7 +8,8 @@ import { psychDRAdjust } from '../engine/combat';
 import { stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
-import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
+import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { type CustomStatblock } from '../engine/statblock';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -54,7 +55,7 @@ function ent(over: Partial<SceneEntity> & Pick<SceneEntity, 'id'>): SceneEntity 
 
 function scene(entities: SceneEntity[]): Scene {
   return {
-    type: 'scene', id: 's', label: 'S', dimensions: { w: 4, h: 4 }, reliefDefaults: structuredClone(DEFAULT_RELIEF_DEFAULTS), roofDefaults: structuredClone(DEFAULT_ROOF_DEFAULTS),
+    type: 'scene', id: 's', label: 'S', dimensions: { w: 4, h: 4 }, ...reliefEtToitureDeTest(CAT),
     layers: [{ z: 0, tiles: Array(16).fill('herbe') }], entities,
     dialogues: [], triggers: [], encounters: [], flags: {},
   };

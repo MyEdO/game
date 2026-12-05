@@ -18,7 +18,6 @@ import { fromBrass, toBrass } from '../engine/money';
 import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { zonesDeLaPartie } from './groupe';
-import { SANS_ROSTER } from './roster';
 import { gesteDuVerbe, jouerLAppel, SANS_PISTE } from './geste';
 import type { Appel, Bouton, Puce } from './elements';
 
@@ -36,10 +35,10 @@ function partie(vider = false) {
   return { p: creerPartie(banc.getState(), ENTREES_DU_BANC), bande, candidats };
 }
 
-const candidats = (etat: Jeu) => zonesDeLaPartie(etat, SANS_ROSTER, [])['groupe.candidats'];
+const candidats = (etat: Jeu) => zonesDeLaPartie(etat, null, [])['groupe.candidats'];
 const engager = (etat: Jeu): Bouton => candidats(etat).find((e) => e.id === 'candidat/m')!.elements.find((x): x is Bouton => x.type === 'bouton')!;
 const bourse = (etat: Jeu, id: string) => toBrass(bourseOf(placeDuHeros(etat, id)!.heros));
-const bourseAuTitre = (etat: Jeu) => zonesDeLaPartie(etat, SANS_ROSTER, [])['groupe.titre'][0].elements.find((x): x is Puce => x.type === 'puce' && x.id === 'bourse');
+const bourseAuTitre = (etat: Jeu) => zonesDeLaPartie(etat, null, [])['groupe.titre'][0].elements.find((x): x is Puce => x.type === 'puce' && x.id === 'bourse');
 
 describe('la zone des candidats à engager à gages', () => {
   it('liste le candidat : sa puce des gages, « Engager » au prix de sa première semaine', () => {

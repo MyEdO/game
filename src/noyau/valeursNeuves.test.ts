@@ -1,9 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { OP_DEFS, flowSchema, gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { OP_DEFS, conditionSchema, flowSchema, gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
+import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/valeursNeuves';
 import { semencesDeScene } from '../data';
 import { refusHorsSentinelle } from '../data/valeursNeuves.testkit';
 import { EFFECT_HANDLERS } from './combatEffects';
@@ -25,6 +29,43 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
 
   it('newOp : le terrain d’`offTerrainMod` est le premier terrain électif non franchissable du registre', () => {
     expect(parserSousCatalogue(gameOpSchema, newOp('offTerrainMod'), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('les semences d’objet, de fiche et de règle viennent du catalogue passé', () => {
+    const base = catalogueDuProcessus();
+    const objet = trappingsInstanciables(base)[0];
+    const regles = collectionDuCatalogue('reglesOptionnelles', base);
+    const [a, b] = regles.filter((regle) => regle.kind === 'param');
+    const livre = livreDe(base);
+    const catalogue = (id: string, parametre: typeof a) => catalogueDeTest({
+      ...livre,
+      'trappings.json': [{ ...objet, id }],
+      'reglesOptionnelles.json': [parametre, ...regles.filter((regle) => regle !== parametre)],
+      'semences-de-scene.json': { ...base['semences-de-scene.json'], profil: id },
+    });
+    const premier = catalogue('objet-prive-a', a);
+    const second = catalogue('objet-prive-b', b);
+    for (const [cat, id, parametre] of [[premier, 'objet-prive-a', a], [second, 'objet-prive-b', b], [premier, 'objet-prive-a', a]] as const) {
+      expect(recastSousCatalogue(CONDITION_TOUJOURS, 'hasItem', cat)).toEqual({ kind: 'hasItem', objet: { id } });
+      const paiement = { op: 'payerEnObjets', objet: { id }, count: 1 };
+      expect(newOp('payerEnObjets', cat)).toEqual(paiement);
+      expect(variantesAChoisir(TOUTES_LES_OPS.gameOp, undefined, cat)?.find((v) => v.cle === 'payerEnObjets')?.valeur).toEqual(paiement);
+      expect(emptyStatblock(undefined, cat).label).toBe(id);
+      expect(formulaForShape('regle', undefined, cat)).toEqual({ rule: parametre.id });
+    }
+  });
+
+  it('la liste des variantes reste disponible quand le catalogue ne sème aucun objet, terrain, vivre ou faction', () => {
+    const vide = catalogueDeTest({});
+    const op = (cle: string) => variantesAChoisir(TOUTES_LES_OPS.gameOp, undefined, vide)?.find((v) => v.cle === cle)?.valeur;
+    expect(op('payerEnObjets')).toMatchObject({ objet: { id: '' } });
+    expect(op('offTerrainMod')).toMatchObject({ terrain: { id: '' } });
+    expect(op('provisions')).toMatchObject({ vivre: { id: '' } });
+    const conditions = variantesAChoisir(conditionSchema, CONDITION_TOUJOURS, vide)?.map((v) => v.cle) ?? [];
+    expect(conditions).toContain('hasItem');
+    expect(conditions).not.toContain('tenant');
+    expect(conditions).not.toContain('presente');
+    expect(conditions).not.toContain('attitude');
   });
 
   it('formulaForShape : chaque forme rend une formule de cette forme, conforme à `formulaSinSchema`', () => {

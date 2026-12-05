@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_lumineuse.tres" id="1_lum"]
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="2_mat"]
+
+[sub_resource type="Gradient" id="Gradient_secou1"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_secou2"]
+colors = PackedColorArray(0.61, 0.52, 0.38, 0.6, 0.5, 0.45, 0.36, 0)
+
+[sub_resource type="Gradient" id="Gradient_secou3"]
+colors = PackedColorArray(0.35, 0.3, 0.22, 1, 0.3, 0.25, 0.2, 0)
+
+[sub_resource type="Animation" id="Animation_secou4"]
+length = 1.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Onde:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Poussiere:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Cailloux:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Eclair:light_energy")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [3.0, 0.0]
+}
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(1.1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_secou5"]
+_data = {
+&"eclat": SubResource("Animation_secou4")
+}
+
+[node name="secousse" type="Node3D" unique_id=241847574]
+
+[node name="Onde" type="CPUParticles3D" parent="." unique_id=2136355561 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.05, 0)
+cast_shadow = 0
+amount = 36
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_lum")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.2
+emission_ring_inner_radius = 0.18
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+radial_accel_min = 8.0
+radial_accel_max = 9.0
+scale_amount_min = 0.08
+scale_amount_max = 0.12
+color_ramp = SubResource("Gradient_secou1")
+
+[node name="Poussiere" type="CPUParticles3D" parent="." unique_id=679984699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+cast_shadow = 0
+amount = 10
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+lifetime_randomness = 0.3
+local_coords = true
+mesh = ExtResource("2_mat")
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, -0.3, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.0
+scale_amount_min = 0.3
+scale_amount_max = 0.5
+color_ramp = SubResource("Gradient_secou2")
+
+[node name="Cailloux" type="CPUParticles3D" parent="." unique_id=1227905522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.05, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+lifetime_randomness = 0.3
+local_coords = true
+mesh = ExtResource("2_mat")
+direction = Vector3(0, 1, 0)
+spread = 50.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 2.4
+scale_amount_min = 0.03
+scale_amount_max = 0.06
+color_ramp = SubResource("Gradient_secou3")
+
+[node name="Eclair" type="OmniLight3D" parent="." unique_id=1135939390 groups=["teinte"]]
+light_energy = 3.0
+omni_range = 4.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=287533003]
+libraries/ = SubResource("AnimationLibrary_secou5")
+autoplay = &"eclat"

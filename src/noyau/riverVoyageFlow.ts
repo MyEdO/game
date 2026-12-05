@@ -627,10 +627,8 @@ function applyBoatCritical(get: Get, set: Set, plan: TravelPlan, river: RiverVoy
   const equipage = exposedCrew(get().party);
   if (resolu.crewHit) {
     const coup = applyCrewHit(coque, equipage, resolu.crewHit, rng, get().forgerUnId, null, catalogue);
-    if (coup.hits.length) {
-      set({ party: [...get().party] });
-      tell([ligneDeTexte(t('shipCrit.crewTakes', { n: coup.hits.length, label: resolu.label }))]);
-    }
+    if (coup.hits.length) set({ party: [...get().party] });
+    if (coup.applique.length) tell(coup.applique);
     if (coup.testFlow) {
       const victimes = coup.victims.map((id) => equipage.find((c) => c.id === id)).filter(Boolean) as Combatant[];
       const bande = bandeTriggeredTest(get, set, victimes, coup.testFlow, `${idPrefix}-crew-hit`, { idNeuf: get().forgerUnId, rng: rng, auteurId: null, label: resolu.label, hull: coque });
@@ -754,7 +752,7 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, 
       const difficulte: Difficulty = 'intermediaire';
       const detect = pilot ? rollTest({ porteur: pilot.id, teste: AGILITE }, testValue(pilot, AGILITE, undefined, catalogue), difficulte, rng) : null;
       j.push(pilot && detect
-        ? { sorte: 'jet', camp: { nom: nomDe(pilot), sujet: { teste: AGILITE, difficulte, precision: dataLabel(peril.label) }, roll: detect.roll, cible: detect.target, dr: detect.sl }, reussi: detect.success, contexte: { id: 'detection' } }
+        ? { sorte: 'jet', camp: { nom: nomDe(pilot), sujet: { teste: AGILITE, difficulte, precision: { libelle: dataLabel(peril.label) } }, roll: detect.roll, cible: detect.target, dr: detect.sl }, reussi: detect.success, contexte: { id: 'detection' } }
         : ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label })));
       if (!detect?.success) {
         const impact = resolveRiverImpact(peril.onHit, rng);

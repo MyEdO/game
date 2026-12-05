@@ -1,17 +1,64 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
-import { deElide, elision, pluriel, t, type MsgKey } from '../i18n';
+import { deElide, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
-  avecSigne, CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, jourImperial, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
-  shipLocationLabel, SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, toDate, tonDuFait,
-  type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
-  type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type FaitDuTour, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
+  avecSigne,
+  CHAR_LABELS,
+  conditionLabel,
+  DIFFICULTY_LABELS,
+  findCargoById,
+  formatMoney,
+  fromBrass,
+  jourImperial,
+  LIBELLE_DE_GRAVITE,
+  libelleDuStatut,
+  locationLabel,
+  nomDeSource,
+  refLabel,
+  shipLocationLabel,
+  SIZE_LABEL,
+  stepDetail,
+  stepPrecision,
+  strandingPenalty,
+  swimTestLabel,
+  testSkillLabel,
+  toDate,
+  tonDuFait,
+  type ContexteDuJet,
+  type DureeDEtat,
+  type EntreeDuCoup,
+  type EntreeDuJournal,
+  type IncidentDuCoup,
+  type ToucheDuCoup,
+  type FaitApplique,
+  type FaitDAcquisition,
+  type FaitDeBlessures,
+  type CritiqueDuCombattant,
+  type CritiqueDuNavire,
+  type CritiqueDeStructure,
+  type FaitDEtat,
+  type FaitDuTour,
+  type RecapTone,
+  type SujetDuCamp,
+  type TirageDeFiasco,
+  type EffectSource,
+  type SourceDuFait,
+  CATEGORY_BY_SOURCE_KIND,
+  libelleDeSequelle,
+  traumaFicheById,
+  type FaitDeSequelle,
 } from '../noyau/index';
+
+/** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
+export const libelleDeLEntite = (e: EffectSource): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id });
+
+/** Le nom de ce qui applique un lot (`SourceDuFait`) : son libellé quand la donnée en porte un, à défaut celui de son entité. */
+const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle ?? libelleDeLEntite(s.entite) : s.libelle);
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, localisation: false, prix: true, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, sequelle: true, localisation: false, prix: true, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -96,7 +143,7 @@ const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? DIFFICULTY
 /** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
 function libelleDuSujet(s: SujetDuCamp): string {
   if ('libelle' in s) return s.libelle;
-  const sujet = s.precision ? stepPrecision(testSkillLabel(s.teste), s.precision) : testSkillLabel(s.teste);
+  const sujet = s.precision ? stepPrecision(testSkillLabel(s.teste), libelleDeLaSource(s.precision)) : testSkillLabel(s.teste);
   return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: DIFFICULTY_LABELS[s.difficulte] });
 }
 
@@ -158,7 +205,7 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     const s = e.camp.sujet;
     return {
       label: 'teste' in s
-        ? t('fleuve.detectionLabel', { peril: s.precision ?? '', skill: testSkillLabel(s.teste), diff: difficulteDuSujet(s) })
+        ? t('fleuve.detectionLabel', { peril: s.precision ? libelleDeLaSource(s.precision) : '', skill: testSkillLabel(s.teste), diff: difficulteDuSujet(s) })
         : s.libelle,
       issue: t(e.reussi ? 'fleuve.detectionReussie' : 'fleuve.detectionRatee'),
       nomme: false, dr: true,
@@ -228,7 +275,7 @@ const ISSUE_DE_L_OPPOSITION = {
 
 /** Le libellé d'un camp d'opposition : son sujet, précisé de la donnée qui le déclenche. */
 const libelleDuCampOppose = (s: SujetDuCamp): string =>
-  ('teste' in s && s.precision ? stepDetail(testSkillLabel(s.teste), s.precision) : nomDuSujet(s));
+  ('teste' in s && s.precision ? stepDetail(testSkillLabel(s.teste), libelleDeLaSource(s.precision)) : nomDuSujet(s));
 
 /** Les deux jets d'une opposition sur une ligne. */
 function texteDeLOpposition(e: Extract<EntreeDuJournal, { sorte: 'opposition' }>): string {
@@ -297,10 +344,17 @@ function texteDuCritique(c: CritiqueDuCombattant): string {
   return ponctuee(c.mortelle ? t('critique.mortelle', { phrase }) : phrase);
 }
 
-/** La ligne d'un Critique de coque : sa Localisation, sa rangée, l'Indice d'Éclats qui s'applique. MDG 13 l.664/696 ; MSRC 07 l.72-94 */
+/** La ligne d'un Critique de navire : le marin exposé qui encaisse le coup à l'Équipage (MDG 13 l.584), ou la coque — le
+ *  repli d'un coup à l'Équipage sans marin exposé (MSRC 07 l.70), sa Localisation, sa rangée, l'Indice d'Éclats qui
+ *  s'applique, les stations visées que la coque n'a pas (MSRC 07 l.94). MDG 13 l.664/696 ; MSRC 07 l.72-94 */
 function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
+  if ('marin' in c) return t('shipCrit.crewExpose', { name: c.marin });
   const phrase = t('shipCrit.line', { loc: shipLocationLabel(c.localisation), label: refLabel(c.rangee.category, { id: c.rangee.id }) });
-  return ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase);
+  return [
+    ...(c.repliSansExpose ? [t('shipCrit.crewNoneExposed', { loc: shipLocationLabel(c.localisation) })] : []),
+    ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase),
+    ...(c.stationsFermees ?? []).map((id) => t('shipCrit.stationFermee', { loc: refLabel('shipStations', { id }) })),
+  ].join(' ');
 }
 
 /** La ligne d'un Critique de Structure : sa rangée, Triviale ou Effondrement. AA 10 l.116-127 */
@@ -355,6 +409,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   if (detail?.nature === 'prixDesAlimentsSansRegion') return t('if.prixDesAlimentsRegionInconnue');
   const libelle = refLabel(cible.category, { id: cible.id });
   if (detail?.nature === 'destinee') return t('if.destineePredite', { name: detail.nom, label: libelle });
+  if (detail?.nature === 'geste') return t('if.geste', { name: detail.nom, label: libelle });
   if (detail?.nature === 'prophetieDeDestinee') return t('instructionDestinee.prophetie', { prediction: detail.prediction });
   if (detail?.nature === 'causeDeDestinee') {
     const source = detail.source && refLabel(detail.source.category, { id: detail.source.id });
@@ -419,6 +474,38 @@ function texteDesBlessures(f: FaitDeBlessures, name: string): string {
   return t('op.blessures', { name, n: -f.valeur, mitig });
 }
 
+/** L'effet d'une séquelle, dérivé des ops de sa fiche : pénalités chiffrées regroupées par valeur, puis effets structurels
+ *  (Mouvement, main, sens) ; vide si la fiche n'en déclare aucun. */
+function effetDeLaFiche(fiche: string): string {
+  const parMod = new Map<number, string[]>();
+  const autres: string[] = [];
+  for (const o of traumaFicheById(fiche).ops ?? []) {
+    if (o.op === 'charMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), CHAR_LABELS[o.characteristic]]);
+    else if (o.op === 'skillMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), refLabel('skills', o.skill)]);
+    else if (o.op === 'moveScale') autres.push(t('tra.effetMouvement'));
+    else if (o.op === 'maxWeaponHands') autres.push(t('tra.effetUneMain'));
+    else if (o.op === 'senseLoss') autres.push(t(o.sense === 'vue' ? 'tra.effetVue' : 'tra.effetOuie'));
+  }
+  const chiffres = [...parMod].map(([mod, noms]) => t('tra.effetMod', { sign: mod >= 0 ? '+' : '−', n: Math.abs(mod), noms: noms.join(', ') }));
+  return [...chiffres, ...autres].join(' · ');
+}
+
+/** La phrase d'une pose de séquelles, ses fiches jointes, chacune précédée de ses unités au-delà d'une ; d'une escalade,
+ *  la séquelle atteinte, son effet et ce qui l'atteint (LDB 18 l.251, l.273, l.277). */
+function texteDeSequelle(f: FaitDeSequelle, name: string): string {
+  const loc = locationLabel(f.localisation, f.forme);
+  if (!f.cumul) {
+    const label = listeEt(f.fiches.map(({ fiche, unites }) => `${unites > 1 ? t('op.sequelle.unites', { n: unites }) : ''}${libelleDeSequelle(traumaFicheById(fiche))}`));
+    return t('op.sequelle', { name, label, loc });
+  }
+  const [{ fiche: atteinte }] = f.fiches;
+  const fiche = traumaFicheById(atteinte);
+  const source = traumaFicheById(f.cumul.de);
+  const label = source.cumul?.portee === 'localisation' ? t('tra.locSuffix', { label: libelleDeSequelle(fiche), loc }) : libelleDeSequelle(fiche);
+  const effet = effetDeLaFiche(atteinte);
+  return t(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name, count: f.cumul.nombre, source: libelleDeSequelle(source), label, effet });
+}
+
 const TEXTE_D_EFFET = {
   bonusDeDr: { pose: 'op.bonusDeDr' },
   chanceInterdite: { pose: 'op.chanceInterdite' },
@@ -426,12 +513,17 @@ const TEXTE_D_EFFET = {
   effetDurable: { pose: 'op.effetDurable', retire: 'op.effetDurableLeve' },
   modificateurDAttaqueSubie: { pose: 'op.modificateurDAttaqueSubie' },
   aura: { pose: 'op.auraPosee' },
+  tourPerdu: { pose: 'op.tourPerdu' },
+  actionPerdue: { pose: 'op.actionPerdue' },
+  mouvementPerdu: { pose: 'op.mouvementPerdu' },
 } satisfies Record<Extract<FaitApplique, { genre: 'effet' }>['effet'], { pose: MsgKey; retire?: MsgKey }>;
 
-/** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `source`, le libellé du lot qui l'applique
- *  (`nomDeSource`). `null` pour un genre muet (`GENRE_AVEC_LIGNE`). */
-function texteDuFait(f: FaitApplique, name: string, source?: string): string | null {
+/** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
+ *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
+ *  (`GENRE_AVEC_LIGNE`). */
+function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string | null {
   if (!GENRE_AVEC_LIGNE[f.genre]) return null;
+  const source = lot && libelleDeLaSource(lot);
   switch (f.genre) {
     case 'blessures': return texteDesBlessures(f, name);
     case 'avantage':
@@ -456,10 +548,11 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
     case 'fuite': return t('deroute.fuite', { name });
     case 'psychologie': {
       const psych = refLabel('psychologies', { id: f.id });
-      const src = source ? ` (${source})` : '';
+      const src = lot?.libelle ? ` (${lot.libelle})` : '';
       return f.valeur > 0 ? t('op.debutDePsychologie', { name, psych, src }) : t('op.finDePsychologie', { name, de: elision('de', psych), psych, src });
     }
     case 'resilience': return t('resilience.sacrifiee', { name });
+    case 'sequelle': return texteDeSequelle(f, name);
     case 'prix': {
       const variation = avecSigne(f.valeur);
       return f.prix

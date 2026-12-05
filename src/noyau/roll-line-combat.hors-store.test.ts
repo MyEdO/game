@@ -13,7 +13,9 @@ import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { crewRoleValue } from '../engine/crewMorale';
 import { clampTarget, exactDifficultyFromModifier } from '../engine/tests';
-import { rule, setRule } from '../engine/policy';
+import { rule } from '../engine/policy';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { findCrewRoleById } from '../data';
 import { RULE_REF } from '../engine/ruleRefs';
 import { DIFFICULTE_PAR_DEFAUT, DIFFICULTY_MODIFIERS, DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
@@ -540,13 +542,13 @@ describe('DIFFICULTÉ COMPOSÉE — contrat balayé sur tout le produit cartési
   let composees = 0;
   let combinees = 0;
 
-  const juge = (difficulty: Difficulty, valeur: number, mods: ModLine[], plafond: boolean) => {
+  const juge = (difficulty: Difficulty, valeur: number, mods: ModLine[], plafond: boolean, cat: Catalogue) => {
     cas++;
-    const l = rollLine({ difficulty, valeur, surLaCible: mods, ...(plafond ? { plafond: 'difficultes' as const } : {}) });
+    const l = rollLine({ difficulty, valeur, surLaCible: mods, ...(plafond ? { plafond: 'difficultes' as const } : {}) }, cat);
     const ou = `${difficulty}/${valeur}/${plafond ? 'plafonné' : 'brut'}/${JSON.stringify(mods.map((m) => `${m.value} ${m.famille}`))}`;
 
     // 1. CIBLE : la combinaison du moteur, écrêtée par la primitive du jet.
-    const combine = plafond ? combineMods(mods) : total(mods);
+    const combine = plafond ? combineMods(mods, cat) : total(mods);
     const attendue = clampTarget(valeur + DIFFICULTY_MODIFIERS[difficulty] + combine).target;
     if (l.target !== attendue) echecs.push(`CIBLE ${ou} → ${l.target} ≠ ${attendue}`);
 
@@ -583,18 +585,18 @@ describe('DIFFICULTÉ COMPOSÉE — contrat balayé sur tout le produit cartési
     if (!l.difficultyParts.some((m) => m.famille === 'circonstance')) echecs.push(`COMPOSITION SANS CIRCONSTANCE ${ou}`);
   };
 
-  const balaye = () => {
+  const balaye = (cat: Catalogue) => {
     for (const d of DIFFICULTES) {
       for (const plafond of [true, false]) {
         for (const a of VALEURS) {
           for (const fa of FAMILLES) {
-            juge(d, 45, [{ label: 'A', value: a, famille: fa }], plafond);
+            juge(d, 45, [{ label: 'A', value: a, famille: fa }], plafond, cat);
             for (const b of VALEURS) {
               for (const fb of FAMILLES) {
                 const paire: ModLine[] = [{ label: 'A', value: a, famille: fa }, { label: 'B', value: b, famille: fb }];
-                for (const base of BASES) juge(d, base, paire, plafond);
+                for (const base of BASES) juge(d, base, paire, plafond, cat);
                 // Avantage : hors table de Difficulté (`LDB 14 l.48`), donc `famille: 'jet'`.
-                juge(d, 45, [...paire, { label: 'Avantage', value: 60, famille: 'jet' }], plafond);
+                juge(d, 45, [...paire, { label: 'Avantage', value: 60, famille: 'jet' }], plafond, cat);
               }
             }
           }
@@ -604,7 +606,7 @@ describe('DIFFICULTÉ COMPOSÉE — contrat balayé sur tout le produit cartési
   };
 
   it('six invariants, sur des milliers de combinaisons : aucune ligne ne ment ni ne cache', () => {
-    balaye();
+    balaye(get().catalogue);
     expect(cas, 'le balayage doit couvrir des milliers de cas — un produit tronqué ne prouve rien').toBeGreaterThan(7000);
     expect(composees, 'il doit VRAIMENT produire des Difficultés composées, sinon il ne juge que le repli').toBeGreaterThan(100);
     expect(combinees, 'et de VRAIES combinées hors crans, sinon la moitié du contrat n’est pas jugée').toBeGreaterThan(100);
@@ -615,10 +617,11 @@ describe('DIFFICULTÉ COMPOSÉE — contrat balayé sur tout le produit cartési
    *  maison à −50 (l'échelle EDO descend jusqu'à « Impossible (−50) »), la MÊME règle doit tenir —
    *  et une somme amputée à −50 y trouve un cran là où −30 n'en trouvait plus. */
   it('les six invariants tiennent avec un plafond de POLICY à −50 (échelle étendue EDO)', () => {
-    setRule('combat-plafond-malus-difficulte', 50);
+    const livre = livreDe(get().catalogue);
+    const cat = catalogueDeTest({ ...livre, regles: { ...livre.regles, 'combat-plafond-malus-difficulte': 50 } });
     cas = 0; composees = 0; combinees = 0; echecs.length = 0;
-    balaye();
-    expect(combineMods([{ label: 'A', value: -40, famille: 'circonstance' }, { label: 'B', value: -40, famille: 'circonstance' }]), 'la policy doit VRAIMENT avoir bougé').toBe(-50);
+    balaye(cat);
+    expect(combineMods([{ label: 'A', value: -40, famille: 'circonstance' }, { label: 'B', value: -40, famille: 'circonstance' }], cat), 'la policy doit VRAIMENT avoir bougé').toBe(-50);
     expect(cas).toBeGreaterThan(7000);
     expect(composees).toBeGreaterThan(100);
     expect(echecs.slice(0, 20)).toEqual([]);

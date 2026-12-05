@@ -1,19 +1,8 @@
 /**
- * Ce que le roguelite donne aux survols du kit (`hotes/kit/survols`) : le glossaire des abréviations du livre, en bulle
- * au survol (`gloserDans`), et le rendu du texte du livre dans un aperçu (`texteDuLivre`).
+ * Ce que le roguelite donne aux survols de sa page (`installerLaPage`, `hotes/pions/page.ts`) : le rendu du texte du
+ * livre dans un aperçu (`texteDuLivre`).
  */
 import { estLigneDeTable, parseTable } from '../noyau';
-import { gloserAvec } from '../../../../hotes/kit/survols';
-
-/** Le sens des abréviations du livre que l'interface affiche, en bulle au survol. */
-const GLOSSAIRE: Record<string, string> = {
-  BF: 'Bonus de Force', BE: 'Bonus d’Endurance', PA: 'Points d’Armure', PB: 'Points de Blessures', DR: 'Degrés de Réussite',
-  CC: 'Capacité de Combat', CT: 'Capacité de Tir', Ag: 'Agilité', Dex: 'Dextérité', Int: 'Intelligence', FM: 'Force Mentale',
-  Soc: 'Sociabilité', PX: 'Points d’Expérience', CO: 'Couronnes d’or', 'Enc.': 'Encombrement',
-};
-
-/** Pose sa bulle sur chaque abréviation du glossaire dans les textes d'une racine. */
-export const gloserDans = gloserAvec(GLOSSAIRE);
 
 /** Le texte d'une ligne, son gras (`**…**`) et son italique (`*…*`, `_…_`) en éléments, sans HTML injecté. */
 function enLigne(texte: string): Node[] {

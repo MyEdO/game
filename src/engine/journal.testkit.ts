@@ -1,9 +1,9 @@
 /** Les lecteurs de test d'une entrée du journal (#4574). */
 import { expect } from 'vitest';
-import type { CampDuJet, EntreeDuJournal } from './journal';
+import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
 import type { FaitApplique } from './faits';
 import type { CodexTarget } from './ruleRefs';
-import type { CharKey } from './types';
+import type { CharKey, HitLocation } from './types';
 import type { ToucheDuCoup } from './combat';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
@@ -44,6 +44,10 @@ export const critiquesDeStructureDe = (entrees: readonly EntreeDuJournal[]): Cri
 /** Le motif d'un fait d'État `id` sur `cible`, de `valeur` pions (une pose, par défaut). */
 export const faitDEtat = (cible: string, id: string, valeur = 1) => expect.objectContaining({ genre: 'etat', cible, id, valeur });
 
+/** Le motif du fait de la pose des fiches `fiches`, d'une unité chacune, sur `cible` à `localisation`. */
+export const faitDeSequelle = (cible: string, fiches: readonly string[], localisation: HitLocation) =>
+  expect.objectContaining({ genre: 'sequelle', cible, fiches: fiches.map((fiche) => ({ fiche, unites: 1 })), localisation, valeur: fiches.length });
+
 /** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne`, le nom que porte
  *  un `fait`, l'id de la donnée d'une entrée `donnee`, les noms des camps d'un dé et ce qu'ils jettent, l'id de la rangée
  *  d'un tirage. */
@@ -58,7 +62,8 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
     case 'incantation': case 'focalisation': return e.lanceur;
     case 'fiasco': return e.tirage.rangee.id;
-    case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure': return e.critique.rangee.id;
+    case 'critique': case 'critiqueDeStructure': return e.critique.rangee.id;
+    case 'critiqueDeNavire': return 'marin' in e.critique ? e.critique.marin : e.critique.rangee.id;
     case 'tour': return 'compagnie' in e.fait ? e.fait.compagnie.nom : 'lieu' in e.fait ? e.fait.lieu.nom : 'route' in e.fait ? e.fait.route.map((l) => l.nom).join(' ') : '';
     case 'effondrementDeStructure': return e.structure;
     case 'chuteDeLaPasserelle': return e.nom;
@@ -70,7 +75,10 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
 }
 
 const campEnClair = (c: CampDuJet): string =>
-  [c.nom, 'libelle' in c.sujet ? c.sujet.libelle : c.sujet.precision].filter((x) => x != null).join(' ');
+  [c.nom, 'libelle' in c.sujet ? c.sujet.libelle : c.sujet.precision && sourceEnClair(c.sujet.precision)].filter((x) => x != null).join(' ');
+
+/** Ce qui fait l'entrée, en clair : son libellé, à défaut l'id de son entité. */
+const sourceEnClair = (s: SourceDuFait): string => (s.entite ? s.libelle ?? s.entite.id : s.libelle);
 
 /** Le motif d'une entrée de jet qui teste la Compétence `skill` ou la Caractéristique `characteristic`, dont le camp porte
  *  en plus `camp` (nom, dé, cible…) et l'entrée `jet` (issue, situation). */

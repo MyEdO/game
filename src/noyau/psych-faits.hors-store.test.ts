@@ -61,6 +61,9 @@ function jouerLaRangee(id: string, de: (cible: number) => number): { rangee: Bat
   return { rangee, dr: jete(rangee.result).sl };
 }
 
+/** La source d'un fait de Psychologie : la Psychologie `id`, au nom de la créature `E` qui la cause. */
+const nommee = (E: string, id: string) => ({ entite: { kind: 'psychologie', id }, libelle: nomDe(lu(E)) });
+
 /** Un échec : le dé 99, sous toute cible de Calme d'un humain. */
 const RATE = () => 99;
 
@@ -68,14 +71,14 @@ describe('Terreur ratée : Brisé = Indice + DR inférieurs à 0, puis la Peur h
   it('bande de combat : sur la rangée et au journal, la source nommée', () => {
     const { H, E } = combat((_h, e) => { e.size = 'enorme'; }); // Terreur 2
     openRoundStartPsych(g, banc.setState);
-    const j0 = g().journal.length;
+    const l0 = g().battle!.log.length;
     const { rangee, dr } = jouerLaRangee(H, RATE);
     expect(dr).toBeLessThan(0);
     const attendu = [brise(H, 2 - dr), psy(H, 'peur', 1)];
     expect(rangee.faits).toEqual(attendu);
-    const entrees = g().journal.slice(j0).filter((e) => e.sorte === 'fait');
+    const entrees = g().battle!.log.slice(l0).map((l) => l.entree).filter((e) => e.sorte === 'fait');
     expect(faitsDe(entrees)).toEqual(attendu);
-    expect(entrees.map((e) => e.sorte === 'fait' && e.source)).toEqual([nomDe(lu(E)), nomDe(lu(E))]);
+    expect(entrees.map((e) => e.sorte === 'fait' && e.source)).toEqual([nommee(E, 'terreur'), nommee(E, 'terreur')]);
   });
 
   it('rangée sans pilote (ennemi) : au journal de combat, Brisé égal à ce que porte la cible', () => {
@@ -131,7 +134,7 @@ describe('Peur neuve posée sans Test au début du Round : un fait, la source no
     const { H, E } = combat((_h, e) => { e.size = 'grande'; });
     const l0 = g().battle!.log.length;
     openRoundStartPsych(g, banc.setState);
-    expect(g().battle!.log.slice(l0).map((l) => l.entree)).toEqual([expect.objectContaining({ sorte: 'fait', fait: psy(H, 'peur', 1), source: nomDe(lu(E)) })]);
+    expect(g().battle!.log.slice(l0).map((l) => l.entree)).toEqual([expect.objectContaining({ sorte: 'fait', fait: psy(H, 'peur', 1), source: nommee(E, 'peur') })]);
   });
 });
 

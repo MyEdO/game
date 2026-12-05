@@ -31,7 +31,7 @@ describe('la taille engagée du groupe', () => {
     expect(emplacementsDuGroupe(s).map((e) => e.heroId)).toEqual(ids(15, 'h'));
     expect(refusDeRecruter(s, engage('h16'))).toBe(t('pf.partyFull', { max: 15 }));
 
-    const jeu = { id: 'jeu-de-quinze', tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+    const jeu = { id: 'jeu-de-quinze', tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
     const { partie } = rouvrirParLeJeu(jeu, snapshotSave(s, '2026-11-29T00:00:00Z'), ENTREES);
     try {
       const rechargee = partie.etat();
@@ -70,7 +70,7 @@ describe('la taille engagée du groupe', () => {
 
   it('une partie lancée garde sa taille à l’entrée en scène, et un lancement à groupe fixé l’engage entier', () => {
     const catalogue = catalogueDeLaPartie([]);
-    const ouverte = (taille: number, scenario: string) => ouvrirLaPartie(catalogue, { tailleDuGroupe: taille, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, nouvelEntete(catalogue, scenario, { graine: 7 }), () => {}).partie;
+    const ouverte = (taille: number, scenario: string) => ouvrirLaPartie(catalogue, { tailleDuGroupe: taille, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, nouvelEntete(catalogue, scenario, { graine: 7 }), () => {}).partie;
     const porte = ouverte(15, 'porte-close');
     try {
       expect(porte.etat().tailleDuGroupe).toBe(15);
@@ -97,6 +97,6 @@ describe('la taille engagée du groupe', () => {
   });
 
   it('l’hôte refuse d’ouvrir une partie sans un groupe d’au moins un héros', () => {
-    for (const taille of [0, 2.5]) expect(() => ouvrirAuGroupe(ENTREES, { tailleDuGroupe: taille, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, () => {})).toThrow(`taille du groupe non entière ou nulle : ${taille}`);
+    for (const taille of [0, 2.5]) expect(() => ouvrirAuGroupe(ENTREES, { tailleDuGroupe: taille, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, () => {})).toThrow(`taille du groupe non entière ou nulle : ${taille}`);
   });
 });

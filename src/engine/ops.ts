@@ -65,7 +65,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../data/schemas/rangees';
-import { entreeDeFait, faitDAcquisition, faitDArgent, faitDObjet, nomDeSource, type Applique, type FaitAvecLigne } from './faits';
+import { entreeDeFait, sourceDuLot, faitDAcquisition, faitDArgent, faitDObjet, nomDeSource, type Applique, type FaitAvecLigne } from './faits';
+import { dataLabel } from '../data/schemas/dataLabel';
 // cycle runtime (grapple→structures→…→conditions→ops) : appelés à l'application, jamais à l'init du module
 import {
   peutEtreEmpoigne,
@@ -84,7 +85,7 @@ import {
   consolidateAmputations,
   estPlaieAmputation,
   plaieDAmputation,
-  avecSequelles,
+  poserLesSequelles,
   type SequelleNeuve,
 } from './trauma';
 import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
@@ -144,14 +145,13 @@ import {
   HIT_LOCATION_LABELS,
   ItemInstance,
   Weapon,
-  locationLabel,
 } from './types';
 import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from './journal';
 import { campOf } from './relations';
 import { formatWardSave, traitLisible } from './traits/dispatch';
 import { woundsFromHit } from './woundsCalc';
 import type { ChaosAlign, ExposureLevel } from './corruption';
-import { t, deElide, listeEt, type MsgKey } from '../i18n';
+import { t, deElide, type MsgKey } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
 import { nomDe } from './nom';
@@ -1140,7 +1140,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const lines: EntreeDuJournal[] = [];
   const sortie: Applique = lines;
   // LA seule émission d'un fait de la classe (#4574) : le fait et sa ligne, ensemble.
-  const emettre = (cible: Combatant, f: FaitAvecLigne) => sortie.push(entreeDeFait(cible, f, ctx.label));
+  const emettre = (cible: Combatant, f: FaitAvecLigne) => sortie.push(entreeDeFait(cible, f, sourceDuLot(ctx)));
   // Une perte de Blessures (`loseWounds`) : sa ligne, puis celles de ses États. LDB 16 l.105
   const perdre = (cible: Combatant, n: number, mitigation?: Extract<FaitAvecLigne, { genre: 'blessures' }>['mitigation']): number => {
     const consequences: Applique = [];
@@ -1738,15 +1738,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const units = Math.max(1, (o.unites != null ? formuleDuCtx(o.unites, ref, ctx) : 1) + slBonus(ctx.sl, o.unitesPerSL));
         // Au plus UNE plaie chirurgicale par membre : l'escalade de la ligne (« Pied écrasé », LDB 18 l.180)
         // l'a déjà posée avec son échéance (`stampCriticalEscalation`) — la doubler perdrait cette échéance.
-        const dejaPlaie = (target.traumas ?? []).some((t) => estPlaieAmputation(t) && t.location === loc);
+        const dejaPlaie = (target.traumas ?? []).some((t) => estPlaieAmputation(t, cat) && t.location === loc);
         const poses: SequelleNeuve[] = [
           ...(dejaPlaie ? [] : [plaieDAmputation(loc, cat)]),
           ...permanentAmputations(o.sequels, loc, units),
         ];
-        target.traumas = avecSequelles(target.traumas, poses);
-        if (poses.length) lines.push(ligneDeTexte(t('op.amputer', { name: nomDe(target), label: listeEt(poses.map((p) => p.label)), loc: locationLabel(loc, target.bodyShape) })));
         // Cumuls (LDB 18 l.247/251/273/277/281) : agrégation + escalade au seuil, au MÊME point que la pose.
-        lines.push(...consolidateAmputations(target, cat));
+        lines.push(...poserLesSequelles(target, poses), ...consolidateAmputations(target, cat));
         break;
       }
       case 'grantTalent': {
@@ -2428,7 +2426,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'leverLEffetDurable': {
         const portes: Applique = [];
         const leves = removeActiveEffects(target, (e) => e.effectId === o.effet, portes, cat);
-        for (const e of leves) sortie.push(entreeDeFait(target, { genre: 'effet', ...sur(target), effet: 'effetDurable', valeur: -1 }, e.label));
+        for (const e of leves) sortie.push(entreeDeFait(target, { genre: 'effet', ...sur(target), effet: 'effetDurable', valeur: -1 }, { libelle: dataLabel(e.label) }));
         absorber(portes);
         break;
       }
@@ -2532,7 +2530,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `what` cible UNE des deux ressources (issue du choix du gate de Mandragore) ; absent = les deux.
         if (o.what !== 'movement') target.loseNextAction = true;
         if (o.what !== 'action') target.loseNextMovement = true;
-        lines.push(ligneDeTexte(t(o.what === 'action' ? 'op.actionPerdue' : o.what === 'movement' ? 'op.mouvementPerdu' : 'op.tourPerdu', { name: nomDe(target) })));
+        emettre(target, { genre: 'effet', ...sur(target), effet: o.what === 'action' ? 'actionPerdue' : o.what === 'movement' ? 'mouvementPerdu' : 'tourPerdu', valeur: 1 });
         break;
       case 'teamCommander':
         // Commandant d'équipe (AA) : pose le lien chef→commandant. La substitution effective du score est

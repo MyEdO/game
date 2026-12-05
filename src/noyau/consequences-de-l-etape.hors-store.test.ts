@@ -9,9 +9,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult, applyMiscast } from './combatFlow';
+import { applyAttackResult, applyCriticalToTarget, applyMiscast } from './combatFlow';
 import { seedBattleRng } from './battleRng';
-import { critTableRows, critTableKeyFor } from '../engine/critical';
+import { critTableRows, critTableKeyFor, resolveCritique, type CriticalResolved } from '../engine/critical';
+import { desEnSuite } from '../engine/dice.testkit';
+import { entreeDeFait, faitsDe } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import { blessuresDeLaLigne } from '../engine/critical.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -95,18 +98,23 @@ function deuxCritiquesSurHilda(lieu: HitLocation): CascadeStep {
 
 const fenetreSuivante = (avant: string): CascadeStep => etapes().find((s) => s.kind === 'deviation' && s.id !== avant && !s.committed)!;
 
-/** La fenêtre de la Blessure critique de dépassement d'Hilda, son dé posé sur la ligne de Corps qui retire le plus de
- *  PB sans dé ni mort : celle dont la prévision sans les Blessures du coup diffère. */
-function fenetreDeHilda(): CascadeStep {
+/** Une ligne de table de Blessures critiques. */
+type CritEntry = ReturnType<typeof critTableRows>[number];
+
+/** La ligne de Corps qui retire le plus de PB, parmi `lignes`. */
+const quiRetireLePlus = (lignes: readonly CritEntry[]): CritEntry => lignes.reduce((a, e) => (blessuresDeLaLigne(e.ops) > blessuresDeLaLigne(a.ops) ? e : a));
+
+/** La fenêtre de la Blessure critique de dépassement d'Hilda, son dé posé sur la ligne de Corps sans dé ni mort que
+ *  `choisir` désigne : par défaut celle qui retire le plus de PB, dont la prévision sans les Blessures du coup diffère. */
+function fenetreDeHilda(choisir: (lignes: readonly CritEntry[]) => CritEntry = quiRetireLePlus): CascadeStep {
   seedBattleRng(31);
   setBattle([mk('ennemi', 'ulrich', { weapons: [gourdin], pos: { x: 1, y: 0 } }), mk('heros', 'hilda', { armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(15, 3) })]);
   const g = banc.getState;
   applyAttackResult(g, banc.setState, g().battle!.combatants[0], g().battle!.combatants[1], gourdin, depassement());
   const [fenetre] = etapes().filter((s) => s.kind === 'deviation');
   const mod = fenetre.table!.mod ?? 0;
-  const ligne = critTableRows('ldb', critTableKeyFor(fenetre.critSeverity!.location))
-    .filter((e) => !e.lethal && e.max - mod >= 1 && !JSON.stringify(e.ops ?? []).includes('"dice"'))
-    .reduce((a, e) => (blessuresDeLaLigne(e.ops) > blessuresDeLaLigne(a.ops) ? e : a));
+  const ligne = choisir(critTableRows('ldb', critTableKeyFor(fenetre.critSeverity!.location))
+    .filter((e) => !e.lethal && e.max - mod >= 1 && !JSON.stringify(e.ops ?? []).includes('"dice"')));
   expect(blessuresDeLaLigne(ligne.ops), 'la ligne retire des PB').toBeGreaterThan(0);
   g().jetImposerLeResultat('cascadeTirage', ligne.max - mod, fenetre.id);
   const posee = etape(fenetre.id);
@@ -124,6 +132,19 @@ describe('la fenêtre d’une Blessure critique prévoit ce que « Subir » appl
     expect(prevus.length, 'les États de la ligne').toBeGreaterThan(1);
     const ligneDuTirage = jetsEnVue(banc.getState()).flatMap((j) => j.lignes).find((l) => l.genre === 'table');
     expect(ligneDuTirage?.consequences?.map((c) => [c.genre, c.valeur]), 'la rangée du tirage les publie').toEqual(prevus.map((f) => [f.genre, f.valeur]));
+    banc.getState().jetRegler('cascade', 'choix', 'subir', fenetre.id);
+    expect(validee(fenetre.id)?.faits).toEqual(prevus);
+  });
+
+  // LDB 18 l.233-285
+  it('une ligne à séquelle de fiche : la séquelle prévue, après la Localisation, est celle que « Subir » applique', () => {
+    const fenetre = fenetreDeHilda((lignes) => quiRetireLePlus(lignes.filter((e) => e.traumas?.length)));
+    const prevus = faitsDeLEtape(banc.getState(), fenetre);
+    const [fiche] = fenetre.deviation!.crit.traumas.map((t) => t.traumaId);
+    expect(prevus.slice(0, 2)).toEqual([
+      { genre: 'localisation', cible: 'hilda', camp: 'groupe', valeur: 'corps' },
+      { genre: 'sequelle', cible: 'hilda', camp: 'groupe', fiches: [{ fiche, unites: 1 }], localisation: 'corps', forme: 'humanoide', valeur: 1 },
+    ]);
     banc.getState().jetRegler('cascade', 'choix', 'subir', fenetre.id);
     expect(validee(fenetre.id)?.faits).toEqual(prevus);
   });
@@ -162,6 +183,41 @@ describe('un coup à deux Blessures critiques : chaque fenêtre prévoit SA Bles
     const f2 = fenetreSuivante(f1.id);
     const p2 = poserLaLigne(f2, ligneSansDe('tete', f2.table!.mod ?? 0).id);
     expect(faitsDeLEtape(banc.getState(), p2)).toEqual([{ genre: 'localisation', cible: 'hilda', camp: 'groupe', valeur: 'tete' }]);
+  });
+});
+
+/** La Blessure critique de la table de Livre de base de `lieu` à la ligne que `choisir` désigne, tirée sur `heros`. */
+const critiqueSur = (heros: Combatant, lieu: HitLocation, choisir: (e: CritEntry) => boolean): CriticalResolved =>
+  resolveCritique('ldb', heros, lieu, desEnSuite([5], { boucle: true }), { forcedRoll: critTableRows('ldb', critTableKeyFor(lieu)).find(choisir)!.min });
+
+// LDB 18 l.233-285
+describe('les séquelles d’une Blessure critique sont des faits', () => {
+  it('une séquelle de fiche : son fait dans la révélation et au journal, rattaché, sans ligne', () => {
+    setBattle([mk('heros', 'hilda')]);
+    const hilda = banc.getState().battle!.combatants[0];
+    const crit = critiqueSur(hilda, 'brasD', (e) => !!e.traumas?.length && !e.test && !e.amputation && !e.lethal);
+    const fiche = crit.traumas[0].traumaId!;
+    const sequelle = { genre: 'sequelle', cible: 'hilda', camp: 'groupe', fiches: [{ fiche, unites: 1 }], localisation: 'brasD', forme: 'humanoide', valeur: 1 } as const;
+    const log: EntreeDuJournal[] = [];
+    applyCriticalToTarget(hilda, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
+    const revelee = etapes()[etapes().length - 1];
+    expect(revelee.faits?.slice(0, 2)).toEqual([{ genre: 'localisation', cible: 'hilda', camp: 'groupe', valeur: 'brasD' }, sequelle]);
+    expect(log.slice(0, 2)).toEqual([{ sorte: 'critique', critique: crit.critique }, { ...entreeDeFait(hilda, sequelle), rattache: true }]);
+    expect(log.filter((l) => l.sorte === 'ligne'), 'aucune ligne : la prose de la rangée se lit au Codex').toEqual([]);
+    expect(revelee.reveal!.lines, 'la révélation ne dit que le Critique').toEqual([{ sorte: 'critique', critique: crit.critique }]);
+  });
+
+  // LDB 18 l.171
+  it('Coupure à l’orteil : l’amputation en attente n’est pas une séquelle posée, aucun fait de séquelle', () => {
+    setBattle([mk('heros', 'hilda')]);
+    const hilda = banc.getState().battle!.combatants[0];
+    const crit = critiqueSur(hilda, 'jambeG', (e) => e.amputation?.timing === 'postEncounter');
+    expect(crit.traumas.map((t) => !!t.pendingAmputation)).toEqual([true]);
+    const log: EntreeDuJournal[] = [];
+    applyCriticalToTarget(hilda, 'jambeG', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
+    const revelee = etapes()[etapes().length - 1];
+    expect(revelee.faits?.map((f) => f.genre), 'la Localisation, puis les faits des ops de la rangée').toEqual(['localisation', 'blessures', 'etat']);
+    expect(faitsDe(log).map((f) => f.genre)).toEqual(['blessures', 'etat']);
   });
 });
 

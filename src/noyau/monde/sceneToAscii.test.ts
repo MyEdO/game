@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buildScene, type MapSpec } from '../mapSpec';
-import { heightAt, isDescriptiveZone, tileAt, type Scene, type SceneEffectZone } from './scene';
+import { emptyScene, heightAt, isDescriptiveZone, tileAt, type Scene, type SceneEffectZone } from './scene';
 import { sceneZoneTiles } from './zones';
 import { planDeLaCouche, sceneToAscii } from './sceneToAscii';
-import { glypheDe, tousLesTerrains } from './terrain';
-import { setDataset } from '../../data/overrides';
+import { tousLesTerrains } from './terrain';
+import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { relaisAEtage, VOLEES_DU_RELAIS } from '../../scenes/fixtures/plans.testkit';
 import { buildOperaFloorplan } from '../../scenes/opera/floorplan';
 import { GLYPHES_RESERVES } from '../../data/schemas/grammaire/carte-ascii';
@@ -74,8 +74,8 @@ function expectGeometryEqual(original: Scene, rebuilt: Scene) {
 describe('sceneToAscii — round-trip doré (buildScene → export → réimport → buildScene)', () => {
   it('le relais à étage : tout revient à l’identique SAUF le matériau de porte que l’export déclare perdu', () => {
     const original = relaisAEtage(CAT);
-    const exp = sceneToAscii(original);
-    const rebuilt = buildScene(reimport('relais-rt', [original.dimensions.w, original.dimensions.h], exp));
+    const exp = sceneToAscii(original, CAT);
+    const rebuilt = buildScene(reimport('relais-rt', [original.dimensions.w, original.dimensions.h], exp), CAT);
     expectSurfacesEqual(original, rebuilt);
 
     // Le grillage `walled` n'a qu'UN glyphe par ouverture : la porte de la remise, d'un matériau distinct
@@ -130,9 +130,9 @@ describe('sceneToAscii — round-trip doré (buildScene → export → réimport
         B: { label: 'Cour Est', presentation: 'exterior' },
       },
     };
-    const original = buildScene(spec);
-    const exp = sceneToAscii(original);
-    const rebuilt = buildScene(reimport('simple-rt', [6, 5], exp));
+    const original = buildScene(spec, CAT);
+    const exp = sceneToAscii(original, CAT);
+    const rebuilt = buildScene(reimport('simple-rt', [6, 5], exp), CAT);
     expectGeometryEqual(original, rebuilt);
   });
 
@@ -150,7 +150,7 @@ describe('sceneToAscii — round-trip doré (buildScene → export → réimport
         H: { structure: 'herse', appearance: 'herse' },
       },
     };
-    const original = buildScene(spec);
+    const original = buildScene(spec, CAT);
     // Sonde AVANT : les trois arêtes portent bien les trois formes d'overlay.
     expect(normWalls(original).filter((s) => s.side === 'E' && s.x >= 0)).toEqual([
       { x: 0, y: 0, side: 'E', z: 0, door: false, window: false, structure: 'mur-en-pierre', appearance: null },
@@ -158,7 +158,7 @@ describe('sceneToAscii — round-trip doré (buildScene → export → réimport
       { x: 2, y: 0, side: 'E', z: 0, door: false, window: false, structure: 'herse', appearance: 'herse' },
       { x: 3, y: 0, side: 'E', z: 0, door: false, window: false, structure: null, appearance: null }, // bord droit, mur NU
     ]);
-    const exp = sceneToAscii(original);
+    const exp = sceneToAscii(original, CAT);
     // Une catégorie = un char : la table réémise porte ces trois overlays, et RIEN d'autre (le mur nu
     // du bord droit n'a pas d'overlay : il ne prend pas de char de légende).
     const cle = (o: { structure?: string; appearance?: string }) => `${o.structure ?? ''}/${o.appearance ?? ''}`;
@@ -168,7 +168,7 @@ describe('sceneToAscii — round-trip doré (buildScene → export → réimport
       { structure: 'mur-en-pierre' },
     ]);
     expect(exp.text).toContain('export const WALL_LEGEND');
-    const rebuilt = buildScene(reimport('overlay-rt', [4, 1], exp));
+    const rebuilt = buildScene(reimport('overlay-rt', [4, 1], exp), CAT);
     expectGeometryEqual(original, rebuilt);
   });
 
@@ -181,11 +181,11 @@ describe('sceneToAscii — round-trip doré (buildScene → export → réimport
       walled: { z0: ['+-+ +', '|. . ', '+ + +', ' . . ', '+ + +'].join('\n') },
       walls: [{ x: 0, y: 0, side: '\\', appearance: 'mur-en-bois' }],
     };
-    const exp = sceneToAscii(buildScene(spec));
+    const exp = sceneToAscii(buildScene(spec, CAT), CAT);
     expect(exp.warnings.join(' | ')).toContain('cloison diagonale (0,0,z0) : appearance=mur-en-bois');
     // L'avertissement ne crie pas au loup : au réimport la cloison est bien là, mais NUE — c'est son
     // `appearance` qui est réellement perdue.
-    const rebuilt = buildScene(reimport('diag-rt', [2, 2], exp));
+    const rebuilt = buildScene(reimport('diag-rt', [2, 2], exp), CAT);
     expect((rebuilt.walls ?? []).filter((w) => w.side === '\\' || w.side === '/')).toEqual([{ x: 0, y: 0, side: '\\' }]);
   });
 });
@@ -201,54 +201,68 @@ describe('sceneToAscii — les glyphes DÉCLARÉS au dataset sont RÉSERVÉS (#1
       terrain: 'herbe',
       legend: { X: declare, Y: sans },
       walled: { z0: ['+ + + +', ' . X Y ', '+ + + +'].join('\n') },
-    });
+    }, CAT);
 
   it('un terrain à glyphe DÉCLARÉ sort sous SON glyphe, et la `legend` exportée le porte quand même', () => {
-    const declare = tousLesTerrains().find((t) => typeof t.ascii === 'string');
+    const declare = tousLesTerrains(CAT).find((t) => typeof t.ascii === 'string');
     expect(declare, 'aucun terrain ne déclare de glyphe : la sonde mesurerait le néant.').toBeDefined();
-    const sans = tousLesTerrains().find((t) => t.ascii === undefined && t.id !== 'herbe' && t.id !== declare!.id)!;
-    const exp = sceneToAscii(planTroisTerrains(declare!.id, sans.id));
+    const sans = tousLesTerrains(CAT).find((t) => t.ascii === undefined && t.id !== 'herbe' && t.id !== declare!.id)!;
+    const exp = sceneToAscii(planTroisTerrains(declare!.id, sans.id), CAT);
     expect(exp.legend[declare!.ascii!], `le glyphe déclaré « ${declare!.ascii} » ne désigne pas « ${declare!.id} »`).toBe(declare!.id);
     expect(exp.walled.z0, 'la grille n’écrit pas le terrain sous son glyphe déclaré').toContain(declare!.ascii!);
     // Le round-trip ne dépend d'aucune donnée chez le relecteur : la légende exportée est COMPLÈTE.
-    const rebuilt = buildScene(reimport('glyphes-rt', [3, 1], exp));
+    const rebuilt = buildScene(reimport('glyphes-rt', [3, 1], exp), CAT);
     expectGeometryEqual(planTroisTerrains(declare!.id, sans.id), rebuilt);
   });
 
-  it('un terrain SANS glyphe n’obtient JAMAIS un glyphe déclaré par un autre (le pool le retire)', () => {
-    // Le glyphe déclaré est posé À L'ATELIER sur un char que l'allocateur servirait TÔT (`b`, second
-    // de l'alphabet) : sans réservation, le premier terrain sans glyphe le raflerait. Les glyphes
-    // committés (`#`/`~`/`_`/`=`) ne sont pas dans l'alphabet d'allocation — ils ne prouveraient rien.
-    const avant = tousLesTerrains().map((t) => ({ ...t }));
-    const hote = avant.find((t) => typeof t.ascii === 'string')!;
-    const sansGlyphe = avant.filter((t) => t.ascii === undefined && t.id !== 'herbe').slice(0, 3);
-    expect(sansGlyphe.length, 'moins de trois terrains sans glyphe : l’allocateur n’est pas exercé.').toBe(3);
-    try {
-      setDataset('terrains', avant.map((t) => (t.id === hote.id ? { ...t, ascii: 'b' } : t)) as never);
-      const exp = sceneToAscii(
-        buildScene({
-          id: 'pool',
-          label: 'Pool',
-          size: [4, 1],
-          terrain: 'herbe',
-          legend: { X: sansGlyphe[0].id, Y: sansGlyphe[1].id, Z: sansGlyphe[2].id },
-          walled: { z0: ['+ + + + +', ' . X Y Z ', '+ + + + +'].join('\n') },
-        }),
-      );
-      expect(exp.legend.b, `le glyphe déclaré « b » a été alloué à « ${exp.legend.b} »`).toBeUndefined();
-      for (const t of sansGlyphe) expect(glypheDe(t.id), `${t.id} a reçu un glyphe`).toBeUndefined();
-      expect(Object.values(exp.legend).sort()).toEqual(sansGlyphe.map((t) => t.id).sort());
-    } finally {
-      setDataset('terrains', avant as never);
+  it('réserve les glyphes du catalogue même quand leurs terrains sont absents du plan', () => {
+    const terrain = (id: string, ascii?: string): NonNullable<LivreDeTest['terrains.json']>[number] => ({
+      id, type: 'terrains', label: id, maison: 'Plan du banc', swatch: '#445566',
+      stops: {}, walkable: true, priority: 0, ...(ascii ? { ascii } : {}),
+    });
+    const avec = (glyphe: string) => catalogueDeTest({ 'terrains.json': [
+      terrain('pave-du-quai', glyphe), terrain('sable-du-quai'), terrain('gravier-du-quai'), terrain('boue-du-quai'),
+    ] });
+    const a = avec('b');
+    const b = avec('c');
+    const scene = {
+      ...emptyScene('pool', 5, 1, CAT),
+      layers: [{ z: 0, tiles: ['base', 'base', 'sable-du-quai', 'gravier-du-quai', 'boue-du-quai'] }],
+    };
+
+    for (const [cat, reserve] of [[a, 'b'], [b, 'c'], [a, 'b']] as const) {
+      const exp = sceneToAscii(scene, cat);
+      expect(exp.legend[reserve]).toBeUndefined();
+      expect(Object.values(exp.legend).sort()).toEqual(['boue-du-quai', 'gravier-du-quai', 'sable-du-quai']);
     }
   });
+
+  it('le plan lit le fond et les glyphes dans le catalogue de la partie', () => {
+    const semence = CAT['semences-de-scene.json'];
+    const avec = (id: 'bois' | 'dalle', ascii: string) => catalogueDeTest({
+      'semences-de-scene.json': { ...semence, terrain: { id } },
+      'terrains.json': [
+        { id: 'creux-du-quai', type: 'terrains', label: 'Creux', maison: 'Plan du banc', swatch: '#111111', stops: {}, walkable: false, priority: 0, absence: true },
+        { id: 'terre-du-quai', type: 'terrains', label: 'Terre', maison: 'Plan du banc', swatch: '#665544', stops: {}, walkable: true, priority: 0, ascii },
+      ],
+    });
+    const a = avec('bois', 'x');
+    const b = avec('dalle', 'y');
+    const scene = { ...emptyScene('plan-prive', 2, 1, CAT), layers: [{ z: 1, tiles: ['creux-du-quai', 'terre-du-quai'] }] };
+    for (const [catalogue, fond, glyphe] of [[a, 'bois', 'x'], [b, 'dalle', 'y'], [a, 'bois', 'x']] as const) {
+      expect(sceneToAscii(scene, catalogue).terrain).toBe(fond);
+      const jeu = { catalogue, scene, battle: null, meneurChoisi: null, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
+      expect(planDeLaCouche(jeu, 1, null).split('\n')).toContain(`${glyphe} terre-du-quai`);
+    }
+  });
+
 });
 
 /** Les trois légendes de l'export — cases, arêtes, zones — sur la scène la plus riche du dépôt (l'Opéra : deux couches,
  *  murs à apparence, relief). */
 describe('sceneToAscii — les trois légendes sont disjointes (#1789)', () => {
   it('aucun char n’est partagé entre la légende de CASES, celle d’ARÊTES et celle de ZONES', () => {
-    const ex = sceneToAscii(buildOperaFloorplan(CAT));
+    const ex = sceneToAscii(buildOperaFloorplan(CAT), CAT);
     const espaces = { cases: Object.keys(ex.legend), arêtes: Object.keys(ex.wallLegend), zones: Object.keys(ex.zoneLegend) };
     // `-`/`|` sont les mots NUS de la grammaire : l'export les pose en légende d'arêtes quand toutes
     // les cloisons portent une apparence — ils ne sortent d'aucun allocateur et ne collisionnent rien.
@@ -262,19 +276,19 @@ describe('sceneToAscii — les trois légendes sont disjointes (#1789)', () => {
 
 describe('sceneToAscii — honnêteté de la portée (#énoncé)', () => {
   it('liste `cells.stair` en tête de `notRestored` (une recette de volée ne se ré-authore pas depuis l’ASCII)', () => {
-    const exp = sceneToAscii(relaisAEtage(CAT));
+    const exp = sceneToAscii(relaisAEtage(CAT), CAT);
     expect(exp.notRestored[0]).toMatch(/cells\.stair/);
     expect(exp.notRestored[0]).toMatch(/relief/);
   });
 
   it('le texte exporté PORTE explicitement la liste de ce qui n’est pas restitué', () => {
-    const exp = sceneToAscii(relaisAEtage(CAT));
+    const exp = sceneToAscii(relaisAEtage(CAT), CAT);
     for (const n of exp.notRestored) expect(exp.text).toContain(n);
   });
 
   it('les hauteurs d’une RAMPE peinte survivent via `relief`', () => {
     const original = relaisAEtage(CAT);
-    const exp = sceneToAscii(original);
+    const exp = sceneToAscii(original, CAT);
     const cellules = exp.relief.filter((r) => r.cell);
     const marches = VOLEES_DU_RELAIS.flatMap(({ bas, haut }) => Array.from({ length: bas.y - haut.y + 1 }, (_, i) => `${bas.x},${haut.y + i},0`));
     expect(cellules.map((r) => `${r.cell![0]},${r.cell![1]},${r.z ?? 0}`)).toEqual(expect.arrayContaining(marches));
@@ -287,8 +301,8 @@ describe('sceneToAscii — honnêteté de la portée (#énoncé)', () => {
 
 describe('clés d’arête hors ASCII', () => {
   it('une allège de 0 m est une donnée : l’export la déclare perdue, comme la croisée qui la porte', () => {
-    const scene = buildScene({ id: 'allege', label: 'allege', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', window: true, crossable: true, allege: 0 }] });
-    const avertissements = sceneToAscii(scene).warnings.join(' | ');
+    const scene = buildScene({ id: 'allege', label: 'allege', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', window: true, crossable: true, allege: 0 }] }, CAT);
+    const avertissements = sceneToAscii(scene, CAT).warnings.join(' | ');
     expect(avertissements).toContain('1 croisée(s) franchissable(s) (`WallSeg.crossable`)');
     expect(avertissements).toContain('1 hauteur(s) d’allège de croisée (`WallSeg.allege`)');
   });
@@ -303,7 +317,7 @@ describe('planDeLaCouche — la couche, ses marques et sa légende', () => {
 + + +-+:+
 |. . . .|
 +-+-+-+-+
-` } });
+` } }, CAT);
   scene.entities = [
     { id: 'table', kind: 'prop', pos: { x: 1, y: 0 }, decor: { id: 'table' } },
     { id: 'coffre', kind: 'prop', pos: { x: 0, y: 1 }, decor: { id: 'coffre' } },
@@ -311,7 +325,7 @@ describe('planDeLaCouche — la couche, ses marques et sa légende', () => {
     { id: 'vigie', kind: 'personnage', pos: { x: 3, y: 0 }, creature: { id: 'humain' } },
   ];
 
-  const jeu = { scene, battle: null, meneurChoisi: null, partyPos: { x: 0, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
+  const jeu = { catalogue: CAT, scene, battle: null, meneurChoisi: null, partyPos: { x: 0, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };
 
   it('l’œil, le groupe, les personnages en vue et les décors ; un héros sur un décor le cache', () => {
     expect(planDeLaCouche(jeu, 0, { x: 2, y: 1, z: 0, azimut: 100 })).toBe([
@@ -321,7 +335,7 @@ describe('planDeLaCouche — la couche, ses marques et sa légende', () => {
       '|@ . → .|',
       '+-+-+-+-+',
       '',
-      `. ${sceneToAscii(scene).terrain}`,
+      `. ${sceneToAscii(scene, CAT).terrain}`,
       '% un décor',
       '& un personnage',
       '@ un héros',

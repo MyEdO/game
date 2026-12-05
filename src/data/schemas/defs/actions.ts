@@ -139,9 +139,9 @@ const champs = {
   /** ENTRÉE HÔTE d'un geste secondaire (`surface: 'geste-secondaire'` uniquement, requis) : l'action
    *  dont l'alvéole porte le geste. Déclaré ICI pour qu'aucune console ne teste un id. */
   hote: ref('action').optional(),
-  /** Le rendu de l'action résolue (`rendus.json`) : la traînée d'un déplacement à son allure, l'impact joué sur son
-   *  porteur (`src/noyau/effetsDeLAppel.ts`). */
-  rendu: ref('rendu').optional(),
+  /** Le rendu de l'action résolue (`rendus.json`) : la traînée d'un déplacement à son allure, l'impact joué sous la
+   *  vignette de son geste (`src/noyau/effetsDeLAppel.ts`) ; `null` : la vignette seule. */
+  rendu: ref('rendu').nullable(),
 };
 
 /** L'entrée que les deux raffinements lisent, au type de ses champs. */
@@ -175,17 +175,11 @@ const doc = document(
     exitSafe: { label: 'Sortie sans perte', hint: 'La touche d’annulation peut déclencher cette sortie sans rien commettre' },
     role: { label: 'Rôle de la sortie', hint: 'Valide le geste, ou y renonce — la proéminence du bouton s’en déduit' },
     hote: { label: 'Action hôte', hint: 'Action dont l’alvéole porte ce geste secondaire' },
-    rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore de l’action résolue (`rendus.json`) : traînée d’un déplacement, impact sur son porteur' },
+    rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore de l’action résolue (`rendus.json`) : traînée d’un déplacement, impact sous la vignette de son geste ; vide : la vignette seule' },
   },
   {
-    codex: {
-      exempt: {
-        kind: 'vocabulaire-app-interne',
-        raison:
-          "registre de ROUTAGE des actions de combat (id → icône, surface, gate/candidates/run, mode armé) : chaque entrée POINTE vers la fiche qui porte sa règle (`rule`, référence `{ id, type }` → règle/talent/état/qualité/compétence/caractéristique), elle n'en héberge aucune — aucun verbatim à exposer, la fiche l'est déjà.",
-      },
-    },
-    edit: { none: 'registre de routage édité au fichier — absent de `CodexEdit.CATEGORY_DATASET`' },
+    codex: { keys: ['actions'] },
+    edit: { none: 'registre de routage édité au fichier — absent de `CodexEdit.CATEGORY_DATASET`', dataset: 'actions' },
   },
   {
     exiges: ['icon'],

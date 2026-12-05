@@ -40,17 +40,28 @@ export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
 export { previewAttack, activeCombatant, ordreDuRoundSuivant } from './combatFlow';
 export {
   AVAILABILITIES,
+  CATEGORY_BY_SOURCE_KIND,
   CHAR_KEYS,
   DIFFICULTE_PAR_DEFAUT,
   DIFFICULTY_LABELS,
   LOCALISATIONS_DE_COUP,
   locationLabel,
   type Difficulty,
+  type EffectSource,
 } from '../engine/types';
 export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
-export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
+export {
+  nomDeSource,
+  type DureeDEtat,
+  type FaitApplique,
+  type FaitDAcquisition,
+  type FaitDeBlessures,
+  type FaitDeSequelle,
+  type FaitDEtat,
+} from '../engine/faits';
+export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export {
   ligneDeTexte,
   type ContexteDuJet,
@@ -58,6 +69,7 @@ export {
   type EntreeDuJournal,
   type FaitDuTour,
   type RecapTone,
+  type SourceDuFait,
   type SujetDuCamp,
 } from '../engine/journal';
 export { LIBELLE_DE_GRAVITE, type TirageDeFiasco } from '../engine/miscast';
@@ -144,12 +156,8 @@ export {
   weaponGroups,
   type PorteurDeSexe,
   findSpellById,
-  libelleDAuteur,
   lightLevels,
   lightTones,
-  matieresCouvrantes,
-  matieresDe,
-  props,
   refLabel,
   seasonLabel,
   siegeEngines,
@@ -470,6 +478,7 @@ export {
   categoryByKey,
   cibleDuCodex,
   codexGroupLabel,
+  codexLookupById,
   type CodexItem,
   type CodexRow,
 } from './codex/registry';
@@ -492,7 +501,7 @@ export {
   type EmplacementSur,
   type SorteDeRepere,
 } from './edition/calque';
-export { terrainIds, terrainLabel } from './monde/terrain';
+export { terrainIds } from './monde/terrain';
 export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, reposDeScene, sceneMetresPerTile, secretAuteur } from './monde/scene';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';
@@ -661,6 +670,7 @@ export {
 export {
   gesteDAchatDuSort,
   partieEnCours,
+  refusDEngager,
   refusDeLancer,
   refusDeMettreEnReserve,
   refusDeRenvoyer,

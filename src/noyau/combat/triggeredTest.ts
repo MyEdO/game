@@ -211,15 +211,17 @@ export function withDerivedStake(ft: FlowTest, source: EffectSource | undefined,
   return poserEnjeu(ft, derivedStake(source, cat));
 }
 
-/** Le sujet d'un Test de donnée : ce qu'il teste à sa Difficulté, précisé du `label` de la donnée quand elle en porte
- *  un (#4911). */
-function sujetDuTestDeclenche(teste: TestDesigne, ft: FlowTest, difficulte: Difficulty): SujetDuCamp {
-  return { teste, difficulte, ...(ft.label ? { precision: dataLabel(ft.label) } : {}) };
+/** Le sujet d'un Test de donnée : ce qu'il teste à sa Difficulté, précisé de l'entité `source` qui le déclenche et du
+ *  `label` de la donnée quand elle en porte un (#4911), qui nomme la situation. */
+function sujetDuTestDeclenche(teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, source: EffectSource | undefined): SujetDuCamp {
+  const libelle = ft.label ? { libelle: dataLabel(ft.label) } : undefined;
+  const precision = source ? { entite: source, ...libelle } : libelle;
+  return { teste, difficulte, ...(precision ? { precision } : {}) };
 }
 
 /** L'entrée du Test de donnée de `c` résolu sans fenêtre : le journal est sa seule surface. */
-export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult): EntreeDuJournal {
-  return { sorte: 'jet', camp: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulte), roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
+export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult, source: EffectSource | undefined): EntreeDuJournal {
+  return { sorte: 'jet', camp: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulte, source), roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
 }
 
 /** SOURCE UNIQUE du squelette d'étape `testDeclenche` d'un Test SIMPLE (non opposé) : ligne montée par
@@ -380,7 +382,7 @@ export function simpleBatchTestStep(
     id, kind: 'testDeclencheEnBande', icon: 'navigation/des', label: dataLabel(ft.label, skillLabel),
     ...(ft.stake ? { stake: ft.stake } : {}),
     ...(ft.menace ? { menace: ft.menace } : {}),
-    meta: { onSuccess: branches.onSuccess, onFail: branches.onFail, after, ...(opsCtx.hull ? { hullId: opsCtx.hull.id } : {}) },
+    meta: { onSuccess: branches.onSuccess, onFail: branches.onFail, after, ...(opsCtx.hull ? { hullId: opsCtx.hull.id } : {}), ...(opsCtx.source ? { source: opsCtx.source } : {}) },
   }, participants);
 }
 
@@ -476,7 +478,10 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // vise le TIERS de `ctx.freeAttack` (chargeur/victime), pas `unit` (le porteur). `applyOps` les
       // laisse inertes → on les passe quand même (no-op) pour garder le journal des autres ops.
       // Gratuite terminale : `refuserLaGratuiteNonTerminale` (data/schemas/grammaire/mecanique.ts, #4011).
-      if (ctx.freeAttack) for (const op of node.effet.ops) if (op.op === 'grantFreeAttack' && accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack)) break;
+      if (ctx.freeAttack) for (const op of node.effet.ops) {
+        if (op.op !== 'grantFreeAttack') continue;
+        if (accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack, oc.source)) break;
+      }
       // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combatFlow) résout l'interruption
       // sur `unit` (le focaliseur) — perte des DR + Imparfaite Mineure (qui peut appender sa propre étape).
       for (const op of node.effet.ops) if (op.op === 'interruptFocus') applyFocusInterruption(ctx.get, ctx.set, unit);
@@ -633,7 +638,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     enfilerAuJournal(ctx.get, ctx.set, [{
       sorte: 'opposition',
       attaquant: { nom: nomDe(attacker), sujet: { libelle }, roll: aT.roll, cible: aT.target, dr: aT.sl },
-      defenseur: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulty), roll: t.roll, cible: t.target, dr: t.sl, ...(bonusSL ? { drAccorde: bonusSL } : {}) },
+      defenseur: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulty, oc.source), roll: t.roll, cible: t.target, dr: t.sl, ...(bonusSL ? { drAccorde: bonusSL } : {}) },
       vainqueur: o.winner,
     }], c.id);
     const lines = applyTriggeredTestBranch(c, { success: branchSuccess, sl: t.sl }, { onSuccess: node.reussite, onFail: node.echec }, exec);
@@ -645,7 +650,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     playAfter(ctx.get, ctx.set, c, after, ctx.label, oc);
     return;
   }
-  enfilerAuJournal(ctx.get, ctx.set, [entreeDuTestDeclenche(c, teste, ft, difficulty, t)], c.id);
+  enfilerAuJournal(ctx.get, ctx.set, [entreeDuTestDeclenche(c, teste, ft, difficulty, t, oc.source)], c.id);
   const lines = applyTriggeredTestBranch(c, t, { onSuccess: node.reussite, onFail: node.echec }, exec);
   // SEAM `onOwnTestFailed` (combat, jet inline ennemi/auto — Test SIMPLE raté par le porteur).
   if (!t.success && !oc.noReentryOwnTestFailed) lines.push(...fireOwnTestFailed(ctx.get, c, { rng: battleRng(), sl: t.sl }));
@@ -932,7 +937,7 @@ export const TABLES = {
       for (const part of step.participants) {
         const hero = actorIn(get(), part.id);
         if (!hero || !part.result) continue;
-        const oc = { ...(caster ? { caster } : {}), ...(hull ? { hull } : {}) };
+        const oc = { ...(caster ? { caster } : {}), ...(hull ? { hull } : {}), ...(step.meta?.source ? { source: step.meta.source } : {}) };
         journal.push(...applyTriggeredTestBranch(hero, part.result, { onSuccess, onFail }, { get, set, opsCtx: oc }));
         set(touchActors(get()));
         journal.push(...suiteDEtape(get, set, hero, step.meta?.after, nomDeSource(step), oc));

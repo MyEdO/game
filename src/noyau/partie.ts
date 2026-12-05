@@ -13,8 +13,8 @@ import type { Prix } from '../data/schemas/grammaire/mecanique';
 import { payerLePrix, prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { objetDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
-import type { Combatant } from '../engine/types';
-import type { CombatEvent } from './combatLog';
+import type { Combatant, EffectSource } from '../engine/types';
+import { entiteDeLaLigne, type CombatEvent } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { Get } from './flowTypes';
@@ -76,11 +76,21 @@ export type NomDEvenement = Exclude<(typeof EVT)[keyof typeof EVT], typeof EVT.L
 
 /** Ce qu'un appel de la partie rend : un événement émis sur le bus, un appel différé programmé, que
  *  l'hôte rejoue par `reprendre(jeton)` après le déplacement présenté des porteurs nommés (le cas échéant) et `delai`
- *  millisecondes, ou un État qu'un combattant porte au sortir de l'appel et ne portait pas avant (#3834). */
+ *  millisecondes, un État qu'un combattant porte au sortir de l'appel et ne portait pas avant (#3834), ou le geste
+ *  d'une ligne du journal de combat qui nomme l'entité qui l'a causé (`entiteDeLaLigne`), joué par `de`. */
 export type Evenement =
   | { [E in NomDEvenement]: { type: 'emis'; evt: E; payload: ChargesDuBus[E] } }[NomDEvenement]
   | { type: 'programme'; jeton: Jeton; delai: number; apresDeplacement?: readonly string[] }
-  | { type: 'etatGagne'; porteur: string; etat: string };
+  | { type: 'etatGagne'; porteur: string; etat: string }
+  | { type: 'geste'; de: string; entite: EffectSource };
+
+/** Le geste de la ligne de combat `e` : son entité, jouée par son acteur, à défaut par la cible de son fait ; aucun
+ *  sans entité ni auteur. */
+function gesteDeLaLigne(e: CombatEvent): Evenement[] {
+  const entite = entiteDeLaLigne(e);
+  const de = e.actorId ?? (e.entree.sorte === 'fait' ? e.entree.fait.cible : undefined);
+  return entite && de !== undefined ? [{ type: 'geste', de, entite }] : [];
+}
 
 /** Les entrées que l'hôte fournit (D8) : la graine des dés, le catalogue de la partie que l'hôte compose (règles maison
  *  comprises), la cadence, les dés fixés, et la persistance d'un héros. */
@@ -161,8 +171,8 @@ export interface Partie {
   /** Pose l'instantané de l'hôte (`appliquerLInstantane`) ; ses lignes se comptent contre le dernier instantané reçu,
    *  jamais contre l'état local : au journal, l'écart de `lignesAuJournal` (borné à la fenêtre reçue) ; au journal de
    *  combat, la queue au-delà du dernier reçu si `combatsOuverts` n'a pas changé, le journal entier d'un autre combat.
-   *  Le premier instantané, ou un `lignesAuJournal` qui recule (une autre partie), devient la référence sans ligne
-   *  ni `etatGagne`. `neuve` et `autreScene` (`InstantaneApplique`) servent l'écran de l'hôte. */
+   *  Chaque ligne de combat reçue qui nomme son entité pousse son geste, comme chez l'hôte. Le premier instantané, ou un
+   *  `lignesAuJournal` qui recule (une autre partie), devient la référence sans ligne, ni geste, ni `etatGagne`. `neuve` et `autreScene` (`InstantaneApplique`) servent l'écran de l'hôte. */
   recevoir: (instantane: Record<string, unknown>) => ResultatDeLAppel & { neuve: boolean; autreScene: boolean };
   fermer: () => void;
 }
@@ -199,20 +209,27 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
   const { get, set } = proprietaire;
   // Le journal de la partie se capte à ses écrivains (`EVT.LIGNE_AU_JOURNAL`) ; celui du combat, dont chaque
   // entrée est un objet neuf et qui se pousse aussi en place (`battle.log.push`), par comparaison à une copie,
-  // après chaque écriture et chaque appel.
+  // après chaque écriture, avant chaque événement émis et après chaque appel : une ligne poussée en place avant un
+  // événement le précède. Chaque ligne qui nomme son entité y pousse son geste, à son rang parmi les événements émis.
   let vuAuCombat = [...(etatInitial.battle?.log ?? [])];
   /** Les comptes du dernier instantané reçu (`recevoir`). */
   let dernierRecu: { lignesAuJournal: number; combatsOuverts: number; longueurDuCombat: number } | null = null;
   const capter = (): void => {
     const combat = get().battle?.log ?? [];
-    for (const evenement of ajoutees(vuAuCombat, combat)) lignes.push({ de: 'combat', evenement, heure: get().gameTime });
+    for (const evenement of ajoutees(vuAuCombat, combat)) {
+      lignes.push({ de: 'combat', evenement, heure: get().gameTime });
+      tampon.push(...gesteDeLaLigne(evenement));
+    }
     vuAuCombat = [...combat];
   };
   proprietaire.abonner(capter);
   proprietaire.ecouterBranche(() => {
     const desabonnements = [
       bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree }: { entree: EntreeDuJournal }) => lignes.push({ de: 'journal', entree, heure: get().gameTime })),
-      ...Object.values(EVT).flatMap((evt) => (evt === EVT.LIGNE_AU_JOURNAL ? [] : [bus.on(evt, (payload) => tampon.push({ type: 'emis', evt, payload } as Evenement))])),
+      ...Object.values(EVT).flatMap((evt) => (evt === EVT.LIGNE_AU_JOURNAL ? [] : [bus.on(evt, (payload) => {
+        capter();
+        tampon.push({ type: 'emis', evt, payload } as Evenement);
+      })])),
     ];
     return () => { for (const desabonner of desabonnements) desabonner(); };
   });
@@ -305,7 +322,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     const ecart = Math.min(etat.lignesAuJournal - precedent.lignesAuJournal, etat.journal.length);
     for (const entree of etat.journal.slice(etat.journal.length - ecart)) lignes.push({ de: 'journal', entree, heure: etat.gameTime });
     const depuis = etat.combatsOuverts === precedent.combatsOuverts ? precedent.longueurDuCombat : 0;
-    for (const evenement of combat.slice(depuis)) lignes.push({ de: 'combat', evenement, heure: etat.gameTime });
+    for (const evenement of combat.slice(depuis)) {
+      lignes.push({ de: 'combat', evenement, heure: etat.gameTime });
+      tampon.push(...gesteDeLaLigne(evenement));
+    }
     return { neuve, autreScene };
   };
 

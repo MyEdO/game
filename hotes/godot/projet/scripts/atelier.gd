@@ -727,7 +727,8 @@ func _vehicule_publie() -> Variant:
 ## Effets », #3777) : « Armes » et « Sorts », une rangée par entrée, à son `label`, qui porte un bouton par variante
 ## (`cle` `effet/<id>/<variante>`) ; « Zones et souffles », un bouton par manœuvre de zone et par Type de Souffle
 ## (`cle` `manoeuvre/<id>`, `souffle/<id>`) ; « Allures », un bouton par allure, qui fait parcourir au modèle posé le
-## chemin de la vitrine à sa traînée (`cle` `allure/<id>`) ;
+## chemin de la vitrine à sa traînée (`cle` `allure/<id>`) ; « Gestes », un bouton par rendu de geste et le geste sans
+## rendu, qui pose sa vignette au-dessus du modèle posé (`cle` `geste/<id>`) ;
 ## « Lumières », un bouton par ton (`cle` `lumiere/<id>`), qui pose son
 ## `Foyer` sur la cible à sa hauteur, à la place du précédent ; « Sons », un bouton par son (`cle` `son/<id>`) ;
 ## « Flottants », un bouton par flottant (`cle` `flottant/<id>`) ; « Musiques », un bouton à bascule par musique (`cle`
@@ -1275,7 +1276,7 @@ func _poser_la_vitrine() -> void:
 				bouton.set_meta("cle", "effet/%s/%s" % [entree.id, variante.variante])
 				bouton.pressed.connect(_jouer_l_effet.bind(variante.effet))
 				rangee.add_child(bouton)
-	for famille in [["manoeuvre", _vitrine.manoeuvres, %VitrineZones], ["souffle", _vitrine.souffles, %VitrineZones], ["allure", _vitrine.allures, %VitrineAllures], ["son", _vitrine.sons, %VitrineSons], ["flottant", _vitrine.flottants, %VitrineFlottants]]:
+	for famille in [["manoeuvre", _vitrine.manoeuvres, %VitrineZones], ["souffle", _vitrine.souffles, %VitrineZones], ["allure", _vitrine.allures, %VitrineAllures], ["geste", _vitrine.gestes, %VitrineGestes], ["son", _vitrine.sons, %VitrineSons], ["flottant", _vitrine.flottants, %VitrineFlottants]]:
 		for entree in famille[1]:
 			var bouton := Button.new()
 			bouton.text = entree.label

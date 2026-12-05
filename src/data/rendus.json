@@ -49,6 +49,132 @@
     }
   },
   {
+    "id": "griffes",
+    "type": "rendus",
+    "label": "Griffes",
+    "couleur": "#b04030",
+    "impactVisuel": "griffures",
+    "impactSon": {
+      "id": "tranche"
+    },
+    "manqueVisuel": "sillage",
+    "manqueSon": {
+      "id": "sifflement"
+    }
+  },
+  {
+    "id": "morsure",
+    "type": "rendus",
+    "label": "Morsure",
+    "couleur": "#a8281e",
+    "impactVisuel": "machoires",
+    "impactSon": {
+      "id": "tranche"
+    },
+    "manqueVisuel": "sillage",
+    "manqueSon": {
+      "id": "sifflement"
+    }
+  },
+  {
+    "id": "caudale",
+    "type": "rendus",
+    "label": "Attaque caudale",
+    "couleur": "#7f9a4a",
+    "impactVisuel": "balayage",
+    "impactSon": {
+      "id": "impact"
+    },
+    "manqueVisuel": "sillage",
+    "manqueSon": {
+      "id": "sifflement"
+    }
+  },
+  {
+    "id": "cornes",
+    "type": "rendus",
+    "label": "Cornes",
+    "couleur": "#d8c8a0",
+    "impactVisuel": "encorne",
+    "impactSon": {
+      "id": "impact"
+    },
+    "manqueVisuel": "sillage",
+    "manqueSon": {
+      "id": "sifflement"
+    }
+  },
+  {
+    "id": "tentacules",
+    "type": "rendus",
+    "label": "Tentacules",
+    "couleur": "#8a4a9a",
+    "impactVisuel": "fouet",
+    "impactSon": {
+      "id": "impact"
+    },
+    "manqueVisuel": "sillage",
+    "manqueSon": {
+      "id": "sifflement"
+    }
+  },
+  {
+    "id": "langue-prehensile",
+    "type": "rendus",
+    "label": "Langue préhensile",
+    "couleur": "#d0607a",
+    "impactVisuel": "claquement",
+    "impactSon": {
+      "id": "impact"
+    },
+    "manqueVisuel": "sillage",
+    "manqueSon": {
+      "id": "sifflement"
+    }
+  },
+  {
+    "id": "etreinte-glaciale",
+    "type": "rendus",
+    "label": "Étreinte glaciale",
+    "couleur": "#a8dcff",
+    "impactVisuel": "givre",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "sillage",
+    "manqueSon": {
+      "id": "souffle"
+    }
+  },
+  {
+    "id": "regard-petrifiant",
+    "type": "rendus",
+    "label": "Regard pétrifiant",
+    "couleur": "#b0aca0",
+    "projectile": "rayon",
+    "vitesseMs": 40,
+    "cloche": 0,
+    "impactVisuel": "petrification",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "poussiere"
+  },
+  {
+    "id": "pietinement",
+    "type": "rendus",
+    "label": "Piétinement",
+    "couleur": "#9c8462",
+    "impactVisuel": "secousse",
+    "impactSon": {
+      "id": "impact"
+    },
+    "manqueVisuel": "poussiere",
+    "manqueSon": {
+      "id": "impact"
+    }
+  },
+  {
     "id": "arc",
     "type": "rendus",
     "label": "Tir à l’arc",
@@ -548,6 +674,16 @@
     "manqueVisuel": "halo"
   },
   {
+    "id": "incantation-ratee",
+    "type": "rendus",
+    "label": "Incantation ratée",
+    "couleur": "#9b7bff",
+    "departVisuel": "dissipation",
+    "departSon": {
+      "id": "souffle"
+    }
+  },
+  {
     "id": "souffle",
     "type": "rendus",
     "label": "Souffle",
@@ -741,5 +877,19 @@
       "page": 298,
       "note": "LDB 62 l.272-274"
     }
+  },
+  {
+    "id": "fureur",
+    "type": "rendus",
+    "label": "Fureur",
+    "couleur": "#c0392b",
+    "impactVisuel": "fureur"
+  },
+  {
+    "id": "effroi",
+    "type": "rendus",
+    "label": "Effroi",
+    "couleur": "#8fa8c8",
+    "impactVisuel": "effroi"
   }
 ]

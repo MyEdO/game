@@ -134,7 +134,7 @@ describe('Stock de munitions du poste (MDG 12 l.410-424)', () => {
     expect(poste.loaded).toBe(false); // … mais la pièce a fait feu : déchargée
     expect(poste.reloadProgress).toBe(0);
     expect(poste.ammo![0].qty).toBe(1); // … et son boulet est parti (2 → 1)
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/MANQUE/i); // aucun jet silencieux : le journal le DIT
+    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/MANQUE/i); // aucun jet silencieux : le journal de combat le DIT
   });
 });
 

@@ -33,6 +33,7 @@ import { file as fichierCompetences } from '../../data/schemas/defs/skills';
 import { file as fichierGroupesDArmes } from '../../data/schemas/defs/weaponGroups';
 import { file as fichierMutations } from '../../data/schemas/defs/mutations';
 import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
+import { file as fichierActions } from '../../data/schemas/defs/actions';
 import { file as fichierOups } from '../../data/schemas/defs/oups';
 import { file as fichierMateriaux } from '../../data/schemas/defs/materials';
 import { file as fichierDoctrines } from '../../data/schemas/defs/doctrines';
@@ -366,9 +367,6 @@ const propLabel = (id: string, cat: Catalogue): string => entreeDe('props', id, 
 
 const matiereLabel = (id: string, cat: Catalogue): string => entreeDe('materials', id, cat)?.label ?? id;
 
-/** Famille d'une race/variante : « Humains (Reiklander) » → « Humains ». */
-const family = (label: string): string => label.split(' (')[0].trim();
-
 /** Rangées de référence d'une liste de Caractéristiques : `CharKey` EST l'id de `characteristics.json`
  *  (`charKeySchema`, `grammaire/valeurs.ts`) — aucun round-trip par libellé, même patron
  *  qu'`opRows.ts` (`case 'charMod'`). */
@@ -585,25 +583,20 @@ export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
   const details = cat[fichierDetails];
   const couleurs = (tableau: TableauDeCouleur) => [...new Set(race[tableau].entries.map((r) => r.label))];
   const rows: CodexRow[] = [];
-  const dTxt = (chemin: string) => ({ type: 'details', id: 'details', chemin });
-  rows.push({ t: 'sub', label: tr('codex.fiche.age') }, { t: 'text', text: tr('codex.fiche.ans', { v: formatDice(race.age.dice) }) });
-  if (details?.texts.age.bySpecies[ref]) rows.push({ t: 'text', text: details.texts.age.bySpecies[ref]!, porteur: dTxt(`texts.age.bySpecies.${ref}`) });
-  rows.push({ t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(race.taille.dice)} cm` });
-  if (details) {
-    const txt = details.texts;
-    const tailleChemin = txt.taille.bySpecies[ref] ? `texts.taille.bySpecies.${ref}` : 'texts.taille.all';
-    const tailleTxt = txt.taille.bySpecies[ref] ?? txt.taille.all;
-    if (tailleTxt) rows.push({ t: 'text', text: tailleTxt, porteur: dTxt(tailleChemin) });
-  }
+  /** La rangée du texte d'aide `cle` de la race : sa surcharge, sinon le texte de toutes les races ; aucune sans texte. */
+  const aide = (cle: 'age' | 'taille' | 'nom'): CodexRow[] => {
+    const surcharge = details?.texts[cle].bySpecies[ref];
+    const text = surcharge ?? details?.texts[cle].all;
+    const chemin = surcharge ? `texts.${cle}.bySpecies.${ref}` : `texts.${cle}.all`;
+    return text ? [{ t: 'text', text, porteur: { type: 'details', id: 'details', chemin } }] : [];
+  };
+  rows.push({ t: 'sub', label: tr('codex.fiche.age') }, { t: 'text', text: tr('codex.fiche.ans', { v: formatDice(race.age.dice) }) }, ...aide('age'));
+  rows.push({ t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(race.taille.dice)} cm` }, ...aide('taille'));
   for (const [tableau, titre] of [['eyes', tr('codex.fiche.yeux')], ['hairs', tr('codex.fiche.cheveux')]] as const) {
     if (couleurs(tableau).length) rows.push({ t: 'sub', label: titre }, { t: 'text', text: couleurs(tableau).join(', ') });
   }
-  if (details) {
-    const txt = details.texts;
-    const nomChemin = txt.nom.bySpecies[ref] ? `texts.nom.bySpecies.${ref}` : 'texts.nom.bySpecies.humain';
-    const namesTxt = txt.nom.bySpecies[ref] ?? txt.nom.bySpecies.humain;
-    if (namesTxt) rows.push({ t: 'sub', label: tr('codex.fiche.noms') }, { t: 'text', text: namesTxt, porteur: dTxt(nomChemin) });
-  }
+  const nom = aide('nom');
+  if (nom.length) rows.push({ t: 'sub', label: tr('codex.fiche.noms') }, ...nom);
   return { title: tr('codex.fiche.ageTailleApparence'), layout: 'list', rows };
 }
 
@@ -1477,7 +1470,7 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('species', cat).map((s) => ({
       id: s.id,
       label: s.label,
-      group: family(s.label),
+      group: documentDeRace(s.refChar, cat).groupe,
       desc: s.desc,
       source: src(s.source, cat),
       meta: facts(fact(tr('codex.fiche.mouvement'), s.movement), fact(tr('codex.fiche.destin'), s.fate?.fate), fact(tr('codex.fiche.resilience'), s.fate?.resilience)),
@@ -2828,6 +2821,14 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('montures', cat).map((p) => depuisEnveloppe(p, {
       meta: facts(fact(tr('codex.fiche.mouvement'), p.m), fact(tr('codex.fiche.endurance'), p.e), fact(tr('codex.fiche.trotte'), p.trot ? tr('codex.fiche.oui') : tr('codex.fiche.non'))),
       sections: sections(chips(tr('codex.fiche.betesLiees'), p.creatureIds.map((id) => idRefRow('creatures', id, undefined, undefined, cat)))),
+    }, cat)),
+  },
+  // Une action de combat nomme le geste joué (l'`EffectSource` d'un geste) ; sa règle est la fiche de son foyer (`rule`).
+  actions: {
+    label: 'codex.fiche.actions', group: 'effets',
+    build: (bibliotheque, cat) => collectionDuCatalogue('actions', cat).map((a) => depuisEnveloppe(a, {
+      meta: facts(fact(tr('codex.fiche.coutAction'), valeurFR(fichierActions, 'coutAction', a.coutAction))),
+      sections: sections(regleChips(a.rule, cat), ...reverseSections('actions', a.id, bibliotheque, cat)),
     }, cat)),
   },
   tavernGames: {

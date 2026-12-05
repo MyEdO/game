@@ -15,7 +15,10 @@
       "page": 338
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "griffes"
+    }
   },
   {
     "id": "morsure",
@@ -33,7 +36,10 @@
       "page": 340
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "morsure"
+    }
   },
   {
     "id": "caudale",
@@ -99,7 +105,10 @@
       "page": 338
     },
     "stake": "La touche n’inflige que ses Dégâts, sauf à une cible PLUS PETITE que l’attaquant qui y perd des Points de Blessure : elle gagne en plus l’État À Terre si elle ne l’a pas déjà.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "caudale"
+    }
   },
   {
     "id": "cornes",
@@ -117,7 +126,10 @@
       "page": 338
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "cornes"
+    }
   },
   {
     "id": "tentacules",
@@ -170,7 +182,10 @@
       "page": 343
     },
     "stake": "Une touche qui fait perdre des Points de Blessure pose l’État Empêtré — une empoignade dont la Force d’évasion est la Force de l’attaquant — si la cible n’y est pas déjà.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "tentacules"
+    }
   },
   {
     "id": "langue-prehensile",
@@ -237,7 +252,10 @@
       "page": 340
     },
     "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux à l’Indice (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "langue-prehensile"
+    }
   },
   {
     "id": "etreinte-glaciale",
@@ -285,7 +303,10 @@
       "page": 339
     },
     "stake": "La touche inflige 1d10 Blessures, +1 par DR, en ignorant le Bonus d’Endurance et les PA.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "etreinte-glaciale"
+    }
   },
   {
     "id": "regard-petrifiant",
@@ -377,7 +398,10 @@
       "page": 341
     },
     "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : État Pétrifié et Points de Blessure ramenés à 0 ; de 2 DR ou plus : 1 État Sonné par tranche de 2 DR.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "regard-petrifiant"
+    }
   },
   {
     "id": "souffle",
@@ -727,7 +751,10 @@
       "page": 117
     },
     "stake": "Esquive — réussie : le frisson est évité. Ratée : aucun Dégât, mais 1 État Sonné par DR.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "etreinte-glaciale"
+    }
   },
   {
     "id": "forme-hybride-ulric",
@@ -876,7 +903,8 @@
       "page": 116
     },
     "stake": "Sur soi : la forme hybride prend — Capacité de Combat, Force, Endurance, Initiative et Agilité +10, Dextérité et Intelligence −10, Sociabilité −20, Mouvement +1, Blessures +4 au total, et les Traits Arme (BF +4), Armure 2, Morsure (BF +3), Peur 2, Pisteur, Vision nocturne — au prix de l’Action du tour.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": null
   },
   {
     "id": "forme-humaine-ulric",
@@ -914,7 +942,8 @@
       "page": 116
     },
     "stake": "Sur soi : la forme hybride prend fin, au prix de l’Action du tour.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": null
   },
   {
     "id": "rage-haine",
@@ -955,7 +984,10 @@
       "note": "LDB 85 l.282"
     },
     "stake": "Sur soi : tous les Avantages (au moins 1) dépensés, la créature tombe sous la Haine envers ses adversaires Engagés.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "rage-frenesie",
@@ -993,7 +1025,10 @@
       "note": "LDB 85 l.282"
     },
     "stake": "Sur soi : tous les Avantages (au moins 3) dépensés, la créature entre en Frénésie, sans Test.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "pietinement",
@@ -1020,6 +1055,9 @@
       "note": "LDB 85 l.342"
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "pietinement"
+    }
   }
 ]

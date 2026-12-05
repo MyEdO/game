@@ -10,14 +10,17 @@ import { combatantClickActs, intentionDuClicDeCase, jouerLeClicDeCase, cliquerSu
 import { t } from '../i18n';
 import { tilePreviewAt } from './targeting';
 import { flyReachable } from './monde/path';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
-import { findSpellById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDu } from '../engine/catalogueDu';
+import { selectedAttackOption } from './combatManeuvers';
 import type { ActiveEffect, Combatant } from '../engine/types';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livreDe(catalogueDuBanc())) }); });
 
 const arena = () => {
   const w = 16, h = 12;
@@ -28,8 +31,9 @@ const arena = () => {
 function combat(over: Record<string, unknown> = {}) {
   const hero = tousLesHerosDeScenario(idsDeTest)[0]; hero.id = 'h1'; hero.pos = { x: 6, y: 6 };
   const ally = tousLesHerosDeScenario(idsDeTest)[1]; ally.id = 'h2'; ally.pos = { x: 5, y: 6 };
-  const e1 = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 6 }); // adjacent
-  const e2 = spawnEnemy({ ref: 'humain' }, 'e2', { x: 8, y: 6 });
+  const cat = banc.getState().catalogue;
+  const e1 = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 6 }, undefined, cat); // adjacent
+  const e2 = spawnEnemy({ ref: 'humain' }, 'e2', { x: 8, y: 6 }, undefined, cat);
   const battle = {
     combatants: [hero, ally, e1, e2], order: ['h1', 'h2', 'e1', 'e2'], baseOrder: ['h1', 'h2', 'e1', 'e2'],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
@@ -131,6 +135,33 @@ describe('candidates des modes à liste', () => {
     const mode = currentTargetingMode(banc.getState);
     expect(mode.affordance!(banc.getState, hero, e1).kind).toBe('ok'); // ennemi adjacent → frappe
     expect(mode.affordance!(banc.getState, hero, ally).kind).toBe('none'); // allié → pas une cible d'attaque
+  });
+
+  it('le réticule expose la frappe gratuite d’une psychologie privée après consommation de l’Action', () => {
+    const { hero, e1 } = combat({ acted: true });
+    const etat = banc.getState();
+    const repli = catalogueDu({});
+    const livre = livreDe(etat.catalogue);
+    const id = 'fougue-privee-de-ciblage';
+    const sansFougue = catalogueDeTest(livre);
+    const avecFougue = catalogueDeTest({
+      ...livre,
+      'psychology.json': [...(livre['psychology.json'] ?? []), {
+        id, type: 'psychology', label: 'Fougue de ciblage', desc: 'Psychologie de test.', source: { book: 'livre-de-test', page: 1 }, rendu: null,
+        passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }],
+      }],
+    });
+    hero.psychState = [{ type: id }];
+    expect(entreeDe('psychologies', id, repli)).toBeUndefined();
+
+    const resultats = [avecFougue, sansFougue, avecFougue].map((catalogue) => {
+      const lire = () => ({ ...etat, catalogue });
+      const option = selectedAttackOption(etat.scene, hero, etat.battle!, catalogue);
+      const reticule = currentTargetingMode(lire).affordance!(lire, hero, e1);
+      return [option?.cost.action, reticule.kind];
+    });
+    expect(resultats).toEqual([[false, 'ok'], [undefined, 'none'], [false, 'ok']]);
+    expect(catalogueDu({})).toBe(repli);
   });
 
   it('Frappe Mortelle : le libellé du réticule SUIT attackTestLabel (arme à Résolution alternative), jamais codé en dur (#203)', () => {
@@ -265,7 +296,7 @@ describe('téléportation — les cases se lisent à la clé de `flyReachable`, 
     const { hero } = combat();
     hero.pos = { x: 6, y: 6, ...(z ? { z } : {}) };
     const scene = etage();
-    const reachable = flyReachable(scene, hero.pos, 3, { blocked: new Set<string>() });
+    const reachable = flyReachable(scene, hero.pos, 3, { blocked: new Set<string>() }, banc.getState().catalogue);
     banc.setState({ scene, battle: { ...banc.getState().battle!, action: 'teleportation', teleportes: [{ id: hero.id, cases: 0 }], reachable } as never });
     return { hero, reachable };
   }
@@ -313,17 +344,17 @@ describe('porte de clic — elle laisse passer l’infaisable pour qu’il soit 
 
 describe('spellAffinity — HELPFUL_TARGET_OPS (#131)', () => {
   it("Bénédiction de Sauvagerie (op cible unique critTwice, LDB 41 l.164) → 'allie'", () => {
-    const spell = findSpellById('benediction-de-sauvagerie')!;
+    const spell = entreeDe('spells', 'benediction-de-sauvagerie', banc.getState().catalogue)!;
     expect(spellAffinity(spell)).toBe('allie');
   });
 
   it("Baume pour un esprit blessé (op cible unique suppressPsych, LDB 43 l.62) → 'allie'", () => {
-    const spell = findSpellById('baume-pour-un-esprit-blesse')!;
+    const spell = entreeDe('spells', 'baume-pour-un-esprit-blesse', banc.getState().catalogue)!;
     expect(spellAffinity(spell)).toBe('allie');
   });
 
   it("Malédiction de malchance (op cible unique testMod AMBIGU, amount:-10, LDB 49 l.52) reste 'tout' — un malus ne doit jamais retomber en 'allie'", () => {
-    const spell = findSpellById('malediction-de-malchance')!;
+    const spell = entreeDe('spells', 'malediction-de-malchance', banc.getState().catalogue)!;
     expect(spellAffinity(spell)).toBe('tout');
   });
 });

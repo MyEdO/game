@@ -89,11 +89,12 @@ const carte = (id: string, h: { nom: string; espece: string | null; carriere: st
 });
 
 /** Les zones de la partie `etat` hors de sa scène : le geste qui ouvre ses sauvegardes, celui qui la quitte, et,
- *  avant son lancement, son groupe à composer, des candidats à gages, des pré-tirés et du roster `roster` de l'hôte, et la campagne à lancer,
+ *  avant son lancement, son groupe à composer, des candidats à gages, des pré-tirés si le jeu les offre
+ *  (`offreLesPretires`) et du roster `roster` de l'hôte, `null` pour un jeu sans roster, et la campagne à lancer,
  *  parmi les campagnes `campagnes` du jeu. */
 export function zonesDeLaPartie(
-  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign'>,
-  roster: RosterMontre,
+  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires'>,
+  roster: RosterMontre | null,
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
   const gestes: Bouton[] = [
@@ -117,14 +118,14 @@ export function zonesDeLaPartie(
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
       bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, c.refus),
     ])),
-    'groupe.pretires': pretiresOfferts(etat).map((p) => carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)])),
-    'groupe.roster': herosDuRosterOfferts(etat, roster.heros).map((h) => carte(`roster/${h.id}`, h, [
+    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)])),
+    'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [
       bouton(`recruter/${h.id}`, t('ecran.groupe.recruter'), { roster: { recruter: h.id } }, false, h.refus),
       bouton(`retirer/${h.id}`, t('picker.hero.delete'), { roster: { retirer: h.id } }),
       bouton(`exporter/${h.id}`, t('picker.hero.export'), { roster: { exporter: h.id } }),
     ])),
-    'groupe.import': [bouton('importer', t('picker.import.btn'), { roster: { importer: true } })],
-    'groupe.avis': roster.avis === null ? [] : [ligne('roster', roster.avis, 'alerte')],
+    'groupe.import': roster ? [bouton('importer', t('picker.import.btn'), { roster: { importer: true } })] : [],
+    'groupe.avis': roster?.avis == null ? [] : [ligne('roster', roster.avis, 'alerte')],
     'groupe.campagnes': campagnes.map((c): Entite => ({
       type: 'entite', id: `campagne/${c.id}`, ton: 'neutre', nom: c.label, elements: [...(c.desc ? [ligne('desc', c.desc)] : []), bouton(`lancer/${c.id}`, t('ecran.groupe.lancer'), { lancer: c.id }, false, refus)],
     })),

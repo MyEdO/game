@@ -60,7 +60,7 @@ export interface IssueDuCombat {
   combattants: Combatant[];
 }
 
-/** Le coup d'une `ChargeDAttaque` : une arme ou une créature touche (`AttackResult.hit`) ; un sort à projectile touche
+/** Le coup d'une `ChargeDAttaque` : une arme touche (`AttackResult.hit`) ; un sort à projectile touche
  *  (`MissileResult.hit`) ; un autre sort porte s'il est lancé et non dissipé (`CastResult.cast`). */
 function coupDe(a: ChargeDAttaque): Coup {
   const base = { de: a.from, vers: a.to, genre: a.kind };
@@ -69,7 +69,7 @@ function coupDe(a: ChargeDAttaque): Coup {
     const touche = a.projectile ? !!a.result.hit : r.cast && !r.dispelled;
     return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, sort: a.spell };
   }
-  if (a.kind === 'creature') return { ...base, touche: true, blessures: 0 };
+  if (a.kind === 'creature') return { ...base, touche: a.result.hit, blessures: 0 };
   return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, coup: coupApplique(a.result) };
 }
 

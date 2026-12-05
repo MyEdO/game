@@ -132,10 +132,10 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, turn: b.order.indexOf('cogue-duel') } }); // au tour de la cogue ; cap E → le Grimm plein SUD tombe en TRIBORD
     const before = grimm.wounds.current;
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
-    // Issue du Test d'équipage des Artilleurs : la ligne de journal de `applyBatteryVolley` (combatSlice.ts).
-    const deLaCogue = banc.getState().journal.filter((l) => texteDe(l).includes(`${cogue.label} sur ${grimm.label}`));
-    const reussies = deLaCogue.filter((l) => gabarit('cs.bordee').test(texteDe(l)));
-    const manquees = deLaCogue.filter((l) => gabarit('cs.bordeeManque').test(texteDe(l)));
+    // Issue du Test d'équipage des Artilleurs : la ligne de combat de `applyBatteryVolley` (combatSlice.ts).
+    const deLaCogue = banc.getState().battle!.log.map((l) => texteDe(l.entree)).filter((x) => x.includes(`${cogue.label} sur ${grimm.label}`));
+    const reussies = deLaCogue.filter((x) => gabarit('cs.bordee').test(x));
+    const manquees = deLaCogue.filter((x) => gabarit('cs.bordeeManque').test(x));
     expect(reussies.length + manquees.length, 'une et une seule bordée décidée et résolue').toBe(1);
     expect(ship('grimm-duel').wounds.current < before).toBe(reussies.length === 1);
   });

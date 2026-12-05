@@ -28,6 +28,7 @@ import {
 } from './schemas/_cles-de-dataset.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { trappingsInstanciables as trappingsInstanciablesSousCatalogue } from './schemas/catalogue/trappingsInstanciables';
+import { premierOffert } from './schemas/catalogue/semences';
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
 import { cibleCodex, traitProjectingManeuver as traitProjectingManeuverSousCatalogue } from './schemas/catalogue/references';
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
@@ -77,7 +78,7 @@ import {
 } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
-  derivedStake as enjeuDeriveSousCatalogue, porteurDEnjeu, stakeRef as enjeuSousCatalogue,
+  derivedStake as enjeuDeriveSousCatalogue, enjeuParleSousCatalogue, porteurDEnjeu, stakeRef as enjeuSousCatalogue,
   type CatalogStake, type DerivedStake,
 } from './schemas/catalogue/enjeuDeCascade';
 import {
@@ -87,7 +88,6 @@ import {
   sourceRefLabel as sourceRefLabelSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
   entryKey as entryKeySousCatalogue,
-  libelleDAuteur as libelleDAuteurSousCatalogue,
   libelleDeSource,
   libelleDeSpecSource,
   libelleOuAbsence,
@@ -419,6 +419,7 @@ const STAKE_ENTRY_POOLS = {
   etats: (id) => etats.some((e) => e.id === id),
   creatures: (id) => creatures.some((c) => c.id === id),
   regles: (id) => regles.some((r) => r.id === id),
+  actions: (id) => findActionById(id) !== undefined,
   activities: (id) => ACTIVITIES.some((a) => a.id === id),
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
@@ -560,7 +561,7 @@ export function derivedStake(from: EffectSource | undefined): DerivedStake | und
  *  Une réf de dataset parle par construction (ses portes sont fail-closed à la construction) ; un
  *  enjeu DÉRIVÉ parle si son entité porteuse a toujours sa fiche. PUR. */
 export function stakeSpeaks(stake: StakeRef | undefined): boolean {
-  if (stake && 'from' in stake) return !!porteurDEnjeu(stake.from, catalogueDuProcessus());
+  if (stake && 'from' in stake) return enjeuParleSousCatalogue(stake, catalogueDuProcessus());
   return enjeuParle(stake);
 }
 
@@ -667,7 +668,6 @@ type PlanDEspece = EntreeDe<typeof planDeBestiaireDef>;
 
 import { indexParChamp, indexParId, memoParVersion } from './versionDataset';
 /** Mémo d'une vue dérivée d'un dataset vivant (#1692). */
-export { memoParVersion } from './versionDataset';
 
 export const characteristics = datasetDe<typeof characteristicsDef>(characteristicsJson);
 /** Abréviation FR AFFICHÉE d'une caractéristique à jet (« CC », « Ag »…), dérivée de `characteristics.json`
@@ -693,7 +693,6 @@ export const etats = datasetDe<typeof etatsDef>(etatsJson);
  *  `CodexRef` (catégorie `regles`). */
 export type RegleData = EntreeDe<typeof reglesDef>;
 /** Une valeur que le livre chiffre, lue par `engine/reglesChiffrees.ts`. */
-export type RangeeDeRegleData = NonNullable<RegleData['rangees']>[number];
 export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
@@ -1108,11 +1107,6 @@ export function findBookById(id: string | null | undefined): BookData | undefine
 export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>): PlayerText {
   return sourceRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
-/** Le libellé d'AUTHORING d'une entrée : son libellé marqué du sigle de son livre (forme de `bookMarker.ts`, « Baliste
- *  (AA) »), qui distingue deux entrées homonymes de livres différents ; jamais rendu au joueur. */
-export function libelleDAuteur(entree: { readonly label: string; readonly source?: { readonly book: string } | undefined }): PlayerText {
-  return libelleDAuteurSousCatalogue(entree, catalogueDuProcessus());
-}
 /** Culte/Dieu (LDB 41) : `id` = slug STABLE (« sigmar »), `label` = nom affiché (« Sigmar »), Bénédictions/
  *  Miracles en ids de sort, desc = lore en Markdown (Codex). Dataset éditable (Compendium). */
 export type GodData = EntreeDe<typeof godsDef>;
@@ -1223,22 +1217,13 @@ export function findFicheDeVehicule(id: string): { readonly label: string; reado
   const fiche = (coque?.hull ? coque : undefined) ?? findSiegeEngineById(id);
   return fiche && { label: fiche.label, source: fiche.source };
 }
-/**
- * Ce qu'un pinceau ou un effet neuf porte AVANT tout choix d'auteur : le PREMIER élément OFFERT par son
- * catalogue (#877, #1882). Un catalogue VIDE n'a PAS de défaut : l'appelant le DIT, jamais un littéral.
- */
-export const premierOffert = <E extends { readonly id: string }>(catalogue: readonly E[], quoi: string): E['id'] => {
-  const premier = catalogue[0];
-  if (!premier) throw new Error(`${quoi} : le catalogue est VIDE — l’outil n’a plus de pinceau dérivable.`);
-  return premier.id;
-};
+export { premierOffert };
 /** Ce qu'un effet NEUF sème avant tout choix d'auteur (`givePossession`, `startPursuit`, `setVessel`, `payerEnObjets`,
  *  Conditions `hasItem`, `tenant`, `presente` et `attitude`). */
 export const creatureSemee = (): string => premierOffert(creatures, 'Créature semée par un effet neuf');
 export const vehiculeSeme = (): string => premierOffert(vehicles, 'Véhicule semé par un effet neuf');
 export const navireSeme = (): string => premierOffert(vehicles.filter((v) => v.ship), 'Navire semé par un effet neuf');
 export const objetSeme = (): string => premierOffert(trappingsInstanciables(), 'Objet semé par un effet neuf');
-export const factionSemee = () => premierOffert(factions, 'Faction semée par une Condition neuve');
 
 /** Taille d'un PROFIL (créature, statbloc) : son `size` explicite, sinon ses Traits puis ses Talents du
  *  catalogue (`sizeFromProfile`), sinon Moyenne — la lecture UNIQUE des sites qui dérivent la Taille d'un profil. */
@@ -1379,10 +1364,6 @@ const creatureParId = indexParId('creatures', creatures);
 /** Résout une créature par son `id` STABLE — référence runtime/données (scènes, encounters). */
 export function findCreatureById(id: string | undefined): CreatureData | undefined {
   return creatureParId(id);
-}
-/** Libellé d'affichage d'une créature par son id (repli sur l'id si introuvable). */
-export function creatureLabel(id: string): PlayerText {
-  return dataLabel(creatureParId(id)?.label, id);
 }
 export { isNamed } from './schemas/catalogue/porteurs';
 /** Sort par LIBELLÉ — bord AUTHORING/affichage ; rend l'entrée EFFECTIVE, comme `findSpellById`. */

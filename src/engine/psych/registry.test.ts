@@ -19,7 +19,7 @@ const cat = catalogueDeTest({
     { ...trait, id: 'arme', label: 'Arme' },
   ],
   'psychology.json': ['animosite', 'haine', 'prejuge', 'phobie'].map((id) => ({
-    id, type: 'psychology', label: id, cibles: ['groupe'], source,
+    id, type: 'psychology', rendu: null, label: id, cibles: ['groupe'], source,
   })),
   'groups.json': ['elfe', 'noble', 'homme-bete'].map((id) => ({ id, type: 'groups', label: id })),
 });

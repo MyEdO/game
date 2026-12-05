@@ -9,16 +9,17 @@
 import { describe, it, beforeEach, expect } from 'vitest';
 import { resolveManeuver } from './combatManeuvers';
 import { zoneCovers } from './monde/zones';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { findManeuverById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { souffleDuType } from '../engine/creatureAttacks';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livreDe(catalogueDuBanc())) }); });
 
 const mk = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, z: number): Combatant =>
   (blessuresSurLeProfil({
@@ -49,7 +50,8 @@ describe('resolveManeuver — zone (Souffle Fumée, z-blindness #798)', () => {
     const attacker = mk('atk', 'heros', 3, 5, 1);
     const target = mk('tgt', 'ennemi', 5, 5, 1); // centre = chosenTarget, étage 1
     const { get, set } = mountBattle([attacker, target]);
-    resolveManeuver(get, set, attacker, souffleDuType(findManeuverById('souffle')!, 'fumee'), 0, null, 0, target);
+    const cat = get().catalogue;
+    resolveManeuver(get, set, attacker, souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'fumee', undefined, cat), 0, null, 0, target);
     const zones = get().battle!.zones!;
     const zone = zones[zones.length - 1];
     expect(zone.tiles.length).toBeGreaterThan(0);
@@ -61,7 +63,8 @@ describe('resolveManeuver — zone (Souffle Fumée, z-blindness #798)', () => {
     const attacker = { ...mk('atk', 'heros', 3, 5, 0), characteristics: { ...mk('x', 'heros', 0, 0, 0).characteristics, endurance: 9 } } as Combatant;
     const target = mk('tgt', 'ennemi', 5, 5, 0);
     const { get, set } = mountBattle([attacker, target]);
-    resolveManeuver(get, set, attacker, souffleDuType(findManeuverById('souffle')!, 'fumee'), 0, null, 0, target);
+    const cat = get().catalogue;
+    resolveManeuver(get, set, attacker, souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'fumee', undefined, cat), 0, null, 0, target);
     expect(get().battle!.zones).toEqual([]);
   });
 });

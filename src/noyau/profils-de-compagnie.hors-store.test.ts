@@ -34,7 +34,7 @@ const CATALOGUE = catalogueDeTest({
   }],
   'careers.json': (['chasseur', 'alchimiste'] as const).map((id) => ({ id, type: 'careers' as const, label: id, class: { id: 'citadins' as const }, source: SOURCE })),
   'species.json': [{
-    id: 'humains-reiklander', type: 'species', label: 'Humains', source: SOURCE, family: 'Humains', refChar: 'humain', refCareer: 'humain',
+    id: 'humains-reiklander', type: 'species', label: 'Humains', source: SOURCE, refChar: 'humain', refCareer: 'humain',
     movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [],
     baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
       dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
@@ -109,7 +109,7 @@ describe('la frontière du profil de compagnie', () => {
 
   /** Le jeu qui déclare le seul profil `errants`. */
   const jeuDeclarant = (errants: ProfilDeCompagnie): JeuOuvert => ({
-    tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
+    tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: { errants }, reglageDuTour: null, composition: { regles: {} },
   });
   const ouvrirLeJeu = (errants: ProfilDeCompagnie, regles: Record<string, RuleValue> = {}) => () =>
@@ -187,7 +187,7 @@ describe('le pilotage d’une compagnie', () => {
     const { pilotage: _pilotage, ...bande } = pilotee;
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-03T00:00:00Z')), null) as SaveGame;
     expect(compagnieParId(chargerLaSave(lue).etat, bande.id)?.pilotage?.profil, 'la sauvegarde garde le pilotage').toBe('pillards');
-    const jeu = (profilsDeCompagnie: JeuOuvert['profilsDeCompagnie']): JeuOuvert => ({ tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie, reglageDuTour: null, composition: { regles: {} } });
+    const jeu = (profilsDeCompagnie: JeuOuvert['profilsDeCompagnie']): JeuOuvert => ({ tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie, reglageDuTour: null, composition: { regles: {} } });
     const lire = (profils: JeuOuvert['profilsDeCompagnie']) => {
       const { partie, retraits } = rouvrirLaSauvegarde(lue, jeu(profils), () => {});
       try {
