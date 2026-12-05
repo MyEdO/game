@@ -1,10 +1,10 @@
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn } from './combatFlow';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { setRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 
 let banc: Banc;
@@ -51,8 +51,8 @@ describe('combat-relancer-initiative — relance de l’Initiative par Round (LD
   });
 
   it('ON : l’Initiative est re-tirée et l’ordre recalculé au Round suivant (seedé, déterministe)', () => {
-    setRule('combat-relancer-initiative', true);
-    setRule('combat-methode-initiative', 'roll-i'); // la relance ne varie qu'avec une méthode ALÉATOIRE (fixed-i = no-op)
+    reglerLaPartie('combat-relancer-initiative', true);
+    reglerLaPartie('combat-methode-initiative', 'roll-i'); // la relance ne varie qu'avec une méthode ALÉATOIRE (fixed-i = no-op)
     openCombat();
     const round1Init = initMap();
     seedBattleRng(424242);
@@ -74,8 +74,8 @@ describe('combat-relancer-initiative — relance de l’Initiative par Round (LD
     // structure de l'ordre re-tiré importe pour la reproductibilité de la relance.
     const norm = (order: string[]) => order.map((id) => (/(^|-)hero-\d+$/.test(id) ? 'HERO' : id));
     const run = () => {
-      setRule('combat-relancer-initiative', true);
-      setRule('combat-methode-initiative', 'roll-i');
+      reglerLaPartie('combat-relancer-initiative', true);
+      reglerLaPartie('combat-methode-initiative', 'roll-i');
       openCombat();
       seedBattleRng(20260627);
       crossRound();

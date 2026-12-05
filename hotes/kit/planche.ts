@@ -4,7 +4,7 @@
  * Le kit n'importe rien : ses dessins sont recopiés du catalogue d'icônes (`src/data/schemas/icons/defs/*.ts`, ids en
  * commentaire) ; ses bustes sont les siens (`./bustes`) ; les teintes de ses effets viennent du catalogue des rendus
  * (`src/data/rendus.json`). Point d'entrée de sa page (`index.html`), qu'elle monte et dont elle joue les effets
- * (`jouerLesEffets`) ; `construire.mjs` la construit, le site des pages la publie sous `kit/` (#5971).
+ * (`jouerLesEffets`) et dont elle joue les sons au clic (`lecteurDeSons`) ; `construire.mjs` la construit, le site des pages la publie sous `kit/` (#5971).
  */
 import {
   actionDeCoin,
@@ -45,6 +45,7 @@ import {
   type NomDeVisuel,
 } from './effets';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
+import { lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';
 import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
@@ -257,6 +258,23 @@ const effets = () => feuille('Effets', 'parchemin',
   suite(piece("secouer(el, 7) sous VISUELS['entaille']", effet('visuel', 'entaille', 130, { secoue: true, primitive: 'secouer' }))),
   '</div>');
 
+/** Les sons de démonstration de la planche, recopiés du registre (`src/data/schemas/sons/defs/`), que le site des pages
+ *  dépose sous `sons/` ; chacun joue au clic sur son bouton (`data-son`). */
+const SONS: Record<string, Son> = {
+  tranche: { id: 'tranche', fichiers: ['tranche-1.ogg', 'tranche-2.ogg'], volume: 1, canal: 'effets' },
+  impact: { id: 'impact', fichiers: ['impact-1.ogg', 'impact-2.ogg', 'impact-3.ogg'], volume: 1, canal: 'effets' },
+  parade: { id: 'parade', fichiers: ['parade-1.ogg', 'parade-2.ogg'], volume: 1, canal: 'effets' },
+  critique: { id: 'critique', fichiers: ['critique.ogg'], volume: 0.8, canal: 'effets' },
+  sort: { id: 'sort', fichiers: ['sort.ogg'], volume: 0.8, canal: 'effets' },
+  hurlement: { id: 'hurlement', fichiers: ['hurlement-1.ogg', 'hurlement-2.ogg', 'hurlement-3.ogg'], volume: 0.9, canal: 'effets' },
+};
+
+const sons = () => feuille('Sons', 'parchemin',
+  `<div data-primitive="lecteurDeSons">`,
+  suite(...Object.keys(SONS).map((n) => piece(`lecteurDeSons(gain).jouer(SONS['${n}'])`, outil(D.arme, n, `data-son="${n}"`)))),
+  '</div>',
+  suite(piece("varianteDuSon(SONS['impact']), quatre fois", `<p class="glose" data-primitive="varianteDuSon">${[1, 2, 3, 4].map(() => varianteDuSon(SONS.impact)).join(' · ')}</p>`, 420)));
+
 /** La marque de chaque visuel sur la planche, sous un nom et une teinte de démonstration : ceux d'une entité qui la porte
  *  (`src/data/etats.json`, `psychology.json`, `actions.json`, la Focalisation au violet de l'arcane) ; `flammeche` et `lueur`, visuels de lumière qu'aucun État ne porte, un nom et une teinte de
  *  flamme. */
@@ -296,7 +314,7 @@ const marquesDesEtats = (fond: 'bois' | 'parchemin') => feuille(`Marques des Ét
   '</div>');
 
 /** La planche entière, ses feuilles l'une sous l'autre. */
-export const planche = () => [boutons(), plaques(), saisies('parchemin'), saisies('bois'), portraits(), marques('bois'), marques('parchemin'), titres('bois'), titres('parchemin'), listes('bois'), listes('parchemin'), pages(), ecrans(), effets(), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
+export const planche = () => [boutons(), plaques(), saisies('parchemin'), saisies('bois'), portraits(), marques('bois'), marques('parchemin'), titres('bois'), titres('parchemin'), listes('bois'), listes('parchemin'), pages(), ecrans(), effets(), sons(), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
 
 /** Le dessin d'une scène d'effet de la planche, à l'échelle `k`, de graine `graine`. */
 function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
@@ -337,4 +355,9 @@ if (import.meta.main) {
   jouerLesEffets(racine);
   installerLesListesAChoisir();
   installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
+  const lecteur = lecteurDeSons((son) => son.volume);
+  racine.addEventListener('click', (ev) => {
+    const n = (ev.target as Element).closest<HTMLElement>('[data-son]')?.dataset.son;
+    if (n) lecteur.jouer(SONS[n]);
+  });
 }

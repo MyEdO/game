@@ -998,8 +998,6 @@ export const RATCHET_EXCEPTIONS = {
     '`skillIdByLabel` : résolveur libellé→id de la couture de saisie (statblocs de campagne, #909).',
   'data/index.ts#talentIdByLabel#label-logic':
     '`talentIdByLabel` : résolveur libellé→id de la couture de saisie (#909).',
-  'data/index.ts#findSpell#label-logic':
-    '`findSpell` : résolveur libellé→entrée de la couture de saisie (#909).',
   'data/index.ts#qualiteParSlugDeLabel#label-logic':
     '`qualiteParSlugDeLabel` : index du slug de libellé, lu par `qualityIdByLabel` SEUL (#909).',
   'data/index.ts#qualityIdByLabel#label-logic':
@@ -1013,10 +1011,10 @@ export function ratchetShortKey(site) {
 }
 
 // ── Résolution d'ENTITÉ depuis un LIBELLÉ, appelée hors de sa seule couture légitime (#909) ────────
-// La comparaison `.label === label` d'un résolveur (`findSpell`, `talentIdByLabel`…) vit DANS
+// La comparaison `.label === label` d'un résolveur (`talentIdByLabel`, `qualityIdByLabel`…) vit DANS
 // `src/data/index.ts`, où `RATCHET_EXCEPTIONS` la tolère, au site. Les scans ci-dessus ne voient
 // QUE cette comparaison textuelle — pas le fait d'INVOQUER un tel résolveur hors de la couture, où
-// le paramètre reçu est déjà, la plupart du temps, un id : y appeler `findSpell(x)` bascule quand
+// le paramètre reçu est déjà, la plupart du temps, un id : y appeler `talentIdByLabel(x)` bascule quand
 // même toute la résolution sur le texte d'affichage.
 //
 // Reconnaissance du résolveur — critères structurels, jamais une liste de noms :

@@ -191,7 +191,7 @@ describe('combat-tir-dans-la-melee — −20 + tir égaré (LDB 14 l.112-116)', 
   });
 
   it('désactivée : pas de −20 NI artefact d’aperçu (inMelee reste false)', () => {
-    setRule('combat-tir-dans-la-melee', false);
+    reglerLaPartie('combat-tir-dans-la-melee', false);
     const { shooter, targetEnemy } = meleeShotSetup();
     const e = attackEnv(banc.getState, shooter, targetEnemy, bow);
     expect(e.inMelee).toBe(false); // pas d'artefact d'affichage

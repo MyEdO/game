@@ -1,10 +1,10 @@
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn, ordreDuRoundSuivant } from './combatFlow';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { setRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 
 let banc: Banc;
@@ -38,15 +38,15 @@ describe('ordreDuRoundSuivant — l’ordre que le Round suivant jouera (LDB 17 
     expect(b.baseOrder![0], 'témoin : l’ordre canonique ne l’ouvre pas').not.toBe(heros);
     const dernier = b.baseOrder![0];
     banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === dernier ? { ...c, actLastNextRound: true } : c)) } });
-    const prevu = ordreDuRoundSuivant(banc.getState().battle!);
+    const prevu = ordreDuRoundSuivant(banc.getState().battle!, banc.getState().catalogue);
     expect(prevu, 'l’ordre canonique, celui qui agit en dernier rejeté en fin').toEqual([...b.baseOrder!.filter((id) => id !== dernier), dernier]);
     franchirLeRound();
     expect(banc.getState().battle!.order, 'le Round suivant joue l’ordre annoncé').toEqual(prevu);
   });
 
   it('sous la relance d’Initiative à chaque Round, l’ordre n’est pas tiré', () => {
-    setRule('combat-relancer-initiative', true);
+    reglerLaPartie('combat-relancer-initiative', true);
     ouvrirApresLaPromotion();
-    expect(ordreDuRoundSuivant(banc.getState().battle!)).toBeNull();
+    expect(ordreDuRoundSuivant(banc.getState().battle!, banc.getState().catalogue)).toBeNull();
   });
 });
