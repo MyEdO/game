@@ -440,7 +440,7 @@ function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: Playe
     case 'riposte': return t('cf.riposte', { name: attaquant });
     case 'reactionDeBouclier': return t('cf.reactionDeBouclierDegats', { name: attaquant, foe: visee() });
     case 'reveil': return t('cf.reveilDuDormeur', { name: attaquant, foe: visee() });
-    case 'martyr': return t('cf.martyrEncaisse', { priest: i.pretre, name: visee(), taken: i.encaisses });
+    case 'martyr': return t('cf.martyrEncaisse', { priest: i.pretre, name: visee() });
   }
 }
 
@@ -624,7 +624,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'privation': {
       const textes = TEXTE_DE_PRIVATION[f.besoin];
       if (f.valeur < 0) return t(textes.sort, { name });
-      return 'degats' in f ? t(textes.aggrave, { name, dmg: f.degats }) : t(textes.tombe, { name });
+      return 'aggrave' in f ? t(textes.aggrave, { name }) : t(textes.tombe, { name });
     }
     case 'reserve': {
       const n = Math.abs(f.valeur);

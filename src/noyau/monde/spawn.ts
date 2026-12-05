@@ -58,14 +58,13 @@ import {
   ensureDefaultLoadout,
   hydratePoste,
   loadoutSetActive,
-  loadWeapon,
+  chargerLesArmesDuCombattant,
   objetsDeLInventaire,
   objetDeSlot,
   recomputeLoadout,
   attacherLaMutation,
   customTrapping,
   type TrappingResolver,
-  weaponFromItem,
 } from '../../engine/items';
 import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
 import { doterLePorteur } from '../../engine/bourse';
@@ -761,21 +760,7 @@ export function spawnEnemy(
   if (porteur.parcours || porteur.heros) argentDuPnj(c, cat);
   lierLesComposants(c, cat);
   deciderApparencesDesArmes(resolveTrapping, c.weapons, c.appearanceOverride, c.creatureId, c.items, cat);
-  // Arme à distance CHARGÉE au spawn (miroir du héros dans lancerLeCombat) — LDB 62 l.335 : le `loaded` ne gate
-  // que les armes à Recharge, un tireur fraîchement engagé peut donc tirer au 1er Round (pas de recharge à vide).
-  // Couture UNIQUE : le coup porte SA munition dès le spawn (aucune capture posée ailleurs).
-  const spawnRanged = c.weapons.find((w) => w.type === 'distance');
-  if (spawnRanged) loadWeapon(resolveTrapping, c, spawnRanged, undefined, cat);
-  if (trappings?.some(estDotationDObjet)) {
-    const chargees = new Set([spawnRanged?.uid]);
-    for (const set of c.loadouts ?? []) for (const uid of [set.main, set.secondaire]) {
-      if (chargees.has(uid)) continue;
-      const item = objetDeSlot(c, uid, cat);
-      if (item?.kind !== 'distance') continue;
-      loadWeapon(resolveTrapping, c, weaponFromItem(item, undefined, undefined, undefined, cat), undefined, cat);
-      chargees.add(uid);
-    }
-  }
+  chargerLesArmesDuCombattant(resolveTrapping, c, cat);
   return structuredClone(c); // #2097
 }
 

@@ -177,7 +177,7 @@ export function applyFaimTest(c: Combatant, success: boolean, be: number, rng: R
   if (!success) {
     h.failures += 1;
     if (h.failures > 1) damage = Math.max(1, d10(rng) - be); // LDB 18 l.342
-    log.push(entreeDeFait(c, faitDePrivation(c, 'faim', damage ? { valeur: 1, degats: damage } : { valeur: 1 })));
+    log.push(entreeDeFait(c, faitDePrivation(c, 'faim', damage ? { valeur: 1, aggrave: true } : { valeur: 1 })));
   } // réussite : aucune conséquence (le jet a déjà été montré dans l'étape — pas de bruit de journal)
   c.hunger = h;
   return { log, damage };
@@ -291,7 +291,7 @@ export function applySoifTest(c: Combatant, success: boolean, be: number, rng: R
   if (!success) {
     s.failures += 1;
     if (s.failures > 1) damage = Math.max(1, d10(rng) - be); // LDB 18 l.340
-    log.push(entreeDeFait(c, faitDePrivation(c, 'soif', damage ? { valeur: 1, degats: damage } : { valeur: 1 })));
+    log.push(entreeDeFait(c, faitDePrivation(c, 'soif', damage ? { valeur: 1, aggrave: true } : { valeur: 1 })));
   }
   c.thirst = s;
   return { log, damage };

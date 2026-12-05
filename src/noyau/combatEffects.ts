@@ -126,12 +126,15 @@ import { LIEU_NEUF } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
-import { motifDuReposClos, ouvrirLeRepos, placesOfKind, sceneLieu } from './restFlow';
+import { motifDuReposClos, ouvrirLeRepos, placesOfKind, refusDuRepos, sceneLieu } from './restFlow';
+import { refusDesRumeurs } from './innFlow';
+import { refusDuMarche } from './landMarketFlow';
+import { refusDuPort } from './portFlow';
 import { refusDeLInterlude } from './interludeFlow';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
-import { porteUneAura, refusDuMarchand } from './merchantFlow';
+import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
 import { avecSequelles, traumaById, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
@@ -1802,6 +1805,15 @@ type EffectHandlerMap = {
 };
 
 
+/** Les écrans d'un établissement du lieu (`ouvrirLEtablissement`) : le refus du verbe qui ouvre chacun, et ce verbe. */
+const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string): string | null; ouvrir(get: Get, etablissement: string): void }>> = {
+  repos: { refus: refusDuRepos, ouvrir: (get, id) => get().ouvrirLeRepos(id) },
+  rumeurs: { refus: refusDesRumeurs, ouvrir: (get, id) => get().recueillirLesRumeurs(id) },
+  boutique: { refus: (s, id) => refusDeLaBoutique(s, id), ouvrir: (get, id) => get().ouvrirLaBoutique(id) },
+  marche: { refus: (s) => refusDuMarche(s), ouvrir: (get) => get().ouvrirLeMarche() },
+  port: { refus: (s) => refusDuPort(s), ouvrir: (get) => get().ouvrirLePort() },
+};
+
 /** Le refus d'ouverture d'un effet qui s'ouvre toujours, ou qui n'ouvre rien. */
 const sansRefus = (): null => null;
 
@@ -2473,7 +2485,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, env.get().catalogue);
+        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
@@ -2498,7 +2510,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, env.get().catalogue);
+        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
@@ -2848,6 +2860,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'openMerchant', entityId: { id: '' } }),
     refusDOuverture: (e, s) => refusDuMarchand(s, e.entityId.id),
     apply: (e, env) => { env.get().ouvrirLeMarchand(e.entityId.id); }, // ouvre la boutique de l'entité (Marchand inclus dans un dialogue, #2)
+  },
+  ouvrirLEtablissement: {
+    group: 'Combat & social', label: libelleEffet('ouvrirLEtablissement'), icon: 'navigation/point-d-entree',
+    make: () => ({ type: 'ouvrirLEtablissement', ecran: 'repos' }),
+    refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
+    refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id) : t('eff.etablissementAbsent')),
+    apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, e.etablissement.id); },
   },
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',
@@ -3217,14 +3236,10 @@ export const TABLES = {
       if (typeof metres !== 'number' || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
-      const avant = hero.wounds.current;
       const chute: Applique = [];
       applyFall(hero, metres, step.de.result.total, chute);
-      // Ce que LA CHUTE a coûté, lu IMMÉDIATEMENT après elle : la ligne dit sa propre conséquence, pas le
-      // solde de tout ce qui suivra (la suite confiée à l'étape est rejouée par le goulot, plus tard).
-      const perte = avant - hero.wounds.current;
       set(touchActors(get()));
-      return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres, lost: perte })), ...chute] };
+      return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres })), ...chute] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

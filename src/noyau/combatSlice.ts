@@ -200,7 +200,7 @@ import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait, faitsDe } from '../engine/faits';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
-import { recomputeLoadout, loadWeapon, unloadWeapon, choisirLaMunition, loadoutSetActive, loadoutLabel } from '../engine/items';
+import { recomputeLoadout, chargerLesArmesDuCombattant, unloadWeapon, choisirLaMunition, loadoutSetActive, loadoutLabel } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from './monde/commandTeam';
@@ -1825,8 +1825,6 @@ export function createCombatSlice(get: Get, set: Set) {
         // Re-dérive les armes ACTIVES depuis les items persistés : une arme usée/détruite au combat
         // précédent (damageTaken/destroyed sur l'ItemInstance) reste usée/détruite (LDB 62 l.135).
         if (c.items?.length) recomputeLoadout(c, cat);
-        // #2998
-        for (const rw of c.weapons.filter((w) => w.type === 'distance')) loadWeapon(resolveTrapping, c, rw, undefined, cat);
         return c;
       };
       // Les héros engagés des compagnies `liste`, pris à leur réserve (#5252, D3 de #5199 ; MyEdO/game#5753).
@@ -1939,6 +1937,7 @@ export function createCombatSlice(get: Get, set: Set) {
           ?? all.find((c) => estNavire(c, cat) && c.kind === 'heros');
         if (allyHull) allyHull.crewIds = [...new Set([...(allyHull.crewIds ?? []), ...[...heroes, ...compagnons].map((c) => c.id)])];
       }
+      for (const c of all) chargerLesArmesDuCombattant(resolveTrapping, c, cat);
       // Postes d'artillerie (MDG 12-13) : sert chaque poste de coque à son chef de pièce (mannedPoste +
       // octroi du canon dérivé). Après le spawn, sur TOUS les combattants (héros/allié/ennemi indifférent).
       applyShipPostes(all, get().catalogue);

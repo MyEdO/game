@@ -353,11 +353,11 @@ export const TABLES = {
         // LDB 13 l.159, LDB 43 l.107.
         const taken = woundsFromHit(weapon, priest, res.location ?? 'corps', raw - bonus(effectiveChar(priest, 'endurance')), 0, 1, attacker.size);
         return {
-          res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest), encaisses: taken }] },
+          res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },
           ecrire: () => {
             const consequences: Applique = [];
-            loseWounds(priest, taken, attacker.id, consequences, catalogueDu(etat));
+            loseWounds(priest, taken, attacker.id, consequences, null, catalogueDu(etat));
             return consequences;
           },
         };
