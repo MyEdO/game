@@ -28,13 +28,17 @@ import {
   careerTalentOptions,
   especesOffertes,
   newDraft,
+  probeHero,
   rollDraftName,
+  stepIds,
   tirerUneEspeceOfferte,
   withCareer,
   withCareerTalent,
+  withPettySpellToggled,
   withSpecies,
   type CreatorDraft,
 } from './creation/brouillon';
+import { magieMineureOuverte } from '../engine/grimoire';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { fillDraftDefaults } from './creation/defauts';
@@ -74,9 +78,18 @@ function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogu
   return vises.flatMap((v) => options.filter((o) => refCouvre(v, o)))[0];
 }
 
+/** Le brouillon `d` qui retient les sorts du niveau 1 du plan de la recrue `r` (`planDe`) ouverts à sa Magie mineure
+ *  (`magieMineureOuverte`), chacun par `withPettySpellToggled`, dans l'ordre du plan. LDB 10 l.714 */
+function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): CreatorDraft {
+  const ouverts = magieMineureOuverte(probeHero(d, true, false, cat), cat);
+  const vises = planDe({ career: r.carriere, planDeCarriere: r.plan }, cat)?.sorts?.['1'] ?? [];
+  return vises.filter(({ id }) => ouverts.includes(id)).reduce((b, { id }) => withPettySpellToggled(b, id, cat), d);
+}
+
 /** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
  *  création, un brouillon de création de cette graine, son espèce (celle que la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
- *  création (`fluxDeCreation`), son Talent de carrière celui que vise son plan (`talentDuPlan`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
+ *  création (`fluxDeCreation`), son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de Magie mineure ceux qu'il vise sous le quota de
+ *  ses Caractéristiques tirées (`sortsDuPlan`, avant l'étape des Compétences), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
  *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
  *  règles maison changées depuis (`Partie.recomposer`). MyEdO/game#5958 */
 function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Catalogue): HerosEngage | undefined {
@@ -86,7 +99,9 @@ function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Cat
   if (typeof espece !== 'string') return undefined;
   const choisi = withCareer(withSpecies(vierge, espece), r.carriere);
   const nomme = rollDraftName(withCareerTalent(choisi, talentDuPlan(choisi, r, cat)), hashSeed(`${graine}/nom`), false, cat);
-  const brouillon = fillDraftDefaults(nomme, 'presentation', cat);
+  const etapes = stepIds(nomme, cat);
+  const caracterise = fillDraftDefaults(nomme, etapes[etapes.indexOf('skills') - 1], cat);
+  const brouillon = fillDraftDefaults(sortsDuPlan(caracterise, r, cat), 'presentation', cat);
   return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
 }
 

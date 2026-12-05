@@ -13,6 +13,7 @@ import { contexteDeChangement } from './depenseDePx';
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { pettySpellQuotaFor } from '../engine/creation';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { especesOffertes, newDraft } from './creation/brouillon';
 import type { Livre } from '../data/schemas/catalogue/composition';
@@ -24,6 +25,8 @@ const PLAN_DU_TIREUR = 'plan-du-tireur-de-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** Les Talents du niveau 1 de `CHOISIE`, le premier celui que prend le défaut de la création. */
 const TALENTS = (['guerrier-ne', 'infatigable', 'magie-mineure', 'tireur-de-precision'] as const).map((id) => ({ id }));
+/** Les sorts de Magie mineure que vise le niveau 1 des plans, hors des premiers que prend le défaut de la création. */
+const SORTS_DU_PLAN = (['eblouissant', 'choc'] as const).map((id) => ({ id }));
 const COMPETENCES = (['athletisme', 'calme', 'escalade', 'esquive', 'resistance', 'intuition', 'perception', 'charme'] as const).map((id) => ({ id }));
 
 const CATALOGUE = catalogueAvec({
@@ -39,7 +42,7 @@ const CATALOGUE = catalogueAvec({
   }))),
   'plans-de-carriere.json': ([[PLAN_DU_MAGE, 'magie-mineure'], [PLAN_DU_TIREUR, 'tireur-de-precision']] as const).map(([id, talent]) => ({
     id, type: 'plans-de-carriere', label: id, maison: 'plan de test', carriere: { id: CHOISIE },
-    talents: { 1: [{ id: talent }] }, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: {},
+    talents: { 1: [{ id: talent }] }, sorts: { 1: SORTS_DU_PLAN }, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: {},
   })),
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
@@ -87,5 +90,12 @@ describe('la carrière choisie hors table (voie A)', () => {
     const [mage] = engage(profil(recrue(CHOISIE, PLAN_DU_MAGE)));
     expect(mage.talents.map((t) => t.talentId)).toContain('magie-mineure');
     expect(mage.spells?.length ?? 0).toBeGreaterThan(0);
+  });
+
+  it('la recrue à plan naît avec les sorts de Magie mineure que vise le niveau 1 de son plan, le quota complété (LDB 10 l.714)', () => {
+    const [mage] = engage(profil(recrue(CHOISIE, PLAN_DU_MAGE)));
+    const sorts = mage.spells ?? [];
+    expect(sorts.slice(0, SORTS_DU_PLAN.length)).toEqual(SORTS_DU_PLAN.map(({ id }) => id));
+    expect(sorts).toHaveLength(pettySpellQuotaFor(mage, CATALOGUE));
   });
 });
