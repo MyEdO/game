@@ -77,7 +77,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     forceRoll(5, true, 4);
     expect(hero().sinPoints).toBe(1); // « ou 2 sur un Succès Impressionnant (+4 DR) ou mieux »
     expect(st().left).toBe(2);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Point\(s\) de Péché/);
+    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'peche')).toEqual([{ genre: 'peche', cible: hero().id, camp: 'groupe', valeur: -2, total: 1 }]);
   });
 
   it('Pénitence — échec : Exténué DIFFÉRÉ à la clôture (posé APRÈS le repos, « premier jour de la prochaine aventure »)', () => {

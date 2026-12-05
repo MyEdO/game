@@ -57,6 +57,7 @@ import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
 import type { RecapTone } from '../engine/journal';
 import {
+  type ChampDeReserve,
   type DureeDuFait,
   type FaitApplique,
   type IssueDObjet,
@@ -157,6 +158,28 @@ export interface DetailDeCorruption {
   total?: number;
   /** Ce qui a écarté le gain : `protection`. */
   contre?: 'protection';
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `reserve` : la réserve de Points, par le champ qu'elle écrit.
+ */
+export interface DetailDeReserve {
+  /** Le champ écrit : `fate`, `fortune`, `resolve`, `resilience` ou `fortuneDeBase`. CRB 116 l.35 */
+  champ: ChampDeReserve;
+  /** Le champ après le fait. */
+  total: number;
+  /** Durée d'un octroi temporaire. */
+  duree?: DureeDuFait;
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `peche`.
+ */
+export interface DetailDePeche {
+  /** Péché après le fait. */
+  total: number;
 }
 
 /**
@@ -327,6 +350,10 @@ export type DetailDeConsequence =
   | DetailDEtat
   /** Genre `corruption`. */
   | DetailDeCorruption
+  /** Genre `reserve`. */
+  | DetailDeReserve
+  /** Genre `peche`. */
+  | DetailDePeche
   /** Genre `prix`. */
   | DetailDePrix
   /** Genre `objet`. */
@@ -361,11 +388,11 @@ export type DetailDeConsequence =
  * (`jetFigeRevele` faux) n'en publie aucune.
  */
 export interface ConsequenceEnVue {
-  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`, `gages`,
-   *  `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention`, `psychologie`, `privation`,
-   *  `sequelle`, `maladie`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
+  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
+   *  `trainDeVie`, `gages`, `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`,
+   *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
   genre: FaitApplique['genre'];
-  /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
+  /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un membre qui fuit,
    *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus, +1 d'une affliction psychologique

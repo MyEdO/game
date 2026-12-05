@@ -63,6 +63,7 @@ export {
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
+  type ChampDeReserve,
   type FaitDEtat,
   type FaitDObjet,
   type IssueDObjet,

@@ -352,9 +352,8 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
   const lines: EntreeDuJournal[] = [];
   if (renounce) {
     const fait = perdreUnPointDeResilience(hero);
-    const renie = ligneDeTexte(t('cor.renounced', { name: nomDe(hero) }));
-    lines.push(entreeDeFait(hero, fait), renie);
-    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [renie], subjectId: hero.id }, { faits: [fait] });
+    if (fait) lines.push(entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
+    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
   } else {
     lines.push(...applyMutation(get, set, hero, { roll: pr.testRoll, target: pr.testTarget }, pr.align));
   }

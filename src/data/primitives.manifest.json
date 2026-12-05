@@ -207,6 +207,15 @@
     "verrou": "hommes-de-main.hors-store.test.ts ; couture-de-retour.hors-store.test.ts"
   },
   {
+    "id": "varierLaReserve",
+    "type": "primitives.manifest",
+    "label": "varierLaReserve",
+    "fichier": "src/engine/talentEffects.ts",
+    "concept": "variation d'une réserve de Points (Chance, Destin, Détermination, perte de Résilience) : le champ que le modèle de l'édition écrit, plancher 0, et le fait `reserve` de la variation réelle, `null` sans variation",
+    "perimetre": "`gainResource`, relance et +1 DR de Chance, agir en premier, Destin sacrifié, Détermination dépensée et regagnée, perte de Résilience, retrait des octrois expirés (#4574)",
+    "verrou": "journal.test.ts (hote) ; ops.test.ts ; resilience-au-journal.hors-store.test.ts"
+  },
+  {
     "id": "referentAuGroupe",
     "type": "primitives.manifest",
     "label": "referentAuGroupe",

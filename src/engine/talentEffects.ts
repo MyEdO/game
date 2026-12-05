@@ -27,7 +27,8 @@
  * par l'espèce. Les autres talents (combat, social…) sont hors périmètre.
  */
 import type { Combatant, CharKey, TalentInstance } from './types';
-import { faitDeResilience, type FaitDeResilience } from './faits';
+import type { ChampDeReserve, FaitDeReserve } from './faits';
+import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { modeleDe } from './modeleDeProgression';
@@ -123,12 +124,27 @@ export function poserLaDetermination(hero: Combatant, points: number): void {
   hero[modeleDe(hero).reserves.determination] = points;
 }
 
-/** Perte permanente d'un Point de Résilience, et son fait. LDB 17 l.7, l.63-68 ; CRB 116 l.35 */
-export function perdreUnPointDeResilience(hero: Combatant): FaitDeResilience {
-  const champ = modeleDe(hero).reserves.perteDeResilience;
-  hero[champ] = (hero[champ] ?? 0) - 1;
-  return faitDeResilience(hero);
+/** La notion qu'un producteur fait varier : Chance et Destin tels quels, la Détermination et la perte de Résilience par
+ *  le modèle de l'édition. CRB 116 l.35 */
+type ReserveVariee = 'fate' | 'fortune' | 'determination' | 'perteDeResilience';
+
+/** Le champ qu'écrit la réserve `reserve` de `hero`. CRB 116 l.35 */
+const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
+  (reserve === 'fate' || reserve === 'fortune' ? reserve : modeleDe(hero).reserves[reserve]);
+
+/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0 ; le fait de la variation RÉELLE, `null` sans
+ *  variation. LDB 17 ; CRB 116 l.35 */
+export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number): FaitDeReserve | null {
+  const champ = champVarie(hero, reserve);
+  const avant = hero[champ] ?? 0;
+  const total = Math.max(0, avant + delta);
+  if (total === avant) return null;
+  hero[champ] = total;
+  return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };
 }
+
+/** Perte permanente d'un Point de Résilience, et son fait. LDB 17 l.7, l.63-68 ; CRB 116 l.35 */
+export const perdreUnPointDeResilience = (hero: Combatant): FaitDeReserve | null => varierLaReserve(hero, 'perteDeResilience', -1);
 
 /** La Résilience et la Détermination PROPRES de `hero` à afficher, `null` pour celle qui se lit sur le Destin ou la
  *  Fortune. CRB 116 l.35 */

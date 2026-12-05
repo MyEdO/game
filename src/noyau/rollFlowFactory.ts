@@ -72,7 +72,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
-import { entreeDeFait, type FaitDeResilience } from '../engine/faits';
+import { entreeDeFait, type FaitDeReserve } from '../engine/faits';
 
 /**
  * FENÊTRES D'INFLUENCE — prédicats PURS, écrits UNE fois, à côté des ops qui les exécutent
@@ -576,7 +576,7 @@ function opForceSuccess<P extends PendingBase>(
 ): boolean {
   const patch = resolveForced();
   if (!patch) return false; // `null` = rien à forcer sur ce dé → pas de dépense
-  let fait: FaitDeResilience | undefined;
+  let fait: FaitDeReserve | null = null;
   const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = perdreUnPointDeResilience(actor); } });
   if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
   return commis;
