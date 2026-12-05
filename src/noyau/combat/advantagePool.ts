@@ -14,6 +14,7 @@ import type { PendingAttack } from '../pendings';
 import type { FaitDAvantage } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import type { Get } from '../flowTypes';
+import type { Jeu } from '../etat';
 import { advantageCapFor, avantageApresGain, avantageApresPerte } from '../../engine/advantage';
 import { isOutOfAction } from '../../engine/conditions';
 import {
@@ -222,7 +223,7 @@ export function campAdvantageHooks(get: Get): Required<Pick<OpsCtx, 'onGainAdvan
 
 /** Avantage que `c` lira APRÈS `campSpend(get, c, n)` — le solde que le débit pose, SOURCE UNIQUE du
  *  débit et de l'aperçu d'un geste qui le paie (le jet se tire sur l'Avantage restant). */
-export function avantageApresDepense(get: Get, c: Combatant, n: number): number {
+export function avantageApresDepense(get: Get<Jeu>, c: Combatant, n: number): number {
   return avantageApresPerte(spendableAdvantage(get().battle, c), Math.max(0, n));
 }
 

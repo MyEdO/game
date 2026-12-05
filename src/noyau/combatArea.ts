@@ -124,8 +124,8 @@ function hitSecondary(
   const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, 0, 0, hit.attacker.size); // plancher 0 (navire/ricochet)
   const lines: EntreeDuJournal[] = [];
   const consequences: Applique = [];
-  loseWounds(victim, wl, hit.attacker.id, consequences);
-  lines.push(ligneDeTexte(tr(msgKey, { name: nomDe(victim), wl })), ...consequences);
+  loseWounds(victim, wl, hit.attacker.id, consequences, null);
+  lines.push(ligneDeTexte(tr(msgKey, { name: nomDe(victim) })), ...consequences);
   // États « infligés par l'arme » via le MÊME dispatcher que le tir individuel (Empêtré, En flammes, Venin…),
   // déclenchés dès la touche, comme pour la cible PRIMAIRE (`toucheNonIgnoree`).
   // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
@@ -160,7 +160,7 @@ export function resolveWeaponArea(
       // d'aire (les N plus proches autour de la case), via la condition `&& target`.
       const extra = woundsFromHit(weapon, target, hit.location, hit.damage + indice, 0, 0, hit.attacker.size) - woundsFromHit(weapon, target, hit.location, hit.damage, 0, 0, hit.attacker.size);
       const consequences: Applique = [];
-      if (!isOutOfAction(target)) loseWounds(target, extra, hit.attacker.id, consequences);
+      if (!isOutOfAction(target)) loseWounds(target, extra, hit.attacker.id, consequences, null);
       lines.push(ligneDeTexte(tr('cf.souffleABoutPortant', { name: nomDe(target), indice })), ...consequences);
     } else {
       // Courte-Longue : cible + Indice plus proches. Extrême : idem mais −Indice aux Dégâts.
