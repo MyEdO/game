@@ -7,6 +7,7 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
@@ -69,6 +70,16 @@ export function attitudeEnvers(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>,
   return monde.attitudes[de]?.[envers]
     ?? entreeDe('factions', de, monde.cat)?.relations?.find((r) => r.faction.id === envers)?.attitude
     ?? 'neutre';
+}
+
+/** Le lieu `lieu` est-il un lieu de la faction `faction` sur la carte du monde `monde` : elle le tient (`tenantDe`), une
+ *  faction qui la tient pour alliée le tient (`attitudeEnvers`, `allie`), ou il la déclare présente (`presences`, le lieu
+ *  seul). Les compagnies posées n'y entrent pas : une compagnie ne fait pas un lieu de sa faction en s'y tenant.
+ *  MyEdO/game#5959 */
+export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'attitudes' | 'cat'>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
+  const tenant = tenantDe(monde, { lieu });
+  if (tenant !== null && 'faction' in tenant && (tenant.faction.id === faction || attitudeEnvers(monde, tenant.faction.id, faction) === 'allie')) return true;
+  return noeudDe(monde.worldMap, { lieu })?.presences?.includes(faction) ?? false;
 }
 
 /** Le tenant `a` (`null` : personne) est-il le tenant `b` ? */
