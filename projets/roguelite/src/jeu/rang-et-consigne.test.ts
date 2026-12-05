@@ -3,7 +3,7 @@ import { charger, sauver } from '../sauvegarde';
 import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
 import { poserLesReglesDuRoguelite } from '../noyau';
 import {
-  avancer,
+  avancerEnAuto,
   consigneDe,
   consigner,
   CONSIGNES,
@@ -43,7 +43,7 @@ describe('le rang et la consigne de combat d’un héros (#4959)', () => {
 
     expect(partir(lu, 'reikwald', lu.roster.map((h) => h.c.id))).toBeNull();
     lu.expedition!.salles[0] = { type: 'combat', ennemis: ['gobelin'], faite: false };
-    const recit = avancer(lu)!;
+    const recit = avancerEnAuto(lu)!;
     const plateau = recit.combat!.pas[0].plateau;
     const y = (id: string) => plateau.find((c) => c.id === id)!.pos![1];
     expect(y(arriere.c.id)).toBeLessThan(y(front.c.id));

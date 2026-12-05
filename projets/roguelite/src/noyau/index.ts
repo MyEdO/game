@@ -63,7 +63,12 @@ export * from './carriere';
 export * from './epreuve';
 export {
   combattreEnAuto,
-  combattreDansLaPartie,
+  entrerEnCombat,
+  jouerLeCombatDansLaPartie,
+  poserLesPreferencesDuJoueur,
+  reprendreLePilotage,
+  ramassageDesLots,
+  type Resultat,
   poserLesReglesDuRoguelite,
   TAILLE_DU_GROUPE,
   JEU_DU_ROGUELITE,
@@ -72,6 +77,7 @@ export {
 } from './partie';
 export { drapeauDuBoss, libelleDEspece, nouveauContenu, PartieDuRoguelite, TROPHEE, type HerosEnVue, type Sejour } from './etatDuProjet';
 export type { Coup, IssueDuCombat, Pas } from '../../../../src/hote/combat';
+export type { RencontreClose } from '../../../../src/hote/rencontre';
 export { redigerLEntree, texteDeLEtat } from '../../../../src/hote/journal';
 export { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 
