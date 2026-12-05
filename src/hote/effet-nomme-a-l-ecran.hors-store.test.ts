@@ -15,7 +15,6 @@ import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { zonesDeLEcran } from './ecran';
 import { projeter } from './projection';
 import { fenetreADessiner } from './gestes';
-import { SANS_ROSTER } from './roster';
 import { catalogueDeLaPartie } from './contenu';
 import type { Puce } from './elements';
 
@@ -32,7 +31,7 @@ describe('l’op posée se rédige par le Codex', () => {
       const phrase = redigerLEntree(e);
       if (e.fait.valeur > 0) expect(phrase).toContain(humanizeOp(e.fait.op));
       expect(phrase).toContain('Aldric');
-      expect(phrase).toContain(e.source);
+      expect(phrase).toContain(e.source?.libelle);
     }
   });
 
@@ -73,7 +72,7 @@ describe('l’op posée se rédige par le Codex', () => {
       const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
       const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Imparfaite'), lines: [], subjectId: heros.id }, 0, { faits });
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
-      const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, [])['fenetre.corps'];
+      const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
       const puces = corps.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('incantationImparfaite/effet/'));
       expect(puces.map((p) => [p.id, p.libelle, p.valeur])).toEqual(faits.map((f, i) => {
         if (f.genre !== 'effet') throw new Error('fait `effet` attendu');

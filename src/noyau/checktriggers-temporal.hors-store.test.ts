@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { checkTriggers } from './combatEffects';
 import { flowFromEffects } from './monde/flow';
-import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, type Scene, type Trigger } from './monde/scene';
+import { type Scene, type Trigger } from './monde/scene';
+import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
@@ -12,7 +13,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *  qu'en étant DANS la zone ET DANS la fenêtre horaire. On observe un effet `journal` (évite la
  *  question du flag) et on pilote `gameTime` au cran près. */
 const sceneWith = (trigger: Trigger): Scene => ({
-  type: 'scene', id: 't', label: 't', dimensions: { w: 5, h: 5 }, ambiance: 'interieur', reliefDefaults: structuredClone(DEFAULT_RELIEF_DEFAULTS), roofDefaults: structuredClone(DEFAULT_ROOF_DEFAULTS),
+  type: 'scene', id: 't', label: 't', dimensions: { w: 5, h: 5 }, ambiance: 'interieur', ...reliefEtToitureDeTest(),
   layers: [{ z: 0, tiles: new Array(25).fill('sol') }], entities: [], dialogues: [], triggers: [trigger], encounters: [], flags: {},
 });
 

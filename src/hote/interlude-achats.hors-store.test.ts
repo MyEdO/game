@@ -15,7 +15,6 @@ import type { Bouton, Element } from './elements';
 import { envoyerLIntention, intentionDuGeste, lireGeste } from './geste';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
-import { SANS_ROSTER } from './roster';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
 
@@ -43,7 +42,7 @@ function rendre(partie: Partie) {
   const s = partie.etat();
   const fenetre = fenetreADessiner(s);
   const projection = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
-  return { fenetre, zones: zonesDeLEcran(s, projection, fenetre, null, SANS_ROSTER, []) };
+  return { fenetre, zones: zonesDeLEcran(s, projection, fenetre, null, null, []) };
 }
 
 const bouton = (elements: Element[], libelle: string) => elements.find((e): e is Bouton => e.type === 'bouton' && e.libelle === libelle)!;

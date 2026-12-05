@@ -752,7 +752,7 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, 
       const difficulte: Difficulty = 'intermediaire';
       const detect = pilot ? rollTest({ porteur: pilot.id, teste: AGILITE }, testValue(pilot, AGILITE, undefined, catalogue), difficulte, rng) : null;
       j.push(pilot && detect
-        ? { sorte: 'jet', camp: { nom: nomDe(pilot), sujet: { teste: AGILITE, difficulte, precision: dataLabel(peril.label) }, roll: detect.roll, cible: detect.target, dr: detect.sl }, reussi: detect.success, contexte: { id: 'detection' } }
+        ? { sorte: 'jet', camp: { nom: nomDe(pilot), sujet: { teste: AGILITE, difficulte, precision: { libelle: dataLabel(peril.label) } }, roll: detect.roll, cible: detect.target, dr: detect.sl }, reussi: detect.success, contexte: { id: 'detection' } }
         : ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label })));
       if (!detect?.success) {
         const impact = resolveRiverImpact(peril.onHit, rng);

@@ -3184,3 +3184,14 @@ export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheAuteur = FERM
 export const travelTableEntrySchema = FERMEE.travelTableEntry;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;
 export const shipCritEntrySchema = FERMEE.shipCritEntry;
+
+/** Une entrée de trait ou de talent, lue pour son rendu de geste. */
+export type EntreeAGeste = { effects?: readonly unknown[]; rendu?: unknown };
+
+/** Une entrée dont un effet déclenché écrit son geste au journal (`effects`) déclare le rendu de sa vignette, `null`
+ *  compris (#5876). La Psychologie d'un trait nomme la sienne (`psychology.json`). */
+export function exigerLeRenduDuGeste(v: EntreeAGeste, ctx: z.RefinementCtx): void {
+  if (v.effects?.length && v.rendu === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['rendu'], message: 'Une entrée à effets déclenchés déclare le rendu de son geste (vide : la vignette seule).' });
+  }
+}

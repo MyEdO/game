@@ -14,7 +14,6 @@ import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { casesAtteignables, casesDesCiblesDe, champDuClic, clicDuCombattant, occupantsEnVue, projeter, PROJECTION_SANS_BORNE } from '../../src/hote/projection';
 import { temoinDeLaRencontre } from '../../src/hote/rencontre';
-import { SANS_ROSTER } from '../../src/hote/roster';
 import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { esc } from '../kit/kit';
@@ -24,11 +23,11 @@ import { dessinerLesZones } from './elements';
 import type { Habillage } from './plateau';
 import { cadrerLePlateau, poserLePas } from './rejeu';
 
-/** Ce que le projet donne au combat tenu : l'`habillage` du plateau, ses `dessins` des éléments, le `stockage` où la
- *  bascule de cadence persiste sa préférence (`null` sans), et `fin`, qui reprend la main ; l'issue se lit à l'état de
- *  la partie. */
+/** Ce que le projet donne au combat tenu : l'`habillage` du plateau, absent sans habillage, ses `dessins` des éléments,
+ *  le `stockage` où la bascule de cadence persiste sa préférence (`null` sans), et `fin`, qui reprend la main ; l'issue
+ *  se lit à l'état de la partie. */
 export interface CombatTenuDuProjet {
-  habillage: Habillage;
+  habillage?: Habillage;
   dessins: DessinsDeLHote;
   stockage: Stockage | null;
   fin: () => void;
@@ -79,7 +78,7 @@ export function ouvrirLeCombatTenu(ecran: HTMLElement, o: PartieDeLHote, recus: 
       if (jeu) el.dataset.jeu = JSON.stringify(jeu);
       else delete el.dataset.jeu;
     }
-    const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), panneau, SANS_ROSTER, []);
+    const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), panneau, null, []);
     $('.zones-tenues').innerHTML = (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '') + dessinerLesZones({ ...zones, 'journal.lignes': journal }, projet.dessins);
     $('.cadence').innerHTML = dessinerLaCadence(projet.dessins);
   };

@@ -1,8 +1,14 @@
 /** LDB 05 ; LDB 05 l.594-699, l.705-768 ; NADJ 15 l.63-72, l.80-112 ; ADE II 02 l.278-382 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { jetDeRaceSchema, suffixesPatronymiquesSchema, tableauDeCouleurSchema, type TableauDeCouleurDeRace } from '../grammaire/documentDeRace';
-import { raffinementDeCatalogue } from '../grammaire/ref';
+import {
+  jetDeRaceSchema,
+  suffixesPatronymiquesSchema,
+  tableauDeCouleurSchema,
+  tableauDesYeuxSchema,
+  type TableauDeCouleurDeRace,
+} from '../grammaire/documentDeRace';
+import { raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { ecartsDuDeDeLaTable } from '../grammaire/valeurs';
 import { file as fichierDesYeux } from './eyes';
 import { file as fichierDesCheveux } from './hairs';
@@ -36,15 +42,18 @@ const verifierLesTableauxDeCouleur = raffinementDeCatalogue((lire) => {
 
 const champs = {
   individu: z.string().min(1),
+  groupe: z.string().min(1),
   maleFirstNames: z.array(z.string()),
   femaleFirstNames: z.array(z.string()),
   lastNames: z.array(z.string()),
   firstNamePrefixes: composantesDePrenoms.optional(),
   firstNameSuffixes: composantesDePrenoms.optional(),
   lastNameSuffixes: suffixesPatronymiquesSchema.optional(),
+  /** ADE II 02 l.327 */
+  nomDEmprunt: ref('race').optional(),
   age: jetDeRaceSchema,
   taille: jetDeRaceSchema,
-  eyes: tableauDeCouleurSchema,
+  eyes: tableauDesYeuxSchema,
   hairs: tableauDeCouleurSchema,
 };
 
@@ -54,6 +63,7 @@ const doc = document(
   champs,
   {
     individu: { label: 'Libellé de l’individu', hint: 'Nom singulier d’un individu de cette race', texte: { regime: 'designation' } },
+    groupe: { label: 'Libellé du groupe', hint: 'Nom pluriel de la race, sous lequel ses espèces se regroupent', texte: { regime: 'designation' } },
     maleFirstNames: { label: 'Prénoms masculins', hint: 'Prénoms masculins tirés à la création pour cette race' },
     femaleFirstNames: { label: 'Prénoms féminins', hint: 'Prénoms féminins tirés à la création pour cette race' },
     lastNames: {
@@ -66,6 +76,7 @@ const doc = document(
       label: 'Suffixes patronymiques',
       hint: "Suffixes sexués accolés au prénom d'un parent quand la race n'a pas de nom de famille (LDB 05 l.627-633)",
     },
+    nomDEmprunt: { label: 'Nom d’emprunt', hint: 'Race dont la banque de noms s’offre aussi à cette race' },
     age: { label: 'Jet d’Âge', hint: 'Dés de l’Âge de départ de cette race' },
     taille: { label: 'Jet de Taille', hint: 'Dés de la Taille de départ de cette race, en cm' },
     eyes: { label: 'Couleur des yeux', hint: 'Tableau de couleur des yeux de cette race' },

@@ -3,15 +3,22 @@
  * nombres signés, détail typé, jamais de texte composé ni de nom. Une application (`Applique`) est la liste ordonnée
  * de ses entrées du journal, faits et lignes mêlés ; l'hôte rédige un fait (`redigerLEntree`, `src/hote/journal.ts`).
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import type { SensDuPrix } from './bargain';
-import type { EntreeDuJournal } from './journal';
+import type { EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
 import { nomDe } from './nom';
 import type { GameOp } from './ops';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
-import type { BodyShape, Combatant, ConditionId, HitLocation } from './types';
+import type {
+  BodyShape,
+  Combatant,
+  ConditionId,
+  EffectSource,
+  HitLocation,
+} from './types';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
  *  Round), ou la rencontre. */
@@ -142,8 +149,8 @@ export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Applique
 /** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
 export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' }>;
 
-/** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1) : la source (`OpsCtx.label`)
- *  dit l'origine. */
+/** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
+ *  source de son lot (`sourceDuLot`). */
 export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
   /** Durée de la pose, quand elle est bornée. */
@@ -284,8 +291,14 @@ export function nomDeSource(ctx: { label?: string } | undefined, nature: NatureD
 /** Le résultat d'une application : ses entrées du journal, faits et lignes, dans leur ordre. */
 export type Applique = EntreeDuJournal[];
 
-/** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, le libellé du lot. */
-export const entreeDeFait = (cible: Pick<Combatant, 'id' | 'label'>, f: FaitApplique, source?: string): EntreeDuJournal =>
+/** Ce qui applique le lot d'ops de `ctx` : son entité source et son libellé, l'un ou l'autre, `undefined` sans l'un ni l'autre. */
+export const sourceDuLot = (ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined => {
+  const libelle = ctx.label !== undefined ? { libelle: dataLabel(ctx.label) } : undefined;
+  return ctx.source ? { entite: ctx.source, ...libelle } : libelle;
+};
+
+/** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, ce qui applique son lot. */
+export const entreeDeFait = (cible: Pick<Combatant, 'id' | 'label'>, f: FaitApplique, source?: SourceDuFait): EntreeDuJournal =>
   ({ sorte: 'fait', fait: f, nom: nomDe(cible), ...(source !== undefined ? { source } : {}) });
 
 /** Les faits de l'application `a`, dans leur ordre. */

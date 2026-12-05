@@ -600,7 +600,7 @@ export interface CastPenalty {
 export type EffectSourceKind =
   | 'sort' | 'priere' | 'talent' | 'trait' | 'objet' | 'qualite' | 'maladie' | 'symptome'
   | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle'
-  | 'jeuDeTaverne' | 'domaine'
+  | 'jeuDeTaverne' | 'action' | 'domaine'
   // Une RANGÉE tirée d'un tableau d'Incantation Imparfaite / de Colère des dieux (`LDB 46`, `LDB 40`) :
   // l'entité source des effets d'un contrecoup est la LIGNE, dont la fiche Codex vit dans la catégorie
   // de SA table (`categorieDeLaNiche`, `src/data`). Le `kind` porte donc le NOM de cette
@@ -611,14 +611,14 @@ export type EffectSourceKind =
  *  le routage d'affichage d'une pastille (`chipCodex`) ET la descente de l'ENJEU d'un jet à l'entité qui
  *  l'exige (#1117). Elle vit ICI, à côté du vocabulaire qu'elle indexe : une copie chez l'un des deux
  *  aurait fait DEUX vérités pour une seule question. */
-export const CATEGORY_BY_SOURCE_KIND: Record<EffectSourceKind, string> = {
+export const CATEGORY_BY_SOURCE_KIND = {
   sort: 'spells', priere: 'spells', talent: 'talents', trait: 'traits', objet: 'trappings',
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
-  activite: 'activities', regle: 'regles', jeuDeTaverne: 'tavernGames', domaine: 'domains',
+  activite: 'activities', regle: 'regles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains',
   imparfaiteMineure: 'imparfaiteMineure', imparfaiteMajeure: 'imparfaiteMajeure', imparfaiteMineureVdm: 'imparfaiteMineureVdm', imparfaiteMajeureVdm: 'imparfaiteMajeureVdm',
   colereDesDieux: 'colereDesDieux',
-};
+} as const satisfies Record<EffectSourceKind, string>;
 
 /**
  * Famille d'un modificateur de jet (`ModLine.famille`) — la taxonomie du contrat d'affichage,

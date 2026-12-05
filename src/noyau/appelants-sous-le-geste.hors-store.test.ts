@@ -11,7 +11,8 @@ import { applyEffects, checkTriggers, runFlow } from './combatEffects';
 import { flowFromEffects } from './monde/flow';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu } from './campagneLivree';
-import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, type Dialogue, type Scene, type Trigger } from './monde/scene';
+import { type Dialogue, type Scene, type Trigger } from './monde/scene';
+import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
@@ -42,7 +43,7 @@ const marqueurs = (): string[] => get().journal.map((e) => texteDe(e)).filter((l
 function scene(triggers: Trigger[], entities: Scene['entities'] = []): Scene {
   return {
     type: 'scene', id: 't', label: 't', dimensions: { w: 5, h: 5 }, ambiance: 'interieur',
-    reliefDefaults: structuredClone(DEFAULT_RELIEF_DEFAULTS), roofDefaults: structuredClone(DEFAULT_ROOF_DEFAULTS),
+    ...reliefEtToitureDeTest(),
     layers: [{ z: 0, tiles: new Array(25).fill('sol') }], entities, dialogues: [], triggers, encounters: [], flags: {},
   };
 }

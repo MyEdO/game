@@ -385,7 +385,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
       sorte: 'fait',
       fait: { genre: 'effet', cible: hero.id, camp: 'groupe', op: { op: 'maladresseIgnoree' }, valeur: -1 },
       nom: nomDe(hero),
-      source: 'Semaine calme',
+      source: { libelle: 'Semaine calme' },
     });
     rate();
     expect(etapesDeMaladresse().map((st) => st.actorId)).toEqual([hero.id]);

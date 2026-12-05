@@ -16,7 +16,7 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 function livre(lettre: string) {
   return catalogueDeTest({
     'groups.json': [{ id: GROUPE, type: 'groups', label: `Groupe ${lettre}` }],
-    'psychology.json': [{ id: PSY, type: 'psychology', label: `Psychologie ${lettre}`, cibles: ['groupe', 'individu'], source }],
+    'psychology.json': [{ id: PSY, type: 'psychology', rendu: null, label: `Psychologie ${lettre}`, cibles: ['groupe', 'individu'], source }],
     'traits.json': [
       { id: TRAIT, type: 'traits', label: `Trait ${lettre}`, specsSource: 'ciblesPsy', capabilities: { psychType: PSY }, source },
       { id: SAUVEGARDE, type: 'traits', label: `Protection ${lettre}`, capabilities: { wardSave: true }, source },
@@ -61,7 +61,7 @@ it('résout le registre, le profil passif, la protection et la cible du Trait pr
       passive: [{ op: 'charMod', characteristic: 'force', mod: 5 }],
       capabilities: { wardSave: true, psychType: PSY },
     }],
-    'psychology.json': [{ id: PSY, type: 'psychology', label: 'Haine', cibles: ['groupe'], source }],
+    'psychology.json': [{ id: PSY, type: 'psychology', rendu: null, label: 'Haine', cibles: ['groupe'], source }],
     'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe privé' }],
   });
   const catB = catalogueDeTest({
@@ -100,7 +100,7 @@ it('résout l’octroi de manœuvre et la règle du Type de Souffle depuis le m�
       attaque: true, specsSource: 'breathTypes', grantsManeuvers: [{ id: octroi }], bfInclus: true,
     }],
     'maneuvers.json': [{
-      id, type: 'maneuvers', label: 'Souffle privé', kind: 'souffle', activation: 'free',
+      id, type: 'maneuvers', rendu: null, label: 'Souffle privé', kind: 'souffle', activation: 'free',
       coutEnAvantage: 2, ciblage: 'zone', effects: [], source,
     }],
     'breath-types.json': [{

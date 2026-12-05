@@ -5,7 +5,8 @@ extends SceneTree
 ## coup, et ses Blessures puis « hors de combat » montent de la cible ; une incantation canalise au lanceur puis luit sur
 ## sa cible ; un son de scène joue partout ; un souffle de feu (#3783) vole jusqu'au centre de sa zone, puis pose sa nappe
 ## de flammes sur chacune de ses cases, au son des flammes ; un soin monte de sa case ; les pas d'un déplacement sonnent
-## trois fois (#3825) ; une Course laisse sa traînée de poussière à qui la parcourt, qui l'éteint à son arrivée (#5871). Chaque son est tiré de `res://sons/`. Deux traits magiques de teintes différentes gardent chacun
+## trois fois (#3825) ; une Course laisse sa traînée de poussière à qui la parcourt, qui l'éteint à son arrivée (#5871) ;
+## une Frénésie pose sa vignette au-dessus de son auteur et sa fureur sur lui (#5876). Chaque son est tiré de `res://sons/`. Deux traits magiques de teintes différentes gardent chacun
 ## la sienne, leur maille, leur traînée et leur lampe (`Effets.teinter`).
 
 const RECETTE_AUTONOME := true
@@ -34,10 +35,12 @@ const EFFETS := [
 		nappe = {visuel = "nappe-de-flammes", son = FLAMMES}},
 	{quoi = Noyau.Effet.FLOTTANT, sur = null, case = {x = 5, y = 0}, flottant = SOIN},
 	{quoi = Noyau.Effet.SON, son = PAS, fois = 3, ecartS = 0.1},
+	{quoi = Noyau.Effet.GESTE, de = "furieux", entite = {kind = "psychologie", id = "frenesie"}, couleur = "#c0392b",
+		rendu = {visuel = "fureur", son = null}, libelle = "Frénésie"},
 	{quoi = Noyau.Effet.DEPLACEMENT, qui = "coureur", cases = [{x = 5, y = 0, z = 0, metres = 0.0}, {x = 6, y = 0, z = 0, metres = 2.0}],
 		allure = "course", trainee = {visuel = "poussiere-de-course", son = null, couleur = "#c8b48a"}},
 ]
-const LIEUX := {"canonnier": Vector3(0.0, 0.0, 0.0), "sorciere": Vector3(0.0, 0.0, 3.0), "cible": Vector3(6.0, 0.0, 0.0), "dragon": Vector3(0.0, 0.0, -3.0),
+const LIEUX := {"canonnier": Vector3(0.0, 0.0, 0.0), "sorciere": Vector3(0.0, 0.0, 3.0), "cible": Vector3(6.0, 0.0, 0.0), "dragon": Vector3(0.0, 0.0, -3.0), "furieux": Vector3(3.0, 0.0, 6.0),
 	"5,0,0": Vector3(5.0, 0.0, 0.0), "6,0,0": Vector3(6.0, 0.0, 0.0), "7,0,0": Vector3(7.0, 0.0, 0.0)}
 var _fautes: Array[String] = []
 var _departs: Array = []
@@ -105,6 +108,11 @@ func _recetter() -> void:
 	await create_timer(Effets.ECART_S + 0.25).timeout
 	if _pas != 3:
 		_fautes.append("%d pas sonnent, attendu 3" % _pas)
+	await create_timer(Effets.ECART_S + 0.1).timeout
+	var vignettes := effets.get_children().filter(func(n: Node) -> bool: return n is Label3D and (n as Label3D).text == "Frénésie")
+	if vignettes.is_empty() or (vignettes[0] as Label3D).billboard != BaseMaterial3D.BILLBOARD_ENABLED or (vignettes[0] as Node3D).position.x != LIEUX.furieux.x:
+		_fautes.append("la vignette du geste ne se pose pas au-dessus de son auteur : %s" % [vignettes])
+	_attendre_le_noeud(effets, "fureur", 2)
 	await create_timer(3.0).timeout
 	if effets.get_children().any(func(n: Node) -> bool: return not n is AudioStreamPlayer and not n is AudioStreamPlayer3D):
 		_fautes.append("éteints, des éclats restent posés : %s" % [effets.get_children().map(func(n: Node) -> String: return n.name)])

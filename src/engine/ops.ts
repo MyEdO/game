@@ -75,7 +75,9 @@ import {
   type DureeDuFait,
   type FaitAvecLigne,
   type OpAppliquee,
+  sourceDuLot,
 } from './faits';
+import { dataLabel } from '../data/schemas/dataLabel';
 // cycle runtime (grapple→structures→…→conditions→ops) : appelés à l'application, jamais à l'init du module
 import {
   peutEtreEmpoigne,
@@ -1143,7 +1145,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const lines: EntreeDuJournal[] = [];
   const sortie: Applique = lines;
   // LA seule émission d'un fait de la classe (#4574) : le fait et sa ligne, ensemble.
-  const emettre = (cible: Combatant, f: FaitAvecLigne) => sortie.push(entreeDeFait(cible, f, ctx.label));
+  const emettre = (cible: Combatant, f: FaitAvecLigne) => sortie.push(entreeDeFait(cible, f, sourceDuLot(ctx)));
   // Une perte de Blessures (`loseWounds`) : sa ligne, puis celles de ses États. LDB 16 l.105
   const perdre = (cible: Combatant, n: number, mitigation?: Extract<FaitAvecLigne, { genre: 'blessures' }>['mitigation']): number => {
     const consequences: Applique = [];
@@ -2416,7 +2418,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'leverLEffetDurable': {
         const portes: Applique = [];
         const leves = removeActiveEffects(target, (e) => e.effectId === o.effet, portes, cat);
-        for (const e of leves) sortie.push(entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet }, valeur: -1 }, e.label));
+        for (const e of leves) sortie.push(entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet }, valeur: -1 }, { libelle: dataLabel(e.label) }));
         absorber(portes);
         break;
       }

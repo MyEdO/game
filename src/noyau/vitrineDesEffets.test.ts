@@ -46,11 +46,13 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
       projectile: 'jet-de-souffle', vitesseMs: 20, cloche: 0, zoneVisuel: 'nuage',
     },
     { id: 'course', type: 'rendus', label: 'Trace', couleur: '#6a5a4a', traineeVisuel: 'elan-de-charge' },
+    { id: 'fureur', type: 'rendus', label: 'Rage', couleur: '#c0392b', impactVisuel: 'fureur' },
   ],
   'actions.json': [
     { id: 'charge', type: 'actions', label: 'Charger', icon: 'journal/charge', surface: 'deduite-du-set', gate: 'charge-possible', run: 'armerLIntention', coutAction: 'mouvement', rendu: { id: 'course' } },
-    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'grille', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement' },
+    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'grille', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
   ],
+  'psychology.json': [{ id: 'frenesie', type: 'psychology', label: 'Frénésie', source: SOURCE, rendu: { id: 'fureur' } }],
   'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } }],
   'maneuvers.json': [
     {
@@ -59,7 +61,7 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
     },
     {
       id: 'manoeuvre-duel', type: 'maneuvers', label: 'Duel', kind: 'arme', activation: 'action', coutEnAvantage: 0,
-      ciblage: 'melee', effects: [], source: SOURCE,
+      ciblage: 'melee', effects: [], source: SOURCE, rendu: null,
     },
   ],
   'breath-types.json': [
@@ -194,7 +196,7 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
   });
 
   it('chaque rendu qu’une zone qui dure peut porter se pose autour de la cible ; chaque État montre sa marque', () => {
-    expect(v.zonesQuiDurent.map((z) => z.id)).toEqual(['arme-blanche', 'canon', 'belier', 'sort-de-feu', 'sort-arcane', 'priere', 'hurlement', 'souffle-de-feu', 'souffle-de-froid']);
+    expect(v.zonesQuiDurent.map((z) => z.id)).toEqual(['arme-blanche', 'canon', 'belier', 'sort-de-feu', 'sort-arcane', 'priere', 'hurlement', 'souffle-de-feu', 'souffle-de-froid', 'fureur']);
     expect(v.zonesQuiDurent.every((z) => z.zone.visuel !== null && z.zone.cases.some((c) => c.x === v.distanceM / v.metresParCase && c.y === 0))).toBe(true);
     expect(v.zonesQuiDurent.find((z) => z.id === 'sort-de-feu')!.zone).toMatchObject({ visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
     expect(v.marques.map((m) => [m.id, m.marque.texte, m.marque.famille, m.marque.visuel])).toEqual([
@@ -247,5 +249,15 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
   it('chaque action à traînée parcourt le chemin de l’auteur à son allure, et son rendu ne se montre pas parmi les armes (#5871)', () => {
     expect(v.allures).toEqual([{ id: 'charge', label: 'Charger', effet: { ...v.deplacement, allure: 'charge', trainee: { visuel: 'elan-de-charge', son: null, couleur: '#6a5a4a' } } }]);
     expect(v.armes.map((a) => a.id)).not.toContain('course');
+  });
+
+  it('le geste sans rendu, puis chaque rendu de geste joué au nom de la première entité qui le porte, hors des armes (#5876)', () => {
+    expect(v.gestes.map((g) => [g.id, g.effet])).toEqual([
+      ['geste', { quoi: 'geste', de: v.de, entite: { kind: 'action', id: 'mouvement' }, couleur: '#e8dcc0', rendu: null }],
+      ['course', { quoi: 'geste', de: v.de, entite: { kind: 'action', id: 'charge' }, couleur: '#6a5a4a', rendu: null }],
+      ['hurlement', { quoi: 'geste', de: v.de, entite: { kind: 'manoeuvre', id: 'hurlement-fantomatique' }, couleur: '#366753', rendu: null }],
+      ['fureur', { quoi: 'geste', de: v.de, entite: { kind: 'psychologie', id: 'frenesie' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } }],
+    ]);
+    expect(v.armes.map((a) => a.id)).not.toContain('fureur');
   });
 });

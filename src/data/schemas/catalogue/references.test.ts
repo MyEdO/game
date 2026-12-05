@@ -180,7 +180,7 @@ it('traitProjectingManeuver retrouve le trait et sa prose dans chaque catalogue'
   const id = idDeFixtureSousCatalogue('maneuver', 'manoeuvre-du-livre-de-test', undefined, CAT_VIDE);
   const source = { book: LIVRE, page: 1 };
   const manoeuvres: LivreDeTest['maneuvers.json'] = [
-    { id, type: 'maneuvers', label: 'Manœuvre du livre', kind: 'arme', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], stake: 'Enjeu de la manœuvre.', source },
+    { id, type: 'maneuvers', rendu: null, label: 'Manœuvre du livre', kind: 'arme', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], stake: 'Enjeu de la manœuvre.', source },
   ];
   const catalogueAvecTrait = (idTrait: string, desc: string) => catalogueDeTest({
     'maneuvers.json': manoeuvres,

@@ -22,7 +22,7 @@ function tenir(cadence: Entete['cadence']) {
   document.body.replaceChildren(ecran);
   let rendue = false;
   let finie: string | null = null;
-  ouvrirLeCombatTenu(ecran, { ...ouverte, lignes: 0, jour: null }, [ouverte.lancement], { habillage: {}, dessins: DESSINS, stockage: null, fin: () => { rendue = true; } });
+  ouvrirLeCombatTenu(ecran, { ...ouverte, lignes: 0, jour: null }, [ouverte.lancement], { dessins: DESSINS, stockage: null, fin: () => { rendue = true; } });
   const issue = (): string | null => {
     finie = ouverte.partie.etat().battle?.over || finie;
     return rendue ? finie : null;

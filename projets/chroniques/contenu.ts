@@ -58,6 +58,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   id: 'chroniques',
   formatDuContenu: null,
   successionDuPatron: null,
+  offreLesPretires: true,
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,

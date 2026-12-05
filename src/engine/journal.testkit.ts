@@ -1,6 +1,6 @@
 /** Les lecteurs de test d'une entrée du journal (#4574). */
 import { expect } from 'vitest';
-import type { CampDuJet, EntreeDuJournal } from './journal';
+import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
 import type { FaitApplique, OpAppliquee } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey, HitLocation } from './types';
@@ -78,7 +78,10 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
 }
 
 const campEnClair = (c: CampDuJet): string =>
-  [c.nom, 'libelle' in c.sujet ? c.sujet.libelle : c.sujet.precision].filter((x) => x != null).join(' ');
+  [c.nom, 'libelle' in c.sujet ? c.sujet.libelle : c.sujet.precision && sourceEnClair(c.sujet.precision)].filter((x) => x != null).join(' ');
+
+/** Ce qui fait l'entrée, en clair : son libellé, à défaut l'id de son entité. */
+const sourceEnClair = (s: SourceDuFait): string => (s.entite ? s.libelle ?? s.entite.id : s.libelle);
 
 /** Le motif d'une entrée de jet qui teste la Compétence `skill` ou la Caractéristique `characteristic`, dont le camp porte
  *  en plus `camp` (nom, dé, cible…) et l'entrée `jet` (issue, situation). */

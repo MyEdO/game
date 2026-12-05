@@ -46,6 +46,7 @@ const doc = document(
       .optional(),
     becomes: ref('psychology').optional(),
     test: testFixeSchema.optional(),
+    rendu: ref('rendu').nullable(),
   },
   {
     passive: { label: 'Effets passifs' },
@@ -83,6 +84,7 @@ const doc = document(
       hint: 'Psychologie posée à la suite du Test, quel qu’en soit le résultat (Terreur → Peur de même Indice)',
     },
     test: { label: 'Test associé', hint: 'Compétence/Difficulté du Test de Psychologie' },
+    rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
   },
   {
     codex: { keys: ['psychologies'] },

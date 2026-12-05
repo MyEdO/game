@@ -277,7 +277,10 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "assistant-magique",
@@ -1066,7 +1069,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "cooperatif",
@@ -2127,7 +2131,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "frenesie",
@@ -2772,7 +2777,8 @@
           }
         }
       }
-    ]
+    ],
+    "rendu": null
   },
   {
     "id": "mage-de-guerre",

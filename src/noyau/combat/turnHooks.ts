@@ -21,7 +21,6 @@ import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePo
 import { mountMovement } from '../mount';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
@@ -146,7 +145,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     const teste = { characteristic: char } as const;
     const base = rawCombatTestBase(c, teste, undefined, cat);
     const res = rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), combatTestPenalty(c, {}, cat), getTestPolicy(cat));
-    const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: refLabel(CATEGORY_BY_SOURCE_KIND[src.kind], { id: src.id }, undefined, cat) } : {}) } as const;
+    const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: { entite: src } } : {}) } as const;
     out.lines.push({ sorte: 'jet', camp: { nom: nomDe(c), sujet, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success });
     if (!res.success) { out.loseMovement = true; out.lines.push(ligneDeTexte(t('turn.testDAgirGardeLAction', { name: nomDe(c) }))); }
   }

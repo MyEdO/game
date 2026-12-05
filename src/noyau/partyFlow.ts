@@ -3,7 +3,7 @@
  * `(get, set)` que combatFlow : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { Combatant, CharKey, CHAR_LABELS, ItemInstance, MAINS, type Main } from '../engine/types';
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -455,7 +455,7 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
 /** SEUL crédit de PX : chaque héros `ids` vivant et sans patron reçoit `montant` lu sur lui (arrondi), et chacun de ses
  *  Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; un fait `px` par héros crédité, sous
  *  `source`. LDB 75 l.11 ; CRB 101 l.17 */
-export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montant: (patron: Combatant) => number, source?: string): EntreeDuJournal[] {
+export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montant: (patron: Combatant) => number, source?: SourceDuFait): EntreeDuJournal[] {
   const s = get();
   const gains = new Map<string, { heros: Combatant; n: number }>();
   for (const id of ids) {
@@ -887,7 +887,7 @@ export function terminerLaSeance(get: Get, set: Set): void {
   const { heros, groupe } = garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
   const group = { short: groupe.ambitionCourte, long: groupe.ambitionLongue };
   const ids = herosDeLaSeance(get()).map((h) => h.id);
-  const lignes = crediterLesPx(get, set, ids, (h) => heroSessionXp({ short: heros[h.id]?.ambitionPersonnelleCourte, long: heros[h.id]?.ambitionPersonnelleLongue }, group), t('pf.ambitionAccomplie'));
+  const lignes = crediterLesPx(get, set, ids, (h) => heroSessionXp({ short: heros[h.id]?.ambitionPersonnelleCourte, long: heros[h.id]?.ambitionPersonnelleLongue }, group), { libelle: t('pf.ambitionAccomplie') });
   const motivations = new Map<string, EntreeDuJournal>();
   set((s) => ecrireActeur(s, ids.filter((id) => heros[id]?.motivation), (h) => {
     const clone: Combatant = structuredClone(h);
@@ -1139,8 +1139,8 @@ function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: Avan
 const compagnieDeLEntree = (s: Pick<Jeu, 'compagnieDuGroupe'>, entree: EntreeDuRecrute): IdDeCompagnie =>
   (entree.ou === 'groupe' ? s.compagnieDuGroupe : entree.compagnie);
 
-/** La richesse de départ (`richesseDeDepartDeCompagnie`) que la compagnie `compagnie` verse à sa recrue, si elle ne l'a
- *  jamais versée (`Compagnie.richesseVersee`) ; rien sinon. MyEdO/game#5202 */
+/** La richesse de départ (`richesseDeDepartDeCompagnie`) que la compagnie `compagnie` verse à sa recrue, si elle la doit
+ *  encore (`Compagnie.richesseVersee`) ; rien sinon. MyEdO/game#5202 */
 function richesseDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'richesseDeDepartDeCompagnie'>, compagnie: IdDeCompagnie): { montant: Money; compagnie: IdDeCompagnie } | undefined {
   const montant = s.richesseDeDepartDeCompagnie;
   return montant && !compagnieParId(s, compagnie)?.richesseVersee ? { montant, compagnie } : undefined;
@@ -1255,17 +1255,23 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
 const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: MembreDeLaReserve[]) => MembreDeLaReserve[]): Compagnie[] =>
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
+/** Ce que la création d'une compagnie engage : levée sans richesse de départ (`Compagnie.richesseVersee`).
+ *  MyEdO/game#5202 ; MyEdO/game#5236 */
+export interface OptionsDeCreationDeCompagnie { sansRichesseDeDepart?: true }
+
 /** Crée une compagnie `label` hors du groupe, réserve vide, au lieu où se tient le groupe (`positionDuGroupe`), pilotée
- *  par le profil `profil` depuis le moment présent ; refusé par `refusEnRoute` ou un profil que le jeu ne déclare pas
- *  (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5251 ; MyEdO/game#5474 ; MyEdO/game#5214 */
-export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil): void {
+ *  par le profil `profil` depuis le moment présent, sans richesse de départ due selon `o` ; refusé par `refusEnRoute` ou
+ *  un profil que le jeu ne déclare pas (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5251 ; MyEdO/game#5474 ;
+ *  MyEdO/game#5214 */
+export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil, o: OptionsDeCreationDeCompagnie = {}): void {
   const avant = get();
   const profilInconnu = profil !== undefined && !Object.keys(avant.profilsDeCompagnie).includes(profil);
   if (compositionRefusee(get, set, refusEnRoute(avant) ?? (profilInconnu ? t('compagnie.profilInconnu', { profil }) : null))) return;
   const s = get();
   const id = s.forgerUnId('compagnie');
   const pilotage = profil === undefined ? {} : { pilotage: { profil, dernierTour: s.gameTime } };
-  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s), ...pilotage }] });
+  const richesse = o.sansRichesseDeDepart ? { richesseVersee: true as const } : {};
+  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s), ...pilotage, ...richesse }] });
 }
 
 /** Raison du refus d'ENGAGER au groupe le héros `heroId` de la réserve de la compagnie du groupe, pour le siège qui
@@ -1519,7 +1525,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
   return {
     recruterLeHeros: (heros, compagnie, options) => recruterLeHeros(get, set, heros, compagnie, options),
     renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
-    creerLaCompagnie: (label, profil) => creerLaCompagnie(get, set, label, profil),
+    creerLaCompagnie: (label, profil, o) => creerLaCompagnie(get, set, label, profil, o),
     changerDeCompagnie: (herosPlaceId, compagnie, options) => changerDeCompagnie(get, set, herosPlaceId, compagnie, options),
     affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),

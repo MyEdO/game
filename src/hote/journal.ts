@@ -3,11 +3,61 @@ import { deElide, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
-  avecSigne, CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, jourImperial, LIBELLE_DE_GRAVITE, libelleDuStatut, locationLabel, nomDeSource, refLabel,
-  shipLocationLabel, SIZE_LABEL, libelleDeSequelle, traumaFicheById, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, toDate, tonDuFait,
-  type ContexteDuJet, type DureeDuFait, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDeSequelle,
-  humanizeLevee, humanizeOp, MINUTES_PER_DAY, type CritiqueDuCombattant, type CritiqueDuNavire, type CritiqueDeStructure, type FaitDEtat, type FaitDuTour, type RecapTone, type SujetDuCamp, type TirageDeFiasco,
+  avecSigne,
+  CHAR_LABELS,
+  conditionLabel,
+  DIFFICULTY_LABELS,
+  findCargoById,
+  formatMoney,
+  fromBrass,
+  jourImperial,
+  LIBELLE_DE_GRAVITE,
+  libelleDuStatut,
+  locationLabel,
+  nomDeSource,
+  refLabel,
+  shipLocationLabel,
+  SIZE_LABEL,
+  libelleDeSequelle,
+  traumaFicheById,
+  stepDetail,
+  stepPrecision,
+  strandingPenalty,
+  swimTestLabel,
+  testSkillLabel,
+  toDate,
+  tonDuFait,
+  type ContexteDuJet,
+  type DureeDuFait,
+  type EntreeDuCoup,
+  type EntreeDuJournal,
+  type IncidentDuCoup,
+  type ToucheDuCoup,
+  type FaitApplique,
+  type FaitDAcquisition,
+  type FaitDeBlessures,
+  type FaitDeSequelle,
+  humanizeLevee,
+  humanizeOp,
+  MINUTES_PER_DAY,
+  type CritiqueDuCombattant,
+  type CritiqueDuNavire,
+  type CritiqueDeStructure,
+  type FaitDEtat,
+  type FaitDuTour,
+  type RecapTone,
+  type SujetDuCamp,
+  type TirageDeFiasco,
+  type EffectSource,
+  type SourceDuFait,
+  CATEGORY_BY_SOURCE_KIND,
 } from '../noyau/index';
+
+/** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
+export const libelleDeLEntite = (e: EffectSource): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id });
+
+/** Le nom de ce qui applique un lot (`SourceDuFait`) : son libellé quand la donnée en porte un, à défaut celui de son entité. */
+const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle ?? libelleDeLEntite(s.entite) : s.libelle);
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
@@ -96,7 +146,7 @@ const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? DIFFICULTY
 /** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
 function libelleDuSujet(s: SujetDuCamp): string {
   if ('libelle' in s) return s.libelle;
-  const sujet = s.precision ? stepPrecision(testSkillLabel(s.teste), s.precision) : testSkillLabel(s.teste);
+  const sujet = s.precision ? stepPrecision(testSkillLabel(s.teste), libelleDeLaSource(s.precision)) : testSkillLabel(s.teste);
   return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: DIFFICULTY_LABELS[s.difficulte] });
 }
 
@@ -158,7 +208,7 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     const s = e.camp.sujet;
     return {
       label: 'teste' in s
-        ? t('fleuve.detectionLabel', { peril: s.precision ?? '', skill: testSkillLabel(s.teste), diff: difficulteDuSujet(s) })
+        ? t('fleuve.detectionLabel', { peril: s.precision ? libelleDeLaSource(s.precision) : '', skill: testSkillLabel(s.teste), diff: difficulteDuSujet(s) })
         : s.libelle,
       issue: t(e.reussi ? 'fleuve.detectionReussie' : 'fleuve.detectionRatee'),
       nomme: false, dr: true,
@@ -228,7 +278,7 @@ const ISSUE_DE_L_OPPOSITION = {
 
 /** Le libellé d'un camp d'opposition : son sujet, précisé de la donnée qui le déclenche. */
 const libelleDuCampOppose = (s: SujetDuCamp): string =>
-  ('teste' in s && s.precision ? stepDetail(testSkillLabel(s.teste), s.precision) : nomDuSujet(s));
+  ('teste' in s && s.precision ? stepDetail(testSkillLabel(s.teste), libelleDeLaSource(s.precision)) : nomDuSujet(s));
 
 /** Les deux jets d'une opposition sur une ligne. */
 function texteDeLOpposition(e: Extract<EntreeDuJournal, { sorte: 'opposition' }>): string {
@@ -362,6 +412,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   if (detail?.nature === 'prixDesAlimentsSansRegion') return t('if.prixDesAlimentsRegionInconnue');
   const libelle = refLabel(cible.category, { id: cible.id });
   if (detail?.nature === 'destinee') return t('if.destineePredite', { name: detail.nom, label: libelle });
+  if (detail?.nature === 'geste') return t('if.geste', { name: detail.nom, label: libelle });
   if (detail?.nature === 'prophetieDeDestinee') return t('instructionDestinee.prophetie', { prediction: detail.prediction });
   if (detail?.nature === 'causeDeDestinee') {
     const source = detail.source && refLabel(detail.source.category, { id: detail.source.id });
@@ -463,10 +514,12 @@ function texteDeSequelle(f: FaitDeSequelle, name: string): string {
   return t(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name, count: f.cumul.nombre, source: libelleDeSequelle(source), label, effet });
 }
 
-/** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `source`, le libellé du lot qui l'applique
- *  (`nomDeSource`). `null` pour un genre muet (`GENRE_AVEC_LIGNE`). */
-function texteDuFait(f: FaitApplique, name: string, source?: string): string | null {
+/** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
+ *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
+ *  (`GENRE_AVEC_LIGNE`). */
+function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string | null {
   if (!GENRE_AVEC_LIGNE[f.genre]) return null;
+  const source = lot && libelleDeLaSource(lot);
   switch (f.genre) {
     case 'blessures': return texteDesBlessures(f, name);
     case 'avantage':
@@ -491,7 +544,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
     case 'fuite': return t('deroute.fuite', { name });
     case 'psychologie': {
       const psych = refLabel('psychologies', { id: f.id });
-      const src = source ? ` (${source})` : '';
+      const src = lot?.libelle ? ` (${lot.libelle})` : '';
       return f.valeur > 0 ? t('op.debutDePsychologie', { name, psych, src }) : t('op.finDePsychologie', { name, de: elision('de', psych), psych, src });
     }
     case 'resilience': return t('resilience.sacrifiee', { name });

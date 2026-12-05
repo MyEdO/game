@@ -62,10 +62,10 @@ export const cartoucheAuTitre = (o: { icone: string; nom: string; sous: string |
  *  choisisse, et le dit sur son ruban ; `vide` : ce qu'il dit sans carte. */
 interface Socle { cartes: string[]; consigne?: string; vide?: string }
 
-/** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle et la croix, dont
- *  `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même d'un lieu, posée sur son décor, sans
- *  croix ni dialogue. */
-export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle: Socle; fermer: string }): string {
+/** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle et, si l'écran se ferme,
+ *  la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même d'un lieu, posée sur
+ *  son décor, sans croix ni dialogue. */
+export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle: Socle; fermer?: string }): string {
   const { cartes, consigne, vide } = o.socle;
   const lieu = o.classe === 'lieu';
   const rangee = cartes.length
@@ -74,7 +74,7 @@ export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle: 
   return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran"><div class="scene-fixe">
     ${o.cadres}
     ${cadreA(CADRES.socle, rangee, { fond: '', classe: `socle-compagnie${consigne ? ' a-choisir' : ''}`, ruban: consigne ? esc(consigne) : '' })}
-    ${lieu ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}
+    ${lieu || o.fermer === undefined ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}
   </div></div>`;
 }
 
