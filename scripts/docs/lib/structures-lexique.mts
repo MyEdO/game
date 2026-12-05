@@ -611,11 +611,11 @@ export const CONCEPTS: readonly Concept[] = [
     signatures: [{ sig: 'repere,valeur+…', statut: 'cible', note: '`source` ⊕ `adapteDe`, l’un des deux REQUIS au schéma' }],
     noyau: ['repere', 'valeur'],
   },
-  // Porte : `offreDAubergeSchema` (`src/data/schemas/grammaire/hebergement.ts`), reconnue à sa POSE : `prix` est la
+  // Porte : `couchageDAubergeSchema` (`src/data/schemas/grammaire/hebergement.ts`), reconnue à sa POSE : `prix` est la
   // clé de tout service payant (MyEdO/game#5468). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.247. #4277.
   {
     id: 'offre-d-auberge',
-    label: 'offre d’auberge d’un établissement (`OffreDAuberge`)',
+    label: 'couchage d’auberge d’un établissement (`CouchageDAuberge`)',
     strate: 'Valeur',
     signatures: [
       { sig: 'id,prix,source', statut: 'cible' },

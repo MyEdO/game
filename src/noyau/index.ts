@@ -422,7 +422,7 @@ export {
   type OutilDuDecor,
   type OutilDuPlanDuLieu,
 } from './edition/pointeur';
-export { offresAuChoix, offresDeLaScene, offresDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDOffre } from './worldMapEdit';
+export { couchagesAuChoix, couchagesDeLaScene, couchagesDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDeCouchage } from './worldMapEdit';
 export { refusDeForme } from './narratifEdit';
 export { FORMES_D_ETAT, type FormeDEtatKind } from '../data/schemas/defs-scenes/formes-d-etat';
 export { SOUS_ENTREES } from '../data/schemas/defs-scenes/ecritures-du-narratif';
