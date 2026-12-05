@@ -15,7 +15,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
-import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
+import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEffet } from './combat/triggeredTest';
+import { journaliser } from './combatLog';
 import { combatConditionCtx } from './combat/flowEval';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep } from './combatEffects';
@@ -23,7 +24,7 @@ import { releveDeRound } from './triggeredEffects';
 import { draineCascade } from './cascade.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
-import { LOCALISATIONS_DE_COUP, type Combatant } from '../engine/types';
+import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
 import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
 import { resolveCritique } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
@@ -115,17 +116,30 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *    `porteDeMaladie`) → la porte de l'ENTRETIEN (étape `maladie-test-quotidien` de la nuit) ;
  *  - ses ops exigent une COQUE (une chute dont la hauteur se lit sur la taille du navire) → la porte
  *    des bandes d'équipage (`bandeTriggeredTest`) ;
+ *  - il vit dans le `flow` d'une op `atExpiry` (`sousUneFinDeDuree`) → la porte des fins d'effet
+ *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects`) →
  *    la porte du consommable (`utiliserLObjet`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
-type Porte = 'maladie' | 'bande' | 'consommable' | 'generale';
+type Porte = 'maladie' | 'bande' | 'expiration' | 'consommable' | 'generale';
 function porteDe(n: Noeud): Porte {
   if (porteDeMaladie(n)) return 'maladie';
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   if (ops.some((o) => o.op === 'fall')) return 'bande';
+  if (sousUneFinDeDuree(n)) return 'expiration';
   if (/^\.consumable/.test(n.chemin) && !n.chemin.includes('onHitEffects')) return 'consommable';
   return 'generale';
+}
+
+/** Le nœud vit-il dans le `flow` d'une op `atExpiry` ? Lu en descendant son `chemin` dans son entrée. #6043 */
+function sousUneFinDeDuree(n: Noeud): boolean {
+  let o: unknown = n.entree;
+  for (const [, cle, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
+    if (cle === 'flow' && (o as { op?: unknown }).op === 'atExpiry') return true;
+    o = (o as Record<string, unknown>)[cle ?? rang];
+  }
+  return false;
 }
 
 /** Ce que la porte a joué : `jouee` = la gate de la donnée était ouverte (sinon no-op légitime) ;
@@ -189,6 +203,22 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
           ...p, result: { roll: issue ? 1 : 99, target: p.target!, success: issue, sl: slDe(issue), crit: false, fumble: false },
         })),
       });
+      draineCascade(get);
+      return { jouee: true, poses };
+    }
+    case 'expiration': {
+      // La fin d'un effet échu porteur du nœud, versée au journal comme la purge d'horloge (`purgeClockEffects`).
+      const node = branchesVides ? { ...n.node, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } : n.node;
+      const porteur = get().party[2];
+      if (!resoudreFlowTest(node.test, { cc: combatConditionCtx(porteur, opsCtx), sujet: porteur }).joue) return { jouee: false, poses };
+      const echu: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'permanent' }, flowAtExpiry: node as ActiveEffect['flowAtExpiry'], ...(n.source ? { source: n.source } : {}) };
+      journaliser(get, set, jouerLesFinsDEffet(get, set, porteur, [echu]), 'etat', { actorId: 'h3' });
+      // La porte REND son étape de cascade (`testDeclenche`) : résultat injecté, comme pour une bande.
+      const p = get().pendingCascade;
+      const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
+      if (!p || !etape) throw new Error(`porte \`expiration\` sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (pendingTest : ${get().pendingTest ? 'ouvert' : 'aucun'})`);
+      set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s === etape
+        ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: issue, sl: slDe(issue) } } : s)) } });
       draineCascade(get);
       return { jouee: true, poses };
     }

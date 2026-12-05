@@ -68,6 +68,8 @@ export interface Noeud {
   node: NoeudTest;
   /** Chemin JSON du nœud dans son entrée (ex. `.onTick.test`) — NOMME le site en cas de rouge. */
   chemin: string;
+  /** L'ENTRÉE porteuse telle que la donnée l'écrit : ce que le nœud EST se lit au `chemin` dans elle. */
+  entree: unknown;
   /** ENTITÉ PORTEUSE du nœud, quand sa famille en a une (`KIND_PAR_FICHIER`) : tout producteur réel
    *  la passe à la porte (`OpsCtx.source`), et c'est d'elle que le nœud dérive son enjeu. */
   source?: EffectSource;
@@ -94,7 +96,7 @@ export function noeudsDeTest(): Noeud[] {
           : brut;
         if (o.kind === 'test' && o.test) {
           const kind = KIND_PAR_FICHIER[fichier];
-          out.push({ fichier, entryId: id, ft: o.test as FlowTest, node: o as unknown as NoeudTest, chemin, ...(kind ? { source: { kind, id } } : {}) });
+          out.push({ fichier, entryId: id, ft: o.test as FlowTest, node: o as unknown as NoeudTest, chemin, entree, ...(kind ? { source: { kind, id } } : {}) });
         }
         for (const [k, v] of Object.entries(o)) walk(v, `${chemin}.${k}`);
       };
