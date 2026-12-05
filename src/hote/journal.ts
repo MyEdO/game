@@ -63,7 +63,9 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
 function texteDuTour(f: FaitDuTour): string {
   const noms = (camp: readonly { nom: string }[]) => camp.map((c) => c.nom).join(', ');
   switch (f.genre) {
-    case 'ordre': return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
+    case 'ordre':
+      if (f.but && f.cible) return t(`tour.journal.but.${f.but}`, { numero: f.numero, compagnie: f.compagnie.nom, cible: f.cible.nom });
+      return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
     case 'depart': {
       const date = jourImperial(toDate(f.arrivee));
       return t('tour.journal.depart', { compagnie: f.compagnie.nom, le: elision('le', date), date });

@@ -119,10 +119,11 @@ Chroniques, n'a pas de groupe.
 ### 3.6 L'IA donne ses ordres (#5695)
 
 À la révélation, avant tout calcul, chaque compagnie pilotée sans ordre donne le sien par `jouerPourLIA` et le verbe
-`ordonner`, comme un siège. Le choix suit le profil (`ProfilDeCompagnie.ordres?: { cible: 'conquerir' }`, déclaré par
-le projet) : marcher vers le lieu le plus proche (Dijkstra en km sur les routes à pied, égalité par id) dont le tenant
-n'est pas sa faction, par la route du premier pas ; tenir s'il est déjà sur un tel lieu, ou s'il n'en existe aucun.
-Sans `ordres` : tenir. Le choix ne tire aucun dé : il se lit sur l'état, donc la même graine rejoue les mêmes ordres.
+`ordonner`, comme un siège. Le choix suit les buts pesés du profil (`ProfilDeCompagnie.ordres`, déclaré par le
+projet : `conquerir`, `defendre`, `chasser`, chacun son poids, et une portée en km) : chaque lieu candidat d'un but vaut
+son poids divisé par un plus ses km (Dijkstra sur les routes ouvertes) sur la portée, et la compagnie marche, par la
+route du premier pas, vers la meilleure cible, ou y tient ; le but et la cible vont au fait `ordre` (#5956). Sans
+`ordres` : tenir. Le choix ne tire aucun dé : il se lit sur l'état, donc la même graine rejoue les mêmes ordres.
 
 - **Le travail (L4, #5906, valeur maison)** : une compagnie pilotée qui tient dans une agglomération (`taille`) à
   hébergement, dont les bourses des membres vivants ne couvrent pas une nuit de leur note la moins chère

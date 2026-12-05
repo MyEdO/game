@@ -85,7 +85,7 @@ describe('la frontière du profil de compagnie', () => {
   });
 
   /** Le profil de base, à l'allure `heuresParJour`. */
-  const allure = (heuresParJour: number): ProfilDeCompagnie => ({ ...PROFIL, ordres: { cible: 'conquerir', heuresParJour } });
+  const allure = (heuresParJour: number): ProfilDeCompagnie => ({ ...PROFIL, ordres: { buts: { conquerir: 1 }, portee: 10, heuresParJour } });
   /** Une carte vide de plafond de marche forcée `forcedMaxHours`. */
   const carte = (forcedMaxHours: number): WorldMap => ({ id: 'carte', label: 'Carte', places: [], routes: [], params: { forcedMaxHours } });
 
@@ -100,6 +100,23 @@ describe('la frontière du profil de compagnie', () => {
   it('juge l’allure aux bornes de la carte (`forcedMaxHours`) : 11 h admises sous 12, 8 h refusées sous 7 (MyEdO/game#5803)', () => {
     expect(refusDuProfil(allure(11), CATALOGUE, carte(12))).toBeNull();
     expect(refusDuProfil(allure(8), CATALOGUE, carte(7))).toBe(t('profil.allure', { heures: 8 }));
+  });
+
+  /** Le profil de base aux ordres `ordres`. MyEdO/game#5956 */
+  const ordonne = (ordres: NonNullable<ProfilDeCompagnie['ordres']>): ProfilDeCompagnie => ({ ...PROFIL, ordres });
+
+  it.each([
+    ['une portée nulle', { buts: { conquerir: 1 }, portee: 0 }, t('profil.portee', { portee: 0 })],
+    ['une portée négative', { buts: { conquerir: 1 }, portee: -5 }, t('profil.portee', { portee: -5 })],
+    ['une portée infinie', { buts: { conquerir: 1 }, portee: Infinity }, t('profil.portee', { portee: Infinity })],
+    ['un poids négatif', { buts: { conquerir: 1, chasser: -0.5 }, portee: 10 }, t('profil.poids', { but: 'chasser', poids: '-0.5' })],
+    ['un poids non fini', { buts: { defendre: NaN }, portee: 10 }, t('profil.poids', { but: 'defendre', poids: 'NaN' })],
+  ] as const)('refuse des ordres à %s (MyEdO/game#5956)', (_cas, ordres, refus) => {
+    expect(refusDuProfil(ordonne(ordres), CATALOGUE, null)).toBe(refus);
+  });
+
+  it('admet des ordres à poids nuls ou positifs et à portée positive (MyEdO/game#5956)', () => {
+    expect(refusDuProfil(ordonne({ buts: { conquerir: 0, defendre: 1, chasser: 0.3 }, portee: 0.5 }), CATALOGUE, null)).toBeNull();
   });
 
   it('le schéma du terme de barème refuse une valeur non entière par le refus du barème', () => {

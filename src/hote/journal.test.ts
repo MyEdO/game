@@ -504,6 +504,15 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(phrase).toMatch(/attendue le \d+ \S+ \d+ CI\.$/);
   });
 
+  it('l’ordre de l’IA se rédige par le gabarit de son but et nomme sa cible ; sans but, par celui de sa marche (MyEdO/game#5956)', () => {
+    const altdorf = { id: 'a', nom: 'Altdorf' };
+    const ordre = { numero: 2, genre: 'ordre', compagnie: camp, vers: { id: 'w', nom: 'Walfen' } } as const;
+    expect(redigerLEntree(tour({ ...ordre, but: 'defendre', cible: altdorf }))).toBe('Tour 2 : Couronne rouge de Grünburg entend défendre Altdorf.');
+    expect(redigerLEntree(tour({ ...ordre, but: 'conquerir', cible: altdorf }))).toBe('Tour 2 : Couronne rouge de Grünburg entend conquérir Altdorf.');
+    expect(redigerLEntree(tour({ ...ordre, but: 'chasser', cible: altdorf }))).toBe('Tour 2 : Couronne rouge de Grünburg donne la chasse à l’ennemi jusqu’à Altdorf.');
+    expect(redigerLEntree(tour(ordre))).toBe('Tour 2 : Couronne rouge de Grünburg marche sur Walfen.');
+  });
+
   it('chaque « de {lieu} » élide devant une voyelle', () => {
     const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
     const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'Les Ours' }]] as const;

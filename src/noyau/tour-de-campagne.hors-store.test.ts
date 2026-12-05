@@ -47,7 +47,7 @@ import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
-import { partieDeLaRencontre, rapportDeLaRencontre, type OrdreDeCampagne, type RapportDeRencontre, type ReglageDuTour } from './tourDeCampagne';
+import { ordreDeLIA, partieDeLaRencontre, rapportDeLaRencontre, type OrdreDeCampagne, type RapportDeRencontre, type ReglageDuTour } from './tourDeCampagne';
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 
@@ -58,10 +58,10 @@ const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } a
 /** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
 const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
-  periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir' },
+  periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { buts: { conquerir: 1 }, portee: 10 },
 };
 /** Les conquérants qui marchent à 8 h de route par jour (plan § 3.17). */
-const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { cible: 'conquerir', heuresParJour: 8 } };
+const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { conquerir: 1 }, portee: 10, heuresParJour: 8 } };
 /** Les conquérants à deux recrues, un soldat puis un chasseur. */
 const RECRUTEURS: ProfilDeCompagnie = { ...CONQUERANTS, effectif: 2, recrues: [CONQUERANTS.recrues[0], { ...CONQUERANTS.recrues[0], carriere: 'chasseur' }] };
 const jeu = (reglageDuTour: ReglageDuTour | null): JeuOuvert => ({
@@ -1147,6 +1147,112 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       expect([membre.lieu, ...membre.sejoursPasses ?? []].map((l) => l?.noeud), 'logée à l’auberge du lieu').toContainEqual({ lieu: X, etablissement: AUBERGE_PAYANTE });
     } finally {
       r.partie.fermer();
+    }
+  });
+});
+
+/** Un profil des conquérants aux buts `buts`, à la portée `portee` en km. MyEdO/game#5956 */
+const auxButs = (buts: NonNullable<ProfilDeCompagnie['ordres']>['buts'], portee = 4): ProfilDeCompagnie => ({ ...CONQUERANTS, ordres: { buts, portee } });
+/** Le jeu du tour qui déclare en outre les profils `profils`. */
+const jeuAuxProfils = (profils: Record<string, ProfilDeCompagnie>): JeuOuvert => ({ ...JEU, profilsDeCompagnie: { ...JEU.profilsDeCompagnie, ...profils } });
+/** L'ordre et le motif que l'IA donne à la compagnie `id` de la partie `o`. */
+const choixDeLIA = (o: PartieAuGroupe, id: string) => ordreDeLIA(o.partie.etat(), id);
+const vise = (but: string, lieu: string) => ({ but, cible: { lieu } });
+
+describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
+  it('chaque but choisit sa cible : conquérir le lieu le plus proche que sa faction ne tient pas, chasser une compagnie hostile où elle se tient puis là où elle marche, défendre le lieu de sa faction vers lequel elle marche ; sans cible, tenir sans motif ; le fait `ordre` porte le but et la cible', () => {
+    const PROFILS = { conquerir: auxButs({ conquerir: 1 }), defendre: auxButs({ defendre: 1 }), chasser: auxButs({ chasser: 1 }) };
+    const longue: WorldMap = { ...carte(), routes: carte().routes.map((r) => (r.id === 'route-3' ? { ...r, km: 100 } : r)) };
+    const o = lancerSur(longue, jeuAuxProfils(PROFILS));
+    try {
+      const conquerant = poserSous(o, 'Conquérant', ['gc'], A, GUILDE, 'conquerir');
+      const defenseur = poserSous(o, 'Défenseur', ['gd'], A, GUILDE, 'defendre');
+      const chasseur = poserSous(o, 'Chasseur', ['gh'], A, GUILDE, 'chasser');
+      const ligue = poser(o, 'Ligue', 'l1', E, LIGUE, false);
+      expect([choixDeLIA(o, conquerant), choixDeLIA(o, defenseur), choixDeLIA(o, chasseur)], 'la ligue en E').toEqual([
+        { ordre: marche(0, B), motif: vise('conquerir', E) },
+        { ordre: { verbe: 'tenir' } },
+        { ordre: marche(0, B), motif: vise('chasser', E) },
+      ]);
+      expect(ordonnerAuSiege(o, ligue, marche(3, D)).issue).toBe('appliquee');
+      auSiege(o, 'resoudreLeTour');
+      expect(faitsDuTour(o).filter((f) => f.genre === 'ordre' && f.compagnie.id !== ligue), 'les ordres révélés et leurs motifs').toEqual([
+        { genre: 'ordre', numero: 1, compagnie: { id: conquerant, nom: 'Conquérant' }, vers: { id: B, nom: 'Lieu 1' }, but: 'conquerir', cible: { id: E, nom: 'Lieu 4' } },
+        { genre: 'ordre', numero: 1, compagnie: { id: defenseur, nom: 'Défenseur' }, vers: null },
+        { genre: 'ordre', numero: 1, compagnie: { id: chasseur, nom: 'Chasseur' }, vers: { id: B, nom: 'Lieu 1' }, but: 'chasser', cible: { id: E, nom: 'Lieu 4' } },
+      ]);
+      expect(o.partie.etat().tourDeCampagne?.trajets[ligue]?.vers, 'la ligue marche vers D').toEqual({ lieu: D });
+      expect([choixDeLIA(o, conquerant), choixDeLIA(o, defenseur), choixDeLIA(o, chasseur)], 'la ligue en marche vers D').toEqual([
+        { ordre: marche(1, C), motif: vise('conquerir', E) },
+        { ordre: marche(0, B), motif: vise('defendre', D) },
+        { ordre: marche(1, C), motif: vise('chasser', D) },
+      ]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('l’utilité arbitre entre deux buts : le poids divisé par un plus les km sur la portée, la cible proche pondérée l’emporte ; sur sa cible, la compagnie tient et garde son motif', () => {
+    const PROFILS = { egaux: auxButs({ conquerir: 1, chasser: 1 }), conquete: auxButs({ conquerir: 2, chasser: 1 }), veille: auxButs({ defendre: 1 }) };
+    const o = lancerSur(carte(), jeuAuxProfils(PROFILS));
+    try {
+      poser(o, 'Ligue', 'l1', B, LIGUE, false);
+      const egaux = poserSous(o, 'Égaux', ['ge'], C, GUILDE, 'egaux');
+      const conquete = poserSous(o, 'Conquête', ['gq'], C, GUILDE, 'conquete');
+      const veille = poserSous(o, 'Veille', ['gv'], B, GUILDE, 'veille');
+      expect(choixDeLIA(o, egaux), 'chasser B à 4 km (1/2) passe conquérir E à 8 km (1/3)').toEqual({ ordre: marche(1, B), motif: vise('chasser', B) });
+      expect(choixDeLIA(o, conquete), 'conquérir E à 8 km au poids 2 (2/3) passe chasser B (1/2)').toEqual({ ordre: marche(2, D), motif: vise('conquerir', E) });
+      expect(choixDeLIA(o, veille), 'la ligue en B, que la guilde tient').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('defendre', B) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('à utilité égale, l’ordre des buts départage, puis l’id du lieu', () => {
+    const PROFILS = { egaux: auxButs({ chasser: 1, conquerir: 1 }), chasse: auxButs({ chasser: 1 }) };
+    const o = lancerSur(carte(), jeuAuxProfils(PROFILS));
+    try {
+      poser(o, 'Ligue 1', 'l1', A, LIGUE, false);
+      poser(o, 'Ligue 2', 'l2', E, LIGUE, false);
+      const egaux = poserSous(o, 'Égaux', ['ge'], C, GUILDE, 'egaux');
+      const chasse = poserSous(o, 'Chasse', ['gh'], C, GUILDE, 'chasse');
+      expect(choixDeLIA(o, egaux), 'conquérir E et chasser A ou E, à 8 km chacun').toEqual({ ordre: marche(2, D), motif: vise('conquerir', E) });
+      expect(choixDeLIA(o, chasse), 'chasser A ou E, à 8 km chacun').toEqual({ ordre: marche(1, B), motif: vise('chasser', A) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous le seul but `conquerir`, à toute portée, l’IA marche vers le lieu à conquérir le plus proche par le premier pas du plus court chemin, les chemins égaux pris par l’id du lieu', () => {
+    const [P, Q, R, S] = ['p', 'q', 'r', 's'].map((id) => lieuDeTest(`losange-${id}`));
+    const losange: WorldMap = {
+      id: 'losange', label: 'Losange',
+      places: [P, Q, R, S].map((id, i) => ({ id, label: id, pos: { x: i * 10, y: 0 }, scene: { id: `scene-${id}` }, ...(id === S ? {} : { tenant: { faction: { id: GUILDE } } }) })),
+      routes: [[P, R], [P, Q], [Q, S], [R, S]].map(([a, b]) => ({ id: `${a}-${b}`, a: { id: a }, b: { id: b }, km: 4, modes: ['pied'] })),
+    };
+    const o = lancerSur(losange, jeuAuxProfils({ proche: auxButs({ conquerir: 1 }, 1), loin: auxButs({ conquerir: 1 }, 1000) }));
+    try {
+      const proche = poserSous(o, 'Proche', ['gp'], P, GUILDE, 'proche');
+      const loin = poserSous(o, 'Loin', ['gl'], P, GUILDE, 'loin');
+      const parQ = { ordre: { verbe: 'deplacer', route: `${P}-${Q}`, vers: { lieu: Q } }, motif: vise('conquerir', S) };
+      expect([choixDeLIA(o, proche), choixDeLIA(o, loin)]).toEqual([parQ, parQ]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('la save refuse un motif d’une compagnie absente ou d’un lieu hors de la carte', () => {
+    const { o } = partieDuTour();
+    try {
+      const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
+      const lire = (motifs: object) => lireSave(JSON.stringify({ ...save, data: { ...save.data, tourDeCampagne: { ...save.data.tourDeCampagne!, motifs } } }), null);
+      const g1 = garanti(save.data.compagnies!.find((c) => c.label === 'Guilde 1'), 'Guilde 1', 'compagnie').id;
+      expect(typeof lire({ [g1]: vise('conquerir', E) }), 'un motif admis').toBe('object');
+      expect(lire({ fantome: vise('conquerir', E) }), 'une compagnie absente').toBe('sceneInvalide');
+      expect(lire({ [g1]: vise('conquerir', 'lieu-fantome') }), 'un lieu hors de la carte').toBe('sceneInvalide');
+      expect(lire({ [g1]: vise('patrouiller', E) }), 'un but inconnu').toBe('sceneInvalide');
+    } finally {
+      o.partie.fermer();
     }
   });
 });

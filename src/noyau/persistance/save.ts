@@ -30,6 +30,7 @@ import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { noeudDe } from '../../engine/factions';
+import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -261,6 +262,7 @@ const tourDeCampagneSchema = z.strictObject({
     z.strictObject({ verbe: z.literal('tenir') }),
     z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, heuresParJour: z.int().positive().optional() }),
   ])),
+  motifs: z.record(z.string(), z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema })),
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(),
@@ -272,20 +274,21 @@ const tourDeCampagneSchema = z.strictObject({
 }).nullable();
 
 /** Le tour de campagne de `data` est-il refusé : sa forme (`tourDeCampagneSchema`, un trajet qui arrive avant son départ
- *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, trajet, camp d'une rencontre) absente de la save, un lieu
- *  qu'il nomme qui ne désigne aucun nœud de la carte de l'état (`resolu`), une route qu'il nomme (ordre, trajet, rencontre
- *  en chemin) absente de cette carte, un trajet parti après le début du tour ou dont les lieux ne sont pas les deux bouts
- *  de sa route, ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
- *  MyEdO/game#5585, MyEdO/game#5803 */
+ *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, motif, trajet, camp d'une rencontre) absente de la save, un
+ *  lieu qu'il nomme (ordre, motif, trajet, rencontre) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
+ *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti après le début du tour ou
+ *  dont les lieux ne sont pas les deux bouts de sa route, ou un ordre de marche à une allure que cette carte refuse
+ *  (`allureRefusee`) ? MyEdO/game#5753, MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956 */
 function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
   const lu = tourDeCampagneSchema.safeParse(data.tourDeCampagne);
   if (!lu.success) return true;
   if (!lu.data) return false;
-  const { debut, ordres, trajets, rencontres } = lu.data;
+  const { debut, ordres, motifs, trajets, rencontres } = lu.data;
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
-  const nommees = [...Object.keys(ordres), ...Object.keys(trajets), ...rencontres.flatMap((r) => [...r.camps[0], ...r.camps[1]])];
+  const nommees = [...Object.keys(ordres), ...Object.keys(motifs), ...Object.keys(trajets), ...rencontres.flatMap((r) => [...r.camps[0], ...r.camps[1]])];
   const lieux = [
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : [])),
+    ...Object.values(motifs).flatMap((m) => (m ? [m.cible] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t.depuis, t.vers] : [])),
     ...rencontres.flatMap((r) => ('lieu' in r ? [r.lieu] : [])),
   ];

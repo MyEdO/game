@@ -15,7 +15,7 @@ import type { FragmentDeTables } from './tablesPosees';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { Designe, EntreeDuJournal, FaitDuTour, OuDuFait } from '../engine/journal';
+import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe, type EntreeDuJournal, type FaitDuTour, type OuDuFait } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { SaveGame } from './persistance/save';
 import type { GameOp } from '../engine/ops';
@@ -72,14 +72,18 @@ export type OuDeLaRencontre = { lieu: RefDeLieu } | { route: IdDeRoute };
 /** Une rencontre révélée : où elle se tient, et les deux camps de compagnies qui s'y affrontent. */
 export type RencontreDuTour = OuDeLaRencontre & { camps: readonly [IdDeCompagnie[], IdDeCompagnie[]] };
 
+/** Ce qui a fait choisir à l'IA l'ordre d'une compagnie : son but et le lieu qu'il vise. MyEdO/game#5956 */
+export interface MotifDeLIA { but: ButDeCampagne; cible: RefDeLieu }
+
 /** Le tour de campagne : son numéro, son début (`gameTime`), la graine de reprise du tirage à son ouverture, les ordres
- *  donnés, les marches en cours et les rencontres révélées. `rencontres` non vide : le tour est révélé et les attend ;
- *  vide : il attend ses ordres. */
+ *  donnés et le motif de ceux que l'IA a donnés (`motifs`, MyEdO/game#5956), les marches en cours et les rencontres
+ *  révélées. `rencontres` non vide : le tour est révélé et les attend ; vide : il attend ses ordres. */
 export interface TourDeCampagne {
   numero: number;
   debut: number;
   graine: number;
   ordres: Partial<Record<IdDeCompagnie, OrdreDeCampagne>>;
+  motifs: Partial<Record<IdDeCompagnie, MotifDeLIA>>;
   trajets: Partial<Record<IdDeCompagnie, TrajetDuTour>>;
   rencontres: RencontreDuTour[];
 }
@@ -94,7 +98,7 @@ const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 /** Le tour 1 d'une partie neuve ouverte à la minute `debut` aux dés de la graine `graineDeLaPartie` : sa graine est la
  *  graine de reprise du tirage à l'ouverture (`RNGAGraine.graine`). */
 export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCampagne =>
-  ({ numero: 1, debut, graine: makeRNG(graineDeLaPartie).graine(), ordres: {}, trajets: {}, rencontres: [] });
+  ({ numero: 1, debut, graine: makeRNG(graineDeLaPartie).graine(), ordres: {}, motifs: {}, trajets: {}, rencontres: [] });
 
 /** Ce qui refuse le réglage `r` sur la carte de `s` et les scènes de la partie (`sceneDe`) : une durée non entière ou
  *  nulle, la scène d'un lieu ou, sur une carte qui a des routes, la scène de route, qui manque aux scènes de la partie ou
@@ -151,7 +155,7 @@ function poserLesCompagniesDeDepart(get: Get, set: Set): void {
 const aUnMembreVivant = (s: Jeu, id: IdDeCompagnie): boolean => effectifDeLaCompagnie(s, id).some((h) => !h.dead);
 
 /** Le lieu `lieu` est-il à conquérir pour la faction `faction` : son tenant n'est pas elle (`tenantDe`) ; sans faction,
- *  tout lieu l'est. Lu par les ordres de l'IA (`ordreDeLIA`) et la prise sans combat (`prendreLesLieuxSansCombat`). */
+ *  tout lieu l'est. Lu par les buts de l'IA (`CANDIDATS`) et la prise sans combat (`prendreLesLieuxSansCombat`). */
 const aConquerir = (s: Jeu, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
   faction === undefined || !memeTenant(tenantDe(s, { lieu }), { faction: { id: faction } });
 
@@ -256,17 +260,9 @@ function refusDeResoudreLeTour(s: Jeu): string | null {
 export const gesteDeResoudreLeTour = (s: Jeu): GesteFermable =>
   ({ geste: { verbe: 'resoudreLeTour', args: [] }, refus: refusDeResoudreLeTour(s) });
 
-/** L'ordre que l'IA donne à la compagnie `id` sous son profil : au travail hors borne de semaine (`retenueAuTravail`), tenir ; sans
- *  `ordres`, tenir ; sous `conquerir`, marcher par la
- *  route du premier pas vers le lieu le plus proche (Dijkstra en km sur les routes ouvertes, `routesOuvertes`, égalité par id) dont le tenant
- *  n'est pas sa faction, à l'allure du profil (`ordres.heuresParJour`) ; tenir sur un tel lieu, ou s'il n'en est aucun.
- *  Aucun dé. PUR. */
-export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): OrdreDeCampagne {
-  const c = compagnieParId(s, id);
-  const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
-  const depart = c?.position?.lieu;
-  if (profil?.ordres?.cible !== 'conquerir' || depart === undefined || retenueAuTravail(s, id)) return TENIR;
-  const faction = c!.faction;
+/** Les distances en km depuis le lieu `depart` (Dijkstra sur les routes ouvertes, `routesOuvertes`, lieux égaux à
+ *  distance pris par id) et la route du premier pas vers chaque lieu atteint. PUR. */
+function cheminsDepuis(s: Jeu, depart: IdDeLieu): { distance: Map<IdDeLieu, number>; premierPas: Map<IdDeLieu, MapRoute> } {
   const distance = new Map<IdDeLieu, number>([[depart, 0]]);
   const premierPas = new Map<IdDeLieu, MapRoute>();
   const atteints = new Set<IdDeLieu>();
@@ -276,13 +272,8 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): Ord
       if (atteints.has(lieu)) continue;
       if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && lieu < ici)) ici = lieu;
     }
-    if (ici === undefined) return TENIR;
+    if (ici === undefined) return { distance, premierPas };
     atteints.add(ici);
-    if (aConquerir(s, faction, ici)) {
-      const pas = premierPas.get(ici);
-      const { heuresParJour } = profil.ordres;
-      return pas ? { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, ...(heuresParJour === undefined ? {} : { heuresParJour }) } : TENIR;
-    }
     for (const r of routesOuvertes(s, ici)) {
       const la = otherEnd(r, ici);
       const d = distance.get(ici)! + r.km;
@@ -291,6 +282,61 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): Ord
       premierPas.set(la, premierPas.get(ici) ?? r);
     }
   }
+}
+
+/** Les lieux où se trouve, ou vers lesquels marche (le bout de la route de son trajet, `TrajetDuTour.vers`), une
+ *  compagnie à membre vivant hostile à la compagnie `c` (`hostilite`). PUR. */
+function lieuxDesHostiles(s: Jeu, c: Compagnie): ReadonlySet<IdDeLieu> {
+  const hostiles = hostilite(s);
+  const { trajets } = s.tourDeCampagne!;
+  return new Set(s.compagnies.filter((h) => hostiles(c, h) && aUnMembreVivant(s, h.id))
+    .flatMap((h) => [h.position?.lieu, trajets[h.id]?.vers.lieu].filter((l): l is IdDeLieu => l !== undefined)));
+}
+
+/** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux` : `conquerir`, ceux que sa faction ne
+ *  tient pas (`aConquerir`) ; `defendre`, ceux que sa faction tient où se trouve, ou vers lesquels marche, une compagnie
+ *  hostile (`lieuxDesHostiles`) ; `chasser`, ceux où se trouve, ou vers lesquels marche, une compagnie hostile.
+ *  MyEdO/game#5956 */
+const CANDIDATS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, lieux: readonly IdDeLieu[]) => IdDeLieu[]> = {
+  conquerir: (s, c, lieux) => lieux.filter((l) => aConquerir(s, c.faction, l)),
+  defendre: (s, c, lieux) => {
+    const menaces = lieuxDesHostiles(s, c);
+    return lieux.filter((l) => menaces.has(l) && !aConquerir(s, c.faction, l));
+  },
+  chasser: (s, c, lieux) => {
+    const proies = lieuxDesHostiles(s, c);
+    return lieux.filter((l) => proies.has(l));
+  },
+};
+
+/** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : au travail hors borne de semaine
+ *  (`retenueAuTravail`), sans `ordres` ou hors carte, tenir, sans motif ; sinon chaque lieu candidat d'un but
+ *  (`CANDIDATS`) atteint par les routes ouvertes (`cheminsDepuis`) vaut `poids ÷ (1 + km ÷ portee)`, et la plus grande
+ *  utilité positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
+ *  route du premier pas vers son lieu, à l'allure du profil (`ordres.heuresParJour`), ou tenir sur ce lieu même ; sans
+ *  utilité positive, tenir, sans motif. Aucun dé. PUR. MyEdO/game#5956 */
+export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
+  const c = compagnieParId(s, id);
+  const ordres = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil]?.ordres : undefined;
+  const depart = c?.position?.lieu;
+  if (!ordres || depart === undefined || retenueAuTravail(s, id)) return { ordre: TENIR };
+  const { distance, premierPas } = cheminsDepuis(s, depart);
+  const lieux = [...distance.keys()].sort();
+  let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
+  for (const but of BUTS_DE_CAMPAGNE) {
+    const poids = ordres.buts[but] ?? 0;
+    if (poids <= 0) continue;
+    for (const lieu of CANDIDATS[but](s, c!, lieux)) {
+      const utilite = poids / (1 + distance.get(lieu)! / ordres.portee);
+      if (utilite > (meilleur?.utilite ?? 0)) meilleur = { utilite, motif: { but, cible: { lieu } } };
+    }
+  }
+  if (!meilleur) return { ordre: TENIR };
+  const { motif } = meilleur;
+  const pas = premierPas.get(motif.cible.lieu);
+  const { heuresParJour } = ordres;
+  const ordre: OrdreDeCampagne = pas ? { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, ...(heuresParJour === undefined ? {} : { heuresParJour }) } : TENIR;
+  return { ordre, motif };
 }
 
 const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
@@ -479,17 +525,19 @@ const avecLeTour = (set: Set, changer: (tour: TourDeCampagne) => TourDeCampagne)
   set((s: Jeu) => ({ tourDeCampagne: s.tourDeCampagne && changer(s.tourDeCampagne) }));
 
 /** Étape 1 : chaque compagnie pilotée sans ordre que l'offre admet donne le sien par `jouerPourLIA` et le verbe
- *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`). */
-function donnerLesOrdresDeLIA(get: Get): void {
+ *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`), et son motif s'écrit aux motifs du tour (`ordreDeLIA`). */
+function donnerLesOrdresDeLIA(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
     if (!compagnieParId(s, id)?.pilotage || s.tourDeCampagne!.ordres[id]) continue;
-    const ordre = ordreDeLIA(s, id);
-    if (refusDOrdonner(s, id, ordre) === null) jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.ordonner(id, ordre));
+    const { ordre, motif } = ordreDeLIA(s, id);
+    if (refusDOrdonner(s, id, ordre) !== null) continue;
+    jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.ordonner(id, ordre));
+    if (motif) avecLeTour(set, (tour) => ({ ...tour, motifs: { ...tour.motifs, [id]: motif } }));
   }
 }
 
-/** Étape 2 : chaque ordre révélé s'écrit au journal ; chaque compagnie qui tient se met au travail si elle est sans le
+/** Étape 2 : chaque ordre révélé s'écrit au journal, avec son motif (`motifs`) ; chaque compagnie qui tient se met au travail si elle est sans le
  *  sou (`seMettreAuTravail`) ; chaque compagnie qui marche pose son trajet, ses heures et ses
  *  heures par jour lues au devis de sa marche (`marcheOrdonnee`, dont `refusDeResoudreLeTour` et `refusDOrdonner`
  *  garantissent le plan), son arrivée à la minute où elle les a marchées (`minuteDeMarche`), quitte son logement
@@ -497,10 +545,14 @@ function donnerLesOrdresDeLIA(get: Get): void {
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
-    const { numero, debut, ordres } = s.tourDeCampagne!;
+    const { numero, debut, ordres, motifs } = s.tourDeCampagne!;
     const ordre = ordres[id];
     if (!ordre) continue;
-    journaliser(get, { genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers) });
+    const motif = motifs[id];
+    journaliser(get, {
+      genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers),
+      ...(motif ? { but: motif.but, cible: designeLeLieu(s, motif.cible) } : {}),
+    });
     if (ordre.verbe === 'tenir') seMettreAuTravail(get, set, id);
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
@@ -533,7 +585,7 @@ function reprendreLeTour(get: Get, set: Set): void {
 /** Étapes 4 à 6, clôture du temps du tour : les croisements en chemin (`rencontresDesRoutes`), les arrivées échues hors
  *  des compagnies qui se battent en chemin, chacune logée à son lieu (`logerLaCompagnieASonLieu`), les rencontres de
  *  lieu, les rencontres révélées (de route, puis de lieu), la prise sans combat (`prendreLesLieuxSansCombat`), et sans
- *  rencontre, la clôture du tour (numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du tirage). */
+ *  rencontre, la clôture du tour (`cloreLeTour`). */
 function cloreLeTempsDuTour(get: Get, set: Set): void {
   const numero = get().tourDeCampagne!.numero;
   const enChemin = rencontresDesRoutes(get());
@@ -556,10 +608,10 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
   cloreLeTour(get, set);
 }
 
-/** Étape 6, la clôture du tour : numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du tirage. */
+/** Étape 6, la clôture du tour : numéro suivant, début à `gameTime`, ordres et motifs vidés, graine de reprise du tirage. */
 function cloreLeTour(get: Get, set: Set): void {
   const numero = get().tourDeCampagne!.numero;
-  avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {} }));
+  avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {}, motifs: {} }));
   journaliser(get, { genre: 'cloture', numero });
 }
 
@@ -595,7 +647,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
     data: {
       ...data, scene: null, party: [], journal: [], compagnies,
       possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
-      tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
+      tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), motifs: deLaRencontre(tour.motifs), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
     },
     tirage: ('lieu' in rencontre ? fluxDerive(tour.graine, tour.numero, cleDuNoeud(rencontre.lieu)) : fluxDerive(tour.graine, tour.numero, 'en-chemin', rencontre.route)).graine(),
   };
@@ -747,7 +799,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
     resoudreLeTour: () => {
       const refus = refusDeResoudreLeTour(get());
       if (refus) return void refuserGeste(get, set, refus);
-      donnerLesOrdresDeLIA(get);
+      donnerLesOrdresDeLIA(get, set);
       revelerEtPartir(get, set);
       reprendreLeTour(get, set);
     },

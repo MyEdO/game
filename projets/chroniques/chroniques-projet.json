@@ -13263,7 +13263,7 @@
     "compagnies": [
      {
       "label": "Main pourpre de Wheburg",
-      "profil": "conquerants",
+      "profil": "chasseurs",
       "faction": {
        "id": "main-pourpre"
       }
@@ -13336,7 +13336,7 @@
     "compagnies": [
      {
       "label": "Main pourpre de Bögenhafen",
-      "profil": "conquerants",
+      "profil": "gardiens",
       "faction": {
        "id": "main-pourpre"
       }
@@ -13418,7 +13418,7 @@
     "compagnies": [
      {
       "label": "Couronne rouge de Fielbach",
-      "profil": "conquerants",
+      "profil": "chasseurs",
       "faction": {
        "id": "couronne-rouge"
       }
@@ -14224,7 +14224,7 @@
     "compagnies": [
      {
       "label": "Couronne rouge de Havelfurt",
-      "profil": "conquerants",
+      "profil": "gardiens",
       "faction": {
        "id": "couronne-rouge"
       }
