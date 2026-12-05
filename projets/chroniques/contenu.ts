@@ -89,9 +89,30 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'garde'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
 };
 
-/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu et la scène de route `rencontre-en-chemin`.
- *  Valeur d'adaptation MyEdO/game#5585 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin' };
+/** Les rythmes de levée, en jours, par genre de profil : les pillards (`PILLARD`) chaque semaine, les gardiens et les
+ *  traqueurs (`GARDIEN`, `TRAQUEUR`) chaque quinzaine, les cultes (`CULTE`) toutes les trois semaines. Valeur d'adaptation
+ *  MyEdO/game#5959 */
+const RYTHME = { pillard: 7, gardien: 14, culte: 21 } as const;
+
+/** La levée de chaque faction qui a des compagnies de départ, sous le profil de celles-ci, au plafond de ses compagnies de
+ *  départ plus une. Valeur d'adaptation MyEdO/game#5959 */
+const LEVEES: NonNullable<ReglageDuTour['levees']> = {
+  'service-imperial-des-patrouilleurs-routiers': { profil: 'patrouille-routiere', label: 'Levée de la patrouille routière', rythme: RYTHME.gardien, plafond: 6 },
+  'patrouille-fluviale-imperiale': { profil: 'patrouille-fluviale', label: 'Levée de la patrouille fluviale', rythme: RYTHME.gardien, plafond: 5 },
+  'armee-reguliere-du-reikland': { profil: 'garnison', label: 'Levée de la garnison', rythme: RYTHME.gardien, plafond: 6 },
+  repurgateurs: { profil: 'repurgateurs', label: 'Levée des répurgateurs', rythme: RYTHME.gardien, plafond: 3 },
+  'hommes-betes': { profil: 'harde', label: 'Levée de la harde', rythme: RYTHME.pillard, plafond: 6 },
+  'mutants-hors-la-loi': { profil: 'mutants', label: 'Levée des mutants', rythme: RYTHME.pillard, plafond: 4 },
+  bandits: { profil: 'brigands', label: 'Levée des brigands', rythme: RYTHME.pillard, plafond: 5 },
+  'pirates-des-rivieres': { profil: 'pirates', label: 'Levée des pirates', rythme: RYTHME.pillard, plafond: 5 },
+  'gobelins-des-forets': { profil: 'gobelins', label: 'Levée des gobelins', rythme: RYTHME.pillard, plafond: 5 },
+  'main-pourpre': { profil: 'cellule-de-culte', label: 'Levée de la Main pourpre', rythme: RYTHME.culte, plafond: 4 },
+  'couronne-rouge': { profil: 'cercle-de-la-couronne-rouge', label: 'Levée de la Couronne rouge', rythme: RYTHME.culte, plafond: 4 },
+};
+
+/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu, la scène de route `rencontre-en-chemin` et les
+ *  levées (`LEVEES`). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin', levees: LEVEES };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison, le plan du
