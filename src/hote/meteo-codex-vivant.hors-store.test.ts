@@ -5,30 +5,30 @@
  * par la table de cascade de la saison (famille `tablesDeMeteo`, posée par le module de voyage) sans rechargement.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { datasetArray } from '../data/overrides';
 import { enregistrerEntree } from '../data/atelierDuCodex';
 import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
-import { tableStepDef } from './cascade';
+import { tableStepDef } from '../noyau/cascade';
 // La FAMILLE des tables de météo s'enregistre au chargement du module de voyage : on l'importe par ce
 // qu'on en LIT (le gabarit des rangées d'une saison), jamais par un import d'effet de bord.
-import { stageWeatherRows } from './travelFlow';
-import { bibliothequeDeLHote, composerLeJeu } from '../hote/catalogue';
-import { confirmerLaTransaction } from '../hote/compendium';
-import { remettreLaDonnee } from '../hote/catalogue.testkit';
+import { stageWeatherRows } from '../noyau/travelFlow';
+import { bibliothequeDeLHote, composerLeJeu } from './catalogue';
+import { confirmerLaTransaction } from './compendium';
+import { remettreLaDonnee } from './catalogue.testkit';
 
 type Saison = ReturnType<typeof datasetArray<'weather'>>[number];
 type Rangee = Saison['entries'][number];
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: {} }) }); });
 afterEach(remettreLaDonnee);
 
 /** Les saisons de la bibliothèque du catalogue de la partie, et le rang de la première. */
 const saisons = (): Saison[] => entreesDeLaCategorie('weather', bibliothequeDe(banc.getState().catalogue)) as unknown as Saison[];
 /** La table de cascade de la saison `s`. */
-const table = (s: Saison) => tableStepDef(`stage-weather-${s.id}`)!;
+const table = (s: Saison) => tableStepDef(`stage-weather-${s.id}`, banc.getState().catalogue)!;
 /** Le rang de la première rangée de `s` qui couvre au moins deux faces et a une suivante. */
 const rangDeLaBorne = (s: Saison): number => s.entries.findIndex((r, i) => i + 1 < s.entries.length && r.max! > r.min!);
 /** La saison `s` dont la rangée `i` finit une face plus tôt ; `suivante`, la rangée d'après commence aussi une face plus tôt. */
@@ -59,6 +59,7 @@ describe('météo éditée au Compendium — la transaction d’une saison et la
     if (!issue.ok) throw new Error(issue.erreurs.join('\n'));
     expect(table(saison).rows, 'rien ne bouge avant la confirmation').toEqual(stageWeatherRows(saison.entries));
     confirmerLaTransaction(issue);
+    expect(table(saison).rows, 'la partie garde son catalogue jusqu’à la recomposition').toEqual(stageWeatherRows(saison.entries));
     banc.recomposer(composerLeJeu(banc.getState().catalogue.composition));
     expect(table(saison).rows).toEqual(stageWeatherRows(editee.entries));
     expect(table(saison).rows[i].max).toBe(saison.entries[i].max! - 1);
