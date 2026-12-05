@@ -128,6 +128,7 @@ export const fr = {
   'focalisation.nonMaitrisee': '{name} ne maîtrise pas {competence}.',
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
+  'focalisation.perdue': '{name} perd les {dr} DR focalisés sur {sort}.',
   // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
   'recharge.complete': '{porteur} a rechargé {arme}.',
   'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
@@ -2202,7 +2203,6 @@ export const fr = {
   'cf.souffleABoutPortant': 'Tir de zone à bout portant : {name} subit {indice} Blessure(s) de plus.',
   'cf.souffleSecondaire': 'Tir de zone : {name} est aussi pris dans la gerbe — {wl} Blessure(s).',
   'cf.souffleExplosion': 'Explosion : {name} est pris dans le souffle — {wl} Blessure(s).',
-  'cf.focalisationPerdue': '{name} perd les {dr} DR focalisés sur {spell}.',
   'cf.maladresseDechirure': 'Déchirure musculaire (Mineure) à la {leg}.',
   'cf.jambeGauche': 'jambe gauche',
   'cf.jambeDroite': 'jambe droite',
