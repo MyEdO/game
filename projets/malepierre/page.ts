@@ -24,7 +24,6 @@ import {
   formatMoney,
   gesteDuRepos,
   membresDeLaCompagnieDuGroupe,
-  porteurParId,
   preferenceDef,
   totalDesBourses,
   type AdversaireDuCombat,
@@ -69,8 +68,8 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
   chargerLesPreferences(stockage);
   const reprise = reprendre(stockage);
   const o: PartieDeLHote = reprise ?? ouvrir(graine);
-  /** Les dessins de la page, chaque portrait au combattant de la partie (`porteurParId`). */
-  const dessins = dessinsDeLaPage((id) => porteurParId(o.partie.etat(), id));
+  /** Les dessins de la page, chaque portrait au combattant de la partie. */
+  const dessins = dessinsDeLaPage(() => o.partie.etat());
   let panneau: PanneauDeLHote = null;
   let onglet: Onglet = 'partie';
   let lignes: Ligne[] = reprise ? [] : leverLesCandidats(o, CANDIDATS);

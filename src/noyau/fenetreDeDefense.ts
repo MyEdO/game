@@ -20,8 +20,7 @@ import type { RollLineParts } from './ligneDeJet';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, type DefenseMode } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { isUnarmed } from '../engine/items';
-import { refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
-import { refLabel } from '../data';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { libelleDuReglage } from './libelles';
 import { defenseGagneeEnMelee } from './combatFlow';
@@ -80,7 +79,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const jete = !!pd.result;
   // LDB 09 l.207, l.287
   const substitut = pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense', cat) : null;
-  const social = substitut ? { skillId: substitut.skillId, libelle: refLabelSousCatalogue('skills', { id: substitut.skillId }, undefined, cat) } : null;
+  const social = substitut ? { skillId: substitut.skillId, libelle: refLabel('skills', { id: substitut.skillId }, undefined, cat) } : null;
   const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd);
   const ouvert = (m: 'parade' | 'esquive') => !pd.modes || pd.modes.includes(m);
@@ -99,7 +98,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const gagnee = !!res && defenseGagneeEnMelee(attaquant, defenseur, pd.weapon, res);
   const jetLance = t('defense.refus.jetLance');
   // AA 13 l.84 ; LDB 13 l.123
-  const coutDuBouclier = pd.mode === 'parade' ? shieldReactionCost(defenseur, parade) : 0;
+  const coutDuBouclier = pd.mode === 'parade' ? shieldReactionCost(defenseur, parade, cat) : 0;
   const refusDuBouclier = (genre: ReactionDeBouclier): string | null => {
     if (res) return genre === 'degats' && !gagnee ? t('defense.refus.degatsSansDefenseGagnee') : jetLance;
     if (pd.shieldReaction === genre) return null;
@@ -108,7 +107,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     return avantage < coutDuBouclier ? t('defense.refus.avantages', { cout: coutDuBouclier, nom: garanti(nomEnVue(s, defenseur.id), defenseur.id, 'défenseur'), avantage }) : null;
   };
   // LDB 10 l.1037
-  const contre = pd.mode === 'parade' ? contreSurDefenseGagnee(defenseur, parade) : null;
+  const contre = pd.mode === 'parade' ? contreSurDefenseGagnee(defenseur, parade, cat) : null;
   const portees = contre ? contresEpuisees(defenseur, contre) : null;
   const plafond = contre?.plafond;
   const refusDeLaRiposte = portees != null && plafond != null ? t('defense.refus.ripostesPortees', { n: portees, plafond }) : null;
@@ -122,7 +121,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     attaquantId: attaquant.id,
     defenseurId: defenseur.id,
     arme: pd.weapon.label,
-    test: pd.mode === 'social' ? refLabel('skills', { id: pd.substituteSkillId ?? social?.skillId ?? 'intimidation' }) : DEFENSE_LABEL[pd.mode],
+    test: pd.mode === 'social' ? refLabel('skills', { id: pd.substituteSkillId ?? social?.skillId ?? 'intimidation' }, undefined, cat) : DEFENSE_LABEL[pd.mode],
     jete,
     social,
     armesDeParade,

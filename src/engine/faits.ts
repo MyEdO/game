@@ -9,11 +9,11 @@ import type { SensDuPrix } from './bargain';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
 import { nomDe } from './nom';
+import type { GameOp } from './ops';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
 import type {
   BodyShape,
-  CharKey,
   Combatant,
   ConditionId,
   HitLocation,
@@ -21,9 +21,9 @@ import type {
   EffectSource,
 } from './types';
 
-/** La durée d'un État posé : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par Round),
- *  ou la rencontre. */
-export type DureeDEtat = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true };
+/** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
+ *  Round), ou la rencontre. */
+export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true };
 
 /** Atténuation d'une perte de Blessures hors coup d'arme : `sans`, ou ce que la perte a déduit. */
 export type MitigationDesBlessures = 'sans' | { pa: 'touches' | 'ignores'; be: 'deduit' | 'ignore' };
@@ -65,7 +65,7 @@ export interface FaitDEtat extends FaitSurUneCible {
   /** Variation signée du compte de pions ; 0 pour l'annonce d'une pose récurrente. */
   valeur: number;
   /** Durée de la pose ; d'un État porté, celle de son porteur. */
-  duree?: DureeDEtat;
+  duree?: DureeDuFait;
   /** État porté par un effet ; `src` : ce qui le porte. */
   porte?: { src?: CodexTarget };
   /** Retiré par l'acte de soin qui lève son verrou. */
@@ -148,21 +148,26 @@ export interface FaitDePx extends FaitSurUneCible {
   valeur: number;
 }
 
-/** La nature d'un effet nommé que pose ou retire une op (`FaitDEffet`) : ce qu'il change au porteur. */
-export type NatureDEffetNomme = 'bonusDeDr' | 'chanceInterdite' | 'maladresseIgnoree' | 'effetDurable' | 'modificateurDAttaqueSubie' | 'aura'
-  | 'tourPerdu' | 'actionPerdue' | 'mouvementPerdu';
+/** Un champ qui admet un nombre ET une formule devient le nombre résolu. */
+type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | undefined> extends never ? O[K] : number) : O[K] };
+/** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
+type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
+type Appliquee<O> = Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
 
-/** Un effet nommé posé sur la cible (`valeur` 1) ou consommé, levé (`valeur` −1) : un `ActiveEffect`, dont l'entrée dit
- *  l'origine par la source de son lot (`sourceDuLot`). */
-export interface FaitDEffet extends FaitSurUneCible {
+/** Une op telle qu'`applyOps` l'a APPLIQUÉE : formules résolues en nombres, durée consommée (portée par le fait),
+ *  échelle de DR consommée. */
+export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Appliquee<O> : never) : never;
+
+/** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
+export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' }>;
+
+/** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
+ *  source de son lot (`sourceDuLot`). */
+export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
-  effet: NatureDEffetNomme;
-  valeur: 1 | -1;
-  /** La Caractéristique que l'effet vise. */
-  caracteristique?: CharKey;
-  /** Le modificateur signé que l'effet porte. */
-  modificateur?: number;
-}
+  /** Durée de la pose, quand elle est bornée. */
+  duree?: DureeDuFait;
+} & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
 
 /** La Localisation qu'une Blessure critique frappe. */
 export interface FaitDeLocalisation extends FaitSurUneCible {

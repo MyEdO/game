@@ -5,24 +5,27 @@
 import { describe, expect, it } from 'vitest';
 import { emptyScene, type Scene } from './monde/scene';
 import { addProjectScene, deleteProjectScene, duplicateProjectScene, renommeSceneDuProjet, switchProjectScene, type ProjectScenes } from './sceneEdit';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { documentDeProjet } from './worldMap';
+import { catalogueDuBanc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const sc = (id: string): Scene => ({ ...emptyScene(id, 4, 4), label: id.toUpperCase() });
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+
+const sc = (id: string): Scene => ({ ...emptyScene(id, 4, 4, CAT), label: id.toUpperCase() });
 const ids = (p: ProjectScenes | null) => p && { avant: p.avant.map((s) => s.id), scene: p.scene.id, apres: p.apres.map((s) => s.id) };
 const projet = (): ProjectScenes => ({ avant: [sc('a')], scene: sc('b'), apres: [sc('c')] });
 
 describe('scènes du projet', () => {
   it('ajouter pose une scène vide de l’id donné en fin de projet, et l’édite', () => {
-    const out = addProjectScene(projet(), 'neuve');
+    const out = addProjectScene(projet(), 'neuve', CAT);
     expect(ids(out)).toEqual({ avant: ['a', 'b', 'c'], scene: 'neuve', apres: [] });
     expect(out.scene.label).toBe('Nouvelle scène');
   });
 
   it('dupliquer copie la scène éditée sous l’id donné, en fin de projet, sans partager l’original', () => {
     const p = projet();
-    const out = duplicateProjectScene(p, 'copie', catalogueDuProcessus());
+    const out = duplicateProjectScene(p, 'copie', CAT);
     expect(ids(out)).toEqual({ avant: ['a', 'b', 'c'], scene: 'copie', apres: [] });
     expect(out.scene.label).toBe('B (copie)');
     expect(out.scene.layers).toEqual(p.scene.layers);
@@ -41,7 +44,7 @@ describe('scènes du projet', () => {
       [sc('a'), sc('b'), sc('c')],
       { narratif: emptyNarratif(), regions: { ouest: ['Ouest', ['a', 'b']], est: ['Est', ['c']] } },
     );
-    const renomme = renommeSceneDuProjet(doc, 'b', 'b-neuve', catalogueDuProcessus());
+    const renomme = renommeSceneDuProjet(doc, 'b', 'b-neuve', CAT);
     expect(renomme.scenes.map(({ id }) => id)).toEqual(['a', 'b-neuve', 'c']);
     expect(renomme.regions).toStrictEqual({ ouest: ['Ouest', ['a', 'b-neuve']], est: ['Est', ['c']] });
     expect(doc.regions?.ouest).toStrictEqual(['Ouest', ['a', 'b']]);

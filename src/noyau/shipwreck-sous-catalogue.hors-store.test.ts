@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { DIFFICULTY_LABELS, type Combatant } from '../engine/types';
@@ -25,11 +25,14 @@ function catalogue({ version, diff, mod }: Temoin, avecEnjeu = true) {
       id: 'natation', type: 'skills', label: `Nage ${version}`, characteristic: 'intelligence',
       desc: 'Compétence du banc', acces: 'base', tool: { capability: 'lockpicks', withoutMod: mod }, source,
     }],
-    'reglesOptionnelles.json': [{
-      id: regle, type: 'reglesOptionnelles', label: 'Difficulté du banc', ref: 'MDG 13 l.522',
-      kind: 'mode', default: 'complexe', options: ['complexe', 'intermediaire', 'difficile'],
-      group: 'Voyage', maison: 'Difficulté du banc',
-    }],
+    'reglesOptionnelles.json': [
+      ...REGLES_DES_FLUX,
+      {
+        id: regle, type: 'reglesOptionnelles', label: 'Difficulté du banc', ref: 'MDG 13 l.522',
+        kind: 'mode', default: 'complexe', options: ['complexe', 'intermediaire', 'difficile'],
+        group: 'Voyage', maison: 'Difficulté du banc',
+      },
+    ],
     'stakes.json': avecEnjeu ? [{
       id: enjeu, type: 'stakes', label: `Enjeu ${version}`, template: `Atteindre la rive ${version}`,
       cascade: 'voyage', form: 'descripteur', source,

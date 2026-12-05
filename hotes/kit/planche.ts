@@ -3,7 +3,8 @@
  * l'appel qui la pose ; par feuilles, comme la planche des maquettes (`hotes/godot/cibles/propositions/sources/kit/`).
  * Le kit n'importe rien : ses dessins sont recopiés du catalogue d'icônes (`src/data/schemas/icons/defs/*.ts`, ids en
  * commentaire) ; ses bustes sont les siens (`./bustes`) ; les teintes de ses effets viennent du catalogue des rendus
- * (`src/data/rendus.json`). `planche.html` la monte et en joue les effets (`jouerLesEffets`) ; `npx vite hotes/kit` la sert.
+ * (`src/data/rendus.json`). Point d'entrée de sa page (`index.html`), qu'elle monte et dont elle joue les effets
+ * (`jouerLesEffets`) ; `construire.mjs` la construit, le site des pages la publie sous `kit/` (#5971).
  */
 import {
   actionDeCoin,
@@ -28,6 +29,7 @@ import {
   apercu,
   apercuDe,
   bulle,
+  poserLesTextures,
   type Reglage,
 } from './kit';
 import {
@@ -48,7 +50,8 @@ import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { colonne, defile, issue } from './pages';
-import { caseACocher, champ, listeAChoisir, segments } from './saisies';
+import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments } from './saisies';
+import { installerLesSurvols } from './survols';
 import { dialogue } from './dialogues';
 import { ecran } from './ecran';
 import { fiche } from './fiche';
@@ -321,4 +324,13 @@ export function jouerLesEffets(racine: HTMLElement): void {
     const cle = el.dataset.marques!;
     poserLesMarques(el, cle === 'ensemble' ? ENSEMBLE : [MARQUES_DE_LA_PLANCHE[cle as NomDeMarque]], { ...FIGURE_DE_LA_SCENE, graine: i + 1, finesse });
   });
+}
+
+if (import.meta.main) {
+  const racine = document.getElementById('planche')!;
+  poserLesTextures();
+  racine.innerHTML = planche();
+  jouerLesEffets(racine);
+  installerLesListesAChoisir();
+  installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
 }
