@@ -1901,12 +1901,15 @@ const CODEX_SPECS = {
       const rangees = new Map<number, CodexRow[]>();
       const ajouter = (niveau: number, rows: CodexRow[]) => rangees.set(niveau, [...(rangees.get(niveau) ?? []), ...rows]);
       for (const { niveau, achat, cible } of pasDuPlan(p)) {
-        const rangee = achat.genre === 'talent'
-          ? { ...idRefRow('talents', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.rangVise', { rang: cible }) }
-          : achat.genre === 'competence'
-            ? { ...idRefRow('skills', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) }
-            : { ...idRefRow('characteristics', achat.id, undefined, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) };
-        ajouter(niveau, [rangee as CodexRow]);
+        const rangee = ((): CodexRow => {
+          switch (achat.genre) {
+            case 'talent': return { ...idRefRow('talents', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.rangVise', { rang: cible }) } as CodexRow;
+            case 'sort': return idRefRow('spells', achat.id, undefined, undefined, cat);
+            case 'competence': return { ...idRefRow('skills', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) } as CodexRow;
+            case 'carac': return { ...idRefRow('characteristics', achat.id, undefined, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) } as CodexRow;
+          }
+        })();
+        ajouter(niveau, [rangee]);
       }
       const equipement = equipementDuPlan(p, undefined, cat);
       for (const niveau of new Set(equipement.map((o) => o.niveau))) {

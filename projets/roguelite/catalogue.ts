@@ -16,13 +16,12 @@ import {
   article,
   enCouronnes,
   ROLES,
-  SORTS_DES_VOIES,
   SORTS_MINEURS,
   TALENTS_HORS_DU_COMBAT,
   PRIERE_DE_SOIN,
   ARMURES_DE_LA_FORGE,
 } from './src/jeu';
-import { articleDuCatalogue, formatMoney, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeTalent, refLabel } from './src/noyau';
+import { articleDuCatalogue, formatMoney, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeTalent, refLabel, sortsDuPlan } from './src/noyau';
 
 export const CHEMIN_DU_CATALOGUE = fileURLToPath(new URL('./CATALOGUE.md', import.meta.url));
 
@@ -34,7 +33,6 @@ const sort = (id: string): string => nomme(refLabel('spells', { id }), id);
 const competence = (cle: string): string => { const [id, spec] = cle.split(':'); return nomme(nomDeCompetence(spec ? { id, spec } : { id }), cle); };
 const talent = (ref: { id: string; spec?: string }): string => nomme(nomDeTalent(ref), ref.spec ? `${ref.id}:${ref.spec}` : ref.id);
 const creatures = (ids: readonly string[]): string => ids.map((id) => nomme(nomDeCreature(id), id)).join(' + ');
-const arcane = (spec: string): boolean => PROFILS.some((p) => p.voie?.talent === 'magie-des-arcanes' && p.voie.spec === spec);
 const tableau = (entete: readonly string[], lignes: readonly (readonly string[])[]): string =>
   [`| ${entete.join(' | ')} |`, `|${entete.map(() => '---').join('|')}|`, ...lignes.map((l) => `| ${l.join(' | ')} |`)].join('\n');
 
@@ -44,10 +42,14 @@ export function catalogue(): string {
     nomme(nomDeCarriere({ career: p.id }), p.id), String(p.relais), String(p.niveau), ROLES[p.role].nom, talent(p.identite.talent),
     (p.possessionsDeCarriere ?? []).map((niveau) => `niv. ${niveau}`).join(', '),
     (p.identite.designations ?? []).map((d) => `niv. ${d.niveau} : ${competence(`${d.id}:${d.spec}`)}`).join(', '),
-    p.voie ? p.voie.nom : p.dieux ? `Invocation, dieu tiré : ${p.dieux.join(', ')}` : '',
+    p.voie ? nomDeTalent({ id: p.voie.talent, spec: p.voie.spec }) : p.dieux ? `Invocation, dieu tiré : ${p.dieux.join(', ')}` : '',
   ]));
-  const voies = tableau(['Voie', 'Sorts, par niveau de carrière'], Object.entries(SORTS_DES_VOIES).map(([spec, paliers]) => [talent({ id: arcane(spec) ? 'magie-des-arcanes' : 'invocation', spec }),
-    Object.entries(paliers).map(([niveau, ids]) => `niv. ${niveau} : ${ids.map(sort).join(', ')}`).join(' ; ')]));
+  const voies = tableau(['Carrière', 'Voie', 'Sorts du plan de carrière, par niveau'], PROFILS.flatMap((p) =>
+    (p.voie ? [p.voie] : (p.dieux ?? []).map((spec) => ({ talent: 'invocation' as const, spec }))).map((v) => {
+      const sorts = sortsDuPlan(p.id, v.talent, v.spec);
+      return [nomme(nomDeCarriere({ career: p.id }), p.id), talent({ id: v.talent, spec: v.spec }),
+        [...new Set(sorts.map((s) => s.niveau))].map((niveau) => `niv. ${niveau} : ${sorts.filter((s) => s.niveau === niveau).map((s) => sort(s.id)).join(', ')}`).join(' ; ')];
+    })));
   const forge = tableau(['Groupe', 'Armes'], Object.entries(ARMES_DE_LA_FORGE).map(([g, ids]) =>
     [`${nomme(nomDeGroupe(g), g)}${GROUPES_SANS_COMPETENCE.has(g as keyof typeof ARMES_DE_LA_FORGE) ? ', sans Compétence' : ''}`, ids.map(objet).join(', ')]));
   const destinations = tableau(['Destination', 'Palier', 'Salles', 'Meutes', 'Élites', 'Maître'], DESTINATIONS.map((d) => [
