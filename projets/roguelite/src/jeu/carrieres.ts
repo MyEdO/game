@@ -39,6 +39,7 @@ function retenuALaSalle(h: Heros): (achat: Exclude<Parameters<SelectionDuJeu>[0]
   return (achat) => {
     if (achat.genre === 'carac') return true;
     if (achat.genre === 'competence') return estUtile(achat.ref);
+    if (achat.genre === 'sort') return sortsProposes(h).includes(achat.id);
     if (voie && achat.ref.id === voie.talent) return memeSpecialisation(achat.ref.spec, voie.spec);
     return talentDeCombat(achat.ref.id) && !TALENTS_HORS_DU_COMBAT.has(achat.ref.id);
   };
