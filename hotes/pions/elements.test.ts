@@ -16,6 +16,7 @@ import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { zonesDeLEtat } from '../../src/hote/ecran.testkit';
 import type { CompendiumOuvert, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { t } from '../../src/i18n';
 import { tenueDesJetons } from '../../src/hote/partie';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
@@ -239,7 +240,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(e.panneau()).toBeNull();
   });
 
-  it('un appel qui demande un héros (`heros_a_creer`) ouvre la création, comme « Nouveau héros » ; rejoué, la laisse telle quelle', () => {
+  it('un appel qui demande un héros (`heros_a_creer`), le groupe plein : aucune création ne se montre, le refus d’ouvrir est dit au journal (#6048)', () => {
     const catalogue = catalogueDeLaPartie([]);
     const ouverte = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'effets-scriptes', { graine: 7 }), () => {});
     const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null };
@@ -249,10 +250,12 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const signer = zonesDeLEtat(o.partie.etat())['exploration.gestes'].find((b) => b.libelle.startsWith('Avis d’enrôlement'));
     expect(signer, 'à portée, l’avis offre son geste d’exploration').toBeDefined();
     const groupe = o.partie.etat().party.map((h) => h.id);
-    const { panneau } = jouerLeJeu(o, signer!.jeu, null);
-    expect(panneau && 'creation' in panneau ? panneau.creation.page : null, 'la création ouverte à sa première page').toBe('species');
+    expect(groupe.length, 'témoin : le groupe est plein').toBe(o.partie.etat().tailleDuGroupe);
+    const refus = t('pf.partyFull', { max: o.partie.etat().tailleDuGroupe });
+    const { panneau, journal } = jouerLeJeu(o, signer!.jeu, null);
+    expect([panneau, o.partie.etat().creation], 'aucune création ouverte ni montrée').toEqual([null, null]);
+    expect(journal.map((l) => l.texte), 'le refus d’ouvrir dit').toContain(refus);
     expect(o.partie.etat().party.map((h) => h.id), 'la partie n’a pas changé de groupe').toEqual(groupe);
-    expect(jouerLeJeu(o, signer!.jeu, panneau).panneau, 'rejoué, la création ouverte reste telle quelle').toBe(panneau);
     o.partie.fermer();
   });
 });

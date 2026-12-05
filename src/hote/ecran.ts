@@ -1666,12 +1666,12 @@ function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLE
  *  l'hôte montre au groupe à composer (`null` : le jeu n'en a pas) et des campagnes `campagnes` que le jeu remet (`zonesDeLaPartie`), chaque geste
  *  refusé d'abord au siège local qui ne le joue pas (`auSiege`). */
 export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
-  return auSiegeDesZones(etat, zonesSansLeSiege(etat, p, fenetre, panneau, roster, campagnes));
+  return refaireLesZones(zonesSansLeSiege(etat, p, fenetre, panneau, roster, campagnes), (x) => auSiege(etat, x));
 }
 
-/** Chaque élément des zones `zones` refusé d'abord au siège local (`auSiege`), à toute profondeur (`refaire`). */
-function auSiegeDesZones<Z extends { [K in keyof Z]: Element[] }>(etat: Jeu, zones: Z): Z {
-  return Object.fromEntries(Object.entries<Element[]>(zones).map(([zone, elements]) => [zone, elements.map((e) => refaire(e, (x) => auSiege(etat, x)))])) as Z;
+/** Chaque élément des zones `zones` refait par `f`, à toute profondeur (`refaire`). */
+export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: Z, f: (x: Element) => Element): Z {
+  return Object.fromEntries(Object.entries<Element[]>(zones).map(([zone, elements]) => [zone, elements.map((e) => refaire(e, f))])) as Z;
 }
 
 /** Les zones de l'écran (`zonesDeLEcran`) avant le refus du siège local. */
