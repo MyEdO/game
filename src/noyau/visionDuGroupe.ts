@@ -76,7 +76,7 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
   }
   const corps = combatGeomOfList(etat.battle?.combatants ?? [], c);
   const pos = ancre ?? corps.pos;
-  return !!pos && footprintTiles(pos, footprintN(corps, etat.catalogue)).some((p) => caseEnVue(etat, { x: p.x, y: p.y, z: pos.z }));
+  return !!pos && footprintTiles(pos, footprintN(corps, etat.catalogue ?? catalogueDuProcessus())).some((p) => caseEnVue(etat, { x: p.x, y: p.y, z: pos.z }));
 }
 
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une

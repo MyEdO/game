@@ -17,6 +17,8 @@ import { traitSeesInDark } from '../../engine/traits/dispatch';
 import { losBlockingTiles, barrierTilesFor } from './zones';
 import { chebyshev } from '../../engine/grid';
 import { effectiveTalents } from '../../engine/talentEffects';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * Tuiles qui BLOQUENT le déplacement de `mover` : l'empreinte (LDB 15 l.12) de chaque AUTRE
@@ -143,13 +145,13 @@ export function premiereCaseEnAnneaux(origin: { x: number; y: number }, rMin: nu
 /** Une figure tient-elle DEBOUT en (x, y), à l'étage de `depart` : la case sur la carte, hors des cases `tenues`
  *  (clés `tileKey`, lues à chaque appel), marchable à cet étage (`isWalkable`) et joignable à pied depuis `depart`
  *  (`walkComponentsFrom`). Socle de `formationDeCombat` et de la troupe de l'éditeur (`poserUneTroupe`). PUR. */
-export function tientDebout(scene: Scene, depart: Pt, tenues: ReadonlySet<string>): (x: number, y: number) => boolean {
+export function tientDebout(scene: Scene, depart: Pt, tenues: ReadonlySet<string>, cat: Catalogue = catalogueDuProcessus()): (x: number, y: number) => boolean {
   const z = depart.z ?? 0;
   const { w, h } = scene.dimensions;
-  const composantes = walkComponentsFrom(scene, depart);
+  const composantes = walkComponentsFrom(scene, depart, cat);
   return (x, y) => x >= 0 && y >= 0 && x < w && y < h
-    && !tenues.has(tileKey(x, y, z)) && isWalkable(scene, x, y, z)
-    && composantes.has(walkComponentAt(scene, x, y, z) ?? -1);
+    && !tenues.has(tileKey(x, y, z)) && isWalkable(scene, x, y, z, undefined, cat)
+    && composantes.has(walkComponentAt(scene, x, y, z, cat) ?? -1);
 }
 
 /**
