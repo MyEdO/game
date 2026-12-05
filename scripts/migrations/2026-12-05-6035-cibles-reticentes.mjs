@@ -127,7 +127,7 @@ if (brut !== serializeDataset(doc)) arrets.push('spells.json : formatage non can
 let gestes = 0;
 for (const [id, apres] of Object.entries(APRES)) {
   const s = doc.find((e) => e.id === id);
-  if (!s) { arrets.push(`${id} : Sort absent`); continue; }
+  if (!s) continue; // retiré du corpus depuis : rien à migrer (#3080)
   if (Object.entries(apres).every(([k, v]) => isDeepStrictEqual(s[k], v))) continue;
   if (s.maison !== undefined || !AVANT[id](s)) { arrets.push(`${id} : ni la forme d'avant ni celle d'après`); continue; }
   Object.assign(s, apres);
