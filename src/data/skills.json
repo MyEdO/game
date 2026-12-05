@@ -775,6 +775,23 @@
           "note": "Lustria 32 l.29"
         },
         "pool": false
+      },
+      {
+        "id": "langue-sombre",
+        "label": "Langue sombre",
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 98,
+          "note": "MSRC 17 l.167"
+        },
+        "alsoIn": [
+          {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "page": 77,
+            "note": "EDOC 13 l.204",
+            "quote": "Langue (Langue obscure)"
+          }
+        ]
       }
     ],
     "desc": "La Compétence Langue indique votre aisance avec différentes langues. Tous les Personnages sont considérés comme capables de parler le « reikspiel » – la langue de l'Empire – et leur langue maternelle (si votre Personnage en possède une différente du reikspiel), sans avoir besoin de faire de Test. Si votre partie ne se déroule pas dans l'Empire, remplacez le reikspiel par la langue locale.\n\nSi vous possédez l'une de ces Compétences, vous êtes généralement capable de vous faire comprendre dans cette langue, ou de comprendre des concepts simples. Vous serez amené à faire un Test de votre Compétence de Langue quand un concept particulièrement difficile doit être transmis, ou qu'un dialecte ou vocabulaire obscur est utilisé.\n\nRemarque : Langue (Magick) est utilisée pour lancer des Sorts et peut, de temps à autre, nécessiter un Test avec... des conséquences fâcheuses en cas d'échec. Référez-vous au Chapitre 8 : Magie pour plus d'information à ce sujet.",
@@ -1675,8 +1692,7 @@
           "book": "middenheim",
           "page": 106,
           "note": "MCLB 02 l.2426"
-        },
-        "pool": false
+        }
       },
       {
         "id": "medecine",
@@ -2099,8 +2115,7 @@
           "book": "ennemi-dans-l-ombre",
           "page": 143,
           "note": "EDO 10 l.736"
-        },
-        "pool": false
+        }
       },
       {
         "id": "main-pourpre",
