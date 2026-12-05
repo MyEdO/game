@@ -32,6 +32,10 @@ import { hydrateTR } from './tests';
 import { COND } from './conditions';
 import type { Characteristics, Combatant, ItemInstance, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 const chars = (over: Partial<Characteristics> = {}): Characteristics => ({
   'capacite-de-combat': 40, 'capacite-de-tir': 35, force: 30, endurance: 30, initiative: 30,
@@ -114,23 +118,23 @@ describe('#1153 L6 — les producteurs de combat POSENT leur nue (accesseur cano
   it('attaque de mêlée : `base` = `combatBaseValue`, pas la valeur de combat fondue', () => {
     const attacker = hero({ skills: SKILLS_CC, conditions: [{ id: COND.empoisonne, value: 1 }] });
     const defender = hero({ skills: SKILLS_DODGE });
-    const t = rollMeleeAttacker(attacker, defender, epee, makeRNG(3));
-    expect(t.base).toBe(combatBaseValue(attacker, 'melee', epee));
+    const t = rollMeleeAttacker(attacker, defender, epee, makeRNG(3), undefined, undefined, undefined, cat);
+    expect(t.base).toBe(combatBaseValue(attacker, 'melee', epee, { cat }));
   });
 
   it('défense : `base` = `defenseBaseValue` — l’Encombrement reste dans la CIBLE, hors du départage', () => {
     const defender = hero({ skills: SKILLS_DODGE, enc: 14 }); // palier 2 → −20 en Agilité (LDB 61)
-    const t = rollMeleeDefender(defender, 'esquive', makeRNG(3));
-    expect(defenseBaseValue(defender, 'esquive')).toBe(45);
-    expect(defenseValue(defender, 'esquive')).toBe(25); // la valeur testée, elle, porte la charge
+    const t = rollMeleeDefender(defender, 'esquive', makeRNG(3), undefined, undefined, undefined, undefined, cat);
+    expect(defenseBaseValue(defender, 'esquive', undefined, undefined, cat)).toBe(45);
+    expect(defenseValue(defender, 'esquive', undefined, undefined, cat)).toBe(25); // la valeur testée, elle, porte la charge
     expect(t.base).toBe(45);
   });
 
   it('Empoignade (Force) et Désengagement (Corps à corps) posent aussi la leur', () => {
     const c = hero({ skills: SKILLS_CC });
-    expect(rollGrappleForce(c, makeRNG(5)).base).toBe(c.characteristics.force);
-    expect(rollDisengageAttack(c, makeRNG(5)).base).toBe(combatBaseValue(c, 'melee', epee));
-    expect(combatValue(c, 'melee', epee)).toBe(combatBaseValue(c, 'melee', epee)); // sain : identité, la nue n'invente rien
+    expect(rollGrappleForce(c, makeRNG(5), cat).base).toBe(c.characteristics.force);
+    expect(rollDisengageAttack(c, makeRNG(5), cat).base).toBe(combatBaseValue(c, 'melee', epee, { cat }));
+    expect(combatValue(c, 'melee', epee, cat)).toBe(combatBaseValue(c, 'melee', epee, { cat })); // sain : identité, la nue n'invente rien
   });
 });
 
@@ -150,26 +154,26 @@ describe('#1153 L6 — la nue survit au RollBreakdown (fenêtre de défense, Cha
   it('l’attaquant réhydraté de son détail garde sa NUE — pas de mixte contre le défenseur frais', () => {
     const A = boosted();
     const D = hero({ skills: SKILLS_DODGE, chars: { agilite: 50 } }); // nue 65, aucun modificateur
-    expect([combatBaseValue(A, 'melee', epee), combatValue(A, 'melee', epee)]).toEqual([50, 70]);
-    const res = resolveMelee(A, D, epee, makeRNG(3));
+    expect([combatBaseValue(A, 'melee', epee, { cat }), combatValue(A, 'melee', epee, cat)]).toEqual([50, 70]);
+    const res = resolveMelee(A, D, epee, makeRNG(3), undefined, cat);
     const atk = hydrateTR(res.attackerDetail!);
-    const def = rollMeleeDefender(D, 'esquive', makeRNG(9));
+    const def = rollMeleeDefender(D, 'esquive', makeRNG(9), undefined, undefined, undefined, undefined, cat);
     expect(atk.base, 'la nue traverse le détail d’attaque').toBe(50);
-    expect(def.base).toBe(defenseBaseValue(D, 'esquive'));
+    expect(def.base).toBe(defenseBaseValue(D, 'esquive', undefined, undefined, cat));
     // À DR égal, 50 (nue de l'attaquant) < 45+20 (nue du défenseur) : le RAW donne le défenseur. Avec
     // la fondue 70, l'attaquant l'emportait — sur une grandeur que l'écran ne montre nulle part.
-    expect(defenseBaseValue(D, 'esquive')).toBe(65);
+    expect(defenseBaseValue(D, 'esquive', undefined, undefined, cat)).toBe(65);
     expect(resolveOpposed({ ...atk, sl: 2 }, { ...def, sl: 2 }).winner).toBe('defenseur');
   });
 
   it('la Chance ne change pas la GRANDEUR du départage : même nue avant et après re-hydratation', () => {
     const A = hero({ skills: SKILLS_CC });
     const D = hero({ skills: SKILLS_DODGE, enc: 14 }); // fondue 25 ≠ nue 45
-    const atk = hydrateTR(resolveMelee(A, D, epee, makeRNG(3)).attackerDetail!);
-    const def1 = rollMeleeDefender(D, 'esquive', makeRNG(9));
-    const detail = finishMelee(A, D, epee, atk, def1, 'esquive', { rng: makeRNG(1595) }).defenderDetail!;
+    const atk = hydrateTR(resolveMelee(A, D, epee, makeRNG(3), undefined, cat).attackerDetail!);
+    const def1 = rollMeleeDefender(D, 'esquive', makeRNG(9), undefined, undefined, undefined, undefined, cat);
+    const detail = finishMelee(A, D, epee, atk, def1, 'esquive', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat).defenderDetail!;
     const def2 = hydrateTR(detail); // exactement `FLOWS.defense.bonus.derive`, hors bumpSL
-    expect(detail.base, 'le détail AFFICHE toujours la valeur testée').toBe(defenseValue(D, 'esquive'));
+    expect(detail.base, 'le détail AFFICHE toujours la valeur testée').toBe(defenseValue(D, 'esquive', undefined, undefined, cat));
     expect(def2.base, 'mais le jet réhydraté reprend la NUE').toBe(def1.base);
     expect(def2.base).toBe(45);
   });

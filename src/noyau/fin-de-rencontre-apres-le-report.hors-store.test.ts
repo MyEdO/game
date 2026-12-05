@@ -21,10 +21,9 @@ import { flowFromEffects } from './monde/flow';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { frapper } from './coupHorsBataille.testkit';
+import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { COND, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
-import { setRule, resetRule } from '../engine/policy';
 import { applyEffects } from './combatEffects';
 
 let banc: Banc;
@@ -249,7 +248,7 @@ describe('#4860 — l’univers d’un acteur après le report', () => {
 
 describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
   for (const tour of ['ennemi', 'heros'] as const) it(`(D) dernier héros frappé à mort au tour ${tour === 'ennemi' ? 'de l’ennemi' : 'du héros'}, siège humain, « Meurs un autre jour » : le report suit, le groupe porte le Destin débité sans champ de rencontre`, () => {
-    onTestFinished(() => resetRule('combat-cible-inconsciente'));
+    banc.recomposer(catalogueDeCibleInconsciente('mort-auto', SANS_DEROUTE));
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     const b = g().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(tour === 'ennemi' ? E.id : H.id), acted: false },
@@ -257,7 +256,6 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     const posDuGroupe = structuredClone(g().party[0].pos);
     const fate = H.fate ?? 0;
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
-    setRule('combat-cible-inconsciente', 'mort-auto');
     H.wounds.current = 0;
     poserEtatAAuteur(H, COND.inconscient, 1, null);
     frapper(banc, E, H, [30]);

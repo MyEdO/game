@@ -226,13 +226,16 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
   /** L'action de coin de la page et sa plaque « Livrer la bataille ». */
   const livrer = (p: ReturnType<typeof page>) => p.$('.vue [data-primitive="actionDeCoin"] [data-geste="bataille"]') as HTMLButtonElement | null;
 
-  it('une partie neuve ouvre la fondation : la bourse au cartouche, neuf candidats et « Nouveau héros » à recruter, ni pré-tiré ni import, « Livrer la bataille » refusé en action de coin', () => {
+  it('une partie neuve ouvre la fondation : le titre de la phase et son aide au cartouche, la bourse au cartouche, neuf candidats et « Nouveau héros » à recruter, ni pré-tiré ni import, « Livrer la bataille » refusé en action de coin', () => {
     const stockage = stockageEnMemoire();
     const p = page(stockage);
     expect(p.$('.vue [data-a="onglet"]'), 'aucun onglet de la partie').toBeNull();
     expect([p.$('.tete')!.childElementCount, p.$(':scope > .cadence')!.childElementCount], 'ni tête ni cadence').toEqual([0, 0]);
     expect(stockage.contenu(), 'aucun geste joué, rien de gardé').toBe('[]');
-    expect(p.$('.vue')!.textContent).toContain(t('ecran.bourse'));
+    const cartouche = p.$('.vue [data-primitive="cartouche"]')!.textContent;
+    expect(cartouche, 'le titre de la phase et son aide').toContain(t('malepierre.fonder.titre'));
+    expect(cartouche).toContain(t('malepierre.fonder.aide', { n: MEMBRES_POUR_LIVRER - 1 }));
+    expect(cartouche).toContain(t('ecran.bourse'));
     expect(p.racine.querySelectorAll('.vue [data-entite][data-id^="candidat/"]').length, 'les candidats').toBe(9);
     expect(p.$('.vue [data-element="bouton"][data-id="creation"]')?.textContent).toContain(t('ecran.creation.creer'));
     expect([p.racine.querySelectorAll('.vue [data-id^="pretire/"]').length, p.$('.vue [data-id="importer"]')], 'ni pré-tiré ni import').toEqual([0, null]);
@@ -258,6 +261,14 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(livrer(p)?.disabled, '« Livrer la bataille » jouable').toBe(false);
     p.bataille();
     expect([p.$('.vue [data-primitive="actionDeCoin"]'), !!p.$('.vue [data-a="onglet"]')], 'la page quitte la fondation').toEqual([null, true]);
+  }, 60_000);
+
+  it('le chef créé, sa carte au gabarit montre le buste du pion de son combattant (MyEdO/game#5236)', () => {
+    const p = page(stockageEnMemoire());
+    p.creer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
+    const [chef] = p.gardee().party;
+    const buste = p.$(`.vue [data-entite][data-id="heros/${chef!.id}"] [data-primitive="portrait"] svg`);
+    expect(buste?.childElementCount, 'le buste du pion du chef').toBeGreaterThan(0);
   }, 60_000);
 
   it('refusDeLivrer refuse une bande de moins de MEMBRES_POUR_LIVRER membres vivants', () => {

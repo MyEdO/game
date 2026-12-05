@@ -201,42 +201,14 @@ describe('la création en pages', () => {
   });
 });
 
-describe('les deux noms offerts aux ogres (ADE II 02 l.325-382)', () => {
+describe('la banque de noms traditionnels des ogres (ADE II 02 l.334-382)', () => {
   const ogre = withSpecies(newDraft(7, cat), 'ogres');
-  const reiklander = withSpecies(newDraft(7, cat), 'humains-reiklander');
   const page = (d: CreatorDraft, cat = catDeBase) => rubriquesDeLaPage(d, 'details', undefined, cat);
   const tirer = (d: CreatorDraft, id: string, cat = catDeBase) => {
     const r = rubrique(page(d, cat), id);
     if (r.genre !== 'geste') throw new Error('Le nom doit s’offrir aux dés');
     return apresLeGeste(d, r.geste, cat);
   };
-
-  it('propose un nom traditionnel et un nom humain à l’Ogre', () => {
-    expect(du(page(ogre), 'nom', 'geste').donnees).toEqual({ genre: 'nom', ogre: true });
-    expect(du(page(ogre), 'nom-humain', 'geste')).toMatchObject({ geste: { geste: 'tirerUnNom', args: [expect.any(Number), 'humain'] }, donnees: null });
-    expect(du(page(reiklander), 'nom', 'geste').donnees).toEqual({ genre: 'nom', ogre: false });
-    expect(page(reiklander).map((r) => r.id).filter((id) => id.startsWith('nom'))).toEqual(['nom']);
-    const traditionnel = tirer(ogre, 'nom');
-    expect(traditionnel.label).toBe('Marenn');
-    expect(donnee(page(traditionnel), 'nomTire')).toEqual({ genre: 'nom', nom: 'Marenn' });
-    expect(tirer(ogre, 'nom-humain').label).toBe(tirer(reiklander, 'nom').label);
-  });
-
-  it('relit la banque humaine éditée au Codex quand le joueur choisit le nom humain', () => {
-    const index = names.findIndex((pool) => pool.id === 'humain');
-    const humain = names[index];
-    const avant = tirer(ogre, 'nom-humain').label;
-    const edites = names.map((n, i) => i === index ? {
-      ...humain, maleFirstNames: ['Aubrin'], femaleFirstNames: ['Aubrine'], lastNames: ['Des Saules'],
-    } : n);
-    const sous = catalogueDeTest({ ...livre, 'races.json': edites });
-    expect(parserSousCatalogue(schemaDesNoms, versDisque(edites), sous).success).toBe(true);
-    expect(serializeDataset(versDisque(edites))).toContain('Des Saules');
-    expect(tirer(ogre, 'nom-humain', sous).label).toBe('Aubrin Des Saules');
-    expect(tirer(reiklander, 'nom', sous).label).toBe('Aubrin Des Saules');
-    expect(tirer(ogre, 'nom', sous).label).toBe('Marenn');
-    expect(tirer(ogre, 'nom-humain').label).toBe(avant);
-  });
 
   it.each([
     ['une racine sans terminaison', { firstNameSuffixes: undefined }, 'vont de pair'],
@@ -300,15 +272,13 @@ it('une couleur renommée au Codex suit le même héros rouvert dans la créatio
   expect(heros.details?.eyes).toEqual([{ id: 'gris', colonne: 'humain' }]);
 });
 
-describe('la race puis la lignée : les espèces se groupent par race (`refChar`), jamais par leur libellé `family`', () => {
-  it('une lignée au `family` renommé reste dans sa race, sous le libellé de l’espèce canonique', () => {
-    const origine = [...species];
-    const renommee = origine.map((s) => (s.id === 'nains-norse' ? { ...s, family: 'Nains du Norsca' } : s));
-    const cat = catalogueDeTest({ ...livre, 'species.json': renommee });
+describe('la race puis la lignée : les espèces se groupent par race (`refChar`), sous le libellé de groupe de son document', () => {
+  it('une race au groupe renommé offre ses lignées sous ce libellé', () => {
+    const races = livre['races.json']!.map((r) => (r.id === 'nain' ? { ...r, groupe: 'Groupe renommé' } : r));
+    const cat = catalogueDeTest({ ...livre, 'races.json': races });
     const page = rubriquesDeLaPage(withSpecies(newDraft(1, cat), 'nains'), 'species', undefined, cat);
-    const races = options(rubrique(page, 'famille')).map(nomDe);
-    expect(races.filter((l) => l?.startsWith('Nains'))).toEqual(['Nains']);
-    expect(options(rubrique(page, 'lignee')).map(nomDe)).toEqual(renommee.filter((s) => s.refChar === 'nain').map((s) => s.variant ?? s.label));
+    expect(options(rubrique(page, 'famille')).map(nomDe).filter((l) => l === 'Groupe renommé')).toEqual(['Groupe renommé']);
+    expect(options(rubrique(page, 'lignee')).map(nomDe)).toEqual(species.filter((s) => s.refChar === 'nain').map((s) => s.variant ?? s.label));
   });
 });
 

@@ -86,7 +86,7 @@ export function nomDEntite(
   if (ent.label) return ent.label;
   if (ent.kind !== 'personnage') return undefined;
   const individu = individuDeRace(ent, cat);
-  const tire = individu && generateName(individu.race, individu.sexe, makeRNG(hashSeed(`nom:${ent.id}`)), undefined, cat);
+  const tire = individu && generateName(individu.race, individu.sexe, makeRNG(hashSeed(`nom:${ent.id}`)), cat);
   if (tire) return tire;
   if (ent.presetId) {
     const preset = presetDe(ent.presetId);

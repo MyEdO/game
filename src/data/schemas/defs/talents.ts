@@ -3,7 +3,15 @@ import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
 import { z } from 'zod';
 import { combatFeatureSchema, sizeCategorySchema, specsSchema, specsSourceSchema, termeBonusDe, maxiSortsDuDomaine } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { conditionSchema, mecaniqueDe, passifsDe, sujetDuJetSchema, triggeredEffectSchema } from '../grammaire/mecanique';
+import {
+  conditionSchema,
+  exigerLeRenduDuGeste,
+  mecaniqueDe,
+  passifsDe,
+  sujetDuJetSchema,
+  triggeredEffectSchema,
+  type EntreeAGeste,
+} from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
@@ -86,6 +94,8 @@ const doc = document(
     combat: combatFeatureSchema.optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
+    /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
+    rendu: ref('rendu').nullable().optional(),
   },
   {
     max: { label: 'Maximum', hint: 'Nombre maximum d’achats du Talent' },
@@ -112,13 +122,17 @@ const doc = document(
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',
     },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
+    rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
   },
   {
     codex: { keys: ['talents'] },
     edit: { dataset: 'talents' },
   },
   // `specsOpen` : lu par `entreeOuverte` (`catalogue/marqueurs.ts`).
-  { exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] } },
+  {
+    exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] },
+    affinerEntree: (entree) => entree.superRefine((v, ctx) => exigerLeRenduDuGeste(v as EntreeAGeste, ctx)),
+  },
 );
 
 export const schema = doc.schema;

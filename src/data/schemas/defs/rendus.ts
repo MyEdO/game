@@ -39,6 +39,8 @@ export const visuelDEffetSchema = enumNomme({
   bourbier: 'Bourbier',
   'crocs-du-sol': 'Crocs du sol',
   dechirure: 'Déchirure',
+  fureur: 'Fureur',
+  effroi: 'Effroi',
   griffures: 'Griffures',
   machoires: 'Mâchoires',
   balayage: 'Balayage',

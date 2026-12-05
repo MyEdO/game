@@ -5,6 +5,7 @@ import { draineCascade } from './cascade.testkit';
 import { applyAttackResult, applyCoupCritiqueSec, instantaneAvantLeCoup, attackEnv, faitsAuJet } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
+import { catalogueDeCibleInconsciente } from './coupHorsBataille.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
@@ -207,23 +208,21 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
   it('défaut (critique) : resolveMelee NE marque PAS autoKill (comportement RAW = Critique)', () => {
     const atk = enemy({});
     const def = hero({ conditions: [{ id: 'inconscient', value: 1 }] });
-    const res = resolveMelee(atk, def, sword, makeRNG(1), { defense: 'aucune' });
+    const res = resolveMelee(atk, def, sword, makeRNG(1), { defense: 'aucune' }, banc.getState().catalogue);
     expect(res.autoKill).toBeFalsy();
     expect(res.hit).toBe(true);
     expect(res.critical).toBe(true); // helpless → réussite critique (RAW)
   });
 
   it('mort-auto : resolveMelee marque autoKill sur une cible Inconsciente en MÊLÉE', () => {
-    setRule('combat-cible-inconsciente', 'mort-auto');
     const atk = enemy({});
     const def = hero({ conditions: [{ id: 'inconscient', value: 1 }] });
-    const res = resolveMelee(atk, def, sword, makeRNG(1), { defense: 'aucune' });
+    const res = resolveMelee(atk, def, sword, makeRNG(1), { defense: 'aucune' }, catalogueDeCibleInconsciente('mort-auto'));
     expect(res.autoKill).toBe(true);
     expect(res.hit).toBe(true);
   });
 
   it('mort-auto + mêlée : applyAttackResult TUE une cible SANS Destin (dead via chemin normal)', () => {
-    setRule('combat-cible-inconsciente', 'mort-auto');
     const atk = hero({ id: 'h1', pos: { x: 0, y: 0 } });
     const victim = enemy({ id: 'e1', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(20), conditions: [{ id: 'inconscient', value: 1 }] });
     setBattle([atk, victim]);
@@ -240,7 +239,6 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
   });
 
   it('mort-auto + mêlée : un HÉROS à Destin déclenche le sauvetage (pendingFateSave), pas une mort sèche', () => {
-    setRule('combat-cible-inconsciente', 'mort-auto');
     const atk = enemy({ id: 'e1', pos: { x: 0, y: 0 } });
     const victim = hero({ id: 'h1', pos: { x: 1, y: 0 }, fate: 2, wounds: blessuresDeBase(12), conditions: [{ id: 'inconscient', value: 1 }] });
     setBattle([atk, victim]);

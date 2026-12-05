@@ -11,6 +11,7 @@ import { applyOps } from '../engine/ops';
 import { opPsy } from '../engine/psych/opsPsy';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+import { entiteDAction } from './combatLog';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -118,7 +119,7 @@ describe('Entrée en Frénésie — la pose est celle de l’op, un échec ne jo
     banc.getState().jetLancer('frenesie');
     const reussi = banc.getState().pendingFrenzy!.result!.success;
     const clone = structuredClone(banc.getState().battle!.combatants.find((c) => c.id === H.id)!);
-    const pose = { lignes: applyOps(clone, [opPsy.pose(PSY.frenesie)], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null }), psych: clone.psychState };
+    const pose = { lignes: applyOps(clone, [opPsy.pose(PSY.frenesie)], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue: banc.getState().catalogue, source: entiteDAction('frenesie') }), psych: clone.psychState };
     const l0 = banc.getState().battle!.log.length;
     banc.getState().jetValider('frenesie');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;

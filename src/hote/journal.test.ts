@@ -23,6 +23,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { regles, refLabel } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
+import { t } from '../i18n';
 import { jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
 import type {
   CampDuJet,
@@ -32,6 +33,7 @@ import type {
   EntreeDuJournal,
   IssueDeLaFocalisation,
   IssueDeLIncantation,
+  SourceDuFait,
   SujetDuCamp,
 } from '../engine/journal';
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
@@ -102,7 +104,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
   });
 
   it('la précision de la donnée qui déclenche le Test se lit entre parenthèses', () => {
-    const camp = { ...campDe('force-mentale'), sujet: { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire', precision: fixtureText('Racine') } } as const;
+    const camp = { ...campDe('force-mentale'), sujet: { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Racine') } } } as const;
     expect(redigerLEntree(jet(camp, false))).toBe('Brawn — Test de Force Mentale (Racine) Intermédiaire (+0) : 45/60, échec (DR +2).');
   });
 
@@ -114,7 +116,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
   it('une opposition : les deux jets sur une ligne, l’issue vue du défenseur sur les trois verdicts (LDB 12 l.160)', () => {
     const attaquant = { nom: fixtureText('Gobelin'), sujet: { libelle: fixtureText('Force/Athlétisme') }, roll: 33, cible: 40, dr: 0 };
-    const defenseur = { nom: fixtureText('Brawn'), sujet: { teste: { characteristic: 'endurance' }, difficulte: 'intermediaire', precision: fixtureText('Étreinte') }, roll: 21, cible: 55, dr: 3 } as const;
+    const defenseur = { nom: fixtureText('Brawn'), sujet: { teste: { characteristic: 'endurance' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Étreinte') } }, roll: 21, cible: 55, dr: 3 } as const;
     const opposition = (vainqueur: VainqueurOppose, drAccorde?: number): EntreeDuJournal =>
       ({ sorte: 'opposition', attaquant, defenseur: { ...defenseur, ...(drAccorde ? { drAccorde } : {}) }, vainqueur });
     expect(redigerLEntree(opposition('defenseur'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — résiste.');
@@ -143,7 +145,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
       [{ id: 'calfatage' }, campDe('dexterite', {}, 'difficile'), "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, la voie d'eau est colmatée (DR +2).", "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, le calfatage ne tient pas (DR +2)."],
       [{ id: 'renflouage', encombrement: { bateau: 20, cargaison: 4 } }, campDe('force'), 'renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, il faudra s'y reprendre (DR +2)."],
       [{ id: 'renflouage' }, campDe('force'), 'renflouage (Force Intermédiaire (+0)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0)) : 45/60, il faudra s'y reprendre (DR +2)."],
-      [{ id: 'detection' }, { ...campDe('agilite'), sujet: { teste: { characteristic: 'agilite' }, difficulte: 'intermediaire', precision: fixtureText('Rochers') } }, 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, évité (DR +2).', 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, impact ! (DR +2).'],
+      [{ id: 'detection' }, { ...campDe('agilite'), sujet: { teste: { characteristic: 'agilite' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Rochers') } } }, 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, évité (DR +2).', 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, impact ! (DR +2).'],
       [{ id: 'repriseDeControle' }, campDe('force'), 'Brawn tente de reprendre le contrôle : 45/60, l’attelage est maîtrisé.', 'Brawn tente de reprendre le contrôle : 45/60, ACCIDENT.'],
       [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR -1 (DR +2)."],
       [{ id: 'ragot', cargaison: 'cargaison-de-test' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en produit) (DR +2).'],
@@ -519,5 +521,16 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, camps }))).toBe('Sur la route d’Altdorf à Onling, Les Loups rencontre Les Ours.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0] }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
+  });
+});
+
+describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
+  const tombe = (source: SourceDuFait) => redigerLEntree(entreeDeFait({ id: 'h', label: 'H' }, { genre: 'psychologie', cible: 'h', camp: 'groupe', id: 'frenesie', valeur: 1 }, source));
+  const geste = { kind: 'action', id: 'frenesie' } as const;
+
+  it('la source se dit entre parenthèses par le libellé que la donnée lui donne, jamais par le nom de son entité', () => {
+    const psych = refLabel('psychologies', { id: 'frenesie' });
+    expect(tombe({ entite: geste })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: '' }));
+    expect(tombe({ entite: geste, libelle: fixtureText('Source de la fixture') })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: ' (Source de la fixture)' }));
   });
 });

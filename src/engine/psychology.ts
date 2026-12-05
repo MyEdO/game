@@ -255,12 +255,12 @@ export function isPsychAfflictionActive(p: PsychAffliction, cat: Catalogue = cat
  *  requis ICI — les 3 résolutions d'attaque (`combineOpposed`/`resolveMeleePassive`/`resolveRanged`)
  *  n'en ont aucun en portée et lisent pourtant le MÊME verdict que `fearSourceFor`/`psychologieDeRencontre`.
  *  Data-driven : aucune entité nommée, aucun canal codé. */
-export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'psychology'>): boolean {
+export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'psychology'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   for (const p of self.psychState ?? []) {
     if (p.active !== true) continue;
-    const d = findPsychologyById(p.type);
+    const d = entreeDe('psychologies', p.type, cat);
     if (d?.immuneWhileActive?.includes(channel)) return true;
-    if (d?.immuneToFromTarget?.includes(channel) && p.cible && vise(p.cible, s, 'appartenance', self)) return true;
+    if (d?.immuneToFromTarget?.includes(channel) && p.cible && vise(p.cible, s, 'appartenance', self, cat)) return true;
   }
   return false;
 }

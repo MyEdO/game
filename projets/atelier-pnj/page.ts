@@ -8,9 +8,10 @@
  *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeRejeu`).
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814 */
 import { graineDEntropie } from '../../src/hote/entropie';
+import { traceDeLIcone } from '../../src/hote/elements';
 import { cadre, esc, onglets, picto, plaque } from '../../hotes/kit/kit';
 import { dialogue } from '../../hotes/kit/dialogues';
-import { installerLesSurvols } from '../../hotes/kit/survols';
+import { installerLaPage } from '../../hotes/pions/page';
 import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
 import { glose, rubrique, titre } from '../../hotes/kit/textes';
@@ -88,7 +89,6 @@ import {
   ficheDIndividuNomme,
   ficheDuPersonnage,
   grilleDuPersonnage,
-  ICON_DEFS,
   jouerLaRencontre,
   libelleDe,
   mutationsDuCatalogue,
@@ -319,14 +319,14 @@ const fautes = (liste: readonly Faute[]): string =>
   `<ul class="fautes">${liste.map((x) => `<li>${esc(`${cheminLisible(x.lieu)} : ${x.message}`)}</li>`).join('')}</ul>`;
 
 /** Le dessin de la coche des listes et des cases. */
-const COCHE = ICON_DEFS['interface/fait'].svg;
+const COCHE = traceDeLIcone('interface/fait');
 /** Une liste à choisir du kit, sur l'arbre `branche`, la valeur `la` tenue. */
 const choix = (libelle: string, attrs: string, branche: Branche, la: string | undefined, attente?: string): string =>
   listeAChoisir(branche, la ?? '', attrs, { libelle, coche: COCHE, ...(attente ? { attente } : {}) });
 /** Une case à cocher libellée. */
 const coche = (libelle: string, attrs: string, oui: boolean): string => caseACocher(esc(libelle), attrs, { cochee: oui, coche: COCHE });
 /** Le dessin du cadenas. */
-const VERROU = ICON_DEFS['interface/verrou'].svg;
+const VERROU = traceDeLIcone('interface/verrou');
 /** Un bloc de la saisie sous son intertitre. */
 const bloc = (titreDuBloc: string, corps: readonly string[]): string => `<section class="bloc">${rubrique({ texte: esc(titreDuBloc) })}${corps.join('')}</section>`;
 
@@ -363,7 +363,7 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = graineDEntropie): void {
   racine.innerHTML = '<div class="vue atelier"></div><div class="combat" hidden></div><div class="impression"></div><div class="dialogues atelier"></div>';
   installerLesListesAChoisir({ fiche: ficheDeLaListe });
-  installerLesSurvols((texte) => { const d = document.createElement('div'); d.innerHTML = prose(texte); return [...d.childNodes]; });
+  installerLaPage((texte) => { const d = document.createElement('div'); d.innerHTML = prose(texte); return [...d.childNodes]; });
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const combat = racine.querySelector<HTMLElement>('.combat')!;
   const dialogues = racine.querySelector<HTMLElement>('.dialogues')!;
@@ -905,10 +905,8 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     dialogues.hidden = true;
     e.bilan = suiteDeLaRencontre(issue, texteDeLEtat);
     ouvrirLeRejeu(combat, {
-      issue, suite: e.bilan, habillage: {},
+      issue, suite: e.bilan,
       fin: () => { vue.hidden = false; dialogues.hidden = false; montrer(); },
-      icones: { combat: ICON_DEFS['action/attaquer'].svg, journal: ICON_DEFS['navigation/compendium'].svg },
-      gloser: () => {},
     });
   }
 

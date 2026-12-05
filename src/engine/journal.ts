@@ -4,7 +4,7 @@ import type { FaitApplique } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { VainqueurOppose } from './tests';
-import type { CauseDuDeces, Difficulty, HitLocation } from './types';
+import type { CauseDuDeces, Difficulty, EffectSource, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritiqueDuCombattant } from './critical';
@@ -23,16 +23,22 @@ type DetailDeDonnee =
   | { nature: 'evenementRegional'; jet: number; libelle: PlayerText }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
+  | { nature: 'geste'; nom: PlayerText }
   | { nature: 'prophetieDeDestinee'; prediction: string }
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise'; animal: PlayerText }
   | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] };
 
-/** Ce qu'un camp jette : un Test, sa Compétence ou sa Caractéristique à sa Difficulté, précisé du libellé de la donnée
- *  qui le déclenche ; ou le libellé d'un dé qui n'est pas un Test (pourcentage pur, Disponibilité, attaquant authoré). */
+/** Ce qui fait une entrée : l'entité qui la cause (`EffectSource`), dont l'hôte compose le nom depuis la donnée sauf
+ *  quand la donnée nomme la situation (`libelle`, le `label` d'un Test de donnée) ; ou le seul libellé d'une source qui
+ *  n'est pas une entité (un évènement de scène, une ambition, un critique, une zone). */
+export type SourceDuFait = { entite: EffectSource; libelle?: PlayerText } | { entite?: undefined; libelle: PlayerText };
+
+/** Ce qu'un camp jette : un Test, sa Compétence ou sa Caractéristique à sa Difficulté, précisé de ce qui le déclenche ;
+ *  ou le libellé d'un dé qui n'est pas un Test (pourcentage pur, Disponibilité, attaquant authoré). */
 export type SujetDuCamp =
-  | { teste: TestDesigne; difficulte: Difficulty; precision?: PlayerText }
+  | { teste: TestDesigne; difficulte: Difficulty; precision?: SourceDuFait }
   | { libelle: PlayerText };
 
 /** Un camp d'un jet, tel que le groupe le voit à sa naissance : `nom` par `nomDe`, `null` sans porteur. */
@@ -112,8 +118,8 @@ export type FaitDuTour = { numero: number } & (
 
 /** Une entrée du journal du noyau : une donnée que chaque hôte rédige (#4574). `ligne` : texte déjà rédigé par le
  *  noyau, stock à résorber (#4574), avec le ton et l'icône AUTHORÉS de sa ligne. `fait` : ce qu'une op a fait, sans
- *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, le libellé du lot
- *  qui l'applique. `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. `jet`,
+ *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, ce qui applique son
+ *  lot (`SourceDuFait`). `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. `jet`,
  *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `coup` : ce qu'un coup a
  *  fait. `incantation`, `focalisation` : l'issue d'un jet de magie, `sort` désigné par son id. `fiasco` : un tirage
  *  d'Incantation Imparfaite ou de Colère des dieux. `critique` : la Blessure critique d'un combattant. `critiqueDeNavire` : un Critique de coque.
@@ -127,7 +133,7 @@ export type FaitDuTour = { numero: number } & (
  *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
-  | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: string }
+  | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
   | { sorte: 'donnee'; cible: CodexTarget; detail?: DetailDeDonnee }
   | { sorte: 'jet'; camp: CampDuJet; reussi: boolean; contexte?: ContexteDuJet }
   | { sorte: 'opposition'; attaquant: CampOppose; defenseur: CampOppose; vainqueur: VainqueurOppose }

@@ -11,7 +11,6 @@ import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 import type { EntreeNommee } from '../data/schemas/source/dossier';
 import {
   ActionAuthoree,
-  DEFAULT_TERRAIN,
   dialoguesDeLaScene,
   emptyScene,
   Scene,
@@ -84,7 +83,6 @@ import {
 import { t as tr, type MsgKey } from '../i18n';
 import { nextEntityId } from '../lib/entityId';
 import { idDEntiteNeuf, idsDesAutresScenes, type IdsDesAutresScenes } from './monde/idsDEntites';
-import { creatures, findCreatureById, findSiegeEngineById, semencesDeScene } from '../data';
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import { stairFlightCells, interiorCells } from './planDefects';
 import { estAbsent, terrainAbsent, terrainsAvecGlyphe } from './monde/terrain';
@@ -172,7 +170,7 @@ import {
   ficheDePersonnage,
 } from './sceneEditLecture';
 import { tableTotale } from '../lib/tableTotale';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -210,42 +208,42 @@ export function updateArchitectureBody(scene: Scene, bodyId: string, update: (bo
 
 /** Pose le libellé et le type de bâtiment du corps `bodyId` ; `undefined` retire le champ. Le type gouverne
  *  la couverture des toitures dérivées (`toitureEffective`) : le changer re-dérive les masses dans le geste. */
-export function patchArchitectureBody(scene: Scene, bodyId: string, patch: Partial<Pick<ArchitectureBody, 'label' | 'style'>>): Scene {
+export function patchArchitectureBody(scene: Scene, bodyId: string, patch: Partial<Pick<ArchitectureBody, 'label' | 'style'>>, cat: Catalogue = catalogueDuProcessus()): Scene {
   const out = updateArchitectureBody(scene, bodyId, (body) => champs(body, patch));
-  return 'style' in patch ? rederiveRoofMasses(out) : out;
+  return 'style' in patch ? rederiveRoofMasses(out, cat) : out;
 }
 
 /** Pose un champ de l'INTENTION de toiture du corps (`poseToitureDeCorps`) et re-dérive ses masses. */
-export function poseToitureDuCorps(scene: Scene, bodyId: string, champ: keyof RoofDefaults, valeur: RoofDefaults[keyof RoofDefaults] | undefined): Scene {
-  return rederiveRoofMasses(updateArchitectureBody(scene, bodyId, (body) => poseToitureDeCorps(body, champ, valeur)));
+export function poseToitureDuCorps(scene: Scene, bodyId: string, champ: keyof RoofDefaults, valeur: RoofDefaults[keyof RoofDefaults] | undefined, cat: Catalogue = catalogueDuProcessus()): Scene {
+  return rederiveRoofMasses(updateArchitectureBody(scene, bodyId, (body) => poseToitureDeCorps(body, champ, valeur)), cat);
 }
 
 type ExclusionDeToiture = NonNullable<ArchitectureBody['roofExclusions']>[number];
 
 /** Ajoute au corps une exclusion de toiture sur `rect` (plafonné à la carte), à l'étage `z`, et re-dérive ses masses. */
-export function addRoofExclusion(scene: Scene, bodyId: string, z: number, rect: RectDeCases): Scene {
+export function addRoofExclusion(scene: Scene, bodyId: string, z: number, rect: RectDeCases, cat: Catalogue = catalogueDuProcessus()): Scene {
   return rederiveRoofMasses(updateArchitectureBody(scene, bodyId, (body) => ({
     ...body,
     roofExclusions: [...(body.roofExclusions ?? []), { z, rect: boundedRect(scene, rect) }],
-  })));
+  })), cat);
 }
 
 /** Patche l'exclusion de toiture `i` du corps (rectangle plafonné à la carte) et re-dérive ses masses. */
-export function patchRoofExclusion(scene: Scene, bodyId: string, i: number, patch: Partial<ExclusionDeToiture>): Scene {
+export function patchRoofExclusion(scene: Scene, bodyId: string, i: number, patch: Partial<ExclusionDeToiture>, cat: Catalogue = catalogueDuProcessus()): Scene {
   return rederiveRoofMasses(updateArchitectureBody(scene, bodyId, (body) => ({
     ...body,
     roofExclusions: (body.roofExclusions ?? []).map((ex, j) => (j === i ? { ...ex, ...patch, ...(patch.rect ? { rect: boundedRect(scene, patch.rect) } : {}) } : ex)),
-  })));
+  })), cat);
 }
 
 /** Retire l'exclusion de toiture `i` du corps (la dernière retirée, le champ quitte le corps) et re-dérive. */
-export function removeRoofExclusion(scene: Scene, bodyId: string, i: number): Scene {
+export function removeRoofExclusion(scene: Scene, bodyId: string, i: number, cat: Catalogue = catalogueDuProcessus()): Scene {
   return rederiveRoofMasses(updateArchitectureBody(scene, bodyId, (body) => {
     const roofExclusions = (body.roofExclusions ?? []).filter((_, j) => j !== i);
     if (roofExclusions.length) return { ...body, roofExclusions };
     const { roofExclusions: _vide, ...sans } = body;
     return sans;
-  }));
+  }), cat);
 }
 
 /** Patche l'étage `storeyId` du corps `bodyId`. */
@@ -382,12 +380,12 @@ export function addArchitectureStorey(scene: Scene, bodyId: string, z: number): 
 
 /** Ajoute au corps `bodyId` l'étage juste au-dessus de son plus haut étage, et la couche de scène qui le
  *  porte si elle manque (`addLayer`). null si le corps est introuvable. */
-export function addStoreyAbove(scene: Scene, bodyId: string): { scene: Scene; id: string; z: number } | null {
+export function addStoreyAbove(scene: Scene, bodyId: string, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string; z: number } | null {
   const body = scene.architecture?.find((candidate) => candidate.id === bodyId);
   if (!body) return null;
   const z = Math.max(...body.storeys.map((storey) => storey.z)) + 1;
   const out = addArchitectureStorey(scene, bodyId, z);
-  return out && { scene: addLayer(out.scene, z), id: out.id, z };
+  return out && { scene: addLayer(out.scene, z, cat), id: out.id, z };
 }
 
 export function addArchitecturePart(scene: Scene, bodyId: string, storeyId: string, foot: RectDeCases): { scene: Scene; id: string } | null {
@@ -406,11 +404,11 @@ export function addArchitecturePart(scene: Scene, bodyId: string, storeyId: stri
 }
 
 /** Pose un pan de façade sur l'arête `edge` ; sa structure par défaut est la semence (`semences-de-scene.json`). */
-export function addFacadeSection(scene: Scene, bodyId: string, edge: ArchitectureEdgeRef, appearance: string = semencesDeScene.facade.id): { scene: Scene; id: string } | null {
+export function addFacadeSection(scene: Scene, bodyId: string, edge: ArchitectureEdgeRef, appearance: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } | null {
   const body = scene.architecture?.find((candidate) => candidate.id === bodyId);
   if (!body) return null;
   const id = nextEntityId('facade', body.facades.map((facade) => facade.id));
-  const section: FacadeSection = { id, z: edge.z ?? 0, edges: [{ ...edge }], appearance };
+  const section: FacadeSection = { id, z: edge.z ?? 0, edges: [{ ...edge }], appearance: appearance ?? cat['semences-de-scene.json'].facade.id };
   return { scene: updateArchitectureBody(scene, bodyId, (candidate) => ({ ...candidate, facades: [...candidate.facades, section] })), id };
 }
 
@@ -470,7 +468,7 @@ export function fillTerrainRect(scene: Scene, rect: RectDeCases, terrain: Terrai
  * l'autre).
  *
  * La SEMENCE des cases neuves est celle de la naissance d'une couche (`addLayer`, `buildScene`) : la
- * base (`z === 0`) reçoit le sol de départ `DEFAULT_TERRAIN`, un étage naît ABSENT
+ * base (`z === 0`) reçoit le sol de la semence, un étage naît ABSENT
  * (`terrainAbsent`) — agrandir une grille ne BÂTIT pas un plancher en surplomb.
  *
  * La pose passe par `putLayer`, jamais par une reconstruction directe de `layers` : le CARDINAL de la
@@ -481,10 +479,10 @@ export function fillTerrainRect(scene: Scene, rect: RectDeCases, terrain: Terrai
  * positionne la suit (`translaterLaScene`) ; la zone jouable est rognée à la nouvelle grille, retirée si rien n'en
  * reste. #4392
  */
-export function resizeGrid(scene: Scene, w: number, h: number, decalage: { x: number; y: number } = { x: 0, y: 0 }): Scene {
+export function resizeGrid(scene: Scene, w: number, h: number, decalage: { x: number; y: number } = { x: 0, y: 0 }, cat: Catalogue = catalogueDuProcessus()): Scene {
   const { x: dx, y: dy } = decalage;
   const retissee = scene.layers.reduce<Scene>((s, layer) => {
-    const semence: Terrain = layer.z === 0 ? DEFAULT_TERRAIN : terrainAbsent();
+    const semence: Terrain = layer.z === 0 ? cat['semences-de-scene.json'].terrain.id : terrainAbsent(cat);
     const tiles = new Array(w * h).fill(semence) as Terrain[];
     const height = new Array(w * h).fill(0) as number[];
     const crenellated = new Array(w * h).fill(null) as (string | null)[];
@@ -493,7 +491,7 @@ export function resizeGrid(scene: Scene, w: number, h: number, decalage: { x: nu
     for (let y = Math.max(0, -dy); y < Math.min(scene.dimensions.h, h - dy); y++)
       for (let x = Math.max(0, -dx); x < Math.min(scene.dimensions.w, w - dx); x++) {
         const i = (y + dy) * w + x + dx;
-        tiles[i] = tileAt(scene, x, y, layer.z);
+        tiles[i] = tileAt(scene, x, y, layer.z, cat);
         const hv = heightAt(scene, x, y, layer.z);
         if (hv) { height[i] = hv; hasHeight = true; }
         const cv = crenellatedAt(scene, x, y, layer.z);
@@ -512,7 +510,7 @@ export function resizeGrid(scene: Scene, w: number, h: number, decalage: { x: nu
 
 /** Ajoute une couche à la cote `z` (grille « vide » = transparente, à construire), triée par z. No-op si
  *  une couche `z` existe déjà. Source unique de l'ajout de couche (éditeur multi-niveaux). */
-export function addLayer(scene: Scene, z: number, cat?: Catalogue): Scene {
+export function addLayer(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): Scene {
   if (scene.layers.some((l) => l.z === z)) return scene;
   const tiles = new Array(scene.dimensions.w * scene.dimensions.h).fill(terrainAbsent(cat)) as Terrain[];
   return { ...scene, layers: [...scene.layers, { z, tiles }].sort((a, b) => a.z - b.z) };
@@ -616,34 +614,34 @@ export function paintCrenellated(scene: Scene, p: Pt, apparence: string | null, 
 
 /** Pose à p un emplacement via `siegeEmplacementEntity` : sa référence et son poste désignent le
  *  catalogue des engins de siège. */
-export function placeEmplacement(scene: Scene, autres: IdsDesAutresScenes, trappingId: string, p: Pt, z = 0, facing?: Dir8): { scene: Scene; id: string } | null {
+export function placeEmplacement(scene: Scene, autres: IdsDesAutresScenes, trappingId: string, p: Pt, z = 0, facing: Dir8 | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } | null {
   const id = idDEntiteNeuf('personnage', scene, autres);
-  const ent = siegeEmplacementEntity(id, trappingId, p, facing ? { facing } : {});
+  const ent = siegeEmplacementEntity(id, trappingId, p, facing ? { facing } : {}, cat);
   if (!ent) return null;
-  return { scene: addEntity(scene, ent, z), id };
+  return { scene: addEntity(scene, ent, z, cat), id };
 }
 
 /** Patche le poste UNIQUE (postes[0]) de l'emplacement `entityId` (no-op si l'entité n'en porte pas). */
-function patchPoste0(scene: Scene, entityId: string, fn: (p: AuthoredShipPoste) => AuthoredShipPoste): Scene {
+function patchPoste0(scene: Scene, entityId: string, fn: (p: AuthoredShipPoste) => AuthoredShipPoste, cat: Catalogue): Scene {
   const ent = scene.entities.find((e) => e.id === entityId && e.postes?.length);
-  return ent ? editEntity(scene, entityId, { postes: ent.postes!.map((p, i) => (i === 0 ? fn(p) : p)) }) : scene;
+  return ent ? editEntity(scene, entityId, { postes: ent.postes!.map((p, i) => (i === 0 ? fn(p) : p)) }, cat) : scene;
 }
 
 /** Affecte l'équipage du poste (ids d'entités, ORDRE = chef de pièce en tête → `crewIds[0]`). */
-export function setPosteCrew(scene: Scene, entityId: string, crewIds: string[]): Scene {
-  return patchPoste0(scene, entityId, (p) => ({ ...p, crewIds }));
+export function setPosteCrew(scene: Scene, entityId: string, crewIds: string[], cat: Catalogue = catalogueDuProcessus()): Scene {
+  return patchPoste0(scene, entityId, (p) => ({ ...p, crewIds }), cat);
 }
 
 /** Pose / retire l'arc de tir du créneau : `side` absent = tir OMNI (pivot libre) ; présent = arc relatif
  *  à l'orientation-monde du chef de pièce. */
-export function setPosteSide(scene: Scene, entityId: string, side: FireArc | undefined): Scene {
-  return patchPoste0(scene, entityId, (p) => champ(p, 'side', side || undefined));
+export function setPosteSide(scene: Scene, entityId: string, side: FireArc | undefined, cat: Catalogue = catalogueDuProcessus()): Scene {
+  return patchPoste0(scene, entityId, (p) => champ(p, 'side', side || undefined), cat);
 }
 
 /** Change l'engin du poste : référence catalogue, libellé et `engin` de l'entité, équipage conservé.
  *  L’engin est résolu dans son catalogue. */
-export function setPosteEngine(scene: Scene, entityId: string, trappingId: string): Scene {
-  const t = findSiegeEngineById(trappingId);
+export function setPosteEngine(scene: Scene, entityId: string, trappingId: string, cat: Catalogue = catalogueDuProcessus()): Scene {
+  const t = entreeDe('siegeEngines', trappingId, cat);
   if (!t) return scene;
   const ent = scene.entities.find((e) => e.id === entityId && e.postes?.length);
   if (!ent) return scene;
@@ -651,7 +649,7 @@ export function setPosteEngine(scene: Scene, entityId: string, trappingId: strin
     label: t.label,
     engin: { id: trappingId },
     postes: ent.postes!.map((p, i) => (i === 0 ? { ...p, engin: { id: trappingId } } : p)),
-  });
+  }, cat);
 }
 
 /** Clé d'appartenance d'une case à une emprise — (x,y) seuls : l'étage est celui de la ZONE. */
@@ -728,11 +726,11 @@ export function borneALaCarte(scene: Scene, p: Pt, jouable: boolean): Pt {
 
 
 /** Déplace la sélection vers `to` (entité et point d'entrée bornés par `borneALaCarte`, le reste à la carte). Scene inchangée si sélection invalide. */
-export function moveSel(scene: Scene, sel: Sel, to: Pt): Scene {
+export function moveSel(scene: Scene, sel: Sel, to: Pt, cat: Catalogue = catalogueDuProcessus()): Scene {
   const { w, h } = scene.dimensions;
   if (sel?.type === 'entity') {
     const ent = scene.entities.find((e) => e.id === sel.id);
-    return ent ? moveEntityTo(scene, sel.id, borneALaCarte(scene, to, aUnRoleEnJeu(scene, ent))) : scene;
+    return ent ? moveEntityTo(scene, sel.id, borneALaCarte(scene, to, aUnRoleEnJeu(scene, ent, cat)), cat) : scene;
   }
   if (sel?.type === 'entry') {
     const pos = scene.entryPoints?.[sel.id];
@@ -795,9 +793,9 @@ export function moveSel(scene: Scene, sel: Sel, to: Pt): Scene {
 }
 
 /** Décale la sélection de (dx, dy) depuis son ancrage (`selPos`), plafonnée comme `moveSel`. */
-export function nudgeSel(scene: Scene, sel: Sel, dx: number, dy: number): Scene {
+export function nudgeSel(scene: Scene, sel: Sel, dx: number, dy: number, cat: Catalogue = catalogueDuProcessus()): Scene {
   const p = selPos(scene, sel);
-  return p ? moveSel(scene, sel, { x: p.x + dx, y: p.y + dy }) : scene;
+  return p ? moveSel(scene, sel, { x: p.x + dx, y: p.y + dy }, cat) : scene;
 }
 
 /** Redimensionne le rect de la sélection (trigger/zone repos) : coin NW fixe, coin SE = `to` (≥ NW, clampé). */
@@ -833,8 +831,8 @@ export function resizeSel(scene: Scene, sel: Sel, to: Pt): Scene {
 }
 
 /** Supprime l'élément sélectionné. Scene inchangée si rien/introuvable. */
-export function deleteSel(scene: Scene, sel: Sel): Scene {
-  if (sel?.type === 'entity') return removeEntity(scene, sel.id);
+export function deleteSel(scene: Scene, sel: Sel, cat: Catalogue = catalogueDuProcessus()): Scene {
+  if (sel?.type === 'entity') return removeEntity(scene, sel.id, cat);
   if (sel?.type === 'trigger') return { ...scene, triggers: scene.triggers.filter((t) => t.id !== sel.id) };
   // #841 FU-C : les CONTENEURS (corps/étage) étaient inatteignables (audit #835 les avait
   // signalés « feuilles seules ») — le corps entier disparaît avec ses étages/parties/façades/masses ;
@@ -881,9 +879,9 @@ export function deleteSel(scene: Scene, sel: Sel): Scene {
 /** Change le TYPE de décor d'une entité `prop` (avec ses défauts de pose et son cap admis,
  *  `propRefPatch`) et traverse le seam d'assise : le nouveau type n'offre pas les places de l'ancien, elles tombent dans la MÊME
  *  mutation. */
-export function changePropRef(scene: Scene, propId: string, ref: string): Scene {
+export function changePropRef(scene: Scene, propId: string, ref: string, cat: Catalogue = catalogueDuProcessus()): Scene {
   const ent = scene.entities.find((e) => e.id === propId && e.kind === 'prop');
-  return ent ? editEntity(scene, propId, propRefPatch(ref, ent)) : scene;
+  return ent ? editEntity(scene, propId, propRefPatch(ref, ent, cat), cat) : scene;
 }
 
 /** Pose une entité à p (id frais) depuis l'OUTIL tel que la palette le porte — il tient déjà le décor
@@ -910,7 +908,7 @@ export function placeEntity(scene: Scene, autres: IdsDesAutresScenes, outil: Ent
     : outil.kind === 'personnage'
       ? personnage(outil.ref)
       : { ...base, label: libelleDeValeur(entityKindSchema, outil.kind) };
-  return { scene: addEntity(scene, ent, z), id }; // l'étage se pose à la porte d'ajout
+  return { scene: addEntity(scene, ent, z, cat), id }; // l'étage se pose à la porte d'ajout
 }
 
 /** AIMANT du calage : une composante à moins de cette distance du centre ou d'un bord s'y pose, pour qu'un décor se
@@ -933,13 +931,13 @@ function poseAuPoint(scene: Scene, ent: SceneEntity, a: Pt, cat: Catalogue = cat
 
 /** Pose le décor `id` au point `a` de la carte (`poseAuPoint`) : sa case, son calage et ce qui le porte, et ce qu'il
  *  porte le suit (`emporterLesObjets`). Le geste de glissé d'un décor à l'éditeur. */
-export function poserLeDecorAuPoint(scene: Scene, id: string, a: Pt): Scene {
+export function poserLeDecorAuPoint(scene: Scene, id: string, a: Pt, cat: Catalogue = catalogueDuProcessus()): Scene {
   const ent = scene.entities.find((e) => e.id === id && e.kind === 'prop');
   if (!ent) return scene;
-  const pose = poseAuPoint(scene, ent, a);
+  const pose = poseAuPoint(scene, ent, a, cat);
   const posee = champ(champ({ ...ent, pos: pose.pos }, 'calage', pose.calage), 'sur', pose.sur);
   const apres = { ...scene, entities: scene.entities.map((e) => (e.id === id ? posee : e)) };
-  return normaliserLaPose(emporterLesObjets(scene, apres, id));
+  return normaliserLaPose(emporterLesObjets(scene, apres, id, cat), cat);
 }
 
 
@@ -959,10 +957,10 @@ export function propRefPatch(ref: string, avant: Pick<SceneEntity, 'usable' | 'f
 /** Colle une copie de `data` (id frais) à la case p plafonnée selon son rôle (`borneALaCarte`, comme
  *  `moveSel`), sur la couche `z` (défaut 0 — jamais le z SOURCE de l'entité copiée, cf. #835 FU-3 :
  *  coller reprend la couche ACTIVE de l'éditeur). */
-export function pasteEntity(scene: Scene, autres: IdsDesAutresScenes, data: SceneEntity, p: Pt, z = 0): { scene: Scene; id: string } {
+export function pasteEntity(scene: Scene, autres: IdsDesAutresScenes, data: SceneEntity, p: Pt, z = 0, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } {
   const id = idDEntiteNeuf(data.kind, scene, autres);
-  const ent: SceneEntity = { ...(JSON.parse(JSON.stringify(data)) as SceneEntity), id, pos: borneALaCarte(scene, p, aUnRoleEnJeu(scene, data)) };
-  return { scene: addEntity(scene, ent, z), id };
+  const ent: SceneEntity = { ...(JSON.parse(JSON.stringify(data)) as SceneEntity), id, pos: borneALaCarte(scene, p, aUnRoleEnJeu(scene, data, cat)) };
+  return { scene: addEntity(scene, ent, z, cat), id };
 }
 
 /** La géométrie de l'éditeur : une vue où l'on marche et l'empreinte de flottaison des plans de navire ; et les ids
@@ -985,19 +983,20 @@ function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, cont
   const flottaison = contexte.flottaison?.(modele);
   const navire = flottaison !== undefined || (isMerScene(scene) && estUneCoqueNavale(modele, contexte.catalogue));
   const carte = navire ? scene : (contexte.vue ?? scene);
-  const empreinte = flottaison ?? entiteFootTiles(modele, mpt);
+  const empreinte = flottaison ?? entiteFootTiles(modele, mpt, contexte.catalogue);
   const decalages = empreinte.map((t) => ({ x: t.x - modele.pos.x, y: t.y - modele.pos.y }));
   const cle = (t: Pt) => tileKey(t.x, t.y, z);
   const casesTenues = (e: SceneEntity) => {
     if (e.id === modele.id) return empreinte.map(cle);
     const plan = navire ? contexte.flottaison?.(e) : undefined;
-    return (plan ?? entiteFootTiles(e, mpt)).map(cle);
+    return (plan ?? entiteFootTiles(e, mpt, contexte.catalogue)).map(cle);
   };
   const tenues = new Set(carte.entities.filter((e) => (e.z ?? 0) === z).flatMap(casesTenues));
-  const sol = aUnRoleEnJeu(scene, modele) ? isWalkable : solPraticable;
-  const terrainsAdmis = navire ? new Set([terrainsAvecGlyphe()['~']]) : undefined;
+  const sol = aUnRoleEnJeu(scene, modele, contexte.catalogue) ? isWalkable : solPraticable;
+  const mer = navire ? terrainsAvecGlyphe(contexte.catalogue)['~'] : undefined;
+  const terrainsAdmis = mer === undefined ? undefined : new Set([mer]);
   const tient = navire || modele.kind === 'prop'
-    ? (x: number, y: number) => dansLaCarte(carte, { x, y }) && !tenues.has(cle({ x, y })) && sol(carte, x, y, z, terrainsAdmis)
+    ? (x: number, y: number) => dansLaCarte(carte, { x, y }) && !tenues.has(cle({ x, y })) && sol(carte, x, y, z, terrainsAdmis, contexte.catalogue)
     : tientDebout(carte, { ...modele.pos, z }, tenues);
   const accepte = (x: number, y: number) => decalages.every((d) => tient(x + d.x, y + d.y));
   const portee = Math.max(carte.dimensions.w, carte.dimensions.h);
@@ -1007,7 +1006,7 @@ function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, cont
     const p = priorite && accepte(priorite.x, priorite.y) ? priorite : premiereCaseEnAnneaux(modele.pos, 1, portee, accepte);
     if (!p) break;
     for (const d of decalages) tenues.add(tileKey(p.x + d.x, p.y + d.y, z));
-    const copie = pasteEntity(posee, contexte.autres, modele, p, z);
+    const copie = pasteEntity(posee, contexte.autres, modele, p, z, contexte.catalogue);
     posee = copie.scene;
     ids.push(copie.id);
   }
@@ -1306,8 +1305,8 @@ interface EcritureDeScene<D> {
   ecrire: (scene: Scene, avant: D, apres: D, cat: Catalogue) => EcritureDeValeur<Scene>;
   creer?: (scene: Scene) => { scene: Scene; id: string };
   renommer?: (scene: Scene, de: string, vers: string, cat: Catalogue) => Scene;
-  retirer?: (scene: Scene, id: string) => Scene;
-  renommerElement?: (scene: Scene, id: string, de: string, vers: string, parent?: string) => Scene;
+  retirer?: (scene: Scene, id: string, cat: Catalogue) => Scene;
+  renommerElement?: (scene: Scene, id: string, de: string, vers: string, parent: string | undefined, cat: Catalogue) => Scene;
   refusDeRenommer?: (scene: Scene, id: string, vers: string, element: string | undefined, parent?: string) => string | null;
 }
 
@@ -1325,7 +1324,7 @@ interface EcritureDeScene<D> {
 export interface EcritureDuPorteur<D> {
   ecrire: (projet: ProjetDEdition, sceneId: string, avant: D, apres: D, cat: Catalogue) => EcritureDeValeur<ProjetDEdition>;
   creer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, avec: string | undefined, entrees: readonly EntreeNommee[], cat: Catalogue) => { projet: ProjetDEdition; id: string } | undefined;
-  refusDeCreer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel) => string | undefined;
+  refusDeCreer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, cat?: Catalogue) => string | undefined;
   avecs?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, entrees: readonly EntreeNommee[]) => readonly string[];
   renommer?: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, entrees: readonly EntreeNommee[], cat: Catalogue) => ProjetDEdition;
   refusDeRenommer?: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, entrees: readonly EntreeNommee[], parent: string | undefined, cat: Catalogue) => string | null;
@@ -1359,8 +1358,8 @@ function deLaScene<D>(e: Partial<EcritureDeScene<D>>): Partial<EcritureDuPorteur
       return { projet: ecrire(projet, sceneId, cree.scene), id: cree.id };
     } }),
     ...(renommer && { renommer: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, _entrees: readonly EntreeNommee[], cat: Catalogue) => releve(projet, sceneId, (sc) => renommer(sc, de, vers, cat)) }),
-    ...(retirer && { retirer: (projet: ProjetDEdition, sceneId: string, id: string) => releve(projet, sceneId, (sc) => retirer(sc, id)) }),
-    ...(renommerElement && { renommerElement: (projet: ProjetDEdition, sceneId: string, id: string, de: string, vers: string, parent?: string) => releve(projet, sceneId, (sc) => renommerElement(sc, id, de, vers, parent)) }),
+    ...(retirer && { retirer: (projet: ProjetDEdition, sceneId: string, id: string, cat: Catalogue) => releve(projet, sceneId, (sc) => retirer(sc, id, cat)) }),
+    ...(renommerElement && { renommerElement: (projet: ProjetDEdition, sceneId: string, id: string, de: string, vers: string, parent: string | undefined, cat: Catalogue) => releve(projet, sceneId, (sc) => renommerElement(sc, id, de, vers, parent, cat)) }),
     ...(refusDeRenommer && { refusDeRenommer: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, _entrees: readonly EntreeNommee[], parent?: string) => refusDeRenommer(DOCUMENTS.scene.lire(projet, sceneId)!, id, vers, element, parent) }),
   };
 }
@@ -1403,11 +1402,11 @@ function rencontreRenommee(projet: ProjetDEdition, sceneId: string, de: string, 
 }
 
 /** La scène `scene` où l'action authorée `de` du décor `id` prend l'identifiant `vers` (`renameActionAuthoree`). */
-function actionRenommee(scene: Scene, id: string, de: string, vers: string): Scene {
+function actionRenommee(scene: Scene, id: string, de: string, vers: string, _parent: string | undefined, cat: Catalogue): Scene {
   const ent = scene.entities.find((e) => e.id === id);
   const actions = ent?.usable?.actions;
   const renommees = actions && renameActionAuthoree(actions, de, vers);
-  return ent && renommees !== actions ? editEntity(scene, id, { usable: { ...ent.usable, actions: renommees } }) : scene;
+  return ent && renommees !== actions ? editEntity(scene, id, { usable: { ...ent.usable, actions: renommees } }, cat) : scene;
 }
 
 /** Les éléments du dialogue `dialogue` sœurs de celui qu'adresse le parent `parent`, et le texte qui nomme le n-ième :
@@ -1539,13 +1538,13 @@ function routeCreee(projet: ProjetDEdition, _sceneId: string, depuis: Sel, avec?
  *  l'éditeur web (`NarratifEditor.tsx` : `addAffaire`, `addIndice`, `addPreset`, `addDocument`, `addEtat`) ; d'un objet,
  *  une possession sans provenance, que son schéma dit fautive tant que l'auteur ne la pose pas ; ou le refus de la créer,
  *  dit : un indice sans affaire à rattacher. */
-const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: NarratifBlock) => CorpsNeuf<R> | string } = {
+const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: NarratifBlock, cat: Catalogue) => CorpsNeuf<R> | string } = {
   affaires: () => ({ titre: tr('ecran.editeur.narratif.affaireNeuve') }),
   indices: ({ affaires: [affaire] }) => (affaire
     ? { affaireId: affaire.id, kind: 'indice', titre: tr('ecran.editeur.narratif.indiceNeuf'), stades: [{ id: 'stade-1', prose: '' }] }
     : tr('ecran.editeur.narratif.indiceSansAffaire')),
-  presetsPnj: () => {
-    const [premiere] = [...creatures].sort((a, b) => a.label.localeCompare(b.label));
+  presetsPnj: (_narratif, cat) => {
+    const [premiere] = [...collectionDuCatalogue('creatures', cat)].sort((a, b) => a.label.localeCompare(b.label));
     return { base: premiere && { id: premiere.id } };
   },
   documents: () => ({ titre: tr('ecran.editeur.narratif.documentNeuf'), prose: '' }),
@@ -1575,14 +1574,14 @@ function ecritureDuRegistre<R extends RegistreCreable>(registre: R): EcritureDuP
   const reecrite = (REECRITURES[registre] ?? ((entree) => entree)) as (entree: DonneeDuPorteur[R]) => DonneeDuPorteur[R];
   return {
     ecrire: (projet, sceneId, avant, apres, cat) => remplace(registre)(projet, sceneId, avant, reecrite(apres), cat),
-    creer: (projet) => {
-      const corps = CORPS_NEUFS[registre](projet.narratif);
+    creer: (projet, _sceneId, _depuis, _avec, _entrees, cat) => {
+      const corps = CORPS_NEUFS[registre](projet.narratif, cat);
       if (typeof corps === 'string') return undefined;
       const { narratif, id } = ajouteEntree(projet.narratif, registre, corps);
       return { projet: { ...projet, narratif }, id };
     },
-    refusDeCreer: (projet) => {
-      const corps = CORPS_NEUFS[registre](projet.narratif);
+    refusDeCreer: (projet, _sceneId, _depuis, cat = catalogueDuProcessus()) => {
+      const corps = CORPS_NEUFS[registre](projet.narratif, cat);
       return typeof corps === 'string' ? corps : undefined;
     },
     renommer: (projet, _sceneId, de, vers, _entrees, cat) => renommeAuProjet(projet, cible(de), vers, cat),
@@ -1649,7 +1648,7 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
  *  au projet (`deLaScene`). */
 export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureDuPorteur<DonneeDuPorteur[S]> } = {
   zone: { ecrire: remplace('zone') },
-  declencheur: { ...deLaScene({ renommer: renameTrigger, retirer: (scene, id) => deleteSel(scene, { type: 'trigger', id }) }), ecrire: remplace('declencheur') },
+  declencheur: { ...deLaScene({ renommer: renameTrigger, retirer: (scene, id, cat) => deleteSel(scene, { type: 'trigger', id }, cat) }), ecrire: remplace('declencheur') },
   entite: deLaScene({ ecrire: sceneAvecLEntite, renommerElement: actionRenommee }),
   dialogue: { ...deLaScene({ creer: addDialogue, renommer: renameDialogue, retirer: removeDialogue, renommerElement: elementDuDialogueRenomme, refusDeRenommer: refusDIdentifierDansLeDialogue }), ecrire: remplace('dialogue') },
   rencontre: {
@@ -1883,13 +1882,13 @@ export function patchMember(scene: Scene, encId: string, entityId: string, patch
  *  affiché se lit par `nomDEntite` (`sceneNpc.ts`).
  *  Une entité DÉJÀ posée à (p,z) est réutilisée (enrôlée) plutôt que dupliquée — même garde que les
  *  outils `entity`/`emplacement` (`entityAt`, #835 FU-3). */
-export function addEnemyMember(scene: Scene, autres: IdsDesAutresScenes, encId: string, ref: string, p: Pt, z = 0): { scene: Scene; encId: string; entityId: string } {
-  const existing = entitesEnCaseEtage(scene, p.x, p.y, z).find((e) => e.kind === 'personnage');
+export function addEnemyMember(scene: Scene, autres: IdsDesAutresScenes, encId: string, ref: string, p: Pt, z = 0, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; encId: string; entityId: string } {
+  const existing = entitesEnCaseEtage(scene, p.x, p.y, z, cat).find((e) => e.kind === 'personnage');
   if (existing) {
     const { scene: out, encId: usedEnc } = addMember(scene, encId, existing.id);
     return { scene: out, encId: usedEnc, entityId: existing.id };
   }
-  if (!findCreatureById(ref))
+  if (!entreeDe('creatures', ref, cat))
     throw new Error(`addEnemyMember : « ${ref} » n'est pas un id de créature du bestiaire — une entité de scène se réfère par id STABLE (le libellé est de l'affichage)`);
   const id = idDEntiteNeuf('personnage', scene, autres);
   const ent: SceneEntity = {
@@ -1899,16 +1898,16 @@ export function addEnemyMember(scene: Scene, autres: IdsDesAutresScenes, encId: 
     combat: { hiddenUntilCombat: true },
     creature: { id: ref },
   };
-  const withEnt = addEntity(scene, ent, z);
+  const withEnt = addEntity(scene, ent, z, cat);
   const { scene: out, encId: usedEnc } = addMember(withEnt, encId, id);
   return { scene: out, encId: usedEnc, entityId: id };
 }
 
 /** Gomme : retire l'entité posée sur p à l'étage `z` la plus proche du point visé (`entityAt`) ; les autres couches se
  *  suppriment via leur sélection. */
-export function eraseAt(scene: Scene, p: Pt, z = 0, point: Pt = p): Scene {
-  const ent = entityAt(scene, p, z, point);
-  return ent ? removeEntity(scene, ent.id) : scene;
+export function eraseAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogue = catalogueDuProcessus()): Scene {
+  const ent = entityAt(scene, p, z, point, cat);
+  return ent ? removeEntity(scene, ent.id, cat) : scene;
 }
 
 // ── Champs de HAUT NIVEAU de la scène : chaque écriture de l'Inspecteur et du LogicDock a ici son écrivain,
@@ -2031,8 +2030,8 @@ export function setReliefDefault(scene: Scene, part: keyof ReliefDefaults, matie
 
 /** Patche la toiture par défaut, et re-dérive dans le geste les masses qu'elle gouverne
  *  (`rederiveRoofMasses`) : le rendu ne lit que les masses matérialisées. */
-export function patchSceneRoofDefaults(scene: Scene, patch: Partial<SceneRoofDefaults>): Scene {
-  return rederiveRoofMasses({ ...scene, roofDefaults: { ...scene.roofDefaults, ...patch } });
+export function patchSceneRoofDefaults(scene: Scene, patch: Partial<SceneRoofDefaults>, cat: Catalogue = catalogueDuProcessus()): Scene {
+  return rederiveRoofMasses({ ...scene, roofDefaults: { ...scene.roofDefaults, ...patch } }, cat);
 }
 
 /** Patche l'offre de repos de la scène entière, à partir de l'offre effective (`reposDeScene`). */
@@ -2083,28 +2082,28 @@ const GROUPE_A_L_AUTHORING = Number.POSITIVE_INFINITY;
  *     peuvent pas se retrouver sur la même case.
  * Une scène qui n'a jamais porté d'assise n'en gagne pas le champ (même référence rendue).
  */
-export function normaliseAssises(scene: Scene, partySize: number): Scene {
+export function normaliseAssises(scene: Scene, partySize: number, cat: Catalogue = catalogueDuProcessus()): Scene {
   if (!scene.seatAssignments) return scene;
-  const existants = pruneSeatAssignments(scene, partySize);
+  const existants = pruneSeatAssignments(scene, partySize, cat);
   const apresExistence = { ...scene, seatAssignments: existants };
   const occupables: SeatAssignments = {};
   for (const [propId, parMeuble] of Object.entries(existants)) {
-    const places = seatSlotsOf(apresExistence, propId);
+    const places = seatSlotsOf(apresExistence, propId, cat);
     for (const [slotId, occupant] of Object.entries(parMeuble)) {
       const place = places.find((candidate) => candidate.slotId === slotId);
-      if (place && seatIsOccupiable(apresExistence, place)) (occupables[propId] ??= {})[slotId] = occupant;
+      if (place && seatIsOccupiable(apresExistence, place, cat)) (occupables[propId] ??= {})[slotId] = occupant;
     }
   }
-  return rebaseSeatedBodies({ ...scene, seatAssignments: occupables });
+  return rebaseSeatedBodies({ ...scene, seatAssignments: occupables }, cat);
 }
 
 /** Recale chaque corps AUTHORÉ assis sur l'abord RE-RÉSOLU de sa place. Appelé UNIQUEMENT par
  *  `normaliseAssises`, après les deux élagages : toute place encore là est occupable, donc l'abord
  *  posé est praticable. Scène INCHANGÉE (même référence) si personne n'a bougé. */
-function rebaseSeatedBodies(scene: Scene): Scene {
+function rebaseSeatedBodies(scene: Scene, cat: Catalogue): Scene {
   const cibles = new Map<string, Pt>();
   for (const [propId, parMeuble] of Object.entries(scene.seatAssignments ?? {})) {
-    const places = seatSlotsOf(scene, propId);
+    const places = seatSlotsOf(scene, propId, cat);
     for (const [slotId, occupant] of Object.entries(parMeuble)) {
       if (occupant.kind !== 'entite') continue;
       const place = places.find((candidate) => candidate.slotId === slotId);
@@ -2132,19 +2131,20 @@ export function seatOccupant(
   slotId: string,
   occupant: SeatOccupant,
   partySize: number,
+  cat: Catalogue = catalogueDuProcessus(),
 ): SeatAssignmentResult {
-  const res = assignSeat(scene, propId, slotId, occupant, partySize);
-  return res.ok ? { ...res, scene: normaliseAssises(res.scene, partySize) } : res;
+  const res = assignSeat(scene, propId, slotId, occupant, partySize, cat);
+  return res.ok ? { ...res, scene: normaliseAssises(res.scene, partySize, cat) } : res;
 }
 
 /** Le geste d'AUTHORING d'une place : `occupant` assis à la place `slotId` du meuble `propId`, son tenant et l'ancienne
  *  place de `occupant` libérés dans la même écriture ; `null` libère la place. Une place vide qu'on vide rend la scène
  *  telle quelle. */
-export function assoirALaPlace(scene: Scene, propId: string, slotId: string, occupant: SeatOccupant | null): { ok: true; scene: Scene } | Extract<SeatAssignmentResult, { ok: false }> {
+export function assoirALaPlace(scene: Scene, propId: string, slotId: string, occupant: SeatOccupant | null, cat: Catalogue = catalogueDuProcessus()): { ok: true; scene: Scene } | Extract<SeatAssignmentResult, { ok: false }> {
   const tenant = scene.seatAssignments?.[propId]?.[slotId];
   const liberee = tenant ? releaseSeat(scene, tenant) : scene;
-  if (!occupant) return { ok: true, scene: tenant ? normaliseAssises(liberee, GROUPE_A_L_AUTHORING) : scene };
-  const res = seatOccupant(releaseSeat(liberee, occupant), propId, slotId, occupant, GROUPE_A_L_AUTHORING);
+  if (!occupant) return { ok: true, scene: tenant ? normaliseAssises(liberee, GROUPE_A_L_AUTHORING, cat) : scene };
+  const res = seatOccupant(releaseSeat(liberee, occupant), propId, slotId, occupant, GROUPE_A_L_AUTHORING, cat);
   return res.ok ? { ok: true, scene: res.scene } : res;
 }
 
@@ -2167,8 +2167,8 @@ export class IdentiteNonPatchable extends Error {
 
 /** LE SEAM de la pose authorée : tout écrivain d'entité de l'éditeur rend sa scène par lui. Les appuis qui ne tiennent
  *  plus tombent (`normaliserLesAppuis` : l'objet retombe au sol), puis les places (`normaliseAssises`). */
-function normaliserLaPose(scene: Scene): Scene {
-  return normaliseAssises(normaliserLesAppuis(scene), GROUPE_A_L_AUTHORING);
+function normaliserLaPose(scene: Scene, cat: Catalogue): Scene {
+  return normaliseAssises(normaliserLesAppuis(scene, cat), GROUPE_A_L_AUTHORING, cat);
 }
 
 /** Patch d'AUTHORING d'une entité (libellé, orientation, étage, ref, statblock…) : la seule porte
@@ -2177,7 +2177,7 @@ function normaliserLaPose(scene: Scene): Scene {
  *  (`PORTEURS_DU_TYPE`) : un porteur avant, aucun après → `TypeNonNomme`, qui nomme l'entité. Une
  *  entité déjà sans type reçoit tout patch ; sa faute est dite par `validateScene`. Un patch qui
  *  nomme `id` ou `kind` → `IdentiteNonPatchable`. */
-export function editEntity(scene: Scene, id: string, patch: Partial<SceneEntity>, cat?: Catalogue): Scene {
+export function editEntity(scene: Scene, id: string, patch: Partial<SceneEntity>, cat: Catalogue = catalogueDuProcessus()): Scene {
   const identite = Object.keys(patch).filter((cle) => cle === 'id' || cle === 'kind');
   if (identite.length) throw new IdentiteNonPatchable(identite);
   const avant = scene.entities.find((e) => e.id === id);
@@ -2185,16 +2185,15 @@ export function editEntity(scene: Scene, id: string, patch: Partial<SceneEntity>
   const apres = patchee.entities.find((e) => e.id === id);
   const absence = avant && apres && !typeNonNomme(avant) ? typeNonNomme(apres) : undefined;
   if (absence) throw new TypeNonNomme(absence);
-  const catalogue = avant?.vehicule?.id === apres?.vehicule?.id ? undefined : (cat ?? catalogueDuProcessus());
-  const perdSaCoqueNavale = catalogue && estUneCoqueNavale(avant, catalogue) && !estUneCoqueNavale(apres, catalogue);
+  const perdSaCoqueNavale = avant?.vehicule?.id !== apres?.vehicule?.id && estUneCoqueNavale(avant, cat) && !estUneCoqueNavale(apres, cat);
   return normaliserLaPose(perdSaCoqueNavale
     ? { ...patchee, encounters: patchee.encounters.map((r) => sansDesignationDuNavire(r, id)) }
-    : patchee);
+    : patchee, cat);
 }
 
 /** Idem pour le sous-objet `combat` (fusion non écrasante) — même porte, même seam. */
-export function editEntityCombat(scene: Scene, id: string, patch: Partial<NonNullable<SceneEntity['combat']>>): Scene {
-  return normaliserLaPose(patchEntityCombat(scene, id, patch));
+export function editEntityCombat(scene: Scene, id: string, patch: Partial<NonNullable<SceneEntity['combat']>>, cat: Catalogue = catalogueDuProcessus()): Scene {
+  return normaliserLaPose(patchEntityCombat(scene, id, patch), cat);
 }
 
 /** Pose d'AUTHORING d'une entité NEUVE (palette, collage, builder d'emplacement) — la seule porte
@@ -2202,24 +2201,24 @@ export function editEntityCombat(scene: Scene, id: string, patch: Partial<NonNul
  *  écriture d'`entities` : il passe par la même porte, et l'interface n'a plus aucun motif d'en
  *  fabriquer la liste. L'ÉTAGE se pose ICI, une fois (`z` = couche demandée ; sol (0) = champ
  *  absent, convention du modèle) — l'appelant ne le recolle plus sur l'entité. */
-export function addEntity(scene: Scene, ent: SceneEntity, z = 0): Scene {
-  return normaliserLaPose({ ...scene, entities: [...scene.entities, champ(ent, 'z', coucheEcrite(z))] });
+export function addEntity(scene: Scene, ent: SceneEntity, z = 0, cat: Catalogue = catalogueDuProcessus()): Scene {
+  return normaliserLaPose({ ...scene, entities: [...scene.entities, champ(ent, 'z', coucheEcrite(z))] }, cat);
 }
 
 /** Suppression d'AUTHORING d'une entité et de sa place dans les rencontres (`sansLesEntites`) — traverse le seam. */
-export function removeEntity(scene: Scene, id: string): Scene {
-  return normaliserLaPose(sansLesEntites(scene, new Set([id])));
+export function removeEntity(scene: Scene, id: string, cat: Catalogue = catalogueDuProcessus()): Scene {
+  return normaliserLaPose(sansLesEntites(scene, new Set([id])), cat);
 }
 
 /** Déplacement d'AUTHORING d'une entité : pose la case demandée, lève le corps de sa place s'il quitte
  *  l'abord de son siège, emmène ce qu'un décor porte (`emporterLesObjets`), puis traverse le seam (qui emmène les
  *  attablés quand c'est le MEUBLE qui bouge, et lève les places devenues inoccupables). */
-export function moveEntityTo(scene: Scene, id: string, to: Pt): Scene {
-  const deplacee = emporterLesObjets(scene, { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, pos: { ...e.pos, x: to.x, y: to.y } } : e)) }, id);
+export function moveEntityTo(scene: Scene, id: string, to: Pt, cat: Catalogue = catalogueDuProcessus()): Scene {
+  const deplacee = emporterLesObjets(scene, { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, pos: { ...e.pos, x: to.x, y: to.y } } : e)) }, id, cat);
   const occupant: SeatOccupant = { kind: 'entite', entityId: { id } };
-  const pose = seatPoseOf(scene, occupant);
+  const pose = seatPoseOf(scene, occupant, cat);
   const quitte = !!pose && (pose.approach.x !== to.x || pose.approach.y !== to.y);
-  return normaliserLaPose(quitte ? releaseSeat(deplacee, occupant) : deplacee);
+  return normaliserLaPose(quitte ? releaseSeat(deplacee, occupant) : deplacee, cat);
 }
 
 /** Patche le sous-objet `combat` d'une entité SANS écraser l'existant (fusionne skills/spells/optionals/
@@ -2844,16 +2843,16 @@ export function appliquerOutil(scene: Scene, tool: Tool, p: Pt, geste: GesteDOut
     case 'hauteur': return { scene: paintHeight(scene, p, tool.metres, brush, z) };
     case 'crenelage': return { scene: paintCrenellated(scene, p, tool.structure, brush, z) };
     case 'casesDeZone': return { scene: paintEffectZone(scene, tool.zoneId, p, tool.paint) };
-    case 'gomme': return { scene: eraseAt(scene, p, z, geste.point) };
+    case 'gomme': return { scene: eraseAt(scene, p, z, geste.point, cat) };
     case 'entite':
     case 'emplacement': {
       if (tool.mode === 'entite' && tool.kind === 'prop') {
-        const out = placeEntity(scene, geste.autres, tool, p, z, geste.point);
+        const out = placeEntity(scene, geste.autres, tool, p, z, geste.point, cat);
         return { scene: out.scene, sel: { type: 'entity', id: out.id } };
       }
-      const existing = entityAt(scene, p, z, geste.point);
+      const existing = entityAt(scene, p, z, geste.point, cat);
       if (existing) return { scene, sel: { type: 'entity', id: existing.id } };
-      const out = tool.mode === 'entite' ? placeEntity(scene, geste.autres, tool, p, z, p, cat) : placeEmplacement(scene, geste.autres, tool.trappingId, p, z);
+      const out = tool.mode === 'entite' ? placeEntity(scene, geste.autres, tool, p, z, p, cat) : placeEmplacement(scene, geste.autres, tool.trappingId, p, z, undefined, cat);
       return out && { scene: out.scene, sel: { type: 'entity', id: out.id } };
     }
     case 'entree': {
@@ -2861,7 +2860,7 @@ export function appliquerOutil(scene: Scene, tool: Tool, p: Pt, geste: GesteDOut
       return { scene: out.scene, sel: { type: 'entry', id: out.id } };
     }
     case 'rencontre': {
-      const out = addEnemyMember(scene, geste.autres, geste.encId, geste.encRef, p, z);
+      const out = addEnemyMember(scene, geste.autres, geste.encId, geste.encRef, p, z, cat);
       return { scene: out.scene, sel: { type: 'entity', id: out.entityId }, encId: out.encId };
     }
     case 'arete': {
@@ -2906,8 +2905,8 @@ function versLaFin(p: ProjectScenes, scene: Scene): ProjectScenes {
 }
 
 /** Ajoute une scène vide d'id `id` en fin de projet et l'édite. L'id vient de l'hôte (son entropie). */
-export function addProjectScene(p: ProjectScenes, id: string): ProjectScenes {
-  return versLaFin(p, { ...emptyScene(id), label: 'Nouvelle scène' });
+export function addProjectScene(p: ProjectScenes, id: string, cat: Catalogue = catalogueDuProcessus()): ProjectScenes {
+  return versLaFin(p, { ...emptyScene(id, undefined, undefined, cat), label: 'Nouvelle scène' });
 }
 
 /** Les sites de `scene` qui désignent l'une de ses entités : ceux des portées de la scène sur ses entités, et ceux des

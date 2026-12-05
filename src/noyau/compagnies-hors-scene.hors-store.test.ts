@@ -109,7 +109,7 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
     choisir('marchand', 'payer', true);
     choisir('marchand', 'repartition', banc.getState().merchant!.pendingDistribution![0].uid, 'r');
     banc.getState().fenetreValider('marchand');
-    const achat = banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.source === t('mf.achat') ? [e.fait] : []));
+    const achat = banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.source?.libelle === t('mf.achat') ? [e.fait] : []));
     expect(achat).toEqual([
       expect.objectContaining({ genre: 'argent', cible: 'g', valeur: -5 }),
       expect.objectContaining({ genre: 'argent', cible: 'r', valeur: 5 - total }),

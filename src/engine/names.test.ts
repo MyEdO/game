@@ -12,7 +12,7 @@ const endsWithOne = (name: string, pool: string[]) => pool.some((p) => name.ends
 /** Document d'une race, retrouvé par son id. */
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const banque = (id: string) => entreeDe('races', id, cat)!;
-const tirer = (race: string, sexe: Sexe, rng: RNG, style?: 'humain') => generateName(race, sexe, rng, style, cat);
+const tirer = (race: string, sexe: Sexe, rng: RNG) => generateName(race, sexe, rng, cat);
 
 // generateName est keyé par `species.refChar`, l'id du document de race.
 describe('generateName — banques de noms', () => {
@@ -76,13 +76,6 @@ describe('generateName — banques de noms', () => {
     expect(tirer('ogre', 'F', desEnSuite([racine - 1, terminaison - 1]))).toBe(attendu);
   });
 
-  it('Ogre : parcours humain et déterminisme à graine égale (ADE II 02 l.325-382)', () => {
-    for (const sex of sexeSchema.options) {
-      expect(tirer('ogre', sex, makeRNG(42), 'humain')).toBe(tirer('humain', sex, makeRNG(42)));
-      expect(tirer('ogre', sex, makeRNG(42))).toBe(tirer('ogre', sex, makeRNG(42)));
-    }
-  });
-
   it('CHAQUE species de species.json résout son pool (par refChar) et produit un nom (M et F)', () => {
     // Preuve du routage par refChar : on parcourt les VRAIES espèces (les 20 variantes régionales
     // partagent la banque de leur race — `humain`, `halfling`, `nain`…).
@@ -91,7 +84,7 @@ describe('generateName — banques de noms', () => {
       for (const sex of sexeSchema.options) {
         const n = tirer(sp.refChar, sex, makeRNG(11));
         expect(n, `${sp.label} (${sp.refChar}) ${sex}`).toBeTruthy();
-        if (sp.refChar === 'ogre') {
+        if (banque(sp.refChar).firstNamePrefixes) {
           expect(n).toMatch(/^\S+$/);
         } else {
           expect(n!.split(' ').length).toBeGreaterThanOrEqual(2);

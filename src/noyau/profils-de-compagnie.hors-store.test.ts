@@ -34,7 +34,7 @@ const CATALOGUE = catalogueDeTest({
   }],
   'careers.json': (['chasseur', 'alchimiste'] as const).map((id) => ({ id, type: 'careers' as const, label: id, class: { id: 'citadins' as const }, source: SOURCE })),
   'species.json': [{
-    id: 'humains-reiklander', type: 'species', label: 'Humains', source: SOURCE, family: 'Humains', refChar: 'humain', refCareer: 'humain',
+    id: 'humains-reiklander', type: 'species', label: 'Humains', source: SOURCE, refChar: 'humain', refCareer: 'humain',
     movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [],
     baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
       dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },

@@ -3,6 +3,10 @@ import { combatOpening } from './combat';
 import { COND } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 function mk(opts: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
@@ -21,24 +25,24 @@ describe('combatOpening — type d’ouverture dérivé de l’État Surpris', (
   it('un héros surpris → embuscade (on nous tombe dessus)', () => {
     const hero = mk({ id: 'h', kind: 'heros', conditions: [{ id: COND.surpris, value: 1 }] });
     const enemy = mk({ id: 'e', kind: 'ennemi' });
-    expect(combatOpening([hero, enemy])).toBe('ambush');
+    expect(combatOpening([hero, enemy], cat)).toBe('ambush');
   });
 
   it('un ennemi surpris, aucun héros surpris → assaut (on les prend par surprise)', () => {
     const hero = mk({ id: 'h', kind: 'heros' });
     const enemy = mk({ id: 'e', kind: 'ennemi', conditions: [{ id: COND.surpris, value: 1 }] });
-    expect(combatOpening([hero, enemy])).toBe('assault');
+    expect(combatOpening([hero, enemy], cat)).toBe('assault');
   });
 
   it('personne surpris → combat ordinaire', () => {
     const hero = mk({ id: 'h', kind: 'heros' });
     const enemy = mk({ id: 'e', kind: 'ennemi' });
-    expect(combatOpening([hero, enemy])).toBe('combat');
+    expect(combatOpening([hero, enemy], cat)).toBe('combat');
   });
 
   it('héros ET ennemi surpris → l’embuscade prime', () => {
     const hero = mk({ id: 'h', kind: 'heros', conditions: [{ id: COND.surpris, value: 1 }] });
     const enemy = mk({ id: 'e', kind: 'ennemi', conditions: [{ id: COND.surpris, value: 1 }] });
-    expect(combatOpening([hero, enemy])).toBe('ambush');
+    expect(combatOpening([hero, enemy], cat)).toBe('ambush');
   });
 });

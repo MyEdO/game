@@ -47,7 +47,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { ModFamille } from './types';
 import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
-import type { ContexteDuJet, EntreeDuJournal, SujetDuCamp } from './journal';
+import type { ContexteDuJet, EntreeDuJournal, SourceDuFait, SujetDuCamp } from './journal';
 import { effectiveTalents } from './talentEffects';
 import { contexteDeNaissanceDObjet, itemFromGive, recevoirLObjet } from './items';
 import type { FabriqueDId } from './fabriqueDId';
@@ -119,8 +119,8 @@ export function rationCount(c: Combatant): number {
 
 /** Donne `n` rations, une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
  *  par membre ; rend le fait d'acquisition de chaque receveur, avec son nombre de rations, dans l'ordre du premier don,
- *  sous `source`, le libellé de ce qui les donne. Mute les sacs. LDB 09 l.554, l.558-560 */
-export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: string): Applique {
+ *  sous `source`, ce qui les donne. Mute les sacs. LDB 09 l.554, l.558-560 */
+export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
   const recues = new Map<Combatant, ItemInstance[]>();
   for (let i = 0; i < n && membres.length; i++) {
     const h = membres.reduce((moins, m) => (rationCount(m) < rationCount(moins) ? m : moins));

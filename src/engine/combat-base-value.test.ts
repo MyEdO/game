@@ -6,6 +6,10 @@ import { COND } from './conditions';
 import { RULE_REF } from './ruleRefs';
 import type { Characteristics, Combatant, ItemInstance, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 // F=30,E=30 → BF+BE = 6 → capacité d'Encombrement 6 (LDB 61 l.5) : `enc:14` = palier 2 (−20 Ag).
 const chars = (over: Partial<Characteristics> = {}): Characteristics => ({
@@ -51,25 +55,25 @@ describe('combatBaseValue — Niveau de Compétence NU (LDB 09 l.17)', () => {
       conditions: [{ id: COND.empoisonne, value: 1 }],
       activeEffects: fx([{ testModChar: 'capacite-de-combat', testMod: -20 }]),
     });
-    expect(combatBaseValue(charge, 'melee', epee)).toBe(50);
-    expect(combatBaseValue(charge, 'melee', epee)).toBe(skillBaseValue(charge, { skill: { id: 'corps-a-corps', spec: 'epee' }, characteristic: 'capacite-de-combat' }));
-    expect(combatBaseValue(charge, 'melee', epee)).toBe(combatBaseValue(nu, 'melee', epee));
+    expect(combatBaseValue(charge, 'melee', epee, { cat })).toBe(50);
+    expect(combatBaseValue(charge, 'melee', epee, { cat })).toBe(skillBaseValue(charge, { skill: { id: 'corps-a-corps', spec: 'epee' }, characteristic: 'capacite-de-combat' }, cat));
+    expect(combatBaseValue(charge, 'melee', epee, { cat })).toBe(combatBaseValue(nu, 'melee', epee, { cat }));
     // La fondue, elle, PORTE le mod char-qualifié.
-    expect(combatValue(charge, 'melee', epee)).toBe(30);
-    expect(combatValue(nu, 'melee', epee)).toBe(50);
+    expect(combatValue(charge, 'melee', epee, cat)).toBe(30);
+    expect(combatValue(nu, 'melee', epee, cat)).toBe(50);
   });
 
   it('sans la Spé du Groupe (LDB 09 l.44) : Caractéristique nue', () => {
     const c = hero({ skills: [{ id: 'corps-a-corps', spec: 'baton', advances: 20 }] as unknown as Combatant['skills'] });
-    expect(combatBaseValue(c, 'melee', epee)).toBe(40);
+    expect(combatBaseValue(c, 'melee', epee, { cat })).toBe(40);
   });
 
   it('arme à résolution ALTERNATIVE (ADE II 8 l.233) : Caractéristique nommée, sans mod char-qualifié', () => {
     const belier = { label: 'Bélier', type: 'melee', resolveChar: 'force', damage: 6, qualities: [] } as unknown as Weapon;
     const c = hero({ skills: SKILLS_CC, activeEffects: fx([{ testModChar: 'force', testMod: -10 }]) });
-    expect(combatBaseValue(c, 'melee', belier)).toBe(30);
-    expect(combatValueMods(c, 'melee', belier)).toBe(0);
-    expect(combatValue(c, 'melee', belier)).toBe(30);
+    expect(combatBaseValue(c, 'melee', belier, { cat })).toBe(30);
+    expect(combatValueMods(c, 'melee', belier, cat)).toBe(0);
+    expect(combatValue(c, 'melee', belier, cat)).toBe(30);
   });
 });
 
@@ -86,49 +90,49 @@ describe('identité combatValue = combatBaseValue + modificateurs (plafond −30
   for (const cs of cases) {
     it(cs.name, () => {
       const c = hero({ skills: SKILLS_CC, advantage: 2, activeEffects: fx(cs.effects) });
-      const mods = combatValueMods(c, 'melee', epee);
+      const mods = combatValueMods(c, 'melee', epee, cat);
       expect(mods).toBe(cs.effects.reduce((s, e) => s + e.testMod, 0));
-      expect(combatValue(c, 'melee', epee)).toBe(combatBaseValue(c, 'melee', epee) + mods);
+      expect(combatValue(c, 'melee', epee, cat)).toBe(combatBaseValue(c, 'melee', epee, { cat }) + mods);
     });
   }
   it('les modificateurs de la VALEUR échappent au plafond de Difficulté (LDB 14 l.91-96)', () => {
     const c = hero({ skills: SKILLS_CC, activeEffects: fx([{ testModChar: 'capacite-de-combat', testMod: -40 }]) });
-    expect(combineMods([{ label: 'x', value: -40, famille: 'circonstance' }])).toBe(-30); // le plafond, LUI, ampute
-    expect(combatValue(c, 'melee', epee)).toBe(10); // 50 − 40, PAS 50 − 30
+    expect(combineMods([{ label: 'x', value: -40, famille: 'circonstance' }], cat)).toBe(-30); // le plafond, LUI, ampute
+    expect(combatValue(c, 'melee', epee, cat)).toBe(10); // 50 − 40, PAS 50 − 30
   });
 });
 
 describe('defenseBaseValue / defenseValueMods — Esquive, Parade, substitution sociale', () => {
   it('Esquive : nue = Agilité + Augmentations ; mobilité et effets actifs sont des modificateurs', () => {
     const c = hero({ skills: SKILLS_DODGE, enc: 14, advantage: 4 }); // Encombrement palier 2 → −20
-    expect(defenseBaseValue(c, 'esquive')).toBe(45);
-    expect(defenseBaseValue(c, 'esquive')).toBe(skillBaseValue(c, { skill: { id: 'esquive' }, characteristic: 'agilite' }));
-    expect(defenseValueMods(c, 'esquive')).toBe(-20);
-    expect(defenseValue(c, 'esquive')).toBe(25);
+    expect(defenseBaseValue(c, 'esquive', undefined, undefined, cat)).toBe(45);
+    expect(defenseBaseValue(c, 'esquive', undefined, undefined, cat)).toBe(skillBaseValue(c, { skill: { id: 'esquive' }, characteristic: 'agilite' }, cat));
+    expect(defenseValueMods(c, 'esquive', undefined, cat)).toBe(-20);
+    expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(25);
   });
 
   it('Esquive : mobilité −20 + effet « déplacement » −20 = −40 NON plafonné (identité préservée)', () => {
     const c = hero({ skills: SKILLS_DODGE, enc: 14, activeEffects: fx([{ testModChar: 'agilite', testMod: -20, testModMovementOnly: true }]) });
-    expect(defenseValueMods(c, 'esquive')).toBe(-40);
-    expect(defenseValue(c, 'esquive')).toBe(defenseBaseValue(c, 'esquive') + defenseValueMods(c, 'esquive'));
-    expect(defenseValue(c, 'esquive')).toBe(5); // 45 − 40, PAS 45 − 30
+    expect(defenseValueMods(c, 'esquive', undefined, cat)).toBe(-40);
+    expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(defenseBaseValue(c, 'esquive', undefined, undefined, cat) + defenseValueMods(c, 'esquive', undefined, cat));
+    expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(5); // 45 − 40, PAS 45 − 30
   });
 
   it('Esquive : Encombrement + Déchirure musculaire majeure de jambe = deux lignes nommées, sommées (LDB 14 l.95, #1827)', () => {
-    const jambe = traumaById(dechirureFractureFicheId('dechirure', 'majeur', 'jambeD'), undefined, 'jambeD');
+    const jambe = traumaById(dechirureFractureFicheId('dechirure', 'majeur', 'jambeD'), undefined, 'jambeD', cat);
     const c = hero({ enc: 14, traumas: avecSequelles([], [jambe]) });
-    const parts = defenseValueModParts(c, 'esquive');
+    const parts = defenseValueModParts(c, 'esquive', undefined, cat);
     expect(parts.map((l) => [l.ref, l.value])).toEqual([[RULE_REF.encombrement, -20], [undefined, -20]]);
     expect(parts[1].label).toBe(jambe.label);
-    expect(defenseValue(c, 'esquive')).toBe(defenseBaseValue(c, 'esquive') - 40);
+    expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(defenseBaseValue(c, 'esquive', undefined, undefined, cat) - 40);
   });
 
   it('Parade : nue = celle du Corps à corps avec l’arme parante ; Social : la base fournie, sans modificateur', () => {
     const c = hero({ skills: SKILLS_CC, activeEffects: fx([{ testModChar: 'capacite-de-combat', testMod: -10 }]) });
-    expect(defenseBaseValue(c, 'parade', epee)).toBe(combatBaseValue(c, 'melee', epee));
-    expect(defenseValue(c, 'parade', epee)).toBe(combatValue(c, 'melee', epee));
-    expect(defenseBaseValue(c, 'social', undefined, 62)).toBe(62);
-    expect(defenseValueMods(c, 'social')).toBe(0);
-    expect(defenseValue(c, 'social', undefined, 62)).toBe(62);
+    expect(defenseBaseValue(c, 'parade', epee, undefined, cat)).toBe(combatBaseValue(c, 'melee', epee, { cat }));
+    expect(defenseValue(c, 'parade', epee, undefined, cat)).toBe(combatValue(c, 'melee', epee, cat));
+    expect(defenseBaseValue(c, 'social', undefined, 62, cat)).toBe(62);
+    expect(defenseValueMods(c, 'social', undefined, cat)).toBe(0);
+    expect(defenseValue(c, 'social', undefined, 62, cat)).toBe(62);
   });
 });

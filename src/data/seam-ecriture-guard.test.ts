@@ -62,7 +62,7 @@ describe('#1692 — aucune écriture de dataset hors du seam `overrides.ts`', ()
     // CLÉ ≠ NOM DE FICHIER : `arcane-phenomena.json` porte `arcanePhenomena`.
     const parAlias = `import arcaneJson from '../../data/arcane-phenomena.json';\nconst DATA = arcaneJson as ArcaneData;\nexport const niveaux = DATA.saturationLevels;\nniveaux.sort((a, b) => a.order - b.order);\n`;
     expect(ecrituresHorsSeam('src/engine/magie/copie.ts', parAlias, parBinding)).toHaveLength(1);
-    const sansCle = `import actionsJson from '../data/actions.json';\nactionsJson.push(a);\n`;
+    const sansCle = `import localisationJson from '../data/localisation.json';\nlocalisationJson.push(a);\n`;
     expect(ecrituresHorsSeam('src/engine/copie.ts', sansCle, parBinding)).toEqual([]);
   });
 

@@ -7,8 +7,8 @@ import { removeEntities } from './combatPlacement';
 import { seatPoseOf, seatSlotsOf } from './monde/seating';
 import { createHero } from '../engine/character';
 import { inanimateCombatant } from '../engine/inanimate';
-import { testScene } from '../scenes/test-fixture';
-import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, type Scene, type SceneEntity } from './monde/scene';
+import { reliefEtToitureDeTest, testScene } from '../scenes/test-fixture';
+import { type Scene, type SceneEntity } from './monde/scene';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -108,7 +108,7 @@ describe('checkBattleOver — un engin INERTE ne compte ni pour la victoire ni p
 describe('removeEntities — retrait par lot (brique partagée)', () => {
   it('retire les ids donnés en un seul passage, ignore les inconnus, conserve le reste', () => {
     const scene: Scene = {
-      type: 'scene', id: 's', label: '', dimensions: { w: 4, h: 4 }, reliefDefaults: structuredClone(DEFAULT_RELIEF_DEFAULTS), roofDefaults: structuredClone(DEFAULT_ROOF_DEFAULTS),
+      type: 'scene', id: 's', label: '', dimensions: { w: 4, h: 4 }, ...reliefEtToitureDeTest(),
       layers: [{ z: 0, tiles: new Array(16).fill('herbe') }],
       entities: (['a', 'b', 'c'] as const).map((id): SceneEntity => ({ id, kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 } })),
       dialogues: [], triggers: [], encounters: [], flags: {},
@@ -125,7 +125,7 @@ describe('removeEntities — retrait par lot (brique partagée)', () => {
   it('une suppression NETTOIE l’assise dans la MÊME écriture de scène (meuble ou corps)', () => {
     const assis = { kind: 'entite' as const, entityId: { id: 'pnj-1' } };
     const fixture = (): Scene => ({
-      type: 'scene', id: 's', label: '', dimensions: { w: 6, h: 6 }, reliefDefaults: structuredClone(DEFAULT_RELIEF_DEFAULTS), roofDefaults: structuredClone(DEFAULT_ROOF_DEFAULTS),
+      type: 'scene', id: 's', label: '', dimensions: { w: 6, h: 6 }, ...reliefEtToitureDeTest(),
       layers: [{ z: 0, tiles: new Array(36).fill('herbe') }],
       entities: [
         { id: 'table-1', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: 'table-ronde-4-tabourets' }, facing: 'N' },

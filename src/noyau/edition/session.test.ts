@@ -85,7 +85,7 @@ import { refusDeForme } from '../narratifEdit';
 import { clotureSchema, ouvertureSchema } from '../../data/schemas/grammaire/campagne';
 import { refusDeLEntite, sceneEntitySchema, sceneSchema, type EntiteAJuger } from '../../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { rectangleDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { massFootprintCells } from '../monde/buildings';
 import { navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
@@ -1005,6 +1005,11 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
   });
 });
 
+const eauDuBassin = {
+  id: 'eau', type: 'terrains', label: 'Eau du bassin', maison: 'Bassin du banc',
+  ascii: '~', swatch: '#224466', stops: {}, walkable: false, priority: 0,
+} satisfies NonNullable<LivreDeTest['terrains.json']>[number];
+
 describe('le navire de la scène éditée (#3772)', () => {
   const bassin = (metresPerTile = 2) => ({ ...emptyScene('bassin', 24, 24), metresPerTile });
   const poserLaCaraque = (s: SessionDEdition, cap: 'N' | 'E' | 'S' | 'O' = 'E') =>
@@ -1059,6 +1064,7 @@ describe('le navire de la scène éditée (#3772)', () => {
   it('le duplicata sur l’eau réserve les ponts du véhicule sous le catalogue de la session', () => {
     const fiche = navireDuLivreDeTest();
     const catA = catalogueDeTest({
+      'terrains.json': [eauDuBassin],
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
       'vehicles.json': [fiche],
     });
@@ -1491,6 +1497,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
     const routier = vehiculeDuLivreDeTest('charrette');
     const ship = { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
     const catA = catalogueDeTest({
+      'terrains.json': [eauDuBassin],
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', language: 'VF', folder: null }],
       'vehicles.json': [{ ...fiche, ship }, routier],
     });

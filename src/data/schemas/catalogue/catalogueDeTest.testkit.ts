@@ -55,13 +55,14 @@ export const idDeFixtureSousCatalogue = <T extends TypeEntite, S extends string 
   type: T, id: string, sousListe: S | undefined, cat: Catalogue,
 ): Id<T, S> => jugerSousCatalogue(cat, () => idDe(type, sousListe, { portee: IDS_DE_FIXTURE }).parse(id));
 
-/** Un document de race de fixture, d'id `id`, cité à `source` : une banque de noms, des dés d'Âge et de Taille, une rangée
- *  de couleur des yeux et des cheveux sur le 2d10 de leur tableau. LDB 05 l.594-768 */
+/** Un document de race de fixture, d'id `id`, cité à `source` : ses libellés d'individu et de groupe, une banque de noms,
+ *  des dés d'Âge et de Taille, une rangée de couleur des yeux (un tirage) et des cheveux sur le 2d10 de leur tableau.
+ *  LDB 05 l.594-768 */
 export const documentDeRaceDeTest = (id: string, source: { readonly book: string; readonly page?: number }): NonNullable<LivreDeTest['races.json']>[number] => ({
-  id, type: 'races', label: `Race ${id}`, individu: `Individu ${id}`, source,
+  id, type: 'races', label: `Race ${id}`, individu: `Individu ${id}`, groupe: `Groupe ${id}`, source,
   maleFirstNames: ['Prenom-m'], femaleFirstNames: ['Prenom-f'], lastNames: ['Nom'],
   age: { dice: { n: 1, sides: 10, plus: 20 }, source },
   taille: { dice: { n: 1, sides: 10, plus: 150 }, source },
-  eyes: { source, entries: [{ id: 'yeux-de-test', label: 'Yeux de test', min: 2, max: 20 }] },
+  eyes: { source, tirages: 1, entries: [{ id: 'yeux-de-test', label: 'Yeux de test', min: 2, max: 20 }] },
   hairs: { source, entries: [{ id: 'cheveux-de-test', label: 'Cheveux de test', min: 2, max: 20 }] },
 });

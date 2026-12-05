@@ -25,7 +25,7 @@ function composerLivre(nom: 'A' | 'B', faces: 10 | 100, milieu: Carriere, portio
       { ...carriere('milicien'), races: ['humain'], aLaPlaceDe: { id: 'marchand' } },
     ],
     'species.json': [{
-      id: 'humains-reiklander', type: 'species', label: nom, source, family: nom, refChar: 'humain', refCareer: 'humain',
+      id: 'humains-reiklander', type: 'species', label: nom, source, refChar: 'humain', refCareer: 'humain',
       movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [],
       baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
         dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },

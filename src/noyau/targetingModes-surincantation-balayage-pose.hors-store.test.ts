@@ -6,12 +6,13 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { currentTargetingMode } from './targetingModes';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livreDe(catalogueDuBanc())) }); });
 
 const arene = () => {
   const w = 16, h = 12;
@@ -22,9 +23,10 @@ const arene = () => {
 function combat() {
   const hero = tousLesHerosDeScenario(idsDeTest)[0]; hero.id = 'h1'; hero.pos = { x: 6, y: 6 };
   const ally = tousLesHerosDeScenario(idsDeTest)[1]; ally.id = 'h2'; ally.pos = { x: 5, y: 6 };
-  const e1 = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 6 });
-  const e2 = spawnEnemy({ ref: 'humain' }, 'e2', { x: 6, y: 7 });
-  const e3 = spawnEnemy({ ref: 'humain' }, 'e3', { x: 12, y: 6 });
+  const cat = banc.getState().catalogue;
+  const e1 = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 6 }, undefined, cat);
+  const e2 = spawnEnemy({ ref: 'humain' }, 'e2', { x: 6, y: 7 }, undefined, cat);
+  const e3 = spawnEnemy({ ref: 'humain' }, 'e3', { x: 12, y: 6 }, undefined, cat);
   const ids = ['h1', 'h2', 'e1', 'e2', 'e3'];
   const battle = {
     combatants: [hero, ally, e1, e2, e3], order: ids, baseOrder: ids,
