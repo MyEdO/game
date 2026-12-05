@@ -215,5 +215,5 @@ export function echantillonDessine(familleOuScene: FamilleDEchantillon | Scene, 
   const scene = typeof familleOuScene === 'string' ? sceneDEchantillon(familleOuScene, idOuDecors as string, cat) : familleOuScene;
   const decorsServis = typeof idOuDecors === 'string' ? undefined : idOuDecors;
   const { couronnesAbattues } = plateauDeLaScene(scene, [], 'immersion', cat);
-  return { monde: volumeDuMonde(scene, decorsServis, cat), aretes: aretesDeLaScene(scene, cat), cotesDeMarches: cotesDeMarchesDeLaScene(scene), piecesDeToit: piecesDeToitDeLaScene(scene, cat), toits: toitsDuMonde(scene, decorsServis, cat), couronnes: couronnesDuMonde(scene, cat), couronnesAbattues };
+  return { monde: volumeDuMonde(scene, decorsServis, cat), aretes: aretesDeLaScene(scene, cat), cotesDeMarches: cotesDeMarchesDeLaScene(scene, cat), piecesDeToit: piecesDeToitDeLaScene(scene, cat), toits: toitsDuMonde(scene, decorsServis, cat), couronnes: couronnesDuMonde(scene, cat), couronnesAbattues };
 }

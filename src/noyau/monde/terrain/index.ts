@@ -7,7 +7,9 @@
  *
  */
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
+import type { EntreeDe } from '../../../data/schemas/datasets';
+import type * as terrainsDef from '../../../data/schemas/defs/terrains';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import type { Terrain } from '../../../data/schemas/defs-scenes/scene';
 import { hash32, seedStream } from '../../../lib/hash';
@@ -15,7 +17,7 @@ import { DIR4_ORDER, type Dir4 } from '../../../geometry/dir8';
 import { ROLES_DES_TERRAINS, type RoleDeTerrain } from '../../../data/schemas/defs/terrains';
 
 
-type TerrainDef = EntreeDuDataset<'terrains'>;
+type TerrainDef = EntreeDe<typeof terrainsDef>;
 type KitDEscalier = NonNullable<TerrainDef['kitDEscalier']>;
 
 /** Les entrées du dataset, dans l'ordre authoré (palette de l'éditeur, audits de plan). */

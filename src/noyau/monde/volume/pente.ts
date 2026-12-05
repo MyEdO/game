@@ -11,6 +11,8 @@ import { aretesA } from '../wallIndex';
 import { gradeBetween } from '../relief';
 import { estAbsent, terrainBuilt, terrainSolidHeightM } from '../terrain';
 import type { Face, GP } from './types';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 
 /** Hauteur (m) d'une contremarche d'escalier dessinée sur un sol bâti. Choix de rendu : aucune règle ne la chiffre. */
 export const CONTREMARCHE_M = 0.2;
@@ -21,24 +23,24 @@ const DIVISIONS_PENTE = 4;
 /** Hauteur d'AFFICHAGE (m) d'une surface = hauteur de jeu (`heightAt`, vérité INTOUCHÉE) + le BLOC PLEIN
  *  éventuel du terrain (`solidHeightM`, ex. mur), qui s'ajoute à la hauteur propre de la case. Seul le volume la lit :
  *  aucun code de combat ne voit la hauteur du bloc. */
-export function displayHeightAt(scene: SceneDuVolume, x: number, y: number, z: number): number {
-  return heightAt(scene, x, y, z) + terrainSolidHeightM(tileAt(scene, x, y, z));
+export function displayHeightAt(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return heightAt(scene, x, y, z) + terrainSolidHeightM(tileAt(scene, x, y, z, cat), cat);
 }
 
 /** La case (x,y) de la couche z porte-t-elle un sol, dans la grille ? */
-export function presenteDansLaGrille(scene: SceneDuVolume, x: number, y: number, z: number): boolean {
+export function presenteDansLaGrille(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   const { w, h } = scene.dimensions;
-  return x >= 0 && y >= 0 && x < w && y < h && !estAbsent(tileAt(scene, x, y, z));
+  return x >= 0 && y >= 0 && x < w && y < h && !estAbsent(tileAt(scene, x, y, z, cat), cat);
 }
 
 /** Deux cases voisines de la couche z se rejoignent-elles à pied ? Un bloc plein n'en rejoint aucune, ni un segment
  *  posé sur leur côté commun (`aretesA`), mur ou porte, ouverte ou non : le sol ne passe pas sous un mur. */
-export function rejointAPied(scene: SceneDuVolume, ax: number, ay: number, bx: number, by: number, z: number): boolean {
-  if (!presenteDansLaGrille(scene, ax, ay, z) || !presenteDansLaGrille(scene, bx, by, z)) return false;
+export function rejointAPied(scene: SceneDuVolume, ax: number, ay: number, bx: number, by: number, z: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (!presenteDansLaGrille(scene, ax, ay, z, cat) || !presenteDansLaGrille(scene, bx, by, z, cat)) return false;
   const cote = edgeOf(ax, ay, bx, by);
   if (cote && aretesA(scene, cote.x, cote.y, cote.side, z).length > 0) return false;
-  if (terrainSolidHeightM(tileAt(scene, ax, ay, z)) > 0 || terrainSolidHeightM(tileAt(scene, bx, by, z)) > 0) return false;
-  return gradeBetween(displayHeightAt(scene, ax, ay, z), displayHeightAt(scene, bx, by, z)) !== 'cliff';
+  if (terrainSolidHeightM(tileAt(scene, ax, ay, z, cat), cat) > 0 || terrainSolidHeightM(tileAt(scene, bx, by, z, cat), cat) > 0) return false;
+  return gradeBetween(displayHeightAt(scene, ax, ay, z, cat), displayHeightAt(scene, bx, by, z, cat)) !== 'cliff';
 }
 
 /** Hauteurs (m) des trois autres centres d'un quart de case : voisine d'arête est/ouest, voisine d'arête nord/sud,
@@ -67,36 +69,36 @@ const indiceDuQuart = (u: number, v: number): number => (u >= 0 ? 1 : 0) + (v >=
 
 /** La case (x,y,z) est-elle une marche de volée le long de l'axe (ax, ay) : rejoint à pied ses deux voisines sur cet axe,
  *  l'une plus basse, l'autre plus haute qu'elle ? */
-function traverseeLeLongDe(scene: SceneDuVolume, x: number, y: number, z: number, ax: number, ay: number): boolean {
-  if (!rejointAPied(scene, x, y, x - ax, y - ay, z) || !rejointAPied(scene, x, y, x + ax, y + ay, z)) return false;
-  const h = displayHeightAt(scene, x, y, z);
-  return Math.sign(displayHeightAt(scene, x - ax, y - ay, z) - h) * Math.sign(displayHeightAt(scene, x + ax, y + ay, z) - h) < 0;
+function traverseeLeLongDe(scene: SceneDuVolume, x: number, y: number, z: number, ax: number, ay: number, cat: Catalogue): boolean {
+  if (!rejointAPied(scene, x, y, x - ax, y - ay, z, cat) || !rejointAPied(scene, x, y, x + ax, y + ay, z, cat)) return false;
+  const h = displayHeightAt(scene, x, y, z, cat);
+  return Math.sign(displayHeightAt(scene, x - ax, y - ay, z, cat) - h) * Math.sign(displayHeightAt(scene, x + ax, y + ay, z, cat) - h) < 0;
 }
 
 /** Sur un sol bâti, la case (x,y,z) se raccorde-t-elle à sa voisine (x+dx, y+dy), sur un axe : le long d'une volée
  *  seulement, quand l'une des deux est une marche de cette volée sur cet axe (`traverseeLeLongDe`) et que la case n'est
  *  pas la marche d'une volée de l'autre axe. Un palier, le sol au flanc d'une volée ou une estrade restent plats : la
  *  contremarche de leur arête comble l'écart. */
-function raccordeLeLongDeLaVolee(scene: SceneDuVolume, x: number, y: number, z: number, dx: number, dy: number): boolean {
+function raccordeLeLongDeLaVolee(scene: SceneDuVolume, x: number, y: number, z: number, dx: number, dy: number, cat: Catalogue): boolean {
   const [ax, ay] = [Math.abs(dx), Math.abs(dy)];
-  if (traverseeLeLongDe(scene, x, y, z, ay, ax)) return false;
-  return traverseeLeLongDe(scene, x, y, z, ax, ay) || traverseeLeLongDe(scene, x + dx, y + dy, z, ax, ay);
+  if (traverseeLeLongDe(scene, x, y, z, ay, ax, cat)) return false;
+  return traverseeLeLongDe(scene, x, y, z, ax, ay, cat) || traverseeLeLongDe(scene, x + dx, y + dy, z, ax, ay, cat);
 }
 
 /** Le dessus de la case (x,y,z) présente. */
-export function dessusDe(scene: SceneDuVolume, x: number, y: number, z: number): Dessus {
-  const h = displayHeightAt(scene, x, y, z);
-  const bati = terrainBuilt(tileAt(scene, x, y, z));
+export function dessusDe(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): Dessus {
+  const h = displayHeightAt(scene, x, y, z, cat);
+  const bati = terrainBuilt(tileAt(scene, x, y, z, cat), cat);
   const raccorde = (dx: number, dy: number): boolean =>
-    rejointAPied(scene, x, y, x + dx, y + dy, z) && (!bati || raccordeLeLongDeLaVolee(scene, x, y, z, dx, dy));
+    rejointAPied(scene, x, y, x + dx, y + dy, z, cat) && (!bati || raccordeLeLongDeLaVolee(scene, x, y, z, dx, dy, cat));
   const quarts: Quart[] = [];
   for (const sy of [-1, 1]) for (const sx of [-1, 1]) {
     const l1 = raccorde(sx, 0);
     const l2 = raccorde(0, sy);
-    const ex = l1 ? displayHeightAt(scene, x + sx, y, z) : h;
-    const ny = l2 ? displayHeightAt(scene, x, y + sy, z) : h;
-    const enCarre = l1 && l2 && rejointAPied(scene, x + sx, y, x + sx, y + sy, z) && rejointAPied(scene, x, y + sy, x + sx, y + sy, z);
-    quarts.push({ ex, ny, diag: enCarre ? displayHeightAt(scene, x + sx, y + sy, z) : ex + ny - h });
+    const ex = l1 ? displayHeightAt(scene, x + sx, y, z, cat) : h;
+    const ny = l2 ? displayHeightAt(scene, x, y + sy, z, cat) : h;
+    const enCarre = l1 && l2 && rejointAPied(scene, x + sx, y, x + sx, y + sy, z, cat) && rejointAPied(scene, x, y + sy, x + sx, y + sy, z, cat);
+    quarts.push({ ex, ny, diag: enCarre ? displayHeightAt(scene, x + sx, y + sy, z, cat) : ex + ny - h });
   }
   const pente = quarts.some((q) => [q.ex, q.ny, q.diag].some((v) => Math.abs(v - h) > 1e-6));
   const marches = pente && bati;

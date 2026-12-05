@@ -3,9 +3,12 @@ import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { memoByDeps } from '../../lib/memoParIdentite';
 import { emptyScene, type Scene } from './scene';
 import { seatSlotsOf } from './seating';
-import { bumperDataset } from '../../data/versionDataset';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../data/schemas/props.types';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const BASE = livreDe(catalogueDuBanc());
 
 describe('memoByRef — le contrat d’identité, tenu par le gel en développement et en test', () => {
   it('une clé mémorisée est gelée en profondeur : une écriture en place LÈVE', () => {
@@ -35,41 +38,37 @@ describe('memoByRef — le contrat d’identité, tenu par le gel en développem
   });
 });
 
-describe('memoByRef et memoByRefDeps — datés par la version des datasets (#4044)', () => {
-  it('memoByRef rend la même valeur sans rappeler le constructeur tant que rien n’est écrit, et rebâtit CHAQUE clé après une écriture au catalogue', () => {
-    let appels = 0;
-    const lire = memoByRef((_k: object) => (appels++, {}));
-    const a = {};
-    const b = {};
-    const [va, vb] = [lire(a), lire(b)];
+describe('memoByRef et memoByRefDeps — identités des catalogues privés', () => {
+  it('memoByRef retient séparément deux catalogues de même contenu', () => {
+    // Le mémo gèle sa clé. Ces deux catalogues ne portent aucun document du banc.
+    const a = catalogueDeTest({});
+    const b = catalogueDeTest({});
+    const lire = memoByRef((cat: Catalogue) => ({ cat }));
+    const va = lire(a);
+    const vb = lire(b);
+    expect(vb).not.toBe(va);
+    expect(vb.cat).toBe(b);
     expect(lire(a)).toBe(va);
     expect(lire(b)).toBe(vb);
-    expect(appels).toBe(2);
-    bumperDataset('materials');
-    const apres = lire(a);
-    expect(apres, 'la clé lue la première, rebâtie').not.toBe(va);
-    expect(lire(b), 'l’autre clé, rebâtie elle aussi').not.toBe(vb);
-    expect(lire(a)).toBe(apres);
-    expect(appels).toBe(4);
   });
 
-  it('memoByRefDeps de même, à clés et dépendances égales', () => {
-    let appels = 0;
-    const lire = memoByRefDeps<object, object>();
-    const a = {};
-    const b = {};
-    const dep = {};
-    const bati = () => (appels++, {});
-    const [va, vb] = [lire(a, [dep], bati), lire(b, [dep], bati)];
-    expect(lire(a, [dep], bati)).toBe(va);
-    expect(lire(b, [dep], bati)).toBe(vb);
-    expect(appels).toBe(2);
-    bumperDataset('materials');
-    const apres = lire(a, [dep], bati);
-    expect(apres, 'la clé lue la première, rebâtie').not.toBe(va);
-    expect(lire(b, [dep], bati), 'l’autre clé, rebâtie elle aussi').not.toBe(vb);
-    expect(lire(a, [dep], bati)).toBe(apres);
-    expect(appels).toBe(4);
+  it('memoByRefDeps change de variante par scène quand son catalogue change', () => {
+    const a = catalogueDeTest(BASE);
+    const b = catalogueDeTest(BASE);
+    const premiere = emptyScene('premiere', 3, 3, a);
+    const seconde = emptyScene('seconde', 3, 3, a);
+    const memo = memoByRefDeps<Scene, { catalogue: Catalogue }>();
+    const lire = (scene: Scene, catalogue: Catalogue) => memo(scene, [catalogue], () => ({ catalogue }));
+    const initial = lire(premiere, a);
+    const autreScene = lire(seconde, a);
+    const autreCatalogue = lire(premiere, b);
+    expect(autreCatalogue).not.toBe(initial);
+    expect(autreCatalogue.catalogue).toBe(b);
+    expect(lire(premiere, b)).toBe(autreCatalogue);
+    expect(lire(seconde, a)).toBe(autreScene);
+    const retour = lire(premiere, a);
+    expect(retour.catalogue).toBe(a);
+    expect(lire(premiere, a)).toBe(retour);
   });
 });
 
@@ -79,9 +78,9 @@ it('les places du même meuble suivent le catalogue reçu et sont retenues à ca
     volume: { capIdentite: 'S', primitives: [] },
     seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: 0, hM: 0.45 }, facing: 'S', approach: { x: 0, y: -1 } }],
   };
-  const scene: Scene = { ...emptyScene('places', 6, 6), entities: [{ id: 'siege', kind: 'prop', decor: { id: siege.id }, pos: { x: 2, y: 2 } }] };
-  const avecPlace = catalogueDeTest({ 'props.json': [siege] });
-  const sansPlace = catalogueDeTest({ 'props.json': [{ ...siege, seatSlots: [] }] });
+  const avecPlace = catalogueDeTest({ ...BASE, 'props.json': [siege] });
+  const sansPlace = catalogueDeTest({ ...BASE, 'props.json': [{ ...siege, seatSlots: [] }] });
+  const scene: Scene = { ...emptyScene('places', 6, 6, avecPlace), entities: [{ id: 'siege', kind: 'prop', decor: { id: siege.id }, pos: { x: 2, y: 2 } }] };
   const places = seatSlotsOf(scene, 'siege', avecPlace);
   expect(places).toHaveLength(1);
   expect(seatSlotsOf(scene, 'siege', avecPlace)).toBe(places);

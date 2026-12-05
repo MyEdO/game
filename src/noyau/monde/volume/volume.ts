@@ -600,11 +600,11 @@ export function volumeDepuis(
   const { w, h } = scene.dimensions;
   const provenance = provenanceDesNavires(scene, cat);
   const avant = precedent?.catalogue === cat && memeCadre(precedent, scene) ? precedent : null;
-  const montants = new Map(scene.layers.map(({ z }) => [z, montantsDeLaCouche(scene, z)]));
+  const montants = new Map(scene.layers.map(({ z }) => [z, montantsDeLaCouche(scene, z, cat)]));
   const aRefaire = avant ? solARefaire(avant, scene, montants, cat) : () => true;
   const parCase = <T>(f: (x: number, y: number, z: number, i: number) => T) => new Map(scene.layers.map(({ z }) => [z, Array.from({ length: w * h }, (_, i) => f(i % w, Math.floor(i / w), z, i))]));
   const sols = parCase((x, y, z, i) =>
-    avant && !aRefaire(x, y, z) ? avant.sols.get(z)![i] : floorFaces(scene, x, y, z, isOverhang(scene, x, y, z), montants.get(z)!.get(`${x},${y}`) ?? []));
+    avant && !aRefaire(x, y, z) ? avant.sols.get(z)![i] : floorFaces(scene, x, y, z, isOverhang(scene, x, y, z, cat), montants.get(z)!.get(`${x},${y}`) ?? [], cat));
   const decors = posesDuVolume(scene, cat).filter(({ pose }) => !pose.nappe).map((p): DecorPose => {
     const ancien = avant?.decors.get(p.pose.cle);
     return ancien && memeCase(ancien.cell, p.cell) && memePose(ancien.pose, p.pose) ? ancien : decorPose(p, mpt, cat);
@@ -713,7 +713,10 @@ export function posesDesDecors(scene: Scene, cat: Catalogue = catalogueDuProcess
  *  des couches au-dessus de `activeZ` (sans lui, la plus haute), hors du sol d'une case qui coiffe un bloc plein
  *  (`capsSolid`, le chemin de ronde reste montré), et celles du `couvercle` (clés `x,y,z`, `spaceCellKey`), chacune dans
  *  le plan de son genre. PUR. */
-export function octetsDuRetrait(scene: Scene, activeZ = Math.max(...scene.layers.map((l) => l.z)), couvercle: ReadonlySet<string> = new Set()): Uint8Array {
+export function octetsDuRetrait(
+  scene: Scene, activeZ = Math.max(...scene.layers.map((l) => l.z)), couvercle: ReadonlySet<string> = new Set(),
+  cat: Catalogue = catalogueDuProcessus(),
+): Uint8Array {
   const { w, h } = scene.dimensions;
   const octets = new Uint8Array(2 * scene.layers.length * h * w);
   scene.layers.forEach(({ z }, i) => {
@@ -722,15 +725,18 @@ export function octetsDuRetrait(scene: Scene, activeZ = Math.max(...scene.layers
         const couverte = couvercle.has(spaceCellKey(x, y, z));
         const dessus = z > activeZ;
         if (couverte || dessus) octets[(rangeeDuPlan(i, 'pose', h) + y) * w + x] = RETIREE;
-        if (couverte || (dessus && !capsSolid(scene, x, y, z))) octets[(rangeeDuPlan(i, 'sol', h) + y) * w + x] = RETIREE;
+        if (couverte || (dessus && !capsSolid(scene, x, y, z, cat))) octets[(rangeeDuPlan(i, 'sol', h) + y) * w + x] = RETIREE;
       }
   });
   return octets;
 }
 
 /** Le masque de ce que le regard retire du volume de `scene` (`octetsDuRetrait`), en base64. PUR. */
-export function retraitDuMonde(scene: Scene, activeZ?: number, couvercle?: ReadonlySet<string>): RetraitDuMonde {
-  return { masque: enBase64(octetsDuRetrait(scene, activeZ, couvercle)), largeur: scene.dimensions.w, rangees: 2 * scene.layers.length * scene.dimensions.h };
+export function retraitDuMonde(
+  scene: Scene, activeZ: number | undefined = undefined, couvercle: ReadonlySet<string> | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): RetraitDuMonde {
+  return { masque: enBase64(octetsDuRetrait(scene, activeZ, couvercle, cat)), largeur: scene.dimensions.w, rangees: 2 * scene.layers.length * scene.dimensions.h };
 }
 
 /** Les dernières nappes de toit calculées, par le catalogue et les champs de la

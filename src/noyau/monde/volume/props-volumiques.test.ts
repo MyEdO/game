@@ -1,9 +1,9 @@
 import { tableTotale } from '../../../lib/tableTotale';
 import { describe, expect, it } from 'vitest';
-import { idDeFixture } from '../../../data/idDeFixture.testkit';
+import { idDeFixtureSousCatalogue } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { scenarioEntities } from '../../../scenes/opera/furnished';
 import { buildOperaFloorplan } from '../../../scenes/opera/floorplan';
-import { findPropById } from '../../../data';
+import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import {
   aretesNonAppariees,
   CAP_IDENTITE_PROP,
@@ -24,12 +24,18 @@ import { DIR4_ORDER, type Dir4 } from '../../../geometry/dir8';
 import { readCorpus } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
 import { dossierDe } from '../../../../scripts/guards/lib/couches.mjs';
 import { detenteur } from '../../../lib/detenteur.testkit';
-import { IDS, METRES_PAR_CASE, centroide, corpsEtSieges, emprise, propEntity, propsAvecPlaces, sceneWith } from './decorVolumique.testkit';
+import {
+  CATALOGUE_DU_DECOR as CAT,
+  IDS,
+  METRES_PAR_CASE,
+  centroide,
+  corpsEtSieges,
+  emprise,
+  propEntity,
+  propsAvecPlaces,
+  sceneWith,
+} from './decorVolumique.testkit';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { catalogueDuBanc } from '../../banc.testkit';
-
-const CAT = catalogueDuBanc();
 
 /**
  * LE DÉCOR VOLUMIQUE — les refs de `props.json` dont le corps MONDE est leur recette : son identité (recette + places),
@@ -103,13 +109,13 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
    * pose des `seatSlots` tombe d'office sous les contrats géométriques `propsAvecPlaces` plus bas.
    */
   it('la table ronde offre quatre places, la table murale deux', () => {
-    expect(findPropById('table-ronde-4-tabourets')!.seatSlots).toEqual([
+    expect(entreeDe('props', 'table-ronde-4-tabourets', CAT)!.seatSlots).toEqual([
       { id: 'place-1', anchor: { xM: 0, yM: 0.96, hM: 0.46 }, facing: 'N', approach: { x: 0, y: 1 } },
       { id: 'place-2', anchor: { xM: -0.96, yM: 0, hM: 0.46 }, facing: 'E', approach: { x: -1, y: 0 } },
       { id: 'place-3', anchor: { xM: 0, yM: -0.96, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
       { id: 'place-4', anchor: { xM: 0.96, yM: 0, hM: 0.46 }, facing: 'O', approach: { x: 1, y: 0 } },
     ]);
-    expect(findPropById('table-murale-2-tabourets')!.seatSlots?.map((s) => s.id)).toEqual(['place-1', 'place-2']);
+    expect(entreeDe('props', 'table-murale-2-tabourets', CAT)!.seatSlots?.map((s) => s.id)).toEqual(['place-1', 'place-2']);
   });
 
   /** Ancres FIGÉES de la table murale : la sonde d'implantation de la salle les attend au millimètre.
@@ -118,12 +124,12 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
    *  siège. La diagonale d'avant tenait à l'empreinte 1×1, où les deux sièges tombaient dans la MÊME
    *  case et où deux abords droits n'en auraient fait qu'un. */
   it('la table murale porte ses deux ancres canoniques, caps S et abords droits, une place par case', () => {
-    expect(findPropById('table-murale-2-tabourets')!.seatSlots).toEqual([
+    expect(entreeDe('props', 'table-murale-2-tabourets', CAT)!.seatSlots).toEqual([
       { id: 'place-1', anchor: { xM: 1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
       { id: 'place-2', anchor: { xM: -1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
     ]);
     // Une place PAR CASE : deux sièges distincts, donc deux abords distincts, hors de l'empreinte 2×1.
-    expect(placesLocalesDuProp(findPropById('table-murale-2-tabourets'), CAP_IDENTITE_PROP, METRES_PAR_CASE)
+    expect(placesLocalesDuProp(entreeDe('props', 'table-murale-2-tabourets', CAT), CAP_IDENTITE_PROP, METRES_PAR_CASE)
       .map((p) => `${p.slot.id}: siège ${p.siege.x},${p.siege.y} abord ${p.abord.x},${p.abord.y}`))
       .toEqual(['place-1: siège 1,0 abord 1,-1', 'place-2: siège 0,0 abord 0,-1']);
   });
@@ -134,7 +140,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
    * cuites, chez l'hôte web. Sans elles, une recette peut déclarer des places qu'aucun corps assis n'atteint.
    */
   it.each(propsAvecPlaces.map((p) => p.id))('%s : chaque volume porte, au sol ou sur un appui', (id) => {
-    const primitives = findPropById(id)!.volume!.primitives.map(emprise);
+    const primitives = entreeDe('props', id, CAT)!.volume!.primitives.map(emprise);
     // Un volume PORTE s'il touche terre, ou s'il repose sur un volume déjà porté qui monte jusqu'à lui.
     const portes = primitives.map((p) => p.bas <= 1e-6);
     for (let passe = 0; passe < primitives.length; passe++)
@@ -159,7 +165,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
    */
   /** Demi-empreinte DÉRIVÉE du type à ce cap, en cases — la borne du repère local (1×1 ⇒ 0,5 × 0,5). */
   const demiAuCap = (id: string, facing: Dir4) => {
-    const { w, h } = empreinteDeriveeDuProp(findPropById(id)!, facing, METRES_PAR_CASE);
+    const { w, h } = empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, facing, METRES_PAR_CASE);
     return { x: w / 2, y: h / 2 };
   };
 
@@ -242,7 +248,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     const attendu = EMPREINTES_ATTENDUES[id];
     for (const facing of DIR4_ORDER) {
       const [w, h] = facing === 'E' || facing === 'O' ? attendu.eo : attendu.ns;
-      expect(empreinteDeriveeDuProp(findPropById(id)!, facing, METRES_PAR_CASE), `${id} cap ${facing}`).toEqual({ w, h });
+      expect(empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, facing, METRES_PAR_CASE), `${id} cap ${facing}`).toEqual({ w, h });
     }
   });
 
@@ -282,7 +288,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     const instances = entitesAuthorees().filter((e) => e.kind === 'prop' && e.decor !== undefined && volumiques.has(e.decor.id));
     expect(gisementsDe(instances), SANS_GISEMENT).toEqual(GISEMENTS);
     const ecarts = instances.filter((e) => {
-      const prop = findPropById(e.decor?.id)!;
+      const prop = entreeDe('props', e.decor?.id, CAT)!;
       const cap = (e.facing ?? CAP_IDENTITE_PROP) as Dir4;
       const chezElle = empreinteDeriveeDuProp(prop, cap, e.mpt);
       const auCatalogue = empreinteDeriveeDuProp(prop, cap, METRES_PAR_CASE);
@@ -316,7 +322,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
   it('chaque décor authoré NOMME un type que le catalogue RÉSOUT — aucun défaut, aucun repli', () => {
     const decors = entitesAuthorees().filter((e) => e.kind === 'prop');
     expect(gisementsDe(decors), SANS_GISEMENT).toEqual(GISEMENTS);
-    expect(decors.filter((e) => !findPropById(e.decor?.id))
+    expect(decors.filter((e) => !entreeDe('props', e.decor?.id, CAT))
       .map((e) => `${e.source}/${e.id} (${e.decor?.id ?? 'aucun type nommé'})`)).toEqual([]);
   });
 });
@@ -340,10 +346,10 @@ describe('décor volumique — le cap DIAGONAL est refusé de bout en bout', () 
     ({ id: 'e-1', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: ref }, facing });
 
   it('1. SCHÉMA : le parse refuse un décor volumique en diagonale, et l’accepte au cardinal', () => {
-    expect(parserSousCatalogue(sceneEntitySchema, entiteBrute('table-ronde-4-tabourets', 'NE'), catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(sceneEntitySchema, entiteBrute('table-ronde-4-tabourets', 'E'), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(sceneEntitySchema, entiteBrute('table-ronde-4-tabourets', 'NE'), CAT).success).toBe(false);
+    expect(parserSousCatalogue(sceneEntitySchema, entiteBrute('table-ronde-4-tabourets', 'E'), CAT).success).toBe(true);
     // Le message NOMME la recette et le cap — un refus muet n'apprendrait rien à l'auteur.
-    const echec = parserSousCatalogue(sceneEntitySchema, entiteBrute('table-ronde-4-tabourets', 'NE'), catalogueDuProcessus());
+    const echec = parserSousCatalogue(sceneEntitySchema, entiteBrute('table-ronde-4-tabourets', 'NE'), CAT);
     expect(echec.success ? [] : echec.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)).toEqual([
       "facing: décor volumique « table-ronde-4-tabourets » au cap NE — un décor volumique ne prend qu'un cap cardinal (N/E/S/O)",
     ]);
@@ -352,10 +358,10 @@ describe('décor volumique — le cap DIAGONAL est refusé de bout en bout', () 
   it('2. VALIDATEUR : `validateScene` signale l’entité, sans rien interdire', () => {
     const scene = sceneWith(propEntity({ id: 'e-1', ref: 'table-ronde-4-tabourets', pos: { x: 2, y: 2 }, facing: 'N' }));
     const diagonale = { ...scene, entities: [{ ...scene.entities[0], facing: 'NE' as const }] };
-    expect(validateScene([diagonale]).filter((w) => w.level === 'error').map((w) => w.message)).toEqual([
+    expect(validateScene([diagonale], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => w.message)).toEqual([
       "entité « e-1 » › orientation : décor volumique « table-ronde-4-tabourets » au cap NE — un décor volumique ne prend qu'un cap cardinal (N/E/S/O)",
     ]);
-    expect(validateScene([scene])).toEqual([]);
+    expect(validateScene([scene], undefined, undefined, CAT)).toEqual([]);
   });
 });
 
@@ -370,7 +376,7 @@ describe('décor volumique — le cap DIAGONAL est refusé de bout en bout', () 
  */
 describe('décor volumique — chaque face regarde le DEHORS, de la recette au monde cuit', () => {
   it.each(IDS)('%s : chaque face de chaque primitive est FRONT-visible depuis l’extérieur, le long de sa normale', (id) => {
-    const prop = findPropById(id)!;
+    const prop = entreeDe('props', id, CAT)!;
     const ancre = { x: 0, y: 0 };
     const àRebours: string[] = [];
     prop.volume!.primitives.forEach((primitive, ip) => {
@@ -398,7 +404,7 @@ describe('décor volumique — chaque face regarde le DEHORS, de la recette au m
    * produit, cap et ancre compris — la transformation rigide doit préserver la fermeture.
    */
   it.each(IDS)('%s : chaque primitive sort du builder en COQUILLE CLOSE (arêtes appariées à contre-sens)', (id) => {
-    const prop = findPropById(id)!;
+    const prop = entreeDe('props', id, CAT)!;
     const défauts: string[] = [];
     prop.volume!.primitives.forEach((primitive, ip) => {
       const faces = cuire({ ...prop, volume: { ...prop.volume!, primitives: [primitive] } }, { ancre: { x: 3, y: 4 }, facing: 'E', baseHeightM: 1.5 });
@@ -426,7 +432,7 @@ describe('décor volumique — chaque face regarde le DEHORS, de la recette au m
     'cylindre à %i côtés, axe %s : ses `sides` faces latérales, et le compte attendu sur l’arête de couteau',
     (sides, axis) => {
       const primitive: PropPrimitive = { kind: 'cylinder', center: { xM: 0, yM: 0, hM: 0.3 }, axis, radiusM: 0.3, longueurM: 0.5, sides: sides as PropCylinderSides, material: 'fer-noirci' };
-      const prop: PropData = { id: idDeFixture('prop', 'cylindre-epreuve'), type: 'props', label: 'Cylindre d’épreuve', volume: { capIdentite: CAP_IDENTITE_PROP, primitives: [primitive] } };
+      const prop: PropData = { id: idDeFixtureSousCatalogue('prop', 'cylindre-epreuve', undefined, CAT), type: 'props', label: 'Cylindre d’épreuve', volume: { capIdentite: CAP_IDENTITE_PROP, primitives: [primitive] } };
       // L'axe en convention three (X = est, Y = haut, Z = sud), tiré de la MÊME table que la géométrie.
       const d = REPERE_D_AXE[axis](0, 0, 1);
       const axe = { x: d.xM, y: d.hM, z: d.yM };
