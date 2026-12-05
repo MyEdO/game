@@ -3205,5 +3205,292 @@
         "max": 100
       }
     ]
+  },
+  {
+    "id": "gobelin",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Gobelin",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "colonne de carrières des gobelins"
+    },
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : carrières de la base choisies pour l'espèce et leurs plages, d'après la règle voisine CRB 102 l.19 (« by assigning them an appropriate Career — an ogre Soldier, skaven Engineer »), chacune ouverte à toute race (sans `races`)",
+    "entries": [
+      {
+        "id": "soldat",
+        "min": 1,
+        "max": 25
+      },
+      {
+        "id": "voleur",
+        "min": 26,
+        "max": 40
+      },
+      {
+        "id": "eclaireur",
+        "min": 41,
+        "max": 60
+      },
+      {
+        "id": "charlatan",
+        "min": 61,
+        "max": 70
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 71,
+        "max": 85
+      },
+      {
+        "id": "chasseur",
+        "min": 86,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "orc",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Orc",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "colonne de carrières des orcs"
+    },
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : carrières de la base choisies pour l'espèce et leurs plages, d'après la règle voisine CRB 102 l.19 (« by assigning them an appropriate Career — an ogre Soldier, skaven Engineer »), chacune ouverte à toute race (sans `races`)",
+    "entries": [
+      {
+        "id": "soldat",
+        "min": 1,
+        "max": 30
+      },
+      {
+        "id": "garde",
+        "min": 31,
+        "max": 40
+      },
+      {
+        "id": "gladiateur",
+        "min": 41,
+        "max": 50
+      },
+      {
+        "id": "ranconneur",
+        "min": 51,
+        "max": 65
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 66,
+        "max": 80
+      },
+      {
+        "id": "chasseur-de-primes",
+        "min": 81,
+        "max": 90
+      },
+      {
+        "id": "chasseur",
+        "min": 91,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "goule",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Goule",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "colonne de carrières des goules"
+    },
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : carrières de la base choisies pour l'espèce et leurs plages, d'après la règle voisine CRB 102 l.19 (« by assigning them an appropriate Career — an ogre Soldier, skaven Engineer »), chacune ouverte à toute race (sans `races`)",
+    "entries": [
+      {
+        "id": "pilleur-de-tombes",
+        "min": 1,
+        "max": 35
+      },
+      {
+        "id": "mendiant",
+        "min": 36,
+        "max": 50
+      },
+      {
+        "id": "voleur",
+        "min": 51,
+        "max": 65
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 66,
+        "max": 80
+      },
+      {
+        "id": "ratier",
+        "min": 81,
+        "max": 90
+      },
+      {
+        "id": "chasseur",
+        "min": 91,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "gor",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Gor",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "colonne de carrières des gors"
+    },
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : carrières de la base choisies pour l'espèce et leurs plages, d'après la règle voisine CRB 102 l.19 (« by assigning them an appropriate Career — an ogre Soldier, skaven Engineer »), chacune ouverte à toute race (sans `races`)",
+    "entries": [
+      {
+        "id": "soldat",
+        "min": 1,
+        "max": 35
+      },
+      {
+        "id": "gladiateur",
+        "min": 36,
+        "max": 50
+      },
+      {
+        "id": "garde",
+        "min": 51,
+        "max": 60
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 61,
+        "max": 80
+      },
+      {
+        "id": "chasseur",
+        "min": 81,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "ungor",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Ungor",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "colonne de carrières des ungors"
+    },
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : carrières de la base choisies pour l'espèce et leurs plages, d'après la règle voisine CRB 102 l.19 (« by assigning them an appropriate Career — an ogre Soldier, skaven Engineer »), chacune ouverte à toute race (sans `races`)",
+    "entries": [
+      {
+        "id": "soldat",
+        "min": 1,
+        "max": 25
+      },
+      {
+        "id": "eclaireur",
+        "min": 26,
+        "max": 45
+      },
+      {
+        "id": "chasseur",
+        "min": 46,
+        "max": 65
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 66,
+        "max": 85
+      },
+      {
+        "id": "voleur",
+        "min": 86,
+        "max": 100
+      }
+    ]
+  },
+  {
+    "id": "skaven",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Skaven",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "peuples-du-bestiaire",
+      "note": "colonne de carrières des skavens"
+    },
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : carrières de la base choisies pour l'espèce et leurs plages, d'après la règle voisine CRB 102 l.19 (« by assigning them an appropriate Career — an ogre Soldier, skaven Engineer »), chacune ouverte à toute race (sans `races`)",
+    "entries": [
+      {
+        "id": "ingenieur",
+        "min": 1,
+        "max": 15
+      },
+      {
+        "id": "soldat",
+        "min": 16,
+        "max": 45
+      },
+      {
+        "id": "espion",
+        "min": 46,
+        "max": 55
+      },
+      {
+        "id": "voleur",
+        "min": 56,
+        "max": 65
+      },
+      {
+        "id": "eclaireur",
+        "min": 66,
+        "max": 75
+      },
+      {
+        "id": "mineur",
+        "min": 76,
+        "max": 85
+      },
+      {
+        "id": "pilleur-de-tombes",
+        "min": 86,
+        "max": 90
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 91,
+        "max": 100
+      }
+    ]
   }
 ]

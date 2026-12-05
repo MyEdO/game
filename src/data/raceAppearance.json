@@ -72,6 +72,9 @@
       "peau": {
         "id": "peau-vert-jaune"
       },
+      "cheveux": {
+        "id": "cheveux-noirs"
+      },
       "yeux": {
         "id": "yeux-rouges"
       }
@@ -88,6 +91,17 @@
       "sl": 0.96,
       "st": 0.92,
       "legs": 0.9
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-pale"
+      },
+      "cheveux": {
+        "id": "cheveux-gris"
+      },
+      "yeux": {
+        "id": "yeux-gris-pale"
+      }
     }
   },
   {
@@ -147,6 +161,17 @@
       "sl": 1.02,
       "st": 1.35,
       "legs": 0.92
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-brune"
+      },
+      "cheveux": {
+        "id": "cheveux-miel"
+      },
+      "yeux": {
+        "id": "yeux-or"
+      }
     }
   },
   {
@@ -229,6 +254,9 @@
       "peau": {
         "id": "peau-verte-sombre"
       },
+      "cheveux": {
+        "id": "cheveux-noirs"
+      },
       "yeux": {
         "id": "yeux-rouges"
       }
@@ -240,6 +268,17 @@
     "label": "Skaven",
     "gabarit": {
       "id": "elance-voute"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-pale"
+      },
+      "cheveux": {
+        "id": "cheveux-bruns"
+      },
+      "yeux": {
+        "id": "yeux-rouges"
+      }
     }
   },
   {
