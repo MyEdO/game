@@ -137,7 +137,7 @@ import { refusDeLaFiche } from '../engine/heroDeFiche';
 import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '../engine/character';
 import { garanti } from '../lib/garanti';
 import { traitLisible } from '../engine/traits/dispatch';
-import { mutationTableRows } from '../data/schemas/catalogue/mutations';
+import { mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
 import { entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
@@ -700,10 +700,15 @@ const PROFILS_D_AUTEUR: readonly Segment[] = ['statblock', 'presetId', 'heros'];
  *  (`refusDeLEntite`). */
 const EXCLUS_PAR_LA_FICHE_DE_HEROS: CheminsOfferts = [...CLES_DU_CORPS.map((k) => [k]), ...PROFILS_D_AUTEUR.flatMap((k) => (k === 'heros' ? [] : [[k]])), ...HORS_DU_FORMULAIRE_DU_HEROS];
 
+/** Le Facultatif de la variante d'une fiche de héros, dont l'écriture exclut la mutation tirée pour le précédent. #6048 */
+const FACULTATIF_DE_LA_VARIANTE = ['heros', 'variante', 'facultatif'] as const;
+
 /** Ce qu'exclut l'écriture de `valeur` au chemin `chemin` d'une entité : de sa fiche de héros, ce qu'elle exclut
- *  (`EXCLUS_PAR_LA_FICHE_DE_HEROS`) ; d'un autre profil d'auteur (`PROFILS_D_AUTEUR`), sa fiche de héros ; rien d'un
- *  retrait. Seul le personnage porte ces champs : d'une autre entité, l'écriture qu'elles précèdent est refusée. */
+ *  (`EXCLUS_PAR_LA_FICHE_DE_HEROS`) ; d'un autre profil d'auteur (`PROFILS_D_AUTEUR`), sa fiche de héros ; du Facultatif
+ *  de sa variante, sa mutation ; rien d'un retrait. Seul le personnage porte ces champs : d'une autre entité, l'écriture
+ *  qu'elles précèdent est refusée. */
 function exclusDeLEntite(chemin: readonly Segment[], valeur: unknown): CheminsOfferts {
+  if (valeur !== undefined && chemin.length === FACULTATIF_DE_LA_VARIANTE.length && FACULTATIF_DE_LA_VARIANTE.every((cle, i) => chemin[i] === cle)) return [['heros', 'variante', 'mutation']];
   if (chemin.length !== 1 || valeur === undefined || !PROFILS_D_AUTEUR.includes(chemin[0])) return [];
   return chemin[0] === 'heros' ? EXCLUS_PAR_LA_FICHE_DE_HEROS : [['heros']];
 }
@@ -885,9 +890,10 @@ function choixDeLaFicheDeHeros(cat: Catalogue): readonly ChoixDuContexte[] {
 
 /** Les choix que la fiche de héros `heros` d'un personnage pose à sa variante (`ficheDeHerosSchema.variante`), sous `cat`,
  *  au chemin `reste` sous elle : absente, chaque variante offerte par son espèce (`variantesDeLEspece`), celle d'un Trait de
- *  mutation à chaque ligne de son Tableau (`mutationAtSpawn`) ; de son Facultatif, chaque clé offerte (`cleDuTrait`) ; de sa
- *  mutation, chaque ligne du Tableau du Facultatif choisi, aucune s'il n'en porte pas ; chacun refusé de la faute qui
- *  refuse la fiche qui le porte (`refusDeLaFiche`). #6003 */
+ *  mutation à chaque mutation feuille de son Tableau (`mutationAtSpawn`, `mutationsFeuillesDeLaTable`) ; de son Facultatif,
+ *  chaque clé offerte (`cleDuTrait`), posée sans la mutation du précédent (`exclusDeLEntite`) ; de sa mutation, chaque
+ *  feuille du Tableau du Facultatif choisi, aucune s'il n'en porte pas ; chacun refusé de la faute qui refuse la fiche qui
+ *  le porte (`refusDeLaFiche`). #6003 ; #6048 */
 function choixDeLaVariante(heros: FicheDeHerosEcrite, reste: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
   const [cle, ...plus] = reste;
   if (plus.length || (cle !== undefined && cle !== 'facultatif' && cle !== 'mutation')) return undefined;
@@ -904,13 +910,13 @@ function choixDeLaVariante(heros: FicheDeHerosEcrite, reste: readonly Segment[],
   if (cle === 'mutation') {
     const facultatif = heros.variante?.facultatif ?? '';
     const table = tableDe(facultatif);
-    return table ? mutationTableRows(table, cat).map((r) => choixDe({ facultatif, mutation: r.id }, r.id)) : [];
+    return table ? mutationsFeuillesDeLaTable(table, cat).map((mutation) => choixDe({ facultatif, mutation }, mutation)) : [];
   }
   const cles = offertes.map((p) => garanti(cleDuTrait(p), p.id, 'clé de la variante'));
-  if (cle === 'facultatif') return cles.map((facultatif) => choixDe({ ...heros.variante, facultatif }, facultatif));
+  if (cle === 'facultatif') return cles.map((facultatif) => choixDe({ facultatif }, facultatif));
   return cles.flatMap((facultatif) => {
     const table = tableDe(facultatif);
-    const references: ReferenceDeVariante[] = table ? mutationTableRows(table, cat).map((r) => ({ facultatif, mutation: r.id })) : [{ facultatif }];
+    const references: ReferenceDeVariante[] = table ? mutationsFeuillesDeLaTable(table, cat).map((mutation) => ({ facultatif, mutation })) : [{ facultatif }];
     return references.map((r) => choixDe(r, r));
   });
 }

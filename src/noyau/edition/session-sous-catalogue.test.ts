@@ -45,7 +45,7 @@ import { cleDuTrait } from '../../engine/statEntry';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { ficheDeHerosDuPretire } from '../../data/valeursNeuves';
 import {
-  AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, MUTATION_PHYSIQUE, ORDINAIRE, PRETIRE_A_VARIANTES, TAILLE, TAILLE_DU_TALENT,
+  AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, MUTATION_DE_LA_SOUS_TABLE, MUTATION_PHYSIQUE, ORDINAIRE, PRETIRE_A_VARIANTES, TAILLE, TAILLE_DU_TALENT,
 } from '../../hote/varianteDEspece.testkit';
 
 /** Le navire du seul catalogue de la suite, sur la base vivante, qui porte le terrain et les matières de la scène que
@@ -521,19 +521,20 @@ describe('la variante de la fiche de héros se choisit parmi celles que son esp�
   const cle = (pose: object) => cleDuTrait(pose)!;
   const [ordinaire, taille, mutation] = [{ id: ORDINAIRE }, { id: TAILLE, arg: TAILLE_DU_TALENT }, { id: MUTATION }].map(cle);
 
-  it('absente, elle offre EXACTEMENT chaque variante offerte, celle d’un Trait de mutation à chaque ligne de son Tableau, et l’écrit', () => {
+  it('absente, elle offre EXACTEMENT chaque variante offerte, celle d’un Trait de mutation à chaque mutation feuille de son Tableau (sous-table dépliée, EDOC 12 l.71), et l’écrit', () => {
     const s = sous(VARIANTES);
     const offertes = choix(s);
     expect(offertes.map((c) => [c.valeur, c.refus])).toEqual([
       [{ facultatif: ordinaire }, null], [{ facultatif: taille }, null],
       [{ facultatif: mutation, mutation: MUTATION_PHYSIQUE }, null], [{ facultatif: mutation, mutation: AUTRE_MUTATION_PHYSIQUE }, null],
+      [{ facultatif: mutation, mutation: MUTATION_DE_LA_SOUS_TABLE }, null],
     ]);
     expect(entite(editer(s, valeur('h', ['heros', 'variante'], offertes[3].valeur))).heros?.variante).toEqual({ facultatif: mutation, mutation: AUTRE_MUTATION_PHYSIQUE });
   });
 
-  it('son Facultatif se choisit parmi les clés offertes ; sa mutation parmi le Tableau du Facultatif choisi, aucune sans lui', () => {
+  it('son Facultatif se choisit parmi les clés offertes ; sa mutation parmi les feuilles du Tableau du Facultatif choisi, aucune sans lui', () => {
     expect(choix(sous(VARIANTES, { facultatif: ordinaire }), 'facultatif').map((c) => c.valeur)).toEqual([ordinaire, taille, mutation]);
-    expect(choix(sous(VARIANTES, { facultatif: mutation, mutation: MUTATION_PHYSIQUE }), 'mutation').map((c) => [c.valeur, c.refus])).toEqual([[MUTATION_PHYSIQUE, null], [AUTRE_MUTATION_PHYSIQUE, null]]);
+    expect(choix(sous(VARIANTES, { facultatif: mutation, mutation: MUTATION_PHYSIQUE }), 'mutation').map((c) => [c.valeur, c.refus])).toEqual([[MUTATION_PHYSIQUE, null], [AUTRE_MUTATION_PHYSIQUE, null], [MUTATION_DE_LA_SOUS_TABLE, null]]);
     expect(choix(sous(VARIANTES, { facultatif: ordinaire }), 'mutation')).toEqual([]);
   });
 
@@ -542,9 +543,11 @@ describe('la variante de la fiche de héros se choisit parmi celles que son esp�
     expect(deMutation.refus).toContain('variante');
   });
 
-  it('un Facultatif qui ne porte pas de mutation, choisi sur une variante qui en porte une, est refusé de la faute de la fiche (#6048)', () => {
-    const [deOrdinaire] = choix(sous(VARIANTES, { facultatif: mutation, mutation: MUTATION_PHYSIQUE }), 'facultatif');
-    expect([deOrdinaire.valeur, deOrdinaire.refus]).toEqual([ordinaire, expect.stringContaining('variante')]);
+  it('un Facultatif qui ne porte pas de mutation, choisi sur une variante qui en porte une, s’écrit sans la mutation du précédent (#6048)', () => {
+    const s = sous(VARIANTES, { facultatif: mutation, mutation: MUTATION_PHYSIQUE });
+    const [deOrdinaire] = choix(s, 'facultatif');
+    expect([deOrdinaire.valeur, deOrdinaire.refus]).toEqual([ordinaire, null]);
+    expect(entite(editer(s, valeur('h', ['heros', 'variante', 'facultatif'], ordinaire))).heros?.variante).toEqual({ facultatif: ordinaire });
   });
 
   it('sans offre, d’une espèce qui ne l’offre pas ou sans la règle, aucune variante ne s’offre', () => {

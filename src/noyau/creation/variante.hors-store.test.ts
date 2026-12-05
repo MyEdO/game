@@ -2,7 +2,8 @@
  * La variante d'espèce tirée par la porte des jets (#6048) : le geste de la création ouvre au porteur du brouillon le dé
  * de la variante (1d2, puis 1dN sur les offertes), et le choix d'une variante à mutation l'étape à table de son Tableau ;
  * l'applier de chaque étape écrit le résultat tombé au brouillon de la création en cours. Le porteur du brouillon, sans
- * fiche, est tenu par le siège qui crée (`net.ownership`) : lui seul pose ses dés. LDB 76 l.45 ; LDB 85 l.245
+ * fiche, est tenu tant que la création en cours le porte (`Jeu.creation`, sauvé), par son siège (`siegeDe`) : lui seul pose
+ * ses dés, rechargement compris. LDB 76 l.45 ; LDB 85 l.245
  */
 import { describe, it, expect } from 'vitest';
 import { capterLeJournal, ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -10,6 +11,8 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { tenuParUnHumain } from '../sieges';
 import { canFixDie, seatInfluences } from '../netOwnership';
+import { surfaceDeLEtape } from '../rollSeam';
+import { chargerLaSave, snapshotSave } from '../persistance/save';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { heroDeFiche, refusDeLaFiche } from '../../engine/heroDeFiche';
@@ -17,7 +20,9 @@ import { cleDuTrait } from '../../engine/statEntry';
 import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { CARRIERE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
 import { t } from '../../i18n';
-import { AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, MUTATION, MUTATION_PHYSIQUE, ORDINAIRE } from '../../hote/varianteDEspece.testkit';
+import {
+  AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, MUTATION, MUTATION_DE_LA_SOUS_TABLE, MUTATION_PHYSIQUE, ORDINAIRE, SOUS_TABLE,
+} from '../../hote/varianteDEspece.testkit';
 import { buildHero, validateStep, withCareer, type CreatorDraft } from './brouillon';
 import { fillDraftDefaults } from './defauts';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
@@ -63,7 +68,7 @@ function poser(banc: Banc, siege: number, valeur: number): void {
 const variante = (banc: Banc) => banc.getState().creation!.brouillon.variante;
 
 describe('le porteur sans fiche du brouillon (#6048)', () => {
-  it('le siège qui crée tient l’étape et l’influence ; l’autre siège non ; un porteur non attribué, personne', () => {
+  it('le siège qui crée tient l’étape et l’influence ; l’autre siège non ; un porteur hors de la création, personne', () => {
     const banc = creationAuSiege(INVITE);
     const s = banc.getState();
     const { porteur } = s.creation!;
@@ -81,6 +86,23 @@ describe('le porteur sans fiche du brouillon (#6048)', () => {
     } finally {
       resetDesFixes();
     }
+  });
+
+  it('l’étape ouverte, sauvée puis rechargée, reste tenue : elle se surface et le siège pose son dé sous « Dés fixés »', () => {
+    const banc = creationAuSiege(HOTE, 'local');
+    jouer(banc, HOTE, (g) => g.geste === 'tirerUneVariante');
+    const avant = banc.getState();
+    const { porteur } = avant.creation!;
+    banc.setState(chargerLaSave(JSON.parse(JSON.stringify(snapshotSave(avant, '2026-12-05T00:00:00.000Z'))), avant.catalogue).etat);
+    const s = banc.getState();
+    setDesFixes(true);
+    try {
+      expect([tenuParUnHumain(s, porteur), seatInfluences(s, HOTE, porteur), canFixDie(s, porteur), surfaceDeLEtape(banc.getState, etape(banc))]).toEqual([true, true, true, 'M']);
+    } finally {
+      resetDesFixes();
+    }
+    poser(banc, HOTE, 1);
+    expect([variante(banc), banc.getState().pendingCascade]).toEqual([null, null]);
   });
 });
 
@@ -119,6 +141,15 @@ describe('la variante d’espèce par la porte des jets (#6048)', () => {
     expect([variante(banc), etape(banc).kind, etape(banc).table?.tableId]).toEqual([{ facultatif: cle({ id: MUTATION }) }, 'mutationDeCreation', 'physique']);
     poser(banc, INVITE, 60);
     expect([variante(banc), banc.getState().pendingCascade]).toEqual([{ facultatif: cle({ id: MUTATION }), mutation: AUTRE_MUTATION_PHYSIQUE }, null]);
+  });
+
+  it('la ligne du Tableau à sous-table ouvre la sous-table ; la ligne qui y tombe est la mutation de la variante', () => {
+    const banc = creationAuSiege(INVITE);
+    jouer(banc, INVITE, (g) => g.geste === 'variante' && g.args[0] === cle({ id: MUTATION }));
+    poser(banc, INVITE, 95);
+    expect([variante(banc), etape(banc).kind, etape(banc).table?.tableId]).toEqual([{ facultatif: cle({ id: MUTATION }) }, 'mutationDeCreation', SOUS_TABLE]);
+    poser(banc, INVITE, 4);
+    expect([variante(banc), banc.getState().pendingCascade]).toEqual([{ facultatif: cle({ id: MUTATION }), mutation: MUTATION_DE_LA_SOUS_TABLE }, null]);
   });
 
   it('une variante ordinaire tombée au 1dN se pose sans autre étape', () => {

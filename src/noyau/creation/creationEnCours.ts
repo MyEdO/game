@@ -27,7 +27,6 @@ import { refuserGeste } from '../refusVisible';
 import { dieStep, openSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { mutationTableStep } from '../corruptionFlow';
-import type { CascadeStep } from '../pendings';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
@@ -155,12 +154,6 @@ const ETAPES_DES_GESTES: { readonly [N in GesteDuBrouillon['geste']]?: (d: Creat
   variante: etapeDeLaMutation,
 };
 
-/** La création en cours dont `step` est une étape : celle de son porteur ; `null` si elle s'est retirée depuis. */
-const creationDeLEtape = (get: Get, step: CascadeStep): CreationEnCours | null => {
-  const c = get().creation;
-  return c && c.porteur === step.actorId ? c : null;
-};
-
 /** Le brouillon `brouillon` écrit à la création en cours `c`. */
 const ecrire = (set: Set, c: CreationEnCours, brouillon: CreatorDraft) => set({ creation: { ...c, brouillon } });
 
@@ -169,8 +162,7 @@ export const TABLES = {
   appliers: {
     /** 1 : aucune variante ; 2 : la variante se tire parmi les offertes (`tirageDeFacultatifs`). */
     facultatifsALaCreation: (get, set, step) => {
-      const c = creationDeLEtape(get, step);
-      if (!c) return;
+      const c = enCours(get);
       if (garanti(step.de?.result, step.id, 'dé tombé').total === 1) {
         ecrire(set, c, withVariante(c.brouillon, null, get().catalogue));
         return;
@@ -180,8 +172,7 @@ export const TABLES = {
     },
     /** La variante offerte de rang tombé, posée ; sa mutation s'ouvre s'il en porte une (`etapeDeLaMutation`). */
     tirageDeFacultatifs: (get, set, step) => {
-      const c = creationDeLEtape(get, step);
-      if (!c) return;
+      const c = enCours(get);
       const cat = get().catalogue;
       const pose = variantesOffertes(c.brouillon, cat)[garanti(step.de?.result, step.id, 'dé tombé').total - 1];
       const brouillon = withVariante(c.brouillon, garanti(pose && cleDuTrait(pose), step.id, 'variante tombée'), cat);
@@ -192,9 +183,8 @@ export const TABLES = {
     /** La ligne tirée (`mutationOfRow`) : sa sous-table s'insère (`mutationSubTableFor`), sinon elle est la mutation de la
      *  variante. */
     mutationDeCreation: (get, set, step) => {
-      const c = creationDeLEtape(get, step);
-      const v = c?.brouillon.variante;
-      if (!c || !v) return;
+      const c = enCours(get);
+      const v = garanti(c.brouillon.variante, step.id, 'variante à mutation');
       const cat = get().catalogue;
       const { tableId, result } = garanti(step.table, step.id, 'table de la mutation');
       const rolled = garanti(result, step.id, 'ligne tirée');

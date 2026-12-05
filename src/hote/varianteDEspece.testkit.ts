@@ -1,8 +1,8 @@
 /**
  * Le livre de fixture de la variante d'espèce (#6003) : une espèce qui offre ses variantes et une qui ne les offre pas, sur
  * le profil standard dont les Facultatifs couvrent chaque cas du filtre de la création (Trait hors de la création, Trait
- * ordinaire, Trait déjà porté, Taille à Talent et sans, Trait de mutation), le Tableau physique réduit à ses deux mutations de
- * fixture, et un prétiré de l'espèce à variantes. LDB 76 l.45 ; LDB 77 l.110
+ * ordinaire, Trait déjà porté, Taille à Talent et sans, Trait de mutation), le Tableau physique réduit à ses trois mutations de
+ * fixture, dont une à sous-table et sa sous-table, et un prétiré de l'espèce à variantes. LDB 76 l.45 ; LDB 77 l.110
  */
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -23,6 +23,10 @@ export const MUTATION = 'trait-de-mutation-de-test';
 export const TALENT_DE_TAILLE = 'talent-de-taille-de-test';
 export const MUTATION_PHYSIQUE = 'mutation-physique-de-test';
 export const AUTRE_MUTATION_PHYSIQUE = 'autre-mutation-physique-de-test';
+export const MUTATION_A_SOUS_TABLE = 'mutation-a-sous-table-de-test';
+export const MUTATION_DE_LA_SOUS_TABLE = 'mutation-de-la-sous-table-de-test';
+/** La sous-table de `MUTATION_A_SOUS_TABLE`, alignée sur le Tableau physique (`mutationSubTableFor` : sans suffixe). */
+export const SOUS_TABLE = 'sous-table-de-test';
 export const PRETIRE_A_VARIANTES = 'pretire-a-variantes-de-test';
 /** La Taille du Talent de fixture : aucun Talent de la base ne la porte, `talentDeLaTaille` rend donc le sien. */
 export const TAILLE_DU_TALENT = 'enorme';
@@ -36,7 +40,12 @@ const LIVRE: Livre = {
   'traits.json': [trait(HORS_CREATION, { horsDeLaCreation: true }), trait(ORDINAIRE), trait(PORTE),
     trait(TAILLE, { specsSource: 'sizes' }), trait(MUTATION, { capabilities: { mutationAtSpawn: 'physique' } })],
   'talents.json': [{ id: TALENT_DE_TAILLE, type: 'talents', label: 'Talent de taille de test', max: 1, test: null, size: TAILLE_DU_TALENT, source: SOURCE }],
-  'mutations.json': [MUTATION_PHYSIQUE, AUTRE_MUTATION_PHYSIQUE].map((id) => ({ id, type: 'mutations', label: id, desc: 'Mutation de test.', kind: 'physique', source: SOURCE })),
+  'mutations.json': [MUTATION_PHYSIQUE, AUTRE_MUTATION_PHYSIQUE, MUTATION_A_SOUS_TABLE, MUTATION_DE_LA_SOUS_TABLE].map((id) => ({
+    id, type: 'mutations', label: id, desc: 'Mutation de test.', kind: 'physique', source: SOURCE, ...(id === MUTATION_A_SOUS_TABLE ? { subTable: SOUS_TABLE } : {}),
+  })),
+  'mutationTables.json': [{
+    id: SOUS_TABLE, type: 'mutationTables', label: SOUS_TABLE, die: { n: 1, sides: 6 }, source: SOURCE, entries: [{ id: MUTATION_DE_LA_SOUS_TABLE, min: 1, max: 6 }],
+  }],
   'creatures.json': [{
     id: PROFIL, type: 'creatures', label: 'Profil à variantes', source: SOURCE, title: null, folder: null, char: {}, traits: [], skills: [],
     talents: [], trappings: [], spells: [], appearance: { species: ESPECE_DE_LA_RECRUE },
@@ -58,7 +67,8 @@ export function catalogueAVariantes(variantes: boolean): Catalogue {
     regles: { 'facultatifs-a-la-creation': variantes },
     modifications: { mutationTables: { physique: { entries: [
       { id: idDeFixtureSousCatalogue('mutation', MUTATION_PHYSIQUE, undefined, base), min: 1, max: 50 },
-      { id: idDeFixtureSousCatalogue('mutation', AUTRE_MUTATION_PHYSIQUE, undefined, base), min: 51, max: 100 },
+      { id: idDeFixtureSousCatalogue('mutation', AUTRE_MUTATION_PHYSIQUE, undefined, base), min: 51, max: 90 },
+      { id: idDeFixtureSousCatalogue('mutation', MUTATION_A_SOUS_TABLE, undefined, base), min: 91, max: 100 },
     ] } } },
     livre: LIVRE,
   });
