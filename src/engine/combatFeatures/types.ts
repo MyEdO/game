@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { Combatant, EffectSource } from '../types';
-import type { castingKindSchema, combatFeatureSchema } from '../../data/schemas/grammaire/valeurs';
+import type { castingKindSchema, combatFeatureSchema, genreDeDeuxJetsSchema } from '../../data/schemas/grammaire/valeurs';
 
 /** Famille d'incantation conférée par un Talent de lanceur (LDB 10) — pilote l'apprentissage
  *  des sorts (grimoire.ts). Source UNIQUE du type, partagée avec `CasterTalent`. */
@@ -33,3 +33,6 @@ export interface CombatFeatureCtx {
  * les talents NARRATIFS sont allowlistés par le test de parité (`parity.test.ts`) — rien d'inventé.
  */
 export type CombatFeature = z.output<typeof combatFeatureSchema>;
+
+/** Un dé qu'une capacité « lancez deux fois, gardez l'un » double. MSRC 17 l.307 */
+export type GenreDeDeuxJets = z.output<typeof genreDeDeuxJetsSchema>;

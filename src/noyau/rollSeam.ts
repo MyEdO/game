@@ -41,7 +41,7 @@ import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup,
+  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -60,8 +60,10 @@ import {
   clampStepAmount,
   porteursDeLEtape,
   compteurDeSequence,
+  rollTableStep,
 } from './cascade';
-import { tablesPosees, type GenreDEtape, type GenreDeCascade } from './tablesPosees';
+import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
+import type { EntreeDuJournal } from '../engine/journal';
 import { testValue, partyBest, partyAssisted, type SupportDetail, type TestDesigne } from '../engine/skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -948,6 +950,8 @@ export interface ChoiceSpec {
   deviation?: PendingDeviation;
   /** CHARGE de l'applier « piège-lame » (`combatFlow`) : le contexte du Test opposé de Force. */
   piegeLame?: PendingBladeTrap;
+  /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
+  deuxJets?: PendingDeuxJets;
   meta?: CascadeStepMeta;
 }
 
@@ -987,6 +991,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.outcome ? { outcome: spec.outcome } : {}),
     ...(spec.deviation ? { deviation: spec.deviation } : {}),
     ...(spec.piegeLame ? { piegeLame: spec.piegeLame } : {}),
+    ...(spec.deuxJets ? { deuxJets: spec.deuxJets } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
@@ -1340,6 +1345,68 @@ export function tableStepDone(spec: TableDoneSpec, cat: Catalogue = catalogueDuP
   // eslint-disable-next-line murs/marques -- #1262 : porte `tableStepDone` du seam — l'étape posée par `tableStepPosee` sort mintée par cette porte.
   return tableStepPosee(base, spec.table, spec.result, cat) as BuiltCascadeStep;
 }
+
+/** Le genre de l'étape de GARDE « deux jets, en garder un » (`gardeDeDeuxJets`). MSRC 17 l.307 */
+export const DEUX_JETS = 'deuxJets';
+
+/** Les deux jets d'une garde, tirés au montage par la porte. */
+export type DeuxJets = readonly [CascadeTableResult, CascadeTableResult];
+
+/** POLITIQUE de garde : le jet que la résolution immédiate retient d'office (`defaultChoice`), par `kind` de l'étape
+ *  doublée (table `politiquesDeGarde`) ; sans entrée, `plusHaut`. */
+export type PolitiqueDeGarde = (get: Get, etape: TableSpec, jets: DeuxJets) => 0 | 1;
+
+/** La politique par défaut : le dé naturel le plus haut, le premier à égalité. */
+export const plusHaut: PolitiqueDeGarde = (_get, _etape, [a, b]) => (b.roll > a.roll ? 1 : 0);
+
+/**
+ * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table `etape` est DOUBLÉE. Ses deux jets sont tirés AU
+ * MONTAGE par le résolveur unique (`rollTableStep`, RNG des dés de la cascade `battleRng`, celui des pilotes de
+ * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice`.
+ * L'applicateur (`TABLES.appliers`) insère l'étape doublée, le jet gardé en `forcedRoll`. Un `forcedRoll` déjà
+ * présent au montage : pas de garde, l'étape doublée telle quelle. MSRC 17 l.307
+ */
+export function gardeDeDeuxJets(get: Get, etape: TableSpec, choisit: string): BuiltCascadeStep | undefined {
+  if (etape.table.forcedRoll != null) return tableStep(etape);
+  const rng = battleRng();
+  const jets: DeuxJets = [rollTableStep(etape.table, rng, { get }), rollTableStep(etape.table, rng, { get })];
+  const garde = (tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
+  return choiceStep({
+    id: `${etape.id}-${DEUX_JETS}`,
+    kind: DEUX_JETS,
+    label: stepDetail(etape.label, t('step.deuxJets')),
+    ...(etape.icon ? { icon: etape.icon } : {}),
+    actorId: choisit,
+    options: jets.map((j, i) => ({ key: String(i), label: t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }) })),
+    defaultChoice: String(garde),
+    deuxJets: { etape, jets },
+  });
+}
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [DEUX_JETS] as const;
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée au jet gardé. MSRC 17 l.307 */
+    [DEUX_JETS]: (_get, _set, step, porteur) => {
+      const charge = step.deuxJets;
+      const gardeAt = Number(step.chosen);
+      const garde = charge?.jets[gardeAt];
+      if (!charge || !garde) return;
+      const { etape, jets } = charge;
+      const nom = porteur ? nomDe(porteur) : null;
+      const suivante = tableStep({ ...etape, table: { ...etape.table, forcedRoll: garde.roll } });
+      return {
+        applique: jets.map(({ roll, die }, i): EntreeDuJournal => ({
+          sorte: 'de', nom, libelle: stepDetail(etape.label, t(i === gardeAt ? 'step.jetGarde' : 'step.jetEcarte')), roll, total: die,
+        })),
+        ...(suivante ? { insert: [suivante] } : {}),
+      };
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;
 
 /** Ce qui est vrai de TOUTE étape d'AFFICHAGE : une conséquence DÉJÀ arrivée, donnée à LIRE. Zéro dé,
  *  zéro décision — l'étape est l'interaction `'affichage'` (`stepInteraction`), acquittée par « Continuer ». */

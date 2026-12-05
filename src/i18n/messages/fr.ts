@@ -2921,6 +2921,11 @@ export const fr = {
   // Corruption / mutation
   'step.dissolution': 'Dissolution — corps ou esprit',
   'step.mutation': 'Mutation',
+  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 17 l.307
+  'step.deuxJets': 'deux jets, en garder un',
+  'step.jetDeGarde': '{roll} — {ligne}',
+  'step.jetGarde': 'jet gardé',
+  'step.jetEcarte': 'jet écarté',
   // Nuit, repos, Étape
   'step.exposition': 'Exposition',
   'step.froid': 'froid',

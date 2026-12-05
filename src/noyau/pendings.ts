@@ -1195,6 +1195,12 @@ export interface PendingCasseDArme {
  *  nature (corps ou esprit) → Tableau de Corruption → sous-table éventuelle (« Tête bestiale », EDOC 12).
  *  `tableId` = la table de CETTE étape (absent sur l'étape de nature) ; `kind`/`natureRoll` = l'issue de
  *  l'étape de nature, reportée aux étapes suivantes (journal + Limites de Corruption). */
+/** Charge SÉRIALISABLE d'une étape de garde (`rollSeam.gardeDeDeuxJets`) : la déclaration de l'étape doublée
+ *  (sa table sans dé posé) et les deux jets tirés au montage. MSRC 17 l.307 */
+export interface PendingDeuxJets {
+  etape: import('./rollSeam').TableSpec;
+  jets: import('./rollSeam').DeuxJets;
+}
 export interface PendingMutationStep {
   heroId: string;
   align?: import('../engine/corruption').ChaosAlign;
@@ -2305,6 +2311,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape de CHOIX « piège-lame » (folding P3b) : contexte du Test opposé ; l'applier appelle
    *  `resolveBladeTrap(step.piegeLame, chosen === 'piege')`. */
   piegeLame?: PendingBladeTrap;
+  /** Étape de CHOIX « deux jets, en garder un » (`rollSeam.gardeDeDeuxJets`) : l'étape doublée et ses deux jets
+   *  tirés au montage ; l'applier insère l'étape doublée au jet gardé (`chosen`). MSRC 17 l.307 */
+  deuxJets?: PendingDeuxJets;
   /** Étape de REPRISE « fuite » (LDB 15 l.68) : le coup dans le dos a SUSPENDU son application (choix
    *  de Déviation Critique du fuyard) ; une fois le Critique tranché, l'applier `mouvementDeFuite` complète la
    *  fuite (États Brisés + libération des Engagements + budget de Course) — jamais avant. */

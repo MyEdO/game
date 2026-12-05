@@ -31,6 +31,7 @@ import {
   corruptionGain,
   recoitLaCorruption,
   mutationLimitExceeded,
+  limitesDeMutation,
   type ChaosAlign,
   type Mutation,
 } from '../engine/corruption';
@@ -48,7 +49,7 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { actorIn, groupeEnJeu, inBattleId } from './monde/combatants';
+import { actorIn, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
 import type { PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import { ligneDExposition, type OpsCtx } from '../engine/ops';
@@ -59,7 +60,8 @@ import { pushReveal } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
-import { tableStep, rollSansPilote, stepDetail, worldStep } from './rollSeam';
+import { gardeDeDeuxJets, plusHaut, tableStep, rollSansPilote, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
+import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
 import { t, deElide } from '../i18n';
@@ -269,8 +271,8 @@ export function mutationTableIdFor(kind: 'physique' | 'mentale', align: ChaosAli
  *  cours), en séquence autonome sinon — doctrine du slot (#942 L1) : jamais d'écrasement. */
 const mutationPurpose = (get: Get): PendingCascade['purpose'] => (get().battle ? 'combat' : 'test');
 
-function natureStep(table: ReturnType<typeof natureDeMutationDe>, hero: Combatant, align: ChaosAlign | undefined, colonnePhysique: ChaosAlign | undefined, index: number, cat: Catalogue): BuiltCascadeStep | undefined {
-  return tableStep({
+function natureStep(get: Get, table: ReturnType<typeof natureDeMutationDe>, hero: Combatant, align: ChaosAlign | undefined, colonnePhysique: ChaosAlign | undefined, index: number, cat: Catalogue): BuiltCascadeStep | undefined {
+  return etapeDeMutation(get, hero, {
     id: `mutation-nature-${hero.id}-${index}`,
     kind: 'mutationNature', actorId: hero.id, icon: 'navigation/mutation',
     label: t('step.dissolution'),
@@ -280,8 +282,9 @@ function natureStep(table: ReturnType<typeof natureDeMutationDe>, hero: Combatan
   });
 }
 
-function mutationTableStep(hero: Combatant, tableId: string, ctx: PendingMutationStep, cat: Catalogue): BuiltCascadeStep | undefined {
-  return tableStep({
+function mutationTableStep(get: Get, hero: Combatant, tableId: string, ctx: PendingMutationStep): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
+  return etapeDeMutation(get, hero, {
     id: `mutation-table-${tableId}-${hero.id}`,
     kind: 'mutationTable', actorId: hero.id, icon: 'navigation/mutation',
     label: stepDetail(t('step.mutation'), mutationTablePlayerLabel(tableId, cat)),
@@ -289,6 +292,30 @@ function mutationTableStep(hero: Combatant, tableId: string, ctx: PendingMutatio
     mutation: { ...ctx, tableId },
     stake: combatStakeRef('mutation-tableau', undefined, cat),
   });
+}
+
+/** Une étape à table de la mutation de `hero` : doublée par la garde quand il lance deux fois le dé de mutation
+ *  (`lanceDeuxFois`), le héros choisissant le jet gardé. MSRC 17 l.307 */
+function etapeDeMutation(get: Get, hero: Combatant, etape: TableSpec): BuiltCascadeStep | undefined {
+  return lanceDeuxFois(hero, 'mutation', get().catalogue) ? gardeDeDeuxJets(get, etape, hero.id) : tableStep(etape);
+}
+
+/** Franchit-il ses Limites si une mutation de nature `kind` s'ajoute aux siennes ? LDB 19 l.87 */
+function natureFranchitLesLimites(hero: Combatant, kind: string, cat: Catalogue): boolean {
+  const { phys, ment, limitePhys, limiteMent } = limitesDeMutation(hero, cat);
+  return phys + (kind === 'physique' ? 1 : 0) > limitePhys || ment + (kind === 'mentale' ? 1 : 0) > limiteMent;
+}
+
+/** Franchit-il ses Limites une fois la mutation `m` portée, sur une copie (ses `charMod` d'Endurance et de Force
+ *  Mentale, lus en direct sur `mutations`, compris) ? LDB 19 l.87 */
+function mutationFranchitLesLimites(hero: Combatant, m: Mutation, cat: Catalogue): boolean {
+  return mutationLimitExceeded({ ...hero, mutations: [...(hero.mutations ?? []), m] }, cat);
+}
+
+/** Le jet gardé d'office : celui qui ne franchit pas les Limites quand l'autre les franchit, sinon `plusHaut`. LDB 19 l.87 */
+function jetQuiEpargne(franchit: readonly [boolean, boolean], get: Get, etape: TableSpec, jets: DeuxJets): 0 | 1 {
+  if (franchit[0] !== franchit[1]) return franchit[0] ? 1 : 0;
+  return plusHaut(get, etape, jets);
 }
 
 /** Applique la MUTATION (l.82-91) : −BFM Points, d100 corps/esprit par espèce, tirage sur le
@@ -310,7 +337,7 @@ export function applyMutation(get: Get, set: Set, hero: Combatant, align?: Chaos
   // advient de chaque étape appartient au socle (`cascade.poserLeCurseur`) : fenêtre pour le siège
   // qui tient la victime, résolution d'office si nul siège ne la tient — l'option « Dés fixés » n'y
   // ajoute que la POSE. Les dés tombent au RANG de leur étape, jamais tous à l'appel.
-  pushStep(set, (index) => natureStep(table, hero, align, colonnePhysique, index, cat), mutationPurpose(get));
+  pushStep(set, (index) => natureStep(get, table, hero, align, colonnePhysique, index, cat), mutationPurpose(get));
   return [];
 }
 
@@ -481,7 +508,7 @@ export const TABLES = {
       if (!ctx || !rolled || !hero || !recoitLaCorruption(hero, cat)) return;
       const kind = rolled.id as 'physique' | 'mentale';
       const align = kind === 'physique' ? ctx.colonnePhysique ?? ctx.align : ctx.align;
-      const suivante = mutationTableStep(hero, mutationTableIdFor(kind, align, cat), { ...ctx, kind, natureRoll: rolled.roll }, cat);
+      const suivante = mutationTableStep(get, hero, mutationTableIdFor(kind, align, cat), { ...ctx, kind, natureRoll: rolled.roll });
       return suivante ? { insert: [suivante] } : undefined;
     },
     /** ÉTAPES 2 et N : la LIGNE tirée (`result.id`) EST la mutation. Ligne à SOUS-TABLE → une étape de plus
@@ -494,7 +521,7 @@ export const TABLES = {
       const m = mutationOfRow(rolled.id, rolled.roll, cat);
       const sub = mutationSubTableFor(ctx.tableId, m, cat);
       if (sub) {
-        const suivante = mutationTableStep(hero, sub, ctx, cat);
+        const suivante = mutationTableStep(get, hero, sub, ctx);
         return suivante ? { insert: [suivante] } : undefined;
       }
       const lines = finishMutation(get, set, hero, m, ctx.kind ?? 'physique', ctx.natureRoll ?? 0);
@@ -503,12 +530,30 @@ export const TABLES = {
     },
     /** Le dé de la mutation à l'entrée d'un Niveau : sa réussite ouvre la séquence de mutation. EDOC 13 l.143 */
     [MUTATION_DE_CARRIERE]: (get, set, step, hero) => {
-      if (!step.result || !hero) return {};
-      if (!step.result.success) return { applique: [ligneDeTexte(t('out.rienNAdvient', { label: t('step.mutation') }), { ton: 'neutre' })] };
+      if (!step.result?.success || !hero) return {};
       const colonne = step.meta?.colonnePhysique as ChaosAlign | undefined;
       return { applique: applyMutation(get, set, hero, undefined, colonne) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  politiquesDeGarde: {
+    /** La nature dont une mutation ne franchit pas les Limites. MSRC 17 l.307 ; LDB 19 l.87 */
+    mutationNature: (get, etape, jets) => {
+      const { catalogue: cat } = get();
+      const hero = etape.mutation && porteurParId(get(), etape.mutation.heroId);
+      if (!hero) return plusHaut(get, etape, jets);
+      return jetQuiEpargne([natureFranchitLesLimites(hero, jets[0].id, cat), natureFranchitLesLimites(hero, jets[1].id, cat)], get, etape, jets);
+    },
+    /** La mutation dont l'attache ne franchit pas les Limites ; un jet qui renvoie à une sous-table : `plusHaut`.
+     *  MSRC 17 l.307 ; LDB 19 l.87 */
+    mutationTable: (get, etape, jets) => {
+      const { catalogue: cat } = get();
+      const hero = etape.mutation && porteurParId(get(), etape.mutation.heroId);
+      const tableId = etape.table.tableId;
+      const ms = jets.map((j) => mutationOfRow(j.id, j.roll, cat));
+      if (!hero || ms.some((m) => mutationSubTableFor(tableId, m, cat))) return plusHaut(get, etape, jets);
+      return jetQuiEpargne([mutationFranchitLesLimites(hero, ms[0], cat), mutationFranchitLesLimites(hero, ms[1], cat)], get, etape, jets);
+    },
+  } satisfies PartDeTable<'politiquesDeGarde', readonly ['mutationNature', 'mutationTable']>,
   famillesTirables: [
     tablesDeNature,
     tablesDeMutation,
