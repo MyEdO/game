@@ -441,7 +441,7 @@ export function exposerALaMaladie(expositions: readonly DiseaseExposure[] | unde
 
 /** Exposition de `c` à la maladie `name` : contraction (`contracter`) à l'incubation `instantanee` (défaut) ou `raw`
  *  (tirée), ou, déjà porteur, ré-exposition à la prolongation authorée `reExposition.prolonge` ; `contraction: false`
- *  n'ouvre que la ré-exposition. Mute `c.diseases`. EDOC 08 l.32, l.122 */
+ *  n'ouvre que la ré-exposition. Mute `c.diseases`. EDOC 08 l.92, l.122 */
 export function contractDiseaseOnce(
   c: PorteurDeMaladies,
   name: string,
