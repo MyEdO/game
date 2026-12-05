@@ -33,6 +33,7 @@ export {
   isOutOfAction,
   refusDeDetermination,
   refusDeMettreEnReserve,
+  sceneMetresPerTile,
   reserveDuGroupe,
   refusEmplacementDeMain,
   refusDePoserLeReposDeLEtablissement,

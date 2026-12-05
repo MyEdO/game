@@ -95,10 +95,9 @@ export interface TourDeCampagne {
 export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: number; plafond: number }
 
 /** Ce que le jeu déclare du tour : sa durée en minutes, l'id de la rencontre, à ancre `adversaire`, que porte la scène de
- *  chaque lieu de la carte (`MapPlace.scene`), l'id de la scène de route (`sceneDeRoute`) qui porte la même rencontre,
- *  où se joue une rencontre en chemin (plan § 3.13), et la levée de chaque faction qui en a une (`levees`,
- *  MyEdO/game#5959). */
-export interface ReglageDuTour { duree: number; rencontre: string; sceneDeRoute: string; levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>> }
+ *  chaque lieu de la carte (`MapPlace.scene`), et la levée de chaque faction qui en a une (`levees`, MyEdO/game#5959).
+ *  Une rencontre en chemin se joue au combat de sa route (`MapRoute.ambush`, `plateauDeLaRencontre`). */
+export interface ReglageDuTour { duree: number; rencontre: string; levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>> }
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
 const leveesDu = (r: ReglageDuTour) => Object.entries(r.levees ?? {}) as [Id<'faction'>, LeveeDeFaction][];
@@ -111,8 +110,9 @@ export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCamp
   ({ numero: 1, debut, graine: makeRNG(graineDeLaPartie).graine(), ordres: {}, motifs: {}, trajets: {}, rencontres: [] });
 
 /** Ce qui refuse le réglage `r` sur la carte, les profils de compagnie et le catalogue de `s` et les scènes de la partie
- *  (`sceneDe`) : une durée non entière ou nulle, la scène d'un lieu ou, sur une carte qui a des routes, la scène de route,
- *  qui manque aux scènes de la partie ou ne porte pas la rencontre du réglage à ancre `adversaire`, une levée d'une
+ *  (`sceneDe`) : une durée non entière ou nulle, la scène d'un lieu qui manque aux scènes de la partie ou ne porte pas la
+ *  rencontre du réglage à ancre `adversaire`, une route sans combat (`MapRoute.ambush`) ou dont la scène manque ou ne
+ *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas, ou d'un rythme ou d'un plafond non entier ou nul
  *  (MyEdO/game#5959) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
@@ -125,15 +125,18 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!entier(rythme)) return t('tour.reglage.leveeRythme', { faction, rythme });
     if (!entier(plafond)) return t('tour.reglage.leveePlafond', { faction, plafond });
   }
-  const deRoute = s.worldMap?.routes.length ? sceneDe(r.sceneDeRoute) : null;
-  if (deRoute === undefined) return t('tour.reglage.sceneDeRouteAbsente', { scene: r.sceneDeRoute });
-  if (deRoute && !deRoute.encounters?.some((e) => e.id === r.rencontre && e.adversaire !== undefined)) {
-    return t('tour.reglage.routeSansRencontre', { scene: r.sceneDeRoute, rencontre: r.rencontre });
+  const porte = (doc: Scene, rencontre: string) => doc.encounters?.some((e) => e.id === rencontre && e.adversaire !== undefined);
+  for (const route of s.worldMap?.routes ?? []) {
+    if (!route.ambush) return t('tour.reglage.routeSansPlateau', { route: route.id });
+    const { scene: { id: scene }, encounter: rencontre } = route.ambush;
+    const doc = sceneDe(scene);
+    if (!doc) return t('tour.reglage.plateauDeRouteAbsent', { route: route.id, scene });
+    if (!porte(doc, rencontre)) return t('tour.reglage.routeSansRencontre', { route: route.id, scene, rencontre });
   }
   for (const lieu of s.worldMap?.places ?? []) {
     const doc = sceneDe(lieu.scene.id);
     if (!doc) return t('tour.reglage.sceneAbsente', { lieu: lieu.label, scene: lieu.scene.id });
-    if (!doc.encounters?.some((e) => e.id === r.rencontre && e.adversaire !== undefined)) {
+    if (!porte(doc, r.rencontre)) {
       return t('tour.reglage.sansRencontre', { lieu: lieu.label, scene: lieu.scene.id, rencontre: r.rencontre });
     }
   }
@@ -786,6 +789,19 @@ export type RapportDeRencontre = OuDeLaRencontre & {
 const compagniesDe = (r: RencontreDuTour): IdDeCompagnie[] => [...r.camps[0], ...r.camps[1]];
 const idsDesMembres = (c: Compagnie): string[] => c.reserve.map((m) => m.heros.id);
 const membresDe = (compagnies: readonly Compagnie[]): ReadonlySet<string> => new Set(compagnies.flatMap(idsDesMembres));
+
+/** Le plateau de la rencontre `r` du monde `s` : la scène de son lieu (`MapPlace.scene`) et la rencontre du réglage
+ *  (`ReglageDuTour.rencontre`), ou le combat de sa route (`MapRoute.ambush`), sa scène et sa rencontre. PUR.
+ *  MyEdO/game#6082 */
+export function plateauDeLaRencontre(s: Pick<Jeu, 'worldMap' | 'reglageDuTour'>, r: OuDeLaRencontre): { scene: string; rencontre: string } {
+  const carte = garanti(s.worldMap, 'worldMap', 'carte de la rencontre');
+  if ('lieu' in r) {
+    const { rencontre } = garanti(s.reglageDuTour, 'reglageDuTour', 'réglage du tour de la rencontre');
+    return { scene: garanti(placeById(carte, r.lieu.lieu), r.lieu.lieu, 'lieu de la rencontre').scene.id, rencontre };
+  }
+  const combat = garanti(carte.routes.find((x) => x.id === r.route)?.ambush, r.route, 'combat de la route de la rencontre');
+  return { scene: combat.scene.id, rencontre: combat.encounter };
+}
 
 /** La partie dérivée de la première rencontre en attente de la sauvegarde du monde `monde` : sans scène ni journal, sa
  *  compagnie du groupe vide et hors carte, ses seules compagnies de la rencontre et les possessions de leurs membres, son

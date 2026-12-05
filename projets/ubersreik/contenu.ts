@@ -45,9 +45,10 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'doigts-crochus': { profil: 'doigts-crochus', label: 'Levée des Doigts Crochus', rythme: 14, plafond: 2 },
 };
 
-/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu, la scène des rues `rencontre-en-chemin` et les
- *  levées (`LEVEES`). Valeur d'adaptation MyEdO/game#5994, MyEdO/game#6081 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin', levees: LEVEES };
+/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier) et les levées
+ *  (`LEVEES`) ; une rencontre de rue se joue au combat de sa rue (`MapRoute.ambush`). Valeur d'adaptation
+ *  MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#6082 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison ; sa
