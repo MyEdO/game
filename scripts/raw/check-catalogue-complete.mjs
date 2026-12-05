@@ -19,14 +19,11 @@
 // plage mesurée par la découpe même de `build-catalogs.mjs` (`chapterFile(…, { from, to })`, `lo`/`hi`),
 // bornes et appartenance (`bornesDues`, `sectionDue`) partagées avec `holesOf` de coverage.mjs (#5330).
 // Re-run : node scripts/raw/check-catalogue-complete.mjs (npm run raw:check-catalogue-complete).
-import { sectionsOf, catalogChaptersOf, cleanTitle, pagesLues, plagesCataloguees, bornesDues, sectionDue } from './coverage.mjs'
+import { sectionsOf, catalogChaptersOf, ENTETE_DE_BLOC, cleanTitle, pagesLues, plagesCataloguees, bornesDues, sectionDue } from './coverage.mjs'
 import { niveauDeSectionDe, texteDuChapitre } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { normalizeLoose } from './check-entity-in-chapter.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
-// `## [ABBR NN] Titre` — patron STRUCTUREL des blocs catalogue (vérifié #604 : coïncide exactement,
-// chapitre pour chapitre, avec `catalogChaptersOf` — 112/112 des deux côtés sur le stock mesuré).
-const BLOCK_RE = /^## \[([^\]]+)\]/
 
 /** Découpe TOUS les `catalogue-*.md` de `docs` en blocs `Map("ABBR NN" -> string[])` — un bloc par
  *  heading `## [ABBR NN]`, jusqu'au PROCHAIN bloc (dans le MÊME fichier) ou EOF. `headings` = tous les
@@ -39,7 +36,7 @@ export function catalogueBlocksOf(docs) {
     const lines = d.text.split('\n')
     const starts = []
     lines.forEach((l, i) => {
-      const m = BLOCK_RE.exec(l)
+      const m = ENTETE_DE_BLOC.exec(l)
       if (m) starts.push({ line: i, key: m[1].trim() })
     })
     for (let k = 0; k < starts.length; k++) {
