@@ -9,7 +9,6 @@ import { zonesDeLEcran } from '../hote/ecran';
 import { envoyerLIntention, intentionDuGeste, lireGeste } from '../hote/geste';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
-import { SANS_ROSTER } from '../hote/roster';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
 import { effetActif } from '../engine/conditions';
@@ -279,7 +278,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
 
       const s = partie.etat();
       const vue = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
-      const zones = zonesDeLEcran(s, vue, fenetreADessiner(s), null, SANS_ROSTER, []);
+      const zones = zonesDeLEcran(s, vue, fenetreADessiner(s), null, null, []);
       const texte = t('if.marcheRegionInconnue');
       const affichages = zones['fenetre.corps'].filter((e) => e.type === 'ligne' && e.texte === texte);
       expect(affichages).toHaveLength(region || toutResoudre ? 0 : 1);

@@ -6,7 +6,7 @@
  * MDG 15 l.163-164, l.177-178 ; `.claude/rules/moteur-et-flux.md:13`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { horsBataille } from './coupHorsBataille.testkit';
+import { catalogueDeCibleInconsciente, horsBataille } from './coupHorsBataille.testkit';
 import { draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -35,7 +35,6 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { t } from '../i18n';
 import { gameOpSchema, mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { coupApplique } from '../engine/combat';
-import { resetRule, setRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -49,8 +48,6 @@ import { composerLeJeu } from '../hote/catalogue';
 
 afterEach(() => {
   vi.restoreAllMocks();
-  resetRule('combat-cible-inconsciente');
-  resetRule('maladie-mode');
 });
 
 const rats = { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] };
@@ -608,9 +605,9 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   });
 
   it('héros Inconscient, régime « critique » : le Critique du coup se tranche et s’applique, puis la série se ferme : LDB 16 l.113', () => {
-    const { banc, H } = horsBataille(testScene());
-    setRule('combat-cible-inconsciente', 'critique');
-    const inconscient = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 }));
+    const catalogue = catalogueDeCibleInconsciente('critique');
+    const { banc, H } = horsBataille(testScene(), catalogue);
+    const inconscient = jugerSousCatalogue(catalogue, () => gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [inconscient] }, attaques('heros', H.id)]);
     imposerLesD100(20);
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, banc.getState().pendingCascade!.participants[0].id);
@@ -734,9 +731,9 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   });
 
   it('héros qui ne peut pas se défendre (Inconscient, mort-auto) : aucune fenêtre, le coup résolu hors bataille : LDB 16 l.113', () => {
-    const { banc, H } = horsBataille(testScene());
-    setRule('combat-cible-inconsciente', 'mort-auto');
-    const inconscient = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 }));
+    const catalogue = catalogueDeCibleInconsciente('mort-auto');
+    const { banc, H } = horsBataille(testScene(), catalogue);
+    const inconscient = jugerSousCatalogue(catalogue, () => gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [inconscient] }, attaques('heros', H.id)]);
     imposerLesD100(20);
     banc.getState().jetImposerLeResultat('cascadeTirage', 7, banc.getState().pendingCascade!.participants[0].id);

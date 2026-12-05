@@ -117,8 +117,6 @@ export interface ShipCriticalResolved {
   extraHullCrits: number;
   /** « Canon détaché » : ce que la rangée fait à l'ÉQUIPAGE (DATA — cible, épreuve ou ops certaines). */
   crewHit?: ShipCrewHit;
-  /** Effets LONG TERME / narratifs verbatim (réductions de Man/Mouvement, réparations, chutes du gréement). */
-  note: string;
 }
 
 const PREFIXE_CRITIQUE_NAVAL = 'critique-navire';
@@ -239,7 +237,6 @@ export function rollShipCritical(
     shrapnel: entry.shrapnel ?? 0,
     extraHullCrits,
     crewHit: coupDeRangee(entry.crewHit, rangee, cat),
-    note: entry.note,
   };
 }
 

@@ -77,7 +77,7 @@ export function poserLeLecteurDeFaction(fn: LecteurDeFaction | undefined): Lecte
 }
 
 /** La faction dont `c` est membre : la réponse du lecteur posé, sinon la sienne. */
-const factionDe = (c: PorteurDeGroupes): Id<'faction'> | undefined => (lecteurDeFaction ? lecteurDeFaction(c) : c.faction);
+export const factionDe = (c: PorteurDeGroupes): Id<'faction'> | undefined => (lecteurDeFaction ? lecteurDeFaction(c) : c.faction);
 
 /** Groupes de l'entrée que nomme la spécialisation d'une définition qui porte `grantSpecGroups`. */
 function groupesDeLaValeur(def: { specsSource?: SpecsSource; grantSpecGroups?: true } | undefined, valeur: string | undefined, cat: Catalogue): readonly string[] | undefined {

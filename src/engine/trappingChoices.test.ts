@@ -286,7 +286,7 @@ describe('valeursDeLEmplacement — le domaine d’une arme au choix', () => {
     const id = 'arme-reservee-de-dotation';
     const espece: NonNullable<LivreDeTest['species.json']>[number] = {
       id: 'espece-de-dotation', type: 'species', label: 'Espèce de test', source,
-      family: 'humain', refChar: 'humain', refCareer: 'humain', movement: 4,
+      refChar: 'humain', refCareer: 'humain', movement: 4,
       fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(),
       skills: [], talents: [], grantGroups: [],
     };

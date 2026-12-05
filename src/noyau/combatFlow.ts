@@ -1506,7 +1506,7 @@ export function resolveDualSecond(
   const res = mode === 'aucune'
     ? resolveMeleePassive(attacker, target, arme, atk, { rng: battleRng(), catalogue: cat }, opts?.location, env, undefined, false, compo)
     : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), defenseDodgeMods(get(), target), defaultParryWeapon(target), arme, undefined, cat), mode, { rng: battleRng() }, opts?.location, env, defenseDodgeMods(get(), target), undefined, defaultParryWeapon(target), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target), cat);
-  if (res.hit && tueDOffice(target)) res.autoKill = true;
+  if (res.hit && tueDOffice(target, cat)) res.autoKill = true;
   return { res, weapon: arme };
 }
 
@@ -2594,8 +2594,6 @@ export function applyCriticalToTarget(
   const ligneDuCritique: EntreeDuJournal = { sorte: 'critique', critique: crit.critique };
   log.push(ligneDuCritique);
   const revealLines: EntreeDuJournal[] = [ligneDuCritique];
-  // Effets DÉTAILLÉS pour la modale enrichie : les lignes des ops et l'effet de la rangée ; les séquelles sont des faits.
-  const details: { text: string; note?: string }[] = [];
   const portees = target.traumas?.length ?? 0;
   const sequelles = poserLesSequelles(target, crit.traumas);
   for (const l of sequelles) log.push({ ...l, rattache: true });
@@ -2612,17 +2610,8 @@ export function applyCriticalToTarget(
     });
     lierLaRetenue(target, avant, { sequelles: (target.traumas ?? []).slice(portees).map((t) => t.uid) });
     for (const l of applique) log.push({ ...l, rattache: true });
-    for (const l of applique.filter((e) => e.sorte !== 'fait')) {
-      revealLines.push({ ...l, rattache: true });
-      if (l.sorte === 'ligne') details.push({ text: l.texte });
-    }
+    for (const l of applique.filter((e) => e.sorte !== 'fait')) revealLines.push({ ...l, rattache: true });
     faits.push(...faitsDe(applique));
-    if (crit.desc) {
-      const ligneDeLEffet = ligneDeTexte(crit.desc, { rattache: true });
-      log.push(ligneDeLEffet); // effet long terme journalisé, non simulé
-      revealLines.push(ligneDeLEffet);
-      details.push({ text: crit.desc });
-    }
   }
   // Sous la révélation déjà montrée (fenêtre de Déviation), les faits vont à l'étape que la reprise valide.
   if (suppressReveal) versLaReprise(faits);
@@ -2636,7 +2625,7 @@ export function applyCriticalToTarget(
     pushReveal(set, {
       kind: 'critique', title: tr(estUnCoupCritique(origine) ? 'step.coupCritique' : 'step.blessureCritique'), dice: crit.roll, lines: revealLines, subjectId: target.id,
       ...(origine ? { origine } : {}),
-      actorId: ctx?.attackerId, weapon: ctx?.weapon, details,
+      actorId: ctx?.attackerId, weapon: ctx?.weapon,
     }, { table: severity?.table, faits }); // la DÉCLARATION résolue voyage avec la révélation : dé + ligne atteinte sur la rangée
   }
   // Le(s) Test(s) que la Blessure impose (LDB 18 : « Réussissez un Test de Résistance… » ; l.74 pour un
@@ -2683,9 +2672,9 @@ export function applyHullCriticalToTarget(
     || crew.some((c) => c.kind === 'heros');
   if (!suppressReveal && heroConcerned) {
     pushReveal(set, {
-      kind: 'critique', title: tr('step.critiqueNavire'), dice: 0, lines: lignesDuCritique,
-      subjectId: target.id, actorId: ctx?.attackerId, weapon: ctx?.weapon, details: [],
-    });
+      kind: 'critique', title: tr('step.critiqueNavire'), dice: 0, lines: lignesDuCritique.filter((l) => l.sorte !== 'fait'),
+      subjectId: target.id, actorId: ctx?.attackerId, weapon: ctx?.weapon,
+    }, { faits: faitsDe(lignesDuCritique) });
   }
   if (outcome.marinId) {
     const lire = garanti(get, target.id, "lecture de la bataille d'un Critique d'Équipage (MDG 13 l.584)");
@@ -2736,19 +2725,17 @@ export function applyStructureCriticalToTarget(
   const applique = applyOps(target, [{ op: 'wounds' as const, amount: outcome.wounds }].filter((op) => op.amount > 0), {
     idNeuf: forgerUnId, rng: battleRng(), auteurId: ctx.attackerId ?? null, catalogue,
   });
-  // Le Critique, puis ce qu'il a appliqué, puis les effets verbatim sur les personnes (débris/Tests), non simulés.
+  // Le Critique, puis ce qu'il a appliqué ; l'hôte lit la prose de la rangée au Codex (AGENTS.md règle 5).
   const tete: EntreeDuJournal = { sorte: 'critiqueDeStructure', critique: outcome.critique };
-  const note = outcome.note ? [ligneDeTexte(outcome.note, { rattache: true })] : [];
   log.push(tete);
   for (const l of applique) log.push({ ...l, rattache: true });
-  log.push(...note);
   if (target.kind === 'heros' || ctx.attackerKind === 'heros') {
     // Étape à TABLE de la séquence : `table` DÉCLARE le tirage (id de ligne stable, dé naturel/effectif),
     // `reveal` porte le rendu détaillé partagé (qui inflige → arme → victime), les faits appliqués vont à l'étape.
-    const lignesRevelees = [tete, ...note];
+    const lignesRevelees = [tete];
     const entry: RevealEntry = {
       kind: 'critique', title: tr('step.critiqueStructure'), dice: rolled.roll, lines: lignesRevelees,
-      subjectId: target.id, actorId: ctx.attackerId, weapon: ctx.weapon, details: [],
+      subjectId: target.id, actorId: ctx.attackerId, weapon: ctx.weapon,
     };
     // Étape poussée DÉJÀ tirée : le mint fait descendre l'enjeu à la ligne atteinte (`stakeAtTableRow`
     // lit la catégorie déclarée par la table), et porte la charge riche dans son slot `reveal`.
@@ -2813,15 +2800,9 @@ export function collapseStructure(get: Get, set: SetFn, target: Combatant): void
  *  de déviation : on montre le Critique qui menace avant le choix Dévier/Subir). Ses faits, séquelles comprises, se
  *  prévoient à la lecture (`faitsPrevusDuCritique`). */
 export function previewCritEntry(target: Combatant, crit: CriticalResolved, origine: OrigineCritique, ctx?: { attackerId?: string; weapon?: string }): RevealEntry {
-  const lines: EntreeDuJournal[] = [{ sorte: 'critique', critique: crit.critique }];
-  const details: { text: string; note?: string }[] = [];
-  if (!crit.critique.mortelle && crit.desc) {
-    lines.push(ligneDeTexte(crit.desc, { rattache: true }));
-    details.push({ text: crit.desc });
-  }
   return {
-    kind: 'critique', title: tr(estUnCoupCritique(origine) ? 'step.coupCritique' : 'step.blessureCritique'), dice: crit.roll, lines, subjectId: target.id,
-    actorId: ctx?.attackerId, weapon: ctx?.weapon, details, origine,
+    kind: 'critique', title: tr(estUnCoupCritique(origine) ? 'step.coupCritique' : 'step.blessureCritique'), dice: crit.roll, lines: [{ sorte: 'critique', critique: crit.critique }], subjectId: target.id,
+    actorId: ctx?.attackerId, weapon: ctx?.weapon, origine,
   };
 }
 
@@ -2875,7 +2856,7 @@ function autoDeviate(
   if (heroConcerned)
     pushReveal(set, {
       kind: 'critique', title: tr('cf.titreDuCritiqueDevie'), dice: roll,
-      lines: [ligneDeTexte(tr('cf.revelationDuCritiqueDevie', { loc: locationLabel(location, target.bodyShape) })), ligneDeTexte(tr('cf.critiqueDevieSurLArmure', { name: nomDe(target) }))],
+      lines: [],
       subjectId: target.id, actorId: ctx.attackerId, weapon: ctx.weapon,
     }, { faits: [{ genre: 'localisation', cible: target.id, camp: campOf(target), valeur: location }, armure] });
   return true;

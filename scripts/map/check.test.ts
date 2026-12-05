@@ -26,7 +26,8 @@ import { locateGrid } from './locate';
 import { codedSites } from './sites';
 import { zonesFromSeeds, type ZoneSeed } from '../../src/noyau/monde/asciiMap';
 import { findMap, findMaps, type MapSource } from './registry';
-import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, emptyScene, type Scene, type SceneEffectZone, type WallSeg } from '../../src/noyau/monde/scene';
+import { emptyScene, type Scene, type SceneEffectZone, type WallSeg } from '../../src/noyau/monde/scene';
+import { reliefEtToitureDeTest } from '../../src/scenes/test-fixture';
 import { documentDeProjet, type ProjectIdentite } from '../../src/noyau/worldMap';
 import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
 
@@ -50,7 +51,7 @@ const RUBRIQUES_PLAIN_PIED = rubriques((scope) => scope !== 'floorPair');
 function makeScene(w: number, h: number, z0: string[], z1: string[], walls: WallSeg[], zones: SceneEffectZone[]): Scene {
   return {
     type: 'scene',
-    reliefDefaults: structuredClone(DEFAULT_RELIEF_DEFAULTS), roofDefaults: structuredClone(DEFAULT_ROOF_DEFAULTS),
+    ...reliefEtToitureDeTest(),
     id: 'fixture',
     label: 'Fixture de test',
     dimensions: { w, h },

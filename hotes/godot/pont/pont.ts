@@ -237,7 +237,6 @@ import type { SocketLike } from '../../../src/hote/coop/relay';
 import { reglesDuStockage } from '../../../src/hote/reglesMaison';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import {
-  SANS_ROSTER,
   fichierDuHeros,
   importerAuRoster,
   mettreAJourLeRoster,
@@ -252,6 +251,9 @@ import type { PlayerText } from '../../../src/i18n/playerText';
 import type { Stockage } from '../../../src/lib/stockage';
 import { t } from '../../../src/i18n';
 import { enOctets } from './octets';
+
+/** Le roster du jeu montré vide : la partie en cours, ou avant sa première lecture. */
+const ROSTER_VIDE: RosterMontre = { heros: [], avis: null };
 
 /** La catégorie d'une erreur du pont : celle d'un geste, ou `interne` pour une levée qu'aucun contrôle n'attendait. */
 export type CategorieDuPont = CategorieDErreur | 'interne';
@@ -1282,7 +1284,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** Le roster que `o` montre, relu du stockage tant que son groupe se compose ; aucun, la partie en cours. */
   const relireLeRoster = (o: Tenue): Tenue => {
     const etat = o.partie.etat();
-    o.roster = partieEnCours(etat) ? SANS_ROSTER : rosterAMontrer(rosterDuJeu, etat.catalogue, o.roster.avis);
+    o.roster = partieEnCours(etat) ? ROSTER_VIDE : rosterAMontrer(rosterDuJeu, etat.catalogue, o.roster.avis);
     return o;
   };
 
@@ -1301,7 +1303,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const jetons = { ...o.jetons, reprendre: (id: number) => verser(o.jetons.reprendre(id)) };
     const tenue: Tenue = {
       partie: enFile(o.partie, verser), jetons, file, refusRecus: [], refusPrioritaire: false, aDire: false, miroir: false,
-      pas: 0, lignes: 0, jour: null, panneau: null, roster: SANS_ROSTER, regard: 'tactique',
+      pas: 0, lignes: 0, jour: null, panneau: null, roster: ROSTER_VIDE, regard: 'tactique',
     };
     tenue.partie.abonner(() => { tenue.aDire = true; });
     return relireLeRoster(tenue);

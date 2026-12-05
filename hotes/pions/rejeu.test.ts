@@ -254,10 +254,7 @@ describe('le rejeu tient tous ses minuteurs et les annule ensemble (MyEdO/game#5
   const issue = jouerLeCombat(o, [o.lancement]);
   o.partie.fermer();
   const fin = vi.fn();
-  const projet: RejeuDuProjet = {
-    issue, suite: '', fin, habillage: {}, icones: { combat: '', journal: '' },
-    gloser: () => {},
-  };
+  const projet: RejeuDuProjet = { issue, suite: '', fin };
   /** Ouvre le rejeu et le joue jusqu’au premier pas qui anime des coups ou des États : des minuteurs en vol en plus de
    *  celui du pas suivant. */
   const ouvrirEnPleineAnimation = (ecran: HTMLElement) => {

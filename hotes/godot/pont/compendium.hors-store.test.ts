@@ -93,7 +93,7 @@ describe('compendium', () => {
     };
     setDataset('carrieresAleatoires', [...datasetArray('carrieresAleatoires'), colonne]);
     const baseDEspece = {
-      type: 'species' as const, family: 'Peuples des brumes', refChar: 'humain' as const,
+      type: 'species' as const, refChar: 'humain' as const,
       refCareer: jugerSousCatalogue(catalogueDuProcessus(), () => idDe('carrieresAleatoires', 'colonne').parse(colonne.id)),
       movement: 3, fate: { fate: 1, resilience: 1, extra: 1 },
       baseChar: {

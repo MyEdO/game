@@ -81,6 +81,8 @@ export interface MapPlace extends ChampsDAmarrage {
   entry?: string;
   /** Symbole du lieu (id du registre src/data/schemas/motifs), surcharge celui de sa Taille (`motifDuLieu`). */
   motif?: IdDeMotifDe<'seme' | 'symbole'>;
+  /** Les armoiries du lieu (`emblemeSchema`), montrées près de son symbole. MyEdO/game#5638 */
+  embleme?: z.output<typeof mapPlaceSchema>['embleme'];
   /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.439-506) — présent = ce lieu est un port
    *  maritime (commerce, événements d'escale, chantier). `ref` (#217) : id de
    *  `naval-ports.json` — les champs `PortProfile` ci-dessous sont alors des SURCHARGES locales

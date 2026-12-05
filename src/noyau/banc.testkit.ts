@@ -116,7 +116,7 @@ export const TAILLE_DU_GROUPE_DE_TEST = 4;
 
 /** Ce que déclare le jeu des tests à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`) : sa taille du groupe,
  *  aucun contenu de projet et aucune succession du patron. */
-export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } });
+export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } });
 
 /** Le catalogue de la bibliothèque sous les règles maison `regles`, composé comme l'hôte le compose (`hote/catalogue`). */
 export const catalogueDuBanc = (regles: Composition['regles'] = {}): Catalogue => composer(BIBLIOTHEQUE, { regles });

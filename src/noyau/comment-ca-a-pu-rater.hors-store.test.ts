@@ -4,7 +4,7 @@
  * (l.31) garde les effets du coup hors Hémorragique. #3988 ; #5693
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { frapper, horsBataille } from './coupHorsBataille.testkit';
+import { catalogueDeCibleInconsciente, frapper, horsBataille } from './coupHorsBataille.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
@@ -14,13 +14,12 @@ import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
 import { COND, poserEtatAAuteur } from '../engine/conditions';
-import { resetRule, setRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { findTrappingById } from '../data';
 
-afterEach(() => { resetRule('combat-cible-inconsciente'); vi.restoreAllMocks(); });
+afterEach(() => { vi.restoreAllMocks(); });
 
 /** Ce que le coup écrit sur le porteur. */
 const etatDuPorteur = (c: Combatant) => ({
@@ -59,8 +58,7 @@ function liensReciproques(banc: ReturnType<typeof ouvrirLeBanc>, h: Combatant): 
 
 describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le coup : LDB 17 l.32', () => {
   it('mort-auto d’un Inconscient qui portait déjà un Critique (LDB 16 l.113) : son Critique et ses séquelles d’avant restent', () => {
-    const { banc, H, E } = horsBataille(testScene());
-    setRule('combat-cible-inconsciente', 'mort-auto');
+    const { banc, H, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
     frapper(banc, E, H, [22, 12, 1, 53]);
     expect(banc.getState().pendingFateSave).toBeNull();
     expect([H.criticalWounds, H.critEntriesSuffered], 'chemin : un Critique antérieur porté').toEqual([1, ['machoire-fracturee']]);
@@ -100,9 +98,8 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
 
 describe('« Comment ça a pu rater ? » en bataille : les liens du héros rétablis des deux côtés (LDB 13 l.169-171), son Avantage d’avant le coup', () => {
   it('mort-auto (LDB 16 l.113) : Engagé H↔E des deux côtés', () => {
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDeCibleInconsciente('mort-auto', SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    setRule('combat-cible-inconsciente', 'mort-auto');
     H.wounds.current = 0;
     poserEtatAAuteur(H, COND.inconscient, 1, null);
     frapper(banc, E, H, [30]);

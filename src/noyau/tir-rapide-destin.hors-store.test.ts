@@ -3,7 +3,7 @@
  * (LDB 17 l.29-32). La boucle des Tirs rapides de l'IA (LDB 11 l.97-103) : les tireurs restants tirent une fois,
  * puis le Round s'ouvre. L'acteur actif mis hors de combat par le coup : son tour passe au suivant.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { activeCombatant, advanceTurn } from './combatFlow';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -19,16 +19,14 @@ import type { Combatant, Weapon } from '../engine/types';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { heroDuDuel, MELEE, ouvrirLeDuel } from './combatDeTest.testkit';
-import { frapper } from './coupHorsBataille.testkit';
+import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { resetRule, setRule } from '../engine/policy';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { COND, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(3); });
-afterEach(() => { resetRule('combat-cible-inconsciente'); });
 
 const ARC = (): Weapon => ({ uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as unknown as Weapon);
 const g = () => banc.getState();
@@ -164,8 +162,8 @@ describe('#4860 — l’acteur actif tenu par un joueur, mis hors de combat par 
   });
 
   it('mort-auto (LDB 16 l.113) sur le héros actif, « Meurs un autre jour » (LDB 17 l.31) : le tour reste au joueur, qui le finit', () => {
+    banc.recomposer(catalogueDeCibleInconsciente('mort-auto', SANS_DEROUTE));
     const { H, E } = duelAuTourDeH();
-    setRule('combat-cible-inconsciente', 'mort-auto');
     H.wounds.current = 0;
     if (!H.conditions.some((c) => c.id === COND.inconscient)) poserEtatAAuteur(H, COND.inconscient, 1, null);
     expect(activeCombatant(g().battle!)?.id, 'chemin : le tour est à H').toBe(H.id);

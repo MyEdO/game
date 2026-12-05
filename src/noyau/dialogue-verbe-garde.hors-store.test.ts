@@ -14,7 +14,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
-import { SANS_ROSTER } from '../hote/roster';
 import { t } from '../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -133,7 +132,7 @@ describe('dialogue.reponse — le prix des aliments après une mauvaise récolte
   function boutonDeReponse(id: string) {
     const s = banc.getState();
     const vue = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
-    return zonesDeLEcran(s, vue, fenetreADessiner(s), null, SANS_ROSTER, [])['dialogue.reponses'].find((e) => e.id === `reponse/${id}`);
+    return zonesDeLEcran(s, vue, fenetreADessiner(s), null, null, [])['dialogue.reponses'].find((e) => e.id === `reponse/${id}`);
   }
 
   it.each([

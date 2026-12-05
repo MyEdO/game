@@ -5,13 +5,12 @@
 import { refaire, zonesDeLEcran, type ZonesDeLEcran } from './ecran';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
-import { SANS_ROSTER } from './roster';
 import type { Bouton, Choix, Element, Formulaire, PanneauDeLHote } from './elements';
 import type { Jeu } from '../noyau/index';
 
 /** Les zones de l'écran de `etat`, le panneau `panneau` ouvert, chaque borne de la projection large. */
 export const zonesDeLEtat = (etat: Jeu, panneau: PanneauDeLHote = null): ZonesDeLEcran =>
-  zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 99, offres: 99, cibles: 99, gestes: 99, entites: 99 }), fenetreADessiner(etat), panneau, SANS_ROSTER, []);
+  zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 99, offres: 99, cibles: 99, gestes: 99, entites: 99 }), fenetreADessiner(etat), panneau, null, []);
 
 /** Chaque élément des zones `zones`, à toute profondeur (`refaire`). */
 export function elementsDesZones<Z extends { [K in keyof Z]: Element[] }>(zones: Z): Element[] {

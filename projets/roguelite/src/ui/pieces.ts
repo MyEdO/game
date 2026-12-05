@@ -23,7 +23,6 @@ import {
   t,
   texteDeLEtat,
   toBrass,
-  ICON_DEFS,
   type IconId,
   type Money,
 } from '../noyau';
@@ -31,6 +30,7 @@ import { buste } from '../../../../hotes/pions/figures';
 import { sequellesDe } from '../../../../hotes/pions/bande';
 import { mesureDesBlessures } from '../../../../hotes/kit/fiche';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
+import { traceDeLIcone } from '../../../../src/hote/elements';
 import { apercuDe, caseObjet, esc, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
 import { carte, rang } from '../../../../hotes/kit/figures';
 import { glose, ligne } from '../../../../hotes/kit/textes';
@@ -38,8 +38,8 @@ import { glose, ligne } from '../../../../hotes/kit/textes';
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 
 type Porteur = Pick<J.Heros, 'c'>;
-/** Le dessin d'une icône du catalogue (`src/data/schemas/icons`), que les pièces du kit reçoivent. */
-export const icone = (id: IconId): string => ICON_DEFS[id].svg;
+/** Le dessin d'une icône du catalogue (`traceDeLIcone`), que les pièces du kit reçoivent, son id lu au registre. */
+export const icone: (id: IconId) => string = traceDeLIcone;
 /** Le portrait d'un héros : le buste de sa figurine. */
 export const busteDuHeros = (h: Porteur) => buste(apparenceDuCombattant(h.c), 'heros');
 
