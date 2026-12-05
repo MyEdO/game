@@ -1347,8 +1347,9 @@ function preparerLeTestDeScene(
     ? (!imposed.dead ? { actor: imposed } : null)
     : partyBest(s.party.filter(admis), spec, socialMod, undefined, cat);
   if (!best) return undefined;
-  // `parmi` : la `gate` s'est jugée par héros ; la décision se lit sur le testeur retenu, seul. MDG 15 l.197
-  const decision = resoudreFlowTest(spec, { cc: parmi ? ccDuTesteur(cc, best.actor) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
+  // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur le testeur retenu,
+  // seul. MDG 15 l.197 ; LDB 23 l.197
+  const decision = resoudreFlowTest(spec, { cc: parmi || imposed ? ccDuTesteur(cc, best.actor) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
   if (!decision.joue) return undefined;
   const { difficulty } = decision;
   // L'allègement se NOMME : la difficulté affichée porte ce qui l'a permise (compétence ou talent).
@@ -1637,7 +1638,7 @@ function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx, cat: Cata
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */
-function ccDuTesteur(cc: ConditionCtx, h: Combatant): ConditionCtx {
+export function ccDuTesteur(cc: ConditionCtx, h: Combatant): ConditionCtx {
   return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h) };
 }
 

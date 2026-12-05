@@ -22,7 +22,7 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
-import { refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
+import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
 
 const DIX_CO = { gold: 10, silver: 0, brass: 0 };
 
@@ -119,7 +119,7 @@ describe('Change Career et Advance Career : des Endeavours, à l’intermède se
 });
 
 describe('Combat Training et Levy : une relance d’un Test de combat pour l’aventure suivante (CRB 048 l.74-76 ; CRB 046 l.47-49)', () => {
-  const COMBAT = entree5e((a) => !!a.onSuccess?.some((o) => o.op === 'freeReroll' && !!o.enAventure));
+  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && !!o.enAventure));
 
   it('sans Test : un Endeavour, et la relance vaut pour un Test de Corps à corps en aventure, pas pour un autre Test ni à l’intermède', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));

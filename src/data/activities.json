@@ -631,40 +631,50 @@
     "contexts": [
       "interlude"
     ],
-    "source": {
-      "book": "archives-de-l-empire-2",
-      "page": 92
-    },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "calme"
         },
         "difficulty": "tresDifficile"
-      }
-    ],
-    "outcomes": [
-      {
-        "on": "reussite",
-        "ops": [
-          {
-            "op": "removePsychTrait"
-          }
-        ]
       },
-      {
-        "on": "echec",
-        "ops": [
-          {
-            "op": "grantReverseToken",
-            "skill": {
-              "id": "calme"
-            },
-            "contexte": "psych"
-          }
-        ]
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "removePsychTrait"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "grantReverseToken",
+              "skill": {
+                "id": "calme"
+              },
+              "contexte": "psych"
+            }
+          ]
+        }
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 92
+    },
     "desc": "Vous faites des efforts concertés pour vous reposer et réfléchir, et tenter de trouver la paix sans vous soucier des peines d'autrui. Effectuez un Test de **Calme Très Difficile (–30)**. La difficulté peut être réduite en fonction de la qualité des soins reçus. En cas de réussite, vous pouvez éliminer un Trait Psychologique de votre choix. Même en cas d'échec, vous vous sentez mieux après avoir fait face à vos problèmes et pouvez inverser un Test de **Calme** pour résister aux effets du Trait Psychologique au cours de votre prochaine aventure.",
     "stake": "Réussite : un Trait psychologique de ton choix disparaît. Échec : un Test de Calme pour résister à un Trait Psychologique pourra être inversé au cours de la prochaine aventure.",
     "stakeForm": "descripteur"
@@ -2039,25 +2049,40 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "ragot"
         },
         "difficulty": "intermediaire"
-      }
-    ],
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "On a success, you hear an interesting rumour, with your SL determining how accurate and detailed it is."
       },
-      {
-        "on": "echec",
-        "maxSL": -4,
-        "note": "If you fail particularly badly (an Impressive Failure) you learn something false you are convinced is true."
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "On a success, you hear an interesting rumour, with your SL determining how accurate and detailed it is."
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": -4
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "If you fail particularly badly (an Impressive Failure) you learn something false you are convinced is true."
+          }
+        }
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : une rumeur, dont la justesse suit les DR. Échec Impressionnant : une nouvelle fausse, tenue pour vraie.",
     "stakeForm": "descripteur"
   },
@@ -2126,17 +2151,27 @@
     "contexts": [
       "interlude"
     ],
-    "onSuccess": [
-      {
-        "op": "freeReroll",
-        "competences": [
-          "corps-a-corps",
-          "projectiles"
-        ],
-        "enAventure": true,
-        "pourLaProchaineAventure": true
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "freeReroll",
+            "competences": [
+              "corps-a-corps",
+              "projectiles"
+            ],
+            "enAventure": true,
+            "pourLaProchaineAventure": true
+          }
+        ]
       }
-    ]
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "avancement-de-carriere-5e",
@@ -2354,6 +2389,13 @@
     "contexts": [
       "interlude"
     ],
+    "flow": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "temps": {
+      "activites": 1
+    },
     "blocked": {
       "ticket": "#5277",
       "raison": "Omission documentée (maison) : les objets sur mesure de CRB 048 l.123 (commandes de la Guilde des Ingénieurs, poisons rares, objets ensorcelés, prix « very high » à « staggering », Faveurs) n'existent dans aucune donnée d'objet : aucune liste ni aucun prix ne les porte, la Commission enchaînée n'aurait rien à commander."
@@ -2641,25 +2683,35 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "perception"
         },
         "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "grantReverseToken",
+              "sens": "avantage"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "outcomes": [
-      {
-        "on": "reussite",
-        "ops": [
-          {
-            "op": "grantReverseToken",
-            "sens": "avantage"
-          }
-        ]
-      }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : l'Avantage sur un Test concernant ta cible, une fois pendant ta prochaine aventure.",
     "stakeForm": "descripteur"
   },
@@ -2732,25 +2784,40 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "recherche"
         },
         "difficulty": "accessible"
-      }
-    ],
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "If you succeed, you learn one piece of interesting, useful, or hidden knowledge about the subject researched, and each SL adds another piece of relevant information."
       },
-      {
-        "on": "echec",
-        "maxSL": -4,
-        "note": "If you fail particularly badly (an Impressive or Astounding Failure), you learn something false that you are convinced is true."
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "If you succeed, you learn one piece of interesting, useful, or hidden knowledge about the subject researched, and each SL adds another piece of relevant information."
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": -4
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "If you fail particularly badly (an Impressive or Astounding Failure), you learn something false that you are convinced is true."
+          }
+        }
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : une information, plus une par DR. Échec Impressionnant ou Stupéfiant : une information fausse, tenue pour vraie.",
     "stakeForm": "descripteur"
   },
@@ -3174,25 +3241,34 @@
     "contexts": [
       "interlude"
     ],
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 34
-    },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "recherche"
         },
         "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "S'il réussit ce Test, le sorcier peut imprégner son familier du pouvoir nécessaire pour qu'il entreprenne une Activité de son propre chef. Toutefois, même si le sorcier est parvenu à donner une Activité à son familier, celui-ci doit encore la réaliser pour en avoir les bénéfices."
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 34
+    },
     "desc": "Les familiers sont assez limités dans leurs capacités à s'améliorer, étant en partie mus par le pouvoir de leur sorcier créateur. Ils ne peuvent pas utiliser les règles d'Activités, sauf si leur créateur passe du temps à les éduquer.\n\nPour améliorer son familier, le sorcier qui l'a créé doit choisir cette Activité et effectuer un Test de **Recherche Difficile (−20)**. Le familier peut lui apporter son soutien. S'il réussit ce Test, le sorcier peut imprégner son familier du pouvoir nécessaire pour qu'il entreprenne une Activité de son propre chef. Toutefois, même si le sorcier est parvenu à donner une Activité à son familier, celui-ci doit encore la réaliser pour en avoir les bénéfices.\n\nLe familier peut immédiatement entreprendre l'une des Activités suivantes chaque fois que son créateur accomplit l'Activité *Améliorer un familier* :\n\n- 0 Entraînement (voir **WFJDR**, page 197)\n- 0 Apprentissage particulier (voir **WFJDR**, page 196 ; un familier ne peut pas apprendre les Talents Béni, Invocation ou Âme pure)\n- 0 Entraînement avec une arme inhabituelle (voir **Altdorf**, page 219 ; uniquement pour les familiers de combat)\n- 0 Tester des objets magiques (voir **Altdorf**, page 219 ; uniquement pour les familiers de sorts et de pouvoir)",
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "S'il réussit ce Test, le sorcier peut imprégner son familier du pouvoir nécessaire pour qu'il entreprenne une Activité de son propre chef. Toutefois, même si le sorcier est parvenu à donner une Activité à son familier, celui-ci doit encore la réaliser pour en avoir les bénéfices."
-      }
-    ],
     "blocked": {
       "ticket": "#731",
       "raison": "Aucun familier n'existe en donnée ni en entité de jeu : l'Activité octroyée au familier n'a aucun porteur, et le budget d'Activités ne connaît que les héros du groupe."
@@ -3254,19 +3330,31 @@
     "contexts": [
       "interlude"
     ],
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 34
-    },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "savoir",
           "spec": "herbes"
         },
         "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 34
+    },
     "desc": "Réunir des ingrédients pour des potions suppose qu'un Personnage passe une semaine dans un lieu adéquat comme expliqué à la page 155. Si le MJ pense qu'un tel endroit est suffisamment proche, le Personnage peut dépenser une Activité à réunir des ingrédients. S'il échoue au premier essai, il peut réessayer en réalisant une deuxième Activité.",
     "maison": "La récolte est un Test de Savoir (Herbes) « modifié par la Difficulté des ingrédients », propre à chaque potion (VDM 12 folio 160) : sans catalogue de potions en donnée, Intermédiaire (+0) par défaut.",
     "blocked": {
@@ -3527,19 +3615,31 @@
     "contexts": [
       "interlude"
     ],
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 153
-    },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "savoir",
           "spec": "magie"
         },
         "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 153
+    },
     "desc": "Il est possible de créer des parchemins en entreprenant l'Activité *Artisanat* comme cela est expliqué dans **Archives de l'Empire Vol. II**. Un lanceur de sorts peut également créer un parchemin en cours de partie selon le procédé suivant :\n\n- 0 Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.\n- 0 Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.\n- 0 Il doit avoir le Talent *Lire/Écrire*.\n- 0 Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).\n- 0 Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.",
     "maison": "Le Test est ÉTENDU et totalise 20 DR (chaque Test dure 1 minute) : ActivityDef.extended n'exprime qu'un DR PAR Étape de voyage, pas une cible cumulée — la cible de 20 DR reste non exprimable sans résolveur (patron craftExtended).",
     "blocked": {
@@ -4220,14 +4320,26 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "marchandage"
         },
         "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : l’objet recherché est trouvé, à son prix augmenté du double de sa valeur ; vendu par un receleur ou un entremetteur, l’objet illicite part à la moitié de sa valeur, +10 % tous les 2 DR supplémentaires.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4262,14 +4374,26 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "pari"
         },
         "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : la mise est rendue, plus une mise par DR. Échec : la mise est perdue, et une dette envers la maison égale à la mise par DR négatif.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4304,15 +4428,27 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "divertissement",
           "spec": "comedie"
         },
         "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : +2 DR aux Tests de Charme et de Représentation sous cette identité à l’aventure suivante, et le Talent Identité secrète dans la même région.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4347,14 +4483,26 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "charme"
         },
         "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : le Statut de la cible monte ou baisse d’un niveau pendant une semaine, un détail de plus tous les 2 DR. Échec : tous les 2 DR négatifs, la rumeur produit l’effet inverse.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4389,14 +4537,26 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "ragot"
         },
         "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : le Contact est établi, contre une somme égale à son Statut. Échec : une nouvelle Activité permet de réessayer.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4431,6 +4591,13 @@
     "contexts": [
       "interlude"
     ],
+    "flow": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "temps": {
+      "activites": 1
+    },
     "blocked": {
       "ticket": "#5966",
       "raison": "La prison n’existe pas au moteur : aucun personnage n’y est détenu, aucune gravité de crime ne fixe la Difficulté et le total de DR du Test étendu (5, 7 ou 10 DR en cinq Rounds), et le statut de hors-la-loi de l’évadé n’a aucun porteur."

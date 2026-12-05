@@ -1,0 +1,152 @@
+/**
+ * L'ENTRÉE D'OFFRE du catalogue d'interlude, jouée sans store (#5477 E2) : elle se prend par le cœur de l'offre
+ * (`prendreUneOffre`), portée par le héros qui la pratique ; il jette lui-même le Test de son Flow, même quand un autre
+ * membre du groupe le réussirait mieux, sa Difficulté se décide sur lui seul, l'issue tombe sur lui, l'Activité est
+ * dépensée sur son budget. Un héros qui ne peut pas tenter la Compétence du Test est refusé, sans Activité dépensée.
+ * `docs/plans/2026-12-01-lieu-unique.md` § 7.4-7.5 ; LDB 09 l.30 ; LDB 23 l.5, l.197 ; CRB 048 l.180-194, l.208-212
+ */
+import { describe, it, expect } from 'vitest';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { createHero, skillCharacteristicById } from '../engine/character';
+import type { Combatant } from '../engine/types';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/scene';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineEtapes } from './cascade.testkit';
+import { poseSansEffet, pratiquer } from './interlude.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
+import { runFlow } from './combatEffects';
+import { activityById } from '../engine/activities';
+
+const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
+
+/** Un héros 5e de `careerId`, nommé `label` ; `recherche` : il a appris la Compétence avancée Recherche. */
+function heros(label: string, seed: number, careerId = 'soldat-5e', recherche = false): Combatant {
+  const h: Combatant = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label, seed }), id: `h-${label}`, progression: '5e' };
+  if (recherche) h.skills = [...h.skills, { id: 'recherche', characteristic: skillCharacteristicById('recherche'), advances: 5 } as Combatant['skills'][number]];
+  return h;
+}
+
+/** Un banc à Altdorf sur `party`, l'intermède de trois semaines ouvert et son tirage dénoué. */
+function intermede(party: Combatant[]): Banc {
+  const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party, scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), bank: [] } });
+  banc.actions.ouvrirLInterlude(3);
+  draineEtapes(banc.getState, 40, poseSansEffet);
+  expect(banc.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');
+  return banc;
+}
+
+/** Lance le Test que pose le Flow, le pose (`success`, `sl`), puis le confirme. */
+function confirmerLeTest(banc: Banc, success: boolean, sl: number): void {
+  banc.actions.jetLancer('test');
+  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: success ? 10 : 95, success, sl } }));
+  banc.actions.jetValider('test');
+}
+
+const restantes = (banc: Banc, id: string) => banc.getState().interlude!.perHero[id].left;
+const journalDepuis = (banc: Banc, n: number) => banc.getState().journal.slice(n).map((e) => texteDe(e));
+/** Le texte de la note `on` de l'entrée `id` : le verbatim que porte sa feuille `journal`. */
+const noteDe = (id: string, branche: 'reussite' | 'echec'): string => {
+  const flow = activityById(id)!.flow!;
+  const feuille = (f: Flow): string => (f.kind === 'effet' && f.effet.type === 'journal' ? f.effet.desc! : f.kind === 'si' ? feuille(f.alors) : '');
+  return feuille(flow.kind === 'test' ? flow[branche] : flow);
+};
+
+describe('Entrée d’offre — le héros qui la pratique la porte et jette son Test (LDB 23 l.197)', () => {
+  it('Observer une cible : le Test de Perception est jeté par le héros qui la pratique, l’Avantage tombe sur lui, son Activité est dépensée (CRB 048 l.208-212)', () => {
+    const [a, b] = [heros('A', 11), heros('B', 12)];
+    const banc = intermede([a, b]);
+    const [avantA, avantB] = [restantes(banc, a.id), restantes(banc, b.id)];
+    pratiquer(banc.getState, b.id, 'observer-une-cible-5e');
+    expect(banc.getState().pendingTest?.actorId, 'B teste, pas le meilleur du groupe').toBe(b.id);
+    expect(banc.getState().pendingTest?.sujet).toEqual({ skill: { id: 'perception' } });
+    expect([restantes(banc, a.id), restantes(banc, b.id)]).toEqual([avantA, avantB - 1]);
+    confirmerLeTest(banc, true, 1);
+    const jetons = (id: string) => (banc.getState().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.reverseToken);
+    expect(jetons(b.id).map((e) => e.reverseToken)).toEqual([{ sens: 'avantage' }]);
+    expect(jetons(a.id)).toEqual([]);
+  });
+
+  it('Observer une cible ratée : rien ne tombe, l’Activité reste dépensée', () => {
+    const a = heros('A', 11);
+    const banc = intermede([a]);
+    const avant = restantes(banc, a.id);
+    pratiquer(banc.getState, a.id, 'observer-une-cible-5e');
+    confirmerLeTest(banc, false, -1);
+    expect((banc.getState().party[0].activeEffects ?? []).filter((e) => e.reverseToken)).toEqual([]);
+    expect(restantes(banc, a.id)).toBe(avant - 1);
+  });
+
+  it.each([
+    ['réussite : la rumeur', true, 2, [noteDe('dernieres-nouvelles-5e', 'reussite')]],
+    ['Échec Impressionnant : la nouvelle fausse', false, -4, [noteDe('dernieres-nouvelles-5e', 'echec')]],
+    ['échec ordinaire : rien', false, -2, []],
+  ] as const)('Dernières nouvelles, Test de Ragot du héros — %s (CRB 048 l.180-182)', (_cas, success, sl, notes) => {
+    const a = heros('A', 11);
+    const banc = intermede([a]);
+    pratiquer(banc.getState, a.id, 'dernieres-nouvelles-5e');
+    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet, banc.getState().pendingTest?.difficulty])
+      .toEqual([a.id, { skill: { id: 'ragot' } }, 'intermediaire']);
+    const n = banc.getState().journal.length;
+    confirmerLeTest(banc, success, sl);
+    const dit = journalDepuis(banc, n);
+    expect(notes.every((x) => dit.includes(x)), `${dit.join(' / ')}`).toBe(true);
+    expect(dit.filter((x) => [noteDe('dernieres-nouvelles-5e', 'reussite'), noteDe('dernieres-nouvelles-5e', 'echec')].includes(x))).toHaveLength(notes.length);
+  });
+});
+
+describe('Recherche de savoir — la Compétence avancée du preneur (LDB 09 l.30 ; CRB 048 l.190-194)', () => {
+  it('sans Recherche : refusée et dite, aucune Activité dépensée, aucun Test ouvert', () => {
+    const a = heros('A', 11);
+    const banc = intermede([a]);
+    const avant = restantes(banc, a.id);
+    const n = banc.getState().journal.length;
+    pratiquer(banc.getState, a.id, 'recherche-de-savoir-5e');
+    expect(journalDepuis(banc, n)).toEqual(['A ne peut pas tenter le Test de Recherche.']);
+    expect([banc.getState().pendingTest, restantes(banc, a.id)]).toEqual([null, avant]);
+  });
+
+  it('un autre membre a Recherche : le preneur qui ne l’a pas reste refusé', () => {
+    const [a, b] = [heros('A', 11), heros('B', 12, 'soldat-5e', true)];
+    const banc = intermede([a, b]);
+    pratiquer(banc.getState, a.id, 'recherche-de-savoir-5e');
+    expect(banc.getState().pendingTest).toBeNull();
+  });
+
+  it('avec Recherche : Test Accessible du héros, une information sur réussite', () => {
+    const a = heros('A', 11, 'soldat-5e', true);
+    const banc = intermede([a]);
+    pratiquer(banc.getState, a.id, 'recherche-de-savoir-5e');
+    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([a.id, 'accessible']);
+    const n = banc.getState().journal.length;
+    confirmerLeTest(banc, true, 1);
+    expect(journalDepuis(banc, n)).toContain(noteDe('recherche-de-savoir-5e', 'reussite'));
+  });
+});
+
+describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le testeur seul (MDG 15 l.197 ; LDB 23 l.197)', () => {
+  /** Ragot durci pour qui n'est pas Mendiant : décidé sur le groupe, le Mendiant B l'adoucirait pour A. */
+  const DURCI: Flow = {
+    kind: 'test',
+    test: { skill: { id: 'ragot' }, difficulty: 'intermediaire', difficultyBy: [{ cond: { kind: 'not', of: { kind: 'career', id: 'mendiant' } }, difficulty: 'difficile' }] },
+    reussite: { kind: 'sequence', etapes: [] },
+    echec: { kind: 'sequence', etapes: [] },
+  };
+
+  it('A (soldat) porte le Flow, B (mendiant) est au groupe : A jette le Test Difficile', () => {
+    const [a, b] = [heros('A', 11, 'soldat'), heros('B', 12, 'mendiant')];
+    const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a, b], scene: SCENE, flags: {} } });
+    runFlow(banc.getState, banc.setState, DURCI, 'Ragot', undefined, { heroId: a.id });
+    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([a.id, 'difficile']);
+  });
+
+  it('B (mendiant) porte le Flow : il jette le Test Intermédiaire', () => {
+    const [a, b] = [heros('A', 11, 'soldat'), heros('B', 12, 'mendiant')];
+    const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a, b], scene: SCENE, flags: {} } });
+    runFlow(banc.getState, banc.setState, DURCI, 'Ragot', undefined, { heroId: b.id });
+    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([b.id, 'intermediaire']);
+  });
+});
