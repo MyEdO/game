@@ -4,7 +4,9 @@
  * (LDB 09 l.207, l.287) compris. Après le dé, la fenêtre ne porte plus la réaction : la ligne est `defenderDetail`.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { initialNet, type BattleState } from './etat';
 import { openAttackCascade } from './combatFlow';
 import { seedBattleRng } from './battleRng';
@@ -14,8 +16,9 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { DefenseMode } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
+const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 const g = () => banc.getState();
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 };
@@ -63,4 +66,21 @@ describe('fenêtre de Défense — la cible de chaque réaction est celle du jet
       expect(fenetreDeDefense(g())!.jet, `${mode} : après le dé, la ligne est \`defenderDetail\``).toBeNull();
     }
   });
+});
+
+it('annonce la réaction sociale choisie sous le même catalogue que ses options', () => {
+  ouvrirLaDefense();
+  g().jetRegler('defense', 'reaction', 'social');
+  const etat = g();
+  const autre = catalogueDeTest({
+    ...livreDe(CATALOGUE),
+    'skills.json': collectionDuCatalogue('skills', CATALOGUE).map((skill) =>
+      skill.id === 'intimidation' ? { ...skill, label: 'Menace du témoin' } : skill),
+  });
+  const lire = (catalogue: typeof autre) => fenetreDeDefense({ ...etat, catalogue });
+  const privee = lire(autre);
+  expect(privee?.test).toBe('Menace du témoin');
+  expect(privee?.reaction?.options).toContainEqual(expect.objectContaining({ valeur: 'social', libelle: 'Menace du témoin' }));
+  expect(lire(CATALOGUE)?.test).toBe('Intimidation');
+  expect(lire(autre)?.test).toBe(privee?.test);
 });

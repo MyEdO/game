@@ -4,22 +4,22 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { initialNet, type BattleState } from './etat';
 import { openAttackCascade } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { testScene } from '../scenes/test-fixture';
-import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { t } from '../i18n';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
+const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc({ 'combat-aa-avantage-groupe': true })));
 let banc: Banc;
 beforeEach(() => {
-  banc = ouvrirLeBanc();
-  reglerLaPartie('combat-aa-avantage-groupe', true);
+  banc = ouvrirLeBanc({ catalogue: CATALOGUE });
 });
 const g = () => banc.getState();
 
@@ -29,7 +29,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number },
     weapons, advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(18),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }) as unknown as Combatant);
 const epee: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
-const bouclier: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), uid: 'sh', hand: 'secondaire' };
+const bouclier: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, CATALOGUE)!, undefined, undefined, undefined, CATALOGUE), uid: 'sh', hand: 'secondaire' };
 
 /** L'ennemi frappe le héros Porte-Bouclier qui pare au bouclier ; `avantage` dans la réserve des alliés, `projete`
  *  sur le héros (la même valeur hors de la fenêtre où une op a écrit la projection avant `reconcileAdvantageToPool`). */
