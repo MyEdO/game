@@ -67,7 +67,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { itemCapability } from './capabilities';
 import {
-  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, type WeaponLoadState,
+  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isWeaponActive, type WeaponLoadState,
 } from './weaponLoad';
 import { modDeRegle } from './reglesChiffrees';
 import type { RuleId } from './ruleRefs';
@@ -1317,9 +1317,20 @@ function projeterLArmeDeLObjet(
 /** Objet qu'un slot `main`/`secondaire` d'un set désigne par `uid`, s'il peut y être : présent dans l'inventaire,
  *  non DÉTRUIT (LDB 14/62), hors contenant (`inside`), arme de mêlée ou à distance, sans Équipe
  *  (`requiresCrewedPoste`, ADE II 8 l.233). Lu par l'amorce des sets (`ensureDefaultLoadout`), leur auto-élagage,
- *  les mains du set actif (`recomputeLoadout`) et les armes RANGÉES d'un combattant (`armesDuCombattant`). */
+ *  les mains du set actif (`recomputeLoadout`) et les armes RANGÉES d'un combattant (`armesRangees`). */
 export function objetDeSlot(c: Combatant, uid?: string, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat));
+}
+
+/** Les armes RANGÉES de `c` : les objets de ses sets (`objetDeSlot`) qu'il ne tient pas (`isWeaponActive`). Un objet
+ *  porté au fourreau n'est pas manié : aucun veto de maniement. */
+export function armesRangees(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
+  const maniement: ContexteDeManiement = { mounted: !!c.mountId };
+  const uids = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
+  return [...uids].filter((uid) => !isWeaponActive(c, uid)).flatMap((uid) => {
+    const it = objetDeSlot(c, uid, cat);
+    return it ? [weaponFromItem(it, undefined, maniement, undefined, cat)] : [];
+  });
 }
 
 /** L'objet peut-il occuper un slot de set (`objetDeSlot`) : non détruit, hors contenant, non porté sur le corps, arme de
@@ -2246,6 +2257,18 @@ export function loadWeapon(
   reg.reloadProgress = 0;
   reg.loadedAmmoUid = captured;
   if (weapon) reg.chambered = magazineSize(weapon, cat); // LDB 62 l.229, l.231
+}
+
+/** Entrée en rencontre : CHARGE chaque arme à distance de `c`, tenue ou rangée (`armesRangees`). Une arme servie en
+ *  poste n'en est pas : sa pièce suit `serveChef`. Mute en place. #6095 */
+export function chargerLesArmesDuCombattant(
+  resolveTrapping: TrappingResolver,
+  c: Combatant,
+  cat: Catalogue = catalogueDuProcessus(),
+): void {
+  for (const arme of [...c.weapons, ...armesRangees(c, cat)]) {
+    if (arme.type === 'distance') loadWeapon(resolveTrapping, c, arme, undefined, cat);
+  }
 }
 
 /** DÉCHARGE une arme : efface ENSEMBLE, DANS SON REGISTRE, l'état de charge et la munition capturée.
