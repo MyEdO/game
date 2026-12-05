@@ -57,11 +57,11 @@ import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
 import type { RecapTone } from '../engine/journal';
 import {
-  type DureeDEtat,
+  type DureeDuFait,
   type FaitApplique,
   type IssueDObjet,
   type MitigationDesBlessures,
-  type NatureDEffetNomme,
+  type OpAppliquee,
   type PrixDuNegoce,
 } from '../engine/faits';
 import type { SensDuPrix } from '../engine/bargain';
@@ -139,7 +139,7 @@ export interface DetailDEtat {
   /** Id de l'État. */
   id: ConditionId;
   /** Durée de la pose : `rounds`, `minutes`, ou annonce `parRound` (pions par Round) ; d'un État porté, celle de son porteur. */
-  duree?: DureeDEtat;
+  duree?: DureeDuFait;
   /** État porté par un effet ; `src` : ce qui le porte. */
   porte?: { src?: CodexTarget };
   /** Retiré par l'acte de soin qui lève son verrou. */
@@ -196,10 +196,10 @@ export interface DetailDObjet {
  * Le détail d'une conséquence de genre `effet`.
  */
 export interface DetailDEffet {
-  /** La nature de l'effet nommé posé ou retiré. */
-  effet: NatureDEffetNomme;
-  /** La Caractéristique que l'effet vise. */
-  caracteristique?: CharKey;
+  /** L'op appliquée : montants résolus, sans durée ni échelle de DR. */
+  op: OpAppliquee;
+  /** Durée de la pose, quand elle est bornée. */
+  duree?: DureeDuFait;
 }
 
 /**
