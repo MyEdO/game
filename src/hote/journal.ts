@@ -129,6 +129,7 @@ function texteDuTour(f: FaitDuTour): string {
       return camp ? t('tour.journal.victoireEnRoute', { ...route, ...camp }) : t('tour.journal.impasseEnRoute', route);
     }
     case 'prise': return t('tour.journal.prise', { lieu: f.lieu.nom, tenant: f.tenant.nom });
+    case 'mort': return t('tour.journal.mort', { heros: f.heros.nom, compagnie: f.compagnie.nom });
     case 'cloture': return t('tour.journal.cloture', { numero: f.numero });
   }
 }

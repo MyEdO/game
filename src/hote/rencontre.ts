@@ -26,14 +26,15 @@ export interface LotAuSol {
 }
 
 /** L'issue d'une rencontre close : son vainqueur, le groupe qu'elle rend (`Jeu.party`, ce qui ne vit que le temps de la
- *  rencontre levé), les lots que ses héros ont laissés au sol, le Destin que chacun a perdu pendant elle (son `fate`
- *  d'avant moins celui d'après), et les héros qu'elle a mis hors d'elle vivants, par leur raison (`exitReason`, que la
- *  levée efface), relevés à sa fin. */
+ *  rencontre levé), les lots que ses héros ont laissés au sol, le Destin que chacun de ses héros engagés (`herosEngages`) a
+ *  perdu pendant elle (son `fate` d'avant moins celui d'après), ceux qu'elle a tués, et les héros qu'elle a mis hors
+ *  d'elle vivants, par leur raison (`exitReason`, que la levée efface), relevés à sa fin. */
 export interface RencontreClose {
   issue: 'victoire' | 'defaite';
   groupe: Combatant[];
   auSol: LotAuSol[];
   destinDepense: Record<IdDeHeros, number>;
+  morts: IdDeHeros[];
   sorties: Record<IdDeHeros, NonNullable<Combatant['exitReason']>>;
 }
 
@@ -67,11 +68,29 @@ export interface EcouteDeLaRencontre {
   surVidage?: (reprises: number) => void;
 }
 
+/** Les héros qu'engage une rencontre de `s` : le groupe, puis les membres des compagnies (`Compagnie.reserve`), ceux
+ *  d'une rencontre de compagnies jouée dans sa partie dérivée. MyEdO/game#5959 */
+const herosEngages = (s: Jeu): Combatant[] => [...s.party, ...s.compagnies.flatMap((c) => c.reserve.map((m) => m.heros))];
+
+/** Le Destin que chacun des héros engagés `avant` a perdu (son `fate` d'avant moins celui d'`apres`), et ceux, vivants
+ *  avant, qui sont morts `apres`. */
+function bilanDesEngages(avant: readonly Combatant[], apres: readonly Combatant[]): Pick<RencontreClose, 'destinDepense' | 'morts'> {
+  const paires = avant.flatMap((h) => {
+    const a = apres.find((x) => x.id === h.id);
+    return a ? [[h, a] as const] : [];
+  });
+  return {
+    destinDepense: Object.fromEntries(paires.map(([h, a]) => [h.id, (h.fate ?? 0) - (a.fate ?? 0)])),
+    morts: paires.flatMap(([h, a]) => (!h.dead && a.dead ? [h.id] : [])),
+  };
+}
+
 /** Le témoin de la rencontre ouverte dans `avant` : nourri de chaque état qu'elle traverse, il retient son issue et les
  *  héros qu'elle a mis hors d'elle dès que le combat est fini (`battle.over`), et rend la rencontre close
  *  (`RencontreClose`) à la sortie de l'écran de fin, `null` avant. */
 export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | null {
   const groupe = structuredClone(avant.party);
+  const engages = structuredClone(herosEngages(avant));
   const solAvant = { ...avant.objetsAuSol };
   let issue: RencontreClose['issue'] | null = null;
   let sorties: RencontreClose['sorties'] = {};
@@ -81,10 +100,7 @@ export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | nu
         issue,
         groupe: structuredClone(e.party),
         auSol: lotsAuSol(solAvant, e.objetsAuSol, groupe),
-        destinDepense: Object.fromEntries(groupe.flatMap((h) => {
-          const apres = e.party.find((x) => x.id === h.id);
-          return apres ? [[h.id, (h.fate ?? 0) - (apres.fate ?? 0)]] : [];
-        })),
+        ...bilanDesEngages(engages, herosEngages(e)),
         sorties,
       };
     }

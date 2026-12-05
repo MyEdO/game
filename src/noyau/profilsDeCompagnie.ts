@@ -14,14 +14,16 @@ import type { WorldMap } from './worldMap';
 import type { ButDeCampagne } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne';
 
-/** Une recrue visée : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit et le
- *  budget qui la porte (`BudgetDEngagement`), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
+/** Une recrue visée : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit, le
+ *  budget qui la porte (`BudgetDEngagement`) et si ce PNJ est important (absent : non), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
  *  variance en `L`, que TypeScript ne mesure pas à travers le type conditionnel d'`IdDuLivre`. */
 export interface RecrueDuProfil<out L extends Livre = LivreVide> {
   carriere: IdDuJeu<'career', L>;
   espece?: IdDuJeu<'species', L>;
   plan?: IdDuJeu<'planDeCarriere', L>;
   budget: BudgetDEngagement;
+  /** LDB 17 l.9 ; LDB 18 l.46 */
+  important?: true;
 }
 
 /** Un profil de compagnie : la taille visée (`effectif`), les recrues dans l'ordre, la durée d'une période en minutes de

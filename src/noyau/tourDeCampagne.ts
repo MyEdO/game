@@ -25,6 +25,7 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
+import { nomDe } from '../engine/nom';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
@@ -508,6 +509,22 @@ export const ouDeLaRencontre = (r: OuDeLaRencontre): OuDeLaRencontre => ('lieu' 
 /** Écrit le fait du tour `fait` au journal du noyau, en entrée de sorte `tour`. */
 const journaliser = (get: Get, fait: FaitDuTour): void => get().ecrireAuJournal({ sorte: 'tour', fait });
 
+/** Les ids des membres morts des compagnies de `s`. */
+const mortsDesCompagnies = (s: Pick<Jeu, 'compagnies'>): ReadonlySet<string> =>
+  new Set(s.compagnies.flatMap((c) => c.reserve.flatMap((m) => (m.heros.dead ? [m.heros.id] : []))));
+
+/** Un fait `mort` au journal pour chaque membre d'une compagnie mort depuis `avant` (`mortsDesCompagnies`), dans
+ *  l'ordre des compagnies et de leurs membres : à la rencontre (`rendreLaRencontre`) comme au temps du tour
+ *  (`reprendreLeTour`). MyEdO/game#5959 */
+function journaliserLesMorts(get: Get, avant: ReadonlySet<string>): void {
+  const s = get();
+  for (const c of s.compagnies) {
+    for (const { heros } of c.reserve) {
+      if (heros.dead && !avant.has(heros.id)) journaliser(get, { genre: 'mort', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, c.id), heros: { id: heros.id, nom: nomDe(heros) } });
+    }
+  }
+}
+
 /** La compagnie pilotée `id` quitte son lieu : chaque membre logé clôt son séjour (`installerLeReserviste`). MyEdO/game#5906 */
 function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = compagnieParId(get(), id);
@@ -569,16 +586,19 @@ function revelerEtPartir(get: Get, set: Set): void {
 
 /** Étape 3, le pas du temps du tour : la fatigue de marche de chaque trajet (`jugerLaMarche`), sans lire les rencontres ;
  *  avant la fin du tour, le temps avance au prochain pas (`minuteDuProchainPas`), et si cette avance ouvre une suite, le
- *  pas suivant lui est confié (`confierLaSuite`, clôture `reprendreLeTour`) ; à la fin du tour, sa clôture
- *  (`cloreLeTempsDuTour`). plan § 3.17 */
-function reprendreLeTour(get: Get, set: Set): void {
+ *  pas suivant lui est confié (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) ; à la fin du
+ *  tour, les morts de son temps depuis `morts` (`journaliserLesMorts`), puis sa clôture (`cloreLeTempsDuTour`). plan § 3.17 */
+function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsDesCompagnies(get())): void {
   for (;;) {
     for (const { id } of get().compagnies) jugerLaMarche(get, set, id);
     const pas = minuteDuProchainPas(get());
-    if (get().gameTime >= pas) return cloreLeTempsDuTour(get, set);
+    if (get().gameTime >= pas) {
+      journaliserLesMorts(get, morts);
+      return cloreLeTempsDuTour(get, set);
+    }
     const avant = comptePorteursDeSuite(get());
     get().avancerLeTemps(pas - get().gameTime);
-    if (comptePorteursDeSuite(get()) > avant) return void confierLaSuite(set, [{ verbe: 'reprendreLeTour' }]);
+    if (comptePorteursDeSuite(get()) > avant) return void confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
   }
 }
 
@@ -763,8 +783,8 @@ function apresLaRencontreEnChemin(get: Get, set: Set, r: RencontreDuTour, issue:
 
 /** Rend au monde de `get` le rapport `rapport` de sa première rencontre en attente, jouée dans sa partie dérivée : la
  *  réserve de ses compagnies (jamais leur position ni leur faction) et les possessions de leurs membres remplacées, le
- *  compteur d'ids avancé au-delà des ids portés (`marquerLesIdsPortes`), son journal ajouté, son issue journalisée, la
- *  après d'une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la prise du lieu d'une
+ *  compteur d'ids avancé au-delà des ids portés (`marquerLesIdsPortes`), son journal ajouté, son issue et ses morts
+ *  journalisées (`journaliserLesMorts`), la suite d’une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la prise du lieu d'une
  *  rencontre de lieu (`prendreLeLieu` ; aucune prise sur une route), puis la clôture du tour quand aucune n'attend plus.
  *  Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le rapport est rendu. */
 export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontre): string | null {
@@ -773,6 +793,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   const { numero, rencontres: [rencontre] } = get().tourDeCampagne!;
   const rendues = new Map(rapport.compagnies.map((c) => [c.id, c.reserve]));
   const membres = membresDe(rapport.compagnies);
+  const morts = mortsDesCompagnies(get());
   set((s: Jeu) => ({
     compagnies: s.compagnies.map((c) => (rendues.has(c.id) ? { ...c, reserve: rendues.get(c.id)! } : c)),
     possessions: [...s.possessions.filter((p) => !membres.has(p.ownerId)), ...rapport.possessions],
@@ -781,6 +802,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
   const vainqueurs = rapport.issue === 'impasse' ? null : rencontre.camps[rapport.issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
   journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs });
+  journaliserLesMorts(get, morts);
   if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, rapport.issue);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
   if ('lieu' in rencontre) prendreLeLieu(get, set, rencontre, rapport.issue);
@@ -810,6 +832,6 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
 export const TABLES = {
   clotures: {
     /** Le pas du tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
-    reprendreLeTour: (get, set) => reprendreLeTour(get, set),
+    reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),
   },
 } satisfies FragmentDeTables;

@@ -143,6 +143,17 @@ describe('le tour d’une compagnie de l’IA', () => {
       .toEqual([[ESPECE_DE_LA_RECRUE, CARRIERE_DE_LA_RECRUE, PLAN_DE_LA_RECRUE]]);
   });
 
+  it('une recrue de l’IA est un PNJ : sans Destin ni Résilience, sauf la recrue que son profil désigne PNJ importante (LDB 17 l.9)', () => {
+    const banc = ouvrirLeBanc({ graine: 1, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: { ...PROFIL, recrues: [PROFIL.recrues[0], { ...PROFIL.recrues[1], important: true }] } } } });
+    const g = banc.getState;
+    g().creerLaCompagnie('Bande', 'pillards');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    g().avancerLeTemps(2 * PERIODE);
+    const [figurant, important] = effectifDeLaCompagnie(g(), id);
+    expect([figurant.fate, figurant.resilience, figurant.important]).toEqual([0, 0, undefined]);
+    expect([important.important, (important.fate ?? 0) > 0, (important.resilience ?? 0) > 0]).toEqual([true, true, true]);
+  });
+
   it('un membre mort se remplace par une recrue de sa carrière', () => {
     const { banc, g, membres } = ouvrir();
     g().avancerLeTemps(2 * PERIODE);

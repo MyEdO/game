@@ -1714,8 +1714,9 @@ export type Cloture =
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true }
-  /** Suite du tour de campagne après l'entretien de son temps (`tourDeCampagne.ts`). MyEdO/game#5753 */
-  | { verbe: 'reprendreLeTour' }
+  /** Suite du tour de campagne après l'entretien de son temps (`tourDeCampagne.ts`), `morts` : les membres des compagnies
+   *  morts avant son pas. MyEdO/game#5753 ; MyEdO/game#5959 */
+  | { verbe: 'reprendreLeTour'; morts: readonly string[] }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
   | {

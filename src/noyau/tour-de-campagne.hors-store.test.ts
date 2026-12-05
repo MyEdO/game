@@ -305,6 +305,22 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
+  it('un membre Inconscient et Hémorragique, sans Destin, meurt au temps du tour ; le journal du tour dit sa mort, une fois (LDB 16 l.105 ; LDB 18 l.34)', () => {
+    const { o: posee } = partieDuTour();
+    const o = rouvertAvec(posee, (h) => (h.id === 'h1' ? { ...h, fate: 0, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }, { id: 'hemorragique', value: 3 }] as never } : h));
+    try {
+      const errants = garanti(o.partie.etat().compagnies.find((c) => c.label === 'Errants'), 'Errants', 'compagnie');
+      auSiege(o, 'resoudreLeTour');
+      const h1 = membre(o, 'h1');
+      expect(h1.dead, 'mort au temps du tour').toBe(true);
+      expect(faitsDuTour(o).filter((f) => f.genre === 'mort')).toEqual([{ genre: 'mort', numero: 1, compagnie: { id: errants.id, nom: 'Errants' }, heros: { id: 'h1', nom: nomDe(h1) } }]);
+      auSiege(o, 'resoudreLeTour');
+      expect(faitsDuTour(o).filter((f) => f.genre === 'mort'), 'un mort ne se redit pas au tour suivant').toHaveLength(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('`laisserPasserLeTemps` est refusé sous un tour déclaré, son offre comprise, l’horloge inchangée', () => {
     const { o } = partieDuTour();
     try {
@@ -489,6 +505,26 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       auSiege(r, 'resoudreLeTour');
       expect([ou(r, a), ou(r, b)], 'au tour suivant, tous deux à Y').toEqual([Y, Y]);
       expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: Y }, camps: [[a], [b, posee]] }]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('le rapport d’une rencontre rend ses morts : le journal du tour dit chacun, après l’issue', () => {
+    const o = lancerSur(carteDuChemin(8));
+    const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
+    const r = avecLesMouvements(o, { ga: 4, lb: 2 });
+    try {
+      ordonnerAuSiege(r, a, parXY(Y));
+      ordonnerAuSiege(r, b, parXY(X));
+      auSiege(r, 'resoudreLeTour');
+      const rapport = rapportDeLaRencontre(r.partie.etat(), 'victoire');
+      const tue = { ...rapport, compagnies: rapport.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'lb' ? { ...m, heros: { ...m.heros, dead: true } } : m)) })) };
+      expect(r.partie.rendreLaRencontre(tue).issue).toBe('appliquee');
+      const faits = faitsDuTour(r).filter((f) => f.genre === 'issue' || f.genre === 'mort');
+      expect(faits.map((f) => f.genre)).toEqual(['issue', 'mort']);
+      expect(faits[1]).toEqual({ genre: 'mort', numero: 1, compagnie: { id: b, nom: 'Ligue' }, heros: { id: 'lb', nom: nomDe(membre(r, 'lb')) } });
     } finally {
       r.partie.fermer();
     }
