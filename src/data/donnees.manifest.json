@@ -677,7 +677,7 @@
           "files": [
             "rendus.json"
           ],
-          "desc": "LES rendus visuels et sonores d'un coup ou d'une incantation (#3771) — couleur, visuel et son de chaque phase (départ, impact, manque, parade), trajet du projectile ; référencés par `rendu` (Groupe d'arme, objet, Domaine), résolus par `effetsDeLAppel` (`src/noyau/effetsDeLAppel.ts`)"
+          "desc": "LES rendus visuels et sonores d'un coup ou d'une incantation (#3771) — couleur, visuel et son de chaque phase (départ, impact, manque, parade), trajet du projectile ; référencés par `rendu` (Groupe d'arme, objet, forme d'arme, Domaine), résolus par `effetsDeLAppel` (`src/noyau/effetsDeLAppel.ts`)"
         }
       ]
     },
