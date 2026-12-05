@@ -67,7 +67,8 @@ function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
 function porteUneDureeEnRounds(c: Combatant): boolean {
   return (c.activeEffects ?? []).some((e) => !e.awaitingExtension && e.duration.scale === 'rounds')
     || c.conditions.some((x) => x.roundsLeft != null)
-    || (c.castPenalties ?? []).some((p) => p.roundsLeft != null);
+    || (c.castPenalties ?? []).some((p) => p.roundsLeft != null)
+    || c.focus?.roundsLeft != null;
 }
 
 function faitPasserUnRound(c: Combatant): boolean {

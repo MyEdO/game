@@ -187,6 +187,7 @@ import {
   spellTargetCount,
   castAfterCrit,
   focusCriticalDR,
+  roundsDeReserveAboutie,
   consumeMalepierre,
   malepierreItemOf,
   niSansFocalisation,
@@ -3429,6 +3430,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
           logLines.push(...applyMiscast(get, set, caster, seaMajeure ? 'majeure' : 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
         }
       }
+      const borne = caster.focus.dr >= ni ? roundsDeReserveAboutie() : undefined;
+      if (borne) caster.focus = { ...caster.focus, roundsLeft: borne }; // LDB 46 l.130, l.136
       logLines.push(ligneDeTexte(caster.focus.dr >= ni ? t('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : t('cs.focusProgress', { dr: caster.focus.dr, ni })));
       // Maladresse en Focalisation → Incantation Imparfaite Majeure (LDB 46 l.140).
       if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, 'majeure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
