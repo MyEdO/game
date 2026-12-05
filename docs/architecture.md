@@ -725,8 +725,8 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
                             et les symboles des plans (`traceDeLIcone`, `motifsDesPlans` de `src/hote/elements.ts`),
-                            le portrait d'un combattant au buste de son pion, trouvé par l'id que le projet résout au
-                            noyau (`porteurParId`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
+                            le portrait d'un combattant au buste de son pion, trouvé par son id dans la partie que
+                            le projet donne à lire (`combattantDeLEcran`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
                             non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
                             pose chaque vue rendue, son glossaire et sa scène à la hauteur d'un gabarit,
                             `ajusterLaScene`), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
