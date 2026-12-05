@@ -8269,7 +8269,7 @@ function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | u
     : [inBattleId(battle, vc.targetId.id)].filter((c): c is Combatant => !!c);
   return cibles.filter((c) => !isOutOfAction(c, cat) && auSeuilDeBlessures(c, vc.atOrBelowPercent)).map((c) => {
     if (estNavire(c, cat)) {
-      sortirDeLaRencontre(c, 'reddition', null, cat); // #237 : pavillon amené, lu « rendu » (endState)
+      sortirDeLaRencontre(c, 'reddition', null, cat); // #237 : pavillon amené
       return ligneDeTexte(tr('cf.reddition', { name: nomDe(c) }));
     }
     sortirDeLaRencontre(c, 'repousse', null, cat);
@@ -8281,8 +8281,8 @@ function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | u
  *  attaque qui cause une perte de plus de [threshold] Blessures » — testé PAR-COUP (`lostThisHit` =
  *  la perte RÉELLE infligée par CE coup, pas un seuil cumulatif comme `woundsThreshold`) au point où
  *  `applyAttackResult` connaît les Blessures du coup. La cible TOUCHÉE est la partie vaincue : sortie
- *  par le MÊME mécanisme que la reddition (`outOfRencontre`/`exitReason`, #215), lue « hors-combat »
- *  (endState). No-op si la cible est déjà sortie/morte, ou hors `firstBlood`. */
+ *  par le MÊME mécanisme que la reddition (`outOfRencontre`/`exitReason`, #215).
+ *  No-op si la cible est déjà sortie/morte, ou hors `firstBlood`. */
 function resolveFirstBlood(target: Combatant, auteur: string, vc: VictoryCondition | undefined, lostThisHit: number, sink: EntreeDuJournal[], cat: Catalogue): void {
   if (vc?.type !== 'firstBlood' || target.outOfRencontre || target.dead) return;
   const threshold = vc.threshold ?? 3;

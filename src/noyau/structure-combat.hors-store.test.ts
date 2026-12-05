@@ -16,7 +16,7 @@ import {
 import { seedBattleRng } from './battleRng';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { findSpellById } from '../data';
-import { isOutOfAction, endState, usesSuddenDeath, inDeathCondition, tickDeath, hasCondition } from '../engine/conditions';
+import { isOutOfAction, usesSuddenDeath, inDeathCondition, tickDeath, hasCondition } from '../engine/conditions';
 import { rederivePassiveAttack } from '../engine/combat';
 import { critiquesDuCoup, relanceLaLocalisation } from '../engine/critical';
 import { setRule } from '../engine/policy';
@@ -192,7 +192,6 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
     expect(s, 'la Structure à 0 reste au combat').toBeTruthy();
     expect(s!.wounds.current).toBe(0);
     expect(isOutOfAction(s!)).toBe(false);
-    expect(endState(s!)).toBe(null);
     expect(etapesDeCritique()).toBe(0);
     expect(structureIsDown(banc.getState().scene!, { x: 2, y: 2, side: 'E', structure: 'porte' })).toBe(false);
     expect(wallBetween(banc.getState().scene!, 2, 2, 3, 2)).toBe(true); // pas de brèche
