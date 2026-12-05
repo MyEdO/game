@@ -1863,7 +1863,6 @@ export const fr = {
   'eff.chuteOuverte': 'Chute de {m}\u00a0m : {noms}.',
   'eff.rituelGaranti': '{name} incante {sort} (rituel garanti).',
   'eff.chuteAtterrissageRefuse': 'Chute annulée : rien ne porterait le groupe à l’arrivée.',
-  'eff.maladieContractee': '{name} a contracté : {disease} (symptômes au repos).',
   'eff.titreDeMaladie': 'Maladie — {disease}',
   'eff.critiqueSubi': '{name} subit une Blessure Critique ({kind}, {location}).',
   'eff.titreDeCritique': 'Blessure Critique — {kind}',
@@ -2246,7 +2245,6 @@ export const fr = {
   'cf.teleportationLibre': '{name} se téléporte ({m} m) — repositionnement libre hors combat.',
   'cf.colereDeclenchee': 'Le dé des unités ({units}) trahit les Péchés de {name} ({sin}) — Colère des dieux !',
   'cf.zonePersiste': '{spell} : impossible de placer la zone.',
-  'cf.resisteALInfection': '{name} résiste à l’infection.',
   // PATRON UNIQUE de la ligne de dé du journal (`redigerLEntree`, `hote/journal.ts`) — la fenêtre qui
   // l'aurait montré ne s'est pas ouverte : la ligne porte le dé, la cible, l'issue et le DR. `issue` vient
   // de `casc.autoRowHit|autoRowMiss` par défaut, de la situation du jet quand il en a une.
@@ -3006,12 +3004,10 @@ export const fr = {
   // ── #1318 V8c₂ — MALADIES (`engine/disease.ts`, `dz.*`). Le moteur PUR résout par `t()` : même
   // voie que `engine/ops.ts` (`op.*`) et `engine/conditions.ts` (`cond.*`), aucun canal nouveau. ──
   'dz.contract': '{name} contracte : {disease}.',
-  'dz.develop': '{name} développe : {disease}.',
   'dz.cured': '{name} guérit de : {disease}.',
   'dz.degenerate': '{name} : {disease} dégénère (échec stupéfiant).',
   'dz.infects': "{name} : {disease} s'infecte (échec).",
   'dz.persists': '{name} : {disease} persiste (+{days} jours).',
-  'dz.reExposed': '{name} : de nouveau exposé, « {disease} » traîne {days} jour(s) de plus.',
   'dz.symptomsOnset': '{name} : les symptômes de « {disease} » se déclarent.',
   'dz.symptomAggravated': '{name} : le symptôme {symptom} de « {disease} » s’aggrave.',
   'dz.symptomAttenuated': '{name} : le symptôme {symptom} de « {disease} » s’atténue.',
@@ -3444,7 +3440,6 @@ export const fr = {
   'heal.awake': '{name} reprend connaissance.',
   'heal.bleedResists': "{name} : l'hémorragie ne cède pas.",
   'heal.bleedStopped': '{name} : {n} État(s) Hémorragique stoppé(s).',
-  'heal.astoundingFail': '{name} : soin catastrophique — contracte une Infection Mineure (Échec Stupéfiant).',
   'heal.noLodged': '{name} : aucune munition logée à retirer.',
   'heal.lodgedResists': '{name} : la munition logée résiste au retrait.',
   'heal.lodgedRemoved': '{name} : 1 munition logée retirée ({left} restante(s)).',
@@ -3481,7 +3476,7 @@ export const fr = {
   'rest.noDiseaseToBless': '{name} : aucune maladie active à soulager{ciblee}{benie}.',
   'rest.fragTargeted': ' (ciblée)',
   'rest.fragAlreadyBlessed': ' (ou déjà bénie)',
-  'rest.diseaseShortened': '{name} : la durée de « {disease} » est réduite de {days} jour{s} (reste {left} j).',
+  'rest.diseaseShortened': '{name} : la durée de « {disease} » est réduite de {days} jour{s}.',
   'rest.noRest': "{name} ne trouve pas le repos (blessures à stabiliser d'abord — Guérison).",
   'rest.empoisonneSansRepos': '{name} ne récupère aucune Blessure (Empoisonné à 0 Blessure).',
   'rest.refus.instable': 'à stabiliser (pas de repos réparateur)',
@@ -3648,10 +3643,6 @@ export const fr = {
   'sv.paceWon': "+{m} M aujourd'hui.",
   'sv.paceLost': 'le navire garde son allure.',
   'sv.paceRefus': 'Forcer le rythme : {refus} Le navire garde son allure.',
-  'sv.scurvyGot': '{name} — scorbut (un mois sans vivre frais{soup}) : contracté.',
-  'sv.fragSoup': ', soupe de chou',
-  'sv.seasickGot': '{name} — mal de mer : contracté.',
-  'sv.waterDiseaseGot': "{name} — tonneau d'eau contaminé ({disease}) : contracté.",
   'sv.waterContaminated': "Le tonneau d'eau est CONTAMINÉ ({disease}) — quiconque y boit s'expose désormais.",
   'sv.exhaustionGot': '{name} — Épuisement (Résistance {diff}) : +1 Exténué.',
   'sv.progressOfDay': "Progression du jour : {miles} milles (DR d'équipage {dr}).",
@@ -4098,7 +4089,6 @@ export const fr = {
   'tp.mapProgress': 'Cartographie : {total}/{target} DR.',
   'tp.calmTravel': 'Voyage tranquille : le groupe récupère toutes ses Blessures et tous ses États Exténué.',
   'tp.exposureLine': "{name} — Exposition de fin d'Étape ({weather}) : transi par le froid.",
-  'tp.coldSeasonChill': '{name} grelotte et tousse — un rhume couve (saison froide).',
 
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.

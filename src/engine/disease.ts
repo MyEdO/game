@@ -403,6 +403,24 @@ export function contractionDue(c: PorteurDeMaladies, diseaseName: string): boole
   return !(c.diseaseImmunities ?? []).includes(diseaseName); // LDB 20 l.127
 }
 
+/** L'entrée de la maladie `id` contractée par `p`. LDB 20 l.10-14 */
+const entreeDeMaladie = (p: PorteurDeMaladies, id: string): EntreeDuJournal =>
+  entreeDeFait(p, { genre: 'maladie', cible: p.id, camp: campOf(p), id, valeur: 1 });
+
+/** L'entrée de la Durée de la maladie `id` de `p` allongée (+) ou raccourcie (−) de `jours`. */
+export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: number): EntreeDuJournal =>
+  entreeDeFait(p, { genre: 'dureeDeMaladie', cible: p.id, camp: campOf(p), id, valeur: jours });
+
+/** LA contraction de la maladie `id` par `p`, seule pose d'une maladie neuve : refusée à un porteur ou à un immunisé
+ *  (`contractionDue`), à l'incubation tirée, ou instantanée (`incubation` 0). LDB 20 l.10-14, l.27, l.127-129 */
+function contracter(p: PorteurDeMaladies, id: string, rng: RNG, incubation: 0 | undefined, cat: Catalogue): Applique {
+  if (!contractionDue(p, id)) return [];
+  const dz = contractDisease(id, rng, incubation === 0 ? { incubation } : undefined, cat);
+  if (!dz) return [];
+  p.diseases = [...(p.diseases ?? []), dz];
+  return [entreeDeMaladie(p, id)];
+}
+
 /** LDB 20 l.10-14 ; EDO 11 l.230 ; MSRC 16 l.49-63 */
 export function applyContraction(
   c: PorteurDeMaladies,
@@ -411,12 +429,8 @@ export function applyContraction(
   rng: RNG,
   opts: { instant?: boolean } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): string[] {
-  if (success || !contractionDue(c, diseaseName)) return [];
-  const dz = contractDisease(diseaseName, rng, opts?.instant ? { incubation: 0 } : undefined, cat);
-  if (!dz) return [];
-  c.diseases = [...(c.diseases ?? []), dz];
-  return [t('dz.contract', { name: nomDe(c), disease: diseaseLabel(diseaseName, cat) })];
+): Applique {
+  return success ? [] : contracter(c, diseaseName, rng, opts?.instant ? 0 : undefined, cat);
 }
 
 /** LDB 20 l.145, l.176 */
@@ -444,35 +458,24 @@ export function exposerALaMaladie(expositions: readonly DiseaseExposure[] | unde
   });
 }
 
-/** Exposition d'un personnage à une maladie. Mute `c.diseases` directement (appelé HORS itération —
- *  par les applicateurs de cascade). SAIN → contraction ; DÉJÀ PORTEUR → ré-exposition, la durée se
- *  prolonge du temps authoré `reExposition.prolonge` (EDOC 08 l.122) — sans ce champ, rien.
- *  Trois paramètres, aucun savoir de site :
- *  - `incubation` : `'instantanee'` (défaut, l.32 — contraction depuis un autre symptôme) ou `'raw'`
- *    (l'incubation authorée de `maladies.json` est TIRÉE) ;
- *  - `message` : clé de journal de l'appelant (défaut `dz.develop`), interpolée `{name, disease}` ;
- *  - `contraction` : `false` n'ouvre QUE la ré-exposition (l'appelant sait que la condition de
- *    contraction neuve n'est pas réunie — saison de l'Exposition de voyage). */
+/** Exposition de `c` à la maladie `name` : contraction (`contracter`) à l'incubation `instantanee` (défaut) ou `raw`
+ *  (tirée), ou, déjà porteur, ré-exposition à la prolongation authorée `reExposition.prolonge` ; `contraction: false`
+ *  n'ouvre que la ré-exposition. Mute `c.diseases`. EDOC 08 l.32, l.122 */
 export function contractDiseaseOnce(
   c: PorteurDeMaladies,
   name: string,
   rng: RNG,
-  opts: { incubation?: 'instantanee' | 'raw'; message?: MsgKey; contraction?: boolean } | undefined = undefined,
+  opts: { incubation?: 'instantanee' | 'raw'; contraction?: boolean } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): string[] {
+): Applique {
   if ((c.diseases ?? []).some((d) => d.id === name)) {
     const re = entreeDe('maladies', name, cat)?.reExposition;
     if (!re) return [];
     const days = rollDiseaseTime(re.prolonge, rng, cat) / MINUTES_PER_DAY;
-    return prolongDisease(c, name, days)
-      ? [t('dz.reExposed', { name: nomDe(c), disease: diseaseLabel(name, cat), days })]
-      : [];
+    return prolongDisease(c, name, days) ? [entreeDeDureeDeMaladie(c, name, days)] : [];
   }
   if (opts?.contraction === false) return [];
-  const dz = contractDisease(name, rng, opts?.incubation === 'raw' ? undefined : { incubation: 0 }, cat);
-  if (!dz) return [];
-  c.diseases = [...(c.diseases ?? []), dz];
-  return [t(opts?.message ?? 'dz.develop', { name: nomDe(c), disease: diseaseLabel(name, cat) })];
+  return contracter(c, name, rng, opts?.incubation === 'raw' ? undefined : 0, cat);
 }
 
 /** LDB 20 l.12-14 ; MSRC 16 l.140 ; EDOC 09 l.21 */
@@ -533,15 +536,15 @@ export function applyDiseasePersist(
   else if (sl <= -6) {
     remove();
     log.push(ligneDeTexte(t('dz.degenerate', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
-    log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng, undefined, cat).map((l) => ligneDeTexte(l)));
+    log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng, undefined, cat));
   } else if (sl <= -2) {
     remove();
     log.push(ligneDeTexte(t('dz.infects', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
-    log.push(...contractDiseaseOnce(c, 'blessure-purulente', rng, undefined, cat).map((l) => ligneDeTexte(l)));
+    log.push(...contractDiseaseOnce(c, 'blessure-purulente', rng, undefined, cat));
   } else {
     const extra = roll(1, 10, rng);
     dz.minutesLeft = extra * MINUTES_PER_DAY;
-    log.push(ligneDeTexte(t('dz.persists', { name: nomDe(c), disease: diseaseLabel(dz.id, cat), days: extra })));
+    log.push(entreeDeDureeDeMaladie(c, dz.id, extra));
   }
   return log;
 }
@@ -590,11 +593,11 @@ export function avancerLesMaladies(
   // Les maladies contractées en cours de pas (mue, Blessure Purulente…) n'évoluent qu'aux pas suivants.
   const contracted: Disease[] = [];
   const contractOnce = (name: string) => {
-    if (p.diseases!.some((d) => d.id === name) || contracted.some((d) => d.id === name)) return false;
-    const dz = contractDisease(name, rng, { incubation: 0 }, cat); // LDB 20 l.27
+    if (!contractionDue(p, name) || contracted.some((d) => d.id === name)) return false;
+    const dz = contractDisease(name, rng, { incubation: 0 }, cat); // LDB 20 l.27, l.127-129
     if (dz) {
       contracted.push(dz);
-      log.push(ligneDeTexte(t('dz.develop', { name: nomDe(p), disease: diseaseLabel(name, cat) })));
+      log.push(entreeDeMaladie(p, name));
     }
     return true;
   };

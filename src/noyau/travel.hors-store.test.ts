@@ -27,7 +27,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { encounterTable } from '../engine/travelTables';
 import { noteEvent } from './evenementDuJour';
 import { recitEnVue } from './recitEnVue';
-import { texteDe } from '../engine/journal.testkit';
+import { donneeDe, texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { lameLedCapKmh } from '../engine/mountTravel';
@@ -588,7 +588,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     expect(jours).toBeGreaterThanOrEqual(1);
     expect(jours).toBeLessThanOrEqual(10);
     expect(Number.isInteger(jours)).toBe(true);
-    expect(banc.getState().journal.some((l) => /de nouveau exposé, « Rhume commun » traîne/.test(texteDe(l)))).toBe(true);
+    expect(banc.getState().journal.map(donneeDe)).toContainEqual(expect.objectContaining({ genre: 'dureeDeMaladie', id: 'rhume-commun', valeur: jours }));
   });
 
   it('porte « Plein air » : un héros réussit Plein air → le groupe SAUTE le Test d’Exposition (EDOC 8 l.141)', () => {

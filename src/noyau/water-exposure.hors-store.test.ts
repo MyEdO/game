@@ -11,6 +11,7 @@ import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { autoExposureMods, drawWaterDisease, isWounded, sourceExposureMod, waterExposureDe } from '../engine/waterExposure';
 import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { entreeDeMaladie } from '../engine/journal.testkit';
 import { applierDe } from './cascade';
 import { applyEffects, etapesDExpositionHydrique, type WaterExposureKind } from './combatEffects';
 import { worldStep } from './rollSeam';
@@ -186,7 +187,7 @@ describe('exposition hydrique', () => {
       ]);
       expect(out?.applique).toEqual([
         { sorte: 'ligne', texte: expect.stringContaining(libelle) },
-        { sorte: 'ligne', texte: t('dz.contract', { name: nomDe(hero), disease: libelle }) },
+        entreeDeMaladie(hero.id, id, nomDe(hero)),
       ]);
     }
   });

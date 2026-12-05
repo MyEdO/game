@@ -18,7 +18,7 @@ import {
   raisonVerrouDe,
 } from './conditions';
 import { hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
-import { contractDisease } from './disease';
+import { applyContraction } from './disease';
 import { isAstoundingFailure } from './tests';
 import { rule } from './policy';
 import { t, type MsgKey } from '../i18n';
@@ -300,13 +300,8 @@ export function resolveWoundsHeal(target: Combatant, intBonus: number, sl: numbe
   const healed = healWoundsDelta(intBonus, sl, success, p.test);
   const log = applyHealWounds(target, healed);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
-  if (guerison && isAstoundingFailure(success, sl)) {
-    const dz = contractDisease('infection-mineure', rng);
-    if (dz && !(target.diseases ?? []).some((d) => d.id === dz.id)) {
-      target.diseases = [...(target.diseases ?? []), dz];
-      log.push(ligneDeTexte(t('heal.astoundingFail', { name: nomDe(target) })));
-    }
-  }
+  // LDB 09 l.263
+  if (guerison && isAstoundingFailure(success, sl)) log.push(...applyContraction(target, 'infection-mineure', false, rng));
   return { log, healed };
 }
 

@@ -300,16 +300,16 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
 }
 
 /** Le verdict de la rangée `row` d'une bande de Contraction contre `diseaseId` : son porteur (`porteursDeMaladies`)
- *  contracte sur échec, puis son état s'écrit. Rend le porteur et les lignes de la contraction ;
- *  rien sans porteur ni dé. LDB 20 l.25 ; MDG 14 l.208-209 */
+ *  contracte sur échec, puis son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ;
+ *  MDG 14 l.208-209 */
 export function contracterABord(
   get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, rng: RNG, opts?: { instant?: boolean },
-): { porteur: PorteurDeMaladies; lignes: string[] } | undefined {
+): Applique {
   const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
-  if (!aLui || !row.result) return undefined;
-  const lignes = applyContraction(aLui.porteur, diseaseId, row.result.success, rng, opts, get().catalogue);
+  if (!aLui || !row.result) return [];
+  const contraction = applyContraction(aLui.porteur, diseaseId, row.result.success, rng, opts, get().catalogue);
   aLui.ecrire();
-  return { porteur: aLui.porteur, lignes };
+  return contraction;
 }
 
 /**

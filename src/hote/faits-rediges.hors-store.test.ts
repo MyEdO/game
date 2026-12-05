@@ -62,6 +62,8 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
   // EDOC 08 l.122 ; LDB 20 l.200
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 4 }, 'Cobaye : Rhume commun persiste (+4 jours).'],
+  // MSRC 04 l.186
+  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -2 }, 'Cobaye : la durée de « Rhume commun » est réduite de 2 jours.'],
   // LDB 41 l.84
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'Cobaye : la durée de « Rhume commun » ne peut pas être réduite.'],
 ];

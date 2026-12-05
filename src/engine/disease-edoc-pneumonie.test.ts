@@ -268,7 +268,7 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
 });
 
 describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposition`, EDOC 08 l.122)', () => {
-  it('porteur d’une maladie qui porte `reExposition` → durée prolongée du temps authoré + ligne rendue', () => {
+  it('porteur d’une maladie qui porte `reExposition` → durée prolongée du temps authoré, dite par sa Durée allongée', () => {
     const dz = contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 5 }, cat)!;
     dz.phase = 'active';
     dz.minutesLeft = dz.durationMinutes;
@@ -277,7 +277,7 @@ describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposi
     expect(c.diseases!.length, 'aucune 2ᵉ instance contractée').toBe(1);
     expect(dz.durationMinutes).toBe((5 + 7) * MINUTES_PER_DAY);
     expect(dz.minutesLeft).toBe((5 + 7) * MINUTES_PER_DAY);
-    expect(log.some((l) => /de nouveau exposé, « Rhume commun » traîne 7 jour/.test(l))).toBe(true);
+    expect(log).toEqual([expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'dureeDeMaladie', cible: c.id, id: 'rhume-commun', valeur: 7 }) })]);
   });
 
   it('porteur d’une maladie SANS `reExposition` → rien (aucune prolongation inventée)', () => {
