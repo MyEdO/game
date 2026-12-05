@@ -252,11 +252,12 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
   };
 }
 
-/** Les espèces que la procédure du brouillon offre, dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
+/** Les espèces que la procédure du brouillon offre, ouvertes par leur règle (`ouvertParSaRegle`), dans l'ordre de leur
+ *  donnée. LDB 04 l.91 ; CRB 006 l.5 */
 export function especesOffertes(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
   switch (MODELES_DE_PROGRESSION[d.procedure].especes.type) {
     case 'ldb': return collectionDuCatalogue('species', cat).filter((e) => ouvertParSaRegle(e, cat));
-    case 'crb': return collectionDuCatalogue('especesCrb', cat).flatMap((e) => especeDuModele(d.procedure, e.id, cat) ?? []);
+    case 'crb': return collectionDuCatalogue('especesCrb', cat).flatMap((e) => especeDuModele(d.procedure, e.id, cat) ?? []).filter((e) => ouvertParSaRegle(e, cat));
   }
 }
 /** Les langues d'espèce du brouillon et leurs points. CRB 008 l.55 */
