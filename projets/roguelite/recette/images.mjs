@@ -1,5 +1,5 @@
 // L'image de chaque écran sur une partie fixe, comparée au pixel (`ecart`) à sa référence, `reference/<écran>.png`, prise
-// sur le navigateur épinglé à la vue 1366×768, les polices du kit commun servies avec la page (`commun.mjs`) et le rejeu du combat
+// sur le navigateur épinglé à la vue 1366×768, les polices du kit commun servies avec la page (`commun.mjs`) et l'écran de combat
 // sur une horloge arrêtée (`Page.clock`) : une image absente, en trop ou qui diffère de plus de `SEUIL` rend 1.
 // `--poser` remplace la référence par les images de la passe.
 // Usage : node projets/roguelite/recette/images.mjs <dossier> <partie-fixe.json> [--poser]

@@ -52,7 +52,7 @@ import {
   type ZoneDeCarte,
 } from '../data/schemas/grammaire/decor';
 import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
-import { offreDAubergeSchema } from '../data/schemas/grammaire/hebergement';
+import { couchageDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import { repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
 import {
   affaireSchema,
@@ -111,6 +111,16 @@ import { libelleDAuteur } from '../data/schemas/catalogue/libelles';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
+import { choixOuvertsDuGabarit, choixParDefautDuGabarit, refusDesGabarits } from '../engine/gabaritsDeCreature';
+import {
+  emplacementsDeDotation,
+  emplacementsOuverts,
+  libelleDeLEmplacement,
+  libelleDeLaValeur,
+  porteurDuProfil,
+  valeursDeLEmplacement,
+} from '../engine/trappingChoices';
+import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import { ficheDuPersonnage, ficheNommee, nomDEntite } from './monde/sceneNpc';
 import { statblockDeLaCreature } from './monde/spawn';
 import { t } from '../i18n';
@@ -783,6 +793,62 @@ function choixDesOptions(ent: SceneEntity, chemin: readonly Segment[], cat: Cata
   });
 }
 
+/** Les gabarits de créature d'un personnage (`combat.gabarits`). */
+const GABARITS = ['combat', 'gabarits'] as const;
+
+/** Les choix que le contexte d'un personnage pose à ses gabarits de créature (`combat.gabarits`, CRB 113), au chemin
+ *  `chemin` sous eux, sous `cat` : à un rang, chaque gabarit du catalogue que sa créature n'exclut pas, à ses choix par
+ *  défaut (`choixParDefautDuGabarit`) ; à son id, chaque gabarit ; à une Compétence ou un Talent retenu, les options de
+ *  son choix ouvert (`choixOuvertsDuGabarit`), à son id leurs ids, à sa spécialisation celles de son id ; aux dotations
+ *  d'un gabarit qui en ouvre, l'adresse de chaque emplacement que leurs choix ouvrent (`emplacementsOuverts`) ; à une
+ *  dotation, les valeurs de son emplacement (`valeursDeLEmplacement`). Chacun refusé de la première faute des gabarits
+ *  qu'il ferait (`refusDesGabarits`) ; aucun à une fiche de héros ou un parcours de carrière, qui tirent leur profil de
+ *  leur parcours. MyEdO/game#6005 */
+function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
+  const [rang, champ, sorte, cle, sous, ...reste] = chemin;
+  if (typeof rang !== 'number' || reste.length) return undefined;
+  if (ent.heros || ent.carrieres) return [];
+  const gabarits = ent.combat?.gabarits ?? [];
+  const porteur = porteurDuProfil(entreeDe('creatures', ent.creature?.id, cat) ?? {}, cat);
+  const refus = (g: GabaritApplique): string | null =>
+    refusDesGabarits(gabarits.map((x, i) => (i === rang ? g : x)).concat(rang === gabarits.length ? [g] : []), ent.creature?.id, cat)[0] ?? null;
+  const tous = collectionDuCatalogue('creatureTemplates', cat);
+  const neuf = (id: GabaritApplique['id']): GabaritApplique => {
+    const choix = choixParDefautDuGabarit(id, porteur, cat);
+    return { id, ...(Object.keys(choix).length ? { choix } : {}) };
+  };
+  if (champ === undefined) return tous.map((d) => { const g = neuf(d.id); return { valeur: g, libelle: d.label, refus: refus(g) }; });
+  const actuel = gabarits[rang];
+  if (!actuel) return undefined;
+  if (champ === 'id' && sorte === undefined) return tous.map((d) => ({ valeur: d.id, libelle: d.label, refus: refus({ ...actuel, id: d.id }) }));
+  if (champ !== 'choix') return undefined;
+  if ((sorte === 'competences' || sorte === 'talents') && typeof cle === 'number') {
+    const options = choixOuvertsDuGabarit(actuel.id, cat).filter((o) => o.sorte === sorte)[cle]?.options ?? [];
+    const ds = sorte === 'competences' ? 'skills' : 'talents';
+    const retenu = actuel.choix?.[sorte]?.[cle];
+    const refusDe = (o: { id: string; spec?: string }) => {
+      const liste = [...(actuel.choix?.[sorte] ?? [])];
+      liste[cle] = o;
+      return refus({ ...actuel, choix: { ...actuel.choix, [sorte]: liste } });
+    };
+    const label = (id: string) => entreeDe(ds, id, cat)?.label ?? id;
+    if (sous === undefined) return options.map((o) => ({ valeur: o, libelle: o.spec ? `${label(o.id)} (${o.spec})` : label(o.id), refus: refusDe(o) }));
+    if (sous === 'id') return [...new Set(options.map((o) => o.id))].map((id) => ({ valeur: id, libelle: label(id), refus: refusDe({ ...retenu, id }) }));
+    if (sous !== 'spec' || !retenu) return undefined;
+    return options.flatMap((o) => (o.id === retenu.id && o.spec !== undefined ? [{ valeur: o.spec, libelle: o.spec, refus: refusDe(o) }] : []));
+  }
+  if (sorte !== 'dotations' || sous !== undefined) return undefined;
+  const dotations = entreeDe('creatureTemplates', actuel.id, cat)?.dotations ?? [];
+  if (cle === undefined) {
+    const ouverts = emplacementsOuverts(dotations, actuel.choix?.dotations ?? {});
+    return ouverts.length ? ouverts.map((e) => ({ valeur: e.adresse, libelle: libelleDeLEmplacement(e, cat), refus: null })) : undefined;
+  }
+  const e = typeof cle === 'string' ? emplacementsDeDotation(dotations).find((x) => x.adresse === cle) : undefined;
+  return e && valeursDeLEmplacement(e, porteur, cat).map((v) => ({
+    valeur: v, libelle: libelleDeLaValeur(e, v, cat), refus: refus({ ...actuel, choix: { ...actuel.choix, dotations: { ...actuel.choix?.dotations, [cle]: v } } }),
+  }));
+}
+
 /** Les profils personnalisés qu'un personnage reçoit (`statblock`) : un profil neuf à son nom (`emptyStatblock`), puis la
  *  copie de sa créature de `cat` (`statblockDeLaCreature`), s'il en porte une, refusée du premier message de son
  *  schéma (`customStatblockSchema`) qu'elle viole. */
@@ -876,6 +942,7 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
       objet, chemin.slice(APPARENCES_D_OBJETS.length), cadre.catalogue,
     );
   }
+  if (GABARITS.every((cle, i) => chemin[i] === cle)) return choixDesGabarits(ent, chemin.slice(GABARITS.length), cadre.catalogue);
   const [rang, ...reste] = chemin.slice(SORTS_CHOISIS.length);
   const sorts = SORTS_CHOISIS.every((cle, i) => chemin[i] === cle) && typeof rang === 'number' && !reste.length;
   return sorts ? choixDesSorts(ent, rang, narratif, cadre.catalogue) : choixDesOptions(ent, chemin, cadre.catalogue);
@@ -940,17 +1007,17 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
  *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, ses factions présentes et sa scène, son type et son identifiant posés à sa création
  *  (`etablissementAjoute`), et, s'il héberge
- *  (`estUnHebergement`), la qualité de son repos et, de chacune de ses offres déclarées, à son rang, chaque champ hors de
- *  son identifiant, l'offre s'ajoutant et se retirant par ses écrivains (`offreAjoutee`, `offreRetiree`) ; de chacun de
+ *  (`estUnHebergement`), la qualité de son repos et, de chacun de ses couchages déclarés, à son rang, chaque champ hors de
+ *  son identifiant, le couchage s'ajoutant et se retirant par ses écrivains (`couchageAjoute`, `couchageRetire`) ; de chacun de
  *  ses points d'intérêt, à son rang, son icône et, s'il mène à une scène, son nom, sa position posée au plan, sa cible
  *  par son écrivain (`ciblerPoi`). #3606 #4277 MyEdO/game#5474 */
 const CHAMPS_DE_LA_CALE_SECHE = ['constructeurDeBateaux', 'materiauxCaleSeche'] as const;
 const CHAMPS_DU_LIEU = champsSauf(mapPlaceSchema, ['id', 'pos', 'services', 'poi', ...CHAMPS_DE_LA_CALE_SECHE]);
-const CHAMPS_DE_L_OFFRE = champsSauf(offreDAubergeSchema, ['id']);
-/** De chacune des offres d'auberge déclarées `offres` d'un repos au chemin `repos`, à son rang, chaque champ hors de son
- *  identifiant (`CHAMPS_DE_L_OFFRE`) : celles d'un établissement (`champsDuLieu`) et celles de la scène. #4277 #5149 */
-const champsDesOffres = (repos: Segment[], offres: readonly unknown[] | undefined): CheminsOfferts =>
-  (offres ?? []).flatMap((_, j) => CHAMPS_DE_L_OFFRE.map(([cle]) => [...repos, 'offres', j, cle]));
+const CHAMPS_DU_COUCHAGE = champsSauf(couchageDAubergeSchema, ['id']);
+/** De chacun des couchages d'auberge déclarés `couchages` d'un repos au chemin `repos`, à son rang, chaque champ hors de son
+ *  identifiant (`CHAMPS_DU_COUCHAGE`) : ceux d'un établissement (`champsDuLieu`) et ceux de la scène. #4277 #5149 */
+const champsDesCouchages = (repos: Segment[], couchages: readonly unknown[] | undefined): CheminsOfferts =>
+  (couchages ?? []).flatMap((_, j) => CHAMPS_DU_COUCHAGE.map(([cle]) => [...repos, 'couchages', j, cle]));
 const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOfferts => [
   ...CHAMPS_DU_LIEU,
   ...(lieu.amarrage === 'cale-seche' ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
@@ -961,7 +1028,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'tenant'],
     ['services', i, 'presences'],
     ['services', i, 'scene'],
-    ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesOffres(['services', i, 'rest'], sv.rest?.offres)] : []),
+    ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),
 ];
@@ -1210,8 +1277,8 @@ const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur
  *  condition d'entrée et son flux ; d'une entité, celui de son type (`FORMULAIRE_DU_TYPE`) ; d'un dialogue, son nœud de
  *  départ, ses nœuds et les entrées qu'il couvre, aux choix de son contexte (`choixDuDialogue`) ; d'une rencontre, ses
  *  circonstances, sa fin et les entrées qu'elle couvre, et de ses membres leur seule monture (`CHAMPS_DE_LA_RENCONTRE`) ;
- *  de la scène, porteur singulier de son document, son message de départ et les champs de ses offres d'auberge déclarées
- *  (`champsDesOffres`), l'offre s'ajoutant et se retirant par son écrivain (`PatchDeScene.repos.offre`) ; d'un lieu, ses champs (`champsDuLieu`), aux
+ *  de la scène, porteur singulier de son document, son message de départ et les champs de ses couchages d'auberge déclarés
+ *  (`champsDesCouchages`), le couchage s'ajoutant et se retirant par son écrivain (`PatchDeScene.repos.couchage`) ; d'un lieu, ses champs (`champsDuLieu`), aux
  *  choix de son contexte (`choixDuLieu`) ; d'une route, les siens (`CHAMPS_DE_LA_ROUTE`), aux choix de son contexte
  *  (`choixDeLaRoute`) ; d'une pose, d'une zone et d'un tracé du décor, porteurs que le plan désigne et que la zone Logique liste, leur motif et leur
  *  lieu, et la densité d'une zone semée ou la largeur d'un tracé ; de la carte, porteur singulier de son document, son libellé, son fond et ses réglages ; de ses
@@ -1233,7 +1300,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   },
   dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['nodes'], ['couvre']], choix: choixDuDialogue },
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
-  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ...champsDesOffres(['rest'], scene.rest?.offres)] },
+  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ...champsDesCouchages(['rest'], scene.rest?.couchages)] },
   lieu: {
     acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu,
     exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),

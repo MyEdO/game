@@ -10,7 +10,8 @@ import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
 import { poserLesTextures } from '../../../hotes/kit/kit';
-import { installerLaPage } from '../../../hotes/pions/page';
+import { installerLaPage, STOCKAGE_DE_LA_PAGE } from '../../../hotes/pions/page';
+import { brancherLeSon } from '../../../hotes/pions/son';
 import { ajusterLaScene } from '../../../hotes/kit/ecran';
 import { choisirLaTaille, hauteurDeVue, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
@@ -28,8 +29,8 @@ import {
 } from './ui/lieux';
 import { ecranDuHeros, type Onglet } from './ui/fiche';
 import { texteDuLivre } from './ui/bulles';
-import { ouvrirLeCombat } from './ui/rejeu';
-import { fermerLeRejeu, mettreALEchelle, rejeuOuvert } from '../../../hotes/pions/rejeu';
+import { ouvrirLeCombatDeSalle } from './ui/combat';
+import { combatOuvert, fermerLeCombat, mettreALEchelle } from '../../../hotes/pions/ecranDeCombat';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 type Panneau = { type: 'batiment'; id: J.IdBatiment } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
@@ -215,7 +216,7 @@ function demarrer(): void {
         if (!r) { sauver(etat); return rendre(); }
         if (!('solder' in r)) return raconter(r);
         rendre();
-        return ouvrirLeCombat(etat, r, salle.destination, raconter);
+        return ouvrirLeCombatDeSalle(etat, r, salle.destination, raconter);
       }
       case 'action': {
         const action = k as J.ActionDeSalle;
@@ -260,7 +261,7 @@ function demarrer(): void {
 
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
-    if (rejeuOuvert()) return fermerLeRejeu();
+    if (combatOuvert()) return fermerLeCombat();
     if (ouvert?.type === 'reset' || ouvert?.type === 'reglages') { ouvert = null; return rendre(); }
     if (panneau) { panneau = null; rendre(); }
   });
@@ -274,6 +275,7 @@ function demarrer(): void {
   });
 
   poserLaVue = installerLaPage(texteDuLivre);
+  brancherLeSon($('#jeu'), STOCKAGE_DE_LA_PAGE, rendre);
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   poserLesTextures();
   sauver(etat);

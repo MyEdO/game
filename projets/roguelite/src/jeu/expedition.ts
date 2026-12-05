@@ -8,7 +8,6 @@ import {
   HAMEAU,
   TROPHEE,
   unitesDuTrapping,
-  paiementEnTrophees,
   opsSurLeGroupe,
   type FlowDeScene,
   entrerEnCombat,
@@ -522,7 +521,7 @@ function terminerEnDeroute(e: PartieDuRoguelite, issue: Pick<IssueDuCombat, 'des
     else if (e.heros(h.c.id)?.c.dead) lignes.push(`${h.c.label}, sans plus de Destin, ne revient pas.`);
     else lignes.push(`${h.c.label} échappe de peu à la mort et rampe jusqu’au hameau (Destin −${brule}, reste ${h.c.fate}).`);
   }
-  if (tropheesDeLExpedition(e)) auComptoir(e, paiementEnTrophees(tropheesDeLExpedition(e), TROPHEE, 'groupe'), label);
+  if (tropheesDeLExpedition(e)) auComptoir(e, { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: tropheesDeLExpedition(e) }] } }, label);
   mouvoirLaBourseDuGroupe(e, gainDeLExpedition(e), -1);
   lignes.push(...releverLesMorts(e, false));
   lignes.push(...rentrer(e, false));

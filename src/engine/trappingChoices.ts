@@ -27,6 +27,7 @@ import { groupsFor } from './groups';
 import { possessionASaTaille } from './size';
 import type { Combatant } from './types';
 import type { PlayerText } from '../i18n/playerText';
+import { t } from '../i18n';
 
 /** Choix de dotation : index de branche d'un `{pick, of}`, id d'objet d'un `{wildcard}`, clé de combinaison d'Atouts
  *  d'un `{id, qualityChoice}` ou d'un `{wildcard, qualityChoice}` (`valeursDeLEmplacement`). */
@@ -116,6 +117,16 @@ export function emplacementsDeDotation(dotations: readonly TrappingRef[]): Empla
 /** Un emplacement porté directement par la liste des dotations, et non par une branche ou un joker. */
 export function estEmplacementRacine(e: EmplacementDeDotation): boolean {
   return e.chemin.length === 1;
+}
+
+/** Les emplacements de la liste `dotations` que les choix `choices` ouvrent : chaque racine, puis celui que sa valeur
+ *  retenue ouvre (`sousEmplacementActif`). */
+export function emplacementsOuverts(dotations: readonly TrappingRef[], choices: ChoixDeDotation): EmplacementDeDotation[] {
+  const suite = (e: EmplacementDeDotation): EmplacementDeDotation[] => {
+    const sous = sousEmplacementActif(e, choices);
+    return [e, ...(sous ? suite(sous) : [])];
+  };
+  return emplacementsDeDotation(dotations).filter(estEmplacementRacine).flatMap(suite);
 }
 
 /** La branche choisie d'un `{pick, of}`, si `choices` en désigne une qui existe. */
@@ -218,6 +229,11 @@ export function nomDeLaValeur(e: EmplacementABranches | EmplacementJoker, v: num
 
 /** Les Atouts de la valeur `v` de l'emplacement `atout` `e` (`valeursDeLEmplacement`), dans l'ordre de leur combinaison. */
 export const atoutsDeLaValeur = (e: EmplacementAtout, v: number | string, cat: Catalogue = catalogueDuProcessus()): readonly string[] => combinaisonsDAtouts(e, cat).find((c) => c.cle === v)!.ids;
+
+/** Le libellé de l'emplacement `e` : son choix de branches, sinon sa référence. MyEdO/game#6005 */
+export function libelleDeLEmplacement(e: EmplacementDeDotation, cat: Catalogue = catalogueDuProcessus()): string {
+  return e.sorte === 'branches' ? t('ecran.editeur.carriere.dotation') : trappingRefLabel(e.ref, cat);
+}
 
 /** Le libellé de la valeur `v` de l'emplacement `e` (`valeursDeLEmplacement`) : sa branche, son arme ou ses Atouts. */
 export function libelleDeLaValeur(e: EmplacementDeDotation, v: number | string, cat: Catalogue = catalogueDuProcessus()): string {

@@ -5,8 +5,8 @@
  *  sa scène posée à l'écran, ses survols et le glossaire du livre (`installerLaPage`) (MyEdO/game#5742) ; puis la partie de sa
  *  façade (`partie.ts`) dessinée par les éléments communs (`dessinerLesZones`), où se créent les membres de la bande (le premier en chef, les suivants à
  *  gages, `leverLeMembre`) ; l'écran de la bande (`ecranDeLaBande`), dont chaque membre ouvre sa fiche ; la bataille
- *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), engagée (`entrerEnBataille`) puis jouée dans le
- *  rejeu des pions en source vivante (`ouvrirLeRejeu`), au clic ou pas à pas selon la cadence, soldée à sa fin, ses
+ *  contre une bande adverse levée à son effectif (`leverLaBandeAdverse`), engagée (`entrerEnBataille`) puis jouée dans
+ *  l'écran de combat des pions en source vivante (`ouvrirLeCombat`), au clic ou pas à pas selon la cadence, soldée à sa fin, ses
  *  morts et la bande adverse renvoyés ; tant que l'écran de combat tient la main, la page n'accepte aucun geste ; la nuit, le bourg, l'interlude ; le choix de la cadence de combat
  *  (`dessinerLaCadence`, `brancherLaCadence`) ; les préférences et la partie gardées dans le stockage du navigateur après
  *  chaque geste, la partie reprise à l'ouverture. */
@@ -36,7 +36,7 @@ import { ecranDeLaBande } from '../../hotes/pions/bande';
 import { brancherLaCadence, dessinerLaCadence } from '../../hotes/pions/cadence';
 import { dessinerLesZones } from '../../hotes/pions/elements';
 import { dessinsDeLaPage, installerLaPage } from '../../hotes/pions/page';
-import { ouvrirLeRejeu } from '../../hotes/pions/rejeu';
+import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
 import { entrerEnBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
 import {
@@ -130,10 +130,6 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     poserLaVue(vue);
   };
 
-  /** L'écran de combat (le rejeu) tient la main : il est montré dans `combat`, qu'il cache avant de rendre la main à la
-   *  page (`fin`). */
-  const combatOuvert = (): boolean => !combat.hidden;
-
   /** Joue `faire`, puis garde la partie dans `stockage` (`garder`) ; le refus qu'il lève dit en tête de la page, ou au rôle
    *  `avis` de l'écran de la fondation ; puis redessine. Rien tant qu'un écran de combat tient la main. */
   const tenter = (faire: () => void): void => {
@@ -157,7 +153,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     resoudre(renvoyerLaBandeAdverse(o, adversaire));
   });
 
-  /** Lève une bande adverse à l'effectif vivant du groupe, l'engage et ouvre la bataille dans le rejeu en source vivante. */
+  /** Lève une bande adverse à l'effectif vivant du groupe, l'engage et ouvre la bataille dans l'écran de combat en source vivante. */
   const livrer = (): void => {
     const refusDeLaBataille = refusDeLivrer(o.partie.etat());
     if (refusDeLaBataille) throw new Error(refusDeLaBataille);
@@ -166,7 +162,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
     lignes = [...lignes, ...journal];
     const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
-    ouvrirLeRejeu(combat, { partie: o, recus: [entree], dessins, stockage, fin: () => apresLaBataille(adversaire, chefAdverse) });
+    ouvrirLeCombat(combat, { partie: o, recus: [entree], dessins, stockage, fin: () => apresLaBataille(adversaire, chefAdverse) });
   };
 
   const gestes: Record<Geste, () => void> = {

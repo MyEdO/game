@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { avancerJusquALaMain, basculer, jouerAuClic, mainPosee, presserLaFenetre } from '../../../hotes/pions/rejeu.testkit';
+import { avancerJusquALaMain, basculer, jouerAuClic, mainPosee, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
 import {
   candidatsOfferts, effectifDeLaCompagnie, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
@@ -79,18 +79,18 @@ function page(stockage: Stockage) {
     }
     cliquer($('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
   };
-  /** La bataille livrée dans le rejeu, en cadence auto, chaque file passée et chaque fenêtre de la main pressée jusqu'à
+  /** La bataille livrée dans l'écran de combat, en cadence auto, chaque file passée et chaque fenêtre de la main pressée jusqu'à
    *  sa fin ; rend les noms des adverses posés sur le plateau. */
   const bataille = (): string[] => {
     geste('bataille');
     const combat = $('.combat')!;
-    expect(combat.hidden, 'le rejeu posé').toBe(false);
+    expect(combat.hidden, 'l’écran de combat posé').toBe(false);
     const adverses = [...combat.querySelectorAll<HTMLElement>('.camp-ennemi')].map((e) => e.dataset.bulle!);
     for (let n = 0; n < 10 && !combat.hidden; n++) {
       cliquer(combat.querySelector<HTMLElement>('[data-v="0"]'));
       if (!combat.hidden) cliquer(combat.querySelector<HTMLElement>('.main [data-zone^="fenetre."] .plaque.armee[data-jeu]'));
     }
-    expect(combat.hidden, 'le rejeu fermé').toBe(true);
+    expect(combat.hidden, 'l’écran de combat fermé').toBe(true);
     return adverses;
   };
   return { racine, $, cliquer, geste, onglet, jouant, mener, gardee, creer, bataille };
@@ -292,7 +292,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
   });
 });
 
-describe('la bataille de la page malepierre jouée au clic dans le rejeu, en cadence manuel (#5209, #6036)', () => {
+describe('la bataille de la page malepierre jouée au clic dans l’écran de combat, en cadence manuel (#5209, #6036)', () => {
   sousLaCadence('manuel');
   poserLEcranDeJsdom();
   beforeEach(() => { vi.useFakeTimers(); });
@@ -316,10 +316,10 @@ describe('la bataille de la page malepierre jouée au clic dans le rejeu, en cad
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
   };
 
-  it('la bataille s’ouvre dans le rejeu, la main posée ; chaque geste pressé la mène à son issue sans qu’aucun clic ne remonte à la page ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
+  it('la bataille s’ouvre dans l’écran de combat, la main posée ; chaque geste pressé la mène à son issue sans qu’aucun clic ne remonte à la page ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
     const { p, avant, combat, racine, remontes } = livree();
     vi.runAllTimers();
-    expect([combat.hidden, mainPosee(racine)], 'le rejeu ouvert, la main posée').toEqual([false, true]);
+    expect([combat.hidden, mainPosee(racine)], 'l’écran de combat ouvert, la main posée').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
     expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
     expect(compte.cible, 'aucune cible pressée').toBeGreaterThan(0);
@@ -336,7 +336,7 @@ describe('la bataille de la page malepierre jouée au clic dans le rejeu, en cad
     const { p, avant, combat, racine } = livree();
     p.geste('bourg');
     vi.runAllTimers();
-    expect([combat.hidden, mainPosee(racine)], 'le rejeu reste ouvert').toEqual([false, true]);
+    expect([combat.hidden, mainPosee(racine)], 'l’écran de combat reste ouvert').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
     expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
     solde(avant, p.gardee());

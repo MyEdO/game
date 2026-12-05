@@ -30,6 +30,7 @@ import type { Vignette } from '../vignettes';
 import { CADRES, cadreA, cartoucheAuTitre, place } from '../../../../hotes/kit/ecran';
 import { CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
 import { habillageDe } from './habillage';
+import { dessinerLeSon } from '../../../../hotes/pions/son';
 import { busteDuHeros, casesDuSac, herosEnLigne, icone } from './pieces';
 import { PICTO_DU_BATIMENT, type PanneauDeService } from './services';
 
@@ -334,13 +335,14 @@ export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: V
   });
 }
 
-/** Les réglages : la taille de l'interface, passer le tutoriel s'il court, et Recommencer. */
+/** Les réglages : la taille de l'interface, le son (`dessinerLeSon`), passer le tutoriel s'il court, et Recommencer. */
 export function reglagesEnCarton(e: J.PartieDuRoguelite): string {
   const noms: Record<Taille, string> = { petite: 'Petite', moyenne: 'Moyenne', grande: 'Grande' };
   const actuelle = tailleChoisie();
   return carton({
     ruban: 'Réglages', vignette: 'reglages', titre: 'Réglages', surTitre: 'Grisefosse',
     texte: `<div class="rub">Taille de l’interface</div><div class="gestes">${(Object.keys(TAILLES) as Taille[]).map((t) => plaque(noms[t], `data-a="taille" data-k="${t}"`, { armee: t === actuelle, taille: 'petite' })).join('')}</div>
+      <div class="rub">Le son</div>${dessinerLeSon()}
       <div class="rub">La partie</div><div class="gestes">${J.tutorielEnCours(e) ? plaque('Passer le tutoriel', 'data-a="passer-tutoriel"', { icone: icone('scenario/voyage'), taille: 'petite' }) : ''}${plaque('Recommencer…', 'data-a="reset"', { icone: icone('navigation/nouvelle-partie'), taille: 'petite' })}</div>`,
     gestes: plaque('Fermer', 'data-a="fermer"', { armee: true }),
   });

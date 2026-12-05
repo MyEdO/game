@@ -1,9 +1,9 @@
 /**
- * LA MAIN DU JOUEUR DANS LE REJEU (#5209, #6036) : ce que le joueur peut jouer sur le dernier pas posé d'une rencontre
+ * LA MAIN DU JOUEUR DANS L'ÉCRAN DE COMBAT (#5209, #6036) : ce que le joueur peut jouer sur le dernier pas posé d'une rencontre
  * ouverte. Les cases atteignables et les combattants que le clic du champ désigne (`casesAtteignables`,
- * `clicDuCombattant`) portent leur `Jeu` ; les zones de la fenêtre et du tour (`zonesDeLEcran`) que le rejeu ne montre pas
- * déjà, dessinées par les éléments communs (`dessinerLesZones`), et le refus du dernier geste. Le rejeu la pose quand sa
- * file est rattrapée et la retire tant qu'un pas reste à poser (`hotes/pions/rejeu.ts`). Aucune règle n'y entre.
+ * `clicDuCombattant`) portent leur `Jeu` ; les zones de la fenêtre et du tour (`zonesDeLEcran`) que l'écran de combat ne montre pas
+ * déjà, dessinées par les éléments communs (`dessinerLesZones`), et le refus du dernier geste. L'écran de combat la pose quand sa
+ * file est rattrapée et la retire tant qu'un pas reste à poser (`hotes/pions/ecranDeCombat.ts`). Aucune règle n'y entre.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { zonesDeLEcran } from '../../src/hote/ecran';
@@ -17,10 +17,10 @@ import { glose } from '../kit/textes';
 import { dessinerLesZones } from './elements';
 
 /** Les zones de l'écran que la main dessine : la fenêtre et les gestes du tour ; le round, l'ordre, l'actif et le journal
- *  sont ceux du rejeu, tirés du pas. MyEdO/game#6036 (N2) */
+ *  sont ceux de l'écran de combat, tirés du pas. MyEdO/game#6036 (N2) */
 const ZONES_DE_LA_MAIN = (zone: string): boolean => zone.startsWith('fenetre.') || ['combat.offres', 'combat.rapides', 'combat.avis', 'combat.apercu'].includes(zone);
 
-/** Pose dans `racine` (l'écran du rejeu) la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
+/** Pose dans `racine` (l'écran de combat) la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
  *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), les cibles marquées (`ciblable`),
  *  les zones de la main dessinées par `dessins` dans `.main`, `refus` dit au-dessus. */
 export function poserLaMain(racine: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote): void {

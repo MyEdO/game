@@ -573,11 +573,13 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
             : consigner(s, jouee, geste, offre.saisie, out, discriminant);
         // Une écriture refusée se rejoue : un texte en son repli, le porteur jugeant sa forme (une extension, un
         // identifiant) ; refusée encore, en un exemplaire du corpus (`exemplaireDe`) ; sans lui, toute autre, ou un
-        // texte sans texte courant, là où une autre donnée la porte.
-        const refuse = neuve && explore && !offre.emporte && isDeepStrictEqual(banc.document(s, geste), banc.document(suite, geste));
+        // texte sans texte courant, là où une autre donnée la porte. Un retrait ou une montée refusés laissent leur
+        // empreinte à un autre geste de leur liste (MyEdO/game#6005).
+        const inchangee = neuve && explore && isDeepStrictEqual(banc.document(s, geste), banc.document(suite, geste));
+        const refuse = inchangee && !offre.emporte;
         const relue = refuse && offre.repli ? ecrire(s, valeurDuJeu(zones, s, offre.repli, offre.id), offre.saisie, out) : suite;
         const exemplaire = refuse && isDeepStrictEqual(banc.document(s, geste), banc.document(relue, geste)) ? exemplaireDe(s, offre, geste) : undefined;
-        if (refuse && !offre.repli && !exemplaire) deja.delete(cle);
+        if ((refuse && !offre.repli && !exemplaire) || (inchangee && offre.rang && offre.emporte)) deja.delete(cle);
         s = exemplaire ? ecrireLExemplaire(s, offre, geste, exemplaire, out) : relue;
         break;
       }

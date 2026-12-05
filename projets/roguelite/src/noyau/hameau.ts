@@ -58,12 +58,6 @@ export const opsSurLeGroupe = (ops: OpsDUnEffet, heroId?: string): FlowDeScene =
 /** Les opérations effectuées pour un membre de la compagnie au même comptoir. */
 export const opsSurUnMembre = (heroId: string, ops: OpsDUnEffet): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, portee: 'compagnie', ops } });
 
-/** Le coût en trophées qu'annonce le chantier du hameau. */
-export const paiementEnTrophees = (count: number, objet: string, portee: 'groupe' | 'compagnie' = 'compagnie'): FlowDeScene => ({
-  kind: 'si', condition: { kind: 'hasItem', objet: { id: objet }, count, portee: portee === 'compagnie' ? portee : undefined },
-  alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: objet }, count, portee: portee === 'compagnie' ? portee : undefined }] } },
-});
-
 /** L'échoppe du lieu, ce qu'elle vend : l'archétype du marchand (`merchants.json`), les seuls objets qu'il vend,
  *  toujours en stock (`rayon`), et la majoration de leur prix (`prixDAchat`). */
 export interface Echoppe { archetype: string; rayon: readonly string[]; majoration: number }
@@ -115,7 +109,7 @@ export interface Place { label: string; entites?: Scene['entities'] }
 /** Le hameau, la place dégagée. */
 export const HAMEAU: Place = { label: 'Grisefosse' };
 
-const SOURCE_DES_OFFRES = { book: 'livre-de-base', page: 302 };
+const SOURCE_DES_COUCHAGES = { book: 'livre-de-base', page: 302 };
 export const ID_DE_L_AUBERGE = 'grisefosse-auberge';
 export const ID_DE_L_HOSPICE = 'grisefosse-hospice';
 /** Le hameau, lieu de la carte de la partie, et ses deux établissements où loge la réserve. MyEdO/game#5474 */
@@ -123,10 +117,10 @@ const LIEU_DU_HAMEAU = idDeLieuSchema.parse('grisefosse');
 export const LOGEMENT_DU_RELAIS: Required<RefDeLieu> = { lieu: LIEU_DU_HAMEAU, etablissement: idDEtablissementSchema.parse('relais') };
 export const LOGEMENT_DE_L_HOSPICE: Required<RefDeLieu> = { lieu: LIEU_DU_HAMEAU, etablissement: idDEtablissementSchema.parse('hospice') };
 
-const offreGratuite = (id: 'commune' | 'chambre' | 'repas') => ({ id, prix: { brass: 0 }, source: SOURCE_DES_OFFRES });
+const couchageGratuit = (id: 'commune' | 'chambre' | 'repas') => ({ id, prix: { brass: 0 }, source: SOURCE_DES_COUCHAGES });
 
 /** LDB 66 l.12-16 ; LDB 18 l.296, l.337-343 ; MyEdO/game#5251 */
-export const reposDeLAuberge = (quality: QualiteDeRepos): ReposDAuberge => ({ quality, offres: [offreGratuite('chambre'), offreGratuite('repas')] });
+export const reposDeLAuberge = (quality: QualiteDeRepos): ReposDAuberge => ({ quality, couchages: [couchageGratuit('chambre'), couchageGratuit('repas')] });
 
 /** La carte de la partie : le hameau, son relais au repos de qualité `qualiteDuRelais` et son hospice, chacun à sa
  *  scène. LDB 66 l.12-16 ; MyEdO/game#5474 */
@@ -136,7 +130,7 @@ export const carteDuHameau = (qualiteDuRelais: QualiteDeRepos): WorldMap => ({
     id: LIEU_DU_HAMEAU, label: HAMEAU.label, pos: { x: 50, y: 50 }, scene: { id: ID_DE_L_AUBERGE },
     services: [
       { id: LOGEMENT_DU_RELAIS.etablissement, kind: { id: 'auberge' }, rest: reposDeLAuberge(qualiteDuRelais), scene: { id: ID_DE_L_AUBERGE } },
-      { id: LOGEMENT_DE_L_HOSPICE.etablissement, kind: { id: 'auberge' }, label: 'Hospice', rest: { offres: [offreGratuite('commune'), offreGratuite('repas')] }, scene: { id: ID_DE_L_HOSPICE } },
+      { id: LOGEMENT_DE_L_HOSPICE.etablissement, kind: { id: 'auberge' }, label: 'Hospice', rest: { couchages: [couchageGratuit('commune'), couchageGratuit('repas')] }, scene: { id: ID_DE_L_HOSPICE } },
     ],
   }],
 });

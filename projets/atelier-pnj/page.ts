@@ -5,14 +5,14 @@
  *  fiche montrée est toujours celle que rend le noyau pour elle (`ficheDuPersonnage`), ou ses fautes. Modes de création
  *  (profil du bestiaire, PNJ de carrière, façon PJ, statbloc), aides de création, options, Mes PNJ, troupe, export, import,
  *  conversion d'un export v1, impression et copies ; la rencontre de deux camps de Mes PNJ, jouée par la façade
- *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeRejeu`).
+ *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeCombat`).
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814 */
 import { graineDEntropie } from '../../src/hote/entropie';
 import { traceDeLIcone } from '../../src/hote/elements';
 import { cadre, esc, onglets, picto, plaque } from '../../hotes/kit/kit';
 import { dialogue } from '../../hotes/kit/dialogues';
 import { installerLaPage } from '../../hotes/pions/page';
-import { ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
+import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
 import { glose, rubrique, titre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
@@ -103,6 +103,13 @@ import {
   possessionsDuCatalogue,
   profilsDuBestiaire,
   refusDesAides,
+  refusDesGabaritsDuPersonnage,
+  gabaritsOfferts,
+  gabaritsDuPersonnage,
+  avecLeGabarit,
+  sansLeGabarit,
+  auChoixDuGabarit,
+  auxGabarits,
   sansLaCompetence,
   sansLOption,
   talentsDeCarriereDe,
@@ -524,6 +531,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
           bloc('Profil et carrière', corps),
           recapitulatif(),
           aides(),
+          gabarits(),
           bloc('Identité', [
             `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: ent.label ?? '', attente: nomDe(ent) })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}${cadenas('nom')}</div>`,
             `<div class="genre"><span class="rubrique">Genre</span>${segments([['M', 'Homme'], ['F', 'Femme']], ent.appearance?.sex ?? '', 'data-a="sexe"')}${cadenas('genre')}</div>`,
@@ -725,6 +733,18 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     }${plaque('Appliquer', 'data-a="appliquerAide"', { taille: 'petite' })}</div></section>`;
   }
 
+  /** Les gabarits de créature du PNJ (`gabaritsDuPersonnage`) : chacun son nom, ses choix et « Retirer » ; la liste
+   *  qui en applique un de plus (`gabaritsOfferts`) ; ou pourquoi ils sont sans objet. CRB 113 ; MyEdO/game#6005 */
+  function gabarits(): string {
+    const refus = refusDesGabaritsDuPersonnage(e.ent);
+    if (refus) return `<section class="bloc gabarits">${rubrique({ texte: 'Gabarits de créature' })}<p class="message">${esc(refus)}</p></section>`;
+    const offerts = gabaritsOfferts(e.ent);
+    return `<section class="bloc gabarits">${rubrique({ texte: 'Gabarits de créature' })}${gabaritsDuPersonnage(e.ent).map((g) => `<div class="gabarit" data-rang="${g.rang}"><span class="rubrique">${esc(g.libelle)}</span>${
+      g.choix.map((c) => choix(c.libelle, `data-a="choixDuGabarit" data-cle="${esc(c.cle)}"`, arbre(c.valeurs), c.valeur)).join('')}${
+      plaque('Retirer', 'data-a="retirerGabarit"', { taille: 'petite' })}</div>`).join('')}${
+      choix('', 'data-a="ajouterGabarit"', arbre(offerts, (id) => [offerts.find((o) => o.id === id)?.group]), undefined, 'Appliquer un gabarit')}</section>`;
+  }
+
   /** Les possessions de la fiche du PNJ (`possessionsDuPersonnage`) en tableaux par Catégorie du Compendium, chacun sous
    *  son en-tête et ses colonnes (`COLONNES_DES_POSSESSIONS`), les objets hors catalogue à part : chacune sa Qté saisie,
    *  retirable si l'auteur l'écrit ; la liste en cascade qui en ajoute une, du catalogue ou libre. MyEdO/game#5816 */
@@ -894,17 +914,17 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   }
 
   /** Joue la rencontre des camps à une graine tirée et la rejoue par les pions, la main rendue à l'atelier à sa fin ;
-   *  une impasse se dit sans rejeu. */
+   *  une impasse se dit sans combat à montrer. */
   function lancer(): void {
     const issue = jouerLaRencontre(camps(), tirerUneGraine());
     if (issue.issue === 'impasse') {
-      e.message = 'La rencontre s’est enlisée sans issue : aucun rejeu à montrer.';
+      e.message = 'La rencontre s’est enlisée sans issue : aucun combat à montrer.';
       return montrer();
     }
     vue.hidden = true;
     dialogues.hidden = true;
     e.bilan = suiteDeLaRencontre(issue, texteDeLEtat);
-    ouvrirLeRejeu(combat, {
+    ouvrirLeCombat(combat, {
       issue, suite: e.bilan,
       fin: () => { vue.hidden = false; dialogues.hidden = false; montrer(); },
     });
@@ -1135,6 +1155,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         }
         if (quitte === 'statbloc') e.ent = sansLibelleDuStatbloc(e.ent);
         if (mode === 'heros') e.ent = varie(e.ent, false);
+        if (mode === 'carriere' || mode === 'heros') e.ent = auxGabarits(e.ent, []);
         if (mode === 'carriere' && !Object.keys(parcours).length) {
           const ouverte = carrieresOuvertes(especeDuPersonnage(auProfil(e.ent, e.profil)), e.ignorer)[0];
           auParcours(ouverte ? { [ouverte.id]: 1 } : {});
@@ -1176,6 +1197,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         e.ent = auStatbloc(e.ent, (entrees.length ? { ...autres, [sorte]: entrees } : autres) as Statbloc);
         break;
       }
+      case 'ajouterGabarit': if (valeur) e.ent = avecLeGabarit(e.ent, valeur); break;
+      case 'retirerGabarit': e.ent = sansLeGabarit(e.ent, Number(el.closest<HTMLElement>('[data-rang]')!.dataset.rang)); break;
+      case 'choixDuGabarit': e.ent = auChoixDuGabarit(e.ent, Number(el.closest<HTMLElement>('[data-rang]')!.dataset.rang), el.dataset.cle!, valeur); break;
       case 'aide': e.aide = valeur; break;
       case 'niveauDAide': e.niveauDAide = Number(valeur); break;
       case 'appliquerAide': {
@@ -1414,7 +1438,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   }
 
   racine.addEventListener('click', (ev) => {
-    if (rejeuOuvert()) return;
+    if (combatOuvert()) return;
     const cible = ev.target as HTMLElement;
     if (cible.classList.contains('voile-du-dialogue')) return geste('fermerDialogue', cible);
     const terme = cible.closest<HTMLElement>('.terme[data-renvoi]');

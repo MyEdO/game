@@ -135,6 +135,8 @@ export const TYPES = {
   classe: { espace: 'classes.json', catalogue: 'classes de carrière' },
   // GABARIT (#2972) : `raceAppearance.json › gabarit` résout AU PARSE.
   gabarit: { espace: 'gabarits.json', catalogue: 'gabarits' },
+  // CRB 113 ; TT p.16 ; MyEdO/game#6005
+  gabaritDeCreature: { espace: 'creatureTemplates.json', catalogue: 'gabarits de créature' },
   // RACE DE RENDU (#3113) : `presets-de-personnage.json › race` et l'id d'une tête de `garde-robe.json` résolvent AU PARSE.
   raceAppearance: { espace: 'raceAppearance.json', catalogue: 'races de rendu' },
   // PLAN DE BESTIAIRE (#2993) : une espèce d'apparence (`especeDApparenceSchema`) résout AU PARSE.

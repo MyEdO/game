@@ -35,7 +35,7 @@ import {
 import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage, type RubriqueDeCreation } from './vueDeLaCreation';
 import { advancementLabel, careerLabelFor, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
-import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
 import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { fabricationAtouts } from '../../data/schemas/catalogue/objets';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -282,7 +282,7 @@ describe('la race puis la lignée : les espèces se groupent par race (`refChar`
   });
 });
 
-describe('les carrières offertes : celles que le tirage offre sur la table effective (LDB 05 l.204-212 ; MDG 09 l.9)', () => {
+describe('les carrières offertes au choix : celles de la table de l’espèce et celles que leurs `races` lui ouvrent (LDB 05 l.208, l.310-312 ; MDG 09 l.9)', () => {
   /** Ce qu'offrent les jets de `rollCareer`, d100 de 1 à 100, à l'espèce du brouillon sous son remplacement, sans ou avec
    *  chaque rangée du second lancer (`offreDuJet`, `varianteDe`). */
   const tirees = (d: CreatorDraft, cat = catDeBase) => {
@@ -295,10 +295,15 @@ describe('les carrières offertes : celles que le tirage offre sur la table effe
   const offertes = (d: CreatorDraft, cat = catDeBase) => carrieresOffertes(d, cat).map((c) => c.id).sort();
   const brouillon = (speciesId: string, swap: boolean) => withCoastalSwap(withSpecies(newDraft(1, cat), speciesId), swap);
 
-  it('par espèce × remplacement, les offertes sont exactement les tirées', () => {
-    for (const sp of species) for (const swap of [false, true]) {
-      const d = brouillon(sp.id, swap);
-      expect(offertes(d), `${sp.id} swap=${swap}`).toEqual(tirees(d));
+  it('par espèce, quelle que soit la bascule : les tirées sous l’un ou l’autre remplacement que leurs `races` n’excluent pas, et toute carrière dont les `races` portent la sienne', () => {
+    for (const sp of species) {
+      const table = new Set([false, true].flatMap((swap) => tirees(brouillon(sp.id, swap))));
+      const attendues = collectionDuCatalogue('careers', catDeBase)
+        .filter((c) => ouvertParSaRegle(c, catDeBase) && (c.races ? c.races.includes(sp.refChar) : table.has(c.id))).map((c) => c.id).sort();
+      for (const swap of [false, true]) {
+        expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(attendues);
+        expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(expect.arrayContaining(tirees(brouillon(sp.id, swap))));
+      }
     }
   });
 
@@ -312,7 +317,7 @@ describe('les carrières offertes : celles que le tirage offre sur la table effe
       const d = brouillon('humains-reiklander', swap);
       expect(rollCareer(draftSpecies(d, cat)!, swap, deMin, cat).id).toBe(id);
       expect(offertes(d, cat), `swap=${swap}`).toContain(id);
-      expect(offertes(d, cat), `swap=${swap}`).toEqual(tirees(d, cat));
+      expect(offertes(d, cat), `swap=${swap}`).toEqual(expect.arrayContaining(tirees(d, cat)));
     }
   });
 });

@@ -8,8 +8,8 @@ import { stockage } from '../sauvegarde';
 import { reglerUnePreference } from '../../../../src/hote/preferences';
 import { sousLaCadence } from '../../../../src/hote/cadence.testkit';
 import { poserLEcranDeJsdom } from '../../../../hotes/kit/ecranDeJsdom.testkit';
-import { jouerAuClic } from '../../../../hotes/pions/rejeu.testkit';
-import { ouvrirLeCombat } from './rejeu';
+import { jouerAuClic } from '../../../../hotes/pions/ecranDeCombat.testkit';
+import { ouvrirLeCombatDeSalle } from './combat';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -31,7 +31,7 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       const combat = avancer(e);
       if (!combat || !('solder' in combat)) throw new Error('la salle de combat rend son combat entré');
       let recit: RecitDeSalle | null = null;
-      ouvrirLeCombat(e, combat, 'reikwald', (r) => { recit = r; });
+      ouvrirLeCombatDeSalle(e, combat, 'reikwald', (r) => { recit = r; });
       expect([ecran.hidden, preferenceDef('combat-cadence')!.get()]).toEqual([false, 'manuel']);
       const compte = jouerAuClic(ecran, () => !!recit);
       expect(compte.case + compte.cible + compte.offre, JSON.stringify(compte)).toBeGreaterThan(0);

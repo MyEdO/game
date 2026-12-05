@@ -1,7 +1,7 @@
 /**
  * LE CHOIX DE LA CADENCE DE COMBAT DANS LES PIONS (#5209) : la préférence `combat-cadence` (manuel, rapide, auto), seule
  * parmi les préférences des réglages (`zonesDesReglages`), dessinée par les éléments communs (`dessinerLesElements`) et
- * jouée par le geste des réglages (`jouerUnReglage`). Un seul code pour l'en-tête du rejeu en source vivante (`rejeu.ts`)
+ * jouée par le geste des réglages (`jouerUnReglage`). Un seul code pour l'en-tête de l'écran de combat en source vivante (`ecranDeCombat.ts`)
  * et la page d'un projet, qui la montre hors combat. Aucune règle n'y entre.
  */
 import { jouerUnReglage, zonesDesReglages } from '../../src/hote/reglages';

@@ -29,8 +29,8 @@ import {
   type CrewAssignment,
   type UndercrewPenalty,
 } from '../engine/crewMorale';
-import { fromBrass, canAfford, formatMoney, type Money } from '../engine/money';
-import { partyMoneyTotal, payerLesGages } from './bourseFlow';
+import { fromBrass, formatMoney } from '../engine/money';
+import { bourseCouvre, payerLesGages } from './bourseFlow';
 import { cadenceAuto } from '../engine/cadence';
 import { deMonde, type RNG } from '../engine/dice';
 import { REGISTRES_DU_BORD, type BattleState, type CampaignVessel, type Jeu, type RegistreDuBord } from './etat';
@@ -552,8 +552,8 @@ type MoraleRoll = { id: string; label: string; rolled: number };
 /**
  * Cœur PUR de l'entretien HEBDOMADAIRE du navire de campagne (MDG 14) : PAIE de l'équipage salarié selon
  * la DÉCISION `decision` (id d'un facteur de paie de `PAY_CHOICES`, ou null = pas d'équipage salarié) PUIS
- * recalcul du Moral. Ne lit ni ne mute le store — prend le navire + le TOTAL des bourses du groupe (pour la
- * solvabilité), renvoie le navire recalculé + le coût à débiter (`costBrass`) + le procès-verbal ; le DÉBIT
+ * recalcul du Moral. Ne lit ni ne mute le store — prend le navire + les porteurs dont les bourses paient (leur
+ * solvabilité : `bourseCouvre`), renvoie le navire recalculé + le coût à débiter (`costBrass`) + le procès-verbal ; le DÉBIT
  * de groupe (gages, sans bénéficiaire unique) est appliqué par l'appelant via `payerLesGages`. La solde =
  * `payChoiceCostBrass(barème, decision)` (le barème `wageMul` de chaque choix, en donnée) ; un choix
  * GRATUIT (`wageMul: 0`, ou un groupe insolvable qui s'y replie) cumule la solde due dans `wagesOwed`. Le facteur de
@@ -561,7 +561,7 @@ type MoraleRoll = { id: string; label: string; rolled: number };
  * sont injectés que pour le recalcul de CETTE semaine, jamais persistés dans `morale.factors` (édités par l'auteur).
  * MDG 14 l.172, l.208 ; #216/#229/#4058. RNG injecté.
  */
-export function resolveVesselWeek(vessel: CampaignVessel, purse: Money, decision: string | null, week: number, maladie: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
+export function resolveVesselWeek(vessel: CampaignVessel, porteurs: readonly Combatant[], decision: string | null, week: number, maladie: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
   const wageBrass = weeklyCrewWageBrass(vessel.crew, cat);
   const lines: EntreeDuJournal[] = [];
   let paidFactor: string | null = null;
@@ -576,7 +576,7 @@ export function resolveVesselWeek(vessel: CampaignVessel, purse: Money, decision
     } else {
       costBrass = payChoiceCostBrass(wageBrass, decision, cat);
       const cost = fromBrass(costBrass);
-      if (canAfford(purse, cost)) {
+      if (bourseCouvre(porteurs, cost)) {
         paidFactor = decision;
         paidLine = t('crew.paid', { money: formatMoney(cost) });
       } else {
@@ -655,7 +655,7 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: 
   const maladie = maladieFaitRage(party, porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER)?.porteur, catalogue);
   const bloc = { factorRolls: [] as MoraleRoll[], delta: 0, before: vessel.morale.score, after: vessel.morale.score, lines: [] as EntreeDuJournal[] };
   for (let w = vessel.morale.lastMoraleWeek + 1; w <= week; w++) {
-    const out = resolveVesselWeek(vessel, partyMoneyTotal(get), decision, w, maladie, rng, catalogue);
+    const out = resolveVesselWeek(vessel, get().party, decision, w, maladie, rng, catalogue);
     if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass));
     vessel = out.vessel;
     set({ vessel });
@@ -702,10 +702,9 @@ function arreterLaPaie(get: Get, set: SetFn, decision: string): void {
 export function choixDePaieOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
   const p = s.pendingCouncil;
   if (!p || p.phase !== 'choix' || !s.vessel) return [];
-  const bourse = partyMoneyTotal(() => s);
   const semaines = semainesDuConseil(s);
   const cat = catalogueDu(s);
-  return payChoices(cat).map((c) => c.factorId).filter((id) => isFreePayChoice(id, cat) || canAfford(bourse, fromBrass(semaines * payChoiceCostBrass(p.wageBrass, id, cat))));
+  return payChoices(cat).map((c) => c.factorId).filter((id) => isFreePayChoice(id, cat) || bourseCouvre(s.party, fromBrass(semaines * payChoiceCostBrass(p.wageBrass, id, cat))));
 }
 
 /** Refus d'un choix de paie du Conseil : la bourse ne couvre pas ce choix ; `null` sinon. Lu par le choix de la paie

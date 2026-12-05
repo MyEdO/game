@@ -47,8 +47,8 @@ import {
 import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { fromBrass, formatMoney, PA_PER_CO, canAfford, type Money } from '../engine/money';
-import { payFromGroup, distributeCredit, totalDesBourses } from './bourseFlow';
+import { fromBrass, formatMoney, PA_PER_CO, type Money } from '../engine/money';
+import { payFromGroup, distributeCredit, bourseCouvre, refusDuMontant } from './bourseFlow';
 import {
   type LandMarketProfile, rollFindMerchant, rollCargoQuantity, rollRandomLandCargo, landCargoBasePrice,
   sellDemandTarget, sellOfferPct, landDumpingPct, rollMerchantSkill, partialSurchargePct, minCargoEnc,
@@ -312,7 +312,7 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
   if (!porteur) return { ...base, refus: { motif: 'sans-porteur' } };
   if (!carrierCanLoad(porteur, want)) return { ...base, refus: { motif: 'contenance', porteur: porteur.label, libre, capacite: porteur.capacity } };
   if (refus) return { ...base, refus: { motif: 'prix-regional', raison: refus.raison } };
-  if (!canAfford(totalDesBourses(s.party), fromBrass(plancherGold * PA_PER_CO))) return { ...base, refus: { motif: 'bourse', plancher: plancherGold } };
+  if (!bourseCouvre(s.party, fromBrass(plancherGold * PA_PER_CO))) return { ...base, refus: { motif: 'bourse', plancher: plancherGold } };
   return { ...base, porteur, refus: null };
 }
 
@@ -337,7 +337,7 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, 
   const refus = a.want > offre.enc ? t('lm.offreAbsente')
     : !carrierCanLoad(porteur, a.want) ? t('lm.contenance', { porteur: porteur.label, libre: carrierFreeEnc(porteur), capacite: porteur.capacity }) : null;
   if (!refus && refusDuPrix) return refusDuNegoce([refusDuPrix.entree]);
-  const motif = refus ?? (!canAfford(totalDesBourses(s.party), prix) ? t('cargo.purseShort', { price: formatMoney(prix), label: offre.label }) : null);
+  const motif = refus ?? refusDuMontant(s, prix);
   const lignes = [...(refus ? [] : ligneDuPrixTelQuel(issue)), ligneDeTexte(motif ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
   if (refus) return refusDuNegoce(lignes);
   return motif ? refusDuNegoce([...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)]) : { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };

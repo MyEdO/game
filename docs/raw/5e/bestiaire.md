@@ -7,7 +7,7 @@
 > Rédigé pour #5216 ; chaque citation est recopiée de `Source/` et vérifiée par script contre le texte. Le champ
 > **Implémente** est un lien manuscrit vers le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Le reste du Bestiary n'est pas couvert ici : autres profils, localisations des créatures, gabarits, définitions des *Creature Traits*, à l'épique 5e #1816 ; les Traits que ces six profils portent sans équivalent au catalogue (*Striding Gait*, *Belligerent*) relèvent de #5977. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
+Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Le reste du Bestiary n'est pas couvert ici : autres profils, localisations des créatures, définitions des *Creature Traits*, à l'épique 5e #1816 ; les Traits que ces six profils portent sans équivalent au catalogue (*Striding Gait*, *Belligerent*) relèvent de #5977. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
 
 ## Sommaire
 
@@ -20,6 +20,11 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 - [Ungor](#ungor)
 - [Clanrat](#clanrat)
 - [Écart du profil Orc : tableau contre texte](#écart-du-profil-orc--tableau-contre-texte)
+- [Gabarits de créature](#gabarits-de-créature)
+- [Options du Chef et du Seigneur de guerre](#options-du-chef-et-du-seigneur-de-guerre)
+- [Monture d'un gabarit](#monture-dun-gabarit)
+- [Ogres et gabarits](#ogres-et-gabarits)
+- [Gabarits de Troll](#gabarits-de-troll)
 
 ---
 
@@ -310,3 +315,35 @@ Le bonus d'une Caractéristique est son chiffre des dizaines (« The first or 't
 **Constat.** Le tableau Orc est le défaut, le texte du profil n'en est pas un : c'est le tableau qui duplique la section voisine (`CRB 107 l.17-19`), et les rubriques Armour et Skills de l'Orc portent leurs propres valeurs. Le dépôt ne dit pas si la duplication vient de l'extraction ou du livre imprimé : le PDF déclaré par `src/data/books.json` (`Warhammer Fantasy Roleplay 5e Core Rulebook.pdf`) est absent du dépôt, et la ligne 63 ne se confronte pas au folio 337. L'Atlas ne remplace donc aucune valeur du tableau : la seule Caractéristique que le profil Orc fixe hors tableau est le *Toughness Bonus* 4 (`CRB 107 l.73`), et les autres valeurs Orc restent sans source sûre tant que la page n'est pas lue.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiaireecart-du-profil-orc-tableau-contre-texte)
+
+## Gabarits de créature
+
+Un gabarit ajoute à une créature de base des bonus de Caractéristiques, des Compétences à un bonus, des Talents, des dotations et des quotas de sorts ; les Blessures se recalculent (`CRB 113 l.5`, `TT p.16`). Gabarits du cœur 5e : *Leader*, *Commander*, *Soldier*, *Skirmisher*, *Elite*, *Spellcaster*, *Spellcaster Lord* (`CRB 113 l.11-145`). Gabarits de *Tribes and Tribulations*, supplément sans cœur : *Soldier*, *Skirmisher*, *Elite*, *Chief*, *Shaman*, *Warlord*, *Shaman Lord* (`TT p.16-17`). Le *Shaman* et le *Shaman Lord* retirent le Trait *Armour* (`TT p.17`). Exclusions d'espèce : `TT p.8-9`, `TT p.11`, `TT p.13`, `TT p.15`.
+
+Exemples d'application : *Ungrakk's Brayherd* (`CRB 114 l.7-133`), *Night Goblin Chief* (`TT p.16`). Aucun des deux ne départage, pour une Compétence que la créature tient déjà, le bonus qui s'ajoute de celui qui la remplace (`CRB 114 l.37`, `TT p.16`) : valeur maison au code.
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairegabarits-de-creature)
+
+### Options du Chef et du Seigneur de guerre
+
+Arc et flèches au choix, avec la Compétence qui s'y attache (`TT p.16-17`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireoptions-du-chef-et-du-seigneur-de-guerre)
+
+### Monture d'un gabarit
+
+`TT p.16`, `TT p.19`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairemonture-d-un-gabarit)
+
+### Ogres et gabarits
+
+`TT p.14`, `TT p.72-74`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireogres-et-gabarits)
+
+### Gabarits de Troll
+
+`TT p.88-89`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairegabarits-de-troll)

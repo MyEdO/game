@@ -1,4 +1,4 @@
-/** Le rejeu des pions en source vivante (`ouvrirLeRejeu`) joué au clic comme le joueur (MyEdO/game#5209, #6036), sous des
+/** L'écran de combat des pions en source vivante (`ouvrirLeCombat`) joué au clic comme le joueur (MyEdO/game#5209, #6036), sous des
  *  minuteurs factices (`vi.useFakeTimers`) : après chaque clic, la file des pas se pose jusqu'à la main. */
 import { expect, vi } from 'vitest';
 import type { Entete } from '../../src/hote/partieDeTest';
@@ -70,7 +70,7 @@ function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   }
 }
 
-/** Joue au clic le rejeu vivant ouvert dans `ecran` jusqu'à ce que `fini` le dise, au plus `PLAFOND` clics, chaque file
+/** Joue au clic l'écran de combat en source vivante ouvert dans `ecran` jusqu'à ce que `fini` le dise, au plus `PLAFOND` clics, chaque file
  *  posée jusqu'à la main avant le clic suivant (`vi.runAllTimers`), aucun geste refusé ; rend les clics par genre. */
 export function jouerAuClic(ecran: HTMLElement, fini: () => boolean): ClicsParGenre {
   const m: Memoire = { cle: '', etape: 0, vers: null, essais: 0, compte: { fenetre: 0, cible: 0, case: 0, offre: 0, fin: 0 } };
@@ -113,5 +113,5 @@ export const presserLaFenetre = (racine: HTMLElement) => {
   cliquer(plaque!);
 };
 
-/** Bascule la cadence de combat sur `cadence` dans l'en-tête du rejeu. */
+/** Bascule la cadence de combat sur `cadence` dans l'en-tête de l'écran de combat. */
 export const basculer = (racine: HTMLElement, cadence: Entete['cadence']) => cliquer(racine.querySelector(`.combat-tete .cadence [data-id="preference/combat-cadence/${cadence}"]`)!);

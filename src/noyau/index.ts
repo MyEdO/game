@@ -208,6 +208,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
+export { choixOuvertsDuGabarit, choixParDefautDuGabarit, quotasDesGabarits } from '../engine/gabaritsDeCreature';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
 export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
@@ -221,7 +222,9 @@ export {
 export {
   dotationsDuPnj,
   emplacementsDeDotation,
+  emplacementsOuverts,
   estEmplacementRacine,
+  libelleDeLEmplacement,
   libelleDeLaValeur,
   porteurDuProfil,
   sousEmplacementActif,
@@ -425,7 +428,7 @@ export {
   type OutilDuDecor,
   type OutilDuPlanDuLieu,
 } from './edition/pointeur';
-export { offresAuChoix, offresDeLaScene, offresDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDOffre } from './worldMapEdit';
+export { couchagesAuChoix, couchagesDeLaScene, couchagesDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDeCouchage } from './worldMapEdit';
 export { refusDeForme } from './narratifEdit';
 export { FORMES_D_ETAT, type FormeDEtatKind } from '../data/schemas/defs-scenes/formes-d-etat';
 export { SOUS_ENTREES } from '../data/schemas/defs-scenes/ecritures-du-narratif';

@@ -1,17 +1,18 @@
 /**
- * LE REJEU D'UN COMBAT (#5200, #5220), depuis les relevés de l'hôte (`IssueDuCombat`, `src/hote/combat.ts`) : chaque pas
- * posé sur le plateau des pions (`poserLePas`), chaque pion à sa case avec son apparence projetée, gisant s'il est tombé
- * hors de combat (`horsDAction`), estompé s'il est sorti de la rencontre, le plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui
- * le joue au kit commun (`ouvrirLeRejeu`) : ce que chaque pas donne à voir (`Pas.effets`, le contrat des effets que Godot
- * reçoit aussi), peint par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin
- * pendant que le pion le parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant
- * qu'elle dure, joués par le lecteur du kit (`hotes/kit/sons.ts`, #5792), l'ordre du round, la vitesse, le journal, les
- * annonces et l'issue. C'est le seul écran de combat de l'hôte 2D (#6036) ; sa file de pas a deux sources
- * (`RejeuDuProjet`) : figée, l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière ; vivante, la rencontre
- * ouverte d'une partie, ses pas relevés à mesure que chaque résultat tombe (`releveDesPas`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le
- * pas déjà posé jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence en
- * tête, la main rendue au projet à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne
- * ses mots, son habillage et sa fin. Aucune règle n'y entre.
+ * L'ÉCRAN DE COMBAT DE L'HÔTE 2D (#5200, #5220), le seul (#6036), depuis les relevés de l'hôte (`IssueDuCombat`,
+ * `src/hote/combat.ts`) : chaque pas posé sur le plateau des pions (`poserLePas`), chaque pion à sa case avec son
+ * apparence projetée, gisant s'il est tombé hors de combat (`horsDAction`), estompé s'il est sorti de la rencontre, le
+ * plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui le joue au kit commun
+ * (`ouvrirLeCombat`) : ce que chaque pas donne à voir (`Pas.effets`, le contrat des effets que Godot reçoit aussi), peint
+ * par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin pendant que le pion le
+ * parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant qu'elle dure, joués par le
+ * lecteur du kit (`hotes/kit/sons.ts`, #5792), la coupure du son et ses réglages (`./son`, #6000), l'ordre du round, la
+ * vitesse, le journal, les annonces et l'issue. Sa file de pas a deux sources (`CombatDuProjet`) : figée, l'`IssueDuCombat`
+ * d'un combat déjà joué, close par sa bannière ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
+ * chaque résultat tombe (`releveDesPas`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
+ * jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence en tête, la main
+ * rendue au projet à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, son
+ * habillage, le stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
 import { releveDesPas, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
 import type { PanneauDeLHote } from '../../src/hote/elements';
@@ -42,11 +43,13 @@ import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, ty
 import { buste, figurine, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { traceDeLIcone } from '../../src/hote/elements';
-import { gloserLeLivre } from './page';
+import { gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { gainDuSon } from '../../src/hote/preferences';
 import { lecteurDeSons, type Son } from '../kit/sons';
+import { basculeDuSon, brancherLeSon, dessinerLeSon } from './son';
+import { t } from '../../src/i18n';
 
-/** Le lecteur des sons du rejeu, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
+/** Le lecteur des sons de l'écran de combat, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
 const sons = lecteurDeSons(gainDuSon);
 
 /** Le plateau dessiné dans chaque conteneur. */
@@ -129,7 +132,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
   return plateau;
 }
 
-// ─── L'écran du rejeu ─────────────────────────────────────────────────────────────────────────────────────────
+// ─── L'écran de combat ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** La source figée : l'`issue` d'un combat déjà joué, `suite`, ce qu'elle laisse (le butin), dit sous sa bannière, et
  *  `fin`, qui reprend la main. */
@@ -140,31 +143,31 @@ export interface SourceFigee {
 }
 
 /** La source vivante : la `partie` dont la rencontre est ouverte, les résultats `recus` de son lancement, pas encore
- *  repris ; les `dessins` des éléments de la main, le `stockage` où la cadence persiste (`null` sans) ; `fin`, qui reprend
- *  la main avec la rencontre close. */
+ *  repris ; les `dessins` des éléments de la main ; `fin`, qui reprend la main avec la rencontre close. */
 export interface SourceVivante {
   partie: PartieDeLHote;
   recus: CoupJoue['resultats'];
   dessins: DessinsDeLHote;
-  stockage: Stockage | null;
   fin: (close: RencontreClose) => void;
 }
 
-/** Ce que le projet donne au rejeu : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DU_REJEU`) :
+/** Ce que le projet donne à l'écran de combat : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DE_L_ECRAN`) :
  *  l'`habillage` du plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une
- *  ligne du journal. */
-export type RejeuDuProjet = (SourceFigee | SourceVivante) & {
+ *  ligne du journal, le `stockage` où persistent les préférences que l'écran règle (le son, la cadence ; `null` sans). */
+export type CombatDuProjet = (SourceFigee | SourceVivante) & {
   habillage?: Habillage;
   icones?: { combat: string; journal: string };
   gloser?: (el: HTMLElement) => void;
+  stockage?: Stockage | null;
 };
 
-/** Les défauts de l'hôte du rejeu : le plateau sans habillage, les icônes du combat et du journal, le glossaire du
- *  livre (`gloserLeLivre`). */
-const DEFAUTS_DU_REJEU: Required<Pick<RejeuDuProjet, 'habillage' | 'icones' | 'gloser'>> = {
+/** Les défauts de l'écran de combat : le plateau sans habillage, les icônes du combat et du journal, le glossaire du
+ *  livre (`gloserLeLivre`), le stockage de la page. */
+const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser' | 'stockage'>> = {
   habillage: {},
   icones: { combat: traceDeLIcone('action/attaquer'), journal: traceDeLIcone('navigation/compendium') },
   gloser: gloserLeLivre,
+  stockage: STOCKAGE_DE_LA_PAGE,
 };
 
 /** La source vivante ouverte : la partie, son relevé des pas, le témoin de sa rencontre et la rencontre close qu'il a
@@ -177,18 +180,18 @@ interface Vivant extends SourceVivante {
   refus: string | null;
 }
 
-/** Ce que le rejeu a posé du pas `pas` : ses longueurs de journal, de coups et d'effets (`poserDeLaFile`). */
+/** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de journal, de coups et d'effets (`poserDeLaFile`). */
 interface Vus { pas: Pas | null; journal: number; coups: number; effets: number }
 
-/** Le rejeu ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
+/** L'écran de combat ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
  *  qui en est posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
  *  `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`). */
-let rejeu: (Required<Pick<RejeuDuProjet, 'habillage' | 'icones' | 'gloser'>> & {
+let enCours: (Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser'>> & {
   scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; vitesse: number; minuteur: number;
   minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
 }) | null = null;
-/** La scène et le plateau du dernier rejeu, que `mettreALEchelle` cadre encore après sa fermeture. */
+/** La scène et le plateau du dernier écran de combat, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
 
@@ -217,7 +220,7 @@ function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   }));
 }
 
-/** Ce que le rejeu annonce d'un coup d'arme porté sur une figure de son propre camp (`allie`), `null` pour tout autre
+/** Ce que l'écran de combat annonce d'un coup d'arme porté sur une figure de son propre camp (`allie`), `null` pour tout autre
  *  coup : le fait (`flash`, s'il touche), et pour ruban la ligne rédigée de ce coup, seule à en dire la cause (tir
  *  dévié…). */
 export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: string | null; ruban: string } | null {
@@ -226,7 +229,7 @@ export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: strin
   return { flash: c.touche ? 'Touche un allié !' : null, ruban };
 }
 
-/** L'échelle du plateau du rejeu (`cadrerLePlateau`). */
+/** L'échelle du plateau de l'écran de combat (`cadrerLePlateau`). */
 export function mettreALEchelle() {
   const cadrePlateau = scene?.querySelector<HTMLElement>('.plateau-cadre');
   if (cadrePlateau && plateau) cadrerLePlateau(cadrePlateau, plateau);
@@ -244,10 +247,10 @@ export function cadrerLePlateau(cadrePlateau: HTMLElement, plateau: Plateau) {
   cadrePlateau.querySelector<HTMLElement>('.plateau')!.style.transform = `scale(${k}) translate(${-x}px, ${-y}px)`;
 }
 
-/** Pose un minuteur tenu par le rejeu ouvert : `f` jouée dans `ms` millisecondes, sauf si `arreterLesEffets` passe
+/** Pose un minuteur tenu par l'écran de combat ouvert : `f` jouée dans `ms` millisecondes, sauf si `arreterLesEffets` passe
  *  avant. */
 function differer(f: () => void, ms: number): number {
-  const enVol = rejeu!.minuteurs;
+  const enVol = enCours!.minuteurs;
   const id = window.setTimeout(() => {
     enVol.delete(id);
     f();
@@ -256,28 +259,28 @@ function differer(f: () => void, ms: number): number {
   return id;
 }
 
-/** Les écrans dont le rejeu a branché les clics (`brancherLesClics`). */
+/** Les éléments où l'écran de combat a branché ses clics (`brancherLesClics`). */
 const branches = new WeakSet<HTMLElement>();
 
-/** Branche une fois sur `ecran` les clics du rejeu qui s'y ouvre : ses commandes (`cliquer`), et en source vivante le jeu
+/** Branche une fois sur `ecran` les clics de l'écran de combat qui s'y ouvre : ses commandes (`cliquer`), et en source vivante le jeu
  *  de chaque élément de la main (`brancherLesElements`) ; aucun clic ni changement n'en remonte. */
 function brancherLesClics(ecran: HTMLElement) {
   if (branches.has(ecran)) return;
   branches.add(ecran);
   ecran.addEventListener('click', (ev) => {
-    if (rejeu?.scene === ecran) cliquer(ev.target as Element);
+    if (enCours?.scene === ecran) cliquer(ev.target as Element);
   });
   brancherLesElements(ecran, (jeu) => {
-    const v = rejeu?.scene === ecran ? rejeu.vivant : null;
+    const v = enCours?.scene === ecran ? enCours.vivant : null;
     if (v) jouerDansLaPartie(() => jouerLeJeu(v.partie, jeu, v.panneau, v.relever));
   });
   for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
 }
 
-/** Ouvre dans `ecran` le rejeu que le projet donne (`RejeuDuProjet`), à la place du rejeu encore ouvert. */
-export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
-  const { habillage, icones, gloser, ...source } = { ...DEFAUTS_DU_REJEU, ...projet };
-  if (rejeu) arreterLesEffets();
+/** Ouvre dans `ecran` l'écran de combat que le projet donne (`CombatDuProjet`), à la place de l'écran de combat encore ouvert. */
+export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
+  const { habillage, icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
+  if (enCours) arreterLesEffets();
   scene = ecran;
   brancherLesClics(ecran);
   ecran.hidden = false;
@@ -288,7 +291,9 @@ export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
       <ol class="ordre" aria-label="Ordre du round"></ol>
       ${vivante ? '<div class="cadence"></div>' : ''}
       <div class="vitesse" role="group" aria-label="Vitesse">${[1, 2, 4].map((v) => `<button type="button" class="plaque petite laiton${v === 1 ? ' armee' : ''}" data-v="${v}"><div>×${v}</div></button>`).join('')}<button type="button" class="plaque petite laiton" data-v="0"><div>Passer</div></button></div>
+      <div class="son-du-combat" role="group" aria-label="Son" data-son><span class="coupure">${basculeDuSon()}</span>${plaque(esc(t('ecran.partie.reglages')), 'data-options-du-son aria-expanded="false"', { taille: 'petite', icone: traceDeLIcone('interface/reglages') })}</div>
     </header>
+    <div class="options-du-son" hidden></div>
     <div class="tour" id="tour" aria-live="polite"></div>
     <div class="champ"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     ${vivante ? '<div class="main"></div>' : ''}
@@ -298,17 +303,18 @@ export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
+  brancherLeSon(ecran.querySelector<HTMLElement>('.combat-ecran')!, stockage, accorderLeSon);
   const etat = { scene: ecran, habillage, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
   if (!vivante) {
-    rejeu = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
+    enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserDeLaFile();
     mettreALEchelle();
     return planifier();
   }
   const { relever, pas } = releveDesPas(source.partie);
   const v: Vivant = { ...source, relever, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null };
-  rejeu = { ...etat, i: -1, pas, fige: null, vivant: v };
-  brancherLaCadence($('.cadence'), v.stockage, v.partie.partie, (regler) => jouerDansLaPartie(() => {
+  enCours = { ...etat, i: -1, pas, fige: null, vivant: v };
+  brancherLaCadence($('.cadence'), stockage, v.partie.partie, (regler) => jouerDansLaPartie(() => {
     const reprise = regler();
     return reprise && jouerLeResultat(v.partie, reprise, v.panneau, v.relever);
   }));
@@ -321,7 +327,7 @@ export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
  *  pour la main ; la main retirée, puis la queue que le relevé a fusionnée dans le pas posé jouée, le premier pas neuf
  *  posé si la file était rattrapée, et la file reprise. */
 function jouerDansLaPartie(coup: () => CoupJoue | null) {
-  const r = rejeu!;
+  const r = enCours!;
   const v = r.vivant!;
   if (v.close) return;
   const rattrapee = r.i >= r.pas.length - 1;
@@ -344,17 +350,37 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
   planifier();
 }
 
+/** Le son réglé : chaque son qui joue reprend son gain (une boucle baisse ou se tait), la bascule de la coupure et les
+ *  réglages ouverts montrent la valeur réglée. */
+function accorderLeSon() {
+  sons.reaccorder();
+  $('.coupure').innerHTML = basculeDuSon();
+  const options = $('.options-du-son');
+  if (!options.hidden) options.innerHTML = optionsDuSon();
+}
+
+/** Les réglages du son ouverts, sur parchemin. */
+const optionsDuSon = () => cadre(dessinerLeSon(), { fond: 'parchemin' });
+
+/** Ouvre ou ferme les réglages du son de l'écran de combat ouvert, sous le bouton `bouton`. */
+function basculerLesOptionsDuSon(bouton: HTMLElement) {
+  const options = $('.options-du-son');
+  options.hidden = !options.hidden;
+  options.innerHTML = options.hidden ? '' : optionsDuSon();
+  bouton.setAttribute('aria-expanded', String(!options.hidden));
+}
+
 /** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref. */
 function dureeDuPas(p: Pas, avant: Pas | null): number {
   const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y); });
   const effets = dureeDesEffets(p.effets);
   const base = effets ? 380 + effets : bouge ? 520 : p.actif !== avant?.actif ? 420 : 160;
-  return base / (rejeu?.vitesse ?? 1);
+  return base / (enCours?.vitesse ?? 1);
 }
 
 /** Pose le pas suivant de la file à la fin de la durée du pas posé ; la file rattrapée, la rattrape (`rattraper`). */
 function planifier() {
-  const r = rejeu!;
+  const r = enCours!;
   clearTimeout(r.minuteur);
   r.minuteurs.delete(r.minuteur);
   if (r.i >= r.pas.length - 1) return rattraper();
@@ -366,26 +392,26 @@ function planifier() {
   }, dureeDuPas(p, r.pas[r.i - 1] ?? null));
 }
 
-/** La file rattrapée : la source figée termine (`terminerLeRejeu`) ; la vivante pose la main du joueur tant que la
+/** La file rattrapée : la source figée termine (`terminerLeCombat`) ; la vivante pose la main du joueur tant que la
  *  rencontre est ouverte, et close, cache l'écran et la rend au projet. */
 function rattraper() {
-  const r = rejeu!;
+  const r = enCours!;
   const v = r.vivant;
-  if (!v) return terminerLeRejeu();
+  if (!v) return terminerLeCombat();
   if (!v.close) return poserLaMain(r.scene, v.partie, v.panneau, v.refus, v.dessins);
   arreterLesEffets();
-  rejeu = null;
+  enCours = null;
   r.scene.hidden = true;
   v.fin(v.close);
 }
 
-/** Pose le pas de rang `i` de la file (`poserLePasDuRejeu`), ou, déjà posé, la queue de journal, de coups et d'effets que
+/** Pose le pas de rang `i` de la file (`poserLePasALEcran`), ou, déjà posé, la queue de journal, de coups et d'effets que
  *  le relevé y a fusionnée depuis (`releveDesPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons. */
 function poserDeLaFile(anime = true) {
-  const r = rejeu!;
+  const r = enCours!;
   const p = r.pas[r.i];
   const v = r.vus;
-  poserLePasDuRejeu(v.pas === p ? { ...p, journal: p.journal.slice(v.journal), coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p, anime);
+  poserLePasALEcran(v.pas === p ? { ...p, journal: p.journal.slice(v.journal), coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p, anime);
   r.vus = { pas: p, journal: p.journal.length, coups: p.coups.length, effets: p.effets.length };
 }
 
@@ -487,32 +513,32 @@ const piedDe = (el: HTMLElement): Point => [Number(el.dataset.px), Number(el.dat
 /** L'échelle des effets peints sur un pion d'échelle `s` : à la mesure de sa figurine. */
 const aLaMesure = (s: number) => 1.8 * s;
 
-/** La finesse des calques du rejeu ouvert : l'échelle du plateau à l'écran, fois la densité de l'écran. */
+/** La finesse des calques de l'écran de combat ouvert : l'échelle du plateau à l'écran, fois la densité de l'écran. */
 function finesseDuCalque(): number {
   const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
   return Math.min(4096 / plateau!.cadrage.largeur, k * Math.min(2, window.devicePixelRatio || 1));
 }
 
-/** Le calque des effets du rejeu ouvert, posé sur le plateau à la finesse de son échelle à l'écran. */
+/** Le calque des effets de l'écran de combat ouvert, posé sur le plateau à la finesse de son échelle à l'écran. */
 function calque(): CalqueDEffets {
-  const r = rejeu!;
+  const r = enCours!;
   if (r.calque?.toile.isConnected) return r.calque;
   r.calque = calqueDEffets($('.plateau'), plateau!.cadrage, finesseDuCalque());
   r.calque.vitesse = r.vitesse;
   return r.calque;
 }
 
-/** Pose `dessin` sur le calque dans `ms` millisecondes du rejeu. */
+/** Pose `dessin` sur le calque dans `ms` millisecondes du enCours. */
 const peindre = (dessin: Dessin, ms: number) => plusTard(ms, () => calque().poser(dessin));
 
-/** Joue `faire` dans `ms` millisecondes du rejeu (à la vitesse 1) ; « Passer » et la fermeture l'annulent. */
+/** Joue `faire` dans `ms` millisecondes de l'écran de combat (à la vitesse 1) ; « Passer » et la fermeture l'annulent. */
 function plusTard(ms: number, faire: () => void) {
-  differer(faire, ms / rejeu!.vitesse);
+  differer(faire, ms / enCours!.vitesse);
 }
 
-/** Arrête sur image, `ms` millisecondes du rejeu, le calque et les animations des pions du plateau. */
+/** Arrête sur image, `ms` millisecondes de l'écran de combat, le calque et les animations des pions du plateau. */
 function arreterSurImage(ms: number) {
-  const r = rejeu!;
+  const r = enCours!;
   calque().figer(ms / r.vitesse);
   const prises = $('.plateau').getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
   prises.forEach((a) => a.pause());
@@ -522,7 +548,7 @@ function arreterSurImage(ms: number) {
 
 /** Relance les animations des pions arrêtées sur image. */
 function relancer() {
-  const r = rejeu!;
+  const r = enCours!;
   for (const a of r.figees) if (a.playState === 'paused') a.play();
   r.figees = [];
 }
@@ -550,10 +576,10 @@ function fendre(el: HTMLElement, [ux, uy]: Point) {
     { offset: ELAN_MS / duree, transform: pose(-8, 0.97), easing: 'cubic-bezier(.6, 0, .9, .5)' },
     { offset: CONTACT_MS / duree, transform: pose(26, 1.06), easing: 'ease-out' },
     { offset: 1, transform: 'none' },
-  ], { duration: duree / rejeu!.vitesse });
+  ], { duration: duree / enCours!.vitesse });
 }
 
-/** Joue le son `son` (aucun : rien) dans `ms` millisecondes du rejeu. */
+/** Joue le son `son` (aucun : rien) dans `ms` millisecondes du enCours. */
 const sonner = (son: Son | null | undefined, ms: number) => {
   if (son) plusTard(ms, () => sons.jouer(son));
 };
@@ -659,14 +685,14 @@ function jouerLaTrainee(e: DuDeplacement, t0: number, graine: number) {
   const nom = e.trainee?.visuel;
   if (!qui || !nom) return;
   const chemin = e.cases.map((c): Point => plateau!.centre(c.x, c.y, 1));
-  peindre(TRAINEES[nom](chemin, { couleur: e.trainee!.couleur, echelle: aLaMesure(echelleDe(qui)), graine, dureeMs: GLISSE_DU_PION_MS * rejeu!.vitesse }), t0);
+  peindre(TRAINEES[nom](chemin, { couleur: e.trainee!.couleur, echelle: aLaMesure(echelleDe(qui)), graine, dureeMs: GLISSE_DU_PION_MS * enCours!.vitesse }), t0);
 }
 
 /** Joue les effets d'un pas, chacun dans son créneau, à la suite. */
 function jouerLesEffets(effets: readonly Effet[]) {
   let t = 0;
   effets.forEach((e, i) => {
-    const graine = (rejeu!.i + 1) * 101 + i * 7;
+    const graine = (enCours!.i + 1) * 101 + i * 7;
     if (e.quoi === 'coup') jouerLeCoup(e, t, graine);
     else if (e.quoi === 'incantation') jouerLIncantation(e, t, graine);
     else if (e.quoi === 'zone') jouerLaZone(e, t, graine);
@@ -704,7 +730,7 @@ const grainePar = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeA
 /** Joue en boucle le son de chaque marque des pions `pions` du pas `p` tant qu'elle dure : celui d'une marque neuve
  *  part, celui d'une marque perdue s'arrête. */
 function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
-  const boucles = rejeu!.boucles;
+  const boucles = enCours!.boucles;
   const voulues = new Map<string, Son>(pions.flatMap((q) => p.marques[q.id].flatMap((m) => (m.son ? [[`${q.id}/${m.id.kind}/${m.id.id}/${m.perte ?? ''}`, m.son] as const] : []))));
   for (const [cle, arreter] of boucles) {
     if (voulues.has(cle)) continue;
@@ -714,9 +740,9 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
   for (const [cle, son] of voulues) if (!boucles.has(cle)) boucles.set(cle, sons.boucler(son));
 }
 
-/** Pose un pas du rejeu ouvert (`poserLePas`) et les marques durables de chaque pion, chacune nommée (`texteDeLaMarque`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
-function poserLePasDuRejeu(p: Pas, anime = true) {
-  const r = rejeu!;
+/** Pose un pas de l'écran de combat ouvert (`poserLePas`) et les marques durables de chaque pion, chacune nommée (`texteDeLaMarque`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
+function poserLePasALEcran(p: Pas, anime = true) {
+  const r = enCours!;
   const pions = pionsDuPlateau(p);
   plateau = poserLePas($('.plateau'), p, r.habillage);
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
@@ -754,19 +780,19 @@ function poserLePasDuRejeu(p: Pas, anime = true) {
 }
 
 /** L'issue de la source figée : sa bannière, sa suite et « Continuer ». */
-function terminerLeRejeu() {
+function terminerLeCombat() {
   const place = $('#combat-fin-place');
-  const f = rejeu?.fige;
+  const f = enCours?.fige;
   if (!place || place.innerHTML || !f) return;
   const victoire = f.issue.issue === 'victoire';
   place.innerHTML = `<div class="banniere-issue ${victoire ? 'victoire' : 'defaite'}"><span class="gothique">${victoire ? 'Victoire' : f.issue.issue === 'defaite' ? 'Déroute' : 'Le combat s’enlise'}</span></div>${f.suite ? `<p class="suite-issue">${esc(f.suite)}</p>` : ''}${plaque('Continuer', 'id="combat-fin"', { armee: true, taille: 'appel' })}`;
   $('#combat-fin').focus();
 }
 
-/** Annule tous les minuteurs du rejeu ouvert, pas suivant et effets, coupe ses sons, relance ce qu'il arrêtait sur
+/** Annule tous les minuteurs de l'écran de combat ouvert, pas suivant et effets, coupe ses sons, relance ce qu'il arrêtait sur
  *  image, retire ses flottants, la marque de ses cibles et son calque. */
 function arreterLesEffets() {
-  const r = rejeu!;
+  const r = enCours!;
   r.minuteurs.forEach(clearTimeout);
   r.minuteurs.clear();
   sons.couper();
@@ -781,7 +807,7 @@ function arreterLesEffets() {
 /** Pose jusqu'au dernier pas de la file sans jouer leurs effets, puis la rattrape (`rattraper`) : l'issue de la source
  *  figée, la main de la vivante. */
 function passer() {
-  const r = rejeu!;
+  const r = enCours!;
   arreterLesEffets();
   while (r.i < r.pas.length - 1) {
     r.i++;
@@ -790,22 +816,22 @@ function passer() {
   planifier();
 }
 
-/** Ferme le rejeu de source figée depuis son issue ; avant elle, ou en source vivante, passe (`passer`) : « Échap » ne
+/** Ferme l'écran de combat de source figée depuis son issue ; avant elle, ou en source vivante, passe (`passer`) : « Échap » ne
  *  fait jamais manquer l'issue, ni ne quitte une rencontre ouverte. */
-export function fermerLeRejeu() {
-  if (!rejeu) return;
-  const f = rejeu.fige;
+export function fermerLeCombat() {
+  if (!enCours) return;
+  const f = enCours.fige;
   if (!f || !$('#combat-fin-place').innerHTML) return passer();
   arreterLesEffets();
-  const ecran = rejeu.scene;
-  rejeu = null;
+  const ecran = enCours.scene;
+  enCours = null;
   ecran.hidden = true;
   f.fin();
 }
 
-/** Les clics des commandes du rejeu ouvert : vitesse, « Passer », « Continuer », journal agrandi. */
+/** Les clics des commandes de l'écran de combat ouvert : vitesse, « Passer », « Continuer », journal agrandi. */
 function cliquer(cible: Element) {
-  const r = rejeu!;
+  const r = enCours!;
   const v = cible.closest<HTMLElement>('[data-v]');
   if (v) {
     const n = Number(v.dataset.v);
@@ -815,7 +841,9 @@ function cliquer(cible: Element) {
     r.scene.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('armee', b === v));
     return planifier();
   }
-  if (cible.closest('#combat-fin')) return fermerLeRejeu();
+  if (cible.closest('#combat-fin')) return fermerLeCombat();
+  const options = cible.closest<HTMLElement>('[data-options-du-son]');
+  if (options) return basculerLesOptionsDuSon(options);
   const j = cible.closest<HTMLElement>('[data-j]');
   if (!j) return;
   const ouvert = j.closest('.panneau-journal')!.classList.toggle('ouvert');
@@ -824,5 +852,5 @@ function cliquer(cible: Element) {
   liste.scrollTop = liste.scrollHeight;
 }
 
-/** Un rejeu est-il ouvert ? */
-export const rejeuOuvert = (): boolean => rejeu !== null;
+/** Un écran de combat est-il ouvert ? */
+export const combatOuvert = (): boolean => enCours !== null;

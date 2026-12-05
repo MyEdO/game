@@ -4,7 +4,7 @@
  * sa partie ; `jouerLeCombat` joue la rencontre de bout en bout en cadence automatique par la couture de la rencontre
  * (`jouerLaRencontre`). L'hôte ne résout aucune règle : il relève à chaque résultat le plateau projeté
  * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups, ce qu'ils donnent à voir (`effetsDeLAppel`) et le
- * journal, pour le rejeu ; et l'état de chaque combattant de la bataille à son dernier relevé, hors de la vue du groupe
+ * journal, pour l'écran de combat ; et l'état de chaque combattant de la bataille à son dernier relevé, hors de la vue du groupe
  * (MyEdO/game#5794).
  */
 import {
@@ -36,7 +36,7 @@ import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type Rencont
 export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (la `marqueGagnee` d'un État, de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
-/** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, par id de chacun de ses combattants les
+/** Un pas de l'écran de combat : les entrées du journal du combat, le plateau projeté, par id de chacun de ses combattants les
  *  marques durables (`marquesEnVue`, comme `vue.marques` de Godot), le terrain connu (`terrainEnVue`, l'objet du
  *  pas précédent tant qu'il ne change pas), les coups portés, ce qu'ils donnent à voir tel que le groupe le voit
  *  (`effetsDeLAppel`, le contrat des effets de tout hôte), l'actif et l'ordre du round tels que le groupe les voit

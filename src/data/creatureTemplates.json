@@ -1,0 +1,1458 @@
+[
+  {
+    "id": "meneur",
+    "type": "creatureTemplates",
+    "label": "Meneur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 353,
+      "note": "CRB 113 l.11-25"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 15,
+      "capacite-de-tir": 15,
+      "force": 15,
+      "endurance": 15,
+      "initiative": 15,
+      "agilite": 15,
+      "force-mentale": 15,
+      "sociabilite": 5
+    },
+    "competences": [
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "commandement"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ]
+  },
+  {
+    "id": "commandant",
+    "type": "creatureTemplates",
+    "label": "Commandant",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 353,
+      "note": "CRB 113 l.31-45 ; l’exemple d’Ungrakk imprime Commandement 50 (CRB 114 l.81), contre Soc 25 + 30 = 55 à la table du Commander"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 20,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 10,
+      "initiative": 20,
+      "agilite": 10,
+      "force-mentale": 20,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ]
+  },
+  {
+    "id": "soldat",
+    "type": "creatureTemplates",
+    "label": "Soldat",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 353,
+      "note": "CRB 113 l.51-61"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 10,
+      "endurance": 10,
+      "force-mentale": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tirailleur",
+    "type": "creatureTemplates",
+    "label": "Tirailleur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 353,
+      "note": "CRB 113 l.67-77"
+    },
+    "caracteristiques": {
+      "capacite-de-tir": 10,
+      "initiative": 10,
+      "agilite": 10,
+      "force-mentale": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "projectiles",
+            "choix": [
+              "arc",
+              "fronde",
+              "lancer"
+            ]
+          },
+          {
+            "id": "discretion",
+            "choix": [
+              "rurale",
+              "souterrains"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elite",
+    "type": "creatureTemplates",
+    "label": "Élite",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 353,
+      "note": "CRB 113 l.83-97"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 15,
+      "force": 15,
+      "endurance": 15,
+      "initiative": 15,
+      "force-mentale": 15
+    },
+    "competences": [
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          }
+        ]
+      },
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "determine"
+      }
+    ]
+  },
+  {
+    "id": "lanceur-de-sorts",
+    "type": "creatureTemplates",
+    "label": "Lanceur de sorts",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 354,
+      "note": "CRB 113 l.103-121"
+    },
+    "caracteristiques": {
+      "initiative": 10,
+      "intelligence": 10,
+      "force-mentale": 10
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": true
+          },
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "langue",
+            "spec": "magick"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "harmonisation-aethyrique"
+          },
+          {
+            "id": "diction-instinctive"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "magie-des-arcanes",
+            "choix": true
+          },
+          {
+            "id": "magie-du-chaos",
+            "choix": true
+          }
+        ]
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "sorts": {
+      "mineure": 3,
+      "domaine": 3
+    }
+  },
+  {
+    "id": "seigneur-lanceur-de-sorts",
+    "type": "creatureTemplates",
+    "label": "Seigneur lanceur de sorts",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 354,
+      "note": "CRB 113 l.127-145"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "initiative": 20,
+      "agilite": 15,
+      "intelligence": 20,
+      "force-mentale": 20,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": true
+          },
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "commandement"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "magie-des-arcanes",
+            "choix": true
+          },
+          {
+            "id": "magie-du-chaos",
+            "choix": true
+          }
+        ]
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 2
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "sorts": {
+      "mineure": 6,
+      "domaine": 9
+    }
+  },
+  {
+    "id": "soldat-tt",
+    "type": "creatureTemplates",
+    "label": "Soldat",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Soldier"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 5,
+      "force": 5,
+      "endurance": 5,
+      "initiative": 10,
+      "force-mentale": 5
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "determine"
+      }
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "lance"
+      }
+    ],
+    "exclut": [
+      "troll"
+    ]
+  },
+  {
+    "id": "tirailleur-tt",
+    "type": "creatureTemplates",
+    "label": "Tirailleur",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Skirmisher"
+    },
+    "caracteristiques": {
+      "capacite-de-tir": 5,
+      "initiative": 10,
+      "agilite": 10,
+      "force-mentale": 5
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "projectiles",
+            "choix": [
+              "arc",
+              "fronde",
+              "lancer"
+            ]
+          },
+          {
+            "id": "discretion",
+            "choix": [
+              "rurale",
+              "souterrains"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "tir-precis"
+      },
+      {
+        "id": "fuite"
+      }
+    ],
+    "dotations": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "lot": [
+              {
+                "id": "arc"
+              },
+              {
+                "id": "fleche",
+                "count": {
+                  "fixed": 12
+                }
+              }
+            ]
+          },
+          {
+            "lot": [
+              {
+                "id": "arc-court"
+              },
+              {
+                "id": "fleche",
+                "count": {
+                  "fixed": 12
+                }
+              }
+            ]
+          },
+          {
+            "lot": [
+              {
+                "id": "fronde"
+              },
+              {
+                "id": "projectile-de-pierre",
+                "count": {
+                  "fixed": 12
+                }
+              }
+            ]
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "lancer"
+            }
+          }
+        ]
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "exclut": [
+      "troll"
+    ]
+  },
+  {
+    "id": "elite-tt",
+    "type": "creatureTemplates",
+    "label": "Élite",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Elite"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 10,
+      "endurance": 10,
+      "initiative": 20,
+      "agilite": 10,
+      "force-mentale": 15
+    },
+    "competences": [
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          }
+        ]
+      },
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast",
+              "deux-mains"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "determine"
+      }
+    ],
+    "dotations": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "armes-d-hast"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "chemise-de-mailles"
+      },
+      {
+        "id": "bouclier"
+      }
+    ],
+    "exclut": [
+      "snotling",
+      "troll"
+    ]
+  },
+  {
+    "id": "chef",
+    "type": "creatureTemplates",
+    "label": "Chef",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Chief ; l’exemple du Chef Gobelin de la Nuit (TT p.16) donne Force Mentale +15 et Corps à corps +20, contre +25 et +15 à la table du Chief"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 10,
+      "force": 15,
+      "endurance": 15,
+      "initiative": 25,
+      "agilite": 20,
+      "intelligence": 10,
+      "force-mentale": 25,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "commandement"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "dotations": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "armes-d-hast"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "chemise-de-mailles"
+          },
+          {
+            "lot": [
+              {
+                "id": "veste-de-cuir"
+              },
+              {
+                "id": "chemise-de-mailles"
+              }
+            ]
+          },
+          {
+            "id": "plastron"
+          }
+        ]
+      },
+      {
+        "id": "bouclier"
+      }
+    ],
+    "exclut": [
+      "snotling",
+      "troll"
+    ]
+  },
+  {
+    "id": "chaman",
+    "type": "creatureTemplates",
+    "label": "Chaman",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Shaman ; Shamans and Armour (TT p.17)"
+    },
+    "caracteristiques": {
+      "initiative": 5,
+      "agilite": 15,
+      "intelligence": 10,
+      "force-mentale": 15,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 5,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": true
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "intuition"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "divertissement",
+            "spec": "narration"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "retireTraits": [
+      "armure"
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "text": "Tenue rituelle"
+      },
+      {
+        "id": "baton-de-combat"
+      }
+    ],
+    "sorts": {
+      "mineure": 3,
+      "domaine": 3
+    },
+    "exclut": [
+      "snotling",
+      "troll"
+    ]
+  },
+  {
+    "id": "seigneur-de-guerre",
+    "type": "creatureTemplates",
+    "label": "Seigneur de guerre",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Warlord"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 10,
+      "force": 25,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 25,
+      "intelligence": 15,
+      "force-mentale": 35,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 25,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "intuition"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "esquive"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          },
+          {
+            "pick": 2,
+            "of": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "armes-d-hast"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "deux-mains"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "cavalerie"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "escrime"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "fleau"
+              },
+              {
+                "id": "corps-a-corps",
+                "spec": "parade"
+              }
+            ]
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "dotations": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "armes-d-hast"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "chemise-de-mailles"
+          },
+          {
+            "lot": [
+              {
+                "id": "veste-de-cuir"
+              },
+              {
+                "id": "chemise-de-mailles"
+              }
+            ]
+          },
+          {
+            "id": "plastron"
+          }
+        ]
+      },
+      {
+        "id": "bouclier"
+      }
+    ],
+    "exclut": [
+      "snotling",
+      "troll"
+    ]
+  },
+  {
+    "id": "seigneur-chaman",
+    "type": "creatureTemplates",
+    "label": "Seigneur chaman",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 16,
+      "note": "TT p.16-17, Shaman Lord ; Shamans and Armour (TT p.17)"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 5,
+      "endurance": 15,
+      "initiative": 20,
+      "agilite": 15,
+      "dexterite": 20,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "choix": true
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "savoir",
+            "spec": "magie"
+          }
+        ]
+      },
+      {
+        "plus": 25,
+        "emplacements": [
+          {
+            "id": "calme"
+          },
+          {
+            "id": "divertissement",
+            "spec": "narration"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          }
+        ]
+      },
+      {
+        "plus": 30,
+        "emplacements": [
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "perception"
+          }
+        ]
+      },
+      {
+        "plus": 15,
+        "emplacements": [
+          {
+            "id": "commandement"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "savoir",
+            "spec": "theologie"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": [
+              "base",
+              "armes-d-hast"
+            ]
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 2
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "retireTraits": [
+      "armure"
+    ],
+    "dotations": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "text": "Tenue rituelle"
+      },
+      {
+        "id": "baton-de-combat"
+      }
+    ],
+    "sorts": {
+      "mineure": 6,
+      "domaine": 9
+    },
+    "exclut": [
+      "snotling",
+      "troll"
+    ]
+  }
+]

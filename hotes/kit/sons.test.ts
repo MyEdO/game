@@ -30,6 +30,18 @@ describe('le lecteur de sons du kit (#5792)', () => {
     expect(audio.lus).toEqual([]);
   });
 
+  it('relit le gain de ce qui joue à `reaccorder` (#6000) : une boucle commencée à un gain nul joue muette, puis reprend le sien', () => {
+    const audio = enregistrer();
+    let gain = 0;
+    const lecteur = lecteurDeSons((s) => s.volume * gain);
+    lecteur.boucler(pas);
+    lecteur.jouer(pas);
+    expect(audio.lus.map((a) => [a.loop, a.volume, a.joue])).toEqual([[true, 0, true]]);
+    gain = 0.5;
+    lecteur.reaccorder();
+    expect(audio.lus.map((a) => a.volume)).toEqual([0.3]);
+  });
+
   it('joue une boucle jusqu’à son arrêt, et coupe tout ce qui joue', () => {
     const audio = enregistrer();
     const lecteur = lecteurDeSons(() => 1);

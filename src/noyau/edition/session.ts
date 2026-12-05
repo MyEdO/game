@@ -172,11 +172,11 @@ import {
   etablissementAjoute,
   type CibleDuPoi,
   majLieu,
-  type ChangementDOffre,
-  offreAjoutee,
-  offresChangees,
-  offresDeLaScene,
-  offreRetiree,
+  type ChangementDeCouchage,
+  couchageAjoute,
+  couchagesChanges,
+  couchagesDeLaScene,
+  couchageRetire,
   orienterRoute,
   type PatchDeLieu,
   retirerPoi,
@@ -184,7 +184,7 @@ import {
 } from '../worldMapEdit';
 import { formeChangee } from '../narratifEdit';
 import type { FormeDEtatKind } from '../../data/schemas/defs-scenes/formes-d-etat';
-import { placeServices, type MapPlace, type OffreDAuberge, type WorldMap } from '../worldMap';
+import { placeServices, type MapPlace, type CouchageDAuberge, type WorldMap } from '../worldMap';
 import type { CalibProgress } from './calage';
 import type { Manifeste } from '../../data/schemas/source/chapitres';
 import type { EntreeNommee } from '../../data/schemas/source/dossier';
@@ -241,9 +241,9 @@ export type Ouvrage = (typeof OUVRAGES)[number];
 
 /** Ce que l'inspecteur de la scène écrit, sans sélection : ses champs scalaires (`null` retire le champ), sa grille,
  *  son nord (`null` : vers le haut du plan), les matières de son relief, sa toiture par défaut, son repos sur place
- *  (lieux offerts, sa qualité (`QUALITES_DE_REPOS`), une offre de son auberge ajoutée ou retirée (`offresDeLaScene`,
- *  `offresChangees`, refusée sans auberge ou sans objet), ses offres déclarées retirées, celles du catalogue revenant
- *  (`offres: null`, sans objet sans offres déclarées)), ses drapeaux de départ (`null` retire le drapeau) ; une piste de sa musique
+ *  (lieux offerts, sa qualité (`QUALITES_DE_REPOS`), un couchage de son auberge ajouté ou retiré (`couchagesDeLaScene`,
+ *  `couchagesChanges`, refusée sans auberge ou sans objet), ses couchages déclarés retirés, ceux du catalogue revenant
+ *  (`couchages: null`, sans objet sans couchages déclarés)), ses drapeaux de départ (`null` retire le drapeau) ; une piste de sa musique
  *  (`setSceneMusic` : `id` absent, la piste du contexte ; `null`, le silence) ; ses ancres de bataille, une ajoutée vers la Scène de
  *  Round `ajouter`, celle de rang `rang` patchée, ou celle de rang `retirer` retirée ; sa zone jouable retirée (`null` : toute
  *  la carte se joue, `setZoneJouable`). */
@@ -254,7 +254,7 @@ export interface PatchDeScene {
   nord?: number | null;
   relief?: Partial<ReliefDefaults>;
   toiture?: Partial<SceneRoofDefaults>;
-  repos?: { lieux?: PatchDeZone['lieux']; qualite?: QualiteDeRepos; offre?: ChangementDOffre; offres?: null };
+  repos?: { lieux?: PatchDeZone['lieux']; qualite?: QualiteDeRepos; couchage?: ChangementDeCouchage; couchages?: null };
   drapeaux?: Record<string, boolean | null>;
   musique?: { piste: keyof NonNullable<Scene['music']>; id?: string | null };
   stations?: { ajouter: string } | { rang: number; sceneId?: string; pos?: SceneStationAnchor['pos'] } | { retirer: number };
@@ -419,11 +419,11 @@ function scenePatchee(scene: Scene, patch: PatchDeScene, cat: Catalogue): Scene 
   }
   if (patch.toiture) sc = patchSceneRoofDefaults(sc, patch.toiture, cat);
   if (patch.repos) {
-    const { lieux, qualite, offre } = patch.repos;
-    const h = offre && offresDeLaScene(sc, cat);
-    const offres = offre && h && offresChangees(h, offre);
-    if (lieux || qualite || offres) sc = setSceneRest(sc, { ...lieux, ...(qualite && { quality: qualite }), ...(offres && { offres }) });
-    if (patch.repos.offres === null && sc.rest?.offres) sc = { ...sc, rest: champ(sc.rest, 'offres', undefined) };
+    const { lieux, qualite, couchage } = patch.repos;
+    const h = couchage && couchagesDeLaScene(sc, cat);
+    const couchages = couchage && h && couchagesChanges(h, couchage);
+    if (lieux || qualite || couchages) sc = setSceneRest(sc, { ...lieux, ...(qualite && { quality: qualite }), ...(couchages && { couchages }) });
+    if (patch.repos.couchages === null && sc.rest?.couchages) sc = { ...sc, rest: champ(sc.rest, 'couchages', undefined) };
   }
   for (const [cle, valeur] of Object.entries(patch.drapeaux ?? {})) sc = valeur === null ? removeSceneFlag(sc, cle) : setSceneFlags(sc, { [cle]: valeur });
   if (patch.musique) sc = setSceneMusic(sc, patch.musique.piste, patch.musique.id);
@@ -589,7 +589,7 @@ export interface SessionDEdition {
  *  sens (`null`, `orienterRoute`) ; donner à l'état sélectionné du narratif la forme neuve `kind` (`formeChangee`) ; ouvrir le plan du lieu `lieu` de la carte du monde ouverte, sélectionné, ou le fermer (`null`, `planDuLieu`) ; retirer le point
  *  d'intérêt désigné sur ce plan (`retirerPoi`), ou le faire viser la scène `scene` ou le service `service` du lieu (`ciblerPoi`) ; ajouter au lieu
  *  sélectionné un établissement du type `kind` (`typesDEtablissement`, `etablissementAjoute`), faire vendre à son établissement
- *  d'hébergement `etablissement` l'offre du livre `offre` ou la lui retirer (`offreAjoutee`, `offreRetiree`) ; ouvrir le document `document` du projet (`ouvrirLeDocument`) ; écrire
+ *  d'hébergement `etablissement` le couchage du livre `couchage` ou le lui retirer (`couchageAjoute`, `couchageRetire`) ; ouvrir le document `document` du projet (`ouvrirLeDocument`) ; écrire
  *  une valeur au chemin `chemin` du formulaire du porteur `porteur` (`formulaireDe`, `undefined`
  *  retire le champ, ou l'objet ou l'élément d'un retrait déclaré, `retraitsDuPorteur`), y monter l'élément de liste au chemin `chemin` avant le précédent (`avecLElementMonte`), ou y resceller l'adresse de prose au chemin `chemin` après relecture (`avecLAdresseRescellee`) ; nommer l'entité, l'entrée, le
  *  déclencheur, le dialogue, la rencontre, la zone d'effet ou le corps sélectionné, ou sans sélection le porteur singulier du
@@ -632,7 +632,7 @@ export type GesteDEdition =
   | { geste: 'retirerPoi' }
   | { geste: 'ciblerPoi'; cible: { scene: string } | { service: string } }
   | { geste: 'ajouterEtablissement'; kind: string }
-  | { geste: 'ajouterOffre' | 'retirerOffre'; etablissement: string; offre: OffreDAuberge['id'] }
+  | { geste: 'ajouterCouchage' | 'retirerCouchage'; etablissement: string; couchage: CouchageDAuberge['id'] }
   | { geste: 'document'; document: SorteDeDocument }
   | { geste: 'valeur'; porteur: { sorte: SorteDePorteur; id: string }; chemin: Segment[]; valeur?: unknown }
   | { geste: 'monter'; porteur: { sorte: SorteDePorteur; id: string }; chemin: Segment[] }
@@ -1345,10 +1345,10 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const type = typesDEtablissement(s.catalogue).find((sv) => sv.id === g.kind);
       return type ? avecLeLieuPatche(s, (lieu) => etablissementAjoute(lieu, type.id, s.catalogue)) : s;
     }
-    case 'ajouterOffre':
-      return avecLeLieuPatche(s, (lieu) => offreAjoutee(lieu, g.etablissement, g.offre, s.catalogue));
-    case 'retirerOffre':
-      return avecLeLieuPatche(s, (lieu) => offreRetiree(lieu, g.etablissement, g.offre, s.catalogue));
+    case 'ajouterCouchage':
+      return avecLeLieuPatche(s, (lieu) => couchageAjoute(lieu, g.etablissement, g.couchage, s.catalogue));
+    case 'retirerCouchage':
+      return avecLeLieuPatche(s, (lieu) => couchageRetire(lieu, g.etablissement, g.couchage, s.catalogue));
     case 'sens': {
       const carte = projetEdite(s).worldMap;
       const route = s.sel && 'id' in s.sel && s.sel.type === FORMULAIRES.route.sel ? s.sel.id : undefined;
