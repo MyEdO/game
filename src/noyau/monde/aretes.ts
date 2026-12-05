@@ -247,6 +247,15 @@ export function paletteDeLApparence(apparence: Apparence | undefined, porteur = 
   return { ...teintes(porteur, PARTIES_DU_MUR, cat), ...teintes(apparence, PARTIES_DE_LA_MENUISERIE, cat) };
 }
 
+/** D'où l'arête du segment `seg` de `scene` se dresse (`piedDeLArete`) et sur combien de mètres (`AreteDessinee`). */
+export function etendueDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): Pick<AreteDessinee, 'pied' | 'hauteurM'> {
+  const porteur = ouverturesDeLaScene(scene, cat).get(edgeKey(seg))?.porteur ?? apparenceDe(apparenceDArete(scene, seg), cat);
+  return {
+    pied: piedDeLArete(scene, seg, cat),
+    hauteurM: pieceDArete(scene, seg) === 'echelle' ? escaladeDeLEchelle(scene, seg, cat)?.metres ?? 0 : porteur?.wallHeightM ?? METRES_PER_LEVEL,
+  };
+}
+
 /** L'arête dessinée du segment `seg` de `scene` : dans son ouverture (`ouverturesDeLaScene`), une porte prend la
  *  famille et les teintes de mur du mur qui la porte. */
 export function areteDessinee(scene: Scene, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): AreteDessinee {
@@ -254,18 +263,18 @@ export function areteDessinee(scene: Scene, seg: WallSeg, cat: Catalogue = catal
   const [a, b] = ouverture?.bouts ?? sensDeLArete(scene, seg, cat);
   const apparence = apparenceDe(apparenceDArete(scene, seg), cat);
   const z = seg.z ?? 0;
-  const piece = pieceDArete(scene, seg);
+  const { pied, hauteurM } = etendueDeLArete(scene, seg, cat);
   return {
     cle: edgeKey(seg),
     cases: casesDeFace(seg, 'les-deux').filter((c) => inMapBounds(scene.dimensions, c)).map((c) => ({ ...c, z })),
     milieu: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
     sens: { x: b.x - a.x, y: b.y - a.y },
-    pied: piedDeLArete(scene, seg, cat),
-    piece,
+    pied,
+    piece: pieceDArete(scene, seg),
     position: ouverture?.position ?? 'seule',
     famille: (ouverture?.porteur ?? apparence)?.kit ?? null,
     palette: paletteDeLApparence(apparence, ouverture?.porteur, cat),
-    hauteurM: piece === 'echelle' ? escaladeDeLEchelle(scene, seg, cat)?.metres ?? 0 : (ouverture?.porteur ?? apparence)?.wallHeightM ?? METRES_PER_LEVEL,
+    hauteurM,
     bloc: blocDeLaCase({ x: seg.x, y: seg.y, z }),
   };
 }

@@ -416,17 +416,17 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
   /** Les postes : un dans chaque aile, sur le SEUIL de la porte, contre la FENÊTRE, aux quatre coins,
    *  et deux à l'ÉTAGE. Empreintes MESURÉES sur la fixture (croisée transparente : #1712), l'air vu par sa colonne
    *  compris (#4471), le rez que le plancher de l'étage couvre ou cache exclu (#4106), l'étage vu du rez et le rez vu de
-   *  l'étage quand le plancher ne cache ni l'œil ni les pieds de la case, comme au tir (#5864). */
+   *  l'étage quand ni le plancher ni un mur, là où le rayon le coupe, ne cachent l'œil et les pieds de la case (#5864). */
   const POSTES: [number, number, number, string][] = [
     [0, 0, 0, '106:62a283f2'],
     [2, 3, 0, '119:b82657ca'],
     [5, 3, 0, '88:692014f7'],
-    [6, 5, 0, '87:c91059e1'],
-    [4, 5, 0, '129:2a00dd8'],
-    [9, 7, 0, '93:b85e8176'],
-    [0, 7, 0, '136:6d609564'],
-    [6, 1, 1, '82:e553a838'],
-    [8, 2, 1, '60:ef5150a1'],
+    [6, 5, 0, '82:59c34b28'],
+    [4, 5, 0, '124:53a9cd51'],
+    [9, 7, 0, '78:5f4d77e'],
+    [0, 7, 0, '127:b4f079c4'],
+    [6, 1, 1, '68:3b06ed49'],
+    [8, 2, 1, '20:9b0592b1'],
   ];
 
   const vueAu = (carte: Scene, x: number, y: number, z: number) =>

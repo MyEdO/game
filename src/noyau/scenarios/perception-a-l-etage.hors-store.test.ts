@@ -5,6 +5,7 @@ import { avecRencontres } from '../monde/encounterAuthoring';
 import { sceneDeScenarioPosee } from '../../scenes/fixtures/scenesPosees.testkit';
 import { buildAiInput } from '../combatFlow';
 import { chooseEnemyAction, consumeAiRanking, setAiTrace } from '../monde/ai';
+import type { CustomStatblock } from '../../engine/statblock';
 import type { Weapon } from '../../engine/types';
 
 /**
@@ -14,11 +15,12 @@ import type { Weapon } from '../../engine/types';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
+const TIREUR: CustomStatblock = { type: 'statblock', label: 'Tireur', char: { 'capacite-de-tir': 40, B: 10 } };
 const ARC = (): Weapon => ({ uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as unknown as Weapon);
 
 /** Le duel sur le pont, l'ennemi armé d'un arc, le héros posé sur le tablier et l'ennemi au sol. */
 function duelAuPont(heros: { x: number; y: number; z: number }, ennemi: { x: number; y: number; z: number }) {
-  const scene = avecRencontres(sceneDeScenarioPosee('pont-vitrine', banc.getState().catalogue), [{ id: 'enc-pont', enemies: [{ creature: { id: 'mutant' }, pos: { x: 1, y: 1 } }] }]);
+  const scene = avecRencontres(sceneDeScenarioPosee('pont-vitrine', banc.getState().catalogue), [{ id: 'enc-pont', enemies: [{ statblock: TIREUR, pos: { x: 1, y: 1 } }] }]);
   const { H, E, poser } = ouvrirLeDuel(banc, { scene, party: [heroDuDuel()] }, 'enc-pont');
   E.weapons = [ARC()];
   poser(H, heros);
@@ -28,9 +30,11 @@ function duelAuPont(heros: { x: number; y: number; z: number }, ennemi: { x: num
 }
 
 describe('#5864 — l’IA perçoit un héros posé à l’étage', () => {
-  it('au sol à ciel ouvert, l’ennemi perçoit et vise le héros sur le tablier en vue', () => {
-    const { H, E } = duelAuPont({ x: 7, y: 6, z: 1 }, { x: 7, y: 2, z: 0 });
-    expect(chooseEnemyAction(buildAiInput(E, banc.getState))).toMatchObject({ kind: 'tir', targetId: H.id });
+  it('sur le tablier, l’ennemi perçoit et vise le héros à sa case d’étage, dont le plancher cache le sol dessous', () => {
+    const { H, E } = duelAuPont({ x: 10, y: 7, z: 1 }, { x: 5, y: 7, z: 1 });
+    const input = buildAiInput(E, banc.getState);
+    expect([input.perceived?.has('10,7,1'), input.perceived?.has('10,7,0')], 'la case du héros en vue, le sol dessous caché').toEqual([true, false]);
+    expect(chooseEnemyAction(input)).toMatchObject({ kind: 'tir', targetId: H.id });
   });
 
   it('sous le tablier, l’ennemi ne perçoit pas le héros posé dessus', () => {

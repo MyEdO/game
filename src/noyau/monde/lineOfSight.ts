@@ -46,6 +46,18 @@ export function hauteursVisees(scene: Scene, to: Pt, cat: Catalogue = catalogueD
   return { oeil: sol + oeilDeLaCase(scene, to, cat), pieds: sol + PIEDS_VISES_M };
 }
 
+/** Le cumul, colonne après colonne d'un rayon, de ce qui cache la case visée `cible` (`hauteursVisees`) : `coupe(vise)` dit
+ *  si la colonne coupe le segment vers la hauteur `vise` ; la case n'est cachée qu'une fois son œil ET ses pieds coupés.
+ *  LDB 14 l.86. */
+export function regardCache(cible: { oeil: number; pieds: number }): (coupe: (vise: number) => boolean) => boolean {
+  let oeilCache = false, piedsCaches = false;
+  return (coupe) => {
+    oeilCache ||= coupe(cible.oeil);
+    piedsCaches ||= coupe(cible.pieds);
+    return oeilCache && piedsCaches;
+  };
+}
+
 /** Couvert d'un terrain partiel. */
 const TERRAIN_COVER: Record<string, CoverClass> = { bois: 'imparfaite' };
 /** LDB 14 l.72/81/86. */
@@ -216,13 +228,10 @@ export function lineOfSightCover(
   const planchers = grilleDesPlanchers(scene, cat);
   const obstacleDistant = (p: Pt): boolean => chebyshev(p, to) > 1;
   const oeil = shooterH + oeilDeLaCase(scene, from, cat);
-  const { oeil: oeilCible, pieds: piedsCible } = hauteursVisees(scene, to, cat);
-  let oeilCache = false, piedsCaches = false;
+  const cache = regardCache(hauteursVisees(scene, to, cat));
   if (colonnesDuRayon(grille, from, to, (x, y, index, tIn, tOut, extremite) => {
     if (!extremite && masseOcculte(grille, index, shooterH) && obstacleDistant({ x, y })) return true;
-    oeilCache ||= plancherFranchi(planchers, index, tIn, tOut, oeil, oeilCible);
-    piedsCaches ||= plancherFranchi(planchers, index, tIn, tOut, oeil, piedsCible);
-    return oeilCache && piedsCaches;
+    return cache((vise) => plancherFranchi(planchers, index, tIn, tOut, oeil, vise));
   })) {
     return { blocked: true, cover: 'totale' };
   }
