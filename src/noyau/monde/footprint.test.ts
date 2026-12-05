@@ -18,6 +18,7 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
+import { LIVRE_DE_SCENE } from './sceneCatalogue.testkit';
 
 const C = (x: number, y: number, size?: SizeCategory): Combatant => ({ pos: { x, y }, size }) as unknown as Combatant;
 
@@ -37,6 +38,7 @@ const decorDeTest = (id: PropData['id'], xM: number, yM: number): PropData => ({
   },
 });
 const catDecors = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
   'props.json': [
     decorDeTest('abreuvoir', 3, 1),
     decorDeTest('tente', 3, 3),
@@ -116,9 +118,8 @@ describe('footprint — empreinte N×N par Taille (donnée `sizes.json::footprin
 });
 
 describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () => {
-  /** L'échelle des scènes de ce fichier — LUE, jamais redite : `emptyScene` ne pose pas de
-   *  `metresPerTile`, donc c'est le défaut du monde (`LDB 15 l.12`) qui s'applique. */
-  const MPT = sceneMetresPerTile(emptyScene('scene-test', 4, 4));
+  /** L'échelle est lue dans la scène créée avec la semence du catalogue de test. */
+  const MPT = sceneMetresPerTile(emptyScene('scene-test', 4, 4, catDecors));
 
   it('cases couvertes : le rectangle du corps ancré au coin NO ; la seule case pour une ref hors catalogue', () => {
     expect(propFootTiles('abreuvoir', { x: 3, y: 2 }, 'S', MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
@@ -149,14 +150,22 @@ describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () 
    */
   const TRAVERSABLES_A_RECETTE = ['cheminee', 'enseigne', 'clocheton', 'applique-murale'] as const;
 
+  const catPassage = catalogueDeTest({
+    ...LIVRE_DE_SCENE,
+    'props.json': [
+      ...TRAVERSABLES_A_RECETTE.map((id) => decorDeTest(id, 1, 1)),
+      { ...decorDeTest('tonneau', 1, 1), solid: true },
+    ],
+  });
+
   it.each(TRAVERSABLES_A_RECETTE)('%s : recette NON solide — sa case reste traversable', (ref) => {
-    const scene: Scene = { ...emptyScene('scene-test', 8, 8), entities: [{ id: 'd-1', kind: 'prop', decor: { id: ref }, pos: { x: 3, y: 3 } }] as SceneEntity[] };
-    expect(entityBlockedAt(scene, 3, 3, 0)).toBe(false);
+    const scene: Scene = { ...emptyScene('scene-test', 8, 8, catPassage), entities: [{ id: 'd-1', kind: 'prop', decor: { id: ref }, pos: { x: 3, y: 3 } }] as SceneEntity[] };
+    expect(entityBlockedAt(scene, 3, 3, 0, catPassage)).toBe(false);
   });
 
   it('témoin : un décor à recette SOLIDE, lui, bloque bien sa case (sans quoi le contrat ci-dessus passerait sur du vide)', () => {
-    const scene: Scene = { ...emptyScene('scene-test', 8, 8), entities: [{ id: 'd-1', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 3, y: 3 } }] as SceneEntity[] };
-    expect(entityBlockedAt(scene, 3, 3, 0)).toBe(true);
+    const scene: Scene = { ...emptyScene('scene-test', 8, 8, catPassage), entities: [{ id: 'd-1', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 3, y: 3 } }] as SceneEntity[] };
+    expect(entityBlockedAt(scene, 3, 3, 0, catPassage)).toBe(true);
   });
 });
 

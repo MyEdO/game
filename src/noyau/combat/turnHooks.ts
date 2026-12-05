@@ -18,13 +18,15 @@ import { getTestPolicy } from '../../engine/testPolicy';
 import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
-import { mountMovement } from '../mount';
+import { combatGeomOf, mountMovement } from '../mount';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { distanceDeContact } from '../monde/footprint';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
+import { drainPendingLog } from '../combatEffects';
 import { fireTriggers } from '../triggeredEffects';
 import { t } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -49,23 +51,43 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
   reconcileAdvantageToPool(get, c);
 }
 
-/** Effets « fin de tour » authorés du combattant qui CESSE d'être actif (`onTurnEnd`) — appelé par
- *  `advanceTurn` au passage au combattant suivant. Même canal/garde que `onTurnStart`. */
+/** Effets « fin de tour » authorés du combattant qui CESSE d'être actif — appelé par `advanceTurn` au passage au
+ *  combattant suivant. Même canal/garde que `onTurnStart` : `onCorpseFound` une fois s'il tombe sur un cadavre récent
+ *  (`tombeSurDesCadavresRecents`), puis `onTurnEnd`. */
 export function fireTurnEndTriggers(get: Get, set: SetFn, c: Combatant | undefined): void {
+  if (c && tombeSurDesCadavresRecents(get(), c)) fireTurnEdgeTriggers(get, set, c, 'onCorpseFound');
   fireTurnEdgeTriggers(get, set, c, 'onTurnEnd');
 }
 
-/** Point UNIQUE de déclenchement des effets de bord de tour (début/fin) — kind agnostique, journalisé
- *  en `detail`, no-op hors d'action. Inerte tant qu'aucune donnée ne porte l'effet correspondant.
+/** `c`, en action, est-il au contact (`distanceDeContact` de sa géométrie de combat, `combatGeomOf`) d'un cadavre récent
+ *  qu'il n'a ni déjà rencontré (`cadavresRencontres`) ni mis lui-même hors de combat (`misHorsDeCombat`) ? Les note tous
+ *  rencontrés. Cadavre récent : un combattant `dead` de la bataille, sous la règle maison `combat-cadavre-recent`.
+ *  LDB 85 l.17 ; #5576 */
+function tombeSurDesCadavresRecents(etat: ReturnType<Get>, c: Combatant): boolean {
+  const { battle, scene } = etat;
+  const cat = catalogueDu(etat);
+  if (!battle || isOutOfAction(c, cat) || !regle('combat-cadavre-recent', cat)) return false;
+  const corps = combatGeomOf(battle, c);
+  const connus = new Set([...(c.cadavresRencontres ?? []), ...(c.misHorsDeCombat ?? [])]);
+  const neufs = battle.combatants.filter((x) => x.dead && !connus.has(x.id) && distanceDeContact(scene, corps, x, cat) <= 1);
+  if (!neufs.length) return false;
+  c.cadavresRencontres = [...(c.cadavresRencontres ?? []), ...neufs.map((x) => x.id)];
+  return true;
+}
+
+/** Point UNIQUE de déclenchement des effets de bord de tour (début/fin, cadavre rencontré) — kind agnostique, journalisé
+ *  en `detail`, suivi des entrées que ses Flows ont mises en file différée (`drainPendingLog`), no-op hors d'action.
+ *  Inerte tant qu'aucune donnée ne porte l'effet correspondant.
  *  `onTurnStart` seul fournit `onOpposingAdvantage` (Redoutable AA, `MDG 16 l.13`) : l'op `topUpAdvantage`
  *  du porteur y appelle `creditOpposingAdvantage`, self-gardée `groupAdvantage()`. */
-function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, trigger: 'onTurnStart' | 'onTurnEnd'): void {
+function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, trigger: 'onTurnStart' | 'onCorpseFound' | 'onTurnEnd'): void {
   const etat = get();
   if (!c || isOutOfAction(c, catalogueDu(etat))) return;
   const { battle } = etat;
   if (!battle) return;
   const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
   for (const entree of fireTriggers(get, c, trigger, { rng: battleRng(), set, onOpposingAdvantage })) battle.log.push(ev('detail', entree, c.id));
+  battle.log.push(...drainPendingLog(get, set));
 }
 
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };

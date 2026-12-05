@@ -74,6 +74,7 @@ import {
   type Catalogue,
   marquesDuCombattant,
   type MarqueDEtat,
+  isOutOfAction,
   type DayPhaseId,
   type ImperialDate,
   type VoyageEnVue,
@@ -100,7 +101,7 @@ import {
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
- *  chaque nom à l'échelle `echelle` autour de son ancre (`boitesAuNiveau`). Le même pour tout hôte
+ *  chaque nom à l'échelle `echelle` autour de son pivot (`boitesAuNiveau`). Le même pour tout hôte
  *  (`hotes/pions/compagnies.ts`, `piedsDesPions`). PUR. */
 export function horsDesNoms(monde: PlanMisEnPage, niveau: number, echelle: number): (b: { x: number; y: number; l: number; h: number }) => boolean {
   const noms = boitesAuNiveau(monde, niveau, echelle).textes.flatMap((t) => t.boites);
@@ -136,6 +137,9 @@ export interface CombattantProjete {
   /** Ses États (`conditions`), chacun avec sa valeur. */
   etats: { id: string; valeur: number }[];
   horsCombat: boolean;
+  /** Hors de combat au sens de la règle (`isOutOfAction`), que l'hôte éteint ; `horsCombat` n'en est que la part
+   *  retirée du combat, mort ou sorti. */
+  horsDAction: boolean;
   /** Sorti vivant de la rencontre (`outOfRencontre`, quelle qu'en soit la raison, `exitReason`) : hors du combat sans y
    *  être tombé. */
   sorti: boolean;
@@ -368,6 +372,7 @@ function combattant(etat: Jeu, c: Combatant, actif: Combatant | undefined): Comb
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
     etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
     horsCombat: horsCombat(c),
+    horsDAction: isOutOfAction(c),
     sorti: !!c.outOfRencontre && !c.dead,
     ...apparenceDuCombattant(c),
     vehicule: vehiculeDuCombattant(c, capEnCombat(etat, c.id)),

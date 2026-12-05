@@ -2,6 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { emptyScene, wallBetween, isWalkable, wallIsOpen, doorIsOpen, doorAt, type WallSeg, type Scene } from './scene';
 import { roofHidden } from './buildings';
 import { couvertDuTir, lineOfSightCover } from './lineOfSight';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE, MUR_DE_CHATEAU_DU_BANC, structureDeTest } from './sceneCatalogue.testkit';
+
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'structures.json': [structureDeTest('mur-en-bois', 'mur'), MUR_DE_CHATEAU_DU_BANC],
+});
 
 /**
  * Modèle « relief unifié » : un bâtiment n'est plus une entité monolithique (périmètre implicite +
@@ -12,7 +19,7 @@ import { couvertDuTir, lineOfSightCover } from './lineOfSight';
 
 /** Maison 3×3 en (2,2) : cloisons `mur-en-bois` tout autour, une PORTE au sud (arête N de (3,5)). */
 function houseScene() {
-  const s = emptyScene('scene-test', 8, 8);
+  const s = emptyScene('scene-test', 8, 8, CAT);
   const foot = { x: 2, y: 2, w: 3, h: 3 };
   const walls: WallSeg[] = [];
   for (let x = foot.x; x < foot.x + foot.w; x++) {
@@ -31,7 +38,7 @@ function houseScene() {
 describe('bâtiment COMPOSÉ — cloisons d’arête (wallBetween) + terrain', () => {
   it('l’intérieur reste MARCHABLE (terrain), mais les cloisons le SÉPARENT du dehors', () => {
     const s = houseScene();
-    expect(isWalkable(s, 3, 3)).toBe(true);                 // le sol de l'intérieur est praticable
+    expect(isWalkable(s, 3, 3, undefined, undefined, CAT)).toBe(true);                 // le sol de l'intérieur est praticable
     expect(wallBetween(s, 3, 2, 3, 1)).toBe(true);         // cloison nord (intérieur ↔ dehors)
     expect(wallBetween(s, 2, 3, 1, 3)).toBe(true);         // cloison ouest
     expect(wallBetween(s, 4, 3, 5, 3)).toBe(true);         // cloison est
@@ -53,8 +60,8 @@ describe('bâtiment COMPOSÉ — cloisons d’arête (wallBetween) + terrain', (
  * ceux d'un mur plein. La vue : `noyau/monde/vision.test.ts` (croisée #1712).
  */
 describe('INVARIANT COMBAT — la fenêtre n’ouvre pas le passage, coûte un cran de couvert', () => {
-  const plain = () => { const s = emptyScene('scene-test', 6, 6); s.walls = [{ x: 2, y: 2, side: 'N', structure: 'mur-de-chateau' }]; return s; };
-  const win = () => { const s = emptyScene('scene-test', 6, 6); s.walls = [{ x: 2, y: 2, side: 'N', structure: 'mur-de-chateau', window: true }]; return s; };
+  const plain = () => { const s = emptyScene('scene-test', 6, 6, CAT); s.walls = [{ x: 2, y: 2, side: 'N', structure: 'mur-de-chateau' }]; return s; };
+  const win = () => { const s = emptyScene('scene-test', 6, 6, CAT); s.walls = [{ x: 2, y: 2, side: 'N', structure: 'mur-de-chateau', window: true }]; return s; };
 
   it('passage : IDENTIQUE à un mur plein (wallIsOpen, wallBetween, isWalkable)', () => {
     const [p, w] = [plain(), win()];
@@ -62,13 +69,13 @@ describe('INVARIANT COMBAT — la fenêtre n’ouvre pas le passage, coûte un c
     expect(wallIsOpen(w, w.walls![0])).toBe(wallIsOpen(p, p.walls![0]));
     expect(wallBetween(w, 2, 2, 2, 1)).toBe(true);
     expect(wallBetween(w, 2, 2, 2, 1)).toBe(wallBetween(p, 2, 2, 2, 1));
-    expect(isWalkable(w, 2, 2)).toBe(isWalkable(p, 2, 2));
+    expect(isWalkable(w, 2, 2, undefined, undefined, CAT)).toBe(isWalkable(p, 2, 2, undefined, undefined, CAT));
   });
 
   it('COUVERT : la croisée coûte un cran à la Structure qui la porte (AA 10 l.122)', () => {
     const tireur = { x: 1, y: 1 };
     const cible = { x: 2, y: 2 };
-    const couvert = (sc: Scene) => couvertDuTir(sc, lineOfSightCover(sc, tireur, cible, []).cover, { pos: tireur }, { pos: cible });
+    const couvert = (sc: Scene) => couvertDuTir(sc, lineOfSightCover(sc, tireur, cible, [], undefined, CAT).cover, { pos: tireur }, { pos: cible }, CAT);
     expect(couvert(plain())).toBe('totale');
     expect(couvert(win())).toBe('moyenne');
   });

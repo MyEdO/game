@@ -160,9 +160,8 @@ export interface SceneEntity {
    *  resaleRate = rachat à la vente, buyMarkup = majoration à l'achat) ; `settlement` surcharge la colonne de
    *  Disponibilité du lieu (`colonneDeDisponibiliteDuMarchand`, `noyau/worldMap.ts`), seule source d'un marchand hors de tout lieu. */
   /** OVERRIDES par-entité des 3 règles maison Marché (LDB 59/60, `marche-guildes`/`marche-mode`/
-   *  `marche-tenir-comptes`) — mêmes domaines de valeurs que la règle globale correspondante. Absent =
-   *  HÉRITAGE du global (`engine/policy` `rule(...)`), jamais un 3ᵉ état ambigu. Lus par `marketRule`
-   *  (noyau/merchantFlow, couture UNIQUE). */
+   *  `marche-tenir-comptes`). Chaque valeur surcharge la règle correspondante du catalogue de la partie.
+   *  En son absence, `marketRule` (`noyau/merchantFlow`) lit la règle dans ce catalogue. */
   merchant?: z.input<typeof marchandDeSceneSchema>;
   /** JOUEUR de taverne (#1279 S4) : présent = ce personnage PROPOSE une partie, et il la joue de SA
    *  fiche (`TavernOpponent` `kind:'pnj'` — ses Caractéristiques et ses Compétences avec avances,

@@ -115,3 +115,20 @@ export const TABLE_DU_BANC = {
     { id: 'place-4', anchor: { xM: 0.96, yM: 0, hM: 0.46 }, facing: 'O', approach: { x: 1, y: 0 } },
   ],
 } satisfies PropData;
+
+export const MUR_DE_CHATEAU_DU_BANC: NonNullable<LivreDeTest['structures.json']>[number] = {
+  ...structureDeTest('mur-de-chateau', 'mur'),
+  couvertPenalty: 'tresDifficile',
+};
+
+export function decorBoiteDeTest(id: PropData['id'], xM = 1, yM = 1, hM = 1): PropData {
+  return {
+    id,
+    type: 'props',
+    label: id,
+    volume: {
+      capIdentite: 'S',
+      primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: hM / 2 }, size: { xM, yM, hM }, material: 'bois-chene' }],
+    },
+  };
+}

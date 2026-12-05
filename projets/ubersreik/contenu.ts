@@ -1,0 +1,58 @@
+/** LE CONTENU DU PROJET UBERSREIK (MyEdO/game#5994) : la taille de son groupe, ce qu'il déclare à l'ouverture de sa
+ *  partie, dont les profils des compagnies de l'IA et le réglage de son tour de campagne, et sa campagne, le paquet du
+ *  plan redessiné d'Ubersreik (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partie.ts`). */
+import type { ContenuDUnJeu } from '../../src/hote/contenu';
+import { campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import ubersreikProjet from './ubersreik-projet.json';
+
+/** Le paquet du projet : le plan d'Ubersreik, ses quartiers et leurs établissements, ses compagnies de départ, la scène
+ *  de rencontre de chacun de ses lieux et la scène des rues. MyEdO/game#5994 */
+export const ubersreik: BuiltinCampaign = campagneDuPaquet(ubersreikProjet, 'ubersreik-projet.json');
+
+/** Une recrue de profil. */
+type Recrue = ProfilsDeCompagnie[string]['recrues'][number];
+
+/** `n` recrues de la créature `ref` du bestiaire. */
+const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
+  Array.from({ length: n }, () => ({ fiche: { ref } }));
+
+/** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
+ *  d'un kilomètre, la traversée de la ville, et huit heures de marche par jour. Valeur d'adaptation MyEdO/game#5994 */
+const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie[string] => ({
+  effectif: liste.length, recrues: liste,
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 1, heuresParJour: 8 },
+});
+
+/** Les profils, un par puissance de la ville, chacun des membres que le livre d'Ubersreik de la Boîte d'initiation lui
+ *  donne : la patrouille du Guet d'un sergent et de trois hommes, les gangs du Baron de voyous et d'un voleur, les
+ *  rançonneurs Havrebas halflings, les Doigts Crochus, voleurs et prêtre de Ranald. Le Guet défend et chasse, les gangs
+ *  conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Valeur d'adaptation MyEdO/game#5993 (passages
+ *  cités), MyEdO/game#5994 */
+const PROFILS: ProfilsDeCompagnie = {
+  'patrouille-du-guet': profil({ defendre: 1, chasser: 0.8 }, [...creatures(1, 'sergent-du-guet'), ...creatures(3, 'homme-du-guet')]),
+  'bande-du-baron': profil({ conquerir: 1, chasser: 0.6 }, [...creatures(3, 'voyou'), ...creatures(1, 'voleur')]),
+  'bande-havrebas': profil({ conquerir: 1, chasser: 0.6 }, [...creatures(2, 'halfling'), ...creatures(2, 'racketteur')]),
+  'doigts-crochus': profil({ defendre: 1 }, [...creatures(2, 'voleur'), ...creatures(1, 'voleur-aguerri'), ...creatures(1, 'pretre-voleur-de-ranald-niveau-2')]),
+};
+
+/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu et la scène des rues `rencontre-en-chemin`.
+ *  Valeur d'adaptation MyEdO/game#5994 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin' };
+
+/** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
+ *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison ; sa
+ *  seule campagne, ni scénario de test ni fiche de dossier. */
+export const contenu: ContenuDUnJeu = {
+  id: 'ubersreik',
+  formatDuContenu: null,
+  successionDuPatron: null,
+  offreLesPretires: true,
+  tientUneReserve: false,
+  richesseDeDepartDeCompagnie: null,
+  profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
+  composition: { regles: {} },
+  tailleDuGroupe: 4,
+  campagnes: [ubersreik],
+  scenarios: [],
+  dossiers: [],
+};

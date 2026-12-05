@@ -22,7 +22,7 @@ const objet = (uid: string, trappingId: string | undefined): ItemInstance => ({ 
 /** Ouvre le tour de `c` par la couture du jeu. */
 const ouvrirSonTour = (c: Combatant): void => {
   const battle = { combatants: [c], log: [] };
-  fireTurnStartTriggers((() => ({ battle })) as never, (() => {}) as never, c);
+  fireTurnStartTriggers((() => ({ battle, pendingLogQueue: [] })) as never, (() => {}) as never, c);
 };
 
 const rangs = (c: Combatant) => Array.from({ length: 12 }, (_, i) => (c.barre?.capacites && i in c.barre.capacites ? c.barre.capacites[i]?.cle ?? null : 'libre'));

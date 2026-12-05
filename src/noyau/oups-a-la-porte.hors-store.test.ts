@@ -166,6 +166,46 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     expect(lignesLues(), lignesLues().join(' | ')).toContain(t('cf.oups', { name: 'bretteur', effet: oupsMisfire().label }));
     expect(brisee(canon), 'la pièce est détruite').toBe(true);
   });
+
+  /** Le héros `tireur`, `arme` en main principale, rate sa défense `mode` sur `jet` contre une attaque de
+   *  mêlée, par le site de production (`applyAttackResult` → `jouerLApresCoup`). */
+  function defenseRateeSur(jet: number, mode: 'esquive' | 'parade', arme: Weapon): Combatant {
+    const hero = mk('heros', 'tireur', { pos: { x: 0, y: 0 }, weapons: [arme] });
+    const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
+    const brute = mk('ennemi', 'brute', { pos: { x: 1, y: 0 }, weapons: [epee] });
+    setBattle([brute, hero], [hero]);
+    const res = {
+      hit: false, attackerRoll: 30, netSL: 0, location: null, damage: 0, woundsLost: 0,
+      critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+      defenderDetail: { roll: jet, success: false, sl: -3, mode },
+      ...(mode === 'parade' ? { parryWeapon: arme } : {}),
+    } as unknown as AttackResult;
+    applyAttackResult(banc.getState, banc.setState, brute, hero, epee, res, { sousAttaque: true, suite: { enchainement: { mode: 'aucun' } } });
+    return hero;
+  }
+
+  for (const mode of ['esquive', 'parade'] as const) {
+    it(`${mode} ratée sur 44, pistolet en main : aucun Incident de Tir, le Tableau des Oups ! s’ouvre (LDB 14 l.34)`, () => {
+      const arme = pistolet();
+      const hero = defenseRateeSur(44, mode, arme);
+      expect(etapesDeMaladresse().map((st) => st.actorId), 'la Maladresse du défenseur va au Tableau des Oups !').toEqual([hero.id]);
+      expect(hero.wounds.max - hero.wounds.current, 'aucune Blessure au Bras principal').toBe(0);
+      expect(brisee(arme), 'le pistolet n’explose pas').toBe(false);
+    });
+  }
+
+  const fleau = (): Weapon =>
+    ({ uid: 'fleau', label: 'Fléau', type: 'melee', damage: { plusBF: true, flat: 5 }, qualities: [{ id: 'dangereuse' }] }) as unknown as Weapon;
+
+  it('esquive ratée sur 39, arme Dangereuse en main : le jet n’emploie pas l’arme, aucune Maladresse (LDB 62 l.315)', () => {
+    defenseRateeSur(39, 'esquive', fleau());
+    expect(etapesDeMaladresse()).toEqual([]);
+  });
+
+  it('parade ratée sur 39 avec l’arme Dangereuse : Maladresse (LDB 62 l.315)', () => {
+    const hero = defenseRateeSur(39, 'parade', fleau());
+    expect(etapesDeMaladresse().map((st) => st.actorId)).toEqual([hero.id]);
+  });
 });
 
 describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de l’arme', () => {

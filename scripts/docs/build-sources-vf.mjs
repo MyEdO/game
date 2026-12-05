@@ -223,6 +223,12 @@ Au moindre doute, **lire le \`.md\` et citer**
   page) et **Traits propres** (\`traits.json\`, texte verbatim, cités par page, mécanique par la donnée seule, #4930), #4916,
   fiche \`user-arbitrage-bestiaire-non-officiel\` ; ses modèles de carrière, profils de héros et rôles de bête sont des
   aides de création de l'Atelier des PNJ, qui en tire une fiche ordinaire (L10 de #4903).
+- **${abbr('peuples-du-bestiaire')}** (${book('peuples-du-bestiaire').label}) — **livre fan de l'application**, sans
+  extraction dans \`Source/\` ni folio : les **espèces jouables** dérivées des profils du bestiaire
+  (LDB 77 l.110 ; CRB 102 l.19), leurs races, natures de mutation, colonnes de carrières et Tableaux des Races aléatoires (\`species.json\`,
+  \`especesCrb.json\`, \`races.json\`, \`mutation-nature.json\`, \`carrieres-aleatoires.json\`,
+  \`especes-aleatoires.json\`), chacune gatée par la règle optionnelle \`creation-peuples-du-bestiaire\` (défaut
+  désactivée) qu'un jeu pose dans sa composition, #5216, #5998, fiche \`user-arbitrage-peuples-du-bestiaire\`.
 - \`src/data/*.json\` est la **SOURCE app-owned** (commitée, éditée dans le Compendium) ; tout contenu
   s'ajoute à la main / via l'éditeur.
   EDO/EDOC/PDTC/LRCC/Middenheim sont AUSSI des livres de scénario (cf. ci-dessous) ; seule leur **donnée extraite**
