@@ -5,6 +5,8 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
+import { versionDesDatasets } from '../data/versionDataset';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
 import { t } from '../i18n';
@@ -69,6 +71,11 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | nul
   return refus === null ? null : t('profil.budgetDeLaRecrue', { carriere: r.carriere, refus });
 }
 
+/** La première recrue refusée du profil (`refusDeLaRecrue`), mémoïsée par l'identité du profil, du catalogue et la
+ *  version des datasets (`versionDesDatasets`) : la carte d'une partie rouverte est une copie neuve, le profil et le
+ *  catalogue composé ne le sont pas. MyEdO/game#5982 */
+const refusDesRecrues = memoParIdentiteEtDeps<ProfilDeCompagnie<Livre>, string | null>();
+
 /** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un poids de but négatif ou non fini ;
  *  `null` s'ils sont admis. MyEdO/game#5956 */
 function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): string | null {
@@ -83,7 +90,7 @@ function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): str
  *  (`allureRefusee`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): string | null {
   const allure = p.ordres?.heuresParJour;
-  return p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null)
+  return refusDesRecrues(p, [cat, versionDesDatasets()], () => p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null) ?? null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : t('profil.effectif', { recrues: p.recrues.length, effectif: p.effectif }))
     ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : t('profil.periode', { periode: p.periode }))
     ?? refusDuTermeDeBareme(p.recompense)
