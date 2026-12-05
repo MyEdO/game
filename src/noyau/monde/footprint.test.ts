@@ -13,7 +13,8 @@ import {
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../data/schemas/props.types';
 import { entityBlockedAt } from './sceneRules';
-import { emptyScene, sceneMetresPerTile, type Scene, type SceneEntity } from './scene';
+import { emptyScene, type Scene, type SceneEntity } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';

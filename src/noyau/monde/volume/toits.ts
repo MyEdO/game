@@ -31,7 +31,6 @@
  */
 import {
   heightAt,
-  sceneMetresPerTile,
   type ArchitectureBody,
   type CellSide,
   type BuildingMass,
@@ -40,6 +39,7 @@ import {
   type WallSeg,
   type WallSide,
 } from '../scene';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { memoByRef, memoByRefDeps } from '../sceneMemo';
 import { aretesA } from '../wallIndex';
 import { effectiveArchitecture, localCrossSpans, penteDeComble, toitureEffective } from '../../sceneEdit';

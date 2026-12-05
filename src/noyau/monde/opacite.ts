@@ -3,7 +3,8 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { propFootTiles } from './footprint';
 import type { Pt } from './path';
 import { METRES_PER_LEVEL } from './relief';
-import { heightAt, plafondDe, plancherPresent, sceneMetresPerTile, tileAt, type Scene } from './scene';
+import { heightAt, plafondDe, plancherPresent, tileAt, type Scene } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRefDeps } from './sceneMemo';
 import { terrainOpaque, terrainSolidHeightM } from './terrain';
 

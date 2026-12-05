@@ -1659,7 +1659,7 @@ Un combat dure jusqu'à ce qu'un des groupes fuie ou soit vaincu (`LDB 13 l.19`)
 
 ## Escalade, Saut et Chute
 
-Règles de **Déplacement** (LDB 15) régissant l'escalade verticale, le saut horizontal et la chute. Toutes les distances du livre sont exprimées en **mètres** ; le jeu utilise une grille à **2 m/case**, donc les implémentations convertissent en cases (÷2).
+Règles de **Déplacement** (LDB 15) régissant l'escalade verticale, le saut horizontal et la chute. Toutes les distances du livre sont exprimées en **mètres** ; le livre recommande une grille à **2 m par case** (`LDB 15 l.12`), le jeu convertit en cases à l'échelle de la scène (`metresPerTile`).
 
 ### Escalade
 
@@ -6307,8 +6307,6 @@ Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie e
 - Section 'Option Compétences' : l'article dit « un autre Test qu'un Test opposé de Force » alors que la source (l.173) dit simplement « un autre Test qu'un Test opposé » — le « de Force » est un ajout éditorial mineur, non présent dans le RAW à cet endroit précis. Pas d'erreur factuelle, mais légère surspécification.
 
 ### Déplacement en combat : Marche, Course, Charge, grille ⚠
-- MINEUR — Clampage à 0 de bonusCases (movement.ts l.23) non sourcé : le RAW dit « Mouvement de Course + DR mètres » et donne un exemple DR=−2 → 14m (non nul). Le livre ne prévoit pas de plancher à 0 pour la distance de Course. Le clampage est raisonnable mais c'est une invention. (LDB 15 l.41)
-- MINEUR — Math.round(t.sl / 2) pour la conversion DR mètres → cases (movement.ts l.23) : le DR RAW est toujours un entier, donc DR/2 peut être un demi-entier sur grille à 2 m/case. L'arrondi au plus proche est une décision de grille non sourcée (le livre ne mentionne pas d'arrondi).
 - INFO — Le texte dit « la colonne Course n'est pas une Action de Course 'pleine' mais le Mouvement de Course servant de base à la Course et à la Charge ». Cette distinction éditoriale n'est pas dans le RAW : le tableau nomme simplement « Course (mètres) ». La formulation peut prêter à confusion mais ne contredit pas le RAW.
 - INFO — Le markdown parle d'« Avantage +10/pion » dans le renvoi final. LDB 14 l.215 confirme : « Chaque Avantage ajoute +10 à un Test de Combat ou de Psychologie appropriés ». Correct mais c'est hors-scope du chapitre 15.
 
