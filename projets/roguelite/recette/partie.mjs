@@ -6,6 +6,7 @@ import {
   enSous,
   erreurs,
   geste,
+  jouerLeCombat,
   lancer,
   page,
   poserLaBourse,
@@ -182,14 +183,11 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
       soigne = true;
     }
     await p.click('[data-a="avancer"]');
-    let suite = '';
     if (await p.isVisible('#combat')) {
       await p.waitForTimeout(600);
-      constater(await p.isVisible('.ordre li.actif') && await p.isVisible('#combat .rang-heros .rang'), 'le rejeu montre l’ordre du tour et les cartes des héros');
-      await p.click('[data-v="0"]');
-      suite = (await p.$('.suite-issue')) ? await p.textContent('.suite-issue') : '';
-      constater(await p.isVisible('#combat-fin'), 'l’issue du combat porte son geste');
-      await p.click('#combat-fin');
+      constater(await p.isVisible('#combat .ordre li') && await p.isVisible('#combat .rang-heros .rang'), 'l’écran du combat montre l’ordre du round et les cartes des héros');
+      constater(await jouerLeCombat(p), 'le combat joué jusqu’à son issue rend la main à la page');
+      constater(await p.isVisible('.carton [data-a="fermer"]'), 'la salle soldée se raconte au carton');
     }
     salles++;
     if (await p.$('.carton [data-a="action"]')) {
@@ -221,7 +219,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
           'l’intimidation ratée se raconte d’abord, sans combat ni « Continuer » : le carton n’offre que « Combattre »');
         await p.click('.carton [data-a="avancer"]');
         constater(await p.isVisible('#combat'), '« Combattre » livre le combat de la rencontre');
-        await p.waitForTimeout(400); await p.click('[data-v="0"]'); await p.click('#combat-fin');
+        await p.waitForTimeout(400); await jouerLeCombat(p);
       }
       if (k !== 'intimider') {
         await p.click(`.carton [data-a="action"][data-k="${k}"]`);
@@ -242,13 +240,9 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
         constater(await p.isVisible('.carton') && !(await p.$('.ident')), 'le carton ouvert ignore un clic au socle');
         const auPied = await p.$eval('.carton [data-a="fermer"]', (el) => { const r = el.getBoundingClientRect(); const f = el.closest('.fond').getBoundingClientRect(); return r.bottom <= f.bottom && r.top >= f.top; });
         constater(auPied, '« Continuer » est au pied du carton');
-        if (await p.$('.carton [data-a="revoir"]')) {
-          await p.click('.carton [data-a="revoir"]'); await p.waitForTimeout(400); await p.click('[data-v="0"]'); await p.click('#combat-fin');
-          constater(await p.isVisible('.carton [data-a="fermer"]'), 'revoir le combat rend le carton');
-        }
       }
       await p.click('.carton [data-a="fermer"]');
-    } else console.log('  salle : issue ·', suite);
+    }
     const c = await p.$('.colonne-sacs button.boite-objet:not(:disabled)');
     if (c) { await c.click(); console.log('  sac :', await p.textContent('#toast')); }
   }

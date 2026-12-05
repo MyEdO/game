@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { jouerAuClic } from '../../../hotes/pions/combatTenu.testkit';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { avancerJusquALaMain, basculer, jouerAuClic, mainPosee, presserLaFenetre } from '../../../hotes/pions/rejeu.testkit';
 import {
   candidatsOfferts, effectifDeLaCompagnie, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
@@ -79,14 +79,17 @@ function page(stockage: Stockage) {
     }
     cliquer($('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
   };
-  /** La bataille livrée et rejouée jusqu'à sa fin ; rend les noms des adverses posés sur le plateau. */
+  /** La bataille livrée dans le rejeu, en cadence auto, chaque file passée et chaque fenêtre de la main pressée jusqu'à
+   *  sa fin ; rend les noms des adverses posés sur le plateau. */
   const bataille = (): string[] => {
     geste('bataille');
     const combat = $('.combat')!;
     expect(combat.hidden, 'le rejeu posé').toBe(false);
     const adverses = [...combat.querySelectorAll<HTMLElement>('.camp-ennemi')].map((e) => e.dataset.bulle!);
-    cliquer(combat.querySelector<HTMLElement>('[data-v="0"]'));
-    cliquer(combat.querySelector<HTMLElement>('#combat-fin'));
+    for (let n = 0; n < 10 && !combat.hidden; n++) {
+      cliquer(combat.querySelector<HTMLElement>('[data-v="0"]'));
+      if (!combat.hidden) cliquer(combat.querySelector<HTMLElement>('.main [data-zone^="fenetre."] .plaque.armee[data-jeu]'));
+    }
     expect(combat.hidden, 'le rejeu fermé').toBe(true);
     return adverses;
   };
@@ -289,55 +292,78 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
   });
 });
 
-describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5209)', () => {
+describe('la bataille de la page malepierre jouée au clic dans le rejeu, en cadence manuel (#5209, #6036)', () => {
   sousLaCadence('manuel');
+  poserLEcranDeJsdom();
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
 
-  it('la bataille s’ouvre dans l’écran tenu, chaque geste pressé à l’écran la mène à son issue ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
+  /** La page d'une bande prête, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
+  function livree() {
     const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
     const avant = p.gardee();
     p.geste('bataille');
     const combat = p.$('.combat')!;
-    expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'l’écran tenu ouvert').toEqual([false, true]);
+    let remontes = 0;
+    p.racine.addEventListener('click', (ev) => { if (combat.contains(ev.target as Node)) remontes++; });
+    const racine = combat.firstElementChild as HTMLElement;
+    return { p, avant, combat, racine, remontes: () => remontes };
+  }
+
+  /** Le solde de la bataille : l'Expérience de chaque survivant a crû depuis `avant`. */
+  const solde = (avant: Partie, apres: Partie) => {
+    const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
+    expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
+  };
+
+  it('la bataille s’ouvre dans le rejeu, la main posée ; chaque geste pressé la mène à son issue sans qu’aucun clic ne remonte à la page ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
+    const { p, avant, combat, racine, remontes } = livree();
+    vi.runAllTimers();
+    expect([combat.hidden, mainPosee(racine)], 'le rejeu ouvert, la main posée').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
     expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
     expect(compte.cible, 'aucune cible pressée').toBeGreaterThan(0);
+    expect(remontes(), 'un clic de l’écran de combat remonte à la page').toBe(0);
     const apres = p.gardee();
-    const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
-    expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
+    solde(avant, apres);
     expect(apres.party.filter((h) => h.dead), 'un mort reste au groupe').toEqual([]);
     const adverses = apres.compagnies.filter((c) => c.id !== apres.compagnieDuGroupe);
     expect(adverses.length, 'aucune bande adverse levée').toBeGreaterThan(0);
     expect(adverses.flatMap((c) => effectifDeLaCompagnie(apres, c.id)), 'la bande adverse quitte le monde').toEqual([]);
   }, 120_000);
 
-  it('pendant la bataille tenue, Au bourg pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
-    const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
-    const avant = p.gardee();
-    p.geste('bataille');
-    const combat = p.$('.combat')!;
+  it('pendant la bataille, Au bourg pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
+    const { p, avant, combat, racine } = livree();
     p.geste('bourg');
-    expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'l’écran tenu reste ouvert').toEqual([false, true]);
+    vi.runAllTimers();
+    expect([combat.hidden, mainPosee(racine)], 'le rejeu reste ouvert').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
-    expect(combat.querySelector('.zones-tenues > .refus')?.textContent ?? null, 'un geste du combat tenu refusé').toBeNull();
     expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
-    const apres = p.gardee();
-    const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
-    expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
+    solde(avant, p.gardee());
   }, 120_000);
 
-  it('Auto pressé dans la bataille tenue la finit seule ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre tenue', () => {
-    const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
-    p.geste('bataille');
-    const combat = p.$('.combat')!;
-    expect(!!combat.querySelector('.combat-tenu'), 'l’écran tenu ouvert').toBe(true);
-    p.cliquer(combat.querySelector<HTMLElement>('.cadence [data-id="preference/combat-cadence/auto"]'));
-    for (let n = 0; n < 10 && !combat.hidden; n++) p.cliquer(combat.querySelector<HTMLElement>('[data-zone^="fenetre."] .plaque.armee[data-jeu]'));
-    expect(combat.hidden, 'la bataille ne finit pas seule en auto').toBe(true);
+  it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
+    const { p, avant, combat, racine, remontes } = livree();
+    vi.runAllTimers();
+    for (let n = 0; n < 5 && !racine.querySelector('.pion.actif.camp-heros'); n++) {
+      presserLaFenetre(racine);
+      vi.runAllTimers();
+    }
+    basculer(racine, 'auto');
+    expect(avancerJusquALaMain(combat, racine), 'les pas ne se posent pas un à un').toBeGreaterThanOrEqual(3);
+    expect(combat.hidden, 'la bataille saute à sa fin').toBe(false);
+    for (let n = 0; n < 5 && !combat.hidden; n++) {
+      presserLaFenetre(racine);
+      vi.runAllTimers();
+    }
+    expect([combat.hidden, remontes()], 'la bataille finie, aucun clic remonté à la page').toEqual([true, 0]);
     const choix = () => p.racine.querySelector<HTMLElement>(':scope > .cadence [data-id="preference/combat-cadence/manuel"]');
     expect(choix()?.getAttribute('aria-pressed'), 'la page n’offre pas le choix de la cadence').toBe('false');
     p.cliquer(choix());
     expect(choix()?.getAttribute('aria-pressed'), 'manuel non tenu').toBe('true');
     p.geste('bataille');
-    expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'la bataille suivante s’ouvre tenue').toEqual([false, true]);
+    vi.runAllTimers();
+    expect([combat.hidden, mainPosee(combat.firstElementChild as HTMLElement)], 'la bataille suivante s’ouvre la main posée').toEqual([false, true]);
+    solde(avant, p.gardee());
   }, 120_000);
 });

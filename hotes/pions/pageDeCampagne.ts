@@ -5,7 +5,7 @@
  *  panneaux, la chronique de chaque tour joué dans la session (`dansLaChronique`), ses faits rédigés (`redigerLEntree`),
  *  et les rencontres jouées. Feuille : `pageDeCampagne.css`. */
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type RencontreDeLaCarte } from './ecranDeLaCarte';
-import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from './rejeu';
+import { ouvrirLeRejeu } from './rejeu';
 import { installerLaPage } from './page';
 import { esc, plaque } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
@@ -90,9 +90,6 @@ export function demarrerLaPageDeCampagne(page: HTMLElement, { ouvrir, jouerLeTou
     }
     ecran.redessiner({ anime: true });
   };
-  combat.addEventListener('click', (e) => {
-    if (rejeuOuvert()) cliquerDansLeRejeu(e.target as Element);
-  });
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
     if (cible.closest('[data-tour]')) return tourSuivant();

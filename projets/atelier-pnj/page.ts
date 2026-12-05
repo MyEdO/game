@@ -12,7 +12,7 @@ import { traceDeLIcone } from '../../src/hote/elements';
 import { cadre, esc, onglets, picto, plaque } from '../../hotes/kit/kit';
 import { dialogue } from '../../hotes/kit/dialogues';
 import { installerLaPage } from '../../hotes/pions/page';
-import { cliquerDansLeRejeu, ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
+import { ouvrirLeRejeu, rejeuOuvert } from '../../hotes/pions/rejeu';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
 import { glose, rubrique, titre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
@@ -1414,7 +1414,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   }
 
   racine.addEventListener('click', (ev) => {
-    if (rejeuOuvert()) return void cliquerDansLeRejeu(ev.target as Element);
+    if (rejeuOuvert()) return;
     const cible = ev.target as HTMLElement;
     if (cible.classList.contains('voile-du-dialogue')) return geste('fermerDialogue', cible);
     const terme = cible.closest<HTMLElement>('.terme[data-renvoi]');

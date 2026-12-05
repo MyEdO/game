@@ -5,6 +5,7 @@ import { poserLesReglesDuRoguelite, soignerUnCompagnon } from '../noyau';
 import {
   agirDansLaSalle,
   avancer,
+  avancerEnAuto,
   herosDuGroupe,
   refusDuPatient,
   refusDuSoigneur,
@@ -51,7 +52,7 @@ describe('la Guérison entre deux salles', () => {
       const e = route(graine, [MEDECIN.id]);
       const medecin = () => du(e, 'medecin');
       const soldat = () => du(e, 'soldat');
-      expect(recit(avancer(e)!).combat?.issue, `graine ${graine}`).toBe('victoire');
+      expect(recit(avancerEnAuto(e)!).combat?.issue, `graine ${graine}`).toBe('victoire');
       soldat().c.wounds.current = 2;
       recit(soignerEnRoute(e, medecin().c.id, soldat().c.id));
       soldat().c.wounds.current = 2;
@@ -62,7 +63,7 @@ describe('la Guérison entre deux salles', () => {
       recit(agirDansLaSalle(e, 'passer'));
       expect(refusDuPatient(medecin(), soldat(), e)).toBe(DEJA_SOIGNE);
 
-      expect(recit(avancer(e)!).combat?.issue, `graine ${graine}`).toBe('victoire');
+      expect(recit(avancerEnAuto(e)!).combat?.issue, `graine ${graine}`).toBe('victoire');
       soldat().c.wounds.current = 2;
       expect(refusDuPatient(medecin(), soldat(), e)).toBeNull();
       recit(soignerEnRoute(e, medecin().c.id, soldat().c.id));

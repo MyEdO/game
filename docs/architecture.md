@@ -118,7 +118,7 @@ déclare les seules zones du dépôt.
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
-| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat rejoué et son écran, le combat tenu joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
+| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat et son seul écran, le rejeu, figé ou joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
 | `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, les projets web et les maquettes (`godot`) | `hote` en type seul |
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
@@ -713,15 +713,19 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             l'`Habillage` du projet dessine le décor hors des cases et les figurines), `rejeu.ts`
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
                             de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif ;
-                            `ouvrirLeRejeu` : l'écran qui rejoue une `IssueDuCombat`, cartouche, ordre du
-                            round, vitesse, coups, annonces, journal et issue, sur la suite que le projet donne et
-                            ce qu'il surcharge des défauts de l'hôte, habillage, icônes et glossaire, `RejeuDuProjet`), `combatTenu.ts` (`ouvrirLeCombatTenu` : la
-                            rencontre ouverte jouée à la main au clic, en cadence `manuel` ou `rapide`, ses pas posés
-                            par `poserLePas`, ses cases atteignables et ses combattants désignés portant leur `Jeu`,
-                            la main rendue au projet à sa fin, `CombatTenuDuProjet`), `cadence.ts`
-                            (`dessinerLaCadence`, `brancherLaCadence` : le choix de la cadence de combat, dessiné et
-                            joué par les réglages communs, dans le combat tenu comme sur la page d'un projet hors
-                            combat), `bande.ts` (`ecranDeLaBande` : la composition d'une
+                            `ouvrirLeRejeu` : UN SEUL ÉCRAN DE COMBAT, LE REJEU (#6036), cartouche, ordre du round,
+                            vitesse, coups, annonces, effets, journal, ce qu'il surcharge des défauts de l'hôte,
+                            habillage, icônes et glossaire (`RejeuDuProjet`), sa file de pas à deux sources : figée,
+                            l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière et sa suite
+                            (`SourceFigee`) ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
+                            chaque résultat tombe (`releveDesPas`, écoute de `jouerLeJeu`), la cadence en tête, la main du joueur posée quand la file est
+                            rattrapée et rendue au projet avec la `RencontreClose` (`SourceVivante`) ; il branche
+                            lui-même ses clics, qui ne remontent pas à la page), `mainDuJoueur.ts` (`poserLaMain`,
+                            `retirerLaMain` : sur le dernier pas posé de la source vivante, les cases atteignables et
+                            les combattants désignés portant leur `Jeu`, les zones de la fenêtre et du tour),
+                            `cadence.ts` (`dessinerLaCadence`, `brancherLaCadence` : le choix de la cadence de combat,
+                            dessiné et joué par les réglages communs, dans l'en-tête du rejeu vivant comme sur la page
+                            d'un projet hors combat), `bande.ts` (`ecranDeLaBande` : la composition d'une
                             bande, la bourse et les séquelles de chaque membre, pour les porteurs que le projet lit au
                             noyau), `elements.ts` (`dessinerLesZones` : les zones d'un écran, panneau par panneau, aux éléments du
                             kit), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les

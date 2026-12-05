@@ -1,0 +1,182 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as combat from '../../src/hote/combat';
+import type { Pas } from '../../src/hote/combat';
+import { sousLaCadence } from '../../src/hote/cadence.testkit';
+import { redigerLEntree } from '../../src/hote/journal';
+import type { Entete } from '../../src/hote/partieDeTest';
+import { reglerUnePreference } from '../../src/hote/preferences';
+import type { RencontreClose } from '../../src/hote/rencontre';
+import { audioEnregistre } from '../kit/audioEnregistre.testkit';
+import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
+import type { DessinsDeLHote } from '../kit/elements';
+import { fermerLeRejeu, ouvrirLeRejeu } from './rejeu';
+import { avancerJusquALaMain, basculer, cliquer, jouerAuClic, mainPosee, presserLaFenetre } from './rejeu.testkit';
+import { partieDuScenario } from './partie.testkit';
+
+/** Les dessins de l'hôte de test : aucun tracé, un portrait par id. */
+const DESSINS: DessinsDeLHote = {
+  icone: () => '', fond: () => '', paysage: () => '', portrait: (id) => `<i data-combattant="${id}"></i>`,
+  motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
+};
+
+/** « La salle et le réduit » à la graine `graine`, en cadence `cadence`, ouverte au rejeu en source vivante dans un écran
+ *  du document ; `close`, lue à chaque appel, la rencontre close que le rejeu a rendue au projet (`fin`), `null` avant ;
+ *  `poses`, les éléments posés dans l'écran depuis son ouverture, par classe. */
+function ouvrir(cadence: Entete['cadence'], graine = 3) {
+  const ouverte = partieDuScenario('salle-et-reduit', graine, cadence);
+  const ecran = document.createElement('div');
+  document.body.replaceChildren(ecran);
+  let close: RencontreClose | null = null;
+  const ajoutes: Node[] = [];
+  const garder = (rs: MutationRecord[]) => rs.forEach((r) => ajoutes.push(...r.addedNodes));
+  const observateur = new MutationObserver(garder);
+  observateur.observe(ecran, { childList: true, subtree: true });
+  ouvrirLeRejeu(ecran, { partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: (c) => { close = c; } });
+  const racine = ecran.firstElementChild as HTMLElement;
+  const poses = (classe: string) => {
+    garder(observateur.takeRecords());
+    return ajoutes.filter((n) => n instanceof Element && n.classList.contains(classe)).length;
+  };
+  return { ecran, racine, close: () => close, poses, fermer: () => ouverte.partie.fermer() };
+}
+
+/** Les lignes que le journal du rejeu montre. */
+const lignesDuJournal = (ecran: HTMLElement) => [...ecran.querySelectorAll('.journal li')].map((li) => li.textContent!);
+
+describe('la rencontre ouverte de « La salle et le réduit » jouée dans le rejeu des pions (#5209, #6036)', () => {
+  sousLaCadence();
+  poserLEcranDeJsdom();
+  let audio: ReturnType<typeof audioEnregistre>;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    reglerUnePreference(null, 'son-coupe', false);
+    audio = audioEnregistre();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    audio.restaurer();
+  });
+
+  for (const mode of ['manuel', 'rapide'] as const) {
+    it(`en cadence ${mode}, chaque geste pressé dans la main (fenêtre, cible, case, fin du tour) mène la rencontre à son issue, effets et marques posés, rendue close au projet`, () => {
+      const t = ouvrir(mode);
+      try {
+        const compte = jouerAuClic(t.ecran, () => !!t.close());
+        expect(t.close()?.issue, JSON.stringify(compte)).toMatch(/^(victoire|defaite)$/);
+        expect(compte.case, 'aucune case atteignable pressée').toBeGreaterThan(0);
+        expect(compte.cible, 'aucune cible pressée').toBeGreaterThan(0);
+        expect(lignesDuJournal(t.ecran).length, 'aucune ligne au journal du rejeu').toBeGreaterThan(0);
+        expect([t.poses('flottant') > 0, t.poses('marques-d-etat') > 0, audio.lus.length > 0], 'flottants, marques, sons').toEqual([true, true, true]);
+        expect(t.ecran.hidden, 'l’écran reste ouvert après l’issue').toBe(true);
+      } finally {
+        t.fermer();
+      }
+    });
+  }
+
+  it('basculée de manuel à auto au premier tour d’un héros, la rencontre pose ses pas un à un, la main absente, jusqu’à la fenêtre de fin, puis rend son issue', () => {
+    const t = ouvrir('manuel');
+    try {
+      vi.runAllTimers();
+      for (let n = 0; n < 5 && !t.racine.querySelector('.pion.actif.camp-heros'); n++) {
+        presserLaFenetre(t.racine);
+        vi.runAllTimers();
+      }
+      expect(t.racine.querySelector('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])'), 'le tour n’est pas celui d’un héros').toBeTruthy();
+      basculer(t.racine, 'auto');
+      expect(mainPosee(t.racine), 'la main reste posée sur un pas périmé').toBe(false);
+      expect(avancerJusquALaMain(t.ecran, t.racine), 'les pas ne se posent pas un à un').toBeGreaterThanOrEqual(3);
+      expect(t.close(), 'la rencontre saute à sa fin').toBeNull();
+      for (let n = 0; n < 5 && !t.close(); n++) {
+        presserLaFenetre(t.racine);
+        vi.runAllTimers();
+      }
+      expect(t.close()?.issue).toMatch(/^(victoire|defaite)$/);
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('en cadence auto choisie avant, la main ne revient qu’à la pause du premier Round et à la fenêtre de fin ; entre elles, les pas se posent un à un', () => {
+    const t = ouvrir('auto');
+    try {
+      const montres: number[] = [];
+      let mains = 0;
+      for (let n = 0; n < 5 && !t.close(); n++) {
+        montres.push(avancerJusquALaMain(t.ecran, t.racine));
+        if (t.ecran.hidden) break;
+        mains++;
+        presserLaFenetre(t.racine);
+      }
+      expect(t.close()?.issue).toMatch(/^(victoire|defaite)$/);
+      expect(mains, `la main posée ${mains} fois`).toBe(2);
+      expect(montres[1], 'les pas du combat ne se posent pas un à un').toBeGreaterThanOrEqual(3);
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('« Passer » et « Échap » posent la file jusqu’à la main sans quitter la rencontre ouverte ; la fenêtre de fin pressée la rend au projet', () => {
+    const t = ouvrir('manuel');
+    try {
+      vi.runAllTimers();
+      basculer(t.racine, 'auto');
+      cliquer(t.racine.querySelector('[data-v="0"]')!);
+      expect([t.ecran.hidden, t.close(), mainPosee(t.racine)], 'Passer').toEqual([false, null, true]);
+      fermerLeRejeu();
+      expect([t.ecran.hidden, t.close(), mainPosee(t.racine)], 'Échap').toEqual([false, null, true]);
+      for (let n = 0; n < 5 && !t.close(); n++) {
+        presserLaFenetre(t.racine);
+        fermerLeRejeu();
+      }
+      expect([t.ecran.hidden, t.close()?.issue]).toEqual([true, expect.stringMatching(/^(victoire|defaite)$/)]);
+    } finally {
+      t.fermer();
+    }
+  });
+
+  /** Les fusions perdues d'une rencontre jouée au clic : d'un clic au suivant, le dernier pas posé que le relevé a grandi
+   *  sans pas neuf (`releveDesPas`), dont la queue n'est ni entrée au journal ni sonnée. */
+  for (const mode of ['manuel', 'rapide'] as const) {
+    for (const graine of [1, 2, 3, 4, 5]) {
+      it(`aucune fusion du relevé dans le pas déjà posé n’est perdue (${mode}, graine ${graine})`, () => {
+        const ns = combat as unknown as Record<string, unknown>;
+        const vrai = combat.releveDesPas;
+        let pas: Pas[] = [];
+        vi.spyOn(ns, 'releveDesPas', 'get').mockReturnValue((...a: Parameters<typeof vrai>) => {
+          const r = vrai(...a);
+          pas = r.pas;
+          return r;
+        });
+        reglerUnePreference(null, 'combat-cadence', mode);
+        const t = ouvrir(mode, graine);
+        const fusions: string[] = [];
+        let avant: { p: Pas; journal: number; effets: number; lignes: number; sons: number } | null = null;
+        const verifier = () => {
+          if (!avant || avant.p !== pas[pas.length - 1]) return;
+          const { p } = avant;
+          const lignes = p.journal.slice(avant.journal).flatMap((e) => redigerLEntree(e) ?? []);
+          const sons = p.effets.slice(avant.effets).flatMap((e) => (e.quoi === 'son' ? [e.son.fichiers] : []));
+          const ecrites = lignesDuJournal(t.ecran).slice(avant.lignes);
+          const sonnes = audio.lus.slice(avant.sons).map((a) => a.src.split('/').pop()!);
+          const perdues = [...lignes.filter((l) => !ecrites.includes(l)), ...sons.filter((f) => !sonnes.some((s) => f.includes(s))).map((f) => f.join(','))];
+          if (perdues.length) fusions.push(`pas #${pas.indexOf(p)} : ${perdues.join(' ; ')}`);
+        };
+        t.ecran.addEventListener('click', () => {
+          verifier();
+          const p = pas[pas.length - 1];
+          avant = p ? { p, journal: p.journal.length, effets: p.effets.length, lignes: lignesDuJournal(t.ecran).length, sons: audio.lus.length } : null;
+        }, { capture: true });
+        try {
+          jouerAuClic(t.ecran, () => !!t.close());
+          verifier();
+          expect(t.close(), 'la rencontre sans issue').toBeTruthy();
+          expect(fusions).toEqual([]);
+        } finally {
+          t.fermer();
+        }
+      });
+    }
+  }
+});

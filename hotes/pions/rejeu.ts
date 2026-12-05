@@ -6,10 +6,21 @@
  * reçoit aussi), peint par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin
  * pendant que le pion le parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant
  * qu'elle dure, joués par le lecteur du kit (`hotes/kit/sons.ts`, #5792), l'ordre du round, la vitesse, le journal, les
- * annonces et l'issue. Le combat est déjà joué : ce module ne fait que le montrer ;
- * le projet lui donne ses mots, son habillage et sa suite (`RejeuDuProjet`).
+ * annonces et l'issue. C'est le seul écran de combat de l'hôte 2D (#6036) ; sa file de pas a deux sources
+ * (`RejeuDuProjet`) : figée, l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière ; vivante, la rencontre
+ * ouverte d'une partie, ses pas relevés à mesure que chaque résultat tombe (`releveDesPas`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le
+ * pas déjà posé jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence en
+ * tête, la main rendue au projet à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne
+ * ses mots, son habillage et sa fin. Aucune règle n'y entre.
  */
-import type { Coup, IssueDuCombat, Pas } from '../../src/hote/combat';
+import { releveDesPas, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
+import type { PanneauDeLHote } from '../../src/hote/elements';
+import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
+import type { Stockage } from '../../src/lib/stockage';
+import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
+import { brancherLaCadence, dessinerLaCadence } from './cadence';
+import { poserLaMain, retirerLaMain } from './mainDuJoueur';
 import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { cadre, esc, picto, plaque, portrait, ruban } from '../kit/kit';
@@ -120,17 +131,33 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
 
 // ─── L'écran du rejeu ─────────────────────────────────────────────────────────────────────────────────────────
 
-/** Ce que le projet donne au rejeu de l'`issue` : `suite`, ce que l'issue laisse (le butin), dit sous sa bannière ;
- *  `fin`, qui reprend la main ; et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DU_REJEU`) : l'`habillage` du
- *  plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une ligne du journal. */
-export interface RejeuDuProjet {
+/** La source figée : l'`issue` d'un combat déjà joué, `suite`, ce qu'elle laisse (le butin), dit sous sa bannière, et
+ *  `fin`, qui reprend la main. */
+export interface SourceFigee {
   issue: IssueDuCombat;
   suite: string;
   fin: () => void;
+}
+
+/** La source vivante : la `partie` dont la rencontre est ouverte, les résultats `recus` de son lancement, pas encore
+ *  repris ; les `dessins` des éléments de la main, le `stockage` où la cadence persiste (`null` sans) ; `fin`, qui reprend
+ *  la main avec la rencontre close. */
+export interface SourceVivante {
+  partie: PartieDeLHote;
+  recus: CoupJoue['resultats'];
+  dessins: DessinsDeLHote;
+  stockage: Stockage | null;
+  fin: (close: RencontreClose) => void;
+}
+
+/** Ce que le projet donne au rejeu : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DU_REJEU`) :
+ *  l'`habillage` du plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une
+ *  ligne du journal. */
+export type RejeuDuProjet = (SourceFigee | SourceVivante) & {
   habillage?: Habillage;
   icones?: { combat: string; journal: string };
   gloser?: (el: HTMLElement) => void;
-}
+};
 
 /** Les défauts de l'hôte du rejeu : le plateau sans habillage, les icônes du combat et du journal, le glossaire du
  *  livre (`gloserLeLivre`). */
@@ -140,11 +167,27 @@ const DEFAUTS_DU_REJEU: Required<Pick<RejeuDuProjet, 'habillage' | 'icones' | 'g
   gloser: gloserLeLivre,
 };
 
-/** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en
- *  vol (`differer`), que `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, les
- *  animations des pions arrêtées sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé
- *  (`bouclerLesMarques`). */
-let rejeu: (Required<RejeuDuProjet> & { scene: HTMLElement; i: number; vitesse: number; minuteur: number; minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void> }) | null = null;
+/** La source vivante ouverte : la partie, son relevé des pas, le témoin de sa rencontre et la rencontre close qu'il a
+ *  rendue (`null` avant), le panneau tenu et le refus du dernier geste. */
+interface Vivant extends SourceVivante {
+  relever: ReturnType<typeof releveDesPas>['relever'];
+  clore: ReturnType<typeof temoinDeLaRencontre>;
+  close: RencontreClose | null;
+  panneau: PanneauDeLHote;
+  refus: string | null;
+}
+
+/** Ce que le rejeu a posé du pas `pas` : ses longueurs de journal, de coups et d'effets (`poserDeLaFile`). */
+interface Vus { pas: Pas | null; journal: number; coups: number; effets: number }
+
+/** Le rejeu ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
+ *  qui en est posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
+ *  `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, les animations des pions arrêtées
+ *  sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`). */
+let rejeu: (Required<Pick<RejeuDuProjet, 'habillage' | 'icones' | 'gloser'>> & {
+  scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; vitesse: number; minuteur: number;
+  minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
+}) | null = null;
 /** La scène et le plateau du dernier rejeu, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
@@ -213,29 +256,91 @@ function differer(f: () => void, ms: number): number {
   return id;
 }
 
+/** Les écrans dont le rejeu a branché les clics (`brancherLesClics`). */
+const branches = new WeakSet<HTMLElement>();
+
+/** Branche une fois sur `ecran` les clics du rejeu qui s'y ouvre : ses commandes (`cliquer`), et en source vivante le jeu
+ *  de chaque élément de la main (`brancherLesElements`) ; aucun clic ni changement n'en remonte. */
+function brancherLesClics(ecran: HTMLElement) {
+  if (branches.has(ecran)) return;
+  branches.add(ecran);
+  ecran.addEventListener('click', (ev) => {
+    if (rejeu?.scene === ecran) cliquer(ev.target as Element);
+  });
+  brancherLesElements(ecran, (jeu) => {
+    const v = rejeu?.scene === ecran ? rejeu.vivant : null;
+    if (v) jouerDansLaPartie(() => jouerLeJeu(v.partie, jeu, v.panneau, v.relever));
+  });
+  for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
+}
+
 /** Ouvre dans `ecran` le rejeu que le projet donne (`RejeuDuProjet`), à la place du rejeu encore ouvert. */
 export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
-  const o = { ...DEFAUTS_DU_REJEU, ...projet };
+  const { habillage, icones, gloser, ...source } = { ...DEFAUTS_DU_REJEU, ...projet };
   if (rejeu) arreterLesEffets();
   scene = ecran;
+  brancherLesClics(ecran);
   ecran.hidden = false;
+  const vivante = 'partie' in source;
   ecran.innerHTML = `<div class="combat-ecran">
     <header class="combat-tete">
-      ${cartouche({ icone: o.icones.combat, nom: 'Combat', sous: '<span id="round">Round 1</span>', taille: 'titre' })}
+      ${cartouche({ icone: icones.combat, nom: 'Combat', sous: '<span id="round">Round 1</span>', taille: 'titre' })}
       <ol class="ordre" aria-label="Ordre du round"></ol>
+      ${vivante ? '<div class="cadence"></div>' : ''}
       <div class="vitesse" role="group" aria-label="Vitesse">${[1, 2, 4].map((v) => `<button type="button" class="plaque petite laiton${v === 1 ? ' armee' : ''}" data-v="${v}"><div>×${v}</div></button>`).join('')}<button type="button" class="plaque petite laiton" data-v="0"><div>Passer</div></button></div>
     </header>
     <div class="tour" id="tour" aria-live="polite"></div>
     <div class="champ"><div class="plateau-cadre"><div class="plateau"></div></div></div>
+    ${vivante ? '<div class="main"></div>' : ''}
     <div class="combat-pied">
-      ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(o.icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', classe: 'panneau-journal' })}
+      ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', classe: 'panneau-journal' })}
       <div class="rang-heros vivant"></div>
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
-  rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: new Set(), calque: null, figees: [], boucles: new Map() };
-  poserLePasDuRejeu(o.issue.pas[0]);
+  const etat = { scene: ecran, habillage, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
+  if (!vivante) {
+    rejeu = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
+    poserDeLaFile();
+    mettreALEchelle();
+    return planifier();
+  }
+  const { relever, pas } = releveDesPas(source.partie);
+  const v: Vivant = { ...source, relever, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null };
+  rejeu = { ...etat, i: -1, pas, fige: null, vivant: v };
+  brancherLaCadence($('.cadence'), v.stockage, v.partie.partie, (regler) => jouerDansLaPartie(() => {
+    const reprise = regler();
+    return reprise && jouerLeResultat(v.partie, reprise, v.panneau, v.relever);
+  }));
+  for (const r of source.recus) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.relever));
   mettreALEchelle();
+}
+
+/** Joue `coup` dans la partie de la source vivante, sauf rencontre close, ses résultats relevés à mesure qu'ils tombent
+ *  (`relever`, écoute de `jouerLeJeu`) : son panneau tenu, le témoin de la rencontre nourri, le refus d'un geste retenu
+ *  pour la main ; la main retirée, puis la queue que le relevé a fusionnée dans le pas posé jouée, le premier pas neuf
+ *  posé si la file était rattrapée, et la file reprise. */
+function jouerDansLaPartie(coup: () => CoupJoue | null) {
+  const r = rejeu!;
+  const v = r.vivant!;
+  if (v.close) return;
+  const rattrapee = r.i >= r.pas.length - 1;
+  v.refus = null;
+  try {
+    const c = coup();
+    if (c) v.panneau = c.panneau;
+  } catch (e) {
+    v.refus = e instanceof Error ? e.message : String(e);
+  }
+  v.close = v.clore(v.partie.partie.etat());
+  retirerLaMain(r.scene);
+  $('.cadence').innerHTML = dessinerLaCadence(v.dessins);
+  const p = r.pas[r.i];
+  if (p && (p.journal.length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
+  if (rattrapee && r.i < r.pas.length - 1) {
+    r.i++;
+    poserDeLaFile();
+  }
   planifier();
 }
 
@@ -247,17 +352,41 @@ function dureeDuPas(p: Pas, avant: Pas | null): number {
   return base / (rejeu?.vitesse ?? 1);
 }
 
+/** Pose le pas suivant de la file à la fin de la durée du pas posé ; la file rattrapée, la rattrape (`rattraper`). */
 function planifier() {
   const r = rejeu!;
   clearTimeout(r.minuteur);
   r.minuteurs.delete(r.minuteur);
-  if (r.i >= r.issue.pas.length - 1) return terminerLeRejeu();
-  const p = r.issue.pas[r.i];
+  if (r.i >= r.pas.length - 1) return rattraper();
+  const p = r.pas[r.i];
   r.minuteur = differer(() => {
     r.i++;
-    poserLePasDuRejeu(r.issue.pas[r.i]);
+    poserDeLaFile();
     planifier();
-  }, dureeDuPas(p, r.issue.pas[r.i - 1] ?? null));
+  }, dureeDuPas(p, r.pas[r.i - 1] ?? null));
+}
+
+/** La file rattrapée : la source figée termine (`terminerLeRejeu`) ; la vivante pose la main du joueur tant que la
+ *  rencontre est ouverte, et close, cache l'écran et la rend au projet. */
+function rattraper() {
+  const r = rejeu!;
+  const v = r.vivant;
+  if (!v) return terminerLeRejeu();
+  if (!v.close) return poserLaMain(r.scene, v.partie, v.panneau, v.refus, v.dessins);
+  arreterLesEffets();
+  rejeu = null;
+  r.scene.hidden = true;
+  v.fin(v.close);
+}
+
+/** Pose le pas de rang `i` de la file (`poserLePasDuRejeu`), ou, déjà posé, la queue de journal, de coups et d'effets que
+ *  le relevé y a fusionnée depuis (`releveDesPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons. */
+function poserDeLaFile(anime = true) {
+  const r = rejeu!;
+  const p = r.pas[r.i];
+  const v = r.vus;
+  poserLePasDuRejeu(v.pas === p ? { ...p, journal: p.journal.slice(v.journal), coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p, anime);
+  r.vus = { pas: p, journal: p.journal.length, coups: p.coups.length, effets: p.effets.length };
 }
 
 /** Joue une animation de pion : efface les autres, la pose, la retire à sa fin. */
@@ -624,11 +753,13 @@ function poserLePasDuRejeu(p: Pas, anime = true) {
   j.scrollTop = j.scrollHeight;
 }
 
+/** L'issue de la source figée : sa bannière, sa suite et « Continuer ». */
 function terminerLeRejeu() {
   const place = $('#combat-fin-place');
-  if (!place || place.innerHTML || !rejeu) return;
-  const victoire = rejeu.issue.issue === 'victoire';
-  place.innerHTML = `<div class="banniere-issue ${victoire ? 'victoire' : 'defaite'}"><span class="gothique">${victoire ? 'Victoire' : rejeu.issue.issue === 'defaite' ? 'Déroute' : 'Le combat s’enlise'}</span></div>${rejeu.suite ? `<p class="suite-issue">${esc(rejeu.suite)}</p>` : ''}${plaque('Continuer', 'id="combat-fin"', { armee: true, taille: 'appel' })}`;
+  const f = rejeu?.fige;
+  if (!place || place.innerHTML || !f) return;
+  const victoire = f.issue.issue === 'victoire';
+  place.innerHTML = `<div class="banniere-issue ${victoire ? 'victoire' : 'defaite'}"><span class="gothique">${victoire ? 'Victoire' : f.issue.issue === 'defaite' ? 'Déroute' : 'Le combat s’enlise'}</span></div>${f.suite ? `<p class="suite-issue">${esc(f.suite)}</p>` : ''}${plaque('Continuer', 'id="combat-fin"', { armee: true, taille: 'appel' })}`;
   $('#combat-fin').focus();
 }
 
@@ -647,50 +778,50 @@ function arreterLesEffets() {
   r.calque = null;
 }
 
-/** Pose le dernier pas sans jouer ses effets, et l'issue. */
+/** Pose jusqu'au dernier pas de la file sans jouer leurs effets, puis la rattrape (`rattraper`) : l'issue de la source
+ *  figée, la main de la vivante. */
 function passer() {
-  if (!rejeu) return;
+  const r = rejeu!;
   arreterLesEffets();
-  for (let i = rejeu.i + 1; i < rejeu.issue.pas.length; i++) poserLePasDuRejeu(rejeu.issue.pas[i], false);
-  rejeu.i = rejeu.issue.pas.length - 1;
-  terminerLeRejeu();
+  while (r.i < r.pas.length - 1) {
+    r.i++;
+    poserDeLaFile(false);
+  }
+  planifier();
 }
 
-/** Ferme le rejeu depuis son issue ; avant elle, y saute (« Échap » ne fait jamais manquer l'issue). */
+/** Ferme le rejeu de source figée depuis son issue ; avant elle, ou en source vivante, passe (`passer`) : « Échap » ne
+ *  fait jamais manquer l'issue, ni ne quitte une rencontre ouverte. */
 export function fermerLeRejeu() {
   if (!rejeu) return;
-  if (!$('#combat-fin-place').innerHTML) return passer();
+  const f = rejeu.fige;
+  if (!f || !$('#combat-fin-place').innerHTML) return passer();
   arreterLesEffets();
-  const { fin, scene: ecran } = rejeu;
+  const ecran = rejeu.scene;
   rejeu = null;
   ecran.hidden = true;
-  fin();
+  f.fin();
 }
 
-/** Les clics propres au rejeu (vitesse, « Passer », fin, journal agrandi) ; vrai s'il en a traité un. */
-export function cliquerDansLeRejeu(cible: Element): boolean {
+/** Les clics des commandes du rejeu ouvert : vitesse, « Passer », « Continuer », journal agrandi. */
+function cliquer(cible: Element) {
+  const r = rejeu!;
   const v = cible.closest<HTMLElement>('[data-v]');
-  if (v && rejeu) {
+  if (v) {
     const n = Number(v.dataset.v);
-    if (n === 0) passer();
-    else {
-      rejeu.vitesse = n;
-      if (rejeu.calque) rejeu.calque.vitesse = n;
-      rejeu.scene.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('armee', b === v));
-      planifier();
-    }
-    return true;
+    if (n === 0) return passer();
+    r.vitesse = n;
+    if (r.calque) r.calque.vitesse = n;
+    r.scene.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('armee', b === v));
+    return planifier();
   }
-  if (cible.closest('#combat-fin')) { fermerLeRejeu(); return true; }
+  if (cible.closest('#combat-fin')) return fermerLeRejeu();
   const j = cible.closest<HTMLElement>('[data-j]');
-  if (j) {
-    const ouvert = j.closest('.panneau-journal')!.classList.toggle('ouvert');
-    j.setAttribute('aria-pressed', String(ouvert));
-    const liste = j.closest('.panneau-journal')!.querySelector<HTMLElement>('.journal')!;
-    liste.scrollTop = liste.scrollHeight;
-    return true;
-  }
-  return false;
+  if (!j) return;
+  const ouvert = j.closest('.panneau-journal')!.classList.toggle('ouvert');
+  j.setAttribute('aria-pressed', String(ouvert));
+  const liste = j.closest('.panneau-journal')!.querySelector<HTMLElement>('.journal')!;
+  liste.scrollTop = liste.scrollHeight;
 }
 
 /** Un rejeu est-il ouvert ? */

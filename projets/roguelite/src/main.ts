@@ -1,7 +1,7 @@
 /**
  * L'interface de Grisefosse : l'état de l'interface (l'écran ouvert, le héros servi, le carton), le routage des gestes
  * par délégation des clics (`data-a`), et un rendu complet par geste. Un carton ouvert ne laisse passer que ses gestes. Les écrans vivent sous `./ui` : les lieux
- * (hameau, expédition), les services du hameau, la fiche du héros, le rejeu du combat, tous au gabarit d'écran du kit
+ * (hameau, expédition), les services du hameau, la fiche du héros, l'écran du combat d'une salle, tous au gabarit d'écran du kit
  * (`hotes/kit/ecran`, habillé par `./ui/ecran`) et montés sur les pièces du kit (`./ui/pieces`).
  */
 import * as J from './jeu';
@@ -28,16 +28,16 @@ import {
 } from './ui/lieux';
 import { ecranDuHeros, type Onglet } from './ui/fiche';
 import { texteDuLivre } from './ui/bulles';
-import { ouvrirLeRejeu } from './ui/rejeu';
-import { cliquerDansLeRejeu, fermerLeRejeu, mettreALEchelle, rejeuOuvert } from '../../../hotes/pions/rejeu';
+import { ouvrirLeCombat } from './ui/rejeu';
+import { fermerLeRejeu, mettreALEchelle, rejeuOuvert } from '../../../hotes/pions/rejeu';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 type Panneau = { type: 'batiment'; id: J.IdBatiment } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
 let etat: J.PartieDuRoguelite;
 let panneau: Panneau | null = null;
-type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; destination: string };
+type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string };
 let ouvert: Recit | { type: 'reset' } | { type: 'reglages' } | null = null;
-/** Le récit de la dernière salle de l'expédition en cours, qu'on rouvre pour relire ses lignes et revoir son combat. */
+/** Le récit de la dernière salle de l'expédition en cours, qu'on rouvre pour relire ses lignes. */
 let derniereSalle: Recit | null = null;
 /** Le héros que servent la forge, l'hospice et la salle d'armes. */
 let client: string | null = null;
@@ -76,8 +76,8 @@ function salleCourante() {
 }
 
 /** Le carton du `recit` de la `salle` : sa route, dite franchie quand le récit l'a franchie. */
-const recitDeLaSalle = (recit: J.RecitDeSalle, { type, route, destination }: ReturnType<typeof salleCourante>): Recit =>
-  ({ type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: recit.franchie ? `${route} franchie` : route, destination });
+const recitDeLaSalle = (recit: J.RecitDeSalle, { type, route }: ReturnType<typeof salleCourante>): Recit =>
+  ({ type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: recit.franchie ? `${route} franchie` : route });
 
 /** Joue l'action choisie dans la salle ouverte (`J.agirDansLaSalle`) et raconte son récit en carton ; son refus, en
  *  toast. La salle, sa route et son rang se lisent avant l'action, qui peut ramener le groupe au hameau. Le combat
@@ -137,9 +137,7 @@ const basculer = (p: Panneau) => {
 function demarrer(): void {
   etat = charger() ?? J.nouvellePartie(Date.now() % 100000);
   document.addEventListener('click', (ev) => {
-    const cible = ev.target as Element;
-    if (cliquerDansLeRejeu(cible)) return;
-    const el = cible.closest<HTMLElement>('[data-a]');
+    const el = (ev.target as Element).closest<HTMLElement>('[data-a]');
     if (!el || (el as HTMLButtonElement).disabled || (ouvert && !el.closest('.carton'))) return;
     const { a, id = '', i, k } = el.dataset;
     switch (a) {
@@ -212,17 +210,12 @@ function demarrer(): void {
         ouvert = null;
         choixDAction = null;
         const salle = salleCourante();
-        const recit = J.avancer(etat);
-        sauver(etat);
-        if (!recit) return rendre();
-        derniereSalle = recitDeLaSalle(recit, salle);
-        const montrer = () => { ouvert = derniereSalle; rendre(); };
-        if (!recit.combat) return montrer();
+        const r = J.avancer(etat);
+        const raconter = (recit: J.RecitDeSalle) => { sauver(etat); derniereSalle = recitDeLaSalle(recit, salle); ouvert = derniereSalle; rendre(); };
+        if (!r) { sauver(etat); return rendre(); }
+        if (!('solder' in r)) return raconter(r);
         rendre();
-        // Une victoire se clôt à son issue, qui dit le butin ; une mort, une déroute, une retraite ou le maître vaincu se
-        // racontent ensuite au carton.
-        const raconter = !!recit.fin || recit.lignes.length > 1;
-        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, salle.destination);
+        return ouvrirLeCombat(etat, r, salle.destination, raconter);
       }
       case 'action': {
         const action = k as J.ActionDeSalle;
@@ -241,24 +234,17 @@ function demarrer(): void {
         if (typeof r === 'string') return toast(r);
         choixDAction = null;
         sauver(etat);
-        ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom, destination: etat.expedition!.destination };
+        ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom };
         return rendre();
-      }
-      case 'revoir': {
-        if (ouvert?.type !== 'recit' || !ouvert.recit.combat) return;
-        const m = ouvert;
-        ouvert = null; rendre();
-        return ouvrirLeRejeu(m.recit.combat!, '', () => { ouvert = m; rendre(); }, m.destination);
       }
       case 'rentrer': {
         if (!etat.expedition) return;
         panneau = null;
         choixDAction = null;
-        const destination = etat.expedition.destination;
         const surTitre = J.destinationCourante(etat)!.nom;
         const lignes = J.rentrer(etat, false);
         sauver(etat);
-        ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre, destination };
+        ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre };
         return rendre();
       }
       case 'attendre': return agir(() => J.attendreUneSemaine(etat));

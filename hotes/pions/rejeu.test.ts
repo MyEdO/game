@@ -5,7 +5,8 @@ import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas, rejeuOuvert, type RejeuDuProjet } from './rejeu';
+import { cliquer } from './rejeu.testkit';
+import { dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeRejeu, pionsDu, poserLePas, rejeuOuvert, type RejeuDuProjet } from './rejeu';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLEntite, texteDeLaMarque } from '../../src/hote/journal';
@@ -228,7 +229,7 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     ouvrir([coup()]);
     vi.advanceTimersByTime(20);
     expect(pion(b.id).classList.contains('cible'), 'la cible est marquée pendant le coup').toBe(true);
-    cliquerDansLeRejeu(ecran.querySelector('[data-v="0"]')!);
+    cliquer(ecran.querySelector('[data-v="0"]')!);
     expect(ecran.querySelectorAll('.pion.cible')).toHaveLength(0);
   });
 
@@ -377,7 +378,7 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
 
   it('un son joue `fois` fois à `ecartS` d’écart, au temps du rejeu : deux fois plus serrés à ×2', () => {
     ouvrir([pasAvec([]), pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }]), pasAvec([])]);
-    cliquerDansLeRejeu(ecran.querySelector('[data-v="2"]')!);
+    cliquer(ecran.querySelector('[data-v="2"]')!);
     const instants: number[] = [];
     for (let ms = 1; ms <= 1000; ms++) {
       vi.advanceTimersByTime(1);
@@ -404,7 +405,7 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
     ouvrir([pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }], enFeu), pasAvec([], enFeu), pasAvec([], enFeu)]);
     vi.advanceTimersByTime(1);
     expect(lus()).toEqual([['crepitement.ogg', true], ['pas.ogg', true]]);
-    cliquerDansLeRejeu(ecran.querySelector('[data-v="0"]')!);
+    cliquer(ecran.querySelector('[data-v="0"]')!);
     vi.runAllTimers();
     expect(lus()).toEqual([['crepitement.ogg', false], ['pas.ogg', false]]);
     fermerLeRejeu();

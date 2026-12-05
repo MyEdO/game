@@ -4,8 +4,10 @@
  */
 import { redigerLEntree } from '../../../../src/hote/journal';
 import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../../../src/hote/combat';
-import type { LotAuSol } from '../../../../src/hote/rencontre';
+import type { LotAuSol, RencontreClose } from '../../../../src/hote/rencontre';
+import { chargerLesPreferences } from '../../../../src/hote/preferences';
 import type { JeuQuiSauvegarde } from '../../../../src/hote/sauvegardes';
+import type { Stockage } from '../../../../src/lib/stockage';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 import {
   nouvellesEntrees,
@@ -43,6 +45,8 @@ import {
   type FlowDeScene,
   type GesteDuJeu,
   type Jeu,
+  PREFERENCES,
+  preferenceDef,
 } from '../../../../src/noyau';
 
 export type PartieOuverte = PartieDuLancement['partie'];
@@ -99,6 +103,24 @@ export const JEU_DU_ROGUELITE = {
   },
 } satisfies JeuOuvert & JeuQuiSauvegarde;
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
+
+/** Pose les préférences du joueur que `stockage` garde, chacune à son défaut sans valeur gardée
+ *  (`chargerLesPreferences`) : la partie de `o` tient la cadence et les dés fixés du joueur le temps d'un combat tenu à
+ *  l'écran. Rend la reprise de ses automates quand la cadence change (`Partie.reprendreLaCadence`), `null` sinon. */
+export function poserLesPreferencesDuJoueur(o: PartieAuGroupe, stockage: Stockage | null): Resultat | null {
+  const cadence = preferenceDef('combat-cadence')!;
+  const avant = cadence.get();
+  for (const p of PREFERENCES) p.set(p.default);
+  chargerLesPreferences(stockage);
+  return cadence.get() === avant ? null : o.partie.reprendreLaCadence();
+}
+
+/** Rend à la partie sa cadence et ses dés fixés (`PILOTAGE`), sous lesquels le roguelite joue hors du combat tenu à
+ *  l'écran (`poserLesPreferencesDuJoueur`). */
+export function reprendreLePilotage(): void {
+  preferenceDef('combat-cadence')!.set(PILOTAGE.cadence);
+  preferenceDef('des-fixes')!.set(PILOTAGE.desFixes);
+}
 const sansPersistance = (): void => {};
 
 /** La partie neuve, sur les scènes `scenesDeSejour` et la carte `carte`, ou rouverte, sa carte revenue de la save, avec
@@ -185,8 +207,17 @@ export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly 
   }
 }
 
+/** Un combat entré dans la partie de la compagnie : le résultat de son entrée, que l'écran du combat ne reprend pas,
+ *  et le ramassage qui suit sa rencontre close. */
+export interface CombatEntre {
+  entree: Resultat;
+  /** Le groupe vainqueur reprend les lots que ses héros ont laissés au sol (`RencontreClose.auSol`), chaque pièce dans
+   *  la main de la panoplie où elle était à l'entrée ; rien après une défaite. */
+  ramasser: (close: RencontreClose) => void;
+}
+
 /** Les adversaires de la salle entrent dans la partie de la compagnie, et la victoire y joue son Flow. */
-export function combattreDansLaPartie(o: PartieAuGroupe, ennemis: readonly string[], lieu: { lumiere: string; terrain?: string }, victoire?: FlowDeScene): IssueDuCombat {
+export function entrerEnCombat(o: PartieAuGroupe, ennemis: readonly string[], lieu: { lumiere: string; terrain?: string }, victoire?: FlowDeScene): CombatEntre {
   const etat = o.partie.etat();
   const panopliesAvant = new Map(etat.party.map((h) => [
     h.id, (h.loadouts ?? []).map(({ id, main, secondaire }) => ({ id, main, secondaire })),
@@ -194,43 +225,48 @@ export function combattreDansLaPartie(o: PartieAuGroupe, ennemis: readonly strin
   const arene = areneDuCombat({ effectif: etat.party.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain });
   const scene = { ...arene, id: etat.forgerUnId('scene') };
   const entree = o.partie.entrer({ scene, combat: { rencontre: RENCONTRE_DE_L_ARENE, onVictory: victoire } });
-  const issue = jouerLeCombat(o, [entree], { choisir: choixDuRoguelite });
-  if (issue.issue !== 'victoire') return issue;
-  const pilote = piloterLaPartie(o, () => {});
-  for (const lot of issue.auSol) {
-    const { battle, scene: sceneCourante } = o.partie.etat();
-    const decor = sceneCourante?.entities.find((e) => e.id === lot.decor);
-    const [objet] = lot.objets;
-    if (battle || !decor || !objet) continue;
-    pilote.envoyer(NOM_DE_VERBE.cliquerLaCase, [{ ...decor.pos, z: decor.z }]);
-    pilote.pomper();
+  const ramasserLesLots = (close: RencontreClose): void => {
+    if (close.issue !== 'victoire') return;
+    const pilote = piloterLaPartie(o, () => {});
+    for (const lot of close.auSol) {
+      const { battle, scene: sceneCourante } = o.partie.etat();
+      const decor = sceneCourante?.entities.find((e) => e.id === lot.decor);
+      const [objet] = lot.objets;
+      if (battle || !decor || !objet) continue;
+      pilote.envoyer(NOM_DE_VERBE.cliquerLaCase, [{ ...decor.pos, z: decor.z }]);
+      pilote.pomper();
 
-    const apresMarche = o.partie.etat();
-    if (apresMarche.battle) continue;
-    const porteurAvant = apresMarche.party.find((h) => h.id === lot.porteur);
-    const uidsAvant = new Set(porteurAvant?.items?.map((i) => i.uid));
-    pilote.envoyer(NOM_DE_VERBE.ramasserLObjet, [lot.decor, objet.uid, lot.porteur]);
-    pilote.pomper();
+      const apresMarche = o.partie.etat();
+      if (apresMarche.battle) continue;
+      const porteurAvant = apresMarche.party.find((h) => h.id === lot.porteur);
+      const uidsAvant = new Set(porteurAvant?.items?.map((i) => i.uid));
+      pilote.envoyer(NOM_DE_VERBE.ramasserLObjet, [lot.decor, objet.uid, lot.porteur]);
+      pilote.pomper();
 
-    const porteur = o.partie.etat().party.find((h) => h.id === lot.porteur);
-    const uidsRecus = new Set(lot.objets
-      .filter(({ uid }) => !uidsAvant.has(uid) && porteur?.items?.some((i) => i.uid === uid))
-      .map((i) => i.uid));
-    for (const avant of panopliesAvant.get(lot.porteur) ?? []) {
-      for (const main of ['main', 'secondaire'] as const) {
-        const uid = avant[main];
-        if (!uid || !uidsRecus.has(uid)) continue;
-        const panoplie = o.partie.etat().party.find((h) => h.id === lot.porteur)?.loadouts?.find((l) => l.id === avant.id);
-        if (!panoplie || panoplie[main]) continue;
-        const autre = panoplie[main === 'main' ? 'secondaire' : 'main'];
-        if (autre === uid || (main === 'main' && autre && autre !== avant.secondaire)) continue;
-        pilote.envoyer(NOM_DE_VERBE.garnirLaPanoplie, [lot.porteur, panoplie.id, main, uid]);
-        pilote.pomper();
+      const porteur = o.partie.etat().party.find((h) => h.id === lot.porteur);
+      const uidsRecus = new Set(lot.objets
+        .filter(({ uid }) => !uidsAvant.has(uid) && porteur?.items?.some((i) => i.uid === uid))
+        .map((i) => i.uid));
+      for (const avant of panopliesAvant.get(lot.porteur) ?? []) {
+        for (const main of ['main', 'secondaire'] as const) {
+          const uid = avant[main];
+          if (!uid || !uidsRecus.has(uid)) continue;
+          const panoplie = o.partie.etat().party.find((h) => h.id === lot.porteur)?.loadouts?.find((l) => l.id === avant.id);
+          if (!panoplie || panoplie[main]) continue;
+          const autre = panoplie[main === 'main' ? 'secondaire' : 'main'];
+          if (autre === uid || (main === 'main' && autre && autre !== avant.secondaire)) continue;
+          pilote.envoyer(NOM_DE_VERBE.garnirLaPanoplie, [lot.porteur, panoplie.id, main, uid]);
+          pilote.pomper();
+        }
       }
     }
-  }
-  return { ...issue, groupe: o.partie.etat().party };
+  };
+  return { entree, ramasser: ramasserLesLots };
 }
+
+/** Joue sans écran, jusqu'à son issue, le combat entré dans la partie de la compagnie (`entrerEnCombat`), le résultat de
+ *  son entrée non repris (`jouerLeCombat`), le roguelite répondant aux choix sans défaut (`choixDuRoguelite`). */
+export const jouerLeCombatDansLaPartie = (o: PartieAuGroupe, entree: Resultat): IssueDuCombat => jouerLeCombat(o, [entree], { choisir: choixDuRoguelite });
 
 /** Ouvre la partie (`ouvrirLaPartieAuto`) et en file les jetons de son lancement ; chaque résultat reçu passe d'abord à
  *  `ecouter`. */

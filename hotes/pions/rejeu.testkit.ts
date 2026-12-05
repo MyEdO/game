@@ -1,5 +1,7 @@
-/** Le combat tenu des pions (`ouvrirLeCombatTenu`) joué au clic comme le joueur (MyEdO/game#5209). */
-import { expect } from 'vitest';
+/** Le rejeu des pions en source vivante (`ouvrirLeRejeu`) joué au clic comme le joueur (MyEdO/game#5209, #6036), sous des
+ *  minuteurs factices (`vi.useFakeTimers`) : après chaque clic, la file des pas se pose jusqu'à la main. */
+import { expect, vi } from 'vitest';
+import type { Entete } from '../../src/hote/partieDeTest';
 
 /** Le plafond des clics d'une rencontre jouée par l'automate. */
 const PLAFOND = 800;
@@ -40,9 +42,9 @@ function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   const fin = jouables('[data-zone="combat.offres"] [data-id="fin-de-tour"]')[0];
   const actif = racine.querySelector<HTMLElement>('.pion.actif.camp-heros');
   if (!fin || !actif) return null;
-  const cle = `${racine.querySelector('[data-zone="combat.tour"]')?.textContent}/${actif.dataset.id}`;
+  const cle = `${racine.querySelector('#round')?.textContent}/${actif.dataset.id}`;
   if (m.cle !== cle) Object.assign(m, { cle, etape: 0, vers: null, essais: 0 });
-  const cible = jouables('.pion.cible:not(.camp-heros)[data-jeu]')[0];
+  const cible = jouables('.pion.ciblable:not(.camp-heros)[data-jeu]')[0];
   if (cible && m.essais < 4) return (m.essais++, m.compte.cible++, cible);
   const attaque = jouables('[data-zone="combat.offres"] [data-id="attaque"]')[0];
   for (;;) {
@@ -68,15 +70,48 @@ function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   }
 }
 
-/** Joue au clic le combat tenu ouvert dans `ecran` jusqu'à ce que `fini` le dise, au plus `PLAFOND` clics, aucun geste
- *  refusé ; rend les clics par genre. */
+/** Joue au clic le rejeu vivant ouvert dans `ecran` jusqu'à ce que `fini` le dise, au plus `PLAFOND` clics, chaque file
+ *  posée jusqu'à la main avant le clic suivant (`vi.runAllTimers`), aucun geste refusé ; rend les clics par genre. */
 export function jouerAuClic(ecran: HTMLElement, fini: () => boolean): ClicsParGenre {
   const m: Memoire = { cle: '', etape: 0, vers: null, essais: 0, compte: { fenetre: 0, cible: 0, case: 0, offre: 0, fin: 0 } };
+  vi.runAllTimers();
   for (let n = 0; n < PLAFOND && !fini(); n++) {
     const el = prochainClic(ecran.firstElementChild as HTMLElement, m);
     expect(el, `rien à presser après ${n} clics`).toBeTruthy();
     cliquer(el!);
-    expect(ecran.querySelector('.zones-tenues > .refus')?.textContent ?? null, 'un geste refusé').toBeNull();
+    vi.runAllTimers();
+    expect(ecran.querySelector('.main > .refus')?.textContent ?? null, 'un geste refusé').toBeNull();
   }
   return m.compte;
 }
+
+/** La main du joueur est-elle posée : ses zones dessinées, ou un jeu sur le plateau. */
+export const mainPosee = (racine: HTMLElement) => !!racine.querySelector('.main')!.innerHTML || !!racine.querySelector('.plateau [data-jeu]');
+
+/** Ce que montre le pas posé : son round, son actif, son journal et la case de chaque pion. */
+const signature = (racine: HTMLElement) => [
+  racine.querySelector('#round')!.textContent, racine.querySelector('.pion.actif')?.getAttribute('data-id'), racine.querySelectorAll('.journal li').length,
+  ...[...racine.querySelectorAll<HTMLElement>('.pion')].map((p) => `${p.dataset.id}@${p.style.left},${p.style.top}`),
+].join('|');
+
+/** Avance les minuteurs un à un jusqu'à ce que la main se pose ou que l'écran se cache, la main absente entre-temps ;
+ *  rend le nombre de pas distincts montrés en chemin. */
+export function avancerJusquALaMain(ecran: HTMLElement, racine: HTMLElement): number {
+  const vus = new Set<string>([signature(racine)]);
+  for (let n = 0; n < 2000 && !ecran.hidden && !mainPosee(racine); n++) {
+    expect(racine.querySelector('.plateau [data-jeu]'), 'un jeu sur un plateau périmé').toBeNull();
+    vi.advanceTimersToNextTimer();
+    vus.add(signature(racine));
+  }
+  return vus.size - 1;
+}
+
+/** Presse la plaque armée de la fenêtre que la main montre. */
+export const presserLaFenetre = (racine: HTMLElement) => {
+  const plaque = racine.querySelector('.main [data-zone^="fenetre."] .plaque.armee[data-jeu]');
+  expect(plaque, 'aucune fenêtre dans la main').toBeTruthy();
+  cliquer(plaque!);
+};
+
+/** Bascule la cadence de combat sur `cadence` dans l'en-tête du rejeu. */
+export const basculer = (racine: HTMLElement, cadence: Entete['cadence']) => cliquer(racine.querySelector(`.combat-tete .cadence [data-id="preference/combat-cadence/${cadence}"]`)!);

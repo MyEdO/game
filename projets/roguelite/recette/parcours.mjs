@@ -2,7 +2,7 @@
 // capture par étape et par taille d'écran (`parcours-<étape>-<largeur>.png`), et les repères qui se vérifient au DOM
 // (pastille, refus et identité au survol, mort et victoire finale).
 // Usage : node projets/roguelite/recette/parcours.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, lancer, page, recharger, surLaPartieFixe, contenu, membres, reserve } from './commun.mjs';
+import { CAPTURES, erreurs, jouerLeCombat, lancer, page, recharger, surLaPartieFixe, contenu, membres, reserve } from './commun.mjs';
 
 const b = await lancer();
 const echecs = [];
@@ -93,7 +93,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
       for (const x of membres(e)) { x.wounds.current = 1; x.fate = 0; }
     }, '[data-a="avancer"]');
     await clic(p, '[data-a="avancer"]');
-    if (await p.isVisible('#combat')) { await p.click('[data-v="0"]'); await p.click('#combat-fin'); }
+    if (await p.isVisible('#combat')) await jouerLeCombat(p);
     await image(p, '9-carton', l);
     if (l === 1280) constater((await p.textContent('.carton').catch(() => '')).includes('ne revient pas'), '9 : la mort se raconte au carton');
     if (await p.$('.carton')) await p.click('.carton [data-a="fermer"]');

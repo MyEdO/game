@@ -330,7 +330,7 @@ export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: V
     ruban: o.ruban, vignette: o.vignette, titre: r.titre, surTitre: o.surTitre,
     texte: r.epreuve ? epreuveEnPieces(r.epreuve, heros) : `<div class="recit ${r.fin ?? ''}">${r.lignes.map((l) => `<p>${esc(l)}</p>`).join('')}</div>`,
     gestes: r.combatAVenir ? plaque('Combattre', 'data-a="avancer"', { icone: icone(PICTO_DE_SALLE.combat), armee: true })
-      : `${r.combat ? plaque('Revoir le combat', 'data-a="revoir"', { icone: icone('interface/oeil') }) : ''}${plaque('Continuer', 'data-a="fermer"', { armee: true })}`,
+      : plaque('Continuer', 'data-a="fermer"', { armee: true }),
   });
 }
 
