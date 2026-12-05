@@ -97,12 +97,17 @@ export interface Designe { id: string; nom: string }
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
 
+/** Les buts qu'une compagnie de l'IA poursuit en campagne, dans leur ordre de départage. MyEdO/game#5956 */
+export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser'] as const;
+/** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
+export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
+
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
- *  marche, `null` : elle tient), son départ (`arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
+ *  marche, `null` : elle tient ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
  *  tient (`OuDuFait`) et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue), la prise d'un lieu (`tenant` : la faction
  *  qui le tient après la prise), la clôture du tour. */
 export type FaitDuTour = { numero: number } & (
-  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null }
+  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; arrivee: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe }
   | ({ genre: 'rencontre'; camps: readonly [readonly Designe[], readonly Designe[]] } & OuDuFait)

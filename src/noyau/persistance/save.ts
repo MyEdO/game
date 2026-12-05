@@ -30,6 +30,7 @@ import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { noeudDe } from '../../engine/factions';
+import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -249,6 +250,9 @@ const lieuxDuMembreSchema = z.object({
 }).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
   (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
 
+/** Le travail d'une compagnie (`Compagnie.travail`) à la frontière de la save. MyEdO/game#5906 */
+const travailSchema = z.strictObject({ semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()) }).optional();
+
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
 const tourDeCampagneSchema = z.strictObject({
   numero: z.int().positive(),
@@ -258,6 +262,7 @@ const tourDeCampagneSchema = z.strictObject({
     z.strictObject({ verbe: z.literal('tenir') }),
     z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, heuresParJour: z.int().positive().optional() }),
   ])),
+  motifs: z.record(z.string(), z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema })),
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(),
@@ -269,20 +274,21 @@ const tourDeCampagneSchema = z.strictObject({
 }).nullable();
 
 /** Le tour de campagne de `data` est-il refusé : sa forme (`tourDeCampagneSchema`, un trajet qui arrive avant son départ
- *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, trajet, camp d'une rencontre) absente de la save, un lieu
- *  qu'il nomme qui ne désigne aucun nœud de la carte de l'état (`resolu`), une route qu'il nomme (ordre, trajet, rencontre
- *  en chemin) absente de cette carte, un trajet parti après le début du tour ou dont les lieux ne sont pas les deux bouts
- *  de sa route, ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
- *  MyEdO/game#5585, MyEdO/game#5803 */
+ *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, motif, trajet, camp d'une rencontre) absente de la save, un
+ *  lieu qu'il nomme (ordre, motif, trajet, rencontre) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
+ *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti après le début du tour ou
+ *  dont les lieux ne sont pas les deux bouts de sa route, ou un ordre de marche à une allure que cette carte refuse
+ *  (`allureRefusee`) ? MyEdO/game#5753, MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956 */
 function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
   const lu = tourDeCampagneSchema.safeParse(data.tourDeCampagne);
   if (!lu.success) return true;
   if (!lu.data) return false;
-  const { debut, ordres, trajets, rencontres } = lu.data;
+  const { debut, ordres, motifs, trajets, rencontres } = lu.data;
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
-  const nommees = [...Object.keys(ordres), ...Object.keys(trajets), ...rencontres.flatMap((r) => [...r.camps[0], ...r.camps[1]])];
+  const nommees = [...Object.keys(ordres), ...Object.keys(motifs), ...Object.keys(trajets), ...rencontres.flatMap((r) => [...r.camps[0], ...r.camps[1]])];
   const lieux = [
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : [])),
+    ...Object.values(motifs).flatMap((m) => (m ? [m.cible] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t.depuis, t.vers] : [])),
     ...rencontres.flatMap((r) => ('lieu' in r ? [r.lieu] : [])),
   ];
@@ -306,7 +312,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
  *  (`reposDAubergeSchema`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
- *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), une faction d'une compagnie, d'un
+ *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), une faction d'une compagnie, d'un
  *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), le tour de campagne (`tourRefuse`), ou une
  *  entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
@@ -323,7 +329,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   ];
   if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu)) return true;
   for (const compagnie of data.compagnies ?? []) {
-    if (compagnie.position && !resolu(compagnie.position)) return true;
+    if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success) return true;
     for (const membre of compagnie.reserve) {
       const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
       if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)

@@ -36,7 +36,7 @@ const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre', sceneDeRout
 /** Le profil des conquérants : un soldat, sa période la durée du tour. */
 const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat' as Id<'career'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
-  periode: REGLAGE.duree, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir' },
+  periode: REGLAGE.duree, recompense: { bareme: 'seance/bonne' }, ordres: { buts: { conquerir: 1 }, portee: 10 },
 };
 
 /** La scène du lieu `lieu` : la rencontre du réglage ancrée au point d'entrée `adverse`. */
@@ -125,7 +125,7 @@ function journalDepuis(lire: ReturnType<typeof table>['lire'], depuis: number): 
   return pages.join('\n');
 }
 
-const ORDRE = t('tour.journal.marche', { numero: 1, compagnie: 'Conquérants', lieu: 'Lieu B' });
+const ORDRE = t('tour.journal.but.conquerir', { numero: 1, compagnie: 'Conquérants', cible: 'Lieu B' });
 const DEPART = 'Conquérants se met en route ; arrivée attendue';
 
 describe('le tour de campagne à l’hôte texte : l’IA ordonne (MyEdO/game#5695)', () => {

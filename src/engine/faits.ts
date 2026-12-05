@@ -16,8 +16,9 @@ import type {
   BodyShape,
   Combatant,
   ConditionId,
-  EffectSource,
   HitLocation,
+  ItemInstance,
+  EffectSource,
 } from './types';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
@@ -113,6 +114,17 @@ export interface FaitDeGages extends FaitSurUneCible {
   genre: 'gages';
   /** Ce que sa compagnie a payé, en sous de cuivre ; 0 quand il part impayé. */
   valeur: number;
+  depart?: true;
+}
+
+/** La note d'un membre de la réserve logé à un établissement payant : son couchage ou sa pitance payés de sa bourse, ou
+ *  impayés et il quitte l'établissement. LDB 66 l.12-16 ; MyEdO/game#5906 */
+export interface FaitDeLogement extends FaitSurUneCible {
+  genre: 'logement';
+  /** Ce qu'il a payé, en sous de cuivre, négatif ; 0 quand il part impayé. */
+  valeur: number;
+  /** Ce que la note paie. */
+  prise: 'couchage' | 'pitance';
   depart?: true;
 }
 
@@ -216,6 +228,18 @@ export interface FaitDePsychologie extends FaitSurUneCible {
   valeur: 1 | -1;
 }
 
+/** Ce qu'une privation fait à sa cible : elle y tombe ou s'y aggrave (`valeur` 1), ou en sort (`valeur` −1). */
+export type IssueDePrivation =
+  /** Elle y tombe. */
+  | { valeur: 1 }
+  /** Elle s'y aggrave : les Dégâts de l'aggravation, que retire le fait de Blessures qui la suit. */
+  | { valeur: 1; degats: number }
+  /** Elle en sort. */
+  | { valeur: -1 };
+
+/** Une privation de nourriture (`faim`) ou d'eau (`soif`). LDB 18 l.338-342 */
+export type FaitDePrivation = FaitSurUneCible & { genre: 'privation'; besoin: 'faim' | 'soif' } & IssueDePrivation;
+
 /** Une fiche de Traumatisme (`traumas.json`) posée, et ses unités (LDB 18 l.247, l.281). */
 export interface FicheDeSequelle {
   fiche: string;
@@ -242,7 +266,8 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie | FaitDeSequelle;
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
+  | FaitDeSequelle | FaitDePrivation;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
@@ -262,6 +287,10 @@ export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number
 export const faitDAcquisition = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDAcquisition['objet'], valeur: number): FaitDAcquisition =>
   ({ genre: 'acquisition', cible: cible.id, camp: campOf(cible), objet, valeur });
 
+/** L'objet reçu qu'est l'instance `it` : son trapping, ou son profil personnalisé. */
+export const objetRecu = (it: Pick<ItemInstance, 'trappingId' | 'label'>): FaitDAcquisition['objet'] =>
+  (it.trappingId ? { trapping: it.trappingId, nom: it.label } : { custom: it.label });
+
 /** Le fait d'argent de `valeur` sous de cuivre (signée) sur `cible`. */
 export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>
   ({ genre: 'argent', cible: cible.id, camp: campOf(cible), valeur });
@@ -272,6 +301,14 @@ export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number):
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
+
+/** Le fait de logement de `cible` pour la prise `prise` : `valeur` sous de cuivre (négative) payés, ou son départ impayé. */
+export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: FaitDeLogement['prise'], valeur: number, depart?: true): FaitDeLogement =>
+  ({ genre: 'logement', cible: cible.id, camp: campOf(cible), valeur, prise, ...(depart ? { depart } : {}) });
+
+/** Le fait de privation `issue` de `cible` pour le besoin `besoin`. */
+export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'kind'>, besoin: FaitDePrivation['besoin'], issue: IssueDePrivation): FaitDePrivation =>
+  ({ genre: 'privation', cible: cible.id, camp: campOf(cible), besoin, ...issue });
 
 /** Le fait de fuite de `cible`. */
 export const faitDeFuite = (cible: Pick<Combatant, 'id' | 'kind'>): FaitDeFuite => ({ genre: 'fuite', cible: cible.id, camp: campOf(cible), valeur: -1 });

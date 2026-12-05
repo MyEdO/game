@@ -61,7 +61,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, sequelle: true, localisation: false, prix: true, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, localisation: false, prix: true, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -113,7 +113,9 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
 function texteDuTour(f: FaitDuTour): string {
   const noms = (camp: readonly { nom: string }[]) => camp.map((c) => c.nom).join(', ');
   switch (f.genre) {
-    case 'ordre': return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
+    case 'ordre':
+      if (f.but && f.cible) return t(`tour.journal.but.${f.but}`, { numero: f.numero, compagnie: f.compagnie.nom, cible: f.cible.nom });
+      return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
     case 'depart': {
       const date = jourImperial(toDate(f.arrivee));
       return t('tour.journal.depart', { compagnie: f.compagnie.nom, le: elision('le', date), date });
@@ -514,6 +516,11 @@ function texteDeSequelle(f: FaitDeSequelle, name: string): string {
   return t(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name, count: f.cumul.nombre, source: libelleDeSequelle(source), label, effet });
 }
 
+const TEXTE_DE_PRIVATION = {
+  faim: { tombe: 'prov.starving', aggrave: 'prov.wasting', sort: 'prov.fedAgain' },
+  soif: { tombe: 'prov.parched', aggrave: 'prov.dehydrating', sort: 'prov.quenched' },
+} satisfies Record<Extract<FaitApplique, { genre: 'privation' }>['besoin'], Record<'tombe' | 'aggrave' | 'sort', MsgKey>>;
+
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
  *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
  *  (`GENRE_AVEC_LIGNE`). */
@@ -541,11 +548,17 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       : t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
+    case 'logement': return f.depart ? t('logement.depart', { name }) : t(`logement.paye.${f.prise}`, { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'fuite': return t('deroute.fuite', { name });
     case 'psychologie': {
       const psych = refLabel('psychologies', { id: f.id });
       const src = lot?.libelle ? ` (${lot.libelle})` : '';
       return f.valeur > 0 ? t('op.debutDePsychologie', { name, psych, src }) : t('op.finDePsychologie', { name, de: elision('de', psych), psych, src });
+    }
+    case 'privation': {
+      const textes = TEXTE_DE_PRIVATION[f.besoin];
+      if (f.valeur < 0) return t(textes.sort, { name });
+      return 'degats' in f ? t(textes.aggrave, { name, dmg: f.degats }) : t(textes.tombe, { name });
     }
     case 'resilience': return t('resilience.sacrifiee', { name });
     case 'sequelle': return texteDeSequelle(f, name);

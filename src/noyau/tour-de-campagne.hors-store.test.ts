@@ -27,10 +27,13 @@ import { draineCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
-import { compagnieParId, effectifDeLaCompagnie, herosPlaces } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, herosPlaces, reserveDuHeros } from './compagnies';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { toBrass } from '../engine/money';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
+import { semaineCourante } from '../engine/gages';
 import { nomDe } from '../engine/nom';
 import { stacks } from '../engine/conditions';
 import { encumbrancePenalties } from '../engine/encumbrance';
@@ -44,7 +47,7 @@ import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
-import { partieDeLaRencontre, rapportDeLaRencontre, type OrdreDeCampagne, type RapportDeRencontre, type ReglageDuTour } from './tourDeCampagne';
+import { ordreDeLIA, partieDeLaRencontre, rapportDeLaRencontre, type OrdreDeCampagne, type RapportDeRencontre, type ReglageDuTour } from './tourDeCampagne';
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 
@@ -55,10 +58,10 @@ const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } a
 /** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
 const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
-  periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { cible: 'conquerir' },
+  periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { buts: { conquerir: 1 }, portee: 10 },
 };
 /** Les conquérants qui marchent à 8 h de route par jour (plan § 3.17). */
-const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { cible: 'conquerir', heuresParJour: 8 } };
+const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { conquerir: 1 }, portee: 10, heuresParJour: 8 } };
 /** Les conquérants à deux recrues, un soldat puis un chasseur. */
 const RECRUTEURS: ProfilDeCompagnie = { ...CONQUERANTS, effectif: 2, recrues: [CONQUERANTS.recrues[0], { ...CONQUERANTS.recrues[0], carriere: 'chasseur' }] };
 const jeu = (reglageDuTour: ReglageDuTour | null): JeuOuvert => ({
@@ -393,12 +396,18 @@ const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU) => {
  *  posé, un lest de l'Encombrement que nomme `lests` porté par chaque membre qu'il nomme, et trois rations sans
  *  Encombrement à chaque membre de `nourris` ; `o` fermée. */
 function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>, lests: Record<string, number> = {}, nourris: readonly string[] = [], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
+  const rations = (h: Combatant) => (nourris.includes(h.id) ? [1, 2, 3].map((i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `ration-${i}`, enc: 0 })) : []);
+  const lester = (h: Combatant): Combatant => ({ ...h, items: [...h.items ?? [], ...(h.id in lests ? [{ uid: 'lest', label: 'lest', kind: 'misc' as const, qualities: [], enc: lests[h.id], equipped: false }] : []), ...rations(h)] });
+  return rouvertAvec(o, (h) => lester(h.id in mouvements ? { ...h, movement: mouvements[h.id] } : h), jeuOuvert);
+}
+
+/** La partie `o` du jeu `jeuOuvert`, lancée ou rouverte, rouverte par sa sauvegarde, chaque membre de compagnie changé par
+ *  `changer` ; `o` fermée. */
+function rouvertAvec(o: Pick<PartieAuGroupe, 'partie'>, changer: (h: Combatant) => Combatant, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   let lue: ReturnType<typeof lireSave>;
   try {
     const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
-    const rations = (h: Combatant) => (nourris.includes(h.id) ? [1, 2, 3].map((i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `ration-${i}`, enc: 0 })) : []);
-    const lester = (h: Combatant): Combatant => ({ ...h, items: [...h.items ?? [], ...(h.id in lests ? [{ uid: 'lest', label: 'lest', kind: 'misc' as const, qualities: [], enc: lests[h.id], equipped: false }] : []), ...rations(h)] });
-    const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: lester(m.heros.id in mouvements ? { ...m.heros, movement: mouvements[m.heros.id] } : m.heros) })) }));
+    const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: changer(m.heros) })) }));
     lue = lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null);
   } finally {
     o.partie.fermer();
@@ -893,6 +902,357 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       expect(stacks(membre(r, 'ga'), 'extenue')).toBe(avant.extenue + extenueDuCamp(r, membre(r, 'ga')));
     } finally {
       r.partie.fermer();
+    }
+  });
+});
+
+/** L'auberge payante des compagnies : la salle commune à 8 sous de cuivre, la chambre plus chère, le repas à 3.
+ *  LDB 66 l.12-16 */
+const AUBERGE_PAYANTE = etablissementDeTest('auberge-payante');
+const SOURCE_DES_PRIX = { book: 'livre-de-base', page: 302 } as const;
+const offreAPrix = (id: 'commune' | 'chambre' | 'repas', brass: number) => ({ id, prix: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
+/** La chaîne X-Y de `carteDuChemin` (12 km), l'auberge payante au lieu `ou`, la compagnie de départ de la guilde en X
+ *  sous les conquérants si `depart`. */
+const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
+  const auberge = { id: AUBERGE_PAYANTE, kind: { id: 'auberge' as never }, rest: { offres: [offreAPrix('chambre', 20), offreAPrix('commune', 8), offreAPrix('repas', 3)] } };
+  const compagnies: CompagnieDeDepart[] = [{ label: 'Guilde', profil: 'conquerants', faction: { id: GUILDE as never } }];
+  return { ...carteDuChemin(12), places: carteDuChemin(12).places.map((p) => ({ ...p, ...(p.id === ou ? { services: [auberge] } : {}), ...(depart && p.id === X ? { compagnies } : {}) })) };
+};
+/** Chaque membre au Mouvement 4, à `brass` sous de cuivre en bourse. */
+const aSous = (brass: number) => (h: Combatant): Combatant => withBourseMoney({ ...h, movement: 4 }, { gold: 0, silver: 0, brass }, idsDeTest);
+/** Le logement du membre `id` de la partie `o`, et sa bourse en sous de cuivre. */
+const logementDe = (o: PartieAuGroupe, id: string) => {
+  const { membre } = garanti(reserveDuHeros(o.partie.etat(), id), id, 'membre');
+  return { lieu: membre.lieu?.noeud ?? null, bourse: toBrass(bourseOf(membre.heros)) };
+};
+/** Le premier membre de la compagnie `c` de la partie `o`. */
+const premierMembre = (o: PartieAuGroupe, c: string): string => effectifDeLaCompagnie(o.partie.etat(), c)[0].id;
+
+describe('la compagnie pilotée loge où elle s’arrête (MyEdO/game#5906, LDB 66 l.12-16)', () => {
+  it('posée à un lieu à auberge, elle y loge ; partie, elle n’y paie aucune nuit ; arrivée à un lieu sans hébergement, elle n’est pas logée et rien n’est débité', () => {
+    const o = lancerSur(carteAAuberge(X, true), JEU_D_UN_JOUR);
+    const c = garanti(o.partie.etat().compagnies.find((x) => x.label === 'Guilde'), 'Guilde', 'compagnie de départ').id;
+    const m = premierMembre(o, c);
+    expect(reserveDuHeros(o.partie.etat(), m)?.membre.lieu?.noeud, 'logé à la pose').toEqual({ lieu: X, etablissement: AUBERGE_PAYANTE });
+    const r = rouvertAvec(o, aSous(100), JEU_D_UN_JOUR);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      expect(ou(r, c), 'arrivée en Y').toBe(Y);
+      expect(logementDe(r, m), 'aucune nuit payée au lieu quitté ni à Y').toEqual({ lieu: null, bourse: 100 });
+      auSiege(r, 'resoudreLeTour');
+      expect(logementDe(r, m), 'Y sans hébergement : aucun débit').toEqual({ lieu: null, bourse: 100 });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('arrivée à un lieu à auberge, elle y loge dès la clôture du tour : la nuit suivante y est payée et dormie, et tenant, elle y reste', () => {
+    const o = lancerSur(carteAAuberge(Y, false), JEU_D_UN_JOUR);
+    const c = poser(o, 'Guilde', 'ga', X, GUILDE);
+    const r = rouvertAvec(o, aSous(100), JEU_D_UN_JOUR);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      expect(ou(r, c), 'arrivée en Y').toBe(Y);
+      expect(logementDe(r, 'ga'), 'logé à l’arrivée, aucune note avant').toEqual({ lieu: { lieu: Y, etablissement: AUBERGE_PAYANTE }, bourse: 100 });
+      auSiege(r, 'resoudreLeTour');
+      expect(faitsDuTour(r).filter((f) => f.genre === 'ordre' && f.numero === 2), 'elle tient').toMatchObject([{ vers: null }]);
+      expect(logementDe(r, 'ga'), 'la salle commune et le repas payés, toujours logée').toEqual({ lieu: { lieu: Y, etablissement: AUBERGE_PAYANTE }, bourse: 100 - 8 - 3 });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+});
+
+/** La carte de `carteAAuberge`, l'auberge payante en X, agglomération (`taille` 2), la compagnie de départ de la guilde en X
+ *  si `depart`. */
+const carteDuTravail = (depart: boolean): WorldMap => {
+  const carte = carteAAuberge(X, depart);
+  return { ...carte, places: carte.places.map((p) => (p.id === X ? { ...p, taille: 2 } : p)) };
+};
+/** La note d'un jour à l'auberge payante : la salle commune et le repas. LDB 66 l.12-16 */
+const NOTE_DU_JOUR = 8 + 3;
+/** Le jour de jeu de la partie `o`. */
+const jourDe = (o: PartieAuGroupe): number => dayIndex(o.partie.etat().gameTime);
+/** Les sous de cuivre crédités au membre `id` par les faits d'argent du journal de `o`. */
+const revenusAuJournal = (o: PartieAuGroupe, id: string): number[] =>
+  o.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === id ? [e.fait.valeur] : []));
+
+/** Le jeu `j` dont les conquérants n'ont aucun `ordres` : l'IA les tient, sans cible. */
+const sansCible = (j: JeuOuvert): JeuOuvert => {
+  const { ordres: _ordres, ...sedentaires } = CONQUERANTS;
+  return { ...j, profilsDeCompagnie: { ...j.profilsDeCompagnie, conquerants: sedentaires } };
+};
+/** La Guilde de départ de la partie `o`, et son premier membre. */
+const guildeDe = (o: PartieAuGroupe): { c: string; m: string } => {
+  const c = garanti(o.partie.etat().compagnies.find((x) => x.label === 'Guilde'), 'Guilde', 'compagnie de départ').id;
+  return { c, m: premierMembre(o, c) };
+};
+describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, LDB 08 l.105-112)', () => {
+  it('fauchée en agglomération, sans cible, elle tient et se met au travail à la semaine suivante ; sa semaine d’arrivée paie ses nuits, sa semaine au travail n’en paie aucune et la crédite de ses Revenus ; la save la rouvre au travail', () => {
+    const o = lancerSur(carteDuTravail(true), sansCible(JEU_D_UN_JOUR));
+    const { c, m } = guildeDe(o);
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    let r = rouvertAvec(o, aSous(NOTE_DU_JOUR - 1), sansCible(JEU_D_UN_JOUR));
+    try {
+      const S = semaineCourante(r.partie.etat());
+      auSiege(r, 'resoudreLeTour');
+      expect(faitsDuTour(r).filter((f) => f.genre === 'ordre'), 'sans cible, elle tient').toMatchObject([{ numero: 1, vers: null }]);
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine suivante').toEqual({ semaine: S + 1, depuis: { [m]: S + 1 } });
+      while (jourDe(r) < (S + 1) * J) auSiege(r, 'resoudreLeTour');
+      const arrivee = logementDe(r, m);
+      expect(arrivee.lieu, 'la semaine d’arrivée payée tant que sa bourse la couvre, puis expulsée').toBeNull();
+      expect(arrivee.bourse, 'la semaine d’arrivée débitée').toBeLessThan(NOTE_DU_JOUR - 1);
+      const avant = logementDe(r, m).bourse;
+      while (jourDe(r) < (S + 2) * J - 1) auSiege(r, 'resoudreLeTour');
+      expect(logementDe(r, m), 'la semaine au travail ne paie aucune nuit ni pitance, et loge').toEqual({ lieu: { lieu: X, etablissement: AUBERGE_PAYANTE }, bourse: avant });
+      expect(revenusAuJournal(r, m), 'aucun Revenus avant la fin de la semaine').toEqual([]);
+      auSiege(r, 'resoudreLeTour');
+      const revenus = revenusAuJournal(r, m);
+      expect(revenus, 'un Revenus de la semaine').toHaveLength(1);
+      expect(revenus[0]).toBeGreaterThan(0);
+      expect(logementDe(r, m).bourse, 'crédité à sa bourse').toBe(avant + revenus[0]);
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée').toEqual({ semaine: S + 2, depuis: { [m]: S + 1 } });
+      r = rouvertAvec(r, (h) => h, sansCible(JEU_D_UN_JOUR));
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 2, depuis: { [m]: S + 1 } });
+      const save = snapshotSave(r.partie.etat(), '2026-12-04T00:00:00.000Z');
+      const compagnies = save.data.compagnies!.map((x) => (x.id === c ? { ...x, travail: { semaine: S + 2, depuis: { [m]: -1 } } } : x));
+      expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null), 'une semaine de travail de membre négative refusée').toBe('sceneInvalide');
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('en agglomération, sans cible, ses bourses couvrant une nuit de logement sans couvrir sa semaine, elle tient sans se mettre au travail', () => {
+    const o = lancerSur(carteDuTravail(true), sansCible(JEU_D_UN_JOUR));
+    const { c } = guildeDe(o);
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    const r = rouvertAvec(o, aSous(NOTE_DU_JOUR), sansCible(JEU_D_UN_JOUR));
+    try {
+      expect(NOTE_DU_JOUR, 'sa bourse ne couvre pas la semaine').toBeLessThan(J * NOTE_DU_JOUR);
+      auSiege(r, 'resoudreLeTour');
+      expect(faitsDuTour(r).filter((f) => f.genre === 'ordre'), 'sans cible, elle tient').toMatchObject([{ numero: 1, vers: null }]);
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'pas au travail').toBeUndefined();
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('sans le sou mais une cible à conquérir, elle part sans se mettre au travail', () => {
+    const o = lancerSur(carteDuTravail(true), JEU_D_UN_JOUR);
+    const { c } = guildeDe(o);
+    const r = rouvertAvec(o, aSous(NOTE_DU_JOUR - 1), JEU_D_UN_JOUR);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      expect(faitsDuTour(r).find((f) => f.genre === 'depart'), 'partie conquérir Y').toMatchObject({ numero: 1, vers: { id: Y } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'pas au travail').toBeUndefined();
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('au travail, une cible à conquérir ne la fait repartir qu’au premier jour de la semaine qui suit sa semaine travaillée, Revenus touchés, sans travail, même sans le sou', () => {
+    const o = lancerSur(carteDuTravail(true), sansCible(JEU_D_UN_JOUR));
+    const { c, m } = guildeDe(o);
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    const fauchee = rouvertAvec(o, aSous(NOTE_DU_JOUR - 1), sansCible(JEU_D_UN_JOUR));
+    const S = semaineCourante(fauchee.partie.etat());
+    auSiege(fauchee, 'resoudreLeTour');
+    const r = rouvertAvec(fauchee, (h) => h, JEU_D_UN_JOUR);
+    try {
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine suivante').toEqual({ semaine: S + 1, depuis: { [m]: S + 1 } });
+      const tours: { jour: number; bourse: number; travail: boolean }[] = [];
+      for (let n = 0; n < 60 && ou(r, c) === X; n++) {
+        tours.push({ jour: jourDe(r), bourse: logementDe(r, m).bourse, travail: compagnieParId(r.partie.etat(), c)?.travail !== undefined });
+        auSiege(r, 'resoudreLeTour');
+      }
+      const depart = tours.length - 1;
+      expect(tours[depart].jour, 'elle part au premier jour de la semaine qui suit sa semaine travaillée').toBe((S + 2) * J);
+      expect(tours.some((x) => x.jour === (S + 1) * J), 'la borne de sa semaine d’entrée l’a retenue').toBe(true);
+      expect(tours.every((x) => x.travail), 'au travail jusqu’à son départ, retenue malgré sa cible').toBe(true);
+      const revenus = revenusAuJournal(r, m);
+      expect(revenus, 'les Revenus de sa semaine travaillée').toHaveLength(1);
+      expect(revenus[0]).toBeGreaterThan(0);
+      expect(tours[depart].bourse, 'crédités à sa bourse').toBe(tours[depart - 1].bourse + revenus[0]);
+      expect(faitsDuTour(r).find((f) => f.genre === 'depart'), 'partie conquérir Y au tour de la borne, le tour 1 joué fauchée').toMatchObject({ numero: depart + 2, vers: { id: Y } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'partie, elle ne travaille plus').toBeUndefined();
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 8 h, la dernière nuit d’une semaine au travail n’est pas débitée après ses Revenus : sa bourse ne bouge que de ses Revenus', () => {
+    const o = lancerSur(carteDuTravail(true), sansCible(JEU));
+    const { c, m } = guildeDe(o);
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    const r = rouvertAvec(o, aSous(NOTE_DU_JOUR - 1), sansCible(JEU));
+    try {
+      const S = semaineCourante(r.partie.etat());
+      while (jourDe(r) < (S + 1) * J + 1) auSiege(r, 'resoudreLeTour');
+      const variations: { jour: number; minute: number; delta: number }[] = [];
+      while (jourDe(r) < (S + 3) * J + 1 && ou(r, c) === X) {
+        const avant = logementDe(r, m).bourse;
+        auSiege(r, 'resoudreLeTour');
+        const delta = logementDe(r, m).bourse - avant;
+        if (delta !== 0) variations.push({ jour: jourDe(r) % J, minute: r.partie.etat().gameTime % MINUTES_PER_DAY, delta });
+      }
+      expect(ou(r, c), 'au travail deux semaines').toBe(X);
+      expect(variations.map(({ jour, minute }) => ({ jour, minute })), 'sa bourse ne bouge qu’à minuit du premier jour de chaque semaine').toEqual([{ jour: 0, minute: 0 }, { jour: 0, minute: 0 }]);
+      expect(variations.every(({ delta }) => delta > 0), 'de ses Revenus, jamais d’une nuit').toBe(true);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('la recrue entrée en cours de semaine au travail paie ses nuits de cette semaine, sans Revenus ; elle travaille la semaine suivante, sans nuit débitée, et en touche les Revenus', () => {
+    const { ordres: _ordres, ...sedentaires } = RECRUTEURS;
+    const jeuDu = (periode: number): JeuOuvert => ({ ...JEU_D_UN_JOUR, profilsDeCompagnie: { ...JEU_D_UN_JOUR.profilsDeCompagnie, recruteurs: { ...sedentaires, periode } } });
+    const o = lancerSur(carteDuTravail(false), jeuDu(MINUTES_PER_DAY));
+    const c = poserSous(o, 'Guilde', ['ga'], X, GUILDE, 'recruteurs');
+    const J = joursParSemaine(o.partie.etat().catalogue);
+    const S = semaineCourante(o.partie.etat());
+    const entree = (S + 1) * J + 3;
+    const r = rouvertAvec(o, aSous(NOTE_DU_JOUR - 1), jeuDu(entree * MINUTES_PER_DAY - o.partie.etat().gameTime));
+    try {
+      while (effectifDeLaCompagnie(r.partie.etat(), c).length < 2) auSiege(r, 'resoudreLeTour');
+      expect(jourDe(r), 'entrée en cours de semaine au travail').toBe(entree);
+      const recrue = garanti(effectifDeLaCompagnie(r.partie.etat(), c).find((h) => h.id !== 'ga'), c, 'recrue du pilote').id;
+      const arrivee = logementDe(r, recrue).bourse;
+      while (jourDe(r) < (S + 2) * J) auSiege(r, 'resoudreLeTour');
+      expect(compagnieParId(r.partie.etat(), c)?.travail?.depuis, 'elle travaille dès la semaine suivante').toEqual({ ga: S + 1, [recrue]: S + 2 });
+      expect(revenusAuJournal(r, recrue), 'aucun Revenus de la semaine partielle').toEqual([]);
+      const partielle = logementDe(r, recrue);
+      expect(arrivee, 'arrivée avec de quoi payer quelques jours').toBeGreaterThan(NOTE_DU_JOUR);
+      expect(partielle, 'ses nuits payées tant que sa bourse les couvre, puis expulsée').toEqual({ lieu: null, bourse: 0 });
+      while (jourDe(r) < (S + 3) * J - 1) auSiege(r, 'resoudreLeTour');
+      expect(logementDe(r, recrue), 'logée sa semaine de travail, sans nuit débitée').toEqual({ lieu: { lieu: X, etablissement: AUBERGE_PAYANTE }, bourse: partielle.bourse });
+      auSiege(r, 'resoudreLeTour');
+      const revenus = revenusAuJournal(r, recrue);
+      expect(revenus, 'un Revenus de sa semaine de travail').toHaveLength(1);
+      expect(logementDe(r, recrue).bourse).toBe(partielle.bourse + revenus[0]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('la recrue que le pilote engage à une compagnie posée loge aussitôt à l’hébergement de son lieu', () => {
+    const { ordres: _ordres, ...sedentaires } = RECRUTEURS;
+    const jeuDuRecrutement: JeuOuvert = { ...JEU_D_UN_JOUR, profilsDeCompagnie: { ...JEU_D_UN_JOUR.profilsDeCompagnie, recruteurs: { ...sedentaires, periode: MINUTES_PER_DAY } } };
+    const o = lancerSur(carteDuTravail(false), jeuDuRecrutement);
+    const c = poserSous(o, 'Guilde', ['ga'], X, GUILDE, 'recruteurs');
+    const r = rouvertAvec(o, (h) => withBourseMoney({ ...h, movement: 4 }, { gold: 5, silver: 0, brass: 0 }, idsDeTest), jeuDuRecrutement);
+    try {
+      auSiege(r, 'resoudreLeTour');
+      const recrue = garanti(effectifDeLaCompagnie(r.partie.etat(), c).find((h) => h.id !== 'ga'), c, 'recrue du pilote');
+      const { membre } = garanti(reserveDuHeros(r.partie.etat(), recrue.id), recrue.id, 'recrue');
+      expect([membre.lieu, ...membre.sejoursPasses ?? []].map((l) => l?.noeud), 'logée à l’auberge du lieu').toContainEqual({ lieu: X, etablissement: AUBERGE_PAYANTE });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+});
+
+/** Un profil des conquérants aux buts `buts`, à la portée `portee` en km. MyEdO/game#5956 */
+const auxButs = (buts: NonNullable<ProfilDeCompagnie['ordres']>['buts'], portee = 4): ProfilDeCompagnie => ({ ...CONQUERANTS, ordres: { buts, portee } });
+/** Le jeu du tour qui déclare en outre les profils `profils`. */
+const jeuAuxProfils = (profils: Record<string, ProfilDeCompagnie>): JeuOuvert => ({ ...JEU, profilsDeCompagnie: { ...JEU.profilsDeCompagnie, ...profils } });
+/** L'ordre et le motif que l'IA donne à la compagnie `id` de la partie `o`. */
+const choixDeLIA = (o: PartieAuGroupe, id: string) => ordreDeLIA(o.partie.etat(), id);
+const vise = (but: string, lieu: string) => ({ but, cible: { lieu } });
+
+describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
+  it('chaque but choisit sa cible : conquérir le lieu le plus proche que sa faction ne tient pas, chasser une compagnie hostile où elle se tient puis là où elle marche, défendre le lieu de sa faction vers lequel elle marche ; sans cible, tenir sans motif ; le fait `ordre` porte le but et la cible', () => {
+    const PROFILS = { conquerir: auxButs({ conquerir: 1 }), defendre: auxButs({ defendre: 1 }), chasser: auxButs({ chasser: 1 }) };
+    const longue: WorldMap = { ...carte(), routes: carte().routes.map((r) => (r.id === 'route-3' ? { ...r, km: 100 } : r)) };
+    const o = lancerSur(longue, jeuAuxProfils(PROFILS));
+    try {
+      const conquerant = poserSous(o, 'Conquérant', ['gc'], A, GUILDE, 'conquerir');
+      const defenseur = poserSous(o, 'Défenseur', ['gd'], A, GUILDE, 'defendre');
+      const chasseur = poserSous(o, 'Chasseur', ['gh'], A, GUILDE, 'chasser');
+      const ligue = poser(o, 'Ligue', 'l1', E, LIGUE, false);
+      expect([choixDeLIA(o, conquerant), choixDeLIA(o, defenseur), choixDeLIA(o, chasseur)], 'la ligue en E').toEqual([
+        { ordre: marche(0, B), motif: vise('conquerir', E) },
+        { ordre: { verbe: 'tenir' } },
+        { ordre: marche(0, B), motif: vise('chasser', E) },
+      ]);
+      expect(ordonnerAuSiege(o, ligue, marche(3, D)).issue).toBe('appliquee');
+      auSiege(o, 'resoudreLeTour');
+      expect(faitsDuTour(o).filter((f) => f.genre === 'ordre' && f.compagnie.id !== ligue), 'les ordres révélés et leurs motifs').toEqual([
+        { genre: 'ordre', numero: 1, compagnie: { id: conquerant, nom: 'Conquérant' }, vers: { id: B, nom: 'Lieu 1' }, but: 'conquerir', cible: { id: E, nom: 'Lieu 4' } },
+        { genre: 'ordre', numero: 1, compagnie: { id: defenseur, nom: 'Défenseur' }, vers: null },
+        { genre: 'ordre', numero: 1, compagnie: { id: chasseur, nom: 'Chasseur' }, vers: { id: B, nom: 'Lieu 1' }, but: 'chasser', cible: { id: E, nom: 'Lieu 4' } },
+      ]);
+      expect(o.partie.etat().tourDeCampagne?.trajets[ligue]?.vers, 'la ligue marche vers D').toEqual({ lieu: D });
+      expect([choixDeLIA(o, conquerant), choixDeLIA(o, defenseur), choixDeLIA(o, chasseur)], 'la ligue en marche vers D').toEqual([
+        { ordre: marche(1, C), motif: vise('conquerir', E) },
+        { ordre: marche(0, B), motif: vise('defendre', D) },
+        { ordre: marche(1, C), motif: vise('chasser', D) },
+      ]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('l’utilité arbitre entre deux buts : le poids divisé par un plus les km sur la portée, la cible proche pondérée l’emporte ; sur sa cible, la compagnie tient et garde son motif', () => {
+    const PROFILS = { egaux: auxButs({ conquerir: 1, chasser: 1 }), conquete: auxButs({ conquerir: 2, chasser: 1 }), veille: auxButs({ defendre: 1 }) };
+    const o = lancerSur(carte(), jeuAuxProfils(PROFILS));
+    try {
+      poser(o, 'Ligue', 'l1', B, LIGUE, false);
+      const egaux = poserSous(o, 'Égaux', ['ge'], C, GUILDE, 'egaux');
+      const conquete = poserSous(o, 'Conquête', ['gq'], C, GUILDE, 'conquete');
+      const veille = poserSous(o, 'Veille', ['gv'], B, GUILDE, 'veille');
+      expect(choixDeLIA(o, egaux), 'chasser B à 4 km (1/2) passe conquérir E à 8 km (1/3)').toEqual({ ordre: marche(1, B), motif: vise('chasser', B) });
+      expect(choixDeLIA(o, conquete), 'conquérir E à 8 km au poids 2 (2/3) passe chasser B (1/2)').toEqual({ ordre: marche(2, D), motif: vise('conquerir', E) });
+      expect(choixDeLIA(o, veille), 'la ligue en B, que la guilde tient').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('defendre', B) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('à utilité égale, l’ordre des buts départage, puis l’id du lieu', () => {
+    const PROFILS = { egaux: auxButs({ chasser: 1, conquerir: 1 }), chasse: auxButs({ chasser: 1 }) };
+    const o = lancerSur(carte(), jeuAuxProfils(PROFILS));
+    try {
+      poser(o, 'Ligue 1', 'l1', A, LIGUE, false);
+      poser(o, 'Ligue 2', 'l2', E, LIGUE, false);
+      const egaux = poserSous(o, 'Égaux', ['ge'], C, GUILDE, 'egaux');
+      const chasse = poserSous(o, 'Chasse', ['gh'], C, GUILDE, 'chasse');
+      expect(choixDeLIA(o, egaux), 'conquérir E et chasser A ou E, à 8 km chacun').toEqual({ ordre: marche(2, D), motif: vise('conquerir', E) });
+      expect(choixDeLIA(o, chasse), 'chasser A ou E, à 8 km chacun').toEqual({ ordre: marche(1, B), motif: vise('chasser', A) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous le seul but `conquerir`, à toute portée, l’IA marche vers le lieu à conquérir le plus proche par le premier pas du plus court chemin, les chemins égaux pris par l’id du lieu', () => {
+    const [P, Q, R, S] = ['p', 'q', 'r', 's'].map((id) => lieuDeTest(`losange-${id}`));
+    const losange: WorldMap = {
+      id: 'losange', label: 'Losange',
+      places: [P, Q, R, S].map((id, i) => ({ id, label: id, pos: { x: i * 10, y: 0 }, scene: { id: `scene-${id}` }, ...(id === S ? {} : { tenant: { faction: { id: GUILDE } } }) })),
+      routes: [[P, R], [P, Q], [Q, S], [R, S]].map(([a, b]) => ({ id: `${a}-${b}`, a: { id: a }, b: { id: b }, km: 4, modes: ['pied'] })),
+    };
+    const o = lancerSur(losange, jeuAuxProfils({ proche: auxButs({ conquerir: 1 }, 1), loin: auxButs({ conquerir: 1 }, 1000) }));
+    try {
+      const proche = poserSous(o, 'Proche', ['gp'], P, GUILDE, 'proche');
+      const loin = poserSous(o, 'Loin', ['gl'], P, GUILDE, 'loin');
+      const parQ = { ordre: { verbe: 'deplacer', route: `${P}-${Q}`, vers: { lieu: Q } }, motif: vise('conquerir', S) };
+      expect([choixDeLIA(o, proche), choixDeLIA(o, loin)]).toEqual([parQ, parQ]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('la save refuse un motif d’une compagnie absente ou d’un lieu hors de la carte', () => {
+    const { o } = partieDuTour();
+    try {
+      const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
+      const lire = (motifs: object) => lireSave(JSON.stringify({ ...save, data: { ...save.data, tourDeCampagne: { ...save.data.tourDeCampagne!, motifs } } }), null);
+      const g1 = garanti(save.data.compagnies!.find((c) => c.label === 'Guilde 1'), 'Guilde 1', 'compagnie').id;
+      expect(typeof lire({ [g1]: vise('conquerir', E) }), 'un motif admis').toBe('object');
+      expect(lire({ fantome: vise('conquerir', E) }), 'une compagnie absente').toBe('sceneInvalide');
+      expect(lire({ [g1]: vise('conquerir', 'lieu-fantome') }), 'un lieu hors de la carte').toBe('sceneInvalide');
+      expect(lire({ [g1]: vise('patrouiller', E) }), 'un but inconnu').toBe('sceneInvalide');
+    } finally {
+      o.partie.fermer();
     }
   });
 });

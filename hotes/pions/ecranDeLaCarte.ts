@@ -85,14 +85,14 @@ const ouEst = (monde: MondeAMontrer, c: CompagnieAMontrer): string => ('lieu' in
 const apercuDeLaCompagnie = (monde: MondeAMontrer, c: CompagnieAMontrer): Apercu =>
   ({ nom: c.nom, nature: `${c.faction?.nom ?? 'Sans faction'} · ${membres(c.membres.length)}`, texte: ouEst(monde, c) });
 
-/** L'aperçu du lieu `l` au survol : sa Taille et son tenant, les compagnies qui s'y tiennent ou y marchent, et au pied
- *  le geste qui ouvre son panneau. */
+/** L'aperçu du lieu `l` au survol : sa Taille et son tenant, ses établissements, les compagnies qui s'y tiennent ou y
+ *  marchent, et au pied le geste qui ouvre son panneau. */
 function apercuDuLieu(monde: MondeAMontrer, l: MondeAMontrer['lieux'][number]): Apercu {
   const tenant = l.lignes.find((g) => g.genre === 'tenant')?.nom;
   const nature = [l.taille, tenant ? `tenu par ${tenant}` : ''].filter(Boolean).join(' · ');
   const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && c.ou.lieu === l.id).map((c) => c.nom);
   const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && c.ou.marche.vers === l.id).map((c) => c.nom);
-  const texte = [ici.length ? `Ici : ${ici.join(', ')}.` : '', viennent.length ? `En route vers lui : ${viennent.join(', ')}.` : ''].filter(Boolean).join(' ');
+  const texte = [l.etablissements.length ? `Établissements : ${l.etablissements.join(', ')}.` : '', ici.length ? `Ici : ${ici.join(', ')}.` : '', viennent.length ? `En route vers lui : ${viennent.join(', ')}.` : ''].filter(Boolean).join(' ');
   return { nom: l.nom, ...(nature ? { nature: nature[0].toUpperCase() + nature.slice(1) } : {}), ...(texte ? { texte } : {}), pied: 'Un clic ouvre sa fiche.' };
 }
 
