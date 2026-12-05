@@ -48,7 +48,7 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { actorIn, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
+import { actorIn, groupeEnJeu, inBattleId } from './monde/combatants';
 import type { PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import { ligneDExposition, type OpsCtx } from '../engine/ops';
@@ -502,10 +502,8 @@ export const TABLES = {
       return { applique: lines };
     },
     /** Le dé de la mutation à l'entrée d'un Niveau : sa réussite ouvre la séquence de mutation. EDOC 13 l.143 */
-    [MUTATION_DE_CARRIERE]: (get, set, step) => {
-      if (!step.result) return {};
-      const hero = porteurParId(get(), step.actorId ?? '');
-      if (!hero) return {};
+    [MUTATION_DE_CARRIERE]: (get, set, step, hero) => {
+      if (!step.result || !hero) return {};
       if (!step.result.success) return { applique: [ligneDeTexte(t('out.rienNAdvient', { label: t('step.mutation') }), { ton: 'neutre' })] };
       const colonne = step.meta?.colonnePhysique as ChaosAlign | undefined;
       return { applique: applyMutation(get, set, hero, undefined, colonne) };

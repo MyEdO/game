@@ -7,6 +7,8 @@
  * Carrières et niveaux DÉCLARÉS par la suite.
  */
 import { describe, expect, it } from 'vitest';
+import { battleRng, poserBattleRng } from './battleRng';
+import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { MUTATION_DE_CARRIERE } from './corruptionFlow';
@@ -78,6 +80,27 @@ describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 13 l.143)'
     expect(genres(etapes).slice(0, 2)).toEqual([MUTATION_DE_CARRIERE, 'mutationNature']);
     expect(etapes.find((e) => e.kind === 'mutationTable')?.table?.tableId).toBe('edoc-phys-tzeentch');
     expect(heros(banc).corruption).toBe(Math.max(0, 6 - fm));
+  });
+
+  it('le réserviste d’une compagnie pilotée hors du groupe : sa mutation et son débit de Points s’écrivent dans sa réserve', () => {
+    const banc = bancDuHeros(CULTE);
+    const r = heros(banc);
+    const fm = bonus(effectiveChar(r, 'force-mentale', CATALOGUE));
+    banc.setState({
+      party: [combattantDeTest({ id: 'g', kind: 'heros', species: HUMAIN })],
+      compagnies: [...banc.getState().compagnies, {
+        id: 'compagnie-pilotee', label: 'Compagnie pilotée', position: { lieu: 'lieu-de-fixture' }, reserve: [{ heros: r, lieu: null }],
+        pilotage: { profil: 'profil-de-fixture', dernierTour: 0 },
+      }],
+    } as never); // ids de fixture hors de l'index des ids
+    const rngAvant = battleRng();
+    poserBattleRng(deDeLaPartie(deFixe(50)));
+    try {
+      banc.getState().changerDeCarriere('h', CULTE, 2);
+      draineEtapes(banc.getState, 50);
+    } finally { poserBattleRng(rngAvant); }
+    const reserviste = banc.getState().compagnies.find((c) => c.id === 'compagnie-pilotee')!.reserve[0].heros;
+    expect({ mutations: reserviste.mutations?.length, corruption: reserviste.corruption }).toEqual({ mutations: 1, corruption: Math.max(0, 6 - fm) });
   });
 
   it('le dé raté ne fait rien muter', () => {

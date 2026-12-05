@@ -25,7 +25,6 @@ import { dayIndex, joursParSemaine } from '../engine/clock';
 import { fromBrass, toBrass } from '../engine/money';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { garanti } from '../lib/garanti';
-import { porteurParId } from './monde/combatants';
 
 const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
 
@@ -92,9 +91,8 @@ export const GENRES_D_ETAPE = [REVENUS_DU_TRAVAIL] as const;
 export const TABLES = {
   appliers: {
     /** Le gain du Statut à la part de la bande d'issue de l'Activité (`payoutPct`), crédité à la bourse du membre.
-     *  Le membre se lit par son porteur (`porteurParId`), réserve comprise. LDB 08 l.110-118 ; CRB 048 l.145-153 */
-    [REVENUS_DU_TRAVAIL]: (get, set, step) => {
-      const hero = step.actorId === undefined ? undefined : porteurParId(get(), step.actorId);
+     *  Le membre est le porteur de l'étape, réserve comprise. LDB 08 l.110-118 ; CRB 048 l.145-153 */
+    [REVENUS_DU_TRAVAIL]: (get, set, step, hero) => {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
       const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');

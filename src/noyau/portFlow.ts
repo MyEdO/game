@@ -75,7 +75,6 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
 import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
-import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
@@ -765,14 +764,14 @@ export const TABLES = {
       }
       return { applique: [ligneDeTexte(t('port.noBuyer', { label, port: st.label, target: step.result.target }))] };
     },
-    [PORT_SELL_GOSSIP_KIND]: (get, set, step) => {
+    [PORT_SELL_GOSSIP_KIND]: (get, set, step, porteur) => {
       const jet = step.result;
       if (!jet) return {};
       const lotId = String(step.meta?.lotId ?? '');
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
       const { st, lot } = cale;
-      const actor = garanti(step.actorId ? actorIn(get(), step.actorId) : undefined, step.actorId, 'ragot au port');
+      const actor = garanti(porteur, step.actorId, 'ragot au port');
       const relation = sellRelation(st.port, lot.cargoId, get().catalogue) === 'surplus' ? 'surplus' : 'produit';
       // Le Test de Ragot n'a pas de rangée propre : le journal est sa seule surface.
       // Né sans jet (LDB 09 l.30 ; #2588 Q1), il n'a ni dé ni cible à tracer : l'échec se dit sans eux.

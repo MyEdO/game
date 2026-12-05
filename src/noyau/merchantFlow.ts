@@ -1740,14 +1740,13 @@ export const TABLES = {
       const base = step.de?.result?.total;
       return recours && base !== undefined ? stockApresRecours(set, recours, base) : {};
     },
-    [MERCHANT_RAGOT_KIND]: (get, set, step) => {
+    [MERCHANT_RAGOT_KIND]: (get, set, step, actor) => {
       if (!step.result) return {};
       const meta = step.meta ?? {};
       const entityId = String(meta.entityId ?? '');
       const m = get().merchant;
       if (!m || m.entityId !== entityId) return {}; // visite fermée entre-temps
       const gossipDay = step.result.success;
-      const actor = step.actorId ? actorIn(get(), step.actorId) : undefined;
       finalizeSearchAvailability(get, set, entityId, Number(meta.restockPeriod ?? MINUTES_PER_DAY), gossipDay);
       return {
         applique: [ligneDeTexte(stepDetail(
