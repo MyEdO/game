@@ -13,7 +13,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie } from './compagnies';
 import { lieuDuGroupe, tailleDuLieu } from './worldMap';
 import { hebergementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
-import { totalDesBourses, creditBourse } from './bourseFlow';
+import { bourseCouvre, creditBourse } from './bourseFlow';
 import { testDeGain } from './verdictsDInterlude';
 import { openRoll } from './rollSeam';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -22,7 +22,7 @@ import { activityById, matchOutcomes, statusIncome } from '../engine/activities'
 import { actorStatus } from '../engine/social';
 import { semaineCourante } from '../engine/gages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
-import { canAfford, fromBrass, toBrass } from '../engine/money';
+import { fromBrass, toBrass } from '../engine/money';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { porteurParId } from './monde/combatants';
@@ -39,7 +39,7 @@ export function sansLeSou(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): bool
   const vivants = effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
   const ref = { lieu: lieu.id, etablissement: hebergement.id };
   const nuit = vivants.reduce((n, h) => n + noteDuJour(h, ref, s.worldMap, s.catalogue), 0);
-  return !canAfford(totalDesBourses(vivants), fromBrass(nuit));
+  return !bourseCouvre(vivants, fromBrass(nuit));
 }
 
 /** La compagnie `id` de `s` doit-elle tenir pour travailler : au travail (`Compagnie.travail`), hors du premier jour d'une
