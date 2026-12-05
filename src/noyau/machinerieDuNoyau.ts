@@ -23,6 +23,7 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { BattleClickOpts, OptionsDuClic } from './targetingModes';
 import type { Jeu, NetState, PaquetALancer, PendingInteract } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { BrouillonTire } from './creation/creationEnCours';
 
 export interface MachinerieDuNoyau {
   // ── Ids du monde ──
@@ -34,6 +35,9 @@ export interface MachinerieDuNoyau {
   /** Compte un combat qui s'ouvre (`combatsOuverts`, `idsDuMonde.ts`, #3009) : appelée par la seule naissance d'un
    *  `battle` (`combatSlice.ts`), avant sa pose. */
   marquerUnCombatOuvert: () => void;
+  /** Le prochain brouillon de la suite de la partie et son porteur (`creationEnCours.ts`), dont il avance le rang : écrivain
+   *  unique de `suiteDesBrouillons`. #5717, #6048 */
+  tirerUnBrouillon: () => BrouillonTire;
   // ── Horloge ──
   /** Écrivain UNIQUE de l'avance de `gameTime` : pose l'horloge, tire les effets programmés échus
    *  (`fireScheduledEffects`, #668) puis dissipe les effets à durée d'horloge échus (`purgeSurAvanceDHorloge`, #1599). */

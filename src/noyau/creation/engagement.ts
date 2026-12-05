@@ -12,7 +12,7 @@ import type { PorteurDeStatut } from '../../engine/social';
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
-import type { IdDeCompagnie, IdDeHerosPlace, IdDePlanDeCarriere, IdDePretire } from '../designations';
+import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDePlanDeCarriere, IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import {
@@ -309,7 +309,7 @@ export type IntentionDEngagement = Extract<Intention, { type: 'recruterLeHeros' 
 /** Où entre le brouillon engagé : son entrée de roster sous l'id `idDeLEntree`, en édition en place du héros `heroId` ;
  *  ou, sans roster, la compagnie `compagnie` qui le lève, aux options `options`. */
 export type EntreeDeLEngagement =
-  | { idDeLEntree: IdDeHerosDuRoster; heroId?: string }
+  | { idDeLEntree: HorsDesignation<IdDeHerosDuRoster>; heroId?: IdDeHeros }
   | { compagnie: IdDeCompagnie; options: OptionsDeRecrutement };
 
 /** L'intention qui fait entrer le brouillon `d` par `entree` : levé dans sa compagnie sous un id neuf, ou ajouté au groupe

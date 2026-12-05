@@ -9,6 +9,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
+import { gestesOfferts } from './creation/vueDeLaCreation';
 import { herosHorsScene, herosPlaces, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu } from './lieuFlow';
@@ -102,6 +103,8 @@ export type IdDuCoupleMonte = string;
 export type IdDActiviteEnMer = string;
 /** Une réponse VISIBLE du nœud de dialogue courant, par son `id` (`reponsesDuNoeud`, `dialogue.ts`). */
 export type IdDeReponseDeDialogue = string;
+/** Un geste que la vue du brouillon de la création en cours offre, par sa clé (`gestesOfferts`, `vueDeLaCreation.ts`). #6048 */
+export type IdDeGesteDeCreation = string;
 /** Une Blessure Critique que l'opération armée ou son brouillon peut viser, par son `uid` (`plaiesDeLOperation`, `acteDeSoin.ts`). */
 export type IdDePlaieDeLOperation = string;
 /** Un accès de pièce que le mobile du monde emprunte, par son `id` (`portesDuMobile`, `marcheDuGroupe.ts`). */
@@ -313,6 +316,8 @@ const nomDArticle = (id: string): string | null => catalogEntryOf(id)?.label ?? 
 const lesTraitsPsyPortes = (s: Jeu) => s.party.flatMap(traitsPsyChoisissables);
 const lesClassesDePassage = (): string[] => sansDoublon(travelVehicles().flatMap((v) => (vehicleTravel(v.id)?.classes ?? []).map((c) => c.id)));
 const lesOptionsDEtape = (s: Jeu) => (s.pendingCascade?.participants ?? []).flatMap((st) => st.options ?? []);
+/** Les gestes offerts du brouillon de la création en cours (`gestesOfferts`). #6048 */
+const lesGestesDeCreation = (s: JeuDesDesignations) => (s.creation ? gestesOfferts(s.creation.brouillon, catalogueDu(s)) : []);
 const FLUX_A_RANGEES = (Object.keys(FLOW_VERBS) as FlowKey[]).filter((flux) => FLOW_VERBS[flux].kind === 'multi');
 
 /** Les désignations, par NOM d'alias. `mot` est un littéral : le générateur des
@@ -364,6 +369,7 @@ export const DESIGNATIONS = {
   IdDuCoupleMonte: { mot: 'id du couple monté', lire: idsDuCoupleMonte, nom: nomDeCombattant },
   IdDActiviteEnMer: { mot: 'id d’Activité en mer', lire: (s) => ids(seaActivitiesCatalog(undefined, catalogueDu(s))), nom: (s) => parLabel(seaActivitiesCatalog(undefined, catalogueDu(s))) },
   IdDeReponseDeDialogue: { mot: 'id de réponse de dialogue', lire: (s) => ids(reponsesDuNoeud(s)), nom: (s) => parLabel(reponsesDuNoeud(s)) },
+  IdDeGesteDeCreation: { mot: 'id de geste de création', lire: (s) => lesGestesDeCreation(s).map((g) => g.cle), nom: (_s) => sansNom },
   IdDePlaieDeLOperation: {
     mot: 'id de plaie de l’opération',
     lire: (s) => plaiesDeLOperation(s).map((p) => p.uid),

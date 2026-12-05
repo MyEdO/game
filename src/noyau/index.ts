@@ -674,8 +674,10 @@ export {
   pretiresOfferts,
   refusDEngagement,
   refusDUnNouveauHeros,
+  type EntreeDeLEngagement,
   type IntentionDEngagement,
 } from './creation/engagement';
+export { creationDuSiege, refusDOuvrirLaCreation, type CreationEnCours } from './creation/creationEnCours';
 export {
   gesteDAchatDuSort,
   partieEnCours,
@@ -694,6 +696,7 @@ export { cheminLisible, type Faute } from '../data/schemas/validate';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
+  cleDuGesteDeCreation,
   nomsDesGestesDuBrouillon,
   pagesDeCreation,
   PARTS_DU_GAIN,

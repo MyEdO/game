@@ -357,6 +357,9 @@ export const fr = {
   'verbe.marcheDeTerre.jeter': 'Brader',
   'verbe.ecranDuLieu.entrer': 'Entrer',
   'verbe.ecranDuLieu.jouer': 'Jouer la compagnie',
+  'verbe.creation.jouer': 'Geste de création',
+  'verbe.creation.valider': 'Engager',
+  'verbe.creation.fermer': 'Abandonner la création',
   'verbe.debutDuRound.promouvoir': 'Agir en premier',
   'verbe.debutDuRound.viser': 'Préempter',
   'verbe.repos.couchage': 'Logement',
@@ -553,6 +556,7 @@ export const fr = {
   'fenetre.aneantissement': 'Le groupe a péri',
   'fenetre.batailleDeMasse': 'Bataille de masse',
   'fenetre.interlude': 'Entre deux aventures',
+  'fenetre.creation': 'Création de personnage',
   // Le titre d'une étape-jet de la séquence (`libelleDuJet`, `noyau/libelles.ts`), par son `jet`.
   'jet.attaque': 'Attaque',
   'jet.defense': 'Défense',
@@ -688,6 +692,7 @@ export const fr = {
   'ecran.creation.precedent': 'Précédent',
   'ecran.creation.suivant': 'Suivant',
   'ecran.creation.engager': 'Engager',
+  'creation.refus.ouverte': '{siege} crée déjà un héros.',
   // L'éditeur de carte (`src/hote/editeur.ts`, #3508) : ses outils, leurs options, les couches, l'historique,
   // l'enregistrement, l'état.
   'ecran.editeur.outils': 'Outil',
