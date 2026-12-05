@@ -19,8 +19,8 @@
    "id": "rencontre-roche-noire",
    "label": "Roche Noire",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -50,70 +50,314 @@
     {
      "z": 0,
      "tiles": [
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave"
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle"
      ]
     }
    ],
@@ -122,15 +366,158 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 4,
       "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 13,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 16,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 18,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 16,
+      "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 4,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 4,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "puits"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 11,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "statue"
+     },
+     "id": "prop-8",
+     "pos": {
+      "x": 12,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "id": "prop-9",
+     "pos": {
+      "x": 8,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "id": "prop-a",
+     "pos": {
+      "x": 17,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "id": "prop-b",
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "id": "prop-c",
+     "pos": {
+      "x": 16,
+      "y": 2
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 15,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -145,15 +532,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Roche Noire."
+   "desc": "La cour du château de Roche Noire."
   },
   {
    "type": "scene",
    "id": "rencontre-bastion",
    "label": "Le Bastion",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -183,6 +570,250 @@
     {
      "z": 0,
      "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "pave",
       "pave",
       "pave",
@@ -255,15 +886,103 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 8,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 5,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 18,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 4,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 14,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 19,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 8,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 12,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 14,
+      "y": 6
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 15,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -278,15 +997,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Le Bastion."
+   "desc": "La cour du Bastion."
   },
   {
    "type": "scene",
    "id": "rencontre-wandiene",
    "label": "Les Bas-Fonds de Wandiene",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -316,70 +1035,314 @@
     {
      "z": 0,
      "tiles": [
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave"
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue"
      ]
     }
    ],
@@ -388,15 +1351,125 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
+      "x": 5,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 14,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 5,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 9,
       "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 17,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 3,
+      "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 12,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 10,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-8",
+     "pos": {
+      "x": 20,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-9",
+     "pos": {
+      "x": 9,
+      "y": 11
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 13,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -411,15 +1484,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Les Bas-Fonds de Wandiene."
+   "desc": "Une ruelle boueuse des Bas-Fonds de Wandiene."
   },
   {
    "type": "scene",
    "id": "rencontre-artisans",
    "label": "Quartier des Artisans",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -449,6 +1522,250 @@
     {
      "z": 0,
      "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "pave",
       "pave",
       "pave",
@@ -521,15 +1838,158 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 12,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 4,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 18,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 12,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 4,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 15,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 18,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 7,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-8",
+     "pos": {
+      "x": 15,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etabli"
+     },
+     "id": "prop-9",
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etabli"
+     },
+     "id": "prop-a",
+     "pos": {
+      "x": 14,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "id": "prop-b",
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "id": "prop-c",
+     "pos": {
+      "x": 9,
+      "y": 2
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 14,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -544,15 +2004,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Quartier des Artisans."
+   "desc": "Une cour d’ateliers du Quartier des Artisans."
   },
   {
    "type": "scene",
    "id": "rencontre-teubrucke",
    "label": "Teubrücke (les Docks)",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -582,6 +2042,52 @@
     {
      "z": 0,
      "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
       "pave",
       "pave",
       "pave",
@@ -602,6 +2108,8 @@
       "pave",
       "pave",
       "pave",
+      "mur",
+      "mur",
       "pave",
       "pave",
       "pave",
@@ -622,6 +2130,8 @@
       "pave",
       "pave",
       "pave",
+      "mur",
+      "mur",
       "pave",
       "pave",
       "pave",
@@ -642,10 +2152,204 @@
       "pave",
       "pave",
       "pave",
+      "mur",
+      "mur",
       "pave",
       "pave",
       "pave",
-      "pave"
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
      ]
     }
    ],
@@ -654,15 +2358,103 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 7,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 7,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 18,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "cabestan"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 6,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "ancre-de-navire"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 14,
+      "y": 6
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 14,
+     "y": 5
     }
    },
    "dialogues": [],
@@ -677,15 +2469,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Teubrücke (les Docks)."
+   "desc": "Un quai de Teubrücke."
   },
   {
    "type": "scene",
    "id": "rencontre-dunkelfeucht",
    "label": "Dunkelfeucht",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -715,70 +2507,314 @@
     {
      "z": 0,
      "tiles": [
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave"
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "mur",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue"
      ]
     }
    ],
@@ -787,15 +2823,81 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 17,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-1",
+     "pos": {
       "x": 2,
-      "y": 4
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 14,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 5,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 19,
+      "y": 10
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 15,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -810,15 +2912,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Dunkelfeucht."
+   "desc": "Une venelle inondée de Dunkelfeucht."
   },
   {
    "type": "scene",
    "id": "rencontre-schwarzehalle",
    "label": "Schwarzehalle",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -848,6 +2950,250 @@
     {
      "z": 0,
      "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "dalle",
+      "dalle",
+      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "pave",
       "pave",
       "pave",
@@ -920,15 +3266,92 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 4,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 17,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "statue"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 10,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 16,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 10,
+      "y": 10
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 15,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -943,15 +3366,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Schwarzehalle."
+   "desc": "Une placette de Schwarzehalle."
   },
   {
    "type": "scene",
    "id": "rencontre-dawihafen",
    "label": "Dawihafen",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -981,70 +3404,314 @@
     {
      "z": 0,
      "tiles": [
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave"
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle"
      ]
     }
    ],
@@ -1053,15 +3720,103 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 16,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "fontaine"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 8,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "statue"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "statue"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 18,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 5,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 16,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 4,
       "y": 4
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 15,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -1076,15 +3831,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Dawihafen."
+   "desc": "Une cour de Dawihafen."
   },
   {
    "type": "scene",
    "id": "rencontre-marktplatz",
    "label": "La Marktplatz",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 24,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -1114,6 +3869,278 @@
     {
      "z": 0,
      "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "pave",
       "pave",
       "pave",
@@ -1186,15 +4213,224 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
+      "x": 8,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 7,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 18,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 21,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 4,
       "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-8",
+     "pos": {
+      "x": 17,
+      "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-9",
+     "pos": {
+      "x": 20,
+      "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-a",
+     "pos": {
+      "x": 4,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-b",
+     "pos": {
+      "x": 7,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-c",
+     "pos": {
+      "x": 17,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-d",
+     "pos": {
+      "x": 20,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-e",
+     "pos": {
+      "x": 13,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-f",
+     "pos": {
+      "x": 10,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "id": "prop-g",
+     "pos": {
+      "x": 19,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "id": "prop-h",
+     "pos": {
+      "x": 4,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "fontaine"
+     },
+     "id": "prop-i",
+     "pos": {
+      "x": 11,
+      "y": 6
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 16,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -1209,15 +4445,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de La Marktplatz."
+   "desc": "Les étals de la Marktplatz."
   },
   {
    "type": "scene",
    "id": "rencontre-marchands",
    "label": "Quartier des Marchands",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -1247,6 +4483,250 @@
     {
      "z": 0,
      "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "pave",
       "pave",
       "pave",
@@ -1319,15 +4799,169 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 4,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 12,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 18,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 18,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 9,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 8,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "id": "prop-8",
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "id": "prop-9",
+     "pos": {
+      "x": 9,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-a",
+     "pos": {
+      "x": 12,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "id": "prop-b",
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "id": "prop-c",
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "id": "prop-d",
+     "pos": {
+      "x": 18,
+      "y": 2
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 14,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -1342,15 +4976,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Quartier des Marchands."
+   "desc": "Une rue d’entrepôts du Quartier des Marchands."
   },
   {
    "type": "scene",
    "id": "rencontre-morgenseite",
    "label": "Morgenseite (la Colline)",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -1380,6 +5014,118 @@
     {
      "z": 0,
      "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "herbe",
+      "pave",
+      "herbe",
+      "herbe",
+      "pave",
+      "herbe",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "herbe",
+      "pave",
+      "herbe",
+      "herbe",
+      "pave",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
       "pave",
       "pave",
       "pave",
@@ -1397,6 +5143,138 @@
       "pave",
       "pave",
       "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "herbe",
+      "herbe",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
       "pave",
       "pave",
       "pave",
@@ -1452,15 +5330,136 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "arbre"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "arbre"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 17,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 6,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 14,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 4,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 16,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "fontaine"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 11,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 4,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-8",
+     "pos": {
+      "x": 18,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "id": "prop-9",
+     "pos": {
+      "x": 10,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "id": "prop-a",
+     "pos": {
+      "x": 12,
+      "y": 8
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 15,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -1475,15 +5474,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Morgenseite (la Colline)."
+   "desc": "Une place arborée de Morgenseite."
   },
   {
    "type": "scene",
    "id": "rencontre-marche-aux-bestiaux",
    "label": "Le Marché aux Bestiaux",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -1513,70 +5512,314 @@
     {
      "z": 0,
      "tiles": [
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave"
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
      ]
     }
    ],
@@ -1585,15 +5828,103 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 14,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 4,
+      "y": 1
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 13,
+      "y": 1
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 10,
       "y": 4
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 7,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "abreuvoir"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 7,
+      "y": 1
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "abreuvoir"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 16,
+      "y": 1
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "abreuvoir"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 9,
+      "y": 8
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 15,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -1608,15 +5939,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Le Marché aux Bestiaux."
+   "desc": "Les enclos du Marché aux Bestiaux."
   },
   {
    "type": "scene",
    "id": "rencontre-champ-de-morr",
    "label": "Le Champ de Morr",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -1646,70 +5977,314 @@
     {
      "z": 0,
      "tiles": [
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave"
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "herbe",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "mur",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
      ]
     }
    ],
@@ -1718,15 +6293,345 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "arbre"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 9,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "arbre"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 13,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 5,
+      "y": 1
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 8,
+      "y": 1
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 11,
+      "y": 1
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 14,
+      "y": 1
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 6,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-8",
+     "pos": {
+      "x": 13,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-9",
+     "pos": {
+      "x": 16,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-a",
+     "pos": {
+      "x": 19,
+      "y": 3
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-b",
+     "pos": {
+      "x": 3,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-c",
+     "pos": {
+      "x": 6,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-d",
+     "pos": {
+      "x": 16,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-e",
+     "pos": {
+      "x": 19,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-f",
+     "pos": {
+      "x": 3,
+      "y": 7
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-g",
+     "pos": {
+      "x": 6,
+      "y": 7
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-h",
+     "pos": {
+      "x": 16,
+      "y": 7
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-i",
+     "pos": {
+      "x": 19,
+      "y": 7
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-j",
+     "pos": {
+      "x": 3,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-k",
+     "pos": {
+      "x": 6,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-l",
+     "pos": {
+      "x": 16,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-m",
+     "pos": {
+      "x": 19,
+      "y": 9
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-n",
+     "pos": {
       "x": 2,
-      "y": 4
+      "y": 11
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-o",
+     "pos": {
+      "x": 5,
+      "y": 11
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-p",
+     "pos": {
+      "x": 15,
+      "y": 11
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tombe"
+     },
+     "id": "prop-q",
+     "pos": {
+      "x": 18,
+      "y": 11
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "statue"
+     },
+     "id": "prop-r",
+     "pos": {
+      "x": 11,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "id": "prop-s",
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "id": "prop-t",
+     "pos": {
+      "x": 17,
+      "y": 1
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 14,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -1741,15 +6646,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de Le Champ de Morr."
+   "desc": "Les tombes du Champ de Morr."
   },
   {
    "type": "scene",
    "id": "rencontre-eperon-d-etain",
    "label": "L’Éperon d’Étain",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 22,
+    "h": 14
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -1779,70 +6684,314 @@
     {
      "z": 0,
      "tiles": [
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave"
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "mur",
+      "mur",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "mur",
+      "mur",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "mur",
+      "mur",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "mur",
+      "mur",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "mur",
+      "mur",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "mur",
+      "mur",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "mur",
+      "mur",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "mur",
+      "mur",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable"
      ]
     }
    ],
@@ -1851,15 +7000,81 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 7,
+      "y": 6
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 9,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 12,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 18,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 4,
+      "y": 10
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 17,
+      "y": 10
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 15,
+     "y": 6
     }
    },
    "dialogues": [],
@@ -1874,15 +7089,15 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue de L’Éperon d’Étain."
+   "desc": "La lice de l’Éperon d’Étain."
   },
   {
    "type": "scene",
-   "id": "rencontre-en-chemin",
-   "label": "Dans les rues",
+   "id": "combat-rue",
+   "label": "Une rue d’Ubersreik",
    "dimensions": {
-    "w": 8,
-    "h": 8
+    "w": 24,
+    "h": 10
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
@@ -1912,6 +7127,56 @@
     {
      "z": 0,
      "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
       "pave",
       "pave",
       "pave",
@@ -1930,6 +7195,132 @@
       "pave",
       "pave",
       "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "mur",
+      "mur",
       "pave",
       "pave",
       "pave",
@@ -1984,15 +7375,114 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 2,
-      "y": 4
+      "x": 8,
+      "y": 5
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "id": "prop-0",
+     "pos": {
+      "x": 4,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "id": "prop-1",
+     "pos": {
+      "x": 7,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "id": "prop-2",
+     "pos": {
+      "x": 13,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "id": "prop-3",
+     "pos": {
+      "x": 16,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "buisson"
+     },
+     "id": "prop-4",
+     "pos": {
+      "x": 21,
+      "y": 8
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "id": "prop-5",
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "id": "prop-6",
+     "pos": {
+      "x": 21,
+      "y": 2
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "id": "prop-7",
+     "pos": {
+      "x": 9,
+      "y": 7
+     }
+    },
+    {
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire"
+     },
+     "id": "prop-8",
+     "pos": {
+      "x": 12,
+      "y": 2
      }
     }
    ],
    "entryPoints": {
     "adverse": {
-     "x": 5,
-     "y": 4
+     "x": 16,
+     "y": 5
     }
    },
    "dialogues": [],
@@ -2007,7 +7497,7 @@
     }
    ],
    "flags": {},
-   "desc": "Une rue d’Ubersreik, entre deux quartiers."
+   "desc": "Une rue d’Ubersreik entre deux quartiers."
   }
  ],
  "worldMap": {
@@ -2810,6 +8300,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2828,6 +8324,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2846,6 +8348,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2864,6 +8372,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2882,6 +8396,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2900,6 +8420,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2918,6 +8444,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2936,6 +8468,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2954,6 +8492,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2972,6 +8516,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -2990,6 +8540,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -3008,6 +8564,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -3026,6 +8588,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -3044,6 +8612,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -3062,6 +8636,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -3080,6 +8660,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -3098,6 +8684,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -3116,6 +8708,12 @@
      "km": {
       "maison": "mesuré sur le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994"
      }
+    },
+    "ambush": {
+     "scene": {
+      "id": "combat-rue"
+     },
+     "encounter": "rencontre"
     }
    }
   ],
