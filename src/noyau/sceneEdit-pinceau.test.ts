@@ -1,7 +1,11 @@
+import { catalogueDeTest } from './../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { describe, it, expect } from 'vitest';
 import { emptyScene, crenellatedAt, heightAt, tileAt } from './monde/scene';
 import { empriseDuPinceau } from './sceneEditLecture';
 import { paintCrenellated, paintHeight, paintTiles } from './sceneEdit';
+
+const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 
 /** Cases que l'écriture a changées, par comparaison case à case avec la scène d'avant. */
 function casesChangees(w: number, h: number, lire: (x: number, y: number) => unknown, avant: (x: number, y: number) => unknown) {
@@ -26,13 +30,13 @@ describe('empriseDuPinceau — une seule emprise pour tous les peintres de case 
     expect(empriseDuPinceau(dims, { x: 6, y: 4 }, 5)).toEqual([]);
   });
 
-  const s = emptyScene('pinceau', dims.w, dims.h);
+  const s = emptyScene('pinceau', dims.w, dims.h, CAT);
   const coin = { x: 5, y: 0 };
   const attendu = trie(empriseDuPinceau(dims, coin, 3));
 
   it('paintTiles peint exactement l’emprise', () => {
     const apres = paintTiles(s, coin, 'eau', 3);
-    expect(casesChangees(dims.w, dims.h, (x, y) => tileAt(apres, x, y), (x, y) => tileAt(s, x, y))).toEqual(attendu);
+    expect(casesChangees(dims.w, dims.h, (x, y) => tileAt(apres, x, y, undefined, CAT), (x, y) => tileAt(s, x, y, undefined, CAT))).toEqual(attendu);
   });
 
   it('paintHeight peint exactement l’emprise', () => {
