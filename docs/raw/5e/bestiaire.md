@@ -326,7 +326,7 @@ Exemples d'application : *Ungrakk's Brayherd* (`CRB 114 l.7-133`), *Night Goblin
 
 ### Options du Chef et du Seigneur de guerre
 
-Arc et flèches au choix, avec la Compétence qui s'y attache (`TT p.16-17`).
+Le *Chief* peut prendre un arc et 12 flèches, et alors *Ranged (Bow)* +10 ; le *Warlord* de même, à +15 (`TT p.16-17`, rubriques *Options*). Au code : les `options` du gabarit, chacune prise par l'auteur, l'option de Compétence requérant celle de l'arc.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiaireoptions-du-chef-et-du-seigneur-de-guerre)
 
@@ -344,6 +344,8 @@ Arc et flèches au choix, avec la Compétence qui s'y attache (`TT p.16-17`).
 
 ### Gabarits de Troll
 
-`TT p.88-89`.
+Un Troll prend un seul gabarit de type (*River*, *Stone*, *Chaos*, *Bile*), puis des gabarits de personnage seuls ou cumulés (*Old*, *Hungry*, *Hulking*, *Troll Hag*), le *Troll Hag* seulement après le *River Troll* (`TT p.88`). Leurs bonus sont négatifs compris, Mouvement compris ; ils ajoutent des Traits, et le *Troll Hag* des sorts nommés (`TT p.88-89`). Les gabarits des Orcs et Gobelins ne s'appliquent pas au Troll (`TT p.15`).
+
+Exemples d'application : *Cragtooth*, *Old Stone Troll*, et *Grua Gribbleback*, *River Troll Hag* (`TT p.92-93`). Grua se recalcule entière ; Cragtooth imprime Int 15 et *Armour 2*, contre Int 10 (aucune table n'ajoute d'Int) et *Armour 3* du *Stone Troll*.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairegabarits-de-troll)
