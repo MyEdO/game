@@ -195,27 +195,15 @@
     "ticket": "#5361"
   },
   {
-    "id": "5e/bestiaire#options-du-chef-et-du-seigneur-de-guerre",
-    "type": "raw.manifest",
-    "label": "Options du Chef et du Seigneur de guerre",
-    "bloque": "Implémenté (MyEdO/game#6016) : `options` de `chef` et `seigneur-de-guerre` (`creatureTemplates.json`), prises par `choix.options`, l’option `projectiles-arc` requiert `arc` (TT p.16-17). Le crédit de `raw:implemente` attend TT citable : `Source/Tribes and Tribulations/` hors du format canonique (ni folio, ni liste de découpe, aucun PDF au dépôt pour le rejouer), TT reste hors de `BOOKS`."
-  },
-  {
     "id": "5e/bestiaire#monture-d-un-gabarit",
     "type": "raw.manifest",
     "label": "Monture d'un gabarit",
-    "bloque": "Implémenté (MyEdO/game#6016) : la monture d’un gabarit est une option (`monture`, `pour`) qui ajoute Chevaucher (au choix) +15 (TT p.16, l.328) ; `refusDesGabarits` refuse une option que la créature de base ne prend pas et une seconde monture ; Sanglier de guerre, Loup géant, Araignée géante, Squig bondissant, Squig géant et Mournfang au bestiaire (profils TT p.19). La monture en rencontre reste le membre `mount` que le cavalier désigne (`ridesEntityId`). Manquent au catalogue l’Orc noir (Sanglier de guerre du Chef et du Seigneur de guerre), le Hobgobelin (Loup géant) et le Gnoblar : aucune option ne les admet. Le crédit de `raw:implemente` attend TT citable : `Source/Tribes and Tribulations/` hors du format canonique (ni folio, ni liste de découpe, aucun PDF au dépôt pour le rejouer), TT reste hors de `BOOKS`."
-  },
-  {
-    "id": "5e/bestiaire#ogres-et-gabarits",
-    "type": "raw.manifest",
-    "label": "Ogres et gabarits",
-    "bloque": "Implémenté (MyEdO/game#6016) : gabarits d’Ogre de `creatureTemplates.json` (`seulement` ogre) — Soldat ogre, Tripes-de-fer (Élite), Cogneur (Chef), Tyran (Seigneur de guerre), au Bouclier (Targe) pour l’Ironfist compté comme Buckler ; Chasseur ogre (Tirailleur à Projectiles (Lancer) et trois javelots) ; Boucher ogre et Maître massacreur (Chaman et Seigneur chaman au Domaine de la Gueule, ADE II 2 l.776) et Ventre-Feu (Chaman au Domaine du Feu), bonus d’Intelligence et d’Endurance échangés ; les gabarits TT qui diffèrent pour l’Ogre l’excluent (TT p.14 ; TT p.72-75). Langue (Magick) sur l’Endurance : Trait `ogre` (`castingChar`, ADE II 2 l.771), lu par `castingCharKey` (`src/engine/magic.ts`). Le crédit de `raw:implemente` attend TT citable : `Source/Tribes and Tribulations/` hors du format canonique (ni folio, ni liste de découpe, aucun PDF au dépôt pour le rejouer), TT reste hors de `BOOKS`."
+    "bloque": "Reste : MyEdO/game#6109. Implémenté : la monture d’un gabarit est une option (`monture`, `pour`) qui ajoute Chevaucher (au choix) +15 (TT 03 l.343) ; `refusDesGabarits` refuse une option que la créature de base ne prend pas et une seconde monture ; Sanglier de guerre, Loup géant, Araignée géante, Squig bondissant, Squig géant et Mournfang au bestiaire (TT 03 l.567-613). La monture en rencontre reste le membre `mount` que le cavalier désigne (`ridesEntityId`). Manquent au catalogue l’Orc noir (Sanglier de guerre du Chef et du Seigneur de guerre, TT 03 l.541), le Hobgobelin (Loup géant, TT 03 l.557) et le Gnoblar (TT 03 l.146-152) : aucune option ne les admet."
   },
   {
     "id": "5e/bestiaire#gabarits-de-troll",
     "type": "raw.manifest",
     "label": "Gabarits de Troll",
-    "bloque": "Implémenté (MyEdO/game#6016) : gabarits de type (`exclusif`) et de personnage (`creatureTemplates.json`, `seulement` troll, `requiert` pour la Sorcière), bonus négatifs et Mouvement, Traits ajoutés, sorts connus (TT p.88-89). Sans op : Bénédiction des Dieux sombres (deux jets à la Table de Corruption physique), Vomi corrupteur, Régénération pourrie (1d10/2), Vomi bileux (Flot de corruption), « That’s No Mound » (Furtif tant qu’il n’a ni bougé ni agi), Rassasié (le gabarit cesse après un repas), Affamé à mort (Famine après 24 h), Sage des eaux (sans Stupide dans l’eau) : aucune op de Trait conditionnel à l’immobilité ou au milieu, ni de gabarit qui cesse. Le crédit de `raw:implemente` attend TT citable : `Source/Tribes and Tribulations/` hors du format canonique (ni folio, ni liste de découpe, aucun PDF au dépôt pour le rejouer), TT reste hors de `BOOKS`."
+    "bloque": "Reste : MyEdO/game#6109. Implémenté : gabarits de type (`exclusif`) et de personnage (`creatureTemplates.json`, `seulement` troll, `requiert` pour la Sorcière), bonus négatifs et Mouvement, Traits ajoutés, sorts connus (TT 10 l.99-227). Sans op : Bénédiction des Dieux sombres et Vomi corrupteur (TT 10 l.153), Régénération pourrie (TT 10 l.167), Vomi bileux (TT 10 l.169), « That’s No Mound » (TT 10 l.181), Rassasié et Affamé à mort (TT 10 l.195), Sage des eaux (TT 10 l.227) : aucune op de Trait conditionnel à l’immobilité ou au milieu, ni de gabarit qui cesse."
   }
 ]

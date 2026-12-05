@@ -296,7 +296,7 @@ const swapGrantSchema = z.union([
 ]);
 
 /** Les Traits qu'une note « swap » ou un gabarit de créature retire au profil (`retires`, `noyau/monde/spawn.ts`).
- *  TT p.17 ; MyEdO/game#6005 */
+ *  TT 03 l.485-487 ; MyEdO/game#6005 */
 export const traitsRetiresSchema = z.array(idDe('trait', undefined, { nue: true }));
 
 /** La note « swap » (`OptionalSwap`, `engine/statEntry.ts`, en dérive) d'un statbloc (Grand Loup ZI 1 l.229, Griffon ZI) : son
