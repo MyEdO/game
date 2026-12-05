@@ -227,10 +227,21 @@ export interface EnemyTurnInput {
   /** La paire du Maniement de deux armes de l'ennemi (`paireDesDeuxArmes`), surfacée par l'appelant impur. ABSENT =
    *  aucune attaque des deux armes. LDB 10 l.767-773 */
   paireDesDeuxArmes?: { principale: Weapon; secondaire: Weapon };
-  /** MÉMO des distances à fermer de la DÉCISION en cours, par cible (`distanceAFermer`) : posé et repassé comme
-   *  `losMemo`. ABSENT (tests purs) = un mémo local à l'appel. */
-  memoDesApproches?: MemoDesApproches;
+  /** MÉMOS de la DÉCISION en cours (`MemoDeLaDecision`) : posés et repassés comme `losMemo`, renouvelés quand
+   *  l'ennemi change (`nouveauMemoDeLaDecision`). ABSENT (tests purs) = des mémos locaux à l'appel. */
+  memoDeLaDecision?: MemoDeLaDecision;
 }
+
+/** Les mémos d'UNE décision, partagés par ses ré-énumérations d'approche (`aiApproachPlan`), qui gardent l'ennemi, les
+ *  héros et la scène : les distances à fermer par cible (`distanceAFermer`), et les Blessures espérées de chaque coup
+ *  d'un héros sur l'ennemi (`dangerAt`), par héros, arme et distance de tir. */
+export interface MemoDeLaDecision {
+  approches: MemoDesApproches;
+  degatsSubis: Map<string, number>;
+}
+
+/** Des mémos vierges pour une décision neuve. */
+export const nouveauMemoDeLaDecision = (): MemoDeLaDecision => ({ approches: new Map(), degatsSubis: new Map() });
 
 /** Distance qui reste à fermer depuis une case (clé) vers une cible, ou `null` sans route vers le contact. */
 export type MemoDesApproches = Map<string, ((k: string) => number | undefined) | null>;
@@ -687,7 +698,8 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // de marche jusqu'au contact pour qui frappera en mêlée (l'instance sur plusieurs tours de `bestAdjacentReachable`, la
   // Charge ; vol : ligne directe, LDB 85 l.433), la distance droite pour qui tire ou lance. `null` : aucune route vers
   // le contact. Une passe par cible et par décision (`distancesDeMarcheVers`).
-  const aFermer: MemoDesApproches = input.memoDesApproches ?? new Map();
+  const memo = input.memoDeLaDecision ?? nouveauMemoDeLaDecision();
+  const aFermer = memo.approches;
   const distanceAFermer = (target: Combatant): ((k: string) => number | undefined) | null => {
     const vue = aFermer.get(target.id);
     if (vue !== undefined) return vue;
@@ -883,14 +895,22 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     memoDanger.set(k, v);
     return v;
   };
+  // Le coup d'un héros ne dépend de la case d'arrivée que par sa distance de tir : `expectedDamage` ne lit pas la
+  // position de sa cible. Mémoïsé par décision (`MemoDeLaDecision.degatsSubis`).
+  const degatsSubis = (cle: string, coup: () => number): number => {
+    const vu = memo.degatsSubis.get(cle);
+    if (vu !== undefined) return vu;
+    const v = finite(coup(), 0);
+    memo.degatsSubis.set(cle, v);
+    return v;
+  };
   const dangerBrut = (to: Pt): number => {
-    const here = { ...enemy, pos: to } as Combatant;
     let total = 0;
     for (const { h, melee, ranged } of heroThreatWeapons) {
       if (!h.pos) continue;
       const dist = chebyshev(to, h.pos);
-      const dm = melee ? finite(expectedDamage(h, here, melee, { kind: 'melee' }), 0) : 0;
-      const dr = ranged ? finite(expectedDamage(h, here, ranged, { kind: 'distance', distanceTiles: dist, metresPerTile: mpt, resolveTrapping }), 0) : 0;
+      const dm = melee ? degatsSubis(`${h.id}|melee`, () => expectedDamage(h, enemy, melee, { kind: 'melee' })) : 0;
+      const dr = ranged ? degatsSubis(`${h.id}|distance|${dist}`, () => expectedDamage(h, enemy, ranged, { kind: 'distance', distanceTiles: dist, metresPerTile: mpt, resolveTrapping })) : 0;
       total += Math.max(dm, dr); // le héros joue SON meilleur coup contre nous depuis cette case
     }
     return total;
