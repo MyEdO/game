@@ -16,6 +16,7 @@ import { hashSeed, makeRNG } from './dice';
 import { lirePlage, type ParLocalisation, type Plage } from './classementDeTrait';
 import type { WeaponLoadState } from './weaponLoad';
 import type { FormuleSansTirage } from './ops';
+import { estObjet } from '../lib/objet.mjs';
 
 export interface StatEntry {
   /** Nom canonique (base), sans compte/bonus/indice/parenthèse : « Tentacules », « Arme »,
@@ -248,6 +249,24 @@ export type OptionalSwap = Extract<OptionalNote, { note: 'swap' }>;
 
 /** Une entrée d'`optionals` est-elle une NOTE composée (vs un Trait posé ordinaire) ? */
 export const isOptionalNote = (e: OptionalEntry): e is OptionalNote => 'note' in e;
+
+/** La clé d'un Trait posé : son id, son argument, sa valeur et sa fourchette. #5962 ; #6006 */
+export const cleDuTrait = (t: unknown): string | undefined =>
+  estObjet(t) && typeof t.id === 'string' ? JSON.stringify([t.id, t.arg ?? null, t.value ?? null, t.plage ?? null]) : undefined;
+
+/** La désignation d'un Trait : son id et son argument. */
+const designationDuTrait = (t: unknown): string | undefined =>
+  estObjet(t) && typeof t.id === 'string' ? JSON.stringify([t.id, t.arg ?? null]) : undefined;
+
+/** Les Facultatifs d'`optionals` posables sur qui porte déjà `portes` : ni note, ni Trait qu'il porte à l'identique
+ *  (`cleDuTrait`). Une pose à fourchette ou à formule, dont la valeur tirée ne se retrouve pas, est portée dès que son id
+ *  et son argument le sont. LDB 76 l.44-45 ; #6006 */
+export const facultatifsOfferts = (optionals: readonly OptionalEntry[], portes: readonly unknown[]): Exclude<OptionalEntry, OptionalNote>[] => {
+  const deja = new Set(portes.map(cleDuTrait));
+  const designes = new Set(portes.map(designationDuTrait));
+  return optionals.filter((o): o is Exclude<OptionalEntry, OptionalNote> => !isOptionalNote(o)
+    && !(o.plage !== undefined || (o.value !== undefined && typeof o.value !== 'number') ? designes.has(designationDuTrait(o)) : deja.has(cleDuTrait(o))));
+};
 
 /** Nom canonique seul (raccourci pour les lookups Codex/registre). */
 export const statName = (raw: string): string => parseStatEntry(raw).name;

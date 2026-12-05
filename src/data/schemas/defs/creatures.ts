@@ -27,6 +27,7 @@ import {
 import { affinerAvecCatalogues, ref, refOuSpec, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { estObjet } from '../../../lib/objet.mjs';
+import { cleDuTrait } from '../../../engine/statEntry';
 
 export const file = 'creatures.json';
 export const famille = 'entite';
@@ -44,11 +45,7 @@ const optionalWildcardSchema = nommerNoeud(nommerChamps(z.strictObject({
  *  `combat.optionals`). */
 export const optionalEntrySchema = z.union([traitInstanceSchema, optionalWildcardSchema, optionalSwapSchema]);
 
-/** La clé d'un Trait posé : son id, son argument et sa valeur. */
-const cleDuTrait = (t: unknown): string | undefined =>
-  estObjet(t) && typeof t.id === 'string' ? JSON.stringify([t.id, t.arg ?? null, t.value ?? null]) : undefined;
-
-/** Refuse un Trait (id, argument, valeur) rangé à la fois dans `traits` et `optionals`. LDB 76 l.44-45 ; #5962 */
+/** Refuse un Trait (`cleDuTrait`) rangé à la fois dans `traits` et `optionals`. LDB 76 l.44-45 ; #5962 */
 const sansTraitAussiFacultatif = (e: Record<string, unknown>, ctx: z.RefinementCtx): void => {
   if (!Array.isArray(e.traits) || !Array.isArray(e.optionals)) return;
   const auProfil = new Set(e.traits.map(cleDuTrait));
