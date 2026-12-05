@@ -5,15 +5,14 @@ import { onTestFinished } from 'vitest';
 import { datasetArray, setDataset } from '../../data/overrides';
 import type { PregenDef } from '../../data';
 import type { EntreeVivante } from '../../data/schemas/datasets';
-
-const ADRESSE_DE_TEST = { book: 'livre-de-test', ch: '01', parts: [{ kind: 'blocs', sec: 'test', secOcc: 1, b0: 0, b1: 1, sum: '0000000000000000' }] } as PregenDef['descRef'];
+import { adresseDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /** Un prétiré halfling herboriste au Niveau 1, dont la Richesse imprimée est 4d10 sous de cuivre. */
 export const PRETIRE_DE_TEST: EntreeVivante<PregenDef> = {
   id: 'pretire-de-test',
   type: 'pregens',
   label: 'Prétiré de test',
-  descRef: ADRESSE_DE_TEST,
+  descRef: adresseDeTest('livre-de-test'),
   source: { book: 'livre-de-test', page: 1 },
   species: { id: 'halflings' },
   carrieres: { herboriste: 1 },
