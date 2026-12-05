@@ -30,7 +30,8 @@ import { t, type MsgKey } from '../i18n';
 import type {
   IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDePossession, IdDeDisciplineDeDressage,
 } from './designations';
-import { possesses, type TestDesigne } from '../engine/skills';
+import { possesses, testValue, type TestDesigne } from '../engine/skills';
+import { maxBy } from '../engine/pick';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { buildWeapon } from '../engine/items';
 import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
@@ -45,7 +46,7 @@ import { identiteDeCiblage, refDeCible, type RefDeCible } from '../engine/psych/
 import { actorStatus } from '../engine/social';
 import { fromBrass, toBrass, toMoney, priceToMoney, formatMoney, enPieces, gainDeStatut } from '../engine/money';
 import {
-  RESOLVER_OWNER, activityAvailableAt, activityById, activityRolls, cleDEntrainement, craftSpecOf, entrainementOptions, learnOptionOf, metierOf, orderBlockOf, statusIncomeMax, travelActivitySpec,
+  RESOLVER_OWNER, activityAvailableAt, activityById, activityRolls, classGatedDifficulty, cleDEntrainement, craftSpecOf, entrainementOptions, learnOptionOf, metierOf, orderBlockOf, statusIncomeMax, travelActivitySpec,
   type ActivityDef, type EntrainementOption, type GenreDeDepot, type ResolverOf, type TravelActivitySpec, type VoieDActivite,
 } from '../engine/activities';
 import { outOfTradeReason } from '../engine/disponibilite';
@@ -747,6 +748,15 @@ export function voiesDeGain(h: Combatant, cat: Catalogue = catalogueDuProcessus(
     const portees = h.skills.filter((k) => k.id === o.optionId && k.spec && (!o.specOptions || o.specOptions.includes(k.spec)));
     return portees.length ? portees.map((k) => ({ skill: { id: k.id, spec: k.spec } })) : [{ skill: { id: o.optionId } }];
   });
+}
+
+/** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDuVerbe`), sa meilleure voie de gain
+ *  (`voiesDeGain`, `testValue`) et la Difficulté de l'Activité pour lui (`classGatedDifficulty`) ; `undefined` sans
+ *  l'Activité ou sans voie. LDB 08 l.110 ; CRB 048 l.143 */
+export function testDeGain(h: Combatant, cat: Catalogue): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty } | undefined {
+  const revenus = activiteDuVerbe(h, 'income', cat);
+  const test = maxBy(voiesDeGain(h, cat), (v) => testValue(h, v, undefined, cat))?.item;
+  return revenus && test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat) } : undefined;
 }
 
 /** Pré-jet d'une Activité d'interlude : la spec de Test de `travelActivitySpec`. */

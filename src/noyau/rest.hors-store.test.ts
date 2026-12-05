@@ -16,6 +16,8 @@ import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { faitDePrivation, faitsDe } from '../engine/faits';
+import { isDeepStrictEqual } from 'node:util';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
@@ -193,11 +195,11 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     banc.setState({ party: [h1, h2], gameTime: 12 * 60, lastUpkeepDay: 0 });
 
     const bilan = sleepParty(banc.getState, banc.setState);
-    const text = `${label} mange enfin à sa faim — les effets de la faim se dissipent.`;
+    const repas = faitDePrivation(h2, 'faim', { valeur: -1 });
 
-    expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => texteDe(x)).join(' ') === text)).toMatchObject([{ actorId: 'b' }]);
+    expect(bilan.filter((ligne) => faitsDe(ligne.issue ?? []).some((f) => isDeepStrictEqual(f, repas)))).toMatchObject([{ actorId: 'b' }]);
     expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => texteDe(x)).join(' ') === `${label} : Pensez à vos actes se dissipe.`)).toMatchObject([{ actorId: 'b' }]);
-    expect(banc.getState().journal.map((e) => texteDe(e)).filter((ligne) => ligne === text)).toHaveLength(1);
+    expect(faitsDe(banc.getState().journal).filter((f) => isDeepStrictEqual(f, repas))).toHaveLength(1);
   });
 
   it('la consommation collective ne désigne aucun héros, même si le texte commence par son nom', () => {

@@ -3169,5 +3169,3463 @@
       "page": 209,
       "note": "Lustria 85 l.51"
     }
+  },
+  {
+    "id": "eaux-des-sources-d-eternite",
+    "type": "regles",
+    "label": "Eaux des Sources d’Éternité",
+    "descRef": {
+      "book": "lustria",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wellspring-waters",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "827f5ede60aff047"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 28,
+      "note": "Lustria 13 l.19"
+    }
+  },
+  {
+    "id": "sanctuaire-de-vie",
+    "type": "regles",
+    "label": "Sanctuaire de vie (stèle de jade)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "31",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-shrine-of-life",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 2,
+          "sum": "35d32fc97660b082"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 71,
+      "note": "Lustria 31 l.71"
+    }
+  },
+  {
+    "id": "personnalites-de-luthor-harkon",
+    "type": "regles",
+    "label": "Personnalités multiples de Luthor Harkon",
+    "descRef": {
+      "book": "lustria",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "luthor-harkon",
+          "secOcc": 1,
+          "b0": 15,
+          "b1": 19,
+          "sum": "ebca974463e6d2f1"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 73,
+      "note": "Lustria 32 l.37"
+    }
+  },
+  {
+    "id": "typhons-de-poussiere-de-malepierre",
+    "type": "regles",
+    "label": "Typhons de poussière de malepierre",
+    "descRef": {
+      "book": "lustria",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "warpdust-typhoons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b541084cc7ac15ad"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 89,
+      "note": "Lustria 38 l.27"
+    }
+  },
+  {
+    "id": "sorts-des-slann-par-generation",
+    "type": "regles",
+    "label": "Sorts des Slann par génération",
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-rules",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 9,
+          "sum": "7a905ffcc155c0f1"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 123,
+      "note": "Lustria 52 l.19"
+    }
+  },
+  {
+    "id": "augure-et-devin-slann",
+    "type": "regles",
+    "label": "Augure et devin (Slann)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7c5dba0c55a032b5"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 125,
+      "note": "Lustria 52 l.127"
+    }
+  },
+  {
+    "id": "contemplation-slann",
+    "type": "regles",
+    "label": "Contemplation (Slann)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 5,
+          "sum": "026ed08ac9c5fa25"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 125,
+      "note": "Lustria 52 l.129"
+    }
+  },
+  {
+    "id": "don-de-toute-puissance-slann",
+    "type": "regles",
+    "label": "Don de toute-puissance (Slann)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "c161f7fb87a4a8a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 125,
+      "note": "Lustria 52 l.144"
+    }
+  },
+  {
+    "id": "maitre-des-incidents-magiques-slann",
+    "type": "regles",
+    "label": "Maître des incidents magiques (Slann)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "79ca2ce2eeec3db1"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 125,
+      "note": "Lustria 52 l.146"
+    }
+  },
+  {
+    "id": "teleportation-d-urgence-slann",
+    "type": "regles",
+    "label": "Téléportation d’urgence (Slann)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 9,
+          "sum": "8bd03421e283dd5a"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 126,
+      "note": "Lustria 52 l.148"
+    }
+  },
+  {
+    "id": "pretre-relique-slann",
+    "type": "regles",
+    "label": "Prêtre-relique (Slann)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 12,
+          "sum": "85705d7fc32d9d38"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 126,
+      "note": "Lustria 52 l.152"
+    }
+  },
+  {
+    "id": "telepathie-des-slann",
+    "type": "regles",
+    "label": "Télépathie (Slann)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 13,
+          "b1": 15,
+          "sum": "c8964a89d9dbcf2a"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 126,
+      "note": "Lustria 52 l.158"
+    }
+  },
+  {
+    "id": "palanquin-slann",
+    "type": "regles",
+    "label": "Palanquin (Slann)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 16,
+          "b1": 17,
+          "sum": "ad383ad8ac053921"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 126,
+      "note": "Lustria 52 l.165"
+    }
+  },
+  {
+    "id": "incantation-de-la-haute-magie",
+    "type": "regles",
+    "label": "Règles d’incantation de la Haute Magie",
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-magic-casting-rules",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a3c1f58bf663b510"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 127,
+      "note": "Lustria 53 l.29"
+    }
+  },
+  {
+    "id": "proprietes-des-nexus-geomantiques",
+    "type": "regles",
+    "label": "Propriétés des nexus géomantiques",
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "geomantic-nexus-properties",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "a7c0eecaaff11349"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 130,
+      "note": "Lustria 53 l.215"
+    }
+  },
+  {
+    "id": "competences-animales-des-hommes-lezards",
+    "type": "regles",
+    "label": "Compétences animales des hommes-lézards",
+    "descRef": {
+      "book": "lustria",
+      "ch": "54",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skills-and-talents",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "02e25002b1f21885"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 131,
+      "note": "Lustria 54 l.29"
+    }
+  },
+  {
+    "id": "blessures-des-hommes-lezards",
+    "type": "regles",
+    "label": "Blessures et amputations des hommes-lézards",
+    "descRef": {
+      "book": "lustria",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lizardmen-and-injury",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "705968e71f6ad0e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 135,
+      "note": "Lustria 55 l.35"
+    }
+  },
+  {
+    "id": "temperaments-des-hommes-lezards-marques",
+    "type": "regles",
+    "label": "Tempérament des hommes-lézards marqués par les Anciens",
+    "descRef": {
+      "book": "lustria",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lizardmen-and-injury",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "762bac4d73aa74a8"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 135,
+      "note": "Lustria 55 l.46"
+    }
+  },
+  {
+    "id": "pnj-skinks-par-caste",
+    "type": "regles",
+    "label": "PNJ skinks rapides par caste",
+    "descRef": {
+      "book": "lustria",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "using-skinks-in-your-game",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "422eed389b414de9"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 139,
+      "note": "Lustria 56 l.111"
+    }
+  },
+  {
+    "id": "magie-des-skinks",
+    "type": "regles",
+    "label": "Magie des skinks",
+    "descRef": {
+      "book": "lustria",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skink-magic",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c71ee40c8b6a8165"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 139,
+      "note": "Lustria 56 l.95"
+    }
+  },
+  {
+    "id": "marques-des-anciens",
+    "type": "regles",
+    "label": "Marques des Anciens",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "f4d23e148834e03f"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.15"
+    }
+  },
+  {
+    "id": "carriere-des-skinks-joueurs",
+    "type": "regles",
+    "label": "Carrière d’un skink joueur",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "generate-a-career",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8f5471eef1b6706b"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 160,
+      "note": "Lustria 67 l.57"
+    }
+  },
+  {
+    "id": "skink-marque",
+    "type": "regles",
+    "label": "Es-tu marqué ? (skink joueur)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "are-you-marked",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "eb61a17cb6e2ff55"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 162,
+      "note": "Lustria 67 l.87"
+    }
+  },
+  {
+    "id": "competences-de-defense-des-skinks",
+    "type": "regles",
+    "label": "Compétences de défense des skinks",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skill-substitutions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6eb3661dcfe6052c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 162,
+      "note": "Lustria 67 l.91"
+    }
+  },
+  {
+    "id": "substitutions-de-competences-des-skinks",
+    "type": "regles",
+    "label": "Substitutions de Compétences des skinks",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trappings",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "0348c4f93b644936"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 162,
+      "note": "Lustria 67 l.107"
+    }
+  },
+  {
+    "id": "corruption-et-maladies-des-skinks",
+    "type": "regles",
+    "label": "Corruption, ivresse et maladies des skinks",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "other-considerations",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d5494f94add30837"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 162,
+      "note": "Lustria 67 l.95"
+    }
+  },
+  {
+    "id": "statut-des-skinks",
+    "type": "regles",
+    "label": "Statut des skinks",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "status",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "62baa8614ac3481c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 162,
+      "note": "Lustria 67 l.99"
+    }
+  },
+  {
+    "id": "possessions-des-skinks",
+    "type": "regles",
+    "label": "Possessions des skinks",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trappings",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "ff6809dccd381637"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 162,
+      "note": "Lustria 67 l.103"
+    }
+  },
+  {
+    "id": "ecailles-des-skinks",
+    "type": "regles",
+    "label": "Écailles et armure des skinks",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "weapons-and-armour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "4e4ac24394a8bae4"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 163,
+      "note": "Lustria 67 l.123"
+    }
+  },
+  {
+    "id": "armes-des-skinks",
+    "type": "regles",
+    "label": "Armes des skinks",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "weapons-and-armour",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "07818c5b77768fd4"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 163,
+      "note": "Lustria 67 l.131"
+    }
+  },
+  {
+    "id": "groupe-d-armes-sarbacane",
+    "type": "regles",
+    "label": "Sarbacane (groupe d’armes à distance)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapons",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7a5402697c444e3e"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 163,
+      "note": "Lustria 67 l.139"
+    }
+  },
+  {
+    "id": "sang-froid-et-sang-chaud",
+    "type": "regles",
+    "label": "Créatures à sang froid et à sang chaud",
+    "descRef": {
+      "book": "lustria",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cold-blooded-and-warm-blooded",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "af9f4302349f430b"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 166,
+      "note": "Lustria 69 l.65"
+    }
+  },
+  {
+    "id": "montures-sang-froid",
+    "type": "regles",
+    "label": "Monter un Sang-froid",
+    "descRef": {
+      "book": "lustria",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cold-one-mounts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "87197d20389c5bf1"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 174,
+      "note": "Lustria 74 l.13"
+    }
+  },
+  {
+    "id": "protection-des-orques-sauvages",
+    "type": "regles",
+    "label": "Protection des Orques sauvages",
+    "descRef": {
+      "book": "lustria",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "savage-orcs-ward-trait",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5a18cdbb89817ffc"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 182,
+      "note": "Lustria 78 l.67"
+    }
+  },
+  {
+    "id": "armure-recuperee",
+    "type": "regles",
+    "label": "Armure récupérée",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "looting-armour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "cb9b86a067398f95"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.9"
+    }
+  },
+  {
+    "id": "armure-recuperee-bien-ajustee",
+    "type": "regles",
+    "label": "Armure récupérée : bien ajustée",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "suitable-fit",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bd38eab933014d8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.23"
+    }
+  },
+  {
+    "id": "armure-recuperee-mal-ajustee",
+    "type": "regles",
+    "label": "Armure récupérée : mal ajustée",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poor-fit",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f8fc58c629a0be71"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.27"
+    }
+  },
+  {
+    "id": "armure-recuperee-inutilisable",
+    "type": "regles",
+    "label": "Armure récupérée : inutilisable",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "won-t-fit",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "382599d1cadafa5e"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.31"
+    }
+  },
+  {
+    "id": "reparer-une-armure-par-le-metier",
+    "type": "regles",
+    "label": "Réparer une armure par la Compétence Métier",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repairing-armour-with-the-trade-skill",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "359581dcd56b0535"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 35,
+      "note": "ADE3 24 l.9"
+    }
+  },
+  {
+    "id": "reparer-une-armure-en-activite",
+    "type": "regles",
+    "label": "Réparer une armure en Activité",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repairing-armour-as-an-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "82c3eed80d763e71"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 35,
+      "note": "ADE3 24 l.28"
+    }
+  },
+  {
+    "id": "faire-reparer-une-armure",
+    "type": "regles",
+    "label": "Faire réparer une armure par un PNJ",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "asking-an-npc-to-repair-armour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cfa0e820d9d10ac1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 35,
+      "note": "ADE3 24 l.34"
+    }
+  },
+  {
+    "id": "pretres-de-la-vieille-foi",
+    "type": "regles",
+    "label": "Prêtres de la Vieille Foi",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "priests-of-the-old-faith",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "748ac1a3acbb3cda"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 58,
+      "note": "ADE3 53 l.5"
+    }
+  },
+  {
+    "id": "sorcier-de-village-variantes",
+    "type": "regles",
+    "label": "Sorcier de village : Compétences et Talents alternatifs",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "alternative-skills-and-talents",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "af7e84562de2e64d"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.9"
+    }
+  },
+  {
+    "id": "racheter-ses-peches-ranald",
+    "type": "regles",
+    "label": "Racheter ses péchés (Ranald)",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "009",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "redeeming-crimes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "087d8de891ff089b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 11,
+      "note": "DSLF 009 l.15"
+    }
+  },
+  {
+    "id": "enigmes-vers-ranald",
+    "type": "regles",
+    "label": "Énigmes vers Ranald",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "012",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "riddling-towards-ranald",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "aec31fe7be771e0e"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 12,
+      "note": "DSLF 012 l.9"
+    }
+  },
+  {
+    "id": "aspect-de-ranald",
+    "type": "regles",
+    "label": "Prêtre de Ranald : choisir un aspect",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "013",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "playing-a-priest-of-ranald",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "f1e54e3ac900c109"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 13,
+      "note": "DSLF 013 l.11"
+    }
+  },
+  {
+    "id": "miracles-du-pretre-de-ranald",
+    "type": "regles",
+    "label": "Miracles du Prêtre de Ranald",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "015",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "miracles",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "856058630da794b4"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 13,
+      "note": "DSLF 015 l.5"
+    }
+  },
+  {
+    "id": "pari-de-ranald",
+    "type": "regles",
+    "label": "Pari de Ranald",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "016",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ranald-s-gamble",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e09808a53e94c924"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 15,
+      "note": "DSLF 016 l.83"
+    }
+  },
+  {
+    "id": "pelerinage-des-doigts",
+    "type": "regles",
+    "label": "Pèlerinage des doigts",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "021",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-pilgrimage-of-fingers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "20955bb0f87fca63"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 23,
+      "note": "DSLF 021 l.81"
+    }
+  },
+  {
+    "id": "ranald-le-marchand",
+    "type": "regles",
+    "label": "Ranald le Marchand (aspect)",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "023",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ranald-the-dealer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "b528443110e2efba"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 24,
+      "note": "DSLF 023 l.5"
+    }
+  },
+  {
+    "id": "pelerinage-des-pierres",
+    "type": "regles",
+    "label": "Pèlerinage des pierres (Taal)",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "077",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-pilgrimage-of-stones",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2f4a397380e06b9e"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 84,
+      "note": "DSLF 077 l.79"
+    }
+  },
+  {
+    "id": "malediction-de-taal",
+    "type": "regles",
+    "label": "Malédiction de Taal",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "078",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "curse-of-taal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a5dcb1be81649b11"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 87,
+      "note": "DSLF 078 l.73"
+    }
+  },
+  {
+    "id": "reperer-un-pickpocket",
+    "type": "regles",
+    "label": "Repérer un pickpocket à l’œuvre",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "026",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spotting-a-pickpocket-at-work",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cf3591f9c6ed5cee"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 27,
+      "note": "DSLF 026 l.13"
+    }
+  },
+  {
+    "id": "chapardage",
+    "type": "regles",
+    "label": "Chapardage",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pilfering-in-the-game",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c28304f9f1164960"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 27,
+      "note": "DSLF 027 l.17"
+    }
+  },
+  {
+    "id": "bourse-de-la-victime",
+    "type": "regles",
+    "label": "Bourse de la victime",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "expectations-and-complications",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c02d248779d2a532"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 27,
+      "note": "DSLF 027 l.31"
+    }
+  },
+  {
+    "id": "contenu-d-une-bourse",
+    "type": "regles",
+    "label": "Contenu d’une bourse",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "expectations-and-complications",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "c1c71ed9be8119d6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 28,
+      "note": "DSLF 027 l.37"
+    }
+  },
+  {
+    "id": "objet-compromettant",
+    "type": "regles",
+    "label": "Objet compromettant",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "expectations-and-complications",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "c574e4ba88359d8f"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 28,
+      "note": "DSLF 027 l.55"
+    }
+  },
+  {
+    "id": "particularites-de-la-victime",
+    "type": "regles",
+    "label": "Particularités de la victime",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "expectations-and-complications",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "1b42bde1a10b538a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 29,
+      "note": "DSLF 027 l.70"
+    }
+  },
+  {
+    "id": "voleurs-et-evenements-d-intermede",
+    "type": "regles",
+    "label": "Voleurs et Événements d’intermède",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "029",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thieves-in-downtime",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "4afffc68bf1aa8f5"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 31,
+      "note": "DSLF 029 l.5"
+    }
+  },
+  {
+    "id": "revenus-des-voleurs",
+    "type": "regles",
+    "label": "Revenus des voleurs (complications)",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "029",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-income-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "45cce629554911ea"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 31,
+      "note": "DSLF 029 l.17"
+    }
+  },
+  {
+    "id": "complications-des-revenus-des-voleurs",
+    "type": "regles",
+    "label": "Complications des Revenus — cambrioleur, pickpocket, voleur",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "029",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-income-endeavour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e264ebe7e1d2de6e"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 31,
+      "note": "DSLF 029 l.22"
+    }
+  },
+  {
+    "id": "pillage-de-tombes",
+    "type": "regles",
+    "label": "Piller une tombe",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "031",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "graverobbery-in-operation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "b00521b0e6ebd33f"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 34,
+      "note": "DSLF 031 l.15"
+    }
+  },
+  {
+    "id": "complications-de-crypte",
+    "type": "regles",
+    "label": "Complications de crypte",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "032",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "black-guard-of-morr-knight",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "7089f9932046356c"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 35,
+      "note": "DSLF 032 l.19"
+    }
+  },
+  {
+    "id": "complications-de-cadavre",
+    "type": "regles",
+    "label": "Complications de cadavre",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "032",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "father-maxwell-of-talabheim",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "f3dd504c37f40941"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 35,
+      "note": "DSLF 032 l.36"
+    }
+  },
+  {
+    "id": "complications-des-revenus-du-pilleur-de-tombes",
+    "type": "regles",
+    "label": "Complications des Revenus — pilleur de tombes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "032",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-income-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "a477eebbb12767ee"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 36,
+      "note": "DSLF 032 l.67"
+    }
+  },
+  {
+    "id": "client-inquietant",
+    "type": "regles",
+    "label": "Client inquiétant",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "032",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-feast-fit-for-a-ghoul-king",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "5add9740d5d2f3df"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 37,
+      "note": "DSLF 032 l.89"
+    }
+  },
+  {
+    "id": "entremetteur-et-evenements",
+    "type": "regles",
+    "label": "Entremetteur et Événements d’intermède",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "035",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "guides-to-the-criminal-underworld",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "de15511206df1425"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 38,
+      "note": "DSLF 035 l.5"
+    }
+  },
+  {
+    "id": "charlatan-et-maladie-maligne",
+    "type": "regles",
+    "label": "Charlatan et Maladie maligne",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "035",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "false-promises",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "a8cb1c5c6c1ff60b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 38,
+      "note": "DSLF 035 l.15"
+    }
+  },
+  {
+    "id": "complications-des-revenus-du-receleur",
+    "type": "regles",
+    "label": "Complications des Revenus — receleur",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "035",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-income-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7be1047c3895375f"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 38,
+      "note": "DSLF 035 l.19"
+    }
+  },
+  {
+    "id": "complications-des-revenus-de-l-entremetteur",
+    "type": "regles",
+    "label": "Complications des Revenus — entremetteur",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "035",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bawd-income-endeavour-complications",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7b0a79054ce8522c"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 39,
+      "note": "DSLF 035 l.41"
+    }
+  },
+  {
+    "id": "complications-des-revenus-du-charlatan",
+    "type": "regles",
+    "label": "Complications des Revenus — charlatan",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "035",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "charlatan-income-endeavour-complications",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bc28dd4ad4edfdef"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 39,
+      "note": "DSLF 035 l.53"
+    }
+  },
+  {
+    "id": "rumeurs-de-la-pegre",
+    "type": "regles",
+    "label": "Rumeurs de la pègre",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "035",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "underworld-rumours",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 8,
+          "sum": "b098e84610ce59f1"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 40,
+      "note": "DSLF 035 l.65"
+    }
+  },
+  {
+    "id": "recel-entre-les-aventures",
+    "type": "regles",
+    "label": "Recel entre les aventures",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "037",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fencing-in-downtime",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9d09176033366609"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 41,
+      "note": "DSLF 037 l.5"
+    }
+  },
+  {
+    "id": "reconnaissance-d-un-objet-vole",
+    "type": "regles",
+    "label": "Reconnaissance d’un objet volé",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "038",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fencing-lessons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "61a8f06889b7fd03"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 41,
+      "note": "DSLF 038 l.5"
+    }
+  },
+  {
+    "id": "limer-les-marques",
+    "type": "regles",
+    "label": "Limer les marques",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "038",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "file-off-the-markings",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1f7387b0e5718db1"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 41,
+      "note": "DSLF 038 l.18"
+    }
+  },
+  {
+    "id": "mieux-vaut-le-demonter",
+    "type": "regles",
+    "label": "Mieux vaut le démonter",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "038",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "safer-to-scrap-it",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e3fddec03dee3d31"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 41,
+      "note": "DSLF 038 l.22"
+    }
+  },
+  {
+    "id": "faire-un-voyage-recel",
+    "type": "regles",
+    "label": "Faire un voyage (recel)",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "038",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "take-a-trip",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3d2bdf80e5efa28b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 41,
+      "note": "DSLF 038 l.28"
+    }
+  },
+  {
+    "id": "detourneur-statut",
+    "type": "regles",
+    "label": "Détourneur : Statut",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-careful-kind-of-crime",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d70e0ace0d55d385"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 42,
+      "note": "DSLF 039 l.29"
+    }
+  },
+  {
+    "id": "detourneur-et-evenements",
+    "type": "regles",
+    "label": "Détourneur et Événements d’intermède",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "downtime-considerations",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "66058abb3e70ba76"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 42,
+      "note": "DSLF 039 l.37"
+    }
+  },
+  {
+    "id": "entreprise-du-detourneur",
+    "type": "regles",
+    "label": "Entreprise du détourneur",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "random-businesses",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2968e18c7ad97e9f"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 42,
+      "note": "DSLF 039 l.33"
+    }
+  },
+  {
+    "id": "entreprise-aleatoire",
+    "type": "regles",
+    "label": "Entreprise aléatoire",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "downtime-considerations",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d4f71939b246df0e"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 42,
+      "note": "DSLF 039 l.41"
+    }
+  },
+  {
+    "id": "fabriquer-de-la-fausse-monnaie",
+    "type": "regles",
+    "label": "Fabriquer de la fausse monnaie",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "counterfeit-coins",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9187a20fac759434"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.81"
+    }
+  },
+  {
+    "id": "faux-documents-et-sceaux",
+    "type": "regles",
+    "label": "Faux documents et sceaux",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bogus-documents-and-seals",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "56f24c9ecfaeafb3"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.89"
+    }
+  },
+  {
+    "id": "contrefacon-d-oeuvre-d-art",
+    "type": "regles",
+    "label": "Contrefaçon d’œuvre d’art",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forged-artwork",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "32cbe136d4d4776b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.95"
+    }
+  },
+  {
+    "id": "contacts-occasionnels",
+    "type": "regles",
+    "label": "Contacts occasionnels",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "042",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "casual-contacts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "7015b90f46a12b60"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 46,
+      "note": "DSLF 042 l.9"
+    }
+  },
+  {
+    "id": "qualite-des-contacts",
+    "type": "regles",
+    "label": "Qualité des Contacts",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "052",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "contact-quality",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "f63529db9204b502"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 52,
+      "note": "DSLF 052 l.5"
+    }
+  },
+  {
+    "id": "evolution-des-contacts",
+    "type": "regles",
+    "label": "Évolution des Contacts",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "053",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "keeping-contact",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "d2c16bd8ea7ac753"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 53,
+      "note": "DSLF 053 l.5"
+    }
+  },
+  {
+    "id": "etoffer-un-contact",
+    "type": "regles",
+    "label": "Étoffer un Contact",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "050",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flesh-out-the-contact",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "b7068a44b799cd95"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 50,
+      "note": "DSLF 050 l.15"
+    }
+  },
+  {
+    "id": "august-sternwachter-contact",
+    "type": "regles",
+    "label": "August Sternwachter comme Contact",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "054",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "august-as-a-contact",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "95243d694fd2773a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 54,
+      "note": "DSLF 054 l.17"
+    }
+  },
+  {
+    "id": "presence-du-guet",
+    "type": "regles",
+    "label": "Présence du Guet",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determining-watch-presence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "6f17ead1b2e78220"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 92,
+      "note": "DSLF 084 l.11"
+    }
+  },
+  {
+    "id": "table-de-presence-du-guet",
+    "type": "regles",
+    "label": "Table de présence du Guet",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determining-watch-presence",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "686803510cc1d6a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 93,
+      "note": "DSLF 084 l.26"
+    }
+  },
+  {
+    "id": "crimes-et-guet",
+    "type": "regles",
+    "label": "Crimes et Guet",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crimes-and-the-watch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9f69f786783ab3d7"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 93,
+      "note": "DSLF 084 l.37"
+    }
+  },
+  {
+    "id": "patrouilles-du-guet",
+    "type": "regles",
+    "label": "Patrouilles du Guet",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "watch-patrols",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "0da00dd340cf622c"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 93,
+      "note": "DSLF 084 l.45"
+    }
+  },
+  {
+    "id": "pris-par-le-guet",
+    "type": "regles",
+    "label": "Pris par le Guet",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "085",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caught-by-the-watch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "e106df4e74cd3343"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 085 l.5"
+    }
+  },
+  {
+    "id": "liberer-un-prisonnier",
+    "type": "regles",
+    "label": "Libérer un prisonnier",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "085",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "liberating-a-prisoner",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "57f2dd9b3c180956"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 085 l.15"
+    }
+  },
+  {
+    "id": "prisonniers-nobles",
+    "type": "regles",
+    "label": "Prisonniers nobles",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "086",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "noble-prisoners",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "7d3470ac39d8118b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 086 l.5"
+    }
+  },
+  {
+    "id": "justice-expeditive",
+    "type": "regles",
+    "label": "Justice expéditive",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "088",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rough-justice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "ba0bd76a2d5a511d"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 95,
+      "note": "DSLF 088 l.9"
+    }
+  },
+  {
+    "id": "audiences-equitables",
+    "type": "regles",
+    "label": "Audiences équitables",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "088",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fairer-hearings",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3b5f6a6a8e935c75"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 95,
+      "note": "DSLF 088 l.15"
+    }
+  },
+  {
+    "id": "peines-des-crimes-moderes",
+    "type": "regles",
+    "label": "Peines typiques : crimes modérés",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "090",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "moderate-crimes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "22540edcc5b1c393"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 090 l.7"
+    }
+  },
+  {
+    "id": "peines-des-crimes-graves",
+    "type": "regles",
+    "label": "Peines typiques : crimes graves",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "090",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "serious-crimes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "f56aa12797991ce6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 090 l.23"
+    }
+  },
+  {
+    "id": "peines-des-crimes-odieux",
+    "type": "regles",
+    "label": "Peines typiques : crimes odieux",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "090",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "heinous-crimes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "1e0a4aa8510d6aaf"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 090 l.37"
+    }
+  },
+  {
+    "id": "crimes-par-carriere",
+    "type": "regles",
+    "label": "Crimes par Carrière",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "091",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crimes-by-career",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "wrecker",
+          "finSecOcc": 1,
+          "b1": 2,
+          "sum": "d248898be957339a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 091 l.5"
+    }
+  },
+  {
+    "id": "intervention-des-protecteurs",
+    "type": "regles",
+    "label": "Intervention des protecteurs",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "092",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-intervention-of-patrons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "77939dc51ba15fb2"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 97,
+      "note": "DSLF 092 l.9"
+    }
+  },
+  {
+    "id": "purger-sa-peine",
+    "type": "regles",
+    "label": "Purger sa peine",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "092",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "passing-the-time",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "752e38bd67e60036"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 97,
+      "note": "DSLF 092 l.21"
+    }
+  },
+  {
+    "id": "evenements-en-prison",
+    "type": "regles",
+    "label": "Événements en prison",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "093",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "events-in-gaol",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 14,
+          "sum": "43aa6f0c3eea7e7b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 97,
+      "note": "DSLF 093 l.5"
+    }
+  },
+  {
+    "id": "activites-en-prison",
+    "type": "regles",
+    "label": "Activités en prison",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "094",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endeavours-in-gaol",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "5d9b58901b054487"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 97,
+      "note": "DSLF 094 l.5"
+    }
+  },
+  {
+    "id": "prix-d-un-pot-de-vin",
+    "type": "regles",
+    "label": "Prix d’un pot-de-vin",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "096",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bribery",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "dd9b31207af73e8b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 096 l.5"
+    }
+  },
+  {
+    "id": "disposition-a-accepter-un-pot-de-vin",
+    "type": "regles",
+    "label": "Disposition à accepter un pot-de-vin",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "096",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bribery",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "43859b57e5cdf2de"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 096 l.13"
+    }
+  },
+  {
+    "id": "test-de-corruption-pot-de-vin",
+    "type": "regles",
+    "label": "Test de Corruption (pot-de-vin)",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "096",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bribery",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "c0acf67f486c0f2e"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 096 l.22"
+    }
+  },
+  {
+    "id": "prisons-notoires",
+    "type": "regles",
+    "label": "Prisons notoires",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "095",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "notorious-prisons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "e03288a24fe6aeb1"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 095 l.21"
+    }
+  },
+  {
+    "id": "retour-d-un-hors-la-loi",
+    "type": "regles",
+    "label": "Retour d’un hors-la-loi",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "097",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "life-outside-the-law",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d9e616ee35ac8f3d"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 99,
+      "note": "DSLF 097 l.17"
+    }
+  },
+  {
+    "id": "embuscade-de-hors-la-loi",
+    "type": "regles",
+    "label": "Embuscade de hors-la-loi",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambush",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "120f1f82a701a31b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 100,
+      "note": "DSLF 099 l.7"
+    }
+  },
+  {
+    "id": "detroussement",
+    "type": "regles",
+    "label": "Détroussement",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "robbery",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "25eb8186f2f5f8df"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 100,
+      "note": "DSLF 099 l.13"
+    }
+  },
+  {
+    "id": "complications-des-revenus-du-hors-la-loi",
+    "type": "regles",
+    "label": "Complications des Revenus — hors-la-loi",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outlaws-in-downtime-the-income-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "14270542abe75b1d"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 100,
+      "note": "DSLF 099 l.25"
+    }
+  },
+  {
+    "id": "chef-hors-la-loi",
+    "type": "regles",
+    "label": "Chef hors-la-loi : bande et camp",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "cfc47e82bdfa5b57"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.43"
+    }
+  },
+  {
+    "id": "roi-des-bandits",
+    "type": "regles",
+    "label": "Roi des bandits : fief hors-la-loi",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "building-an-outlaw-fiefdom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "66fdd744dc812e13"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.5"
+    }
+  },
+  {
+    "id": "traits-des-hors-la-loi",
+    "type": "regles",
+    "label": "Traits des hors-la-loi",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "detailing-outlaw-bands",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "6458284bab476190"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.17"
+    }
+  },
+  {
+    "id": "traits-des-chefs-hors-la-loi",
+    "type": "regles",
+    "label": "Traits des chefs hors-la-loi",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outlaw-chief",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 7,
+          "sum": "842b9c20100ddebf"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 103,
+      "note": "DSLF 100 l.68"
+    }
+  },
+  {
+    "id": "conditions-de-recompense",
+    "type": "regles",
+    "label": "Conditions de récompense",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "102",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reward-conditions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c150d9233f769d14"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 106,
+      "note": "DSLF 102 l.21"
+    }
+  },
+  {
+    "id": "chasseurs-de-primes-professionnels",
+    "type": "regles",
+    "label": "Chasseurs de primes professionnels",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "103",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "professional-bounty-hunters",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "b8d96a0f2889e0c0"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 107,
+      "note": "DSLF 103 l.5"
+    }
+  },
+  {
+    "id": "pister-un-hors-la-loi",
+    "type": "regles",
+    "label": "Pister un hors-la-loi",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "track",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "880ca8804f7c0583"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 107,
+      "note": "DSLF 104 l.7"
+    }
+  },
+  {
+    "id": "capturer-un-hors-la-loi",
+    "type": "regles",
+    "label": "Capturer un hors-la-loi",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capture",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "eb15a55aec64ced9"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 107,
+      "note": "DSLF 104 l.17"
+    }
+  },
+  {
+    "id": "tuer-un-hors-la-loi",
+    "type": "regles",
+    "label": "Tuer un hors-la-loi",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kill",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d474a819089a506c"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 107,
+      "note": "DSLF 104 l.24"
+    }
+  },
+  {
+    "id": "mandats-aleatoires",
+    "type": "regles",
+    "label": "Mandats aléatoires",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "random-warrants",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "def8e6925777fe49"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 109,
+      "note": "DSLF 104 l.69"
+    }
+  },
+  {
+    "id": "table-des-mandats",
+    "type": "regles",
+    "label": "Table des mandats de chasseur de primes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "unwarranted",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "de63ec954a136afa"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 109,
+      "note": "DSLF 104 l.77"
+    }
+  },
+  {
+    "id": "mandats-supplementaires-de-brunner",
+    "type": "regles",
+    "label": "Mandats supplémentaires (Brunner)",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "105",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "extra-warrants",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3c68688613f2b05d"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 110,
+      "note": "DSLF 105 l.25"
+    }
+  },
+  {
+    "id": "etapes-de-voyage-et-distances",
+    "type": "regles",
+    "label": "Étapes de voyage et distances",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "108",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "travel-stages",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "2293d71d20fe250a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 113,
+      "note": "DSLF 108 l.5"
+    }
+  },
+  {
+    "id": "preparatifs-animaux",
+    "type": "regles",
+    "label": "Préparatifs : animaux",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "111",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "animals",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ec994f1667e02f9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 115,
+      "note": "DSLF 111 l.9"
+    }
+  },
+  {
+    "id": "preparatifs-tentes",
+    "type": "regles",
+    "label": "Préparatifs : tentes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "111",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tents",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3cd447efb91aa3de"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 115,
+      "note": "DSLF 111 l.33"
+    }
+  },
+  {
+    "id": "evenements-sauvages-bois-collines-plaines",
+    "type": "regles",
+    "label": "Événements de voyage sauvage — bois clairsemés, collines et plaines",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "113",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wilderness-travel-events",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "81b6937a77765591"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.15"
+    }
+  },
+  {
+    "id": "evenements-sauvages-montagnes",
+    "type": "regles",
+    "label": "Événements de voyage sauvage — montagnes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "113",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wilderness-travel-events",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "5eaae17fefba4780"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.29"
+    }
+  },
+  {
+    "id": "evenements-sauvages-foret-profonde",
+    "type": "regles",
+    "label": "Événements de voyage sauvage — forêt profonde",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "113",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wilderness-travel-events",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "299e4bca119970a3"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.39"
+    }
+  },
+  {
+    "id": "evenements-sauvages-marais",
+    "type": "regles",
+    "label": "Événements de voyage sauvage — marais",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "113",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wilderness-travel-events",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "1ddfbe68b8442415"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.49"
+    }
+  },
+  {
+    "id": "table-des-ruines",
+    "type": "regles",
+    "label": "Table des ruines",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "114",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ruin-table",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e4deb0244e57515d"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 119,
+      "note": "DSLF 114 l.19"
+    }
+  },
+  {
+    "id": "monolithes",
+    "type": "regles",
+    "label": "Monolithes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "114",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "monolith",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7406f391c83b4864"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 120,
+      "note": "DSLF 114 l.38"
+    }
+  },
+  {
+    "id": "table-des-monolithes",
+    "type": "regles",
+    "label": "Table des monolithes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "114",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ancient-tombs",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "db0c22095e4eef04"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 120,
+      "note": "DSLF 114 l.54"
+    }
+  },
+  {
+    "id": "tombes-anciennes",
+    "type": "regles",
+    "label": "Tombes anciennes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "114",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ancient-tombs",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "42f34c9a2364aded"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 120,
+      "note": "DSLF 114 l.46"
+    }
+  },
+  {
+    "id": "table-des-tombes-anciennes",
+    "type": "regles",
+    "label": "Table des tombes anciennes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "114",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ancient-tombs",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "635d179852617f53"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.64"
+    }
+  },
+  {
+    "id": "issues-de-la-navigation",
+    "type": "regles",
+    "label": "Issues de la Navigation",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "navigation-endeavour-outcomes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a314c471ecaaebb8"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.47"
+    }
+  },
+  {
+    "id": "penuries-courantes",
+    "type": "regles",
+    "label": "Pénuries courantes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "117",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consequences-of-shortfalls",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "1d57d37004a450cb"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 124,
+      "note": "DSLF 117 l.5"
+    }
+  },
+  {
+    "id": "table-des-terrains",
+    "type": "regles",
+    "label": "Table des terrains",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "117",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "terrain-table",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "95ac018885a65721"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 124,
+      "note": "DSLF 117 l.20"
+    }
+  },
+  {
+    "id": "chasse-comme-activite",
+    "type": "regles",
+    "label": "La chasse comme Activité",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "121",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-as-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0654d979fff71fb2"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 130,
+      "note": "DSLF 121 l.13"
+    }
+  },
+  {
+    "id": "valeur-du-gibier",
+    "type": "regles",
+    "label": "Valeur du gibier",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "124",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-fast-buck",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d8e35b3ffcca79ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.5"
+    }
+  },
+  {
+    "id": "conditions-de-chasse",
+    "type": "regles",
+    "label": "Conditions de chasse",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "124",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunting-considerations",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e79637939c0448ce"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 132,
+      "note": "DSLF 124 l.28"
+    }
   }
 ]

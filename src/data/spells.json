@@ -8382,8 +8382,13 @@
             "on": "target",
             "ops": [
               {
+                "op": "testMod",
+                "amount": 10,
+                "characteristic": "sociabilite"
+              },
+              {
                 "op": "narrative",
-                "text": "Bonne Volonté : dans la ZdE (BSoc m), tous les Tests de Sociabilité gagnent +10 et les Traits Psychologiques Animosité et Haine sont neutralisés — arbitrage MJ."
+                "text": "les Trait Psychologique Animosité et Trait Psychologique Haine n'ont aucun effet."
               }
             ]
           }
@@ -8397,7 +8402,14 @@
     "family": "arcane",
     "domainId": {
       "id": "magie-naturelle"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-3",
+        "page": 63,
+        "quote": "You create an atmosphere conducive to friendliness and good spirits."
+      }
+    ]
   },
   {
     "id": "charme-protecteur",
@@ -8431,8 +8443,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Charme protecteur : la breloque imprégnée confère le Talent Résistance à la magie à qui la porte, pour la durée (jours) — arbitrage MJ."
+                "op": "grantTalent",
+                "talent": {
+                  "id": "resistance-a-la-magie"
+                }
               }
             ]
           }
@@ -8446,7 +8460,14 @@
     "family": "arcane",
     "domainId": {
       "id": "magie-naturelle"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-3",
+        "page": 64,
+        "quote": "Those bearing the charm gain the *Magic Resistance* Talent."
+      }
+    ]
   },
   {
     "id": "chevaucher-l-obscurite",
@@ -34455,6 +34476,5023 @@
     "source": {
       "book": "aventures-a-ubersreik-2",
       "page": 51
+    }
+  },
+  {
+    "id": "sons-lointains",
+    "type": "spells",
+    "label": "Sons lointains",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "018",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "distant-sounds",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3ca0e39c66f9ef9d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "You can clearly hear a conversation or other noise from anywhere within range — behind a wall, in a distant room, or elsewhere."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 18,
+      "note": "DSLF 018 l.5"
+    }
+  },
+  {
+    "id": "longue-allonge",
+    "type": "spells",
+    "label": "Longue allonge",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "018",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "long-reach",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d655413afc1faef9"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Your reach is extended by the Range as invisible arms stretch towards whatever is out of your grasp."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 18,
+      "note": "DSLF 018 l.15"
+    }
+  },
+  {
+    "id": "ecouler-le-butin",
+    "type": "spells",
+    "label": "Écouler le butin",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "km"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Zone d'Effet"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "018",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lose-the-loot",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "1fb90d1e1d93f481"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "This miracle gives you a strong sense of who and where you can sell your contraband or stolen goods for a decent price."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 18,
+      "note": "DSLF 018 l.25"
+    }
+  },
+  {
+    "id": "regne-du-silence",
+    "type": "spells",
+    "label": "Règne du silence",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "agilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Zone d'Effet"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "018",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "silence-reigns",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "73e0966531a878ba"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Anyone within the area of effect hears nothing but normal background noise undisturbed by footsteps, dogs barking, or any other abrupt sound."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 18,
+      "note": "DSLF 018 l.35"
+    }
+  },
+  {
+    "id": "visage-du-pauvre",
+    "type": "spells",
+    "label": "Visage du pauvre",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "(DR) heures (minimum 1)"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "018",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poor-man-s-face",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "af0da455d2efcddc"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Ranald answers by concealing any valuables on your person."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 18,
+      "note": "DSLF 018 l.43"
+    }
+  },
+  {
+    "id": "s-en-sortir-a-la-parole",
+    "type": "spells",
+    "label": "S’en sortir à la parole",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "018",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "talk-your-way-out",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "151fc2c8c3a97061"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "charme"
+                },
+                "bonus": 8
+              },
+              {
+                "op": "narrative",
+                "text": "You gain a one-off bonus of +8 SL to a Charm Test while you are trying to talk your way out of being caught red-handed."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 18,
+      "note": "DSLF 018 l.51"
+    }
+  },
+  {
+    "id": "fortune-genereuse",
+    "type": "spells",
+    "label": "Fortune généreuse",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "019",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bountiful-fortune",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "594f2d1f7429b196"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantReverseToken"
+              },
+              {
+                "op": "narrative",
+                "text": "If this boon isn't used within Fellowship Bonus Rounds, it is lost."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 19,
+      "note": "DSLF 019 l.5"
+    }
+  },
+  {
+    "id": "crise-de-confiance",
+    "type": "spells",
+    "label": "Crise de confiance",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "019",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crisis-of-confidence",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "7ea5c276cbc03447"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "They immediately feel a sense of anxiety about taking the risk and back down, choosing not to try what they had planned."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 19,
+      "note": "DSLF 019 l.11"
+    }
+  },
+  {
+    "id": "forcer-la-main-du-hasard",
+    "type": "spells",
+    "label": "Forcer la main du hasard",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "019",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "force-the-hand-of-chance",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "775d1ee207ab1f95"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "This miracle improves your chance of passing a specific Test by +1 SL, but you can increase the advantage by an additional SL if you roll 1d10 and score 6 or less."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 19,
+      "note": "DSLF 019 l.21"
+    }
+  },
+  {
+    "id": "empathie-parfaite",
+    "type": "spells",
+    "label": "Empathie parfaite",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "019",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "perfect-empathy",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "2f362c6b4bf7a2ce"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "You perfectly understand someone to whom you are speaking — regardless of language, you know their meaning, their intentions and what's on their mind."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 19,
+      "note": "DSLF 019 l.27"
+    }
+  },
+  {
+    "id": "le-maitre-du-jeu",
+    "type": "spells",
+    "label": "Le Maître du jeu",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "019",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-gamemaster",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9a11ddc9dbc58d54"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "pari"
+                },
+                "bonus": 4
+              },
+              {
+                "op": "narrative",
+                "text": "When observing any game, sport, or similar leisure pursuit, you are instantly aware of the rules and best strategies to win. If the game involves mental skill (rather than pure chance, physical prowess), all Tests you take to compete in the game are taken at +4 SL."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 19,
+      "note": "DSLF 019 l.37"
+    }
+  },
+  {
+    "id": "faire-monter-les-enjeux",
+    "type": "spells",
+    "label": "Faire monter les enjeux",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "019",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "up-the-stakes",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "19c109c2862fbd1b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Take any Test as normal: if you succeed, the result is automatically an Astounding Success. If you lose, it's an Impressive Failure."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 19,
+      "note": "DSLF 019 l.45"
+    }
+  },
+  {
+    "id": "un-pigeon-ideal",
+    "type": "spells",
+    "label": "Un pigeon idéal",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "022",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-suitable-sucker",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "c695b8b87610317f"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Whilst the miracle is in effect the Character may reroll any results on the Contents of a Purse Table (page 28) and the Victim Quirk Table (page 29)."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 24,
+      "note": "DSLF 022 l.5"
+    }
+  },
+  {
+    "id": "embobiner",
+    "type": "spells",
+    "label": "Embobiner",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": 24,
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 1
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "022",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bamboozle",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "5f664ca567ec54ca"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "difficile",
+            "exceptGroups": [
+              "mort-vivant",
+              "demon"
+            ]
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "You can determine what it does the following round, providing it doesn't directly harm itself — indirectly is another matter."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 24,
+      "note": "DSLF 022 l.13"
+    }
+  },
+  {
+    "id": "un-mensonge-colossal",
+    "type": "spells",
+    "label": "Un mensonge colossal",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "022",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "one-almighty-lie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "523ea9d23f4df45b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "This miracle allows you to convince people of a falsehood so colossal surely nobody would make it up."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 24,
+      "note": "DSLF 022 l.23"
+    }
+  },
+  {
+    "id": "malice-de-ranald",
+    "type": "spells",
+    "label": "Malice de Ranald",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": 12,
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "022",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ranald-s-mischief",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "6349dcb686721cbf"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "This miracle allows you to temporarily change two Characteristics to be the same as an opponent for the purpose of an Opposed Test with that opponent."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 24,
+      "note": "DSLF 022 l.29"
+    }
+  },
+  {
+    "id": "visage-oublie",
+    "type": "spells",
+    "label": "Visage oublié",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "022",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "unremembered-face",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "02f14c08623a7ed9"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "You whisper a quick prayer to Ranald and ask him to cloud the memories of those you meet."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 24,
+      "note": "DSLF 022 l.48"
+    }
+  },
+  {
+    "id": "retour-a-l-envoyeur",
+    "type": "spells",
+    "label": "Retour à l’envoyeur",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": 24,
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "back-at-you",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "769916f991642d88"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Whilst this miracle is in effect, any Wounds inflicted by the strongest participant during a single attack may be added to the Wounds inflicted the next time the weaker participant causes Damage to the strongest participant."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 25,
+      "note": "DSLF 024 l.5"
+    }
+  },
+  {
+    "id": "lutte-des-classes",
+    "type": "spells",
+    "label": "Lutte des classes",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": 24,
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Un jour par niveau d’Or + (DR) jours"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "class-war",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1541fb05a76e3eba"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": -10
+              },
+              {
+                "op": "narrative",
+                "text": "This miracle requires a Gold Tier target."
+              },
+              {
+                "op": "narrative",
+                "text": "If the target habitually follows Ranald's strictures the curse has no effect."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 25,
+      "note": "DSLF 024 l.13"
+    }
+  },
+  {
+    "id": "libere-ton-esprit",
+    "type": "spells",
+    "label": "Libère ton esprit",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": 24,
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "free-your-mind",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8dd324cd1c8f9e28"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "You implore Ranald for the strength to resist the commands of authority."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 25,
+      "note": "DSLF 024 l.21"
+    }
+  },
+  {
+    "id": "moment-de-lucidite",
+    "type": "spells",
+    "label": "Moment de lucidité",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "moment-of-clarity",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "ed27461d15caed94"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "immunite-psychologique"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 25,
+      "note": "DSLF 024 l.29"
+    }
+  },
+  {
+    "id": "serrez-les-rangs",
+    "type": "spells",
+    "label": "Serrez les rangs",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "charOf": "sociabilite"
+      },
+      "affects": {
+        "kind": "relation",
+        "who": "target",
+        "is": "allie"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rally-round",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "400bac50e614407d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "resistance"
+                },
+                "bonus": 2
+              },
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "calme"
+                },
+                "bonus": 2
+              },
+              {
+                "op": "narrative",
+                "text": "increasing by an additional +SL for every 10 people in the crowd. This Miracle does not affect characters of Silver or Gold Status."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 25,
+      "note": "DSLF 024 l.37"
+    }
+  },
+  {
+    "id": "sous-ma-protection",
+    "type": "spells",
+    "label": "Sous ma protection",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Ranald",
+    "cn": null,
+    "range": {
+      "kind": "special",
+      "text": "Ligne de vue"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "(Bonus de Sociabilité) mois"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "under-my-protection",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "578c704c54e58a95"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "From their next sleep onwards, Ranald inflicts terrifying dreams on them, in which the victims take revenge, they are chased by a giant black cat, magpies pull them apart, and similar nightmares."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 25,
+      "note": "DSLF 024 l.45"
+    }
+  },
+  {
+    "id": "coeur-d-aurochs",
+    "type": "spells",
+    "label": "Cœur d’aurochs",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Taal",
+    "cn": null,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "(Bonus de Sociabilité) + 3 Rounds"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "auroch-s-heart",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "70fd4900d0fc42a3"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "endurance",
+                "bonus": {
+                  "bonusOf": "sociabilite"
+                },
+                "durationRounds": {
+                  "sum": [
+                    {
+                      "bonusOf": "sociabilite"
+                    },
+                    3
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.5"
+    }
+  },
+  {
+    "id": "secousse-de-taal",
+    "type": "spells",
+    "label": "Secousse de Taal",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Taal",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "earthshudder",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "df29762d2c627b90"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Artificial structures (i.e. built rather than natural) within the area of effect sustain d10 +SL damage."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.13"
+    }
+  },
+  {
+    "id": "festin-de-la-nature",
+    "type": "spells",
+    "label": "Festin de la nature",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Taal",
+    "cn": null,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Permanente"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nature-s-repast",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "a3a2112fbdcb5800"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Anyone eating the food can go four days without an Endurance Test for starvation."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.21"
+    }
+  },
+  {
+    "id": "paix-de-taal",
+    "type": "spells",
+    "label": "Paix de Taal",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Taal",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Zone d'Effet"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pax-of-taal",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9db4e33a8295e913"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "All natural animals (with Int 25 or lower) within the area of effect become calm. They will not attack any targets, including prey or one another."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.27"
+    }
+  },
+  {
+    "id": "patte-dechirante",
+    "type": "spells",
+    "label": "Patte déchirante",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Taal",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rending-paw",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d8110062dba8a6b1"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "charMod",
+                "characteristic": "force",
+                "mod": 20
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.35"
+    }
+  },
+  {
+    "id": "benediction-de-la-riviere",
+    "type": "spells",
+    "label": "Bénédiction de la rivière",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Taal",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "charOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "river-s-blessing",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "b7362609a25e8a86"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "natation"
+                },
+                "bonus": 4
+              },
+              {
+                "op": "narrative",
+                "text": "your speed is your Movement rate when moving through water, rather than half. Note — this miracle has no effect in salt water."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.45"
+    }
+  },
+  {
+    "id": "vent-sauvage",
+    "type": "spells",
+    "label": "Vent sauvage",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Taal",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Zone d'Effet"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wild-wind",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "edc6bd9ae4513a1d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "capacite-de-combat",
+                "bonus": -2
+              },
+              {
+                "op": "charDRBonus",
+                "characteristic": "agilite",
+                "bonus": -2
+              },
+              {
+                "op": "narrative",
+                "text": "No ranged attacks can be used within the area of effect, and only gunpowder or artillery weapons can attack targets within the area of effect."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.53"
+    }
+  },
+  {
+    "id": "voie-des-terres-sauvages",
+    "type": "spells",
+    "label": "Voie des terres sauvages",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Taal",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Voir texte"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wilderness-way",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "60946ac94ade9856"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "These can be used to reroll the results of any Planning Endeavour, Travel Endeavour, or Camp Endeavour made in the following period of journey time."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.63"
+    }
+  },
+  {
+    "id": "poumons-d-eau",
+    "type": "spells",
+    "label": "Poumons d’eau",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Mathlann",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "waterlungs",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8fc5cd56a93f4055"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "noBreath"
+              },
+              {
+                "op": "narrative",
+                "text": "but in air they're subject to Suffocation and Drowning (**WFRP** page 181). Affected targets feel drawn to water and require only a bucketful for breathing."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 81,
+      "note": "Lustria 35 l.105"
+    }
+  },
+  {
+    "id": "manteau-de-mathlann",
+    "type": "spells",
+    "label": "Manteau de Mathlann",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Mathlann",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 bateau ou navire"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cloak-of-mathlann",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "5e14d12798273d76"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "You turn a ship invisible, along with its crew."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 81,
+      "note": "Lustria 35 l.115"
+    }
+  },
+  {
+    "id": "linceul-de-brume",
+    "type": "spells",
+    "label": "Linceul de brume",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ombres",
+    "domainId": {
+      "id": "ombres"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "special",
+      "text": "ZdE (Bonus de Force Mentale) kilomètres"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shroud-of-fog",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "20d76fc5756c204c"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Visibility is reduced to 10 yards. The fog is non-magical and cannot be Dispelled."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 81,
+      "note": "Lustria 35 l.127"
+    }
+  },
+  {
+    "id": "apotheose",
+    "type": "spells",
+    "label": "Apothéose",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force-mentale"
+          },
+          "factor": 0.5
+        }
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 1
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "apotheosis",
+          "secOcc": 1,
+          "b0": 4,
+          "finSec": "overcasting",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "aaf270f27858a6bb"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "heal",
+                "amount": {
+                  "bonusOf": "force-mentale"
+                }
+              },
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "peur",
+                  "value": 1
+                },
+                "durationRounds": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 128,
+      "note": "Lustria 53 l.45"
+    }
+  },
+  {
+    "id": "deforgeage-arcanique",
+    "type": "spells",
+    "label": "Déforgeage arcanique",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arcane-unforging",
+          "secOcc": 1,
+          "b0": 4,
+          "finSec": "overcasting",
+          "finSecOcc": 2,
+          "b1": 0,
+          "sum": "cb4183a6043ed11f"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "The target suffers 1 Damage to the body for every 2 Armour Points worn."
+              },
+              {
+                "op": "narrative",
+                "text": "Toughness Bonus is subtracted as normal, but Armour Points are ignored."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "one of the target's magic items (randomly determined) is destroyed"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 128,
+      "note": "Lustria 53 l.63"
+    }
+  },
+  {
+    "id": "drain-de-magie",
+    "type": "spells",
+    "label": "Drain de magie",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force-mentale"
+          },
+          "factor": 0.5
+        }
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drain-magic",
+          "secOcc": 1,
+          "b0": 4,
+          "finSec": "overcasting",
+          "finSecOcc": 3,
+          "b1": 0,
+          "sum": "c02b8fd907cd4dee"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "All persistent spells within the AoE are immediately dispelled without an Extended Test. Magic items and innate magical auras are unaffected."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 128,
+      "note": "Lustria 53 l.81"
+    }
+  },
+  {
+    "id": "deraciner-les-montagnes",
+    "type": "spells",
+    "label": "Déraciner les montagnes",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "special",
+      "text": "Ligne de vue"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 colline ou montagne"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 1
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "uproot-the-mountains",
+          "secOcc": 1,
+          "b0": 4,
+          "finSec": "overcasting",
+          "finSecOcc": 4,
+          "b1": 0,
+          "sum": "2d69833cff2f97b1"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "loseTurn"
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 128,
+      "note": "Lustria 53 l.99"
+    }
+  },
+  {
+    "id": "marcher-entre-les-mondes",
+    "type": "spells",
+    "label": "Marcher entre les mondes",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          },
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          }
+        ]
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 1
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "walk-between-worlds",
+          "secOcc": 1,
+          "b0": 4,
+          "finSec": "overcasting",
+          "finSecOcc": 5,
+          "b1": 0,
+          "sum": "5e38601b79e7ec78"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "ethere"
+                },
+                "durationRounds": 1
+              },
+              {
+                "op": "moveScale",
+                "num": 2,
+                "den": 1,
+                "durationRounds": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 128,
+      "note": "Lustria 53 l.116"
+    }
+  },
+  {
+    "id": "ligne-tellurique",
+    "type": "spells",
+    "label": "Ligne tellurique",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 10,
+    "range": {
+      "kind": "special",
+      "text": "Ligne de vue"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "earth-line",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "overcasting",
+          "finSecOcc": 6,
+          "b1": 0,
+          "sum": "593b921078d472b9"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 15,
+                  "ignoreTB": false,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "The energy surge can be sent any direction the Slann chooses, and it continues until it reaches the next geomantic nexus."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 129,
+      "note": "Lustria 53 l.138"
+    }
+  },
+  {
+    "id": "ruine-des-cites",
+    "type": "spells",
+    "label": "Ruine des cités",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 12,
+    "range": {
+      "kind": "special",
+      "text": "Ligne de vue"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 bâtiment"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ruination-of-cities",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "overcasting",
+          "finSecOcc": 7,
+          "b1": 0,
+          "sum": "c293fc8e60e6bc89"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "The target is reduced to rubble, counting as Difficult terrain."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 20,
+                  "ignoreTB": false,
+                  "ignoreAP": false
+                },
+                {
+                  "op": "suffocate"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 129,
+      "note": "Lustria 53 l.151"
+    }
+  },
+  {
+    "id": "deflagration-mentale",
+    "type": "spells",
+    "label": "Déflagration mentale",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "special",
+      "text": "Ligne de vue"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "affects": {
+        "kind": "relation",
+        "who": "target",
+        "is": "adversaire"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mental-blast",
+          "secOcc": 1,
+          "b0": 4,
+          "finSec": "overcasting",
+          "finSecOcc": 8,
+          "b1": 0,
+          "sum": "030bc37559e438f2"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "demoniaque"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "mort-vivant"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "sum": [
+                      {
+                        "bonusOf": "intelligence"
+                      },
+                      12
+                    ]
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "sum": [
+                      {
+                        "bonusOf": "intelligence"
+                      },
+                      6
+                    ]
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "intelligence",
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 129,
+      "note": "Lustria 53 l.164"
+    }
+  },
+  {
+    "id": "cognez-les-les-gars",
+    "type": "spells",
+    "label": "Cognez-les, les gars !",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Waaagh majeure",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Voir texte"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "savage-orcs-ward-trait",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "412062c08ec1a1d7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "For every 1+SL scored on the casting roll, the Shaman may grant a point of Advantage to an allied Orc or Goblin within range. Several points of Advantage may be granted to one target, or spread among those available to the Shaman."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 183,
+      "note": "Lustria 78 l.69"
+    }
+  },
+  {
+    "id": "mork-sauve-nous",
+    "type": "spells",
+    "label": "Mork, sauve-nous !",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Waaagh majeure",
+    "domainId": {
+      "id": "waaagh-majeure"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Voir texte"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mork-save-us",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "e320461940eb8618"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "protection",
+                  "value": 10
+                },
+                "onlyGroups": [
+                  "peau-verte"
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "For every SL scored on the casting roll, the Shaman may imbue an allied Orc or Goblin within range with the Ward 10 Creature Trait."
+              },
+              {
+                "op": "narrative",
+                "text": "If the target already has a Ward Trait, the rating of the Trait is improved by 1, so a Ward 10 Trait would become a Ward 9+ Trait. A Ward Trait may not be reduced below Ward 7+ in this manner."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 183,
+      "note": "Lustria 78 l.95"
+    }
+  },
+  {
+    "id": "marche-conclu",
+    "type": "spells",
+    "label": "Marché conclu",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Handrich",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-deal-s-a-deal",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "68d589a16bebd2c8"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "marchandage"
+                },
+                "bonus": 2
+              },
+              {
+                "op": "narrative",
+                "text": "which rises by 1 per +2 SL gained on the Pray Test invoking the Miracle. In addition, the person with whom you are haggling is left with a good impression of you."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 47,
+      "note": "ADE3 34 l.13"
+    }
+  },
+  {
+    "id": "porte-mes-fardeaux",
+    "type": "spells",
+    "label": "Porte mes fardeaux",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Handrich",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": 1,
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Une créature non monstrueuse"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Jusqu’à la fin du voyage"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "carry-my-burdens",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "6a69fc00e198aa5f"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "If you succeed on an **Animal Training** Test, the target creature will serve as your pack animal, no matter how wild or aggressive it was. It will not attack or follow orders, save for carrying anything you wish as you travel."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 47,
+      "note": "ADE3 34 l.21"
+    }
+  },
+  {
+    "id": "topez-la",
+    "type": "spells",
+    "label": "Topez là",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Handrich",
+    "cn": null,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shake-on-it",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7410a466e4657121"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "The target cannot act in opposition to this deal for at least Fellowship Bonus Rounds. If they do wish to contest some part of it, they must make an **Average (+20) Cool** Test contesting your SL."
+              },
+              {
+                "op": "narrative",
+                "text": "You suffer +1 Sin point if you break the terms of the deal while this Miracle is in effect."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 47,
+      "note": "ADE3 34 l.31"
+    }
+  },
+  {
+    "id": "l-offre-et-la-demande",
+    "type": "spells",
+    "label": "L’offre et la demande",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Handrich",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Un lot de marchandises en ligne de vue"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "supply-and-demand",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "37fea8ad82af26fc"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "You may change an item's Availability by one level (Common becomes Scarce, Exotic becomes Rare, etc.) to affect its Bartering Ratio"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 47,
+      "note": "ADE3 34 l.39"
+    }
+  },
+  {
+    "id": "ruissellement",
+    "type": "spells",
+    "label": "Ruissellement",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Handrich",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trickle-down",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "36e58662461b71e7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "A successful **Charm** Test while speaking to people of lower Status gains +1 SL for every SL of the Pray Test to invoke this Miracle."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 47,
+      "note": "ADE3 34 l.49"
+    }
+  },
+  {
+    "id": "revers-de-fortune",
+    "type": "spells",
+    "label": "Revers de fortune",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Handrich",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "twist-of-fortune",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "a012e0a4fcaabd8d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "You may spend 1 point of the target's Fortune as though it were your own. However, they may choose to contest this by making a **Challenging (+0) Fellowship** Test against your SL."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 47,
+      "note": "ADE3 34 l.57"
+    }
+  },
+  {
+    "id": "purete-absolue",
+    "type": "spells",
+    "label": "Pureté absolue",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Solkan",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "absolute-purity",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8652ad6057131d83"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "mort-vivant"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "demoniaque"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "lanceur-de-sorts"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "magie-des-arcanes"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "magie-du-chaos"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "magie-mineure"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "any Sin or Corruption points"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 55,
+      "note": "ADE3 47 l.13"
+    }
+  },
+  {
+    "id": "poing-de-la-vengeance",
+    "type": "spells",
+    "label": "Poing de la vengeance",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Solkan",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fist-of-vengeance",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "54e71c2b4bf0005e"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "bonusOf": "force-mentale"
+                    }
+                  ]
+                },
+                "ignoreTB": false,
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 55,
+      "note": "ADE3 47 l.23"
+    }
+  },
+  {
+    "id": "lame-ardente",
+    "type": "spells",
+    "label": "Lame ardente",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Solkan",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flaming-blade",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "4dafeed9cde770a2"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "addQualities": [
+                  "magique"
+                ],
+                "damageBonus": 6,
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "If you are wielding a sword, it is wreathed in white hot flames."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 55,
+      "note": "ADE3 47 l.33"
+    }
+  },
+  {
+    "id": "fureur-du-soleil-vertueux",
+    "type": "spells",
+    "label": "Fureur du soleil vertueux",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Solkan",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 2,
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fury-of-the-righteous-sun",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "839a9302742f0ee5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "aveugle"
+                },
+                "value": {
+                  "bonusOf": "sociabilite"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 55,
+      "note": "ADE3 47 l.41"
+    }
+  },
+  {
+    "id": "lumiere-de-stase",
+    "type": "spells",
+    "label": "Lumière de stase",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Solkan",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": 4,
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 3
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "light-of-stasis",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e8addb088fbd29d7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "loseTurn"
+              },
+              {
+                "op": "narrative",
+                "text": "anything affected by the passing of time (falling objects, missiles, injuries, Conditions, etc.) will pause until the end of the Duration."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 55,
+      "note": "ADE3 47 l.51"
+    }
+  },
+  {
+    "id": "apaiser-les-vents",
+    "type": "spells",
+    "label": "Apaiser les vents",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Solkan",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "still-the-winds",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "13920d54fdde4bc9"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "blocked": true,
+                "rounds": {
+                  "bonusOf": "sociabilite"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "all magic is dispelled, magic items temporarily lose their magical qualities"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 55,
+      "note": "ADE3 47 l.59"
+    }
+  },
+  {
+    "id": "abondance-de-rhya",
+    "type": "spells",
+    "label": "Abondance de Rhya",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Rhya",
+    "cn": null,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 1
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rhya-s-abundance",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "197f2acae2d1abd7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Stored food and uncooked ingredients slowly swell and divide in two, doubling everything you touch. Mould, vermin, insects, and other sources of spoilage disappear and old food becomes fresh once again."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 74,
+      "note": "ADE3 64 l.5"
+    }
+  },
+  {
+    "id": "exigence-de-rhya",
+    "type": "spells",
+    "label": "Exigence de Rhya",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Rhya",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rhya-s-demand",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "165fb4516863f032"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 1,
+                "perSL": {
+                  "every": 1,
+                  "amount": 1
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "who have not made a sacrifice to Rhya (or another diety of nature or powerful nature spirit to whom the cult of Rhya are well disposed, such as Isha or Taal) since the last spring equinox"
+              },
+              {
+                "op": "narrative",
+                "text": "If five or more individuals are so affected then the ground within Fellowship Yards becomes infertile and nothing will grow there for d10 years from now."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 74,
+      "note": "ADE3 64 l.13"
+    }
+  },
+  {
+    "id": "domination-de-rhya",
+    "type": "spells",
+    "label": "Domination de Rhya",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Rhya",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": 4,
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Jusqu’au lever ou au coucher du soleil, au premier des deux"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rhya-s-dominion",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9fd7c59f813a3f64"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "If the Miracle is successful, the spirit appears and will complete one task in the name of Rhya."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 74,
+      "note": "ADE3 64 l.23"
+    }
+  },
+  {
+    "id": "troupeau-de-rhya",
+    "type": "spells",
+    "label": "Troupeau de Rhya",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Rhya",
+    "cn": null,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rhya-s-flock",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bbc9a96aee2b32b9"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "A flock, herd, or pack of domesticated animals submits to your will, answering ancient commands heard by their ancestors."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 74,
+      "note": "ADE3 64 l.31"
+    }
+  },
+  {
+    "id": "apprivoisement-de-rhya",
+    "type": "spells",
+    "label": "Apprivoisement de Rhya",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Rhya",
+    "cn": null,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Jusqu’au prochain coucher du soleil"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rhya-s-taming",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "f1148b3a7f525c47"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Take an **Average (+20) Charm Animal** Test to domesticate any uncorrupted, wild animal of Large Size or smaller."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 74,
+      "note": "ADE3 64 l.41"
+    }
+  },
+  {
+    "id": "rage-de-rhya",
+    "type": "spells",
+    "label": "Rage de Rhya",
+    "family": "invocation",
+    "ecole": "Invocation",
+    "subType": "Rhya",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rhya-s-rage",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "cef7776e87556185"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "immunite-psychologique"
+                }
+              },
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "insensible-a-la-douleur"
+                }
+              },
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "corps-a-corps"
+                },
+                "bonus": 2
+              },
+              {
+                "op": "charDRBonus",
+                "characteristic": "force",
+                "bonus": 2
+              },
+              {
+                "op": "charDRBonus",
+                "characteristic": "endurance",
+                "bonus": 2
+              },
+              {
+                "op": "narrative",
+                "text": "This Miracle can be cast only when you are defending children or a home or farmstead occupied by its inhabitants."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 74,
+      "note": "ADE3 64 l.49"
+    }
+  },
+  {
+    "id": "dague-de-l-art",
+    "type": "spells",
+    "label": "Dague de l’Art",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dagger-of-the-art",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "51abcae37fc6cf02"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantWeapon",
+                "label": "Dague de l’Art",
+                "damage": 2,
+                "plusBF": true,
+                "qualities": [
+                  "magique"
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "It inflicts Damage of SB + 8 to these foes. You can retain the Dagger of the Art after the duration ends by passing a **Challenging (+0) Channelling** Test each round thereafter."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.15"
+    }
+  },
+  {
+    "id": "pieu-funeste",
+    "type": "spells",
+    "label": "Pieu funeste",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "special",
+      "text": "Voir texte"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Voir texte"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "1 mois"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fellstave",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "86de5a88509838d5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "If any creature matching your chosen type draws within 100 yards, they must make a **Challenging (+0) Cool** Test or receive a *Broken* Condition."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.23"
+    }
+  },
+  {
+    "id": "revigorer",
+    "type": "spells",
+    "label": "Revigorer",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 2,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "invigorate",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "ea65a3217db45718"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "The target ignores all *Fatigued* Conditions for the duration."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 63,
+      "note": "ADE3 56 l.45"
+    }
+  },
+  {
+    "id": "lien-d-amour",
+    "type": "spells",
+    "label": "Lien d’amour",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 10,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Jusqu’à minuit"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lovelock",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "5e0852652b55c100"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "If someone drinks the philtre, it causes them to fall in love with the first person they would find romantically appealing, if any at all."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 63,
+      "note": "ADE3 56 l.55"
+    }
+  },
+  {
+    "id": "bourse-de-protection",
+    "type": "spells",
+    "label": "Bourse de protection",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 5,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "1 semaine + 1 semaine par DR"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protection-pouch",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "557d98f91050e4c4"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "diseaseTestMod",
+                "amount": 10
+              },
+              {
+                "op": "narrative",
+                "text": "they benefit from +1 SL to any Cool Tests they make to resist supernatural effects, including *Fear and Terror* caused by Undead creatures and Daemons."
+              },
+              {
+                "op": "narrative",
+                "text": "or suffering from *Poisoned* Conditions."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 63,
+      "note": "ADE3 56 l.111"
+    }
+  },
+  {
+    "id": "pas-voile",
+    "type": "spells",
+    "label": "Pas voilé",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protective-charm",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "af494f6a317fd9b9"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "blocked": true,
+                "minutes": {
+                  "bonusOf": "force-mentale"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Those with the *Magical Sense* Talent notice nothing strange about you, and you gain a bonus of +2 SL to any Stealth Tests you make to hide from Daemons, spirits, and ethereal creatures."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 64,
+      "note": "ADE3 56 l.131"
+    }
+  },
+  {
+    "id": "maree-d-argent",
+    "type": "spells",
+    "label": "Marée d’argent",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "silvertide",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "cb234e1d0f905aac"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 64,
+      "note": "ADE3 56 l.139"
+    }
+  },
+  {
+    "id": "l-expulsion",
+    "type": "spells",
+    "label": "L’Expulsion",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "1d10 ans"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-ousting",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "c86828964ab26ce7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "ethere"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "demoniaque"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "If this reduces them to 0 Wounds or fewer, they are immediately banished from the physical world, unable to return for the duration."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 64,
+      "note": "ADE3 56 l.147"
+    }
+  },
+  {
+    "id": "garde-du-wyrd",
+    "type": "spells",
+    "label": "Garde du wyrd",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wyrd-ward",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "4552939ff309132a"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "opposed": {
+              "attacker": "force-mentale"
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "the target suffers –2 SL to any Language (Magick) or Channelling Tests made to cast spells from the Lores of Witchcraft, Necromancy, Daemonology, or any Chaos Lore for the duration."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 64,
+      "note": "ADE3 56 l.159"
     }
   }
 ]

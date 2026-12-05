@@ -2,8 +2,8 @@
  * Création de personnage (héros) — Livre de base, chapitres 04/05 « Personnage ».
  *
  * Étapes implémentées :
- *  3) Attributs : Caractéristique = base d'espèce + 2d10 (ou saisie manuelle / répartition de
- *     100 Points — cf. engine/creation.ts) ; 5 Augmentations gratuites réparties sur les
+ *  3) Attributs : Caractéristique tirée de sa base d'espèce (`rollCharacteristics`), ou saisie manuelle / répartition
+ *     de 100 Points (cf. engine/creation.ts) ; 5 Augmentations gratuites réparties sur les
  *     3 Caractéristiques de carrière (l.459) ; Destin/Résilience + points supplémentaires.
  *  4) Compétences/Talents : 3 Compétences d'espèce à +5 et 3 à +3 (l.484) ; Talents d'espèce
  *     (choix « A ou B », fixes, « N Talent aléatoire » sur la table d100) ; 8 Compétences de
@@ -18,7 +18,7 @@
  * Choix et Spécialisations en ids (`ChoixDeCreation`) ; les emplacements de carrière utilisés sont
  * DÉSIGNÉS dans `careerSlotChoices` (cf. engine/careerSlots.ts).
  */
-import { RNG, roll, rollDice, fluxDerive, tirerUn } from './dice';
+import { RNG, rollDice, fluxDerive, tirerUn } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { armuresRapides, contexteDeNaissanceDObjet, recomputeLoadout, emptyArmour } from './items';
@@ -63,7 +63,8 @@ import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances, slotRef, tientUnTalentDuNiveau } from './advancement';
 import type { FabriqueDId } from './fabriqueDId';
 import { blessuresPosees } from './characteristics';
-import { modeleDe } from './modeleDeProgression';
+import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDeProgression';
+import { variationAleatoire, variationTiree, type VariationDeCaracteristique } from './statblock';
 import { cocherLaDotationDeRang } from './casesDeCarriere';
 
 type SpeciesData = EntreeDuDataset<'species'>;
@@ -345,7 +346,7 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
   careerId: string;
   label: string;
-  /** Caractéristiques saisies manuellement (sinon tirage base + 2d10). */
+  /** Caractéristiques saisies manuellement (sinon `rollCharacteristics`). */
   manualChars?: Partial<Characteristics>;
   /** Signe astral choisi (ADE II) — `id` STABLE (≠ libellé) ; son `effect` (charMod / grantTalent) est
    *  appliqué aux attributs de départ via applyStarOps. Absent = pas de signe. */
@@ -391,13 +392,20 @@ export function baseDEspece(sp: Pick<SpeciesData, 'baseChar'>, k: CharKey): numb
 /** Les Caractéristiques que l'espèce `sp` a (`baseDEspece` non nulle), dans l'ordre de `CHAR_KEYS`. LDB 77 l.108 */
 export const caracteristiquesDeLEspece = (sp: Pick<SpeciesData, 'baseChar'>): CharKey[] => CHAR_KEYS.filter((k) => baseDEspece(sp, k) !== null);
 
-/** Base d'espèce plus 2d10 par Caractéristique ; une Caractéristique inexistante vaut 0, sans jet. LDB 05 l.337 ;
- *  LDB 77 l.108 */
-export function rollCharacteristics(sp: SpeciesData, rng: RNG): Characteristics {
+/** La variation de la Caractéristique d'espèce de base `base` sous l'édition `edition` : en 4e, celle du profil que la
+ *  base retranche de 10 (`variationAleatoire`). LDB 05 l.337 ; LDB 77 l.108, l.110 ; CRB 102 l.19 */
+export function variationDEspece(base: number, edition: CleDeProgression): VariationDeCaracteristique {
+  return edition === '5e' ? { des: 2, fixe: base } : variationAleatoire(base + 10);
+}
+
+/** Les Caractéristiques de l'espèce `sp` tirées sous l'édition `edition` (`variationDEspece`) ; une
+ *  Caractéristique inexistante vaut 0, sans jet. LDB 05 l.337 ; LDB 77 l.108 */
+export function rollCharacteristics(sp: SpeciesData, rng: RNG, edition: CleDeProgression): Characteristics {
   const chars = {} as Characteristics;
   for (const k of CHAR_KEYS) {
     const base = baseDEspece(sp, k);
-    chars[k] = base === null ? 0 : base + roll(2, 10, rng);
+    if (base === null) { chars[k] = 0; continue; }
+    chars[k] = variationTiree(variationDEspece(base, edition), rng);
   }
   return chars;
 }
@@ -483,8 +491,8 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   if (!entreeDe('careers', opts.careerId, cat)) throw new Error(`Carrière inconnue : ${opts.careerId}`);
   if (!levels.some((l) => l.level === niveau)) throw new Error(`Niveau ${niveau} absent de la carrière « ${opts.careerId} » (LDB 07 l.137).`);
 
-  // 3) Attributs : base d'espèce + 2d10 (rang 0 : sans relance, LDB 05 l.341), ou saisie manuelle.
-  const chars = rollCharacteristics(sp, fluxDeCreation(opts.seed, 'caracteristiques', 0));
+  // 3) Attributs tirés sous l'édition du héros (rang 0 : sans relance, LDB 05 l.341), ou saisie manuelle.
+  const chars = rollCharacteristics(sp, fluxDeCreation(opts.seed, 'caracteristiques', 0), cleDeProgression(opts));
   if (opts.manualChars) for (const k of CHAR_KEYS) if (opts.manualChars[k] != null) chars[k] = opts.manualChars[k]!;
 
   // 3b) 5 Augmentations gratuites sur les 3 Caractéristiques de carrière (LDB 05 l.459).

@@ -34,14 +34,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { citationsALaLigne, SIGLE_DE_CITATION } from '../guards/lib/folioLineAlign.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CIBLE = path.join(ROOT, 'src/data/reglesOptionnelles.json');
 
-/** Citation à la ligne, même forme que `parseLineCitation` (`folioLineAlign.mjs:20`). */
-const CITATION = /([A-Za-zÀ-ÿ]+(?:\s+I{1,3})?)\s+(\d{1,2})\s+l\.(\d+)/g;
 /** `ref` au chapitre SEUL : `<LIVRE> <chapitre>`, rien d'autre. */
-const CHAPITRE_SEUL = /^([A-Za-zÀ-ÿ]+(?:\s+I{1,3})?)\s+(\d{1,2})$/;
+const CHAPITRE_SEUL = new RegExp(`^(${SIGLE_DE_CITATION})\\s+(\\d+)$`);
 
 const brut = fs.readFileSync(CIBLE, 'utf8');
 const data = JSON.parse(brut);
@@ -57,12 +56,11 @@ for (const e of data) {
   if (!m) continue; // `ref` déjà à la ligne, ou porteur d'un folio (`MDG 15 p.131`) : hors règle.
   const [, livre, chapitre] = m;
 
-  CITATION.lastIndex = 0;
-  const citations = [...e.hint.matchAll(CITATION)];
-  const memeChapitre = citations.filter((c) => c[1].toUpperCase() === livre.toUpperCase() && c[2] === chapitre);
+  const citations = citationsALaLigne(e.hint);
+  const memeChapitre = citations.filter((c) => c.abbr.toUpperCase() === livre.toUpperCase() && c.chapter === Number(chapitre));
   if (citations.length && !memeChapitre.length) {
     echecs.push(
-      `${e.id} : ref « ${e.ref} » mais le hint ne cite que ${citations.map((c) => `« ${c[1]} ${c[2]} l.${c[3]} »`).join(', ')} — livre/chapitre DIVERGENT`,
+      `${e.id} : ref « ${e.ref} » mais le hint ne cite que ${citations.map((c) => `« ${c.abbr} ${c.chapter} l.${c.line} »`).join(', ')} — livre/chapitre DIVERGENT`,
     );
     continue;
   }
@@ -71,8 +69,8 @@ for (const e of data) {
     continue;
   }
 
-  const retenue = `${livre} ${chapitre} l.${memeChapitre[0][3]}`;
-  const toutes = memeChapitre.map((c) => `l.${c[3]}`);
+  const retenue = `${livre} ${chapitre} l.${memeChapitre[0].line}`;
+  const toutes = memeChapitre.map((c) => `l.${c.line}`);
 
   const ancreId = `"id": ${JSON.stringify(e.id)}`;
   if (out.split(ancreId).length - 1 !== 1) {

@@ -115,7 +115,7 @@ describe('Interlude — flux start/end', () => {
     banc.getState().fenetreValider('interlude'); // 21 jours — sans le couvert, la Faim RAW tuerait le groupe
     const party = banc.getState().party;
     party.forEach((h, i) => expect(h.wounds.current, h.label).toBeGreaterThanOrEqual(before[i]));
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).not.toMatch(/dépérit/);
+    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'privation'), 'aucune privation').toEqual([]);
     expect(banc.getState().journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'faim'), 'aucun Test de Faim').toEqual([]);
   });
 

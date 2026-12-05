@@ -100,6 +100,23 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
     expect(enReserve().items!.find((i) => !avantObjets.includes(i.uid))?.trappingId).toBe('dague');
   });
 
+  it('l’achat publie, sous sa source, l’argent que perd chaque payeur de la cotisation et l’objet que reçoit son destinataire', () => {
+    const { banc } = aLEchoppe([], 'compagnie');
+    banc.setState((s) => ecrireActeur(s, 'g', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 5 }, idsDeTest)));
+    const choisir = banc.getState().fenetreChoisir;
+    choisir('marchand', 'ajouterAuPanier', 'dague');
+    const total = toBrass(marchandEnVue(banc.getState())!.panier.total);
+    choisir('marchand', 'payer', true);
+    choisir('marchand', 'repartition', banc.getState().merchant!.pendingDistribution![0].uid, 'r');
+    banc.getState().fenetreValider('marchand');
+    const achat = banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.source?.libelle === t('mf.achat') ? [e.fait] : []));
+    expect(achat).toEqual([
+      expect.objectContaining({ genre: 'argent', cible: 'g', valeur: -5 }),
+      expect.objectContaining({ genre: 'argent', cible: 'r', valeur: 5 - total }),
+      expect.objectContaining({ genre: 'acquisition', cible: 'r', objet: { trapping: 'dague', nom: itemFromTrappingById('dague', idsDeTest)!.label }, valeur: 1 }),
+    ]);
+  });
+
   it('garde les deux paniers payés et les remet à un membre quand le destinataire a quitté la compagnie', () => {
     const { banc } = aLEchoppe([], 'compagnie');
     banc.setState((s) => ({ merchant: { ...s.merchant!, stock: [{ id: 'dague', qty: 2 }] } }));

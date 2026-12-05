@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_mate.tres" id="1_rage"]
+
+[sub_resource type="Gradient" id="Gradient_rage1"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_rage2"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="rage" type="Node3D" unique_id=1185853909]
+
+[node name="Veine" type="CPUParticles3D" parent="." unique_id=1294335135 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 1.12, 0)
+cast_shadow = 0
+amount = 6
+lifetime = 0.5
+preprocess = 0.5
+explosiveness = 1.0
+local_coords = true
+mesh = ExtResource("1_rage")
+emission_shape = 1
+emission_sphere_radius = 0.05
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.3
+damping_min = 1.5
+damping_max = 2.0
+scale_amount_min = 0.13
+scale_amount_max = 0.16
+color_ramp = SubResource("Gradient_rage1")
+
+[node name="Chaleur" type="CPUParticles3D" parent="." unique_id=1329663428 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+amount = 10
+lifetime = 0.9
+preprocess = 0.9
+local_coords = true
+mesh = ExtResource("1_rage")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.05
+emission_ring_radius = 0.3
+emission_ring_inner_radius = 0.26
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 12.0
+gravity = Vector3(0, 0.3, 0)
+initial_velocity_min = 0.35
+initial_velocity_max = 0.5
+scale_amount_min = 0.06
+scale_amount_max = 0.09
+color_ramp = SubResource("Gradient_rage2")

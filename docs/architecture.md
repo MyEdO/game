@@ -351,7 +351,8 @@ scripts/mods/               Garde `mods:check` (`verifier.mjs`) : validation str
 scripts/web/                Construction de la page web d'un projet (`construire-une-page.mjs`, #5582) : façade
                             du noyau, entrée de la page, feuille recollée, kit commun et page de recette,
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
-                            des pages des projets (`construire-le-site.mjs`, accueil sous `accueil/`, #5804),
+                            des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
+                            page de `PAGES` nomme le script qui la construit, projet ou planche du kit, #5971),
                             publié sur GitHub Pages par `pages.yml` à chaque push sur `main`
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
@@ -725,8 +726,8 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
                             et les symboles des plans (`traceDeLIcone`, `motifsDesPlans` de `src/hote/elements.ts`),
-                            le portrait d'un combattant au buste de son pion, trouvé par l'id que le projet résout au
-                            noyau (`porteurParId`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
+                            le portrait d'un combattant au buste de son pion, trouvé par son id dans la partie que
+                            le projet donne à lire (`combattantDeLEcran`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
                             non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
                             pose chaque vue rendue, son glossaire et sa scène à la hauteur d'un gabarit,
                             `ajusterLaScene`), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
@@ -766,8 +767,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             buste celui que le projet rend, ou l'un de `bustes.ts` (`BUSTES`, ceux de la planche et
                             des maquettes). `survols.ts` (la bulle, l'aperçu et le glossaire au
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
-                            primitive à ses tailles et ses états, sur bois et sur parchemin (`planche.html`, servie
-                            par `npx vite hotes/kit`). Un projet web le déclare en affichage, recolle `kit.css` et
+                            primitive à ses tailles et ses états, sur bois et sur parchemin (sa page `index.html`,
+                            construite par `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Un projet web le déclare en affichage, recolle `kit.css` et
                             `page.css` à sa page et sert `jetons.css` et `polices/` à côté. Les maquettes le chargent
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`

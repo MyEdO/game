@@ -28,9 +28,10 @@ d'outil n'y prouve RIEN. Fichiers de l'Atlas concernés (garde
 - [`4e/combat.md`](4e/combat.md)
 - [`4e/catalogue-sorts.md`](4e/catalogue-sorts.md)
 - [`4e/catalogue-carrieres.md`](4e/catalogue-carrieres.md)
+- [`4e/catalogue-divers.md`](4e/catalogue-divers.md)
 
 Même piège hors Atlas : `src/data/*.json` volumineux (`creatures.json`, `spells.json`,
-`careerLevels.json`) — liste gelée dans la même garde ; sous `Source/`, `git grep` fait foi
+`careerLevels.json`, `trappings.json`) — liste gelée dans la même garde ; sous `Source/`, `git grep` fait foi
 (`.claude/rules/outils.md`, puce « lean-ctx »).
 
 ## Gardes déterministes (rejouables)

@@ -74,8 +74,8 @@ describe('#199 — annulerLeDeplacement défait une poussée d’engin de siège
     const find = (id: string) => st.battle!.combatants.find((c) => c.id === id)!;
     expect(find(chef.id).pos).toEqual(dest);
     expect(find(hull.id).pos).not.toEqual({ x: 5, y: 5 }); // translaté du même delta que le chef
-    expect(find(s1.id).loseNextMovement).toBe(true);
-    expect(find(s2.id).loseNextMovement).toBe(true);
+    expect(find(s1.id).loseNextMovement).toEqual({ kind: 'action', id: 'poussee' });
+    expect(find(s2.id).loseNextMovement).toEqual({ kind: 'action', id: 'poussee' });
     expect(st.battle!.moveSnapshot).not.toBeNull(); // #199 : DOIT être peuplé (c'était le bug)
   });
 
@@ -96,8 +96,8 @@ describe('#199 — annulerLeDeplacement défait une poussée d’engin de siège
     expect(find(hull.id).pos).toEqual(from.hull);
     expect(find(s1.id).pos).toEqual(from.s1);
     expect(find(s2.id).pos).toEqual(from.s2);
-    expect(find(s1.id).loseNextMovement ?? false).toBe(false); // annulé : plus de Mouvement perdu au tour suivant
-    expect(find(s2.id).loseNextMovement ?? false).toBe(false);
+    expect(find(s1.id).loseNextMovement).toBeUndefined(); // annulé : plus de Mouvement perdu au tour suivant
+    expect(find(s2.id).loseNextMovement).toBeUndefined();
     expect(st.battle!.movementUsed).toBe(0); // Mouvement du chef re-disponible
     expect(st.battle!.moveSnapshot ?? null).toBeNull();
   });

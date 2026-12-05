@@ -25,6 +25,7 @@ export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
   effectifDeLaCompagnie,
+  herosPlaces,
   membreParId,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
@@ -534,7 +535,7 @@ export {
 export { lumiereDeLaScene, type LumiereDeLaScene } from './lumiereDeLaScene';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
 export { cleDeLaVision, combattantEnVue, coquesEnVue, entiteConnue, nomEnVue, porteurEnVue, visionDuMonde, type VisionDuMonde } from './visionDuGroupe';
-export { marquesDesEtats, texteDeLEtat, type MarqueDEtat } from './marquesDesEtats';
+export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
 export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';

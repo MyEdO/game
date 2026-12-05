@@ -53,6 +53,7 @@ import {
   type SujetDuCamp,
   type TirageDeFiasco,
   type EffectSource,
+  type MarqueDEtat,
   type SourceDuFait,
   CATEGORY_BY_SOURCE_KIND,
 } from '../noyau/index';
@@ -60,12 +61,29 @@ import {
 /** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
 export const libelleDeLEntite = (e: EffectSource): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id });
 
+/** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
+const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
+
+/** Le nom de l'entité `e` portée à la valeur `valeur` : son nom, suivi de sa valeur au-delà d'un. */
+const nomALaValeur = (e: EffectSource, valeur: number): PlayerText => {
+  const nom = libelleDeLEntite(e);
+  return valeur > 1 ? t('fx.etatCumule', { etat: nom, n: valeur }) : nom;
+};
+
+/** Le texte de l'État d'id `id` porté à la valeur `valeur`. */
+export const texteDeLEtat = (id: string, valeur: number): PlayerText => nomALaValeur({ kind: 'etat', id }, valeur);
+
+/** Le texte de la marque `m` au-dessus de son porteur : le nom de son entité, suivi de sa valeur au-delà d'un ; d'une
+ *  perte, la perte et sa cause (« Tour perdu (Stupide) »). */
+export const texteDeLaMarque = (m: MarqueDEtat): PlayerText =>
+  m.perte ? t('fx.perteDue', { perte: t(LIBELLE_DE_LA_PERTE[m.perte]), cause: libelleDeLEntite(m.id) }) : nomALaValeur(m.id, m.valeur);
+
 /** Le nom de ce qui applique un lot (`SourceDuFait`) : son libellé quand la donnée en porte un, à défaut celui de son entité. */
 const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle ?? libelleDeLEntite(s.entite) : s.libelle);
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, fuite: true, resilience: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -117,7 +135,9 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
 function texteDuTour(f: FaitDuTour): string {
   const noms = (camp: readonly { nom: string }[]) => camp.map((c) => c.nom).join(', ');
   switch (f.genre) {
-    case 'ordre': return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
+    case 'ordre':
+      if (f.but && f.cible) return t(`tour.journal.but.${f.but}`, { numero: f.numero, compagnie: f.compagnie.nom, cible: f.cible.nom });
+      return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
     case 'depart': {
       const date = jourImperial(toDate(f.arrivee));
       return t('tour.journal.depart', { compagnie: f.compagnie.nom, le: elision('le', date), date });
@@ -134,6 +154,7 @@ function texteDuTour(f: FaitDuTour): string {
       return camp ? t('tour.journal.victoireEnRoute', { ...route, ...camp }) : t('tour.journal.impasseEnRoute', route);
     }
     case 'prise': return t('tour.journal.prise', { lieu: f.lieu.nom, tenant: f.tenant.nom });
+    case 'mort': return t('tour.journal.mort', { heros: f.heros.nom, compagnie: f.compagnie.nom });
     case 'cloture': return t('tour.journal.cloture', { numero: f.numero });
   }
 }
@@ -519,6 +540,11 @@ function texteDeSequelle(f: FaitDeSequelle, name: string): string {
   return t(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name, count: f.cumul.nombre, source: libelleDeSequelle(source), label, effet });
 }
 
+const TEXTE_DE_PRIVATION = {
+  faim: { tombe: 'prov.starving', aggrave: 'prov.wasting', sort: 'prov.fedAgain' },
+  soif: { tombe: 'prov.parched', aggrave: 'prov.dehydrating', sort: 'prov.quenched' },
+} satisfies Record<Extract<FaitApplique, { genre: 'privation' }>['besoin'], Record<'tombe' | 'aggrave' | 'sort', MsgKey>>;
+
 /** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 08 l.122 ; LDB 41 l.84 ; LDB 20 l.200 */
 function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
@@ -561,11 +587,17 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       : t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
+    case 'logement': return f.depart ? t('logement.depart', { name }) : t(`logement.paye.${f.prise}`, { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'fuite': return t('deroute.fuite', { name });
     case 'psychologie': {
       const psych = refLabel('psychologies', { id: f.id });
       const src = lot?.libelle ? ` (${lot.libelle})` : '';
       return f.valeur > 0 ? t('op.debutDePsychologie', { name, psych, src }) : t('op.finDePsychologie', { name, de: elision('de', psych), psych, src });
+    }
+    case 'privation': {
+      const textes = TEXTE_DE_PRIVATION[f.besoin];
+      if (f.valeur < 0) return t(textes.sort, { name });
+      return 'degats' in f ? t(textes.aggrave, { name, dmg: f.degats }) : t(textes.tombe, { name });
     }
     case 'resilience': return t('resilience.sacrifiee', { name });
     case 'sequelle': return texteDeSequelle(f, name);

@@ -23,10 +23,14 @@ import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { fixtureText } from '../i18n/fixtureText';
 import { TESTE_DE_TEST } from './cascade.testkit';
-import { composerLeJeu } from '../hote/catalogue';
+import { catalogueDuBanc } from './banc.testkit';
+import { catalogueDu } from '../engine/catalogueDu';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
+const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Le duel ouvert, au tour du héros. */
 function leDuel() {
@@ -210,7 +214,7 @@ const INTERACTIONS: Record<'jet' | 'jetOppose' | 'batch' | 'batchOppose' | 'tabl
 
 function tableJetee(): CascadeStep {
   const tableId = Object.values(CRIT_TABLE_IDS)[0];
-  const rangee = tableStepDef(tableId)!.rows[0];
+  const rangee = tableStepDef(tableId, CATALOGUE)!.rows[0];
   return { id: 't', kind: 'testDeclenche', actorId: H.id, table: { tableId, result: { roll: 5, die: 5, id: rangee.id, lines: [rangee.label ?? rangee.id] } } };
 }
 
@@ -335,9 +339,34 @@ describe('jetsEnVue — les deux témoins du dôme, par la surface de la partie'
       expect(jetsEnVue(partie.etat())[0].lignes[0], 'avant le tirage : la table, à lancer').toMatchObject({ genre: 'table', jet: null });
       partie.envoyer({ type: 'jetLancer', args: ['cascadeTirage', 't'] });
       const r = partie.etat().pendingCascade!.participants[0].table!.result!;
-      expect(jetsEnVue(partie.etat())[0].lignes).toMatchObject([{ genre: 'table', qui: H.id, table: tableStepDef(tableId)!.label, etat: 'revele', reference: { genre: 'table', id: tableId }, jet: { d100: r.roll, effectif: r.die, ligne: r.lines[0] } }]);
+      expect(jetsEnVue(partie.etat())[0].lignes).toMatchObject([{ genre: 'table', qui: H.id, table: tableStepDef(tableId, CATALOGUE)!.label, etat: 'revele', reference: { genre: 'table', id: tableId }, jet: { d100: r.roll, effectif: r.die, ligne: r.lines[0] } }]);
     } finally {
       partie.fermer();
     }
   });
+});
+
+it('lit le même Test de course sous deux catalogues privés successifs', () => {
+  const id = 'foulee-du-temoin-prive';
+  const livre = livreDe(CATALOGUE);
+  const a = catalogueDeTest({
+    ...livre,
+    'skills.json': [
+      ...collectionDuCatalogue('skills', CATALOGUE),
+      { id, type: 'skills', label: 'Foulée du témoin', characteristic: 'dexterite', acces: 'base', source: { book: 'Témoin' } },
+    ],
+  });
+  const b = catalogueDeTest(livre);
+  expect(entreeDe('skills', id, catalogueDu({}))).toBeUndefined();
+  const lire = (catalogue: typeof a) => {
+    const etat = {
+      ...BASE, catalogue,
+      pendingRun: { combatantId: H.id, test: { ...TEST, skill: { id } }, result: null },
+    };
+    return jetsEnVue(etat).find((jet) => jet.flux === 'course')?.lignes[0];
+  };
+  expect(lire(a)).toMatchObject({ genre: 'test', test: 'Foulée du témoin', reference: { genre: 'competence', id } });
+  expect(lire(b)).toMatchObject({ genre: 'test', test: id, reference: { genre: 'competence', id } });
+  expect(lire(a)).toMatchObject({ genre: 'test', test: 'Foulée du témoin' });
+  expect(entreeDe('skills', id, catalogueDu({}))).toBeUndefined();
 });

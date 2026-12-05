@@ -2,10 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { emptyScene, isWalkable, sceneMetresPerTile, type Scene, type SceneEntity } from '../scene';
 import { seatSlotsOf, seatIsOccupiable, type ResolvedSeatSlot } from '../seating';
 import { ancreDuDecor } from '../footprint';
-import { findPropById } from '../../../data';
+import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { capVolumique, empreinteDuProp, empriseLocaleM, placeAssiseDe, rotatePropLocal } from '../../../data/schemas/props.types';
 import { buildPropVolumes } from './propVolumes';
 import { chebyshev } from '../../../engine/grid';
+import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../../banc.testkit';
+
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /**
  * IMPLANTATION DU MOBILIER — les PROPRIÉTÉS que toute pose de meuble doit tenir, prouvées sur des
@@ -33,7 +37,7 @@ interface Boite { x0: number; x1: number; y0: number; y1: number; h0: number; h1
 
 /** Scène-fixture : plain-pied de plancher, sans mur, aux dimensions demandées. */
 function salle(w = 20, h = 16): Scene {
-  return { ...emptyScene('fixture-mobilier', w, h), layers: [{ z: 0, tiles: new Array(w * h).fill('plancher') }] };
+  return { ...emptyScene('fixture-mobilier', w, h, CAT), layers: [{ z: 0, tiles: new Array(w * h).fill('plancher') }] };
 }
 
 /** Pose un meuble : ancre, réf de catalogue, cap. */
@@ -53,7 +57,7 @@ const MPT = sceneMetresPerTile(salle());
 /** Ancrage MONDE d'un meuble posé : le CENTRE de son empreinte (`ancreDuDecor`, la règle unique que
  *  le rendu applique), son cap, le sol qu'il touche. */
 const ancrageDe = (ent: SceneEntity) => ({
-  ancre: ancreDuDecor(ent, MPT),
+  ancre: ancreDuDecor(ent, MPT, CAT),
   facing: capVolumique(ent.facing)!,
   baseHeightM: 0,
   entId: ent.id,
@@ -62,7 +66,7 @@ const ancrageDe = (ent: SceneEntity) => ({
 /** AABB monde du meuble, dérivée de ses FACES réelles (`buildPropVolumes`) — jamais d'une relecture
  *  parallèle de la recette : ce que le test mesure est ce que le monde cuit. */
 function propBounds(ent: SceneEntity): Boite {
-  const faces = buildPropVolumes(findPropById(ent.decor?.id)!, ancrageDe(ent), MPT);
+  const faces = buildPropVolumes(entreeDe('props', ent.decor?.id, CAT)!, ancrageDe(ent), MPT);
   const pts = faces.flatMap((f) => f.poly);
   return {
     x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)),
@@ -77,7 +81,7 @@ function propBounds(ent: SceneEntity): Boite {
  * de sa place (`props-volumiques.test.ts`, ce dossier).
  */
 function corpsBounds(ent: SceneEntity): Boite {
-  const prop = findPropById(ent.decor?.id)!;
+  const prop = entreeDe('props', ent.decor?.id, CAT)!;
   const xs: number[] = [], ys: number[] = [];
   const ancre = ancrageDe(ent).ancre;
   for (const p of prop.volume?.primitives ?? []) {
@@ -100,7 +104,7 @@ function corpsBounds(ent: SceneEntity): Boite {
  * que le monde la cuit — c'est ce que le cap de l'entité décide.
  */
 function ferDuComptoir(ent: SceneEntity): { x: number; y: number } {
-  const faces = buildPropVolumes(findPropById(ent.decor?.id)!, ancrageDe(ent), MPT).filter((f) => f.material.id === 'fer-noirci');
+  const faces = buildPropVolumes(entreeDe('props', ent.decor?.id, CAT)!, ancrageDe(ent), MPT).filter((f) => f.material.id === 'fer-noirci');
   const pts = faces.flatMap((f) => f.poly);
   return {
     x: pts.reduce((s, p) => s + p.x, 0) / pts.length - ent.pos.x,
@@ -124,7 +128,7 @@ const caseBox = (x: number, y: number): Boite =>
 
 /** Boîte au sol de l'EMPREINTE d'un meuble posé (`empreinteDuProp`, #1509), depuis `pos` — le coin NO. */
 const empreinteBox = (ent: SceneEntity): Boite => {
-  const { w, h } = empreinteDuProp(findPropById(ent.decor?.id), ent.facing, MPT);
+  const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, CAT), ent.facing, MPT);
   return { x0: ent.pos.x - 0.5, x1: ent.pos.x + w - 0.5, y0: ent.pos.y - 0.5, y1: ent.pos.y + h - 0.5, h0: -Infinity, h1: Infinity };
 };
 
@@ -141,13 +145,13 @@ describe('le CORPS d’un meuble tient dans son EMPREINTE', () => {
       meuble('armoire', 'armoire', 8, 5, 'O'),
       meuble('comptoir', 'comptoir-droit', 11, 5, 'E'),
     ];
-    expect(poses.map((e) => empreinteDuProp(findPropById(e.decor!.id), e.facing, MPT))).toEqual([{ w: 1, h: 1 }, { w: 1, h: 1 }, { w: 1, h: 1 }]);
+    expect(poses.map((e) => empreinteDuProp(entreeDe('props', e.decor!.id, CAT), e.facing, MPT))).toEqual([{ w: 1, h: 1 }, { w: 1, h: 1 }, { w: 1, h: 1 }]);
     expect(poses.filter((e) => !contenu(corpsBounds(e), caseBox(e.pos.x, e.pos.y))).map((e) => e.id)).toEqual([]);
   });
 
   it('une table murale au cap E couvre DEUX cases — son corps sort de sa seule case, jamais de son empreinte', () => {
     const murale = meuble('murale', 'table-murale-2-tabourets', 5, 5, 'E');
-    expect(empreinteDuProp(findPropById(murale.decor!.id), murale.facing, MPT)).toEqual({ w: 1, h: 2 });
+    expect(empreinteDuProp(entreeDe('props', murale.decor!.id, CAT), murale.facing, MPT)).toEqual({ w: 1, h: 2 });
     expect(contenu(corpsBounds(murale), empreinteBox(murale)), 'dans son EMPREINTE 1×2').toBe(true);
     // CONTRE-ÉPREUVE : la même mesure contre SA SEULE case échoue — l'empreinte est bien ce qui mesure.
     expect(contenu(corpsBounds(murale), caseBox(murale.pos.x, murale.pos.y)), 'dans sa seule case').toBe(false);
@@ -199,24 +203,24 @@ describe('une place assise s’aborde depuis une case voisine et libre', () => {
 
   it('chaque abord est VOISIN de son siège, marchable, exclusif, et la place est occupable', () => {
     const sc = scAvecRonde();
-    const places = seatSlotsOf(sc, 'ronde');
+    const places = seatSlotsOf(sc, 'ronde', CAT);
     expect(places.length).toBeGreaterThan(0);
     expect(places.filter((s) => chebyshev(s.approach, caseDuSiege(s)) !== 1).map((s) => s.slotId)).toEqual([]);
-    expect(places.filter((s) => !isWalkable(sc, s.approach.x, s.approach.y, 0)).map((s) => s.slotId)).toEqual([]);
-    expect(places.filter((s) => !seatIsOccupiable(sc, s)).map((s) => s.slotId)).toEqual([]);
+    expect(places.filter((s) => !isWalkable(sc, s.approach.x, s.approach.y, 0, undefined, CAT)).map((s) => s.slotId)).toEqual([]);
+    expect(places.filter((s) => !seatIsOccupiable(sc, s, CAT)).map((s) => s.slotId)).toEqual([]);
     // Un abord par place : deux convives ne se marchent pas dessus.
     expect(new Set(places.map((s) => `${s.approach.x},${s.approach.y}`)).size).toBe(places.length);
   });
 
   it('CONTRE-ÉPREUVE : une CLOISON entre le siège et son abord retire cet abord à la place', () => {
     const sc = scAvecRonde();
-    const place = seatSlotsOf(sc, 'ronde').find((s) => s.approach.x !== caseDuSiege(s).x || s.approach.y !== caseDuSiege(s).y)!;
+    const place = seatSlotsOf(sc, 'ronde', CAT).find((s) => s.approach.x !== caseDuSiege(s).x || s.approach.y !== caseDuSiege(s).y)!;
     const siege = caseDuSiege(place);
     const mure = avecCloison(sc, siege.x, siege.y, place.approach.x, place.approach.y);
-    const memePlace = seatSlotsOf(mure, 'ronde').find((s) => s.slotId === place.slotId)!;
-    expect(seatIsOccupiable(sc, place), 'sans cloison').toBe(true);
+    const memePlace = seatSlotsOf(mure, 'ronde', CAT).find((s) => s.slotId === place.slotId)!;
+    expect(seatIsOccupiable(sc, place, CAT), 'sans cloison').toBe(true);
     expect(
-      seatIsOccupiable(mure, memePlace) && memePlace.approach.x === place.approach.x && memePlace.approach.y === place.approach.y,
+      seatIsOccupiable(mure, memePlace, CAT) && memePlace.approach.x === place.approach.x && memePlace.approach.y === place.approach.y,
       'avec la cloison : ni le MÊME abord, ni occupable',
     ).toBe(false);
   });
@@ -224,18 +228,18 @@ describe('une place assise s’aborde depuis une case voisine et libre', () => {
   it('une table ronde dont un côté est fermé par un comptoir assoit quand même ses quatre convives', () => {
     const sc = avec(salle(), meuble('ronde', 'table-ronde-4-tabourets', 5, 5, 'S'), meuble('bar', 'comptoir-droit', 5, 6, 'E'));
     // Le comptoir DOIT fermer le sud de la table pour que le test morde.
-    expect(isWalkable(sc, 5, 6, 0)).toBe(false);
-    const places = seatSlotsOf(sc, 'ronde');
+    expect(isWalkable(sc, 5, 6, 0, undefined, CAT)).toBe(false);
+    const places = seatSlotsOf(sc, 'ronde', CAT);
     expect(places).toHaveLength(4);
-    expect(places.every((s) => seatIsOccupiable(sc, s))).toBe(true);
+    expect(places.every((s) => seatIsOccupiable(sc, s, CAT))).toBe(true);
   });
 
   it('une table murale 1×2 assoit une place PAR CASE de son empreinte, du côté salle', () => {
     const sc = avec(salle(), meuble('murale', 'table-murale-2-tabourets', 5, 5, 'E'));
-    const places = seatSlotsOf(sc, 'murale');
+    const places = seatSlotsOf(sc, 'murale', CAT);
     expect(places).toHaveLength(2);
     expect(places.map(caseDuCorps)).toEqual(['5,5', '5,6']);
     expect(places.map((s) => `${s.approach.x},${s.approach.y}`)).toEqual(['4,5', '4,6']);
-    expect(places.every((s) => seatIsOccupiable(sc, s))).toBe(true);
+    expect(places.every((s) => seatIsOccupiable(sc, s, CAT))).toBe(true);
   });
 });

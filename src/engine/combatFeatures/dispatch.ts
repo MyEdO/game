@@ -10,7 +10,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { canStrikeFirst } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
 import { groupeAPoudre, weaponGroup } from '../weaponGroup';
-import type { CombatFeature, CastingKind } from './types';
+import type { CombatFeature, CombatFeatureCtx, CastingKind } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import { effectiveTalents } from '../talentEffects';
 import { featuresOf, levelSum } from './talents';
@@ -134,9 +134,14 @@ export function talentInitiativeBonus(c: Combatant, cat: Catalogue = catalogueDu
   return 10 * levelSum(c, (d) => !!d.initiativeBonus, cat);
 }
 
+/** Tir rapide (LDB 10) : la capacité de pré-emption d'initiative à distance de `c` (`strikeFirstRanged`), le talent
+ *  qui la lui confère et son niveau ; aucune sans elle. */
+export const tirRapideDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): CombatFeatureCtx | undefined =>
+  featuresOf(c, cat).find(({ def }) => def.strikeFirstRanged)?.ctx;
+
 /** Tir rapide (LDB 10) : pré-emption d'initiative gratuite avec une arme à distance CHARGÉE. */
 export function canPreemptRanged(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!featuresOf(c, cat).some(({ def }) => def.strikeFirstRanged)) return false;
+  if (!tirRapideDe(c, cat)) return false;
   return c.weapons.some((w) => w.type === 'distance' && weaponLoaded(c, w));
 }
 

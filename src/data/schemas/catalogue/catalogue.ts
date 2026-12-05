@@ -44,6 +44,11 @@ export function collectionDuCatalogue<K extends CleDeListe>(cle: K, cat: Catalog
   return (suivreLeChemin(Reflect.get(cat, fichier), chemin) ?? AUCUNE) as CollectionDuDataset[K];
 }
 
+/** L'action que joue le verbe `run`, celle dont la règle nomme `regle` quand le verbe en sert plusieurs (`seRemettreDeLEtat`,
+ *  une par État). */
+export const actionDuVerbe = (cat: Catalogue, run: string, regle?: string) =>
+  collectionDuCatalogue('actions', cat).find((a) => a.run === run && (regle === undefined || a.rule?.id === regle))?.id;
+
 /** L'index par `id` d'une collection, mémoïsé par son identité et par celle du catalogue : le fossile 1
  *  (`src/data/catalogueDuProcessus.ts`) compose sur la base que `src/data/overrides.ts` mute en place. */
 const indexDe = memoParIdentiteEtDeps<readonly { readonly id: string }[], ReadonlyMap<string, unknown>>();

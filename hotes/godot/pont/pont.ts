@@ -28,6 +28,7 @@ import {
   snapshotSave,
   unpackHouseRules,
   partieEnCours,
+  herosPlaces,
   refusDeLancer,
   campagneDuJeu,
   lancementDuProjet,
@@ -246,7 +247,7 @@ import {
   type RosterMontre,
 } from '../../../src/hote/roster';
 import { garanti } from '../../../src/lib/garanti';
-import { libelleDeLEntite } from '../../../src/hote/journal';
+import { libelleDeLEntite, texteDeLaMarque } from '../../../src/hote/journal';
 import type { PlayerText } from '../../../src/i18n/playerText';
 import type { Stockage } from '../../../src/lib/stockage';
 import { t } from '../../../src/i18n';
@@ -286,8 +287,9 @@ export interface CorpsDuCombat {
    */
   refus: string | null;
   /**
-   * Par id de combattant dessiné (`combat.voisins.liste`, sinon `exploration.heros`), puis de héros du groupe qu'elle ne
-   * dessine pas, que son portrait montre (`Portrait`, `src/hote/elements.ts`) : `null` pour un combattant sans
+   * Par id de combattant dessiné (`combat.voisins.liste`, sinon `exploration.heros`), puis de héros placé qu'elle ne
+   * dessine pas (`herosPlaces` : le groupe et toute réserve, candidats compris), que son portrait montre (`Portrait`,
+   * `src/hote/elements.ts`, résolu par `combattantDeLEcran`) : `null` pour un combattant sans
    * portée ; sinon sa composition sur la base (`CompositionSurLaBase`, section « Composition d'un personnage ») et
    * `base`, l'id de cette base. Sa portée se compose sur la base par `composerSurLaBase` ; sous refus, il vaut `null`.
    */
@@ -566,10 +568,11 @@ export interface VueDuPont {
    */
   zonesQuiDurent: ZoneQuiDure[];
   /**
-   * par id d'un combattant dessiné, les marques de ses États (`marquesEnVue`, `src/hote/projection.ts`),
-   * dans leur ordre : le texte, la teinte, le visuel et le son en boucle de chacune (#3834).
+   * par id d'un combattant dessiné, ses marques durables (`marquesEnVue`, `src/hote/projection.ts`), dans leur ordre,
+   * chacune servie avec son texte (`MarqueServie`) : son entité, la teinte, le visuel et le son en boucle de chacune
+   * (#3834, #5876).
    */
-  marques: Record<string, MarqueDEtat[]>;
+  marques: Record<string, MarqueServie[]>;
   /**
    * nomme le verbe du clic du champ (`CLIC_DU_CHAMP`, `src/noyau/actionsDuNoyau.ts` ; la barre de l'actif ouverte, ou
    * en exploration sans fenêtre), qui prend la case cliquée, `{ x, y }` au rez, `{ x, y, z }` à la couche `z` (`Pt`),
@@ -661,6 +664,19 @@ export type EffetServi =
   | Exclude<Effet, { quoi: 'geste' }>
   /** un geste, avec le nom de son entité (`libelle`) */
   | (Extract<Effet, { quoi: 'geste' }> & { libelle: PlayerText });
+
+/**
+ * Une marque durable telle que le pont la sert : la marque (`MarqueDEtat`) et son `texte`, que le pont compose depuis la
+ * donnée de son entité (`texteDeLaMarque`).
+ * @contrat Effets
+ */
+export interface MarqueServie extends MarqueDEtat {
+  /** le nom de son entité, suivi de sa valeur au-delà d'un ; d'une perte, la perte et sa cause (« Tour perdu (Stupide) »). */
+  texte: PlayerText;
+}
+
+/** La marque `m` telle que le pont la sert (`MarqueServie`). */
+const servirLaMarque = (m: MarqueDEtat): MarqueServie => ({ ...m, texte: texteDeLaMarque(m) });
 
 /** L'effet `e` tel que le pont le sert (`EffetServi`). */
 const servir = (e: Effet): EffetServi => (e.quoi === 'geste' ? { ...e, libelle: libelleDeLEntite(e.entite) } : e);
@@ -1108,7 +1124,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       ? SAISONS.map((id) => ({ id, libelle: seasonLabel(id) }))
       : [];
 
-  /** Les corps des combattants dessinés de `projection`, puis des héros du groupe de `etat` qu'elle ne dessine pas, chacun
+  /** Les corps des combattants dessinés de `projection`, puis des héros placés de `etat` (`herosPlaces` : le groupe et
+   *  toute réserve, ce que `combattantDeLEcran` résout hors des dessinés) qu'elle ne dessine pas, chacun
    *  sa portée composée sur l'unique base servie, leurs véhicules servis, hors des coques que la scène montre par le
    *  monde, et ces coques servies. */
   const corpsDe = (projection: Projection, etat: JeuDuNoyau, selection: SelectionDeDecors | null): CorpsDuCombat => {
@@ -1116,7 +1133,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const dessines = projection.combat?.voisins.liste ?? projection.exploration?.heros ?? [];
     const portees = [
       ...dessines.map(({ id, portee }) => ({ id, portee })),
-      ...etat.party.filter((h) => !dessines.some((d) => d.id === h.id)).map((h) => ({ id: h.id, portee: porteeDuCombattant(h, etat.catalogue) })),
+      ...herosPlaces(etat).filter((h) => !dessines.some((d) => d.id === h.id)).map((h) => ({ id: h.id, portee: porteeDuCombattant(h, etat.catalogue) })),
     ];
     const coques = scene ? coquesDeLaScene(scene) : [];
     const bases = modeles?.modeles.bases ?? [];
@@ -1157,7 +1174,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       lumiere: etat.scene ? lumiereDeLaScene({ ...etat, scene: etat.scene }, regard, etat.catalogue) : null,
       musique: musiqueDeLaPartie(etat),
       zonesQuiDurent: zonesQuiDurentEnVue(etat),
-      marques: marquesEnVue(combat?.voisins.liste ?? projection.exploration?.heros ?? [], etat.catalogue),
+      marques: Object.fromEntries(Object.entries(marquesEnVue(etat, combat?.voisins.liste ?? projection.exploration?.heros ?? [], etat.catalogue)).map(([id, marques]) => [id, marques.map(servirLaMarque)])),
       champ: champDuClic(etat, projection),
       occupants: occupantsEnVue(etat, projection),
       casesDesCibles: casesDesCiblesDe(etat, combat),
@@ -1883,12 +1900,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * @returns `{ de, vers, distanceM, metresParCase, armes, sorts, manoeuvres, souffles, sons, flottants, musiques,
      * lumieres, attaques, zonesQuiDurent, marques, meteos, deplacement, allures, gestes }` : la vitrine des effets que le
      * jeu joue (`vitrineDesEffets`, surface du noyau, section « Effets »), chaque geste servi avec son `libelle`
-     * (`EffetServi`) ; avant ou après `demarrer`
+     * (`EffetServi`), chaque marque avec son texte (`MarqueServie`) ; avant ou après `demarrer`
      */
-    vitrine(json): Omit<VitrineDesEffets, 'gestes'> & { gestes: { id: string; label: string; effet: EffetServi }[] } {
+    vitrine(json): Omit<VitrineDesEffets, 'gestes' | 'marques'> & { gestes: { id: string; label: string; effet: EffetServi }[]; marques: { id: string; label: string; marque: MarqueServie }[] } {
       entreeDe('vitrine', json, []);
       const v = vitrineDesEffets(catalogueDuPont());
-      return { ...v, gestes: v.gestes.map((g) => ({ ...g, effet: servir(g.effet) })) };
+      return { ...v, gestes: v.gestes.map((g) => ({ ...g, effet: servir(g.effet) })), marques: v.marques.map((m) => ({ ...m, marque: servirLaMarque(m.marque) })) };
     },
     /**
      * aucune

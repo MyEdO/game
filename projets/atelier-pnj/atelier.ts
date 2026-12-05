@@ -75,7 +75,6 @@ export {
   charAbr,
   cheminLisible,
   formatMoney,
-  texteDeLEtat,
   weaponStatParts,
   type CharKey,
   type CodexItem,
@@ -1121,6 +1120,7 @@ export function aFaireEnMagie(ent: SceneEntity): string[] {
 }
 
 export type { IssueDuCombat } from '../../src/hote/combat';
+export { texteDeLEtat } from '../../src/hote/journal';
 
 /** Les deux camps d'une rencontre de l'atelier : ses PNJ alliés et ses PNJ ennemis, chacun une entité personnage. */
 export interface CampsDeLaRencontre { allies: readonly SceneEntity[]; ennemis: readonly SceneEntity[] }

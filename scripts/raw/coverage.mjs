@@ -84,18 +84,25 @@ export function chapterTitleOf(title, text) {
   return h ? cleanTitle(h.replace(/^#{1,6}\s*/, '').replace(/<\/?[a-z]+>/gi, '')) : '*(section sans titre)*'
 }
 
+/** `## [ABBR NN] Titre` — en-tête d'un bloc de catalogue, seule forme qui crédite un chapitre : le verbatim d'un
+ *  livre VO porte son nom comme un mot (« Lore (Lustria) », « Lustria 82 » d'un profil), jamais comme citation. #5931 */
+export const ENTETE_DE_BLOC = /^## \[([^\]]+)\]/
+
 // Chapitres crédités par un CATALOGUE (catalogue-*.md = données mécaniques verbatim ré-extraites, sans
-// réf `l.X` ligne — créditées au niveau CHAPITRE via `ABBR NN`) → Set de clés « ABBR NN » (tous livres).
+// réf `l.X` ligne — créditées au niveau CHAPITRE par l'en-tête de leur bloc) → Set de clés « ABBR NN » (tous livres).
 // Extraite de `main()` (#604) : SOURCE UNIQUE consommée par `classify` (mark `📖`) ET par
 // `check-catalogue-complete.mjs` (vérifie que la convention qui justifie ce mark tient vraiment).
 export function catalogChaptersOf(docs) {
   const catalogCh = new Set()
   for (const d of docs) {
     if (d.classe !== 'catalogue') continue
-    for (const [ab] of BOOKS) {
-      const re = new RegExp(`\\b${echapperRegex(ab)} (\\d+)\\b`, 'g')
-      let m
-      while ((m = re.exec(d.text))) catalogCh.add(`${ab} ${Number(m[1])}`)
+    for (const ligne of d.text.split('\n')) {
+      const cle = ENTETE_DE_BLOC.exec(ligne)?.[1].trim()
+      if (!cle) continue
+      for (const [ab] of BOOKS) {
+        const m = new RegExp(`^${echapperRegex(ab)} (\\d+)$`).exec(cle)
+        if (m) catalogCh.add(`${ab} ${Number(m[1])}`)
+      }
     }
   }
   return catalogCh

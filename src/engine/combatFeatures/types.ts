@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { Combatant } from '../types';
+import type { Combatant, EffectSource } from '../types';
 import type { castingKindSchema, combatFeatureSchema } from '../../data/schemas/grammaire/valeurs';
 
 /** Famille d'incantation conférée par un Talent de lanceur (LDB 10) — pilote l'apprentissage
@@ -14,6 +14,8 @@ export function isPrayerFamily(family: string | undefined): boolean {
 /** Contexte lecture seule d'un hook de capacité (level = times du talent / Indice du trait). */
 export interface CombatFeatureCtx {
   combatant: Combatant;
+  /** le talent qui confère la capacité. */
+  source: EffectSource;
   level: number;
   /** Spécialisation du talent (« Sans Peur (Vampires) » → « Vampires ») — absente sur un
    *  talent accordé par sort (op grantTalent) ou non spécialisé. */

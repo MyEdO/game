@@ -7,9 +7,12 @@ import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, LOCALISATIONS_DE_COUP, type EntreesDeLaPartie, type FenetreDAttaque, type Partie } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { composerLeJeu } from '../hote/catalogue';
+import { catalogueDuBanc } from './banc.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
+const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Le duel ouvert, le tour au héros, gardé puis repris par une seconde partie. */
 function duel() {
@@ -79,4 +82,26 @@ describe('fenetreDAttaque — la modale d’attaque lue par la seule surface du 
       partie.fermer();
     }
   });
+});
+
+it('nomme le même jet d’attaque d’après le catalogue de la fenêtre', () => {
+  const { partie, E } = duel();
+  try {
+    partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
+    const etat = partie.etat();
+    const autre = catalogueDeTest({
+      ...livreDe(CATALOGUE),
+      'skills.json': collectionDuCatalogue('skills', CATALOGUE).map((skill) =>
+        skill.id === 'corps-a-corps' ? { ...skill, label: 'Lame du témoin' } : skill),
+    });
+    const lire = (catalogue: typeof autre) => fenetreDAttaque({ ...etat, catalogue });
+    const privee = lire(autre);
+    expect(privee?.sousTitre).toContain('Lame du témoin');
+    expect(privee?.jet).toMatchObject({ pending: { labelRef: { id: 'corps-a-corps' } } });
+    expect(privee?.jet && 'pending' in privee.jet && privee.jet.pending.label).toContain('Lame du témoin');
+    expect(lire(CATALOGUE)?.sousTitre).toContain('Corps à corps');
+    expect(lire(autre)?.sousTitre).toBe(privee?.sousTitre);
+  } finally {
+    partie.fermer();
+  }
 });

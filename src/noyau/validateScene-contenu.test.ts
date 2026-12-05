@@ -10,19 +10,21 @@ import { emptyScene, type Scene, type SceneEntity, type WallSeg } from './monde/
 import type { PorteurDeFiche } from '../engine/statblock';
 import { RefIrresoluble, spawnEnemy } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
-import { creatures, siegeEngines, spells, vehicles } from '../data';
-import { resetData, setDataset } from '../data/overrides';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from './banc.testkit';
 import type { MapPlace, WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 /** Ids LUS AUX REGISTRES (jamais un littéral : le bestiaire et les catalogues vivent). */
-const REF_CREATURE = creatures[0].id;
-const REF_COQUE = vehicles.find((v) => v.hull)!.id;
-const REF_ENGIN = siegeEngines()[0].id;
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const REF_CREATURE = collectionDuCatalogue('creatures', CAT)[0].id;
+const REF_COQUE = collectionDuCatalogue('vehicles', CAT).find((v) => v.hull)!.id;
+const REF_ENGIN = collectionDuCatalogue('siegeEngines', CAT)[0].id;
 
 /** Plain-pied 8×8 d'herbe (tout est marchable) avec le départ du groupe posé en (1,1). */
 function scene(): Scene {
-  const s = emptyScene('scene-test', 8, 8);
+  const s = emptyScene('scene-test', 8, 8, CAT);
   s.id = 'S';
   s.entities.push({ id: 'start', kind: 'heroStart', pos: { x: 1, y: 1 } });
   return s;
@@ -40,7 +42,7 @@ const cellule: WallSeg[] = [
 const piece = (): NonNullable<Scene['effectZones']>[number] =>
   ({ id: 'cellule', label: 'Cellier', presentation: 'interior', area: { kind: 'rect', x: 5, y: 5, w: 1, h: 1 }, z: 0 });
 
-const de = (s: Scene, scope: Warning['scope']) => validateScene([s]).filter((w) => w.scope === scope);
+const de = (s: Scene, scope: Warning['scope']) => validateScene([s], undefined, undefined, CAT).filter((w) => w.scope === scope);
 
 describe('une pièce nommée que RIEN ne relie au départ du groupe se dit à l’auteur', () => {
   it('pièce scellée par ses 4 arêtes → un avertissement, qui la NOMME et porte son id en réf cliquable', () => {
@@ -67,7 +69,7 @@ describe('une pièce nommée que RIEN ne relie au départ du groupe se dit à l�
     s.layers[0].tiles[1 * 8 + 1] = 'mur';
     s.walls = [...cellule];
     s.effectZones = [piece()];
-    const warns = validateScene([s]).filter((w) => w.scope === 'entity' || w.scope === 'scene');
+    const warns = validateScene([s], undefined, undefined, CAT).filter((w) => w.scope === 'entity' || w.scope === 'scene');
     expect(warns).toHaveLength(1);
     expect(warns[0].refId).toBe('start');
     expect(warns[0].message).toContain("n'est pas marchable");
@@ -79,7 +81,7 @@ describe('une pièce nommée que RIEN ne relie au départ du groupe se dit à l�
     s.layers[0].tiles = s.layers[0].tiles.map(() => 'eau');
     s.walls = [...cellule];
     s.effectZones = [piece()];
-    expect(validateScene([s]).filter((w) => w.scope === 'entity' || w.scope === 'scene')).toEqual([]);
+    expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.scope === 'entity' || w.scope === 'scene')).toEqual([]);
   });
 });
 
@@ -87,7 +89,7 @@ describe('un CORPS que le spawn ne résout pas est une erreur, pas une surprise 
   it('créature inconnue → erreur nominative sur l’entité', () => {
     const s = scene();
     s.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, creature: { id: 'gobelin-des-cavernes-oublie' } });
-    const errs = validateScene([s]).filter((w) => w.level === 'error');
+    const errs = validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error');
     expect(errs).toHaveLength(1);
     expect(errs[0].refId).toBe('e-1');
     expect(errs[0].message).toContain('« gobelin-des-cavernes-oublie » est absent du catalogue des créatures (creatures.json).');
@@ -102,55 +104,55 @@ describe('un CORPS que le spawn ne résout pas est une erreur, pas une surprise 
     for (const [entite, porteur] of corps) {
       const s = scene();
       s.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, ...entite });
-      expect(validateScene([s]).filter((w) => w.level === 'error'), JSON.stringify(entite)).toEqual([]);
-      expect(spawnEnemy(porteur, 'e-1', { x: 2, y: 2 }).porteurDeFiche, JSON.stringify(entite)).toEqual(porteur);
+      expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error'), JSON.stringify(entite)).toEqual([]);
+      expect(spawnEnemy(porteur, 'e-1', { x: 2, y: 2 }, undefined, CAT).porteurDeFiche, JSON.stringify(entite)).toEqual(porteur);
     }
     const faux = scene();
     faux.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, creature: { id: 'ref-qui-nexiste-nulle-part' } });
-    expect(validateScene([faux]).filter((w) => w.level === 'error')).toHaveLength(1);
-    expect(() => spawnEnemy({ ref: 'ref-qui-nexiste-nulle-part' }, 'e-1', { x: 2, y: 2 })).toThrow(RefIrresoluble);
+    expect(validateScene([faux], undefined, undefined, CAT).filter((w) => w.level === 'error')).toHaveLength(1);
+    expect(() => spawnEnemy({ ref: 'ref-qui-nexiste-nulle-part' }, 'e-1', { x: 2, y: 2 }, undefined, CAT)).toThrow(RefIrresoluble);
   });
 
   it('une réf du bestiaire passe ; une réf MORTE est dite même quand un statbloc la côtoie (#1882)', () => {
     const vraie = scene();
     vraie.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, creature: { id: REF_CREATURE } });
-    expect(validateScene([vraie]).filter((w) => w.level === 'error')).toEqual([]);
+    expect(validateScene([vraie], undefined, undefined, CAT).filter((w) => w.level === 'error')).toEqual([]);
 
     const custom = scene();
     custom.entities.push({
       id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, creature: { id: 'gobelin-des-cavernes-oublie' },
       statblock: { type: 'statblock', label: 'Brigand', char: { B: 10 } },
     });
-    expect(validateScene([custom]).filter((w) => w.level === 'error').map((w) => w.message))
+    expect(validateScene([custom], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => w.message))
       .toEqual(['entité « e-1 » › créature › identifiant : « gobelin-des-cavernes-oublie » est absent du catalogue des créatures (creatures.json).']);
   });
 
   it('un PNJ nommé (`presetId`) passe sans réf ; sa réf MORTE est dite (#1882)', () => {
     const sans = scene();
     sans.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, presetId: 'pnj-de-la-campagne' });
-    expect(validateScene([sans]).filter((w) => w.level === 'error')).toEqual([]);
+    expect(validateScene([sans], undefined, undefined, CAT).filter((w) => w.level === 'error')).toEqual([]);
 
     const avecRefMorte = scene();
     avecRefMorte.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, presetId: 'pnj-de-la-campagne', creature: { id: 'ref-qui-nexiste-nulle-part' } });
-    expect(validateScene([avecRefMorte]).filter((w) => w.level === 'error')).toHaveLength(1);
+    expect(validateScene([avecRefMorte], undefined, undefined, CAT).filter((w) => w.level === 'error')).toHaveLength(1);
   });
 
   it('un DÉCOR à réf MORTE est une erreur, et un décor SANS type aussi — il se DIT ou se REFUSE (#877)', () => {
     const morte = scene();
     morte.entities.push({ id: 'p-1', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: 'tonneau-imaginaire' } });
-    expect(validateScene([morte]).filter((w) => w.level === 'error').map((w) => w.message))
+    expect(validateScene([morte], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => w.message))
       .toEqual(['entité « p-1 » › décor › identifiant : « tonneau-imaginaire » est absent du catalogue des décors (props.json).']);
 
     const sansType = scene();
     sansType.entities.push({ id: 'p-2', kind: 'prop', pos: { x: 2, y: 2 } });
-    expect(validateScene([sansType]).filter((w) => w.level === 'error').map((w) => w.message))
+    expect(validateScene([sansType], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => w.message))
       .toEqual(['entité « p-2 » › décor : « decor » absent — un décor NOMME son type au catalogue (props.json)']);
   });
 
   it('un décor LIBELLÉ se nomme UNE fois, par son libellé, et la faute se rattache à son id (#1897)', () => {
     const nomme = scene();
     nomme.entities.push({ id: 'p-1', kind: 'prop', pos: { x: 2, y: 2 }, label: 'Tonneau' });
-    expect(validateScene([nomme]).filter((w) => w.level === 'error')).toEqual([
+    expect(validateScene([nomme], undefined, undefined, CAT).filter((w) => w.level === 'error')).toEqual([
       expect.objectContaining({ scope: 'entity', refId: 'p-1', message: 'entité « Tonneau » › décor : « decor » absent — un décor NOMME son type au catalogue (props.json)' }),
     ]);
   });
@@ -158,7 +160,7 @@ describe('un CORPS que le spawn ne résout pas est une erreur, pas une surprise 
   it('un PERSONNAGE sans fiche est une erreur nommée ; chaque porteur SEUL (corps, statbloc, preset) la lève (#1882)', () => {
     const sansFiche = scene();
     sansFiche.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, label: 'Aubergiste' });
-    expect(validateScene([sansFiche]).filter((w) => w.level === 'error').map((w) => `${w.refId} ${w.message}`))
+    expect(validateScene([sansFiche], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => `${w.refId} ${w.message}`))
       .toEqual(['e-1 entité « Aubergiste » › créature : « creature », « vehicule », « engin », « statblock », « presetId », « heros » absents — un personnage NOMME sa fiche (bestiaire, coque, engin de siège, statbloc, preset de PNJ ou fiche de héros)']);
 
     for (const porteur of [
@@ -170,7 +172,7 @@ describe('un CORPS que le spawn ne résout pas est une erreur, pas une surprise 
     ]) {
       const s = scene();
       s.entities.push({ id: 'e-1', kind: 'personnage', pos: { x: 2, y: 2 }, ...porteur });
-      expect(validateScene([s]).filter((w) => w.level === 'error'), Object.keys(porteur)[0]).toEqual([]);
+      expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error'), Object.keys(porteur)[0]).toEqual([]);
     }
   });
 });
@@ -188,7 +190,7 @@ describe('une scène où la carte du monde fait DÉBARQUER le groupe doit dire O
   };
 
   it('lieu menant à une scène SANS départ et sans point d’arrivée nommé → un avertissement, qui nomme la porte', () => {
-    const warns = validateScene([sansDepart()], carte(lieu())).filter((w) => w.scope === 'scene');
+    const warns = validateScene([sansDepart()], carte(lieu()), undefined, CAT).filter((w) => w.scope === 'scene');
     expect(warns).toHaveLength(1);
     expect(warns[0].level).toBe('warn');
     expect(warns[0].refId).toBe('S');
@@ -196,20 +198,20 @@ describe('une scène où la carte du monde fait DÉBARQUER le groupe doit dire O
   });
 
   it('CONTRE-ÉPREUVE : départ posé → rien ; point d’arrivée NOMMÉ sur le lieu → rien non plus (le runtime n’a plus à deviner)', () => {
-    expect(validateScene([scene()], carte(lieu())).filter((w) => w.scope === 'scene')).toEqual([]);
-    expect(validateScene([sansDepart()], carte(lieu({ entry: 'porche' }))).filter((w) => w.scope === 'scene')).toEqual([]);
+    expect(validateScene([scene()], carte(lieu()), undefined, CAT).filter((w) => w.scope === 'scene')).toEqual([]);
+    expect(validateScene([sansDepart()], carte(lieu({ entry: 'porche' })), undefined, CAT).filter((w) => w.scope === 'scene')).toEqual([]);
   });
 
   it('un POI de plan ne porte AUCUN point d’arrivée : la scène qu’il ouvre doit avoir son départ', () => {
     const avecPoi = lieu({ entry: 'porche', scene: { id: 'autre' }, poi: [{ id: 'poi', label: 'La cave', pos: { x: 1, y: 1 }, sceneId: { id: 'S' } }] });
-    const warns = validateScene([sansDepart()], carte(avecPoi)).filter((w) => w.scope === 'scene');
+    const warns = validateScene([sansDepart()], carte(avecPoi), undefined, CAT).filter((w) => w.scope === 'scene');
     expect(warns).toHaveLength(1);
     expect(warns[0].message).toContain('La cave');
   });
 
   it('une scène qu’AUCUNE porte de carte ne désigne n’est pas jugée : on y entre par transition, avec sa propre case d’arrivée', () => {
-    expect(validateScene([sansDepart()]).filter((w) => w.scope === 'scene')).toEqual([]);
-    expect(validateScene([sansDepart()], carte(lieu({ scene: { id: 'autre' } }))).filter((w) => w.scope === 'scene')).toEqual([]);
+    expect(validateScene([sansDepart()], undefined, undefined, CAT).filter((w) => w.scope === 'scene')).toEqual([]);
+    expect(validateScene([sansDepart()], carte(lieu({ scene: { id: 'autre' } })), undefined, CAT).filter((w) => w.scope === 'scene')).toEqual([]);
   });
 });
 
@@ -274,26 +276,26 @@ describe('le SCHÉMA de scène se joue sur une scène VIVANTE (#877, #1897)', ()
     s.entities.push({ id: 'mage', kind: 'personnage', label: 'Mage', pos: { x: 2, y: 2 }, creature: { id: 'pol-dankels' }, combat: { spells: ['sort-fantome'] } }); // Lanceur de Sorts : ouvre les Sorts mineurs (#3715)
     return s;
   };
-  const erreurs = (s: Scene) => validateScene([s]).filter((w) => w.level === 'error');
+  const erreurs = (s: Scene, cat: Catalogue) => validateScene([s], undefined, undefined, cat).filter((w) => w.level === 'error');
 
   it('un SORT d’auteur mort est une erreur, rattachée à son entité', () => {
-    expect(erreurs(aSortMort())).toEqual([{
+    expect(erreurs(aSortMort(), CAT)).toEqual([{
       level: 'error', sceneId: 'S', scope: 'entity', refId: 'mage',
       message: 'entité « Mage » › rôle au combat › sorts 1 : « sort-fantome » est absent du catalogue des sorts (spells.json).',
       architectureRef: undefined,
     }]);
   });
 
-  it('le verdict d’une scène INCHANGÉE suit le catalogue : une écriture au seam le re-date', () => {
+  it('le verdict de la même scène suit l’alternance de deux catalogues', () => {
     const s = aSortMort();
-    expect(erreurs(s)).toHaveLength(1);
-    try {
-      setDataset('spells', [...spells, { ...spells.find((sp) => sp.family === 'mineure')!, id: 'sort-fantome' }]);
-      expect(erreurs(s)).toEqual([]);
-    } finally {
-      resetData();
-    }
-    expect(erreurs(s)).toHaveLength(1);
+    expect(erreurs(s, CAT)).toHaveLength(1);
+    const spells = collectionDuCatalogue('spells', CAT);
+    const avecSort = catalogueDeTest({
+      ...livreDe(CAT),
+      'spells.json': [...spells, { ...spells.find((sp) => sp.family === 'mineure')!, id: 'sort-fantome' }],
+    });
+    expect(erreurs(s, avecSort)).toEqual([]);
+    expect(erreurs(s, CAT)).toHaveLength(1);
   });
 });
 
@@ -303,14 +305,14 @@ describe('un personnage qui veille les malades a Guérison sur sa fiche (LDB 09 
     s.entities.push({ id: 'soeur', kind: 'personnage', label: 'Sœur Hilda', pos: { x: 2, y: 2 }, veilleLesMalades: true, statblock: { type: 'statblock', label: 'Sœur Hilda', char: { intelligence: 40 }, skills } });
     return s;
   };
-  const erreurs = (s: Scene) => validateScene([s]).filter((w) => w.level === 'error');
+  const erreurs = (s: Scene, cat: Catalogue) => validateScene([s], undefined, undefined, cat).filter((w) => w.level === 'error');
 
   it('sans Guérison sur sa fiche : une erreur rattachée à son entité', () => {
-    expect(erreurs(veilleur([{ id: 'calme', value: 50 }])).map((w) => [w.scope, w.refId])).toEqual([['entity', 'soeur']]);
+    expect(erreurs(veilleur([{ id: 'calme', value: 50 }]), CAT).map((w) => [w.scope, w.refId])).toEqual([['entity', 'soeur']]);
   });
 
   it('avec Guérison : aucune erreur', () => {
-    expect(erreurs(veilleur([{ id: 'guerison', value: 55 }]))).toEqual([]);
+    expect(erreurs(veilleur([{ id: 'guerison', value: 55 }]), CAT)).toEqual([]);
   });
 });
 
@@ -321,7 +323,7 @@ describe('une réf que le SCHÉMA d’un effet prouve se dit UNE fois — aucun 
       id: 't-sort', rect: { x: 0, y: 0, w: 1, h: 1 },
       flow: flowFromEffects([{ type: 'castSpell', casterId: 'start', sort: { id: 'sort-mort' }, mode: 'jet' }]),
     });
-    const fautes = validateScene([s]).filter((w) => w.message.includes('sort-mort'));
+    const fautes = validateScene([s], undefined, undefined, CAT).filter((w) => w.message.includes('sort-mort'));
     expect(fautes.map((w) => w.message)).toHaveLength(1);
     expect(fautes[0].message).toContain('absent du catalogue des sorts');
   });

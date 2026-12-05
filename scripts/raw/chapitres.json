@@ -1449,6 +1449,136 @@
       "catalogue": "divers"
     },
     {
+      "book": "archives-de-l-empire-3",
+      "ch": 20,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 22,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 24,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 33,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 34,
+      "catalogue": "divin"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 43,
+      "catalogue": "divin"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 46,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 47,
+      "catalogue": "divin"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 53,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 56,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 63,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 64,
+      "catalogue": "divin"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 67,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 68,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 69,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 71,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 71,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 74,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 75,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 76,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 90,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 91,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 92,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 93,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 94,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-3",
+      "ch": 95,
+      "catalogue": "creatures"
+    },
+    {
       "book": "middenheim",
       "ch": 4,
       "catalogue": "creatures"
@@ -1603,6 +1733,648 @@
       "book": "mer-des-griffes",
       "ch": 16,
       "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 13,
+      "catalogue": "divers"
+    },
+    {
+      "book": "lustria",
+      "ch": 18,
+      "catalogue": "equipement",
+      "from": "Adella of the Thousand Mouths",
+      "title": "Adella of the Thousand Mouths"
+    },
+    {
+      "book": "lustria",
+      "ch": 18,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 19,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 26,
+      "catalogue": "equipement",
+      "from": "THE PECTORAL OF QOTL",
+      "title": "The Pectoral of Qotl"
+    },
+    {
+      "book": "lustria",
+      "ch": 26,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 27,
+      "catalogue": "equipement",
+      "from": "folio:63",
+      "title": "The Rod of Corruption"
+    },
+    {
+      "book": "lustria",
+      "ch": 27,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 30,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 31,
+      "catalogue": "divers"
+    },
+    {
+      "book": "lustria",
+      "ch": 32,
+      "catalogue": "divers"
+    },
+    {
+      "book": "lustria",
+      "ch": 32,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 33,
+      "catalogue": "equipement",
+      "from": "folio:75",
+      "to": "folio:76",
+      "title": "Mirror of Scrying"
+    },
+    {
+      "book": "lustria",
+      "ch": 33,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 35,
+      "catalogue": "equipement",
+      "from": "NEW MAGICAL DEVICE: WRAITH CYLINDER APPARATUS",
+      "to": "Divine Miracles — Mathlann",
+      "title": "Wraith Cylinder Apparatus"
+    },
+    {
+      "book": "lustria",
+      "ch": 35,
+      "catalogue": "divin",
+      "from": "Divine Miracles — Mathlann",
+      "to": "folio:82",
+      "title": "Divine Miracles — Mathlann"
+    },
+    {
+      "book": "lustria",
+      "ch": 37,
+      "catalogue": "equipement",
+      "from": "folio:87",
+      "to": "folio:88",
+      "title": "Dragon Blade"
+    },
+    {
+      "book": "lustria",
+      "ch": 37,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 38,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "lustria",
+      "ch": 38,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 39,
+      "catalogue": "equipement",
+      "from": "Magic Items",
+      "to": "folio:91",
+      "title": "Magic Items"
+    },
+    {
+      "book": "lustria",
+      "ch": 39,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 48,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 50,
+      "catalogue": "divin"
+    },
+    {
+      "book": "lustria",
+      "ch": 52,
+      "catalogue": "divers"
+    },
+    {
+      "book": "lustria",
+      "ch": 53,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "lustria",
+      "ch": 54,
+      "catalogue": "divers"
+    },
+    {
+      "book": "lustria",
+      "ch": 55,
+      "catalogue": "divers"
+    },
+    {
+      "book": "lustria",
+      "ch": 56,
+      "catalogue": "divers"
+    },
+    {
+      "book": "lustria",
+      "ch": 57,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 59,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 60,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 62,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 63,
+      "catalogue": "equipement",
+      "from": "CLOAK OF FEATHERS",
+      "to": "LEGEND OF THE GOLDEN SNAKE",
+      "title": "Cloak of Feathers"
+    },
+    {
+      "book": "lustria",
+      "ch": 64,
+      "catalogue": "equipement",
+      "from": "TLAT'L FEATHER",
+      "to": "TLAT'L THE ENIGMA, COATL PROTECTOR",
+      "title": "Tlat'l Feather"
+    },
+    {
+      "book": "lustria",
+      "ch": 64,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 67,
+      "catalogue": "equipement",
+      "from": "New Weapons",
+      "title": "New Weapons"
+    },
+    {
+      "book": "lustria",
+      "ch": 69,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 70,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 71,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 72,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 73,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 74,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 75,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 76,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 77,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 78,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "lustria",
+      "ch": 79,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 5,
+      "catalogue": "divin"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 9,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 12,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 13,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 15,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 16,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 17,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 18,
+      "catalogue": "divin"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 19,
+      "catalogue": "divin"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 20,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 21,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 22,
+      "catalogue": "divin"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 23,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 24,
+      "catalogue": "divin"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 26,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 27,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 29,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 30,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 31,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 32,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 35,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 37,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 38,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 39,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 40,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 41,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 42,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 46,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 48,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 50,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 52,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 53,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 54,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 76,
+      "catalogue": "equipement",
+      "from": "folio:81",
+      "to": "THAT'S MY HENGE",
+      "title": "The Great Horned Helm"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 77,
+      "catalogue": "equipement",
+      "from": "FATHER PEDRAGAR, PRIEST OF TAAL",
+      "to": "Skarrim Khornag - Beastlord of the Drakwald",
+      "title": "Amber Periapt"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 77,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 78,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 79,
+      "catalogue": "divin"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 84,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 85,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 86,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 88,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 90,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 91,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 92,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 93,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 94,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 95,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 96,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 97,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 99,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 100,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 102,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 103,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 104,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 105,
+      "catalogue": "equipement",
+      "from": "BRUNNER",
+      "title": "Drakesmalice"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 105,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 108,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 111,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 113,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 114,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 115,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 117,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 118,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 119,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 120,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 121,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 124,
+      "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 125,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 126,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 127,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 131,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 132,
+      "catalogue": "carrieres"
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",

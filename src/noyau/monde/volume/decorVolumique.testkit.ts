@@ -2,9 +2,14 @@
  * KIT DU DÉCOR VOLUMIQUE — la population des recettes de `props.json` et les mesures que ses contrats partagent, dont le
  * contrat de la donnée (`props-volumiques.test.ts`, ce dossier).
  */
-import { findPropById, props } from '../../../data';
+import { collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from '../../banc.testkit';
 import { empriseLocaleM, placeAssiseDe, type PropPrimitive } from '../../../data/schemas/props.types';
 import { emptyScene, sceneMetresPerTile, type Scene, type SceneEntity } from '../scene';
+
+export const CATALOGUE_DU_DECOR = catalogueDeTest(livreDe(catalogueDuBanc()));
+const props = collectionDuCatalogue('props', CATALOGUE_DU_DECOR);
 
 /** Les refs du catalogue, chacune à recette (#3198) : une recette de plus entre sous contrat par sa seule déclaration. */
 export const IDS = props.map((p) => p.id);
@@ -14,7 +19,7 @@ export const propsAvecPlaces = props.filter((p) => (p.seatSlots?.length ?? 0) > 
 
 export const propEntity = ({ id, ref, pos, facing }: { id: string; ref: string; pos: { x: number; y: number }; facing: 'N' | 'E' | 'S' | 'O' }): SceneEntity =>
   ({ id, kind: 'prop', pos, decor: { id: ref }, facing }) as SceneEntity;
-export const sceneWith = (...entities: SceneEntity[]): Scene => ({ ...emptyScene('scene-test', 8, 8), entities });
+export const sceneWith = (...entities: SceneEntity[]): Scene => ({ ...emptyScene('scene-test', 8, 8, CATALOGUE_DU_DECOR), entities });
 /** L'échelle des scènes de ces contrats — LUE sur la scène, jamais redite : `emptyScene` ne pose pas de
  *  `metresPerTile`, donc c'est le défaut du monde (`LDB 15 l.12`) qui s'applique. */
 export const METRES_PAR_CASE = sceneMetresPerTile(sceneWith());
@@ -29,7 +34,7 @@ export function emprise(p: PropPrimitive): { x0: number; x1: number; y0: number;
 
 /** Le CORPS d'une recette (sièges exclus) et ses SIÈGES, chacun avec la place qu'il porte. */
 export const corpsEtSieges = (id: string) => {
-  const prop = findPropById(id)!;
+  const prop = entreeDe('props', id, CATALOGUE_DU_DECOR)!;
   const parts = prop.volume.primitives.map((p) => ({ e: emprise(p), slot: placeAssiseDe(prop, p) }));
   return { corps: parts.filter((v) => !v.slot), sieges: parts.filter((v) => v.slot) };
 };

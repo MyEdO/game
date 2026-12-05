@@ -104,7 +104,9 @@
       "page": 161,
       "note": "LDB 14, Tableau des Difficultés de Combat"
     },
-    "rendu": null
+    "rendu": null,
+    "marqueCouleur": "#d8c060",
+    "marqueVisuel": "mire"
   },
   {
     "id": "rechargement",
@@ -154,7 +156,8 @@
     },
     "rendu": {
       "id": "repousse"
-    }
+    },
+    "marqueCouleur": "#a08060"
   },
   {
     "id": "posture-tir",
@@ -174,7 +177,8 @@
       "id": "tir-en-mouvement",
       "type": "regle"
     },
-    "rendu": null
+    "rendu": null,
+    "marqueCouleur": "#c8b48a"
   },
   {
     "id": "posture-tas",
@@ -194,7 +198,8 @@
       "id": "tirer-dans-le-tas",
       "type": "regle"
     },
-    "rendu": null
+    "rendu": null,
+    "marqueCouleur": "#b06040"
   },
   {
     "id": "soins",
@@ -262,7 +267,9 @@
       "page": 158,
       "note": "LDB 13 « OPTION : Sur la défensive »"
     },
-    "rendu": null
+    "rendu": null,
+    "marqueCouleur": "#7090b0",
+    "marqueVisuel": "garde"
   },
   {
     "id": "desengagement",
@@ -321,7 +328,8 @@
       "id": "focalisation-etendue",
       "type": "regle"
     },
-    "rendu": null
+    "rendu": null,
+    "marqueVisuel": "concentration"
   },
   {
     "id": "dissipation",
@@ -365,7 +373,8 @@
       "page": 237,
       "note": "LDB 46 l.156-162"
     },
-    "rendu": null
+    "rendu": null,
+    "marqueVisuel": "concentration"
   },
   {
     "id": "avantage",
@@ -491,7 +500,9 @@
       "book": "livre-de-base",
       "page": 136
     },
-    "rendu": null
+    "rendu": null,
+    "marqueCouleur": "#e8b830",
+    "marqueVisuel": "sursaut"
   },
   {
     "id": "frenesie",

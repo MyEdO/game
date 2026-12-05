@@ -4580,6 +4580,43 @@
           "page": 339
         },
         "pool": false
+      },
+      {
+        "id": "ranaldiens",
+        "label": "Ranaldiens",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 14,
+          "note": "DSLF 016 l.37"
+        }
+      },
+      {
+        "id": "taaliens",
+        "label": "Taaliens",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 86,
+          "note": "DSLF 078 l.39"
+        }
+      },
+      {
+        "id": "mort-vivant",
+        "label": "Morts-vivants",
+        "source": {
+          "book": "lustria",
+          "page": 67,
+          "note": "Lustria 30 l.35"
+        },
+        "pool": false
+      },
+      {
+        "id": "marchands",
+        "label": "Marchands",
+        "source": {
+          "book": "nuits-agitees-et-dures-journees",
+          "page": 83,
+          "note": "NADJ 13 l.572"
+        }
       }
     ],
     "source": {
@@ -5748,6 +5785,102 @@
       "book": "pouvoir-derriere-le-trone-compagnon",
       "page": 34,
       "note": "PDTC 25 l.27"
+    },
+    "codexOnly": true
+  },
+  {
+    "id": "beni-d-isha",
+    "type": "talents",
+    "label": "Béni d'Isha",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talent-blessed-by-isha",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c787424bf017db70"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "lustria",
+      "page": 127,
+      "note": "Lustria 53 l.15"
+    },
+    "codexOnly": true
+  },
+  {
+    "id": "haute-magie",
+    "type": "talents",
+    "label": "Haute Magie",
+    "max": {
+      "bonusOf": "intelligence"
+    },
+    "test": {
+      "raw": "Casting Tests",
+      "matches": [
+        {
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talent-high-magic",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "30f956ec119f1685"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "lustria",
+      "page": 127,
+      "note": "Lustria 53 l.33"
+    },
+    "codexOnly": true
+  },
+  {
+    "id": "assistant-animal",
+    "type": "talents",
+    "label": "Assistant animal",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talent-animal-assistant",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "03b6f3d71f3ae866"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 81,
+      "note": "ADE3 71 l.7"
     },
     "codexOnly": true
   }

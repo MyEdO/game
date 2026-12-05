@@ -1,7 +1,8 @@
-import { faitsDe } from './faits';
+import { faitDePrivation, faitsDe } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
+import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
@@ -112,7 +113,7 @@ describe('donnerLesRations — une par une au membre qui en a le moins, sans pla
   it('3 rations pour 2 héros sans ration : 2 au premier, 1 au second', () => {
     const a = { ...hero(), id: 'a' };
     const b = { ...hero(), id: 'b' };
-    const dons = faitsDe(donnerLesRations([a, b], 3, fabriqueLocale('don'), catalogueDu({})));
+    const dons = faitsDe(donnerLesRations([a, b], 3, fabriqueLocale('don'), catalogueDu({}), { libelle: fixtureText('Fourrage') }));
     expect(dons.map((f) => [f.genre, f.cible, f.valeur]), 'un fait d’acquisition par receveur').toEqual([['acquisition', 'a', 2], ['acquisition', 'b', 1]]);
     expect([rationCount(a), rationCount(b)]).toEqual([2, 1]);
   });
@@ -120,7 +121,7 @@ describe('donnerLesRations — une par une au membre qui en a le moins, sans pla
   it('la ration va d’abord au membre qui en porte le moins', () => {
     const riche = { ...hero({ rations: 2 }), id: 'riche' };
     const pauvre = { ...hero(), id: 'pauvre' };
-    donnerLesRations([riche, pauvre], 3, fabriqueLocale('don'), catalogueDu({}));
+    donnerLesRations([riche, pauvre], 3, fabriqueLocale('don'), catalogueDu({}), { libelle: fixtureText('Fourrage') });
     expect([rationCount(riche), rationCount(pauvre)]).toEqual([3, 2]);
   });
 });
@@ -205,7 +206,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     c.items!.push(ration('r9'));
     const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(r.ate).toBe(true);
-    expect(r.log.map((x) => texteDe(x)).join(' ')).toContain('mange enfin à sa faim');
+    expect(faitsDe(r.log)).toEqual([faitDePrivation(c, 'faim', { valeur: -1 })]);
     expect(isStarving(c)).toBe(false);
     expect(effectiveChar(c, 'force', catalogue)).toBe(30);
   });
@@ -264,6 +265,35 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
   });
 });
 
+describe('le journal dit chaque issue de la Faim et de la Soif en fait de privation (LDB 18 l.338-342)', () => {
+  it('Faim : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave de ses Dégâts, un repas en fait sortir', () => {
+    const c = hero({ rations: 0, endurance: 30 });
+    const jours = Array.from({ length: 4 }, () => faitsDe(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue).log));
+    c.items!.push(ration('r9'));
+    const repas = faitsDe(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue).log);
+    expect([...jours, repas]).toEqual([
+      [], [faitDePrivation(c, 'faim', { valeur: 1 })], [], [faitDePrivation(c, 'faim', { valeur: 1, degats: 7 })], [faitDePrivation(c, 'faim', { valeur: -1 })],
+    ]);
+  });
+
+  it('Soif : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave de ses Dégâts, l’eau en fait sortir', () => {
+    const c = hero({ endurance: 30 });
+    const jours = [false, false, true].map((eau) => faitsDe(dailyWaterUpkeep(c, eau, 30, 3, fixed(95)).log));
+    expect(jours).toEqual([
+      [faitDePrivation(c, 'soif', { valeur: 1 })], [faitDePrivation(c, 'soif', { valeur: 1, degats: 7 })], [faitDePrivation(c, 'soif', { valeur: -1 })],
+    ]);
+  });
+
+  it('le Test différé publie les mêmes issues', () => {
+    const c = hero({ endurance: 30 });
+    const issues = [applyFaimTest, applyFaimTest, applySoifTest, applySoifTest, applySoifTest].map((f, i) => faitsDe(f(c, i === 4, 3, fixed(95)).log));
+    expect(issues).toEqual([
+      [faitDePrivation(c, 'faim', { valeur: 1 })], [faitDePrivation(c, 'faim', { valeur: 1, degats: 7 })],
+      [faitDePrivation(c, 'soif', { valeur: 1 })], [faitDePrivation(c, 'soif', { valeur: 1, degats: 7 })], [],
+    ]);
+  });
+});
+
 describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans provisions', () => {
   it('affamé : le repos ne rend ni PB ni Exténué (les maladies suivent leur cours)', () => {
     const c = hero({ rations: 0 });
@@ -293,7 +323,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     const w = dailyWaterUpkeep(c, true, 30, 3, fixed(1));
     expect(w.drank).toBe(true);
     expect(isThirsty(c)).toBe(false);
-    expect(w.log.map((x) => texteDe(x)).join(' ')).toContain('se désaltère');
+    expect(faitsDe(w.log)).toEqual([faitDePrivation(c, 'soif', { valeur: -1 })]);
   });
 
   it('sans eau : Test QUOTIDIEN (1ᵉʳ échec → −10 Int/FM/Soc, pas de dégâts)', () => {

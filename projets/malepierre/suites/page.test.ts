@@ -271,6 +271,14 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(buste?.childElementCount, 'le buste du pion du chef').toBeGreaterThan(0);
   }, 60_000);
 
+  it('une partie neuve, chaque candidat de la colonne Recruter montre le buste du pion de son combattant (MyEdO/game#5236)', () => {
+    const p = page(stockageEnMemoire());
+    const cartes = [...p.racine.querySelectorAll('.vue [data-entite][data-id^="candidat/"]')];
+    expect(cartes.map((c) => c.querySelector('[data-primitive="portrait"] svg')?.childElementCount ?? 0).filter((n) => n > 0).length, 'un buste par candidat')
+      .toBe(cartes.length);
+    expect(cartes.length, 'les candidats').toBeGreaterThan(0);
+  }, 60_000);
+
   it('refusDeLivrer refuse une bande de moins de MEMBRES_POUR_LIVRER membres vivants', () => {
     const o = ouvrir(3);
     leverLaBande(o, MEMBRES_POUR_LIVRER - 1);

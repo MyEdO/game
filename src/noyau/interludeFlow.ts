@@ -39,14 +39,14 @@ import { progresDActivite } from './progresEtendu';
 import { refuserGeste } from './refusVisible';
 import {
   activiteDuVerbe, inventionPlanifiee, prixDeLaCommande, recetteDe, brouillonDe, ciblesDActivite, devisDeDepot, poserDansLeBrouillon, optionDEntrainement, refusDActivite,
-  refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, periodeDeLInterlude, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
+  refusDeCommande, refusDeConfirmerLActivite, testDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, periodeDeLInterlude, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { confirmBattleActivity, engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
   craftTarget, craftSpecOf, metierOf, qualitesDArtisanat, statusIncome, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout, apprenticeshipTutorCost,
   entrainementTutorCost,
-  activitiesFor, activityById, activityRolls, classGatedDifficulty, learnOptionOf, matchOutcomes, activityAvailableAt,
+  activitiesFor, activityById, activityRolls, learnOptionOf, matchOutcomes, activityAvailableAt,
   RESOLVER_OWNER,
   type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
 } from '../engine/activities';
@@ -84,8 +84,6 @@ import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { idDansLaSequence, monoStep, stepDetail, worldStep } from './rollSeam';
-import { maxBy } from '../engine/pick';
-import { testValue } from '../engine/skills';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -1458,16 +1456,13 @@ function appliquerLeDeBancaire(get: Get, set: Set, step: CascadeStep): EntreeDuJ
   return solderLeDepot(get, set, dep, roll);
 }
 
-/** Le Test de gain des devoirs du rang de `h` : sa meilleure voie de gain (`voiesDeGain`), à la Difficulté des Revenus de
- *  son édition. CRB 048 l.19, l.143 */
+/** Le Test de gain des devoirs du rang de `h` (`testDeGain`). CRB 048 l.19, l.143 */
 function etapeDesChargesDuPouvoir(h: Combatant, cat: Catalogue): CascadeStep | undefined {
-  const edition = cleDeProgression(h);
-  const revenus = activitiesFor('interlude', cat).find((d) => d.resolver === 'income' && offertASonEdition(d, edition, cat));
-  const test = maxBy(voiesDeGain(h, cat), (v) => testValue(h, v, undefined, cat))?.item;
-  if (!revenus || !test) return undefined;
+  const gain = testDeGain(h, cat);
+  if (!gain) return undefined;
   return monoStep({
     id: `charges-du-pouvoir-${h.id}`, kind: 'chargesDuPouvoir', label: dataLabel(refLabel('regles', { id: 'charges-du-pouvoir' }, undefined, cat)),
-    icon: 'caracteristique/soc', actor: h, ligne: { test }, difficulty: classGatedDifficulty(revenus, h, cat),
+    icon: 'caracteristique/soc', actor: h, ligne: { test: gain.test }, difficulty: gain.difficulty,
     stake: combatStakeRef('charges-du-pouvoir', undefined, cat),
   }, cat);
 }

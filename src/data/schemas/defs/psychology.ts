@@ -5,6 +5,7 @@ import { document } from '../grammaire/document';
 import { enumNomme, gatingDeStatutSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
 import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, testFixeSchema } from '../grammaire/mecanique';
 import { idDe, ref, refs } from '../grammaire/ref';
+import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
 
 export const file = 'psychology.json';
 export const famille = 'entite';
@@ -47,6 +48,7 @@ const doc = document(
     becomes: ref('psychology').optional(),
     test: testFixeSchema.optional(),
     rendu: ref('rendu').nullable(),
+    ...champsDeMarque,
   },
   {
     passive: { label: 'Effets passifs' },
@@ -85,6 +87,7 @@ const doc = document(
     },
     test: { label: 'Test associé', hint: 'Compétence/Difficulté du Test de Psychologie' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
+    ...META_DE_LA_MARQUE,
   },
   {
     codex: { keys: ['psychologies'] },

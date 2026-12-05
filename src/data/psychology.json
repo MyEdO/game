@@ -147,7 +147,9 @@
     "icon": "drapeau/frenesie",
     "rendu": {
       "id": "fureur"
-    }
+    },
+    "marqueCouleur": "#c0301e",
+    "marqueVisuel": "rage"
   },
   {
     "id": "peur",
@@ -187,7 +189,9 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "effroi"
-    }
+    },
+    "marqueCouleur": "#8a70c0",
+    "marqueVisuel": "effroi"
   },
   {
     "id": "terreur",
@@ -233,7 +237,9 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "effroi"
-    }
+    },
+    "marqueCouleur": "#6a4aa0",
+    "marqueVisuel": "effroi"
   },
   {
     "id": "animosite",
@@ -349,7 +355,8 @@
     ],
     "rendu": {
       "id": "fureur"
-    }
+    },
+    "marqueCouleur": "#c86a30"
   },
   {
     "id": "haine",
@@ -445,7 +452,9 @@
     ],
     "rendu": {
       "id": "fureur"
-    }
+    },
+    "marqueCouleur": "#a02020",
+    "marqueVisuel": "rage"
   },
   {
     "id": "prejuge",
@@ -555,7 +564,8 @@
     ],
     "rendu": {
       "id": "fureur"
-    }
+    },
+    "marqueCouleur": "#a07050"
   },
   {
     "id": "amour",
@@ -600,7 +610,8 @@
     },
     "stake": "Échec : l’Amour devient ACTIF — +1 DR quand vous défendez l’être aimé, et vous ignorez la Peur tant que vous le défendez, à ses côtés.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": null,
+    "marqueCouleur": "#e070a0"
   },
   {
     "id": "camaraderie",
@@ -643,7 +654,8 @@
     },
     "stake": "Échec : la Camaraderie devient ACTIVE — +1 DR quand vous défendez vos compagnons.",
     "stakeForm": "descripteur",
-    "rendu": null
+    "rendu": null,
+    "marqueCouleur": "#70a0d0"
   },
   {
     "id": "phobie",
@@ -678,6 +690,8 @@
     },
     "rendu": {
       "id": "effroi"
-    }
+    },
+    "marqueCouleur": "#9070b0",
+    "marqueVisuel": "effroi"
   }
 ]

@@ -1129,6 +1129,10 @@ export function* tirerLaTable(
   }
 }
 
+/** L'entité qui joue les ops du contexte `ctx` : sa `source`, sinon le sort `sourceSpellId` ; aucune sans l'une ni l'autre. */
+export const sourceDuCtx = (ctx: Pick<OpsCtx, 'source' | 'sourceSpellId'>): EffectSource | undefined =>
+  ctx.source ?? (ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : undefined);
+
 /**
  * Exécute une liste d'ops sur `target`. Renvoie les lignes de journal et les faits appliqués (#4574) : une op posée
  * sur la cible rend un fait `effet` qui porte l'op APPLIQUÉE (`OpAppliquee`) et sa durée.
@@ -2516,12 +2520,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o);
         break;
       }
-      case 'loseTurn':
+      case 'loseTurn': {
         // `what` cible UNE des deux ressources (issue du choix du gate de Mandragore) ; absent = les deux.
-        if (o.what !== 'movement') target.loseNextAction = true;
-        if (o.what !== 'action') target.loseNextMovement = true;
+        const cause = garanti(structuredClone(sourceDuCtx(ctx)), o.op, 'cause du tour perdu'); // #2097
+        if (o.what !== 'movement') target.loseNextAction = cause;
+        if (o.what !== 'action') target.loseNextMovement = cause;
         appliquer(o);
         break;
+      }
       case 'teamCommander':
         // Commandant d'équipe (AA) : pose le lien chef→commandant. La substitution effective du score est
         // re-dérivée à chaque tir (vivant + à portée de voix), pas figée ici — cf. `noyau/monde/commandTeam`.

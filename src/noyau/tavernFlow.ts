@@ -381,7 +381,7 @@ export function tavernParams(jeu: TavernGame, joueurs = 0): SequenceParams {
     ...(game.drCap != null ? { drCap: game.drCap } : {}),
     ...(game.tieBreak ? { tieBreak: game.tieBreak } : {}),
     ...(game.drBonus ? { drBonus: game.drBonus } : {}),
-    ...(game.roundOps ? { rounds: game.roundOps } : {}),
+    ...(game.roundOps ? { rounds: game.roundOps, source: { kind: 'jeuDeTaverne' as const, id: game.id } } : {}),
     ...(game.avantage ? { avantage: true } : {}),
     ...(game.phases ? { phases: game.phases } : {}),
     ...(game.scoreThreshold != null ? { scoreThreshold: game.scoreThreshold } : {}),

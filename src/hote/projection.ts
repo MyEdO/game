@@ -43,6 +43,8 @@ import {
   entiteConnue,
   nomEnVue,
   porteurEnVue,
+  porteurParId,
+  placeDuHeros,
   voyageEnVue,
   carteEnVue,
   mondeEnVue,
@@ -69,7 +71,7 @@ import {
   type LieuMisEnPage,
   montreAuNiveau,
   type Catalogue,
-  marquesDesEtats,
+  marquesDuCombattant,
   type MarqueDEtat,
   type DayPhaseId,
   type ImperialDate,
@@ -343,6 +345,10 @@ export const proprietaireDeLaFenetre = (etat: Jeu, id: string | undefined | null
 /** `c` est hors du combat : mort, ou sorti de la rencontre. */
 export const horsCombat = (c: Combatant): boolean => !!c.dead || !!c.outOfRencontre;
 
+/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un héros
+ *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris. MyEdO/game#5236 */
+export const combattantDeLEcran = (etat: Jeu, id: string): Combatant | undefined => porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros;
+
 /** Les données d’apparence d’un combattant pour les hôtes. */
 export function apparenceDuCombattant(c: Combatant): Pick<CombattantProjete, 'portee' | 'forme'> {
   return { portee: porteeDuCombattant(c), forme: formeDuCombattant(c) };
@@ -426,9 +432,9 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
   return { w, h, cases, aretes, decors: entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z) };
 }
 
-/** Par id de chacun de `combattants`, les marques de ses États (`marquesDesEtats`). */
-export const marquesEnVue = (combattants: readonly Pick<CombattantProjete, 'id' | 'etats'>[], catalogue?: Catalogue): Record<string, MarqueDEtat[]> =>
-  Object.fromEntries(combattants.map((c) => [c.id, marquesDesEtats(c.etats, catalogue)]));
+/** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */
+export const marquesEnVue = (etat: Jeu, combattants: readonly Pick<CombattantProjete, 'id'>[], catalogue?: Catalogue): Record<string, MarqueDEtat[]> =>
+  Object.fromEntries(combattants.map((c) => [c.id, marquesDuCombattant(garanti(porteurParId(etat, c.id), c.id, 'porteur des marques'), etat.battle, catalogue)]));
 
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
 export const ordreEnVue = (etat: Jeu): string[] => (etat.battle?.order ?? []).filter((id) => porteurEnVue(etat, id));

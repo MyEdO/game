@@ -193,7 +193,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     expect(banc.getState().battle!.action).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false); // pousser = Mouvement, l'Action reste libre
     expect(banc.getState().battle!.movementUsed).toBeGreaterThan(0); // le Mouvement du chef est dépensé
-    for (const c of crew.filter((x) => x.id !== soldat.id)) expect(c.loseNextMovement).toBe(true); // servants : Mouvement à leur tour
+    for (const c of crew.filter((x) => x.id !== soldat.id)) expect(c.loseNextMovement).toEqual({ kind: 'action', id: 'poussee' }); // servants : Mouvement à leur tour
     expect(banc.getState().battle!.order).not.toContain(ram.id);
   });
 

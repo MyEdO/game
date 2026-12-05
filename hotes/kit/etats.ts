@@ -1,8 +1,9 @@
 /**
- * LES MARQUES DES ÉTATS DU KIT (#5808) : ce qu'un État porté par une figure montre tant qu'il dure, peint à l'encre, au
+ * LES MARQUES DURABLES DU KIT (#5808, #5876) : ce qu'une entité qui dure sur une figure (un État, une Psychologie, une
+ * posture) montre tant qu'elle dure, peint à l'encre, au
  * pinceau et au lavis, en boucle sur sa tête, son corps ou ses jambes, et son nom à sa teinte au-dessus de sa tête. Le `Dessin` d'une marque
  * est périodique : `dureeMs` est sa période, `peindre(ctx, ms)` peint la même image à `ms` et à `ms + dureeMs`. Les noms
- * de `MARQUES` sont ceux des visuels de marque du noyau (`src/data/schemas/defs/etats.ts`, `marqueVisuel`).
+ * de `MARQUES` sont ceux des visuels de marque du noyau (`src/data/schemas/grammaire/marque.ts`, `marqueVisuel`).
  */
 import { calqueDEffets, type CalqueDEffets, type Dessin, type Encre, type Point } from './effets';
 import { bosses, cloche, ENCRE, etoile, fenetre, flamme, hachures, hasard, LUMIERE, melange, pinceau, polygone, sortie, tache, volute } from './peinture';
@@ -446,12 +447,142 @@ export const MARQUES = {
       },
     };
   },
+  /** Une veine de colère qui bat au-dessus de la tête, et des ondes de chaleur qui montent des épaules. */
+  rage: (pied, [x, tete], { couleur, echelle: k, graine }) => {
+    const r = hasard(graine);
+    const [, epaule] = entre(pied, [x, tete], 0.8);
+    const ondes = [-1, 1].flatMap((cote) => [0, 1].map((i) => ({ cote, o: i / 2 + r() * 0.2, dx: 10 + r() * 4, l: 0.8 + r() * 0.4 })));
+    const veine = Array.from({ length: 4 }, (_, i) => ({ a: TOUR * (0.125 + i / 4) + (r() - 0.5) * 0.12, l: 0.85 + r() * 0.3 }));
+    const [vx, vy] = [x + 12 * k, tete - 14 * k];
+    const chaud = melange(couleur, LUMIERE, 0.3);
+    return {
+      dureeMs: 1200,
+      peindre(ctx, ms) {
+        const p = phase(ms, 1200);
+        for (const o of ondes) {
+          const u = frac(p + o.o);
+          const bas = epaule - u * 18 * k;
+          const pts = Array.from({ length: 6 }, (_, i): Point => [x + o.cote * (o.dx + u * 6 + Math.sin(i * 1.4 + TOUR * u) * 2.2) * k, bas - i * 2.6 * k * o.l]);
+          filet(ctx, pts, 1.9 * k, chaud, cloche(u) * 0.9, true);
+        }
+        const bat = 1 + 0.25 * Math.max(0, onde(p, 2, 0)) ** 3;
+        for (const v of veine) {
+          const [cx, cy] = [Math.cos(v.a), Math.sin(v.a)];
+          const [px, py] = [-cy, cx];
+          const d = 7.5 * k * bat;
+          const w = 3.8 * k * bat * v.l;
+          const pts = [-1, -0.5, 0, 0.5, 1].map((s): Point => {
+            const creux = (1 - s * s) * 2.2 * k;
+            return [vx + cx * (d - creux) + px * s * w, vy + cy * (d - creux) + py * s * w];
+          });
+          filet(ctx, pts, 3.4 * k * bat, couleur, 1);
+          pinceau(ctx, pts.slice(1, 4), 1 * k, melange(couleur, LUMIERE, 0.5, 0.85));
+        }
+      },
+    };
+  },
+  /** Une mire qui se resserre devant les yeux, et le fil de la visée qui la rejoint. */
+  mire: (_pied, [x, tete], { couleur, echelle: k, graine }) => {
+    const r = hasard(graine);
+    const o = r();
+    const [mx, my] = [x + 30 * k, tete + 2 * k];
+    const clair = melange(couleur, LUMIERE, 0.25);
+    return {
+      dureeMs: 2000,
+      peindre(ctx, ms) {
+        const p = phase(ms, 2000);
+        const serre = 1 - 0.28 * sortie(fenetre(p, 0.05, 0.55)) + 0.28 * fenetre(p, 0.8, 1);
+        const rayon = 8.5 * k * serre;
+        const pas = Array.from({ length: 5 }, (_, i): Point => entre([x + 6 * k, tete], [mx - rayon, my], (i + 0.3) / 5));
+        pas.forEach((pt, i) => tache(ctx, pt[0], pt[1], 0.9 * k, [1, 1, 1, 1], melange(couleur, ENCRE, 0.2, 0.35 + 0.12 * i)));
+        const cercle = Array.from({ length: 25 }, (_, i): Point => [mx + Math.cos((i / 24) * TOUR) * rayon, my + Math.sin((i / 24) * TOUR) * rayon]);
+        trace(ctx, cercle, 1.8 * k, clair, 0.95);
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * TOUR + o * 0.01;
+          const [ca, sa] = [Math.cos(a), Math.sin(a)];
+          trace(ctx, [[mx + ca * rayon * 0.5, my + sa * rayon * 0.5], [mx + ca * (rayon + 4 * k), my + sa * (rayon + 4 * k)]], 1.8 * k, clair);
+        }
+        tache(ctx, mx, my, 1.3 * k * (1 + 0.4 * fenetre(p, 0.5, 0.6) * (1 - fenetre(p, 0.6, 0.8))), [1, 1, 1, 1], couleur, ENCRE);
+      },
+    };
+  },
+  /** Un écu de lavis levé devant le corps, que traverse un reflet. */
+  garde: (pied, tete, { couleur, echelle: k, graine }) => {
+    const [x, cy] = entre(pied, tete, 0.55);
+    const r = hasard(graine);
+    const o = r();
+    const [ex, ey] = [x + 13 * k, cy];
+    const fond = melange(couleur, LUMIERE, 0.15, 0.5);
+    const bord = melange(couleur, ENCRE, 0.2);
+    return {
+      dureeMs: 2400,
+      peindre(ctx, ms) {
+        const p = phase(ms, 2400);
+        const s = 1 + 0.04 * onde(p, 1, o);
+        const [l, h] = [11 * k * s, 15 * k * s];
+        const ecu: Point[] = [[ex - l, ey - h], [ex + l, ey - h], [ex + l, ey - h * 0.1], [ex + l * 0.55, ey + h * 0.6], [ex, ey + h], [ex - l * 0.55, ey + h * 0.6], [ex - l, ey - h * 0.1]];
+        polygone(ctx, ecu);
+        ctx.fillStyle = fond;
+        ctx.fill();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 3.4 * k;
+        ctx.strokeStyle = ENCRE;
+        ctx.stroke();
+        ctx.lineWidth = 1.8 * k;
+        ctx.strokeStyle = bord;
+        ctx.stroke();
+        hachures(ctx, ex - l * 0.35, ey + h * 0.2, l * 0.6, 3, 0.25);
+        const u = fenetre(p, 0.15, 0.55);
+        if (u > 0 && u < 1) {
+          ctx.save();
+          polygone(ctx, ecu);
+          ctx.clip();
+          const bx = ex - l * 1.4 + u * l * 2.8;
+          pinceau(ctx, [[bx - 4 * k, ey + h], [bx + 4 * k, ey - h]], 3.4 * k, melange(LUMIERE, LUMIERE, 0, 0.75 * cloche(u)));
+          ctx.restore();
+        }
+      },
+    };
+  },
+  /** Deux anneaux qui tournent au-dessus de la tête, et des éclats qui spiralent vers leur cœur. */
+  concentration: (_pied, [x, tete], { couleur, echelle: k, graine }) => {
+    const r = hasard(graine);
+    const anneaux = [-1, 1].map((sens, i) => ({ sens, penche: sens * (0.22 + r() * 0.08), o: i * 0.5 + r() * 0.1 }));
+    const eclats = Array.from({ length: 4 }, (_, i) => ({ a: i / 4 + r() * 0.08, o: i / 4 + r() * 0.1, t: 0.8 + r() * 0.4, b: bosses(r, 5, 0.3) }));
+    const clair = melange(couleur, LUMIERE, 0.35);
+    const cy = tete - 15 * k;
+    const anneau = (n: (typeof anneaux)[number], de: number, a: number): Point[] => Array.from({ length: 10 }, (_, i): Point => {
+      const t = de + ((a - de) * i) / 9;
+      const [ex, ey] = [Math.cos(t) * 18 * k, Math.sin(t) * 5 * k];
+      return [x + ex * Math.cos(n.penche) - ey * Math.sin(n.penche), cy + ex * Math.sin(n.penche) + ey * Math.cos(n.penche)];
+    });
+    return {
+      dureeMs: 2400,
+      peindre(ctx, ms) {
+        const p = phase(ms, 2400);
+        tache(ctx, x, cy, 3.8 * k * (1 + 0.2 * onde(p, 2, 0)), [1, 1, 1, 1, 1], melange(couleur, LUMIERE, 0.5), ENCRE);
+        for (const n of anneaux) {
+          const de = TOUR * (p * n.sens + n.o);
+          filet(ctx, anneau(n, de, de + Math.PI * 1.2), 2.4 * k, clair, 1, true);
+        }
+        for (const e of eclats) {
+          const u = frac(p * 2 + e.o);
+          const a = TOUR * (e.a + u * 0.5);
+          const d = (30 - 26 * sortie(u)) * k;
+          ctx.save();
+          ctx.globalAlpha *= Math.min(1, u * 5) * (1 - fenetre(u, 0.7, 0.95));
+          etoile(ctx, x + Math.cos(a) * d, cy + Math.sin(a) * d * 0.4, 3.4 * k * e.t, e.b, clair, TOUR * u);
+          ctx.restore();
+        }
+      },
+    };
+  },
 } satisfies Record<string, FaiseurDeMarque>;
 
 /** Le nom du visuel d'une marque du kit. */
 export type NomDeMarque = keyof typeof MARQUES;
 
-/** Une marque d'État à poser sur un porteur : son nom, sa teinte et son visuel (aucun : le nom seul). */
+/** Une marque durable à poser sur un porteur : son nom, sa teinte et son visuel (aucun : le nom seul). */
 export interface MarqueAPeindre {
   texte: string;
   couleur: string;

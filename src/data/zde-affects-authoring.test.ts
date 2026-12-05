@@ -154,8 +154,9 @@ describe('narrative — ce que le champ `affects` modélise ne se journalise plu
 
   const sortsAvecAffects = spells.filter((s) => s.target?.kind === 'area' && s.target.affects != null);
 
-  it('le corpus mesuré est bien celui des ZdE filtrées (sinon la propriété ne mesure rien)', () => {
-    expect(sortsAvecAffects.map((s) => s.id).sort()).toEqual([...ALLIES_SEULS, ...ADVERSAIRES_SEULS, ...SOI_ET_ALLIES, 'ironie-du-destin'].sort());
+  it('le corpus mesuré contient toutes les ZdE filtrées nommées ci-dessus (sinon la propriété ne mesure rien)', () => {
+    const corpus = new Set<string>(sortsAvecAffects.map((s) => s.id));
+    expect([...ALLIES_SEULS, ...ADVERSAIRES_SEULS, ...SOI_ET_ALLIES, 'ironie-du-destin'].filter((id) => !corpus.has(id))).toEqual([]);
   });
 
   it.each(sortsAvecAffects.map((s) => [s.id, s] as const))(

@@ -35,7 +35,7 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
     poserEtatAAuteur(sorciere, COND.hemorragique, 1, null); // ligne d'entretien de fin de Round → révélation héros
     const tireur = b.combatants.find((c) => c.label === 'Tireur gobelin')!;
     tireur.talents = [...(tireur.talents ?? []), { talentId: 'tir-rapide', times: 1 }]; // LDB 11 l.97-103
-    for (const c of b.combatants) { c.loseNextAction = false; c.loseNextMovement = false; } // le Tir rapide du Round 1 a été payé à son tour
+    for (const c of b.combatants) { c.loseNextAction = c.loseNextMovement = undefined; } // le Tir rapide du Round 1 a été payé à son tour
     if (enTete) {
       const id = enTete(b.combatants);
       b.baseOrder = [id, ...(b.baseOrder ?? b.order).filter((x) => x !== id)];

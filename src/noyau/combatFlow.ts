@@ -204,6 +204,7 @@ import {
   hasBattement,
   hasDistraire,
   canPreemptRanged,
+  tirRapideDe,
   hasInstinctiveDiction,
   hasCritRollTwiceTalent,
   fleeMovementBonus,
@@ -305,14 +306,15 @@ import {
 import { combatConditionCtx } from './combat/flowEval';
 import {
   applyOps,
-  DIFFICULTE_DE_LA_GARDE_PAR_FM,
   estOpDAttaquesSubies,
   reussiteSansObjet,
   resolveFormula,
   SELF_REF,
   skillDRBonus,
+  sourceDuCtx,
   type GameOp,
   type OpsCtx,
+  DIFFICULTE_DE_LA_GARDE_PAR_FM,
 } from '../engine/ops';
 import { applySummon } from './summonFlow';
 import { runConsumable } from './consumableFlow';
@@ -526,7 +528,7 @@ import { findSpell, findSpellById, type ActionId } from '../data/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
@@ -774,7 +776,6 @@ import {
 } from './cascade';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { inversionDeTalent } from '../engine/reverseToken';
-import { effectiveTalents } from '../engine/talentEffects';
 import { nightBands, splitBandRows } from './nightBands';
 import { combatEndBands, combatEndRowMeta } from './combatEndBands';
 import type {
@@ -3971,10 +3972,9 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     return true;
   }
   if (faits.length && checkBattleOver(get, set)) return false;
-  const tirRapideTimes = (c: Combatant) => effectiveTalents(c).find((tl) => tl.talentId === 'tir-rapide')?.times ?? 1;
   const shooters = battle.combatants
     .filter((s) => !faits.includes(s.id) && aiDriven(get(), s) && canPreemptRanged(s) && canTakeAction(s) && !s.loseNextAction && !isOutOfAction(s) && !!s.pos)
-    .sort((a, b) => tirRapideTimes(b) - tirRapideTimes(a)); // LDB 11 l.103
+    .sort((a, b) => garanti(tirRapideDe(b), b.id, 'Tir rapide').level - garanti(tirRapideDe(a), a.id, 'Tir rapide').level); // LDB 11 l.103
   const scene = get().scene!;
   const voit = makeLosMemo(scene, smokeOf(battle)).clear;
   let vus = faits;
@@ -3992,7 +3992,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif), get().scene, shooter, t0, undefined, battle.combatants);
     // Main ensanglantée (AA 07 l.117) : point IA UNIQUE `aiHandGate` ; Échec → l'arme glisse, pas de tir.
     if (!aiHandGate(get, set, shooter, weapon.uid)) continue;
-    shooter.loseNextAction = true; shooter.loseNextMovement = true; // LDB 11 l.97-103
+    shooter.loseNextAction = shooter.loseNextMovement = garanti(tirRapideDe(shooter), shooter.id, 'Tir rapide').source; // LDB 11 l.97-103
     get().battle!.log.push(ev('tir', ligneDeTexte(tr('cf.tirRapide', { name: nomDe(shooter) })), shooter.id)); // marqueur AVANT le résultat (applyAttackResult recopie battle.log)
     set({ battle: { ...get().battle! } });
     bus.emit(EVT.SCENE_DIRTY);
@@ -4030,8 +4030,8 @@ function ouvrirLeTour(get: Get, set: SetFn, battle: BattleState, turn: number): 
   if (actif) {
     actif.defensiveStance = false;
     actif.dualStrikeDefensePenalty = undefined;
-    if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif); actif.loseNextMovement = false; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLeMouvement', { name: nomDe(actif) })), actif.id)); }
-    if (actif.loseNextAction) { acted = true; actif.loseNextAction = false; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLAction', { name: nomDe(actif) })), actif.id)); }
+    if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif); actif.loseNextMovement = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLeMouvement', { name: nomDe(actif) })), actif.id)); }
+    if (actif.loseNextAction) { acted = true; actif.loseNextAction = undefined; battle.log.push(ev('detail', ligneDeTexte(tr('cf.perdLAction', { name: nomDe(actif) })), actif.id)); }
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
     for (const line of gate.lines) battle.log.push(ev('detail', line, actif.id));
@@ -4159,6 +4159,9 @@ export function faitsPrevusDeLOups(s: Jeu, porteurId: string | undefined, weapon
   return usureDeLOups(copie.c, copie.weapon, r, new Map(), cat).faits;
 }
 
+/** La règle d'une Maladresse, cause du Mouvement ou de l'Action qu'elle fait perdre. LDB 14 l.27-28 */
+const OUPS = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
+
 /**
  * Applique l'effet du Tableau des Oups ! au combattant `c` (mute + journalise). LDB 14 l.21-30.
  * Le chiffre des unités du jet sert de DR pour les touches (l.30).
@@ -4201,10 +4204,10 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       c.nextActionPenalty = r.mod;
       break;
     case 'loseMovement':
-      c.loseNextMovement = true;
+      c.loseNextMovement = OUPS;
       break;
     case 'loseAction':
-      c.loseNextAction = true;
+      c.loseNextAction = OUPS;
       break;
     case 'trauma': {
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // « compte comme une Blessure critique » (l.41)
@@ -4827,7 +4830,7 @@ export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
   }
   const { assaillant } = serie;
   if (assaillant.loseNextAction) {
-    set({ serieSubie: { ...serie, restantes, assaillant: { ...assaillant, loseNextAction: false } } });
+    set({ serieSubie: { ...serie, restantes, assaillant: { ...assaillant, loseNextAction: undefined } } });
     get().ecrireAuJournal(ligneDeTexte(tr('cf.perdLAction', { name: nomDe(assaillant) })));
     return poursuivreLaSerie(get, set);
   }
@@ -6937,7 +6940,7 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
  * appelants : c'est elle que les `ActiveEffect` posés portent, et c'est d'elle que les 46 `FlowTest`
  * authorés dans `spells.json` DÉRIVENT leur enjeu (#1262 V2 L6d) — « ce qui se joue » EST le sort. */
 function runCastFlow(get: Get, set: SetFn, target: Combatant, caster: Combatant, flow: Flow, opsCtx: OpsCtx): EntreeDuJournal[] {
-  const source = opsCtx.source ?? (opsCtx.sourceSpellId ? { kind: 'sort' as const, id: opsCtx.sourceSpellId } : undefined);
+  const source = sourceDuCtx(opsCtx);
   const withSpell: OpsCtx = { ...opsCtx, ...(source ? { source } : {}) };
   // Le lancer est un geste délibéré : un effet certain sans objet sur cette cible se DIT, `applyOps` le tait.
   const certaines = certainFlowOps(flow);
@@ -9347,11 +9350,6 @@ export function jetDeRecharge(resolveTrapping: TrappingResolver, scene: Scene | 
   };
 }
 
-/** L'action que joue le verbe `run`, celle dont la règle nomme `regle` quand le verbe en sert plusieurs (`seRemettreDeLEtat`,
- *  une par État). */
-export const actionDuVerbe = (cat: Catalogue, run: string, regle?: string): ActionId | undefined =>
-  collectionDuCatalogue('actions', cat).find((a) => a.run === run && (regle === undefined || a.rule?.id === regle))?.id;
-
 /** Applique le jet de recharge `pr` jeté sur `arme` : cumul du Test étendu dans son registre, Avantage d'Évaluer, et
  *  l'Action du porteur dépensée (celle du Tour s'il est l'actif ; sinon son engagement du Round), son équipage engagé.
  *  Journalise le cumul (entrée `recharge`), précédé du jet quand aucune surface ne l'a montré (`sansTemoin`).
@@ -9885,7 +9883,7 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
   const sB = frappeDeLAction(s.scene, battle, input, b);
   let meilleure: { id: string; frappe: number } | undefined;
   for (const def of offertes) {
-    const clone = cloneSousLesOps(enemy, maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)));
+    const clone = cloneSousLesOps(enemy, maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)), { kind: 'manoeuvre', id: def.id });
     clone.advantage = spendableAdvantage(battle, enemy) - garanti(avantageDebite(battle, enemy, def), def.id, 'prix de la manœuvre offerte');
     let frappe: number | null;
     if (isFrenzied(clone) && !isFrenzied(enemy)) {

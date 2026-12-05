@@ -70,7 +70,7 @@ it.each([
   const fiche = {
     id, type: 'psychology' as const, label: 'Élan du témoin',
     source: { book: 'livre-de-base', page: 190 },
-    attackDR: { amount: 3, vs: 'any' as const }, rendu: null,
+    attackDR: { amount: 3, vs: 'any' as const }, rendu: null, marqueCouleur: '#c0301e',
   };
   const a = catalogueDeTest({ ...documents, 'psychology.json': [...(documents['psychology.json'] ?? []), fiche] });
   const b = catalogueDeTest(documents);

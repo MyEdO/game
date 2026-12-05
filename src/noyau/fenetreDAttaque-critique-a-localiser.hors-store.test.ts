@@ -6,6 +6,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { seedBattleRng } from './battleRng';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { createHero } from '../engine/character';
@@ -13,15 +14,15 @@ import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 
+const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc({ 'combat-aa-blessures': 'aa' })));
 let banc: Banc;
 beforeEach(() => {
-  banc = ouvrirLeBanc();
-  banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
+  banc = ouvrirLeBanc({ catalogue: CATALOGUE });
 });
 
 /** Le héros attaque une cible à `current` Blessures ; la graine fait rater, puis le résultat est choisi (21, sans double). */
 function attaqueForcee(current: number) {
-  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+  const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, CATALOGUE);
   banc.setState({ party: [hero] });
   banc.getState().lancerLaScene(testScene());
   banc.getState().lancerLeCombat('enc-mutants');

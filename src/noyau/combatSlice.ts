@@ -34,7 +34,6 @@ import { battleRng } from './battleRng';
 import {
   activeCombatant,
   jetDeRecharge,
-  actionDuVerbe,
   appliquerLaRecharge,
   STANCE_BLOCK,
   firedWeapon,
@@ -136,7 +135,7 @@ import {
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
-import { hasBattement, hasDistraire, dualStrikeDefensePenalty } from '../engine/combatFeatures/dispatch';
+import { hasBattement, hasDistraire, dualStrikeDefensePenalty, tirRapideDe } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { smokeOf, captureMoveSnapshot, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
@@ -295,7 +294,7 @@ import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { conditionLabel } from '../data';
 import { acquerirLeTrait } from './cibleAcquise';
 import { findStructureById, combatStakeRef } from '../data';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat, estPoseParSesPonts } from './planDeNavire';
@@ -859,7 +858,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // le Mouvement, consommés à l'ouverture de son slot normal (loseNext*). Aucun effet début/fin de tour
     // n'est déplacé (ils vivent dans `advanceTurn` et `ouvrirLeRound`). La fenêtre du
     // défenseur surfacé s'est interposée plus haut (#997) : on arrive ici avec le résultat opposé.
-    attacker.loseNextAction = true; attacker.loseNextMovement = true; // PRIX du tir, payé AVANT le coup (LDB 11 l.97-103)
+    attacker.loseNextAction = attacker.loseNextMovement = garanti(tirRapideDe(attacker), attacker.id, 'Tir rapide').source; // PRIX du tir, payé AVANT le coup (LDB 11 l.97-103)
     jouerFlowEntier(applyAttackResult(get, set, attacker, victim, weapon, lance, { suite: { enchainement: { mode: 'aucun' } } }));
     // Le tour n'avance pas : à la pause de début de Round (`turn: -1`), `resumeSuspendedAI`/`advanceTurn`
     // sont no-op au dénouement de la séquence.
@@ -1176,7 +1175,7 @@ export function createCombatSlice(get: Get, set: Set) {
         clearApproachMoves(c); // position d'avant restaurée : le déplacement n'a jamais eu lieu (LDB 21 l.27)
         // Défait le `loseNextMovement` posé par une poussée d'engin annulée (siegePush.ts, #199) — sans
         // ce ré-arme, un servant perdrait son Mouvement suivant pour une poussée qui n'a jamais eu lieu.
-        c.loseNextMovement = snap.loseNextMovement?.[c.id] ?? false;
+        c.loseNextMovement = snap.loseNextMovement?.[c.id] ?? undefined;
       }
       set({
         facing: { ...snap.facing },

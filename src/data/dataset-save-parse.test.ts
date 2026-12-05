@@ -101,7 +101,7 @@ describe('sauvegarde éditeur — chaque clé de dataset résout un fichier REGI
     // un test) ; le câblage `datasetSerializeRoot → versDisque` est tenu en LECTURE par le no-op à
     // l'octet ci-dessus, et mordra sur donnée réelle dès la première famille adressée.
     const runtime = [{
-      id: 'terreur', type: 'psychology', label: 'Terreur',
+      id: 'terreur', type: 'psychology', label: 'Terreur', marqueCouleur: '#6a4aa0',
       desc: 'prose matérialisée au chargement du module',
       descRef: { book: 'livre-de-base', ch: '21', parts: [{ kind: 'blocs', sec: 'terreur', secOcc: 1, b0: 0, b1: 0, sum: '0'.repeat(16) }] },
       source: { book: 'livre-de-base', page: 190 },

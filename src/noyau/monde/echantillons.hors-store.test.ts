@@ -76,7 +76,7 @@ describe('les échantillons du monde (#3802)', () => {
 
   it.each(entrees('relief'))('la matière de relief %s habille chaque partie de la terrasse', (id) => {
     const scene = sceneDEchantillon('relief', id, CAT);
-    const parties = buildFloors(scene, undefined, { activeZ: Math.max(...scene.layers.map((l) => l.z)) })
+    const parties = buildFloors(scene, undefined, { activeZ: Math.max(...scene.layers.map((l) => l.z)) }, CAT)
       .flatMap((el) => el.faces).filter((f) => f.material.domain === 'relief' && f.material.id === id).map((f) => f.material.part);
     expect([...new Set(parties)].sort()).toEqual([...PARTS_RELIEF].sort());
     expect(matieresDuVolume(echantillonDessine('relief', id, CAT).monde)).toContain(`relief--${id}`);
