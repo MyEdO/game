@@ -2,6 +2,7 @@ import { faitDePrivation, faitsDe } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
+import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
@@ -112,7 +113,7 @@ describe('donnerLesRations — une par une au membre qui en a le moins, sans pla
   it('3 rations pour 2 héros sans ration : 2 au premier, 1 au second', () => {
     const a = { ...hero(), id: 'a' };
     const b = { ...hero(), id: 'b' };
-    const dons = faitsDe(donnerLesRations([a, b], 3, fabriqueLocale('don'), catalogueDu({}), 'Fourrage'));
+    const dons = faitsDe(donnerLesRations([a, b], 3, fabriqueLocale('don'), catalogueDu({}), { libelle: fixtureText('Fourrage') }));
     expect(dons.map((f) => [f.genre, f.cible, f.valeur]), 'un fait d’acquisition par receveur').toEqual([['acquisition', 'a', 2], ['acquisition', 'b', 1]]);
     expect([rationCount(a), rationCount(b)]).toEqual([2, 1]);
   });
@@ -120,7 +121,7 @@ describe('donnerLesRations — une par une au membre qui en a le moins, sans pla
   it('la ration va d’abord au membre qui en porte le moins', () => {
     const riche = { ...hero({ rations: 2 }), id: 'riche' };
     const pauvre = { ...hero(), id: 'pauvre' };
-    donnerLesRations([riche, pauvre], 3, fabriqueLocale('don'), catalogueDu({}), 'Fourrage');
+    donnerLesRations([riche, pauvre], 3, fabriqueLocale('don'), catalogueDu({}), { libelle: fixtureText('Fourrage') });
     expect([rationCount(riche), rationCount(pauvre)]).toEqual([3, 2]);
   });
 });

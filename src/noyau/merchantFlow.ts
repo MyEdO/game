@@ -946,7 +946,7 @@ function payerLesAchats(get: Get, set: Set): void {
   });
   for (const [id, part] of Object.entries(debits)) {
     const payeur = garanti(membreParId(get(), id), id, 'payeur d’un achat');
-    get().ecrireAuJournal(entreeDeFait(payeur, faitDArgent(payeur, -toBrass(part)), t('mf.achat')));
+    get().ecrireAuJournal(entreeDeFait(payeur, faitDArgent(payeur, -toBrass(part)), { libelle: t('mf.achat') }));
   }
 }
 
@@ -986,7 +986,7 @@ function repartirLesAchats(get: Get, set: Set): boolean {
   }
   for (const { heroId, objet, n } of recus.values()) {
     const heros = garanti(membreParId(get(), heroId), heroId, 'receveur d’un achat');
-    get().ecrireAuJournal(entreeDeFait(heros, faitDAcquisition(heros, objet, n), t('mf.achat')));
+    get().ecrireAuJournal(entreeDeFait(heros, faitDAcquisition(heros, objet, n), { libelle: t('mf.achat') }));
   }
   return true;
 }

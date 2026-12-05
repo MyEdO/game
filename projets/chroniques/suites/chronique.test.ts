@@ -14,8 +14,8 @@ afterAll(() => o.partie.fermer());
 const logementPaye = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'logement' && !e.fait.depart;
 const logementQuitte = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'logement' && !!e.fait.depart;
 const vivresRecus = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'acquisition' && 'trapping' in e.fait.objet && e.fait.objet.trapping === 'ration';
-const achatPaye = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source === t('mf.achat') && e.fait.genre === 'argent' && e.fait.valeur < 0;
-const achatRecu = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source === t('mf.achat') && e.fait.genre === 'acquisition';
+const achatPaye = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source?.libelle === t('mf.achat') && e.fait.genre === 'argent' && e.fait.valeur < 0;
+const achatRecu = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source?.libelle === t('mf.achat') && e.fait.genre === 'acquisition';
 const privation = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'privation';
 
 describe('la chronique des vingt premiers tours de Chroniques montre la vie des villes (MyEdO/game#5906)', () => {

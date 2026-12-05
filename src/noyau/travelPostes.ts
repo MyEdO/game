@@ -322,17 +322,17 @@ export const GENRES_HOTES = ['etapePosteFini'] as const;
  *  inter-Étapes, jets cumulés dans l'ordre des rangées comme leurs barres), la catégorie de Rencontre due, et
  *  si un « Plein air » réussi dispense des Expositions. Lu par son application.
  *  EDOC 8 l.141, l.161, l.180, l.182-233 ; LDB 12 l.170-185 */
-function bilanDeLEtape(s: Jeu, stages: number, cat: Catalogue) {
+function bilanDeLEtape(s: Jeu, stages: number) {
   const plan = s.travelPlan;
   const results = plan?.stage?.results;
   if (!plan || !results) return null;
-  const fourrages = results.filter((r) => r.resolver === 'forage');
-  const fourrage = fourrages.reduce((n, r) => n + forageYield(r, 'recherche'), 0);
+  const fourrages = new Map<string, number>();
+  for (const r of results) if (r.resolver === 'forage') fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, 'recherche'));
   const agg = aggregateActivityOutcomes(results);
   const jetsDeCarte = agg.etendus.mapMade ?? [];
   const cible = results.find((r) => r.drTarget != null)?.drTarget ?? 2 * stages;
   return {
-    fourrage, sourceDuFourrage: [...new Set(fourrages.flatMap((r) => activityById(r.activityId, cat)?.label ?? []))].join(', '),
+    fourrages: [...fourrages],
     camps: agg.aRepartir.campCare ?? [],
     carte: jetsDeCarte.length ? { cible, ...extendedTestSteps(plan.extendedProgress ?? 0, jetsDeCarte, cible) } : null,
     rencontre: stageEncounterCategory(results),
@@ -453,11 +453,12 @@ export const TABLES = {
     },
     /** EDOC 08 l.90/141/161/182-233 */
     etapeBilan: (get, set, step) => {
-      const bilan = bilanDeLEtape(get(), Number(step.meta?.stages ?? 1), get().catalogue);
+      const bilan = bilanDeLEtape(get(), Number(step.meta?.stages ?? 1));
       const plan = get().travelPlan;
       if (!bilan || !plan?.stage) return;
       // EDOC 8 l.145 ; LDB 09 l.558-560
-      const rations = donnerLesRations(get().party.filter((x) => !x.dead && !x.outOfRencontre), bilan.fourrage, get().forgerUnId, get().catalogue, bilan.sourceDuFourrage);
+      const vivants = get().party.filter((x) => !x.dead && !x.outOfRencontre);
+      const rations = bilan.fourrages.flatMap(([id, n]) => donnerLesRations(vivants, n, get().forgerUnId, get().catalogue, { entite: { kind: 'activite', id } }));
       // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
       if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.total } });
       set({ party: [...get().party] });
