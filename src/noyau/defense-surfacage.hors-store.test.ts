@@ -366,7 +366,7 @@ describe('#989 R4 — Maladresse du défenseur : UN helper, MÊME ordre (après 
     banc = b;
     for (let sd = 1; sd <= 800 && !seed; sd++) {
       const { hero, res } = playToFumble(sd, 18);
-      if (defenderFumbled(res, hero.weapons[0], hero) && res.hit && (res.woundsLost ?? 0) > 0) seed = sd;
+      if (defenderFumbled(res, hero) && res.hit && (res.woundsLost ?? 0) > 0) seed = sd;
     }
   });
 
@@ -565,7 +565,7 @@ describe('#989 B3 — Maladresse de défense d’un héros d’un AUTRE siège (
       if (!maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0])) continue;
       banc.getState().jetLancer('defense');
       const pd = banc.getState().pendingDefense!;
-      if (defenderFumbled(pd.result!, hero.weapons[0], hero)) seed = sd;
+      if (defenderFumbled(pd.result!, hero)) seed = sd;
     }
     expect(seed, 'une graine de Maladresse de défense existe').toBeGreaterThan(0);
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], net);

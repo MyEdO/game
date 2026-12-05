@@ -76,7 +76,12 @@ describe('attackerFumbled/defenderFumbled — escalade de Maladresse par Doigts 
   });
   it('même escalade côté DÉFENSEUR (parade ratée, Test opposé, LDB 14 l.13)', () => {
     const def = mk({ traumas: [fingers('brasD', 3)] });
+    const miss = { defenderDetail: { roll: 53, success: false }, parryWeapon: weaponRight } as unknown as AttackResult; // unité 3 ≤ N=3, pas un double
+    expect(defenderFumbled(miss, def)).toBe(true);
+  });
+  it('esquive ratée, arme en main : la main n’est pas impliquée, aucune escalade', () => {
+    const def = mk({ traumas: [fingers('brasD', 3)], weapons: [weaponRight] });
     const miss = { defenderDetail: { roll: 53, success: false } } as unknown as AttackResult; // unité 3 ≤ N=3, pas un double
-    expect(defenderFumbled(miss, weaponRight, def)).toBe(true);
+    expect(defenderFumbled(miss, def)).toBe(false);
   });
 });
