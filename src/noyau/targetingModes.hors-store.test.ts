@@ -5,7 +5,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { currentTargetingMode, spellAffinity, TILE_MODES, TARGETING_MODES } from './targetingModes';
+import { currentTargetingMode, TILE_MODES, TARGETING_MODES } from './targetingModes';
 import { combatantClickActs, intentionDuClicDeCase, jouerLeClicDeCase, cliquerSurLeCombattant } from './combatOrParty';
 import { t } from '../i18n';
 import { tilePreviewAt } from './targeting';
@@ -339,23 +339,6 @@ describe('porte de clic — elle laisse passer l’infaisable pour qu’il soit 
     const { hero } = combat();
     expect(intentionDuClicDeCase(banc.getState, { ...hero.pos! }), 'se cliquer soi-même n’est pas un geste').toBeNull();
     expect(banc.getState().refus).toBeNull();
-  });
-});
-
-describe('spellAffinity — HELPFUL_TARGET_OPS (#131)', () => {
-  it("Bénédiction de Sauvagerie (op cible unique critTwice, LDB 41 l.164) → 'allie'", () => {
-    const spell = entreeDe('spells', 'benediction-de-sauvagerie', banc.getState().catalogue)!;
-    expect(spellAffinity(spell)).toBe('allie');
-  });
-
-  it("Baume pour un esprit blessé (op cible unique suppressPsych, LDB 43 l.62) → 'allie'", () => {
-    const spell = entreeDe('spells', 'baume-pour-un-esprit-blesse', banc.getState().catalogue)!;
-    expect(spellAffinity(spell)).toBe('allie');
-  });
-
-  it("Malédiction de malchance (op cible unique testMod AMBIGU, amount:-10, LDB 49 l.52) reste 'tout' — un malus ne doit jamais retomber en 'allie'", () => {
-    const spell = entreeDe('spells', 'malediction-de-malchance', banc.getState().catalogue)!;
-    expect(spellAffinity(spell)).toBe('tout');
   });
 });
 

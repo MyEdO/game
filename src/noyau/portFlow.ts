@@ -232,11 +232,15 @@ export function refusDeGesteAQuai(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compag
 /** Génère les offres d'ACHAT de l'escale (l.319-331) : Production + Surplus (Enc = (Taille+Richesse+
  *  Surplus)×1d10×10, 1 → rien), et une cargaison aléatoire par « commerce » (3× si cosmopolite, l.347). */
 export function ouvrirLePort(get: Get, set: Set): void {
-  const cur = currentPort(get);
-  if (!cur) return;
-  const refus = refusAQuai(get());
-  if (refus) { refuserGeste(get, set, refus); return; }
-  ouvrirEtal(get, set, 'port', `Port — ${cur.label}`);
+  const refus = refusDuPort(get());
+  if (refus) return void refuserGeste(get, set, refus);
+  ouvrirEtal(get, set, 'port', `Port — ${garanti(currentPort(get), 'port', 'port du lieu').label}`);
+}
+
+/** Refus de `ouvrirLePort` : le lieu où se tient le groupe n'a pas de port, puis le navire n'y est pas à quai
+ *  (`refusAQuai`) ; `null` : il s'ouvre. PUR. MDG 15 l.319 */
+export function refusDuPort(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): string | null {
+  return lieuDuGroupe(s)?.port ? refusAQuai(s) : t('lieu.sansPort');
 }
 
 /** Le GÉNÉRATEUR de l'étal portuaire : même contrat que la halle (aléa injecté, dés nommés). */

@@ -18,6 +18,7 @@ import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGr
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
 import { jouerLeTourDeCampagne, type RencontreJouee } from './tour';
+import { compagniesDeLaRencontre } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -177,6 +178,34 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
     } finally {
       o.partie.fermer();
       autre.o.partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+});
+
+describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#6081)', () => {
+  it('seuls les membres debout entrent au plateau ; la rencontre se dit par ses camps', () => {
+    const { o, g1, l1 } = partieDuTour();
+    let rouverte: PartieAuGroupe | null = null;
+    try {
+      jouerLeTourDeCampagne(o, JEU);
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre attend en D').toEqual([{ lieu: { lieu: D }, camps: [[g1], [l1]] }]);
+      const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
+      const tombes = ['l1', 'l2'];
+      const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (tombes.includes(m.heros.id)
+        ? { ...m, heros: { ...m.heros, wounds: { ...m.heros.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] } } : m)) }));
+      const lue = lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null);
+      if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+      rouverte = rouvrirLaSauvegarde(lue, JEU, () => {});
+      const [jouee] = jouerLeTourDeCampagne(rouverte, JEU).rencontres;
+      const presents = new Set(jouee.combat.combattants.map((c) => c.id));
+      expect(['g1', 'g2', 'g3', 'g4', 'g5', 'l3', 'l4', 'l5'].every((id) => presents.has(id)), 'les debout').toBe(true);
+      expect(tombes.filter((id) => presents.has(id)), 'les Inconscients restent hors du plateau').toEqual([]);
+      expect(compagniesDeLaRencontre(jouee)).toBe('Guilde 1 contre Ligue 1');
+      expect(compagniesDeLaRencontre({ ...jouee, camps: [[g1, l1], [g1]] }), 'les compagnies d’un camp en liste').toBe('Guilde 1 et Ligue 1 contre Guilde 1');
+    } finally {
+      o.partie.fermer();
       rouverte?.partie.fermer();
     }
   });

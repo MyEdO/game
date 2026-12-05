@@ -7,12 +7,13 @@
  * hors dialogue (`designerLeMeneur`), la carte du monde quand le groupe est à l'un de ses lieux ou en voyage (`ouvrirLaCarte`), l'écran du lieu où il se tient
  * (`ouvrirLeLieu`), puis les dénivelés qu'il borderait ailleurs à son étage (`gesteDeDenivele`), le plus proche de chaque libellé, du
  * plus proche au plus lointain. Ce qui ne se joue pas depuis sa case se rejoint par le chemin du groupe (`exploreMovePlan`), joué par
- * le clic de sa case (`cliquerLaCase`), comme un saut.
+ * le clic de sa case (`cliquerLaCase`), comme un saut. En combat, le mobile du tour joue les dénivelés que borde sa case
+ * (`gestesDuMobileDuTour`).
  */
 import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './travelFlow';
-import { aretesUtilisables, casesADenivele } from './aretes';
-import { aretesOffertes, GESTES_DEPLACANTS, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
+import { aretesUtilisables, casesADenivele, type ContexteAretes } from './aretes';
+import { aretesOffertes, GESTES_DEPLACANTS, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import { cheminMarchable, marcheOuverte } from './marcheDuGroupe';
 import { offresDExploration } from './interactionsDExploration';
 import { estDebout, meneurDuMonde } from './monde/combatants';
@@ -43,6 +44,23 @@ function marcheVers(s: Jeu & Partial<CatalogueDeLaPartie>, chemins: CheminsDepui
   const plan = marcheOuverte(s) && s.scene ? exploreMovePlan(s.scene, vers, chemins, catalogueDu(s)) : null;
   const fin = plan?.path[plan.path.length - 1];
   return plan && fin && plan.path.length > 1 && memeCase(fin, vers) && cheminMarchable(s.scene!, plan.path, catalogueDu(s)) ? { gestes: [{ verbe: 'cliquerLaCase', args: [vers] }], pas: plan.path.length - 1 } : null;
+}
+
+/** Les dénivelés que borde le contrôleur de `ctx`, chacun avec son geste (`gesteDeDenivele`). */
+const denivelesBordes = (ctx: ContexteAretes) =>
+  aretesUtilisables(ctx, GESTES_DEPLACANTS).flatMap((arete) => {
+    const geste = gesteDeDenivele(arete);
+    return geste ? [{ arete, geste }] : [];
+  });
+
+/** Les gestes d'arête du mobile du tour (`gesteDArete`) : les dénivelés que borde sa case, à son étage ; aucun hors
+ *  combat ou le geste refusé. */
+export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
+  if (s.mode !== 'battle') return [];
+  const v = gesteDArete(s);
+  if ('refus' in v) return [];
+  const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
+  return denivelesBordes(ctx).map(({ arete, geste }) => ({ libelle: arete.libelle, gestes: [geste] }));
 }
 
 const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> => e.type === 'transition';
@@ -104,9 +122,8 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
   const ailleurs: (GesteDExploration & { pas: number; arete: string })[] = [];
   for (const { x, y } of casesADenivele(scene, z, cat)) {
     if (x === partyPos.x && y === partyPos.y) continue;
-    for (const arete of aretesUtilisables({ scene, visible, controleur: { x, y, z }, activeZ: z, catalogue: cat }, GESTES_DEPLACANTS)) {
-      const geste = gesteDeDenivele(arete);
-      if (!geste || bordees.has(arete.cle)) continue;
+    for (const { arete, geste } of denivelesBordes({ scene, visible, controleur: { x, y, z }, activeZ: z, catalogue: cat })) {
+      if (bordees.has(arete.cle)) continue;
       bordees.add(arete.cle);
       const marche = marcheVers(s, chemins, arete.ancrage);
       if (marche) ailleurs.push({ libelle: t('exploration.ailleurs', { geste: arete.libelle, x, y }), gestes: [...marche.gestes, geste], pas: marche.pas, arete: arete.libelle });

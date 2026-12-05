@@ -113,16 +113,18 @@ describe('#5298 — un service du lieu, décision de groupe : refusé au siège 
     const hote = lieu({ mode: 'hote', mySeat: 0 });
     const groupe = refusDeDecisionDeGroupe(hote);
     expect(groupe).toBe(t('groupe.refus.siege', { siege: 'MJ' }));
-    const services = [...boutonsDuVerbe(hote, 'ouvrirLeRepos'), ...boutonsDuVerbe(hote, 'ouvrirLePort')];
-    expect(services.map((b) => [b.jeu, b.refus, refusDeLIntention(hote, appel(b))])).toEqual([
-      [{ type: 'ouvrirLeRepos', args: ['auberge'] }, groupe, groupe],
-      [{ type: 'ouvrirLePort', args: [] }, groupe, groupe],
+    expect(boutonsDuVerbe(hote, 'prendreLOffre').map((b) => [b.jeu, b.refus, refusDeLIntention(hote, appel(b))])).toEqual([
+      [{ type: 'prendreLOffre', args: ['port', 'entrer'] }, groupe, groupe],
+      [{ type: 'prendreLOffre', args: ['auberge', 'dormir'] }, groupe, groupe],
+      [{ type: 'prendreLOffre', args: ['auberge', 'informations'] }, groupe, groupe],
     ]);
   });
 
   it('au MJ invité, qui tient le monde : l’auberge s’ouvre, le port dit son propre refus', () => {
     const mj = lieu({ mode: 'invite', mySeat: 1 });
-    expect([...boutonsDuVerbe(mj, 'ouvrirLeRepos'), ...boutonsDuVerbe(mj, 'ouvrirLePort')].map((b) => b.refus)).toEqual([null, t('port.sansNavire')]);
+    expect(boutonsDuVerbe(mj, 'prendreLOffre').map((b) => [...appel(b).args, b.refus])).toEqual([
+      ['port', 'entrer', t('port.sansNavire')], ['auberge', 'dormir', null], ['auberge', 'informations', null],
+    ]);
   });
 });
 

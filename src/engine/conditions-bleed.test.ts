@@ -67,8 +67,9 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
   it('atteindre 0 par un coup → Inconscient (et À Terre)', () => {
     const c = ilyanweSaignee();
     const a: Applique = [];
-    expect(loseWounds(c, 10, null, a, cat)).toBe(3);
+    expect(loseWounds(c, 10, null, a, null, cat)).toBe(3);
     expect(faitsDe(a)).toEqual([
+      { genre: 'blessures', cible: c.id, camp: 'groupe', valeur: -3 },
       { genre: 'etat', cible: c.id, camp: 'groupe', id: 'a-terre', valeur: 1 },
       { genre: 'etat', cible: c.id, camp: 'groupe', id: 'inconscient', valeur: 1 },
     ]);
@@ -91,14 +92,14 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
 
   it('sans Hémorragique, 0 PB ne fait pas perdre connaissance (LDB 18 l.15)', () => {
     const c = { ...ilyanweSaignee(), conditions: [] } as Combatant;
-    loseWounds(c, 10, null, [], cat);
+    loseWounds(c, 10, null, [], null, cat);
     expect(hasCondition(c, 'a-terre', cat)).toBe(true);
     expect(hasCondition(c, 'inconscient', cat)).toBe(false);
   });
 
   it("variante Aux Armes : le Test d'AA 07 l.5 décide, 0 PB seul ne pose pas l'Inconscient", () => {
     const c = ilyanweSaignee();
-    loseWounds(c, 10, null, [], catAuxArmes);
+    loseWounds(c, 10, null, [], null, catAuxArmes);
     expect(hasCondition(c, 'inconscient', cat)).toBe(false);
   });
 
@@ -117,7 +118,7 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
 describe('Inconscient du saignement : verrou et jet de mort (LDB 16 l.105 ; AA 07 l.7)', () => {
   it('un soin ne réveille pas le porteur tant qu’un État Hémorragique reste', () => {
     const c = ilyanweSaignee();
-    loseWounds(c, 10, null, [], cat);
+    loseWounds(c, 10, null, [], null, cat);
     const log = applyHealWounds(c, 2, {}, cat);
     expect(c.wounds.current).toBe(2);
     expect(hasCondition(c, 'inconscient', cat), 'verrou : Hémorragique encore porté').toBe(true);
@@ -130,7 +131,7 @@ describe('Inconscient du saignement : verrou et jet de mort (LDB 16 l.105 ; AA 0
   /** Soignée à 1 PB, toujours Inconsciente sous le verrou, 2 Hémorragique. */
   function soigneeA1PB(): Combatant {
     const c = ilyanweSaignee();
-    loseWounds(c, 10, null, [], cat);
+    loseWounds(c, 10, null, [], null, cat);
     applyHealWounds(c, 1, {}, cat);
     expect(hasCondition(c, 'inconscient', cat)).toBe(true);
     return c;

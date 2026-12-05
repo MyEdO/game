@@ -13,6 +13,7 @@ import { initialNet } from './etat';
 import type { CustomStatblock } from '../engine/statblock';
 import type { Weapon } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
+import { faitDePerte } from '../engine/journal.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refLabel } from '../data';
 
@@ -135,6 +136,23 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
     expect(apres.round).toBe(round + 1);
     expect(apres.combatants.find((c) => c.id === heroId)!.wounds.current).toBe(pvHero - 1);
     expect(apres.combatants.find((c) => c.id === temoinId)!.wounds.current).toBe(pvTemoin);
+  });
+
+  it('fin de Round : la perte de l’Engagé et l’Avantage qu’elle emporte vont au journal de combat (LDB 85 l.253 ; LDB 14 l.219)', () => {
+    const { scene, nueeId } = nueeScene();
+    const { battle, heroId } = startNuee(scene);
+    const hero = battle.combatants.find((c) => c.id === heroId)!;
+    engage(hero, battle.combatants.find((c) => c.id === nueeId)!);
+    hero.advantage = 3;
+    hero.gainedAdvThisRound = true; // aucun Avantage perdu par l'usure du Round
+    const avant = battle.log.length;
+
+    const apres = franchirLeRound(battle);
+
+    expect(apres.log.slice(avant).filter((l) => l.entree.sorte === 'fait' && l.entree.fait.cible === heroId).map((l) => [l.kind, l.entree.sorte === 'fait' && l.entree.fait])).toEqual([
+      ['degats', faitDePerte(heroId, 1, 'sans')],
+      ['degats', { genre: 'avantage', cible: heroId, camp: 'groupe', valeur: -3, total: 0 }],
+    ]);
   });
 
   it('même scène SANS le Trait : le spawn ne pose pas `swarm`, et l’Engagé ne perd rien à la fin du Round', () => {

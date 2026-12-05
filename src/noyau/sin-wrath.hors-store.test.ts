@@ -55,7 +55,7 @@ describe('Péché et Colère Divine (LDB 40)', () => {
     const after = banc.getState().party.find((h) => h.id === ally.id)!;
     expect(after.wounds.current).toBe(before + 1); // la Bénédiction se manifeste quand même
     expect(rendu).toMatch(/Colère des dieux/);
-    expect(rendu).toMatch(/Péché expié/);
+    expect(rendu).toMatch(/ : −1 Point de Péché \(total 2\)/);
     expect(banc.getState().party.find((h) => h.id === priest.id)!.sinPoints).toBe(2);
   });
 
@@ -127,7 +127,7 @@ describe('Petits soucis : la même Prière réussie sur la même cible dans la r
     expect(peche(priest.id)).toBe(0);
     confirmPrayerWithRoll(priest.id, ally.id, 45);
     expect(peche(priest.id)).toBe(1);
-    expect(banc.getState().journal.map((e) => texteRedige(e)).join('\n')).toMatch(/a péché contre son dieu : \+1 Point\(s\) de Péché/);
+    expect(banc.getState().journal.map((e) => texteRedige(e)).join('\n')).toMatch(/a péché contre son dieu : \+1 Point de Péché \(total 1\)/);
   });
 
   it('le décompte se fait par cible', () => {

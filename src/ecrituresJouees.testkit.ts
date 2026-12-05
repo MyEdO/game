@@ -258,8 +258,9 @@ const choixDuGabarit = (v: unknown): Record<string, unknown> | undefined => (est
 
 /** Les gabarits de créature que reçoit la première des `FICHES`, chacun choisi à l'ajout par ses choix puis joué à leur
  *  branche, son profil de combat posé (MyEdO/game#6005) : le premier qui retient deux Talents, le premier qui retient une dotation ;
- *  celui que joue son inspecteur entier n'en retient aucun. Le premier qui pose des options (`aOptions`) va au Gobelin
- *  (`porteurDesOptions`), dont les armes d'hast et à deux mains remplissent ses dotations par défaut (MyEdO/game#6016). */
+ *  celui que joue son inspecteur entier n'en retient aucun. Le premier qui pose des options, la première ouverte à toute
+ *  créature (`aOptions`, sans `pour`), va au Gobelin (`porteurDesOptions`), dont les armes d'hast et à deux mains
+ *  remplissent ses dotations par défaut (MyEdO/game#6016). */
 const GABARITS = {
   combat: 'valeur/combat/ajouter',
   ajout: 'valeur/combat/gabarits/ajouter',
@@ -269,7 +270,7 @@ const GABARITS = {
     (v: unknown) => estObjet(choixDuGabarit(v)?.dotations),
   ],
   porteurDesOptions: 'gobelin',
-  aOptions: (v: unknown) => estObjet(v) && !!creatureTemplates.find((g) => g.id === v.id)?.options?.length,
+  aOptions: (v: unknown) => { const options = estObjet(v) ? creatureTemplates.find((g) => g.id === v.id)?.options : undefined; return !!options?.length && !options[0].pour; },
 } as const;
 
 /** La session `s` où le personnage sélectionné tient le premier objet que son inventaire offre d'ajouter
@@ -558,6 +559,10 @@ function ecrituresDeLaCloture(): EcritureJouee[] {
   return out;
 }
 
+/** L'offre ajoutée au premier établissement d'un lieu, le choix de la branche de son flux et celui du type de l'Effet de
+ *  sa branche `effet`, joués branche par branche (`jouerLesVariantes`), et le formulaire qui change son identifiant. */
+const OFFRE = { ajouter: 'valeur/services/0/offres/ajouter', identifier: 'identifier/offre/', offre: 'valeur/services/0/offres/', flux: 'valeur/services/0/offres/0/flow/kind', effet: 'valeur/services/0/offres/0/flow/effet/type' } as const;
+
 /** La péripétie ajoutée à une route, et le préfixe d'id de son premier Effet. */
 const PERIL = { ajouter: 'valeur/perils/ajouter/', effets: 'valeur/perils/0/effects/ajouter', effet: 'valeur/perils/0/effects/0/' } as const;
 
@@ -633,7 +638,9 @@ function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string):
 
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
  *  la carte renommée (`identifierChaque`) ; l'inspecteur de la carte ; un lieu posé à l'outil Lieu et un ajouté à la zone Logique, un point d'intérêt épinglé à
- *  son plan, deux auberges ajoutées au lieu, le point tourné vers la première, la seconde retirée, leur nom et leur repos joués à l'inspecteur ; une route tirée à l'outil Chemin, un mode de transport, une péripétie dont le premier Effet joue chacun de
+ *  son plan, deux auberges ajoutées au lieu, le point tourné vers la première, la seconde retirée, leur nom et leur repos joués à l'inspecteur ; une
+ *  offre ajoutée à la première (`OFFRE`), chaque branche de son flux et chaque type de son Effet joués, les opérations d'un
+ *  souffle joué dans leur propre partie, puis renommée (`identifier`) ; une route tirée à l'outil Chemin, un mode de transport, une péripétie dont le premier Effet joue chacun de
  *  ses types (`jouerLesVariantes`) et les charges de sa feuille `ops` (`jouerLesChargesDeLaFeuille`), chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal
  *  (`composerLAdresse`) ; une embuscade sur une scène à points d'entrée, chaque sens de la route ; une route que la
  *  zone Logique relie depuis un lieu ; la carte retirée puis rouverte ; son décor (`ecrituresDuDecor`). Chacun joué à son
@@ -680,6 +687,17 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   const refusSousCondition: EcritureJouee[] = [];
   jouerLInspecteur(restreint, refusSousCondition, ['valeur/services/0/refus']);
   out.push(...refusSousCondition);
+  const offre = presser(s, premierBouton(s, OFFRE.ajouter));
+  jouerLInspecteur(offre, out, [OFFRE.offre]);
+  jouerLesVariantes(offre, OFFRE.flux, out);
+  const effetDOffre = jouer(offre, gesteDuChoix(offre, OFFRE.flux, (v) => estObjet(v) && v.kind === 'effet'));
+  jouerLesVariantes(effetDOffre, OFFRE.effet, out);
+  out.push(...jouerLesChargesDeLaFeuille(effetDOffre, OFFRE.effet.slice(0, -'type'.length)));
+  const souffleDOffre = jouer(effetDOffre, gesteDuChoix(effetDOffre, OFFRE.effet, (v) => estObjet(v) && v.type === 'zoneBlast'));
+  const opsDuSouffle: EcritureJouee[] = [];
+  jouerLInspecteur(souffleDOffre, opsDuSouffle, [`${OFFRE.effet.slice(0, -'type'.length)}ops/`]);
+  out.push(...opsDuSouffle, ...jouerLesChargesEnContexte(souffleDOffre, `${OFFRE.effet.slice(0, -'type'.length)}ops/`));
+  identifier(offre, inspecteur(offre)['editeur.inspecteur'].find((e) => e.id.startsWith(OFFRE.identifier))!.id, 'offre-jouee', out);
   s = presser(jouerLInspecteur(presser(presser(s, 'outil/select'), `logique/lieu/${neuf}`), out), 'lieu/plan');
   const tiree = jouer(jouer(jouer(presser(s, 'outil/chemin'), { geste: 'appui', point: point(depart.pos.x, depart.pos.y) }), { geste: 'glisse', point: point(70, 20) }), { geste: 'relache', point: point(85, 15) });
   s = cree(s, tiree, 'route', out);

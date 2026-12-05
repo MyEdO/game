@@ -361,18 +361,18 @@ function jetQuiEpargne(franchit: readonly [boolean, boolean], get: Get, etape: T
 }
 
 /** Applique la MUTATION (l.82-91) : −BFM Points, d100 corps/esprit par espèce, tirage sur le
- *  Tableau de Corruption physique/mentale, effets dérivés, puis LIMITES (l.87) → damné. L'alignement `align` de la
- *  source vise les deux tables ; `colonnes`, la table de chaque nature qu'elle désigne. EDOC 13 l.143 */
+ *  Tableau de Corruption physique/mentale, effets dérivés, puis LIMITES (l.87) → damné. Rend le fait du débit, aucun
+ *  s'il ne retire rien. L'alignement `align` de la source vise les deux tables ; `colonnes`, la table de chaque nature
+ *  qu'elle désigne. EDOC 13 l.143 */
 export function applyMutation(get: Get, set: Set, hero: Combatant, align?: ChaosAlign, colonnes?: ColonnesDeMutation): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   if (!recoitLaCorruption(hero, cat)) return [];
   const table = natureDeMutationDe(hero.species, cat);
-  // LDB 19 l.76, dans CET ordre : « D'abord, vous perdez autant de Points de Corruption que la valeur
-  // de votre Bonus de Force Mentale […] Ensuite, effectuez un lancer de pourcentage ». Le débit est
-  // donc À L'ENTRÉE, avant la première étape : pendant la séquence des dés, un nouveau gain relit
-  // `corruptionThresholdExceeded` sur la Corruption DÉJÀ débitée — sinon il rouvrirait un Test de seuil
-  // (et une 2ᵉ mutation) que la séquence en cours exclut.
-  hero.corruption = Math.max(0, (hero.corruption ?? 0) - bonus(effectiveChar(hero, 'force-mentale', cat)));
+  // LDB 19 l.76. Le débit est À L'ENTRÉE, avant la première étape : pendant la séquence des dés, un nouveau gain relit
+  // `corruptionThresholdExceeded` sur la Corruption DÉJÀ débitée — sinon il rouvrirait un Test de seuil (et une 2ᵉ
+  // mutation) que la séquence en cours exclut.
+  const avant = hero.corruption ?? 0;
+  hero.corruption = Math.max(0, avant - bonus(effectiveChar(hero, 'force-mentale', cat)));
   // Les dés de la mutation sont des étapes à TABLE CHAÎNÉES, poussées NON RÉSOLUES (#1426) : chaque
   // ligne tirée insère la suivante (appliers `mutationNature`/`mutationTable`), et AUCUNE mutation
   // n'est attachée avant que le DERNIER dé ne tombe (parité avec l'offre de Déviation). Ce qu'il
@@ -380,7 +380,7 @@ export function applyMutation(get: Get, set: Set, hero: Combatant, align?: Chaos
   // qui tient la victime, résolution d'office si nul siège ne la tient — l'option « Dés fixés » n'y
   // ajoute que la POSE. Les dés tombent au RANG de leur étape, jamais tous à l'appel.
   pushStep(set, (index) => natureStep(get, table, hero, align, colonnes, index, cat), mutationPurpose(get));
-  return [];
+  return hero.corruption === avant ? [] : [entreeDeFait(hero, { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: hero.corruption - avant, total: hero.corruption })];
 }
 
 /** Le genre du dé de la mutation à l'entrée d'un Niveau de carrière. EDOC 13 l.143 */
@@ -445,9 +445,8 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
   const lines: EntreeDuJournal[] = [];
   if (renounce) {
     const fait = perdreUnPointDeResilience(hero);
-    const renie = ligneDeTexte(t('cor.renounced', { name: nomDe(hero) }));
-    lines.push(entreeDeFait(hero, fait), renie);
-    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [renie], subjectId: hero.id }, { faits: [fait] });
+    if (fait) lines.push(entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
+    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
   } else {
     lines.push(...applyMutation(get, set, hero, pr.align));
   }

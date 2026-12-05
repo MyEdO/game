@@ -123,9 +123,15 @@ export function currentMarket(get: Get): { placeId: IdDeLieu; label: string; mar
  *  trouver un marchand ((Taille+Richesse)×10 %, `rollFindMerchant`), puis la TAILLE de chaque cargaison
  *  (`rollCargoQuantity`). Un Emplacement « Commerce » ajoute une cargaison ALÉATOIRE de la table saisonnière. */
 export function ouvrirLeMarche(get: Get, set: Set): void {
-  const cur = currentMarket(get);
-  if (!cur) return;
-  ouvrirEtal(get, set, 'land', `Halle — ${cur.label}`);
+  const refus = refusDuMarche(get());
+  if (refus) return void refuserGeste(get, set, refus);
+  ouvrirEtal(get, set, 'land', `Halle — ${garanti(currentMarket(get), 'marche', 'marché du lieu').label}`);
+}
+
+/** Refus de `ouvrirLeMarche` : le lieu où se tient le groupe n'a pas de marché (`marcheDuLieu`) ; `null` : il s'ouvre. PUR. */
+export function refusDuMarche(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): string | null {
+  const lieu = lieuDuGroupe(s);
+  return lieu && marcheDuLieu(lieu) ? null : t('lieu.sansMarche');
 }
 
 /** Le GÉNÉRATEUR de la halle : tout son aléa vient du `rng` reçu, et chaque dé DIT ce qu'il décide

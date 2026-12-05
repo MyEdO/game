@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { offresRenommees } from './monde/usable';
 import { emptyScene, isDescriptiveZone, layerTiles, type Scene } from './monde/scene';
 import { isRoomZone } from './monde/rooms';
 import { EFFECT_ZONE_SEEDS } from './sceneEditLecture';
@@ -7,7 +8,6 @@ import {
   editEntity,
   editEntityCombat,
   putLayer,
-  renameActionAuthoree,
   setSceneScalaires,
   setSceneLabel,
   renameScene,
@@ -209,7 +209,7 @@ describe('édition de scène — putLayer', () => {
  * qu'au PARSE : entre deux chargements, la scène vivante porterait deux actions homonymes, et
  * `jouerAction` jouerait la première pour les deux. La garde vit donc AU GESTE.
  */
-describe('renameActionAuthoree — l’unicité d’un id d’action se garde au GESTE, pas au parse', () => {
+describe('offresRenommees — l’unicité d’un id d’action se garde au GESTE, pas au parse', () => {
   const decor = (actions: ActionAuthoree[]): SceneEntity =>
     ({ id: 'coffre', kind: 'prop', pos: { x: 1, y: 1 }, decor: { id: 'coffre' }, usable: { actions } });
   const deux = (): ActionAuthoree[] => [
@@ -218,14 +218,14 @@ describe('renameActionAuthoree — l’unicité d’un id d’action se garde au
   ];
 
   it('vers un id LIBRE : renommé', () => {
-    const suivant = renameActionAuthoree(deux(), 'crocheter', 'forcer');
+    const suivant = offresRenommees(deux(), 'crocheter', 'forcer');
     expect(suivant.map((a) => a.id)).toEqual(['fouiller', 'forcer']);
     expect(parserSousCatalogue(sceneEntitySchema, decor(suivant), CAT).success, 'et le document reste lisible').toBe(true);
   });
 
   it('vers un id DÉJÀ PORTÉ : liste INCHANGÉE (même référence — c’est là que l’appelant lit le refus)', () => {
     const avant = deux();
-    const suivant = renameActionAuthoree(avant, 'crocheter', 'fouiller');
+    const suivant = offresRenommees(avant, 'crocheter', 'fouiller');
     expect(suivant, 'référence identique : rien n’a été écrit').toBe(avant);
     expect(suivant.map((a) => a.id)).toEqual(['fouiller', 'crocheter']);
     // CE QUE LA GARDE ÉVITE — le document que l'écriture naïve aurait posé est refusé au parse.
@@ -237,10 +237,10 @@ describe('renameActionAuthoree — l’unicité d’un id d’action se garde au
 
   it('id vide, inchangé, ou action absente : rien n’est écrit', () => {
     const avant = deux();
-    expect(renameActionAuthoree(avant, 'fouiller', '   '), 'un id vide n’est pas une identité').toBe(avant);
-    expect(renameActionAuthoree(avant, 'fouiller', 'fouiller'), 'inchangé').toBe(avant);
-    expect(renameActionAuthoree(avant, 'inconnue', 'forcer'), 'aucune action à renommer').toBe(avant);
-    expect(renameActionAuthoree(avant, 'fouiller', '  forcer  ').map((a) => a.id), 'l’id est TRIMÉ comme partout').toEqual(['forcer', 'crocheter']);
+    expect(offresRenommees(avant, 'fouiller', '   '), 'un id vide n’est pas une identité').toBe(avant);
+    expect(offresRenommees(avant, 'fouiller', 'fouiller'), 'inchangé').toBe(avant);
+    expect(offresRenommees(avant, 'inconnue', 'forcer'), 'aucune action à renommer').toBe(avant);
+    expect(offresRenommees(avant, 'fouiller', '  forcer  ').map((a) => a.id), 'l’id est TRIMÉ comme partout').toEqual(['forcer', 'crocheter']);
   });
 });
 
