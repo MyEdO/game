@@ -233,7 +233,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
   const actuelle = carriereActuelle(p)!;
   c.career = actuelle.id;
   c.careerLevel = actuelle.niveau;
-  c.careerHistory = Object.keys(p.carrieres);
+  c.careerHistory = { ...p.carrieres };
   const dotations = dotationsDuPnj(actuelle.id, actuelle.niveau, cat);
   const rngDotations = fluxDuPnj(c.id, actuelle.id, 'dotations');
   let n = 0;

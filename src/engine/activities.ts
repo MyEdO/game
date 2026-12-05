@@ -31,7 +31,7 @@ import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
-import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
+import { carrieresAtteintes, coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, estCharKey } from './types';
@@ -320,13 +320,12 @@ export function activityModLines(mod: number | undefined, modLabel: string | und
   return mod ? [{ label: modLabel ?? 'Modificateur', value: mod, famille: 'jet' as const }] : [];
 }
 
-/** Carrières JAMAIS PERDUES d'un héros (`Combatant.careerHistory`, cumulé — absent = `[career]`) →
+/** Carrières JAMAIS PERDUES d'un héros (`carrieresAtteintes`) →
  *  Classes correspondantes (ids de `ClassData`, via `findCareerById`). PURE. Sert le gate `scope:'ever'`
  *  (AA 12 l.5 « n'a jamais appartenu »), distinct de la Classe COURANTE (LDB 23 l.197). */
-export function everBelongedClasses(h: Pick<Combatant, 'career' | 'careerHistory'>, cat: Catalogue = catalogueDuProcessus()): Set<string> {
-  const ids = h.careerHistory ?? (h.career ? [h.career] : []);
+export function everBelongedClasses(h: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, cat: Catalogue = catalogueDuProcessus()): Set<string> {
   const out = new Set<string>();
-  for (const id of ids) {
+  for (const id of Object.keys(carrieresAtteintes(h))) {
     const cls = entreeDe('careers', id, cat)?.class.id;
     if (cls) out.add(cls);
   }
@@ -339,7 +338,7 @@ export function everBelongedClasses(h: Pick<Combatant, 'career' | 'careerHistory
  *  (ou Classe couverte), la Difficulté déclarée (`base`) reste inchangée. PURE. */
 export function classGatedDifficulty(
   def: { difficulty?: Difficulty; classGate?: { classes: string[]; outsidePenalty: number; scope?: 'current' | 'ever' } },
-  hero: Pick<Combatant, 'career' | 'careerHistory'>,
+  hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): Difficulty {
   const base = def.difficulty ?? DIFFICULTE_PAR_DEFAUT;

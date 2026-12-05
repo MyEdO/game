@@ -100,7 +100,7 @@ function sousCatalogue(catCourant: Catalogue): Banc['getState'] {
 function tirageFluvial(get: Banc['getState'], result = reussite) {
   const kind = 'fleuveExpositionTirage';
   const step = worldStep({
-    kind, id: kind, label: t('eff.titreDeLEau'), cible: 40,
+    kind, id: kind, worldOwner: true, label: t('eff.titreDeLEau'), cible: 40,
     verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') },
     meta: { exposureMode: immersion.mode, exposureSource: immersion.source },
   });

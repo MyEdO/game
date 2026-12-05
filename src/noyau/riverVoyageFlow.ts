@@ -541,7 +541,7 @@ function ouvrirLExpositionDuJour(get: Get, set: Set, route: MapRoute, sunk: bool
   if (!ex || sunk) return false;
   const actionLabel = t('fleuve.libelleDExposition');
   jouerLaJournee(get, set, [worldStep({
-    id: RIVER_EXPOSURE_KIND, kind: RIVER_EXPOSURE_KIND,
+    id: RIVER_EXPOSURE_KIND, kind: RIVER_EXPOSURE_KIND, worldOwner: true,
     label: composeRollLabel(undefined, actionLabel, {}, get().catalogue), rollLabel: actionLabel,
     cible: Math.max(0, Math.min(100, ex.chancePct)),
     verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') },

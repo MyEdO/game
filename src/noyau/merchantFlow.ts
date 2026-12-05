@@ -1712,7 +1712,7 @@ export const TABLES = {
       if (!step.result.success) return { applique: [ligneDeTexte(t('mf.guildeSansPiste'))] };
       const relance = worldStep({
         id: `${step.id}:${MERCHANT_GUILD_AVAILABILITY}`,
-        kind: MERCHANT_GUILD_AVAILABILITY,
+        kind: MERCHANT_GUILD_AVAILABILITY, worldOwner: true,
         label: stepDetail(t('mf.guildeRelance'), dataLabel(recours.article.label)),
         cible: recours.seuilDeRelance,
         verdict: { reussite: t('mf.guildeArticleTrouve'), echec: t('mf.guildeArticleAbsent') },

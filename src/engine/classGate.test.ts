@@ -9,8 +9,8 @@ import { classGatedDifficulty, everBelongedClasses, statusIncomeMax } from './ac
 import { toBrass } from './money';
 import type { Combatant } from './types';
 
-const hero = (career: string, careerHistory?: string[]): Pick<Combatant, 'career' | 'careerHistory'> =>
-  ({ career, ...(careerHistory ? { careerHistory } : {}) });
+const hero = (career: string, careerHistory?: Record<string, number>): Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'> =>
+  ({ career, careerLevel: 1, ...(careerHistory ? { careerHistory } : {}) });
 
 describe('classGatedDifficulty — scope « current » (LDB 23 l.197, défaut)', () => {
   it('sans classGate : la Difficulté déclarée est inchangée', () => {
@@ -41,7 +41,7 @@ describe('classGatedDifficulty — scope « current » (LDB 23 l.197, défaut)',
 
   it('un ex-guerrier RECONVERTI (Classe courante ≠ Guerriers) reste hors gate `current` MÊME avec un passé de Guerrier', () => {
     const def = { difficulty: 'complexe' as const, classGate: { classes: ['guerriers'], outsidePenalty: 1 } };
-    expect(classGatedDifficulty(def, hero('erudit', ['soldat', 'erudit']))).toBe('difficile');
+    expect(classGatedDifficulty(def, hero('erudit', { soldat: 2, erudit: 1 }))).toBe('difficile');
   });
 });
 
@@ -59,12 +59,12 @@ describe('classGatedDifficulty — scope « ever » (AA 12 l.5 « n\'a jamais ap
   it("un EX-guerrier reconverti (careerHistory contient une Carrière Guerriers) : PAS de majoration `ever`, alors que `current` majore", () => {
     const gateCurrent = { difficulty: 'complexe' as const, classGate: { classes: ['guerriers'], outsidePenalty: 1 } };
     const gateEver = { difficulty: 'complexe' as const, classGate: { classes: ['guerriers'], outsidePenalty: 1, scope: 'ever' as const } };
-    const exGuerrier = hero('erudit', ['soldat', 'erudit']);
+    const exGuerrier = hero('erudit', { soldat: 2, erudit: 1 });
     expect(classGatedDifficulty(gateCurrent, exGuerrier)).toBe('difficile'); // LDB 23 : Classe courante ≠ Guerriers
     expect(classGatedDifficulty(gateEver, exGuerrier)).toBe('complexe'); // AA 12 : a un jour appartenu → couvert
   });
 
-  it('careerHistory ABSENT : replie sur `[career]` (héros jamais reclassé)', () => {
+  it('careerHistory ABSENT : replie sur la carrière courante (héros jamais reclassé)', () => {
     const def = { difficulty: 'complexe' as const, classGate: { classes: ['guerriers'], outsidePenalty: 1, scope: 'ever' as const } };
     expect(classGatedDifficulty(def, hero('soldat'))).toBe('complexe');
     expect(classGatedDifficulty(def, hero('erudit'))).toBe('difficile');
@@ -76,7 +76,7 @@ describe('everBelongedClasses', () => {
     expect([...everBelongedClasses(hero('soldat'))]).toEqual(['guerriers']);
   });
   it('avec careerHistory : toutes les Classes CUMULÉES, sans doublon', () => {
-    expect([...everBelongedClasses(hero('erudit', ['soldat', 'colporteur', 'erudit']))].sort()).toEqual(['guerriers', 'itinerants', 'lettres']);
+    expect([...everBelongedClasses(hero('erudit', { soldat: 1, colporteur: 3, erudit: 1 }))].sort()).toEqual(['guerriers', 'itinerants', 'lettres']);
   });
 });
 

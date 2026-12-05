@@ -1397,12 +1397,11 @@ export interface Combatant {
   faction?: Id<'faction'>;
   /** Le plan de carrière que suit le héros (`plans-de-carriere.json`) ; sans lui, celui qui porte l'id de sa carrière. #5600 */
   planDeCarriere?: string;
-  /** Carrières JAMAIS PERDUES (LDB « Carrières » — un changement de Carrière n'efface pas les
-   *  précédentes) : ids CUMULÉS de toute Carrière un jour PORTÉE (courante comprise), sans doublon —
-   *  distingue « appartenez » (LDB 23 l.197, Classe COURANTE) de « n'a jamais appartenu » (AA 12 l.5,
-   *  Classe historique). Écrit par `engine/advancement.ts` `changeCareer` ; absent = `[career]`
-   *  (`everBelongedClasses`, `engine/activities.ts`). */
-  careerHistory?: string[];
+  /** Chaque Carrière un jour portée (courante comprise), par son id, au plus haut Niveau atteint : une
+   *  rétrogradation ne le baisse pas. Ses clés font la Classe historique (`everBelongedClasses`), son
+   *  Niveau dit si un Niveau s'atteint pour la première fois (`niveauNeuf`). Écrit par `changeCareer` et
+   *  la création ; absent = `{ [career]: careerLevel }`. AA 12 l.5 ; EDOC 13 l.143 */
+  careerHistory?: Record<string, number>;
   /** Drapeau POSITIONNEL dérivé « hors de son terrain d'élection » (op passive `offTerrainMod` — Créature
    *  marine/Aquatique : la case occupée n'est pas `eau`) : posé par `placeCombatant` à CHAQUE placement,
    *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDR` (trauma.ts). Re-dérivé au

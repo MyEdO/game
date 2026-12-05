@@ -1198,6 +1198,8 @@ export interface PendingCasseDArme {
 export interface PendingMutationStep {
   heroId: string;
   align?: import('../engine/corruption').ChaosAlign;
+  /** Colonne de la seule table physique (`applyMutation`). EDOC 13 l.143 */
+  colonnePhysique?: import('../engine/corruption').ChaosAlign;
   tableId?: string;
   kind?: 'physique' | 'mentale';
   natureRoll?: number;

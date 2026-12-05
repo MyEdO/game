@@ -59,7 +59,7 @@ function etapeMono(porteur: Porteur, heroId: string, kind: GenreDEtape): Cascade
   const actor = get().party.find((h) => h.id === heroId)!;
   return porteur === 'heros'
     ? monoStep({ id, kind, label: fixtureText('Jet'), difficulty: 'intermediaire', actor, ligne: { valeur: 40 }, teste: TESTE_DE_TEST, stake: { key: { dataset: 'combat', kind: 'mutation' } } })!
-    : worldStep({ id, kind, label: fixtureText('Jet'), cible: 40, verdict: { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') } });
+    : worldStep({ id, kind, worldOwner: true, label: fixtureText('Jet'), cible: 40, verdict: { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') } });
 }
 
 /** La surface d'un jet ouvert seul : la couture de ses ouvreurs (`surfaceDeLEtape`, cf. `ouvrirLEtape`). */

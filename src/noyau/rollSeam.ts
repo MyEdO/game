@@ -723,7 +723,7 @@ export function openPartyTest(
 /**
  * FORME STÉRÉOTYPÉE 2/2 (#352 extension) : dé du siège MONDE — recherche d'acheteur, chance d'un péril
  * d'auteur, désertion : aucune compétence, un NOMBRE VISÉ posé par l'appelant. L'étape est celle de
- * `worldStep` (même possession `worldOwner`, même lecture `'seuil'`, même verdict exigé) ; sa SURFACE
+ * `worldStep` (possession `worldOwner`, même lecture `'seuil'`, même verdict exigé) ; sa SURFACE
  * est celle de son porteur, dérivé de l'étape (`ouvrirLEtape`). SOURCE UNIQUE, cf.
  * `openPartyTest`.
  *
@@ -736,7 +736,7 @@ export function openWorldTest(
   meta?: CascadeStepMeta,
 ): CascadeStep[] | undefined {
   const step = worldStep({
-    id: kind, kind,
+    id: kind, kind, worldOwner: true,
     label: composeRollLabel(undefined, spec.actionLabel, {}, catalogueDu(get())),
     rollLabel: spec.actionLabel,
     cible: spec.cible,
@@ -1397,8 +1397,8 @@ export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
   } as BuiltCascadeStep;
 }
 
-/** DÉCLARATION d'un dé de MONDE en ÉTAPE (#1426) — le nombre visé, ce qui se joue, rien d'autre. */
-export interface WorldStepSpec {
+/** DÉCLARATION d'un dé à SEUIL en ÉTAPE (#1426) — le nombre visé, ce qui se joue, son possesseur. */
+interface WorldStepBase {
   id: string;
   kind: GenreDEtape;
   label: PlayerText;
@@ -1413,9 +1413,16 @@ export interface WorldStepSpec {
   meta?: CascadeStepMeta;
 }
 
+/** Possession EXCLUSIVE, patron de `DisplaySpec` : `actorId` le CONCERNÉ, routé et tranché d'office comme toute étape de
+ *  porteur (`cascade.poserLeCurseur`) ; `worldOwner` aucun personnage concerné (`WORLD_STEP_OWNER`). */
+export type WorldStepSpec = WorldStepBase & (
+  | { actorId: string; worldOwner?: never }
+  | { worldOwner: true; actorId?: never }
+);
+
 /**
  * CONSTRUCTEUR d'un dé de MONDE (#1426) — la JUMELLE DÉCLARATIVE d'`openWorldTest` : même étape, même
- * possession (sentinel `WORLD_STEP_OWNER` via `worldOwner`), même évaluation `'seuil'` ; `openWorldTest`
+ * évaluation `'seuil'`, la possession déclarée par la spec (`WorldStepSpec`) ; `openWorldTest`
  * l'OUVRE seule, `worldStep` la rend à un flux qui compose SA séquence (périls d'auteur d'une route,
  * Exposition hydrique d'une étape). Sans elle, un flux qui veut N dés de monde dans une même cascade
  * n'avait que le littéral monté à la main — la porte le refuse par le type (`BuiltCascadeStep`).
@@ -1429,7 +1436,7 @@ export function worldStep(spec: WorldStepSpec): BuiltCascadeStep {
     kind: spec.kind,
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
-    worldOwner: true,
+    ...(spec.worldOwner ? { worldOwner: true } : { actorId: spec.actorId }),
     ...(spec.rollLabel ? { rollLabel: spec.rollLabel } : {}),
     base: spec.cible,
     target: spec.cible,

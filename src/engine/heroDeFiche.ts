@@ -131,7 +131,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     espece: structuredClone(espece), // #2097
     career: actuelle.id,
     careerLevel: actuelle.niveau,
-    careerHistory: Object.keys(fiche.parcours.carrieres),
+    careerHistory: { ...fiche.parcours.carrieres },
     id: fiche.id,
     label: fiche.label,
     characteristics,

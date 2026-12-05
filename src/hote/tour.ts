@@ -1,9 +1,10 @@
 /**
  * LE TOUR DE CAMPAGNE JOUÉ PAR L'HÔTE (MyEdO/game#5753 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.8) : l'hôte
- * envoie `resoudreLeTour` au monde, joue ses fenêtres à geste attendu jusqu'au repos, puis chaque rencontre en attente,
- * toujours la première, dans sa partie dérivée (`partieDeLaRencontre`) rouverte en cadence `auto` aux dés fixés du monde,
- * jusqu'à son issue (`jouerLeCombat`), et en rend le rapport au monde (`rendreLaRencontre`). Le monde reste la partie
- * branchée à la sortie. Les lignes de journal de chaque appel du monde se recueillent pour la chronique (§ 3.16).
+ * joue les fenêtres à geste attendu restées en attente, envoie `resoudreLeTour` au monde, joue ses fenêtres jusqu'au
+ * repos, puis chaque rencontre en attente, toujours la première, dans sa partie dérivée (`partieDeLaRencontre`) rouverte
+ * en cadence `auto` aux dés fixés du monde, jusqu'à son issue (`jouerLeCombat`), et en rend le rapport au monde
+ * (`rendreLaRencontre`). Le monde reste la partie branchée à la sortie. Les lignes de journal de chaque appel du monde
+ * se recueillent pour la chronique (§ 3.16).
  */
 import {
   desFixes, effectifDeLaCompagnie, gesteDeResoudreLeTour, ouDeLaRencontre, partieDeLaRencontre, placeById, rapportDeLaRencontre, sceneDuRegistre, snapshotSave,
@@ -73,14 +74,17 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, ecou
 }
 
 /**
- * Joue un tour de campagne du monde `o`, partie du jeu `jeu` : sans rencontre en attente, envoie `resoudreLeTour` et joue
- * les fenêtres du monde à geste attendu jusqu'au repos (l'entretien du temps du tour peut ouvrir une séquence avant sa
- * clôture) ; puis chaque rencontre en attente, toujours la première (`jouerLaPremiereRencontre`), celles d'une sauvegarde
- * rouverte comprises. Rend les rencontres jouées, dans l'ordre, et le journal de ses appels au monde (`TourJoue`). Lève
- * une erreur de règle quand le tour refuse de se résoudre (`gesteDeResoudreLeTour`).
+ * Joue un tour de campagne du monde `o`, partie du jeu `jeu` : joue d'abord les fenêtres du monde à geste attendu
+ * jusqu'au repos (une séquence restée en attente, ouverte à l'ouverture ou entre deux tours) ; puis, sans rencontre en
+ * attente, envoie `resoudreLeTour` et joue de même ses fenêtres (l'entretien du temps du tour peut ouvrir une séquence
+ * avant sa clôture) ; puis chaque rencontre en attente, toujours la première (`jouerLaPremiereRencontre`), celles d'une
+ * sauvegarde rouverte comprises. Rend les rencontres jouées, dans l'ordre, et le journal de ses appels au monde
+ * (`TourJoue`). Lève une erreur de règle quand une fenêtre tient la main sans geste attendu (`jouerJusquAuRepos`) ou que
+ * le tour refuse de se résoudre (`gesteDeResoudreLeTour`).
  */
 export function jouerLeTourDeCampagne(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): TourJoue {
   const journal: EntreeDuJournal[] = [];
+  jouerJusquAuRepos(o, [], journal);
   if (!o.partie.etat().tourDeCampagne?.rencontres.length) {
     const etat = o.partie.etat();
     const { geste, refus } = gesteDeResoudreLeTour(etat);

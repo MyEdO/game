@@ -5533,6 +5533,10 @@
     "races": [
       "humain"
     ],
+    "mutationALEntreeDeNiveau": {
+      "chance": 50,
+      "colonnePhysique": "tzeentch"
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "13",

@@ -4097,6 +4097,7 @@ export const fr = {
   'cor.body': 'corps',
   'cor.mind': 'esprit',
   'cor.mutates': '{name} MUTE : {label} — Corruption {kind} ({roll} → {what}).',
+  'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
   'cor.mutationNote': '{label} : {note}',
   'cor.damned': '{name} a BASCULÉ dans le Chaos — damné, perdu pour le groupe.',
   'cor.revealTitle': 'Mutation — {label}',

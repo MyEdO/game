@@ -600,6 +600,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     progression: opts.progression,
     career: opts.careerId,
     careerLevel: niveau,
+    careerHistory: { [opts.careerId]: niveau },
     id,
     label: opts.label,
     characteristics: chars,
@@ -632,7 +633,7 @@ export interface HerosResolu {
   /** Carrière actuelle, son Niveau, et le parcours qui la contient (`Combatant.careerHistory`). */
   career: string;
   careerLevel: number;
-  careerHistory?: string[];
+  careerHistory: Record<string, number>;
   id: string;
   label: string;
   /** Valeurs stockées : Augmentations comprises, sans les `charMod` des Talents (passifs). LDB 05 l.463 */
@@ -694,7 +695,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     xp: r.xp,
     charAdvances: r.charAdvances,
     careerLevel: r.careerLevel,
-    ...(r.careerHistory ? { careerHistory: r.careerHistory } : {}),
+    careerHistory: r.careerHistory,
     ...(r.careerSlotChoices ? { careerSlotChoices: r.careerSlotChoices } : {}),
     ...(r.apparence ? { appearance: { ...r.apparence, species: especeDApparence(sp.id) } } : {}),
   };

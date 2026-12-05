@@ -7,7 +7,8 @@
  * s'écrivent au journal du tour, chaque ligne des appels du monde une fois (plan § 3.16). Une sauvegarde prise rencontre en attente, rouverte,
  * rejoue la rencontre à l'identique ; la même graine rejoue le même tour ; un rapport faux (autre lieu, membre ajouté,
  * passé d'une compagnie à l'autre ou dans deux réserves) est refusé, l'état inchangé. Deux compagnies qui se croisent en
- * chemin se battent sur la scène de route du réglage (plan § 3.13).
+ * chemin se battent sur la scène de route du réglage (plan § 3.13). Une séquence qu'un membre d'une compagnie de l'IA
+ * possède, ouverte avant le tour, se joue d'abord, et le tour se résout (MyEdO/game#6002).
  *
  * Carte et scènes CONSTRUITES ; factions de fixture posées par la bibliothèque de l'hôte (`factionsDeTest.testkit.ts`), la
  * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2).
@@ -15,6 +16,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
+import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
 import { jouerLeTourDeCampagne, type RencontreJouee } from './tour';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -23,6 +25,8 @@ import { tenantDe } from '../engine/factions';
 import { buildScene } from '../noyau/mapSpec';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { engage } from '../noyau/creation/engagement.testkit';
+import { newDraft, withCareer, withSpecies } from '../noyau/creation/brouillon';
+import { fillDraftDefaults } from '../noyau/creation/defauts';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
 import { compagnieParId } from '../noyau/compagnies';
@@ -31,6 +35,7 @@ import type { GameOp } from '../engine/ops';
 import type { WorldMap } from '../noyau/worldMap';
 import type { Scene } from '../noyau/monde/scene';
 import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
+import type { Livre } from '../data/schemas/catalogue/composition';
 
 const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
 const LIEUX = [A, B, C, D, E];
@@ -79,10 +84,10 @@ function poser(o: PartieOuverte, label: string, prefixe: string, lieu: string, f
   return id;
 }
 
-/** La partie du tour lancée sur la carte, le groupe vide : G1 (guilde) en B, G2 (guilde) en A, L1 (ligue) en E. */
-function partieDuTour(graine: number = ENTREES.graine) {
+/** La partie du jeu `jeu` lancée sur la carte, le groupe vide : G1 (guilde) en B, G2 (guilde) en A, L1 (ligue) en E. */
+function partieDuTour(graine: number = ENTREES.graine, jeu: JeuOuvert<Livre> = JEU) {
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-  const o = ouvrirLeLancement({ ...ENTREES, graine }, JEU, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  const o = ouvrirLeLancement({ ...ENTREES, graine }, jeu, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
   return { o, g1: poser(o, 'Guilde 1', 'g', B, GUILDE), g2: poser(o, 'Guilde 2', 'h', A, GUILDE), l1: poser(o, 'Ligue 1', 'l', E, LIGUE) };
 }
 
@@ -201,6 +206,30 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
       const faits = journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
       expect(faits.find((f) => f.genre === 'issue'), 'l’issue désigne la route').toMatchObject({ route: [{ id: X }, { id: Y }] });
       expect(faits.filter((f) => f.genre === 'prise'), 'aucune prise sur une route').toEqual([]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
+/** Le livre de la recrue, sa carrière déclarant une mutation à l'entrée de chacun de ses Niveaux. EDOC 13 l.143 */
+const LIVRE_DE_LA_RECRUE_MUTANTE = {
+  ...LIVRE_D_UNE_RECRUE,
+  'careers.json': LIVRE_D_UNE_RECRUE['careers.json'].map((c) => ({ ...c, mutationALEntreeDeNiveau: { chance: 50 } })),
+};
+
+describe('le tour joue d’abord les fenêtres en attente (MyEdO/game#6002)', () => {
+  it('le dé de mutation d’une recrue d’une compagnie de l’IA, ouvert avant le tour, se joue, et le tour se résout', () => {
+    const jeu: JeuOuvert<Livre> = { ...JEU, composition: { regles: {}, livre: LIVRE_DE_LA_RECRUE_MUTANTE } };
+    const { o, g1 } = partieDuTour(ENTREES.graine, jeu);
+    try {
+      const cat = o.partie.etat().catalogue;
+      const brouillon = fillDraftDefaults(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat);
+      o.partie.etat().recruterLeHeros({ brouillon, id: 'mutant' }, g1);
+      const enAttente = o.partie.etat().pendingCascade;
+      expect(enAttente?.participants.map((e) => [e.kind, e.actorId]), 'le dé du Niveau 1 de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
+      jouerLeTourDeCampagne(o, jeu);
+      expect([o.partie.etat().pendingCascade, o.partie.etat().tourDeCampagne?.numero], 'la séquence jouée, le tour résolu').toEqual([null, 2]);
     } finally {
       o.partie.fermer();
     }
