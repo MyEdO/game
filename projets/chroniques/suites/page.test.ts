@@ -4,7 +4,9 @@
  *  en tête, que le journal plafonné de l'état a déjà perdus ; les compagnies de la partie sont chacune un pion de la
  *  carte et une carte du socle ; la dernière rencontre jouée se revoit depuis le panneau des rencontres, les deux camps
  *  sur le plateau de son premier pas (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), le rejeu ouvert puis
- *  refermé. */
+ *  refermé. Un témoin joue d'abord les deux mêmes tours dans une partie à part, de même graine, dont la chronique de
+ *  la page doit rendre les faits ; les tests de la page suivent dans l'ordre, le dernier continuant la partie du
+ *  précédent. */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
 import { redigerLEntree } from '../../../src/hote/journal';
@@ -21,6 +23,9 @@ function temoin(n: number) {
     o.partie.fermer();
   }
 }
+
+/** Les faits du témoin, tour par tour : posés par son test, lus par celui des deux tours de la page. */
+let tours: ReturnType<typeof temoin>['tours'] = [];
 
 const page = document.createElement('main');
 const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
@@ -40,6 +45,13 @@ const chronique = () => {
 
 describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => {
   poserLEcranDeJsdom();
+  it('témoin : deux tours d’une partie à part, le journal plafonné a perdu le tour 1, chaque tour écrit ses faits', () => {
+    const t = temoin(2);
+    expect(t.journal.some((e) => e.sorte === 'tour' && e.fait.numero === 1), 'témoin : le journal plafonné de l’état a perdu le tour 1').toBe(false);
+    expect(t.tours.every((faits) => faits.length > 0), 'témoin : chaque tour écrit ses faits').toBe(true);
+    tours = t.tours;
+  }, 60_000);
+
   it('deux tours : la date et le tour avancent, la chronique garde chaque tour, le dernier en tête', () => {
     document.body.replaceChildren(page);
     demarrer(page);
@@ -53,10 +65,6 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
     const pions = [...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .pion-de-compagnie')].map((g) => g.dataset.compagnie);
     expect(pions.length, 'les compagnies de la partie en pions').toBeGreaterThan(0);
     expect([...page.querySelectorAll<HTMLElement>('.socle-compagnie [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie), 'une carte du socle par pion').toEqual(pions);
-
-    const { tours, journal } = temoin(2);
-    expect(journal.some((e) => e.sorte === 'tour' && e.fait.numero === 1), 'témoin : le journal plafonné de l’état a perdu le tour 1').toBe(false);
-    expect(tours.every((faits) => faits.length > 0), 'témoin : chaque tour écrit ses faits').toBe(true);
     expect(chronique(), 'la chronique des deux tours, le dernier en tête').toEqual(tours.map((faits, i) => ({ numero: `Tour ${i + 1}`, faits })).reverse());
   }, 60_000);
 

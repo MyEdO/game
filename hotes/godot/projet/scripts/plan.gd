@@ -242,7 +242,7 @@ func _noms_poses() -> Array:
 		if tenant != null:
 			var police_du_tenant := NOMS.get_font(&"font", &"tenant")
 			var largeur_du_tenant := police_du_tenant.get_string_size(tenant, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
-			var coin_du_tenant := MiseEnPage.coin_du_texte(Vector2(haut_du_nom.x, haut_du_nom.y + sous), largeur_du_tenant, PART_DE_L_ANCRE[e.ancre])
+			var coin_du_tenant := MiseEnPage.coin_du_texte(Vector2(haut_du_nom.x, MiseEnPage.haut_du_tenant(haut_du_nom.y, sous)), largeur_du_tenant, PART_DE_L_ANCRE[e.ancre])
 			pose.textes.append(_texte(tenant, police_du_tenant, corps, coin_du_tenant, _couleur(p.ton), float(noms.halo)))
 			pose.bloc = pose.bloc.merge(Rect2(coin_du_tenant, Vector2(largeur_du_tenant, police_du_tenant.get_height(corps))))
 		poses.append(pose)
