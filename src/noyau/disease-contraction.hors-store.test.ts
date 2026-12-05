@@ -9,7 +9,7 @@ import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDeMaladie } from '../engine/journal.testkit';
 import { t } from '../i18n';
 
 let banc: Banc;
@@ -270,11 +270,27 @@ describe('Effet d’éditeur inflictDisease (LDB 20)', () => {
     applyEffects(get, banc.setState, [effet]);
     expect(get().party[0].diseases).toMatchObject([{ id: effet.disease, phase: 'incubation', minutesLeft: incubation }]);
     expect(get().party[1].diseases).toBeUndefined();
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.maladieContractee', { name: 'A', disease: maladie }));
+    expect(get().journal).toContainEqual(entreeDeMaladie('a', effet.disease, 'A'));
     expect(get().pendingCascade?.title).toBe(t('eff.titreDeMaladie', { disease: maladie }));
     expect(refusDOuvrirLeFlow(get(), flow)).toBe(t('eff.maladieDejaPortee', { name: 'A', disease: maladie }));
 
     applyEffects(get, banc.setState, [effet]);
     expect(get().party[0].diseases).toHaveLength(1);
+  });
+
+  it('un héros immunisé ne contracte rien : ni maladie, ni entrée, ni révélation (LDB 20 l.127-129)', () => {
+    const catalogue = catalogueDeTest({
+      'maladies.json': [{
+        id: 'fievre-du-banc', type: 'maladies', label: 'Fièvre du banc', desc: 'Une fièvre.',
+        source: { book: 'livre-du-banc', page: 1 }, contractDifficulty: 'intermediaire',
+        incubation: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'minutes' },
+        duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'minutes' },
+        symptoms: [],
+      }],
+    });
+    const get: Banc['getState'] = () => ({ ...banc.getState(), catalogue });
+    banc.setState({ party: [hero({ id: 'a', diseaseImmunities: ['fievre-du-banc'] })] });
+    applyEffects(get, banc.setState, [{ type: 'inflictDisease', disease: 'fievre-du-banc' }]);
+    expect([get().party[0].diseases ?? [], get().journal, get().pendingCascade]).toEqual([[], [], null]);
   });
 });

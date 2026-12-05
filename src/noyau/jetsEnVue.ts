@@ -278,7 +278,7 @@ export interface DetailDePrivation {
  * Le détail d'une conséquence de genre `sequelle`. LDB 18 l.233-285
  */
 export interface DetailDeSequelle {
-  /** Les fiches de Traumatisme posées, dans leur ordre, et leurs unités. */
+  /** Les fiches de Traumatisme posées ou guéries, dans leur ordre, et leurs unités. */
   fiches: readonly { fiche: string; unites: number }[];
   /** La Localisation de la séquelle. */
   localisation: HitLocation;
@@ -290,7 +290,28 @@ export interface DetailDeSequelle {
 
 /**
  * @contrat Vue
- * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie n'en porte aucun.
+ * Le détail d'une conséquence de genre `maladie` ou `dureeDeMaladie`. LDB 20 l.10-14 ; EDOC 08 l.122
+ */
+export interface DetailDeMaladie {
+  /** L'id de la maladie (`maladies.json`). */
+  id: string;
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `ivresse`. LDB 09 l.475
+ */
+export interface DetailDIvresse {
+  /** Les Tests de Résistance à l'alcool ratés après le fait. */
+  total: number;
+  /** L'id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
+  ivre?: string;
+}
+
+/**
+ * @contrat Vue
+ * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie et l'Aide Médicale
+ * n'en portent aucun.
  */
 export type DetailDeConsequence =
   /** Genre `argent`. */
@@ -324,7 +345,11 @@ export type DetailDeConsequence =
   /** Genre `privation`. */
   | DetailDePrivation
   /** Genre `sequelle`. */
-  | DetailDeSequelle;
+  | DetailDeSequelle
+  /** Genres `maladie` et `dureeDeMaladie`. */
+  | DetailDeMaladie
+  /** Genre `ivresse`. */
+  | DetailDIvresse;
 
 /**
  * @contrat Vue
@@ -334,14 +359,16 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`, `gages`,
-   *  `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention`, `psychologie`, `privation` ou `sequelle`. */
+   *  `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`, `planDInvention`, `psychologie`, `privation`,
+   *  `sequelle`, `maladie`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un membre qui fuit,
    *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus, +1 d'une affliction psychologique
    *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
-   *  nombre de fiches d'une pose de séquelles), ou l'id de ce que la
+   *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, jours signés de la Durée d'une
+   *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */

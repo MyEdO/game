@@ -176,7 +176,7 @@ describe('resolveCrewTest — Test d’équipage (somme des DR, rôle essentiel 
 
 describe('#4243 — `maladieFaitRage` : maladie déclarée du collectif, hors règle des Personnages (MDG 14 l.172)', () => {
   const collectif = (phase: 'incubation' | 'active'): PorteurDeMaladies => ({
-    label: fixtureText("l'équipage"), diseases: [{ id: 'scorbut', symptoms: [], phase, minutesLeft: 1, durationMinutes: 1 }],
+    id: 'equipage', label: fixtureText("l'équipage"), kind: 'heros', diseases: [{ id: 'scorbut', symptoms: [], phase, minutesLeft: 1, durationMinutes: 1 }],
   });
 
   it('maladie DÉCLARÉE du collectif → vrai, règle `mer-moral-maladie-contagieuse-a-bord` désactivée comprise', () => {

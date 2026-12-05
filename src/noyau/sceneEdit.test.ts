@@ -7,9 +7,12 @@ import {
   type ArchitectureBody,
   type BuildingMass,
   type Scene,
+  type SceneEntity,
 } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { HORS_PROJET } from './monde/idsDEntites';
 import { METRES_PER_LEVEL } from './monde/relief';
 import {
   addArchitectureBody,
@@ -20,6 +23,7 @@ import {
   gableSpanMaxTiles,
   localCrossSpans,
   maxCrossSpan,
+  dupliquerLEntite,
   editEntity,
   TypeNonNomme,
   moveEntityTo,
@@ -29,6 +33,7 @@ import {
   resizeGrid,
   rectCoverOf,
   ridgeAxisOf,
+  poserUneTroupe,
   poseToitureDeCorps,
   seatOccupant,
   toitureEffective,
@@ -40,7 +45,7 @@ import { stairFlightCells } from './planDefects';
 import { relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 
-const CAT = catalogueDuBanc();
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /**
  * Toiture DÉRIVÉE du plan (#829, #930) — UN corps de bâtiment reçoit UN toit. La portée de charpente
@@ -57,7 +62,7 @@ const CAT = catalogueDuBanc();
  *  d'`interiorCells`/`realFloorAt` à `z=0`, #881), sans aucune masse authorée : tout est à dériver.
  *  AUCUNE zone déclarée — les murs seuls suffisent (le point du ticket #881). */
 function corpsScene(size: number, pieces: RectDeCases[], body: Partial<ArchitectureBody> = {}): Scene {
-  const scene = emptyScene('scene-test', size, size);
+  const scene = emptyScene('scene-test', size, size, CAT);
   scene.walls = perimeterWallSegs(pieces);
   scene.architecture = [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [], ...body }];
   return scene;
@@ -73,7 +78,7 @@ const cellsOf = (footprint: readonly RectDeCases[]): Set<string> => {
 
 /** Portée d'une masse : la plus large de ses tranches perpendiculaires au faîtage, en cases. */
 const spanOf = (mass: BuildingMass): number => maxCrossSpan(cellsOf(mass.footprint), mass.ridge!);
-const massesOf = (scene: Scene): BuildingMass[] => deriveArchitectureMasses(scene)[0].masses;
+const massesOf = (scene: Scene): BuildingMass[] => deriveArchitectureMasses(scene, CAT)[0].masses;
 /** Largeur de la tranche la plus ÉTROITE possible du corps : 1 ⇒ une bande d'une case de large. */
 const minSpanOf = (mass: BuildingMass): number => {
   const cells = cellsOf(mass.footprint);
@@ -202,7 +207,7 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
    * créée est byte-identique à celle d'avant le lot, `id` horodaté mis à part.
    */
   it('une scène NEUVE reçoit EXACTEMENT les semences d’aujourd’hui — forme complète, pente raide, ardoise, un étage de comble', () => {
-    const { id, ...scene } = emptyScene('scene-test', 8, 8);
+    const { id, ...scene } = emptyScene('scene-test', 8, 8, CAT);
     expect(id, 'l’id est celui de l’appelant').toBe('scene-test');
     expect(scene).toEqual({
       type: 'scene',
@@ -277,7 +282,7 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
     const autreScene = corpsScene(24, emprise, { style: undefined });
     autreScene.roofDefaults = { ...autreScene.roofDefaults, material: { id: 'chaume' } };
     expect(massesOf(autreScene)[0].material).toEqual({ id: 'chaume' });
-    expect(toitureEffective(autreScene, autreScene.architecture![0]).material).toEqual({ id: 'chaume' });
+    expect(toitureEffective(autreScene, autreScene.architecture![0], CAT).material).toEqual({ id: 'chaume' });
   });
 
   /** #1715 — le réducteur que le panneau de CORPS appelle : « suivre la scène » RETIRE le champ, et un
@@ -311,7 +316,7 @@ describe('deriveArchitectureMasses — borne de comble (#947)', () => {
   /** Montée au faîte, en mètres : `portée / 2 × tan(pente)` — LA formule des nappes (`riseAt`). */
   const monteeM = (mass: BuildingMass, metresPerTile = 2): number =>
     ((spanOf(mass) * metresPerTile) / 2) * Math.tan((mass.pitchDeg * Math.PI) / 180);
-  const borneM = emptyScene('scene-test', 4, 4).roofDefaults.riseMaxStoreys * METRES_PER_LEVEL;
+  const borneM = emptyScene('scene-test', 4, 4, CAT).roofDefaults.riseMaxStoreys * METRES_PER_LEVEL;
 
   it('quelle que soit la portée, le comble tient sous la borne — et reste UNE seule masse', () => {
     for (const profondeur of [3, 5, 8, 12, 17, 24]) {
@@ -394,12 +399,12 @@ describe('realFloorAt/deriveArchitectureMasses — les MURS définissent l’int
   it('cour ceinte de murs et déclarée EXTERIOR → AUCUNE toiture (l’enclosure seule ne suffit pas)', () => {
     const cour = { x: 2, y: 2, w: 3, h: 3 };
     const scene: Scene = {
-      ...emptyScene('scene-test', 12, 12),
+      ...emptyScene('scene-test', 12, 12, CAT),
       walls: perimeterWallSegs([cour]),
       effectZones: [{ id: 'cour', label: 'Cour', area: { kind: 'rect', ...cour }, presentation: 'exterior' }],
       architecture: [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [] }],
     };
-    const [corps] = deriveArchitectureMasses(scene);
+    const [corps] = deriveArchitectureMasses(scene, CAT);
     expect(corps.masses).toHaveLength(0); // close par les murs, mais à ciel ouvert : rien à couvrir
   });
 });
@@ -469,7 +474,7 @@ describe('deriveArchitectureMasses — une colonne OUVERTE au sommet adopte la n
       for (let x = 0; x < size; x++) if (dedans(x, y)) rez[idx(x, y)] = 'pierre';
     cotes[idx(TREMIE.x, TREMIE.y)] = reliefM;
 
-    let scene = putLayer(emptyScene('scene-test', size, size), 0, rez, cotes);
+    let scene = putLayer(emptyScene('scene-test', size, size, CAT), 0, rez, cotes);
     if (opts.etage !== false) {
       const etage: Terrain[] = new Array(size * size).fill('vide');
       for (let y = 0; y < size; y++)
@@ -550,7 +555,7 @@ function bati(
   cotes: Record<string, number>,
   emprise: RectDeCases[],
 ): Scene {
-  let scene = emptyScene('scene-test', S, S);
+  let scene = emptyScene('scene-test', S, S, CAT);
   for (const couche of couches) {
     const tiles: Terrain[] = new Array(S * S).fill(couche.z === 0 ? 'herbe' : 'vide');
     const height = new Array<number>(S * S).fill(0);
@@ -589,7 +594,7 @@ describe('deriveArchitectureMasses — la colonne ouverte est adoptée au DÉBOU
       { '3,2': METRES_PER_LEVEL },
       [{ x: 1, y: 1, w: 6, h: 4 }],
     );
-    expect([...stairFlightCells(scene, 0, 1)]).toEqual(['3,2']);
+    expect([...stairFlightCells(scene, 0, 1, CAT)]).toEqual(['3,2']);
     const tremie = porteuse(scene, '3,2');
     expect(tremie?.z).toBe(1);
     expect(tremie?.levels).toBe(2);
@@ -651,8 +656,8 @@ describe('deriveArchitectureMasses — les trémies d’une volée sont TOITÉES
     Object.fromEntries(VOLEES.flat().map((c) => [c.key, c.m])),
     [CORPS],
   );
-  const tremies = [...stairFlightCells(scene, 0, 1)].sort();
-  const masses = deriveArchitectureMasses(scene).flatMap((body) => body.masses);
+  const tremies = [...stairFlightCells(scene, 0, 1, CAT)].sort();
+  const masses = deriveArchitectureMasses(scene, CAT).flatMap((body) => body.masses);
   const porte = (key: string) => masses.find((mass) => cellsOf(mass.footprint).has(key));
 
   it('la fixture EXERCE le cas : les cases de volée cotées SONT les trémies détectées', () => {
@@ -686,7 +691,7 @@ describe('deriveArchitectureMasses — les trémies d’une volée sont TOITÉES
  */
 describe('deriveArchitectureMasses — l’ORDRE du tableau `architecture` ne décide de rien', () => {
   const scene = relaisAEtage(CAT);
-  const bilan = (s: Scene) => deriveArchitectureMasses(s)
+  const bilan = (s: Scene) => deriveArchitectureMasses(s, CAT)
     .map((body) => `${body.id}:${body.masses.length}:${cellsOf(body.masses.flatMap((mass) => mass.footprint)).size}`)
     .sort();
 
@@ -711,14 +716,14 @@ describe('deriveArchitectureMasses — l’ORDRE du tableau `architecture` ne d�
  */
 describe('addArchitectureBody — le corps naît BORNÉ à l’emprise du geste', () => {
   it('l’étage z0 porte d’emblée un volume à l’emprise demandée', () => {
-    const { scene, id } = addArchitectureBody(emptyScene('scene-test', 10, 10), { id: 'maison' }, { x: 3, y: 4, w: 2, h: 2 });
+    const { scene, id } = addArchitectureBody(emptyScene('scene-test', 10, 10, CAT), { id: 'maison' }, { x: 3, y: 4, w: 2, h: 2 });
     const body = scene.architecture!.find((candidate) => candidate.id === id)!;
     expect(body.storeys[0].parts).toEqual([{ id: 'part-0', foot: { x: 3, y: 4, w: 2, h: 2 } }]);
     expect([...bodyFootCells(body)].sort()).toEqual(['3,4', '3,5', '4,4', '4,5']);
   });
 
   it('l’emprise est bornée à la scène, et le corps n’est JAMAIS non borné', () => {
-    const { scene, id } = addArchitectureBody(emptyScene('scene-test', 10, 10), { id: 'maison' }, { x: 9, y: 9, w: 4, h: 4 });
+    const { scene, id } = addArchitectureBody(emptyScene('scene-test', 10, 10, CAT), { id: 'maison' }, { x: 9, y: 9, w: 4, h: 4 });
     const body = scene.architecture!.find((candidate) => candidate.id === id)!;
     expect(body.storeys[0].parts[0].foot).toEqual({ x: 6, y: 6, w: 4, h: 4 });
     expect(bodyFootCells(body).size).toBeGreaterThan(0);
@@ -735,7 +740,7 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
 
   /** Table ronde en (2,2) cap `N` → abords : nord (2,1), est (3,2), sud (2,3), ouest (1,2). */
   function attablee(seatAssignments?: Scene['seatAssignments']): Scene {
-    const s = emptyScene('scene-test', 10, 10);
+    const s = emptyScene('scene-test', 10, 10, CAT);
     s.layers = [{ z: 0, tiles: new Array(100).fill('plancher') }];
     s.entities = [
       { id: 'table-1', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: 'table-ronde-4-tabourets' }, facing: 'N', usable: { assise: true } },
@@ -746,7 +751,7 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
   }
 
   const NORD = { 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } } as Scene['seatAssignments'];
-  const erreurs = (s: Scene) => validateScene([s]).filter((w) => w.level === 'error').map((w) => w.message);
+  const erreurs = (s: Scene) => validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => w.message);
 
   /** Mure toute la carte SAUF les cases citées — de quoi cerner un siège. */
   function murerSauf(s: Scene, libres: [number, number][]): Scene {
@@ -756,7 +761,7 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
   }
 
   it('assoit un PNJ et pose sa `pos` sur l’abord, en une écriture', () => {
-    const res = seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE);
+    const res = seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE, CAT);
     expect(res.ok).toBe(true);
     expect(res.scene.seatAssignments).toEqual(NORD);
     expect(res.scene.entities.find((e) => e.id === 'pnj-1')?.pos).toEqual({ x: 2, y: 1 });
@@ -764,26 +769,26 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
   });
 
   it('refuse par une RAISON stable, sans rien écrire', () => {
-    const res = seatOccupant(attablee(), 'table-1', 'plafond', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE);
+    const res = seatOccupant(attablee(), 'table-1', 'plafond', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE, CAT);
     expect(res).toMatchObject({ ok: false, reason: 'slot-absent' });
     expect(res.scene.seatAssignments).toBeUndefined();
   });
 
   it('un EMPLACEMENT que le groupe courant n’atteint pas n’est pas assis', () => {
-    expect(seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'groupe', rang: 2 }, 1)).toMatchObject({
+    expect(seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'groupe', rang: 2 }, 1, CAT)).toMatchObject({
       ok: false,
       reason: 'occupant-absent',
     });
   });
 
   it('un emplacement DANS le groupe s’assoit — le rang est ce qui est écrit, jamais un id', () => {
-    const res = seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'groupe', rang: 2 }, 2);
+    const res = seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'groupe', rang: 2 }, 2, CAT);
     expect(res.ok).toBe(true);
     expect(res.scene.seatAssignments).toEqual({ 'table-1': { 'place-1': { kind: 'groupe', rang: 2 } } });
   });
 
   it('un rang qui n’est pas un entier d’au moins 1 est refusé quel que soit le groupe', () => {
-    expect(seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'groupe', rang: 0 }, 99)).toMatchObject({
+    expect(seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'groupe', rang: 0 }, 99, CAT)).toMatchObject({
       ok: false,
       reason: 'occupant-absent',
     });
@@ -791,24 +796,24 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
 
   it('normaliseAssises retire la place dont le meuble n’offre plus le slot', () => {
     const s = attablee({ 'table-1': { plafond: { kind: 'entite', entityId: { id: 'pnj-1' } } } });
-    expect(normaliseAssises(s, HORS_PARTIE).seatAssignments).toEqual({});
+    expect(normaliseAssises(s, HORS_PARTIE, CAT).seatAssignments).toEqual({});
   });
 
   it('normaliseAssises garde l’emplacement que le groupe fourni atteint', () => {
     const s = attablee({ 'table-1': { 'place-1': { kind: 'groupe', rang: 1 } } });
-    expect(normaliseAssises(s, 1).seatAssignments).toEqual({ 'table-1': { 'place-1': { kind: 'groupe', rang: 1 } } });
-    expect(normaliseAssises(s, 0).seatAssignments).toEqual({});
+    expect(normaliseAssises(s, 1, CAT).seatAssignments).toEqual({ 'table-1': { 'place-1': { kind: 'groupe', rang: 1 } } });
+    expect(normaliseAssises(s, 0, CAT).seatAssignments).toEqual({});
   });
 
   it('normaliseAssises ne fabrique aucun champ sur une scène sans assise', () => {
-    expect(normaliseAssises(attablee(), HORS_PARTIE).seatAssignments).toBeUndefined();
+    expect(normaliseAssises(attablee(), HORS_PARTIE, CAT).seatAssignments).toBeUndefined();
   });
 
   // ── C2 (sonde B du juge, promue) ────────────────────────────────────────────────────────────────
   it('un meuble poussé dans un recoin muré LÈVE la place — jamais un corps posé dans un mur', () => {
-    const assis = seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE);
+    const assis = seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE, CAT);
     const cerne = murerSauf(assis.scene, [[9, 9]]);
-    const pousse = moveEntityTo(cerne, 'table-1', { x: 9, y: 9 });
+    const pousse = moveEntityTo(cerne, 'table-1', { x: 9, y: 9 }, CAT);
     expect(pousse.seatAssignments).toEqual({});
     expect(erreurs(pousse)).toEqual([]);
   });
@@ -817,9 +822,9 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
   it('deux corps attablés ne se retrouvent JAMAIS sur la même case', () => {
     let s = attablee();
     s.entities.push({ id: 'pnj-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 7, y: 7 } });
-    s = seatOccupant(s, 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE).scene;
-    s = seatOccupant(s, 'table-1', 'place-2', { kind: 'entite', entityId: { id: 'pnj-2' } }, HORS_PARTIE).scene;
-    const deplacee = moveEntityTo(s, 'table-1', { x: 5, y: 5 });
+    s = seatOccupant(s, 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE, CAT).scene;
+    s = seatOccupant(s, 'table-1', 'place-2', { kind: 'entite', entityId: { id: 'pnj-2' } }, HORS_PARTIE, CAT).scene;
+    const deplacee = moveEntityTo(s, 'table-1', { x: 5, y: 5 }, CAT);
     const cases = deplacee.entities.filter((e) => e.kind === 'personnage').map((e) => `${e.pos.x},${e.pos.y}`);
     expect(new Set(cases).size).toBe(cases.length);
     expect(erreurs(deplacee)).toEqual([]);
@@ -827,8 +832,8 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
 
   // ── I1 (sonde S5 du juge, promue) ───────────────────────────────────────────────────────────────
   it('TOURNER un meuble attablé recale le corps dans la même mutation', () => {
-    const assis = seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE).scene;
-    const tournee = editEntity(assis, 'table-1', { facing: 'E' });
+    const assis = seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE, CAT).scene;
+    const tournee = editEntity(assis, 'table-1', { facing: 'E' }, CAT);
     expect(erreurs(tournee)).toEqual([]);
     expect(tournee.entities.find((e) => e.id === 'pnj-1')?.pos).not.toEqual({ x: 2, y: 1 });
   });
@@ -836,11 +841,29 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
   it('MONTER un meuble attablé sur un étage VIDE lève la place plutôt que d’inventer un abord', () => {
     const s = attablee();
     s.layers = [...s.layers, { z: 1, tiles: new Array(100).fill('vide') }];
-    const assis = seatOccupant(s, 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE).scene;
-    const monte = editEntity(assis, 'table-1', { z: 1 });
+    const assis = seatOccupant(s, 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE, CAT).scene;
+    const monte = editEntity(assis, 'table-1', { z: 1 }, CAT);
     expect(monte.seatAssignments).toEqual({});
     expect(erreurs(monte)).toEqual([]);
   });
+});
+
+it('la duplication et la troupe jugent les terrains de la même scène sous le catalogue de l’éditeur', () => {
+  const s = emptyScene('copies-privees', 3, 3, CAT);
+  s.layers[0].tiles = new Array(9).fill('herbe');
+  const garde: SceneEntity = { id: 'garde', kind: 'personnage', pos: { x: 1, y: 1 }, statblock: { type: 'statblock', label: 'Garde', char: {} } };
+  s.entities.push(garde);
+  const ferme = catalogueDeTest({
+    ...livreDe(CAT),
+    'terrains.json': collectionDuCatalogue('terrains', CAT).map((t) => t.id === 'herbe' ? { ...t, walkable: false } : t),
+  });
+  const contexte = (catalogue: Catalogue) => ({ catalogue, autres: HORS_PROJET, presetDe: () => undefined });
+  const positions = (catalogue: Catalogue) => poserUneTroupe(s, garde, 2, contexte(catalogue)).scene.entities.slice(1).map((e) => e.pos);
+  expect(positions(CAT)).toHaveLength(2);
+  expect(positions(ferme)).toEqual([]);
+  expect(positions(CAT)).toHaveLength(2);
+  expect(dupliquerLEntite(s, garde, contexte(CAT)).scene.entities).toHaveLength(2);
+  expect(dupliquerLEntite(s, garde, contexte(ferme))).toEqual({ scene: s, id: garde.id });
 });
 
 describe('écritures mécaniques d’entité — privées au module, le seam est la seule porte (#2724)', () => {
@@ -860,7 +883,7 @@ describe('écritures mécaniques d’entité — privées au module, le seam est
  * `y·w+x`, et `tileAt` (`noyau/monde/scene.ts`) n'a plus AUCUN repli de tuile pour les masquer.
  */
 describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () => {
-  const grille = () => emptyScene('scene-test', 4, 4);
+  const grille = () => emptyScene('scene-test', 4, 4, CAT);
   const pleines = (n: number, t: Terrain = 'sol'): Terrain[] => new Array(n).fill(t);
 
   it('une couche COURTE est refusée, en nommant l’étage, le tableau, la longueur et l’attendu', () => {
@@ -880,7 +903,7 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
     const couche = pose.layers.find((l) => l.z === 1);
     expect(couche?.tiles).toHaveLength(16);
     expect(couche?.height).toHaveLength(16);
-    expect(tileAt(pose, 3, 3, 1)).toBe('pierre');
+    expect(tileAt(pose, 3, 3, 1, CAT)).toBe('pierre');
   });
 
   /**
@@ -899,9 +922,9 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
         expect(couche.tiles, `couche z=${couche.z}`).toHaveLength(30);
         if (couche.height) expect(couche.height, `hauteurs z=${couche.z}`).toHaveLength(30);
       }
-      expect(tileAt(apres, 3, 3, 0)).toBe('pierre'); // zone commune préservée
-      expect(tileAt(apres, 5, 4, 0)).toBe(CAT['semences-de-scene.json'].terrain.id); // DERNIÈRE case de la grille agrandie
-      expect(tileAt(apres, 5, 4, 1)).toBe(terrainAbsent()); // un ÉTAGE naît absent, jamais bâti
+      expect(tileAt(apres, 3, 3, 0, CAT)).toBe('pierre'); // zone commune préservée
+      expect(tileAt(apres, 5, 4, 0, CAT)).toBe(CAT['semences-de-scene.json'].terrain.id); // DERNIÈRE case de la grille agrandie
+      expect(tileAt(apres, 5, 4, 1, CAT)).toBe(terrainAbsent(CAT)); // un ÉTAGE naît absent, jamais bâti
     });
 
     /**
@@ -916,10 +939,10 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
         for (let x = 0; x < 6; x++) {
           const neuve = x >= 4 || y >= 4;
           if (!neuve) continue;
-          expect(estAbsent(tileAt(apres, x, y, 1)), `étage : case neuve (${x},${y})`).toBe(true);
-          expect(tileAt(apres, x, y, 0), `base : case neuve (${x},${y})`).toBe(CAT['semences-de-scene.json'].terrain.id);
+          expect(estAbsent(tileAt(apres, x, y, 1, CAT), CAT), `étage : case neuve (${x},${y})`).toBe(true);
+          expect(tileAt(apres, x, y, 0, CAT), `base : case neuve (${x},${y})`).toBe(CAT['semences-de-scene.json'].terrain.id);
         }
-      expect(tileAt(apres, 3, 3, 1), 'la zone COMMUNE de l’étage est intacte').toBe('plancher');
+      expect(tileAt(apres, 3, 3, 1, CAT), 'la zone COMMUNE de l’étage est intacte').toBe('plancher');
     });
 
     /**
@@ -930,23 +953,23 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
      * à l'étage ouvre 14 avertissements sur le plan entier 4×4 → 6×5, 9 sur le coin 4×4 → 5×5).
      */
     it('agrandir une scène à étage PARTIEL n’ouvre aucun avertissement d’étage sans appui', () => {
-      const etage = new Array(16).fill(terrainAbsent()) as Terrain[];
+      const etage = new Array(16).fill(terrainAbsent(CAT)) as Terrain[];
       for (const i of [0, 1, 4, 5]) etage[i] = 'plancher';
       const avant = putLayer(putLayer(grille(), 0, pleines(16, 'herbe')), 1, etage);
-      const neufs = (s: Scene) => validateScene([s]).filter((w) => w.message.includes('Étage sans appui')).length;
-      expect(neufs(resizeGrid(avant, 5, 5)) - neufs(avant)).toBe(0);
+      const neufs = (s: Scene) => validateScene([s], undefined, undefined, CAT).filter((w) => w.message.includes('Étage sans appui')).length;
+      expect(neufs(resizeGrid(avant, 5, 5, undefined, CAT)) - neufs(avant)).toBe(0);
     });
 
     it('agrandir une scène à étage PLEIN n’ouvre aucun avertissement d’étage sans appui', () => {
       const avant = putLayer(putLayer(grille(), 0, pleines(16, 'herbe')), 1, pleines(16, 'plancher'));
-      const neufs = (s: Scene) => validateScene([s]).filter((w) => w.message.includes('Étage sans appui')).length;
+      const neufs = (s: Scene) => validateScene([s], undefined, undefined, CAT).filter((w) => w.message.includes('Étage sans appui')).length;
       expect(neufs(resizeGrid(avant, 6, 5, undefined, CAT)) - neufs(avant)).toBe(0);
     });
 
     it('rétrécit au cardinal de la NOUVELLE grille, sans une entrée de trop', () => {
-      const apres = resizeGrid(putLayer(grille(), 0, pleines(16, 'pierre')), 2, 2);
+      const apres = resizeGrid(putLayer(grille(), 0, pleines(16, 'pierre')), 2, 2, undefined, CAT);
       expect(apres.layers[0].tiles).toHaveLength(4);
-      expect(tileAt(apres, 1, 1, 0)).toBe('pierre');
+      expect(tileAt(apres, 1, 1, 0, CAT)).toBe('pierre');
     });
 
     /** La CRÉNELURE est le troisième tableau par case : elle suit le même remappage `y·w+x` que les
@@ -957,7 +980,7 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
       const agrandie = resizeGrid(avant, 6, 5, undefined, CAT);
       expect(agrandie.layers[0].crenellated, 'crénelure au cardinal de la grille agrandie').toHaveLength(30);
       expect(crenellatedAt(agrandie, 1, 1, 0), 'le merlon (1,1) a sauté l’agrandissement').toBe('creneau-x');
-      const retrecie = resizeGrid(avant, 1, 1);
+      const retrecie = resizeGrid(avant, 1, 1, undefined, CAT);
       expect(retrecie.layers[0].crenellated, 'un merlon hors grille survit au rétrécissement').toBeUndefined();
     });
   });
@@ -965,42 +988,42 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
 
 describe('editEntity — un patch ne retire jamais le dernier porteur du type (#877, #1882)', () => {
   const sb = { type: 'statblock' as const, label: 'Brigand', char: { B: 10 } };
-  const avec = (...entities: Scene['entities']): Scene => ({ ...emptyScene('scene-test', 4, 4), entities });
+  const avec = (...entities: Scene['entities']): Scene => ({ ...emptyScene('scene-test', 4, 4, CAT), entities });
 
   it('retirer la SEULE fiche d’un personnage est refusé, en nommant l’entité', () => {
     const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' } });
-    expect(() => editEntity(s, 'pnj', { creature: undefined })).toThrow(TypeNonNomme);
-    expect(() => editEntity(s, 'pnj', { creature: undefined })).toThrow(/personnage « pnj » : « creature », « vehicule », « engin », « statblock », « presetId », « heros » absents/);
+    expect(() => editEntity(s, 'pnj', { creature: undefined }, CAT)).toThrow(TypeNonNomme);
+    expect(() => editEntity(s, 'pnj', { creature: undefined }, CAT)).toThrow(/personnage « pnj » : « creature », « vehicule », « engin », « statblock », « presetId », « heros » absents/);
   });
 
   it('retirer un porteur quand un autre DEMEURE passe', () => {
     const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, statblock: sb });
-    const out = editEntity(s, 'pnj', { statblock: undefined });
+    const out = editEntity(s, 'pnj', { statblock: undefined }, CAT);
     expect(out.entities[0]).toMatchObject({ creature: { id: 'humain' } });
     expect(out.entities[0].statblock).toBeUndefined();
   });
 
   it('remplacer la fiche dans le MÊME patch passe', () => {
     const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, statblock: sb });
-    expect(editEntity(s, 'pnj', { statblock: undefined, creature: { id: 'gobelin' } }).entities[0]).toMatchObject({ creature: { id: 'gobelin' } });
+    expect(editEntity(s, 'pnj', { statblock: undefined, creature: { id: 'gobelin' } }, CAT).entities[0]).toMatchObject({ creature: { id: 'gobelin' } });
   });
 
   it('la même porte vaut pour le décor : retirer son type est refusé', () => {
     const s = avec({ id: 'tonneau-1', kind: 'prop', pos: { x: 0, y: 0 }, decor: { id: 'tonneau' } });
-    expect(() => editEntity(s, 'tonneau-1', { decor: undefined })).toThrow(/décor « tonneau-1 » : « decor » absent/);
+    expect(() => editEntity(s, 'tonneau-1', { decor: undefined }, CAT)).toThrow(/décor « tonneau-1 » : « decor » absent/);
   });
 
   it('un patch sans rapport avec la fiche passe', () => {
     const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' } });
-    expect(editEntity(s, 'pnj', { label: 'Aubergiste' }).entities[0]).toMatchObject({ creature: { id: 'humain' }, label: 'Aubergiste' });
+    expect(editEntity(s, 'pnj', { label: 'Aubergiste' }, CAT).entities[0]).toMatchObject({ creature: { id: 'humain' }, label: 'Aubergiste' });
   });
 });
 
 describe('editEntity — la TRANSITION est jugée, pas l’état (#1882)', () => {
   it('un patch sans rapport sur une entité DÉJÀ sans type passe ; `validateScene` la nomme', () => {
-    const s: Scene = { ...emptyScene('scene-test', 4, 4), entities: [{ id: 'badaud', kind: 'personnage', pos: { x: 0, y: 0 } }] };
-    const out = editEntity(s, 'badaud', { facing: 'E', label: 'Badaud' });
+    const s: Scene = { ...emptyScene('scene-test', 4, 4, CAT), entities: [{ id: 'badaud', kind: 'personnage', pos: { x: 0, y: 0 } }] };
+    const out = editEntity(s, 'badaud', { facing: 'E', label: 'Badaud' }, CAT);
     expect(out.entities[0]).toMatchObject({ facing: 'E', label: 'Badaud' });
-    expect(validateScene([out]).filter((w) => w.level === 'error').map((w) => w.refId)).toContain('badaud');
+    expect(validateScene([out], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => w.refId)).toContain('badaud');
   });
 });

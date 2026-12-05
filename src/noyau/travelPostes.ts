@@ -289,15 +289,10 @@ function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue },
   return out;
 }
 
-/** Suite « Rhume commun » d'une Exposition ratée, sur la primitive unique `contractDiseaseOnce` : héros
- *  SAIN → contraction à l'incubation authorée de `maladies.json#rhume-commun` (EDOC 08 l.92), donc encore
- *  en incubation à la fin de l'Étape ; héros DÉJÀ enrhumé → ré-exposition, prolongation portée par la
- *  DONNÉE (`reExposition`). Hors saison froide, seule la ré-exposition est ouverte (`contraction: false`).
- *  Mute `hero.diseases`, renvoie son journal. */
-function coldExposureChill(hero: Combatant, coldSeason: boolean, cat: Catalogue): string[] {
-  return contractDiseaseOnce(hero, 'rhume-commun', battleRng(), {
-    incubation: 'raw', message: 'tp.coldSeasonChill', contraction: coldSeason,
-  }, cat);
+/** Suite « Rhume commun » d'une Exposition ratée (`contractDiseaseOnce`) : contraction à l'incubation authorée en saison
+ *  froide, sinon la seule ré-exposition. Mute `hero.diseases`. EDOC 08 l.90-92, l.122 */
+function coldExposureChill(hero: Combatant, coldSeason: boolean, cat: Catalogue): Applique {
+  return contractDiseaseOnce(hero, 'rhume-commun', battleRng(), { incubation: 'raw', contraction: coldSeason }, cat);
 }
 
 export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
@@ -541,7 +536,7 @@ export const TABLES = {
       const j: EntreeDuJournal[] = [ligneDeTexte(t('tp.exposureLine', { name: nomDe(hero), weather: weatherLabel }))];
       const prior = (hero.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
       j.push(...applyExposureFailure(hero, exposureFailureRank(prior), battleRng()).log);
-      j.push(...coldExposureChill(hero, !!step.meta?.coldSeason, get().catalogue).map((l) => ligneDeTexte(l)));
+      j.push(...coldExposureChill(hero, !!step.meta?.coldSeason, get().catalogue));
       return { applique: j };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

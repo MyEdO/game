@@ -246,18 +246,51 @@ export interface FicheDeSequelle {
   unites: number;
 }
 
-/** Les séquelles d'une pose, à une Localisation. LDB 18 l.233-285 */
+/** Les séquelles posées ou guéries, à une Localisation. LDB 18 l.233-285 */
 export interface FaitDeSequelle extends FaitSurUneCible {
   genre: 'sequelle';
-  /** Les fiches posées, dans leur ordre ; jamais vide. */
+  /** Les fiches posées ou guéries, dans leur ordre ; jamais vide. */
   fiches: readonly [FicheDeSequelle, ...FicheDeSequelle[]];
   localisation: HitLocation;
   /** La silhouette de la cible, qui nomme sa Localisation. */
   forme?: BodyShape;
-  /** Le nombre de fiches posées. */
+  /** + le nombre de fiches posées, − le nombre de fiches guéries. */
   valeur: number;
   /** L'escalade : `nombre` unités de la fiche `de` atteintes. LDB 18 l.251, l.273, l.277 */
   cumul?: { nombre: number; de: string };
+}
+
+/** Une maladie contractée. LDB 20 l.10-14 */
+export interface FaitDeMaladie extends FaitSurUneCible {
+  genre: 'maladie';
+  /** Id de la maladie (`maladies.json`). */
+  id: string;
+  valeur: 1;
+}
+
+/** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 08 l.122 ;
+ *  LDB 41 l.84 ; MSRC 04 l.186, l.241 ; LDB 20 l.200 */
+export interface FaitDeDureeDeMaladie extends FaitSurUneCible {
+  genre: 'dureeDeMaladie';
+  /** Id de la maladie (`maladies.json`). */
+  id: string;
+  valeur: number;
+}
+
+/** L'Aide Médicale qu'attendaient les séquelles de la cible. LDB 18 l.305-311 ; AA 07 l.125, l.127 */
+export interface FaitDAideMedicale extends FaitSurUneCible {
+  genre: 'aideMedicale';
+  valeur: 1;
+}
+
+/** Un Test de Résistance à l'alcool raté. LDB 09 l.475 */
+export interface FaitDIvresse extends FaitSurUneCible {
+  genre: 'ivresse';
+  valeur: 1;
+  /** Les Tests ratés après le fait. */
+  total: number;
+  /** Id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
+  ivre?: string;
 }
 
 /** CRB 048 l.165, l.169 */
@@ -267,7 +300,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
-  | FaitDeSequelle | FaitDePrivation;
+  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 

@@ -56,6 +56,7 @@ import { nomDe } from './nom';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
 import { entreeDeFait, type Applique, type FaitDeSequelle, type FicheDeSequelle } from './faits';
 import { campOf } from './relations';
+import { garanti } from '../lib/garanti';
 
 export type TraumaKind = NonNullable<TraumaFiche['kind']>;
 export type TraumaSeverity = NonNullable<TraumaFiche['severity']>;
@@ -84,10 +85,15 @@ export function avecSequelles(portees: readonly Trauma[] | undefined, neuves: re
   return [...deja, ...neuves.map((t, i) => ({ ...t, uid: `trauma-${max + i + 1}` }))];
 }
 
-/** Le fait de la pose des fiches `fiches` sur `c` à `localisation` ; `cumul`, l'escalade qui la pose. LDB 18 l.233-285 */
-function faitDeSequelle(c: Combatant, fiches: FaitDeSequelle['fiches'], localisation: HitLocation, cumul?: FaitDeSequelle['cumul']): FaitDeSequelle {
-  return { genre: 'sequelle', cible: c.id, camp: campOf(c), fiches, localisation, ...(c.bodyShape ? { forme: c.bodyShape } : {}), valeur: fiches.length, ...(cumul ? { cumul } : {}) };
+/** Le fait des fiches `fiches` posées (`valeur` +) ou guéries (−) sur `c` à `localisation` ; `cumul`, l'escalade qui les
+ *  pose. LDB 18 l.233-285 */
+function faitDeSequelle(c: Combatant, fiches: FaitDeSequelle['fiches'], localisation: HitLocation, valeur: number, cumul?: FaitDeSequelle['cumul']): FaitDeSequelle {
+  return { genre: 'sequelle', cible: c.id, camp: campOf(c), fiches, localisation, ...(c.bodyShape ? { forme: c.bodyShape } : {}), valeur, ...(cumul ? { cumul } : {}) };
 }
+
+/** L'entrée de la séquelle `t` de `c` guérie, sa fiche celle que sa pose a nommée. LDB 18 l.222 */
+const entreeDeGuerison = (c: Combatant, t: Trauma): EntreeDuJournal =>
+  entreeDeFait(c, faitDeSequelle(c, [{ fiche: garanti(t.traumaId, t.uid, 'fiche de la séquelle guérie'), unites: t.count ?? 1 }], t.location ?? 'corps', -1));
 
 /** Pose `neuves`, à une même Localisation, sur `c` (`avecSequelles`) et rend le fait de la pose : les séquelles qui portent
  *  leur fiche (`traumaId`), dans leur ordre ; rien si aucune n'en porte. Une marque sans fiche et une amputation en attente
@@ -98,7 +104,8 @@ export function poserLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]
   const [tete, ...reste] = neuves.filter((t): t is SequelleNeuve & { traumaId: string } => !!t.traumaId);
   if (!tete) return [];
   const fiche = (t: SequelleNeuve & { traumaId: string }): FicheDeSequelle => ({ fiche: t.traumaId, unites: t.count ?? 1 });
-  return [entreeDeFait(c, faitDeSequelle(c, [fiche(tete), ...reste.map(fiche)], tete.location))];
+  const fiches: FaitDeSequelle['fiches'] = [fiche(tete), ...reste.map(fiche)];
+  return [entreeDeFait(c, faitDeSequelle(c, fiches, tete.location, fiches.length))];
 }
 
 /** La fiche de la plaie chirurgicale d'une amputation. LDB 18 l.239 */
@@ -337,7 +344,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
     // Résolu : la fracture/déchirure est retirée, la Blessure critique décomptée (l.222).
     if (c.criticalWounds) c.criticalWounds = Math.max(0, c.criticalWounds - 1);
     if (t.kind === 'fracture' && !t.fractureSet) fractureTests.push({ severity: t.severity ?? 'mineur', location: t.location ?? '', label: t.label });
-    else log.push(ligneDeTexte(tr('tra.recovered', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })));
+    else log.push(entreeDeGuerison(c, t));
   }
   c.traumas = remaining;
   // Test de fin de fracture (l.202/212) : le producteur NOMME ce qui est testé (« Test de Résistance »)
@@ -351,23 +358,18 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
   return log;
 }
 
-/**
- * Guérison MIRACULEUSE de Blessures critiques (Jalon 2.6 — Larmes de Shallya, LDB 42 : « vous
- * guérissez la cible d'1 Blessure Critique. Pour chaque +2 DR, +1 […] jamais une amputation ») :
- * retire jusqu'à `n` traumas de CONVALESCENCE (déchirures/fractures — `kind` posé ; les
- * amputations et leurs séquelles, sans `kind`, sont exclues) avec leurs pénalités, et décrémente
- * `criticalWounds`. Mute `c`, renvoie le journal.
- */
-export function cureCriticalWounds(c: Combatant, n: number): string[] {
+/** Guérit `c` de jusqu'à `n` Blessures critiques de convalescence (déchirures et fractures, à `kind` ; jamais une
+ *  amputation), leurs séquelles comprises. Mute `c`, rend chaque séquelle guérie. LDB 43 l.97 ; LDB 85 l.296 */
+export function cureCriticalWounds(c: Combatant, n: number): Applique {
   if (!c.traumas?.length || n <= 0) return [];
-  const log: string[] = [];
+  const log: Applique = [];
   let left = n;
   const kept: Trauma[] = [];
   for (const t of c.traumas) {
     if (left > 0 && t.kind != null) {
       left -= 1;
       if (c.criticalWounds) c.criticalWounds = Math.max(0, c.criticalWounds - 1);
-      log.push(tr('tra.curedMiraculously', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) }));
+      log.push(entreeDeGuerison(c, t));
     } else kept.push(t);
   }
   c.traumas = kept;
@@ -473,26 +475,22 @@ export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueD
       const [posee] = avecSequelles([...traumas, ...kept], [traumaById(cible.id, undefined, loc, cat)]).slice(-1);
       if (cumul.portee === 'localisation') posee.label = tr('tra.locSuffix', { label: cible.label, loc: locationLabel(loc, c.bodyShape) });
       kept.push(posee);
-      log.push(entreeDeFait(c, faitDeSequelle(c, [{ fiche: cible.id, unites: posee.count ?? 1 }], loc, { nombre: total, de: f.id })));
+      log.push(entreeDeFait(c, faitDeSequelle(c, [{ fiche: cible.id, unites: posee.count ?? 1 }], loc, 1, { nombre: total, de: f.id })));
     }
   }
   c.traumas = kept;
   return log;
 }
 
-/**
- * Aide Médicale reçue (LDB 18 l.307-312 : Compétence Guérison réussie, bandage/cataplasme, ou sort/prière de
- * soin) : lève le drapeau `awaitingMedicalAid` de TOUTES les séquelles en attente — le PREMIER acte de soin des
- * 3 formes stoppe leur aggravation (escalade « 1 doigt de plus par Round » de « Main ouverte », AA 07 l.127 / LDB) —,
- * et délie des séquelles chaque effet qui durait tant qu'elles (`tantQue`, AA 08 l.240).
- * Appelé par les 3 formes (ops `heal`/`healCaster`/`aideMedicale` ; soin de Guérison réussi ou sous Bandages).
- */
-export function receiveMedicalAid(c: Combatant): string[] {
+/** Aide Médicale reçue par `c` : ses séquelles en attente ne l'attendent plus, et chaque effet qui durait tant qu'elles
+ *  (`tantQue`) en est délié. Rend l'Aide Médicale reçue, rien sans séquelle en attente. LDB 18 l.305-311 ; AA 07 l.125,
+ *  l.127 ; AA 08 l.240 */
+export function receiveMedicalAid(c: Combatant): Applique {
   for (const e of c.activeEffects ?? []) if (e.tantQue && 'sequelles' in e.tantQue) delete e.tantQue;
   const awaiting = (c.traumas ?? []).filter((t) => t.awaitingMedicalAid);
   if (!awaiting.length) return [];
   for (const t of awaiting) t.awaitingMedicalAid = false;
-  return [tr('tra.medicalAid', { name: nomDe(c) })];
+  return [entreeDeFait(c, { genre: 'aideMedicale', cible: c.id, camp: campOf(c), valeur: 1 })];
 }
 
 /**

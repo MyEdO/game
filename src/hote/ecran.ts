@@ -71,6 +71,7 @@ import {
   refLabel,
   libelleDeSequelle,
   traumaFicheById,
+  penaliteDIvresse,
   codexLookupById,
   TITRE_DE_LA_NUIT,
   toneOf,
@@ -1125,8 +1126,12 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'sequelle': {
       const fiches = f.fiches.map(({ fiche }) => traumaFicheById(fiche));
       const detail = fiches.flatMap((x) => (x.desc ? [x.desc] : [])).join('\n\n');
-      return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), detail || null, ton);
+      return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), (f.valeur > 0 && detail) || null, ton);
     }
+    case 'maladie': return puce(`${cle}/maladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }), t('ecran.maladie.contractee'), null, ton);
+    case 'dureeDeMaladie': return puce(`${cle}/dureeDeMaladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }), t('ecran.maladie.jours', { n: avecSigne(f.valeur) }), null, ton);
+    case 'aideMedicale': return puce(`${cle}/aideMedicale/${i}`, t('ecran.aideMedicale'), null, null, ton);
+    case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), avecSigne(penaliteDIvresse(f.total)), null, ton);
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
     case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), `${f.valeur < 0 ? '−' : '+'}${formatMoney(fromBrass(Math.abs(f.valeur)))}`, null, ton);
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);

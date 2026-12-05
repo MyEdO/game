@@ -51,6 +51,10 @@ export const faitDEtat = (cible: string, id: string, valeur = 1) => expect.objec
 export const faitDeSequelle = (cible: string, fiches: readonly string[], localisation: HitLocation) =>
   expect.objectContaining({ genre: 'sequelle', cible, fiches: fiches.map((fiche) => ({ fiche, unites: 1 })), localisation, valeur: fiches.length });
 
+/** Le motif de l'entrée de la maladie `id` contractée par `cible`, nommée `nom`. LDB 20 l.10-14 */
+export const entreeDeMaladie = (cible: string, id: string, nom: string) =>
+  expect.objectContaining({ sorte: 'fait', nom, fait: expect.objectContaining({ genre: 'maladie', cible, id, valeur: 1 }) });
+
 /** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne`, le nom que porte
  *  un `fait`, l'id de la donnée d'une entrée `donnee`, les noms des camps d'un dé et ce qu'ils jettent, l'id de la rangée
  *  d'un tirage. */

@@ -6,8 +6,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
 import { aucunDe, deFixe } from '../engine/dice.testkit';
 import { nomDe } from '../engine/nom';
-import { t } from '../i18n';
-import { capterLeJournal, catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { entreeDeMaladie } from '../engine/journal.testkit';
 import { applierDe, rollBatchParticipant } from './cascade';
 import { bandesDeContagion } from './contagion';
 import { calculerLePasDExposition } from './expositionAMaladie';
@@ -44,7 +44,6 @@ it.each([
   const source = combattantDeTest({ id: 'source', kind: 'heros', diseases: [dz] });
   const temoin = combattantDeTest({ id: 'temoin', kind: 'heros', characteristics: { endurance: 40, intelligence: 53 } });
   set({ party: [source, temoin], mode: 'exploration' });
-  const journal = capterLeJournal(banc);
   const processus = catalogueDu({});
   expect(entreeDe('maladies', maladie, processus)?.label).toBe(fiche.label);
   expect(entreeDe('symptoms', symptome, processus)?.capabilities?.contagious).not.toBe(true);
@@ -71,5 +70,5 @@ it.each([
   expect(get().party.find((h) => h.id === temoin.id)?.diseases).toEqual([expect.objectContaining({
     id: maladie, phase: 'incubation', minutesLeft: cas.incubation * 60, durationMinutes: cas.duree * 60,
   })]);
-  expect(journal).toContain(t('dz.contract', { name: nomDe(temoin), disease: cas.label }));
+  expect(get().journal).toContainEqual(entreeDeMaladie(temoin.id, maladie, nomDe(temoin)));
 });
