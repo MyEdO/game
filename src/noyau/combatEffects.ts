@@ -590,13 +590,15 @@ export function scheduleDelayedOps(
 ): void {
   const rng = battleRng();
   const cat = base.catalogue ?? get().catalogue;
-  const minutes = (valeur: Formula | undefined) =>
-    resolveFormula(valeur ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
   const delayMin = op.afterDuration
     ? Math.max(0, (base.untilTime ?? base.now) - base.now)
-    : minutes(op.afterMinutes) + minutes(op.afterHours) * 60 + minutes(op.afterDays) * 24 * 60;
+    : resolveFormula(op.afterMinutes ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)
+      + resolveFormula(op.afterHours ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 60
+      + resolveFormula(op.afterDays ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 24 * 60;
   const executeAt = base.now + Math.max(0, delayMin);
-  const forMin = minutes(op.forMinutes) + minutes(op.forHours) * 60 + minutes(op.forDays) * 24 * 60;
+  const forMin = resolveFormula(op.forMinutes ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)
+    + resolveFormula(op.forHours ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 60
+    + resolveFormula(op.forDays ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 24 * 60;
   const flow: Flow = {
     kind: 'effet',
     effet: {
