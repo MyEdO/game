@@ -22,6 +22,9 @@ const CHOISIE = 'carriere-choisie-de-fixture';
 const FERMEE = 'carriere-fermee-de-fixture';
 const PLAN_DU_MAGE = 'plan-du-mage-de-fixture';
 const PLAN_DU_TIREUR = 'plan-du-tireur-de-fixture';
+const PLAN_DU_GUERRIER = 'plan-du-guerrier-de-fixture';
+/** L'espèce de fixture humaine née Guerrier né (Maxi 1), que la recrue fixe. */
+const GUERRIERS = 'guerriers-nes-de-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** Les Talents du niveau 1 de `CHOISIE`, le premier celui que prend le défaut de la création. */
 const TALENTS = (['guerrier-ne', 'infatigable', 'magie-mineure', 'tireur-de-precision'] as const).map((id) => ({ id }));
@@ -40,15 +43,21 @@ const CATALOGUE = catalogueAvec({
     id: `${career}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, career: { id: career }, level,
     skills: level === 1 ? COMPETENCES : [], talents: level === 1 ? TALENTS : [], characteristics, status: { tier: 'argent', standing: level }, trappings: [],
   }))),
-  'plans-de-carriere.json': ([[PLAN_DU_MAGE, 'magie-mineure'], [PLAN_DU_TIREUR, 'tireur-de-precision']] as const).map(([id, talent]) => ({
+  'plans-de-carriere.json': ([[PLAN_DU_MAGE, ['magie-mineure']], [PLAN_DU_TIREUR, ['tireur-de-precision']], [PLAN_DU_GUERRIER, ['guerrier-ne', 'infatigable']]] as const).map(([id, talents]) => ({
     id, type: 'plans-de-carriere', label: id, maison: 'plan de test', carriere: { id: CHOISIE },
-    talents: { 1: [{ id: talent }] }, sorts: { 1: SORTS_DU_PLAN }, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: {},
+    talents: { 1: talents.map((t) => ({ id: t })) }, sorts: { 1: SORTS_DU_PLAN }, competences: {}, caracteristiques: { 1: ['endurance'] }, equipement: {},
   })),
+  'species.json': [{
+    id: GUERRIERS, type: 'species', label: 'Guerriers nés', source: SOURCE, refChar: 'humain', refCareer: 'humain',
+    movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [{ id: 'guerrier-ne' }], grantGroups: [],
+    baseChar: { 'capacite-de-combat': 20, 'capacite-de-tir': 20, force: 20, endurance: 20, initiative: 20, agilite: 20,
+      dexterite: 20, intelligence: 20, 'force-mentale': 20, sociabilite: 20 },
+  }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
 const PERIODE = 60;
-const recrue = (carriere: string, plan?: string): RecrueDuProfil<Livre> => ({
-  carriere, ...(plan ? { plan } : {}), budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
+const recrue = (carriere: string, plan?: string, espece?: string): RecrueDuProfil<Livre> => ({
+  carriere, ...(plan ? { plan } : {}), ...(espece ? { espece } : {}), budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
 } as never);
 const profil = (r: RecrueDuProfil<Livre>): ProfilDeCompagnie<Livre> => ({ effectif: 1, recrues: [r], periode: PERIODE, recompense: { bareme: 'seance/bonne' } });
 
@@ -90,6 +99,12 @@ describe('la carrière choisie hors table (voie A)', () => {
     const [mage] = engage(profil(recrue(CHOISIE, PLAN_DU_MAGE)));
     expect(mage.talents.map((t) => t.talentId)).toContain('magie-mineure');
     expect(mage.spells?.length ?? 0).toBeGreaterThan(0);
+  });
+
+  it('la recrue dont l’espèce porte déjà au Maxi le premier Talent que vise son plan naît avec le suivant (LDB 05 l.535 ; LDB 10 l.18)', () => {
+    const membres = engage(profil(recrue(CHOISIE, PLAN_DU_GUERRIER, GUERRIERS)));
+    expect(membres.map((h) => [h.species, h.talents.filter((t) => ['guerrier-ne', 'infatigable'].includes(t.talentId)).map((t) => [t.talentId, t.times ?? 1])]))
+      .toEqual([[GUERRIERS, [['guerrier-ne', 1], ['infatigable', 1]]]]);
   });
 
   it('la recrue à plan naît avec les sorts de Magie mineure que vise le niveau 1 de son plan, le quota complété (LDB 10 l.714)', () => {
