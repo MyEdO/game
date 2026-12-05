@@ -7,6 +7,7 @@ import { document } from '../grammaire/document';
 import { charKeySchema } from '../grammaire/valeurs';
 import { refOuSpec } from '../grammaire/ref';
 import { avancement, talentDEspece } from '../grammaire/avancement';
+import { traitInstanceSchema } from '../grammaire/reference';
 
 export const file = 'especesCrb.json';
 export const famille = 'entite';
@@ -29,6 +30,8 @@ const doc = document(
     skills: z.array(avancement('skill')),
     /** CRB 008 l.63 */
     talents: z.array(talentDEspece),
+    /** Traits de l'espèce, même forme que `species.traits` ; absent : aucun Trait. CRB 102 l.13 */
+    traits: z.array(traitInstanceSchema).optional(),
   },
   {
     movement: { label: 'Mouvement' },
@@ -38,6 +41,7 @@ const doc = document(
     langues: { label: 'Langues courantes' },
     skills: { label: 'Compétences d’espèce', inverseCodex: true },
     talents: { label: 'Talents d’espèce', inverseCodex: { type: 'talent' } },
+    traits: { label: 'Traits d’espèce' },
   },
   {
     codex: { keys: ['especesCrb'] },

@@ -87,6 +87,23 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     expect([sorti!.id, tombe!.id].map((id) => [dessin(id).contains('sorti'), dessin(id).contains('gisant')])).toEqual([[true, false], [false, true]]);
   });
 
+  it('un pion tombé Inconscient puis sorti de la rencontre est dessiné gisant et couché, puis sorti, debout et plus gisant (MyEdO/game#5216)', () => {
+    const racine = document.createElement('div');
+    const pas = issue.pas[0];
+    const [p] = pionsDu(pas);
+    const inconscient = { id: 'inconscient', valeur: 1 };
+    const avec = (sorti: boolean): Pas => {
+      const plateau = pas.plateau.map((c) => (c.id === p!.id ? { ...c, horsCombat: true, sorti, etats: [inconscient] } : c));
+      return { ...pas, plateau };
+    };
+    const dessin = () => racine.querySelector(`.pion[data-id="${CSS.escape(p!.id)}"]`)!.classList;
+    const pose = () => ['gisant', 'couche', 'sorti'].map((k) => dessin().contains(k));
+    poserLePas(racine, avec(false));
+    const tombe = pose();
+    poserLePas(racine, avec(true));
+    expect([tombe, pose()]).toEqual([[true, true, false], [false, false, true]]);
+  });
+
   it('au dernier pas, tout le camp vaincu est tombé (mort ou Inconscient) et dessiné gisant, ou sorti de la rencontre et dessiné sorti', () => {
     const dernier = issue.pas[issue.pas.length - 1];
     poserLePas(conteneur, dernier);

@@ -79,7 +79,8 @@ Le vocabulaire est fermé de chaque côté, à étendre ensemble :
   visuel, projectile et fichier de la vitrine est connu de Godot : sa scène existe (`Effets.chemin_de_l_effet`).
 - Ce qui change l'image se prouve sous les deux rendus, Forward+ hors d'une page et compatibilité dans la page
   (#3951) : une recette `const RECETTE_RENDUE := true`, lue aux pixels, que `npm run godot:rendus` joue sous chacun.
-- Hôte 2D : la planche du kit (`npx vite hotes/kit`, `planche.html`) rejoue chaque effet en boucle ; le rejeu d'une
+- Hôte 2D : la planche du kit (`node hotes/kit/construire.mjs`, puis `npx vite dist/kit` et
+  `recette.html` ; publiée sous https://myedo.github.io/game/kit/) rejoue chaque effet en boucle ; le rejeu d'une
   bataille de Malepierre le montre en jeu.
 
 ## 5. La méthode : planche, regard, correction

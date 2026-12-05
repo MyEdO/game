@@ -43,6 +43,8 @@ import {
   entiteConnue,
   nomEnVue,
   porteurEnVue,
+  porteurParId,
+  placeDuHeros,
   voyageEnVue,
   carteEnVue,
   mondeEnVue,
@@ -70,7 +72,6 @@ import {
   montreAuNiveau,
   type Catalogue,
   marquesDuCombattant,
-  porteurParId,
   type MarqueDEtat,
   type DayPhaseId,
   type ImperialDate,
@@ -343,6 +344,10 @@ export const proprietaireDeLaFenetre = (etat: Jeu, id: string | undefined | null
 
 /** `c` est hors du combat : mort, ou sorti de la rencontre. */
 export const horsCombat = (c: Combatant): boolean => !!c.dead || !!c.outOfRencontre;
+
+/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un héros
+ *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris. MyEdO/game#5236 */
+export const combattantDeLEcran = (etat: Jeu, id: string): Combatant | undefined => porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros;
 
 /** Les données d’apparence d’un combattant pour les hôtes. */
 export function apparenceDuCombattant(c: Combatant): Pick<CombattantProjete, 'portee' | 'forme'> {

@@ -113,13 +113,23 @@ const JSON_ID_RE = /"id"\s*:\s*"([^"]+)"/
 const JSON_BOOK_RE = /"book"\s*:\s*"([^"]+)"/
 const JSON_PAGE_RE = /"page"\s*:\s*(-?\d+)/
 
+/** Les ids des livres que le document `content` déclare lui-même : les entrées `books.json` du livre d'un projet
+ *  (`CompositionDeclaree.livre`, MyEdO/game#5218). */
+function livresDeclaresPar(content) {
+  if (!content.includes('"books.json"')) return []
+  const doc = JSON.parse(content)
+  const livres = doc && !Array.isArray(doc) && Array.isArray(doc['books.json']) ? doc['books.json'] : []
+  return livres.flatMap((b) => (typeof b?.id === 'string' ? [b.id] : []))
+}
+
 /** Extrait de `content` (.json) les citations FOLIO : chaque `source:{book,page}` est rattachée à
  *  l'entité PORTEUSE — l'`id` de l'objet ENGLOBANT le plus proche par profondeur d'accolades, jamais
  *  un `id` de référence emboîtée (`skill:{id}`, `talent:{id}`…) dont la portée est déjà refermée.
  *  Sa citation = {book:abbr, ch, lo, hi} de la plage folio (via `resolve(slug, page)`). `stats` (par
  *  abbr : resolved/notFound/ambiguous ; globaux : noAtlas/noPage) est mut é en place. `slug` inconnu
- *  de `knownIds` = fail-fast. Les folios se lisent au lecteur `lecteur` (`LecteurDesFolios`), celui du disque par défaut. */
-export function folioCitationsFromJson(rel, content, { abbrOf, knownIds, stats, lecteur = LECTEUR_DU_DISQUE }) {
+ *  de `knownIds` et des livres que le document déclare (`livresDeclaresPar`) = fail-fast. Les folios se lisent au lecteur `lecteur` (`LecteurDesFolios`), celui du disque par défaut. */
+export function folioCitationsFromJson(rel, content, { abbrOf, knownIds: connus, stats, lecteur = LECTEUR_DU_DISQUE }) {
+  const knownIds = new Set([...connus, ...livresDeclaresPar(content)])
   const out = []
   const lines = content.split('\n')
   const idAt = []            // idAt[d] = id de l'objet ouvert à la profondeur d (portées refermées purgées)

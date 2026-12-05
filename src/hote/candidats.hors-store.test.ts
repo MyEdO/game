@@ -2,7 +2,8 @@
  * LES CANDIDATS À ENGAGER À GAGES (MyEdO/game#5236, lot B1.6) : la zone `groupe.candidats` liste la réserve d'une autre
  * compagnie au lieu de la compagnie du groupe ; « Engager », au prix de la première semaine, joue l'intention
  * `changerDeCompagnie` à gages par la porte de l'hôte (`jouerLAppel`) ; refusé avant le clic de la raison que le clic dit
- * au journal ; la bourse de la compagnie du groupe, au titre (`groupe.titre`), suit la semaine payée.
+ * au journal ; la bourse de la compagnie du groupe, au titre (`groupe.titre`), suit la semaine payée ; la carte du
+ * candidat porte son portrait (lot B1.7e).
  * LDB 75 l.5 ; CRB 101 l.13
  */
 import { describe, expect, it } from 'vitest';
@@ -19,7 +20,8 @@ import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { zonesDeLaPartie } from './groupe';
 import { gesteDuVerbe, jouerLAppel, SANS_PISTE } from './geste';
-import type { Appel, Bouton, Puce } from './elements';
+import type { Appel, Bouton, Portrait, Puce } from './elements';
+import { combattantDeLEcran } from './projection';
 
 const RICHE = 100_000;
 
@@ -52,6 +54,19 @@ describe('la zone des candidats à engager à gages', () => {
       expect(engager(etat)).toMatchObject({
         libelle: t('ecran.aCout', { nom: t('ecran.groupe.engager'), prix: formatMoney(semaine) }), refus: null,
       });
+    } finally {
+      p.fermer();
+    }
+  });
+
+  it('la carte du candidat porte son portrait, le combattant de l’écran qu’il est (`combattantDeLEcran`)', () => {
+    const { p } = partie();
+    try {
+      const etat = p.etat();
+      const [m] = candidats(etat);
+      const portrait = m.elements.find((x): x is Portrait => x.type === 'portrait');
+      expect(portrait).toEqual({ type: 'portrait', id: 'portrait', combattant: 'm' });
+      expect(combattantDeLEcran(etat, portrait!.combattant)).toBe(placeDuHeros(etat, 'm')!.heros);
     } finally {
       p.fermer();
     }

@@ -50,11 +50,12 @@ const coucher = ([x, y]: Point, sens: number): Point => {
   return [x * Math.cos(a) - y * Math.sin(a) - sens * GISANT.recul, x * Math.sin(a) + y * Math.cos(a) - GISANT.levee];
 };
 
-/** Le pion gît-il : tombé hors du combat (pas sorti de la rencontre), ou Inconscient ? */
-export const gisant = (c: CombattantProjete): boolean => (c.horsCombat && !c.sorti) || c.etats.some((e) => e.id === 'inconscient');
+/** Le pion gît-il : resté dans la rencontre (pas `sorti`), tombé hors du combat ou Inconscient ? */
+export const gisant = (c: CombattantProjete): boolean => !c.sorti && (c.horsCombat || c.etats.some((e) => e.id === 'inconscient'));
 
-/** La figure du pion est-elle couchée : il gît, ou il porte une marque qui couche son porteur (`MarqueDEtat.couche`) ? */
-export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => gisant(c) || marques.some((m) => m.couche);
+/** La figure du pion est-elle couchée : resté dans la rencontre (pas `sorti`), il gît ou il porte une marque qui couche
+ *  son porteur (`MarqueDEtat.couche`) ? */
+export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
 
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
   const dessin = figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
