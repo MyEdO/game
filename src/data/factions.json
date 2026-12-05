@@ -304,5 +304,87 @@
         "attitude": "hostile"
       }
     ]
+  },
+  {
+    "id": "guet-d-ubersreik",
+    "type": "factions",
+    "label": "Le Guet d’Ubersreik",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 43,
+      "note": "livre d’Ubersreik, « La Caserne du Guet »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "clan-havrebas"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-du-baron"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "clan-havrebas",
+    "type": "factions",
+    "label": "Le clan Havrebas",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 5,
+      "note": "livre d’Ubersreik, « Bienvenue à Ubersreik »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "gangs-du-baron"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "guet-d-ubersreik"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "gangs-du-baron",
+    "type": "factions",
+    "label": "Les gangs du Baron",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 24,
+      "note": "livre d’Ubersreik, « Le Pont d’Ubersreik » et « Le Baron »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "clan-havrebas"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "guet-d-ubersreik"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "doigts-crochus",
+    "type": "factions",
+    "label": "Les Doigts Crochus",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 24,
+      "note": "livre d’Ubersreik, « Le Marteau Tordu »"
+    }
   }
 ]

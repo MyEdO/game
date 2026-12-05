@@ -346,7 +346,8 @@ jobs:
   # servie par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`. `chroniques:construire` (#5584) :
   # la page d'observation du projet chroniques sous `dist/chroniques/`, par la même construction commune ;
   # `malepierre:construire` (#5205) : la page du projet malepierre sous `dist/malepierre/`, de même ;
-  # `atelier-pnj:construire` (#5705) : la page de l'Atelier des PNJ sous `dist/atelier-pnj/`, de même.
+  # `atelier-pnj:construire` (#5705) : la page de l'Atelier des PNJ sous `dist/atelier-pnj/`, de même ;
+  # `ubersreik:construire` (#5994) : la page du projet ubersreik sous `dist/ubersreik/`, de même.
   roguelite-recette:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}
@@ -369,6 +370,9 @@ jobs:
       - name: Atelier des PNJ — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' atelier-pnj:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run atelier-pnj:construire
+      - name: Ubersreik — construction
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' ubersreik:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run ubersreik:construire
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npx playwright install chromium
       - name: Roguelite — recettes

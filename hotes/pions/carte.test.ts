@@ -162,6 +162,15 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([g.tagName, g.getAttribute('transform'), ...nombres(g.querySelector('text')!, ['x', 'y'])]).toEqual(['g', `matrix(0.5 0 0 0.5 ${ax * 0.5} ${ay * 0.5})`, ...proches([ax, ay])]);
     expect(nombres(lieuDe(racine, 'tour').querySelector('use.symbole')!, ['width'])).toEqual(proches([(LARGEUR_DU_SYMBOLE * 100) / 2]));
   });
+
+  it('un nom au-dessus de son lieu se réduit autour de son pivot, le haut du symbole à l’aplomb du lieu : il y reste collé (#5994)', () => {
+    const racine = document.createElement('div');
+    const niveau = MONDE.niveaux.length - 1;
+    racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, { niveau, centre: { x: 0.7, y: 0.6 } }, { echelle: 0.5 });
+    const z = MONDE.niveaux[niveau];
+    const [px, py] = [70, 0.6 * 64 - (0.03 * 64) / z];
+    expect(nomDe(racine, 'fort').firstElementChild!.getAttribute('transform')).toBe(`matrix(0.5 0 0 0.5 ${px * 0.5} ${py * 0.5})`);
+  });
 });
 
 describe('la teinte de chaque faction (`teintesDesFactions`), la même pour ses compagnies et ses lieux (#5858, #5989)', () => {
