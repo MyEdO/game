@@ -7,6 +7,9 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { assignSeat, seatPoseOf, type SeatOccupant } from './monde/seating';
 import { intentAllowedFor, ROUTES } from './netOwnership';
@@ -27,18 +30,20 @@ const hero = (id: string): Combatant =>
 const pris = (id: string): SeatOccupant => ({ kind: 'entite', entityId: { id: id } });
 const occupants = (sc: Scene) => Object.values(sc.seatAssignments ?? {}).flatMap((m) => Object.values(m));
 
+const CAT = catalogueDeTest(LIVRE_DES_ASSISES);
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT, etat: { gameTime: 12 * 60 } }); });
 
 /** Table à 4 places dont TROIS sont déjà tenues : « nord » est la DERNIÈRE, sous les pieds du groupe. */
 function derniereePlaceLibre(): void {
-  const s = emptyScene('scene-test', 12, 12);
+  const s = emptyScene('scene-test', 12, 12, CAT);
   s.id = 'taverne-coop';
   s.entities = [
     { id: PROP, kind: 'prop', pos: { x: 5, y: 5 }, decor: { id: TABLE }, facing: 'N', usable: { assise: true } },
-    { id: 'pnj-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 6, y: 5 } },
-    { id: 'pnj-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 5, y: 6 } },
-    { id: 'pnj-3', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 4, y: 5 } },
+    { id: 'pnj-1', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 6, y: 5 } },
+    { id: 'pnj-2', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 5, y: 6 } },
+    { id: 'pnj-3', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 4, y: 5 } },
   ];
   s.seatAssignments = { [PROP]: { 'place-2': pris('pnj-1'), 'place-3': pris('pnj-2'), 'place-4': pris('pnj-3') } };
   banc.setState({ party: [hero('h1'), hero('h2')], battle: null, journal: [], dialogue: null, mode: 'exploration' });
@@ -85,7 +90,7 @@ describe('un seul gagnant sur la DERNIÈRE place', () => {
     derniereePlaceLibre();
     const perimee = banc.getState().scene!;
     banc.getState().interagirAvecLEntite(PROP);
-    expect(seatPoseOf(banc.getState().scene!, { kind: 'groupe', rang: 1 })).toMatchObject({ slotId: 'place-1' });
+    expect(seatPoseOf(banc.getState().scene!, { kind: 'groupe', rang: 1 }, CAT)).toMatchObject({ slotId: 'place-1' });
 
     banc.setState({ scene: perimee }); // snapshot périmé remis en place (rattrapage réseau)
     banc.getState().interagirAvecLEntite(PROP);
@@ -101,7 +106,7 @@ describe('un seul gagnant sur la DERNIÈRE place', () => {
     // La place tenue l'est par un EMPLACEMENT (rang 1). Un autre emplacement du même groupe qui
     // tenterait la même place est refusé par la transaction elle-même, sur l'état COURANT.
     const sc = banc.getState().scene!;
-    expect(assignSeat(sc, PROP, 'place-1', { kind: 'groupe', rang: 2 }, banc.getState().party.length))
+    expect(assignSeat(sc, PROP, 'place-1', { kind: 'groupe', rang: 2 }, banc.getState().party.length, CAT))
       .toMatchObject({ ok: false, reason: 'slot-occupe' });
     expect(occupants(sc)).toHaveLength(4);
   });
@@ -117,7 +122,7 @@ describe('un seul gagnant sur la DERNIÈRE place', () => {
     expect(occupants(sc)).toHaveLength(3); // les trois PNJ authorés gardent la leur
     // …et la place ainsi rendue est de nouveau prenable par le geste du meneur.
     banc.getState().interagirAvecLEntite(PROP);
-    expect(seatPoseOf(banc.getState().scene!, { kind: 'groupe', rang: 1 })).toMatchObject({ slotId: 'place-1' });
+    expect(seatPoseOf(banc.getState().scene!, { kind: 'groupe', rang: 1 }, CAT)).toMatchObject({ slotId: 'place-1' });
   });
 });
 
@@ -129,11 +134,11 @@ describe('parité hôte → invité', () => {
 
     // L'invité part d'un état DIVERGENT (personne d'assis) puis reçoit le snapshot.
     banc.setState((s) => ({ scene: { ...s.scene!, seatAssignments: {} } }));
-    expect(seatPoseOf(banc.getState().scene!, { kind: 'groupe', rang: 1 })).toBeNull();
+    expect(seatPoseOf(banc.getState().scene!, { kind: 'groupe', rang: 1 }, CAT)).toBeNull();
 
     banc.setState(appliquerLInstantane(snap, banc.getState()).etat);
     const sc = banc.getState().scene!;
-    expect(seatPoseOf(sc, { kind: 'groupe', rang: 1 })).toMatchObject({ propId: PROP, slotId: 'place-1' });
+    expect(seatPoseOf(sc, { kind: 'groupe', rang: 1 }, CAT)).toMatchObject({ propId: PROP, slotId: 'place-1' });
     expect(occupants(sc)).toHaveLength(4);
   });
 });
