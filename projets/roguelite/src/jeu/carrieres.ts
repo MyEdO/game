@@ -81,7 +81,7 @@ export function offresDeCarriere(h: Heros): Omit<Progression, 'competences'> & {
 }
 
 /** Les sorts de sa voie que la Salle d'armes propose au héros : ceux de son niveau de carrière ou en dessous
- *  (`SORTS_DES_VOIES`) que le noyau le laisse apprendre (`prixDuSort`). */
+ *  (`voieDe`, `sortsDuPlan`) que le noyau le laisse apprendre (`prixDuSort`). */
 export function sortsProposes(h: Heros): string[] {
   const niveau = h.c.careerLevel ?? 1;
   return (voieDe(h.c.career, h.c)?.sorts ?? []).filter((s) => s.niveau <= niveau && prixDuSort(h.c, s.id) !== null).map((s) => s.id);

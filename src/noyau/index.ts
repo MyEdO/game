@@ -566,6 +566,7 @@ export {
   offreDuPas,
   objetsManquants,
   PAS,
+  pasDuPlan,
   planDe,
   planDuNiveau,
   pointsDe,

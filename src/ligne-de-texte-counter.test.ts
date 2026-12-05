@@ -63,7 +63,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/negoceDeCargaison.ts': 1,
   'src/noyau/objetsAuSol.ts': 3,
   'src/noyau/outOfCombatUpkeep.ts': 1,
-  'src/noyau/partyFlow.ts': 19,
+  'src/noyau/partyFlow.ts': 17,
   'src/noyau/portFlow.ts': 14,
   'src/noyau/pousseeDeCombat.ts': 1,
   'src/noyau/pursuitFlow.ts': 19,
