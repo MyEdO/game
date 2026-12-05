@@ -8,7 +8,6 @@ import type { IdDeMotif } from '../data/schemas/motifs';
 import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, gardeRobe, ICON_DEFS } from '../noyau/index';
 import type {
   CoutDeLaValeur,
-  CreatorDraft,
   DecorDuPlan,
   Etiquette,
   GesteDEdition,
@@ -94,8 +93,9 @@ export interface Appel { type: string; args: unknown[] }
  *  l'hôte, jamais de la partie. */
 export interface FicheOuverte { porteur: string; objet?: string }
 
-/** La création d'un héros qu'un hôte tient : son brouillon et la page ouverte. Un état de l'hôte, jamais de la partie. */
-export interface CreationOuverte { brouillon: CreatorDraft; page: PageDeCreation }
+/** La création d'un héros qu'un hôte montre : la page ouverte de la création en cours de son siège (`Jeu.creation`,
+ *  `creationDuSiege`). Un état de l'hôte, jamais de la partie. */
+export interface CreationOuverte { page: PageDeCreation }
 
 /** Le Compendium qu'un hôte tient en panneau : sa session, et la fiche d'où un renvoi l'a ouvert, que sa fermeture
  *  rouvre (`null` sans elle). Un état de l'hôte, jamais de la partie. */

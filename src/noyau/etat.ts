@@ -1,3 +1,4 @@
+import type { CreationEnCours } from './creation/creationEnCours';
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -624,8 +625,10 @@ export interface EtatDeJeu {
   /** Rang du prochain id du monde (`forgerUnId`, `idsDuMonde.ts`) : clé réservée, écrite par sa seule fabrique. #2907 */
   prochainId: number;
   /** La suite des brouillons de création de la partie (`brouillonDeLaPartie`) : sa graine et le rang du prochain. Clé
-   *  réservée, écrite par `Partie.tirerUnBrouillon`. #5717 */
+   *  réservée, écrite par `tirerUnBrouillon` (`creationEnCours.ts`). #5717 */
   suiteDesBrouillons: { graine: number; rang: number };
+  /** La création en cours (`creationEnCours.ts`) : son brouillon, son porteur et le siège qui la crée ; `null` sans. #6048 */
+  creation: CreationEnCours | null;
   partyPos: Pt;
   /** Niveau de lumière de scène (mise en scène) : 0 = noir, 1 = plein jour ; null = auto
    *  (horloge/ambiance). Posé par l'Effet `setLight`, lu par le rendu (overlay d'assombrissement). */
@@ -1055,6 +1058,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     dispelCarrierId: null,
     prochainId: 1,
     suiteDesBrouillons: { graine: 0, rang: 0 },
+    creation: null,
     partyPos: { x: 0, y: 0 },
     lightLevel: null,
     flags: {},

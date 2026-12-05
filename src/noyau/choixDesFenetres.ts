@@ -13,7 +13,7 @@ import type {
   IdDActivite, IdDActiviteEnMer, IdDAleaDeBataille, IdDArticle, IdDArticleAAcheter,
   IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDuCoupleMonte,
-  IdDePosteDeBataille, IdDeSceneDeBataille,
+  IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
   IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
 } from './designations';
 import type { RestFood } from './restFlow';
@@ -184,6 +184,10 @@ export interface ChoixDesFenetres {
     /** La compagnie à jouer : elle devient la compagnie du groupe (`jouerLaCompagnie`). */
     jouer: IdDeCompagnie;
   };
+  creation: {
+    /** Un geste offert du brouillon en cours (`gestesOfferts`). #6048 */
+    jouer: IdDeGesteDeCreation;
+  };
   finDeSeance: {
     /** LDB 05 l.837 */
     ambitionCourte: boolean;
@@ -287,6 +291,7 @@ export const CHOIX_DES_FENETRES = {
   port: marche,
   marcheDeTerre: marche,
   ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde },
+  creation: { jouer: reprenable },
   finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 

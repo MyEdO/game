@@ -1191,19 +1191,21 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    */
   /**
    * @contrat Méthodes
-   * La création d'un héros est un état du pont aussi (`CreationOuverte` : un brouillon du noyau et sa page ouverte),
-   * qu'aucun verbe n'ouvre ni ne ferme. `{ geste: 'ouvrir' }` l'ouvre sur le prochain brouillon de la partie
-   * (`Partie.tirerUnBrouillon`), à sa première page, et ferme la fiche
-   * (`PanneauDeLHote`, `src/hote/elements.ts` : la fiche ou la création, une seule à la fois) ; un appel dont le noyau
-   * émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même, sauf si une création est déjà
-   * ouverte ; ouvrir la fiche la ferme. Chaque geste se joue tel qu'un bouton de l'écran l'offre (égal en profondeur),
-   * et ce bouton refusé se refuse avec sa raison : `{ geste: 'page' }` va à une page (`pagesDeCreation`), la suivante
-   * tant que la page ouverte ne se quitte pas (`refusDeLaPage`) ; un geste du brouillon (`GesteDuBrouillon`, surface du
-   * noyau) le change, chaque tirage aux dés de la graine du brouillon, son résultat dit seulement après le geste ;
-   * `{ geste: 'engager' }`, à la dernière page, écrit l'entrée du héros au roster du jeu, sous un id de son
-   * entropie (`engagerLeHeros`, `src/hote/roster.ts`), envoie l'intention qui engage le brouillon au groupe sous cet
-   * id, où le noyau bâtit le héros et crédite sa Richesse de départ, puis ferme la création. Seul l'engagement touche
-   * la partie.
+   * La création d'un héros est à la partie (`Jeu.creation`, #6048 : le brouillon en cours, une création à la fois, que
+   * seul le siège qui l'ouvre joue) ; sa page ouverte est un état du pont (`CreationOuverte`). `{ geste: 'ouvrir' }`
+   * l'ouvre sur le prochain brouillon de la partie (`ouvrirLaCreation`), à engager au roster sous un id de l'entropie
+   * du pont, ou reprend celle que le siège a en cours, à sa première page, et ferme la fiche (`PanneauDeLHote`,
+   * `src/hote/elements.ts` : la fiche ou la création, une seule à la fois) ; refusée avec sa raison quand un autre
+   * siège crée. Un appel dont le noyau émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même,
+   * sauf si une création est déjà montrée ou en cours chez un autre siège ; ouvrir la fiche ne l'abandonne pas. Chaque
+   * geste se joue tel qu'un bouton de l'écran l'offre (égal en profondeur), et ce bouton refusé se refuse avec sa
+   * raison : `{ geste: 'page' }` va à une page (`pagesDeCreation`), la suivante tant que la page ouverte ne se quitte
+   * pas (`refusDeLaPage`) ; un geste du brouillon (`GesteDuBrouillon`, surface du noyau) le change par la fenêtre de la
+   * création (`fenetreChoisir('creation', 'jouer', cle)`), chaque tirage aux dés de la graine du brouillon, son
+   * résultat dit seulement après le geste ; `{ geste: 'engager' }`, à la dernière page, écrit l'entrée du héros au
+   * roster du jeu (`engagerLeHeros`, `src/hote/roster.ts`), puis l'engage au groupe (`fenetreValider('creation')`), où
+   * le noyau bâtit le héros et crédite sa Richesse de départ, et ferme la création ; `null` l'abandonne
+   * (`fenetreFermer('creation')`).
    */
   /** Le pont en hôte du panneau de `o` (`panneauApres`) : chaque appel joué compte un pas, ses jetons programmés par
    *  la file ; l'engagement écrit au roster du jeu du pont. */
@@ -1231,7 +1233,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const jetonsParAppel = resultats.map((r) => o.jetons.programmes(r));
     const evenements = resultats.flatMap((r) => r.evenements);
     const journal = resultats.flatMap((r) => r.journal);
-    o.panneau = panneauDesEvenements(o, o.panneau, evenements);
+    o.panneau = panneauDesEvenements(o, o.panneau, evenements, hoteDe(o));
     if (evenements.some(estUnPointDeReprise)) garderLePointDeReprise(o);
     const zones = { 'journal.lignes': lignesSuivantes(o, journal) };
     const etat = o.partie.etat();
@@ -1724,10 +1726,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     },
     /**
      * `{ creation }` : un geste de la création d'un héros (`GesteDeLaCreation`, `src/hote/elements.ts`), celui que
-     * porte un bouton de l'écran, ou `null` pour la fermer
+     * porte un bouton de l'écran, ou `null` pour l'abandonner
      *
-     * @returns une `Suite`, la création posée, la partie n'étant pas touchée ; à l'engagement, la `Suite` de
-     * l'intention qui engage le brouillon au groupe, où le noyau bâtit le héros, son entrée écrite au roster
+     * @returns une `Suite` : la page posée ; l'ouverture, un geste du brouillon et l'abandon joués sur la création en
+     * cours de la partie ; à l'engagement, celle de la validation qui engage le brouillon au groupe, où le noyau bâtit
+     * le héros, son entrée écrite au roster
      */
     creation(json) {
       const o = demarree();

@@ -121,7 +121,7 @@ describe('la création d’un héros par le pont', () => {
     const valeurs = (x: Suite, zone: 'creation.corps' | 'fiche.profil') => Object.fromEntries((x.vue.zones[zone] as Element[]).filter((e): e is Puce => e.type === 'puce').map((p) => [p.id, p.valeur]));
     const presentation = valeurs(s, 'creation.corps');
     expect((s.vue.zones['creation.corps'] as Puce[]).slice(0, 3).map((p) => p.libelle), 'le héros se présente : son nom, sa race, sa carrière').toEqual([nom, espece, carriere]);
-    expect(s.vue.projection.pas, 'la création n’a joué aucun geste de la partie').toBe(pas);
+    expect(s.vue.projection.pas, 'chaque geste du brouillon se joue dans la partie, par la fenêtre de la création (#6048)').toBeGreaterThan(pas);
     const engager = boutonDe(s, 'creation.gestes', 'engager');
     expect([engager.refus, engager.focus], 'l’engagement se joue à l’Entrée').toEqual([null, true]);
     const fin = jouer(engager);

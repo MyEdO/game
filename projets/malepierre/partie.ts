@@ -14,7 +14,7 @@ import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   apresLeGeste, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, pagesDeCreation, refusDEngager, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
-  type AdversaireDuCombat, type Catalogue, type Jeu as Partie, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
+  type AdversaireDuCombat, type Catalogue, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -129,11 +129,15 @@ export function entrerALaBande(o: PartieDeLHote, heroId: string): { journal: Lig
   return refus ? { refus } : { journal: jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [heroId] }, null).journal };
 }
 
+/** Les options d'un membre levé dans la compagnie `compagnie` de `o` : à gages quand elle a déjà son chef. */
+export function optionsDuMembre(o: PartieDeLHote, compagnie: string): Extract<EntreeDeLEngagement, { compagnie: string }>['options'] {
+  return effectifDeLaCompagnie(o.partie.etat(), compagnie).some((h) => h.patron === undefined && !h.dead) ? { aGages: true } : {};
+}
+
 /** Lève dans la compagnie `compagnie` de `o`, celle du groupe par défaut, le héros du brouillon `brouillon` : le premier
  *  en chef, chaque suivant à gages lié à son chef (`lierAuChef`). Rend les lignes que le journal écrit. */
 export function leverLeMembre(o: PartieDeLHote, brouillon: CreatorDraft, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
-  const chef = effectifDeLaCompagnie(o.partie.etat(), compagnie).some((h) => h.patron === undefined && !h.dead);
-  const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: chef ? { aGages: true } : {} }), null).journal;
+  const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: optionsDuMembre(o, compagnie) }), null).journal;
   return [...recrue, ...lierAuChef(o, compagnie)];
 }
 

@@ -8,13 +8,14 @@
  * l'écriture ne se fait pas.
  */
 import {
-  cumulerLesRetraits, ecrireLeRoster, engagement, idDeRosterDuHeros, intentionDEngagement, lireLesRetraits, lireLeRoster,
+  cumulerLesRetraits, ecrireLeRoster, engagement, idDeRosterDuHeros, lireLesRetraits, lireLeRoster,
   nommerLesRetraits, refusDEngagement, rosterAvecLeHeros, rosterExport, rosterImport, type Combatant, type CreatorDraft,
-  type FabriqueDuRoster, type IntentionDEngagement, type RetraitsDElagage, type RosterEntry,
+  type EntreeDeLEngagement, type FabriqueDuRoster, type RetraitsDElagage, type RosterEntry,
 } from '../noyau/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { fileSlug } from '../lib/normalize';
+import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import { lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
 import type { JeuQuiSauvegarde } from './sauvegardes';
@@ -97,24 +98,25 @@ export function ajouterAuRoster(r: RosterDuJeu | null, cat: Catalogue, entry: Ro
 }
 
 /** ENGAGE le brouillon `d` dans le groupe de `etat` (#3059) : refusé par `refusDEngagement`, rendu `{ refus }` sans
- *  rien écrire ; sinon son entrée (`engagement`) entre au roster `r`, lu sous le catalogue de `etat`, aux ids de
- *  `idDuRoster`, l'entropie de la plateforme (#2907) : le roster traverse parties, sessions et sièges. L'`intention` rendue
- *  (`intentionDEngagement`, surface du noyau), que l'hôte envoie à sa partie, fait entrer le brouillon au groupe, où le
- *  noyau bâtit le héros : ajouté avec sa Richesse sous l'id de son entrée, ou, en édition, en place du héros `heroId`,
- *  qui garde son id. Le héros édité garde son entrée de roster (`idDeRosterDuHeros`), ou en reçoit une neuve. */
+ *  rien écrire ; sinon son entrée (`engagement`) entre au roster `r`, lu sous le catalogue de `etat`, sous l'id
+ *  `idDeLEntree` et aux ids de `idDuRoster`, l'entropie de la plateforme (#2907) : le roster traverse parties, sessions et
+ *  sièges. L'`entree` rendue (`EntreeDeLEngagement`, surface du noyau) est celle où le noyau fait entrer le brouillon
+ *  (`intentionDEngagement`) : ajouté avec sa Richesse sous l'id de son entrée, ou, en édition, en place du héros
+ *  `heroId`, qui garde son id. Le héros édité garde son entrée de roster (`idDeRosterDuHeros`), ou reçoit `idDeLEntree`. */
 export function engagerLeHeros(
   r: RosterDuJeu | null,
   etat: Parameters<typeof refusDEngagement>[0] & { catalogue: Catalogue },
   d: CreatorDraft,
   idDuRoster: FabriqueDuRoster,
+  idDeLEntree: IdDeHerosDuRoster,
   heroId?: string,
-): { refus: string } | { intention: IntentionDEngagement } {
+): { refus: string } | { entree: EntreeDeLEngagement } {
   const refus = refusDEngagement(etat, d, heroId);
   if (refus) return { refus };
   const edite = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
-  const entree = engagement(d, idDuRoster, edite && idDeRosterDuHeros(chargerLeRoster(r, etat.catalogue), edite, etat.catalogue), etat.catalogue);
+  const entree = engagement(d, idDuRoster, (edite && idDeRosterDuHeros(chargerLeRoster(r, etat.catalogue), edite, etat.catalogue)) ?? idDeLEntree, etat.catalogue);
   ajouterAuRoster(r, etat.catalogue, entree);
-  return { intention: intentionDEngagement(d, { idDeLEntree: entree.hero.id, heroId }) };
+  return { entree: { idDeLEntree: entree.hero.id, heroId } };
 }
 
 /** Retire du roster `r`, lu sous le catalogue `cat` de son jeu, l'entrée du héros `heroId`. */

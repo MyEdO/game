@@ -228,15 +228,19 @@ describe('le roster d’un jeu, jugé sous le catalogue de ce jeu (MyEdO/game#52
 
   it('A crée sous la création de la 5e, engage, sauvegarde et rouvre un héros de l’espèce de son livre ; B ne l’offre pas, ne voit pas le roster de A et refuse l’import de son export', () => {
     const stockage = stockageEnMemoire();
-    const a = ouvrir(JEU_A);
-    const catA = a.partie.etat().catalogue;
+    const ouverte = ouvrir(JEU_A);
+    const catA = ouverte.partie.etat().catalogue;
     const rosterA = { stockage, jeu: JEU_A };
-    const tire = a.partie.tirerUnBrouillon();
+    const tire = ouverte.partie.tirerUnBrouillon();
     expect([tire.procedure, especesOffertes(tire, catA).map((e): string => e.id).includes(ESPECE_DU_LIVRE)], 'A offre l’espèce de son livre, en 5e').toEqual(['5e', true]);
     const d = fillDraftDefaults(withSpecies(tire, ESPECE_DU_LIVRE), 'presentation', catA);
+    const enCreation = snapshotSave(ouverte.partie.etat(), '2026-12-04T00:00:00.000Z');
+    ouverte.partie.fermer();
+    const idDeLEntree = rosterDeTest('a')('hero');
+    const reprise = rouvrirParLeJeu(JEU_A, { ...enCreation, data: { ...enCreation.data, creation: { brouillon: d, porteur: 'creation/1/0', entree: { idDeLEntree } } } });
+    const a = { ...reprise, lignes: 0, jour: null };
     const pages = pagesDeCreation(d, catA);
-    const creation = { brouillon: d, page: pages[pages.length - 1] };
-    expect(panneauApres(a, { creation: { geste: 'engager', args: [] } }, { creation }, { apresLAppel: () => {}, roster: rosterA }), 'engagé, la création se ferme').toBeNull();
+    expect(panneauApres(a, { creation: { geste: 'engager', args: [] } }, { creation: { page: pages[pages.length - 1] } }, { apresLAppel: () => {}, roster: rosterA }), 'engagé, la création se ferme').toBeNull();
     const [entree] = chargerLeRoster(rosterA, catA);
     const [heros] = a.partie.etat().party;
     expect([entree.draft, heros.id, heros.species]).toEqual([d, entree.hero.id, ESPECE_DU_LIVRE]);

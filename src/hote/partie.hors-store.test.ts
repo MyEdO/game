@@ -229,11 +229,13 @@ describe('la suite des brouillons de la partie, état durable du noyau (#5717)',
   const G = 7;
   const N = 3;
   const tenue = (o: ReturnType<typeof ouvrirAuGroupe>): PartieDeLHote => ({ ...o, lignes: 0, jour: null });
-  /** Le brouillon de la création que l'hôte ouvre sur `o` (`creationNeuve`). */
+  /** Le brouillon de la création que l'hôte ouvre sur `o` (`ouvrirLaCreation`), puis abandonne : une création à la fois. */
   const creer = (o: PartieDeLHote): CreatorDraft => {
     const { panneau } = jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null);
-    if (!panneau || !('creation' in panneau)) throw new Error('création non ouverte');
-    return panneau.creation.brouillon;
+    const brouillon = o.partie.etat().creation?.brouillon;
+    if (!panneau || !('creation' in panneau) || !brouillon) throw new Error('création non ouverte');
+    jouerLeJeu(o, { creation: null }, panneau);
+    return brouillon;
   };
 
   it('rechargée après N créations et des dés tirés, la partie crée le brouillon de rang N de sa graine, aucun des N premiers', () => {
