@@ -125,17 +125,16 @@ son poids divisé par un plus ses km (Dijkstra sur les routes ouvertes) sur la p
 route du premier pas, vers la meilleure cible, ou y tient ; le but et la cible vont au fait `ordre` (#5956). Sans
 `ordres` : tenir. Le choix ne tire aucun dé : il se lit sur l'état, donc la même graine rejoue les mêmes ordres.
 
-- **Le travail (L4, #5906, valeur maison)** : une compagnie pilotée qui tient dans une agglomération (`taille`) à
-  hébergement, dont les bourses des membres vivants ne couvrent pas une nuit de leur note la moins chère
-  (`sansLeSou`), se met au travail à la révélation de ce `tenir`, à la semaine suivante
-  (`Compagnie.travail`, `seMettreAuTravail`), et chaque membre vivant à la semaine qui suit son entrée
-  (`travail.depuis`, fixe ; une recrue y entre à la semaine qui suit son engagement). Chaque semaine complète au travail,
+- **Le travail (L4, #5906, #6083, valeur maison)** : une compagnie pilotée qui tient dans une agglomération (`taille`),
+  dont les bourses des membres vivants ne couvrent pas un jour de leur note au logement du lieu (`sansLeSou`,
+  `logementDuLieu` : l'auberge, sinon le gîte et le couvert au coût de la vie), se met au travail à la révélation de ce
+  `tenir`, dès la semaine courante (`Compagnie.travail`, `seMettreAuTravail`), et chaque membre vivant à la semaine de
+  son entrée (`travail.depuis`, fixe ; une recrue y entre à la semaine de son engagement). Chaque semaine complète au travail,
   chaque membre qui y travaille fait ses Revenus par la porte des jets, crédités à sa bourse (`payerLeTravail`, à
-  l'entretien) ; l'entretien ne débite ni nuit ni pitance d'une semaine où le membre travaille, sa semaine d'entrée se
-  paie. Au travail, elle tient jusqu'au premier jour d'une semaine qui suit au moins une semaine travaillée et payée
+  l'entretien) ; l'entretien ne débite ni nuit ni pitance d'une semaine où le membre travaille. Au travail, elle tient jusqu'au premier jour d'une semaine qui suit au moins une semaine travaillée et payée
   (`retenueAuTravail`), où l'IA lui rend son ordre ;
   sans le sou, une compagnie qui a une cible marche, ses membres insolvables dorment dehors (L2). Tout déplacement
-  retire le travail (`avecLaPosition`). Sans hébergement au lieu, pas de travail. LDB 08 l.105-112 ; CRB 048 l.143-153
+  retire le travail (`avecLaPosition`). Hors d'une agglomération, pas de travail. LDB 08 l.105-112 ; CRB 048 l.143-153
 
 ### 3.7 La révélation et la résolution (phase 2)
 
@@ -148,7 +147,9 @@ sous la garde du lot (§ 3.4). Une compagnie non pilotée sans ordre tient. Il j
    joue `deplacerCompagnie { compagnie: c, vers: null }`.
 3. Le temps avance de `duree` (`avancerLeTemps`). La suite (arrivées et collisions) est une clôture de la table
    `clotures`, `reprendreLeTour` : si l'entretien ouvre une séquence, elle se joue après sa fermeture.
-4. Les arrivées : tout trajet dont `arrivee` ≤ `gameTime` joue `deplacerCompagnie { compagnie, vers }` et s'efface.
+4. Les arrivées, à chaque pas du temps (§ 3.17) : tout trajet dont `arrivee` ≤ `gameTime` hors des compagnies qui se
+   battent en chemin joue `deplacerCompagnie { compagnie, vers }`, loge sa compagnie à son lieu dès cette minute et
+   s'efface (`arriverALaMinute`, #6083).
 5. Les collisions, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes en lice
    (`enLice` : un membre debout, `membresDebout`, ni mort ni hors de combat, et pas vaincue à son lieu, #6081) qui en ont une hostile se partagent en deux camps cohérents
    (attitude `hostile` dans un sens ou l'autre, `attitudeEnvers` entre leurs factions ; sans faction : neutre). Au
@@ -372,7 +373,9 @@ le même combat se rejoue ensuite à chaque tour.
   (LDB 18 l.336-342) et la cueillette (LDB 09 l.558-560) : la règle tombe avec la logistique des compagnies (#5803).
   Désactivée, la compagnie de l'IA mange son sac.
 - **La nuit** : une compagnie au monde dort où elle est ; une compagnie pilotée posée est logée à l'établissement
-  d'hébergement de son lieu, dès sa pose ou son arrivée, et le quitte à son départ (#5906). Chaque aube franchie, un
+  d'hébergement de son lieu, sinon, dans une agglomération, au lieu même, où chaque membre paie le jour au coût de la
+  vie de son Standing et y mange (`NUIT_AU_TRAIN_DE_VIE`, LDB 57 l.36, #6083), dès sa pose ou la minute de son arrivée,
+  et le quitte à son départ (#5906). Chaque aube franchie, un
   membre non logé d'une compagnie au monde, celle du groupe comprise, passe la nuit d'un dormeur (`nuitDuDormeur`, LDB
   18 l.296), sans Exposition : le monde ne porte pas de météo au lieu d'une compagnie. Le membre logé garde la nuit de
   son logement (`couchage`).
@@ -432,9 +435,10 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   halte (`travelFlow.ts:730-749`). Sous un tour qui franchit une aube (Chroniques : 24 heures), juger à la clôture
   plaçait la nuit (`applyRecoveryDay`) avant la fatigue de la veille, qui survivait au long repos.
 - **Le pas** : `resoudreLeTour` n'avance plus le temps d'un bloc. Il l'avance jusqu'à la prochaine fin de tranche à pied
-  non jugée de la fenêtre, strictement après `gameTime` (minute de fin d'une tranche que rend `tranchesFinissantEntre`, toutes
-  compagnies confondues ; sans elle, la fin du tour), y juge les tranches, et recommence jusqu'à la fin du tour, où
-  vient le reste de la clôture (arrivées, rencontres, prises, § 3.9). La clôture `reprendreLeTour` devient ce pas : à
+  non jugée de la fenêtre ou la prochaine arrivée, strictement après `gameTime` (minute de fin d'une tranche que rend
+  `tranchesFinissantEntre`, ou `arrivee` d'un trajet, toutes compagnies confondues ; sans elles, la fin du tour), y juge
+  les tranches et y fait arriver les trajets échus, et recommence jusqu'à la fin du tour, où vient le reste de la
+  clôture (rencontres, prises, § 3.9). La clôture `reprendreLeTour` devient ce pas : à
   chaque entrée, elle juge, puis avance au pas suivant ou clôt ; une séquence ouverte par l'entretien d'un pas la rend
   comme continuation (`confierLaSuite`), dont la reprise juge à son tour. Une tranche qui finit à la minute d'une aube
   se juge après la nuit de cette aube, nuit qu'elle a marchée.
