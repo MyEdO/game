@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
 import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
 import { ouvrirLeLancement, type JeuOuvert } from '../../src/hote/partie';
+import { t } from '../../src/i18n';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
@@ -39,6 +40,17 @@ import {
   libelleDeCouleur,
   makeRNG,
   listesDeSorts,
+  choixOuvertsDuGabarit,
+  choixParDefautDuGabarit,
+  emplacementsDeDotation,
+  estEmplacementRacine,
+  libelleDeLaValeur,
+  porteurDuProfil,
+  quotasDesGabarits,
+  sousEmplacementActif,
+  valeursDeLEmplacement,
+  type ChoixDeDotation,
+  type EmplacementDeDotation,
   newDraft,
   nomDEntite,
   parseRefKey,
@@ -503,11 +515,102 @@ function maxiDuTalent(ent: SceneEntity, id: string): number | undefined {
 /** Les aides de création, par sorte. */
 export const aidesDeCreation = (): readonly Aide[] => AIDES;
 
-/** Pourquoi l'aide de création ne s'offre pas au personnage `ent`, `undefined` si elle s'offre : elle s'applique à un
- *  profil du bestiaire seul ou à un statbloc. */
+/** La fiche de `ent` est-elle celle d'un profil du bestiaire seul ou d'un statbloc, et non d'un parcours de carrière ou
+ *  d'une fiche de héros ? */
+const ficheDeProfil = (ent: SceneEntity): boolean => !!(ent.statblock || (ent.creature && !ent.carrieres));
+
+/** Pourquoi l'aide de création ne s'offre pas au personnage `ent`, `undefined` si elle s'offre (`ficheDeProfil`). */
 export const refusDesAides = (ent: SceneEntity): string | undefined =>
-  ent.statblock || (ent.creature && !ent.carrieres) ? undefined
+  ficheDeProfil(ent) ? undefined
     : 'Les aides de création écrivent un statbloc : un PNJ de carrière ou façon PJ tire sa fiche de son parcours, qu’aucune aide ne réécrit.';
+
+/** Pourquoi les gabarits de créature ne s'offrent pas au personnage `ent`, `undefined` s'ils s'offrent
+ *  (`ficheDeProfil`). CRB 113 ; MyEdO/game#6005 */
+export const refusDesGabaritsDuPersonnage = (ent: SceneEntity): string | undefined => (ficheDeProfil(ent) ? undefined : t('ecran.editeur.combat.gabaritsSansObjet'));
+
+/** Les gabarits de créature que `ent` applique (`combat.gabarits`). */
+const gabaritsDe = (ent: SceneEntity): NonNullable<NonNullable<SceneEntity['combat']>['gabarits']> => ent.combat?.gabarits ?? [];
+/** `ent` aux gabarits `gabarits`, retirés s'il n'en reste aucun. */
+export const auxGabarits = (ent: SceneEntity, gabarits: ReturnType<typeof gabaritsDe>): SceneEntity => auCombat(ent, 'gabarits', gabarits.length ? gabarits : undefined);
+/** Le porteur des armes que dotent les gabarits de `ent` : son profil du bestiaire (`porteurDuProfil`). */
+const porteurDe = (ent: SceneEntity) => porteurDuProfil(entreeDe('creatures', ent.creature?.id, CATALOGUE) ?? {}, CATALOGUE);
+
+/** Les gabarits de créature offerts à `ent`, groupés par leur livre : ceux qu'il n'applique pas et qui n'excluent pas
+ *  son profil du bestiaire. TT p.8-9, p.11, p.13, p.15 ; MyEdO/game#6005 */
+export function gabaritsOfferts(ent: SceneEntity): Choix[] {
+  const appliques = new Set<string>(gabaritsDe(ent).map((g) => g.id));
+  return entreesDe('creatureTemplates').flatMap(({ id, label }) => {
+    const def = entreeDe('creatureTemplates', id, CATALOGUE)!;
+    return appliques.has(id) || def.exclut?.some((x) => x === ent.creature?.id) ? [] : [{ id, label, ...(def.source ? { group: libelleDe('books', def.source.book) } : {}) }];
+  });
+}
+
+/** `ent` qui applique de plus le gabarit `id`, chaque choix à sa première option (`choixParDefautDuGabarit`). */
+export const avecLeGabarit = (ent: SceneEntity, id: string): SceneEntity => {
+  const def = entreeDe('creatureTemplates', id, CATALOGUE)!;
+  const choix = choixParDefautDuGabarit(def.id, porteurDe(ent), CATALOGUE);
+  return auxGabarits(ent, [...gabaritsDe(ent), { id: def.id, ...(Object.keys(choix).length ? { choix } : {}) }]);
+};
+/** `ent` sans son `rang`-ième gabarit. */
+export const sansLeGabarit = (ent: SceneEntity, rang: number): SceneEntity => auxGabarits(ent, gabaritsDe(ent).filter((_, i) => i !== rang));
+
+/** Un choix d'un gabarit appliqué : sa clé (`competences:<rang>`, `talents:<rang>` ou l'adresse d'une dotation), son
+ *  nom, ses valeurs et celle retenue. */
+export interface ChoixDuGabarit { cle: string; libelle: string; valeurs: Choix[]; valeur: string | undefined }
+/** Un gabarit que le personnage applique : son rang, son id, son nom et ses choix. */
+export interface GabaritDuPersonnage { rang: number; id: string; libelle: string; choix: ChoixDuGabarit[] }
+
+/** Le nom de la désignation `d` de la Compétence (`skills`) ou du Talent (`talents`). */
+const libelleDeDesignation = (ds: 'skills' | 'talents', d: { id: string; spec?: string }): string =>
+  `${libelleDe(ds, d.id)}${d.spec ? ` (${specialisationsDe(ds, d.id)?.find((c) => c.id === d.spec)?.label ?? d.spec})` : ''}`;
+
+/** Les emplacements de dotation des dotations `dotations` que les choix `choisis` ouvrent : chaque racine, puis celui
+ *  que sa valeur retenue ouvre (`sousEmplacementActif`). */
+function dotationsOuvertes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: ChoixDeDotation): EmplacementDeDotation[] {
+  const suite = (e: EmplacementDeDotation): EmplacementDeDotation[] => {
+    const sous = sousEmplacementActif(e, choisis);
+    return [e, ...(sous ? suite(sous) : [])];
+  };
+  return emplacementsDeDotation(dotations).filter(estEmplacementRacine).flatMap(suite);
+}
+
+/** Les gabarits que `ent` applique, chacun ses choix ouverts (`choixOuvertsDuGabarit`) et ses dotations au choix. */
+export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
+  return gabaritsDe(ent).map((g, rang) => {
+    const def = entreeDe('creatureTemplates', g.id, CATALOGUE)!;
+    const avancement = choixOuvertsDuGabarit(g.id, CATALOGUE).map(({ sorte, rang: r, options }) => {
+      const ds = sorte === 'competences' ? 'skills' : 'talents';
+      const retenu = g.choix?.[sorte]?.[r];
+      return {
+        cle: `${sorte}:${r}`, libelle: sorte === 'competences' ? 'Compétence' : 'Talent',
+        valeurs: options.map((o) => ({ id: refKey(o.id, o.spec), label: libelleDeDesignation(ds, o) })), valeur: retenu && refKey(retenu.id, retenu.spec),
+      };
+    });
+    const choisis = (g.choix?.dotations ?? {}) as ChoixDeDotation;
+    const dotations = dotationsOuvertes(def.dotations ?? [], choisis).map((e) => ({
+      cle: e.adresse, libelle: 'Dotation',
+      valeurs: valeursDeLEmplacement(e, porteurDe(ent), CATALOGUE).map((v) => ({ id: String(v), label: libelleDeLaValeur(e, v, CATALOGUE) })),
+      valeur: choisis[e.adresse] === undefined ? undefined : String(choisis[e.adresse]),
+    }));
+    return { rang, id: g.id, libelle: def.label, choix: [...avancement, ...dotations] };
+  });
+}
+
+/** `ent` où le choix `cle` de son `rang`-ième gabarit (`ChoixDuGabarit`) retient `valeur`. */
+export function auChoixDuGabarit(ent: SceneEntity, rang: number, cle: string, valeur: string): SceneEntity {
+  return auxGabarits(ent, gabaritsDe(ent).map((g, i) => {
+    if (i !== rang) return g;
+    const [sorte, r] = cle.split(':');
+    if (sorte === 'competences' || sorte === 'talents') {
+      const liste = [...(g.choix?.[sorte] ?? [])];
+      const { id, spec } = parseRefKey(valeur);
+      liste[Number(r)] = { id, ...(spec ? { spec } : {}) };
+      return { ...g, choix: { ...g.choix, [sorte]: liste } };
+    }
+    const e = emplacementsDeDotation(entreeDe('creatureTemplates', g.id, CATALOGUE)!.dotations ?? []).find((x) => x.adresse === cle)!;
+    return { ...g, choix: { ...g.choix, dotations: { ...g.choix?.dotations, [cle]: e.sorte === 'branches' ? Number(valeur) : valeur } } };
+  }));
+}
 
 /** Le statbloc de `ent` : le sien, sinon celui de son profil du bestiaire. */
 export const statblocDe = (ent: SceneEntity): Statbloc => ent.statblock ?? auStatblocDuProfil(ent, ent.creature!.id).statblock!;
@@ -1077,7 +1180,7 @@ function sansLesSortsHorsListes(ent: SceneEntity): SceneEntity {
   const c = ficheEditee(ent, NARRATIF, CATALOGUE);
   const choisis = ent.combat?.spells;
   if (!c || !choisis || ent.heros || ent.statblock) return ent;
-  const listes = listesDeSorts(c, CATALOGUE);
+  const listes = listesDeSorts(c, CATALOGUE, quotasDesGabarits(ent.combat?.gabarits, CATALOGUE));
   return auxSorts(ent, choisis.filter((id) => { const sp = entreeDe('spells', id, CATALOGUE); return sp && listes.some((l) => l.admet(sp)); }));
 }
 
@@ -1097,7 +1200,7 @@ export function sortsDuPersonnage(ent: SceneEntity): { listes: ListeDeSortsDuPer
   if (!c) return { listes: [], autres: [] };
   const connus = c.spells ?? [];
   const places = new Set<string>();
-  const listes = listesDeSorts(c, CATALOGUE).map((l) => {
+  const listes = listesDeSorts(c, CATALOGUE, quotasDesGabarits(ent.combat?.gabarits, CATALOGUE)).map((l) => {
     const admis = entreesDe('spells').filter((s) => l.admet(entreeDe('spells', s.id, CATALOGUE)!)).map((s) => s.id);
     const ici = connus.filter((id) => admis.includes(id) && !places.has(id));
     for (const id of ici) places.add(id);

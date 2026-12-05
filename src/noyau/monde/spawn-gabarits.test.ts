@@ -1,0 +1,167 @@
+/**
+ * Gabarits de créature au spawn (MyEdO/game#6005) : preuves d'instance CRB 114 (Ungrakk's Brayherd, base Gor CRB 109 l.19)
+ * et TT p.16 (Night Goblin Chief, base TT p.8-9), Traits retirés, dotations, quotas de sorts, refus.
+ * Les gabarits et les créatures sont des fixtures de ce livre, aux valeurs des tables du Source.
+ */
+import { describe, it, expect } from 'vitest';
+import { spawnEnemy } from './spawn';
+import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import { forceDuPorteur } from '../../engine/characteristics';
+import { listesDeSorts } from '../../engine/sortsDuPnj';
+import { quotasDesGabarits } from '../../engine/gabaritsDeCreature';
+import { adresseDeCreation } from '../../engine/adresseDeCreation';
+import { weaponFromTrait } from '../../engine/creatureEquip';
+import { effectiveWeaponDamage } from '../../engine/weaponDamage';
+import { CHAR_KEYS, type Combatant } from '../../engine/types';
+import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
+
+const documents = livreDe(catalogueDuBanc());
+const CRB = { book: 'core-rulebook-5e', page: 353 } as const;
+const TT = { book: 'tribes-and-tribulations', page: 16 } as const;
+const MELEE = ['base', 'armes-d-hast', 'deux-mains', 'bagarre', 'cavalerie', 'escrime', 'fleau', 'parade'];
+const deuxArmes = { pick: 2, of: MELEE.map((spec) => ({ id: 'corps-a-corps', spec })) };
+const baseOuHast = { id: 'corps-a-corps', choix: ['base', 'armes-d-hast'] };
+const g = (plus: number, ...emplacements: object[]) => ({ plus, emplacements });
+const sk = (id: string, spec?: string) => (spec ? { id, spec } : { id });
+const chars = (valeurs: readonly number[]) => Object.fromEntries(CHAR_KEYS.map((k, i) => [k, valeurs[i]]));
+
+/** CRB 113 l.83-97, l.31-45, l.103-121 ; TT p.16-17 */
+const GABARITS = [
+  { id: 'elite-de-test', label: 'Élite', source: CRB, caracteristiques: chars([15, 0, 15, 15, 15, 0, 0, 0, 15, 0].map((n) => n || undefined!)),
+    competences: [g(15, sk('calme'), sk('esquive'), deuxArmes, sk('perception')), g(10, sk('intimidation')), g(5, sk('commandement'))],
+    talents: [{ id: 'vigilance' }, { id: 'combat-instinctif' }, { id: 'determine' }] },
+  { id: 'commandant-de-test', label: 'Commandant', source: CRB, caracteristiques: chars([20, 20, 20, 10, 20, 10, 0, 0, 20, 15].map((n) => n || undefined!)),
+    competences: [g(20, sk('calme'), sk('esquive'), sk('intimidation'), sk('savoir', 'guerre'), deuxArmes, sk('perception')), g(30, sk('commandement'))] },
+  { id: 'lanceur-de-test', label: 'Lanceur de sorts', source: CRB, caracteristiques: chars([0, 0, 0, 0, 10, 0, 0, 10, 10, 0].map((n) => n || undefined!)),
+    competences: [g(10, { id: 'focalisation', choix: true }, sk('calme'), sk('esquive'), sk('intuition'), baseOuHast, sk('perception')), g(15, sk('langue', 'magick'))],
+    talents: [{ pick: 1, of: [{ id: 'harmonisation-aethyrique' }, { id: 'diction-instinctive' }] }, { pick: 1, of: [{ id: 'magie-des-arcanes', choix: true }, { id: 'magie-du-chaos', choix: true }] }, { id: 'magie-mineure' }, { id: 'seconde-vue' }],
+    sorts: { mineure: 3, domaine: 3 } },
+  { id: 'soldat-de-test', label: 'Soldat', source: TT, caracteristiques: chars([5, 0, 5, 5, 10, 0, 0, 0, 5, 0].map((n) => n || undefined!)),
+    competences: [g(10, sk('calme'), sk('esquive'), baseOuHast)], dotations: [{ id: 'arme-simple' }, { id: 'veste-de-cuir' }, { id: 'bouclier' }, { id: 'lance' }] },
+  { id: 'chef-de-test', label: 'Chef', source: TT, caracteristiques: chars([25, 10, 15, 15, 25, 20, 0, 10, 25, 10].map((n) => n || undefined!)),
+    competences: [g(15, sk('calme'), sk('esquive'), sk('intimidation'), sk('intuition'), sk('commandement'), deuxArmes), g(10, sk('savoir', 'guerre'), sk('perception'))],
+    dotations: [{ id: 'arme-simple' }, { pick: 1, of: [{ id: 'chemise-de-mailles' }, { lot: [{ id: 'veste-de-cuir' }, { id: 'chemise-de-mailles' }] }, { id: 'plastron' }] }, { id: 'bouclier' }, { id: 'lance' }],
+    exclut: ['troll-de-test'] },
+  { id: 'chaman-de-test', label: 'Chaman', source: TT, caracteristiques: chars([0, 0, 0, 0, 5, 15, 0, 10, 15, 15].map((n) => n || undefined!)),
+    competences: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'] },
+].map((e) => ({ type: 'creatureTemplates', ...e, caracteristiques: Object.fromEntries(Object.entries(e.caracteristiques).filter(([, n]) => n !== undefined)) }));
+
+const creature = (id: string, profil: readonly number[], M: number, B: number, extra: object) => ({
+  id, type: 'creatures', label: id, title: null, folder: null, char: { M, ...chars(profil), B }, appearance: { species: 'humain' },
+  optionals: [], talents: [], trappings: [], spells: [], source: { book: 'livre-de-base', page: 1 }, ...extra,
+});
+/** CRB 109 l.19-39 */
+const GOR = creature('gor-de-test', [35, 30, 35, 40, 30, 35, 20, 20, 30, 10], 5, 14, {
+  traits: [{ id: 'arme', value: 7 }, { id: 'cornes', value: 7 }],
+  skills: [{ id: 'corps-a-corps', spec: 'base', value: 45 }, { id: 'perception', value: 35 }],
+});
+/** TT p.8-9 */
+const GOBELIN = creature('gobelin-de-la-nuit-de-test', [25, 35, 30, 30, 30, 35, 30, 25, 18, 20], 4, 10, {
+  traits: [{ id: 'armure', value: 1 }, { id: 'arme', value: 7 }], skills: [],
+});
+const TROLL = creature('troll-de-test', [30, 15, 55, 45, 10, 15, 15, 10, 20, 5], 6, 30, { traits: [], skills: [] });
+
+const cat = catalogueDeTest({
+  ...documents,
+  'creatureTemplates.json': GABARITS as never,
+  'creatures.json': [...(documents['creatures.json'] ?? []), GOR, GOBELIN, TROLL] as never,
+});
+
+/** Les gabarits de fixture `gabarits`, au type de l'entité (ids hors de l'union générée). */
+const fixtures = (gabarits: readonly { id: string; choix?: object }[]): GabaritApplique[] => gabarits as never;
+const spawn = (ref: string, gabarits: readonly { id: string; choix?: object }[]) => spawnEnemy({ ref }, `${ref}-1`, undefined, { gabarits: fixtures(gabarits) }, cat);
+const profil = (c: Combatant) => CHAR_KEYS.map((k) => c.characteristics[k]);
+const valeur = (c: Combatant, id: string, spec?: string) => {
+  const s = c.skills.find((x) => x.id === id && (x.spec ?? undefined) === spec)!;
+  return c.characteristics[s.characteristic] + s.advances;
+};
+const indice = (c: Combatant, trait: string) => effectiveWeaponDamage(weaponFromTrait(c.traits!.find((t) => t.id === trait)!, undefined, cat)!, forceDuPorteur(c, cat), cat);
+const ARMES_SKRAKK = { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] };
+
+describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Brayherd)', () => {
+  it('Gor + Élite = Skrakk (CRB 114 l.15, l.21, l.37)', () => {
+    const c = spawn('gor-de-test', [{ id: 'elite-de-test', choix: ARMES_SKRAKK }]);
+    expect(profil(c)).toEqual([50, 30, 50, 55, 45, 35, 20, 20, 45, 10]);
+    expect(c.wounds.max).toBe(19);
+    expect(['calme', 'esquive', 'intimidation', 'commandement', 'perception'].map((id) => valeur(c, id))).toEqual([60, 50, 60, 15, 60]);
+    expect([valeur(c, 'corps-a-corps', 'base'), valeur(c, 'corps-a-corps', 'deux-mains')]).toEqual([65, 65]);
+    expect(indice(c, 'cornes')).toBe(9);
+  });
+
+  it('Gor + Commandant = Ungrakk (CRB 114 l.59, l.63-65, l.81), au Commandement près : 55 = Soc 25 + 30, le livre imprime 50', () => {
+    const c = spawn('gor-de-test', [{ id: 'commandant-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }] } }]);
+    expect(profil(c)).toEqual([55, 50, 55, 50, 50, 45, 20, 20, 50, 25]);
+    expect(c.wounds.max).toBe(20);
+    expect(['calme', 'esquive', 'intimidation', 'perception'].map((id) => valeur(c, id))).toEqual([70, 65, 75, 70]);
+    expect([valeur(c, 'savoir', 'guerre'), valeur(c, 'corps-a-corps', 'base'), valeur(c, 'commandement')]).toEqual([40, 75, 55]);
+    expect([indice(c, 'arme'), indice(c, 'cornes')]).toEqual([9, 9]);
+  });
+
+  it('Gor + Lanceur de sorts = Swilegrakk (CRB 114 l.113, l.117-119, l.133)', () => {
+    const c = spawn('gor-de-test', [{ id: 'lanceur-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }, { id: 'corps-a-corps', spec: 'base' }], talents: [{ id: 'diction-instinctive' }, { id: 'magie-des-arcanes', spec: 'bete' }] } }]);
+    expect(profil(c)).toEqual([35, 30, 35, 40, 40, 35, 20, 30, 40, 10]);
+    expect(c.wounds.max).toBe(15);
+    expect([valeur(c, 'focalisation', 'bete'), valeur(c, 'calme'), valeur(c, 'esquive'), valeur(c, 'intuition'), valeur(c, 'langue', 'magick'), valeur(c, 'corps-a-corps', 'base'), valeur(c, 'perception')])
+      .toEqual([50, 50, 45, 50, 45, 45, 50]);
+    expect(c.talents.map((t) => t.talentId)).toEqual(expect.arrayContaining(['diction-instinctive', 'magie-des-arcanes', 'magie-mineure', 'seconde-vue']));
+    expect(indice(c, 'cornes')).toBe(7);
+  });
+
+  it('le gabarit fixe les quotas de Magie mineure et du Domaine (CRB 113 l.119)', () => {
+    const gabarits = [{ id: 'lanceur-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }, { id: 'corps-a-corps', spec: 'base' }], talents: [{ id: 'harmonisation-aethyrique' }, { id: 'magie-des-arcanes', spec: 'bete' }] } }];
+    const c = spawn('gor-de-test', gabarits);
+    expect(listesDeSorts(c, cat, quotasDesGabarits(fixtures(gabarits), cat)).map((l) => l.quota)).toEqual([3, 3]);
+    expect(listesDeSorts(c, cat).map((l) => l.quota)).toEqual([undefined, 4]);
+    expect(c.spells).toHaveLength(6);
+  });
+});
+
+describe('gabarit de créature — preuve d’instance TT p.16 (Night Goblin Chief)', () => {
+  it('Gobelin de la Nuit + Chef, aux écarts de l’exemple près : FM +25 (exemple +15), Corps à corps +15 (exemple +20)', () => {
+    const c = spawnEnemy({ ref: 'gobelin-de-la-nuit-de-test' }, 'n1', undefined, {
+      gabarits: fixtures([{ id: 'chef-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'armes-d-hast' }], dotations: { [adresseDeCreation.dotation([1])]: 1 } } }]),
+    }, cat);
+    expect(profil(c)).toEqual([50, 45, 45, 45, 55, 55, 30, 35, 43, 30]);
+    expect(c.wounds.max).toBe(16);
+    expect(['esquive', 'intimidation', 'intuition', 'commandement', 'perception'].map((id) => valeur(c, id))).toEqual([70, 60, 70, 45, 65]);
+    expect([valeur(c, 'savoir', 'guerre'), valeur(c, 'calme'), valeur(c, 'corps-a-corps', 'base')]).toEqual([45, 58, 65]);
+    expect(c.traits!.some((t) => t.id === 'armure')).toBe(false);
+    expect(c.armour.corps).toBe(3);
+  });
+});
+
+describe('gabarit de créature — Traits, dotations, refus', () => {
+  it('le Chaman retire le Trait Armure de la base (TT p.17)', () => {
+    const c = spawn('gobelin-de-la-nuit-de-test', [{ id: 'chaman-de-test', choix: { competences: [{ id: 'focalisation', spec: 'bete' }] } }]);
+    expect(c.traits!.map((t) => t.id)).toEqual(['arme']);
+  });
+
+  it('une armure dotée remplace le Trait Armure, sans double compte (LDB 85 l.39)', () => {
+    const c = spawn('gobelin-de-la-nuit-de-test', [{ id: 'soldat-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }] } }]);
+    expect(c.traits!.some((t) => t.id === 'armure')).toBe(false);
+    expect(c.armour.corps).toBe(1);
+    expect((c.items ?? []).map((o) => o.trappingId)).toEqual(expect.arrayContaining(['arme-simple', 'veste-de-cuir', 'bouclier', 'lance']));
+  });
+
+  it('deux gabarits se cumulent ; une Compétence garde ses avances au-dessus du bonus suivant', () => {
+    const c = spawn('gor-de-test', [{ id: 'commandant-de-test', choix: ARMES_SKRAKK }, { id: 'elite-de-test', choix: ARMES_SKRAKK }]);
+    expect([c.characteristics['capacite-de-combat'], c.characteristics.initiative]).toEqual([70, 65]);
+    expect([valeur(c, 'corps-a-corps', 'base'), valeur(c, 'perception'), valeur(c, 'intimidation')]).toEqual([70 + 20, 65 + 20, 70 + 20]);
+  });
+
+  it('l’entité refuse un emplacement à choix non désigné et une créature que le gabarit exclut (TT p.15)', () => {
+    const ent = (ref: string, gabarits: object[]) => ({ id: 'e', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: ref }, combat: { gabarits } });
+    const refus = (ref: string, gabarits: object[]) => {
+      const r = parserSousCatalogue(sceneEntitySchema, ent(ref, gabarits), cat);
+      return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
+    };
+    expect(refus('gor-de-test', [{ id: 'elite-de-test', choix: ARMES_SKRAKK }])).toEqual([]);
+    expect(refus('gor-de-test', [{ id: 'elite-de-test' }])).toEqual(['combat.gabarits']);
+    expect(refus('gobelin-de-la-nuit-de-test', [{ id: 'chef-de-test', choix: { competences: ARMES_SKRAKK.competences } }])).toEqual(['combat.gabarits']);
+    expect(refus('troll-de-test', [{ id: 'chef-de-test', choix: { competences: ARMES_SKRAKK.competences, dotations: { [adresseDeCreation.dotation([1])]: 0 } } }])).toEqual(['combat.gabarits']);
+    expect(() => spawn('gor-de-test', [{ id: 'elite-de-test' }])).toThrow(/2 parmi/);
+  });
+});
