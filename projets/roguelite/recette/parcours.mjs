@@ -39,7 +39,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
     const p = await partie(l, h, (e) => {
       membres(e)[0].xp = 0;
       membres(e)[1].wounds.current = 3;
-      membres(e)[2].traumas = [{ id: 'fracture-mineure-bras', label: 'Fracture mineure (bras)', recoveryDays: 20 }];
+      membres(e)[2].traumas = [{ uid: 't1', traumaId: 'fracture-bras-mineure', label: 'Fracture mineure (bras)', recoveryDays: 20 }];
       const aLHospice = reserve(e).find((m) => m.heros.id === membres(e)[3].id);
       aLHospice.lieu = { noeud: { ...aLHospice.lieu.noeud, etablissement: 'hospice' }, depuis: e.data.gameTime - 4 * 24 * 60 };
       return e;

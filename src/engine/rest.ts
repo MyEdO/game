@@ -44,7 +44,7 @@ import {
   TEST_DES_CAUCHEMARS,
 } from './conditions';
 import { type Applique, entreeDeFait } from './faits';
-import { tickDisease, diseaseBlesseCount, applyDiseasePersist, maladieDeclaree, type CycleDeFiche, type Disease } from './disease';
+import { tickDisease, diseaseBlesseCount, applyDiseasePersist, entreeDeDureeDeMaladie, maladieDeclaree, type CycleDeFiche, type Disease } from './disease';
 import { MINUTES_PER_DAY } from './clock';
 import { isStarving, isThirsty, isDeprived } from './provisions';
 import { applyHealWounds } from './healing';
@@ -140,12 +140,8 @@ export function applyDiseaseEnd(
   return log;
 }
 
-/**
- * PURGE de maladies par miracle (Jalon 2.6 — Amère catharsis, LDB 42 : « aspire un poison, ou
- * une maladie, de la cible, le retirant complètement de son organisme ») : retire jusqu'à `n`
- * maladies (actives d'abord), avec immunité post-guérison (Vérole Urticante) et réconciliation
- * des États PORTÉS par les passifs de leurs symptômes. Mute `c`, renvoie le journal.
- */
+/** Retire jusqu'à `n` maladies de `c`, actives d'abord, l'immunité après guérison et les États que portaient leurs
+ *  symptômes compris. Mute `c`, renvoie le journal. LDB 43 l.54-60 ; LDB 20 l.127-129 */
 export function cureDiseases(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   if (!c.diseases?.length || n <= 0) return [];
   const log: EntreeDuJournal[] = [];
@@ -174,22 +170,14 @@ export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}): Di
 export const aucuneMaladieABenir = (c: Combatant, opts: OptionsDeBenediction): string =>
   t('rest.noDiseaseToBless', { name: nomDe(c), ciblee: opts.disease ? t('rest.fragTargeted') : '', benie: opts.once ? t('rest.fragAlreadyBlessed') : '' });
 
-/**
- * Raccourcit la maladie ACTIVE `dz` de `c` (`maladieABenir`) de `days` jour(s), jamais sous 1 jour restant ni
- * au-delà de sa durée : un raccourcissement n'allonge jamais une maladie. `once` marque le verrou « une fois
- * par maladie » (Bénédiction de Convalescence, LDB 41). Mute `c`. MSRC 4 l.186, l.241
- */
-export function blessDiseaseDuration(
-  c: Combatant, dz: Disease, days: number, once: boolean | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): string[] {
+/** Raccourcit la maladie active `dz` de `c` (`maladieABenir`) de `days` jour(s), jamais sous 1 jour restant ni au-delà de
+ *  sa durée ; `once` pose son verrou. Mute `c`, rend la Durée raccourcie (0 : inchangée). LDB 41 l.84 ; MSRC 04 l.186, l.241 */
+export function blessDiseaseDuration(c: Combatant, dz: Disease, days: number, once: boolean | undefined = undefined): Applique {
   if (once) dz.convalescenceBlessed = true;
   const avant = dz.minutesLeft;
   dz.minutesLeft = Math.min(avant, Math.max(MINUTES_PER_DAY, avant - Math.max(0, days) * MINUTES_PER_DAY));
-  const disease = refLabel('maladies', { id: dz.id }, undefined, cat);
-  if (dz.minutesLeft === avant) return [t('rest.diseaseUnchanged', { name: nomDe(c), disease })];
-  const jours = Math.max(1, Math.round((avant - dz.minutesLeft) / MINUTES_PER_DAY));
-  const resteJ = Math.round(dz.minutesLeft / MINUTES_PER_DAY);
-  return [t('rest.diseaseShortened', { name: nomDe(c), disease, days: jours, s: jours > 1 ? 's' : '', left: resteJ })];
+  const jours = dz.minutesLeft === avant ? 0 : Math.max(1, Math.round((avant - dz.minutesLeft) / MINUTES_PER_DAY));
+  return [entreeDeDureeDeMaladie(c, dz.id, jours ? -jours : 0)];
 }
 
 /** Jet d'une nuit (bilan structuré de la modale de Repos) : récupération ou cauchemars. */

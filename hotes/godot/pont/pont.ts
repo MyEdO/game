@@ -1135,7 +1135,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       ...dessines.map(({ id, portee }) => ({ id, portee })),
       ...herosPlaces(etat).filter((h) => !dessines.some((d) => d.id === h.id)).map((h) => ({ id: h.id, portee: porteeDuCombattant(h, etat.catalogue) })),
     ];
-    const coques = scene ? coquesDeLaScene(scene) : [];
+    const coques = scene ? coquesDeLaScene(scene, etat.catalogue) : [];
     const bases = modeles?.modeles.bases ?? [];
     const refus = !modeles
       ? '[sans-modeles] aucun modeles appelé'
@@ -1637,7 +1637,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const { scene, catalogue } = demarree().partie.etat();
       return {
         aretes: scene ? aretesDeLaScene(scene, catalogue) : [],
-        cotesDeMarches: scene ? cotesDeMarchesDeLaScene(scene) : [],
+        cotesDeMarches: scene ? cotesDeMarchesDeLaScene(scene, catalogue) : [],
         piecesDeToit: scene ? piecesDeToitDeLaScene(scene, catalogue) : [],
       };
     },
@@ -2209,10 +2209,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         calque: calqueAffiche(session),
         ...(neuf ? {
           monde: manifesteDe(volumeDuMonde(vue, decorsDePrise(selection), session.catalogue), publierLeMonde('edition', vue, selection, session.catalogue)),
-          retrait: retraitDuMonde(vue, session.z),
+          retrait: retraitDuMonde(vue, session.z, undefined, session.catalogue),
           aretes: aretesDeLaCouche(vue, session.z, session.catalogue),
-          cotesDeMarches: cotesDeMarchesDeLaCouche(vue, session.z),
-          coques: coquesServies(vue, coquesDeLaScene(vue)),
+          cotesDeMarches: cotesDeMarchesDeLaCouche(vue, session.z, session.catalogue),
+          coques: coquesServies(vue, coquesDeLaScene(vue, session.catalogue)),
           decors: decorsServis(vue, selection, null, session.catalogue),
         } : {}),
         ...(depot ? { depot } : {}),

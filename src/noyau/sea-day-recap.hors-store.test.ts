@@ -12,7 +12,7 @@ import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import type { WorldMap } from './worldMap';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDeMaladie, texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const carte: WorldMap = {
@@ -190,7 +190,6 @@ it('#4574 — au recap du jour de mer, la contraction du mal de mer garde le ton
   }
   expect(get().pendingRest, 'la journée ouvre sa halte').toBeTruthy();
   const [jour] = get().travelPlan!.log!;
-  const texte = t('sv.seasickGot', { name: nomDe(heros) });
-  const contraction = jour.lines.filter((l) => texteDe(l.entree) === texte);
-  expect(contraction.map((l) => l.entree), 'une contraction, au ton de son issue').toEqual([{ sorte: 'ligne', texte, ton: 'echec' }]);
+  const contraction = jour.lines.filter((l) => l.entree.sorte === 'fait' && l.entree.fait.genre === 'maladie');
+  expect(contraction.map((l) => l.entree), 'une contraction, dite par son fait').toEqual([entreeDeMaladie(heros.id, 'mal-de-mer', nomDe(heros))]);
 });

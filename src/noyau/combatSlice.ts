@@ -3301,8 +3301,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       } else {
         log.push(...treatTrauma(target, ph.sl, ph.success).map((l) => ligneDeTexte(l))); // mode 'traumatisme' — l'échec consomme aussi le jet (LDB 18 l.222)
       }
-      // Aide Médicale (LDB 18 l.308-311) : le soin réussi, ou le bandage appliqué, réussi ou non.
-      if (ph.success || panse) log.push(...receiveMedicalAid(target).map((l) => ligneDeTexte(l)), ...releaseConditionLocks(target, 'medicalAid'));
+      // LDB 18 l.308-311
+      if (ph.success || panse) log.push(...receiveMedicalAid(target), ...releaseConditionLocks(target, 'medicalAid'));
       finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin'); // sortie commune combat / hors combat
     },
     incantation: () => {

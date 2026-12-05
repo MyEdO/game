@@ -49,9 +49,9 @@ const FICHES: Record<string, () => Combatant> = {
   malade: () => ({ ...FICHES.vierge(), diseases: [maladie(5 * MINUTES_PER_DAY)] }),
   maladeAuDernierJour: () => ({ ...FICHES.vierge(), diseases: [maladie(MINUTES_PER_DAY)] }),
   maladeDepuisDesHeures: () => ({ ...FICHES.vierge(), diseases: [maladie(6 * 60)] }),
-  fracture: () => ({ ...FICHES.vierge(), traumas: [{ uid: 't1', label: 'Fracture', location: 'brasG' as const, kind: 'fracture' as const }] }),
+  fracture: () => ({ ...FICHES.vierge(), traumas: [{ uid: 't1', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG' as const, kind: 'fracture' as const }] }),
   blesse: () => { const c = FICHES.vierge(); c.wounds = { ...c.wounds, current: c.wounds.max - 3 }; return c; },
-  plaieOuverte: () => ({ ...FICHES.vierge(), traumas: [{ uid: 't1', label: 'Fracture', location: 'brasG' as const, kind: 'fracture' as const, awaitingMedicalAid: true }] }),
+  plaieOuverte: () => ({ ...FICHES.vierge(), traumas: [{ uid: 't1', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG' as const, kind: 'fracture' as const, awaitingMedicalAid: true }] }),
   critiqueDeRencontre: () => ({ ...FICHES.vierge(), tookCriticalThisFight: true }),
   critiquePansee: () => ({ ...FICHES.vierge(), tookCriticalThisFight: true, woundDressed: true }),
 };

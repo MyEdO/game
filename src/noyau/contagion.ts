@@ -9,7 +9,6 @@ import type { Get, Set } from './flowTypes';
 import { buildBand, stepPrecision } from './rollSeam';
 import { contracterABord, porteursDeMaladies, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
-import { ligneDeTexte } from '../engine/journal';
 
 export interface ContagionSpec {
   porteurId: string;
@@ -74,8 +73,7 @@ export const appliquerContagion: CascadeApplier = (get, set, step) => {
   if (typeof diseaseName !== 'string' || !step.participants) return;
   const dues: ContagionSpec[] = [];
   for (const row of step.participants) {
-    const verdict = contracterABord(get, set, row, diseaseName, battleRng());
-    for (const l of denouerLaRangee(row, (verdict?.lignes ?? []).map((x) => ligneDeTexte(x)))) get().ecrireAuJournal(l.entree);
+    for (const l of denouerLaRangee(row, contracterABord(get, set, row, diseaseName, battleRng()))) get().ecrireAuJournal(l.entree);
     const nombre = row.meta?.contagionRestante;
     if (typeof nombre === 'number' && nombre > 0 && row.difficulty) {
       dues.push({ porteurId: row.id, diseaseName, difficulty: row.difficulty, nombre });

@@ -6,6 +6,15 @@ import { describe, it, expect } from 'vitest';
 import { ligneDeTexte, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
 import { fixtureText } from '../i18n/fixtureText';
 import { redigerLEntree, tonDeLEntree } from './journal';
+import { revealToStep } from '../noyau/revealStep';
+import { refLabel, type Jeu } from '../noyau/index';
+import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
+import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
+import { zonesDeLEcran } from './ecran';
+import { projeter } from './projection';
+import { fenetreADessiner } from './gestes';
+import { catalogueDeLaPartie } from './contenu';
+import type { Puce } from './elements';
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
 const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>
@@ -47,6 +56,24 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'langue-amputee', unites: 1 }, { fiche: 'dents-perdues', unites: 5 }], localisation: 'tete', valeur: 2 }, 'Cobaye : Langue amputée et 5 × Dents perdues (Tête).'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'cecite', unites: 1 }], localisation: 'tete', valeur: 1, cumul: { nombre: 2, de: 'oeil-perdu' } }, 'Cobaye : Cécité — −30 en Esquive, Chevaucher, Perception (2 × Œil perdu).'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', valeur: 1, cumul: { nombre: 4, de: 'doigt-ampute' } }, 'Cobaye : Main/bras amputé (Bras droit) — plus d’arme à deux mains (4 × Doigts amputés).'],
+  // LDB 18 l.222 ; LDB 43 l.97
+  [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 }, 'Cobaye guérit de : Déchirure musculaire (Mineure) (Bras gauche).'],
+  // EDOC 08 l.104
+  [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
+  // LDB 18 l.305-311 ; AA 07 l.125
+  [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
+  // LDB 09 l.475
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1 }, 'Cobaye : 1 échec(s) à l’alcool, −10 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 4 }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
+  // LDB 20 l.10-14
+  [{ genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
+  // EDOC 08 l.122 ; LDB 20 l.200
+  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 4 }, 'Cobaye : Rhume commun persiste (+4 jours).'],
+  // MSRC 04 l.186
+  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -2 }, 'Cobaye : la durée de « Rhume commun » est réduite de 2 jours.'],
+  // LDB 41 l.84
+  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'Cobaye : la durée de « Rhume commun » ne peut pas être réduite.'],
 ];
 
 describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
@@ -83,5 +110,56 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     // @ts-expect-error le ton d'un fait se dérive (`tonDeLEntree`), il ne se pose pas
     const tone: EntreeDuJournal = { sorte: 'fait', fait: { genre: 'blessures', ...sur, valeur: -1 }, nom: fixtureText('Cobaye'), ton: 'echec' };
     expect([brut.sorte, tone.sorte]).toEqual(['fait', 'fait']);
+  });
+});
+
+/** Le ton de chaque conséquence de maladie, de soin et d'alcool sur un héros du groupe : `tonDuFait`, seule dérivation. */
+describe('le ton d’une conséquence de maladie, de soin ou d’alcool se dérive de son sens pour la cible (#4574)', () => {
+  const sequelle = (valeur: number): FaitApplique => ({ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }], localisation: 'brasD', valeur });
+  const MATRICE: [string, FaitApplique, string][] = [
+    ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'echec'],
+    ['Durée allongée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 3 }, 'echec'],
+    ['Durée raccourcie', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -1 }, 'reussite'],
+    ['Durée inchangée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'neutre'],
+    ['échec à l’alcool', { genre: 'ivresse', ...sur, valeur: 1, total: 1 }, 'echec'],
+    ['séquelle posée', sequelle(1), 'echec'],
+    ['séquelle guérie', sequelle(-1), 'reussite'],
+    ['Aide Médicale reçue', { genre: 'aideMedicale', ...sur, valeur: 1 }, 'reussite'],
+  ];
+  it.each(MATRICE)('%s → %s', (_nom, f, ton) => {
+    expect(tonDeLEntree(fait(f))).toBe(ton);
+  });
+});
+
+/** La puce de chaque conséquence de maladie, de soin et d'alcool, à la révélation d'une étape (`zonesDeLEcran`). */
+describe('la puce d’une conséquence de maladie, de soin ou d’alcool (#4574)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse et séquelle guérie : leur libellé, leur valeur, leur ton', () => {
+    const catalogue = catalogueDeLaPartie([]);
+    const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
+    try {
+      const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
+      const lui = { cible: heros.id, camp: 'groupe' } as const;
+      const faits: FaitApplique[] = [
+        { genre: 'maladie', ...lui, id: 'rhume-commun', valeur: 1 },
+        { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
+        { genre: 'aideMedicale', ...lui, valeur: 1 },
+        { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
+        { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
+      ];
+      const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits });
+      const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
+      const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
+      const puces = corps.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('incantationImparfaite/'));
+      const rhume = refLabel('maladies', { id: 'rhume-commun' });
+      expect(puces.map((p) => [p.libelle, p.valeur, p.detail, p.ton])).toEqual([
+        [rhume, 'contractée', null, 'echec'],
+        [rhume, '−2 j', null, 'reussite'],
+        ['Aide Médicale', null, null, 'reussite'],
+        ['Ivresse', '−30', null, 'echec'],
+        ['Déchirure musculaire (Mineure)', 'Bras gauche', null, 'reussite'],
+      ]);
+    } finally {
+      partie.fermer();
+    }
   });
 });
