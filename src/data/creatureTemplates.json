@@ -1021,6 +1021,37 @@
         "id": "bouclier"
       }
     ],
+    "options": [
+      {
+        "id": "arc",
+        "dotations": [
+          {
+            "id": "arc"
+          },
+          {
+            "id": "fleche",
+            "count": {
+              "fixed": 12
+            }
+          }
+        ]
+      },
+      {
+        "id": "projectiles-arc",
+        "competences": [
+          {
+            "plus": 10,
+            "emplacements": [
+              {
+                "id": "projectiles",
+                "spec": "arc"
+              }
+            ]
+          }
+        ],
+        "requiert": "arc"
+      }
+    ],
     "exclut": [
       "snotling",
       "troll"
@@ -1307,6 +1338,37 @@
         "id": "bouclier"
       }
     ],
+    "options": [
+      {
+        "id": "arc",
+        "dotations": [
+          {
+            "id": "arc"
+          },
+          {
+            "id": "fleche",
+            "count": {
+              "fixed": 12
+            }
+          }
+        ]
+      },
+      {
+        "id": "projectiles-arc",
+        "competences": [
+          {
+            "plus": 15,
+            "emplacements": [
+              {
+                "id": "projectiles",
+                "spec": "arc"
+              }
+            ]
+          }
+        ],
+        "requiert": "arc"
+      }
+    ],
     "exclut": [
       "snotling",
       "troll"
@@ -1452,6 +1514,330 @@
     },
     "exclut": [
       "snotling",
+      "troll"
+    ]
+  },
+  {
+    "id": "type-troll-des-rivieres",
+    "type": "creatureTemplates",
+    "label": "Troll des rivières",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, River Troll Type Template"
+    },
+    "caracteristiques": {
+      "initiative": 5
+    },
+    "ajouteTraits": [
+      {
+        "id": "amphibie"
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "furtif"
+      },
+      {
+        "id": "limicole"
+      }
+    ],
+    "exclusif": "type-de-troll",
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "type-troll-de-pierre",
+    "type": "creatureTemplates",
+    "label": "Troll de pierre",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Stone Troll Type Template"
+    },
+    "caracteristiques": {
+      "endurance": 5
+    },
+    "competences": [
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "escalade"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "rocailleux"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "resistance-a-la-magie",
+        "value": 2
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "exclusif": "type-de-troll",
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "type-troll-du-chaos",
+    "type": "creatureTemplates",
+    "label": "Troll du Chaos",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Chaos Troll Type Template"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 5,
+      "initiative": 5,
+      "force-mentale": 10
+    },
+    "ajouteTraits": [
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      }
+    ],
+    "exclusif": "type-de-troll",
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "type-troll-de-bile",
+    "type": "creatureTemplates",
+    "label": "Troll de bile",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Bile Troll Type Template"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": -10,
+      "endurance": 10,
+      "initiative": 5,
+      "force-mentale": 10
+    },
+    "ajouteTraits": [
+      {
+        "id": "sang-corrosif"
+      },
+      {
+        "id": "corruption",
+        "arg": "moderee"
+      },
+      {
+        "id": "maladie",
+        "arg": "flux-sanglant"
+      },
+      {
+        "id": "perturbant"
+      }
+    ],
+    "exclusif": "type-de-troll",
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "vieux-troll",
+    "type": "creatureTemplates",
+    "label": "Vieux troll",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Old Troll Character Template"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "force": 10,
+      "endurance": 10,
+      "initiative": -5,
+      "force-mentale": 5
+    },
+    "mouvement": -1,
+    "talents": [
+      {
+        "id": "bon-marcheur",
+        "choix": true
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      }
+    ],
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "troll-affame",
+    "type": "creatureTemplates",
+    "label": "Troll affamé",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Hungry Troll Character Template"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "initiative": 10,
+      "agilite": 5,
+      "intelligence": -5,
+      "force-mentale": -10
+    },
+    "mouvement": 1,
+    "ajouteTraits": [
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "affame"
+      }
+    ],
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "troll-massif",
+    "type": "creatureTemplates",
+    "label": "Troll massif",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, Hulking Troll Character Template"
+    },
+    "caracteristiques": {
+      "force": 5,
+      "endurance": 5,
+      "initiative": -3,
+      "agilite": -5
+    },
+    "mouvement": -1,
+    "ajouteTraits": [
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      }
+    ],
+    "seulement": [
+      "troll"
+    ]
+  },
+  {
+    "id": "sorciere-troll",
+    "type": "creatureTemplates",
+    "label": "Sorcière troll des rivières",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT p.88, River Troll Hag Template"
+    },
+    "caracteristiques": {
+      "force": 10,
+      "endurance": 10,
+      "initiative": 5,
+      "intelligence": 30,
+      "force-mentale": 20
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "focalisation",
+            "spec": "mort"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "mort"
+      },
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "mage-de-guerre"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "souffle",
+        "value": 10,
+        "arg": "poison"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      }
+    ],
+    "sortsConnus": [
+      "reperes",
+      "pas-leger",
+      "drain",
+      "feux-follets",
+      "terrifiant",
+      "protection",
+      "caresse-de-laniph",
+      "vortex-d-ames",
+      "vol-de-vie"
+    ],
+    "requiert": "type-troll-des-rivieres",
+    "seulement": [
       "troll"
     ]
   }
