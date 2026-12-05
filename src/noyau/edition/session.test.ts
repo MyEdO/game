@@ -2239,6 +2239,27 @@ describe('les points d’intérêt d’un lieu, sur le plan du lieu de la carte 
     expect(carte(jouer(retire, { geste: 'annuler' }))).toEqual(carte(vise));
   });
 
+  it('l’offre d’un établissement se crée au rang qui suit ses offres, s’écrit champ par champ, se renomme par son geste dédié adressée par son établissement, se retire de la liste, vidée retirée (#5476)', () => {
+    const s = jouer(surLePlan(), { geste: 'ajouterEtablissement', kind: 'auberge' });
+    const lieu = (x: SessionDEdition) => carte(x).places[0];
+    const offres = (x: SessionDEdition) => lieu(x).services?.[0].offres;
+    const valeur = (chemin: Segment[], v?: unknown): Extract<GesteDEdition, { geste: 'valeur' }> => ({ geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'offres', ...chemin], ...(v === undefined ? {} : { valeur: v }) });
+    const choix = (x: SessionDEdition, chemin: Segment[]) => choixDuChamp('lieu', lieu(x), ['services', 0, 'offres', ...chemin], cadreDeLaSession(x))?.map((c) => c.valeur);
+    const neuve = (id: string) => ({ id, label: 'Offre', flow: { kind: 'sequence', etapes: [] } });
+    expect(choix(s, []), 'les offres absentes se posent avec la première').toEqual([[neuve('offre')]]);
+    const une = jouer(s, valeur([], [neuve('offre')]));
+    expect(choix(une, [1]), 'l’offre neuve prend le premier identifiant libre').toEqual([neuve('offre-2')]);
+    const ecrite = jouer(une, valeur([0, 'label'], 'Boire un verre'), valeur([0, 'minutes'], 30));
+    expect(offres(ecrite)).toEqual([{ ...neuve('offre'), label: 'Boire un verre', minutes: 30 }]);
+    expect(refusDeLaValeur(ecrite, valeur([0, 'id'], 'boire')), 'l’identifiant ne s’écrit qu’à son geste dédié').toBe('nonOffert');
+    const renommee = jouer(ecrite, { geste: 'identifier', element: 'offre', parent: 'auberge', id: ' boire ' });
+    expect(offres(renommee)?.map((o) => o.id)).toEqual(['boire']);
+    expect(jouer(renommee, { geste: 'identifier', element: 'boire', parent: 'absente', id: 'autre' }), 'un établissement absent : aucun cran').toBe(renommee);
+    expect(jouer(renommee, { geste: 'identifier', element: 'boire', parent: 'auberge', id: ' ' }), 'un identifiant vide : aucun cran').toBe(renommee);
+    const retiree = jouer(renommee, valeur([], []));
+    expect(offres(retiree), 'la liste vidée retirée').toBeUndefined();
+  });
+
   it('une auberge du lieu sélectionné cesse de vendre le repas du livre puis le revend, chacun sur un cran ; ses couchages déclarées s’écrivent au formulaire sauf leur identifiant ; la carte écrite passe la validation, une offre doublée non (#4277)', () => {
     const s = jouer(surLePlan(), { geste: 'ajouterEtablissement', kind: 'auberge' }, { geste: 'ajouterEtablissement', kind: 'forgeron' }, { geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['taille'], valeur: 3 });
     const sansRepas = jouer(s, { geste: 'retirerCouchage', etablissement: 'auberge', couchage: 'repas' });

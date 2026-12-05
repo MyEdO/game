@@ -74,7 +74,7 @@ function meleeDown(attacker: Combatant, target: Combatant): number {
   while (!isOutOfAction(target) && blows < 20) {
     const res = rederivePassiveAttack(attacker, target, weapon, goodHit, 'melee', { rng: makeRNG(1595) });
     const before = target.wounds.current;
-    if (res.hit && res.woundsLost) loseWounds(target, res.woundsLost, null, []);
+    if (res.hit && res.woundsLost) loseWounds(target, res.woundsLost, null, [], null);
     const lost = res.woundsLost ?? 0;
     if (res.hit && critiquesDuCoup(target, { coupCritique: null, prise: true, current: before, touche: true, relance: relanceLaLocalisation(target, { coupCritique: null, prise: true, current: before }), blessures: lost }).mortSubite) appliquerMortSubite(target, null, []);
     blows++;
@@ -230,7 +230,7 @@ describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
     let shots = 0;
     while (cogue.wounds.current > 0 && shots < 20) {
       const res = rederivePassiveAttack(gunner, cogue, piece, goodHit, 'distance', { rng: makeRNG(1595) });
-      if (res.hit && res.woundsLost) loseWounds(cogue, res.woundsLost, null, []);
+      if (res.hit && res.woundsLost) loseWounds(cogue, res.woundsLost, null, [], null);
       shots++;
     }
     expect(cogue.wounds.current).toBe(0); // coque à 0 par l'artillerie (Dégâts − BE − Blindage)

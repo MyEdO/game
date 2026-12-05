@@ -10,8 +10,8 @@ import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
-import type { FlowDeScene, TestDeScene } from '../../data/schemas/defs-scenes/effets';
-import type { Prix } from '../../data/schemas/grammaire/mecanique';
+import type { TestDeScene } from '../../data/schemas/defs-scenes/effets';
+import type { Offre } from '../../data/schemas/grammaire/offre';
 import type { Id } from '../../data/schemas/grammaire/ref';
 // Les FORMES de la scène : le schéma zod (`data/schemas/defs-scenes/scene.ts`) les DÉCLARE — champs,
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
@@ -59,27 +59,12 @@ import type { SeatAssignments } from './seating';
 /**
  * Une ACTION AUTHORÉE sur une instance de décor (#1687) — le vocabulaire OUVERT des gestes qu'un
  * auteur pose : fouiller, ouvrir, tirer un levier. Un geste N+1 coûte une déclaration, zéro ligne de
- * code (`actionsDe` les rend toutes, `jouerAction` les joue toutes).
- *
- * `id` : identité STABLE, unique sur l'entité — c'est elle que la LOGIQUE manipule (drapeau
- * d'épuisement, clé d'offre). `label` : surcharge d'AFFICHAGE de l'auteur ; absent, le libellé vient
- * du catalogue i18n à la clé `usable.<id>`, jamais une chaîne française figée en donnée.
- * `consume` : l'entité est RETIRÉE de la scène une fois l'action jouée (butin ramassé).
- * `unique` : l'action n'est jouable qu'UNE fois — le drapeau `__action_<entId>_<id>` la ferme
- * (`cleActionJouee`, `noyau/monde/usable.ts`). Absent ou `false` = REJOUABLE.
+ * code (`actionsDe` les rend toutes, `jouerAction` les joue toutes). Une offre (`Offre`) et ce qui n'appartient qu'à
+ * l'entité : `consume`, l'entité RETIRÉE de la scène une fois l'action jouée (butin ramassé) ; `unique`, l'action
+ * jouable une seule fois, que le drapeau `__action_<entId>_<id>` ferme (`cleActionJouee`, `noyau/monde/usable.ts`),
+ * absent ou `false` = REJOUABLE.
  */
-export interface ActionAuthoree {
-  id: string;
-  label?: string;
-  flow: FlowDeScene;
-  consume?: boolean;
-  unique?: boolean;
-  /** Ce que l'action coûte à l'horloge, en MINUTES (« tout est horodaté »). Absent = `TIME_COST.search`,
-   *  le coût d'une fouille (`engine/timeCost.ts`) — un geste plus bref ou plus long se dit ici. */
-  minutes?: number;
-  /** Ce que l'action coûte à son payeur (`prixHorsChoix`), encaissé avant son flow ; absent : gratuite. */
-  prix?: Prix;
-}
+export type ActionAuthoree = Offre & { consume?: boolean; unique?: boolean };
 
 /** RESTE MANUSCRIT (les 22 autres formes de la scène sont des `z.infer` de
  *  `data/schemas/defs-scenes/scene.ts`) — un écart MESURÉ avec `sceneEntitySchema` : une interface

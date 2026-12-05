@@ -20,6 +20,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { buildWeatherResistanceSteps } from './travelPostes';
 import { cascadeDeTest } from './cascade.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { MINUTES_PER_DAY } from '../engine/clock';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,5 +84,23 @@ describe('une rangée de bande garde ses faits appliqués', () => {
     expect(rangee.faits).toEqual([{ genre: 'etat', cible: 'h-artur', camp: 'groupe', id: 'extenue', valeur: 1 }]);
     const [jet] = jetsEnVue(get());
     expect(jet.lignes[0].consequences).toEqual([{ genre: 'etat', valeur: 1, qui: 'h-artur', ton: 'echec', detail: { id: 'extenue' } }]);
+  });
+});
+
+describe('une bande de nuit publie la perte de Blessures sur sa rangée', () => {
+  it('la Faim aggravée (LDB 18 l.342) : la privation, puis la perte réelle et sa mitigation, sur la rangée du héros', () => {
+    const artur = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', motivation: 'x', seed: 11, id: 'h-artur' });
+    artur.hunger = { days: 1, tests: 0, failures: 1 };
+    get().fixerLeGroupe([artur]);
+    banc.setState({ pendingCascade: null, journal: [], gameTime: 0, lastUpkeepDay: 0, lastNightDay: 0 } as never);
+    get().avancerLeTemps(MINUTES_PER_DAY);
+    imposerLesD100(100);
+    get().jetLancer('cascade');
+    const rangee = get().pendingCascade!.participants.find((s) => s.kind === 'faim')!.participants![0];
+    const mitigation = { pa: 'ignores', be: 'deduit' } as const;
+    expect(rangee.faits?.filter((f) => f.genre === 'blessures')).toEqual([expect.objectContaining({ genre: 'blessures', cible: 'h-artur', mitigation })]);
+    const consequences = jetsEnVue(get()).flatMap((j) => j.lignes).flatMap((l) => l.consequences ?? []);
+    expect(consequences.map((c) => c.genre)).toEqual(['privation', 'blessures']);
+    expect(consequences[1]).toEqual(expect.objectContaining({ qui: 'h-artur', detail: { mitigation } }));
   });
 });

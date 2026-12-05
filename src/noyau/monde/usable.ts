@@ -24,7 +24,7 @@
  * passent par `t()` (`MsgKey`) — jamais une chaîne joueur en dur.
  */
 import { t, type MsgKey } from '../../i18n';
-import { actionNommeeAuCatalogue } from '../../data/schemas/defs-scenes/scene';
+import { actionNommeeAuCatalogue, type Offre } from '../../data/schemas/grammaire/offre';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { itemLabel } from '../../engine/items';
@@ -57,13 +57,23 @@ export function objetDuSol(ent: SceneEntity, objetsAuSol: EtatDesOffres['objetsA
  *  `interact`, et celui que l'éditeur pré-arme sur un décor fouillable (`PropData.searchable`). */
 export const ACTION_FOUILLER = 'fouiller';
 
-/** Le libellé affiché de l'action authorée `a` : celui de l'auteur, sinon le catalogue i18n à la clé `usable.<id>`. */
-export const libelleDAction = (a: ActionAuthoree): string => a.label ?? t(`usable.${a.id}` as MsgKey);
+/** Le libellé affiché de l'offre `a` (`Offre`) : celui de l'auteur, sinon le catalogue i18n à la clé `usable.<id>`. */
+export const libelleDAction = (a: Pick<ActionAuthoree, 'id' | 'label'>): string => a.label ?? t(`usable.${a.id}` as MsgKey);
 
-/** L'action authorée `a` sous l'identifiant `id`, qui garde le libellé qu'elle affichait quand le catalogue ne nomme
- *  pas `id` (`actionAuthoreeSchema`). */
-export function sousLIdentifiant(a: ActionAuthoree, id: string): ActionAuthoree {
+/** L'offre `a` (action authorée comprise) sous l'identifiant `id`, qui garde le libellé qu'elle affichait quand le
+ *  catalogue ne nomme pas `id` (`offreSchema`). */
+export function sousLIdentifiant<O extends Offre>(a: O, id: string): O {
   return { ...a, id, ...(actionNommeeAuCatalogue(id) ? {} : { label: libelleDAction(a) }) };
+}
+
+/** Les offres `offres` d'un porteur (les actions authorées d'un décor, les offres d'un établissement) où l'offre `de`
+ *  prend l'identifiant `vers`, trimé, qui garde le libellé qu'elle affichait (`sousLIdentifiant`) ; un identifiant vide,
+ *  inchangé, absent, ou déjà porté par une autre offre du porteur rend la liste reçue, identique : l'appelant y lit le
+ *  refus. L'unicité des identifiants est une règle du schéma (`listeCle`, `offresDEtablissementSchema`), gardée au geste. */
+export function offresRenommees<O extends Offre>(offres: O[], de: string, vers: string): O[] {
+  const id = vers.trim();
+  if (!id || id === de || !offres.some((a) => a.id === de) || offres.some((a) => a.id === id)) return offres;
+  return offres.map((a) => (a.id === de ? sousLIdentifiant(a, id) : a));
 }
 
 /** L'action authorée neuve d'un décor qui porte déjà `actions` : la fouille, sous le premier identifiant que ses

@@ -52,10 +52,10 @@ describe('deux établissements d’un même type dans un lieu', () => {
 
   it('l’écran du lieu les projette chacun, ses gestes portant SON id', () => {
     expect(lieuEnVue(g())?.services.map((s) => [s.id, s.nom, s.gestes.map((x) => [x.geste.verbe, ...x.geste.args])])).toEqual([
-      ['auberge-du-port', 'Auberge du Port', [['ouvrirLeRepos', 'auberge-du-port'], ['recueillirLesRumeurs', 'auberge-du-port']]],
-      ['lits-miteux', 'Les lits miteux', [['ouvrirLeRepos', 'lits-miteux'], ['recueillirLesRumeurs', 'lits-miteux']]],
-      ['forge-nord', 'Forge du Nord', [['ouvrirLaBoutique', 'forge-nord']]],
-      ['forge-sud', 'Forge du Sud', [['ouvrirLaBoutique', 'forge-sud']]],
+      ['auberge-du-port', 'Auberge du Port', [['prendreLOffre', 'auberge-du-port', 'dormir'], ['prendreLOffre', 'auberge-du-port', 'informations']]],
+      ['lits-miteux', 'Les lits miteux', [['prendreLOffre', 'lits-miteux', 'dormir'], ['prendreLOffre', 'lits-miteux', 'informations']]],
+      ['forge-nord', 'Forge du Nord', [['prendreLOffre', 'forge-nord', 'entrer']]],
+      ['forge-sud', 'Forge du Sud', [['prendreLOffre', 'forge-sud', 'entrer']]],
     ]);
   });
 

@@ -10,7 +10,8 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { openPartyTest } from './rollSeam';
 import { generateTradeRumour } from './landMarketFlow';
 import { lieuDuGroupe } from './worldMap';
-import { hebergementsDuLieu, refuserLeServiceFerme } from './lieuFlow';
+import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
+import type { Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
@@ -26,14 +27,19 @@ export function innGatherInfoMinutes(cat: Catalogue = catalogueDuProcessus()): n
   return regle('auberge-recueillir-informations-minutes', cat);
 }
 
+/** Refus de `recueillirLesRumeurs` : à un lieu de la carte, l'établissement d'hébergement `hebergementId` inconnu
+ *  (`hebergementsDuLieu`) ou fermé (`refusDuServiceFerme`) ; `null` : les rumeurs se recueillent. PUR. */
+export function refusDesRumeurs(s: Jeu, hebergementId?: string): string | null {
+  if (lieuDuGroupe(s) && !hebergementsDuLieu(s).some((svc) => svc.id === hebergementId)) return t('lieu.hebergementInconnu', { service: hebergementId ?? '' });
+  return refusDuServiceFerme(s, hebergementId);
+}
+
 /** Ouvre le Test de Ragot de l'auberge (activité `recueillir-informations`, contexte `auberge`) ; à un lieu de la
- *  carte, à son établissement d'hébergement `hebergementId` (`hebergementsDuLieu`), refusé sans lui. Silence attendu si aucun
+ *  carte, à son établissement d'hébergement `hebergementId`, refusé par `refusDesRumeurs`. Silence attendu si aucun
  *  héros n'a la Compétence (`openRoll` : garde `partyBest` sans candidat, D3). */
 export function recueillirLesRumeurs(get: Get, set: Set, hebergementId?: string): void {
-  if (lieuDuGroupe(get()) && !hebergementsDuLieu(get()).some((svc) => svc.id === hebergementId)) {
-    return void refuserGeste(get, set, t('lieu.hebergementInconnu', { service: hebergementId ?? '' }));
-  }
-  if (refuserLeServiceFerme(get, set, hebergementId)) return;
+  const refus = refusDesRumeurs(get(), hebergementId);
+  if (refus) return void refuserGeste(get, set, refus);
   const cat = get().catalogue;
   const def = activityById(ACTIVITY_ID, cat);
   const test = def?.tests?.[0];
