@@ -1123,6 +1123,10 @@ export function* tirerLaTable(
   }
 }
 
+/** L'entité qui joue les ops du contexte `ctx` : sa `source`, sinon le sort `sourceSpellId` ; aucune sans l'une ni l'autre. */
+export const sourceDuCtx = (ctx: Pick<OpsCtx, 'source' | 'sourceSpellId'>): EffectSource | undefined =>
+  ctx.source ?? (ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : undefined);
+
 /**
  * Exécute une liste d'ops sur `target`. Les `charMod` consécutifs d'une même
  * source sont appliqués individuellement mais journalisés en UNE ligne (format
@@ -2528,7 +2532,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'loseTurn': {
         // `what` cible UNE des deux ressources (issue du choix du gate de Mandragore) ; absent = les deux.
-        const cause = garanti(source ?? (ctx.sourceSpellId ? { kind: 'sort' as const, id: ctx.sourceSpellId } : undefined), o.op, 'cause du tour perdu');
+        const cause = garanti(structuredClone(sourceDuCtx(ctx)), o.op, 'cause du tour perdu'); // #2097
         if (o.what !== 'movement') target.loseNextAction = cause;
         if (o.what !== 'action') target.loseNextMovement = cause;
         emettre(target, { genre: 'effet', ...sur(target), effet: o.what === 'action' ? 'actionPerdue' : o.what === 'movement' ? 'mouvementPerdu' : 'tourPerdu', valeur: 1 });

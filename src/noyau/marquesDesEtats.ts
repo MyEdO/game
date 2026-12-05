@@ -6,12 +6,10 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { actionDuVerbe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { visuelDeLumiereSchema, type VisuelDeMarque } from '../data/schemas/grammaire/marque';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { isPsychAfflictionActive } from '../engine/psychology';
 import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine/types';
-import { t as tr } from '../i18n';
 import { renduDuSort } from './effetsDeLAppel';
 import type { BattleState, ShootingStance } from './etat';
 
@@ -80,12 +78,6 @@ export function marqueDeLEntite(id: EffectSource, cat: Catalogue = catalogueDuPr
   };
 }
 
-/** Le texte de l'État d'id `id` porté à la valeur `valeur`. */
-export function texteDeLEtat(id: string, valeur: number, cat: Catalogue = catalogueDuProcessus()): string {
-  const etat = refLabel('etats', { id }, undefined, cat);
-  return valeur > 1 ? tr('fx.etatCumule', { etat, n: valeur }) : etat;
-}
-
 /** Les pertes du prochain tour de `c`, une par cause : son tour entier quand une même cause lui ôte Action et
  *  Mouvement. */
 function pertesDuTour(c: Combatant): { cause: EffectSource; perte: PerteDuTour }[] {
@@ -102,12 +94,13 @@ const posturesDeTir = (stance: ShootingStance | undefined, cat: Catalogue): Effe
   collectionDuCatalogue('actions', cat).flatMap((a) => (a.stance && stance?.[a.stance] ? [{ kind: 'action' as const, id: a.id }] : []));
 
 /** La clé d'une marque, l'entité et sa perte. */
-const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id}:${m.perte ?? ''}`;
+export const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id}:${m.perte ?? ''}`;
 
-/** Les marques durables que porte `c` dans le combat `battle` (aucun hors combat), une par entité, dans l'ordre : ses
+/** Les marques durables que porte `c`, une par entité, ses postures de tir lues au combat `battle`, dans l'ordre : ses
  *  États, ses Psychologies actives, ses effets actifs nommés par leur source, ses postures et concentrations, puis les
- *  pertes de son prochain tour. */
+ *  pertes de son prochain tour ; mort, aucune. */
 export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> | null | undefined, cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
+  if (c.dead) return [];
   const marques = [
     ...c.conditions.map((e) => marqueDeLEntite({ kind: 'etat', id: e.id }, cat, { valeur: e.value })),
     ...(c.psychState ?? []).filter((p) => isPsychAfflictionActive(p, cat)).map((p) => marqueDeLEntite({ kind: 'psychologie', id: p.type }, cat)),

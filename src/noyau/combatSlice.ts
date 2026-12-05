@@ -135,7 +135,7 @@ import {
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
-import { hasBattement, hasDistraire, dualStrikeDefensePenalty } from '../engine/combatFeatures/dispatch';
+import { hasBattement, hasDistraire, dualStrikeDefensePenalty, tirRapideDe } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { smokeOf, captureMoveSnapshot, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
@@ -858,7 +858,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // le Mouvement, consommés à l'ouverture de son slot normal (loseNext*). Aucun effet début/fin de tour
     // n'est déplacé (ils vivent dans `advanceTurn` et `ouvrirLeRound`). La fenêtre du
     // défenseur surfacé s'est interposée plus haut (#997) : on arrive ici avec le résultat opposé.
-    attacker.loseNextAction = attacker.loseNextMovement = { kind: 'talent', id: 'tir-rapide' }; // PRIX du tir, payé AVANT le coup (LDB 11 l.97-103)
+    attacker.loseNextAction = attacker.loseNextMovement = garanti(tirRapideDe(attacker), attacker.id, 'Tir rapide').source; // PRIX du tir, payé AVANT le coup (LDB 11 l.97-103)
     jouerFlowEntier(applyAttackResult(get, set, attacker, victim, weapon, lance, { suite: { enchainement: { mode: 'aucun' } } }));
     // Le tour n'avance pas : à la pause de début de Round (`turn: -1`), `resumeSuspendedAI`/`advanceTurn`
     // sont no-op au dénouement de la séquence.

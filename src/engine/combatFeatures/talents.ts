@@ -12,7 +12,7 @@ export function featuresOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   const out: { def: CombatFeature; ctx: CombatFeatureCtx }[] = [];
   for (const t of effectiveTalents(c, cat)) {
     const def = entreeDe('talents', t.talentId, cat)?.combat;
-    if (def) out.push({ def, ctx: { combatant: c, level: t.times ?? 1, spec: t.spec } });
+    if (def) out.push({ def, ctx: { combatant: c, source: { kind: 'talent', id: t.talentId }, level: t.times ?? 1, spec: t.spec } });
   }
   return out;
 }

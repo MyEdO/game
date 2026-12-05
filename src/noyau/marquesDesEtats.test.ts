@@ -100,4 +100,12 @@ describe('marquesDuCombattant — chaque entité qui dure sur un combattant, sa 
     expect(entites(combattantDeTest({ loseNextMovement: { kind: 'etat', id: 'a-terre' } }), null, CATALOGUE)).toEqual([['etat', 'a-terre', 'mouvement']]);
     expect(marqueDeLEntite({ kind: 'etat', id: 'a-terre' }, CATALOGUE, { perte: 'mouvement' }).couche, 'une perte ne couche pas son porteur').toBe(false);
   });
+
+  it('un mort ne porte aucune marque ; un combattant Hors de combat garde les siennes', () => {
+    const porteur = { conditions: [{ id: 'hemorragique', value: 1 }], psychState: [{ type: 'frenesie' }], aiming: true, loseNextAction: { kind: 'trait' as const, id: 'stupide' } };
+    expect(marquesDuCombattant(combattantDeTest({ ...porteur, dead: true }), null, CATALOGUE)).toEqual([]);
+    expect(entites(combattantDeTest({ ...porteur, conditions: [...porteur.conditions, { id: 'inconscient', value: 1 }] }), null, CATALOGUE)).toEqual([
+      ['etat', 'hemorragique', null], ['etat', 'inconscient', null], ['psychologie', 'frenesie', null], ['action', 'visee', null], ['trait', 'stupide', 'action'],
+    ]);
+  });
 });

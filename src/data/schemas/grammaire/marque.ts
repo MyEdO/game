@@ -38,7 +38,7 @@ export const visuelDeMarqueSchema = enumNomme({
 });
 export type VisuelDeMarque = z.infer<typeof visuelDeMarqueSchema>;
 
-/** Les champs de la marque d'une entité qui dure ; absente, `marqueCouleur` laisse la teinte de repli de la projection. */
+/** Les champs de la marque d'une entité qui dure : sa teinte, son visuel, son son en boucle, et s'il couche son porteur. */
 export const champsDeMarque = {
   couche: z.boolean().optional(),
   marqueCouleur: couleurHexSchema,
@@ -47,7 +47,7 @@ export const champsDeMarque = {
 };
 
 /** Les champs de la marque d'une entité dont seules certaines entrées durent (une action et sa posture) : sa teinte
- *  y est facultative. */
+ *  y est facultative, et absente laisse la teinte de repli de la projection. */
 export const champsDeMarqueFacultative = { ...champsDeMarque, marqueCouleur: couleurHexSchema.optional() };
 
 /** Les libellés des champs d'une marque (`champsDeMarque`). */

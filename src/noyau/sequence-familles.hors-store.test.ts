@@ -16,6 +16,7 @@ import { monoStep } from './rollSeam';
 import { hasCondition, COND } from '../engine/conditions';
 import { setRule } from '../engine/policy';
 import { startSequence, sequenceTableRow, sequencePhaseOf, sequenceRoundOps } from './sequenceCore';
+import { tavernParams } from './tavernFlow';
 import { type SequenceParams, type SequenceRound, type SequenceVerdict } from './sequenceContract';
 import { avecLesTables, sequenceDeFixture, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -161,6 +162,16 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     sequenceRoundOps(get, banc.setState, seq, 1, { vainqueurs: [h.id] });
     expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 0 });
     expect(h.advantage, 'projection de la réserve').toBe(2);
+  });
+
+  it('les effets par manche jouent au nom de l’entité de la séquence : le tour qu’ils font perdre la nomme (#5876)', () => {
+    const h = banc.getState().party[0];
+    const get = (() => ({ battle: null, party: [h], scene: null })) as never;
+    const source = tavernParams({ id: 'jeu-de-la-fixture-5876', roundOps: { winner: [{ op: 'loseTurn', what: 'action' }], attrition: [{ op: 'loseTurn', what: 'movement' }], attritionEvery: 1 } } as never).source;
+    expect(source).toEqual({ kind: 'jeuDeTaverne', id: 'jeu-de-la-fixture-5876' });
+    const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { source, rounds: { winner: [{ op: 'loseTurn', what: 'action' }], attrition: [{ op: 'loseTurn', what: 'movement' }], attritionEvery: 1 } }, chargeUtile: { lices: [], passes: [] } } as never;
+    sequenceRoundOps(get, banc.setState, seq, 1, { vainqueurs: [h.id], tous: [h.id] });
+    expect([h.loseNextAction, h.loseNextMovement]).toEqual([source, source]);
   });
 
   it('LDB 14 l.219 : sous une séquence qui admet l’Avantage, le perdant de la manche le perd tout', () => {

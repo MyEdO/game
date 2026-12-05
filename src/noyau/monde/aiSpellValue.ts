@@ -14,7 +14,7 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
-import { Combatant, Weapon, ArmourPoints, CHAR_KEYS } from '../../engine/types';
+import { Combatant, Weapon, ArmourPoints, CHAR_KEYS, type EffectSource } from '../../engine/types';
 import { bonus, effectiveChar, blessuresPosees, forceDuPorteur } from '../../engine/characteristics';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit, type AttackModOpts } from '../../engine/combat';
@@ -187,10 +187,10 @@ function bestAttackEV(c: Combatant, foe: Combatant | null): number {
 
 /** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe (RNG semé à neuf,
  *  `GRAINE_DU_CLONE`). Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
- *  après une manœuvre sur soi gratuite. */
-export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[]): Combatant {
+ *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre. */
+export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source?: EffectSource): Combatant {
   const clone = structuredClone(c);
-  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng: makeRNG(GRAINE_DU_CLONE) });
+  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng: makeRNG(GRAINE_DU_CLONE), source });
   return clone;
 }
 

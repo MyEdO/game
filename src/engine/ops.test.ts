@@ -13,7 +13,7 @@ import { woundsFromHit } from './combat';
 import type { Weapon } from './types';
 import { recomputeLoadout, isUnarmed, itemFromTrappingById, itemFromGive, loadoutSetSlot } from './items';
 import { effectiveChar, blessuresPosees } from './characteristics';
-import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from './combattantDeTest.testkit';
 import { spellOps } from './flowCore';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -921,5 +921,18 @@ describe('augmentWeapon — l’arme tenue est celle du set actif résolu', () =
     const lignes = applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'], requiresWeapon: ['dague'] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sonde', defaultDurationRounds: 2 });
     expect(lignes).toEqual(['Cobaye : aucune arme en main à enchanter (Sonde).'].map((x) => ligneDeTexte(x)));
     expect(c.items!.find((i) => i.uid === 'dague')!.enchants).toBeUndefined();
+  });
+});
+
+describe('loseTurn — le tour perdu garde sa cause, l’entité qui joue les ops (#5876)', () => {
+  it('sa `source`, sinon le sort `sourceSpellId` ; sans l’une ni l’autre, l’op lève', () => {
+    const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest };
+    const parSource = combattantDeTest();
+    applyOps(parSource, [{ op: 'loseTurn' }], { ...ctx, source: { kind: 'trait', id: 'trait-de-la-fixture-5876' } });
+    expect([parSource.loseNextAction, parSource.loseNextMovement]).toEqual([{ kind: 'trait', id: 'trait-de-la-fixture-5876' }, { kind: 'trait', id: 'trait-de-la-fixture-5876' }]);
+    const parSort = combattantDeTest();
+    applyOps(parSort, [{ op: 'loseTurn', what: 'movement' }], { ...ctx, sourceSpellId: 'sort-de-la-fixture-5876' });
+    expect([parSort.loseNextAction, parSort.loseNextMovement]).toEqual([undefined, { kind: 'sort', id: 'sort-de-la-fixture-5876' }]);
+    expect(() => applyOps(combattantDeTest(), [{ op: 'loseTurn' }], ctx)).toThrow();
   });
 });

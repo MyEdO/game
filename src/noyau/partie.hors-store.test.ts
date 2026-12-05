@@ -93,6 +93,20 @@ describe('creerPartie — une attaque jouée par la seule surface du noyau', () 
     }
   });
 
+  it('la marque que gagne le héros actif en combat se rend, lue sur sa fiche de combat (#5876)', () => {
+    const { H, partie } = duel((etat, { H }) => {
+      H.weapons = [...H.weapons, { uid: 'arc-du-duel', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as never];
+      return etat;
+    });
+    try {
+      const visee = partie.envoyer({ type: 'prendreLaVisee', args: [] });
+      expect(combattant(partie, H.id).aiming, 'témoin : le héros vise').toBe(true);
+      expect(visee.evenements.filter((e) => e.type === 'marqueGagnee')).toEqual([{ type: 'marqueGagnee', porteur: H.id, marque: { kind: 'action', id: 'visee' }, perte: null }]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
   it('une intention de siège sans armement rend son verdict et laisse l’intention du propriétaire', () => {
     const { H, partie: armee } = duel((etat, { H }) => ({ ...etat, net: { ...etat.net, mode: 'hote', mySeat: 0, ownership: { [H.id]: 0 }, slots: [1, 0, 0, 0] } }));
     armee.envoyer({ type: 'armerLIntention', args: ['course'] });

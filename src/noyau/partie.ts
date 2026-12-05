@@ -15,7 +15,8 @@ import { objetDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
-import { marquesDuCombattant, type PerteDuTour } from './marquesDesEtats';
+import { cleDeLaMarque, marquesDuCombattant, type PerteDuTour } from './marquesDesEtats';
+import { garanti } from '../lib/garanti';
 import { entiteDeLaLigne, type CombatEvent } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { EtatDeJeu, Jeu } from './etat';
@@ -42,7 +43,7 @@ import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeRese
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
 import { membresDeLaCompagnieDuGroupe, premiereCompagnieTenante, refusDeLaTenue } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, porteurParId } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 import { installerLeReserviste, preparerLeReposDeLEtablissement } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -249,14 +250,15 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     ouvertePour(geste);
     brancher();
   };
-  /** Les marques durables que porte chaque combattant du combat et du groupe (`marquesDuCombattant`), par id, chacune
-   *  par sa clé. */
+  /** Les marques durables que porte chaque combattant du combat et du groupe (`marquesDuCombattant`), lu par son id
+   *  (`porteurParId`), chacune par sa clé (`cleDeLaMarque`). */
   const marquesPortees = (): Map<string, Map<string, Extract<Evenement, { type: 'marqueGagnee' }>>> => {
-    const { battle } = get();
-    const cat = catalogueDu(get());
-    return new Map([...(battle?.combatants ?? []), ...get().party].map((c) => [c.id, new Map(marquesDuCombattant(c, battle, cat).map((m) => [
-      `${m.id.kind}:${m.id.id}:${m.perte ?? ''}`,
-      { type: 'marqueGagnee' as const, porteur: c.id, marque: m.id, perte: m.perte },
+    const etat = get();
+    const cat = catalogueDu(etat);
+    const ids = new Set([...(etat.battle?.combatants ?? []), ...etat.party].map((c) => c.id));
+    return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, cat).map((m) => [
+      cleDeLaMarque(m),
+      { type: 'marqueGagnee' as const, porteur: id, marque: m.id, perte: m.perte },
     ]))]));
   };
   /** Les marques portées à l'entrée de l'appel en cours, ou à la référence qu'un premier instantané reçu pose. */

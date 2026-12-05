@@ -57,13 +57,19 @@ export const libelleDeLEntite = (e: EffectSource): PlayerText => refLabel(CATEGO
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
 const LIBELLE_DE_LA_PERTE = { tour: 'ecran.effet.tourPerdu', action: 'ecran.effet.actionPerdue', mouvement: 'ecran.effet.mouvementPerdu' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
 
+/** Le nom de l'entité `e` portée à la valeur `valeur` : son nom, suivi de sa valeur au-delà d'un. */
+const nomALaValeur = (e: EffectSource, valeur: number): PlayerText => {
+  const nom = libelleDeLEntite(e);
+  return valeur > 1 ? t('fx.etatCumule', { etat: nom, n: valeur }) : nom;
+};
+
+/** Le texte de l'État d'id `id` porté à la valeur `valeur`. */
+export const texteDeLEtat = (id: string, valeur: number): PlayerText => nomALaValeur({ kind: 'etat', id }, valeur);
+
 /** Le texte de la marque `m` au-dessus de son porteur : le nom de son entité, suivi de sa valeur au-delà d'un ; d'une
  *  perte, la perte et sa cause (« Tour perdu (Stupide) »). */
-export const texteDeLaMarque = (m: MarqueDEtat): PlayerText => {
-  const nom = libelleDeLEntite(m.id);
-  if (m.perte) return t('fx.perteDue', { perte: t(LIBELLE_DE_LA_PERTE[m.perte]), cause: nom });
-  return m.valeur > 1 ? t('fx.etatCumule', { etat: nom, n: m.valeur }) : nom;
-};
+export const texteDeLaMarque = (m: MarqueDEtat): PlayerText =>
+  m.perte ? t('fx.perteDue', { perte: t(LIBELLE_DE_LA_PERTE[m.perte]), cause: libelleDeLEntite(m.id) }) : nomALaValeur(m.id, m.valeur);
 
 /** Le nom de ce qui applique un lot (`SourceDuFait`) : son libellé quand la donnée en porte un, à défaut celui de son entité. */
 const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle ?? libelleDeLEntite(s.entite) : s.libelle);

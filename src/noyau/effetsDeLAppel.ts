@@ -14,6 +14,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { file as fichierAmbiance } from '../data/schemas/defs/ambiance';
 import type { Projectile, VisuelDEffet, VisuelDeTrainee } from '../data/schemas/defs/rendus';
 import type { ActionId } from '../data/index';
@@ -29,7 +30,7 @@ import type { Jeu } from './etat';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { musiqueDeLaSelection, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { marqueDeLEntite, texteDeLEtat, type MarqueDEtat } from './marquesDesEtats';
+import { marqueDeLEntite, type MarqueDEtat } from './marquesDesEtats';
 import { hauteurDe, sceneMetresPerTile } from './monde/scene';
 import { meteoSurLesBandes, type MeteoDuRegard } from './monde/meteo';
 import { FLAME_LIFT_M } from './monde/vision';
@@ -489,7 +490,7 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
   const cat = catalogueDu(etat);
   const gestesVus = new Set<string>();
   return evenements.flatMap((e): EffetEmis[] => {
-    if (e.type === 'marqueGagnee') return e.marque.kind === 'etat' && !e.perte ? [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', texteDeLEtat(e.marque.id, 1, cat)) }] : [];
+    if (e.type === 'marqueGagnee') return e.marque.kind === 'etat' && !e.perte ? [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', refLabel('etats', e.marque, undefined, cat)) }] : [];
     if (e.type === 'geste') {
       const cle = `${e.de}|${e.entite.kind}|${e.entite.id}`;
       if (gestesVus.has(cle)) return [];
@@ -761,7 +762,7 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
     ['defense', flottant('defense', tr('fx.pareOuEsquive'))],
     ['horsDeCombat', flottant('horsDeCombat', tr('fx.horsDeCombat'))],
     ['soin', flottant('soin', tr('fx.soin', { n: BLESSURES_DE_LA_VITRINE }))],
-    ['etat', flottant('etat', texteDeLEtat(etats[0].id, 1, cat))],
+    ['etat', flottant('etat', refLabel('etats', etats[0], undefined, cat))],
   ];
   const flottants = echantillons.map(([id, f]): EffetDeVitrine => ({ id, label: f.texte, effet: { quoi: 'flottant', sur: vers, case: null, flottant: f } }));
   const musiques = allMusicDefs().map((d) => ({ id: d.id, label: d.label, musique: musiqueDeLaSelection({ def: d.id })! }));
