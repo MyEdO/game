@@ -2,8 +2,8 @@
  * Le hameau : bâtir, engager, loger, renvoyer.
  */
 import {
-  EMPTY_FLOW, LOGEMENT_DU_RELAIS, nomDeCarriere, paiementEnTrophees, prixALaCompagnie, refusDePoserLeReposDeLEtablissement, refusDuMontant, reposDeLAuberge, toBrass,
-  TROPHEE,
+  EMPTY_FLOW, LOGEMENT_DU_RELAIS, nomDeCarriere, prixALaCompagnie, refusDePoserLeReposDeLEtablissement, refusDuMontant, reposDeLAuberge, toBrass,
+  TROPHEE, type FlowDeScene,
 } from '../noyau';
 
 import { BATIMENTS, IdBatiment, phraseDuPalier, qualiteDeLaChambre } from './valeurs';
@@ -32,7 +32,9 @@ export function ameliorer(e: PartieDuRoguelite, id: IdBatiment): string | null {
     const resultat = e.poserLeReposDeLEtablissement(LOGEMENT_DU_RELAIS, repos);
     if (resultat.refus) return resultat.refus;
   }
-  const paiement = p.trophees ? paiementEnTrophees(p.trophees, TROPHEE) : EMPTY_FLOW;
+  const paiement: FlowDeScene = p.trophees
+    ? { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: p.trophees, portee: 'compagnie' }] } }
+    : EMPTY_FLOW;
   const aSolder = flowDuSolde(etapesQueSoldeLePalier(e, id, e.batiments[id] + 1));
   const refusDuPaiement = jouerLeFait(e, { kind: 'sequence', etapes: [paiement, aSolder] }, undefined, prixALaCompagnie(toBrass(prix)));
   if (refusDuPaiement) return refusDuPaiement;

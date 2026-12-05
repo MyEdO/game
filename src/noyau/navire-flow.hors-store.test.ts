@@ -1726,7 +1726,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const rations = Math.floor(avant.bourse / RATION_PRESERVEE) + 1;
     get().avitaillerLeNavire(commande({ [PRESERVEE]: rations }), 0);
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => texteDe(e))).toEqual([t('port.avitaillementTropCher', { cost: formatMoney(fromBrass(rations * RATION_PRESERVEE)) })]);
+    expect(get().journal.map((e) => texteDe(e))).toEqual([t('bourse.montantRefuse', { cost: formatMoney(fromBrass(rations * RATION_PRESERVEE)) })]);
   });
 
   it('Bonne pêche : le frais s’achète à 3 sous de cuivre la ration-jour à l’escale, plus après l’appareillage ; la préservée garde son prix (MDG 15 l.262)', () => {
