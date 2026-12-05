@@ -58,12 +58,6 @@ export const opsSurLeGroupe = (ops: OpsDUnEffet, heroId?: string): FlowDeScene =
 /** Les opérations effectuées pour un membre de la compagnie au même comptoir. */
 export const opsSurUnMembre = (heroId: string, ops: OpsDUnEffet): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, portee: 'compagnie', ops } });
 
-/** Le coût en trophées qu'annonce le chantier du hameau. */
-export const paiementEnTrophees = (count: number, objet: string, portee: 'groupe' | 'compagnie' = 'compagnie'): FlowDeScene => ({
-  kind: 'si', condition: { kind: 'hasItem', objet: { id: objet }, count, portee: portee === 'compagnie' ? portee : undefined },
-  alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: objet }, count, portee: portee === 'compagnie' ? portee : undefined }] } },
-});
-
 /** L'échoppe du lieu, ce qu'elle vend : l'archétype du marchand (`merchants.json`), les seuls objets qu'il vend,
  *  toujours en stock (`rayon`), et la majoration de leur prix (`prixDAchat`). */
 export interface Echoppe { archetype: string; rayon: readonly string[]; majoration: number }
