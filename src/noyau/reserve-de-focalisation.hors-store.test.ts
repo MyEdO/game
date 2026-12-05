@@ -1,5 +1,5 @@
 /**
- * Câblage noyau de la réserve de Focalisation : VDM 02 l.131-135, l.178 ; LDB 46 l.132 ; LDB 47 l.21.
+ * Câblage noyau de la réserve de Focalisation : VDM 02 l.131-135, l.178 ; LDB 46 l.130-132, l.144 ; LDB 47 l.21.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -8,7 +8,9 @@ import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
-import { buildAiInput, castSpell, withPreRollFixedDie } from './combatFlow';
+import { buildAiInput, castSpell, checkFocusInterruption, franchirLeTour, withPreRollFixedDie } from './combatFlow';
+import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
+import { TIME_COST } from '../engine/timeCost';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
@@ -181,5 +183,69 @@ describe('Focalisation d’un Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21)',
     banc.getState().incanterLeSort(w.id, coeurs.id, w.id, true);
     banc.getState().jetLancer('incantation');
     expect(banc.getState().pendingCast!.result!.niRequired).toBe(2 * coeurs.cn! - 3);
+  });
+});
+
+describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144)', () => {
+  const coeurs = () => findSpellById('coeurs-ardents')!;
+  const aboutie = () => { reglerLaPartie('magie-vdm-incantation', false); return auCombat({ spellId: coeurs().id, dr: coeurs().cn! }); };
+  const reserveDe = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.focus;
+  const perteAuJournal = (entrees: readonly unknown[]) => entrees.some((e) => JSON.stringify(e).includes(`perd les ${coeurs().cn} DR focalisés`));
+  /** Fin de Round par le franchissement réel (crochets `onRoundEnd`, puis `resolveRoundBoundary`). */
+  const finDeRound = () => {
+    const battle = banc.getState().battle!;
+    banc.setState({ battle: { ...battle, turn: battle.order.length - 1 } });
+    franchirLeTour(banc.getState, banc.setState);
+  };
+
+  it('rien lancé au Round suivant : perdue au second franchissement, au journal', () => {
+    const { lanceur } = aboutie();
+    finDeRound();
+    expect(reserveDe(lanceur.id)?.dr).toBe(coeurs().cn);
+    const avant = banc.getState().battle!.log.length;
+    finDeRound();
+    expect(reserveDe(lanceur.id)).toBeUndefined();
+    expect(perteAuJournal(banc.getState().battle!.log.slice(avant))).toBe(true);
+  });
+
+  it('lancée au Round suivant : NI 0 servi', () => {
+    const { lanceur } = aboutie();
+    finDeRound();
+    banc.setState({ pendingCast: { casterId: lanceur.id, targetId: lanceur.id, spellId: coeurs().id, missile: false, result: null } });
+    banc.getState().jetLancer('incantation');
+    expect(banc.getState().pendingCast!.result!.niRequired).toBe(0);
+  });
+
+  it('frappé avec une réserve aboutie : aucun Test d’interruption, réserve intacte', () => {
+    const { lanceur } = aboutie();
+    checkFocusInterruption(banc.getState, banc.setState, banc.getState().battle!.combatants.find((c) => c.id === lanceur.id)!);
+    expect(kindsDeLaCascade()).toEqual([]);
+    expect(reserveDe(lanceur.id)?.dr).toBe(coeurs().cn);
+  });
+
+  describe('hors combat, à l’entretien des Rounds écoulés', () => {
+    const aboutieHorsCombat = () => {
+      reglerLaPartie('magie-vdm-incantation', false);
+      const w = sorciere();
+      banc.setState({ mode: 'exploration', battle: null, party: [w], pendingCascade: null, journal: [] });
+      banc.setState({ pendingFocus: { casterId: w.id, spellId: coeurs().id, result: { dr: coeurs().cn!, success: true, isCritical: false, isFumble: false, roll: 33 } } });
+      banc.getState().jetValider('focalisation');
+      return w.id;
+    };
+    const reserveHorsCombat = (id: string) => banc.getState().party.find((h) => h.id === id)!.focus;
+
+    it('1 Round écoulé : réserve intacte', () => {
+      const id = aboutieHorsCombat();
+      jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, TIME_COST.combatRound);
+      expect(reserveHorsCombat(id)?.dr).toBe(coeurs().cn);
+    });
+
+    it('2 Rounds écoulés : réserve perdue, au journal', () => {
+      const id = aboutieHorsCombat();
+      const avant = banc.getState().journal.length;
+      jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 2 * TIME_COST.combatRound);
+      expect(reserveHorsCombat(id)).toBeUndefined();
+      expect(perteAuJournal(banc.getState().journal.slice(avant))).toBe(true);
+    });
   });
 });

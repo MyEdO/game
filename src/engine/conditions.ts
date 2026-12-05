@@ -1118,8 +1118,8 @@ export function resolvePlusExtension(
 
 /**
  * Décrément des DURÉES à la frontière de Round — SOURCE UNIQUE (effets magiques temporisés, États de
- * sort, contrecoups d'incantation en Rounds) : un SEUL point décrémente les
- * `roundsLeft`, branché par le hook `tick-durations` (order 15.5, après les dégâts périodiques).
+ * sort, contrecoups d'incantation en Rounds, réserve de Focalisation aboutie) : un SEUL point décrémente les
+ * `roundsLeft`, appelé par `endOfRound` (hook `end-of-round`, order 10, après les ops récurrentes).
  * RNG-FREE (décrément + filtre + retraits) → n'altère pas le flux déterministe.
  * Rejoué hors combat par `outOfCombatUpkeep` (les durées en Rounds tickent aussi à l'horloge).
  */
@@ -1159,6 +1159,14 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     const done = c.castPenalties.filter((p) => p.roundsLeft != null && p.roundsLeft <= 0);
     for (const p of done) log.push(ligneDeFinDEffet(c, p.label));
     c.castPenalties = c.castPenalties.filter((p) => !(p.roundsLeft != null && p.roundsLeft <= 0));
+  }
+  // Réserve de Focalisation aboutie (`roundsDeReserveAboutie`). LDB 46 l.130, l.136
+  if (c.focus?.roundsLeft != null) {
+    if (c.focus.roundsLeft > 1) c.focus.roundsLeft -= 1;
+    else {
+      log.push(ligneDeTexte(t('cf.focalisationPerdue', { name: nomDe(c), dr: c.focus.dr, spell: libelleDeRef('spells', { id: c.focus.spell }, undefined, cat) })));
+      c.focus = undefined;
+    }
   }
   // Un effet qui vient d'EXPIRER peut avoir porté (ou levé) un fait source d'État dérivé : la fenêtre de
   // Détermination de LDB 20 l.170 se referme ici, et l'État repart. Point d'appel de la frontière de
