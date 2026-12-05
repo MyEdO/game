@@ -120,7 +120,7 @@ describe('déclencheurs de la même case (sonde A) : le suivant attend le geste 
 describe('action jouée sur un décor : l’horloge et le sort du décor suivent le jet', () => {
   it('l’action dont le Flow est un Test n’avance l’horloge qu’après le jet, et retire le décor ensuite', () => {
     banc.setState({ scene: scene([], [{ id: 'caisse', kind: 'prop', decor: { id: 'caisse' }, pos: { x: 3, y: 2 }, label: 'Caisse',
-      usable: { actions: [{ id: 'forcer', label: 'Forcer', minutes: 30, consume: true, flow: testDeForce() }] } }]) } as never);
+      usable: { actions: [{ id: 'forcer', label: 'Forcer', temps: { minutes: 30 }, consume: true, flow: testDeForce() }] } }]) } as never);
     const avant = get().gameTime;
     get().jouerAction('caisse', 'forcer');
     expect(get().pendingTest).not.toBeNull();

@@ -62,7 +62,6 @@ describe('deux établissements d’un même type dans un lieu', () => {
   const VERBES_DU_LIEU = [
     ['ouvrirLaBoutique', 'IdDEchoppeDuLieu', ['forge-nord', 'forge-sud'], () => g().merchant !== null],
     ['ouvrirLeRepos', 'IdDHebergementDuLieu', ['auberge-du-port', 'lits-miteux'], () => g().pendingRest !== null],
-    ['recueillirLesRumeurs', 'IdDHebergementDuLieu', ['auberge-du-port', 'lits-miteux'], () => g().pendingCascade !== null],
   ] as const;
 
   it.each(VERBES_DU_LIEU)('`%s` énumère (`%s`) les seuls établissements de son genre', (_verbe, cle, attendus) => {
@@ -89,12 +88,12 @@ describe('deux établissements d’un même type dans un lieu', () => {
   it('un id qui n’est pas un hébergement du lieu : le repos et les rumeurs sont refusés, et le refus est dit', () => {
     g().ouvrirLeRepos('forge-nord');
     expect([dernier(), g().pendingRest]).toEqual([t('lieu.hebergementInconnu', { service: 'forge-nord' }), null]);
-    g().recueillirLesRumeurs('forge-sud');
-    expect([dernier(), g().pendingCascade]).toEqual([t('lieu.hebergementInconnu', { service: 'forge-sud' }), null]);
+    g().prendreLOffre('forge-sud', 'informations');
+    expect([dernier(), g().pendingCascade]).toEqual([t('jouerAction.refus.offreAbsente', { action: 'informations' }), null]);
   });
 
-  it('les rumeurs se recueillent à l’auberge désignée', () => {
-    g().recueillirLesRumeurs('lits-miteux');
+  it('les rumeurs se recueillent à l’auberge désignée, par son offre', () => {
+    g().prendreLOffre('lits-miteux', 'informations');
     expect(g().pendingCascade).not.toBeNull();
   });
 
