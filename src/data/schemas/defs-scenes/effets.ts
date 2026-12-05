@@ -39,6 +39,7 @@ import {
   effectOpDeSceneSchema,
   executeesDe,
   extendedTestSchema,
+  compagnieDeLaPartieSchema,
   montantSansTirageSchema,
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
@@ -268,14 +269,16 @@ export const setTimeSchema = nommerChamps(z
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
 export const openMerchantSchema = nommerChamps(z.strictObject({ type: z.literal('openMerchant'), entityId: ref(MARCHANDS_DE_LA_SCENE) }), { type: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } });
 
-/** Ouvre l'écran `ecran` de l'établissement `etablissement` du lieu où se tient le groupe (`servicesDuLieu`). L'offre
- *  d'un établissement l'écrit sans `etablissement`, que sa prise remplit (`avecLEtablissement`) ; ailleurs, il est exigé
- *  (`EFFECT_HANDLERS.ouvrirLEtablissement.refs`). `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+/** Ouvre l'écran `ecran` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie`, par défaut celle
+ *  du groupe (`servicesDuLieu`). L'offre d'un établissement l'écrit sans `etablissement` ni `compagnie`, que sa prise
+ *  remplit (`avecLEtablissement`) ; ailleurs, `etablissement` est exigé (`EFFECT_HANDLERS.ouvrirLEtablissement.refs`).
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
 export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
   type: z.literal('ouvrirLEtablissement'),
   ecran: enumNomme({ repos: 'Repos', rumeurs: 'Rumeurs', boutique: 'Boutique', marche: 'Marché', port: 'Port' }),
   etablissement: ref(idDEtablissementSchema).optional(),
-}), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} } });
+  compagnie: compagnieDeLaPartieSchema.optional(),
+}), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" } });
 
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil

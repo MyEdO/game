@@ -82,7 +82,6 @@ import { creerActionsDuPort, sortiesDuPort } from './portFlow';
 import { choixDuVoyageEnMer, creerActionsDuVoyageEnMer, type SeaVoyageState } from './seaVoyageFlow';
 import { creerActionsDuMarcheTerrestre, sortiesDuMarcheTerrestre } from './landMarketFlow';
 import { choixDesMarches } from './cargaison';
-import { creerActionsDeLAuberge } from './innFlow';
 import { choixDeLaSemaineEnMer, creerActionsDesActivitesEnMer, validationsDeLaSemaineEnMer } from './seaActivities';
 import type { BattleState, NetState, ShootingStanceKey } from './etat';
 import type { AttackPlan, MovementResolution } from './combatFlow';
@@ -510,6 +509,5 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuVoyageEnMer(get, set),
     ...creerActionsDesActivitesEnMer(get, set),
     ...creerActionsDuMarcheTerrestre(get, set),
-    ...creerActionsDeLAuberge(get, set),
   };
 }

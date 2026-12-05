@@ -351,9 +351,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLaCarte: () => void;
   /** Rouvre l'écran du lieu où se tient le groupe (`lieuFlow`). */
   ouvrirLeLieu: () => void;
-  /** PREND l'offre `offre` de l'établissement `etablissement` du lieu où se tient le groupe (`prendreUneOffre`). Refus
-   *  DIT par `refusDePrendreLOffre` (`lieuFlow.ts`), le verdict du geste de l'écran du lieu. */
-  prendreLOffre: (etablissement: IdDeServiceDuLieu, offre: IdDOffreDuService) => void;
+  /** PREND l'offre `offre` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie`, par défaut
+   *  celle du groupe (`prendreUneOffre`). Refus DIT par `refusDePrendreLOffre` (`lieuFlow.ts`), le verdict du geste de
+   *  l'écran du lieu et des achats d'interlude. #5477 */
+  prendreLOffre: (etablissement: IdDeServiceDuLieu, offre: IdDOffreDuService, compagnie?: IdDeCompagnie) => void;
   /** « Marchander » le billet de `routeId` en `modeDeVoyage` depuis le lieu courant (`billetFlow`). */
   marchanderLeBillet: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage) => void;
   /** Démarre un voyage depuis le lieu courant le long d'une route (mode + classe + allure). */
@@ -420,11 +421,6 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Évalue la qualité secrète d'un lot de Vin proposé (Test d'Évaluation, MSRC 13 l.95) ; chaque refus est dit
    *  (`refusDEvaluerLeVin`, `landMarketFlow.ts`). */
   evaluerLeVin: (cargoId: IdDOffreDeCargaison) => void;
-  /** Ouvre le Test de Ragot de l'auberge du hub de ville (#352, Activité `recueillir-informations`
-   *  étendue au contexte `auberge`) : succès → rumeur commerciale (`generateTradeRumour`), échec →
-   *  Exténué (EDOC 8 l.133). Avance l'horloge (`auberge-recueillir-informations-minutes`) quelle que soit l'issue. À un
-   *  lieu de la carte, à son établissement d'hébergement `hebergementId`. */
-  recueillirLesRumeurs: (hebergementId?: IdDHebergementDuLieu) => void;
 }
 
 /** Un geste écrit en verbe du noyau et ses arguments, tel qu'un hôte le joue. */

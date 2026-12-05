@@ -16,6 +16,7 @@ import {
   partiesDuTest,
   refusDuMontant,
   saitSoigner,
+  sceneMetresPerTile,
   type Epreuve,
   type IconId,
 } from '../noyau';
@@ -40,8 +41,8 @@ const FOND = { w: 7, h: 4 };
 /** Le fond de l'expédition vers la destination `d` : un plateau de son terrain, tout en vue, habillé de son décor, où se
  *  tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
-  const sol = { terrain: d.terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: d.terrain }), vue: 2 as const };
-  const plateau = dessinerLePlateau({ ...FOND, cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [] }, habillageDe(d.id));
+  const sol = { terrain: d.terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: d.terrain }), hauteurM: 0, vue: 2 as const };
+  const plateau = dessinerLePlateau({ ...FOND, metresParCase: sceneMetresPerTile(null), cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [] }, habillageDe(d.id));
   const places = heros.map((_, i) => placeDuPion(plateau, 2 + (i % 2) * 2, i, 1));
   const pions = heros.map((h, i) => {
     const q = places[i];

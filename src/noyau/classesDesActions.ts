@@ -122,11 +122,11 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // La création d'une compagnie (MyEdO/game#5251), le passage d'un héros d'une compagnie à une autre (#5303) et le lieu
   // de la réserve (MyEdO/game#5302) : des décisions de groupe, celles du siège du monde.
   creerLaCompagnie: 'monde', changerDeCompagnie: 'monde', installerLeMembre: 'monde',
-  // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire, rumeurs.
+  // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire.
   ouvrirLeMedecin: 'monde', ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', evaluerLeVin: 'monde',
   deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', reparerLeNavire: 'monde',
   reparerParLeGroupe: 'monde', carenerLeNavire: 'monde', installerLAmelioration: 'monde', recruterLEquipage: 'monde',
-  renvoyerLEquipage: 'monde', avitaillerLeNavire: 'monde', recueillirLesRumeurs: 'monde',
+  renvoyerLEquipage: 'monde', avitaillerLeNavire: 'monde',
   // Les rôles du groupe à bord et aux stations.
   affecterAuRoleABord: 'monde', affecterALaStation: 'monde',
   // La table de jeu, le repos, le temps, la Chance regagnée (règle optionnelle).

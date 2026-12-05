@@ -304,8 +304,9 @@ inverse échangent leurs lieux sans se voir.
   recalcule depuis les trajets : la rencontre ne la porte pas.
 - **La rencontre en chemin** : `RencontreDuTour` dit où elle a lieu, `{ lieu }` ou `{ route }`, l'id de route jugé
   contre `worldMap.routes` au chargement. Elle se joue comme une rencontre de lieu (§ 3.8), dans sa partie dérivée, sur
-  la scène de route que le jeu déclare : `ReglageDuTour.sceneDeRoute`, obligatoire, qui porte la même rencontre à
-  ancre `adversaire`, jugée par `refusDuReglageDuTour`. Graine : `fluxDerive(graine, numero, 'en-chemin', route)` (le lieu
+  le plateau de sa route : `MapRoute.ambush` (scène et rencontre à ancre `adversaire`), obligatoire sur chaque route,
+  jugé par `refusDuReglageDuTour` et lu par `plateauDeLaRencontre`, comme une rencontre de lieu lit `MapPlace.scene`
+  (MyEdO/game#6082 : le plateau dit l’endroit, rue, route, forêt, fleuve, jamais l’effectif). Graine : `fluxDerive(graine, numero, 'en-chemin', route)` (le lieu
   garde la sienne, qu'un id de route ne peut plus rejoindre). Les rencontres de route précèdent celles de lieu dans
   `rencontres`, dans l'ordre de `worldMap.routes` : c'est l'ordre de jeu de l'hôte et du journal.
 - **Après**, valeur maison révisable : aucune prise. Le camp vainqueur poursuit sa marche, son arrivée inchangée. Les
