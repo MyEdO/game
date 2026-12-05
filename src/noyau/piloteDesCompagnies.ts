@@ -11,7 +11,7 @@ import type { Jeu } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { IdDeCompagnie } from './designations';
-import type { ProfilDeCompagnie, RecrueDuProfil } from './profilsDeCompagnie';
+import type { ProfilDeCompagnie, RecrueDeCarriere, RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { HerosEngage } from './creation/engagement';
 import type { Combatant } from '../engine/types';
@@ -24,7 +24,19 @@ import { entreesDesOpsDuMonde } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
 import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
-import { especesOffertes, newDraft, rollDraftName, tirerUneEspeceOfferte, withCareer, withSpecies } from './creation/brouillon';
+import {
+  careerTalentOptions,
+  especesOffertes,
+  newDraft,
+  rollDraftName,
+  tirerUneEspeceOfferte,
+  withCareer,
+  withCareerTalent,
+  withSpecies,
+  type CreatorDraft,
+} from './creation/brouillon';
+import { planDe } from './monde/planDuNiveau';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { fillDraftDefaults } from './creation/defauts';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 
@@ -54,9 +66,17 @@ function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combat
   });
 }
 
+/** Le Talent de carrière du brouillon `d` que vise la recrue `r` : le premier Talent du niveau 1 de son plan (`planDe`)
+ *  parmi les options du Talent de carrière (`careerTalentOptions`). LDB 05 l.535 ; CRB 016 l.5 */
+function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): RefDesignee | undefined {
+  const options = careerTalentOptions(d, cat).flatMap((o) => o.choices ?? (o.selected ? [o.selected] : []));
+  const vises = planDe({ career: r.carriere, planDeCarriere: r.plan }, cat)?.talents['1'] ?? [];
+  return vises.flatMap((v) => options.filter((o) => refCouvre(v, o)))[0];
+}
+
 /** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
  *  création, un brouillon de création de cette graine, son espèce (celle que la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
- *  création (`fluxDeCreation`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
+ *  création (`fluxDeCreation`), son Talent de carrière celui que vise son plan (`talentDuPlan`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
  *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
  *  règles maison changées depuis (`Partie.recomposer`). MyEdO/game#5958 */
 function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Catalogue): HerosEngage | undefined {
@@ -65,7 +85,7 @@ function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Cat
   const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge, cat).map((e) => e.id), carriere: r.carriere }, cat);
   if (typeof espece !== 'string') return undefined;
   const choisi = withCareer(withSpecies(vierge, espece), r.carriere);
-  const nomme = rollDraftName(choisi, hashSeed(`${graine}/nom`), false, cat);
+  const nomme = rollDraftName(withCareerTalent(choisi, talentDuPlan(choisi, r, cat)), hashSeed(`${graine}/nom`), false, cat);
   const brouillon = fillDraftDefaults(nomme, 'presentation', cat);
   return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
 }

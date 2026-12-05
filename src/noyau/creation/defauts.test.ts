@@ -50,15 +50,15 @@ describe('fillDraftDefaults (#518 — recette DEV)', () => {
   });
 });
 
-describe('la carrière du brouillon : celles qu’il offre, au remplacement près (MDG 09 l.9)', () => {
+describe('la carrière du brouillon : celles qu’il offre au choix, sous l’un ou l’autre remplacement (LDB 05 l.208 ; MDG 09 l.9)', () => {
   const humain = (swap: boolean) => withCoastalSwap(withSpecies(newDraft(1, cat), 'humains-reiklander'), swap);
 
-  it('la validation refuse une carrière de la portion sans le remplacement, l’admet avec', () => {
-    expect(validateStep(withCareer(humain(false), 'officier'), 'career', cat)).toBe(t('crea.carriereHorsEspece'));
-    expect(validateStep(withCareer(humain(true), 'officier'), 'career', cat)).toBeNull();
+  it('la validation admet une carrière de la portion avec ou sans le remplacement, refuse une carrière fermée à l’espèce', () => {
+    for (const swap of [false, true]) expect(validateStep(withCareer(humain(swap), 'officier'), 'career', cat), `swap=${swap}`).toBeNull();
+    expect(validateStep(withCareer(humain(false), 'tueur'), 'career', cat)).toBe(t('crea.carriereHorsEspece'));
   });
 
-  it('le défaut de recette ne choisit jamais une carrière de la portion sans le remplacement', () => {
+  it('le défaut de recette choisit une carrière offerte, que la validation admet, sous l’un ou l’autre remplacement', () => {
     // Colonne `humain` éditée au Codex : chaque rangée désigne une carrière rangée après les Côtiers dans `careers.json`.
     const imprimes = collectionDuCatalogue('carrieresAleatoires', cat);
     const tardive = careers.slice(careers.findIndex((c) => c.class.id === 'cotiers')).find((c) => c.class.id !== 'cotiers')!.id;
