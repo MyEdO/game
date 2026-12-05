@@ -536,6 +536,17 @@
     "hint": "Distance en MÈTRES à laquelle un ordre crié porte : « aider une équipe qui utilise une arme possédant le Défaut Arme d’équipe à portée de voix » (AA 13 l.35) — le canon ne chiffre jamais cette portée. Défaut 50 m (≈ 25 cases à 2 m/case)."
   },
   {
+    "id": "combat-cadavre-recent",
+    "type": "reglesOptionnelles",
+    "label": "Cadavre récent (maison)",
+    "ref": "LDB 85 l.17",
+    "maison": "Le livre ne dit pas quand un cadavre est récent (Affamé, LDB 85 l.17). Par défaut, est récent un combattant mort pendant la rencontre en cours : celui qui finit son tour à son contact tombe dessus, une fois par cadavre (#5576).",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un combattant mort pendant la rencontre en cours est un cadavre récent : la créature qui finit son tour à son contact « tombe sur un cadavre récent » (Affamé, LDB 85 l.17), une seule fois par cadavre, et jamais pour sa propre victime. Désactivez cette règle pour qu’aucun cadavre ne soit récent."
+  },
+  {
     "id": "porte-secrete-rayon-m",
     "type": "reglesOptionnelles",
     "label": "Rayon de découverte d’une porte secrète",
