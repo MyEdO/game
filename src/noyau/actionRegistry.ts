@@ -74,7 +74,7 @@ import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } fr
 import { pushSlot } from './siegePush';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { memoByRef } from './monde/sceneMemo';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/actions';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -378,8 +378,9 @@ function setDeMelee(active: Combatant): boolean {
   return armes.length === 0 || armes.some((w) => w.type === 'melee');
 }
 
-/** Les entrées de REMÈDE du registre — celles que la donnée porte au gate `etat-porte`. */
-const remedesDuCatalogue = memoByRef((cat: Catalogue) =>
+/** Les entrées de REMÈDE du registre — celles que la donnée porte au gate `etat-porte`.
+ * Le catalogue peut partager des collections avec la bibliothèque vivante. Le cache garde son identité sans les geler. */
+const remedesDuCatalogue = memoParIdentite((cat: Catalogue) =>
   collectionDuCatalogue('actions', cat).filter((a) => [a.gate].flat().includes(GATE_ETAT_PORTE)));
 
 export function remedes(cat: Catalogue = catalogueDuProcessus()): ActionDef[] {
@@ -932,7 +933,7 @@ function clesJugees(def: ActionDef): { porteur: ReadonlySet<keyof ContexteDOffre
 /** Le verrou du registre, joué à la première lecture de chaque catalogue : chaque clé d'argument de chaque
  *  entrée d'un verbe de la barre se désigne (porteur, préalable ou défaut du corps). Une entrée qui prendrait un argument
  *  sans pouvoir dire ses candidats lève ici, en la nommant. */
-const verifierLesClesDesignables = memoByRef((cat: Catalogue) => collectionDuCatalogue('actions', cat).flatMap((def) => {
+const verifierLesClesDesignables = memoParIdentite((cat: Catalogue) => collectionDuCatalogue('actions', cat).flatMap((def) => {
   if (!def.run || !estVerbeDeLaBarre(def.run)) return [];
   const { porteur, prealables } = clesJugees(def);
   for (const a of ARGUMENTS_DE_LA_BARRE[def.run].args ?? []) {
