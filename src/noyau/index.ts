@@ -55,6 +55,7 @@ export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
   nomDeSource,
+  surUnePieceDArmure,
   type DureeDuFait,
   type FaitApplique,
   type FaitDAcquisition,
@@ -63,6 +64,8 @@ export {
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
   type FaitDEtat,
+  type FaitDObjet,
+  type IssueDObjet,
 } from '../engine/faits';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { opRow } from './codex/opRows';
@@ -205,6 +208,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
+export { choixOuvertsDuGabarit, choixParDefautDuGabarit, quotasDesGabarits } from '../engine/gabaritsDeCreature';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
 export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
@@ -218,7 +222,9 @@ export {
 export {
   dotationsDuPnj,
   emplacementsDeDotation,
+  emplacementsOuverts,
   estEmplacementRacine,
+  libelleDeLEmplacement,
   libelleDeLaValeur,
   porteurDuProfil,
   sousEmplacementActif,
@@ -422,7 +428,7 @@ export {
   type OutilDuDecor,
   type OutilDuPlanDuLieu,
 } from './edition/pointeur';
-export { offresAuChoix, offresDeLaScene, offresDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDOffre } from './worldMapEdit';
+export { couchagesAuChoix, couchagesDeLaScene, couchagesDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDeCouchage } from './worldMapEdit';
 export { refusDeForme } from './narratifEdit';
 export { FORMES_D_ETAT, type FormeDEtatKind } from '../data/schemas/defs-scenes/formes-d-etat';
 export { SOUS_ENTREES } from '../data/schemas/defs-scenes/ecritures-du-narratif';
@@ -566,6 +572,7 @@ export {
   offreDuPas,
   objetsManquants,
   PAS,
+  pasDuPlan,
   planDe,
   planDuNiveau,
   pointsDe,
@@ -778,5 +785,6 @@ export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { estSpecialisable } from '../data/schemas/catalogue/ids';
 export type { TraitPose } from '../data/schemas/grammaire/reference';
+export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';

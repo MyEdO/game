@@ -54213,5 +54213,566 @@
       "page": 200,
       "note": "Lustria 82 l.426"
     }
+  },
+  {
+    "id": "magus-du-culte-de-tzeentch-1",
+    "type": "careerLevels",
+    "label": "Acolyte du culte",
+    "career": {
+      "id": "magus-du-culte-de-tzeentch"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "divertissement",
+        "spec": "interpretation"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      },
+      {
+        "id": "focalisation",
+        "spec": "dhar"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "magick"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "savoir",
+        "spec": "tzeentch"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "cultistes"
+      }
+    ],
+    "talents": [
+      {
+        "id": "insignifiant"
+      },
+      {
+        "id": "identite-secrete"
+      },
+      {
+        "id": "benediction-de-tzeentch"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "magie-mineure"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "insigne",
+        "spec": "symboles du culte"
+      },
+      {
+        "id": "tatouage",
+        "spec": "secret"
+      },
+      {
+        "id": "vetements",
+        "spec": "rituels"
+      }
+    ],
+    "characteristics": [
+      "initiative",
+      "intelligence",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 77,
+      "note": "EDOC 13 l.172"
+    }
+  },
+  {
+    "id": "magus-du-culte-de-tzeentch-2",
+    "type": "careerLevels",
+    "label": "Magus du culte",
+    "career": {
+      "id": "magus-du-culte-de-tzeentch"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "charme"
+      },
+      {
+        "id": "escamotage"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "resistance"
+      }
+    ],
+    "talents": [
+      {
+        "id": "double-vie"
+      },
+      {
+        "id": "magie-du-chaos",
+        "spec": "tzeentch"
+      },
+      {
+        "id": "menteur"
+      },
+      {
+        "id": "orateur"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "grimoire",
+        "spec": "du Chaos"
+      },
+      {
+        "label": "Plans",
+        "nature": "intangible"
+      },
+      {
+        "id": "vetements",
+        "spec": "rituels",
+        "qualityChoice": "qualite"
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 4
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 77
+    }
+  },
+  {
+    "id": "magus-du-culte-de-tzeentch-3",
+    "type": "careerLevels",
+    "label": "Élu de Tzeentch",
+    "career": {
+      "id": "magus-du-culte-de-tzeentch"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "intimidation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "disciple-du-changement"
+      },
+      {
+        "id": "grand-orateur"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "demonologie"
+      },
+      {
+        "id": "maitre-en-deguisement"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Cellule de cultistes",
+        "nature": "personne"
+      },
+      {
+        "id": "dague",
+        "spec": "sacrificielle"
+      }
+    ],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 77
+    }
+  },
+  {
+    "id": "magus-du-culte-de-tzeentch-4",
+    "type": "careerLevels",
+    "label": "Maître Magus",
+    "career": {
+      "id": "magus-du-culte-de-tzeentch"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "langue",
+        "spec": "langue-sombre"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "presence-imposante"
+      },
+      {
+        "id": "effrayant"
+      },
+      {
+        "id": "ferveur-ardente"
+      },
+      {
+        "id": "savant",
+        "spec": "tzeentch"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Culte du Chaos",
+        "nature": "personne"
+      },
+      {
+        "label": "Destinée terrible",
+        "nature": "intangible"
+      }
+    ],
+    "characteristics": [
+      "endurance"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 77
+    }
+  },
+  {
+    "id": "guerrier-de-tzeentch-1",
+    "type": "careerLevels",
+    "label": "Initié des mystères",
+    "career": {
+      "id": "guerrier-de-tzeentch"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "charme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "langue",
+        "spec": "magick"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      }
+    ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
+    "talents": [
+      {
+        "id": "corruption-choisie"
+      },
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "maniement-de-deux-armes"
+          },
+          {
+            "id": "porte-bouclier"
+          }
+        ]
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "hommes-betes"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arme-simple",
+        "spec": "rudimentaire"
+      },
+      {
+        "id": "symbole-religieux",
+        "spec": "Talisman de Tzeentch"
+      },
+      {
+        "id": "veste-de-cuir"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "endurance",
+      "intelligence"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 101,
+      "note": "MSRC 17 l.328"
+    }
+  },
+  {
+    "id": "guerrier-de-tzeentch-2",
+    "type": "careerLevels",
+    "label": "Guerrier de Tzeentch",
+    "career": {
+      "id": "guerrier-de-tzeentch"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "langue-sombre"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "subornation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "intrigant"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "renversement"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "chemise-de-mailles"
+      },
+      {
+        "id": "livre",
+        "spec": "volume des Savoirs interdits"
+      }
+    ],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 5
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 101
+    }
+  },
+  {
+    "id": "guerrier-de-tzeentch-3",
+    "type": "careerLevels",
+    "label": "Favori de Tzeentch",
+    "career": {
+      "id": "guerrier-de-tzeentch"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": true
+      },
+      {
+        "id": "focalisation",
+        "spec": "dhar"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "frappe-blessante"
+      },
+      {
+        "id": "mage-de-guerre"
+      },
+      {
+        "id": "magie-du-chaos",
+        "spec": "tzeentch"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "brassards"
+      },
+      {
+        "id": "jambieres-d-acier"
+      },
+      {
+        "id": "heaume"
+      },
+      {
+        "id": "grimoire",
+        "spec": "de Magie noire"
+      },
+      {
+        "id": "composant-d-incantation",
+        "count": {
+          "fixed": 5
+        }
+      }
+    ],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 4
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 101
+    }
+  },
+  {
+    "id": "guerrier-de-tzeentch-4",
+    "type": "careerLevels",
+    "label": "Élu de Tzeentch",
+    "career": {
+      "id": "guerrier-de-tzeentch"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "menteur"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      },
+      {
+        "id": "tueur"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Cohorte de guerriers du Chaos",
+        "nature": "personne"
+      },
+      {
+        "label": "Familier démoniaque",
+        "nature": "bete"
+      },
+      {
+        "id": "trophee",
+        "spec": "têtes coupées d'au moins deux chefs ennemis"
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 101
+    }
   }
 ]

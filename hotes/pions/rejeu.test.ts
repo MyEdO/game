@@ -9,7 +9,8 @@ import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeReje
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLEntite, texteDeLaMarque } from '../../src/hote/journal';
-import { reglerUnePreference } from '../../src/hote/preferences';
+import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
+import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import type { Son } from '../kit/sons';
 
@@ -86,18 +87,17 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     const pas = issue.pas[0];
     const [sorti, tombe] = pionsDu(pas);
     poserLePas(racine, { ...pas, plateau: pas.plateau.map((c) => (
-      c.id === sorti!.id ? { ...c, horsCombat: true, sorti: true } : c.id === tombe!.id ? { ...c, horsCombat: true, sorti: false } : c)) });
+      c.id === sorti!.id ? { ...c, horsCombat: true, horsDAction: true, sorti: true } : c.id === tombe!.id ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) });
     const dessin = (id: string) => racine.querySelector(`.pion[data-id="${CSS.escape(id)}"]`)!.classList;
     expect([sorti!.id, tombe!.id].map((id) => [dessin(id).contains('sorti'), dessin(id).contains('gisant')])).toEqual([[true, false], [false, true]]);
   });
 
-  it('un pion tombé Inconscient puis sorti de la rencontre est dessiné gisant et couché, puis sorti, debout et plus gisant (MyEdO/game#5216)', () => {
+  it('un pion hors de combat sans être retiré du combat (Inconscient) puis sorti de la rencontre est dessiné gisant et couché, puis sorti, debout et plus gisant (MyEdO/game#5216)', () => {
     const racine = document.createElement('div');
     const pas = issue.pas[0];
     const [p] = pionsDu(pas);
-    const inconscient = { id: 'inconscient', valeur: 1 };
     const avec = (sorti: boolean): Pas => {
-      const plateau = pas.plateau.map((c) => (c.id === p!.id ? { ...c, horsCombat: true, sorti, etats: [inconscient] } : c));
+      const plateau = pas.plateau.map((c) => (c.id === p!.id ? { ...c, horsCombat: sorti, horsDAction: true, sorti } : c));
       return { ...pas, plateau };
     };
     const dessin = () => racine.querySelector(`.pion[data-id="${CSS.escape(p!.id)}"]`)!.classList;
@@ -188,11 +188,22 @@ describe('le rejeu joue les effets d’un pas tels que le noyau les donne (`effe
     expect(tete(), 'ses marques suivent sa tête couchée, puis relevée').not.toEqual(couchee);
   });
 
+  it('le pion que sa projection dit hors de combat (`horsDAction`) est éteint, gisant et hors de l’ordre du tour ; celui que seul un État couchant met au sol est couché sans s’éteindre (#5866)', () => {
+    const marque = { id: { kind: 'etat' as const, id: 'a-terre' }, valeur: 1, perte: null, couleur: '#123456', visuel: null, famille: null, son: null, couche: true };
+    const pas = { ...pasAvec([]), marques: { ...base.marques, [a.id]: [marque] }, plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true } : c)) };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    const dans = (c: typeof a) => ecran.querySelector(`.ordre li[data-bulle="${CSS.escape(c.nom)}"]`)!.classList.contains('hors');
+    const pose = (c: typeof a) => [pion(c.id).classList.contains('couche'), pion(c.id).classList.contains('gisant'), dans(c)];
+    expect([pose(b), pose(a)]).toEqual([[true, true, true], [true, false, false]]);
+  });
+
   it('un pion gisant, héros comme ennemi, porte les marques de ses États sur sa tête couchée comme sa figure (`--gisant`)', () => {
     const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
     const tombes = [pionsDu(base).find((c) => c.camp === 'heros')!, pionsDu(base).find((c) => c.camp !== 'heros')!];
     const marques = { ...base.marques, ...Object.fromEntries(tombes.map((c) => [c.id, [marque]])) };
-    const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, sorti: false } : c)) };
+    const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeRejeu(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
@@ -323,10 +334,10 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
   const pasAvec = (effets: Effet[], marques: Pas['marques'] = sansMarque): Pas => ({ ...base, effets, marques, coups: [], journal: [] });
   let ecran: HTMLElement;
   let audio: ReturnType<typeof audioEnregistre>;
-  const ouvrir = (pas: Pas[]) => {
+  const ouvrir = (pas: Pas[], stockage: RejeuDuProjet['stockage'] = null) => {
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeRejeu(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {}, stockage });
   };
   /** Les sons demandés, par leur fichier, et s'ils jouent encore. */
   const lus = () => audio.lus.map((l) => [l.src.split('/').pop(), l.joue]);
@@ -335,6 +346,7 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
   beforeEach(() => {
     vi.useFakeTimers();
     reglerUnePreference(null, 'son-coupe', false);
+    reglerUnePreference(null, 'volume-effets', 1);
     audio = audioEnregistre();
   });
   afterEach(() => {
@@ -403,5 +415,44 @@ describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du r
     expect(lus().slice(2), 'au dernier pas, la marque dure encore').toEqual([['crepitement.ogg', true]]);
     fermerLeRejeu();
     expect(lus().slice(2)).toEqual([['crepitement.ogg', false]]);
+  });
+  it('le volume d’un canal réglé dans les options du son (#6000) règle sa préférence, le gain des sons joués ensuite et de la boucle qui joue, et survit au rechargement depuis le stockage', () => {
+    const stockage = stockageEnMemoire();
+    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const enFeu = { ...sansMarque, [b.id]: [marque] };
+    ouvrir([pasAvec([], enFeu), pasAvec([{ quoi: 'son', son: son('pas'), fois: 1, ecartS: 0 }], enFeu), pasAvec([], enFeu)], stockage);
+    expect(cliquerDansLeRejeu(ecran.querySelector('[data-options-du-son]')!)).toBe(true);
+    const curseur = ecran.querySelector<HTMLInputElement>('.options-du-son [data-id="preference/volume-effets"] input')!;
+    expect([curseur.min, curseur.max, curseur.step, curseur.value]).toEqual(['0', '100', '5', '100']);
+    curseur.value = '40';
+    curseur.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(gainDuSon(son('pas'))).toBeCloseTo(0.2);
+    expect(audio.lus[0].volume, 'la boucle qui joue baisse').toBeCloseTo(0.2);
+    vi.advanceTimersToNextTimer();
+    vi.advanceTimersByTime(1);
+    expect(audio.lus.map((l) => l.src.split('/').pop())).toEqual(['crepitement.ogg', 'pas.ogg']);
+    expect(audio.lus[1].volume, 'le son joué ensuite').toBeCloseTo(0.2);
+    expect(ecran.querySelector<HTMLInputElement>('.options-du-son [data-id="preference/volume-effets"] input')!.value).toBe('40');
+    reglerUnePreference(null, 'volume-effets', 1);
+    chargerLesPreferences(stockage);
+    expect(gainDuSon(son('pas')), 'rechargée depuis le stockage').toBeCloseTo(0.2);
+  });
+
+  it('la coupure du rejeu (#6000) rend le gain nul, tait la boucle qui joue et persiste ; rétablie, la boucle reprend son gain', () => {
+    const stockage = stockageEnMemoire();
+    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const enFeu = { ...sansMarque, [b.id]: [marque] };
+    ouvrir([pasAvec([], enFeu), pasAvec([], enFeu)], stockage);
+    expect(audio.lus.map((l) => [l.volume, l.joue])).toEqual([[0.5, true]]);
+    ecran.querySelector<HTMLElement>('[data-coupure]')!.click();
+    expect(gainDuSon(son('pas'))).toBe(0);
+    expect(audio.lus.map((l) => l.volume), 'la boucle se tait').toEqual([0]);
+    expect(ecran.querySelector('[data-coupure]')!.getAttribute('aria-pressed')).toBe('true');
+    reglerUnePreference(null, 'son-coupe', false);
+    chargerLesPreferences(stockage);
+    expect(gainDuSon(son('pas')), 'rechargée depuis le stockage').toBe(0);
+    ecran.querySelector<HTMLElement>('[data-coupure]')!.click();
+    expect([gainDuSon(son('pas')), audio.lus.map((l) => l.volume)]).toEqual([0.5, [0.5]]);
+    expect(ecran.querySelector('[data-coupure]')!.getAttribute('aria-pressed')).toBe('false');
   });
 });

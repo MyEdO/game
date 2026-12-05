@@ -73,6 +73,7 @@ import {
   type Catalogue,
   marquesDuCombattant,
   type MarqueDEtat,
+  isOutOfAction,
   type DayPhaseId,
   type ImperialDate,
   type VoyageEnVue,
@@ -135,6 +136,9 @@ export interface CombattantProjete {
   /** Ses États (`conditions`), chacun avec sa valeur. */
   etats: { id: string; valeur: number }[];
   horsCombat: boolean;
+  /** Hors de combat au sens de la règle (`isOutOfAction`), que l'hôte éteint ; `horsCombat` n'en est que la part
+   *  retirée du combat, mort ou sorti. */
+  horsDAction: boolean;
   /** Sorti vivant de la rencontre (`outOfRencontre`, quelle qu'en soit la raison, `exitReason`) : hors du combat sans y
    *  être tombé. */
   sorti: boolean;
@@ -367,6 +371,7 @@ function combattant(etat: Jeu, c: Combatant, actif: Combatant | undefined): Comb
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
     etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
     horsCombat: horsCombat(c),
+    horsDAction: isOutOfAction(c),
     sorti: !!c.outOfRencontre && !c.dead,
     ...apparenceDuCombattant(c),
     vehicule: vehiculeDuCombattant(c, capEnCombat(etat, c.id)),

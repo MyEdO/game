@@ -13,7 +13,7 @@ import {
   resolvePortRef,
   portVersDepot,
   placeServices,
-  offresDeLAubergeDeScene,
+  couchagesDeLAubergeDeScene,
   produitsDuProfil,
   quaiDuGroupe,
   type MapPlace,
@@ -301,17 +301,17 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
   const place = (patch: Partial<MapPlace>): MapPlace =>
     ({ id: lieuDeTest('l1'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's1' }, ...patch });
 
-  it('lieu COMPLET (port + marché + auberge propre) → 3 services, port et offres RÉFÉRENCÉS, marché à la Taille et à la Richesse du port', () => {
+  it('lieu COMPLET (port + marché + auberge propre) → 3 services, port et couchages RÉFÉRENCÉS, marché à la Taille et à la Richesse du port', () => {
     const port = { taille: 4, richesse: 5, production: ['commerce-mer'] };
     const market: NonNullable<MapPlace['market']> = { produits: ['vin-eau-de-vie'] };
-    const offres = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
-    const p = place({ port, market, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { quality: 'grande', offres } }] });
+    const couchages = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
+    const p = place({ port, market, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { quality: 'grande', couchages } }] });
     const svc = placeServices(p, undefined, CAT);
     expect(svc.map((s) => s.category)).toEqual(['port', 'marche', 'auberge']);
     expect(svc[0].port).toBe(p.port); // référence, pas une copie
     expect(svc[1].market, 'le marché à la Taille et à la Richesse du port').toEqual({ ...market, taille: 4, richesse: 5 });
-    expect(svc[2].rest).toEqual({ places: { auberge: true }, quality: 'grande', offres });
-    expect(svc[2].rest?.offres).toBe(offres);
+    expect(svc[2].rest).toEqual({ places: { auberge: true }, quality: 'grande', couchages });
+    expect(svc[2].rest?.couchages).toBe(couchages);
     expect(svc[2].label).toBe('Auberge'); // libellé du catalogue lieux-services.json
     expect(svc[0].icon).toBe('voyage/ancre'); // icône LUE au catalogue, pas codée en dur
     expect(svc[1].icon).toBe('marchand/panier');
@@ -337,14 +337,14 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     const scene = { id: 's1', rest: { auberge: true, camp: true } } as Scene;
     const svc = placeServices(place({}), scene, CAT);
     expect(svc.map((s) => s.category)).toEqual(['auberge']);
-    expect(svc[0].rest).toEqual({ places: { auberge: true, maison: undefined, camp: true }, quality: 'normale', offres: offresDeLAubergeDeScene(CAT) });
+    expect(svc[0].rest).toEqual({ places: { auberge: true, maison: undefined, camp: true }, quality: 'normale', couchages: couchagesDeLAubergeDeScene(CAT) });
   });
 
   it('l\'établissement d\'hébergement l\'emporte : pas de doublon avec l\'offre de la scène, ni de ses lieux ou de sa qualité', () => {
     const scene = { id: 's1', rest: { auberge: true, maison: true, quality: 'pietre' } } as Scene;
     const svc = placeServices(place({ services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }] }), scene, CAT);
     expect(svc.filter((s) => s.category === 'auberge')).toHaveLength(1);
-    expect(svc[0].rest).toEqual({ places: { auberge: true }, quality: 'normale', offres: offresDeLAubergeDeScene(CAT) });
+    expect(svc[0].rest).toEqual({ places: { auberge: true }, quality: 'normale', couchages: couchagesDeLAubergeDeScene(CAT) });
   });
 
   it('offre d\'auberge via une restZone de la scène (pas seulement scene.rest)', () => {
@@ -443,8 +443,8 @@ describe('parseProject — offre de l’établissement', () => {
     return parseProject(projet([scene('s1')], { worldMap }), cat).worldMap?.places[0].services?.[0].rest;
   }
 
-  it('préserve la qualité et les offres d’auberge sourcées', () => {
-    const rest = { quality: 'grande', offres: [{ id: 'chambre', source: { book: livre, page: 1 } }] };
+  it('préserve la qualité et les couchages d’auberge sourcées', () => {
+    const rest = { quality: 'grande', couchages: [{ id: 'chambre', source: { book: livre, page: 1 } }] };
     expect(lireLHebergement(rest)).toStrictEqual(rest);
   });
 

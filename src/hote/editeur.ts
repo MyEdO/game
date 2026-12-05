@@ -11,7 +11,7 @@
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue, trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
@@ -137,6 +137,7 @@ import {
   emplacementsDeDotation,
   estEmplacementRacine,
   ficheDuCombattant,
+  libelleDeLEmplacement,
   libelleDeLaValeur,
   parcoursDe,
   parcoursRetouche,
@@ -178,10 +179,10 @@ import {
   type FormeDEtatKind,
   planDuLieuOuvert,
   nomDuPoi,
-  offresAuChoix,
-  offresDeLaScene,
-  offresDeLEtablissement,
-  type ChangementDOffre,
+  couchagesAuChoix,
+  couchagesDeLaScene,
+  couchagesDeLEtablissement,
+  type ChangementDeCouchage,
   placeServices,
   typesDEtablissement,
   type OutilDeLaCarte,
@@ -423,10 +424,10 @@ export interface ZonesDeLEditeur {
    * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, la matière de
    * chaque partie de relief (`PARTS_RELIEF`) en liste parmi `matieresDe('relief')`,
    * sa toiture par défaut, couverture en liste, pente et comble à la réglette, son repos sur place, ses lieux et sa
-   * qualité (`QUALITES_DE_REPOS`), et, quand la scène offre l'auberge (`offresDeLaScene`),
-   * `scene/repos/offre/<offre>/retirer` par offre qu'elle vend puis `scene/repos/offre/ajouter`, en liste,
-   * `scene/repos/offre/ajouter/<offre>` par offre qu'elle ne vend pas (`boutonsDesOffres`), et, dès qu'elle déclare ses
-   * offres, auberge ou non, `scene/repos/offres/retirer`, qui les retire, celles du catalogue revenant,
+   * qualité (`QUALITES_DE_REPOS`), et, quand la scène offre l'auberge (`couchagesDeLaScene`),
+   * `scene/repos/couchage/<couchage>/retirer` par couchage qu'elle vend puis `scene/repos/couchage/ajouter`, en liste,
+   * `scene/repos/couchage/ajouter/<couchage>` par couchage qu'elle ne vend pas (`boutonsDesCouchages`), et, dès qu'elle déclare ses
+   * couchages, auberge ou non, `scene/repos/couchages/retirer`, qui les retire, ceux du catalogue revenant,
    * ses drapeaux de départ, chacun pressé s'il est vrai, que sa pression bascule, puis en liste, à
    * retirer, et le formulaire qui en ajoute un, vrai, puis ses ancres de bataille : de chacune sa Scène de Round en
    * liste (`ciblesDAncreDeBataille`), sa case, la poser à la case pointée, refusé sans case pointée, la retirer, puis
@@ -435,7 +436,7 @@ export interface ZonesDeLEditeur {
    * Chaque bouton joue `{ geste: 'scene', patch }` (`PatchDeScene`), `patch` portant `scalaires` (`desc`, `ambiance`,
    * `weather`, `couvre`, `groups`, `metresPerTile`, `ambientLight`, `environment`, `null` retirant le champ),
    * `dimensions` (`{ w, h, decalage? }`), `nord` (`null` : vers le haut du plan), `relief`, `toiture`,
-   * `repos` (`lieux`, `qualite`, `offre` : `{ ajouter }` ou `{ retirer }`, `offres: null`), `drapeaux`
+   * `repos` (`lieux`, `qualite`, `couchage` : `{ ajouter }` ou `{ retirer }`, `couchages: null`), `drapeaux`
    * (`null` retirant le drapeau), `musique` (`{ piste, id }`, `id` `null` : silence, absent : automatique) ou `stations` (`{ ajouter }`, `{ rang, sceneId?, pos? }`
    * ou `{ retirer }`, refusé à un rang absent). `zoneJouable: null` (option de l'outil zone jouable) retire la zone jouable.
    *
@@ -557,10 +558,10 @@ export interface ZonesDeLEditeur {
    * `lieu/poi/cible/service/<id>`, la courante pressée (`{ geste: 'ciblerPoi', cible }`) ;
    * `lieu/etablissements`, le compte de ses établissements ; de chacun, `lieu/etablissement/<id>`, son nom et son
    * type, et `lieu/etablissement/<id>/retirer`, refusé tant qu'un point d'intérêt le vise (`{ geste: 'supprimer',
-   * element }`), et, d'un établissement d'hébergement, `lieu/etablissement/<id>/offre/<offre>/retirer` par offre qu'il vend
-   * (`{ geste: 'retirerOffre', etablissement, offre }`) puis `lieu/etablissement/<id>/offre/ajouter`, en liste,
-   * `lieu/etablissement/<id>/offre/ajouter/<offre>` par offre qu'il ne vend pas (`{ geste: 'ajouterOffre', etablissement,
-   * offre }`, `offresDeLEtablissement`) ; `lieu/etablissement/ajouter`, en liste, `lieu/etablissement/ajouter/<type>` par type du catalogue
+   * element }`), et, d'un établissement d'hébergement, `lieu/etablissement/<id>/couchage/<couchage>/retirer` par couchage qu'il vend
+   * (`{ geste: 'retirerCouchage', etablissement, couchage }`) puis `lieu/etablissement/<id>/couchage/ajouter`, en liste,
+   * `lieu/etablissement/<id>/couchage/ajouter/<couchage>` par couchage qu'il ne vend pas (`{ geste: 'ajouterCouchage', etablissement,
+   * couchage }`, `couchagesDeLEtablissement`) ; `lieu/etablissement/ajouter`, en liste, `lieu/etablissement/ajouter/<type>` par type du catalogue
    * (`{ geste: 'ajouterEtablissement', kind }`) ;
    * son formulaire tiré du schéma, sa position et la position de ses points d'intérêt exceptées, qui se glissent au
    * plan, ses établissements par leur nom et leur repos ; le supprimer, ses routes avec lui.
@@ -1223,7 +1224,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     const sous = sousEmplacementActif(e, choisis);
     const id = `carriere/dotation/${e.adresse}`;
     const poser = (x?: number | string) => ecrire({ ...p, dotationsDeCarriere: { ...Object.fromEntries(Object.entries(choisis).filter(([a]) => a !== e.adresse)), ...(x === undefined ? {} : { [e.adresse]: x }) } });
-    return [choix(id, e.sorte === 'branches' ? t('ecran.editeur.carriere.dotation') : trappingRefLabel(e.ref, cat), [
+    return [choix(id, libelleDeLEmplacement(e, cat), [
       tiree(id, v === undefined, poser()),
       ...valeursDeLEmplacement(e, porteur, cat).map((x) => boutonDEdition(`${id}/${x}`, libelleDeLaValeur(e, x, cat), poser(x), v === x)),
     ], 'liste'), ...(sous ? dotation(sous) : [])];
@@ -1807,15 +1808,15 @@ function sensDeLaRoute(s: SessionDEdition, route: DonneeDuPorteur['route']): Cho
   return [choix('route/sens', t('ecran.editeur.route.sens'), sens)];
 }
 
-/** Les boutons des offres d'auberge `offres` d'un hébergement sous l'id `prefixe` (`offresAuChoix`) : `<prefixe>/offre/<offre>/retirer`
- *  par offre qu'il vend, puis `<prefixe>/offre/ajouter`, en liste, `<prefixe>/offre/ajouter/<offre>` par offre qu'il ne vend
+/** Les boutons des couchages d'auberge `couchages` d'un hébergement sous l'id `prefixe` (`couchagesAuChoix`) : `<prefixe>/couchage/<couchage>/retirer`
+ *  par couchage qu'il vend, puis `<prefixe>/couchage/ajouter`, en liste, `<prefixe>/couchage/ajouter/<couchage>` par couchage qu'il ne vend
  *  pas, chacun jouant `geste(changement)` : ceux d'un établissement de lieu (`propresDuLieu`) et ceux de la scène
  *  (`inspecteurDeScene`). #4277 #5149 */
-function boutonsDesOffres(prefixe: string, offres: ReturnType<typeof offresAuChoix>, geste: (c: ChangementDOffre) => GesteDEdition): (Choix | Bouton)[] {
-  const aAjouter = offres.filter((o) => !o.vendue);
+function boutonsDesCouchages(prefixe: string, couchages: ReturnType<typeof couchagesAuChoix>, geste: (c: ChangementDeCouchage) => GesteDEdition): (Choix | Bouton)[] {
+  const aAjouter = couchages.filter((o) => !o.vendu);
   return [
-    ...offres.filter((o) => o.vendue).map((o) => boutonDEdition(`${prefixe}/offre/${o.id}/retirer`, t('ecran.editeur.offre.retirer', { offre: o.libelle }), geste({ retirer: o.id }))),
-    ...(aAjouter.length ? [choix(`${prefixe}/offre/ajouter`, t('ecran.editeur.offre.ajouter'), aAjouter.map((o) => boutonDEdition(`${prefixe}/offre/ajouter/${o.id}`, o.libelle, geste({ ajouter: o.id }))), 'liste')] : []),
+    ...couchages.filter((o) => o.vendu).map((o) => boutonDEdition(`${prefixe}/couchage/${o.id}/retirer`, t('ecran.editeur.couchage.retirer', { couchage: o.libelle }), geste({ retirer: o.id }))),
+    ...(aAjouter.length ? [choix(`${prefixe}/couchage/ajouter`, t('ecran.editeur.couchage.ajouter'), aAjouter.map((o) => boutonDEdition(`${prefixe}/couchage/ajouter/${o.id}`, o.libelle, geste({ ajouter: o.id }))), 'liste')] : []),
   ];
 }
 
@@ -1824,8 +1825,8 @@ function boutonsDesOffres(prefixe: string, offres: ReturnType<typeof offresAuCho
  *  refusé sans lui (`{ geste: 'retirerPoi' }`), et la cible de ce point, chaque scène du projet et chaque service résolu
  *  du lieu (`placeServices`), la courante pressée (`{ geste: 'ciblerPoi', cible }`) ; ses établissements (`MapPlace.services`),
  *  chacun nommé avec son type, le bouton qui le retire, refusé avec sa raison (`{ geste: 'supprimer', element }`,
- *  `refusDeRetrait`), et, s'il héberge, chaque offre qu'il vend, à retirer, et le choix de celle à ajouter
- *  (`offresDeLEtablissement`), puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
+ *  `refusDeRetrait`), et, s'il héberge, chaque couchage qu'il vend, à retirer, et le choix de celui à ajouter
+ *  (`couchagesDeLEtablissement`), puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
  *  kind }`). #3606 #4277 */
 function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choix | Ligne | Bouton)[] {
   const plan = planDuLieuOuvert(s);
@@ -1848,7 +1849,7 @@ function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choi
       return [
         ligne(`lieu/etablissement/${e.id}`, t('ecran.editeur.lieu.etablissement', { nom, type: nomDuType(e.kind.id) })),
         boutonDEdition(`lieu/etablissement/${e.id}/retirer`, t('ecran.editeur.lieu.etablissement.retirer', { nom }), { geste: 'supprimer', element: e.id }, false, refusDeRetrait(s, e.id)),
-        ...boutonsDesOffres(`lieu/etablissement/${e.id}`, offresDeLEtablissement(lieu, e.id, s.catalogue) ?? [], (c) => ('ajouter' in c ? { geste: 'ajouterOffre', etablissement: e.id, offre: c.ajouter } : { geste: 'retirerOffre', etablissement: e.id, offre: c.retirer })),
+        ...boutonsDesCouchages(`lieu/etablissement/${e.id}`, couchagesDeLEtablissement(lieu, e.id, s.catalogue) ?? [], (c) => ('ajouter' in c ? { geste: 'ajouterCouchage', etablissement: e.id, couchage: c.ajouter } : { geste: 'retirerCouchage', etablissement: e.id, couchage: c.retirer })),
       ];
     }),
     choix('lieu/etablissement/ajouter', t('ecran.editeur.lieu.etablissement.ajouter'), types.map((sv) => boutonDEdition(`lieu/etablissement/ajouter/${sv.id}`, sv.label, { geste: 'ajouterEtablissement', kind: sv.id })), 'liste'),
@@ -2006,7 +2007,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
  *  (`groupesDuLieu`) ; son ambiance, son échelle, sa lumière ambiante, son nord, son environnement et sa météo ; sa
  *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ ; la matière de chaque partie de son relief ; sa toiture par
- *  défaut ; son repos sur place, et, s'il offre l'auberge, ses offres (`boutonsDesOffres`), ses offres déclarées à retirer ;
+ *  défaut ; son repos sur place, et, s'il offre l'auberge, ses couchages (`boutonsDesCouchages`), ses couchages déclarés à retirer ;
  *  ses drapeaux de départ, et le
  *  formulaire qui en ajoute un ; ses ancres de bataille. */
 function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formulaire)[] {
@@ -2017,7 +2018,7 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
   const echelle = sceneMetresPerTile(scene);
   const toit = scene.roofDefaults;
   const repos = reposDeScene(scene);
-  const aubergeDeScene = offresDeLaScene(scene, s.catalogue);
+  const aubergeDeScene = couchagesDeLaScene(scene, s.catalogue);
   const nonDit = t('ecran.editeur.scene.nonDit');
   return [
     formulaireDuNom(scene.label, false),
@@ -2055,8 +2056,8 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
     ...reglette('scene/toiture/comble', t('ecran.editeur.toiture.comble', { v: toit.riseMaxStoreys }), toit.riseMaxStoreys, PAS_D_ETAGE, (v) => sur({ toiture: { riseMaxStoreys: v } })),
     choix('scene/repos', t('ecran.editeur.scene.repos'), LIEUX.map((l) => boutonDEdition(`scene/repos/${l}`, t(`ecran.editeur.zone.lieu.${l}`), sur({ repos: { lieux: { [l]: !repos[l] } } }), !!repos[l]))),
     choix('scene/repos/qualite', t('ecran.editeur.zone.qualite'), QUALITES_DE_REPOS.map(([q, libelle]) => boutonDEdition(`scene/repos/qualite/${q}`, libelle, sur({ repos: { qualite: q } }), (repos.quality ?? 'normale') === q))),
-    ...(aubergeDeScene ? boutonsDesOffres('scene/repos', offresAuChoix(aubergeDeScene, s.catalogue), (offre) => sur({ repos: { offre } })) : []),
-    ...(scene.rest?.offres === undefined ? [] : [boutonDEdition('scene/repos/offres/retirer', t('ecran.editeur.offre.retirerDeclarees'), sur({ repos: { offres: null } }))]),
+    ...(aubergeDeScene ? boutonsDesCouchages('scene/repos', couchagesAuChoix(aubergeDeScene, s.catalogue), (couchage) => sur({ repos: { couchage } })) : []),
+    ...(scene.rest?.couchages === undefined ? [] : [boutonDEdition('scene/repos/couchages/retirer', t('ecran.editeur.couchage.retirerDeclarees'), sur({ repos: { couchages: null } }))]),
     ...(Object.keys(scene.flags).length ? [
       choix('scene/drapeau', t('ecran.editeur.scene.drapeaux'), Object.entries(scene.flags).map(([cle, valeur]) => boutonDEdition(`scene/drapeau/${cle}`, cle, sur({ drapeaux: { [cle]: !valeur } }), valeur))),
       choix('scene/drapeau/retirer', t('ecran.editeur.scene.drapeau.retirer'), Object.keys(scene.flags).map((cle) => boutonDEdition(`scene/drapeau/retirer/${cle}`, cle, sur({ drapeaux: { [cle]: null } }))), 'liste'),

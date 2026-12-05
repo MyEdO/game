@@ -1,6 +1,7 @@
 /**
- * La rédaction d'un fait par l'hôte (#4574, étape 3c) : la phrase d'une entrée `fait` est celle que le noyau écrivait
- * avant les faits, à l'octet ; un genre muet ne se rédige pas ; une application mêlée se rédige dans son ordre.
+ * La rédaction d'un fait par l'hôte (#4574) : la phrase d'une entrée `fait` d'un genre de l'étape 3c est celle que le
+ * noyau écrivait avant les faits, à l'octet ; un genre muet ou un objet sans changement ne se rédige pas ; une application
+ * mêlée se rédige dans son ordre.
  */
 import { describe, it, expect } from 'vitest';
 import { ligneDeTexte, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
@@ -82,11 +83,39 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   });
 
   it('un genre muet ne se rédige pas, son entrée ne produit aucune ligne', () => {
-    const muets: FaitApplique[] = [
-      { genre: 'localisation', ...sur, valeur: 'tete' },
-      { genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' },
+    expect(redigerLEntree(fait({ genre: 'localisation', ...sur, valeur: 'tete' }))).toBeNull();
+  });
+
+  // LDB 63 l.19, l.21 ; LDB 62 l.280 ; LDB 60 l.30
+  it('un fait d’objet se rédige par son changement, la pièce par sa Localisation, l’objet tenu par son nom de naissance ; sans changement, aucune ligne', () => {
+    const epee = { id: 'epee', nom: fixtureText('Épée') };
+    const matrice: [FaitApplique, string | null][] = [
+      [{ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }, 'Cobaye : son armure perd 1 PA (Corps).'],
+      [{ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'brisee' }, 'Cobaye : son armure devient inutilisable (Corps).'],
+      [{ genre: 'objet', ...sur, objet: { armure: 'brasG' }, forme: 'quadrupede', valeur: -1, issue: 'usee' }, 'Cobaye : son armure perd 1 PA (Membre antérieur gauche).'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'usee' }, 'Cobaye : Épée subit 1 Dégât.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'brisee' }, 'Cobaye : Épée se brise.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'lachee' }, 'Cobaye lâche Épée.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' }, null],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'sauvee' }, null],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'imperdable' }, null],
     ];
-    expect(muets.map((f) => redigerLEntree(fait(f)))).toEqual([null, null]);
+    expect(matrice.map(([f]) => redigerLEntree(fait(f)))).toEqual(matrice.map(([, phrase]) => phrase));
+  });
+
+  it('le ton d’un fait d’objet suit le camp qui le subit : l’hostile qui lâche est une réussite, le groupe qui s’use un échec, l’objet sans changement neutre', () => {
+    const epee = { id: 'epee', nom: fixtureText('Épée') };
+    expect([
+      tonDeLEntree(fait({ genre: 'objet', cible: 'o', camp: 'hostile', objet: epee, valeur: 0, issue: 'lachee' })),
+      tonDeLEntree(fait({ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' })),
+      tonDeLEntree(fait({ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' })),
+    ]).toEqual(['reussite', 'echec', 'neutre']);
+  });
+
+  // AA 08 l.236
+  it('la retenue du gantelet verrouillé se dit par son `effet`, qui nomme la main', () => {
+    const retenue: FaitApplique = { genre: 'effet', ...sur, op: { op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'main' }, valeur: 1 };
+    expect(redigerLEntree(fait(retenue, 'Gantelet verrouillé'))).toBe('Cobaye subit -20 aux Tests de Capacité de Combat avec l’arme de sa main principale (Gantelet verrouillé).');
   });
 
   it('une application mêlée se rédige dans son ordre, prose et faits', () => {

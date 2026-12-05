@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
-import { opValue } from './aiSpellValue';
+import { opValue, spellIsOffensive } from './aiSpellValue';
 import { emptyScene } from './scene';
 import { findSpellById, type SpellData } from '../../data';
 import { isDispellableSpell } from '../../engine/magic';
@@ -145,7 +145,38 @@ describe('chooseEnemyAction — soin & anti-spam (op-driven)', () => {
 });
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-// 4. Dissipabilité (LDB 46) — donnée, pas de chemin spécial IA
+// 4. POLARITÉ d'une op SIGNÉE — lue à son signe (#6023)
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+describe('spellIsOffensive — une op à montant signé se classe par son signe (#6023)', () => {
+  const signees: [string, OpsDuSort[number], OpsDuSort[number]][] = [
+    ['diseaseTestMod', { op: 'diseaseTestMod', amount: -20 }, { op: 'diseaseTestMod', amount: 20 }],
+    ['ap', { op: 'ap', amount: -2 }, { op: 'ap', amount: 2 }],
+    ['gainResource', { op: 'gainResource', resource: 'fortune', amount: -1 }, { op: 'gainResource', resource: 'fortune', amount: 1 }],
+    ['castPenalty', { op: 'castPenalty', mod: -10, rounds: 1 }, { op: 'castPenalty', mod: 10, rounds: 1 }],
+  ];
+  it.each(signees)('%s négatif → offensif ; positif → bénéfique', (_nom, negatif, positif) => {
+    expect(spellIsOffensive(spellData({ effects: doOps([negatif]) }))).toBe(true);
+    expect(spellIsOffensive(spellData({ effects: doOps([positif]) }))).toBe(false);
+  });
+
+  it('un malus aux Tests de maladie, derrière l’échec du Test de la cible, est lancé sur un ENNEMI', () => {
+    const malus = castable({
+      id: 'malus-de-maladie', shape: 'single', range: 20,
+      data: spellData({ id: idDeFixture('spell', 'malus-de-maladie'), effects: {
+        kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' },
+        reussite: { kind: 'sequence', etapes: [] },
+        echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'diseaseTestMod', amount: -20 }] } },
+      } }),
+    });
+    const e = caster('e', { x: 5, y: 5 }, { weapons: [] });
+    const h = foeAt('h', 5, 10);
+    const a = chooseEnemyAction(input(e, [h], { spells: [malus] }));
+    expect(a).toEqual({ kind: 'incantation', targetId: 'h', spell: 'malus-de-maladie' });
+  });
+});
+
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+// 5. Dissipabilité (LDB 46) — donnée, pas de chemin spécial IA
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 describe('Dissipabilité (LDB 46) — donnée, pas de chemin spécial IA', () => {
   it('une Bénédiction n’est PAS dissipable ; un Sort arcanique l’est', () => {

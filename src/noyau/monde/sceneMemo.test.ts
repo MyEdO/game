@@ -4,11 +4,9 @@ import { memoByDeps } from '../../lib/memoParIdentite';
 import { emptyScene, type Scene } from './scene';
 import { seatSlotsOf } from './seating';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../data/schemas/props.types';
-import { catalogueDuBanc } from '../banc.testkit';
-
-const BASE = livreDe(catalogueDuBanc());
+import { LIVRE_DE_SCENE } from './sceneCatalogue.testkit';
 
 describe('memoByRef — le contrat d’identité, tenu par le gel en développement et en test', () => {
   it('une clé mémorisée est gelée en profondeur : une écriture en place LÈVE', () => {
@@ -53,8 +51,8 @@ describe('memoByRef et memoByRefDeps — identités des catalogues privés', () 
   });
 
   it('memoByRefDeps change de variante par scène quand son catalogue change', () => {
-    const a = catalogueDeTest(BASE);
-    const b = catalogueDeTest(BASE);
+    const a = catalogueDeTest(LIVRE_DE_SCENE);
+    const b = catalogueDeTest(LIVRE_DE_SCENE);
     const premiere = emptyScene('premiere', 3, 3, a);
     const seconde = emptyScene('seconde', 3, 3, a);
     const memo = memoByRefDeps<Scene, { catalogue: Catalogue }>();
@@ -78,8 +76,8 @@ it('les places du même meuble suivent le catalogue reçu et sont retenues à ca
     volume: { capIdentite: 'S', primitives: [] },
     seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: 0, hM: 0.45 }, facing: 'S', approach: { x: 0, y: -1 } }],
   };
-  const avecPlace = catalogueDeTest({ ...BASE, 'props.json': [siege] });
-  const sansPlace = catalogueDeTest({ ...BASE, 'props.json': [{ ...siege, seatSlots: [] }] });
+  const avecPlace = catalogueDeTest({ ...LIVRE_DE_SCENE, 'props.json': [siege] });
+  const sansPlace = catalogueDeTest({ ...LIVRE_DE_SCENE, 'props.json': [{ ...siege, seatSlots: [] }] });
   const scene: Scene = { ...emptyScene('places', 6, 6, avecPlace), entities: [{ id: 'siege', kind: 'prop', decor: { id: siege.id }, pos: { x: 2, y: 2 } }] };
   const places = seatSlotsOf(scene, 'siege', avecPlace);
   expect(places).toHaveLength(1);

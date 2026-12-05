@@ -20,7 +20,7 @@ import { DIFFICULTY_MODIFIERS, type Combatant, type ItemInstance, type Weapon } 
 import { isOutOfAction } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { fleeBackstab, fleeTouche } from './pendings';
-import { applyAttackResult, computeMoveReach, advanceTurn } from './combatFlow';
+import { applyAttackResult, computeMoveReach, advanceTurn, activeCombatant } from './combatFlow';
 import { mountUp } from './mount';
 import { combatValue, resolveMeleePassive } from '../engine/combat';
 import { seedBattleRng } from './battleRng';
@@ -59,6 +59,7 @@ import {
   SANS_DEROUTE,
 } from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { offresDeLActif } from './actionRegistry';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
@@ -341,6 +342,23 @@ describe('Boucle de jeu (store)', () => {
     });
     banc.getState().jetLancer('test');
     expect(typeof banc.getState().pendingTest!.isDouble).toBe('boolean');
+  });
+
+  // LDB 60 l.50
+  it('jetValider@test : l’outil Bâclé d’un Test raté sur un double se brise, et le journal le dit par son seul fait', () => {
+    const outil = { uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [{ id: 'bacle' }], enc: 0, equipped: false } as unknown as ItemInstance;
+    const hero = combattantDeTest({ id: 'h1', label: 'Lest', kind: 'heros', items: [outil] });
+    banc.setState({
+      party: [hero], flags: {}, journal: [],
+      pendingTest: {
+        sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire', itemUid: 't2',
+        requireSL: 0, target: 50, roll: 66, success: false, sl: -1, isDouble: true, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
+      },
+    });
+    banc.getState().jetValider('test');
+    expect(banc.getState().party[0].items![0].destroyed).toBe(true);
+    expect(banc.getState().journal.map((e) => e.sorte)).toEqual(['fait']);
+    expect(faitsDe(banc.getState().journal)).toEqual([{ genre: 'objet', cible: 'h1', camp: 'groupe', objet: { id: 'outils-de-crochetage', nom: 'Rossignols' }, valeur: -1, issue: 'brisee' }]);
   });
 
   it('jetValider@test : un Test raté suit sa branche d’échec', () => {
@@ -3037,11 +3055,30 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBe(false);
   });
 
-  it('Viser refusé sans arme à distance', () => {
+  /** L'entrée `actionId` est-elle offerte à l'actif ? */
+  const offerte = (actionId: string) => {
+    const s = banc.getState();
+    const active = activeCombatant(s.battle!)!;
+    return offresDeLActif({ scene: s.scene, active, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).some((o) => o.actionId === actionId);
+  };
+
+  it('Viser (LDB 14 l.61) : sans arme à distance, ni offert ni pris, refusé de sa raison', () => {
     const { H } = archer();
+    expect(offerte('visee'), 'témoin : arbalète en main, Viser est offert').toBe(true);
     H.weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }];
+    expect(offerte('visee'), 'sans arme à distance, Viser n’est pas offert').toBe(false);
     banc.getState().prendreLaVisee();
+    expect(banc.getState().refus?.texte).toBe(t('agate.noRangedWeapon'));
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBeFalsy();
+    expect(banc.getState().battle!.acted, 'l’Action n’est pas dépensée').toBe(false);
+  });
+
+  it('Repousser : sans arme de mêlée qui repousse, ni offert ni basculé, refusé de sa raison', () => {
+    const { H } = archer();
+    expect(offerte('repousse'), 'arbalète seule : Repousser n’est pas offert').toBe(false);
+    banc.getState().basculerLaRepousse();
+    expect(banc.getState().refus?.texte).toBe(t('agate.noPushbackWeapon'));
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pushbackMode).toBeFalsy();
   });
 
   // L'arme DÉRIVE d'un objet possédé : son registre de charge est l'ITEM, pas l'instance re-fabriquée à

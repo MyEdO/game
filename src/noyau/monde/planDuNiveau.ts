@@ -158,11 +158,12 @@ export type EtapeDuPlan = (
   | { genre: 'carac'; id: CharKey; points: number; geste: GesteDAchatDeProgression }
   | { genre: 'competence'; ref: { id: string; spec?: string }; points: number; geste: GesteDAchatDeProgression }
   | { genre: 'talent'; ref: { id: string; spec?: string }; geste: GesteDAchatDeProgression }
+  | { genre: 'sort'; id: string; geste: GesteDAchatDeProgression }
   | { genre: 'niveau'; geste: GesteDAchatDeProgression }
   | { genre: 'objet'; ref: ObjetDuPlan['ref'] }
 ) & { label: string; fois: number; cout: number };
 
-/** Une étape d'Augmentations, de Talent ou de niveau, achetée par son geste. */
+/** Une étape d'Augmentations, de Talent, de sort ou de niveau, achetée par son geste. */
 type EtapeDeProgression = Exclude<EtapeDuPlan, { genre: 'objet' }>;
 
 /** Un achat que le noyau offre : une Augmentation de Caractéristique ou de Compétence, un Talent, le niveau `niveau` de
@@ -179,7 +180,7 @@ export type AchatAuNoyau =
 export type AchatDObjet = Extract<AchatAuNoyau, { genre: 'objet' }>;
 
 /** Un achat qu'un plan de carrière nomme et qu'une sélection du jeu juge. */
-type AchatDuPlan = Extract<AchatAuNoyau, { genre: 'talent' | 'competence' | 'carac' }>;
+type AchatDuPlan = Extract<AchatAuNoyau, { genre: 'talent' | 'sort' | 'competence' | 'carac' }>;
 
 /** Ce que le jeu fait jouer : un achat hors sélection est sauté par le plan et départagé après les autres. */
 export type SelectionDuJeu = (achat: AchatDuPlan | AchatDObjet) => boolean;
@@ -210,29 +211,41 @@ export function planDe(c: Pick<Combatant, 'career' | 'planDeCarriere'>, cat: Cat
   return designe?.carriere.id === c.career ? designe : entreeDe('plansDeCarriere', c.career, cat);
 }
 
-/** Un pas d'un plan de carrière : son niveau de carrière, l'achat qu'il nomme et sa cible, le rang du Talent ou les
- *  points d'Augmentations. */
+/** Un pas d'un plan de carrière : son niveau de carrière, l'achat qu'il nomme et sa cible, le rang du Talent, 1 pour un
+ *  sort ou les points d'Augmentations. */
 export interface PasDuPlan { niveau: number; achat: AchatDuPlan; cible: number }
 
+/** La cible du `fois`-ième pas d'un même achat : le rang d'un Talent, 1 pour un sort connu, des points d'Augmentations. */
+function cibleDuPas(achat: AchatDuPlan, fois: number): number {
+  switch (achat.genre) {
+    case 'talent': return fois;
+    case 'sort': return 1;
+    case 'competence':
+    case 'carac': return fois * PAS;
+  }
+}
+
 /** Les pas de `plan` jusqu'au niveau `jusquA`, dans l'ordre du plan : par niveau croissant, les Talents, puis les
- *  Compétences, puis les Caractéristiques ; le k-ième pas d'un même achat vise le rang k d'un Talent, k `PAS` d'une
- *  Compétence ou d'une Caractéristique. */
+ *  sorts, puis les Compétences, puis les Caractéristiques ; le k-ième pas d'un même achat vise le rang k d'un Talent, k
+ *  `PAS` d'une Compétence ou d'une Caractéristique ; un sort vise d'être connu. */
 export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
-  const niveaux = [...new Set([plan.talents, plan.competences, plan.caracteristiques].flatMap((r) => Object.keys(r).map(Number)))]
+  const sorts = plan.sorts ?? {};
+  const niveaux = [...new Set([plan.talents, sorts, plan.competences, plan.caracteristiques].flatMap((r) => Object.keys(r).map(Number)))]
     .filter((n) => n <= jusquA).sort((a, b) => a - b);
   const vus = new Map<string, number>();
   return niveaux.flatMap((n) => {
     const cle = String(n) as keyof PlanDeCarriere['talents'];
     const achats: AchatDuPlan[] = [
       ...(plan.talents[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'talent', ref })),
+      ...(sorts[cle] ?? []).map(({ id }): AchatDuPlan => ({ genre: 'sort', id })),
       ...(plan.competences[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'competence', ref })),
       ...(plan.caracteristiques[cle] ?? []).map((id): AchatDuPlan => ({ genre: 'carac', id })),
     ];
     return achats.map((achat) => {
-      const k = achat.genre === 'carac' ? `carac:${achat.id}` : `${achat.genre}:${refKey(achat.ref.id, achat.ref.spec)}`;
+      const k = achat.genre === 'carac' || achat.genre === 'sort' ? `${achat.genre}:${achat.id}` : `${achat.genre}:${refKey(achat.ref.id, achat.ref.spec)}`;
       const fois = (vus.get(k) ?? 0) + 1;
       vus.set(k, fois);
-      return { niveau: n, achat, cible: achat.genre === 'talent' ? fois : fois * PAS };
+      return { niveau: n, achat, cible: cibleDuPas(achat, fois) };
     });
   });
 }
@@ -289,11 +302,16 @@ export function equipementManquant(c: Combatant, cat: Catalogue = catalogueDuPro
   });
 }
 
-/** Le pas `pas` nomme-t-il `achat` ? Une Caractéristique par sa clé ; un Talent ou une Compétence par son id, et par sa
- *  spécialisation si le pas en porte une (`refCouvre`). */
-const nomme = (pas: AchatDuPlan, achat: AchatDuPlan): boolean => pas.genre === 'carac'
-  ? achat.genre === 'carac' && achat.id === pas.id
-  : achat.genre === pas.genre && refCouvre(pas.ref, achat.ref);
+/** Le pas `pas` nomme-t-il `achat` ? Une Caractéristique par sa clé, un sort par son id ; un Talent ou une Compétence
+ *  par son id, et par sa spécialisation si le pas en porte une (`refCouvre`). */
+function nomme(pas: AchatDuPlan, achat: AchatDuPlan): boolean {
+  switch (pas.genre) {
+    case 'carac':
+    case 'sort': return achat.genre === pas.genre && achat.id === pas.id;
+    case 'talent':
+    case 'competence': return achat.genre === pas.genre && refCouvre(pas.ref, achat.ref);
+  }
+}
 
 /** Le rang de `achat` dans `plan` : l'indice du premier pas qui le nomme, `undefined` si aucun. */
 export function rangDansLePlan(plan: PlanDeCarriere, achat: AchatDuPlan): number | undefined {
@@ -302,8 +320,19 @@ export function rangDansLePlan(plan: PlanDeCarriere, achat: AchatDuPlan): number
 }
 
 /** Le pas `pas` simulé chez `heros` jusqu'à sa cible, sur l'offre de la vue `vue` qu'il nomme et que `selection`
- *  retient (la première) ; `null` si aucune, si elle est à sa cible ou si le noyau refuse son premier achat. */
+ *  retient (la première), un sort par son geste `acheterLeSort` ; `null` si aucune, si elle est à sa cible (le sort
+ *  connu) ou si le noyau refuse son premier achat. */
 function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cible }: PasDuPlan, selection: SelectionDuJeu, cat: Catalogue) {
+  if (achat.genre === 'sort') {
+    const connu = (heros.spells ?? []).includes(achat.id) ? 1 : 0;
+    if (!selection(achat) || connu >= cible) return null;
+    const geste: GesteDAchatDeProgression = { verbe: 'acheterLeSort', args: [heros.id, achat.id] };
+    const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, heros, [geste]);
+    if (r.refus !== null) return null;
+    const label = garanti(entreeDe('spells', achat.id, cat), achat.id, 'sort du plan').label;
+    const etape: EtapeDeProgression = { genre: 'sort', id: achat.id, label, fois: 1, cout: r.couts[0], geste };
+    return { heros: r.heros, etape };
+  }
   if (achat.genre === 'talent') {
     const offre = offresDeTalent(vue).find((o) => nomme(achat, { genre: 'talent', ref: o.ref }) && selection({ genre: 'talent', ref: o.ref }));
     if (!offre || offre.auMaxi || offre.possede >= cible) return null;
@@ -495,6 +524,7 @@ function achatDeLEtape(etape: EtapeDeProgression, niveau: number): AchatAuNoyau 
     case 'carac': return { genre: 'carac', id: etape.id };
     case 'competence': return { genre: 'competence', ref: etape.ref };
     case 'talent': return { genre: 'talent', ref: etape.ref };
+    case 'sort': return { genre: 'sort', id: etape.id };
     case 'niveau': return { genre: 'niveau', niveau: niveau + 1 };
   }
 }

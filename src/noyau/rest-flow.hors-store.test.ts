@@ -13,8 +13,8 @@ import { itemFromTrappingById } from '../engine/items';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
-import { offresDeLAubergeDeScene } from './worldMap';
-import { restPlacesHere, lodgingOptions, prixDeLOffre } from './restFlow';
+import { couchagesDeLAubergeDeScene } from './worldMap';
+import { restPlacesHere, lodgingOptions, prixDuCouchage } from './restFlow';
 import { makeRNG } from '../engine/dice';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { addRestZone } from './sceneEdit';
@@ -258,9 +258,9 @@ describe('régression T-bourse (#531, buildNightCascade) — gages débités CET
 
 describe('couchage À BORD (MDG) — le navire n’est pas un bivouac', () => {
   it('en mer, `bord` est le SEUL couchage : « dehors » ne figure PAS dans l’offre', () => {
-    expect(lodgingOptions({ places: { bord: true }, offres: [] })).toEqual(['bord']);
+    expect(lodgingOptions({ places: { bord: true }, couchages: [] })).toEqual(['bord']);
     // Sur la rivière (mouillage possible), `bord` s’ajoute au campement, la belle étoile reste offerte.
-    expect(lodgingOptions({ places: { camp: true, bord: true }, offres: [] })).toEqual(['bord', 'dehors']);
+    expect(lodgingOptions({ places: { camp: true, bord: true }, couchages: [] })).toEqual(['bord', 'dehors']);
   });
 
   it('nuit à bord sous la tempête : ABRITÉ (aucune étape d’Exposition), la récupération a bien lieu', () => {
@@ -278,8 +278,8 @@ describe('couchage À BORD (MDG) — le navire n’est pas un bivouac', () => {
   });
 
   it('à terre SANS navire : offre inchangée (pas de couchage `bord`)', () => {
-    expect(lodgingOptions({ places: { camp: true }, offres: [] })).toEqual(['dehors']);
-    expect(lodgingOptions({ places: { auberge: true }, offres: offresDeLAubergeDeScene(banc.getState().catalogue) })).toEqual(['commune', 'dehors']);
+    expect(lodgingOptions({ places: { camp: true }, couchages: [] })).toEqual(['dehors']);
+    expect(lodgingOptions({ places: { auberge: true }, couchages: couchagesDeLAubergeDeScene(banc.getState().catalogue) })).toEqual(['commune', 'dehors']);
   });
 });
 
@@ -360,8 +360,8 @@ describe('qualité de l’hébergement — prix et Courante galopante (LDB 66 l.
   };
   it('piètre : la moitié des prix listés ; normale : les prix listés ; grande : le double', () => {
     const { catalogue } = banc.getState();
-    const prixListes = toBrass(prixDeLOffre({ id: 'chambre' }, 'normale', 1, catalogue))
-      + 2 * toBrass(prixDeLOffre({ id: 'repas' }, 'normale', 1, catalogue));
+    const prixListes = toBrass(prixDuCouchage({ id: 'chambre' }, 'normale', 1, catalogue))
+      + 2 * toBrass(prixDuCouchage({ id: 'repas' }, 'normale', 1, catalogue));
     const payes = (['pietre', 'normale', 'grande'] as const).map((q) => {
       setGroupPurse({ gold: 2, silver: 0, brass: 0 });
       nuitALAuberge(q);
@@ -418,9 +418,9 @@ describe('restPlacesHere — offre paramétrable sur la ZONE', () => {
     expect(restPlacesHere({ scene: sc, partyPos: { x: 5, y: 5 } } as never)).toBeNull();
   });
 
-  it('les lieux de repos sont ceux de l’offre, sans sa qualité ni ses offres d’auberge (#5149)', () => {
+  it('les lieux de repos sont ceux de l’offre, sans sa qualité ni ses couchages d’auberge (#5149)', () => {
     const sc = emptyScene('scene-test', 10, 10);
-    sc.rest = { auberge: true, quality: 'pietre', offres: [{ id: 'repas', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } }] };
+    sc.rest = { auberge: true, quality: 'pietre', couchages: [{ id: 'repas', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } }] };
     expect(restPlacesHere({ scene: sc, partyPos: { x: 5, y: 5 } } as never)?.places).toStrictEqual({ auberge: true });
   });
 

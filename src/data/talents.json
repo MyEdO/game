@@ -4415,6 +4415,15 @@
           "page": 125
         },
         "pool": false
+      },
+      {
+        "id": "tzeentch",
+        "label": "Tzeentch",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 77,
+          "note": "EDOC 13 l.206"
+        }
       }
     ],
     "source": {
@@ -4616,6 +4625,15 @@
           "book": "nuits-agitees-et-dures-journees",
           "page": 83,
           "note": "NADJ 13 l.572"
+        }
+      },
+      {
+        "id": "hommes-betes",
+        "label": "Hommes-bêtes",
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 101,
+          "note": "MSRC 17 l.332"
         }
       }
     ],
@@ -5881,6 +5899,34 @@
       "book": "archives-de-l-empire-3",
       "page": 81,
       "note": "ADE3 71 l.7"
+    },
+    "codexOnly": true
+  },
+  {
+    "id": "corruption-choisie",
+    "type": "talents",
+    "label": "Corruption choisie",
+    "max": null,
+    "test": null,
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-corruption-choisie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9c63f602e510eb75"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 100,
+      "note": "MSRC 17 l.305"
     },
     "codexOnly": true
   }

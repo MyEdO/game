@@ -15,7 +15,7 @@ const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.saisie .blo
 describe('la mise en page de l’atelier', () => {
   it('chaque onglet de la saisie ne montre que ses blocs, l’onglet ouvert en ruban', () => {
     const racine = page();
-    expect(blocs(racine)).toEqual(['Profil et carrière', 'Aides de création', 'Identité']);
+    expect(blocs(racine)).toEqual(['Profil et carrière', 'Aides de création', 'Gabarits de créature', 'Identité']);
     presser(racine, 'onglet', 'caracteristiques');
     expect([racine.querySelector('.saisie .onglets .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Variation', 'Compétences']]);
     presser(racine, 'onglet', 'equipement');

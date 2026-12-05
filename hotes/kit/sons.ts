@@ -2,7 +2,7 @@
  * LE LECTEUR DE SONS DU KIT (#5792) : la seule voie par laquelle une page web joue un son que le noyau lui donne (`SonDEffet`,
  * `src/data/schemas/sons/registre.ts`), comme Godot le joue (`hotes/godot/projet/scripts/effets.gd`) : l'une de ses
  * variantes à son tour (`varianteDuSon`, `Effets.au_tour`), une fois ou en boucle, au gain que la page lui donne (son
- * volume propre, celui de son canal et la coupure du joueur). Chaque fichier se lit dans le dossier des sons du site
+ * volume propre, celui de son canal et la coupure du joueur), relu sur ce qui joue quand le joueur le règle (#6000). Chaque fichier se lit dans le dossier des sons du site
  * (`DOSSIER_DES_SONS`). Sans audio (aucun `Audio`, aucun Ogg Vorbis lisible) ou lecture refusée par le navigateur, il
  * se tait, sans erreur.
  */
@@ -29,23 +29,25 @@ export function varianteDuSon(son: Son): string {
   return tour[tour.length - 1];
 }
 
-/** Ce que joue une page : un son une fois, un son en boucle jusqu'à ce qu'on l'arrête, et la coupure de tout ce qui
- *  joue. */
+/** Ce que joue une page : un son une fois, un son en boucle jusqu'à ce qu'on l'arrête, la coupure de tout ce qui joue,
+ *  et le gain relu sur chaque son qui joue (`reaccorder`). */
 export interface LecteurDeSons {
   jouer(son: Son): void;
   /** rend l'arrêt de la boucle. */
   boucler(son: Son): () => void;
   couper(): void;
+  reaccorder(): void;
 }
 
-/** Le lecteur dont chaque son joue au gain `gain(son)` (0 : il se tait). Le constructeur `Audio` se lit à chaque son
- *  joué. */
+/** Le lecteur dont chaque son joue au gain `gain(son)`, relu sur ce qui joue à chaque `reaccorder` : à un gain nul, un
+ *  son joué une fois se tait sans lecteur, une boucle joue muette jusqu'à ce que son gain revienne. Le constructeur
+ *  `Audio` se lit à chaque son joué. */
 export function lecteurDeSons(gain: (son: Son) => number): LecteurDeSons {
-  const enCours = new Set<HTMLAudioElement>();
+  const enCours = new Map<HTMLAudioElement, Son>();
   const lire = (son: Son, boucle: boolean): HTMLAudioElement | null => {
     const volume = gain(son);
     const Lecteur = globalThis.Audio;
-    if (volume <= 0 || typeof Lecteur !== 'function') return null;
+    if ((volume <= 0 && !boucle) || typeof Lecteur !== 'function') return null;
     const el = new Lecteur();
     if (!el.canPlayType(OGG_VORBIS)) return null;
     el.src = DOSSIER_DES_SONS + varianteDuSon(son);
@@ -54,7 +56,7 @@ export function lecteurDeSons(gain: (son: Son) => number): LecteurDeSons {
     const oublier = () => enCours.delete(el);
     el.addEventListener('ended', oublier);
     el.addEventListener('error', oublier);
-    enCours.add(el);
+    enCours.set(el, son);
     el.play().catch(oublier);
     return el;
   };
@@ -69,8 +71,11 @@ export function lecteurDeSons(gain: (son: Son) => number): LecteurDeSons {
       };
     },
     couper() {
-      for (const el of enCours) el.pause();
+      for (const el of enCours.keys()) el.pause();
       enCours.clear();
+    },
+    reaccorder() {
+      for (const [el, son] of enCours) el.volume = gain(son);
     },
   };
 }

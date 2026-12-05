@@ -5,6 +5,7 @@
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import type { SensDuPrix } from './bargain';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
@@ -200,15 +201,25 @@ export interface FaitDePrix extends FaitSurUneCible {
  *  `intacte` (Incassable), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé). */
 export type IssueDObjet = 'usee' | 'brisee' | 'lachee' | 'intacte' | 'sauvee' | 'imperdable';
 
-/** Ce qu'un fait a fait d'une arme ou d'une pièce d'armure (`IssueDObjet`). */
-export interface FaitDObjet extends FaitSurUneCible {
+/** L'objet tenu (arme, outil) d'un fait d'objet : son id stable et son libellé à la naissance du fait (`objetTenu`). */
+export interface ObjetTenu {
+  id: string;
+  nom: PlayerText;
+}
+
+/** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu. LDB 63 l.19, l.21 ; LDB 62 l.280 ;
+ *  LDB 60 l.30, l.50 */
+export type FaitDObjet = FaitSurUneCible & {
   genre: 'objet';
-  /** L'arme (`weaponIdentity`) ou la Localisation de l'armure. */
-  objet: { arme: string } | { armure: HitLocation };
   /** −1 : un point d'arme ou de PA perdu, ou l'objet brisé ; 0 sinon. */
   valeur: -1 | 0;
-  issue: IssueDObjet;
-}
+} & (
+  /** `forme` : la silhouette du porteur, qui nomme sa Localisation. */
+  | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee' }
+  | { objet: ObjetTenu; issue: IssueDObjet });
+
+/** Le fait d'objet `f` porte-t-il sur une pièce d'armure ? */
+export const surUnePieceDArmure = (f: FaitDObjet): f is Extract<FaitDObjet, { objet: { armure: HitLocation } }> => 'armure' in f.objet;
 
 /** Un objet reçu. */
 export interface FaitDAcquisition extends FaitSurUneCible {
@@ -300,16 +311,21 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
-  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse;
+  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
-export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
+export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
 /** Un bien entré : un objet reçu ou de l'argent gagné. */
 export const estUnGain = (f: FaitApplique): boolean => f.genre === 'acquisition' || (f.genre === 'argent' && f.valeur > 0);
 
-/** Le fait d'objet `issue` sur l'objet `objet` de `cible`. */
-export const faitDObjet = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDObjet['objet'], issue: IssueDObjet): FaitDObjet =>
-  ({ genre: 'objet', cible: cible.id, camp: campOf(cible), objet, valeur: issue === 'usee' || issue === 'brisee' ? -1 : 0, issue });
+/** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
+ *  `objet` ; une pièce d'armure ne se lâche pas. */
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee'): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation } | ObjetTenu, issue: IssueDObjet): FaitDObjet {
+  const forme = 'armure' in objet && cible.bodyShape ? { forme: cible.bodyShape } : {};
+  return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur: issue === 'usee' || issue === 'brisee' ? -1 : 0, issue } as FaitDObjet;
+}
 
 /** Le fait de prix de `valeur` points de pourcentage (signée) dans le sens `sens`, marchandé par `cible`, du `prix`
  *  avant Marchandage au prix conclu s'il en porte un. */

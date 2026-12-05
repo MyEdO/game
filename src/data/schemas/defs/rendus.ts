@@ -3,7 +3,7 @@
  * de l'allure d'un déplacement (#5871), éditable. Chaque phase (départ, impact, manque, parade, zone) nomme un visuel du
  * vocabulaire fermé que l'hôte sait dessiner et un son du registre (`src/data/schemas/sons/defs`) ; le trajet nomme un
  * projectile du même régime, sa vitesse et sa cloche ; la traînée, celle qu'un déplacement laisse derrière lui. Un Groupe
- * d'arme, un objet, un Domaine, un Type de Souffle, une manœuvre, une action désignent le leur par `rendu`.
+ * d'arme, un objet, une forme d'arme (`apparences.json`), un Domaine, un Type de Souffle, une manœuvre, une action désignent le leur par `rendu`.
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';

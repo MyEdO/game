@@ -4,7 +4,7 @@
  * `user-direction-fusion-json-par-type`).
  *
  * Une entrée SANS `forme` est une RACINE : elle identifie la forme et fournit son apparence par défaut.
- * Elle peut définir le `maniement` et fixer la forme à la naissance. Le profil et les Atouts de l'objet
+ * Elle peut définir le `maniement`, le `rendu` du coup (#5821) et fixer la forme à la naissance. Le profil et les Atouts de l'objet
  * sont définis dans `trappings.json`. Une entrée AVEC `forme` est une VARIANTE de cette racine avec ses
  * étiquettes de naissance. Ses `qualites` sont des Qualités d'ASPECT (`aspect`, `qualities.json`).
  *
@@ -25,7 +25,7 @@ export const famille = 'entite';
 const CLES_DE_VARIANTE = ['especes', 'classes', 'qualites'] as const;
 
 /** Clés d'une RACINE : une variante suit celles de sa forme. */
-const CLES_DE_RACINE = ['maniement', 'formeFixeeALaNaissance'] as const;
+const CLES_DE_RACINE = ['maniement', 'rendu', 'formeFixeeALaNaissance'] as const;
 
 const doc = document(
   'apparences',
@@ -36,6 +36,7 @@ const doc = document(
     classes: refs('classe').optional(),
     qualites: refs('quality').optional(),
     maniement: maniementSchema.optional(),
+    rendu: ref('rendu').optional(),
     formeFixeeALaNaissance: z.literal(true).optional(),
   },
   {
@@ -44,6 +45,7 @@ const doc = document(
     classes: { label: 'Classes de carrière', hint: 'Classes de carrière dont un objet de cette forme naît avec cette apparence' },
     qualites: { label: 'Qualités', hint: 'Qualité d’aspect qui fait naître l’objet avec cette apparence' },
     maniement: { label: 'Maniement', hint: 'Animation d’une arme de cette forme — absent, celle de son Groupe' },
+    rendu: { label: 'Rendu du coup', hint: 'Rendu visuel et sonore d’une arme de cette forme (`rendus.json`) — absent, celui de son Groupe' },
     formeFixeeALaNaissance: {
       label: 'Forme fixée à la naissance',
       hint: 'Après la création de l’objet, son apparence peut changer au sein de la même forme racine',
