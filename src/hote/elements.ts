@@ -235,11 +235,10 @@ export interface Curseur {
  *  cartouche de son nom (`bandeau`, `'ville'` ou `'capitale'`, absent : un nom sans cartouche), ceux de son `LieuDuPlan`.
  *  Sur un plan dont le noyau pose les noms (`Plan.noms`), son symbole et son échelle au premier niveau (`marqueAuNiveau` :
  *  `echelle`, en largeurs de `Plan.symbole`, absente : 1), son nom posé à ce niveau (`etiquette`, `etiquetteAuNiveau` :
- *  `null`, masqué) et le nom de son tenant sous lui (`tenant`, `null` : aucun), ceux de son `LieuMisEnPage` ; absents,
- *  son nom se pose sous lui. */
+ *  `null`, masqué), ceux de son `LieuMisEnPage` ; absents, son nom se pose sous lui. */
 export interface PointDuPlan {
   type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; echelle?: number; bandeau?: LieuDuPlan['bandeau'];
-  etiquette?: Etiquette | null; tenant?: string | null;
+  etiquette?: Etiquette | null;
 }
 
 /** Un trait du plan, d'un point à l'autre (leurs ids), à son ton. */

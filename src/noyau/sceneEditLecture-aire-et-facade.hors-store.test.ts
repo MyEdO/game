@@ -3,10 +3,14 @@
  * la boîte et le rayon qui y tient ; aller-retour réversible sur une boîte carrée impaire) et `pickArchitectureEdge` (le
  * pan de façade posé sur l'arête la plus proche du point, à l'étage visé). Scène FABRIQUÉE.
  */
+import { catalogueDeTest } from './../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { describe, it, expect } from 'vitest';
 import { effectZoneArea, pickArchitectureEdge } from './sceneEditLecture';
 import { addArchitectureBody, addFacadeSection } from './sceneEdit';
 import { emptyScene } from './monde/scene';
+
+const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 
 describe('effectZoneArea', () => {
   it('rect : la boîte telle quelle', () => {
@@ -29,8 +33,8 @@ describe('effectZoneArea', () => {
 
 describe('pickArchitectureEdge', () => {
   const avecFacade = () => {
-    const corps = addArchitectureBody(emptyScene('archi', 8, 8), undefined, { x: 2, y: 2, w: 3, h: 3 });
-    const f = addFacadeSection(corps.scene, corps.id, { x: 2, y: 2, side: 'N' })!;
+    const corps = addArchitectureBody(emptyScene('archi', 8, 8, CAT), undefined, { x: 2, y: 2, w: 3, h: 3 });
+    const f = addFacadeSection(corps.scene, corps.id, { x: 2, y: 2, side: 'N' }, undefined, CAT)!;
     return { scene: f.scene, bodyId: corps.id, id: f.id };
   };
 

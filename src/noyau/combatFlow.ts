@@ -5549,12 +5549,14 @@ export function aiCreatureFreeAttacks(get: Get, set: SetFn, enemy: Combatant): b
     enemy.chargedThisTurn = false; // consommée
     enemy.pendingFreeAttacks = [...file.zone, ...file.melee];
   }
-  while (enemy.pendingFreeAttacks.length) {
+  for (;;) {
     const b2 = get().battle; if (!b2 || b2.over) break;
-    if (activeCombatant(b2)?.id !== enemy.id) return true; // son tour a fini sous la gratuite précédente
+    // Son tour a fini sous la gratuite précédente (mis hors de combat par la défense, #5992) : `advanceTurn` a levé sa file.
+    if (activeCombatant(b2)?.id !== enemy.id) return true;
     // L'unité se joue par le GESTE du joueur sur son offre (`availableAttacks` : prix, plafond, Avantage minimal) ;
     // sans offre ni cible, elle est sautée. LDB 85 l.387 ; LDB 85 l.314
-    const kind = enemy.pendingFreeAttacks.shift()!;
+    const kind = enemy.pendingFreeAttacks.shift();
+    if (!kind) break;
     const offre = availableAttacks(get().scene, enemy, b2, get().catalogue).find((o) => o.kind === kind);
     const cible = offre && cibleDeLaGratuite(get().scene, b2, enemy, offre, get().catalogue);
     if (!offre || !cible?.pos) continue;
