@@ -14,7 +14,7 @@ import { apercuDe, esc, type Apercu } from '../kit/kit';
 export type CompagnieAMontrer = MondeAMontrer['compagnies'][number];
 
 /** Le nombre de teintes de faction (`--teinte-<n>` de `pions.css`) ; au-delà, elles reviennent. */
-const TEINTES = 6;
+const TEINTES = 12;
 
 /** La teinte de chaque faction des compagnies `compagnies` : son rang parmi leurs factions triées par id, que
  *  `pions.css` peint (`teinte-<n>`) ; une compagnie sans faction est `sans-faction`. */

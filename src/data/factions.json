@@ -6,12 +6,18 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 75,
-      "note": "EDOC 13 l.79, l.113, l.483"
+      "note": "EDOC 13 l.75, l.79, l.113, l.483"
     },
     "relations": [
       {
         "faction": {
           "id": "couronne-rouge"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "repurgateurs"
         },
         "attitude": "hostile"
       }
@@ -27,7 +33,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 75,
-      "note": "EDOC 13 l.79"
+      "note": "EDOC 13 l.75, l.79 ; ACE 11 l.34 ; MSRC 17 l.9, l.52"
     },
     "relations": [
       {
@@ -35,10 +41,268 @@
           "id": "main-pourpre"
         },
         "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "repurgateurs"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "allie"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "allie"
       }
     ],
     "embleme": {
       "id": "symbole-de-la-couronne-rouge"
     }
+  },
+  {
+    "id": "service-imperial-des-patrouilleurs-routiers",
+    "type": "factions",
+    "label": "Le Service impérial des patrouilleurs routiers",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 39,
+      "note": "EDOC 10 l.7 ; LDB 08 l.1810"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "patrouille-fluviale-imperiale",
+    "type": "factions",
+    "label": "La Patrouille fluviale impériale",
+    "source": {
+      "book": "livre-de-base",
+      "page": 100,
+      "note": "LDB 08 l.2890 ; MSRC 14 l.96, l.98"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "pirates-des-rivieres"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "armee-reguliere-du-reikland",
+    "type": "factions",
+    "label": "L'armée régulière du Reikland",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 134,
+      "note": "EDO 10 l.498, l.670, l.672 ; EDO 09 l.723, l.731"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "repurgateurs",
+    "type": "factions",
+    "label": "Les répurgateurs",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 101,
+      "note": "ACE 05 l.1330 ; EDOC 13 l.75 ; ACE 11 l.34 ; MSRC 17 l.9"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "main-pourpre"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "couronne-rouge"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "hommes-betes",
+    "type": "factions",
+    "label": "Les hommes-bêtes",
+    "source": {
+      "book": "livre-de-base",
+      "page": 331,
+      "note": "LDB 83 l.11 ; LDB 08 l.1810 ; EDO 10 l.670 ; EDO 09 l.731 ; MSRC 17 l.52"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "couronne-rouge"
+        },
+        "attitude": "allie"
+      },
+      {
+        "faction": {
+          "id": "service-imperial-des-patrouilleurs-routiers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "armee-reguliere-du-reikland"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "mutants-hors-la-loi",
+    "type": "factions",
+    "label": "Les mutants hors-la-loi",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 65,
+      "note": "EDOC 12 l.42 ; ACE 11 l.34 ; MSRC 17 l.9, l.52 ; EDO 10 l.670"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "couronne-rouge"
+        },
+        "attitude": "allie"
+      },
+      {
+        "faction": {
+          "id": "repurgateurs"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "armee-reguliere-du-reikland"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "bandits",
+    "type": "factions",
+    "label": "Les bandits",
+    "source": {
+      "book": "livre-de-base",
+      "page": 103,
+      "note": "LDB 08 l.3077, l.1810 ; LDB 77 l.89"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "service-imperial-des-patrouilleurs-routiers"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "pirates-des-rivieres",
+    "type": "factions",
+    "label": "Les pirates des rivières",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 82,
+      "note": "MSRC 14 l.96, l.98"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "patrouille-fluviale-imperiale"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "gobelins-des-forets",
+    "type": "factions",
+    "label": "Les gobelins des forêts",
+    "source": {
+      "book": "zoo-imperial",
+      "page": 14,
+      "note": "ZI 01 l.140 ; LDB 08 l.1810, l.2890 ; EDO 10 l.670 ; EDO 09 l.723"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "service-imperial-des-patrouilleurs-routiers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "patrouille-fluviale-imperiale"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "armee-reguliere-du-reikland"
+        },
+        "attitude": "hostile"
+      }
+    ]
   }
 ]

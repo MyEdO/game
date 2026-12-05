@@ -742,7 +742,10 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
   ] as const)('le membre %s d’une compagnie de l’IA posée déclare les symptômes de sa maladie : la ligne va au journal, aucune fenêtre ne tient la main (MyEdO/game#5585)', (_cas, logement) => {
     const banc = bancAuLieu([], []);
     compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 1, duration: 6 })!] })]);
-    if (logement) expect(installerLeReserviste(banc.getState, banc.setState, 'malade', logement, 'toutes')).toBeNull();
+    if (logement) {
+      installerLeReserviste(banc.getState, banc.setState, ['malade'], logement, 'toutes');
+      expect(reserveDuHeros(banc.getState(), 'malade')!.membre.lieu?.noeud).toEqual(logement);
+    }
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect(herosDe(banc, 'malade').diseases![0].phase, 'les symptômes se sont déclarés').toBe('active');
     expect(banc.getState().journal.map(texteDe)).toContain(t('dz.symptomsOnset', { name: 'malade', disease: refLabel('maladies', { id: 'infection-mineure' }, undefined, CATALOGUE) }));
@@ -805,7 +808,8 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     const banc = bancAuLieu([hero('temoin')], []);
     seedBattleRng(3);
     compagnieDeLIA(banc, [campeur('loge'), campeur('dehors')]);
-    expect(installerLeReserviste(banc.getState, banc.setState, 'loge', a('relais'), 'toutes')).toBeNull();
+    installerLeReserviste(banc.getState, banc.setState, ['loge'], a('relais'), 'toutes');
+    expect(reserveDuHeros(banc.getState(), 'loge')!.membre.lieu?.noeud).toEqual(a('relais'));
     banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
     draineCascade(banc.getState);
     expect(campsDe(banc)).toEqual([true]);
@@ -835,7 +839,8 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     banc.setState({ worldMap: carteDeTest([asile]) });
     seedBattleRng(10);
     compagnieDeLIA(banc, [hero('dormeur', { characteristics: { ...hero('x').characteristics, endurance: 1 } })]);
-    expect(installerLeReserviste(banc.getState, banc.setState, 'dormeur', a('asile'), 'toutes')).toBeNull();
+    installerLeReserviste(banc.getState, banc.setState, ['dormeur'], a('asile'), 'toutes');
+    expect(reserveDuHeros(banc.getState(), 'dormeur')!.membre.lieu?.noeud).toEqual(a('asile'));
     banc.setState({ gameTime: MINUTES_PER_DAY + aubeApresNuits(0, 1) });
     const recues: ContagionSpec[] = [];
     runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: (c) => recues.push(c) });

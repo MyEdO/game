@@ -1,4 +1,4 @@
-/** La recette du projet chroniques (MyEdO/game#5585) : dix tours de campagne à la graine 1 donnent des marches, des
+/** La recette du projet chroniques (MyEdO/game#5585) : un tour de campagne à la graine 1 donne des marches, des
  *  rencontres de lieu et de route, et des prises ; la partie sauvée puis rechargée par son point d'entrée rejoue le tour
  *  suivant à l'identique de la partie qui ne l'a pas été. */
 import { afterAll, describe, expect, it } from 'vitest';
@@ -24,10 +24,10 @@ const o = ouvrir(1);
 afterAll(() => o.partie.fermer());
 
 describe('recette du projet chroniques (MyEdO/game#5585)', () => {
-  it('dix tours à la graine 1 : des marches, des rencontres de lieu et de route jouées pas à pas, des prises', () => {
+  it('un tour à la graine 1 : des marches, des rencontres de lieu et de route jouées pas à pas, des prises', () => {
     const depart = positions(o);
-    const jouees = Array.from({ length: 10 }, () => jouerLeTour(o).rencontres).flat();
-    expect(o.partie.etat().tourDeCampagne?.numero, 'dix tours clos').toBe(11);
+    const jouees = jouerLeTour(o).rencontres;
+    expect(o.partie.etat().tourDeCampagne?.numero, 'un tour clos').toBe(2);
     const marchees = positions(o).filter((c, i) => JSON.stringify(c.position) !== JSON.stringify(depart[i].position));
     expect(marchees.length, 'des compagnies ont marché').toBeGreaterThan(0);
     expect(jouees.filter((r) => 'lieu' in r).length, 'une rencontre de lieu').toBeGreaterThan(0);

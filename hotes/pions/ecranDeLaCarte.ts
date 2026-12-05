@@ -88,8 +88,7 @@ const apercuDeLaCompagnie = (monde: MondeAMontrer, c: CompagnieAMontrer): Apercu
 /** L'aperçu du lieu `l` au survol : sa Taille et son tenant, ses établissements, les compagnies qui s'y tiennent ou y
  *  marchent, et au pied le geste qui ouvre son panneau. */
 function apercuDuLieu(monde: MondeAMontrer, l: MondeAMontrer['lieux'][number]): Apercu {
-  const tenant = l.lignes.find((g) => g.genre === 'tenant')?.nom;
-  const nature = [l.taille, tenant ? `tenu par ${tenant}` : ''].filter(Boolean).join(' · ');
+  const nature = [l.taille, l.tenant ? `tenu par ${l.tenant}` : ''].filter(Boolean).join(' · ');
   const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && c.ou.lieu === l.id).map((c) => c.nom);
   const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && c.ou.marche.vers === l.id).map((c) => c.nom);
   const texte = [l.etablissements.length ? `Établissements : ${l.etablissements.join(', ')}.` : '', ici.length ? `Ici : ${ici.join(', ')}.` : '', viennent.length ? `En route vers lui : ${viennent.join(', ')}.` : ''].filter(Boolean).join(' ');
@@ -144,7 +143,6 @@ function panneauDeLaCompagnie(m: EcranDeLaCarte, c: CompagnieAMontrer, teinte: s
 function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: (c: CompagnieAMontrer) => string): string {
   const { monde } = m;
   const l = monde.lieux.find((x) => x.id === id)!;
-  const tenant = l.lignes.find((g) => g.genre === 'tenant')?.nom;
   const ligneDeCompagnie = (c: CompagnieAMontrer) => ligneDeListe({
     marque: ecuDeLaCompagnie(teinte(c), c.membres.length, 26, emblemeDeLaCompagnie(c, m.motifs.emblemes)), nom: esc(c.nom), precision: esc(c.faction?.nom ?? 'Sans faction'),
     fin: plaque('Voir', `data-choisir-compagnie="${esc(c.id)}"`, { taille: 'petite' }),
@@ -158,7 +156,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: (c: CompagnieAMont
   const routes = voisins.length
     ? `${rubrique({ texte: 'Routes vers' })}${voisins.map((v) => ligneDeListe({ marque: puce(), nom: esc(v.nom), precision: esc(v.taille ?? ''), fin: plaque('Voir', `data-choisir-lieu="${esc(v.id)}"`, { taille: 'petite' }) })).join('')}`
     : '';
-  return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Taille', valeur: esc(l.taille ?? 'Hors agglomération') })}${ligne({ libelle: 'Tenu par', valeur: esc(tenant ?? 'Personne') })}`
+  return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Taille', valeur: esc(l.taille ?? 'Hors agglomération') })}${ligne({ libelle: 'Tenu par', valeur: esc(l.tenant ?? 'Personne') })}`
     + (ici.length || viennent.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) : `<p class="aucun">${glose({ texte: 'Aucune compagnie ici ni en route.' })}</p>`)
     + routes
     + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), fin: plaque(esc(r.geste), r.attrs, { taille: 'petite' }) })).join('')}` : '')

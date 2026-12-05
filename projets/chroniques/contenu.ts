@@ -12,17 +12,21 @@ export const chroniques: BuiltinCampaign = campagneDuPaquet(chroniquesProjet, 'c
 /** Les vivres d'une recrue, en tête de son équipement de niveau 1. LDB 18 l.342 ; valeur d'adaptation MyEdO/game#5906 */
 const RATIONS = Array.from({ length: 3 }, () => ({ id: 'ration' }) as const);
 
-/** Le livre du projet : les plans du garde et de l'éclaireur, carrières de recrue sans plan dans la base, chacun ses
- *  vivres et la première Caractéristique de son niveau 1. Valeur d'adaptation MyEdO/game#5906 */
+/** Le livre du projet : les plans des carrières de recrue sans plan dans la base, chacun ses vivres et la première
+ *  Caractéristique de son niveau 1. Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958 */
 const LIVRE = {
-  'plans-de-carriere.json': ([['garde', 'Garde', 'capacite-de-combat'], ['eclaireur', 'Éclaireur', 'endurance']] as const).map(([id, label, carac]) => ({
+  'plans-de-carriere.json': ([
+    ['garde', 'Garde', 'capacite-de-combat'], ['eclaireur', 'Éclaireur', 'endurance'],
+    ['patrouilleur-routier', 'Patrouilleur routier', 'capacite-de-tir'], ['patrouilleur-fluvial', 'Patrouilleur fluvial', 'capacite-de-tir'],
+    ['hors-la-loi', 'Hors-la-loi', 'capacite-de-combat'], ['contrebandier', 'Contrebandier', 'agilite'],
+  ] as const).map(([id, label, carac]) => ({
     id, type: 'plans-de-carriere', label, maison: `plan de la recrue ${id} des compagnies de Chroniques, MyEdO/game#5906`, carriere: { id },
     talents: {}, competences: {}, caracteristiques: { 1: [carac] }, equipement: { 1: RATIONS },
   } as const)),
 } as const;
 
-/** Le plan du soldat de la base, ses vivres en tête de son équipement de niveau 1, le reste tel quel. Valeur d'adaptation
- *  MyEdO/game#5906 */
+/** Les plans du soldat et du répurgateur de la base, leurs vivres en tête de leur équipement de niveau 1, le reste tel
+ *  quel. Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958 */
 const MODIFICATIONS = {
   plansDeCarriere: {
     soldat: {
@@ -31,25 +35,57 @@ const MODIFICATIONS = {
         2: [{ id: 'plastron' }, { id: 'heaume' }, { id: 'arc' }, { id: 'fleche' }],
       },
     },
+    repurgateur: {
+      equipement: {
+        1: [...RATIONS, { id: 'arme-simple' }, { id: 'veste-de-cuir' }],
+        2: [{ id: 'pistolet' }, { id: 'balle-et-poudre' }],
+        3: [{ id: 'chemise-de-mailles' }],
+      },
+    },
   },
 } satisfies NonNullable<ContenuDUnJeu['composition']['modifications']>;
 
-/** Une recrue de la carrière `carriere`, engagée sans budget. */
-const recrue = (carriere: ProfilsDeCompagnie<typeof LIVRE>[string]['recrues'][number]['carriere']) => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } });
+/** Une recrue de profil sous le livre du projet. */
+type Recrue = ProfilsDeCompagnie<typeof LIVRE>[string]['recrues'][number];
 
-/** Un profil des compagnies de départ, aux buts `buts` : deux guerriers et un éclaireur, une recrue par jour, à une portée
- *  de 120 km et huit heures de route par jour ; un éclaireur nourrit la compagnie au camp. Valeur d'adaptation
- *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956 */
-const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts']): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
-  effectif: 3, recrues: [recrue('soldat'), recrue('garde'), recrue('eclaireur')],
+/** `n` recrues de la carrière `carriere`, engagées sans budget. */
+const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere']): Recrue[] =>
+  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
+
+/** `n` recrues de la créature `ref` du bestiaire. */
+const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
+  Array.from({ length: n }, () => ({ fiche: { ref } }));
+
+/** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
+ *  de 120 km et huit heures de route par jour. Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956 */
+const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
+  effectif: liste.length, recrues: liste,
   periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8 },
 });
 
-/** Les conquérants, les gardiens et les chasseurs. Valeur d'adaptation MyEdO/game#5956 */
+/** Les buts par rôle : l'ordre défend et chasse, le répurgateur chasse et défend, la bande chasse et conquiert, le culte
+ *  conquiert. Valeur d'adaptation MyEdO/game#5958 */
+const GARDIEN = { defendre: 1, chasser: 0.8 } as const;
+const TRAQUEUR = { chasser: 1, defendre: 0.6 } as const;
+const PILLARD = { chasser: 1, conquerir: 0.6 } as const;
+const CULTE = { conquerir: 1 } as const;
+
+/** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, garnison de 5, répurgateurs de 4, harde
+ *  de 6, bande de mutants de 4, bande de brigands de 5, équipage de pirates de 4, bande de gobelins de 6, cellule de culte
+ *  de 4, chacun aux membres que la source de sa faction cite (`src/data/factions.json`). Valeur d'adaptation
+ *  MyEdO/game#5958 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
-  conquerants: profil({ conquerir: 1, chasser: 0.5 }),
-  gardiens: profil({ defendre: 1, conquerir: 0.3 }),
-  chasseurs: profil({ chasser: 1, conquerir: 0.3 }),
+  'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier')),
+  'patrouille-fluviale': profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')),
+  garnison: profil(GARDIEN, recrues(5, 'soldat')),
+  repurgateurs: profil(TRAQUEUR, [...recrues(2, 'repurgateur'), ...recrues(2, 'soldat')]),
+  harde: profil(PILLARD, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')]),
+  mutants: profil(PILLARD, creatures(4, 'mutant')),
+  brigands: profil(PILLARD, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')]),
+  pirates: profil(PILLARD, [...creatures(3, 'pirate-fluvial'), ...recrues(1, 'contrebandier')]),
+  gobelins: profil(PILLARD, creatures(6, 'gobelin-des-forets')),
+  'cellule-de-culte': profil(CULTE, [...recrues(2, 'garde'), ...recrues(1, 'soldat'), ...recrues(1, 'eclaireur')]),
+  'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'garde'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
 };
 
 /** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu et la scène de route `rencontre-en-chemin`.

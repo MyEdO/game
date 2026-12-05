@@ -45,7 +45,7 @@ import { membresDeLaCompagnieDuGroupe, premiereCompagnieTenante, refusDeLaTenue 
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
-import { installerLeReserviste, preparerLeReposDeLEtablissement } from './lieuDeLaReserve';
+import { installerLeReserviste, preparerLeReposDeLEtablissement, refusDInstallerLeReserviste } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { ReposDAuberge } from './worldMap';
 import { rendreLaRencontre, type RapportDeRencontre } from './tourDeCampagne';
@@ -425,7 +425,11 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       return refus === undefined ? resultat : { ...resultat, refus };
     },
     installerLeReserviste: (id, logement) => agirSurUnLieuDeReserve('installerLeReserviste',
-      (s) => refusDeLaTenue(premiereCompagnieTenante(s, [id])) ?? installerLeReserviste(get, set, id, logement, 'toutes')),
+      (s) => {
+        const refus = refusDeLaTenue(premiereCompagnieTenante(s, [id])) ?? refusDInstallerLeReserviste(get(), id, logement, 'toutes');
+        if (refus === null) installerLeReserviste(get, set, [id], logement, 'toutes');
+        return refus;
+      }),
     transfererLeReservisteSurPlace: (id, compagnie) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
       (s) => refusDeLaTenue(premiereCompagnieTenante(s, [id, compagnie])) ?? transfererLeReserviste(get, set, id, compagnie, true)),
     renvoyerLesHeros: (ids, portee) => {

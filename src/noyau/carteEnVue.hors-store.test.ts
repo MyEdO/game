@@ -103,7 +103,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
   });
 });
 
-describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, sous chaque nom son tenant nommé et les compagnies qui s’y tiennent, et les établissements de chaque lieu', () => {
+describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, sous chaque nom son tenant nommé, et les établissements de chaque lieu', () => {
   const BOURG = lieuDeTest('bourg');
   const COL = lieuDeTest('col');
   const FERME = lieuDeTest('ferme');
@@ -139,12 +139,10 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, sous
     expect(plan?.routes).toEqual([{ route: 'r-col', de: BOURG, vers: COL, depuisIci: false }]);
   });
 
-  it('sous chaque nom : le bourg à sa faction nommée, le col à la bande qui s’y tient, la ferme à rien', () => {
-    expect(monde()?.lieux.map((l) => [l.id, l.lignes])).toEqual([
-      [BOURG, [{ genre: 'tenant', nom: 'La guilde' }]],
-      [COL, [{ genre: 'compagnie', nom: 'La bande' }]],
-      [FERME, []],
-    ]);
+  it('sous chaque nom, son tenant seul quand la vue le nomme : le bourg à sa faction, le col à la bande qui le tient, pas la ferme ; la bande se lit aux compagnies du plan, à son lieu (#5958)', () => {
+    const plan = monde();
+    expect(plan?.lieux.map((l) => [l.id, l.tenant])).toEqual([[BOURG, 'La guilde'], [COL, 'La bande'], [FERME, null]]);
+    expect(plan?.compagnies.map((c) => [c.id, c.nom, c.ou])).toContainEqual(['bande', 'La bande', { lieu: COL }]);
   });
   it('les établissements de chaque lieu (`placeServices`), par leur nom : l’auberge et la taverne du bourg, aucun au col ni à la ferme (#5906)', () => {
     const nom = (id: 'auberge' | 'taverne') => bibliothequeAvecLesFactions()['lieux-services.json']!.find((d) => d.id === id)!.label;

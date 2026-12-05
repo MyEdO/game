@@ -1169,13 +1169,12 @@ static func origine_du_texte(coin: Vector2, ascendante: float) -> Vector2:
 	return coin + Vector2(0.0, ascendante)
 
 
-## Le haut de la ligne de rang `rang` sous un nom dont le haut est à `haut_du_nom` : la première à `sous_le_nom` pixels
-## de lui, chacune des suivantes une interligne `interligne` (en corps) de `corps` pixels plus bas.
-static func haut_de_la_ligne(haut_du_nom: float, sous_le_nom: float, rang: float, corps: float, interligne: float) -> float:
-	return haut_du_nom + sous_le_nom + rang * corps * interligne
+## Le haut du tenant sous un nom dont le haut est à `haut_du_nom`, à `sous_le_nom` pixels de lui.
+static func haut_du_tenant(haut_du_nom: float, sous_le_nom: float) -> float:
+	return haut_du_nom + sous_le_nom
 
 
-## L'écart, en pixels, du haut d'un nom à sa première ligne : sous son ruban (haut à `haut_du_ruban`, haut de
+## L'écart, en pixels, du haut d'un nom à celui de son tenant : sous son ruban (haut à `haut_du_ruban`, haut de
 ## `hauteur_du_ruban` fractions de la hauteur du cadre, le nom à `haut_du_nom`) d'un cadre haut de `echelle_y` pixels.
 static func sous_le_ruban(haut_du_ruban: float, hauteur_du_ruban: float, haut_du_nom: float, echelle_y: float) -> float:
 	return (haut_du_ruban + hauteur_du_ruban - haut_du_nom) * echelle_y

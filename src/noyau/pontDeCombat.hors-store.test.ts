@@ -2,16 +2,14 @@
  * LE PONT DE COMBAT AU NOYAU (#3059) : le combattant que porte la console à l'ouverture, les États de situation de
  * l'acteur et l'état de charge d'un set se lisent sans écran. Le combat se pose au banc ; les sièges par `net`.
  */
-import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type EntreesDuBanc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
 import { etatsDeSituation, pontDOuverture } from './pontDeCombat';
 import { engage } from '../engine/engagement';
 import { mountUp } from './mount';
-import { loadWeapon, setNonCharge, weaponFromItem } from '../engine/items';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import type { Combatant, ItemInstance } from '../engine/types';
+import type { Combatant } from '../engine/types';
 
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, kind: 'heros', pos: { x: 5, y: 5 }, ...over });
 const ennemi = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 6, y: 5 }, ...over });
@@ -129,27 +127,5 @@ describe('etatsDeSituation — les États que porte le combat, pas le Combatant'
     const b = battleDe([chef, aide]);
     expect(etatsDeSituation(aide, b)).toEqual({ assailli: null, cloue: false, renfort: true });
     expect(etatsDeSituation(chef, b)).toEqual(SANS);
-  });
-});
-
-describe('setNonCharge — un set porte-t-il une arme à distance à recharger ?', () => {
-  const arbalete = { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true } as ItemInstance;
-  const arc = { uid: 'w-arc', label: 'Arc', kind: 'distance', subType: 'Arc', damage: { plusBF: false, flat: 4 }, range: 50, qualities: [], enc: 1, equipped: true } as ItemInstance;
-  const porteur = () => heros('H', { items: [{ ...arbalete }, { ...arc }], loadouts: [{ id: 'arb', main: 'w-arb' }, { id: 'arc', main: 'w-arc' }] as never, activeLoadoutId: 'arc' });
-
-  it('arme à recharge non chargée, dans un set NON ACTIF : non chargé', () => {
-    const H = porteur();
-    expect(setNonCharge(H, H.loadouts![0])).toBe(true);
-  });
-
-  it('arme à recharge chargée par la couture de charge : prête', () => {
-    const H = porteur();
-    loadWeapon(findTrappingById, H, weaponFromItem(H.items!.find((i) => i.uid === 'w-arb')!));
-    expect(setNonCharge(H, H.loadouts![0])).toBe(false);
-  });
-
-  it('arme sans Indice de Recharge : toujours prête', () => {
-    const H = porteur();
-    expect(setNonCharge(H, H.loadouts![1])).toBe(false);
   });
 });

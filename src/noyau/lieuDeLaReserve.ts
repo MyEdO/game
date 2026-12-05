@@ -24,7 +24,7 @@ import {
 } from './worldMap';
 import { refusDuService } from './lieuFlow';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
-import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, reserveDuHeros } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { toBrass, type Money } from '../engine/money';
 import { garanti } from '../lib/garanti';
@@ -113,7 +113,7 @@ export function sejourClos(m: MembreDeLaReserve, lieu: Logement, fin: number): M
 
 type PorteeDeLInstallation = 'groupe' | 'toutes';
 
-function refusDInstallerLeReserviste(
+export function refusDInstallerLeReserviste(
   s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap'> & CatalogueDeLaPartie, membreId: string,
   logement: RefDeLieu | undefined, portee: PorteeDeLInstallation,
 ): string | null {
@@ -126,18 +126,20 @@ function refusDInstallerLeReserviste(
  *  minute de jeu courante (ou depuis son arrivée s'il s'y tient déjà, LDB 09 l.265), ou sans logement sans lui ; refusé
  *  par `refusDInstallerLeReserviste`. */
 export function installerLeMembre(get: Get, set: Set, membreId: IdDeMembre, logement?: RefDeLieu): void {
-  const refus = installerLeReserviste(get, set, membreId, logement, 'groupe');
+  const refus = refusDInstallerLeReserviste(get(), membreId, logement, 'groupe');
   if (refus) refuserGeste(get, set, refus);
+  else installerLeReserviste(get, set, [membreId], logement, 'groupe');
 }
 
-/** LDB 09 l.265 ; LDB 66 l.12-16 */
-export function installerLeReserviste(get: Get, set: Set, membreId: string, logement: RefDeLieu | undefined, portee: PorteeDeLInstallation): string | null {
+/** Loge au nœud `logement` (sans logement sans lui) chacun des membres `membreIds` que `refusDInstallerLeReserviste` ne
+ *  refuse pas, en une écriture. LDB 09 l.265 ; LDB 66 l.12-16 ; MyEdO/game#5982 */
+export function installerLeReserviste(get: Get, set: Set, membreIds: readonly string[], logement: RefDeLieu | undefined, portee: PorteeDeLInstallation): void {
   const s = get();
-  const refus = refusDInstallerLeReserviste(s, membreId, logement, portee);
-  if (refus) return refus;
-  const compagnie = reserveDuHeros(s, membreId)?.compagnie;
+  const installes = new Set(membreIds.filter((id) => refusDInstallerLeReserviste(s, id, logement, portee) === null));
+  if (installes.size === 0) return;
+  const touchees = new Set([...installes].map((id) => reserveDuHeros(s, id)!.compagnie));
   const changerDeLieu = (m: MembreDeLaReserve): MembreDeLaReserve => {
-    if (m.heros.id !== membreId) return m;
+    if (!installes.has(m.heros.id)) return m;
     if (logement && m.lieu && cleDuNoeud(m.lieu.noeud) === cleDuNoeud(logement)) return m;
     const lieu = logement ? { noeud: logement, depuis: s.gameTime } : null;
     if (!m.lieu) return { ...m, lieu };
@@ -147,8 +149,7 @@ export function installerLeReserviste(get: Get, set: Set, membreId: string, loge
       ? { ...m, lieu, sejoursPasses: [...(m.sejoursPasses ?? []), sejour] }
       : { ...m, lieu };
   };
-  set({ compagnies: avecLaCompagnie(s.compagnies, compagnie!, (c) => ({ ...c, reserve: c.reserve.map(changerDeLieu) })) });
-  return null;
+  set({ compagnies: s.compagnies.map((c) => (touchees.has(c.id) ? { ...c, reserve: c.reserve.map(changerDeLieu) } : c)) });
 }
 
 /** Le premier établissement d'hébergement déclaré du lieu `lieu` (`placeServices`, sans la scène du lieu) ouvert à la
@@ -166,9 +167,8 @@ export function logerLaCompagnieASonLieu(get: Get, set: Set, id: IdDeCompagnie, 
   const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
   const hebergement = lieu && hebergementDuLieu(s, lieu, id);
   if (!lieu || !hebergement) return;
-  for (const h of effectifDeLaCompagnie(s, id)) {
-    if (!h.dead && (!membres || membres.includes(h.id))) installerLeReserviste(get, set, h.id, { lieu: lieu.id, etablissement: hebergement.id }, 'toutes');
-  }
+  const loges = effectifDeLaCompagnie(s, id).filter((h) => !h.dead && (!membres || membres.includes(h.id))).map((h) => h.id);
+  installerLeReserviste(get, set, loges, { lieu: lieu.id, etablissement: hebergement.id }, 'toutes');
 }
 
 /** La carte de l'état où l'établissement `ref` porte le repos `rest`, ou le refus de l'y poser : un nœud que la carte ne
