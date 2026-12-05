@@ -740,7 +740,7 @@
         "book": "livre-de-malepierre",
         "note": "dérivé du profil LDB 326"
       },
-      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39, et hors ceux que le profil range aussi en Facultatif, LDB 84 l.84) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
       "grantGroups": [
         "peau-verte"
       ],
@@ -813,7 +813,7 @@
         "book": "livre-de-malepierre",
         "note": "dérivé du profil LDB 325"
       },
-      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39, et hors ceux que le profil range aussi en Facultatif, LDB 84 l.84) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
       "grantGroups": [
         "peau-verte"
       ],
@@ -888,7 +888,7 @@
         "book": "livre-de-malepierre",
         "note": "dérivé du profil LDB 328"
       },
-      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39, et hors ceux que le profil range aussi en Facultatif, LDB 84 l.84) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
       "grantGroups": [],
       "profilStandard": {
         "id": "goule-de-crypte"
@@ -951,7 +951,7 @@
         "book": "livre-de-malepierre",
         "note": "dérivé du profil LDB 332"
       },
-      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39, et hors ceux que le profil range aussi en Facultatif, LDB 84 l.84) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
       "grantGroups": [
         "homme-bete"
       ],
@@ -1031,7 +1031,7 @@
         "book": "livre-de-malepierre",
         "note": "dérivé du profil LDB 332"
       },
-      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39, et hors ceux que le profil range aussi en Facultatif, LDB 84 l.84) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
       "grantGroups": [
         "homme-bete"
       ],
@@ -1112,7 +1112,7 @@
         "book": "livre-de-malepierre",
         "note": "dérivé du profil LDB 337"
       },
-      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39, et hors ceux que le profil range aussi en Facultatif, LDB 84 l.84) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+      "maison": "Espèce de Malepierre dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
       "grantGroups": [
         "skaven"
       ],
