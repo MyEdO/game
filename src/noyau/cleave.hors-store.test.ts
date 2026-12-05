@@ -1,3 +1,4 @@
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
@@ -6,7 +7,6 @@ import { attackWeaponOf, cleaveTargets, doAttack, autoCleave, openAttackCascade 
 import { occupiesTile, footprintN } from './monde/footprint';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
-import { setRule, resetRule } from '../engine/policy';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { isOutOfAction } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
@@ -23,7 +23,6 @@ import { spawnEnemy } from './monde/spawn';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 afterEach(() => {
-  resetRule('combat-frappe-mortelle');
   resetDesFixes();
 });
 
@@ -91,7 +90,7 @@ describe('Balayage en combat (store)', () => {
       battle.combatants.find((c) => c.kind === 'heros')!,
       ...battle.combatants.filter((c) => c.kind === 'ennemi'),
     ];
-    setRule('combat-frappe-mortelle', true);
+    reglerLaPartie('combat-frappe-mortelle', true);
     setDesFixes(true);
     hero.pos = { x: 10, y: 10 };
     hero.size = 'moyenne';
@@ -168,7 +167,7 @@ describe('Balayage en combat (store)', () => {
     const [primaire, suivante] = battle.combatants.filter((c) => c.kind === 'heros');
     const [cavalier, ...autres] = battle.combatants.filter((c) => c.kind === 'ennemi');
     for (const c of autres) c.dead = true;
-    setRule('combat-frappe-mortelle', true);
+    reglerLaPartie('combat-frappe-mortelle', true);
     cavalier.pos = { x: 10, y: 10 };
     cavalier.size = 'moyenne';
     cavalier.characteristics['capacite-de-combat'] = 95;
@@ -204,7 +203,7 @@ describe('Balayage en combat (store)', () => {
     const battle = setupBattle(1);
     const hero = battle.combatants.find((c) => c.kind === 'heros')!;
     const [primaire, voisine, autre] = battle.combatants.filter((c) => c.kind === 'ennemi');
-    setRule('combat-frappe-mortelle', true);
+    reglerLaPartie('combat-frappe-mortelle', true);
     setDesFixes(true);
     const depart = { x: 10, y: 10 };
     hero.pos = depart;
@@ -346,12 +345,12 @@ describe('Balayage en combat (store)', () => {
     banc.setState({ battle: { ...b } });
 
     // Sans la règle : aucun enchaînement (taille normale, res.cleave = false).
-    resetRule('combat-frappe-mortelle');
+    reglerLaPartie('combat-frappe-mortelle', false);
     autoCleave(banc.getState, banc.setState, E, primary, { cleave: false } as AttackResult);
     expect(banc.getState().battle!.combatants.find((c) => c.id === h2.id)!.wounds.current).toBe(60);
 
     // Avec la règle : la cible primaire tuée → enchaînement sur h2.
-    setRule('combat-frappe-mortelle', true);
+    reglerLaPartie('combat-frappe-mortelle', true);
     autoCleave(banc.getState, banc.setState, E, primary, { cleave: false } as AttackResult);
     expect(banc.getState().battle!.combatants.find((c) => c.id === h2.id)!.wounds.current).toBeLessThan(60);
   });

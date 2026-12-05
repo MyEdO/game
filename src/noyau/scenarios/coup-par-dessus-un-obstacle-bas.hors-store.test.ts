@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { MELEE, heroDuDuel, ouvrirLeDuel } from '../combatDeTest.testkit';
 import { COUR, courDeFerme } from '../../scenes/fixtures/plans.testkit';
@@ -10,7 +11,6 @@ import { attackEnv, doAttack, previewAttack, resolveAttack } from '../combatFlow
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { combatGeomOf } from '../mount';
 import { seedBattleRng } from '../battleRng';
-import { setRule, resetRule } from '../../engine/policy';
 import { ligneDe } from '../../engine/modLine.testkit';
 import { RULE_REF } from '../../engine/ruleRefs';
 import type { Combatant, ModLine, Weapon } from '../../engine/types';
@@ -194,7 +194,6 @@ describe('#4105 lot 2 — les corps de part et d’autre d’un muret', () => {
 });
 
 describe('#4105 lot 2 — la croisée ouverte en mêlée', () => {
-  afterEach(() => resetRule('combat-croisee-melee-difficulte'));
   it('la cible prend la valeur de la règle `combat-croisee-melee-difficulte` : −30 par défaut, −20 au cran Difficile', () => {
     const { H, E, poser } = duel();
     poser(H, SOUS_LA_CROISEE);
@@ -203,7 +202,7 @@ describe('#4105 lot 2 — la croisée ouverte en mêlée', () => {
     expect(contact(H, E)).toBe(1);
     expect(couvertMelee(H, E)).toBe(-30);
     expect(couvertMelee(E, H)).toBe(-30);
-    setRule('combat-croisee-melee-difficulte', 'difficile');
+    reglerLaPartie('combat-croisee-melee-difficulte', 'difficile');
     expect(couvertMelee(H, E)).toBe(-20);
   });
 
@@ -221,7 +220,6 @@ describe('#4105 lot 2 — la croisée ouverte en mêlée', () => {
 });
 
 describe('#4291 — le couvert du coup porte sur son passage, dans les deux sens', () => {
-  afterEach(() => resetRule('combat-croisee-melee-difficulte'));
   it('en diagonale par le coin de la croisée, l’arête du côté de l’attaquant couvre la cible comme celle de son côté', () => {
     const { H, E, poser } = duel();
     poser(H, SOUS_LA_CROISEE);
@@ -229,7 +227,7 @@ describe('#4291 — le couvert du coup porte sur son passage, dans les deux sens
     expect(contact(H, E)).toBe(1);
     expect(couvertMelee(H, E), 'la croisée est du côté de l’attaquant').toBe(-30);
     expect(couvertMelee(E, H), 'la croisée est du côté de la cible').toBe(-30);
-    setRule('combat-croisee-melee-difficulte', 'difficile');
+    reglerLaPartie('combat-croisee-melee-difficulte', 'difficile');
     expect(couvertMelee(H, E)).toBe(-20);
   });
 });

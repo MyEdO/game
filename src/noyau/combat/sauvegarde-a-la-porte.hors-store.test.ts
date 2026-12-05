@@ -26,7 +26,6 @@ import type { BattleState } from '../etat';
 import { aiCreatureFreeAttacks, applyAttackResult, applyCast, autoCleave, accorderLAttaqueGratuite, resolveDeviation } from '../combatFlow';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../battleRng';
-import { setRule } from '../../engine/policy';
 import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
 import { emptyScene } from '../monde/scene';
 import { stepInteraction } from '../cascade';
@@ -521,7 +520,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
   };
 
   it('(i) FRAPPE MORTELLE : l’enchaînement n’est armé qu’APRÈS le dé — il doit VOIR la mort', () => {
-    setRule('combat-frappe-mortelle', true);
+    reglerLaPartie('combat-frappe-mortelle', true);
     const heros = mk('heros', 'hardi', { pos: { x: 0, y: 0 }, weapons: [epee] } as never);
     const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque } as never);
     const sbire = mk('ennemi', 'sbire', { pos: { x: 2, y: 0 }, characteristics: nul() } as never);
