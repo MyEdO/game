@@ -2,7 +2,7 @@
  * #6026 — un sort de fixture à la forme de Malebouclier, lancé par le chemin produit (`applyCast`) : pour la durée du sort,
  * l'op `effetsDeclenches` fait de son effet `onHitTaken` une source du lanceur. L'attaquant qui le touche en mêlée à mains nues,
  * d'une arme naturelle ou d'une arme de métal perd 5 + le Bonus de Force Mentale du lanceur, PA lus au membre qui a porté
- * l'attaque, PA de métal ignorés. LRCC 23 l.244
+ * l'attaque, PA de métal ignorés. LRCC 23 l.245
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -14,12 +14,14 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { pendingPlusExtensions, resolvePlusExtension, tickDurations } from '../engine/conditions';
-import { brasDeLaMain, mainDuBras } from '../engine/localisations';
+import { brasDeLaMain, mainDuBras, membreDeLAttaque, type HitLocation } from '../engine/localisations';
+import { humanizeOp } from './codex/humanize';
 import { snapshotSave, lireSave } from './persistance/save';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { CastResult } from '../engine/magic';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, Main, Weapon } from '../engine/types';
+import type { GameOp } from '../engine/ops';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,7 +34,7 @@ const TOUCHE: AttackResult = {
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
-/** Sort de fixture : la riposte de Malebouclier (LRCC 23 l.244), pour BFM Rounds. */
+/** Sort de fixture : la riposte de Malebouclier (LRCC 23 l.245), pour BFM Rounds. */
 const SORT_DE_FIXTURE = {
   id: 'riposte-de-fixture', type: 'spells', label: 'Riposte de fixture', family: 'arcane', cn: 6,
   range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'rounds', value: { bonusOf: 'force-mentale' }, plus: true },
@@ -118,6 +120,7 @@ describe('#6026 — Malebouclier : la riposte frappe le membre qui a touché le 
     const { H } = combat();
     const porte = enCombat(H).activeEffects?.filter((e) => e.effects?.length);
     expect(porte).toHaveLength(1);
+    expect(porte![0].effects![0].source).toEqual({ kind: 'sort', id: SORT_DE_FIXTURE.id });
     const relue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-05T00:00:00Z')), null);
     if (typeof relue === 'string') throw new Error(`save refusée : ${relue}`);
     const h = relue.data.battle!.combatants.find((c) => c.id === H.id)!;
@@ -129,5 +132,22 @@ describe('#6026 — main et bras : la main directrice au bras droit (#153)', () 
   it('main → bras, bras → main, aucune main ailleurs', () => {
     expect([brasDeLaMain('main'), brasDeLaMain('secondaire')]).toEqual(['brasD', 'brasG']);
     expect([mainDuBras('brasD'), mainDuBras('brasG'), mainDuBras('corps'), mainDuBras(undefined)]).toEqual(['main', 'secondaire', undefined, undefined]);
+  });
+
+  it.each<[string | undefined, Main | undefined, HitLocation]>([
+    ['cornes', 'secondaire', 'tete'],
+    ['pietinement', 'secondaire', 'jambeD'],
+    ['caudale', 'secondaire', 'corps'],
+    ['arme', undefined, 'brasD'],
+    [undefined, undefined, 'brasD'],
+  ])('membre de l’attaque : %s, main %s → %s', (attackKind, main, membre) => {
+    expect(membreDeLAttaque(attackKind, main)).toBe(membre);
+  });
+});
+
+describe('#6026 — Codex : la riposte nomme celui qui la subit', () => {
+  it('l’effet déclenché se rend « déclencheur — destinataire »', () => {
+    const op = SORT_DE_FIXTURE.effects.effet.ops[0] as unknown as GameOp;
+    expect(humanizeOp(op)).toContain('Quand touché — l’autre partie de l’événement');
   });
 });

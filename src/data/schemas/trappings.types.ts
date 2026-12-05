@@ -105,7 +105,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** LDB 47 — approximation MAISON (matière du projectile, non tabulée par le RAW), éditable. Propagé
    *  Trapping → ItemInstance → Weapon (`organicProjectile`). */
   organicProjectile?: boolean;
-  /** LDB 48 l.134 ; LRCC 23 l.244 ; absent : non métallique. Propagé Trapping → ItemInstance → Weapon (`matiere`). */
+  /** LDB 48 l.134 ; LRCC 23 l.245 ; absent : non métallique. Propagé Trapping → ItemInstance → Weapon (`matiere`). */
   matiere?: MatiereDArmure;
   /** Effets DÉCLENCHÉS « à la touche » portés en DONNÉE (`TriggeredEffect[]`, MÊME vocabulaire que les
    *  enchantements d'arme et les traits) : Canon à flammes nain — « 2 + DR États En flammes à chaque cible

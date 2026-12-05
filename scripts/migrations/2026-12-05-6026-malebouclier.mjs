@@ -1,5 +1,5 @@
 /**
- * Migration #6026 — Malebouclier (LRCC 23 l.244) : la riposte de « toute créature qui vous touche » devient un effet déclenché.
+ * Migration #6026 — Malebouclier (LRCC 23 l.245) : la riposte de « toute créature qui vous touche » devient un effet déclenché.
  *
  * FORME D'AVANT : l'entrée `bouclier-hcvm` de `spells.json` porte, à côté de l'op `ap 5`, une op `narrative` qui redit la
  * riposte et n'inflige rien.
@@ -46,9 +46,9 @@ const RIPOSTE = {
     },
   }],
 };
-const MAISON = 'Lecture maison : « toute créature qui vous touche » = toute touche de corps à corps (`attackType: \'melee\'`) '
+const MAISON = 'Lecture maison : « toute créature qui vous touche » = toute touche de corps à corps '
   + 'à mains nues, d’une arme naturelle ou d’une arme de métal tenue en main ; une arme de bois et un tir ne déclenchent rien '
-  + '(LRCC 23 l.244), #6026.';
+  + '(LRCC 23 l.245), #6026.';
 
 const avant = fs.readFileSync(path.join(ROOT, REL), 'utf8');
 if (serializeDataset(JSON.parse(avant)) !== avant) {

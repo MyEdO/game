@@ -151,10 +151,10 @@ export const armourBypassCategorieSchema = enumNomme({
 export const armourBypassSchema = z.union([z.number(), armourBypassCategorieSchema]);
 export type ArmourBypass = z.infer<typeof armourBypassSchema>;
 
-/** Localisation dont l'op `wounds` déduit les PA. LDB 16 l.84 ; LRCC 23 l.244 */
+/** Localisation dont l'op `wounds` déduit les PA. LDB 16 l.84 ; LRCC 23 l.245 */
 const apFromSchema = enumNomme(
   { corps: 'le Corps', least: 'la Localisation la moins protégée', membreAttaquant: 'le membre qui a porté l’attaque' },
-  { membreAttaquant: 'LRCC 23 l.244 : tête (morsure, cornes), bras de la main de l’arme ou des mains nues ; maison : jambe droite (piétinement), bras directeur sans main, Corps pour les autres attaques (#6026).' },
+  { membreAttaquant: 'LRCC 23 l.245 : tête (morsure, cornes), bras de la main de l’arme ou des mains nues ; maison : jambe droite (piétinement), bras directeur sans main, Corps pour les autres attaques (#6026).' },
 );
 
 /** Ressource de destin que l'op `gainResource` crédite. */
@@ -1395,7 +1395,7 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
   rollTable: rollTableDe(liens.op()),
   perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
   atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
-  /** LRCC 23 l.244 */
+  /** LRCC 23 l.245 */
   effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1) }), { op: { label: "opération" }, effects: { label: "effets déclenchés" } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
   /** LRCC 23 l.411 */
   aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
@@ -2339,7 +2339,7 @@ export const effectTargetingSchema = z.union([
 /** DÉCLENCHEUR d'un effet « sur événement » — le pendant du « au lancement » des sorts. Partagé par
  *  TOUT porteur d'effets déclenchés (Trait de créature, Atout d'arme, Talent…). `onHit` : après une
  *  touche réussie (du porteur ou de l'arme) ; `onHitTaken` : le porteur vient d'être touché, l'attaquant en `victime`,
- *  sa matière d'arme et son contact du corps lus par la Condition `armeAdverse` (LRCC 23 l.244) ;
+ *  sa matière d'arme et son contact du corps lus par la Condition `armeAdverse` (LRCC 23 l.245) ;
  *  `onWoundLoss` : quand le porteur PERD des PB ;
  *  `onRoundStart` : au début de son Round ; `onStartled` : magie / bruit fort ; `onKill` : adversaire
  *  mis hors de combat ; `onGainCondition` : le porteur vient de GAGNER un État (filtré par `condition` —

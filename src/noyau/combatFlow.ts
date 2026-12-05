@@ -3718,7 +3718,7 @@ function appliquerLaTouche(
   // dispatcher générique (noyau/triggeredEffects). `location` (Assommante Tête) et `woundsDealt` (Venin
   // sur PB) alimentent les Conditions Flow de gating. LDB 85 l.98, l.278 ; LDB 14 l.159
   if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: (entree) => log.push(ev('etat', entree, target.id)), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
-  // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.244
+  // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.245
   if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], sink: (entree) => log.push(ev('etat', entree, attacker.id)), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon), rng: battleRng() } });
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
   // (−1/touche) ; no-op hors bataille de masse. Réduction PUIS résolue à la victoire (massBattleResumeCombat).
@@ -4235,7 +4235,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       break;
     }
     case 'misfire': {
-      const lost = woundsFromHit(weapon, c, 'brasD', effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size, catalogue); // plancher 1
+      const lost = woundsFromHit(weapon, c, brasDeLaMain('main'), effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size, catalogue); // plancher 1
       const consequences: Applique = [];
       loseWounds(c, lost, c.id, consequences, catalogue);
       log.push(ligneDeTexte(tr('cf.maladresseRateLeTir', { lost }), { rattache: true }), ...consequences);
@@ -4248,7 +4248,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
           .map((id) => porteurParId(get(), id))
           .filter((x): x is Combatant => !!x));
         for (const s of servants) {
-          const sLost = woundsFromHit(weapon, s, 'brasD', effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size, catalogue);
+          const sLost = woundsFromHit(weapon, s, brasDeLaMain('main'), effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size, catalogue);
           const deLEquipage: Applique = [];
           loseWounds(s, sLost, c.id, deLEquipage, catalogue);
           log.push(ligneDeTexte(tr('cf.maladresseRateLeTirEquipage', { name: nomDe(s), lost: sLost }), { rattache: true }), ...deLEquipage);
@@ -4273,7 +4273,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
           : [])];
         for (let i = 0; i < salve.hits; i++) {
           for (const s of salveCrew) {
-            const loc: HitLocation = salve.entry.location === 'brasPrincipal' ? 'brasD' : hitLocationByShape(reverseRoll(battleRng().int(1, 100)), s.bodyShape, catalogue);
+            const loc: HitLocation = salve.entry.location === 'brasPrincipal' ? brasDeLaMain('main') : hitLocationByShape(reverseRoll(battleRng().int(1, 100)), s.bodyShape, catalogue);
             const sLost = woundsFromHit(weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + battleRng().int(0, 9), 0, 1, c.size, catalogue);
             const deLaSalve: Applique = [];
             loseWounds(s, sLost, c.id, deLaSalve, catalogue);

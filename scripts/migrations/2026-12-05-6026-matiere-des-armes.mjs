@@ -70,7 +70,7 @@ for (const id of METAL) {
 }
 
 // 3. Traits `arme` du bestiaire, hors catalogue.
-const ARME_MANUFACTUREE = 'Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.244), #6026.';
+const ARME_MANUFACTUREE = 'Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026.';
 const ARMES_DE_METAL = [
   'humain', 'nain', 'halfling', 'elfe-haut-et-sylvain', 'bella-la-noire', 'pol-dankels', 'squelette', 'vampire', 'gor',
   'minotaure', 'ungor', 'cultiste', 'guerrier-du-chaos', 'orc', 'gobelin', 'guerrier-des-clans', 'vermine-de-choc',

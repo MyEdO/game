@@ -27504,7 +27504,7 @@
         }
       ]
     },
-    "maison": "Lecture maison : « toute créature qui vous touche » = toute touche de corps à corps (`attackType: 'melee'`) à mains nues, d’une arme naturelle ou d’une arme de métal tenue en main ; une arme de bois et un tir ne déclenchent rien (LRCC 23 l.244), #6026.",
+    "maison": "Lecture maison : « toute créature qui vous touche » = toute touche de corps à corps à mains nues, d’une arme naturelle ou d’une arme de métal tenue en main ; une arme de bois et un tir ne déclenchent rien (LRCC 23 l.245), #6026.",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 45,

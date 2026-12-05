@@ -32,7 +32,7 @@ const EFFETS = [{
     echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' }, value: 1 }] } },
   },
 }];
-const MAISON = 'Lecture maison : « vous touchent physiquement » = toute touche de corps à corps (`attackType: \'melee\'`) ; '
+const MAISON = 'Lecture maison : « vous touchent physiquement » = toute touche de corps à corps ; '
   + 'Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 12 l.78), #6026.';
 const NOTE = 'Note 3 : ne peut pas être dissimulée.';
 

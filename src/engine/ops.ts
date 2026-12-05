@@ -709,7 +709,7 @@ export interface OpsCtx {
   matiereAdverse?: MatiereDArmure;
   /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`) — lue par la Condition Flow `armeAdverse`. */
   contactDuCorps?: boolean;
-  /** Main de l'arme qui touche le porteur (`onHitTaken`) — lue par `wounds { apFrom: 'membreAttaquant' }`. LRCC 23 l.244 */
+  /** Main de l'arme qui touche le porteur (`onHitTaken`) — lue par `wounds { apFrom: 'membreAttaquant' }`. LRCC 23 l.245 */
   mainAdverse?: Main;
   /** CAUSE de l'effarouchement courant ('noise'/'magic', LDB 85 l.197) — lue par la Condition Flow
    *  `startleCause` (exemption Dressé : Guerre ignore les bruits, Magie ignore la magie). */
@@ -1239,7 +1239,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
         const tb = o.ignoreTB === false ? bonus(effectiveChar(target, 'endurance', cat)) : 0;
         // `apFrom:'least'` → PA de la Localisation la moins protégée (En Flammes) ; `membreAttaquant` → le membre qui a
-        // porté l'attaque (LRCC 23 l.244) ; sinon le Corps.
+        // porté l'attaque (LRCC 23 l.245) ; sinon le Corps.
         const locDesPA = o.apFrom === 'least'
           ? LOCALISATIONS_DE_COUP.reduce((m, l) => (effectiveArmourAt(target, l, cat) < effectiveArmourAt(target, m, cat) ? l : m))
           : o.apFrom === 'membreAttaquant' ? membreDeLAttaque(ctx.attackKind, ctx.mainAdverse) : 'corps';

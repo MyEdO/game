@@ -27,6 +27,7 @@ import {
   type BodyShape,
   type ModFamille,
   type Main,
+  MAINS,
 } from './types';
 import { RNG } from './dice';
 import { brasDeLaMain, mainDuBras } from './localisations';
@@ -382,19 +383,18 @@ export function hasSurgeryTrauma(c: Combatant): boolean {
   return (c.traumas ?? []).some((t) => t.needsSurgery);
 }
 
-/** Une arme IMPLIQUE-t-elle la main `side` (LDB 18) ? Arme à 2 mains → les DEUX ; arme à 1 main → sa main de
- *  tenue seulement (`hand:'secondaire'` = gauche/secondaire, sinon droite/principale). Base de la pénalité d'amputation
+/** Une arme IMPLIQUE-t-elle la main `main` (LDB 18) ? Arme à 2 mains → les DEUX ; arme à 1 main → sa main de
+ *  tenue seulement (`hand`, la main directrice par défaut). Base de la pénalité d'amputation
  *  CONTEXTUELLE : une amputation ne grève un jet d'arme que si l'arme tient la main blessée. Pur. */
-export function weaponUsesHand(weapon: Weapon, side: 'gauche' | 'droite'): boolean {
+export function weaponUsesHand(weapon: Weapon, main: Main): boolean {
   if ((weapon.hands ?? 1) >= 2) return true;
-  const inLeft = weapon.hand === 'secondaire';
-  return side === 'gauche' ? inLeft : !inLeft;
+  return (weapon.hand ?? 'main') === main;
 }
 
 /** Pénalité d'amputation à un JET D'ARME (attaque/parade) — LDB 18 l.251 (Doigts : −5/doigt aux Tests qui
  *  IMPLIQUENT cette main) / l.263 (Main : −20 aux Tests qui UTILISENT cette main ; + −20 additionnel aux Tests
  *  d'Arme de la main SECONDAIRE si la main PRINCIPALE est perdue). Ne s'applique qu'aux mains que `weapon` tient
- *  (`weaponUsesHand`) — hypothèse de jeu DROITIER (main principale = brasD). ≤ 0. Lue par attack/defenseModifiers. */
+ *  (`weaponUsesHand`), au bras de chaque main (`brasDeLaMain`). ≤ 0. Lue par attack/defenseModifiers. */
 /** Doigts perdus (trauma `doigt-ampute`) à la Localisation `loc` (brasG/brasD) — comptage cumulé. Source
  *  UNIQUE (#101 l'exposait en closure privée de `amputationCombatPenalty` ; #144 la réutilise pour
  *  l'escalade de Maladresse par doigt perdu, LDB 18 l.251). */
@@ -408,8 +408,8 @@ export function fingersLost(c: Combatant, loc: HitLocation): number {
  *  lue par `attackerFumbled`/`defenderFumbled` (combatFlow.ts), jamais un recomptage dupliqué. */
 export function maxFingersLostForWeapon(c: Combatant, weapon: Weapon): number {
   let max = 0;
-  for (const [side, loc] of [['gauche', 'brasG'], ['droite', 'brasD']] as const) {
-    if (weaponUsesHand(weapon, side)) max = Math.max(max, fingersLost(c, loc));
+  for (const main of MAINS) {
+    if (weaponUsesHand(weapon, main)) max = Math.max(max, fingersLost(c, brasDeLaMain(main)));
   }
   return max;
 }
@@ -422,12 +422,13 @@ export function amputationCombatPenalty(c: Combatant, weapon: Weapon): number {
   const rachat = prosthesisPenaltyBuyback(c);
   const mainPerdue = Math.max(0, 20 - rachat);
   let penalty = 0;
-  for (const [side, loc] of [['gauche', 'brasG'], ['droite', 'brasD']] as const) {
-    if (!weaponUsesHand(weapon, side)) continue;
-    if (handAmputated(loc)) penalty -= mainPerdue;
-    else penalty -= 5 * fingersLost(c, loc);
+  for (const main of MAINS) {
+    if (!weaponUsesHand(weapon, main)) continue;
+    const bras = brasDeLaMain(main);
+    if (handAmputated(bras)) penalty -= mainPerdue;
+    else penalty -= 5 * fingersLost(c, bras);
   }
-  if (handAmputated('brasD') && weaponUsesHand(weapon, 'gauche')) penalty -= mainPerdue; // clause l.263 : main principale perdue → main secondaire à −20
+  if (handAmputated(brasDeLaMain('main')) && weaponUsesHand(weapon, 'secondaire')) penalty -= mainPerdue; // clause l.263 : main principale perdue → main secondaire à −20
   return penalty;
 }
 
@@ -701,7 +702,7 @@ export function cannotWieldTwoHanded(c: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** La main `hand` est-elle PERDUE (amputation non compensée par une prothèse « tout », Merveille, LDB 73) ?
- *  Convention droitier : main directrice = brasD, secondaire = brasG. Une main perdue ne peut tenir ni arme ni
+ *  Son bras : `brasDeLaMain`. Une main perdue ne peut tenir ni arme ni
  *  bouclier → `recomputeLoadout` vide le slot de loadout correspondant. (Un Crochet fournit sa PROPRE arme à
  *  part, dérivée séparément.) */
 export function handAmputated(c: Combatant, hand: Main): boolean {

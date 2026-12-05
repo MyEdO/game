@@ -167,7 +167,7 @@ export function effectSourcesOf(
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
-  // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.244
+  // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
   for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label });
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
@@ -268,7 +268,7 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   attackKind?: string;
   /** Faits de l'arme qui touche le porteur (`onHitTaken`), jamais l'arme elle-même, qui ferait d'elle une source
    *  d'effets du porteur : sa matière et le contact du corps (`natural` ou mains nues) alimentent la Condition
-   *  `armeAdverse` ; sa main (`Weapon.hand`). LRCC 23 l.244 */
+   *  `armeAdverse` ; sa main (`Weapon.hand`). LRCC 23 l.245 */
   matiereAdverse?: MatiereDArmure;
   contactDuCorps?: boolean;
   mainAdverse?: Main;
@@ -313,7 +313,7 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
    *  du flag `feedOpposingPool` l'appelle). Absent ailleurs → clause inerte (cf. `engine/ops.ts`). */
   onOpposingAdvantage?: (n: number) => EntreeDuJournal[] }
 
-/** Les faits à plat de l'arme qui touche, pour le contexte d'`onHitTaken` du touché. LRCC 23 l.244 ; LDB 62 l.28 */
+/** Les faits à plat de l'arme qui touche, pour le contexte d'`onHitTaken` du touché. LRCC 23 l.245 ; LDB 62 l.28 */
 export function faitsDeLArmeAdverse(weapon: Weapon): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'attackKind' | 'attackType'> {
   return { matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, attackKind: weapon.attackKind, attackType: weapon.type };
 }

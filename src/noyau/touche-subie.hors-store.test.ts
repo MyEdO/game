@@ -1,7 +1,7 @@
 /**
  * #6026 — `onHitTaken` : le touché réagit à la touche, l'attaquant en `victime`, les faits de son arme à plat (jamais
  * l'arme elle-même). La Condition `armeAdverse` lit la matière de l'arme adverse et le contact du corps. Une Mutation de
- * fixture à la forme de Peau ardente (EDOC 12 l.78) joue le Test du touchant par le chemin produit. LRCC 23 l.244
+ * fixture à la forme de Peau ardente (EDOC 12 l.78) joue le Test du touchant par le chemin produit. LRCC 23 l.245
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';

@@ -1478,7 +1478,7 @@
         }
       }
     ],
-    "maison": "Lecture maison : « vous touchent physiquement » = toute touche de corps à corps (`attackType: 'melee'`) ; Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 12 l.78), #6026.",
+    "maison": "Lecture maison : « vous touchent physiquement » = toute touche de corps à corps ; Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 12 l.78), #6026.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66

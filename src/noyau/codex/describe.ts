@@ -16,9 +16,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { statName } from '../../engine/statEntry';
-import { onLabel } from './triggerLabels';
-import { effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
-import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
 import { humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, flowMuet } from './humanize';
 
@@ -74,7 +72,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
  *  que l'effet fait, avec la forme TECHNIQUE d'atelier (`flowSummary`) repliée dans « Détail technique ». */
 const effectRows = (effects: TriggeredEffect[] | undefined, etats: readonly EtatDeclare[], cat: Catalogue): CodexRow[] =>
   (effects ?? []).flatMap((e) => {
-    const head = `${libelleDeValeur(effectTriggerSchema, e.trigger)} — ${onLabel(e.on)}`;
+    const head = enteteDEffetDeclenche(e);
     const human = humanizeFlowSentence(e.flow, etats, cat);
     const tech = flowSummary(e.flow, etats, cat);
     const rows: CodexRow[] = [

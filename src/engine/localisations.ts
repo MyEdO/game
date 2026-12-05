@@ -19,7 +19,7 @@ export function mainDuBras(loc: HitLocation | undefined): Main | undefined {
 }
 
 /** Le membre qui a porté l'attaque : la tête d'une morsure ou d'un coup de cornes, une jambe d'un piétinement, le bras
- *  de la main de l'arme tenue ou des mains nues. LRCC 23 l.244 ; maison (#6026) : la jambe droite, le bras directeur
+ *  de la main de l'arme tenue ou des mains nues. LRCC 23 l.245 ; maison (#6026) : la jambe droite, le bras directeur
  *  d'une arme sans main, le Corps des autres familles d'attaque. */
 export function membreDeLAttaque(attackKind: string | undefined, main: Main | undefined): HitLocation {
   if (attackKind === 'morsure' || attackKind === 'cornes') return 'tete';

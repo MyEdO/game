@@ -251,7 +251,7 @@ const champsDuTraitPose = {
   parLocalisation: parLocalisationSchema.optional(),
   /** Matière de l'armure, à toutes ses Localisations ; admise si la def déclare l'Indice par Localisation.
    *  LDB 62 l.270 ; LDB 63 l.97 ; LDB 85 l.39 ; #1463. Matière de l'arme générique d'un Trait d'arme, lue par
-   *  `armeDuTrait` : LDB 48 l.134 ; LRCC 23 l.244. */
+   *  `armeDuTrait` : LDB 48 l.134 ; LRCC 23 l.245. */
   matiere: matiereDArmureSchema.optional(),
   /** Difficulté des Tests qui éliminent l'État que le Trait inflige (MDG 16 l.226 ; LDB 16 l.70) ; admise
    *  si la def la déclare. */
@@ -391,7 +391,7 @@ export const weaponSchema = nommerChamps(z.strictObject({
   bladed: z.boolean().optional(),
   /** LDB 47 */
   organicProjectile: z.boolean().optional(),
-  /** LDB 48 l.134 ; LRCC 23 l.244 */
+  /** LDB 48 l.134 ; LRCC 23 l.245 */
   matiere: matiereDArmureSchema.optional(),
   hands: z.union([z.literal(1), z.literal(2)]).optional(),
 }), {

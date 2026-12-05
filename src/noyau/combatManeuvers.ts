@@ -141,7 +141,7 @@ export function applyManeuverEffects(
   const before = tgt.wounds.current;
   lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def), 'onHit', { victim: tgt, margin, indice, rng, set }));
   const wl = before - tgt.wounds.current;
-  // Une manœuvre de mêlée touche du corps de la créature, sans arme. LRCC 23 l.244
+  // Une manœuvre de mêlée touche du corps de la créature, sans arme. LRCC 23 l.245
   if (def.ciblage === 'melee') emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt: wl, margin, contactDuCorps: true, attackKind: def.kind, attackType: 'melee', rng } });
   if (wl > 0) floatDamage(tgt, wl);
   const consequences: Applique = [];

@@ -143,7 +143,7 @@ describe('PA du Trait Armure identifié par id stable', () => {
   });
 });
 
-describe('matière de l’arme d’un Trait d’arme (LDB 48 l.134 ; LRCC 23 l.244)', () => {
+describe('matière de l’arme d’un Trait d’arme (LDB 48 l.134 ; LRCC 23 l.245)', () => {
   it('la matière posée sur le Trait passe à l’arme générique ; l’attaque naturelle n’en porte aucune', () => {
     expect(weaponFromTrait(t({ id: 'arme', value: 7, matiere: 'metal' }), undefined, cat)?.matiere).toBe('metal');
     const naturelle = weaponFromTrait(t({ id: 'arme', value: 6, natural: true }), undefined, cat);

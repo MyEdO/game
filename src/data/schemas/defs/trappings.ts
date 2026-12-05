@@ -248,7 +248,7 @@ const doc = document(
     bladed: z.boolean().optional(),
     /** LDB 47 */
     organicProjectile: z.boolean().optional(),
-    /** LDB 48 l.134 ; LRCC 23 l.244 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
+    /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
     matiere: matiereDArmureSchema.optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),

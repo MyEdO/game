@@ -119,7 +119,7 @@ describe('propriétés intrinsèques de l’objet (#2967)', () => {
     expect(objets.CLES_INTRINSEQUES_D_OBJET).toHaveProperty('shield', true);
   });
 
-  /** LDB 48 l.134 ; LRCC 23 l.244 */
+  /** LDB 48 l.134 ; LRCC 23 l.245 */
   it('la matière d’une arme du catalogue traverse la naissance jusqu’à l’arme', () => {
     const { item } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine', { matiere: 'metal' }, CAT);
     expect(objets.weaponFromItem(item).matiere).toBe('metal');
