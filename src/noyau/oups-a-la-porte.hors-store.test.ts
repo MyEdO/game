@@ -47,6 +47,8 @@ import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { oupsMisfire } from '../data/oups';
 import { t } from '../i18n';
 import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
+import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
@@ -96,6 +98,10 @@ const entreesLues = (): EntreeDuJournal[] => [
   ...(banc.getState().battle?.log ?? []).map((l) => l.entree),
 ];
 const lignesLues = (): string[] => entreesLues().map((e) => texteDe(e));
+/** Le journal de combat, rédigé par l'hôte. */
+const journalRedige = (): string[] => (banc.getState().battle?.log ?? []).map((l) => texteRedige(l.entree));
+/** Les faits d'objet brisé du journal de combat. */
+const brisees = () => faitsDe((banc.getState().battle?.log ?? []).map((l) => l.entree)).filter((f) => f.genre === 'objet' && f.issue === 'brisee');
 
 /** Le héros `bretteur` rate son Test de Projectiles sur `jet` (LDB 14 l.19) contre `cible`, par le site de
  *  production (`applyAttackResult` → `jouerLApresCoup`). Rend le tireur. */
@@ -257,11 +263,10 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
     const lues = lignesLues();
     expect(lues.some((l) => /Épée bâclée ne résiste pas — Sauvegarde 1d10 : 8 < Solide \(9\+\)\./.test(l)),
       lues.join(' | ')).toBe(true);
-    // Le JOURNAL de combat, dans son ordre : la Maladresse, PUIS l'arme qu'elle brise (sans cette
-    // seconde ligne, l'arme disparaît des mains du porteur sans qu'un mot ne le dise).
-    const journal = (banc.getState().battle?.log ?? []).map((l) => texteDe(l.entree));
+    // Le JOURNAL de combat, dans son ordre : la Maladresse, PUIS l'arme qu'elle brise.
+    const journal = journalRedige();
     const iMaladresse = journal.findIndex((l) => /^bretteur — Maladresse !/.test(l));
-    const iBrisee = journal.findIndex((l) => /Épée bâclée \(Bâclé\) se brise sur la Maladresse de bretteur\./.test(l));
+    const iBrisee = journal.findIndex((l) => /^bretteur : Épée bâclée se brise\./.test(l));
     expect(iMaladresse, journal.join(' | ')).toBeGreaterThanOrEqual(0);
     expect(iBrisee, journal.join(' | ')).toBeGreaterThan(iMaladresse);
   });
@@ -272,10 +277,10 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
     banc.getState().jetLancer('maladresse');
     banc.getState().jetValider('maladresse');
     poser(8);
-    const journal = (banc.getState().battle?.log ?? []).map((l) => texteDe(l.entree));
+    const journal = journalRedige();
     const iSeuil = journal.findIndex((l) => /Épée bâclée ne résiste pas — Sauvegarde 1d10 : 8 < Solide \(9\+\)\./.test(l));
     const iMaladresse = journal.findIndex((l) => /^bretteur — Maladresse !/.test(l));
-    const iBrisee = journal.findIndex((l) => /Épée bâclée \(Bâclé\) se brise sur la Maladresse de bretteur\./.test(l));
+    const iBrisee = journal.findIndex((l) => /^bretteur : Épée bâclée se brise\./.test(l));
     expect(iSeuil, journal.join(' | ')).toBeGreaterThanOrEqual(0);
     expect(iMaladresse, 'la Maladresse SUIT le dé qui l’a laissée s’appliquer').toBeGreaterThan(iSeuil);
     expect(iBrisee, 'la brisure SUIT la Maladresse').toBeGreaterThan(iMaladresse);
@@ -300,7 +305,6 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
       expect(etapesDeMaladresse(), 'aucune étape de Maladresse : le jet du tir décide').toEqual([]);
     };
     const journal = (): string[] => (banc.getState().battle?.log ?? []).map((l) => texteDe(l.entree));
-    const detruite = (l: string): boolean => /se brise sur la Maladresse|arme détruite\.$/.test(l);
 
     it('dé RÉUSSI : l’arme tient contre les deux causes — une ligne de sauvegarde, aucune de destruction', () => {
       const arme = pistolet();
@@ -311,7 +315,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
       expect(vues.size, 'aucun second dé').toBe(1);
       expect(brisee(arme), 'LDB 60 l.30 : « 9+ » sauve').toBeFalsy();
       expect(journal().filter((l) => /Sauvegarde 1d10/.test(l)), journal().join(' | ')).toHaveLength(1);
-      expect(journal().filter(detruite), journal().join(' | ')).toEqual([]);
+      expect(brisees(), journal().join(' | ')).toEqual([]);
     });
 
     it('dé RATÉ : l’arme est détruite UNE fois — aucun dé sur une arme brisée, une ligne de destruction', () => {
@@ -322,8 +326,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
       expect([...vues.values()], 'UN dé, ouvert sur une arme encore entière — aucun sur une arme brisée').toEqual([false]);
       expect(brisee(arme)).toBe(true);
       expect(journal().filter((l) => /Sauvegarde 1d10/.test(l)), journal().join(' | ')).toHaveLength(1);
-      expect((banc.getState().battle?.log ?? []).map((l) => l.entree).filter((e) => detruite(texteDe(e))), journal().join(' | '))
-        .toEqual([{ sorte: 'ligne', texte: 'Pistolet bâclé (Bâclé) se brise sur la Maladresse de bretteur.', deFixe: true }]);
+      expect(brisees(), 'le journal dit une fois l’arme brisée, par son fait').toMatchObject([{ genre: 'objet', cible: 'bretteur', objet: { nom: 'Pistolet bâclé' }, issue: 'brisee' }]);
     });
   });
 
@@ -347,7 +350,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
     expect(brisee(arme), 'LDB 60 l.30 : « 9+ » sauve').toBeFalsy();
     const lues = lignesLues();
     expect(lues.some((l) => /Épée bâclée tient le choc/.test(l)), lues.join(' | ')).toBe(true);
-    expect(lues.some((l) => /se brise sur la Maladresse/.test(l)), 'une arme sauvée n’est pas brisée').toBe(false);
+    expect(brisees(), 'une arme sauvée n’est pas brisée').toEqual([]);
   });
 
   it('Bâclé SANS Solide : aucune étape de casse, l’arme est brisée, le journal le dit, et le curseur a quitté la Maladresse', () => {
@@ -357,8 +360,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
     banc.getState().jetValider('maladresse');
     expect(etapesDeCasse().length, 'sans Solide, aucun dé à la porte').toBe(0);
     expect(brisee(arme), 'Bâclé casse sur toute Maladresse (LDB 60 l.50)').toBe(true);
-    expect((banc.getState().battle?.log ?? []).map((l) => texteDe(l.entree)).some((l) => /Épée bâclée \(Bâclé\) se brise sur la Maladresse de bretteur\./.test(l)),
-      (banc.getState().battle?.log ?? []).map((l) => texteDe(l.entree)).join(' | ')).toBe(true);
+    expect(brisees(), 'le journal dit l’arme brisée, par son fait').toMatchObject([{ cible: 'bretteur', objet: { nom: 'Épée bâclée' } }]);
     expect(banc.getState().pendingCascade, 'la Maladresse étant la seule étape, le curseur la referme').toBeNull();
   });
 });
@@ -449,7 +451,7 @@ describe('Solide imperdable — aucun dé, mais la sauvegarde se DIT (LDB 60 l.3
     const hero = mk('heros', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
     expect(applyOups(banc.getState, banc.setState, hero, arme, MALADRESSE), 'aucun dé à ouvrir, l’arme sauvée sans dé en fait').toEqual({
-      faits: [{ genre: 'objet', cible: 'bretteur', camp: 'groupe', objet: { arme: 'epee' }, valeur: 0, issue: 'imperdable' }],
+      faits: [{ genre: 'objet', cible: 'bretteur', camp: 'groupe', objet: { id: 'epee', nom: 'Épée bâclée' }, valeur: 0, issue: 'imperdable' }],
     });
     expect(brisee(arme), 'l’arme tient').toBeFalsy();
     const lues = lignesLues();
@@ -697,11 +699,8 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
     setBattle([attaquant, defenseur], [defenseur]);
     applyBladeTrap(banc.getState, banc.setState, defenseur, { attackerId: 'mercenaire', weaponUid: 'w1', defSL: 6, attackerSL: 0 }, 0);
     poser(8); // < 9+ : la sauvegarde a manqué
-    const lues = lignesLues();
-    expect(lues.some((l) => /La lame de mercenaire \(Rapière\) est BRISÉE par la manœuvre !/.test(l)),
-      lues.join(' | ')).toBe(true);
-    expect(lues.some((l) => /Rapière résiste à la casse/.test(l)),
-      'une lame brisée n’est pas annoncée « résiste à la casse »').toBe(false);
+    const objets = faitsDe(banc.getState().battle!.log.map((l) => l.entree)).flatMap((f) => (f.genre === 'objet' ? [f.issue] : []));
+    expect(objets, 'le journal dit la lame brisée, puis tombée').toEqual(['brisee', 'lachee']);
   });
 
   it('un 8 (< 9+) : la lame est BRISÉE', () => {
@@ -722,26 +721,25 @@ describe('l’arme BRISÉE quitte les mains — un ennemi à arme de statbloc, s
     setBattle([brute, cible], [cible]);
     return { brute, cible };
   };
-  const brises = (): string[] => lignesLues().filter((l) => /se brise|arme détruite/.test(l));
 
   it('Bâclée : l’attaque suivante passe aux Mains nues, et une seconde Maladresse ne brise plus rien', () => {
     const gourdin = ({ label: 'Gourdin bâclé', type: 'melee', damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'bacle' }] }) as unknown as Weapon;
     const { brute, cible } = monte(gourdin);
     applyOups(banc.getState, banc.setState, brute, gourdin, MALADRESSE);
-    expect(brises(), lignesLues().join(' | ')).toHaveLength(1);
+    expect(brisees()).toHaveLength(1);
     expect(brisee(gourdin), 'le gourdin brisé a quitté les mains').toBe(true);
     const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants));
     expect(coup, 'l’attaque n’est pas refusée').not.toBeNull();
     expect(isUnarmed(coup!.weapon), `arme de l’attaque : ${coup!.weapon.label}`).toBe(true);
     applyOups(banc.getState, banc.setState, brute, coup!.weapon, MALADRESSE);
-    expect(brises(), 'aucune seconde casse : les Mains nues ne sont pas Bâclées').toHaveLength(1);
+    expect(brisees(), 'aucune seconde casse : les Mains nues ne sont pas Bâclées').toHaveLength(1);
   });
 
   it('Incident de tir : l’arme à feu détruite quitte les mains, les Mains nues la remplacent', () => {
     const pistolet = ({ label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] }) as unknown as Weapon;
     const { brute, cible } = monte(pistolet);
     applyOups(banc.getState, banc.setState, brute, pistolet, INCIDENT);
-    expect(brises(), lignesLues().join(' | ')).toHaveLength(1);
+    expect(brisees()).toHaveLength(1);
     expect(brisee(pistolet), 'le pistolet détruit a quitté les mains').toBe(true);
     const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants));
     expect(coup && isUnarmed(coup.weapon), `arme de l’attaque : ${coup?.weapon.label}`).toBe(true);
@@ -785,7 +783,7 @@ describe('désarmé de sa SEULE arme : l’ennemi frappe ensuite aux Mains nues'
     const cible = mk('heros', 'cible', { pos: { x: 0, y: 0 } });
     setBattle([brute, cible], [cible]);
     applyBladeTrap(banc.getState, banc.setState, cible, { attackerId: 'brute', weaponUid: 'lame-e', defSL: 0, attackerSL: 0 }, 2);
-    expect(lignesLues().some((l) => /arrachée/.test(l)), lignesLues().join(' | ')).toBe(true);
+    expect(faitsDe(entreesLues()).filter((f) => f.genre === 'objet').map((f) => f.issue), 'l’étape et le journal disent la lame lâchée').toEqual(['lachee', 'lachee']);
     expect(brisee(lame), 'la lame a quitté les mains').toBe(true);
     const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants));
     expect(coup && isUnarmed(coup.weapon), `arme de l’attaque : ${coup?.weapon.label}`).toBe(true);
@@ -822,7 +820,7 @@ describe('héros désarmé par Piège-lame : la lame quitte tous les sets et tom
     const piegeur = mk('ennemi', 'piegeur', { pos: { x: 0, y: 0 } });
     setBattle([heros, piegeur], [heros]);
     applyBladeTrap(banc.getState, banc.setState, piegeur, { attackerId: 'bretteur', weaponUid: 'lame-h', defSL: 0, attackerSL: 0 }, 2);
-    expect(lignesLues().some((l) => /arrachée/.test(l)), lignesLues().join(' | ')).toBe(true);
+    expect(faitsDe(entreesLues()).filter((f) => f.genre === 'objet').map((f) => f.issue), 'l’étape et le journal disent la lame lâchée').toEqual(['lachee', 'lachee']);
     expect(heros.loadouts!.map((lo) => lo.main)).toEqual([undefined, undefined]);
     heros.activeLoadoutId = 'l2';
     recomputeLoadout(heros);

@@ -367,7 +367,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
   it('Arme improvisée du catalogue : inutile dès son premier Dégât (LDB 62 l.135)', () => {
     const it0 = { ...itemFromTrappingById('arme-improvisee', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'chaise', equipped: true };
     const c = porteur([it0], 'chaise');
-    expect(endommagerLEquipementPorte(c, catalogueDuProcessus()).armes).toBe(1);
+    expect(endommagerLEquipementPorte(c, catalogueDuProcessus())).toMatchObject([{ objet: { id: 'arme-improvisee' }, issue: 'brisee' }]);
     expect(c.items![0].destroyed).toBe(true);
     expect(tientUneArme(c.weapons)).toBe(false);
   });

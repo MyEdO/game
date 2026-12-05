@@ -23,7 +23,6 @@ import { touchActors } from './combatOrParty';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { actorIn, combattantsDeLaSerie, porteurParId } from './monde/combatants';
 import { sansCorps } from './slotsDeJet';
-import { ligneDeTexte } from '../engine/journal';
 import { testScene } from '../scenes/test-fixture';
 import { entreeEnRencontre } from '../engine/persistence';
 import { stacks } from '../engine/conditions';
@@ -240,7 +239,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const coup = defendre(banc, 97);
     trancherLeCritique(banc, 1, 'devier');
     const s = banc.getState();
-    expect(s.journal).toContainEqual({ ...ligneDeTexte(t('cf.critiqueDevieSurLArmure', { name: nomDe(H) })), deFixe: true });
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'objet'), 'le journal dit une fois l’armure entamée').toMatchObject([{ genre: 'objet', cible: H.id, valeur: -1, issue: 'usee' }]);
     expect(s.party[0].criticalWounds ?? 0).toBe(0);
     expect(s.serieSubie).toBeNull();
     expect(s.party[0].wounds.current).toBe(H.wounds.current - coup.woundsLost! - 3);
@@ -565,7 +564,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = g();
     const assaillant = s.serieSubie!.assaillant;
     const issue = s.pendingCascade!.participants.find((x) => x.kind === 'issueDuPiegeALame')!;
-    expect(issue.outcome).toContainEqual({ entree: ligneDeTexte(t('cf.armeLachee', { name: nomDe(assaillant), weapon: 'Dague' })) });
+    expect(issue.faits, 'la dague lâchée, nommée').toMatchObject([{ genre: 'objet', cible: assaillant.id, objet: { nom: 'Dague' }, issue: 'lachee' }]);
+    expect(issue.outcome!.map((l) => l.entree.sorte), 'l’issue dit le fait, sans ligne qui le répète').toEqual(['fait']);
     expect(assaillant.weapons.some((w) => w.label === 'Dague')).toBe(false);
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 1 });
     expect(s.pendingDefense).toMatchObject({ attackerId: assaillant.id, defenderId: H.id });
@@ -708,7 +708,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     banc.getState().jetImposerLeResultat('cascadeTirage', 3, casse.id);
     banc.getState().jetValider('cascade');
     const s = banc.getState();
-    expect(s.journal).toContainEqual({ ...ligneDeTexte(t('store.toolBroken', { tool: arme.label, name: nomDe(H) })), deFixe: true });
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'objet' && f.issue === 'brisee'), 'le journal dit une fois l’arme brisée').toMatchObject([{ cible: H.id, objet: { nom: arme.label } }]);
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });

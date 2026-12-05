@@ -31,7 +31,8 @@ import {
   tientUneArme,
   porteeDeTir,
 } from './items';
-import type { Combatant, ItemInstance, Weapon } from './types';
+import { LOCALISATIONS_DE_COUP, type Combatant, type ItemInstance, type Weapon } from './types';
+import type { FaitDObjet } from './faits';
 import type { Mutation } from './corruption';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -582,6 +583,8 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
   };
   const arme = (uid: string, p: Partial<ItemInstance> = {}): ItemInstance =>
     item({ uid, label: uid, kind: 'melee', subType: 'Base', hands: 1, equipped: true, damage: { plusBF: true, flat: 4 }, ...p });
+  /** Chaque fait rendu : la Localisation de la pièce ou l'id de l'objet tenu, et son issue. */
+  const issues = (faits: FaitDObjet[]) => faits.map((f) => ['armure' in f.objet ? f.objet.armure : f.objet.id, f.issue]);
 
   it('chaque pièce portée perd 1 PA, chaque arme tenue prend 1 Dégât ; une pièce rangée est intacte', () => {
     const c = porteur([
@@ -590,27 +593,37 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
       item({ uid: 'sac', kind: 'armor', pa: 3, locs: ['corps'], equipped: false }),
       arme('epee'), arme('dague', { damage: { plusBF: true, flat: 2 } }),
     ], 'epee', 'dague');
-    expect(endommagerLEquipementPorte(c, CAT)).toEqual({ localisations: 2, armes: 2 });
+    const faits = endommagerLEquipementPorte(c, CAT);
+    expect(issues(faits)).toEqual([['tete', 'usee'], ['corps', 'usee'], ['epee', 'usee'], ['dague', 'usee']]);
+    expect(faits[2]).toEqual({ genre: 'objet', cible: 'h', camp: 'groupe', objet: { id: 'epee', nom: 'epee' }, valeur: -1, issue: 'usee' });
     expect(c.armour.tete).toBe(1);
     expect(c.armour.corps).toBe(0);
     expect(c.items!.find((i) => i.uid === 'sac')!.damageTaken).toBeUndefined();
     expect(c.items!.find((i) => i.uid === 'epee')!.damageTaken).toBe(1);
     expect(c.items!.find((i) => i.uid === 'dague')!.damageTaken).toBe(1);
   });
+  it('un fait par pièce et par Localisation : deux pièces empilées au corps y donnent deux faits, comme leurs 2 PA perdus', () => {
+    const c = porteur([
+      item({ uid: 'veste', kind: 'armor', pa: 1, locs: ['brasG', 'brasD', 'corps'], equipped: true }),
+      item({ uid: 'plastron', kind: 'armor', pa: 2, locs: ['corps'], equipped: true }),
+    ]);
+    expect(issues(endommagerLEquipementPorte(c, CAT))).toEqual([['brasG', 'usee'], ['brasD', 'usee'], ['corps', 'usee'], ['corps', 'usee']]);
+    expect(c.items!.map((i) => [i.uid, i.usure])).toEqual([['veste', { brasG: 1, brasD: 1, corps: 1 }], ['plastron', { corps: 1 }]]);
+  });
   it('les armes de TOUS les sets sont portées ; une arme rangée dans un contenant ne l’est pas', () => {
     const c = porteur([arme('epee'), arme('hache', { equipped: false }), arme('arc', { equipped: false, inside: 'sac' })], 'epee');
     c.loadouts!.push({ id: 'l2', main: 'hache' });
-    expect(endommagerLEquipementPorte(c, CAT).armes).toBe(2);
+    expect(issues(endommagerLEquipementPorte(c, CAT))).toEqual([['epee', 'usee'], ['hache', 'usee']]);
     expect(c.items!.map((i) => [i.uid, i.damageTaken])).toEqual([['epee', 1], ['hache', 1], ['arc', undefined]]);
   });
   it('arme Incassable : intacte', () => {
     const c = porteur([arme('runique', { qualities: [{ id: 'incassable' }] })], 'runique');
-    expect(endommagerLEquipementPorte(c, CAT).armes).toBe(0);
+    expect(endommagerLEquipementPorte(c, CAT)).toEqual([]);
     expect(c.items![0].damageTaken).toBeUndefined();
   });
   it('arme réduite à +0 par ses Dégâts (improvisée, LDB 62 l.135) : détruite, Mains nues en main', () => {
     const c = porteur([arme('baton', { damage: { plusBF: true, flat: 1 }, damageTaken: 1 })], 'baton');
-    expect(endommagerLEquipementPorte(c, CAT).armes).toBe(1);
+    expect(issues(endommagerLEquipementPorte(c, CAT))).toEqual([['baton', 'brisee']]);
     expect(c.items![0].destroyed).toBe(true);
     expect(tientUneArme(c.weapons)).toBe(false);
   });
@@ -619,7 +632,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
     const griffe = buildWeapon({ label: 'Griffes', natural: true, damage: { plusBF: true, flat: 3 }, uid: 'griffes' });
     const lame = buildWeapon({ label: 'Lame', damage: { plusBF: true, flat: 4 }, uid: 'lame' });
     const c = { items: [], weapons: [griffe, lame], armour: { ...emptyArmour(), tete: 2, corps: 1 } } as unknown as Combatant;
-    expect(endommagerLEquipementPorte(c, CAT)).toEqual({ localisations: 2, armes: 1 });
+    expect(issues(endommagerLEquipementPorte(c, CAT))).toEqual([['lame', 'usee'], ['tete', 'usee'], ['corps', 'usee']]);
     expect(c.armour).toMatchObject({ tete: 1, corps: 0, brasG: 0 });
     expect(griffe.damageTaken).toBeUndefined();
     expect(lame.damageTaken).toBe(1);
@@ -631,11 +644,12 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
     const passive = structuredClone(c.mutations[0].passive);
     recomputeLoadout(c, CAT);
     expect(c.armour).toEqual({ ...emptyArmour(), tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 });
-    expect(endommagerLEquipementPorte(c, CAT)).toEqual({ localisations: 6, armes: 0 });
+    const partout = LOCALISATIONS_DE_COUP.map((loc) => [loc, 'usee']);
+    expect(issues(endommagerLEquipementPorte(c, CAT))).toEqual(partout);
     recomputeLoadout(c, CAT);
     expect(c.armour).toEqual({ ...emptyArmour(), tete: 1, brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 });
-    expect(endommagerLEquipementPorte(c, CAT)).toEqual({ localisations: 6, armes: 0 });
-    expect(endommagerLEquipementPorte(c, CAT)).toEqual({ localisations: 0, armes: 0 });
+    expect(issues(endommagerLEquipementPorte(c, CAT))).toEqual(partout);
+    expect(endommagerLEquipementPorte(c, CAT)).toEqual([]);
     expect(c.mutations[0].passive).toEqual(passive);
     expect(c.mutations[0].usure).toEqual({ tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 });
     const relu = JSON.parse(JSON.stringify(c)) as Combatant;
@@ -646,7 +660,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
     const c = porteur([item({ uid: 'casque', kind: 'armor', pa: 2, locs: ['tete'], equipped: true })]);
     c.mutations = [{ ...mutationAP('cornes', 1), passive: [{ op: 'ap', loc: 'corps', amount: 1 }] }];
     recomputeLoadout(c, CAT);
-    expect(endommagerLEquipementPorte(c, CAT)).toEqual({ localisations: 2, armes: 0 });
+    expect(issues(endommagerLEquipementPorte(c, CAT))).toEqual([['tete', 'usee'], ['corps', 'usee']]);
     recomputeLoadout(c, CAT);
     expect(c.armour).toMatchObject({ tete: 1, corps: 0, brasG: 0 });
   });

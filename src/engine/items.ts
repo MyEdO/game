@@ -80,7 +80,9 @@ import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creature
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
 import { removeActiveEffects } from './conditions';
-import { faitDObjet, type FaitDObjet } from './faits';
+import { entreeDeFait, faitDObjet, type Applique, type FaitDObjet, type ObjetTenu } from './faits';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { campOf } from './relations';
 import { cocherLaDotation } from './casesDeCarriere';
 import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
 
@@ -410,6 +412,12 @@ export const isUnarmed = (w: { unarmed?: boolean }): boolean => w.unarmed === tr
  *  les trois derniers cas l'`uid` est celui d'un `ItemInstance` persisté, donc stable d'un
  *  `recomputeLoadout` à l'autre. */
 export const weaponIdentity = (w: Weapon): string => w.trappingId ?? w.builtinId ?? w.uid ?? '';
+
+/** L'objet tenu d'un fait d'objet (`FaitDObjet`) : l'arme par son identité (`weaponIdentity`), l'objet d'inventaire par
+ *  son trapping, sinon son uid ; chacun par son libellé à la naissance du fait. */
+export function objetTenu(x: Weapon | ItemInstance): ObjetTenu {
+  return 'type' in x ? { id: weaponIdentity(x), nom: dataLabel(x.label) } : { id: x.trappingId ?? x.uid, nom: dataLabel(x.label) };
+}
 
 /** Variante ItemInstance (objet d'inventaire) : RÉUTILISE `buildWeapon` pour le cœur (Dégâts, uid,
  *  qualities copiées, défauts) puis ne fait que la bascule `Weapon`→`ItemInstance` (`type`→`kind` + les
@@ -975,17 +983,19 @@ function mainsGantelees(c: Combatant, cat: Catalogue): Map<Main, ItemInstance> {
   return couvertes;
 }
 
-/** AA 08 l.236 */
-export function ganteletRetient(c: Combatant, tenue: Weapon, cat: Catalogue = catalogueDuProcessus()): (ActiveEffect & { testMod: number }) | undefined {
+/** Le gantelet verrouillé de `c` retient-il `tenue` ? Sur retenue, `a` reçoit le fait `effet` de l'op `testMod` posée,
+ *  sans durée : `lierLaRetenue` la fixe après coup. Un second évènement pendant la retenue la lève, et rend `false`.
+ *  AA 08 l.236 */
+export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
   const couvertes = mainsGantelees(c, cat);
   const gantelet = (tenue.hands === 2 ? MAINS : [tenue.hand ?? 'main']).map((m) => couvertes.get(m)).find((g) => g != null);
-  if (!gantelet) return undefined;
+  if (!gantelet) return false;
   const main = tenue.hand ?? 'main';
   const source: EffectSource = { kind: 'objet', id: garanti(gantelet.trappingId, gantelet.uid, 'gantelet verrouillé sans trapping') };
   const courante = (c.activeEffects ?? []).find((e) => estUneRetenue(e, cat) && e.testModHand === main);
   if (courante) {
     c.activeEffects = c.activeEffects!.filter((e) => e !== courante);
-    return undefined;
+    return false;
   }
   const retenue = {
     label: gantelet.label, bonus: 0, duration: { scale: 'rounds', left: ROUNDS_DE_RETENUE },
@@ -994,7 +1004,20 @@ export function ganteletRetient(c: Combatant, tenue: Weapon, cat: Catalogue = ca
     testModHand: main, source,
   } satisfies ActiveEffect;
   applyActiveEffect(c, retenue);
-  return retenue;
+  a.push(entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'testMod', amount: retenue.testMod, characteristic: retenue.testModChar, weaponHand: main }, valeur: 1 }, { entite: source }));
+  return true;
+}
+
+/** `c` lâche la vraie arme tenue `w` (`estUneVraieArme`) : l'objet qui en tombe passe à `onLacher` (dépôt au sol), sans
+ *  lui l'arme reste à son porteur, mains nues. Rend le fait du lâcher. LDB 62 l.280 ; LDB 18 l.107 ; ZI 13 l.193 */
+export function lacherLaTenue(c: Combatant, w: Weapon, idNeuf: FabriqueDId, onLacher: ((c: Combatant, it: ItemInstance) => void) | undefined, cat: Catalogue = catalogueDuProcessus()): FaitDObjet {
+  const fait = faitDObjet(c, objetTenu(w), 'lachee');
+  if (!onLacher) lacherLArme(c, w, cat);
+  else {
+    const tombe = laisserTomber(c, w, idNeuf, cat);
+    if (tombe) onLacher(c, tombe);
+  }
+  return fait;
 }
 
 /** La retenue que `c` vient de recevoir (absente d'`avant`) dure tant que dure sa `cause`, et au moins autant que les
@@ -1766,13 +1789,13 @@ export function piecesPorteesA(c: Combatant, loc: HitLocation): ItemInstance[] {
   return (c.items ?? []).filter((i) => i.equipped && i.kind === 'armor' && (i.pa ?? 0) > 0 && !!i.locs?.includes(loc) && armureUtilisableA(i, loc));
 }
 
-/** LDB 60 l.50 ; LDB 63 l.21. */
-export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** Rend le fait de la pièce Bâclée brisée à `loc`. LDB 60 l.50 ; LDB 63 l.21. */
+export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   const piece = piecesPorteesA(c, loc).find((i) => hasQuality(i, 'bacle', cat));
-  if (!piece) return false;
+  if (!piece) return null;
   piece.usure = tableTotale(piece.locs ?? [], () => (piece.pa ?? 0) + 1);
   recomputeLoadout(c, cat);
-  return true;
+  return faitDObjet(c, { armure: loc }, 'brisee');
 }
 
 /** LDB 63 l.19, l.21, l.30 · EDO App.2 l.196 */
@@ -1818,34 +1841,46 @@ function userLArmureSansPiece(c: Combatant, loc: HitLocation, cat: Catalogue): b
   return true;
 }
 
-/** LDB 85 l.325, l.447 */
-export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { localisations: number; armes: number } {
+/** Rend un fait par pièce d'armure et par Localisation endommagées, par Localisation usée d'une mutation ou d'un Trait,
+ *  par arme portée entamée ou brisée. LDB 85 l.325, l.447 */
+export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet[] {
+  const faits: FaitDObjet[] = [];
   const locs = LOCALISATIONS_DE_COUP;
   const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc) }));
-  for (const { loc, pieces } of portees) for (const piece of pieces) endommagerLaPieceA(piece, loc);
+  for (const { loc, pieces } of portees) {
+    for (const piece of pieces) {
+      endommagerLaPieceA(piece, loc);
+      faits.push(faitDObjet(c, { armure: loc }, armureUtilisableA(piece, loc) ? 'usee' : 'brisee'));
+    }
+  }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
   const enSet = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
   const objets = (c.items ?? []).filter((i) => (i.kind === 'melee' || i.kind === 'distance') && !i.inside && !i.destroyed && (i.equipped || enSet.has(i.uid)));
-  let armes = objets.filter((it) => endommagerLObjetArme(it, cat) !== 'intacte').length;
-  armes += c.weapons.filter((x) => estUneVraieArme(x) && !objetSourceDeLArme(c, x))
-    .filter((arme) => endommagerLArmeTenue(c, arme, cat) !== 'intacte').length;
+  for (const it of objets) {
+    const issue = endommagerLObjetArme(it, cat);
+    if (issue !== 'intacte') faits.push(faitDObjet(c, objetTenu(it), issue));
+  }
+  for (const arme of c.weapons.filter((x) => estUneVraieArme(x) && !objetSourceDeLArme(c, x))) {
+    const objet = objetTenu(arme);
+    const issue = endommagerLArmeTenue(c, arme, cat);
+    if (issue !== 'intacte') faits.push(faitDObjet(c, objet, issue));
+  }
 
   const derivee = armureDerivee(c);
   let mutationUsee = false;
-  let localisations = 0;
   for (const { loc, pieces: aCetteLoc } of portees) {
     const traitPorteUse = sourceDuTraitA(c, loc, cat)?.portee && userLePADuTrait(c, loc, cat);
-    if (aCetteLoc.length || traitPorteUse) {
-      localisations++;
-    } else if (derivee && userLePADeMutation(c, loc)) {
+    if (traitPorteUse) faits.push(faitDObjet(c, { armure: loc }, 'usee'));
+    else if (aCetteLoc.length) continue;
+    else if (derivee && userLePADeMutation(c, loc)) {
       mutationUsee = true;
-      localisations++;
+      faits.push(faitDObjet(c, { armure: loc }, 'usee'));
     } else if (userLePADuTrait(c, loc, cat) || (!derivee && userLArmurePlate(c, loc))) {
-      localisations++;
+      faits.push(faitDObjet(c, { armure: loc }, 'usee'));
     }
   }
   if (pieces.size || objets.length || mutationUsee) recomputeLoadout(c, cat);
-  return { localisations, armes };
+  return faits;
 }
 
 /** 1 Dégât à l'objet d'arme `it` (LDB 62 l.135, l.262). L'appelant re-dérive les armes tenues. */
@@ -1878,17 +1913,17 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
 }
 
 /** LDB 47 l.238 */
-export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuProcessus()): HitLocation | null {
+export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor' || matiereDuGroupe(piece.subType, cat) !== 'leather') continue;
     const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l) && paNette(piece, l) > 0);
     if (!loc) continue;
     endommagerLaPieceA(piece, loc);
     recomputeLoadout(c, cat);
-    return loc;
+    return faitDObjet(c, { armure: loc }, 'usee');
   }
   for (const loc of LOCALISATIONS_DE_COUP) {
-    if (sourceDuTraitA(c, loc, cat)?.matiere === 'leather' && userLePADuTrait(c, loc, cat)) return loc;
+    if (sourceDuTraitA(c, loc, cat)?.matiere === 'leather' && userLePADuTrait(c, loc, cat)) return faitDObjet(c, { armure: loc }, 'usee');
   }
   return null;
 }
