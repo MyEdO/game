@@ -67,7 +67,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { itemCapability } from './capabilities';
 import {
-  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, aRecharger, chambrePleine, type WeaponLoadState,
+  loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, type WeaponLoadState,
 } from './weaponLoad';
 import { modDeRegle } from './reglesChiffrees';
 import type { RuleId } from './ruleRefs';
@@ -1159,17 +1159,6 @@ export function activeLoadout(c: Combatant): WeaponLoadout | null {
   return c.loadouts.find((l) => l.id === c.activeLoadoutId) ?? c.loadouts[0];
 }
 
-/** Un SET porte-t-il une arme à distance à recharger (`aRecharger`) ? Chaque objet du set est projeté par
- *  `weaponFromItem`, dont l'`uid` retombe sur le registre de charge de l'objet possédé : un set NON ACTIF, dont
- *  les armes ne sont pas dans `c.weapons`, dit aussi son état. PUR. */
-export function setNonCharge(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const items = c.items ?? [];
-  return [lo.main, lo.secondaire].some((uid) => {
-    const it = uid ? items.find((i) => i.uid === uid) : undefined;
-    return !!it && it.kind === 'distance' && aRecharger(c, weaponFromItem(it, undefined, undefined, undefined, cat));
-  });
-}
-
 /** Résolution ALTERNATIVE d'attaque DÉRIVÉE (ADE II 8 l.233 : « Toutes les machines de guerre...
  *  utilisent... Projectiles [Machine de guerre], à l'exception du bélier, qui utilise Force ») — la SEULE
  *  arme de MÊLÉE du Groupe `machine-de-guerre` est le bélier : aucun id en dur, dérivé du Groupe + du type
@@ -1368,20 +1357,47 @@ export function attacherLaMutation(c: Combatant, m: Mutation, rng: RNG, cat: Cat
   return rapprocherDesMutations(c, () => attachMutation(c, m, rng, cat), cat);
 }
 
+/** Traits d'arme de fiche de `c` dont l'objet est porté, par uid d'objet. PUR. */
+function armesDeFicheDe(c: Combatant): Map<string, TraitInstance> {
+  const portees = new Set((c.items ?? []).map((i) => i.uid));
+  const armes = new Map<string, TraitInstance>();
+  for (const t of c.traits ?? []) {
+    const uid = uidDeLArmeDuTrait(t);
+    if (uid && portees.has(uid)) armes.set(uid, t);
+  }
+  return armes;
+}
+
+/** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.263 */
+export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
+  const armesDeFiche = armesDeFicheDe(c);
+  // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.263) en laisse une seule aussi.
+  const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
+    const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c), cat);
+    if (weaponHands(it, ctx) === 2 && cannotWieldTwoHanded(c)) return null; // LDB 18 l.263
+    const t = armesDeFiche.get(it.uid);
+    return weaponFromItem(it, hand, ctx, t && profilDArmeDuTrait(t, cat), cat);
+  };
+  const mainLost = handAmputated(c, 'main');
+  const offLost = handAmputated(c, 'secondaire');
+  const mainIt = !(mainLost && offLost) ? objetDeSlot(c, lo.main, cat) : undefined;
+  const offIt = !mainLost && !offLost ? objetDeSlot(c, lo.secondaire, cat) : undefined;
+  const mainW = mainIt ? toWeapon(mainIt, 'main', !!offIt) : null;
+  const offW = mainW?.hands !== 2 && offIt ? toWeapon(offIt, 'secondaire') : null;
+  return [mainW, offW].filter((w): w is Weapon => w != null);
+}
+
 /** Recalcule armes actives, PA des pièces et des mutations, et encombrement depuis leurs sources. #3684, #3693 */
 export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   const items = c.items ?? [];
-  const armesDeFiche = new Map<string, TraitInstance>();
   if (c.traits) {
     const portees = new Set(items.map((i) => i.uid));
     c.traits = c.traits.filter((t) => {
       const uid = uidDeLArmeDuTrait(t);
-      if (!uid) return true;
-      if (!portees.has(uid)) return false;
-      armesDeFiche.set(uid, t);
-      return true;
+      return !uid || portees.has(uid);
     });
   }
+  const armesDeFiche = armesDeFicheDe(c);
   const profilDe = (it: ItemInstance): ProfilDArmePorte | undefined => {
     const t = armesDeFiche.get(it.uid);
     return t && profilDArmeDuTrait(t, cat);
@@ -1392,32 +1408,14 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
     if (slotDead(lo.main)) lo.main = undefined;
     if (slotDead(lo.secondaire)) lo.secondaire = undefined;
   }
-  // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.263) en laisse une seule aussi.
-  const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
-    const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c), cat);
-    if (weaponHands(it, ctx) === 2 && cannotWieldTwoHanded(c)) return null; // LDB 18 l.263
-    return weaponFromItem(it, hand, ctx, profilDe(it), cat);
-  };
 
   // UN SEUL modèle : tout combattant porteur d'armes passe par un loadout (auto-généré si absent).
   if (!activeLoadout(c)) ensureDefaultLoadout(c, cat);
-  const weapons: Weapon[] = [];
   const lo = activeLoadout(c);
-  if (lo) {
-    // LDB 18 l.263
-    const mainLost = handAmputated(c, 'main');
-    const offLost = handAmputated(c, 'secondaire');
-    const mainIt = !(mainLost && offLost) ? objetDeSlot(c, lo.main, cat) : undefined;
-    const offIt = !mainLost && !offLost ? objetDeSlot(c, lo.secondaire, cat) : undefined;
-    const mainW = mainIt ? toWeapon(mainIt, 'main', !!offIt) : null;
-    if (mainW) weapons.push(mainW);
-    const mainTwoHanded = mainW?.hands === 2;
-    const offW = !mainTwoHanded && offIt ? toWeapon(offIt, 'secondaire') : null;
-    if (offW) weapons.push(offW);
-    // Pas de resync `it.equipped` sur les ARMES : « équipé » d'une arme = « tenue dans ce set actif », ce que
-    // `c.weapons` (dérivé ici) exprime déjà → les lecteurs passent par `isWeaponActive`. `it.equipped` ne sert
-    // qu'au port (`isWearable`).
-  }
+  // Pas de resync `it.equipped` sur les ARMES : « équipé » d'une arme = « tenue dans ce set actif », ce que
+  // `c.weapons` (dérivé ici) exprime déjà → les lecteurs passent par `isWeaponActive`. `it.equipped` ne sert
+  // qu'au port (`isWearable`).
+  const weapons: Weapon[] = lo ? armesDuSet(c, lo, cat) : [];
   // Le SET ACTIF tient-il une arme ? (mesuré ICI : seules les armes issues des slots main/secondaire comptent —
   // les armes naturelles/dérivées/de poste ajoutées plus bas ne « désarment » ni n'« arment » un set.)
   const setHoldsWeapon = tientUneArme(weapons);
