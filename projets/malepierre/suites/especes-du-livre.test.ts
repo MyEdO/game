@@ -1,8 +1,9 @@
 /** Les espèces du livre de Malepierre (MyEdO/game#5216) : sous la composition du projet, chacune crée un héros complet
  *  par la création de la 5e (nom et physique tirés à la page de l'identité), d'une carrière de sa colonne, levé au groupe
  *  (`leverLeMembre`), puis ce héros dépense des PX par la couture d'achat du noyau (`simulerAchatsDeProgression`) ;
- *  chaque carrière de sa colonne lui est ouverte et se recrute par un profil de compagnie (`refusDuProfil`) ; et le livre
- *  n'ajoute ses entrées qu'à la composition du projet. CRB 102 l.19 ; CRB 006 l.5 ; CRB 018 l.69 ; CRB 048 l.72 */
+ *  chaque carrière de sa colonne lui est ouverte, et une bande de cette espèce se lève par la levée du projet
+ *  (`leverLeMembre`) : un chef sans patron, puis des hommes de main à gages ; et le livre n'ajoute ses entrées qu'à la
+ *  composition du projet. CRB 102 l.19 ; CRB 006 l.5 ; CRB 018 l.69 ; CRB 048 l.72 */
 import { describe, expect, it } from 'vitest';
 import {
   apresLeGeste,
@@ -10,7 +11,6 @@ import {
   entreeDe,
   especesOffertes,
   newDraft,
-  refusDuProfil,
   rubriquesDeLaPage,
   simulerAchatsDeProgression,
   withSpecies,
@@ -80,7 +80,7 @@ describe('les espèces du livre de Malepierre', () => {
     }
   });
 
-  it.each(livre['species.json'].map((e) => e.id))('chaque carrière de la colonne de l’espèce %s lui est ouverte et se recrute par un profil de compagnie', (espece) => {
+  it.each(livre['species.json'].map((e) => e.id))('chaque carrière de la colonne de l’espèce %s lui est ouverte, et une bande de cette espèce se lève : un chef, puis des hommes de main à gages', (espece) => {
     const o = ouvrir(5216);
     try {
       const cat = o.partie.etat().catalogue;
@@ -88,8 +88,18 @@ describe('les espèces du livre de Malepierre', () => {
       for (const carriere of colonneDe(espece)) {
         const races = entreeDe('careers', carriere, cat)?.races;
         expect(races === undefined || races.includes(race), `${carriere} fermée à la race ${race}`).toBe(true);
-        const profil = { effectif: 1, recrues: [{ carriere, espece, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }], periode: 60, recompense: { bareme: 'seance/bonne' } } as const;
-        expect(refusDuProfil(profil, cat, null), carriere).toBeNull();
+      }
+      for (let i = 0; i < 3; i++) leverLeMembre(o, brouillonMene(withSpecies(o.partie.tirerUnBrouillon(), espece), cat));
+      const [chef, ...hommesDeMain] = o.partie.etat().party;
+      expect(hommesDeMain.length, 'la bande n’a levé aucun homme de main').toBeGreaterThan(0);
+      for (const membre of [chef!, ...hommesDeMain]) {
+        expect(membre.species).toBe(espece);
+        expect(colonneDe(espece)).toContain(membre.career);
+      }
+      expect(chef!.patron, 'le chef a un patron').toBeUndefined();
+      for (const homme of hommesDeMain) {
+        expect(homme.patron, `${homme.id} sans patron`).toBeDefined();
+        expect(homme.gages?.payeeJusqua, `${homme.id} sans gages`).toEqual(expect.any(Number));
       }
     } finally {
       o.partie.fermer();
