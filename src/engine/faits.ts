@@ -7,6 +7,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { SensDuPrix } from './bargain';
+import type { ChampsDesReserves } from './modeleDeProgression';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
 import { nomDe } from './nom';
@@ -136,10 +137,29 @@ export interface FaitDeFuite extends FaitSurUneCible {
   valeur: -1;
 }
 
-/** Un Point de Résilience sacrifié. LDB 17 l.65-68 */
-export interface FaitDeResilience extends FaitSurUneCible {
-  genre: 'resilience';
-  valeur: -1;
+/** Le champ qu'écrit une réserve de Points : Chance et Destin tels quels, la Détermination et la perte de Résilience par
+ *  le modèle de l'édition (`ChampsDesReserves`). CRB 116 l.35 */
+export type ChampDeReserve = 'fate' | 'fortune' | ChampsDesReserves['determination' | 'perteDeResilience'];
+
+/** Une réserve de Points qui varie, par le champ qu'elle écrit. LDB 17 ; CRB 116 l.35 */
+export interface FaitDeReserve extends FaitSurUneCible {
+  genre: 'reserve';
+  champ: ChampDeReserve;
+  /** Variation signée réelle. */
+  valeur: number;
+  /** Le champ après le fait. */
+  total: number;
+  /** Durée d'un octroi temporaire (`gainResource.temporary`). */
+  duree?: DureeDuFait;
+}
+
+/** Points de Péché gagnés ou retirés. LDB 40 l.25, l.46, l.50 */
+export interface FaitDePeche extends FaitSurUneCible {
+  genre: 'peche';
+  /** Variation signée réelle. */
+  valeur: number;
+  /** Péché après le fait. */
+  total: number;
 }
 
 /** Points d'Expérience reçus ou perdus. */
@@ -310,7 +330,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeResilience | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
@@ -361,9 +381,6 @@ export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'kind'>, besoin: F
 
 /** Le fait de fuite de `cible`. */
 export const faitDeFuite = (cible: Pick<Combatant, 'id' | 'kind'>): FaitDeFuite => ({ genre: 'fuite', cible: cible.id, camp: campOf(cible), valeur: -1 });
-
-/** Le fait d'un Point de Résilience sacrifié par `cible`. */
-export const faitDeResilience = (cible: Pick<Combatant, 'id' | 'kind'>): FaitDeResilience => ({ genre: 'resilience', cible: cible.id, camp: campOf(cible), valeur: -1 });
 
 export type NatureDEffet = 'effet' | 'metamorphose' | 'mutation' | 'contrecoup' | 'lumiere' | 'sequelle';
 

@@ -3,7 +3,7 @@
  * gain → seuil → mutation → limites (damné), Sombre Pacte (relance à +1 Corruption).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { crochetsDeCorruption, gainCorruption, corruptionTarget } from './corruptionFlow';
 import { draineCascade, avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
@@ -213,6 +213,25 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     expect(after.corruption).toBe(Math.max(0, 5 - 3)); // −BFM après mutation
     expect(reveal).toBeTruthy();
     expect(reveal!.subjectId).toBe(a.id);
+  });
+
+  it('la mutation subie débite la Corruption de son BFM : un fait au journal, avant la mutation ; BFM 0, aucun fait (LDB 19 l.76)', () => {
+    for (const [fm, debit] of [[30, 3], [5, 0]] as const) {
+      banc.setState({ journal: [], pendingCascade: null });
+      const { a, party } = party2();
+      a.characteristics['force-mentale'] = fm;
+      a.corruption = 5;
+      a.resilience = 1;
+      banc.setState({ party, pendingRenounce: { heroId: a.id, testRoll: 99, testTarget: 30 } });
+      const entrees = capterLesEntrees(banc);
+      banc.getState().fenetreChoisir('renier', 'renier', false);
+      draineCascade(banc.getState);
+      const genres = entrees.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte));
+      const corruption = faitsDe(entrees).filter((f) => f.genre === 'corruption');
+      expect(corruption, `BFM ${debit}`).toEqual(debit ? [{ genre: 'corruption', cible: a.id, camp: 'groupe', valeur: -debit, total: 5 - debit }] : []);
+      if (debit) expect(genres.indexOf('corruption'), 'le débit précède la mutation').toBeLessThan(genres.indexOf('ligne'));
+      expect(banc.getState().party.find((h) => h.id === a.id)?.mutations ?? []).toHaveLength(1);
+    }
   });
 
   it('align de la SOURCE → la mutation est tirée sur la table EDOC alignée (l\'éditeur de niveau le pose)', () => {

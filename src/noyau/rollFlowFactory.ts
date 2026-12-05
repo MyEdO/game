@@ -71,8 +71,8 @@ import { VERBES_DE_JET, type RollVerb } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
-import { entreeDeFait, type FaitDeResilience } from '../engine/faits';
+import { perdreUnPointDeResilience, resilienceDe, varierLaReserve } from '../engine/talentEffects';
+import { entreeDeFait, type FaitDeReserve } from '../engine/faits';
 
 /**
  * FENÊTRES D'INFLUENCE — prédicats PURS, écrits UNE fois, à côté des ops qui les exécutent
@@ -538,7 +538,7 @@ function opRoll<P extends PendingBase>(
 /** Chance : relance d'un jet propre RATÉ (1× max), ou Bénédiction de Chance gratuite (LDB 12/41). */
 export function opReroll<P extends PendingBase>(
   slot: P, actor: Combatant | undefined, rolled: boolean, failed: boolean,
-  reresolve: () => Partial<P> | null, get: Get, commit: Commit<P>, teste?: CeQueTeste,
+  reresolve: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, teste?: CeQueTeste,
 ): void {
   const { interlude, catalogue: cat } = get();
   const horsAventure = !!interlude;
@@ -549,23 +549,30 @@ export function opReroll<P extends PendingBase>(
   if (free) {
     const label = consommerLaRelance(actor, competenceDuTest(teste), horsAventure);
     get().ecrireAuJournal(ligneDeTexte(t('roll.freeReroll', { name: nomDe(actor), src: label ?? t('roll.blessingFallback') })));
-  } else {
-    actor.fortune = (actor.fortune ?? 0) - 1;
+    commit(patch, { rerolled: true, touch: true });
+    return;
   }
-  commit(patch, { rerolled: true, touch: true });
+  depenserLaChance(actor, get, set, (depense) => commit(patch, { rerolled: true, touch: true, depense }));
+}
+
+/** Un Point de Chance de `actor` dépensé par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; son
+ *  fait se journalise sur le canal du moment. LDB 17 l.23-24 */
+function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depense: () => void) => void): void {
+  let fait: FaitDeReserve | null = null;
+  commettre(() => { fait = varierLaReserve(actor, 'fortune', -1); });
+  if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
 }
 
 /** Chance « +1 DR » (LDB 17 l.24). */
 export function opBonusSL<P extends PendingBase>(
   actor: Combatant | undefined, rolled: boolean, allowed: boolean,
-  derive: () => Partial<P> | null, commit: Commit<P>, teste: CeQueTeste | undefined = undefined,
+  derive: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, teste: CeQueTeste | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): void {
   if (!allowed || !actor || fermetureDuBonus(actorInfluenceView(actor, undefined, teste, false, cat), { rolled, failed: false })) return;
   const patch = derive();
   if (!patch) return;
-  actor.fortune = (actor.fortune ?? 0) - 1;
-  commit(patch, { touch: true });
+  depenserLaChance(actor, get, set, (depense) => commit(patch, { touch: true, depense }));
 }
 
 /** Résilience « Je ne faillirai pas ! » — dé PAR DÉFAUT (LDB 17 l.68), AVANT ou après le jet ; sa fenêtre est
@@ -576,7 +583,7 @@ function opForceSuccess<P extends PendingBase>(
 ): boolean {
   const patch = resolveForced();
   if (!patch) return false; // `null` = rien à forcer sur ce dé → pas de dépense
-  let fait: FaitDeResilience | undefined;
+  let fait: FaitDeReserve | null = null;
   const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = perdreUnPointDeResilience(actor); } });
   if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
   return commis;
@@ -914,7 +921,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
-      opReroll(loc.slot, actor, spec.rolled(loc.slot, s), isFailed(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
+      opReroll(loc.slot, actor, spec.rolled(loc.slot, s), isFailed(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
     },
     ajouterUnDR(get, set, pid) {
       if (!spec.bonus && !L) return;
@@ -927,7 +934,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const derive = L
         ? () => { const cur = L.actorTR(loc.slot); return cur ? L.applyRoll(s, loc.slot, actor!, get, bumpSL(cur), p) : null; }
         : () => spec.bonus!.derive(s, loc.slot, actor!, p);
-      opBonusSL(actor, spec.rolled(loc.slot, s), allowed, derive, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste, s.catalogue);
+      opBonusSL(actor, spec.rolled(loc.slot, s), allowed, derive, get, set, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste, s.catalogue);
     },
     forcerLaReussite(get, set, pid, auJet) {
       const s = get(); const p = pendingOf(s); if (!p) return;
