@@ -70,7 +70,7 @@ describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé
     c.activeEffects = [{ label: 'Gantelet verrouillé', bonus: 0, duration: { scale: 'rounds', left: 0 }, tantQue: { sequelles: ['trauma-1'] } }];
     expect(applyOps(c, [{ op: 'aideMedicale' }], ctx), 'délier ne change rien de visible').toEqual([]);
     expect(c.activeEffects.map((e) => e.tantQue)).toEqual([undefined]);
-    expect(tickDurations(c).map((e) => e.sorte), 'une seule fin d’effet, au terme').toEqual(['ligne']);
+    expect(tickDurations(c).journal.map((e) => e.sorte), 'une seule fin d’effet, au terme').toEqual(['ligne']);
     expect(c.activeEffects).toEqual([]);
   });
 });

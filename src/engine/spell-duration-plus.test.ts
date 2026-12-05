@@ -80,7 +80,7 @@ describe('tickDurations/endOfRound — gel à l’expiration au lieu du retrait 
 
   it('un effet SANS marqueur expire NORMALEMENT (régression, retrait direct)', () => {
     const c = dummy({ activeEffects: [noPlusEffect(1)] });
-    const log = endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    const log = endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees).journal;
     expect(c.activeEffects ?? []).toHaveLength(0);
     expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/se dissipe/);
     expect(pendingPlusExtensions(c)).toHaveLength(0);
@@ -92,7 +92,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
     const c = dummy({ activeEffects: [plusEffect(1)] });
     endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
     const offre = pendingPlusExtensions(c)[0];
-    const log = resolvePlusExtension(c, offre, true, catalogueDesDurees);
+    const log = resolvePlusExtension(c, offre, true, catalogueDesDurees).journal;
     expect(c.activeEffects).toHaveLength(1);
     expect(offre.effets[0].awaitingExtension).toBeUndefined();
     expect(offre.effets[0].duration).toEqual({ scale: 'rounds', left: 1 });
@@ -102,7 +102,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
   it('échec/refus → expiration NORMALE (retrait effectif)', () => {
     const c = dummy({ activeEffects: [plusEffect(1)] });
     endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
-    const log = resolvePlusExtension(c, pendingPlusExtensions(c)[0], false, catalogueDesDurees);
+    const log = resolvePlusExtension(c, pendingPlusExtensions(c)[0], false, catalogueDesDurees).journal;
     expect(c.activeEffects ?? []).toHaveLength(0);
     expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/se dissipe/);
   });

@@ -2,7 +2,7 @@
  * La bourse de la compagnie dans les tests : posée par le chemin du jeu (`mouvoirLaBourse`, l'op `money` du noyau au
  * groupe), jamais écrite dans les objets d'un héros ; lue en CO.
  */
-import { fromBrass, toBrass, PA_PER_CO, opsSurUnMembre, paiementEnTrophees, TROPHEE } from '../noyau';
+import { fromBrass, toBrass, PA_PER_CO, opsSurUnMembre, TROPHEE } from '../noyau';
 import type { PartieDuRoguelite, Heros } from './etat';
 import { auComptoir, bourseDe, enCouronnes, mouvoirLaBourse } from './outils';
 import { gainDeLExpedition, herosDuGroupe } from './expedition';
@@ -29,5 +29,5 @@ export function gagnerEnRoute(e: PartieDuRoguelite, co: number): void {
 export function poserLesTrophees(e: PartieDuRoguelite, nombre: number): void {
   const delta = nombre - e.trophees;
   if (delta > 0) auComptoir(e, opsSurUnMembre(e.roster[0].c.id, [{ op: 'giveTrapping', objet: { id: TROPHEE }, count: delta }]));
-  if (delta < 0) auComptoir(e, paiementEnTrophees(-delta, TROPHEE));
+  if (delta < 0) auComptoir(e, { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: -delta, portee: 'compagnie' }] } });
 }

@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { rollCareer, rollVariante } from './creation';
 import { deFixe, deMax, deMin } from './dice.testkit';
 import { makeRNG } from './dice';
-import { careersForSpecies, offreDuJet, tableDeCarrieres, varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
+import { carrieresTirables, offreDuJet, tableDeCarrieres, varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -21,6 +21,8 @@ const cat = catalogueDeTest(livre);
 const species = collectionDuCatalogue('species', cat);
 const findSpeciesById = (id: string) => entreeDe('species', id, cat);
 const carrieresAleatoires = collectionDuCatalogue('carrieresAleatoires', cat);
+/** Les carrières que le tirage de `sp` atteint, sans puis avec le remplacement (`carrieresTirables`). */
+const atteintesDe = (sp: EntreeDuDataset<'species'>): string[] => [false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id));
 
 /** Témoin : `careerRollPool` (`src/noyau/creation/brouillon.ts` l.284-308) puis `rollCareer`
  *  (`src/engine/creation.ts` l.82-92) de 62ec12bfc, rejoués sur ses `careers.json`/`classes.json`, d100 injecté
@@ -112,17 +114,17 @@ describe('rollCareer — documents du Tableau des Classes et Carrières aléatoi
   });
 
   it('la portée des seconds jets est celle de la colonne : un Reiklander atteint les carrières du VDM admises aux humains, un Norse ni celles d’AA ni celles du VDM (AA 02 l.109 ; VDM 03 l.17 ; MDG 07 l.271)', () => {
-    const reiklander = careersForSpecies(findSpeciesById('humains-reiklander')!, false, cat).map((c) => c.id);
+    const reiklander = atteintesDe(findSpeciesById('humains-reiklander')!);
     expect(reiklander).toEqual(expect.arrayContaining(['alchimiste-ordinaire', 'bedeau', 'devin', 'magister-vigilant']));
-    const norse = careersForSpecies(findSpeciesById('humains-bjornling-norse')!, false, cat).map((c) => c.id);
+    const norse = atteintesDe(findSpeciesById('humains-bjornling-norse')!);
     expect(norse).toEqual(expect.arrayContaining(['soldat', 'mystique']));
     expect(norse.filter((id) => ['archer', 'devin'].includes(id))).toEqual([]);
   });
 
-  it('`careersForSpecies` rend, par colonne, les carrières que le tirage atteint avec ou sans le remplacement', () => {
+  it('`carrieresTirables` rend, par colonne, les carrières que le tirage atteint avec ou sans le remplacement', () => {
     for (const colonne of new Set(Object.keys(TEMOIN).map((cle) => cle.replace('+', '')))) {
       const atteintes = [TEMOIN[colonne], TEMOIN[`${colonne}+`]].flatMap((bandes) => bandes.split(' ').flatMap((b) => b.split(':')[1].split(',')));
-      expect(trie(careersForSpecies(especeDe(colonne), false, cat).map((c) => c.id)), colonne).toBe(trie([...new Set(atteintes)]));
+      expect(trie([...new Set(atteintesDe(especeDe(colonne)))]), colonne).toBe(trie([...new Set(atteintes)]));
     }
   });
 

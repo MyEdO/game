@@ -1,4 +1,4 @@
-/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran du rejeu (`ouvrirLeRejeu`) : le cartouche, l'ordre du round, la vitesse, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue ; puis le combat tenu (`ouvrirLeCombatTenu`) : ses cases jouables et ses pions désignés ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
+/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran du rejeu (`ouvrirLeRejeu`) : le cartouche, l'ordre du round, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue ; puis le combat tenu (`ouvrirLeCombatTenu`) : ses cases jouables et ses pions désignés ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .pions { position: absolute; left: 0; top: 0; }
@@ -17,6 +17,10 @@
 .ordre li.hors { opacity: .35; filter: grayscale(1); }
 .vitesse { display: flex; gap: 6px; }
 .vitesse .plaque { min-width: 52px; }
+.son-du-rejeu { display: flex; gap: 6px; }
+.options-du-son { position: absolute; top: 96px; right: 8px; z-index: 210; width: min(360px, calc(100vw - 16px)); }
+.reglages-du-son { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 12px; align-items: end; }
+.reglages-du-son .champ > input { height: 30px; font-size: 15px; }
 .tour { min-height: 34px; display: flex; justify-content: center; }
 .tour .ruban { position: static; transform: none; display: inline-block; font-size: 19px; }
 .tour.ennemi .ruban { background: linear-gradient(180deg, #4a1a12, #24090a); }

@@ -7,7 +7,7 @@
  * Le CUMUL du DR → NI est porté par `extendedTestStep` (engine/tests, mutualisé), le bonus de coopération
  * par `assistedTest`. Ici : ÉNUMÉRER les sorts permanents actifs (effets marqués `ActiveEffect.spell` à
  * l'incantation, cf. Stage 1) et les RETIRER proprement à la dissipation (réversion des octrois via
- * `removeActiveEffects`). NB : ne couvre que les imprints portés par `ActiveEffect` (buffs/débuffs, traits
+ * `removeActiveEffects`) en rendant ce qui part, dont le noyau joue la fin (`flowAtExpiry`). NB : ne couvre que les imprints portés par `ActiveEffect` (buffs/débuffs, traits
  * octroyés, armes invoquées, ops `perRound`, États PORTÉS `passive`/`carried` — #1695, LDB 48 l.495 : ils
  * partent avec l'effet, par la réconciliation que `removeActiveEffects` clôt) — un État pur à durée
  * (`Condition.roundsLeft`) n'est pas marqué.
@@ -50,14 +50,19 @@ export function isFromSpell(e: ActiveEffect, spellId: string, casterId: string):
   return e.spell?.spellId === spellId && e.spell?.casterId === casterId;
 }
 
+/** Les effets qu'un retrait a ôtés à `porteur`, que l'appelant passe au collecteur des fins (`jouerLesFinsDEffet`). */
+export interface EffetsRetires {
+  porteur: Combatant;
+  echus: ActiveEffect[];
+}
+
 /** Retire de TOUS les combattants les effets actifs d'un Sort DISSIPÉ (réversion propre des octrois via
- *  `removeActiveEffects`, comme l'expiration naturelle). Renvoie le nombre de combattants nettoyés.
- *  `recueil` reçoit ce que la réconciliation dit des États PORTÉS qui partent avec le Sort (#1695) :
- *  sans lui, trois États tomberaient sans une ligne. */
-export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string, recueil?: Applique): number {
-  let cleaned = 0;
-  for (const c of combatants) {
-    if (removeActiveEffects(c, (e) => isFromSpell(e, spellId, casterId), recueil).length) cleaned++;
-  }
-  return cleaned;
+ *  `removeActiveEffects`, comme l'expiration naturelle). Rend, par combattant nettoyé, les effets retirés : le Sort
+ *  dissipé s'achève, sa fin (`flowAtExpiry`) se joue (LDB 46 l.160 ; VDM 08 l.518). `recueil` reçoit ce que la
+ *  réconciliation dit des États PORTÉS qui partent avec le Sort (#1695) : sans lui, trois États tomberaient sans une ligne. */
+export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string, recueil?: Applique): EffetsRetires[] {
+  return combatants.flatMap((porteur) => {
+    const echus = removeActiveEffects(porteur, (e) => isFromSpell(e, spellId, casterId), recueil);
+    return echus.length ? [{ porteur, echus }] : [];
+  });
 }
