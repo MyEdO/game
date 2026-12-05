@@ -552,7 +552,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   const imprimesSurLeProfil = modsDesTraitsImprimes(sb.traits ?? [], cat);
   const avecGabarits = auteurAvecLesGabarits(extras, sb.skills, sb.talents, base, imprimesSurLeProfil, id, cat);
   const sousLesGabarits = traitsSousLesGabarits(sb.traits ?? [], avecGabarits);
-  const tailleDesGabarits = avecGabarits?.traitsDesGabarits?.some((t) => t.id === 'taille');
+  const tailleDesGabarits = sizeFromTraits(avecGabarits?.traitsDesGabarits) !== null;
   const auteur = profilDAuteur(base, imprimesSurLeProfil, tailleDuProfil({ size: tailleDesGabarits ? undefined : sb.size, traits: sousLesGabarits.poses, talents: talentsDAuteur(sb.talents, avecGabarits) }, cat), id, avecGabarits, cat);
   const { size } = auteur;
   let { chars } = auteur;
