@@ -17,7 +17,7 @@ import type { Mutation } from '../engine/corruption';
 import { desDuTest } from '../engine/dice.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe } from '../engine/journal.testkit';
+import { opPoseeDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
@@ -85,7 +85,7 @@ describe('onDayStart — une émission PAR JOUR franchi (rattrapage compris)', (
 
     const lines = runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
 
-    const gains = lines.filter(({ entree }) => texteDe(entree).includes('gagne le Trait'));
+    const gains = lines.filter(({ entree }) => opPoseeDe(entree)?.op === 'grantTrait');
     expect(gains).toHaveLength(3); // un par jour franchi — jamais « un seul pour tout le saut »
   });
 
@@ -220,7 +220,7 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
 
     const lines = fireClockTriggers(get, 'onDayStart', { rng: desDuTest }, get().party);
 
-    expect(lines.some(({ entree, actorId }) => actorId === h.id && texteDe(entree).includes('gagne le Trait'))).toBe(true);
+    expect(lines.some(({ entree, actorId }) => actorId === h.id && opPoseeDe(entree)?.op === 'grantTrait')).toBe(true);
     expect(findMutationById(HAINE_SPORADIQUE)?.effects?.[0].trigger).toBe('onDayStart');
   });
 

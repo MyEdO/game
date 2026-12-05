@@ -99,7 +99,7 @@ const CORPUS: Cas[] = [
     c.activeEffects = [{ label: 'Forme', effectId: 'forme', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'condition', id: { id: COND.sonne }, value: 1 }] }];
     syncDerivedConditions(c);
     return appliquer([{ op: 'endTransform', tag: 'forme' }], c);
-  }, faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: -1, porte: {} }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
+  }, faits: [{ genre: 'effet', ...sur, op: { op: 'endTransform', tag: 'forme' }, valeur: 1 }, { genre: 'etat', ...sur, id: COND.sonne, valeur: -1, porte: {} }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
   { nom: 'tout l’État retiré', jouer: () => { const c = heros(); addCondition(c, COND.extenue, 3); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, all: true }], c); },
     faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: -3, tous: true }] },
   { nom: 'pions d’État retirés', jouer: () => { const c = heros(); addCondition(c, COND.extenue, 3); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, value: 2 }], c); },

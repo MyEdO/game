@@ -112,7 +112,7 @@ describe('Maladresse — Test imbriqué routé cadence-aware (Lot 4d)', () => {
     seedBattleRng(1);
     const lignes = applyMiscast(banc.getState, banc.setState, H, 'mineure');
     expect(lignes).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: H.id, camp: 'groupe', effet: 'maladresseIgnoree', valeur: -1 }, nom: nomDe(H), source: 'Semaine calme' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: H.id, camp: 'groupe', op: { op: 'maladresseIgnoree' }, valeur: -1 }, nom: nomDe(H), source: 'Semaine calme' },
     ]);
     expect(banc.getState().pendingCascade, 'aucune table tirée').toBeNull();
     expect((H.activeEffects ?? []).filter((e) => e.maladresseIgnoree)).toEqual([]);

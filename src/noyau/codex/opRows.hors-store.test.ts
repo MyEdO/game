@@ -69,10 +69,8 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
         expect(row.label, `kind ${kind} : label vide`).not.toBe('');
         expect(row.show, `kind ${kind} : show vide`).not.toBe('');
         expect(row.category, `kind ${kind} : category vide`).not.toBe('');
-      } else if (row.t === 'text') {
-        expect(row.text, `kind ${kind} : text vide`).not.toBe('');
       } else {
-        throw new Error(`kind ${kind} : type de ligne inattendu ${row.t}`);
+        expect(row.text, `kind ${kind} : text vide`).not.toBe('');
       }
     }
   });
