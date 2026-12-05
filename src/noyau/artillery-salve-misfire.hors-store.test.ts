@@ -8,6 +8,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { hydratePoste, recomputeLoadout } from '../engine/items';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { tableStepDef } from './cascade';
 import { TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
@@ -138,7 +139,8 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
       expect(poserLesDes(de), `dé ${de} : la sauvegarde, puis la table — aucun second dé Solide`).toEqual(['casseDArme', 'casseDArme']);
       expect(!chef.weapons.includes(piece), `dé ${de} : la pièce brisée quitte les mains`).toBe(brisee);
       expect(lignes().filter((l) => /Sauvegarde 1d10/.test(l)), lignes().join(' | ')).toHaveLength(1);
-      expect(lignes().filter((l) => /se brise sur la Maladresse|arme détruite\.$/.test(l)), lignes().join(' | ')).toHaveLength(brisee ? 1 : 0);
+      const brisees = faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'objet' && f.issue === 'brisee');
+      expect(brisees, `dé ${de} : le journal dit une fois la pièce brisée, par son fait`).toHaveLength(brisee ? 1 : 0);
     }
   });
 
@@ -148,7 +150,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     const { get, set } = setup(chef);
     const issue = applyOups(get, set, chef, gun, { roll: 44, kind: 'misfire', label: 'Incident de Tir !' });
     expect(issue, 'aucun dé à ouvrir : la Maladresse s’applique sur place, l’arme brisée en fait').toEqual({
-      faits: [{ genre: 'objet', cible: 'chef', camp: 'groupe', objet: { arme: 'arbalete' }, valeur: -1, issue: 'brisee' }],
+      faits: [{ genre: 'objet', cible: 'chef', camp: 'groupe', objet: { id: 'arbalete', nom: 'Arbalète' }, valeur: -1, issue: 'brisee' }],
     });
     expect(banc.getState().pendingCascade, 'aucune étape ouverte').toBeNull();
     const log = get().battle!.log.map((l) => texteDe(l.entree)).join(' | ');

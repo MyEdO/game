@@ -14,19 +14,19 @@ import { testScene } from '../../scenes/test-fixture';
 import type { PendingBladeTrap } from '../pendings';
 import type { Combatant, Weapon } from '../../engine/types';
 import { setCadence } from '../../engine/cadence';
-import { texteDe } from '../../engine/journal.testkit';
+import { faitsDe } from '../../engine/faits';
+import type { RecapLine } from '../recapLine';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Piège-lame (LDB 62 l.278-280) en Test opposé CADENCE-AWARE : « Si vous obtenez un Critique en vous
- * défendant contre une arme à lame, vous pouvez choisir de la piéger… effectuez un Test opposé de Force,
- * en ajoutant votre DR obtenu au précédent Test de Corps à corps. Si vous l'emportez, l'adversaire laisse
- * tomber la lame ; Succès Stupéfiant → la lame est BRISÉE sauf Incassable ; échec → l'adversaire libère sa
- * lame. » Le HÉROS défenseur PEUT influencer le Test (Chance/Résilience) — l'étape `testDeclenche` est
- * INFLUENÇABLE ; la conséquence (désarme/bris) est PROCÉDURALE après le Test résolu (op `breakBlade`).
+ * Piège-lame en Test opposé cadencé : le héros défenseur peut influencer le Test (l'étape `testDeclenche`), la conséquence
+ * suit le Test résolu (op `breakBlade`), dite par ses faits d'objet. LDB 62 l.278, l.280
  */
+/** Les issues des faits d'objet de l'issue du Piège-lame. */
+const issues = (outcome: readonly RecapLine[]) =>
+  faitsDe(outcome.map((l) => l.entree)).flatMap((f) => (f.genre === 'objet' ? [f.issue] : []));
 const bladedWeapon = (uid: string, qualities: string[] = []): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: qualities.map((s) => parseQualityInstance(s)!), uid });
 
 describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, désarme/bris procédural)', () => {
@@ -54,10 +54,9 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
     banc.getState().jetValider('cascade'); // commit du choix → l'applier append l'étape `testDeclenche`
   }
 
-  /** Résout l'étape `testDeclenche` du Piège-lame (jet + validation) et RENVOIE l'`outcome` de l'étape
-   *  d'AFFICHAGE `issueDuPiegeALame` empilée par la conséquence — la note « lame brisée/arrachée » du paradigme
-   *  cascade (une étape propre, comme un Coup Critique, qui garde la cascade ouverte jusqu'à acquittement). */
-  function resolveTestOutcome(stepId: string): import('../recapLine').RecapLine[] {
+  /** Résout l'étape `testDeclenche` du Piège-lame (jet + validation) et rend l'`outcome` de l'étape d'affichage
+   *  `issueDuPiegeALame` que la conséquence empile. */
+  function resolveTestOutcome(stepId: string): RecapLine[] {
     banc.getState().jetLancer('cascade', stepId);
     banc.getState().jetValider('cascade'); // valide le Test → applier → empile l'étape `issueDuPiegeALame`
     const res = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'issueDuPiegeALame');
@@ -112,8 +111,7 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
     expect(a.weapons.map(isUnarmed), 'arrachée ou brisée, la lame a quitté les mains : les Mains nues la remplacent').toEqual([true]);
     // Bris SSI Succès Stupéfiant (marge nette ≥ 6) — preuve que la conséquence lit la marge nette (LDB 62 l.280).
     // La conséquence est EMPILÉE comme étape d'affichage propre (paradigme cascade : « l'un sous l'autre »).
-    const rx = o.netSL >= 6 ? /BRISÉE/ : /arrachée/;
-    expect(outcome.some((l) => rx.test(texteDe(l.entree)))).toBe(true);
+    expect(issues(outcome)).toEqual(o.netSL >= 6 ? ['brisee', 'lachee'] : ['lachee']);
   });
 
   it('Succès Stupéfiant (marge nette ≥ 6 via gros bonus defSL) : la lame est BRISÉE', () => {
@@ -135,7 +133,7 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
     const a = banc.getState().battle!.combatants.find((x) => x.id === A.id)!;
     expect(a.weapons.find((w) => w.uid === 'atk-blade')).toBeUndefined(); // retirée du loadout
     expect(a.weapons.map(isUnarmed), 'BRISÉE : les Mains nues la remplacent').toEqual([true]);
-    expect(outcome.some((l) => /BRISÉE/.test(texteDe(l.entree)))).toBe(true); // note empilée sous le jet
+    expect(issues(outcome), 'brisée, puis tombée des mains').toEqual(['brisee', 'lachee']);
   });
 
   it('Succès Stupéfiant sur une lame INCASSABLE : NON brisée (arrachée seulement)', () => {
@@ -151,7 +149,7 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
 
     const a = banc.getState().battle!.combatants.find((x) => x.id === A.id)!;
     expect(a.weapons.find((w) => w.uid === 'atk-blade')).toBeUndefined(); // arrachée des mains
-    expect(outcome.some((l) => /résiste à la casse/.test(texteDe(l.entree)))).toBe(true); // note empilée
+    expect(issues(outcome), 'intacte, puis tombée des mains').toEqual(['intacte', 'lachee']);
   });
 
   /**
@@ -260,6 +258,6 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
       sorte: 'opposition', defenseur: expect.objectContaining({ sujet: expect.objectContaining({ teste: { characteristic: 'force' } }) }),
     }));
     const result = casc?.participants.find((s) => s.kind === 'issueDuPiegeALame');
-    expect(result?.outcome?.some((l) => /BRISÉE|arrachée/.test(texteDe(l.entree)))).toBe(true);
+    expect(issues(result?.outcome ?? []).slice(-1), 'brisée ou non, la lame tombe').toEqual(['lachee']);
   });
 });

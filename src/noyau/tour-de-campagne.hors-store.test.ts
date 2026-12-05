@@ -955,11 +955,11 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
  *  LDB 66 l.12-16 */
 const AUBERGE_PAYANTE = etablissementDeTest('auberge-payante');
 const SOURCE_DES_PRIX = { book: 'livre-de-base', page: 302 } as const;
-const offreAPrix = (id: 'commune' | 'chambre' | 'repas', brass: number) => ({ id, prix: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
+const couchageAPrix = (id: 'commune' | 'chambre' | 'repas', brass: number) => ({ id, prix: { gold: 0, silver: 0, brass }, source: SOURCE_DES_PRIX });
 /** La chaîne X-Y de `carteDuChemin` (12 km), l'auberge payante au lieu `ou`, la compagnie de départ de la guilde en X
  *  sous les conquérants si `depart`. */
 const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
-  const auberge = { id: AUBERGE_PAYANTE, kind: { id: 'auberge' as never }, rest: { offres: [offreAPrix('chambre', 20), offreAPrix('commune', 8), offreAPrix('repas', 3)] } };
+  const auberge = { id: AUBERGE_PAYANTE, kind: { id: 'auberge' as never }, rest: { couchages: [couchageAPrix('chambre', 20), couchageAPrix('commune', 8), couchageAPrix('repas', 3)] } };
   const compagnies: CompagnieDeDepart[] = [{ label: 'Guilde', profil: 'conquerants', faction: { id: GUILDE as never } }];
   return { ...carteDuChemin(12), places: carteDuChemin(12).places.map((p) => ({ ...p, ...(p.id === ou ? { services: [auberge] } : {}), ...(depart && p.id === X ? { compagnies } : {}) })) };
 };

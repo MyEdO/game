@@ -256,6 +256,22 @@ const identifierChaque = (s: SessionDEdition, out: EcritureJouee[]): SessionDEdi
  *  chaque porteur joué seul n'ajoute rien à l'audit (`ecrituresDesPorteursSeuls`). */
 const FICHES = [['vouivre-zoo-imperial', ['']], ['l-ombre-du-fleuve', ['valeur/combat/ajouter', 'valeur/combat/spells']]] as const;
 
+/** Les choix d'un gabarit de créature offert à l'ajout (`GabaritApplique`), s'il en porte. */
+const choixDuGabarit = (v: unknown): Record<string, unknown> | undefined => (estObjet(v) && estObjet(v.choix) ? v.choix : undefined);
+
+/** Les gabarits de créature que reçoit la première des `FICHES`, chacun choisi à l'ajout par ses choix puis joué à leur
+ *  branche, son profil de combat posé (MyEdO/game#6005) : le premier qui retient deux Talents, le premier qui retient une dotation ; celui que joue
+ *  son inspecteur entier n'en retient aucun. */
+const GABARITS = {
+  combat: 'valeur/combat/ajouter',
+  ajout: 'valeur/combat/gabarits/ajouter',
+  branche: 'valeur/combat/gabarits/',
+  voulus: [
+    (v: unknown) => { const talents = choixDuGabarit(v)?.talents; return Array.isArray(talents) && talents.length > 1; },
+    (v: unknown) => estObjet(choixDuGabarit(v)?.dotations),
+  ],
+} as const;
+
 /** La session `s` où le personnage sélectionné tient le premier objet que son inventaire offre d'ajouter
  *  (`inventaire/ajouter`) : son port, son nombre et sa somme s'écrivent à son formulaire (`objetDAuteurSchema`,
  *  MyEdO/game#5816). */
@@ -384,17 +400,18 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  branche `effet` (`EFFET_DU_DECOR`), puis sur l'adresse de prose de l'un d'eux et sa cellule (`PROSE_DU_DECOR`),
  *  sur un personnage de
  *  la première des `FICHES` posé dans la scène `A_DIALOGUE`, et sur la coque
- *  `COQUE`, sélectionnée, et sur un personnage de la première des `FICHES` posé dans une scène neuve du projet de test
- *  ouvert sous le catalogue de la variante (`catalogueAVariantes`), créé façon PJ (`A_VARIANTES`) ; chacun
- *  joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa constante (`FICHES`, `ENROLE`,
- *  `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `A_VARIANTES`), une écriture d'empreinte déjà jouée dans la partie ne s'y ajoutant pas. */
+ *  `COQUE`, sélectionnée, sur chacun des `GABARITS` qu'elle reçoit, et sur un personnage de la première des `FICHES`
+ *  posé dans une scène neuve du projet de test ouvert sous le catalogue de la variante (`catalogueAVariantes`), créé
+ *  façon PJ (`A_VARIANTES`) ; chacun joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa
+ *  constante (`FICHES`, `ENROLE`, `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `GABARITS`, `A_VARIANTES`), une écriture
+ *  d'empreinte déjà jouée dans la partie ne s'y ajoutant pas. */
 export function ecrituresJouees(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
   jouerLInspecteur(s, out);
-  const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/offre/repas/retirer', ['rest'], out), 'scene/repos/offre/ajouter/repas', ['rest'], out);
-  consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/offres/retirer', ['rest'], out);
+  const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
+  consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
   for (const [sorte, de, a, boutons] of ZONES) {
     s = presser(presser(s, 'outil/zone'), `zone/${sorte}`);
     const zone = boutons.reduce(presser, jouer(jouer(s, { geste: 'appui', point: point(de, de) }), { geste: 'relache', point: point(a, a) }));
@@ -419,7 +436,10 @@ export function ecrituresJouees(): EcritureJouee[] {
   const navire = poserUnNavire(s, NAVIRE_NEUF.x, NAVIRE_NEUF.y, out);
   const coqueAlliee = presser(presser(navire, `rencontre/${rencontre}/enrole`), `rencontre/${rencontre}/allie`);
   jouerLInspecteur(presser(coqueAlliee, `logique/rencontre/${rencontre}`), out, ['valeur/members/']);
-  const pnj = jouerLInspecteur(poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5), out, BRANCHES_DU_PRESET);
+  const sansGabarit = poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5);
+  const combat = presser(sansGabarit, GABARITS.combat);
+  for (const voulu of GABARITS.voulus) jouerLInspecteur(jouer(combat, gesteDuChoix(combat, GABARITS.ajout, voulu)), out, [GABARITS.branche]);
+  const pnj = jouerLInspecteur(sansGabarit, out, BRANCHES_DU_PRESET);
   const decor = jouerLInspecteur(cliquer(presser(presser(pnj, 'outil/prop'), `prop/${DECOR}`), 3, 3), out);
   const action = presser(decor, choixDeLInspecteur(decor, ACTION_DU_DECOR).valeurs[0].id);
   jouerLInspecteur(action, out);
@@ -663,7 +683,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   out.push({ avant: documentDu(sansPoi, 'lieu'), apres: documentDu(s, 'lieu'), chemin: [...lieu.chemin, 'poi'], valeur: (lieu.donnee as { poi?: unknown }).poi, saisie: 'bouton' });
   s = consigner(consigner(s, 'lieu/etablissement/ajouter/auberge', ['services'], out), 'lieu/etablissement/ajouter/auberge', ['services'], out);
   s = consigner(consigner(s, 'lieu/poi/cible/service/auberge', ['poi'], out), 'lieu/etablissement/auberge-2/retirer', ['services'], out);
-  s = consigner(consigner(s, 'lieu/etablissement/auberge/offre/repas/retirer', ['services'], out), 'lieu/etablissement/auberge/offre/ajouter/repas', ['services'], out);
+  s = consigner(consigner(s, 'lieu/etablissement/auberge/couchage/repas/retirer', ['services'], out), 'lieu/etablissement/auberge/couchage/ajouter/repas', ['services'], out);
   const avecRefus = jouerLInspecteur(s, out, ['valeur/services/0/refus']);
   const restreint = ecrire(avecRefus, gesteDuChoix(avecRefus, 'valeur/services/0/when/kind', (v) => estObjet(v) && v.kind === 'always'), 'saisieChoix', out, 'kind');
   const refusSousCondition: EcritureJouee[] = [];

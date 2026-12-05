@@ -2,7 +2,7 @@
  * LES EFFETS D'UN APPEL (#3771), que tout hôte du noyau rend tels quels : chaque coup, chaque incantation, chaque zone
  * d'effet (#3783) et chaque son que l'appel a émis sur le bus (`EVT.ANIM_ATTACK`, `EVT.ANIM_AOE`, `EVT.SFX`), son rendu
  * résolu au catalogue `rendus.json` ; les flottants d'un coup, d'une incantation et du bus (`EVT.ANIM_FLOAT`), le chemin
- * (#3822), la traînée de son allure (#5871) et les pas d'un déplacement, le heurt d'un pas refusé, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`, #5928), à défaut celui de son Groupe (`subType`) ;
+ * (#3822), la traînée de son allure (#5871) et les pas d'un déplacement, le heurt d'un pas refusé, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de sa forme (`shape`, #5821), à défaut celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`, #5928), à défaut celui de son Groupe (`subType`) ;
  * celui d'un sort, celui de son Domaine ; une Prière a le sien ; une incantation ratée, le rendu commun de l'échec, teint
  * du sort, sur son seul lanceur (#5929) ; celui d'une manœuvre de zone, le sien, celui d'un Souffle
  * celui de son Type ; celui de l'allure d'un déplacement, le rendu de son action (`actions.json › rendu`). L'hôte ne décide rien : il dessine la phase et
@@ -58,9 +58,10 @@ export type Effet =
    * vitesse et la cloche de son rendu sur la distance des deux combattants, bornée par un vol le plus court), puis la
    * phase `arrivee` de son `issue` joue sur la cible : l'impact d'une touche ou d'un critique, le manque, ou la parade
    * de l'arme qui a paré. Le rendu d'une arme est celui de sa fiche (dont `siege-engines.json › rendu`), à défaut celui
-   * de la manœuvre de sa sorte d'attaque naturelle (`Weapon.attackKind` : `maneuvers.json › rendu`), à défaut celui de
-   * son Groupe (`weaponGroups.json › rendu`) ; celui d'un sort, celui de son Domaine (`domains.json › rendu`), teint de
-   * sa `couleur` ; une Prière a le sien.
+   * de sa forme (`Weapon.shape` : `apparences.json › rendu`), à défaut celui de la manœuvre de sa sorte d'attaque
+   * naturelle (`Weapon.attackKind` : `maneuvers.json › rendu`), à défaut celui de son Groupe (`weaponGroups.json ›
+   * rendu`) ; celui d'un sort, celui de son Domaine (`domains.json › rendu`), teint de sa `couleur` ; une Prière a le
+   * sien.
    */
   | { quoi: 'coup'; de: string | null; vers: string; issue: IssueDuCoup; couleur: string; depart: PhaseRendue | null; trajet: TrajetRendu | null; arrivee: PhaseRendue | null; flottants: Flottant[] }
   /**
@@ -265,14 +266,14 @@ const arriveeDe = (r: RenduDef, manque: boolean): PhaseRendue | null => (manque 
 /** Le rendu de la manœuvre de la sorte d'attaque naturelle `kind` (`maneuvers.json › rendu`), `undefined` sans elle. */
 const renduDeLaSorte = (kind: string | undefined, cat: Catalogue) => (kind ? collectionDuCatalogue('maneuvers', cat).find((m) => m.kind === kind && m.rendu)?.rendu : undefined);
 
-/** Le rendu de l'arme `w` : celui de sa fiche, celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`), celui
- *  de son Groupe, à défaut le repli de sa sorte. */
+/** Le rendu de l'arme `w` : celui de sa fiche, celui de sa forme (`shape`, racine de `apparences.json`), celui de la
+ *  manœuvre de sa sorte d'attaque naturelle (`attackKind`), celui de son Groupe, à défaut le repli de sa sorte. */
 function renduDeLArme(w: Weapon, cat: Catalogue): RenduDef {
   const groupe = entreeDe('weaponGroups', w.subType, cat);
   const fiche: TrappingData | EntreeDuDataset<'siegeEngines'> | undefined = w.subType && porteLeMarqueur('weaponGroup', 'siege', w.subType, cat)
     ? entreeDe('siegeEngines', w.trappingId, cat)
     : entreeDe('trappings', w.trappingId, cat);
-  const propre = fiche?.rendu ?? renduDeLaSorte(w.attackKind, cat) ?? (groupe?.kind === 'weapon' ? groupe.rendu : undefined);
+  const propre = fiche?.rendu ?? entreeDe('apparences', w.shape?.id, cat)?.rendu ?? renduDeLaSorte(w.attackKind, cat) ?? (groupe?.kind === 'weapon' ? groupe.rendu : undefined);
   return renduParId(propre?.id ?? (w.natural ? REPLI.naturelle : REPLI[w.type]), cat);
 }
 

@@ -9,7 +9,7 @@
       "id": "taverne-commune"
     },
     "hebergement": true,
-    "offres": [
+    "couchages": [
       {
         "id": "commune",
         "source": {

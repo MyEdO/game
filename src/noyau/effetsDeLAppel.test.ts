@@ -150,6 +150,46 @@ describe('effetsDeLAppel — chaque attaque naturelle se peint de son propre cou
   });
 });
 
+/** Un Groupe qui mêle lames et armes contondantes : la forme de l'arme (`apparences.json`) porte son rendu (#5821). */
+const FORMES = catalogueDeTest({
+  'rendus.json': [
+    { id: 'arme-blanche', type: 'rendus', label: 'Lame', couleur: '#d8d8e0', impactVisuel: 'entaille', paradeVisuel: 'etincelles', paradeSon: { id: 'parade' } },
+    { id: 'arme-contondante', type: 'rendus', label: 'Masse', couleur: '#b0a08a', impactVisuel: 'choc', paradeVisuel: 'choc', paradeSon: { id: 'parade' } },
+    { id: 'coup-de-poing', type: 'rendus', label: 'Poing', couleur: '#c8a080', impactVisuel: 'choc', paradeVisuel: 'choc', paradeSon: { id: 'impact' } },
+    { id: 'morsure', type: 'rendus', label: 'Morsure', couleur: '#a8281e', impactVisuel: 'machoires', paradeVisuel: 'choc', paradeSon: { id: 'impact' } },
+  ],
+  'apparences.json': [
+    { id: 'massue', type: 'apparences', label: 'Massue', rendu: { id: 'arme-contondante' } },
+    { id: 'epee', type: 'apparences', label: 'Épée' },
+  ],
+  'weaponGroups.json': [
+    { id: 'base', type: 'weaponGroups', label: 'Base', kind: 'weapon', combat: 'melee', maniement: 'lame1m', rendu: { id: 'arme-blanche' } },
+    { id: 'bagarre', type: 'weaponGroups', label: 'Bagarre', kind: 'weapon', combat: 'melee', maniement: 'poings', rendu: { id: 'coup-de-poing' } },
+  ],
+  'maneuvers.json': [manoeuvre({ id: 'morsure', label: 'Morsure', kind: 'morsure', rendu: { id: 'morsure' } })],
+});
+
+describe('effetsDeLAppel — une arme contondante touche par le choc, une lame par l’entaille (#5821)', () => {
+  const effet = (weapon: Weapon, issue: Partial<AttackResult>, parryWeapon?: Weapon) =>
+    effetsDeLAppel({ ...ETAT, catalogue: FORMES }, [emis({ kind: 'melee', from: 'a', to: 'b', defense: parryWeapon ? 'parade' : 'aucune', result: coup(issue), weapon, ...(parryWeapon ? { parryWeapon } : {}) })]);
+
+  it('la forme de l’arme passe avant son Groupe : une massue de la Base frappe par le choc, une épée de la Base par l’entaille', () => {
+    expect(effet(arme({ subType: 'base', shape: { id: 'massue' } }), {})).toMatchObject([{ quoi: 'coup', couleur: '#b0a08a', arrivee: { visuel: 'choc' } }]);
+    expect(effet(arme({ subType: 'base', shape: { id: 'epee' } }), {})).toMatchObject([{ quoi: 'coup', couleur: '#d8d8e0', arrivee: { visuel: 'entaille' } }]);
+  });
+
+  it('une arme sans forme garde le rendu de son Groupe', () => {
+    expect(effet(arme({ subType: 'base' }), {})).toMatchObject([{ quoi: 'coup', arrivee: { visuel: 'entaille' } }]);
+  });
+
+  it('chaque arme de corps à corps a sa parade : la masse, le poing, l’attaque naturelle', () => {
+    const epee = arme({ subType: 'base', shape: { id: 'epee' } });
+    expect(effet(epee, { hit: false }, arme({ subType: 'base', shape: { id: 'massue' } }))).toMatchObject([{ issue: 'pare', arrivee: { visuel: 'choc', son: { id: 'parade' } } }]);
+    expect(effet(epee, { hit: false }, arme({ subType: 'bagarre' }))).toMatchObject([{ issue: 'pare', arrivee: { visuel: 'choc', son: { id: 'impact' } } }]);
+    expect(effet(epee, { hit: false }, arme({ natural: true, attackKind: 'morsure' }))).toMatchObject([{ issue: 'pare', arrivee: { visuel: 'choc', son: { id: 'impact' } } }]);
+  });
+});
+
 describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’appel', () => {
   it('un canon : le rendu de son objet, pas de son Groupe de catalogue ; détonation, boulet, explosion', () => {
     const e = unSeul(emis({ kind: 'distance', from: 'a', to: 'b', defense: 'aucune', result: coup({}), weapon: arme({ type: 'distance', subType: 'armes-de-siege', weaponGroup: 'poudre-noire', trappingId: 'canon-petit' }) }));

@@ -12,7 +12,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
-import { itemLabel, laisserTomber } from '../engine/items';
+import { itemLabel, lacherLaTenue } from '../engine/items';
+import { entreeDeFait } from '../engine/faits';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -112,15 +113,14 @@ export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLache
   return { onLacher: (porteur: Combatant, objet: ItemInstance) => { if (porteur.pos) lacherAuSol(get, set, objet, porteur.pos); } };
 }
 
-/** `c` lâche au sol le bouclier du binôme qu'il tient (`bouclierDuBinomeEnJeu`) par le chemin du désarmement
- *  (`laisserTomber`, `crochetDuSol`) : la fuite forcée l'emporte sur le binôme. ZI 13 l.193 ; #4202 */
+/** `c` lâche au sol, à sa case, le bouclier du binôme qu'il tient (`bouclierDuBinomeEnJeu`), et le journal le dit.
+ *  ZI 13 l.193 ; #4202 */
 export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void {
   const jeu = get();
   const bouclier = bouclierDuBinomeEnJeu(jeu, c);
   if (!bouclier || !c.weapons.includes(bouclier)) return;
-  const tombe = laisserTomber(c, bouclier, jeu.forgerUnId, jeu.catalogue);
-  if (tombe) crochetDuSol(get, set).onLacher(c, tombe);
-  get().battle!.log.push(ev('fuite', ligneDeTexte(t('cf.bouclierLacheEnFuyant', { name: nomDe(c), weapon: bouclier.label })), c.id));
+  const fait = lacherLaTenue(c, bouclier, jeu.forgerUnId, crochetDuSol(get, set).onLacher, jeu.catalogue);
+  get().battle!.log.push(ev('fuite', entreeDeFait(c, fait), c.id));
 }
 
 /** Remet le lot du décor `entityId` au combattant `receveurId` (`avecLeLot` : une Bourse rejoint la sienne) et retire le

@@ -10,21 +10,24 @@
  * LDB 10 l.184 ; Évaluation LDB 59 l.41 ; bornes de la cible LDB 12 l.25-28.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserLeTestDeMain, startDisengage } from './combatFlow';
 import { fleeTouche } from './pendings';
 import { passeDeLOperation } from './acteDeSoin';
 import { evaluerLObjet } from './merchantFlow';
 import { applyEffects } from './combatEffects';
-import { ligneDeFrenesie, ligneDuTestNomme } from './rollFlowSpecs';
+import { FLOWS, ligneDeFrenesie, ligneDuTestNomme } from './rollFlowSpecs';
 import { fenetreDeCorruption, refusDeLaNature } from './fenetreDeCorruption';
 import { jetsEnVue } from './jetsEnVue';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testDuCavalier } from '../engine/movement';
-import { addCondition, COND } from '../engine/conditions';
+import { poserEtatAAuteur, COND } from '../engine/conditions';
 import { cibleMesuree } from '../engine/tests';
+import { catalogueDu } from '../engine/catalogueDu';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { NATURES_D_INFLUENCE } from '../data/schemas/grammaire/valeurs';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -48,7 +51,7 @@ const heros = (id = 'h', over: Partial<Combatant> = {}): Combatant => (blessures
 
 function enCombat(banc: Banc, h: Combatant, ...autres: Combatant[]): void {
   banc.setState({
-    scene: { ...emptyScene('scene-test', 8, 4), weather: 'clair' }, gameTime: 0, party: [h],
+    scene: { ...emptyScene('scene-test', 8, 4, banc.getState().catalogue), weather: 'clair' }, gameTime: 0, party: [h],
     battle: { combatants: [h, ...autres], order: [h.id, ...autres.map((c) => c.id)], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as never,
   });
   seedBattleRng(7);
@@ -57,7 +60,7 @@ function enCombat(banc: Banc, h: Combatant, ...autres: Combatant[]): void {
 /** L'acteur, dans le pool où le jeu le lit (combat, sinon groupe), devient Exténué : la valeur change après l'ouverture. */
 function exterue(banc: Banc, id: string): void {
   const s = banc.getState();
-  const touche = (c: Combatant) => { if (c.id !== id) return c; const x = structuredClone(c); addCondition(x, COND.extenue); return x; };
+  const touche = (c: Combatant) => { if (c.id !== id) return c; const x = structuredClone(c); poserEtatAAuteur(x, COND.extenue, 1, null, undefined, undefined, s.catalogue); return x; };
   banc.setState(s.battle ? { battle: { ...s.battle, combatants: s.battle.combatants.map(touche) } } : { party: s.party.map(touche) });
 }
 
@@ -75,9 +78,9 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     poserFicheDeTest();
     const banc = ouvrirLeBanc();
     enCombat(banc, heros());
-    banc.setState({ pendingRun: { combatantId: 'h', test: testDuCavalier(heros(), testDeRegle('course', 'courir')), result: null } });
+    banc.setState({ pendingRun: { combatantId: 'h', test: testDuCavalier(heros(), testDeRegle('course', 'courir', banc.getState().catalogue)), result: null } });
     exterue(banc, 'h');
-    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingRun!.test));
+    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingRun!.test, banc.getState().catalogue));
     const enVue = cibleEnVue(banc.getState(), 'course', 'h');
     banc.getState().jetLancer('course');
     expect(cibleMesuree(banc.getState().pendingRun!.result!)).toEqual(annoncee);
@@ -88,9 +91,9 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     poserFicheDeTest();
     const banc = ouvrirLeBanc();
     enCombat(banc, heros());
-    banc.setState({ pendingFall: { test: testDeRegle('chute', 'tenter'), to: { x: 2, y: 1 }, metres: 6, initiateurId: 'h', participants: [{ id: 'h', interactive: true, attempt: true, result: null }] } });
+    banc.setState({ pendingFall: { test: testDeRegle('chute', 'tenter', banc.getState().catalogue), to: { x: 2, y: 1 }, metres: 6, initiateurId: 'h', participants: [{ id: 'h', interactive: true, attempt: true, result: null }] } });
     exterue(banc, 'h');
-    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingFall!.test));
+    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingFall!.test, banc.getState().catalogue));
     const enVue = cibleEnVue(banc.getState(), 'chute', 'h');
     banc.getState().jetLancer('chute', 'h');
     expect(cibleMesuree(banc.getState().pendingFall!.participants[0].result!)).toEqual(annoncee);
@@ -101,9 +104,9 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     poserFicheDeTest();
     const banc = ouvrirLeBanc();
     enCombat(banc, heros());
-    banc.setState({ pendingApproach: { combatantId: 'h', test: testDeRegle('calme-d-approche', 'se-rapprocher'), sourceId: 'x', intent: { kind: 'tile', pt: { x: 2, y: 1 } }, result: null } });
+    banc.setState({ pendingApproach: { combatantId: 'h', test: testDeRegle('calme-d-approche', 'se-rapprocher', banc.getState().catalogue), sourceId: 'x', intent: { kind: 'tile', pt: { x: 2, y: 1 } }, result: null } });
     exterue(banc, 'h');
-    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingApproach!.test));
+    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingApproach!.test, banc.getState().catalogue));
     const enVue = cibleEnVue(banc.getState(), 'approche', 'h');
     banc.getState().jetLancer('approche');
     expect(cibleMesuree(banc.getState().pendingApproach!.result as never)).toEqual(annoncee);
@@ -115,11 +118,32 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     enCombat(banc, heros());
     banc.setState({ pendingFrenzy: { combatantId: 'h', result: null } });
     exterue(banc, 'h');
-    const annoncee = cibleMesuree(ligneDeFrenesie(acteur(banc.getState(), 'h')));
+    const s = banc.getState();
+    const annoncee = cibleMesuree(ligneDeFrenesie(acteur(s, 'h'), s.catalogue));
     const enVue = cibleEnVue(banc.getState(), 'frenesie', 'h');
     banc.getState().jetLancer('frenesie');
     expect(cibleMesuree(banc.getState().pendingFrenzy!.result as never)).toEqual(annoncee);
     expect(enVue, 'jetsEnVue').toBe(annoncee.target);
+  });
+
+  it('annonce et jette la Difficulté de Frénésie du catalogue reçu', () => {
+    const base = catalogueDuBanc();
+    const banc = ouvrirLeBanc({ catalogue: base });
+    enCombat(banc, heros());
+    const facile = catalogueDeTest({ ...livreDe(base), regles: { 'frenesie-difficulte': 'facile' } });
+    const difficile = catalogueDeTest({ ...livreDe(base), regles: { 'frenesie-difficulte': 'difficile' } });
+    const lireEtJeter = (catalogue: Catalogue) => {
+      banc.setState({ pendingFrenzy: { combatantId: 'h', result: null } });
+      const get = () => ({ ...banc.getState(), catalogue });
+      const cible = cibleEnVue(get(), 'frenesie', 'h');
+      FLOWS.frenesie.lancer(get, banc.setState);
+      expect(banc.getState().pendingFrenzy!.result?.target).toBe(cible);
+      return cible;
+    };
+
+    expect(regle('frenesie-difficulte', catalogueDu({}))).toBe('intermediaire');
+    expect([lireEtJeter(facile), lireEtJeter(difficile), lireEtJeter(facile)]).toEqual([73, 13, 73]);
+    expect(regle('frenesie-difficulte', catalogueDu({}))).toBe('intermediaire');
   });
 
   it('Fuite : le Test du fuyard annonce la cible que son slot jette', () => {
@@ -137,7 +161,7 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     banc.getState().jetRegler('desengagement', 'fuir', true);
     const test = fleeTouche(banc.getState().pendingDisengage!)!.test;
     exterue(banc, 'h');
-    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), test));
+    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), test, banc.getState().catalogue));
     const enVue = cibleEnVue(banc.getState(), 'fuite', 'h');
     banc.getState().jetLancer('fuite', 'h');
     expect(cibleMesuree(fleeTouche(banc.getState().pendingDisengage!)!.jet as { target: number; clamped?: number })).toEqual(annoncee);
@@ -152,7 +176,7 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: 'h' }]);
     banc.getState().jetRegler('corruption', 'nature', 'spirituelle');
     exterue(banc, 'h');
-    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingCorruption!.test));
+    const annoncee = cibleMesuree(ligneDuTestNomme(acteur(banc.getState(), 'h'), banc.getState().pendingCorruption!.test, banc.getState().catalogue));
     const enVue = cibleEnVue(banc.getState(), 'corruption', 'h');
     banc.getState().jetLancer('corruption');
     const pc = banc.getState().pendingCorruption!;
@@ -166,7 +190,7 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
     const banc = ouvrirLeBanc();
     const h = heros('h', { handGates: ['main'] } as Partial<Combatant>);
     enCombat(banc, h);
-    poserLeTestDeMain(banc.setState, acteur(banc.getState(), 'h'), 'main', { attackerId: 'h', targetId: 'h', location: null, result: null } as never, 'Attaque', 'action/attaquer');
+    poserLeTestDeMain(banc.setState, acteur(banc.getState(), 'h'), 'main', { attackerId: 'h', targetId: 'h', location: null, result: null } as never, 'Attaque', 'action/attaquer', banc.getState().catalogue);
     const ligne = banc.getState().pendingHandGate!.ligne;
     expect(ligne.difficulty).toBe('accessible');
     exterue(banc, 'h');

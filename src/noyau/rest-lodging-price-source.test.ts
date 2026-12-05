@@ -24,9 +24,9 @@ const source = { book: 'livre-du-banc', page: 1 } as const;
 const commune = 'chambre-commune-nuit';
 const privee = 'chambre-privee-nuit';
 const repas = 'repas-auberge';
-const offreCommune = { id: 'commune', source } as const;
-const offrePrivee = { id: 'chambre', source } as const;
-const offreRepas = { id: 'repas', source } as const;
+const couchageCommun = { id: 'commune', source } as const;
+const couchagePrive = { id: 'chambre', source } as const;
+const couchageRepas = { id: 'repas', source } as const;
 
 const tarif = (id: string, brass: number): NonNullable<LivreDeTest['trappings.json']>[number] => ({
   id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: 'commune',
@@ -47,7 +47,7 @@ function sousLeLivreDuRepos(livre: LivreDeTest = {}): ReturnType<typeof catalogu
 }
 
 const basePending = (perHero: PendingRest['perHero']): PendingRest => ({
-  places: { auberge: true }, offres: [offreCommune, offrePrivee, offreRepas],
+  places: { auberge: true }, couchages: [couchageCommun, couchagePrive, couchageRepas],
   lieu: { nom: fixtureText('Auberge') }, quality: 'normale', days: 1, perHero, phase: 'setup',
 });
 
@@ -75,7 +75,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     const h = hero('a');
     const nuit = basePending({ a: { lodging: 'commune', food: 'rien' } });
     expect(() => restCost(nuit, [h], sansTarif)).toThrow(commune);
-    const gratuite = { ...nuit, offres: [{ ...offreCommune, prix: { brass: 0 } }] };
+    const gratuite = { ...nuit, couchages: [{ ...couchageCommun, prix: { brass: 0 } }] };
     expect(toBrass(restCost(gratuite, [h], sansTarif))).toBe(0);
   });
 
@@ -96,19 +96,19 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
       },
       modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: 'reikland', prixDesAlimentsPct: 100 }],
     } });
-    const offres = [
+    const couchages = [
       { id: 'commune' as const },
       { id: 'repas' as const, ...(prixAuteur === undefined ? {} : { prix: { brass: prixAuteur } }) },
     ];
-    const auteur = structuredClone(offres);
-    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Auberge') }, places: { auberge: true }, quality: 'pietre', offres });
+    const auteur = structuredClone(couchages);
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Auberge') }, places: { auberge: true }, quality: 'pietre', couchages });
     banc.getState().fenetreChoisir('repos', 'couchage', 'commune', h.id);
     banc.getState().fenetreChoisir('repos', 'pitance', 'repas', h.id);
 
     const prixRepas = prixAuteur === undefined ? Math.ceil(17 * facteur / 2) : Math.round(prixAuteur * facteur);
     const total = 17 + prixRepas;
     expect(toBrass(reposEnVue(banc.getState())!.note!.cout)).toBe(total);
-    expect(offres).toEqual(auteur);
+    expect(couchages).toEqual(auteur);
     const avant = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().fenetreValider('repos');
     expect(avant - toBrass(partyMoneyTotal(banc.getState))).toBe(total);
@@ -150,7 +150,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     banc.getState().offrirLeRepos({
       lieu: { route: { de: lieuDeTest(route.a.id), vers: lieuDeTest(route.b.id) } },
       places: { auberge: true }, travelHalt: true,
-      offres: [{ id: 'commune', prix: { brass: 5 } }, { id: 'repas', prix: { brass: prix } }],
+      couchages: [{ id: 'commune', prix: { brass: 5 } }, { id: 'repas', prix: { brass: prix } }],
     });
 
     const vue = reposEnVue(banc.getState())!;
@@ -173,7 +173,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     } });
     banc.getState().offrirLeRepos({
       lieu: { nom: fixtureText('Auberge') }, places: { auberge: true, maison: true },
-      offres: [{ id: 'commune' }, { id: 'repas', ...(gratuit ? { prix: { brass: 0 } } : {}) }],
+      couchages: [{ id: 'commune' }, { id: 'repas', ...(gratuit ? { prix: { brass: 0 } } : {}) }],
     });
     const vue = reposEnVue(banc.getState())!;
     expect(vue.dormeurs[0].couchage.valeurs.map(({ valeur }) => valeur)).toContain('commune');
@@ -198,12 +198,12 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
 
 /** EDO 12 l.174-221 ; LDB 66 l.12-16 */
 describe('La nuit d’auberge sous le Catalogue de la partie', () => {
-  const repasOffert = { ...offreRepas, prix: { brass: 0 } };
-  const catalogueDeLaNuit = (prix: number, aube: number, offres: NonNullable<LivreDeTest['lieux-services.json']>[number]['offres']) =>
+  const repasOffert = { ...couchageRepas, prix: { brass: 0 } };
+  const catalogueDeLaNuit = (prix: number, aube: number, couchages: NonNullable<LivreDeTest['lieux-services.json']>[number]['couchages']) =>
     sousLeLivreDuRepos({
       'trappings.json': [tarif(commune, prix)],
       'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', label: 'Aube', seuil: aube, icon: 'temps/aube' }],
-      'lieux-services.json': [{ id: 'auberge', type: 'lieux-services', label: 'Auberge du banc', hebergement: true, offres }],
+      'lieux-services.json': [{ id: 'auberge', type: 'lieux-services', label: 'Auberge du banc', hebergement: true, couchages }],
     });
 
   it.each(['offre de nuit', 'établissement du lieu'] as const)('lit les services, la note et le réveil de A et B depuis une %s', (ouverture) => {
@@ -233,10 +233,10 @@ describe('La nuit d’auberge sous le Catalogue de la partie', () => {
     const cote = () => reposEnVue(lire())!;
     const solde = () => toBrass(partyMoneyTotal(lire));
 
-    cible.recomposer(catalogueDeLaNuit(34, 350, [offreCommune]));
+    cible.recomposer(catalogueDeLaNuit(34, 350, [couchageCommun]));
     expect(lire().catalogue).not.toBe(ambiante.getState().catalogue);
     ouvrir();
-    expect(lire().pendingRest?.offres.map(({ id }) => id)).toEqual(['commune']);
+    expect(lire().pendingRest?.couchages.map(({ id }) => id)).toEqual(['commune']);
     expect(toBrass(cote().note!.cout)).toBe(34);
     expect(cote().note?.couverte).toBe(true);
     lire().fenetreValider('repos');
@@ -245,9 +245,9 @@ describe('La nuit d’auberge sous le Catalogue de la partie', () => {
     expect(solde()).toBe(16);
 
     cible.setState(etatAvantLaNuit);
-    cible.recomposer(catalogueDeLaNuit(71, 430, [offreCommune, repasOffert]));
+    cible.recomposer(catalogueDeLaNuit(71, 430, [couchageCommun, repasOffert]));
     ouvrir();
-    expect(lire().pendingRest?.offres.map(({ id }) => id)).toEqual(['commune', 'repas']);
+    expect(lire().pendingRest?.couchages.map(({ id }) => id)).toEqual(['commune', 'repas']);
     expect(toBrass(cote().note!.cout)).toBe(71);
     expect(cote().note?.couverte).toBe(false);
     lire().fenetreValider('repos');

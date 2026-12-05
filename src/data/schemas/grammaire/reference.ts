@@ -295,13 +295,17 @@ const swapGrantSchema = z.union([
   refOuSpec('skill', { value: nommerNoeud(z.number(), { nom: 'valeur' }) }),
 ]);
 
+/** Les Traits qu'une note « swap » ou un gabarit de créature retire au profil (`retires`, `noyau/monde/spawn.ts`).
+ *  TT p.17 ; MyEdO/game#6005 */
+export const traitsRetiresSchema = z.array(idDe('trait', undefined, { nue: true }));
+
 /** La note « swap » (`OptionalSwap`, `engine/statEntry.ts`, en dérive) d'un statbloc (Grand Loup ZI 1 l.229, Griffon ZI) : son
  *  `label` source VERBATIM et ses champs d'application. Composée par les `optionals` du Bestiaire (`defs/creatures.ts`)
  *  et par ceux d'une entité de scène (`defs-scenes/scene.ts`). */
 export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
   note: z.literal('swap'),
   label: z.string(),
-  remove: z.array(idDe('trait', undefined, { nue: true })),
+  remove: traitsRetiresSchema,
   /** Un ou plusieurs octrois (Vouivre ZI : 4 — 3 caractéristiques + 1 compétence). */
   grant: listeSansCle(z.array(swapGrantSchema)),
   size: sizeCategorySchema.optional(),

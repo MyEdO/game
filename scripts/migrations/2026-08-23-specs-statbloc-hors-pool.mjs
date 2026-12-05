@@ -31,7 +31,6 @@ const TABLE = [
   'dressage|perroquet',
   'metier|frappeur-de-monnaie',
   'savoir|local',
-  'savoir|tzeentch',
   'savoir|peaux-de-loup',
   'savoir|montagnes-du-bord-du-monde',
   'savoir|navigation',

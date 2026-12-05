@@ -103,6 +103,13 @@ import {
   possessionsDuCatalogue,
   profilsDuBestiaire,
   refusDesAides,
+  refusDesGabaritsDuPersonnage,
+  gabaritsOfferts,
+  gabaritsDuPersonnage,
+  avecLeGabarit,
+  sansLeGabarit,
+  auChoixDuGabarit,
+  auxGabarits,
   sansLaCompetence,
   sansLOption,
   talentsDeCarriereDe,
@@ -524,6 +531,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
           bloc('Profil et carrière', corps),
           recapitulatif(),
           aides(),
+          gabarits(),
           bloc('Identité', [
             `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: ent.label ?? '', attente: nomDe(ent) })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}${cadenas('nom')}</div>`,
             `<div class="genre"><span class="rubrique">Genre</span>${segments([['M', 'Homme'], ['F', 'Femme']], ent.appearance?.sex ?? '', 'data-a="sexe"')}${cadenas('genre')}</div>`,
@@ -723,6 +731,18 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       choix('', 'data-a="aide"', arbre(toutes.map((a) => ({ id: cleDAide(a), label: a.label })), (id) => [SORTES_D_AIDES[id.split(':')[0] as Aide['sorte']]]), e.aide)}${
       choisie?.sorte === 'modele' ? choix('Niveau', 'data-a="niveauDAide"', arbre([1, 2, 3, 4].map((n) => ({ id: String(n), label: String(n) }))), String(e.niveauDAide)) : ''
     }${plaque('Appliquer', 'data-a="appliquerAide"', { taille: 'petite' })}</div></section>`;
+  }
+
+  /** Les gabarits de créature du PNJ (`gabaritsDuPersonnage`) : chacun son nom, ses choix et « Retirer » ; la liste
+   *  qui en applique un de plus (`gabaritsOfferts`) ; ou pourquoi ils sont sans objet. CRB 113 ; MyEdO/game#6005 */
+  function gabarits(): string {
+    const refus = refusDesGabaritsDuPersonnage(e.ent);
+    if (refus) return `<section class="bloc gabarits">${rubrique({ texte: 'Gabarits de créature' })}<p class="message">${esc(refus)}</p></section>`;
+    const offerts = gabaritsOfferts(e.ent);
+    return `<section class="bloc gabarits">${rubrique({ texte: 'Gabarits de créature' })}${gabaritsDuPersonnage(e.ent).map((g) => `<div class="gabarit" data-rang="${g.rang}"><span class="rubrique">${esc(g.libelle)}</span>${
+      g.choix.map((c) => choix(c.libelle, `data-a="choixDuGabarit" data-cle="${esc(c.cle)}"`, arbre(c.valeurs), c.valeur)).join('')}${
+      plaque('Retirer', 'data-a="retirerGabarit"', { taille: 'petite' })}</div>`).join('')}${
+      choix('', 'data-a="ajouterGabarit"', arbre(offerts, (id) => [offerts.find((o) => o.id === id)?.group]), undefined, 'Appliquer un gabarit')}</section>`;
   }
 
   /** Les possessions de la fiche du PNJ (`possessionsDuPersonnage`) en tableaux par Catégorie du Compendium, chacun sous
@@ -1135,6 +1155,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         }
         if (quitte === 'statbloc') e.ent = sansLibelleDuStatbloc(e.ent);
         if (mode === 'heros') e.ent = varie(e.ent, false);
+        if (mode === 'carriere' || mode === 'heros') e.ent = auxGabarits(e.ent, []);
         if (mode === 'carriere' && !Object.keys(parcours).length) {
           const ouverte = carrieresOuvertes(especeDuPersonnage(auProfil(e.ent, e.profil)), e.ignorer)[0];
           auParcours(ouverte ? { [ouverte.id]: 1 } : {});
@@ -1176,6 +1197,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         e.ent = auStatbloc(e.ent, (entrees.length ? { ...autres, [sorte]: entrees } : autres) as Statbloc);
         break;
       }
+      case 'ajouterGabarit': if (valeur) e.ent = avecLeGabarit(e.ent, valeur); break;
+      case 'retirerGabarit': e.ent = sansLeGabarit(e.ent, Number(el.closest<HTMLElement>('[data-rang]')!.dataset.rang)); break;
+      case 'choixDuGabarit': e.ent = auChoixDuGabarit(e.ent, Number(el.closest<HTMLElement>('[data-rang]')!.dataset.rang), el.dataset.cle!, valeur); break;
       case 'aide': e.aide = valeur; break;
       case 'niveauDAide': e.niveauDAide = Number(valeur); break;
       case 'appliquerAide': {

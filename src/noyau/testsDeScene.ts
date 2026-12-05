@@ -1,5 +1,7 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
 import { ligneDeTexte } from '../engine/journal';
+import { entreeDeFait, faitDObjet } from '../engine/faits';
+import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { battleRng } from './battleRng';
@@ -28,7 +30,6 @@ import { markActed } from './combatFlow';
 import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLeTesteur, EMPTY_FLOW } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
-import { nomEnVue } from './visionDuGroupe';
 import type { Cloture, PendingExtendedTest } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -186,11 +187,11 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       sortirDeLHote(get, set, { pendingTest: null }, () => {
         const actor = get().party.find((c) => c.id === pt.actorId);
         const tool = pt.itemUid ? actor?.items?.find((i) => i.uid === pt.itemUid) : undefined;
-        // Bâclé : un outil Bâclé qui Maladresse (échec + double) se brise (LDB 60, généralisé hors combat).
-        if (tool && pt.isDouble && !pt.success && hasQuality(tool, 'bacle') && !isUnbreakable(tool)) {
+        // LDB 60 l.50
+        if (actor && tool && pt.isDouble && !pt.success && hasQuality(tool, 'bacle') && !isUnbreakable(tool)) {
           tool.destroyed = true;
           set({ party: [...get().party] }); // persiste la casse + re-render
-          get().ecrireAuJournal(ligneDeTexte(t('store.toolBroken', { tool: tool.label, name: garanti(nomEnVue(get(), pt.actorId), pt.actorId, 'testeur') })));
+          get().ecrireAuJournal(entreeDeFait(actor, faitDObjet(actor, objetTenu(tool), 'brisee')));
         }
         // Action de combat « cumuler l'Avantage » (LDB 09 l.305-308) : sur réussite, +1 Avantage plafonné au
         // `cap` de la Compétence (via `gainAdvantage`, qui respecte aussi le plafond général) ; l'Action est

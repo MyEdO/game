@@ -5,21 +5,27 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { ACTIONS } from '../data/index';
-import { remedes, actionGate } from './actionRegistry';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDu } from '../engine/catalogueDu';
+import { remedes, actionGate, creerVerbesDeLaBarre, offresDeLActif } from './actionRegistry';
+import { createCombatSlice } from './combatSlice';
 import { TARGETING_MODES, targetingModeLabel, CAST_MODE } from './targetingModes';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
+const CAT = catalogueDuBanc();
+const ACTIONS = collectionDuCatalogue('actions', CAT);
+
 describe('registre des actions — cohérence interne', () => {
   // Un gate de remède LIT l'État que son entrée déclare : sans cette déclaration il lève (fail-fast).
   // La donnée ne peut donc pas naître dans la forme que le code refuse.
   it('toute entrée de remède déclare un État (l’id résout au parse dans `etats.json`)', () => {
-    expect(remedes().length, 'aucun remède au registre : la garde ne mesure rien').toBeGreaterThan(0);
-    const bad = remedes().filter((a) => a.rule?.type !== 'etat');
+    expect(remedes(CAT).length, 'aucun remède au registre : la garde ne mesure rien').toBeGreaterThan(0);
+    const bad = remedes(CAT).filter((a) => a.rule?.type !== 'etat');
     expect(bad.map((a) => `${a.id} → ${a.rule ? `${a.rule.type}:${a.rule.id}` : '(aucun foyer)'}`), 'État non déclaré').toEqual([]);
   });
   it('tout mode de ciblage a une action PORTEUSE au registre (aucun mode sans surface)', () => {
@@ -59,12 +65,12 @@ describe('registre des actions — cohérence interne', () => {
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as Parameters<typeof actionGate>[1]['battle'];
     const muets = ACTIONS.filter((a) => {
-      const v = actionGate(a.id, { scene: banc.getState().scene, active, battle, gameTime: 0 });
+      const v = actionGate(a.id, { scene: banc.getState().scene, active, battle, gameTime: 0, catalogue: CAT });
       return typeof v.ok !== 'boolean' || (!v.ok && !v.reason);
     }).map((a) => a.id);
     expect(muets, `Action(s) dont le gate ne rend pas un verdict motivé :\n  ${muets.join('\n  ')}`).toEqual([]);
     // Fail-closed : un id inconnu ne « passe » jamais.
-    expect(actionGate('id-inexistant', { scene: banc.getState().scene, active, battle, gameTime: 0 }).ok).toBe(false);
+    expect(actionGate('id-inexistant', { scene: banc.getState().scene, active, battle, gameTime: 0, catalogue: CAT }).ok).toBe(false);
   });
 });
 
@@ -81,11 +87,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 describe('sorties d’interlude — le dispatcher mutualisé est inexprimable (témoin mesuré)', () => {
   /** Combat minimal réel : un héros ACTIF, une scène, le mode de bordée armé. */
   function combatArme(over: Partial<BattleState> = {}) {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Gunnar', seed: 7 });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Gunnar', seed: 7 }, CAT);
     h.id = 'h1';
     h.pos = { x: 5, y: 5 };
     banc.setState({
-      party: [h], scene: emptyScene('scene-test'), pendingCleave: null, pendingDualStrike: null, pendingCast: null,
+      party: [h], scene: emptyScene('scene-test', undefined, undefined, CAT), pendingCleave: null, pendingDualStrike: null, pendingCast: null,
       battle: {
         combatants: [h], order: [h.id], baseOrder: [h.id], turn: 0, round: 1, action: 'bordee',
         selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false,
@@ -94,6 +100,34 @@ describe('sorties d’interlude — le dispatcher mutualisé est inexprimable (t
     });
     return h;
   }
+
+  it('joue une offre présente seulement dans le catalogue de la partie', () => {
+    const active = combatArme({ action: null });
+    const id = 'mouvement-temoin-catalogue-prive';
+    const mouvement = entreeDe('actions', 'mouvement', CAT)!;
+    const action = { ...mouvement, id, label: 'Mouvement du témoin', gate: 'toujours' as const };
+    const prive = catalogueDeTest({
+      ...bibliothequeDe(CAT),
+      [fichierDuDataset('actions')]: [...ACTIONS.filter((a) => a.id !== mouvement.id), action],
+    });
+    const etatSous = (catalogue: Catalogue) => ({ ...banc.getState(), catalogue });
+    const cherche = (catalogue: Catalogue) => {
+      const state = etatSous(catalogue);
+      return offresDeLActif({ state, active, battle: state.battle!, scene: state.scene, gameTime: state.gameTime })
+        .find((o) => o.actionId === id);
+    };
+
+    expect(entreeDe('actions', id, catalogueDu({}))).toBeUndefined();
+    expect([cherche(prive)?.label, cherche(CAT)?.label, cherche(prive)?.label])
+      .toEqual(['Mouvement du témoin', undefined, 'Mouvement du témoin']);
+    expect(cherche(prive)?.geste).toEqual({ verbe: 'armerLIntention', args: [id] });
+    expect(banc.getState().localIntent).toBeNull();
+    const get = () => etatSous(prive);
+    const actions = creerVerbesDeLaBarre(get, banc.setState, createCombatSlice(get, banc.setState));
+    actions.armerLIntention(id);
+    expect(banc.getState().localIntent?.actionId).toBe(id);
+    expect(entreeDe('actions', id, catalogueDu({}))).toBeUndefined();
+  });
 
   it('TÉMOIN — sans flux différé, la sortie de bordée désarme bien le mode', () => {
     combatArme();

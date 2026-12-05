@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyCriticalToTarget, aiHandGate } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -11,7 +11,8 @@ import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { emptyScene } from './monde/scene';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe, donneeDe } from '../engine/journal.testkit';
+import { donneeDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { codexLookupById } from './codex/registry';
 
@@ -20,6 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Les lignes de la fenêtre de l'étape courante, et la prose de la rangée du Critique `crit` au Codex. */
 const lignesDeLaFenetre = (b: Banc): string[] => zonesDeLEtat(b.getState())['fenetre.corps'].flatMap((e) => (e.type === 'ligne' ? [e.texte] : []));
+const pucesDeLaFenetre = (b: Banc): [string, string | null][] => zonesDeLEtat(b.getState())['fenetre.corps'].flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur] as [string, string | null]] : []));
 const proseDe = (crit: ReturnType<typeof resolveCritique>) => codexLookupById(crit.critique.rangee.category, crit.critique.rangee.id)?.desc;
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
@@ -27,7 +29,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endu
 const mk = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({ id: 't', label: 'Cible', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], traits: [], activeEffects: [], bodyShape: 'humanoide', size: 'moyenne', weapons: [], items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
 
-// LDB 18 l.107 « Choc au bras » : `criticals.json` « Lâchez ce que vous teniez. »
+// LDB 18 l.107
 describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalToTarget)', () => {
   it('statbloc touché en brasD par « Choc au bras » : le journal nomme l’arme lâchée, qui a quitté ses mains', () => {
     seedBattleRng(1);
@@ -36,11 +38,13 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
     expect(crit.critique.rangee.id).toBe('choc-au-bras');
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(gobelin, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
-    expect(log.filter((l) => l.rattache).map((l) => texteDe(l))).toContain('Gobelin lâche Hachoir.');
+    expect(log.filter((l) => l.rattache).map(donneeDe), 'le fait nomme l’arme à sa naissance, que le statbloc n’a plus').toContainEqual(
+      { genre: 'objet', cible: 'g', camp: 'hostile', objet: { id: 's1', nom: 'Hachoir' }, valeur: 0, issue: 'lachee' });
+    expect(log.filter((l) => l.rattache).map(texteRedige)).toContain('  ↳ Gobelin lâche Hachoir.');
     expect(gobelin.weapons.some((w) => w.uid === 's1')).toBe(false);
   });
 
-  it('héros : la modale reprend la ligne de disarm, pas celle des Blessures que son bandeau résume', () => {
+  it('héros : la fenêtre porte l’arme lâchée en puce, nommée, et le journal la dit une fois', () => {
     seedBattleRng(1);
     const heros = mk({ id: 'h', label: 'Héros', kind: 'heros', items: [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'w1', equipped: true }], loadouts: [{ id: 'l1', main: 'w1' }] as never, activeLoadoutId: 'l1', pos: { x: 0, y: 0 } });
     banc.setState({ scene: emptyScene('scene-test') });
@@ -50,12 +54,15 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
     applyCriticalToTarget(heros, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
     const c = banc.getState().pendingCascade!;
     const etape = c.participants[c.participants.length - 1];
-    expect(etape.faits, 'la localisation par son id, puis les Blessures de la ligne').toEqual([
+    const lachee = { genre: 'objet', cible: 'h', camp: 'groupe', objet: { id: 'arme-simple', nom: 'Arme simple' }, valeur: 0, issue: 'lachee' };
+    expect(etape.faits, 'la localisation par son id, les Blessures de la ligne, puis l’arme lâchée').toEqual([
       { genre: 'localisation', cible: 'h', camp: 'groupe', valeur: 'brasD' },
       { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' },
+      lachee,
     ]);
-    expect(lignesDeLaFenetre(banc), 'la prose de la rangée, puis la ligne de disarm').toEqual([proseDe(crit), 'Héros lâche Arme simple.']);
-    expect(log.filter((l) => l.rattache).map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, 'Héros lâche Arme simple.']);
+    expect(pucesDeLaFenetre(banc), 'l’arme lâchée en puce, à son nom').toContainEqual(['Arme simple', 'hors des mains']);
+    expect(lignesDeLaFenetre(banc), 'la prose de la rangée, aucune ligne qui répète une puce').toEqual([proseDe(crit)]);
+    expect(log.filter((l) => l.rattache).map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, lachee]);
   });
 
   // LDB 18 l.74
@@ -89,7 +96,8 @@ describe('Main ensanglantée (aiHandGate) : l’arme qui glisse est nommée au j
       if (seed > 50) throw new Error('aucune graine d’échec');
     }
     const log = banc.getState().battle!.log;
-    expect(log[log.length - 1], 'la ligne de l’arme lâchée est une conséquence du Test (#4911)').toMatchObject({ kind: 'detail', entree: ligneDeTexte('Orque lâche Hachoir.') });
+    expect(log[log.length - 1], 'le fait de l’arme lâchée est une conséquence du Test (#4911)').toMatchObject({ kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'objet', objet: { id: 's1', nom: 'Hachoir' }, issue: 'lachee' } } });
+    expect(texteRedige(log[log.length - 1].entree)).toBe('Orque lâche Hachoir.');
     expect(orque.weapons.some((w) => w.uid === 's1')).toBe(false);
   });
 });

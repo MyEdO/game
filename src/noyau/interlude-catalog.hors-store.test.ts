@@ -16,7 +16,8 @@ import { createHero, speciesSkillDefaults } from '../engine/character';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { hasCondition } from '../engine/conditions';
-import { findSpeciesById, spells } from '../data';
+import { chaosSpellsOf, findSpeciesById, findSpellById, spells } from '../data';
+import { prixDuSort } from './depenseDePx';
 import { testScene } from '../scenes/test-fixture';
 import { pratiquer } from './interlude.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -234,6 +235,22 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(hero().xp).toBe(400);
     expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/remise de 100 PX/);
     expect(st().left).toBe(2);
+  });
+
+  it('Recherche universitaire d’un sort du Chaos : le coût remisé débité, une prise de plus et 1 seul Point de Corruption (ACE 12 l.55 ; LDB 10 l.704-708)', () => {
+    const h = hero();
+    h.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
+    const tzeentch = chaosSpellsOf('tzeentch');
+    h.spells = [tzeentch[0]];
+    h.xp = 500;
+    h.corruption = 0;
+    banc.setState({ party: [...banc.getState().party] });
+    const prix = prixDuSort(h, findSpellById(tzeentch[1])!, { discountXp: 100 })!;
+    pratiquer(banc.getState, h.id, 'recherche-universitaire', { spellId: tzeentch[1] });
+    forceRoll(10, true, 1);
+    const apres = hero();
+    expect(apres.spells).toContain(tzeentch[1]);
+    expect([apres.xp, apres.corruption, apres.talents.find((x) => x.talentId === 'magie-du-chaos')!.times]).toEqual([500 - prix.cout, 1, 2]);
   });
 
   it('Recherche universitaire : sans sort payant à mémoriser, l’Activité ne s’ouvre pas', () => {

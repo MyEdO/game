@@ -146,15 +146,15 @@ it('le redimensionnement conserve le sol présent et remplit les nouvelles cases
   }
 });
 
-it('le catalogue de session nomme l’établissement et autorise ses offres sur la carte', () => {
+it('le catalogue de session nomme l’établissement et autorise ses couchages sur la carte', () => {
   const etablissement = etablissementDeTest('auberge-du-quai');
   const lieu = lieuDeTest('quai');
   const repas = { id: 'repas' as const, source: { book: 'livre-de-base', page: 66 } };
   const a = catalogueDeTest({ 'lieux-services.json': [
-    { type: 'lieux-services', id: 'auberge', label: 'Auberge du quai', hebergement: true, offres: [repas] },
+    { type: 'lieux-services', id: 'auberge', label: 'Auberge du quai', hebergement: true, couchages: [repas] },
   ] });
   const b = catalogueDeTest({ 'lieux-services.json': [
-    { type: 'lieux-services', id: 'auberge', label: 'Auberge de la rive', hebergement: true, offres: [] },
+    { type: 'lieux-services', id: 'auberge', label: 'Auberge de la rive', hebergement: true, couchages: [] },
   ] });
   const projet: ProjetDEdition = {
     ...projetDe(bassin()),
@@ -162,18 +162,18 @@ it('le catalogue de session nomme l’établissement et autorise ses offres sur 
       id: 'carte-du-quai', label: 'Carte du quai', routes: [],
       places: [{
         id: lieu, label: 'Quai', pos: { x: 50, y: 50 }, scene: { id: 'bassin' },
-        services: [{ id: etablissement, kind: { id: 'auberge' }, rest: { offres: [] } }],
+        services: [{ id: etablissement, kind: { id: 'auberge' }, rest: { couchages: [] } }],
       }],
     },
   };
   const ouvrir = (cat: Catalogue) => editer(ouvrirLEdition(projet, { duDepot: true }, cat), { geste: 'selectionner', porteur: { sorte: 'lieu', id: lieu } });
-  const geste = { geste: 'ajouterOffre', etablissement, offre: 'repas' } as const;
+  const geste = { geste: 'ajouterCouchage', etablissement, couchage: 'repas' } as const;
   const inspecteur = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
 
   const sousA = ouvrir(a);
   expect(JSON.stringify(inspecteur(sousA))).toContain('Auberge du quai');
   expect(boutonDeLEdition(inspecteur(sousA), geste)?.libelle).toBe('Repas');
-  expect(projetEdite(editer(sousA, geste)).worldMap?.places[0].services?.[0].rest?.offres).toEqual([repas]);
+  expect(projetEdite(editer(sousA, geste)).worldMap?.places[0].services?.[0].rest?.couchages).toEqual([repas]);
 
   const sousB = ouvrir(b);
   expect(JSON.stringify(inspecteur(sousB))).toContain('Auberge de la rive');

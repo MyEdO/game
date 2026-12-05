@@ -1,14 +1,14 @@
 /**
  * Schéma de `plans-de-carriere.json` — le plan de carrière d'un archétype (MyEdO/game#5600, MyEdO/game#5601) : par niveau
- * de carrière (CRB 048 l.45), les Talents, Compétences et Caractéristiques qu'un héros de la carrière `carriere` vise, et
- * l'équipement qu'il vise, dans l'ordre d'achat. Valeur maison, aucun folio : provenance exclusive. Le plan par défaut
+ * de carrière (CRB 048 l.45), les Talents, sorts, Compétences et Caractéristiques qu'un héros de la carrière `carriere`
+ * vise, et l'équipement qu'il vise, dans l'ordre d'achat. Valeur maison, aucun folio : provenance exclusive. Le plan par défaut
  * d'une carrière porte l'id de la carrière.
  *
  * Chaque élément d'une liste est UN PAS du plan : un Talent, un rang de plus (le même Talent deux fois vise le rang 2) ;
- * une Compétence ou une Caractéristique, +5 Augmentations de plus (CRB 045 l.15). La cible d'un achat au niveau n est le
+ * un sort du catalogue (`spells.json` : Sort, Bénédiction, Miracle), appris (LDB 46 l.20) ; une Compétence ou une Caractéristique, +5 Augmentations de plus (CRB 045 l.15). La cible d'un achat au niveau n est le
  * cumul de ses occurrences aux niveaux ≤ n. Un Talent ou une Compétence sans `spec` vaut toute spécialisation offerte.
- * Ordre du plan : par niveau croissant, les Talents, puis les Compétences, puis les Caractéristiques, chacun dans
- * l'ordre de sa liste. Un niveau absent d'un record n'y vise rien.
+ * Ordre du plan : par niveau croissant, les Talents, puis les sorts, puis les Compétences, puis les Caractéristiques,
+ * chacun dans l'ordre de sa liste. Un niveau vise au moins un Talent, une Compétence ou une Caractéristique. Un niveau absent d'un record n'y vise rien.
  *
  * Chaque élément de `equipement` est UN objet du catalogue (`trappings.json`) ; le même id deux fois vaut deux objets.
  */
@@ -29,6 +29,7 @@ const doc = document(
   {
     carriere: ref('career'),
     talents: parNiveau(refOuSpec('talent')),
+    sorts: parNiveau(ref('spell')).optional(),
     competences: parNiveau(refOuSpec('skill')),
     caracteristiques: parNiveau(charKeySchema),
     equipement: parNiveau(refOuSpec('trapping')),
@@ -36,6 +37,7 @@ const doc = document(
   {
     carriere: { label: 'Carrière', hint: 'Carrière que suit le plan' },
     talents: { label: 'Talents', hint: 'Par niveau, un rang de plus par occurrence ; sans spécialisation : toute spécialisation offerte' },
+    sorts: { label: 'Sorts', hint: 'Par niveau, un sort, une Bénédiction ou un Miracle appris par occurrence' },
     competences: { label: 'Compétences', hint: 'Par niveau, +5 Augmentations par occurrence ; sans spécialisation : toute spécialisation offerte' },
     caracteristiques: { label: 'Caractéristiques', hint: 'Par niveau, +5 Augmentations par occurrence' },
     equipement: { label: 'Équipement', hint: 'Par niveau, dans l’ordre d’achat, un objet du catalogue par occurrence' },
