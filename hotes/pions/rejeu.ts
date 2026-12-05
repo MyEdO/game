@@ -5,8 +5,8 @@
  * le joue au kit commun (`ouvrirLeRejeu`) : ce que chaque pas donne à voir (`Pas.effets`, le contrat des effets que Godot
  * reçoit aussi), peint par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin
  * pendant que le pion le parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant
- * qu'elle dure, joués par le lecteur du kit (`hotes/kit/sons.ts`, #5792), l'ordre du round, la vitesse, le journal, les
- * annonces et l'issue. Le combat est déjà joué : ce module ne fait que le montrer ;
+ * qu'elle dure, joués par le lecteur du kit (`hotes/kit/sons.ts`, #5792), la coupure du son et ses réglages (`./son`,
+ * #6000), l'ordre du round, la vitesse, le journal, les annonces et l'issue. Le combat est déjà joué : ce module ne fait que le montrer ;
  * le projet lui donne ses mots, son habillage et sa suite (`RejeuDuProjet`).
  */
 import type { Coup, IssueDuCombat, Pas } from '../../src/hote/combat';
@@ -31,9 +31,12 @@ import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, ty
 import { buste, figurine, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { traceDeLIcone } from '../../src/hote/elements';
-import { gloserLeLivre } from './page';
+import { gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { gainDuSon } from '../../src/hote/preferences';
 import { lecteurDeSons, type Son } from '../kit/sons';
+import { basculeDuSon, brancherLeSon, dessinerLeSon } from './son';
+import type { Stockage } from '../../src/lib/stockage';
+import { t } from '../../src/i18n';
 
 /** Le lecteur des sons du rejeu, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
 const sons = lecteurDeSons(gainDuSon);
@@ -122,7 +125,8 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
 
 /** Ce que le projet donne au rejeu de l'`issue` : `suite`, ce que l'issue laisse (le butin), dit sous sa bannière ;
  *  `fin`, qui reprend la main ; et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DU_REJEU`) : l'`habillage` du
- *  plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une ligne du journal. */
+ *  plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une ligne du journal,
+ *  le `stockage` où persistent les réglages du son. */
 export interface RejeuDuProjet {
   issue: IssueDuCombat;
   suite: string;
@@ -130,14 +134,16 @@ export interface RejeuDuProjet {
   habillage?: Habillage;
   icones?: { combat: string; journal: string };
   gloser?: (el: HTMLElement) => void;
+  stockage?: Stockage | null;
 }
 
 /** Les défauts de l'hôte du rejeu : le plateau sans habillage, les icônes du combat et du journal, le glossaire du
- *  livre (`gloserLeLivre`). */
-const DEFAUTS_DU_REJEU: Required<Pick<RejeuDuProjet, 'habillage' | 'icones' | 'gloser'>> = {
+ *  livre (`gloserLeLivre`), le stockage de la page. */
+const DEFAUTS_DU_REJEU: Required<Pick<RejeuDuProjet, 'habillage' | 'icones' | 'gloser' | 'stockage'>> = {
   habillage: {},
   icones: { combat: traceDeLIcone('action/attaquer'), journal: traceDeLIcone('navigation/compendium') },
   gloser: gloserLeLivre,
+  stockage: STOCKAGE_DE_LA_PAGE,
 };
 
 /** Le rejeu ouvert : ce que le projet a donné, le pas posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en
@@ -224,7 +230,9 @@ export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
       ${cartouche({ icone: o.icones.combat, nom: 'Combat', sous: '<span id="round">Round 1</span>', taille: 'titre' })}
       <ol class="ordre" aria-label="Ordre du round"></ol>
       <div class="vitesse" role="group" aria-label="Vitesse">${[1, 2, 4].map((v) => `<button type="button" class="plaque petite laiton${v === 1 ? ' armee' : ''}" data-v="${v}"><div>×${v}</div></button>`).join('')}<button type="button" class="plaque petite laiton" data-v="0"><div>Passer</div></button></div>
+      <div class="son-du-rejeu" role="group" aria-label="Son" data-son><span class="coupure">${basculeDuSon()}</span>${plaque(esc(t('ecran.partie.reglages')), 'data-options-du-son aria-expanded="false"', { taille: 'petite', icone: traceDeLIcone('interface/reglages') })}</div>
     </header>
+    <div class="options-du-son" hidden></div>
     <div class="tour" id="tour" aria-live="polite"></div>
     <div class="champ"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     <div class="combat-pied">
@@ -234,9 +242,30 @@ export function ouvrirLeRejeu(ecran: HTMLElement, projet: RejeuDuProjet) {
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
   rejeu = { ...o, scene: ecran, i: 0, vitesse: 1, minuteur: 0, minuteurs: new Set(), calque: null, figees: [], boucles: new Map() };
+  brancherLeSon(ecran.querySelector<HTMLElement>('.combat-ecran')!, o.stockage, accorderLeSon);
   poserLePasDuRejeu(o.issue.pas[0]);
   mettreALEchelle();
   planifier();
+}
+
+/** Le son réglé : chaque son qui joue reprend son gain (une boucle baisse ou se tait), la bascule de la coupure et les
+ *  réglages ouverts montrent la valeur réglée. */
+function accorderLeSon() {
+  sons.reaccorder();
+  $('.coupure').innerHTML = basculeDuSon();
+  const options = $('.options-du-son');
+  if (!options.hidden) options.innerHTML = optionsDuSon();
+}
+
+/** Les réglages du son ouverts, sur parchemin. */
+const optionsDuSon = () => cadre(dessinerLeSon(), { fond: 'parchemin' });
+
+/** Ouvre ou ferme les réglages du son du rejeu ouvert, sous le bouton `bouton`. */
+function basculerLesOptionsDuSon(bouton: HTMLElement) {
+  const options = $('.options-du-son');
+  options.hidden = !options.hidden;
+  options.innerHTML = options.hidden ? '' : optionsDuSon();
+  bouton.setAttribute('aria-expanded', String(!options.hidden));
 }
 
 /** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref. */
@@ -667,7 +696,8 @@ export function fermerLeRejeu() {
   fin();
 }
 
-/** Les clics propres au rejeu (vitesse, « Passer », fin, journal agrandi) ; vrai s'il en a traité un. */
+/** Les clics propres au rejeu (vitesse, « Passer », fin, journal agrandi, réglages du son ouverts ou fermés) ; vrai s'il
+ *  en a traité un. La coupure et les réglages du son se jouent par `brancherLeSon`. */
 export function cliquerDansLeRejeu(cible: Element): boolean {
   const v = cible.closest<HTMLElement>('[data-v]');
   if (v && rejeu) {
@@ -682,6 +712,8 @@ export function cliquerDansLeRejeu(cible: Element): boolean {
     return true;
   }
   if (cible.closest('#combat-fin')) { fermerLeRejeu(); return true; }
+  const options = cible.closest<HTMLElement>('[data-options-du-son]');
+  if (options && rejeu) { basculerLesOptionsDuSon(options); return true; }
   const j = cible.closest<HTMLElement>('[data-j]');
   if (j) {
     const ouvert = j.closest('.panneau-journal')!.classList.toggle('ouvert');

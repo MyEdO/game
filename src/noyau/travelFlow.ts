@@ -62,8 +62,8 @@ import { rollTest, testDetail, type TestResult } from '../engine/tests';
 import { partyAssisted, supportSplit, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { addCondition, removeCondition, stacks } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
-import { canAfford, formatMoney, type Money } from '../engine/money';
-import { condCtx, payFromGroup, totalDesBourses } from './bourseFlow';
+import { formatMoney, type Money } from '../engine/money';
+import { condCtx, payFromGroup, bourseCouvre } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { deDeLaTableTiree, facesDuDe, type PorteurDeDe } from '../engine/tables';
@@ -407,7 +407,7 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const cost = achat ? transportCost(achat.tarif, classeId, enRoute.length, achat.issue) : null;
   return {
     hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: enRoute.length,
-    passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || canAfford(totalDesBourses(marcheurs), cost) },
+    passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || bourseCouvre(marcheurs, cost) },
   };
 }
 
@@ -450,7 +450,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (!devis.coqueFluviale && devis.kmh <= 0) return t('wm.refusSurcharge');
   if (devis.passage && !devis.passage.offre) return t('tf.refusSansTarif');
   if (devis.passage?.cost && !devis.passage.abordable) {
-    return t('tf.passageTropCher', { mode: travelModeLabels(cat)[mode].toLowerCase(), cost: formatMoney(devis.passage.cost) });
+    return t('bourse.montantRefuse', { cost: formatMoney(devis.passage.cost) });
   }
   return null;
 }
@@ -536,7 +536,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
       // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
       if (!payFromGroup(get, set, cost, { motif: 'passage' })) {
-        log(get, set, [ligneDeTexte(t('tf.passageTropCher', { mode: modeLabel, cost: formatMoney(cost) }))]);
+        log(get, set, [ligneDeTexte(t('bourse.montantRefuse', { cost: formatMoney(cost) }))]);
         return;
       }
       log(get, set, [ligneDeTexte(t('tf.passagePaye', { cost: formatMoney(cost), mode: modeLabel }))]);

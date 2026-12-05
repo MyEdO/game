@@ -9,6 +9,7 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types'
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type TestResult } from './tests';
 import { effectiveMovement } from './encumbrance';
+import { casesDansLaPortee, casesDansLaPorteeSansPlancher } from './grid';
 
 /**
  * Le plus PETIT Mouvement effectif (`effectiveMovement`) des membres fournis ; liste vide → 0, plancher
@@ -26,71 +27,48 @@ export function testDuCavalier<T extends { readonly skill: RefDesignee }>(actor:
   return actor.mountId ? { ...test, skill: { id: 'chevaucher' } } : test;
 }
 
-/**
- * Course (LDB 15 l.41) : on parcourt sa Marche (Mouvement) PLUS la distance de course que donne le Test.
- * `difficulty` est la Difficulté RÉSOLUE du Test (fiche `course`, `testDeRegle`), jamais relue ici.
- *
- * Grille du jeu : 2 m/case ; le Mouvement de Course = 2×Mouvement cases (cf. Charge). Le DR du Test est
- * exprimé en MÈTRES par le livre → converti en cases (÷2, arrondi). `bonusCases` = la distance de course
- * ajoutée à la Marche, plancher 0. Le `success` sert à l'affichage ; le bonus s'applique même sur un DR
- * négatif, clampé ≥ 0.
- */
-export function resolveRun(
-  jet: JetDeTest,
-  athletics: number,
-  difficulty: Difficulty,
-  movement: number,
-  rng: RNG,
-): IssueDeCourse {
-  return runFromTest(rollTest(jet, athletics, difficulty, rng), movement);
-}
-
-/** Issue rangée d'une Course : le jet (cible mesurée) et la distance qu'il donne. */
-export type IssueDeCourse = { success: boolean; roll: number; dr: number; bonusCases: number } & CibleMesuree;
-/** PROJECTION PURE d'un `TestResult` sur l'issue d'une Course (distance en cases). SÉPARE le jet de sa
+/** Issue rangée d'une Course : le jet (cible mesurée) et son DR, dont `distanceDeCourse` lit la distance. */
+export type IssueDeCourse = { success: boolean; roll: number; dr: number } & CibleMesuree;
+/** PROJECTION PURE d'un `TestResult` sur l'issue d'une Course. SÉPARE le jet de sa
  *  lecture : le socle des jets rejoue cette projection sur un dé SAISI sans relancer, et sans recopier
  *  la formule. */
-export function runFromTest(t: TestResult, movement: number): IssueDeCourse {
-  return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl, bonusCases: distanceDeCourse(movement, t.sl) };
+export function runFromTest(t: TestResult): IssueDeCourse {
+  return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl };
 }
 
-/** Distance de Course en cases, plancher 0 : LDB 15 l.41 ; LDB 15 l.18-31 ; 2 m/case. `dr` absent = distance
- *  NOMINALE, avant le jet. SOURCE UNIQUE de l'issue du Test et de la zone affichée. */
-export function distanceDeCourse(movement: number, dr = 0): number {
-  return Math.max(0, 2 * movement + Math.round(dr / 2));
-}
-
-/**
- * Portée d'une CHARGE, en cases (LDB 15 l.35-37 — la portée est celle de la Course du Tableau des
- * Mouvements, LDB 15 l.18-31). Grille du jeu : 2 m/case, Course = 4×M mètres = 2×M cases.
- * `runMult` = multiplicateur de Course dû aux Traits (`runMultiplier`, Bond/Foulée/Rampant) — passé par
- * l'appelant pour garder ce module libre de la donnée.
- */
-export function chargeReach(movement: number, runMult = 1): number {
-  return Math.max(0, Math.floor(movement * 2 * runMult));
+/** Distance du Tour de Course en cases : la Marche `2·marche` mètres plus la Course `4·course + DR` mètres, en portée
+ *  stricte à l'échelle `metresPerTile`. LDB 15 l.41 ; LDB 15 l.18-31. `dr` 0 = distance NOMINALE, avant le jet. SOURCE
+ *  UNIQUE de l'issue du Test et de la zone affichée. */
+export function distanceDeCourse(marche: number, course: number, dr: number, metresPerTile: number): number {
+  return casesDansLaPorteeSansPlancher(2 * marche + 4 * course + dr, metresPerTile);
 }
 
 /**
- * Saut (LDB 15 l.76). « Vous pouvez sauter de votre valeur de Mouvement/3 en mètres
- * SANS avoir à effectuer de Test. » Échelle du jeu = 2 m/case (précédent `resolveRun` : les mètres du
- * livre se convertissent en cases ÷2). Saut libre = `floor((M/3)/2)` = `floor(M/6)` cases.
+ * Portée d'une CHARGE, en cases : la Course `4·M` mètres (× `runMult`), plancher d'une case, à l'échelle
+ * `metresPerTile`. LDB 15 l.35-37 ; LDB 15 l.18-31. `runMult` = multiplicateur de Course dû aux Traits
+ * (`runMultiplier`, Bond/Foulée/Rampant), passé par l'appelant pour garder ce module libre de la donnée.
  */
-export function freeJumpTiles(movement: number): number {
-  return Math.max(0, Math.floor(movement / 6));
+export function chargeReach(movement: number, runMult: number, metresPerTile: number): number {
+  return casesDansLaPortee(4 * movement * runMult, metresPerTile);
 }
 
-/**
- * Distance MAXIMALE qu'on peut TENTER (au prix du Test de la fiche `saut`) = saut libre + 1 case. Le livre
- * étend le saut de « 30 cm par DR » sur réussite ; sur la grille à 2 m/case, l'incrément minimal
- * praticable est UNE case. Au-delà, le gouffre est infranchissable.
- */
-export function maxJumpTiles(movement: number): number {
-  return freeJumpTiles(movement) + 1;
+/** Saut libre en cases : `M/3` mètres en portée stricte à l'échelle `metresPerTile`. LDB 15 l.76 */
+export function freeJumpTiles(movement: number, metresPerTile: number): number {
+  return casesDansLaPorteeSansPlancher(movement / 3, metresPerTile);
 }
 
-/** Un saut de `tiles` cases exige-t-il le Test de `saut` ? Oui dès qu'il dépasse le saut libre. */
-export function jumpNeedsTest(movement: number, tiles: number): boolean {
-  return tiles > freeJumpTiles(movement);
+/** Mètres ajoutés au saut libre pour la distance MAXIMALE qu'on peut tenter au prix du Test de la fiche `saut`
+ *  (`maison`, #6021). LDB 15 l.76 */
+const ALLONGE_DU_SAUT_TENTE_M = 2;
+
+/** Saut tenté maximal en cases : `M/3 + ALLONGE_DU_SAUT_TENTE_M` mètres en portée stricte. LDB 15 l.76 */
+export function maxJumpTiles(movement: number, metresPerTile: number): number {
+  return casesDansLaPorteeSansPlancher(movement / 3 + ALLONGE_DU_SAUT_TENTE_M, metresPerTile);
+}
+
+/** Un saut de `tiles` cases exige-t-il le Test de `saut` ? Oui dès qu'il dépasse le saut libre. LDB 15 l.76 */
+export function jumpNeedsTest(movement: number, tiles: number, metresPerTile: number): boolean {
+  return tiles > freeJumpTiles(movement, metresPerTile);
 }
 
 /**

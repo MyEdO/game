@@ -34,7 +34,7 @@ describe('op gainResource', () => {
     applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: 2, temporary: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: "Premier Signe d'Amul", defaultDurationRounds: 1 });
     expect(c.fortune).toBe(4);
     expect(c.activeEffects?.[0]?.grantedFortune).toBe(2);
-    const retraits = faitsDe(endOfRound(c, desDuTest, idsDeTest)).filter((f) => f.genre === 'reserve'); // l'effet (1 Round) expire
+    const retraits = faitsDe(endOfRound(c, desDuTest, idsDeTest).journal).filter((f) => f.genre === 'reserve'); // l'effet (1 Round) expire
     expect(retraits, 'le fait du retrait réel').toEqual([{ genre: 'reserve', cible: 'x', camp: 'groupe', champ: 'fortune', valeur: -2, total: 2 }]);
     expect(c.fortune).toBe(2);
     expect(c.activeEffects ?? []).toHaveLength(0);
@@ -44,7 +44,7 @@ describe('op gainResource', () => {
     const c = dummy({ fortune: 0 });
     applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: 2, temporary: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Signe', defaultDurationRounds: 1 });
     c.fortune = 0; // les 2 Points accordés ont été dépensés pendant le Round
-    expect(faitsDe(endOfRound(c, desDuTest, idsDeTest)).filter((f) => f.genre === 'reserve'), 'rien à retirer, aucun fait').toEqual([]);
+    expect(faitsDe(endOfRound(c, desDuTest, idsDeTest).journal).filter((f) => f.genre === 'reserve'), 'rien à retirer, aucun fait').toEqual([]);
     expect(c.fortune).toBe(0);
   });
 
@@ -52,7 +52,7 @@ describe('op gainResource', () => {
     const c = dummy({ fortune: 0 });
     applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: 2, temporary: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Signe', defaultDurationRounds: 1 });
     c.fortune = 1;
-    expect(faitsDe(endOfRound(c, desDuTest, idsDeTest)).filter((f) => f.genre === 'reserve')).toEqual([{ genre: 'reserve', cible: 'x', camp: 'groupe', champ: 'fortune', valeur: -1, total: 0 }]);
+    expect(faitsDe(endOfRound(c, desDuTest, idsDeTest).journal).filter((f) => f.genre === 'reserve')).toEqual([{ genre: 'reserve', cible: 'x', camp: 'groupe', champ: 'fortune', valeur: -1, total: 0 }]);
     expect(c.fortune).toBe(0);
   });
 

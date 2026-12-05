@@ -7,13 +7,13 @@ import {
   casesDeFace,
   porteMasquee,
   porteTentee,
-  sceneMetresPerTile,
   secretAuteur,
   type FaceDArete,
   type Scene,
   type Trigger,
   type WallSeg,
 } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { rayonEnCases } from './vision';
 import type { RoomFocus } from './rooms';

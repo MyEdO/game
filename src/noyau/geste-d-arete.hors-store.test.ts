@@ -15,7 +15,7 @@ import { appliquerLIntentionDUnSiege, GUEST_INTENTS } from './intentionsDeSiege'
 import { planFranchissement, phaseDeChute } from './fallMove';
 import { REFUS_FRANCHISSEMENT, gesteDArete, type GesteDeplacant } from './gesteDArete';
 import { climbMovementCost } from '../engine/movement';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { t, type MsgKey } from '../i18n';
 import type { Pt } from './monde/path';
 import { texteDe } from '../engine/journal.testkit';

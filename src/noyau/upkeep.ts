@@ -83,10 +83,11 @@ import { bus, EVT } from './bus';
 import { compagnieAuMonde, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
 import { lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
 import { payFromGroup, refusDuMontant } from './bourseFlow';
-import { contagionsDesOffres, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
+import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nightBands } from './nightBands';
-import { ecrireActeur, estReservisteHorsGroupe } from './monde/combatants';
+import { avecLaBataille, ecrireActeur, estReservisteHorsGroupe } from './monde/combatants';
+import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { bandesDeContagion, type ContagionSpec } from './contagion';
 import type { Logement, MembreDeLaReserve } from './etat';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -122,7 +123,9 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const expiredLog: LigneDEntretien[] = [];
   const reserve = reserveSoumiseALEntretien(get()).map((m) => m.heros);
   const gardees = fichesGardees(get());
-  const pool = [...get().party, ...reserve, ...(get().battle?.combatants ?? []), ...gardees.map((g) => g.fiche)];
+  // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
+  // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
+  const pool = avecLaBataille(get(), [...get().party, ...reserve, ...gardees.map((g) => g.fiche)]);
   for (const h of pool) {
     const lignes: EntreeDuJournal[] = [];
     const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= now);
@@ -133,7 +136,7 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'clock' && e.duration.until <= now, porte, cat);
     for (const e of fx) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: e.label })));
-    lignes.push(...porte);
+    lignes.push(...jouerLesFinsDEffet(get, set, h, fx), ...porte);
     // LDB 72 l.18
     const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= now;
     for (const x of (h.conditions ?? []).filter(echu)) {
@@ -343,7 +346,7 @@ function maladiesEtConvalescence(
  *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585) ; celui d'une compagnie autre que celle du
  *  groupe y campe, son Test joué d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803). Les Tests vont à `onDeferTest`, les
- *  Contractions des offres prises à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
+ *  Contractions des couchages pris à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un réserviste hors du groupe
  *  (`estReservisteHorsGroupe`) ne vont qu'au journal, comme ses Tests se jouent d'office (`jetSurfaced`). */
@@ -472,7 +475,7 @@ export function runDailyUpkeep(
         const lieu = borne && prise && !paieLaNote(entree, borne, prise, minuit) ? null : borne;
         if (lieu && prise) {
           feedFromMeal(h);
-          for (const c of contagionsDesOffres(service!.nuit, prise, h, rng, cat)) contagion(c);
+          for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, cat)) contagion(c);
         }
         const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h), hasWater: eauDuPays, soigne: soigne(h, lieu) }, differe(get, set, h, d, opts.onDeferTest, cat), cat);
         lines.push(...lignesDEntretien(jour.lignes, h.id));
@@ -493,7 +496,7 @@ export function runDailyUpkeep(
       const prise = service?.couchage ? { lodging: service.couchage, food: 'rien' } as const : null;
       const lieu = borne && prise && !paieLaNote(entree, borne, prise, aube) ? null : borne;
       if (!lieu && !idsAuMonde.has(heros.id)) continue;
-      if (lieu && prise) for (const c of contagionsDesOffres(service!.nuit, prise, heros, rng, cat)) contagion(c);
+      if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, rng, cat)) contagion(c);
       lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), cat), heros.id));
       dormeurs.push(heros);
     }

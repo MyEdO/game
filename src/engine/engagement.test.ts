@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
 import { engagesDe, isEngaged, isEngagedWith, engage, disengageFrom, decayEngagement, chargeAdvantage } from './engagement';
+import { chargeReach } from './movement';
 
 const mk = (id: string, wounds = 10): Combatant =>
   ({ id, name: id, kind: 'ennemi', wounds: { current: wounds, max: 10 }, conditions: [] }) as unknown as Combatant;
@@ -73,21 +74,32 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
   });
 });
 
-describe('chargeAdvantage — +1 UNIQUEMENT si cible à ≥ M mètres (LDB 15 l.37 ; 1 case = 2 m)', () => {
-  it('M=4 : seuil ceil(4/2)=2 cases ; portée Course 2M=8 (arrivée adjacente → cible jusqu’à 9)', () => {
-    expect(chargeAdvantage(4, 0)).toBe(0); // déjà au contact, pas de charge
-    expect(chargeAdvantage(4, 1)).toBe(0); // contact direct : on n'a pas « foncé » → rien (LDB 15 l.37)
-    expect(chargeAdvantage(4, 2)).toBe(1); // ≥ seuil → +1
-    expect(chargeAdvantage(4, 8)).toBe(1); // pleine portée de Course → +1
-    expect(chargeAdvantage(4, 9)).toBe(1); // 2M+1 : case d'arrivée (à 2M=8) encore atteignable → +1
-    expect(chargeAdvantage(4, 10)).toBe(0); // arrivée hors de portée de Course → 0
+describe('chargeAdvantage — +1 si la cible est à ≥ M mètres, dans la portée de Charge (LDB 15 l.37)', () => {
+  const MPT = 2;
+  const budget = (M: number) => chargeReach(M, 1, MPT);
+  it('M=4 à 2 m par case : seuil 2 cases (4 m), portée 8 cases (16 m), arrivée adjacente → cible jusqu’à 9', () => {
+    expect(chargeAdvantage(4, 0, budget(4), MPT)).toBe(0); // déjà au contact
+    expect(chargeAdvantage(4, 1, budget(4), MPT)).toBe(0); // 2 m < 4 m
+    expect(chargeAdvantage(4, 2, budget(4), MPT)).toBe(1);
+    expect(chargeAdvantage(4, 8, budget(4), MPT)).toBe(1);
+    expect(chargeAdvantage(4, 9, budget(4), MPT)).toBe(1);
+    expect(chargeAdvantage(4, 10, budget(4), MPT)).toBe(0);
   });
-  it('M impair / autres valeurs', () => {
-    expect(chargeAdvantage(3, 1)).toBe(0);
-    expect(chargeAdvantage(3, 2)).toBe(1); // seuil ceil(3/2)=2
-    expect(chargeAdvantage(3, 7)).toBe(1); // 2M+1
-    expect(chargeAdvantage(3, 8)).toBe(0);
-    expect(chargeAdvantage(5, 2)).toBe(0); // seuil 3 → dist 2 : rien
-    expect(chargeAdvantage(5, 3)).toBe(1);
+  it('M impair / autres valeurs à 2 m par case', () => {
+    expect(chargeAdvantage(3, 1, budget(3), MPT)).toBe(0);
+    expect(chargeAdvantage(3, 2, budget(3), MPT)).toBe(1); // 4 m ≥ 3 m
+    expect(chargeAdvantage(3, 7, budget(3), MPT)).toBe(1);
+    expect(chargeAdvantage(3, 8, budget(3), MPT)).toBe(0);
+    expect(chargeAdvantage(5, 2, budget(5), MPT)).toBe(0); // 4 m < 5 m
+    expect(chargeAdvantage(5, 3, budget(5), MPT)).toBe(1);
+  });
+  it('la borne est la portée de Charge reçue, multiplicateur de Course compris', () => {
+    expect(chargeAdvantage(4, 17, chargeReach(4, 2, MPT), MPT)).toBe(1); // Course ×2 : 16 cases + l’arrivée adjacente
+    expect(chargeAdvantage(4, 18, chargeReach(4, 2, MPT), MPT)).toBe(0);
+  });
+  it('à 10 m par case : M4 → seuil 1 case (≥ 4 m), portée 1 case (16 m), cible jusqu’à 2', () => {
+    expect(chargeAdvantage(4, 1, chargeReach(4, 1, 10), 10)).toBe(1);
+    expect(chargeAdvantage(4, 2, chargeReach(4, 1, 10), 10)).toBe(1);
+    expect(chargeAdvantage(4, 3, chargeReach(4, 1, 10), 10)).toBe(0);
   });
 });

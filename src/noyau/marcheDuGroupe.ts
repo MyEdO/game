@@ -183,7 +183,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         refuserGeste(get, set, t('saut.horsDuGroupe'));
         return false;
       }
-      if (!atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(party), catalogue).some((a) => memeCase(a, cur))) {
+      if (!atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, party), catalogue).some((a) => memeCase(a, cur))) {
         refuserGeste(get, set, t('saut.horsDePortee'));
         return false;
       }

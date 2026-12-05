@@ -11,6 +11,10 @@ import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 function porteur(movement: number, etats: string[]): { c: Combatant; battle: BattleState } {
   const c = blessuresSurLeProfil({
@@ -20,7 +24,7 @@ function porteur(movement: number, etats: string[]): { c: Combatant; battle: Bat
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, pos: { x: 1, y: 1 },
   }) as unknown as Combatant;
-  for (const e of etats) poserEtatAAuteur(c, e, 1, null);
+  for (const e of etats) poserEtatAAuteur(c, e, 1, null, undefined, undefined, CAT);
   const battle = { combatants: [c], order: ['h1'], turn: 0, round: 1, acted: false, movementUsed: 0, reachable: new Map(), log: [] } as unknown as BattleState;
   return { c, battle };
 }
@@ -43,8 +47,8 @@ describe('`gating.movement` : `crawl` divise le Mouvement comme `half`, et ne la
       it(`M${M}, ${nom}`, () => {
         const { c, battle } = porteur(M, etats);
         expect({
-          gate: conditionGating(c).movement, eff: effectiveMovement(c), rampe: refusRampe(c),
-          course: refusDeCourse(null, battle, c), charge: refusDeCharge(battle, c),
+          gate: conditionGating(c, CAT).movement, eff: effectiveMovement(c), rampe: refusRampe(c, CAT),
+          course: refusDeCourse(null, battle, c, CAT), charge: refusDeCharge(null, battle, c, CAT),
         }).toEqual(attendu);
       });
     }
@@ -55,7 +59,7 @@ describe('Mouvement entamé : la Charge se ferme, la Course non (LDB 15 l.35-41)
   it('refusDeCharge dit le Mouvement entamé, refusDeCourse reste ouvert', () => {
     const { c, battle } = porteur(4, []);
     battle.movementUsed = 1;
-    expect([refusDeCharge(battle, c), refusDeCourse(null, battle, c)]).toEqual([t('agate.movementStarted'), null]);
+    expect([refusDeCharge(null, battle, c, CAT), refusDeCourse(null, battle, c, CAT)]).toEqual([t('agate.movementStarted'), null]);
   });
 });
 
@@ -63,6 +67,6 @@ describe('Rampant : aucune Action de Course (MSRC 15 l.171)', () => {
   it('refusDeCourse le refuse, la Charge reste à son propre verdict', () => {
     const { c, battle } = porteur(4, []);
     c.traits = [{ id: 'rampant' }];
-    expect([refusDeCourse(null, battle, c), refusDeCharge(battle, c)]).toEqual([t('agate.cannotRun'), null]);
+    expect([refusDeCourse(null, battle, c, CAT), refusDeCharge(null, battle, c, CAT)]).toEqual([t('agate.cannotRun'), null]);
   });
 });

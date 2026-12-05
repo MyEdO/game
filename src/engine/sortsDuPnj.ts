@@ -20,6 +20,8 @@ import type { TraitInstance } from './statEntry';
 import { traitLisible } from './traits/dispatch';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
+import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
+import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -34,6 +36,9 @@ export interface ListeDeSorts {
   admet: (sp: SpellData) => boolean;
 }
 
+/** Les quotas de sorts qu'un gabarit de créature fixe : Magie mineure, et Domaine. CRB 113 l.119 ; MyEdO/game#6005 */
+export interface QuotasDeSorts { mineure: number; domaine: number }
+
 /** Les sorts que le profil du porteur `p` imprime, `undefined` s'il n'en fige aucun : une fiche de héros fige les siens,
  *  même aucun (#5704). */
 export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = catalogueDuProcessus()): readonly string[] | undefined {
@@ -43,8 +48,10 @@ export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = ca
 }
 
 /** Le quota d'un Talent de lanceur de `c` : le Bonus de Force Mentale pour Magie mineure, un Miracle pour Invocation,
- *  un Sort par prise de Magie du Chaos. */
-function quotaDuTalent(c: Combatant, kind: string, niveau: number, cat: Catalogue): number | undefined {
+ *  un Sort par prise de Magie du Chaos ; ceux des `quotas` d'un gabarit pour Magie mineure et un Domaine. */
+function quotaDuTalent(c: Combatant, kind: string, niveau: number, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
+  if (quotas && kind === 'mineure') return quotas.mineure;
+  if (quotas && (kind === 'arcane' || kind === 'chaos')) return quotas.domaine;
   if (kind === 'mineure') return pettySpellQuotaFor(c, cat);
   if (kind === 'invocation') return 1;
   if (kind === 'chaos') return niveau;
@@ -96,9 +103,9 @@ export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProce
 /** Les listes de sorts que les Talents de lanceur (`casterTalents`) et les Traits Lanceur de Sorts (`spellcaster`) ou
  *  d'une famille d'incantation (`castingKind`, l'`arg` en spécialisation) ouvrent à `c`, sous les listes propres de
  *  ses Groupes (`ouvertAuxGroupes`). Un quota exclut les Rituels. */
-export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ListeDeSorts[] {
+export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): ListeDeSorts[] {
   const parTalent = casterTalents(c, cat).map((ct): ListeDeSorts => {
-    const quota = quotaDuTalent(c, ct.kind, ct.niveau, cat);
+    const quota = quotaDuTalent(c, ct.kind, ct.niveau, cat, quotas);
     return {
       libelle: refLabel('talents', { id: ct.talentId, spec: ct.spec }, undefined, cat),
       cle: `${ct.talentId}:${ct.spec ?? ''}`,
@@ -147,24 +154,27 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
   return { pris, admis, refus };
 }
 
-/** Le refus des sorts `choisis` par l'auteur pour `c`, `undefined` s'il les admet : un profil qui imprime ses sorts,
- *  un sort d'aucune liste que `c` ouvre (`listesDeSorts`), un sort au-delà du quota de chaque liste qui l'admet. Un id
- *  absent du catalogue n'est pas le sien : le schéma de la scène le refuse déjà (`refs('spell')`). */
-export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
+/** Le refus des sorts `choisis` par l'auteur pour `c`, qui applique les gabarits `gabarits`, `undefined` s'il les
+ *  admet : un profil qui imprime ses sorts, un gabarit qui les donne (`sortsConnusDesGabarits`, TT p.89), un sort
+ *  d'aucune liste que `c` ouvre (`listesDeSorts`), un sort au-delà du quota de chaque liste qui l'admet
+ *  (`quotasDesGabarits`). Un id absent du catalogue n'est pas le sien : le schéma de la scène le refuse déjà
+ *  (`refs('spell')`). MyEdO/game#6016 */
+export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus(), gabarits?: readonly GabaritApplique[]): PlayerText | undefined {
   const connus = choisis.filter((id) => entreeDe('spells', id, cat));
   if (!connus.length) return undefined;
   if (sortsImprimes(c.porteurDeFiche, cat)) return t('sortsDuPnj.refus.imprimes');
-  return repartir(listesDeSorts(c, cat), connus, cat).refus;
+  if (sortsConnusDesGabarits(gabarits, cat).length) return t('sortsDuPnj.refus.gabarit');
+  return repartir(listesDeSorts(c, cat, quotasDesGabarits(gabarits, cat)), connus, cat).refus;
 }
 
 /** Les sorts du PNJ `c` : ceux qu'imprime son profil (`sortsImprimes`), tels quels ; sinon ses sorts déjà connus
  *  (Bénédictions de Béni, `applyTalentAcquisition`), puis les choix admis de `choisis` (`refusDesSortsChoisis`), puis,
  *  pour chaque liste à quota, ce que les choix y laissent, tiré parmi les sorts qu'elle admet et qu'il ne connaît pas,
  *  sur la graine de l'id de `c`. */
-export function sortsDuPnj(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus()): string[] {
+export function sortsDuPnj(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): string[] {
   const connus = [...(c.spells ?? [])];
   if (sortsImprimes(c.porteurDeFiche, cat)) return connus;
-  const listes = listesDeSorts(c, cat);
+  const listes = listesDeSorts(c, cat, quotas);
   const { pris, admis } = repartir(listes, choisis, cat);
   for (const id of admis) if (!connus.includes(id)) connus.push(id);
   listes.forEach((l, i) => {

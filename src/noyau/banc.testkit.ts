@@ -159,7 +159,9 @@ function poserLeBanc({ etat, catalogue = catalogueDuBanc(), ...entrees }: Entree
     recomposer: proprietaire.recomposer,
     recomposerSurLaBase: () => proprietaire.recomposer(composer(BIBLIOTHEQUE, proprietaire.get().catalogue.composition)),
     jouerLaCase: (actionId, args = {}) => {
-      const g = garanti(gesteDeLOffre(proprietaire.get(), garanti(offreDeId(actionId), actionId, 'offre du banc'), args), actionId, 'geste de la case');
+      const etat = proprietaire.get();
+      const offre = garanti(offreDeId(actionId, etat.catalogue), actionId, 'offre du banc');
+      const g = garanti(gesteDeLOffre(etat, offre, args), actionId, 'geste de la case');
       (proprietaire.get()[g.verbe] as (...a: unknown[]) => void)(...g.args);
     },
     avancer: horloge.avancer,

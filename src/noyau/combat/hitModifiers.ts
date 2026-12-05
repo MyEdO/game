@@ -37,9 +37,10 @@ import type { Applique } from '../../engine/faits';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { distanceDeCombat } from '../monde/footprint';
-import { porteeEnCases } from '../monde/combatGeometry';
+import { casesDansLaPorteeSansPlancher, porteeEnCases } from '../../engine/grid';
 import { reculPerturbant, poserLeRecul } from '../combatPlacement';
-import { sceneMetresPerTile, type Scene } from '../monde/scene';
+import { type Scene } from '../monde/scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { actorIn } from '../monde/combatants';
 import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
@@ -372,7 +373,7 @@ export const TABLES = {
         const consommer = (): string[] => { attacker.pushbackMode = false; return []; }; // consommé par cette attaque (réussie ou non)
         if (!res.hit) return { res, ecrire: consommer };
         const meters = Math.max(0, res.netSL);
-        const wanted = Math.floor(meters / sceneMetresPerTile(etat.scene));
+        const wanted = casesDansLaPorteeSansPlancher(meters, sceneMetresPerTile(etat.scene));
         const recul = reculPerturbant(etat, attacker, target, wanted);
         const moved = recul?.moved ?? 0;
         return {

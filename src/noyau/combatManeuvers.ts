@@ -67,10 +67,11 @@ import { sizeGap } from '../engine/size';
 
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
 import { distanceDeContact } from './monde/footprint';
-import { sceneMetresPerTile, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { type Pt } from './monde/path';
-import { chebyshev } from '../engine/grid';
-import { combatantsWithinRadius, porteeEnCases } from './monde/combatGeometry';
+import { chebyshev, porteeEnCases } from '../engine/grid';
+import { combatantsWithinRadius } from './monde/combatGeometry';
 import { smokeZone } from './monde/lineOfSight';
 import { clampZoneTiles, discTiles } from './monde/zones';
 import { applyTriggeredEffects, maneuverEffects } from './triggeredEffects';
@@ -267,7 +268,7 @@ export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuPr
 /** Les attaques d'Arme que le tour donne encore à `c` : celle de l'Action du Tour si elle est disponible et utilisable
  *  (`refusDuTour.ts`), plus une attaque d'Arme gratuite qui reste. LDB 13 l.14 ; LDB 21 l.33 */
 export function frappesDArmeDuTour(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return Number(!(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(c))) + Number(hasFreeWeaponAttack(c, cat));
+  return Number(!(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(c, cat))) + Number(hasFreeWeaponAttack(c, cat));
 }
 
 /** L'attaque d'Arme de `c` est-elle jouable (`frappesDArmeDuTour`) ? Prédicat de l'offre `arme` et du budget de la
@@ -304,7 +305,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   if (refusCoque(active)) return [];
   const out: AttackOption[] = [];
   // L'Action du Tour est disponible et utilisable (`refusDuTour.ts`).
-  const actionDispo = !(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active));
+  const actionDispo = !(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat));
   // (0) ARME du Set actif — attaque-Action de base ET attaque CC GRATUITE de Frénésie (l.34), tant que
   //     l'Action OU la libre de Frénésie est dispo. `reach` absent → attackPlan lit l'arme tenue (Allonge,
   //     branche distance pour une arme à distance).

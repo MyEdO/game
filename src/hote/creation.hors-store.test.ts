@@ -54,7 +54,12 @@ import {
 import { avecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../data/dotations.fixture';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 
-const corps = (d: CreatorDraft, page: PageDeCreation): Element[] => zonesDeLaCreation(etatInitialDuJeu(), { brouillon: d, page })['creation.corps'];
+/** La partie dont le siège local crée le brouillon `d` (`Jeu.creation`, son porteur au siège 0). */
+const creant = (d: CreatorDraft) => {
+  const etat = etatInitialDuJeu();
+  return { ...etat, creation: { brouillon: d, porteur: 'creation/0/0', entree: { compagnie: 'groupe', options: {} } }, net: { ...etat.net, ownership: { 'creation/0/0': 0 } } };
+};
+const corps = (d: CreatorDraft, page: PageDeCreation): Element[] => zonesDeLaCreation(creant(d), { page })['creation.corps'];
 const de = <T extends Element>(d: CreatorDraft, page: PageDeCreation, id: string): T => {
   const e = corps(d, page).find((x) => x.id === id);
   if (!e) throw new Error(`aucun élément ${id} : ${corps(d, page).map((x) => x.id).join(', ')}`);

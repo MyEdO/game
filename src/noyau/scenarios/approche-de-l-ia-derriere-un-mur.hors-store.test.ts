@@ -7,6 +7,7 @@ import { COUR, courDeFerme } from '../../scenes/fixtures/plans.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { distanceDeContact } from '../monde/footprint';
 import { isWalkable, wallOnSight, type Scene } from '../monde/scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { plancherGrimpable } from '../monde/escalade.testkit';
 import { reachable, tileKey, type Pt } from '../monde/path';
 import { occupied } from '../monde/combatGeometry';
@@ -58,7 +59,7 @@ function tourDeLEnnemi(E: Combatant): { action: ReturnType<typeof chooseEnemyAct
   const input = buildAiInput(E, banc.getState);
   const action = chooseEnemyAction(input);
   const battle = banc.getState().battle!;
-  const { plan } = aiApproachPlan(input, action, { charge: budgetDeCharge(battle, E), course: budgetDeCourse(battle, E) });
+  const { plan } = aiApproachPlan(input, action, { charge: budgetDeCharge(battle, E, sceneMetresPerTile(scene())), course: budgetDeCourse(battle, E, sceneMetresPerTile(scene())) });
   if (plan.kind === 'deplacement') placeCombatant(E, scene(), plan.to);
   return { action: action.kind, movement: input.movement };
 }

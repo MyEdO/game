@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { chambresDuRepos, restCost, prixDeLOffre } from './restFlow';
+import { chambresDuRepos, restCost, prixDuCouchage } from './restFlow';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { refusDuChoix } from './choixDeFenetre';
 import { emptyScene } from './monde/scene';
@@ -35,7 +35,7 @@ function nuitALAuberge(ids: string[], opts: { quality?: QualiteDeRepos; days?: n
 }
 const chambres = () => chambresDuRepos(banc.getState().pendingRest!, banc.getState().party);
 const note = () => toBrass(restCost(banc.getState().pendingRest!, banc.getState().party));
-const chambrePrivee = () => toBrass(prixDeLOffre({ id: 'chambre' }, 'normale'));
+const chambrePrivee = () => toBrass(prixDuCouchage({ id: 'chambre' }, 'normale'));
 
 describe('chambres de la nuit (LDB 66 l.28)', () => {
   it('à 4 héros, le défaut apparie le groupe dans son ordre : 2 chambres, 20/-', () => {
@@ -48,7 +48,7 @@ describe('chambres de la nuit (LDB 66 l.28)', () => {
   it('tous en grande chambre : 1 chambre, 4 occupants, 20/-', () => {
     nuitALAuberge(['a', 'b', 'c', 'd']);
     for (const id of ['a', 'b', 'c', 'd']) banc.getState().fenetreChoisir('repos', 'couchage', 'grande-1', id);
-    expect(chambres().map((c) => [c.id, c.offre, c.occupants])).toEqual([['grande-1', 'grande', ['a', 'b', 'c', 'd']]]);
+    expect(chambres().map((c) => [c.id, c.couchage, c.occupants])).toEqual([['grande-1', 'grande', ['a', 'b', 'c', 'd']]]);
     expect(note()).toBe(240);
   });
 

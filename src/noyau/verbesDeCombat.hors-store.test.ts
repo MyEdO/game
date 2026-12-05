@@ -22,7 +22,8 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { EtatDeJeu, Jeu } from './etat';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { computeMoveReach, computeRunReach } from './combatFlow';
-import { mountMovement, mountUp, movementRemaining, mouvementDeCourse } from './mount';
+import { mountMovement, mountUp, mouvementDeMarche, mouvementDeCourse } from './mount';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { testScene } from '../scenes/test-fixture';
 import { addCondition, refusVerrouDAction, poserEtatAAuteur } from '../engine/conditions';
 import { engage } from '../engine/engagement';
@@ -111,18 +112,19 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       expect(b0.movementUsed, 'témoin : le héros a marché').toBeGreaterThan(0);
       expect(actionGate('course', contexte(partie))).toEqual({ ok: true });
       const zone = computeRunReach(lire(partie));
-      const plafond = movementRemaining(b0, H) + distanceDeCourse(mouvementDeCourse(b0, H));
+      const mpt = sceneMetresPerTile(partie.etat().scene);
+      const plafond = distanceDeCourse(mouvementDeMarche(b0, H), mouvementDeCourse(b0, H), 0, mpt) - (b0.movementUsed ?? 0);
       expect(zone.size, 'aucune zone de Course après la Marche').toBeGreaterThan(0);
       expect(Math.max(...zone.values())).toBeLessThanOrEqual(plafond);
       courir(partie, laPlusLointaine(zone, computeMoveReach(lire(partie))));
       const pr = partie.etat().pendingRun;
       expect(pr, 'la Course après la Marche est refusée').toBeTruthy();
       envoyer(partie, 'jetLancer', 'course');
-      const bonus = partie.etat().pendingRun!.result!.bonusCases;
+      const dr = partie.etat().pendingRun!.result!.dr;
       envoyer(partie, 'jetValider', 'course');
       const b = partie.etat().battle!;
       expect(b.acted).toBe(true);
-      expect(b.runBudget).toBe(mountMovement(b, H) + bonus);
+      expect(b.runBudget).toBe(Math.max(mountMovement(b, H, mpt), distanceDeCourse(mouvementDeMarche(b, H), mouvementDeCourse(b, H), dr, mpt)));
       expect(b.movementUsed).toBeLessThanOrEqual(b.runBudget!);
     } finally {
       partie.fermer();
@@ -163,7 +165,7 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
   it('Mouvement nul : la Course est fermée au gate, au geste et à la zone', () => {
     const { banc, H } = duelSurLeBanc();
     H.movement = 0;
-    expect(mountMovement(banc.getState().battle!, H), 'témoin : Mouvement nul').toBe(0);
+    expect(mountMovement(banc.getState().battle!, H, sceneMetresPerTile(banc.getState().scene)), 'témoin : Mouvement nul').toBe(0);
     expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: t('agate.cannotMove') });
     expect(computeRunReach(lire(banc)).size).toBe(0);
     banc.jouerLaCase('course');
@@ -189,10 +191,12 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       R.engagedWith = [];
       R.talents = [...(R.talents ?? []), { talentId: 'sprinter', times: 1 }];
       R.resilience = 2;
-      expect([mountMovement(b, R), runMovementBonus(R), runMovementBonus(monture)], 'témoin : cheval M7, cavalier Sprinter').toEqual([7, 1, 0]);
+      expect([mouvementDeMarche(b, R), runMovementBonus(R), runMovementBonus(monture)], 'témoin : cheval M7, cavalier Sprinter').toEqual([7, 1, 0]);
       courir(partie, laPlusLointaine(computeRunReach(lire(partie))));
       envoyer(partie, 'jetForcerLaReussite', 'course');
-      expect(partie.etat().pendingRun!.result!.bonusCases).toBe(16);
+      envoyer(partie, 'jetValider', 'course');
+      // LDB 15 l.41 : Marche 2·7 m + Course 4·(7 + 1) m, DR 0.
+      expect(partie.etat().battle!.runBudget).toBe(Math.floor((2 * 7 + 4 * 8) / sceneMetresPerTile(partie.etat().scene)));
     } finally {
       partie.fermer();
     }

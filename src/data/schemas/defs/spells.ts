@@ -160,7 +160,9 @@ const champs = {
   opposed: nommerChamps(z.strictObject({
     kind: z.enum(['resist', 'contact']),
     ...sujetDuJetSchema.shape,
-  }), { kind: { label: 'Type' }, skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' } }).optional(),
+    /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`openCastOpposition`). #6035 */
+    garde: conditionSchema.optional(),
+  }), { kind: { label: 'Type' }, skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
   /** #3666 */
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
@@ -262,6 +264,8 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « chain » : le rebond est celui d’un Projectile magique (« missile »).' });
         }
         if (e.duration != null && e.duration.kind !== 'instant') return;
+        // #6043
+        if (!opsRetenues(e.effects, (n) => n.op === 'atExpiry').next().done) ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.' });
         // #1695
         for (const op of opsRetenues(e.effects, (n) => n.op === 'condition' && n.carried === true && n.durationRounds == null)) {
           ctx.addIssue({ code: 'custom', path: ['effects'], message: messagePorteSansDuree(String((op.id as { id?: unknown }).id)) });

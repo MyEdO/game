@@ -162,7 +162,7 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
   it('la DISSIPATION (LDB 46 l.158-162) emporte les trois États, chacun par son fait, et la sortie du Sonné (LDB 16 l.129)', () => {
     lancerChamon(mage, cible);
     const recueil: Applique = [];
-    expect(dissipateSpell([vue(cible.id)], CHAMON, mage.id, recueil)).toBe(1);
+    expect(dissipateSpell([vue(cible.id)], CHAMON, mage.id, recueil)).toHaveLength(1);
     const c = vue(cible.id);
     for (const id of ETATS) expect(stacks(c, id), `l’État ${id} a survécu à la Dissipation`).toBe(0);
     expect(recueil, 'la Dissipation retire trois États en silence').toHaveLength(4);

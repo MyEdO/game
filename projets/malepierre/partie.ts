@@ -1,8 +1,8 @@
 /** Le point d'entrée du projet malepierre : sa partie du noyau, dont la sauvegarde (`SaveGame`) est le seul état durable,
  *  tenue comme un hôte web la tient (`PartieDeLHote`), et la levée de ses bandes (MyEdO/game#5202) ; la façade du noyau de
  *  sa page (`construire.mjs`). */
-import { zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
-import { ligne, type Entite, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
+import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
+import { ligne, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../../src/hote/partie';
@@ -14,7 +14,7 @@ import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   apresLeGeste, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, pagesDeCreation, refusDEngager, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
-  type AdversaireDuCombat, type Catalogue, type Jeu as Partie, type CreatorDraft, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
+  type AdversaireDuCombat, type Catalogue, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -56,21 +56,35 @@ export function reprendre(stockage: Stockage | null): PartieDeLHote | null {
   return save && recharger(save);
 }
 
-/** Les zones de l'écran de la partie `o` (`zonesDeLEcran`), le panneau `panneau` ouvert, sans borne ; le projet n'a pas
- *  de roster. */
+/** Les zones de l'écran de la partie `o` (`zonesDeLEcran`), le panneau `panneau` ouvert, sans borne, chaque bouton refusé
+ *  d'abord du refus de son jeu (`refusDuJeu`) ; le projet n'a pas de roster. */
 export function ecranDe(o: PartieDeLHote, panneau: PanneauDeLHote): ZonesDeLEcran {
   const etat = o.partie.etat();
-  return zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, null, []);
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, null, []);
+  return refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
 }
 
 /** Le nombre de membres vivants que la bande aligne pour livrer bataille. MyEdO/game#5201 § 1, § 2 */
 export const MEMBRES_POUR_LIVRER = 5;
 
-/** Le refus de livrer bataille de la partie `etat` : sa bande, la compagnie du groupe, aligne moins de
- *  `MEMBRES_POUR_LIVRER` membres vivants ; `null` si elle se livre. */
+/** Le refus d'un geste qui changerait l'effectif de la bande pendant la création d'un membre de la partie `etat`, dont
+ *  l'entrée, en chef ou à gages, se fixe à l'ouverture (`optionsDuMembre`) ; `null` sans création en cours. #6048 */
+const refusPendantLaCreation = (etat: Partie): string | null => (etat.creation ? t('malepierre.refus.creationEnCours') : null);
+
+/** Les verbes des boutons de l'écran qui changent l'effectif de la bande : renvoyer un membre, engager un candidat. #6048 */
+const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyerLeHeros, NOM_DE_VERBE.changerDeCompagnie]);
+
+/** Le refus du jeu `jeu` dans la partie `etat` : celui d'un verbe qui change l'effectif de la bande
+ *  (`VERBES_DE_L_EFFECTIF`) pendant une création (`refusPendantLaCreation`) ; `null` sinon. #6048 */
+export const refusDuJeu = (etat: Partie, jeu: Jeu): string | null =>
+  ('type' in jeu && VERBES_DE_L_EFFECTIF.has(jeu.type) ? refusPendantLaCreation(etat) : null);
+
+/** Le refus de livrer bataille de la partie `etat`, où le chef peut tomber : une création en cours
+ *  (`refusPendantLaCreation`), ou sa bande, la compagnie du groupe, qui aligne moins de `MEMBRES_POUR_LIVRER` membres
+ *  vivants ; `null` si elle se livre. */
 export function refusDeLivrer(etat: Partie): string | null {
   const vivants = effectifDeLaCompagnie(etat, etat.compagnieDuGroupe).filter((h) => !h.dead).length;
-  return vivants < MEMBRES_POUR_LIVRER ? t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }) : null;
+  return refusPendantLaCreation(etat) ?? (vivants < MEMBRES_POUR_LIVRER ? t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER }) : null);
 }
 
 /** L'entité `e` du titre du groupe (`groupe.titre`) à la fondation de la bande : nommée de sa phase, sa ligne `sous` à
@@ -129,11 +143,15 @@ export function entrerALaBande(o: PartieDeLHote, heroId: string): { journal: Lig
   return refus ? { refus } : { journal: jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [heroId] }, null).journal };
 }
 
+/** Les options d'un membre levé dans la compagnie `compagnie` de `o` : à gages quand elle a déjà son chef. */
+export function optionsDuMembre(o: PartieDeLHote, compagnie: string): Extract<EntreeDeLEngagement, { compagnie: string }>['options'] {
+  return effectifDeLaCompagnie(o.partie.etat(), compagnie).some((h) => h.patron === undefined && !h.dead) ? { aGages: true } : {};
+}
+
 /** Lève dans la compagnie `compagnie` de `o`, celle du groupe par défaut, le héros du brouillon `brouillon` : le premier
  *  en chef, chaque suivant à gages lié à son chef (`lierAuChef`). Rend les lignes que le journal écrit. */
 export function leverLeMembre(o: PartieDeLHote, brouillon: CreatorDraft, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
-  const chef = effectifDeLaCompagnie(o.partie.etat(), compagnie).some((h) => h.patron === undefined && !h.dead);
-  const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: chef ? { aGages: true } : {} }), null).journal;
+  const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: optionsDuMembre(o, compagnie) }), null).journal;
   return [...recrue, ...lierAuChef(o, compagnie)];
 }
 

@@ -51,7 +51,7 @@ import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
 import { wornArmourPoints, type GabaritDObjet } from './items';
 import { LOCALISATIONS_DE_COUP } from './localisations';
-import { casesDansLaPortee } from './grid';
+import { casesDansLaPortee, casesDansLaPorteeSansPlancher } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
 import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
@@ -502,14 +502,11 @@ export function zdeDiameterMeters(target: SpellTarget | null | undefined, caster
   return target.span === 'radius' ? m * 2 : m;
 }
 
-/** Rayon d'un gabarit de zone en MÈTRES → cases, à l'échelle de la scène (`metresPerTile`) : arrondi au plancher,
- *  minimum 0 (la seule case du centre). LDB 15 l.12. */
-export const rayonDeGabaritEnCases = (rayonM: number, metresPerTile: number): number => Math.max(0, Math.floor(rayonM / metresPerTile));
-
-/** Rayon de la ZdE en CASES à l'échelle `metresPerTile` (`rayonDeGabaritEnCases` du demi-diamètre). */
+/** Rayon de la ZdE en CASES à l'échelle `metresPerTile` (`casesDansLaPorteeSansPlancher` du demi-diamètre : 0 = la
+ *  seule case du centre). */
 export function zdeRadiusTiles(target: SpellTarget | null | undefined, caster: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number | null {
   const diam = zdeDiameterMeters(target, caster, cat);
-  return diam == null ? null : rayonDeGabaritEnCases(diam / 2, metresPerTile);
+  return diam == null ? null : casesDansLaPorteeSansPlancher(diam / 2, metresPerTile);
 }
 
 /**
@@ -1351,6 +1348,12 @@ export function focusCriticalDR(caster: Combatant, dr: number, ni: number, cat: 
   return regle('magie-vdm-incantation', cat) === true
     ? dr + bonus(effectiveChar(caster, 'force-mentale', cat))
     : Math.max(dr, ni);
+}
+
+/** Franchissements de Round que vit une réserve aboutie, comme Distraire (LDB 10 l.364) : LDB 46 l.130, l.136 ;
+ *  aucune borne sous `magie-vdm-incantation` (VDM 02 l.131, l.137). */
+export function roundsDeReserveAboutie(cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  return regle('magie-vdm-incantation', cat) === true ? undefined : 2;
 }
 
 /** Dissiper son PROPRE Sort (`VDM 02 l.186`) : +1 DR au Test de Langue (Magick). Absent du Livre

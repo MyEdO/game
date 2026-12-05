@@ -13,7 +13,6 @@ import { t } from '../i18n';
 import { RNG } from './dice';
 import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
 import { getTestPolicy } from './testPolicy';
-import { rule } from './policy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import { dataLabel, findPsychologyById, psychologyLabel, refLabel, talents } from '../data';
@@ -517,8 +516,8 @@ export function isFrenzied(c: Combatant): boolean {
 }
 
 /** LDB 21 l.31 */
-export function difficulteDEntreeEnFrenesie(): Difficulty {
-  return rule('frenesie-difficulte');
+export function difficulteDEntreeEnFrenesie(cat: Catalogue = catalogueDuProcessus()): Difficulty {
+  return regle('frenesie-difficulte', cat);
 }
 
 export const CALME: TestDesigne = { skill: { id: 'calme' } };

@@ -1,24 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { JET_DE_TEST } from './tests.testkit';
-import { resolveRun } from './movement';
-import { makeRNG } from './dice';
+import { distanceDeCourse } from './movement';
 
-describe('resolveRun — Course (LDB 15 l.41)', () => {
-  it('succès → bonus de Course ≥ 2×Mouvement (DR ≥ 0)', () => {
-    const r = resolveRun(JET_DE_TEST, 90, 'accessible', 4, makeRNG(3));
-    expect(r.success).toBe(true);
-    expect(r.bonusCases).toBeGreaterThanOrEqual(8); // 2×Mouvement (cases)
-    expect(typeof r.roll).toBe('number');
+describe('distanceDeCourse — Marche 2·M + Course 4·M + DR mètres, en portée stricte (LDB 15 l.41, l.18-31)', () => {
+  it('l’exemple du livre : M4, DR −2 → 14 m de Course en plus des 8 m de Marche', () => {
+    expect(distanceDeCourse(4, 4, -2, 2)).toBe(11); // 22 m
+    expect(distanceDeCourse(0, 4, -2, 1)).toBe(14);
   });
-
-  it('la cible est la valeur + le modificateur de la Difficulté REÇUE', () => {
-    expect(resolveRun(JET_DE_TEST, 50, 'difficile', 4, makeRNG(3)).target).toBe(30);
-    expect(resolveRun(JET_DE_TEST, 50, 'accessible', 4, makeRNG(3)).target).toBe(70);
+  it('à 10 m par case, la Course ne s’arrondit pas par morceaux : M3 → 18 m, 1 case', () => {
+    expect(distanceDeCourse(3, 3, 0, 10)).toBe(1);
   });
-
-  it('bonus = max(0, 2×Mouvement + round(DR/2)) — jamais négatif', () => {
-    const r = resolveRun(JET_DE_TEST, 20, 'accessible', 5, makeRNG(7));
-    expect(r.bonusCases).toBe(Math.max(0, 2 * 5 + Math.round(r.dr / 2)));
-    expect(r.bonusCases).toBeGreaterThanOrEqual(0);
+  it('jamais négative', () => {
+    expect(distanceDeCourse(0, 0, -5, 2)).toBe(0);
   });
 });
