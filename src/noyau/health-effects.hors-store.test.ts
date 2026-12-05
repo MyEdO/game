@@ -22,9 +22,8 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Les faits de privation du journal du banc (`faitDePrivation`) : cible, besoin, issue et Dégâts. */
-const privationsDuJournal = () => faitsDe(banc.getState().journal)
-  .flatMap((f) => (f.genre === 'privation' ? [{ cible: f.cible, besoin: f.besoin, valeur: f.valeur, degats: 'degats' in f ? f.degats : undefined }] : []));
+/** Les faits de privation du journal du banc (`faitDePrivation`). */
+const privationsDuJournal = () => faitsDe(banc.getState().journal).filter((f) => f.genre === 'privation');
 
 beforeEach(() => {
   banc.getState().ensemencerLeTirage(7);
@@ -53,11 +52,23 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     expect(after[1].wounds.current).toBeLessThan(before[1]);
   });
 
+  it('le 2ᵉ échec aggrave la Faim, puis le fait de Blessures dit la perte réelle (LDB 18 l.342)', () => {
+    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
+    banc.setState({ party });
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 2, target: 'heros', heroId: party[0].id }]);
+    const id = party[0].id;
+    expect(faitsDe(banc.getState().journal).filter((f) => f.cible === id && (f.genre === 'privation' || f.genre === 'blessures'))).toEqual([
+      { genre: 'privation', cible: id, camp: 'groupe', besoin: 'faim', valeur: 1 },
+      { genre: 'privation', cible: id, camp: 'groupe', besoin: 'faim', valeur: 1, aggrave: true },
+      { genre: 'blessures', cible: id, camp: 'groupe', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }, // graine 7 du banc
+    ]);
+  });
+
   it('journalise l’affliction : le 1ᵉʳ échec fait tomber le héros dans la Faim, sans Dégâts (l.342)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 1, target: 'heros', heroId: party[0].id }]);
-    expect(privationsDuJournal()).toEqual([{ cible: party[0].id, besoin: 'faim', valeur: 1, degats: undefined }]);
+    expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: party[0].id, camp: 'groupe', besoin: 'faim', valeur: 1 }]);
   });
 });
 
@@ -203,7 +214,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', days: 1, target: 'heros', heroId: party[0].id }]);
-    expect(privationsDuJournal()).toEqual([{ cible: party[0].id, besoin: 'soif', valeur: 1, degats: undefined }]);
+    expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: party[0].id, camp: 'groupe', besoin: 'soif', valeur: 1 }]);
   });
 });
 

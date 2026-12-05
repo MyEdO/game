@@ -112,13 +112,13 @@ export function suffocationTick(c: Combatant): EntreeDuJournal[] {
   const be = bonus(effectiveChar(c, 'endurance'));
   const consequences: Applique = [];
   if (c.wounds.current > 0) {
-    loseWounds(c, 1, null, consequences);
+    loseWounds(c, 1, null, consequences, 'sans');
     lines.push(ligneDeTexte(t('suff.lose', { name: nomDe(c) })));
     if (c.wounds.current <= 0) {
       perdreConnaissance(c, consequences);
       c.suffocationCountdown = be;
       lines.push(...consequences, ligneDeTexte(t('suff.faints', { name: nomDe(c), n: be })));
-    }
+    } else lines.push(...consequences);
     return lines;
   }
   // Déjà à 0 PB : décompte vers la mort (BE Rounds après l'Inconscient, LDB 18 l.346).

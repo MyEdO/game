@@ -1149,14 +1149,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const sortie: Applique = lines;
   // LA seule émission d'un fait de la classe (#4574) : le fait et sa ligne, ensemble.
   const emettre = (cible: Combatant, f: FaitAvecLigne) => sortie.push(entreeDeFait(cible, f, sourceDuLot(ctx)));
-  // Une perte de Blessures (`loseWounds`) : sa ligne, puis celles de ses États. LDB 16 l.105
-  const perdre = (cible: Combatant, n: number, mitigation?: Extract<FaitAvecLigne, { genre: 'blessures' }>['mitigation']): number => {
-    const consequences: Applique = [];
-    const perdues = loseWounds(cible, n, auteur, consequences, cat);
-    if (perdues > 0) emettre(cible, { genre: 'blessures', ...sur(cible), valeur: -perdues, ...(mitigation ? { mitigation } : {}) });
-    absorber(consequences);
-    return perdues;
-  };
   const sur = (cible: Combatant) => ({ cible: cible.id, camp: campOf(cible) });
   // La durée d'une pose telle que le fait la porte : ses Rounds, ou ses minutes d'horloge depuis `ctx.now` ; une pose
   // permanente ou d'aventure n'en porte aucune (l'op dit « prochaine aventure »).
@@ -1227,7 +1219,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // (Perforante/Empaleuse), armure à la `ctx.location` et BE, sans dupliquer la mitigation.
         if (o.weaponHit && ctx.weapon) {
           const n = woundsFromHit(ctx.weapon, target, ctx.location ?? 'corps', raw, o.extraAP ?? 0, o.min ?? 1, ctx.caster?.size, cat);
-          ctx.woundsDealt = perdre(target, n); // PB réellement perdus (drain/Vol de vie suivant)
+          ctx.woundsDealt = loseWounds(target, n, auteur, sortie, null, cat); // PB réellement perdus (drain/Vol de vie suivant)
           break;
         }
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
@@ -1246,7 +1238,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const mitigation = o.ignoreTB === false || o.ignoreAP === false
           ? { pa: o.ignoreAP === false ? 'touches' as const : 'ignores' as const, be: o.ignoreTB === false ? 'deduit' as const : 'ignore' as const }
           : 'sans' as const;
-        ctx.woundsDealt = perdre(target, n, mitigation); // perte centralisée (−Avantage + À Terre à 0)
+        ctx.woundsDealt = loseWounds(target, n, auteur, sortie, mitigation, cat);
         break;
       }
       case 'heal': {
@@ -2179,11 +2171,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ? de('hauteur')
           : formuleDuCtx(hauteur, ref, ctx);
         const d10Chute = de('degats');
-        const avant = target.wounds.current;
-        // La ligne de chute, puis celles des États que `applyFall` pose (LDB 15 l.84).
+        // La ligne de chute, puis les faits que `applyFall` émet (LDB 15 l.80, l.84).
         const chute: Applique = [];
         applyFall(target, metres, d10Chute, chute);
-        lines.push(ligneDeTexte(t('op.chute', { name: nomDe(target), table, m: metres, n: avant - target.wounds.current })));
+        lines.push(ligneDeTexte(t('op.chute', { name: nomDe(target), table, m: metres })));
         absorber(chute);
         break;
       }

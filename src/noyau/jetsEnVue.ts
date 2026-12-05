@@ -295,8 +295,8 @@ export interface DetailDePsychologie {
 export interface DetailDePrivation {
   /** Ce qui manque : `faim` ou `soif`. */
   besoin: 'faim' | 'soif';
-  /** Les Dégâts d'une aggravation, que retire la conséquence de genre `blessures` qui la suit. */
-  degats?: number;
+  /** Une aggravation, dont la conséquence de genre `blessures` qui la suit dit les Blessures retirées. */
+  aggrave?: true;
 }
 
 /**

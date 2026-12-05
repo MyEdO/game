@@ -107,19 +107,19 @@ describe('le journal rédige l’Avantage perdu : en partie, son reste ; à zér
 });
 
 describe('le journal rédige la Faim et la Soif (LDB 18 l.338-342)', () => {
-  it('chaque besoin dit qu’il y tombe, qu’il s’y aggrave de ses Dégâts ou qu’il en sort, au ton du groupe', () => {
+  it('chaque besoin dit qu’il y tombe, qu’il s’y aggrave ou qu’il en sort, au ton du groupe', () => {
     const h = heros();
-    const issues: IssueDePrivation[] = [{ valeur: 1 }, { valeur: 1, degats: 4 }, { valeur: -1 }];
+    const issues: IssueDePrivation[] = [{ valeur: 1 }, { valeur: 1, aggrave: true }, { valeur: -1 }];
     const phrases = (['faim', 'soif'] as const).flatMap((besoin) => issues.map((issue) => {
       const entree = entreeDeFait(h, faitDePrivation(h, besoin, issue));
       return [redigerLEntree(entree), tonDeLEntree(entree)];
     }));
     expect(phrases).toEqual([
       ['Cobaye est affamé : −10 en Force et en Endurance.', 'echec'],
-      ["Cobaye dépérit : −10 à toutes les autres Caractéristiques, 4 Blessure(s) (la faim ignore l'armure).", 'echec'],
+      ['Cobaye dépérit : −10 à toutes les autres Caractéristiques.', 'echec'],
       ['Cobaye mange enfin à sa faim — les effets de la faim se dissipent.', 'reussite'],
       ['Cobaye a la gorge sèche : −10 en Intelligence, Force Mentale et Sociabilité.', 'echec'],
-      ["Cobaye se déshydrate : −10 à toutes les autres Caractéristiques, 4 Blessure(s) (la soif ignore l'armure).", 'echec'],
+      ['Cobaye se déshydrate : −10 à toutes les autres Caractéristiques.', 'echec'],
       ['Cobaye se désaltère — les effets de la soif se dissipent.', 'reussite'],
     ]);
   });
@@ -259,7 +259,7 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
     expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
     expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant — le sommeil se rompt. Brawn contre-attaque en défendant.`);
-    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre'), encaisses: 6 }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin (6 PB, BE doublé).');
+    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin (BE doublé).');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps }, incidents: [{ id: 'riposte' }] })).toBe('Brawn manque Gobelin. Brawn contre-attaque en défendant.');
   });
 

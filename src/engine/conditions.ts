@@ -25,7 +25,7 @@ import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
-import { type Applique, type FaitDEtat, entreeDeFait } from './faits';
+import { type Applique, type FaitDEtat, type MitigationDesBlessures, entreeDeFait } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
@@ -1336,14 +1336,17 @@ export function poserInconscientDeSaignement(c: Combatant, auteur: string | null
   poserInconscient(c, auteur, VERROU_DU_SAIGNEMENT, cat);
 }
 
-/**
- * Perte de Blessures, hors flux d'attaque principal : LDB 14 l.219 ; AA 11 l.44 ; LDB 18 l.15. Rend les PB
- * réellement perdus ; le fait d'Avantage est constaté dans `a`, les États posés à 0 PB y sont émis (`applyZeroWounds`).
- */
-export function loseWounds(c: Combatant, amount: number, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): number {
+/** Perte de Blessures : LDB 18 l.13, l.15 ; LDB 14 l.219 ; AA 11 l.44. Rend les PB réellement perdus et émet dans `a`,
+ *  dans l'ordre, le fait de Blessures de la perte réelle, celui de l'Avantage perdu, puis ceux des États posés à 0 PB.
+ *  `mitigation` : ce que la perte a déduit ; `null` pour un coup d'arme, qui l'a déjà compté. */
+export function loseWounds(
+  c: Combatant, amount: number, auteur: string | null, a: Applique, mitigation: MitigationDesBlessures | null,
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
   if (amount <= 0 || c.wounds.current <= 0) return 0;
   const perdues = Math.min(amount, c.wounds.current);
   basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat);
+  a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }));
   const avantage = c.advantage ?? 0;
   if (avantage !== 0 && !groupAdvantage(cat)) {
     c.advantage = 0; // LDB 14 l.219
