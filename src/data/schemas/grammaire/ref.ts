@@ -153,7 +153,7 @@ export const TYPES = {
   book: { espace: 'books.json', catalogue: 'livres' },
   trauma: { espace: 'traumas.json', catalogue: 'séquelles' },
   lightTone: { espace: 'lightTones.json', catalogue: 'tons de lumière' },
-  // Effets visuels et sonores (#3771) : un Groupe d'arme, un objet, un Domaine désignent leur rendu.
+  // Effets visuels et sonores (#3771) : un Groupe d'arme, un objet, une forme d'arme, un Domaine désignent leur rendu.
   rendu: { espace: 'rendus.json', catalogue: 'rendus' },
   // #3771 : registre `src/data/schemas/sons/defs`.
   son: { espace: 'vocabulaire:sons', catalogue: 'sons' },
