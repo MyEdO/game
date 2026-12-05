@@ -111,6 +111,16 @@ import { libelleDAuteur } from '../data/schemas/catalogue/libelles';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
+import { choixOuvertsDuGabarit, choixParDefautDuGabarit, refusDesGabarits } from '../engine/gabaritsDeCreature';
+import {
+  emplacementsDeDotation,
+  emplacementsOuverts,
+  libelleDeLEmplacement,
+  libelleDeLaValeur,
+  porteurDuProfil,
+  valeursDeLEmplacement,
+} from '../engine/trappingChoices';
+import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import { ficheDuPersonnage, ficheNommee, nomDEntite } from './monde/sceneNpc';
 import { statblockDeLaCreature } from './monde/spawn';
 import { t } from '../i18n';
@@ -783,6 +793,62 @@ function choixDesOptions(ent: SceneEntity, chemin: readonly Segment[], cat: Cata
   });
 }
 
+/** Les gabarits de créature d'un personnage (`combat.gabarits`). */
+const GABARITS = ['combat', 'gabarits'] as const;
+
+/** Les choix que le contexte d'un personnage pose à ses gabarits de créature (`combat.gabarits`, CRB 113), au chemin
+ *  `chemin` sous eux, sous `cat` : à un rang, chaque gabarit du catalogue que sa créature n'exclut pas, à ses choix par
+ *  défaut (`choixParDefautDuGabarit`) ; à son id, chaque gabarit ; à une Compétence ou un Talent retenu, les options de
+ *  son choix ouvert (`choixOuvertsDuGabarit`), à son id leurs ids, à sa spécialisation celles de son id ; aux dotations
+ *  d'un gabarit qui en ouvre, l'adresse de chaque emplacement que leurs choix ouvrent (`emplacementsOuverts`) ; à une
+ *  dotation, les valeurs de son emplacement (`valeursDeLEmplacement`). Chacun refusé de la première faute des gabarits
+ *  qu'il ferait (`refusDesGabarits`) ; aucun à une fiche de héros ou un parcours de carrière, qui tirent leur profil de
+ *  leur parcours. MyEdO/game#6005 */
+function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
+  const [rang, champ, sorte, cle, sous, ...reste] = chemin;
+  if (typeof rang !== 'number' || reste.length) return undefined;
+  if (ent.heros || ent.carrieres) return [];
+  const gabarits = ent.combat?.gabarits ?? [];
+  const porteur = porteurDuProfil(entreeDe('creatures', ent.creature?.id, cat) ?? {}, cat);
+  const refus = (g: GabaritApplique): string | null =>
+    refusDesGabarits(gabarits.map((x, i) => (i === rang ? g : x)).concat(rang === gabarits.length ? [g] : []), ent.creature?.id, cat)[0] ?? null;
+  const tous = collectionDuCatalogue('creatureTemplates', cat);
+  const neuf = (id: GabaritApplique['id']): GabaritApplique => {
+    const choix = choixParDefautDuGabarit(id, porteur, cat);
+    return { id, ...(Object.keys(choix).length ? { choix } : {}) };
+  };
+  if (champ === undefined) return tous.map((d) => { const g = neuf(d.id); return { valeur: g, libelle: d.label, refus: refus(g) }; });
+  const actuel = gabarits[rang];
+  if (!actuel) return undefined;
+  if (champ === 'id' && sorte === undefined) return tous.map((d) => ({ valeur: d.id, libelle: d.label, refus: refus({ ...actuel, id: d.id }) }));
+  if (champ !== 'choix') return undefined;
+  if ((sorte === 'competences' || sorte === 'talents') && typeof cle === 'number') {
+    const options = choixOuvertsDuGabarit(actuel.id, cat).filter((o) => o.sorte === sorte)[cle]?.options ?? [];
+    const ds = sorte === 'competences' ? 'skills' : 'talents';
+    const retenu = actuel.choix?.[sorte]?.[cle];
+    const refusDe = (o: { id: string; spec?: string }) => {
+      const liste = [...(actuel.choix?.[sorte] ?? [])];
+      liste[cle] = o;
+      return refus({ ...actuel, choix: { ...actuel.choix, [sorte]: liste } });
+    };
+    const label = (id: string) => entreeDe(ds, id, cat)?.label ?? id;
+    if (sous === undefined) return options.map((o) => ({ valeur: o, libelle: o.spec ? `${label(o.id)} (${o.spec})` : label(o.id), refus: refusDe(o) }));
+    if (sous === 'id') return [...new Set(options.map((o) => o.id))].map((id) => ({ valeur: id, libelle: label(id), refus: refusDe({ ...retenu, id }) }));
+    if (sous !== 'spec' || !retenu) return undefined;
+    return options.flatMap((o) => (o.id === retenu.id && o.spec !== undefined ? [{ valeur: o.spec, libelle: o.spec, refus: refusDe(o) }] : []));
+  }
+  if (sorte !== 'dotations' || sous !== undefined) return undefined;
+  const dotations = entreeDe('creatureTemplates', actuel.id, cat)?.dotations ?? [];
+  if (cle === undefined) {
+    const ouverts = emplacementsOuverts(dotations, actuel.choix?.dotations ?? {});
+    return ouverts.length ? ouverts.map((e) => ({ valeur: e.adresse, libelle: libelleDeLEmplacement(e, cat), refus: null })) : undefined;
+  }
+  const e = typeof cle === 'string' ? emplacementsDeDotation(dotations).find((x) => x.adresse === cle) : undefined;
+  return e && valeursDeLEmplacement(e, porteur, cat).map((v) => ({
+    valeur: v, libelle: libelleDeLaValeur(e, v, cat), refus: refus({ ...actuel, choix: { ...actuel.choix, dotations: { ...actuel.choix?.dotations, [cle]: v } } }),
+  }));
+}
+
 /** Les profils personnalisés qu'un personnage reçoit (`statblock`) : un profil neuf à son nom (`emptyStatblock`), puis la
  *  copie de sa créature de `cat` (`statblockDeLaCreature`), s'il en porte une, refusée du premier message de son
  *  schéma (`customStatblockSchema`) qu'elle viole. */
@@ -876,6 +942,7 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
       objet, chemin.slice(APPARENCES_D_OBJETS.length), cadre.catalogue,
     );
   }
+  if (GABARITS.every((cle, i) => chemin[i] === cle)) return choixDesGabarits(ent, chemin.slice(GABARITS.length), cadre.catalogue);
   const [rang, ...reste] = chemin.slice(SORTS_CHOISIS.length);
   const sorts = SORTS_CHOISIS.every((cle, i) => chemin[i] === cle) && typeof rang === 'number' && !reste.length;
   return sorts ? choixDesSorts(ent, rang, narratif, cadre.catalogue) : choixDesOptions(ent, chemin, cadre.catalogue);

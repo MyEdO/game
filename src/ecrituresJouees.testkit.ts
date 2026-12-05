@@ -253,6 +253,22 @@ const identifierChaque = (s: SessionDEdition, out: EcritureJouee[]): SessionDEdi
  *  chaque porteur joué seul n'ajoute rien à l'audit (`ecrituresDesPorteursSeuls`). */
 const FICHES = [['vouivre-zoo-imperial', ['']], ['l-ombre-du-fleuve', ['valeur/combat/ajouter', 'valeur/combat/spells']]] as const;
 
+/** Les choix d'un gabarit de créature offert à l'ajout (`GabaritApplique`), s'il en porte. */
+const choixDuGabarit = (v: unknown): Record<string, unknown> | undefined => (estObjet(v) && estObjet(v.choix) ? v.choix : undefined);
+
+/** Les gabarits de créature que reçoit la première des `FICHES`, chacun choisi à l'ajout par ses choix puis joué à leur
+ *  branche, son profil de combat posé (MyEdO/game#6005) : le premier qui retient deux Talents, le premier qui retient une dotation ; celui que joue
+ *  son inspecteur entier n'en retient aucun. */
+const GABARITS = {
+  combat: 'valeur/combat/ajouter',
+  ajout: 'valeur/combat/gabarits/ajouter',
+  branche: 'valeur/combat/gabarits/',
+  voulus: [
+    (v: unknown) => { const talents = choixDuGabarit(v)?.talents; return Array.isArray(talents) && talents.length > 1; },
+    (v: unknown) => estObjet(choixDuGabarit(v)?.dotations),
+  ],
+} as const;
+
 /** La session `s` où le personnage sélectionné tient le premier objet que son inventaire offre d'ajouter
  *  (`inventaire/ajouter`) : son port, son nombre et sa somme s'écrivent à son formulaire (`objetDAuteurSchema`,
  *  MyEdO/game#5816). */
@@ -376,9 +392,9 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  branche `effet` (`EFFET_DU_DECOR`), puis sur l'adresse de prose de l'un d'eux et sa cellule (`PROSE_DU_DECOR`),
  *  sur un personnage de
  *  la première des `FICHES` posé dans la scène `A_DIALOGUE`, et sur la coque
- *  `COQUE`, sélectionnée ; chacun
+ *  `COQUE`, sélectionnée, et sur chacun des `GABARITS` qu'elle reçoit ; chacun
  *  joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa constante (`FICHES`, `ENROLE`,
- *  `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`), une écriture d'empreinte déjà jouée dans la partie ne s'y ajoutant pas. */
+ *  `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `GABARITS`), une écriture d'empreinte déjà jouée dans la partie ne s'y ajoutant pas. */
 export function ecrituresJouees(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   let s = sceneNeuve();
@@ -410,7 +426,10 @@ export function ecrituresJouees(): EcritureJouee[] {
   const navire = poserUnNavire(s, NAVIRE_NEUF.x, NAVIRE_NEUF.y, out);
   const coqueAlliee = presser(presser(navire, `rencontre/${rencontre}/enrole`), `rencontre/${rencontre}/allie`);
   jouerLInspecteur(presser(coqueAlliee, `logique/rencontre/${rencontre}`), out, ['valeur/members/']);
-  const pnj = jouerLInspecteur(poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5), out, BRANCHES_DU_PRESET);
+  const sansGabarit = poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5);
+  const combat = presser(sansGabarit, GABARITS.combat);
+  for (const voulu of GABARITS.voulus) jouerLInspecteur(jouer(combat, gesteDuChoix(combat, GABARITS.ajout, voulu)), out, [GABARITS.branche]);
+  const pnj = jouerLInspecteur(sansGabarit, out, BRANCHES_DU_PRESET);
   const decor = jouerLInspecteur(cliquer(presser(presser(pnj, 'outil/prop'), `prop/${DECOR}`), 3, 3), out);
   const action = presser(decor, choixDeLInspecteur(decor, ACTION_DU_DECOR).valeurs[0].id);
   jouerLInspecteur(action, out);

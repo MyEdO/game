@@ -204,6 +204,8 @@ export interface SceneEntity {
     talents?: import('../../data/schemas/catalogue/refFormatLivre').TalentRef[];
     /** Augmentations d'AUTEUR de Caractéristiques, ajoutées au profil au spawn (LDB 05 l.463). MyEdO/game#5815 */
     charAdvances?: Partial<Record<import('../../engine/types').CharKey, number>>;
+    /** Gabarits de créature appliqués au profil au spawn, et leurs choix (`refusDesGabarits`). CRB 113 ; MyEdO/game#6005 */
+    gabarits?: import('../../data/schemas/grammaire/gabaritDeCreature').GabaritApplique[];
     /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;

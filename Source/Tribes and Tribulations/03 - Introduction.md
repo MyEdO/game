@@ -376,8 +376,11 @@ Warbands often include small coteries of elite warriors who guard important indi
 ## **Chief**
 A Chief may lead a small warband or be subordinate to the warlord in a larger one. They are experienced warriors who rule mostly by their intimidating reputation. 
 
-## **Chief**
-**M WS BS S T I Ag Dex Int WP Fel W** +25 +10 +15 +15 +25 +20 +10 +25 +10 
+**CHIEF**
+
+| M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+||+25|+10|+15|+15|+25|+20||+10|+25|+10||
 
 **Skills:** Cool +15, Dodge +15, Intimidate +15, Intuition +15, Leadership +15, Lore (Warfare) +10, Melee (any two) +15, Perception +10 
 
@@ -390,8 +393,11 @@ A Chief may lead a small warband or be subordinate to the warlord in a larger on
 ## **Shaman**
 Petty magicians and mystics, a Shaman acts as the spiritual advisor of the warband, guiding their chiefs and assisting in warfare with their crude but powerful spells. 
 
-## **Shaman**
-**M WS BS S T I Ag Dex Int WP Fel W** +5 +15 +10 +15 +15 
+**SHAMAN**
+
+| M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+||||||+5|+15||+10|+15|+15||
 
 **Skills:** Channelling +5, Cool +15, Dodge +10, Entertain (Storytelling) +10, Intuition +15, Language (Magick) +10, Lore (Magic) +10, Melee (Basic or Polearm) +10, Perception +20 
 
@@ -401,14 +407,14 @@ Petty magicians and mystics, a Shaman acts as the spiritual advisor of the warba
 
 **Spells:** Choose up to 3 spells from the Petty Magic list and up to 3 from a suitable magical lore. 
 
-## **Shaman Lord**
 ## **Warlord**
 The Warlord may rule over a single tribe in a particular vicinity or may command a coalition of allied or vassalised bands over a wider region. 
 
-Few Shamans weather the trials of casting untrained magic for long, but Shaman Lords are mighty and intuitive spellcasters and may lead in place of a Warlord. 
+**WARLORD**
 
-## **Shaman Lord**
-**WARLORD M WS BS S T I Ag Dex Int WP Fel W** +35 +10 +25 +30 +30 +25 +15 +35 +15 
+| M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+||+35|+10|+25|+30|+30|+25||+15|+35|+15||
 
 **Skills:** Cool +25, Dodge +15, Intimidate +25, Intuition +25, Leadership +30, Lore (Warfare) +20, Melee (any two) +20, Perception +20 
 
@@ -418,10 +424,17 @@ Few Shamans weather the trials of casting untrained magic for long, but Shaman L
 
 **Options:** A Warlord may take a Bow and 12 Arrows. If they do, they can also take the Ranged (Bow) +15 Skill. 
 
+## **Shaman Lord**
+Few Shamans weather the trials of casting untrained magic for long, but Shaman Lords are mighty and intuitive spellcasters and may lead in place of a Warlord. 
+
 ## Savage Orc Characters
 Under normal circumstances, a Savage Orc will use no armour other than a Shield. They do retain their enchanted warpaint and benefit from the corresponding _Ward 10_ Creature Trait. 
 
-**M WS BS S T I Ag Dex Int WP Fel W** +10 +5 +15 +20 +15 +20 +35 +30 +10 
+**SHAMAN LORD**
+
+| M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+||+10||+5|+15|+20|+15|+20|+35|+30|+10||
 
 **Skills:** Channelling +20, Cool +25, Dodge +20, Entertain (Storytelling) +25, Intuition +30, Language (Magick) +25, Leadership +15, Lore (Magic) +20, Lore (Theology) +10, Melee (Basic or Polearm) +10, Perception +30 
 
