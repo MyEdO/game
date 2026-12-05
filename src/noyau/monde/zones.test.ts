@@ -124,6 +124,19 @@ describe('zonesRoundTick — « Quiconque se trouve dans la ZdE au début d’un
   });
 });
 
+describe('le tour qu’une zone fait perdre a pour cause l’entité qui l’a posée (#5876)', () => {
+  it('à chaque Round comme à la traversée, l’occupant perd son tour au nom du sort de la zone', () => {
+    const source = { kind: 'sort' as const, id: SORT_DE_ZONE };
+    const zone: BattleZone = { label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source, perRound: [{ op: 'loseTurn' }], onCross: [{ op: 'loseTurn' }] };
+    const occupant = mk();
+    zonesRoundTick([zone], [occupant], rng, idsDeTest, undefined, CAT);
+    expect([occupant.loseNextAction, occupant.loseNextMovement]).toEqual([source, source]);
+    const passant = mk({ pos: { x: 4, y: 5 } });
+    crossZones([zone], passant, [{ x: 5, y: 5 }], () => undefined, rng, idsDeTest, undefined, CAT);
+    expect([passant.loseNextAction, passant.loseNextMovement]).toEqual([source, source]);
+  });
+});
+
 describe('immunité au Domaine du sort qui pose une zone', () => {
   it('le catalogue du flux décide de la traversée et du Round', () => {
     const ops: NonNullable<BattleZone['onCross']> = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];

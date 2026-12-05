@@ -34,10 +34,10 @@ import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type Rencont
  *  `coup`, l'entrée d'un coup d'arme appliqué (`coupApplique`), dont les incidents disent ce qui a porté le coup sur sa
  *  cible (tir dévié…). */
 export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
-/** Un État qu'un combattant gagne pendant le pas (`etatGagne` de la partie). */
+/** Un État qu'un combattant gagne pendant le pas (la `marqueGagnee` d'un État, de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
 /** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, par id de chacun de ses combattants les
- *  marques de ses États (`marquesEnVue`, comme `vue.marques` de Godot), le terrain connu (`terrainEnVue`, l'objet du
+ *  marques durables (`marquesEnVue`, comme `vue.marques` de Godot), le terrain connu (`terrainEnVue`, l'objet du
  *  pas précédent tant qu'il ne change pas), les coups portés, ce qu'ils donnent à voir tel que le groupe le voit
  *  (`effetsDeLAppel`, le contrat des effets de tout hôte), l'actif et l'ordre du round tels que le groupe les voit
  *  (`ordreEnVue`), l'actif `null` hors de sa vue. */
@@ -123,8 +123,8 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
 
 /** Le relevé des pas que les résultats laissent sur `o` : `relever` en verse chaque résultat reçu, dans l'ordre, et
  *  rend les pas relevés jusque-là. Un résultat ajoute un pas de ses entrées de journal, du plateau, de ses coups
- *  (`EVT.ANIM_ATTACK`), de ses États (`etatGagne`) et de ce qu'il donne à voir (`effetsDeLAppel`) ; sans rien de neuf,
- *  il n'en ajoute aucun ; un pas sans journal, coup ni effet au même plateau reçoit ceux du suivant. Hors combat,
+ *  (`EVT.ANIM_ATTACK`), de ses États (`marqueGagnee` d'un État) et de ce qu'il donne à voir (`effetsDeLAppel`) ; sans rien de neuf,
+ *  il n'en ajoute aucun ; un pas sans journal, coup ni effet au même plateau et aux mêmes marques reçoit ceux du suivant. Hors combat,
  *  aucun : ses coups, ses États et ses effets passent au pas suivant. */
 export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatDeLAppel) => void; pas: Pas[] } {
   const pas: Pas[] = [];
@@ -135,7 +135,7 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
   const relever = (res: ResultatDeLAppel): void => {
     effets.push(...effetsDeLAppel(o.partie.etat(), res.evenements));
     for (const e of res.evenements) {
-      if (e.type === 'etatGagne') etats.push({ porteur: e.porteur, etat: e.etat });
+      if (e.type === 'marqueGagnee' && e.marque.kind === 'etat' && !e.perte) etats.push({ porteur: e.porteur, etat: e.marque.id });
       if (e.type !== 'emis' || e.evt !== EVT.ANIM_ATTACK) continue;
       coups.push(coupDe(e.payload as ChargeDAttaque));
     }
@@ -150,14 +150,15 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
     const precedent = pas[pas.length - 1];
     const vu = terrainEnVue(e);
     const terrain = precedent && JSON.stringify(precedent.terrain) === JSON.stringify(vu) ? precedent.terrain : vu;
-    const memePlateau = precedent && precedent.actif === actif && precedent.terrain === terrain && JSON.stringify(precedent.plateau) === JSON.stringify(plateau);
+    const marques = marquesEnVue(e, plateau, e.catalogue);
+    const memePlateau = precedent && precedent.actif === actif && precedent.terrain === terrain && JSON.stringify(precedent.plateau) === JSON.stringify(plateau) && JSON.stringify(precedent.marques) === JSON.stringify(marques);
     if (memePlateau && journal.length === 0 && coups.length === 0 && etats.length === 0 && effets.length === 0) return;
     if (memePlateau && precedent.journal.length === 0 && precedent.coups.length === 0 && precedent.effets.length === 0) {
       precedent.journal.push(...journal);
       precedent.coups.push(...coups);
       precedent.etats.push(...etats);
       precedent.effets.push(...effets);
-    } else pas.push({ journal, plateau, marques: marquesEnVue(plateau, e.catalogue), terrain, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
+    } else pas.push({ journal, plateau, marques, terrain, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
     coups = [];
     etats = [];
     effets = [];

@@ -26,7 +26,7 @@ import type { Get, Set } from './flowTypes';
 import type { PendingCascade } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { RNG } from '../engine/dice';
-import type { CharKey } from '../engine/types';
+import type { CharKey, EffectSource } from '../engine/types';
 import type { DepartageDeSequence, ScoreDeSequence } from '../engine/sequenceVocab';
 import type { PlayerText } from '../i18n/playerText';
 import type {
@@ -78,6 +78,8 @@ export interface SequenceParams {
   drBonus?: CharKey;
   /** (4) Effets par manche. */
   rounds?: SequenceRoundOps;
+  /** L'entité dont la séquence joue les effets par manche (`rounds`), leur source. */
+  source?: EffectSource;
   /** La séquence admet l'Avantage (LDB 14 l.219) — `sequenceRoundOps`. */
   avantage?: boolean;
   /** (6) Phases (mi-temps). */

@@ -148,7 +148,7 @@ describe('Les dominos — NADJ 16 l.105', () => {
       expect(seq?.parametres, jeu.id).toEqual({
         ...(jeu.tieBreak ? { tieBreak: jeu.tieBreak } : {}),
         ...(jeu.drCap != null ? { drCap: jeu.drCap } : {}),
-        ...(jeu.roundOps ? { rounds: jeu.roundOps } : {}),
+        ...(jeu.roundOps ? { rounds: jeu.roundOps, source: { kind: 'jeuDeTaverne', id: jeu.id } } : {}),
         ...(jeu.phases ? { phases: jeu.phases } : {}),
         ...(jeu.scoreThreshold != null ? { scoreThreshold: jeu.scoreThreshold } : {}),
         ...(jeu.campScore ? { score: { joueur: jeu.campScore, adversaire: jeu.campScore } } : {}),

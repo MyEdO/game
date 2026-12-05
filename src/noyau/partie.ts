@@ -14,6 +14,9 @@ import { payerLePrix, prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { objetDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
 import type { Combatant, EffectSource } from '../engine/types';
+import { catalogueDu } from '../engine/catalogueDu';
+import { cleDeLaMarque, marquesDuCombattant, type PerteDuTour } from './marquesDesEtats';
+import { garanti } from '../lib/garanti';
 import { entiteDeLaLigne, type CombatEvent } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { EtatDeJeu, Jeu } from './etat';
@@ -40,7 +43,7 @@ import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeRese
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
 import { membresDeLaCompagnieDuGroupe, premiereCompagnieTenante, refusDeLaTenue } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, porteurParId } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 import { installerLeReserviste, preparerLeReposDeLEtablissement } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -76,12 +79,12 @@ export type NomDEvenement = Exclude<(typeof EVT)[keyof typeof EVT], typeof EVT.L
 
 /** Ce qu'un appel de la partie rend : un événement émis sur le bus, un appel différé programmé, que
  *  l'hôte rejoue par `reprendre(jeton)` après le déplacement présenté des porteurs nommés (le cas échéant) et `delai`
- *  millisecondes, un État qu'un combattant porte au sortir de l'appel et ne portait pas avant (#3834), ou le geste
+ *  millisecondes, une marque durable qu'un combattant porte au sortir de l'appel et ne portait pas avant (#3834, #5876), ou le geste
  *  d'une ligne du journal de combat qui nomme l'entité qui l'a causé (`entiteDeLaLigne`), joué par `de`. */
 export type Evenement =
   | { [E in NomDEvenement]: { type: 'emis'; evt: E; payload: ChargesDuBus[E] } }[NomDEvenement]
   | { type: 'programme'; jeton: Jeton; delai: number; apresDeplacement?: readonly string[] }
-  | { type: 'etatGagne'; porteur: string; etat: string }
+  | { type: 'marqueGagnee'; porteur: string; marque: EffectSource; perte: PerteDuTour | null }
   | { type: 'geste'; de: string; entite: EffectSource };
 
 /** Le geste de la ligne de combat `e` : son entité, jouée par son acteur, à défaut par la cible de son fait ; aucun
@@ -166,13 +169,13 @@ export interface Partie {
    *  rend le désabonnement. `fn` ne rappelle pas la partie. */
   abonner: ProprietaireDuJeu['abonner'];
   /** L'appel vide : rend ce qui s'est produit hors de tout appel (événements du bus, lignes écrites). Aucun
-   *  `etatGagne` n'en sort : il ne se compare qu'entre l'entrée et la sortie d'un appel. */
+   *  `marqueGagnee` n'en sort : il ne se compare qu'entre l'entrée et la sortie d'un appel. */
   relever: () => ResultatDeLAppel;
   /** Pose l'instantané de l'hôte (`appliquerLInstantane`) ; ses lignes se comptent contre le dernier instantané reçu,
    *  jamais contre l'état local : au journal, l'écart de `lignesAuJournal` (borné à la fenêtre reçue) ; au journal de
    *  combat, la queue au-delà du dernier reçu si `combatsOuverts` n'a pas changé, le journal entier d'un autre combat.
    *  Chaque ligne de combat reçue qui nomme son entité pousse son geste, comme chez l'hôte. Le premier instantané, ou un
-   *  `lignesAuJournal` qui recule (une autre partie), devient la référence sans ligne, ni geste, ni `etatGagne`. `neuve` et `autreScene` (`InstantaneApplique`) servent l'écran de l'hôte. */
+   *  `lignesAuJournal` qui recule (une autre partie), devient la référence sans ligne, ni geste, ni `marqueGagnee`. `neuve` et `autreScene` (`InstantaneApplique`) servent l'écran de l'hôte. */
   recevoir: (instantane: Record<string, unknown>) => ResultatDeLAppel & { neuve: boolean; autreScene: boolean };
   fermer: () => void;
 }
@@ -247,14 +250,22 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     ouvertePour(geste);
     brancher();
   };
-  /** Les États que porte chaque combattant du combat et du groupe, par id. */
-  const etatsPortes = (): Map<string, Set<string>> =>
-    new Map([...(get().battle?.combatants ?? []), ...get().party].map((c) => [c.id, new Set(c.conditions.map((e) => e.id))]));
-  /** Les États portés à l'entrée de l'appel en cours, ou à la référence qu'un premier instantané reçu pose. */
-  let avant = new Map<string, Set<string>>();
-  /** Chaque État qu'un combattant porte et ne portait pas `avant`. */
-  const etatsGagnes = (): Evenement[] =>
-    [...etatsPortes()].flatMap(([porteur, etats]) => [...etats].filter((etat) => !avant.get(porteur)?.has(etat)).map((etat): Evenement => ({ type: 'etatGagne', porteur, etat })));
+  /** Les marques durables que porte chaque combattant du combat et du groupe (`marquesDuCombattant`), lu par son id
+   *  (`porteurParId`), chacune par sa clé (`cleDeLaMarque`). */
+  const marquesPortees = (): Map<string, Map<string, Extract<Evenement, { type: 'marqueGagnee' }>>> => {
+    const etat = get();
+    const cat = catalogueDu(etat);
+    const ids = new Set([...(etat.battle?.combatants ?? []), ...etat.party].map((c) => c.id));
+    return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, cat).map((m) => [
+      cleDeLaMarque(m),
+      { type: 'marqueGagnee' as const, porteur: id, marque: m.id, perte: m.perte },
+    ]))]));
+  };
+  /** Les marques portées à l'entrée de l'appel en cours, ou à la référence qu'un premier instantané reçu pose. */
+  let avant = new Map<string, Map<string, unknown>>();
+  /** Chaque marque qu'un combattant porte et ne portait pas `avant`. */
+  const marquesGagnees = (): Evenement[] =>
+    [...marquesPortees()].flatMap(([porteur, marques]) => [...marques].filter(([cle]) => !avant.get(porteur)?.has(cle)).map(([, gain]) => gain));
   /** Les Tests jetés que le groupe ne voit pas, dans l'ordre des jets : à l'ouverture, ceux que l'état initial masque. */
   let retenus: TestJete[] = testsJetesMasques(get());
   /** Les événements de l'appel, chaque Test jeté tel que le groupe le voit à sa fin (`testJeteEnVue`) : les retenus
@@ -285,7 +296,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
   /** Un appel qui lève ne retire que les événements et les lignes venus après son entrée. */
   const appeler = (geste: string, jouer: () => IssueDeLAppel): ResultatDeLAppel => {
     brancheePour(geste);
-    avant = etatsPortes();
+    avant = marquesPortees();
     const [emisAvant, ecritesAvant] = [tampon.length, lignes.length];
     const englobant = enAppel;
     enAppel = proprietaire;
@@ -297,7 +308,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         rattraperLesInstructionsDeDestinee(get(), set);
       }
       capter();
-      return { issue, evenements: [...vusParLeGroupe(tampon.splice(0)), ...etatsGagnes()], journal: lignes.splice(0) };
+      return { issue, evenements: [...vusParLeGroupe(tampon.splice(0)), ...marquesGagnees()], journal: lignes.splice(0) };
     } catch (erreur) {
       capter();
       tampon.splice(emisAvant);
@@ -316,7 +327,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     set(etat);
     dernierRecu = { lignesAuJournal: etat.lignesAuJournal, combatsOuverts: etat.combatsOuverts, longueurDuCombat: combat.length };
     if (!precedent || etat.lignesAuJournal < precedent.lignesAuJournal) {
-      avant = etatsPortes();
+      avant = marquesPortees();
       return { neuve, autreScene };
     }
     const ecart = Math.min(etat.lignesAuJournal - precedent.lignesAuJournal, etat.journal.length);

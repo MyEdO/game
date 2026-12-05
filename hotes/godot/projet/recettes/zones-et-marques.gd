@@ -17,8 +17,8 @@ const CASES_DEPLACEES := [{x = 2, y = 0}, {x = 3, y = 0}, {x = 4, y = 0}]
 const FEU := {cle = "mur-de-feu@2,0,0", cases = CASES, centre = {x = 2, y = 0}, couleur = "#ff5a2a", visuel = "nappe-de-flammes", boucle = CREPITEMENT}
 const FUMEE := {cle = "souffle-de-fumee@5,5,0", cases = [{x = 5, y = 5}], centre = {x = 5, y = 5}, couleur = "#8a8a8a", visuel = "nuage", boucle = null}
 const MARQUES := [
-	{id = "en-flammes", texte = "En flammes", couleur = "#ff7a2a", visuel = "feu", famille = "flammes", son = CREPITEMENT},
-	{id = "hemorragique", texte = "Hémorragique 3", couleur = "#d02828", visuel = "saignement", famille = "marques", son = null},
+	{id = {kind = "etat", id = "en-flammes"}, valeur = 1, perte = null, texte = "En flammes", couleur = "#ff7a2a", visuel = "feu", famille = "flammes", son = CREPITEMENT},
+	{id = {kind = "etat", id = "hemorragique"}, valeur = 3, perte = null, texte = "Hémorragique 3", couleur = "#d02828", visuel = "saignement", famille = "marques", son = null},
 ]
 var _fautes: Array[String] = []
 

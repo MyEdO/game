@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="QuadMesh" path="res://effets/particule_lumineuse.tres" id="1_conc"]
+
+[sub_resource type="Gradient" id="Gradient_conc1"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_conc2"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="concentration" type="Node3D" unique_id=1622026188]
+
+[node name="Anneau" type="CPUParticles3D" parent="." unique_id=1552317182 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 1.2
+preprocess = 1.2
+local_coords = true
+mesh = ExtResource("1_conc")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.28
+emission_ring_inner_radius = 0.27
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+tangential_accel_min = 1.2
+tangential_accel_max = 1.4
+scale_amount_min = 0.06
+scale_amount_max = 0.08
+color_ramp = SubResource("Gradient_conc1")
+
+[node name="Eclats" type="CPUParticles3D" parent="." unique_id=1185366634 groups=["teinte"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+cast_shadow = 0
+amount = 6
+lifetime = 0.9
+preprocess = 0.9
+local_coords = true
+mesh = ExtResource("1_conc")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.45
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+radial_accel_min = -1.4
+radial_accel_max = -1.2
+tangential_accel_min = 0.8
+tangential_accel_max = 1.0
+scale_amount_min = 0.08
+scale_amount_max = 0.1
+color_ramp = SubResource("Gradient_conc2")

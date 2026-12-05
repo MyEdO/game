@@ -45,7 +45,6 @@ export {
   prixDAchat,
   refusDuMontant,
   refLabel,
-  texteDeLEtat,
   toBrass,
   totalDesBourses,
   unitesDeLObjet,
@@ -72,7 +71,7 @@ export {
 } from './partie';
 export { drapeauDuBoss, libelleDEspece, nouveauContenu, PartieDuRoguelite, TROPHEE, type HerosEnVue, type Sejour } from './etatDuProjet';
 export type { Coup, IssueDuCombat, Pas } from '../../../../src/hote/combat';
-export { redigerLEntree } from '../../../../src/hote/journal';
+export { redigerLEntree, texteDeLEtat } from '../../../../src/hote/journal';
 export { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 
 export { AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, retirerLaSauvegarde } from '../../../../src/hote/sauvegardes';

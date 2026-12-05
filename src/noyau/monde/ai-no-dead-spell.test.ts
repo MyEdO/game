@@ -10,7 +10,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { spells } from '../../data';
-import { spellActionValue, spellIsOffensive, type SpellPlacement } from './aiSpellValue';
+import { cloneSousLesOps, spellActionValue, spellIsOffensive, type SpellPlacement } from './aiSpellValue';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { spellOps } from '../../engine/flowCore';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
@@ -64,5 +65,15 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       if (!(best > 1e-6)) dead.push(`${sp.id} — « ${sp.label} » (offensif=${offensive}, heal=${hasHeal}, summon=${hasSummon})`);
     }
     expect(dead, `Sorts « invisibles » (valeur 0 malgré un effet de combat) :\n${dead.join('\n')}`).toEqual([]);
+  });
+});
+
+describe('cloneSousLesOps — la simulation d’une manœuvre joue ses ops au nom de son entité (#5876)', () => {
+  it('le tour qu’elle fait perdre au clone nomme la manœuvre, le combattant simulé reste intact', () => {
+    const c = combattantDeTest({ id: 'simule' });
+    const source = { kind: 'manoeuvre' as const, id: 'manoeuvre-de-la-fixture-5876' };
+    const clone = cloneSousLesOps(c, [{ op: 'loseTurn', what: 'action' }], source);
+    expect(clone.loseNextAction).toEqual(source);
+    expect(c.loseNextAction).toBeUndefined();
   });
 });

@@ -49,7 +49,7 @@ const CATALOGUE = catalogueDeTest({
     { id: 'course', type: 'actions', label: 'Course', icon: 'voyage/a-pied', surface: 'grille', gate: 'course-possible', run: 'armerLIntention', coutAction: 'action', rendu: { id: 'course' } },
     { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'grille', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
   ],
-  'psychology.json': [{ id: 'frenesie', type: 'psychology', label: 'Frénésie', source: SOURCE, rendu: { id: 'fureur' } }],
+  'psychology.json': [{ id: 'frenesie', type: 'psychology', marqueCouleur: '#c0301e', label: 'Frénésie', source: SOURCE, rendu: { id: 'fureur' } }],
   'traits.json': [{ id: 'stupide', type: 'traits', label: 'Stupide', desc: 'Stupide.', source: SOURCE, effects: [], rendu: null }],
   'weaponGroups.json': [
     { id: 'armes-de-siege', type: 'weaponGroups', label: 'Siège', kind: 'weapon', maniement: 'arme_feu', siege: true, rendu: { id: 'jet' } },
@@ -249,8 +249,10 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(unSeul({ type: 'emis', evt: 'dice_roll', payload: undefined })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.des } });
   });
 
-  it('un État gagné flotte sur son porteur, à son nom', () => {
-    expect(unSeul({ type: 'etatGagne', porteur: 'b', etat: 'en-flammes' })).toEqual({ quoi: 'flottant', sur: 'b', case: null, flottant: { genre: 'etat', texte: 'En flammes', couleur: TEINTE_DU_FLOTTANT.etat, critique: false } });
+  it('un État gagné flotte sur son porteur, à son nom ; toute autre marque gagnée ne rend rien : elle se voit (#5876)', () => {
+    expect(unSeul({ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: null })).toEqual({ quoi: 'flottant', sur: 'b', case: null, flottant: { genre: 'etat', texte: 'En flammes', couleur: TEINTE_DU_FLOTTANT.etat, critique: false } });
+    expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'psychologie', id: 'frenesie' }, perte: null }])).toEqual([]);
+    expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: 'tour' }])).toEqual([]);
   });
 
   it('le même tir et le même État gagné suivent le catalogue de la partie à chaque appel', () => {
@@ -261,7 +263,7 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     });
     const evenements: Evenement[] = [
       emis({ kind: 'distance', from: 'a', to: 'b', defense: 'aucune', result: coup({}), weapon: arme({ type: 'distance', subType: 'arc' }) }),
-      { type: 'etatGagne', porteur: 'b', etat: 'en-flammes' },
+      { type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: null },
     ];
     const rendu = (catalogue: typeof CATALOGUE) => effetsDeLAppel({ ...ETAT, catalogue }, evenements);
     const premier = [{ quoi: 'coup', couleur: '#345678' }, { quoi: 'flottant', flottant: { texte: 'En flammes' } }];
