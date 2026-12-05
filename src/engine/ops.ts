@@ -1764,10 +1764,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'reduceToZero': {
-        // PB à 0 SEUL ; l'Inconscient ou l'Enflammé est posé par une op `condition` séparée
-        // dans l'entrée appelante (ex. Châtiment ajoute inconscient, Tonnerre ajoute en-flammes).
-        basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
-        lines.push(ligneDeTexte(t('op.reduitAZero', { name: nomDe(target) })));
+        // LDB 40 l.79, l.84 ; LDB 18 l.15
+        loseWounds(target, target.wounds.current, auteur, sortie, null, cat);
         break;
       }
       case 'banish': {

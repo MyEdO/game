@@ -650,18 +650,33 @@ describe('applyOps — opérations unitaires', () => {
     ]);
   });
 
-  it('reduceToZero seul : PB à 0, SANS Inconscient automatique (LDB 40)', () => {
-    const c = hero();
-    applyOps(c, [{ op: 'reduceToZero' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+  it('reduceToZero : la perte de tous les PB, l’Avantage perdu, À Terre ; aucune ligne (LDB 40 l.79 ; LDB 18 l.15 ; LDB 14 l.219)', () => {
+    const c = hero({ advantage: 3 });
+    const journal = applyOps(c, [{ op: 'reduceToZero' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(journal.map((e) => e.sorte === 'fait' && e.fait)).toEqual([
+      { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -10 },
+      { genre: 'avantage', cible: 'h', camp: 'groupe', valeur: -3, total: 0 },
+      { genre: 'etat', cible: 'h', camp: 'groupe', id: 'a-terre', valeur: 1 },
+    ]);
     expect(c.wounds.current).toBe(0);
+    expect(c.advantage).toBe(0);
     expect(c.conditions.some((x) => x.id === 'inconscient')).toBe(false);
   });
 
-  it('reduceToZero + condition inconscient : Châtiment (LDB 40 l.79)', () => {
-    const c = hero();
+  it('reduceToZero d’un porteur d’Hémorragique : À Terre puis Inconscient (LDB 16 l.105)', () => {
+    const c = hero({ conditions: [{ id: 'hemorragique', value: 1 }] });
+    expect(faitsDe(applyOps(c, [{ op: 'reduceToZero' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest }))).toEqual([
+      { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -10 },
+      { genre: 'etat', cible: 'h', camp: 'groupe', id: 'a-terre', valeur: 1 },
+      { genre: 'etat', cible: 'h', camp: 'groupe', id: 'inconscient', valeur: 1 },
+    ]);
+  });
+
+  it('reduceToZero + condition inconscient : Châtiment, un seul Inconscient (LDB 40 l.79)', () => {
+    const c = hero({ conditions: [{ id: 'hemorragique', value: 1 }] });
     applyOps(c, [{ op: 'reduceToZero' }, { op: 'condition', id: { id: 'inconscient' } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds.current).toBe(0);
-    expect(c.conditions.some((x) => x.id === 'inconscient')).toBe(true);
+    expect(c.conditions.find((x) => x.id === 'inconscient')?.value).toBe(1);
   });
 
   it('reduceToZero + condition en-flammes : Tonnerre et foudre (LDB 40 l.84)', () => {

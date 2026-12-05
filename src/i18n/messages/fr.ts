@@ -1731,7 +1731,6 @@ export const fr = {
   'op.sequelle': '{name} : {label} ({loc}).',
   'op.sequelle.unites': '{n} × ',
   'op.talentAccorde.maximum': '{name} porte déjà le Talent {talent} au Maxi — aucune acquisition de plus ({src}).',
-  'op.reduitAZero': '{name} : Blessures réduites à 0.',
   'op.tirageDeMutation': '{name} MUTE : {mutation} ({durability}).',
   'op.mort': '{name} succombe.',
   'op.mort.sauveParLeDestin': '{name} est sauvé in extremis — la mort recule.',
