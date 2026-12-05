@@ -391,7 +391,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (plan && frappePiloteeEnAttente(battle, active.id)) {
     return { reason: 'frappe-en-attente', texte: t('cs.refusFrappeEnAttente') };
   }
-  const horsDAgir = refusHorsDEtatDAgir(active) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
+  const horsDAgir = refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
   if (horsDAgir) return { reason: 'hors-d-etat', texte: horsDAgir };
   const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
   if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', texte: t('cs.frenzyMustAttack', { name: nomDe(active), foe: nomDe(ft) }) };
