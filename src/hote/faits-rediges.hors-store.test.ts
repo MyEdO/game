@@ -60,6 +60,8 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 }, 'Cobaye guérit de : Déchirure musculaire (Mineure) (Bras gauche).'],
   // EDOC 08 l.104
   [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
+  // LDB 18 l.305-311 ; AA 07 l.125
+  [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
   // LDB 20 l.10-14
   [{ genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
   // EDOC 08 l.122 ; LDB 20 l.200

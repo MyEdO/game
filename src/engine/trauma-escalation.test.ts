@@ -5,7 +5,8 @@ import { receiveMedicalAid, tickTraumaEscalation, tickTraumaRecovery, stampCriti
   recoverableTraumas, hasRecoverableTrauma, hasLimbAwaitingAid, recoverDisabledLimb, cannotWieldTwoHanded,
   traumaMovementHalved, reinjuryBleed, removeSurgicalTrauma, plaieDAmputation } from './trauma';
 import { resolveCritique } from './critical';
-import { addCondition, removeCondition, hasCondition, releaseConditionLocks } from './conditions';
+import { addCondition, removeCondition, hasCondition, releaseConditionLocks, tickDurations } from './conditions';
+import { faitsDe } from './faits';
 import { applyOps } from './ops';
 import type { Combatant, Trauma, HitLocation } from './types';
 import type { RNG } from './dice';
@@ -39,25 +40,38 @@ const FOOT_AFTER_DELAY: NonNullable<CritEscalation['apresDelai']> = { jours: { d
 /** RNG qui débite une séquence fixe (int() ignore min/max — tests ciblés). */
 const seq = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
 
-describe('#166/#167 — Aide Médicale reçue (LDB 18 l.307-312) : flag partagé', () => {
-  it('receiveMedicalAid lève awaitingMedicalAid sur TOUTES les séquelles en attente', () => {
-    const c = C({ traumas: [plaie('brasD', { awaitingMedicalAid: true, perRound: FINGER_PER_ROUND }), plaie('corps')] });
-    const log = receiveMedicalAid(c);
+describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé, un fait par acte', () => {
+  const aide = { genre: 'aideMedicale', cible: 'c', camp: 'groupe', valeur: 1 };
+  const gate = (): Trauma => plaie('brasD', { awaitingMedicalAid: true, perRound: FINGER_PER_ROUND });
+  const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest };
+  it('receiveMedicalAid lève awaitingMedicalAid sur TOUTES les séquelles en attente, et le dit une fois', () => {
+    const c = C({ traumas: [gate(), plaie('corps', { awaitingMedicalAid: true })] });
+    const a = receiveMedicalAid(c);
     expect(c.traumas!.every((t) => !t.awaitingMedicalAid)).toBe(true);
-    expect(log.join(' ')).toMatch(/Aide Médicale/);
+    expect(faitsDe(a)).toEqual([aide]);
+    expect(a.map((e) => e.sorte)).toEqual(['fait']);
   });
-  it('receiveMedicalAid : no-op (aucune ligne) si rien en attente', () => {
+  it('receiveMedicalAid : rien si rien n’attend', () => {
     const c = C({ traumas: [plaie('brasD')] });
     expect(receiveMedicalAid(c)).toEqual([]);
   });
-  it('les formes op (sort/prière = heal ; bandage/cataplasme = aideMedicale) lèvent le flag via applyOps', () => {
-    const gate = (): Trauma => plaie('brasD', { awaitingMedicalAid: true, perRound: FINGER_PER_ROUND });
-    const cHeal = C({ wounds: blessuresDeBase(10, 3), traumas: [gate()] });
-    applyOps(cHeal, [{ op: 'heal', amount: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(cHeal.traumas!.every((t) => !t.awaitingMedicalAid)).toBe(true);
-    const cBandage = C({ traumas: [gate()] });
-    applyOps(cBandage, [{ op: 'aideMedicale' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(cBandage.traumas!.every((t) => !t.awaitingMedicalAid)).toBe(true);
+  it.each([
+    ['heal (sort ou prière)', [{ op: 'heal', amount: 2 }]],
+    ['healCaster (soin du lanceur)', [{ op: 'healCaster', amount: 2 }]],
+    ['aideMedicale (bandage, cataplasme)', [{ op: 'aideMedicale' }]],
+  ] as const)('l’op %s lève le flag et dit exactement une Aide Médicale', (_nom, ops) => {
+    const c = C({ wounds: blessuresDeBase(10, 3), traumas: [gate()] });
+    const faits = faitsDe(applyOps(c, [...ops], ctx));
+    expect(c.traumas!.every((t) => !t.awaitingMedicalAid)).toBe(true);
+    expect(faits.filter((f) => f.genre === 'aideMedicale')).toEqual([aide]);
+  });
+  it('un effet qui durait tant que la séquelle se délie en silence, puis finit une fois à son terme (AA 08 l.240)', () => {
+    const c = C({ traumas: [{ uid: 'trauma-1', label: 'Cassure nette', location: 'brasD' }] });
+    c.activeEffects = [{ label: 'Gantelet verrouillé', bonus: 0, duration: { scale: 'rounds', left: 0 }, tantQue: { sequelles: ['trauma-1'] } }];
+    expect(applyOps(c, [{ op: 'aideMedicale' }], ctx), 'délier ne change rien de visible').toEqual([]);
+    expect(c.activeEffects.map((e) => e.tantQue)).toEqual([undefined]);
+    expect(tickDurations(c).map((e) => e.sorte), 'une seule fin d’effet, au terme').toEqual(['ligne']);
+    expect(c.activeEffects).toEqual([]);
   });
 });
 

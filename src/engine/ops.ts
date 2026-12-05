@@ -1248,9 +1248,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'heal': {
         const n = soinMagiqueOperant(target) ? Math.max(0, formuleDuCtx(o.amount, ref, ctx) + slBonus(ctx.sl, o.perSL)) : 0; // AA 10 l.134
-        // Plafonné par munition Empaleuse logée (LDB 62 l.250) ; aucun verrou « soin de rencontre » (Guérison seulement).
+        // LDB 62 l.250 ; LDB 09 l.260
         soigner(target, n, ctx.sourceSpellId != null);
-        lines.push(...receiveMedicalAid(target).map((x) => ligneDeTexte(x))); // sort/prière de soin = Aide Médicale (LDB 18 l.311)
+        absorber(receiveMedicalAid(target)); // LDB 18 l.311
         absorber(releaseConditionLocks(target, ctx.sourceSpellId != null ? 'magic' : 'medicalAid', cat)); // LDB 18 l.53, l.308-311
         break;
       }
@@ -1258,7 +1258,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const who = ctx.caster ?? target;
         const n = Math.max(0, formuleDuCtx(o.amount, ref, ctx));
         soigner(who, n, true);
-        lines.push(...receiveMedicalAid(who).map((x) => ligneDeTexte(x))); // sort/prière de soin = Aide Médicale (LDB 18 l.311)
+        absorber(receiveMedicalAid(who)); // LDB 18 l.311
         absorber(releaseConditionLocks(who, 'magic', cat)); // LDB 18 l.53, l.308-311
         break;
       }
@@ -1680,7 +1680,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'aideMedicale': {
-        lines.push(...receiveMedicalAid(target).map((x) => ligneDeTexte(x)));
+        absorber(receiveMedicalAid(target));
         absorber(releaseConditionLocks(target, 'medicalAid', cat)); // LDB 18 l.308-311
         break;
       }
@@ -1706,7 +1706,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'cureCriticalWound': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx.sl, o.countPerSL));
-        lines.push(...cureCriticalWounds(target, n).map((x) => ligneDeTexte(x)));
+        absorber(cureCriticalWounds(target, n));
         break;
       }
       case 'amputer': {

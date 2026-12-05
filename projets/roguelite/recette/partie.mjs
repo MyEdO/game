@@ -60,8 +60,8 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   const plaies = (e, or) => {
     poserLaBourse(e, or); contenu(e).batiments.temple = 1;
     membres(e)[0].traumas = [
-      { uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 },
-      { uid: 't2', label: 'Fracture (Mineure)', location: 'jambeD', kind: 'fracture', severity: 'mineur', recoveryDays: 37, recoveryTotal: 40 },
+      { uid: 't1', label: 'Déchirure musculaire (Mineure)', traumaId: 'dechirure-autre-mineure', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 },
+      { uid: 't2', label: 'Fracture (Mineure)', traumaId: 'fracture-jambe-mineure', location: 'jambeD', kind: 'fracture', severity: 'mineur', recoveryDays: 37, recoveryTotal: 40 },
     ];
   };
   for (const bourse of [6, 20]) {
