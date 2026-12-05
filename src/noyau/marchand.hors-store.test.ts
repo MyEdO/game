@@ -12,7 +12,7 @@ import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Jeu, type P
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { emptyScene } from './monde/scene';
-import { toBrass, priceToMoney, add as moneyAdd, fromBrass } from '../engine/money';
+import { toBrass, priceToMoney, add as moneyAdd, fromBrass, formatMoney } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import type { ItemInstance } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items';
@@ -145,13 +145,14 @@ describe('#5277 — conditions de cotation du marché', () => {
     try {
       const s = partie.etat();
       const m = { ...s.merchant!, cart: [{ id: articleId, qty: 1 }] };
+      const contexte = contexteDAchat(s, m);
       const devis = devisDuPanier(m, {
-        ...contexteDAchat(s, m),
-        bourse: fromBrass(0),
+        ...contexte,
+        party: contexte.party.map((h) => withBourseMoney(h, fromBrass(0), idsDeTest)),
         rabaisDIntermede: { beneficiaireId: s.party[0].id, articleId },
       });
       expect(devis.lignes[0]?.uniteEnRabais).toEqual(fromBrass(8));
-      expect(devis.refus).toBe(t('mf.bourseInsuffisantePourLePanier'));
+      expect(devis.refus).toBe(t('bourse.montantRefuse', { cost: formatMoney(devis.total) }));
       expect(devis.rabaisApplique).toBeUndefined();
     } finally {
       partie.fermer();
@@ -185,7 +186,8 @@ describe('#5277 — conditions de cotation du marché', () => {
       const contexte = contexteDAchat(s, m);
       const prix = toBrass(priceToMoney(entree.price));
       const rabaisDIntermede = { beneficiaireId: s.party[0].id, articleId: id };
-      const devis = devisDuPanier(m, { ...contexte, bourse: { gold: 1000, silver: 0, brass: 0 }, rabaisDIntermede });
+      const party = contexte.party.map((h) => withBourseMoney(h, { gold: 1000, silver: 0, brass: 0 }, idsDeTest));
+      const devis = devisDuPanier(m, { ...contexte, party, rabaisDIntermede });
       expect(toBrass(devis.total)).toBe(Math.round(prix * 1.5) + Math.round(prix * 0.75));
       expect(devis.rabaisApplique).toEqual(rabaisDIntermede);
     } finally {

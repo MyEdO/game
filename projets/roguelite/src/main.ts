@@ -10,7 +10,8 @@ import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
 import { poserLesTextures } from '../../../hotes/kit/kit';
-import { installerLaPage } from '../../../hotes/pions/page';
+import { installerLaPage, STOCKAGE_DE_LA_PAGE } from '../../../hotes/pions/page';
+import { brancherLeSon } from '../../../hotes/pions/son';
 import { ajusterLaScene } from '../../../hotes/kit/ecran';
 import { choisirLaTaille, hauteurDeVue, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
@@ -288,6 +289,7 @@ function demarrer(): void {
   });
 
   poserLaVue = installerLaPage(texteDuLivre);
+  brancherLeSon($('#jeu'), STOCKAGE_DE_LA_PAGE, rendre);
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   poserLesTextures();
   sauver(etat);

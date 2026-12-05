@@ -73,6 +73,7 @@ import { bulkCarriers } from './carriers';
 import { carrierFreeEnc, findCargoById } from '../engine/cargo';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { resilienceDe } from '../engine/talentEffects';
+import { gestesOfferts } from './creation/vueDeLaCreation';
 import {
   VERBE_DE_CHOIX, declarationDuChoixNomme, estAxeDe, estFenetreAChoix, type AxeDe, type AxeDuChoix, type CorpsDesChoix, type FenetreAChoix, type OuvertsDuChoix,
 } from './choixDesFenetres';
@@ -522,6 +523,10 @@ export const OUVERTS_DU_CHOIX = {
   ecranDuLieu: {
     entrer: reglage('ecranDuLieu', 'entrer', (s) => entreesDuLieu(s).map((p) => ouverte(p.id, p.label, refusDEntrerAuPoint(s, p)))),
     jouer: reglage('ecranDuLieu', 'jouer', (s) => s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map((c) => ouverte(c.id, c.label, refusDeJouerLaCompagnie(s, c.id)))),
+  },
+  // Les gestes offerts du brouillon en cours, chacun fermé par sa raison (#6048).
+  creation: {
+    jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, g.refus)) : [])),
   },
   // LDB 05 l.793-841, LDB 17 l.81 : chaque case se coche ou se décoche jusqu'à la fin de la séance, par le siège du MJ (#5295).
   finDeSeance: {

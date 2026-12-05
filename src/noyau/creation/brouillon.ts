@@ -80,7 +80,6 @@ import {
 } from '../../engine/careerSlots';
 import {
   careersForSpecies,
-  carrieresTirables,
   offreDuJet,
   varianteDe,
   portionDeLaColonne,
@@ -427,12 +426,12 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
   return col !== undefined && portionDeLaColonne(col, cat) !== undefined;
 };
 
-/** Les carrières offertes au brouillon : toutes sans le filtre de race (`careersForSpecies`), sinon celles que le tirage
- *  offre sur la table effective de son espèce, au remplacement près (`carrieresTirables`) ; aucune sans espèce. */
+/** Les carrières offertes au choix du brouillon (`careersForSpecies`) : celles ouvertes à son espèce, toutes celles
+ *  qu'ouvre leur règle sans le filtre de race ; aucune sans espèce. Le jet de carrière lit la table (`rollDraftCareer`). */
 export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
-  return d.ignoreRestrictions ? careersForSpecies(sp, true, cat) : carrieresTirables(sp, d.coastalSwap, cat);
+  return careersForSpecies(sp, d.ignoreRestrictions, cat);
 }
 
 /** Bascule Riverains ↔ Côtiers (MDG 09 l.9 : « avant de lancer les dés ») — VERROUILLÉE dès qu'un
@@ -1064,8 +1063,8 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
   variante: ({ d }) => (d.variante === undefined ? t('crea.trancherLaVariante') : null),
   career: ({ d, sp, level, cat }) => {
     if (!d.careerId) return t('crea.choisirCarriere');
-    // La carrière reste offerte au brouillon (`carrieresOffertes`) : changer d'espèce, rétablir le filtre ou basculer
-    // le remplacement ne laisse pas passer une carrière hors liste.
+    // La carrière reste offerte au brouillon (`carrieresOffertes`) : changer d'espèce ou rétablir le filtre ne laisse pas
+    // passer une carrière hors liste.
     if (sp && !carrieresOffertes(d, cat).some((c) => c.id === d.careerId)) return t('crea.carriereHorsEspece');
     if (!level) return t('crea.carriereSansNiveau1');
     const quota = gainDeCarriere(d, cat).dotations ?? 0;

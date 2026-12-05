@@ -742,7 +742,8 @@
       "religion"
     ],
     "races": [
-      "humain"
+      "humain",
+      "gnome"
     ],
     "aLaPlaceDe": {
       "id": "flagellant"

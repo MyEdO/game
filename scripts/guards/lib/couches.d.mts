@@ -74,6 +74,8 @@ export const RACINES_DES_ZONES: readonly string[];
 
 /** Les hôtes du noyau : les zones bâties sur les droits d'un hôte ou d'un projet. */
 export const HOTES_DU_NOYAU: readonly string[];
+/** Les zones de code de jeu hors du moteur et du noyau que jugent les gardes du code aiguillé par un id de catalogue (#6056). */
+export const ZONES_HOTES_ET_PROJETS: readonly string[];
 
 /** Les dossiers des zones déclarées d’une garde de corpus. Refuse une zone inconnue ou `racine`. */
 export function porteeDeGarde(zones: readonly string[]): readonly string[];

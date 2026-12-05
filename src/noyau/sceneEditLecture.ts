@@ -8,7 +8,6 @@
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 import {
   dialoguesDeLaScene,
-  sceneMetresPerTile,
   type Dialogue,
   type DialogueChoice,
   type DialogueNode,
@@ -26,6 +25,7 @@ import {
   canonEdge,
   porteAuteur,
 } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
@@ -111,7 +111,7 @@ import { libelleDAuteur } from '../data/schemas/catalogue/libelles';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
-import { choixOuvertsDuGabarit, choixParDefautDuGabarit, refusDesGabarits } from '../engine/gabaritsDeCreature';
+import { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, refusDesGabarits } from '../engine/gabaritsDeCreature';
 import {
   emplacementsDeDotation,
   emplacementsOuverts,
@@ -805,7 +805,8 @@ const GABARITS = ['combat', 'gabarits'] as const;
  *  défaut (`choixParDefautDuGabarit`) ; à son id, chaque gabarit ; à une Compétence ou un Talent retenu, les options de
  *  son choix ouvert (`choixOuvertsDuGabarit`), à son id leurs ids, à sa spécialisation celles de son id ; aux dotations
  *  d'un gabarit qui en ouvre, l'adresse de chaque emplacement que leurs choix ouvrent (`emplacementsOuverts`) ; à une
- *  dotation, les valeurs de son emplacement (`valeursDeLEmplacement`). Chacun refusé de la première faute des gabarits
+ *  dotation, les valeurs de son emplacement (`valeursDeLEmplacement`) ; à une option prise, les options du gabarit
+ *  (`libelleDeLOption`, MyEdO/game#6016). Chacun refusé de la première faute des gabarits
  *  qu'il ferait (`refusDesGabarits`) ; aucun à une fiche de héros ou un parcours de carrière, qui tirent leur profil de
  *  leur parcours. MyEdO/game#6005 */
 function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
@@ -840,6 +841,13 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
     if (sous === 'id') return [...new Set(options.map((o) => o.id))].map((id) => ({ valeur: id, libelle: label(id), refus: refusDe({ ...retenu, id }) }));
     if (sous !== 'spec' || !retenu) return undefined;
     return options.flatMap((o) => (o.id === retenu.id && o.spec !== undefined ? [{ valeur: o.spec, libelle: o.spec, refus: refusDe(o) }] : []));
+  }
+  if (sorte === 'options' && typeof cle === 'number' && sous === undefined) {
+    return (entreeDe('creatureTemplates', actuel.id, cat)?.options ?? []).map((o) => {
+      const prises = [...(actuel.choix?.options ?? [])];
+      prises[cle] = o.id;
+      return { valeur: o.id, libelle: libelleDeLOption(o, cat), refus: refus({ ...actuel, choix: { ...actuel.choix, options: prises } }) };
+    });
   }
   if (sorte !== 'dotations' || sous !== undefined) return undefined;
   const dotations = entreeDe('creatureTemplates', actuel.id, cat)?.dotations ?? [];

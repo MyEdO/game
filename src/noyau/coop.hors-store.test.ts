@@ -22,7 +22,7 @@ import { composerLeJeu } from '../hote/catalogue';
 
 const ETATS_LIVRES = structuredClone(etats);
 const REGLES_LIVREES = structuredClone(OPTIONAL_RULES);
-const LOCALES = ['localIntent', 'dispelCarrierId', 'refus', 'suiteDesBrouillons'] as const;
+const LOCALES = ['localIntent', 'dispelCarrierId', 'refus'] as const;
 
 /** L'état d'un hôte en partie sous les règles maison `regles` : intention armée, porteur élu, refus affiché, paquet de
  *  campagne lancé. */

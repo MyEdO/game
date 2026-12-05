@@ -2,7 +2,8 @@
 /** Les gabarits de créature à l'atelier (MyEdO/game#6005) : sur un PNJ de profil du bestiaire ou de statbloc, la liste
  *  offre chaque gabarit que son profil n'exclut pas ; l'appliquer écrit `combat.gabarits` à ses choix par défaut, la
  *  première option de chacun, et la fiche montrée est celle du noyau ; un choix changé et un gabarit retiré s'écrivent ;
- *  le gabarit fixe les quotas de sorts que montre la magie ; une fiche de carrière ou de héros les dit sans objet. */
+ *  le gabarit fixe les quotas de sorts que montre la magie ; une fiche de carrière ou de héros les dit sans objet. Les
+ *  gabarits réservés, exclusifs ou requis, et les options : MyEdO/game#6016. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, fautesDeLEntite, type SceneEntity } from '../../../src/noyau';
 import { t } from '../../../src/i18n';
@@ -18,32 +19,55 @@ const [exclusif, exclu] = gabarits.flatMap((g) => (g.exclut ?? []).filter((x) =>
 /** Un gabarit qui fixe des quotas de sorts. */
 const lanceur = gabarits.find((g) => g.sorts)!;
 
-/** La page sur le profil `profil`, le gabarit `id` appliqué par sa liste. */
-function avecLeGabarit(profil: string, id: string): HTMLElement {
+/** Un gabarit qui pose des options. */
+const aOptions = gabarits.find((g) => g.options?.length)!;
+/** Le profil du bestiaire auquel le gabarit `g` s'applique : le premier qu'il admet, sinon `libre`. */
+const profilDe = (g: (typeof gabarits)[number]): string => g.seulement?.[0] ?? libre.id;
+/** Le gabarit qu'un gabarit de type de Troll offre après lui (TT p.88), et ce type. */
+const [requis, requerant] = gabarits.flatMap((g) => (g.requiert ? [[g.requiert, g.id] as const] : []))[0];
+
+/** La page sur le profil `profil`, les gabarits `ids` appliqués par sa liste, dans l'ordre. */
+function avecLeGabarit(profil: string, ...ids: string[]): HTMLElement {
   const racine = page();
   choisir(racine, 'profil', profil);
-  choisir(racine, 'ajouterGabarit', id);
+  for (const id of ids) choisir(racine, 'ajouterGabarit', id);
   return racine;
 }
 
 beforeEach(() => localStorage.clear());
 
 describe('gabarits de créature à l’atelier', () => {
-  it('la liste offre chaque gabarit au profil qu’aucun n’exclut, et retire celui qui exclut le profil (TT p.15)', () => {
+  it('la liste offre chaque gabarit au profil qu’aucun n’exclut ni ne réserve, et retire celui qui exclut le profil (TT p.15, p.88)', () => {
     const racine = page();
     choisir(racine, 'profil', libre.id);
-    expect(cles(racine, 'ajouterGabarit').sort()).toEqual(gabarits.map((g) => g.id).sort());
+    expect(cles(racine, 'ajouterGabarit').sort()).toEqual(gabarits.filter((g) => !g.requiert && profilDe(g) === libre.id).map((g) => g.id).sort());
     choisir(racine, 'profil', exclu);
     expect(cles(racine, 'ajouterGabarit')).not.toContain(exclusif);
   });
 
+  it('le gabarit requis ouvre celui qui le requiert, et ferme les autres de son groupe exclusif (TT p.88)', () => {
+    const def = gabarits.find((g) => g.id === requis)!;
+    const racine = page();
+    choisir(racine, 'profil', profilDe(def));
+    expect(cles(racine, 'ajouterGabarit')).not.toContain(requerant);
+    choisir(racine, 'ajouterGabarit', requis);
+    expect(cles(racine, 'ajouterGabarit')).toContain(requerant);
+    expect(cles(racine, 'ajouterGabarit').filter((id) => gabarits.find((g) => g.id === id)!.exclusif === def.exclusif)).toEqual([]);
+  });
+
   it.each(gabarits.map((g) => [g.id]))('%s s’applique à la première option de chaque choix, sans faute, et la fiche est celle du noyau', (id) => {
-    const racine = avecLeGabarit(libre.id, id);
+    const def = gabarits.find((g) => g.id === id)!;
+    const ids = [...def.requiert ? [def.requiert] : [], id];
+    const racine = avecLeGabarit(profilDe(def), ...ids);
     const ent = ecrite(racine);
-    expect(ent.combat?.gabarits?.map((g) => g.id)).toEqual([id]);
+    expect(ent.combat?.gabarits?.map((g) => g.id)).toEqual(ids);
     expect(fautesDeLEntite(ent, cat)).toEqual([]);
     const vus = new Map<string, number>();
-    for (const c of gabaritsDuPersonnage(ent)[0].choix) {
+    for (const c of gabaritsDuPersonnage(ent)[ids.length - 1].choix) {
+      if (c.cle.startsWith('options:')) {
+        expect(c.valeur, c.cle).toBe('sans');
+        continue;
+      }
       const memes = `${c.cle.split(':')[0]}|${JSON.stringify(c.valeurs)}`;
       const k = vus.get(memes) ?? 0;
       vus.set(memes, k + 1);
@@ -66,6 +90,23 @@ describe('gabarits de créature à l’atelier', () => {
     montreLaFiche(racine, ent);
     presser(racine, 'retirerGabarit');
     expect(ecrite(racine).combat?.gabarits).toBeUndefined();
+  });
+
+  it('une option prise s’écrit au gabarit, et celle qu’elle requiert manquant, l’entité est en faute (TT p.17)', () => {
+    const racine = avecLeGabarit(profilDe(aOptions), aOptions.id);
+    const [premiere, ...suivantes] = aOptions.options!;
+    const rang = (id: string) => [...racine.querySelectorAll<HTMLElement>('.liste-a-choisir')].filter((l) => l.dataset.attrs!.includes('data-a="choixDuGabarit"'))
+      .findIndex((l) => l.dataset.attrs!.includes(`data-cle="options:${id}"`));
+    choisir(racine, 'choixDuGabarit', 'avec', { rang: rang(premiere.id) });
+    const ent = ecrite(racine);
+    expect(ent.combat?.gabarits?.[0].choix?.options).toEqual([premiere.id]);
+    expect(fautesDeLEntite(ent, cat)).toEqual([]);
+    montreLaFiche(racine, ent);
+    const requerante = suivantes.find((o) => o.requiert === premiere.id)!;
+    choisir(racine, 'choixDuGabarit', 'avec', { rang: rang(requerante.id) });
+    choisir(racine, 'choixDuGabarit', 'sans', { rang: rang(premiere.id) });
+    expect(ecrite(racine).combat?.gabarits?.[0].choix?.options).toEqual([requerante.id]);
+    expect(fautesDeLEntite(ecrite(racine), cat).length).toBeGreaterThan(0);
   });
 
   it('le gabarit fixe les quotas de Magie mineure et du Domaine que montre la magie (CRB 113 l.119)', () => {

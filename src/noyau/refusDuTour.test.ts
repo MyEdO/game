@@ -48,7 +48,7 @@ describe('`gating.movement` : `crawl` divise le Mouvement comme `half`, et ne la
         const { c, battle } = porteur(M, etats);
         expect({
           gate: conditionGating(c, CAT).movement, eff: effectiveMovement(c), rampe: refusRampe(c, CAT),
-          course: refusDeCourse(null, battle, c, CAT), charge: refusDeCharge(battle, c, CAT),
+          course: refusDeCourse(null, battle, c, CAT), charge: refusDeCharge(null, battle, c, CAT),
         }).toEqual(attendu);
       });
     }
@@ -59,7 +59,7 @@ describe('Mouvement entamé : la Charge se ferme, la Course non (LDB 15 l.35-41)
   it('refusDeCharge dit le Mouvement entamé, refusDeCourse reste ouvert', () => {
     const { c, battle } = porteur(4, []);
     battle.movementUsed = 1;
-    expect([refusDeCharge(battle, c, CAT), refusDeCourse(null, battle, c, CAT)]).toEqual([t('agate.movementStarted'), null]);
+    expect([refusDeCharge(null, battle, c, CAT), refusDeCourse(null, battle, c, CAT)]).toEqual([t('agate.movementStarted'), null]);
   });
 });
 
@@ -67,6 +67,6 @@ describe('Rampant : aucune Action de Course (MSRC 15 l.171)', () => {
   it('refusDeCourse le refuse, la Charge reste à son propre verdict', () => {
     const { c, battle } = porteur(4, []);
     c.traits = [{ id: 'rampant' }];
-    expect([refusDeCourse(null, battle, c, CAT), refusDeCharge(battle, c, CAT)]).toEqual([t('agate.cannotRun'), null]);
+    expect([refusDeCourse(null, battle, c, CAT), refusDeCharge(null, battle, c, CAT)]).toEqual([t('agate.cannotRun'), null]);
   });
 });

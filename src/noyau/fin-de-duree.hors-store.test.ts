@@ -1,0 +1,256 @@
+/**
+ * Fin de durée (#6043) : l'op `atExpiry` pose un effet actif de la durée du contexte, dont le Flow se joue quand il
+ * s'achève — frontière de Round franchie par le vrai chemin (`franchirLeTour`, `avancerLeTemps` hors combat), purge
+ * d'horloge (`avancerLeTemps`) ou Dissipation (`dissiperLeSort`) —, à la cadence de jet : étape de cascade pour un héros,
+ * inline pour un PNJ ; son journal suit la ligne de fin d'effet. LDB 71 l.20 ; VDM 08 l.328 ; LDB 46 l.160
+ */
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { draineEtapes } from './cascade.testkit';
+import { purgeClockEffects } from './upkeep';
+import { itemFromTrappingById } from '../engine/items';
+import { nomDe } from '../engine/nom';
+import { t } from '../i18n';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { BattleState } from './etat';
+import { franchirLeTour } from './combatFlow';
+import { createHero } from '../engine/character';
+import { seedBattleRng } from './battleRng';
+import { applyOps, type OpsCtx } from '../engine/ops';
+import { stacks, COND } from '../engine/conditions';
+import { desDuTest } from '../engine/dice.testkit';
+import { testScene } from '../scenes/test-fixture';
+import type { Flow } from '../engine/flowCore';
+import type { Combatant } from '../engine/types';
+
+let banc: Banc;
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  seedBattleRng(42);
+});
+
+const EXTENUE: Flow = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: COND.extenue } }] } };
+const TEST_DE_FIN: Flow = {
+  kind: 'test',
+  test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', exceptGroups: ['peau-verte'], stake: { authored: 'Ce que la fin de durée met en jeu.' } },
+  reussite: { kind: 'sequence', etapes: [] },
+  echec: EXTENUE,
+};
+const PERTE_PUIS_TEST: Flow = {
+  kind: 'sequence',
+  etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } }, TEST_DE_FIN],
+};
+
+/** Pose sur `c`, par l'op `atExpiry`, un effet de la durée de `duree` portant `flow`. */
+function poserLaFin(c: Combatant, flow: Flow, duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>): void {
+  applyOps(c, [{ op: 'atExpiry', flow }], { auteurId: null, label: 'Fin de durée', rng: desDuTest, idNeuf: idsDeTest, ...duree });
+}
+
+function ouvrirLeCombat(): { heros: Combatant; ennemi: Combatant } {
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+  banc.setState({ party: [h] });
+  banc.getState().lancerLaScene(testScene());
+  banc.getState().lancerLeCombat('enc-mutants');
+  banc.getState().fenetreValider('debutDuRound');
+  banc.abandonner();
+  const b = banc.getState().battle!;
+  const [ennemi, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  autres.forEach((e) => (e.dead = true));
+  return { heros: b.combatants.find((c) => c.kind === 'heros')!, ennemi };
+}
+
+/** Franchit UN Round par le chemin de fin de tour du jeu. */
+function franchirUnRound(): void {
+  const round = banc.getState().battle!.round;
+  for (let tours = 0; banc.getState().battle!.round === round; tours++) {
+    if (tours > 50) throw new Error(`le Round ${round} ne se franchit pas`);
+    franchirLeTour(banc.getState, banc.setState);
+  }
+  banc.setState({ pendingCascade: null, pendingRoundStart: null });
+}
+
+const etapesDe = (id: string) => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'testDeclenche' && s.actorId === id);
+
+describe('fin de durée en Rounds — jouée au N-ième franchissement, pas avant', () => {
+  it('PNJ : rien après 1 Round, l’effet de fin au 3e franchissement, inline', () => {
+    const { ennemi } = ouvrirLeCombat();
+    poserLaFin(ennemi, EXTENUE, { defaultDurationRounds: 3 });
+    const avant = stacks(ennemi, COND.extenue);
+    franchirUnRound();
+    expect(stacks(ennemi, COND.extenue)).toBe(avant);
+    franchirUnRound();
+    expect(stacks(ennemi, COND.extenue)).toBe(avant);
+    franchirUnRound();
+    expect(stacks(ennemi, COND.extenue)).toBe(avant + 1);
+  });
+
+  it('héros : le Test de fin passe par la cascade de fin de Round, jamais inline', () => {
+    const { heros } = ouvrirLeCombat();
+    poserLaFin(heros, TEST_DE_FIN, { defaultDurationRounds: 1 });
+    const round = banc.getState().battle!.round;
+    while (banc.getState().battle!.round === round) franchirLeTour(banc.getState, banc.setState);
+    expect(etapesDe(heros.id)).toHaveLength(1);
+    expect(heros.activeEffects?.some((e) => e.flowAtExpiry)).toBe(false);
+  });
+});
+
+describe('fin de durée d’horloge — jouée à la purge, perte puis Test', () => {
+  function heros(over: Partial<Combatant> = {}): Combatant {
+    const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), ...over } as Combatant;
+    banc.setState({ party: [h], gameTime: 8 * 60 });
+    poserLaFin(h, PERTE_PUIS_TEST, { defaultUntilTime: 8 * 60 + 10 });
+    return h;
+  }
+  const lu = (id: string) => banc.getState().party.find((c) => c.id === id)!;
+
+  it('avant l’échéance rien ; à l’échéance, −3 PB et le Test de Résistance en cascade', () => {
+    const h = heros();
+    const pb = h.wounds.current;
+    banc.getState().avancerLeTemps(5);
+    expect(lu(h.id).wounds.current).toBe(pb);
+    expect(etapesDe(h.id)).toHaveLength(0);
+    banc.getState().avancerLeTemps(6);
+    expect(lu(h.id).wounds.current).toBe(pb - 3);
+    expect(etapesDe(h.id)).toHaveLength(1);
+  });
+
+  it('un peau-verte perd ses PB sans tester', () => {
+    const h = heros({ groups: ['peau-verte'] });
+    const pb = h.wounds.current;
+    banc.getState().avancerLeTemps(11);
+    expect(lu(h.id).wounds.current).toBe(pb - 3);
+    expect(etapesDe(h.id)).toHaveLength(0);
+  });
+});
+
+/** La ligne de fin de l'effet `label` de `c` dans `entrees`, et l'entrée qui la suit. */
+function finEtSuite(entrees: readonly EntreeDuJournal[], ligne: string): { index: number; suite: EntreeDuJournal | undefined } {
+  const index = entrees.findIndex((e) => e.sorte === 'ligne' && e.texte === ligne);
+  return { index, suite: entrees[index + 1] };
+}
+const estExtenue = (e: EntreeDuJournal | undefined) => e?.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === COND.extenue && e.fait.valeur > 0;
+
+describe('fin de durée — son journal suit la ligne de fin d’effet, la file différée vidée', () => {
+  it('purge d’horloge : le fait de fin juste après « se dissipe »', () => {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    banc.setState({ party: [h], gameTime: 8 * 60 });
+    poserLaFin(h, EXTENUE, { defaultUntilTime: 8 * 60 + 10 });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().avancerLeTemps(11);
+    const { index, suite } = finEtSuite(entrees, t('upkeep.fades', { name: nomDe(h), what: 'Fin de durée' }));
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(estExtenue(suite)).toBe(true);
+    expect(banc.getState().pendingLogQueue).toEqual([]);
+  });
+
+  it('Rounds hors combat : rien après 2 Rounds, la fin au 3e, juste après « se dissipe »', () => {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    banc.setState({ party: [h], gameTime: 8 * 60 });
+    poserLaFin(h, EXTENUE, { defaultDurationRounds: 3 });
+    const avant = stacks(h, COND.extenue);
+    const entrees = capterLesEntrees(banc);
+    banc.getState().avancerLeTemps(2);
+    expect(stacks(banc.getState().party[0], COND.extenue)).toBe(avant);
+    banc.getState().avancerLeTemps(1);
+    expect(stacks(banc.getState().party[0], COND.extenue)).toBe(avant + 1);
+    const { index, suite } = finEtSuite(entrees, t('cond.effectExpire', { name: nomDe(h), label: 'Fin de durée' }));
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(estExtenue(suite)).toBe(true);
+    expect(banc.getState().pendingLogQueue).toEqual([]);
+  });
+});
+
+describe('fin de durée — un héros en bataille la vit une fois, sur sa copie de bataille', () => {
+  it('purge d’horloge en combat : une ligne de fin, un État, sur la copie vivante', () => {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    poserLaFin(h, EXTENUE, { defaultUntilTime: 8 * 60 + 10 });
+    banc.setState({ party: [h], gameTime: 8 * 60 });
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().lancerLeCombat('enc-mutants');
+    banc.getState().fenetreValider('debutDuRound');
+    banc.abandonner();
+    const copie = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
+    const avant = stacks(copie, COND.extenue);
+    banc.setState({ gameTime: 8 * 60 + 11 });
+    const lignes = purgeClockEffects(banc.getState, banc.setState);
+    const fin = t('upkeep.fades', { name: nomDe(h), what: 'Fin de durée' });
+    expect(lignes.filter(({ entree }) => entree.sorte === 'ligne' && entree.texte === fin)).toHaveLength(1);
+    expect(stacks(copie, COND.extenue)).toBe(avant + 1);
+  });
+});
+
+describe('fin de durée — un sort dissipé s’achève et joue sa fin (LDB 46 l.160 ; VDM 08 l.518)', () => {
+  it('Dissiper le sort : l’effet part, sa fin se joue juste après la ligne de Dissipation', () => {
+    const { heros, ennemi } = ouvrirLeCombat();
+    heros.skills = [...heros.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }];
+    const sort = { spellId: 'sort-de-la-fixture-6043', ni: 1, casterId: ennemi.id, label: 'Sort de la fixture' };
+    applyOps(ennemi, [{ op: 'atExpiry', flow: EXTENUE }], { auteurId: null, label: sort.label, rng: desDuTest, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
+    const avant = stacks(ennemi, COND.extenue);
+    const b = banc.getState().battle!;
+    banc.setState({ battle: { ...b, turn: b.order.indexOf(heros.id), acted: false } as BattleState });
+    banc.getState().dissiperLeSort(heros.id, sort.spellId, sort.casterId);
+    const pd = banc.getState().pendingDispel!;
+    banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: 1, success: true } } });
+    banc.getState().jetValider('dissipation');
+    expect(ennemi.activeEffects?.some((e) => e.flowAtExpiry)).toBe(false);
+    expect(stacks(ennemi, COND.extenue)).toBe(avant + 1);
+    const log = banc.getState().battle!.log.map((e) => e.entree);
+    const { index, suite } = finEtSuite(log, t('cs.dispelDone', { spell: sort.label, extra: '' }));
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(estExtenue(suite)).toBe(true);
+  });
+});
+
+describe('fin de durée — un sort réel, lancé, joue sa fin à l’expiration de sa durée (VDM 08 l.328)', () => {
+  it('Danse du désespoir : la cible qui échoue reçoit Exténué au terme des (BFM) Rounds du lanceur, pas avant', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); // le lanceur, resté seul, ne fuit pas
+    const { heros, ennemi } = ouvrirLeCombat();
+    banc.setState({ pendingCast: { casterId: ennemi.id, targetId: heros.id, spellId: 'danse-du-desespoir', missile: false, result: { cast: true, roll: 10, target: 60, sl: 1, isCritical: false, isFumble: false } } });
+    banc.getState().jetValider('incantation');
+    draineEtapes(banc.getState, 20, () => 100);
+    const cible = () => banc.getState().battle!.combatants.find((c) => c.id === heros.id)!;
+    const porteur = cible().activeEffects?.find((e) => e.flowAtExpiry);
+    const rounds = Math.floor(ennemi.characteristics['force-mentale'] / 10);
+    expect(porteur?.duration).toEqual({ scale: 'rounds', left: rounds });
+    const avant = stacks(cible(), COND.extenue);
+    for (let r = 1; r < rounds; r++) franchirUnRound();
+    expect(stacks(cible(), COND.extenue)).toBe(avant);
+    franchirUnRound();
+    expect(stacks(cible(), COND.extenue)).toBe(avant + 1);
+  });
+});
+
+describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
+  function macher(over: Partial<Combatant> = {}): string {
+    const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), ...over } as Combatant;
+    const bonnet = itemFromTrappingById('bonnet-de-fou', idsDeTest)!;
+    h.items = [...(h.items ?? []), bonnet];
+    banc.setState({ party: [h], gameTime: 8 * 60 });
+    banc.getState().utiliserLObjet(bonnet.uid);
+    return h.id;
+  }
+  const lu = (id: string) => banc.getState().party.find((c) => c.id === id)!;
+  const perte = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur < 0;
+
+  it('aucun Test à la consommation ; à la dissipation la perte de PB, puis le Test ; l’échec donne une Infection mineure', () => {
+    const id = macher();
+    expect(etapesDe(id)).toHaveLength(0);
+    expect(banc.getState().pendingTest).toBeNull();
+    const entrees = capterLesEntrees(banc);
+    banc.getState().avancerLeTemps(21);
+    expect(entrees.some(perte)).toBe(true);
+    expect(etapesDe(id)).toHaveLength(1);
+    expect(lu(id).diseases ?? []).toEqual([]);
+    draineEtapes(banc.getState, 20, () => 100);
+    expect((lu(id).diseases ?? []).map((d) => d.id)).toEqual(['infection-mineure']);
+  });
+
+  it('un peau-verte perd ses PB sans tester', () => {
+    const id = macher({ groups: ['peau-verte'] });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().avancerLeTemps(21);
+    expect(entrees.some(perte)).toBe(true);
+    expect(etapesDe(id)).toHaveLength(0);
+  });
+});

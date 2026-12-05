@@ -16,7 +16,8 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { calageDuDecalage, dessusSous, empreinteDuProp, offsetAncre, type Calage } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
-import { heightAt, sceneMetresPerTile, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
+import { heightAt, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 
 /** Le dessus du décor `support` à l'aplomb du point `p` (cases), en mètres depuis son pied ; `undefined` sans dessus. */
 function dessusA(support: SceneEntity, p: { x: number; y: number }, mpt: number, cat: Catalogue): number | undefined {

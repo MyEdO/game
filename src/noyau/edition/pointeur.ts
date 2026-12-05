@@ -8,7 +8,8 @@
 import type { IdsDesAutresScenes } from '../monde/idsDEntites';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { canonEdge, sceneMetresPerTile, type Scene, type CellSide } from '../monde/scene';
+import { canonEdge, type Scene, type CellSide } from '../monde/scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { ancreDuDecor } from '../monde/footprint';
 import {
   appliquerOutil,

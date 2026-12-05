@@ -70,10 +70,22 @@ export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Ca
   return collectionDuCatalogue('careers', cat).filter((c) => ids.has(c.id));
 }
 
-/** LDB 05 l.208-214, l.314-316 ; MDG 09 l.9 */
+/** Les carrières de la table de `sp`, avec ou sans le remplacement de sa portion (`carrieresTirables`). */
+const surLaTable = (sp: SpeciesData, cat: Catalogue): Set<string> =>
+  new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id)));
+
+const ouverteSelon = (c: CareerData, sp: SpeciesData, table: Set<string>, cat: Catalogue): boolean =>
+  ouvertParSaRegle(c, cat) && (c.races?.includes(sp.refChar) ?? table.has(c.id));
+
+/** La carrière `c` est-elle ouverte au choix de l'espèce `sp` : ouverte par sa règle, et sa race dans ses `races`, sinon
+ *  sur la table de l'espèce (`surLaTable`). LDB 05 l.208, l.310-312 ; CRB 013 l.7 ; CRB 048 l.72 */
+export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue): boolean => ouverteSelon(c, sp, surLaTable(sp, cat), cat);
+
+/** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), toutes celles qu'ouvre leur règle si
+ *  `ignoreRestrictions`. LDB 05 l.208, l.310-316 ; CRB 013 l.7 */
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
   const careers = collectionDuCatalogue('careers', cat);
   if (ignoreRestrictions) return careers.filter((c) => ouvertParSaRegle(c, cat));
-  const ids = new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion, cat).map((c) => c.id)));
-  return careers.filter((c) => ids.has(c.id));
+  const table = surLaTable(sp, cat);
+  return careers.filter((c) => ouverteSelon(c, sp, table, cat));
 }

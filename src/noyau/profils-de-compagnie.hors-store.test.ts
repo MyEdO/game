@@ -20,6 +20,7 @@ import { jeuBranche } from './branchement';
 import type { EtatDeJeu } from './etat';
 import type { RuleValue } from '../engine/policy';
 import type { WorldMap } from './worldMap';
+import type { Livre } from '../data/schemas/catalogue/composition';
 import { emptyScene } from './monde/scene';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 
@@ -43,6 +44,19 @@ const CATALOGUE = catalogueDeTest({
     id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id }, talents: {}, competences: {}, caracteristiques: {}, equipement: {},
   })),
 });
+
+/** La carrière de fixture que le livre `LIVRE_A_CARRIERE_FERMEE` ajoute : hors de toute table d'espèce et sans `races`,
+ *  fermée à toute espèce (`carriereOuverteA`). LDB 05 l.208, l.310-312 ; CRB 013 l.7 */
+const CARRIERE_FERMEE = 'carriere-fermee-du-livre-des-profils';
+const LIVRE_A_CARRIERE_FERMEE = {
+  'careers.json': [{ id: CARRIERE_FERMEE, type: 'careers', label: 'Carrière fermée', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: SOURCE }],
+  'careerLevels.json': ([
+    [1, ['capacite-de-combat', 'endurance', 'force-mentale']], [2, ['capacite-de-tir']], [3, ['initiative']], [4, ['sociabilite']],
+  ] as const).map(([level, characteristics]) => ({
+    id: `${CARRIERE_FERMEE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: SOURCE, career: { id: CARRIERE_FERMEE }, level,
+    skills: [], talents: [], characteristics, status: { tier: 'argent', standing: level }, trappings: [],
+  })),
+} as const;
 
 const RECRUE: RecrueDuProfil = { carriere: 'chasseur', espece: 'humains-reiklander', plan: 'chasseur', budget: { px: 300, argent: { gold: 1, silver: 0, brass: 0 } } };
 const PROFIL: ProfilDeCompagnie = { effectif: 1, recrues: [RECRUE], periode: 7 * 24 * 60, recompense: { bareme: 'bonus', valeur: 30 } };
@@ -124,12 +138,12 @@ describe('la frontière du profil de compagnie', () => {
     expect([lu.success, JSON.stringify(lu.error?.issues).includes('le poste « bonus » exige une valeur entière entre 25 et 50 PX.')]).toEqual([false, true]);
   });
 
-  /** Le jeu qui déclare le seul profil `errants`. */
-  const jeuDeclarant = (errants: ProfilDeCompagnie): JeuOuvert => ({
+  /** Le jeu du livre `LIVRE_A_CARRIERE_FERMEE` qui déclare le seul profil `errants`. */
+  const jeuDeclarant = (errants: ProfilDeCompagnie<Livre>): JeuOuvert<Livre> => ({
     tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
-    profilsDeCompagnie: { errants }, reglageDuTour: null, composition: { regles: {} },
+    profilsDeCompagnie: { errants }, reglageDuTour: null, composition: { regles: {}, livre: LIVRE_A_CARRIERE_FERMEE },
   });
-  const ouvrirLeJeu = (errants: ProfilDeCompagnie, regles: Record<string, RuleValue> = {}) => () =>
+  const ouvrirLeJeu = (errants: ProfilDeCompagnie<Livre>, regles: Record<string, RuleValue> = {}) => () =>
     ouvrirAuGroupe({ graine: 1, regles, cadence: 'manuel', desFixes: false }, jeuDeclarant(errants), () => {});
 
   it('une partie neuve s’ouvre sans carte et juge l’allure sur la carte du projet qu’elle charge : 11 h admises sous 12, refusées sous 10 (MyEdO/game#5803)', () => {
@@ -171,7 +185,7 @@ describe('la frontière du profil de compagnie', () => {
   });
 
   it.each([
-    ['dont aucune espèce n’offre la carrière', avec({ carriere: 'officier', espece: undefined, plan: undefined }), 'aucune espèce n\'offre la carrière « officier »'],
+    ['dont aucune espèce n’offre la carrière', { ...PROFIL, recrues: [{ ...RECRUE, carriere: CARRIERE_FERMEE, espece: undefined, plan: undefined }] }, `aucune espèce n'offre la carrière « ${CARRIERE_FERMEE} »`],
     ['dont l’espèce fixée n’offre pas la carrière', avec({ carriere: 'tueur', plan: undefined }), 'l\'espèce « humains-reiklander » n\'offre pas la carrière « tueur »'],
   ] as const)('l’ouverture de la partie refuse une recrue %s, sous la procédure de création de la partie', (_cas, profil, refus) => {
     expect(ouvrirLeJeu(profil)).toThrow(`profil de compagnie « errants » refusé : ${refus}`);
