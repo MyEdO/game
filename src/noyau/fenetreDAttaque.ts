@@ -37,14 +37,14 @@ import {
   coupAApplique,
   penaliteDeMainSecondaire,
 } from '../engine/combat';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isUnarmed } from '../engine/items';
 import { isInanimate } from '../engine/structures';
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { retraitsDits } from '../engine/weaponDamage';
-import { qualityRefLabel, testSkillLabel } from '../data';
+import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
@@ -143,9 +143,9 @@ export interface FenetreDAttaque {
 
 /** Fiche Codex du NOM du jet d'attaque, même source que son libellé (`attackTestOf`) : la Caractéristique qui
  *  résout une Résolution alternative, sinon la Compétence lancée. */
-function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'melee' | 'distance'): RollLabelRef {
-  const test = attackTestOf(attaquant, arme, kind);
-  const label = testSkillLabel(test);
+function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'melee' | 'distance', cat: Catalogue): RollLabelRef {
+  const test = attackTestOf(attaquant, arme, kind, { cat });
+  const label = testSkillLabel(test, cat);
   return test.skill
     ? { category: 'skills', id: test.skill.id, label }
     : { category: 'characteristics', id: test.characteristic, label };
@@ -161,7 +161,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   if (!attaquant || !cible) return null;
   const get = () => s;
   const cat = catalogueDu(s);
-  const resolveTrapping = objetDuNarratif(s.campaignNarratif);
+  const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const arme = attackWeaponOf(resolveTrapping, s.scene, battle, attaquant, cible, pa);
   const armeTenue = !pa.freeKind;
   const intitule = armeTenue ? libelleDuJet('attaque') : arme.label;
@@ -170,7 +170,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const tir = arme.type === 'distance';
   const auxArmes = armeTenue ? attaquant.weapons.filter((w) => !isUnarmed(w) && !!w.uid) : [];
   // LDB 14 l.78
-  const penaliteSecondaire = penaliteDeMainSecondaire(attaquant);
+  const penaliteSecondaire = penaliteDeMainSecondaire(attaquant, cat);
   const victime = victimeDuCoup(battle, cible, pa);
   const auJet = res && coupAApplique(res, pa.grapple, victime);
   const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat) : null;
@@ -182,7 +182,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     && !pa.cleave && !pa.dualSecond;
   // LDB 14 l.106
   const auContact = !res && tir ? crowdEligible(s.scene, battle, attaquant, cible) : [];
-  const bonusDuTas = crowdMod(auContact.length);
+  const bonusDuTas = crowdMod(auContact.length, cat);
   // LDB 14 l.70 ; l.106 ; l.116
   const immobileALaConsole = !!battle.stances?.[attaquant.id]?.tirImmobile;
   const raisonImmobile = !res && tir ? heldGroundStanceBlock(battle, attaquant, arme) : null;
@@ -199,7 +199,10 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const empoigne = !res && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
   const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege }) : null;
   // LDB 13 l.135
-  const defenseAuTir = !res && tir ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme), true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible)) : undefined;
+  const defenseAuTir = !res && tir
+    ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme),
+      true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
+    : undefined;
   const esquive = defenseDodgeMods(s, cible);
   const annonce = res
     ? undefined
@@ -218,7 +221,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     attaquantId: attaquant.id,
     cibleId: cible.id,
     intitule,
-    sousTitre: composeRollLabel(attaquant, intitule, attackTestOf(attaquant, arme, tir ? 'distance' : 'melee')),
+    sousTitre: composeRollLabel(attaquant, intitule, attackTestOf(attaquant, arme, tir ? 'distance' : 'melee', { cat }), cat),
     arme: arme.label,
     degats: apercu ? apercu.dmg : null,
     jete,
@@ -230,7 +233,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
         })))
       : null,
     choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined
-      ? choix('atoutOptionnel', arme.atoutOptionnel, atoutsOptionnelsDe(arme).map((q) => ({ valeur: q.id, libelle: qualityRefLabel(q) })))
+      ? choix('atoutOptionnel', arme.atoutOptionnel, atoutsOptionnelsDe(arme, cat).map((q) => ({ valeur: q.id, libelle: qualityRefLabel(q, cat) })))
       : null,
     localisation: res || isInanimate(cible)
       ? null
@@ -261,7 +264,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       ? bascule('sansLaCorde', !!pa.harpoonRopeCut, t(pa.harpoonRopeCut ? 'attaque.sansLaCorde.noteCoupee' : 'attaque.sansLaCorde.noteTenue'))
       : null,
     sansEquipe: !res && arme.perteSansEquipe && tireSansEquipe(s.scene, attaquant, arme, battle.combatants)
-      ? t('attaque.sansEquipe', { pertes: retraitsDits(arme.perteSansEquipe).join(', ') })
+      ? t('attaque.sansEquipe', { pertes: retraitsDits(arme.perteSansEquipe, cat).join(', ') })
       : null,
     retenirSesCoups: retenir
       ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(regle('combat-aa-blessures', cat) === 'aa' ? 'attaque.retenir.noteAa' : 'attaque.retenir.noteLdb') : null)
@@ -274,8 +277,8 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
         ? null
         : {
             pending: {
-              label: testSkillLabel(attackTestOf(attaquant, apercu.weapon, apercu.kind)),
-              labelRef: refDuNomDuJet(attaquant, apercu.weapon, apercu.kind),
+              label: testSkillLabel(attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), cat),
+              labelRef: refDuNomDuJet(attaquant, apercu.weapon, apercu.kind, cat),
               base: apercu.base,
               target: Math.max(0, Math.min(100, apercu.target)),
               mods: apercu.mods,
@@ -293,7 +296,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     influences: {
       relancee: !!pa.rerolled,
       sombrePacte: FLOWS.attaque.fermetures(get).pactiser !== 'jetImpose',
-      sansDeForce: isHelplessTarget(cible),
+      sansDeForce: isHelplessTarget(cible, cat),
       inversion,
     },
     opposition: res ? oppositionDuCoup(res) : null,

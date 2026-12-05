@@ -1,7 +1,7 @@
-// Construit le site des pages web des projets sous `dist/site/` (ignoré par git), que `.github/workflows/pages.yml`
-// publie sur GitHub Pages : l'accueil (`accueil/`, par `construireUnePage`) à la racine, et la page de chaque projet de
-// `PAGES` (`accueil/accueil.ts`), construite par son `projets/<dossier>/construire.mjs`, sous `<dossier>/`. Chaque page
-// y part en document complet (`enveloppe`), sans sa page de recette. #5804
+// Construit le site des pages web du dépôt sous `dist/site/` (ignoré par git), que `.github/workflows/pages.yml`
+// publie sur GitHub Pages : l'accueil (`accueil/`, par `construireUnePage`) à la racine, et chaque page de `PAGES`
+// (`accueil/accueil.ts`), construite par son script (`construire`) sous `dist/<dossier>/`, sous `<dossier>/`. Chaque page
+// y part en document complet (`enveloppe`), sans sa page de recette. #5804 #5971
 // Usage : node scripts/web/construire-le-site.mjs
 import { execFileSync } from 'node:child_process';
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,8 +28,8 @@ if (import.meta.main) {
   rmSync(SORTIE, { recursive: true, force: true });
   await construireUnePage({ racine: join(ICI, 'accueil'), sortie: SORTIE, entree: 'accueil.ts', feuilles: ['../../../hotes/kit/page.css', 'accueil.css'] });
   publierLaPage(SORTIE);
-  for (const { dossier } of PAGES) {
-    execFileSync(process.execPath, [join(DEPOT, 'projets', dossier, 'construire.mjs')], { stdio: 'inherit' });
+  for (const { dossier, construire } of PAGES) {
+    execFileSync(process.execPath, [join(DEPOT, construire)], { stdio: 'inherit' });
     cpSync(join(DEPOT, 'dist', dossier), join(SORTIE, dossier), { recursive: true });
     publierLaPage(join(SORTIE, dossier));
   }

@@ -28,6 +28,7 @@ import {
   snapshotSave,
   unpackHouseRules,
   partieEnCours,
+  herosPlaces,
   refusDeLancer,
   campagneDuJeu,
   lancementDuProjet,
@@ -286,8 +287,9 @@ export interface CorpsDuCombat {
    */
   refus: string | null;
   /**
-   * Par id de combattant dessiné (`combat.voisins.liste`, sinon `exploration.heros`), puis de héros du groupe qu'elle ne
-   * dessine pas, que son portrait montre (`Portrait`, `src/hote/elements.ts`) : `null` pour un combattant sans
+   * Par id de combattant dessiné (`combat.voisins.liste`, sinon `exploration.heros`), puis de héros placé qu'elle ne
+   * dessine pas (`herosPlaces` : le groupe et toute réserve, candidats compris), que son portrait montre (`Portrait`,
+   * `src/hote/elements.ts`, résolu par `combattantDeLEcran`) : `null` pour un combattant sans
    * portée ; sinon sa composition sur la base (`CompositionSurLaBase`, section « Composition d'un personnage ») et
    * `base`, l'id de cette base. Sa portée se compose sur la base par `composerSurLaBase` ; sous refus, il vaut `null`.
    */
@@ -1108,7 +1110,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       ? SAISONS.map((id) => ({ id, libelle: seasonLabel(id) }))
       : [];
 
-  /** Les corps des combattants dessinés de `projection`, puis des héros du groupe de `etat` qu'elle ne dessine pas, chacun
+  /** Les corps des combattants dessinés de `projection`, puis des héros placés de `etat` (`herosPlaces` : le groupe et
+   *  toute réserve, ce que `combattantDeLEcran` résout hors des dessinés) qu'elle ne dessine pas, chacun
    *  sa portée composée sur l'unique base servie, leurs véhicules servis, hors des coques que la scène montre par le
    *  monde, et ces coques servies. */
   const corpsDe = (projection: Projection, etat: JeuDuNoyau, selection: SelectionDeDecors | null): CorpsDuCombat => {
@@ -1116,7 +1119,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     const dessines = projection.combat?.voisins.liste ?? projection.exploration?.heros ?? [];
     const portees = [
       ...dessines.map(({ id, portee }) => ({ id, portee })),
-      ...etat.party.filter((h) => !dessines.some((d) => d.id === h.id)).map((h) => ({ id: h.id, portee: porteeDuCombattant(h, etat.catalogue) })),
+      ...herosPlaces(etat).filter((h) => !dessines.some((d) => d.id === h.id)).map((h) => ({ id: h.id, portee: porteeDuCombattant(h, etat.catalogue) })),
     ];
     const coques = scene ? coquesDeLaScene(scene) : [];
     const bases = modeles?.modeles.bases ?? [];

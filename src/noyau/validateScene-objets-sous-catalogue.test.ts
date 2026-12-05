@@ -3,15 +3,16 @@ import { validateScene } from './validateScene';
 import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { HEAL_SKILL } from '../engine/healing';
-import { idDeFixture } from '../data/idDeFixture.testkit';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuBanc } from './banc.testkit';
 
 it('la fiche du même veilleur dépend du catalogue reçu', () => {
-  const id = idDeFixture('creature', 'veilleuse-du-livre-de-test');
+  const vide = catalogueDeTest({});
+  const id = idDeFixtureSousCatalogue('creature', 'veilleuse-du-livre-de-test', undefined, vide);
   const creature: NonNullable<LivreDeTest['creatures.json']>[number] = {
     id, type: 'creatures', label: 'Veilleuse', title: null, folder: null,
     char: { B: 10, intelligence: 40 }, appearance: { species: 'humain' },
-    traits: [], optionals: [], skills: [{ id: idDeFixture('skill', HEAL_SKILL), value: 55 }],
+    traits: [], optionals: [], skills: [{ id: idDeFixtureSousCatalogue('skill', HEAL_SKILL, undefined, vide), value: 55 }],
     talents: [], trappings: [], spells: [], source: { book: 'livre-du-catalogue-de-test', page: 1 },
   };
   const skills: LivreDeTest['skills.json'] = [{
@@ -30,7 +31,7 @@ it('la fiche du même veilleur dépend du catalogue reçu', () => {
   const sansGuerison = catalogueDeTest({ ...commun, 'creatures.json': [{ ...creature, label: 'Sentinelle', skills: [] }] });
   const presetId = 'veilleuse-de-scene';
   const narratif = { ...emptyNarratif(), presetsPnj: [{ id: presetId, base: { id } }] };
-  const s = emptyScene('scene-test', 8, 8);
+  const s = emptyScene('scene-test', 8, 8, catalogueDuBanc());
   s.entities.push(
     { id: 'start', kind: 'heroStart', pos: { x: 1, y: 1 } },
     { id: 'hors-carte', kind: 'personnage', pos: { x: 8, y: 3 }, presetId },

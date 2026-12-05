@@ -5,7 +5,8 @@
  */
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { surfaceRow, bandStep, bandStepId, surfaceOf } from './rollSeam';
 import { startCascade } from './cascade';
 import { modalOwnerOf } from './modalArbiter';
@@ -16,8 +17,9 @@ import type { Combatant } from '../engine/types';
 import { cleDeFixture } from './noyau.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
+const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 const hero = (id: string, over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({

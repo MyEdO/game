@@ -1,18 +1,20 @@
 /**
- * L'accueil du site des pages web des projets (`construire-le-site.mjs`) : un cadre du kit par page, qui y mène. #5804
+ * L'accueil du site des pages web du dépôt (`construire-le-site.mjs`) : un cadre du kit par page, qui y mène. #5804
  */
 import { cadre, plaque, poserLesTextures } from '../../../hotes/kit/kit.ts';
 import { glose } from '../../../hotes/kit/textes.ts';
 
-/** Une page du site : le dossier de son projet sous `projets/`, son titre et sa ligne d'accueil. */
-export interface PageDuSite { readonly dossier: string; readonly titre: string; readonly glose: string }
+/** Une page du site : son dossier, sous lequel elle se publie, le script qui la construit sous `dist/<dossier>/` (chemin
+ *  relatif au dépôt), son titre et sa ligne d'accueil. */
+export interface PageDuSite { readonly dossier: string; readonly construire: string; readonly titre: string; readonly glose: string }
 
-/** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page (`projets/<dossier>/construire.mjs`). */
+/** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis la planche du kit. */
 export const PAGES: readonly PageDuSite[] = [
-  { dossier: 'malepierre', titre: 'Malepierre', glose: 'Une bande dans les ruines : recrutez, livrez bataille, rentrez au bourg.' },
-  { dossier: 'roguelite', titre: 'Grisefosse', glose: 'Quatre aventuriers rebâtissent un hameau en ruines et partent en expédition, salle après salle.' },
-  { dossier: 'chroniques', titre: 'Chroniques du Reikland', glose: 'La carte illustrée du Reikland, et le tour de campagne qui s’y joue.' },
-  { dossier: 'atelier-pnj', titre: 'Atelier des PNJ', glose: 'Créez et éditez vos PNJ, avec la fiche que calculent les règles, puis exportez-les.' },
+  { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Une bande dans les ruines : recrutez, livrez bataille, rentrez au bourg.' },
+  { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', glose: 'Quatre aventuriers rebâtissent un hameau en ruines et partent en expédition, salle après salle.' },
+  { dossier: 'chroniques', construire: 'projets/chroniques/construire.mjs', titre: 'Chroniques du Reikland', glose: 'La carte illustrée du Reikland, et le tour de campagne qui s’y joue.' },
+  { dossier: 'atelier-pnj', construire: 'projets/atelier-pnj/construire.mjs', titre: 'Atelier des PNJ', glose: 'Créez et éditez vos PNJ, avec la fiche que calculent les règles, puis exportez-les.' },
+  { dossier: 'kit', construire: 'hotes/kit/construire.mjs', titre: 'Planche du kit', glose: 'Chaque effet de combat du kit, à l’encre et au lavis : coups, sorts, zones, gestes et marques.' },
 ];
 
 /** L'accueil dans `racine` : le titre, puis un cadre par page, dont la plaque ouvre la page. */

@@ -16,7 +16,7 @@ import { removeActiveEffects } from './conditions';
 import { effectiveMovement } from './encumbrance';
 import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { faitsDe } from './faits';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -127,14 +127,15 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
     expect(sansBorne.activeEffects![0].duration).toEqual({ scale: 'rounds', left: -9 });
   });
 
-  it('journal d’un `charMod` : fragment de durée en minutes seulement si l’op porte SON horloge', () => {
-    const herite = hero();
-    const ligneHeritee = applyOps(herite, [{ op: 'charMod', characteristic: 'agilite', mod: -10 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Écorce', defaultUntilTime: 600 });
-    expect(texteDe(ligneHeritee[0])).toMatch(/durée hors combat/); // échéance du CONTEXTE : une date, pas un décompte
+  it('le fait d’un `charMod` porte ses minutes d’horloge depuis l’heure du contexte, sans durée quand l’heure est inconnue', () => {
+    const sansHeure = applyOps(hero(), [{ op: 'charMod', characteristic: 'agilite', mod: -10 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Écorce', defaultUntilTime: 600 });
+    expect(faitsDe(sansHeure)).toEqual([{ genre: 'effet', cible: 'h', camp: 'groupe', op: { op: 'charMod', characteristic: 'agilite', mod: -10 }, valeur: 1 }]);
 
-    const propre = hero();
-    const lignePropre = applyOps(propre, [{ op: 'charMod', characteristic: 'agilite', mod: -10, durationHours: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Écorce', now: 0 });
-    expect(texteDe(lignePropre[0])).toMatch(/1 heure/);
+    const herite = applyOps(hero(), [{ op: 'charMod', characteristic: 'agilite', mod: -10 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Écorce', defaultUntilTime: 600, now: 540 });
+    expect(faitsDe(herite)).toEqual([expect.objectContaining({ duree: { minutes: 60 } })]);
+
+    const propre = applyOps(hero(), [{ op: 'charMod', characteristic: 'agilite', mod: -10, durationHours: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Écorce', now: 0 });
+    expect(faitsDe(propre)).toEqual([expect.objectContaining({ duree: { minutes: 60 } })]);
   });
 
   it('effets RETIRÉS (Dissipation, expiration, purge) → plus un seul passif du sort', () => {

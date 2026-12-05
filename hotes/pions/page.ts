@@ -5,25 +5,24 @@
  * au survol (`gloserLeLivre`) ; et l'installation de la page (`installerLaPage`) : ses survols, puis, à chaque vue
  * rendue, son glossaire et sa scène posée à l'écran.
  */
-import { apparenceDuCombattant } from '../../src/hote/projection';
+import { apparenceDuCombattant, combattantDeLEcran } from '../../src/hote/projection';
 import { motifsDesPlans, traceDeLIcone } from '../../src/hote/elements';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import { portrait } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
-import type { Membre } from './bande';
 import { buste } from './figures';
 
 /** Les dessins des éléments d'une page : l'icône du catalogue (`traceDeLIcone`), ni fond ni paysage, le portrait du
- *  combattant que `porteur` trouve par son id (`porteurParId` du noyau) au buste de son pion, les symboles des plans
+ *  combattant de la partie que lit `etat` (`combattantDeLEcran`) au buste de son pion, les symboles des plans
  *  (`motifsDesPlans`) et le cadre de leur décor. */
-export const dessinsDeLaPage = (porteur: (id: string) => Membre | undefined): DessinsDeLHote => ({
+export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran>[0]): DessinsDeLHote => ({
   icone: traceDeLIcone,
   fond: () => '',
   paysage: () => '',
   portrait: (id) => {
-    const c = garanti(porteur(id), id, 'combattant d’un portrait');
+    const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
     const camp = c.kind === 'heros' ? 'heros' : 'ennemi';
     return portrait(buste(apparenceDuCombattant(c), camp), camp);
   },
