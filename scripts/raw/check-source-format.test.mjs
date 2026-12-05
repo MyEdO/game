@@ -634,6 +634,15 @@ test('imperatif-soude : un trait d’union RETIRÉ ou DÉTACHÉ rougit, nommé �
   ])
 })
 
+test('imperatif-soude : le dossier d’un livre VO n’est pas jugé — `rendezvous` est un mot anglais (MyEdO/game#6016)', () => {
+  const lus = [{ fichier: '01 - X.md', texte: 'As they get closer to the\nrendezvous, they gather.' }]
+  const registre = (language) => [{ id: 'livre', abbr: 'LIV', dir: DIR, language, pdf: nomPdf('Livre') }]
+  const rouges = (language) => mesureDuDossier(DIR, lus, { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [] }, registre(language))
+    .filter((s) => s.famille === 'imperatif-soude').map((s) => s.ref.split(' : ')[0])
+  assert.deepEqual(rouges('VO'), [])
+  assert.deepEqual(rouges('VF'), ['l.2 soude « rendezvous »'])
+})
+
 test('imperatif-soude : les mots du livre et le trait d’union présent ne sont pas des sites', () => {
   const texte = 'Rendez-vous chez le prêtre, assez vite. Allons-y ! Cela, celui-ci, un receleur. Le nez le trahit. Rappelez-vous.'
   assert.deepEqual(sitesImperatifSoude(texte), [])

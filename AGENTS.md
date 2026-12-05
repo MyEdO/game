@@ -91,7 +91,7 @@ SANS ce préfixe sont la VO, lue par exception seulement : le **CRB**
 (`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-la-vf`) ou SYSTÈME, par livre
 (`user-doctrine-vo-autorisee-pour-tout-systeme-manquant`). Livres : **LDB** ·
 **ADE I/II** · **EDO/EDOC** · **PDTC/PDTP** · **LRC/LRCC** · **Middenheim** · **AA** · **ZI** · **MDG** · **ACE** · **MSRC** ·
-**NADJ** · **VDM** · **ISS** · **BDR** · **MDR** · **AU1/AU2** · **NDS** · **CQF** · **CSTF** · **EDSH** · **HCVM** · **BNO** · **PDB** (fan) · VO d’un système : **ADE3** · **DSLF** · **Lustria**, chacun pour son périmètre (tout livre FR peut fournir une règle, par PASSAGE) —
+**NADJ** · **VDM** · **ISS** · **BDR** · **MDR** · **AU1/AU2** · **NDS** · **CQF** · **CSTF** · **EDSH** · **HCVM** · **BNO** · **PDB** (fan) · VO d’un système : **ADE3 · DSLF · Lustria · TT**, chacun pour son périmètre (tout livre FR peut fournir une règle, par PASSAGE) —
 chemins et chapitres : `docs/sources-vf.md`. `src/data/*.json`, source APP-OWNED, s'édite au
 Compendium Godot, chaque entrée taguée à sa `source`.
 
