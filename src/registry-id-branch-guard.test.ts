@@ -11,6 +11,7 @@ import {
 } from '../scripts/guards/lib/registryIdBranch.mjs';
 import { analyserCorpus } from '../scripts/guards/lib/dialecte.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
+import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 
 /**
  * Garde-fou « branchement par IDENTITÉ dans du code GÉNÉRIQUE » (#842).
@@ -33,7 +34,8 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
  * Le test échoue dans les DEUX sens : un site de plus, ou un site de moins sans abaisser le plafond.
  */
 /**
- * Compte de sites par fichier sur `SCAN_DIRS` (`src/gameIso`, `src/data` et `scripts` compris, identité
+ * Compte de sites par fichier sur `SCAN_DIRS` (`src/data`, `scripts`, le commun des hôtes, les hôtes TypeScript
+ * et chaque projet compris — `ZONES_HOTES_ET_PROJETS`, #6056 —, identité
  * nommée `ref`/`xxxRef`/`book` comprise, boucles `for…of` et tables littérales en `Map` indexées par
  * `.get(<identité>)` comprises). Chaque entrée est un site à TRAITER (attribut déclaré sur l'entrée) ou
  * à réfuter par une correction de la mécanique — jamais à conserver telle quelle.
@@ -45,6 +47,23 @@ const KNOWN: Record<string, number> = {
   'scripts/qc/opera-furniture-check.mts': 2, // `FLOATING.has(e.ref)` (lustre SUSPENDU) + `e.ref !== 'siege'`
   // Sortie : l'Arène intégrée devient une ENTRÉE de `builtinCampaigns` (une seule boucle de rangées,
   // plus de rangée en dur) — refonte d'ÉCRAN, donc recette navigateur exigée au commit.
+  // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
+  'src/hote/creation.ts': 2,
+  'src/hote/ecran.ts': 7,
+  'src/hote/editeur.ts': 1,
+  'src/hote/journal.ts': 5,
+  'src/hote/projection.ts': 1,
+  'hotes/pions/figures.ts': 6,
+  'projets/atelier-pnj/conversion-v1.ts': 1,
+  'projets/jeu-de-role/scenarios/documents-edo.ts': 1,
+  'projets/malepierre/partie.ts': 1,
+  'projets/roguelite/recette/debords.mjs': 1,
+  'projets/roguelite/src/jeu/boutiques.ts': 1,
+  'projets/roguelite/src/jeu/village.ts': 3,
+  'projets/roguelite/src/noyau/carriere.ts': 1,
+  'projets/roguelite/src/noyau/heros.ts': 1,
+  'projets/roguelite/src/ui/fiche.ts': 1,
+  'projets/roguelite/src/ui/lieux.ts': 1,
 };
 
 /** Plafond GLOBAL du jour (= somme de `KNOWN`), destiné à tomber à 0. */
@@ -89,11 +108,7 @@ const RAW_KNOWN: Record<string, number> = {
   // (`crewTest.char === 'initiative'`), plus un id de registre de Compétence.
   'src/engine/riverNavigation.ts': 1,
   'src/engine/seaNavigation.ts': 1,
-  // Les trois `o.skill === 'esquive'` de `downgradeTornMuscle`/`traumaDodgePenalty`/`traumaSkillPenalty`
-  // (référence de Compétence EMBOÎTÉE, accès par `.id`) : l'Esquive y est NOMMÉE par le RAW (LDB 18).
-  // L'identité de l'annulateur de Détermination. Le reste concerne la pénalité de combat
-  // par main (doigts/main) et le crochet entraîné.
-  'src/engine/trauma.ts': 7,
+  'src/engine/trauma.ts': 7, // LDB 18
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
   'src/noyau/monde/aiSpellValue.ts': 2,
@@ -121,6 +136,27 @@ const RAW_KNOWN: Record<string, number> = {
   // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `PINNED_SEL`
   // (`'__pinned__'`) est une SENTINELLE de sélection d'écran (la rangée « Épinglés », qui n'est pas une
   // affaire), jamais l'identité d'une entrée de registre — famille du `''` d'`OP_VOCABULARY`.
+  // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
+  'src/hote/creation.ts': 1,
+  'src/hote/ecran.ts': 8,
+  'src/hote/journal.ts': 1,
+  'src/hote/projection.ts': 1,
+  'hotes/pions/cadence.ts': 1,
+  'hotes/pions/figures.ts': 5,
+  'projets/atelier-pnj/atelier.ts': 1,
+  'projets/jeu-de-role/scenarios/arene.ts': 2,
+  'projets/jeu-de-role/scenarios/documents-edo.ts': 1,
+  'projets/malepierre/partie.ts': 1,
+  'projets/roguelite/balayage.ts': 1,
+  'projets/roguelite/equilibrage.ts': 1,
+  'projets/roguelite/recette/commun.mjs': 3,
+  'projets/roguelite/recette/debords.mjs': 1,
+  'projets/roguelite/src/jeu/boutiques.ts': 4,
+  'projets/roguelite/src/jeu/expedition.ts': 1,
+  'projets/roguelite/src/jeu/valeurs.ts': 1,
+  'projets/roguelite/src/jeu/village.ts': 2,
+  'projets/roguelite/src/noyau/heros.ts': 1,
+  'projets/roguelite/src/ui/lieux.ts': 1,
 };
 
 /** Plafond BRUT global du jour (= somme de `RAW_KNOWN`). */
@@ -147,7 +183,7 @@ function analyse(dirs: string[]) {
   let a = _analyses.get(cle);
   if (!a) {
     a = { principal: [], brut: [] };
-    for (const { fichier: { rel, text }, sourceFile: sf } of analyserCorpus(readCorpus(dirs, { tests: true }).filter(({ rel }) => !isRegistryIdBranchExcluded(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile: sf } of analyserCorpus(readCorpus(dirs, { tests: true, porte: porteDeTousLesProjets }).filter(({ rel }) => !isRegistryIdBranchExcluded(rel)))) {
       if (!sf) continue;
       for (const fd of scanRegistryIdBranch(rel, text, sf)) a.principal.push({ rel, ...fd });
       for (const fd of scanRawIdEqualities(rel, text, sf)) a.brut.push({ rel, ...fd });
