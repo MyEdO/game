@@ -1363,11 +1363,6 @@ export function findCreatureById(id: string | undefined): CreatureData | undefin
   return creatureParId(id);
 }
 export { isNamed } from './schemas/catalogue/porteurs';
-/** Sort par LIBELLÉ — bord AUTHORING/affichage ; rend l'entrée EFFECTIVE, comme `findSpellById`. */
-export function findSpell(label: string): SpellData | undefined {
-  return effectiveEntry(spells.find((s) => s.label === label));
-}
-
 export { groupeDeLArme } from './schemas/catalogue/objets';
 export function trappingDesObjetsPuisDuCatalogue(objets: ReadonlyMap<string, TrappingData>, id: string): TrappingData | undefined {
   return objetsSousCatalogue.trappingDesObjetsPuisDuCatalogue(objets, id, catalogueDuProcessus);
