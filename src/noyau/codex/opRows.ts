@@ -8,6 +8,7 @@
  * Codex tombe en `{t:'text'}`. JAMAIS `opSummary` (résumeur d'ATELIER, `editor/interne/resumeDOp.ts`).
  */
 import { type GameOp, type Formula, type PerSL } from '../../engine/ops';
+import type { OpAppliquee } from '../../engine/faits';
 import { slBonus } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './registry';
@@ -17,6 +18,7 @@ import {
   humanizePerSL,
   plural,
   dureePropre,
+  formuleSignee,
   plancher,
   traitOctroyeLisible,
 } from './humanize';
@@ -32,7 +34,10 @@ import { cibleDeRef, libelleDeCible } from '../../engine/psych/ciblage';
 import { traitOctroye } from '../../engine/psych/opsPsy';
 import { t } from '../../i18n';
 
-const textRow = (o: GameOp, cat: Catalogue): CodexRow => ({ t: 'text', text: humanizeOp(o, cat) });
+/** La rangée Codex d'une op : un lien vers sa fiche, ou sa phrase. */
+type RangeeDOp = Extract<CodexRow, { t: 'ref' | 'text' }>;
+
+const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 'text', text: humanizeOp(o, cat) });
 
 
 /**
@@ -54,12 +59,12 @@ function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, sl:
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon
  *  repli `humanizeOp`. `ctx` : le DR du jet réalisé, quand la ligne est un VERDICT. */
-export function opRow(o: GameOp, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexRow {
+export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RangeeDOp {
   switch (o.op) {
     case 'charMod':
       return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [`${o.mod >= 0 ? '+' : ''}${o.mod}`, plancher(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
     case 'charDRBonus':
-      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: `+${humanizeFormula(o.bonus, cat)} DR` };
+      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: `${formuleSignee(o.bonus, cat)} DR` };
     // Mouvement voyage par sa propre famille d'ops (`moveMod`/`moveScale`, hors `CharKey`) mais
     // s'affiche COMME une Caractéristique (même entrée codex `characteristics/mouvement`, arbitrage
     // user 2026-07-17) — la sémantique moteur ne change pas, seul l'affichage converge.
@@ -79,7 +84,7 @@ export function opRow(o: GameOp, ctx: OpRowCtx | undefined = undefined, cat: Cat
     }
     // PA (Points d'Armure) : aucune entrée Codex glossaire dédiée — repli texte SEC (jamais de lien inventé).
     case 'ap':
-      return { t: 'text', text: `+${humanizeFormula(o.amount, cat)} PA${o.loc ? ` (${HIT_LOCATION_LABELS[o.loc]})` : t('codex.ligne.toutesLocalisations')}` };
+      return { t: 'text', text: `${formuleSignee(o.amount, cat)} PA${o.loc ? ` (${HIT_LOCATION_LABELS[o.loc]})` : t('codex.ligne.toutesLocalisations')}` };
     case 'grantTalent':
     case 'grantCareerTalent': {
       const l = refLabel('talents', o.talent, undefined, cat);
@@ -96,7 +101,7 @@ export function opRow(o: GameOp, ctx: OpRowCtx | undefined = undefined, cat: Cat
     case 'skillDRBonus': {
       if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
       const l = refLabel('skills', o.skill, undefined, cat);
-      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: `+${humanizeFormula(o.bonus, cat)} DR` };
+      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: `${formuleSignee(o.bonus, cat)} DR` };
     }
     case 'grantTrait': {
       const label = refLabel('traits', { id: o.trait.id }, undefined, cat);

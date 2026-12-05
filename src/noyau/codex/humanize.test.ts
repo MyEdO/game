@@ -8,6 +8,7 @@ import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition } from '../../engine/flowCore';
 import type { GameOp, Formula } from '../../engine/ops';
+import { DIFFICULTY_LABELS } from '../../engine/types';
 
 const AUCUN_ETAT: readonly EtatDeclare[] = [];
 
@@ -80,17 +81,17 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeFormula(5, CAT)).toBe('5');
     // AA 07 l.113, LDB 18 l.88
     expect(humanizeFormula({ minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } }, CAT))
-      .toBe('1d10 + le Bonus de Endurance × -1 (minimum de 1)');
+      .toBe('1d10 + le Bonus d’Endurance × -1 (minimum de 1)');
   });
 
   it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.88)', () => {
     const DUREE: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
     expect(humanizeOp({ op: 'maxWeaponHands', hands: 1, durationRounds: DUREE } as GameOp, CAT))
-      .toBe('ne peut manier que des armes à 1 main(s) pendant 1d10 + le Bonus de Endurance × -1 (minimum de 1) Rounds');
+      .toBe('ne peut manier que des armes à 1 main pendant 1d10 + le Bonus d’Endurance × -1 (minimum de 1) Rounds');
     expect(humanizeOp({ op: 'moveScale', num: 1, den: 2, durationRounds: DUREE } as GameOp, CAT))
-      .toBe('voit son Mouvement réduit de moitié pendant 1d10 + le Bonus de Endurance × -1 (minimum de 1) Rounds');
+      .toBe('voit son Mouvement réduit de moitié pendant 1d10 + le Bonus d’Endurance × -1 (minimum de 1) Rounds');
     // Sans durée propre (celle du contexte) : aucune phrase inventée.
-    expect(humanizeOp({ op: 'maxWeaponHands', hands: 1 } as GameOp, CAT)).toBe('ne peut manier que des armes à 1 main(s)');
+    expect(humanizeOp({ op: 'maxWeaponHands', hands: 1 } as GameOp, CAT)).toBe('ne peut manier que des armes à 1 main');
   });
 
   it('`condition` et `charMod` disent leur durée propre à ses trois échelles, accordée au réel', () => {
@@ -183,5 +184,59 @@ describe('humanizeCondition — états de campagne (#2539) : libellés des état
     expect(humanizeCondition({ kind: 'etat', etat: 'issue', value: 'condamne' }, etatsDeCampagne, false, CAT)).toBe('l\'état de campagne « Issue du procès » vaut « Condamné »');
     expect(humanizeCondition({ kind: 'not', of: { kind: 'partyDead', who: { etat: 'sosie' } } }, etatsDeCampagne, false, CAT)).toBe('le héros désigné par « Le sosie » n\'est pas mort');
     expect(humanizeCondition({ kind: 'not', of: { kind: 'partyDead', who: 'any' } }, etatsDeCampagne, false, CAT)).toBe('aucun héros n\'est mort');
+  });
+});
+
+describe('humanizeOp — la rédaction d’une op posée, que le journal et la puce reprennent (#4574)', () => {
+  const CAT_DES_OPS = catalogueDeTest({
+    'skills.json': [
+      { id: 'calme', type: 'skills', label: 'Calme', characteristic: 'force-mentale', acces: 'base', source },
+      { id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', source },
+    ],
+    'talents.json': [
+      { id: 'beni', type: 'talents', label: 'Béni', max: 1, test: null, source },
+      { id: 'invocation', type: 'talents', label: 'Invocation', max: 1, test: null, source },
+    ],
+    'crew-test-types.json': { id: 'crew-test-types', type: 'crew-test-types', label: 'Tests d’équipage', types: [{ id: 'affaler', label: 'Affaler les voiles', roles: ['mousse'], essential: { id: 'mousse' }, source }] },
+  });
+  const dit = (o: GameOp) => humanizeOp(o, CAT_DES_OPS);
+
+  it('un montant négatif se perd, jamais « +-1 » ni « perd -1 »', () => {
+    expect(dit({ op: 'ap', amount: -1 })).toBe('perd 1 PA à toutes les Localisations');
+    expect(dit({ op: 'ap', amount: 2, loc: 'tete' })).toBe('gagne +2 PA (Tête)');
+    expect(dit({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 })).toBe('perd 1 DR aux Tests de Calme');
+    expect(dit({ op: 'charDRBonus', characteristic: 'agilite', bonus: 2 })).toBe('gagne +2 DR aux Tests d’Agilité');
+    expect(dit({ op: 'statusMod', amount: -1 })).toBe('perd 1 Standing pour la prochaine aventure');
+  });
+
+  it('la Caractéristique s’élide devant une voyelle, jamais « Tests de Agilité »', () => {
+    expect(dit({ op: 'testMod', amount: -10, characteristic: 'agilite' })).toBe('subit -10 aux Tests d’Agilité');
+    expect(dit({ op: 'chanceInterdite', characteristic: 'intelligence' })).toBe('ne peut dépenser aucun Point de Chance aux Tests d’Intelligence');
+    expect(dit({ op: 'testDAgir', characteristic: 'endurance' })).toBe('doit réussir un Test d’Endurance chaque Round pour agir');
+    expect(humanizeFormula({ bonusOf: 'initiative' }, CAT_DES_OPS)).toBe('le Bonus d’Initiative');
+  });
+
+  it('un compte s’accorde, jamais le pluriel-code « (s) »', () => {
+    expect(dit({ op: 'ignoreStatePenalties', count: 1 })).toBe('ignore les pénalités de son pire État');
+    expect(dit({ op: 'ignoreStatePenalties', count: 2 })).toBe('ignore les pénalités de ses 2 pires États');
+    expect(dit({ op: 'maxWeaponHands', hands: 2 })).toBe('ne peut manier que des armes à 2 mains');
+    expect(dit({ op: 'corruptionExposure', easeSteps: 1 })).toBe('est abrité : toute Influence corruptrice est réduite de 1 cran');
+  });
+
+  it('chaque op nomme ce qu’elle vise et dit son verbe', () => {
+    expect(dit({ op: 'corruptionExposure', easeSteps: 2 })).toBe('est abrité : toute Influence corruptrice est réduite de 2 crans');
+    expect(dit({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 })).toBe('voit ses Talents Béni, Invocation suspendus pendant 3 jours');
+    expect(dit({ op: 'aura', rangeChar: 'force-mentale', affects: 'allies', passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura de rayon égal à son Bonus de Force Mentale en mètres sur les alliés : gagne +10 aux Tests');
+    expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
+    expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: true })).toBe('peut relancer son prochain Test raté (Calme, Athlétisme) pour la prochaine aventure');
+    expect(dit({ op: 'skillDRBonus', testType: { id: 'affaler' }, bonus: 1 })).toBe('gagne +1 DR au Test d’équipage « Affaler les voiles »');
+    expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, mod: -10 })).toBe('subit -10 aux Tests d’Athlétisme');
+    expect(dit({ op: 'castPenalty', mod: -10 })).toBe('subit -10 aux Tests de magie');
+    expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, blocked: true })).toBe('ne peut plus effectuer de Tests d’Athlétisme');
+    expect(dit({ op: 'castWard', radius: 4, mod: -20 })).toBe('protège un rayon de 4 m : les Sorts qui y ciblent quelque chose ou quelqu’un subissent −20 aux Tests de Langue (Magick)');
+    expect(dit({ op: 'attackWardFM' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${DIFFICULTY_LABELS.accessible} réussi`);
+    expect(dit({ op: 'senseLoss', sense: 'vue' })).toBe('perd un œil');
+    expect(dit({ op: 'senseLoss', sense: 'ouie' })).toBe('perd une oreille');
   });
 });
