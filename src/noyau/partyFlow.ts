@@ -74,7 +74,7 @@ import {
   talentEnCarriere,
   determinationDe,
   maximaDesReserves,
-  poserLaDetermination,
+  varierLaReserve,
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
 import { heroSessionXp, regainDetermination } from '../engine/session';
@@ -891,9 +891,8 @@ export function terminerLaSeance(get: Get, set: Set): void {
   const motivations = new Map<string, EntreeDuJournal>();
   set((s) => ecrireActeur(s, ids.filter((id) => heros[id]?.motivation), (h) => {
     const clone: Combatant = structuredClone(h);
-    const before = determinationDe(clone);
-    poserLaDetermination(clone, regainDetermination(clone, 1));
-    if (determinationDe(clone) > before) motivations.set(h.id, ligneDeTexte(t('pf.motivationResolve', { name: nomDe(clone) })));
+    const regain = varierLaReserve(clone, 'determination', regainDetermination(clone, 1) - determinationDe(clone));
+    if (regain) motivations.set(h.id, entreeDeFait(clone, regain, { libelle: t('codex.fiche.motivation') }));
     return clone;
   }));
   for (const l of [...lignes, ...motivations.values()]) get().ecrireAuJournal(l);

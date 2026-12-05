@@ -681,7 +681,8 @@ describe('applyOps — opérations unitaires', () => {
 
     it('avec Destin (LDB 17 l.29-37 : « éviter une mort certaine ») : 1 Point sacrifié, la cible survit', () => {
       const c = hero({ fate: 1, wounds: blessuresDeBase(12, 0) });
-      applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+      const sortie = applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+      expect(faitsDe(sortie).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: c.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 0 }]);
       expect(c.dead).toBeFalsy();
       expect(c.fate).toBe(0);
       expect(c.wounds.current).toBe(1);

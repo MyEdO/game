@@ -1,6 +1,6 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
 import { ligneDeTexte } from '../engine/journal';
-import { entreeDeFait, faitDObjet } from '../engine/faits';
+import { entreeDeFait, faitDObjet, type Applique } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { fireOwnTestFailed } from './triggeredEffects';
@@ -145,8 +145,10 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           if (done && p.dispel) {
             // DISSIPATION réussie (LDB 46 l.160) : retire tous les effets du Sort de tous ses porteurs.
             const b = get().battle;
-            const n = b ? dissipateSpell(b.combatants, p.dispel.spellId, p.dispel.casterId) : 0;
+            const portes: Applique = [];
+            const n = b ? dissipateSpell(b.combatants, p.dispel.spellId, p.dispel.casterId, portes) : 0;
             set(touchActors(get()));
+            if (portes.length) get().ecrireAuJournal(portes);
             get().ecrireAuJournal(ligneDeTexte(t('cs.dispelDone', { spell: p.dispel.label, extra: n > 1 ? t('cs.fragDispelFreed', { n }) : '' })));
           }
           if (done && p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // gate la suite (porte/serrure d'éditeur)

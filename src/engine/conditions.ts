@@ -1034,7 +1034,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   if (!removed.length) return [];
   c.activeEffects = c.activeEffects.filter((e) => !pred(e));
   dropExpiredGrantedTraits(c, removed); // traits accordés (op grantTrait) retirés avec leur effet
-  dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
+  const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), cat); // mutation TEMPORISÉE (op rollMutation) détachée
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
@@ -1042,7 +1042,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
   // INCONDITIONNELLE — un `log?.push(...sync())` l'aurait court-circuitée chez tout appelant sans journal.
   const portes = syncDerivedConditions(c, cat);
-  if (recueil) recueil.push(...portes);
+  if (recueil) recueil.push(...rendus, ...portes);
   c.wounds = blessuresReconciliees(c, cat);
   return removed;
 }

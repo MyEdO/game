@@ -119,11 +119,6 @@ export function determinationDe(hero: Combatant): number {
   return hero[modeleDe(hero).reserves.determination] ?? 0;
 }
 
-/** Pose la Détermination de `hero` à `points`. LDB 17 l.55-61, l.81 ; CRB 116 l.35 */
-export function poserLaDetermination(hero: Combatant, points: number): void {
-  hero[modeleDe(hero).reserves.determination] = points;
-}
-
 /** La notion qu'un producteur fait varier : Chance et Destin tels quels, la Détermination et la perte de Résilience par
  *  le modèle de l'édition. CRB 116 l.35 */
 type ReserveVariee = 'fate' | 'fortune' | 'determination' | 'perteDeResilience';

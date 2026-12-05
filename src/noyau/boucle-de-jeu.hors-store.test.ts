@@ -48,6 +48,7 @@ import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { faitsDe } from '../engine/faits';
+import { parseQualityInstance } from '../data/refFormatLivre';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { blessuresPosees } from '../engine/characteristics';
@@ -2452,6 +2453,18 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     const st = banc.getState();
     expect(st.battle!.order[0]).toBe(H.id);
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.fortune).toBe(1);
+  });
+
+  it('agir en premier : la Chance dépensée est EXACTEMENT son fait ; une arme Rapide ne dépense rien (LDB 17 l.25 ; LDB 62 l.298-300)', () => {
+    for (const rapide of [false, true]) {
+      const { H } = endOfRoundBattle(2);
+      if (rapide) H.weapons = [{ label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [parseQualityInstance('Rapide')!] }] as never;
+      advanceTurn(banc.getState, banc.setState);
+      const l0 = banc.getState().battle!.log.length;
+      banc.getState().fenetreChoisir('debutDuRound', 'promouvoir', H.id);
+      const reserves = faitsDe(banc.getState().battle!.log.slice(l0).map((e) => e.entree)).filter((f) => f.genre === 'reserve');
+      expect(reserves, rapide ? 'arme Rapide' : 'par la Chance').toEqual(rapide ? [] : [{ genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 }]);
+    }
   });
 
   it('la validation de la pause (`fenetreValider(\'roundStart\')`) ferme la modale et active le héros promu en premier', () => {
