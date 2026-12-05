@@ -8,6 +8,7 @@ import { frenzyTarget } from '../noyau/combatFlow';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
+import { poserInconscient } from '../engine/conditions';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -65,17 +66,26 @@ describe('projection d’un objet de campagne', () => {
 });
 
 describe('projection d’un combattant hors du combat (MyEdO/game#5203)', () => {
-  it('sorti vivant de la rencontre, il est projeté hors du combat et sorti ; mort, hors du combat sans être sorti', () => {
+  it('sorti vivant de la rencontre, il est projeté hors du combat et sorti ; mort, hors du combat sans être sorti ; Inconscient, hors de combat (`horsDAction`) sans être retiré du combat (#5866)', () => {
     const banc = ouvrirLeBanc({ etat: { party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 1 })] } });
     try {
       banc.getState().lancerLaScene(testScene());
       banc.getState().lancerLeCombat('enc-mutants');
       const [fuyard, mort] = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
-      banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (
-        c.id === fuyard!.id ? { ...c, outOfRencontre: true, exitReason: 'fuite' as const } : c.id === mort!.id ? { ...c, dead: true } : c)) } }));
+      const heros = banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+      banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => {
+        if (c.id === heros.id) {
+          const inconscient = structuredClone(c);
+          poserInconscient(inconscient, null, undefined, CAT);
+          return inconscient;
+        }
+        return c.id === fuyard!.id ? { ...c, outOfRencontre: true, exitReason: 'fuite' as const } : c.id === mort!.id ? { ...c, dead: true } : c;
+      }) } }));
       const vue = projeter(banc.getState(), 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
-      const pion = (id: string) => vue.combat!.voisins.liste.find((c) => c.id === id);
-      expect([pion(fuyard!.id), pion(mort!.id)]).toMatchObject([{ horsCombat: true, sorti: true }, { horsCombat: true, sorti: false }]);
+      const pion = (id: string) => vue.combat!.voisins.liste.find((c) => c.id === id) ?? vue.combat!.actif;
+      expect([pion(fuyard!.id), pion(mort!.id), pion(heros.id)]).toMatchObject([
+        { horsCombat: true, horsDAction: true, sorti: true }, { horsCombat: true, horsDAction: true, sorti: false }, { id: heros.id, horsCombat: false, horsDAction: true, sorti: false },
+      ]);
     } finally {
       banc.abandonner();
     }
