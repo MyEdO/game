@@ -681,7 +681,8 @@ describe('applyOps — opérations unitaires', () => {
 
     it('avec Destin (LDB 17 l.29-37 : « éviter une mort certaine ») : 1 Point sacrifié, la cible survit', () => {
       const c = hero({ fate: 1, wounds: blessuresDeBase(12, 0) });
-      applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+      const sortie = applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+      expect(faitsDe(sortie).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: c.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 0 }]);
       expect(c.dead).toBeFalsy();
       expect(c.fate).toBe(0);
       expect(c.wounds.current).toBe(1);
@@ -767,18 +768,22 @@ describe("op:'grantPsychTrait' / op:'removePsychTrait' — Traits psychologiques
   });
 });
 
-describe("op:'sinMod' — Points de Péché ± (LDB 40 l.36 ; ACE Annexe I « Pénitence »)", () => {
-  it('ajoute et retire, plancher 0, delta réel journalisé', () => {
+/** Les entrées d'`applyOps` sur `c`, un fait par son seul fait, une autre entrée telle quelle : un compteur à total ne se
+ *  dit que par son fait. */
+function entreesDe(c: Combatant, ops: GameOp[], extra: Partial<Parameters<typeof applyOps>[2]> = {}) {
+  return applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, ...extra }).map((e) => (e.sorte === 'fait' ? e.fait : e));
+}
+
+describe("op:'sinMod' — Points de Péché ±, EXACTEMENT le fait de la variation réelle (LDB 40 l.25, l.50 ; ACE Annexe I)", () => {
+  it('+2, −1, −5 au plancher : un fait `peche` chacun, sa variation réelle et son total ; à 0, rien', () => {
     const c = hero({ sinPoints: 1 });
-    applyOps(c, [{ op: 'sinMod', amount: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(c.sinPoints).toBe(3);
-    applyOps(c, [{ op: 'sinMod', amount: -1 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(c.sinPoints).toBe(2);
-    applyOps(c, [{ op: 'sinMod', amount: -5 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest }); // « enlevez … » ne descend jamais sous 0
+    const peche = (valeur: number, total: number) => ({ genre: 'peche', cible: c.id, camp: 'groupe', valeur, total });
+    expect(entreesDe(c, [{ op: 'sinMod', amount: 2 }])).toEqual([peche(2, 3)]);
+    expect(entreesDe(c, [{ op: 'sinMod', amount: -1 }])).toEqual([peche(-1, 2)]);
+    expect(entreesDe(c, [{ op: 'sinMod', amount: -5 }])).toEqual([peche(-2, 0)]);
+    expect(entreesDe(c, [{ op: 'sinMod', amount: -1 }])).toEqual([]);
+    expect(entreesDe(c, [{ op: 'sinMod', amount: 0 }])).toEqual([]);
     expect(c.sinPoints).toBe(0);
-    const lines = applyOps(c, [{ op: 'sinMod', amount: -1 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest }); // à 0 : sans objet
-    expect(c.sinPoints).toBe(0);
-    expect(lines.map((e) => texteDe(e))).toEqual([]);
   });
 });
 
@@ -913,38 +918,29 @@ describe("op:'charDamage' — perte PERMANENTE de Caractéristique (jamais sous 
   });
 });
 
-describe('op `gainResource` — un `amount` NÉGATIF retire (Dague voleuse de chance, VDM 12 l.833)', () => {
-  it('retire 1 Point de Chance', () => {
-    const c = hero({ fortune: 2 });
-    applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-    expect(c.fortune).toBe(1);
+describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation réelle ; un `amount` négatif retire (VDM 12 l.833)', () => {
+  const reserve = (c: Combatant, champ: 'fate' | 'fortune', valeur: number, total: number, duree?: object) =>
+    ({ genre: 'reserve', cible: c.id, camp: 'groupe', champ, valeur, total, ...(duree ? { duree } : {}) });
+  it('±n, au plancher du compteur, à 0 : la variation réelle, rien quand rien ne bouge', () => {
+    const c = hero({ fortune: 1, fate: 2 });
+    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: 1 }])).toEqual([reserve(c, 'fortune', 1, 2)]);
+    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fate', amount: -1 }])).toEqual([reserve(c, 'fate', -1, 1)]);
+    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -5 }])).toEqual([reserve(c, 'fortune', -2, 0)]);
+    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }])).toEqual([]);
+    expect([c.fortune, c.fate]).toEqual([0, 1]);
   });
-  it('le retrait est JOURNALISÉ avec le nombre RETIRÉ (jamais un no-op silencieux)', () => {
-    const c = hero({ fortune: 2 });
-    const lines = applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-    expect(lines.map((e) => texteDe(e)).join(' ')).toContain('−1 Point de Chance');
-    expect(lines.map((e) => texteDe(e)).join(' ')).toContain('(total 1)');
-  });
-  it('le PLANCHER est celui du compteur, pas de l’argument : 0 − 1 → 0, et RIEN n’est journalisé', () => {
-    const c = hero({ fortune: 0 });
-    const lines = applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-    expect(c.fortune).toBe(0);
-    expect(lines.map((e) => texteDe(e))).toEqual([]);
-  });
-  it('Destin suit la même règle', () => {
-    const c = hero({ fate: 3 });
-    applyOps(c, [{ op: 'gainResource', resource: 'fate', amount: -2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-    expect(c.fate).toBe(1);
+  it('un octroi temporaire porte sa durée, en Rounds ou à l’horloge, et pose l’effet qui le rendra', () => {
+    const c = hero({ fortune: 0, fate: 1 });
+    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: 1, temporary: true }], { defaultDurationRounds: 3, label: 'Le Premier Signe' }))
+      .toEqual([reserve(c, 'fortune', 1, 1, { rounds: 3 })]);
+    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fate', amount: 1, temporary: true }], { defaultUntilTime: 1000 + 13 * 60, now: 1000, label: 'Faveur du Rat Cornu' }))
+      .toEqual([reserve(c, 'fate', 1, 2, { minutes: 13 * 60 })]);
+    expect((c.activeEffects ?? []).map((e) => [e.grantedFortune, e.grantedFate])).toEqual([[1, undefined], [undefined, 1]]);
   });
   it('un octroi `temporary` NÉGATIF ne pose aucun effet actif à rendre', () => {
     const c = hero({ fortune: 2 });
-    applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: -1, temporary: true }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -1, temporary: true }]);
     expect((c.activeEffects ?? []).length).toBe(0);
-  });
-  it('l’octroi positif est intact', () => {
-    const c = hero({ fortune: 1 });
-    applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-    expect(c.fortune).toBe(3);
   });
 });
 

@@ -3,7 +3,7 @@
  *  offre chaque gabarit que son profil n'exclut pas ; l'appliquer écrit `combat.gabarits` à ses choix par défaut, la
  *  première option de chacun, et la fiche montrée est celle du noyau ; un choix changé et un gabarit retiré s'écrivent ;
  *  le gabarit fixe les quotas de sorts que montre la magie ; une fiche de carrière ou de héros les dit sans objet. Les
- *  gabarits réservés, exclusifs ou requis, et les options : MyEdO/game#6016. */
+ *  gabarits réservés, exclusifs ou requis, les options et les options de monture : MyEdO/game#6016. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, fautesDeLEntite, type SceneEntity } from '../../../src/noyau';
 import { t } from '../../../src/i18n';
@@ -19,8 +19,8 @@ const [exclusif, exclu] = gabarits.flatMap((g) => (g.exclut ?? []).filter((x) =>
 /** Un gabarit qui fixe des quotas de sorts. */
 const lanceur = gabarits.find((g) => g.sorts)!;
 
-/** Un gabarit qui pose des options. */
-const aOptions = gabarits.find((g) => g.options?.length)!;
+/** Un gabarit dont une option en requiert une autre. */
+const aOptions = gabarits.find((g) => g.options?.some((o) => o.requiert))!;
 /** Le profil du bestiaire auquel le gabarit `g` s'applique : le premier qu'il admet, sinon `libre`. */
 const profilDe = (g: (typeof gabarits)[number]): string => g.seulement?.[0] ?? libre.id;
 /** Le gabarit qu'un gabarit de type de Troll offre après lui (TT p.88), et ce type. */
@@ -55,7 +55,7 @@ describe('gabarits de créature à l’atelier', () => {
     expect(cles(racine, 'ajouterGabarit').filter((id) => gabarits.find((g) => g.id === id)!.exclusif === def.exclusif)).toEqual([]);
   });
 
-  it.each(gabarits.map((g) => [g.id]))('%s s’applique à la première option de chaque choix, sans faute, et la fiche est celle du noyau', (id) => {
+  it.each(gabarits.map((g) => [g.id]))('%s s’applique à la première option de chaque choix, la dotation à la première qui la tranche, sans faute, et la fiche est celle du noyau', (id) => {
     const def = gabarits.find((g) => g.id === id)!;
     const ids = [...def.requiert ? [def.requiert] : [], id];
     const racine = avecLeGabarit(profilDe(def), ...ids);
@@ -66,6 +66,10 @@ describe('gabarits de créature à l’atelier', () => {
     for (const c of gabaritsDuPersonnage(ent)[ids.length - 1].choix) {
       if (c.cle.startsWith('options:')) {
         expect(c.valeur, c.cle).toBe('sans');
+        continue;
+      }
+      if (c.libelle === 'Dotation') {
+        expect(c.valeurs.map((v) => v.id), c.cle).toContain(c.valeur);
         continue;
       }
       const memes = `${c.cle.split(':')[0]}|${JSON.stringify(c.valeurs)}`;
@@ -94,7 +98,8 @@ describe('gabarits de créature à l’atelier', () => {
 
   it('une option prise s’écrit au gabarit, et celle qu’elle requiert manquant, l’entité est en faute (TT p.17)', () => {
     const racine = avecLeGabarit(profilDe(aOptions), aOptions.id);
-    const [premiere, ...suivantes] = aOptions.options!;
+    const requerante = aOptions.options!.find((o) => o.requiert)!;
+    const premiere = aOptions.options!.find((o) => o.id === requerante.requiert)!;
     const rang = (id: string) => [...racine.querySelectorAll<HTMLElement>('.liste-a-choisir')].filter((l) => l.dataset.attrs!.includes('data-a="choixDuGabarit"'))
       .findIndex((l) => l.dataset.attrs!.includes(`data-cle="options:${id}"`));
     choisir(racine, 'choixDuGabarit', 'avec', { rang: rang(premiere.id) });
@@ -102,11 +107,17 @@ describe('gabarits de créature à l’atelier', () => {
     expect(ent.combat?.gabarits?.[0].choix?.options).toEqual([premiere.id]);
     expect(fautesDeLEntite(ent, cat)).toEqual([]);
     montreLaFiche(racine, ent);
-    const requerante = suivantes.find((o) => o.requiert === premiere.id)!;
     choisir(racine, 'choixDuGabarit', 'avec', { rang: rang(requerante.id) });
     choisir(racine, 'choixDuGabarit', 'sans', { rang: rang(premiere.id) });
     expect(ecrite(racine).combat?.gabarits?.[0].choix?.options).toEqual([requerante.id]);
     expect(fautesDeLEntite(ecrite(racine), cat).length).toBeGreaterThan(0);
+  });
+
+  it('une option de monture ne s’offre qu’aux créatures de base qu’elle admet (TT p.19)', () => {
+    const [g, o] = gabarits.flatMap((x) => (x.options ?? []).filter((y) => y.pour && !y.pour.some((c) => c === libre.id) && !x.seulement).map((y) => [x, y] as const))[0];
+    const offertes = (profil: string) => gabaritsDuPersonnage({ ...personnageDuProfil(profil, 'pnj-0'), combat: { gabarits: [{ id: g.id }] } })[0].choix.map((c) => c.cle);
+    expect(offertes(o.pour![0])).toContain(`options:${o.id}`);
+    expect(offertes(libre.id)).not.toContain(`options:${o.id}`);
   });
 
   it('le gabarit fixe les quotas de Magie mineure et du Domaine que montre la magie (CRB 113 l.119)', () => {

@@ -8,6 +8,8 @@ import { battleRng, seedBattleRng } from '../battleRng';
 import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
+import type { EntreeDuJournal } from '../../engine/journal';
+import { texteRedige } from '../../hote/journal.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 1, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -127,6 +129,20 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
 });
 
 describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
+  it('le Surnombre retire 1 Avantage : un fait à la source de sa règle, rédigé avec son reste', () => {
+    const cible = combatant({ id: 'c', label: 'Cible', kind: 'heros', advantage: 2 });
+    const adversaires = [combatant({ id: 'e0' }), combatant({ id: 'e1' })];
+    for (const e of adversaires) engage(cible, e);
+    const recu: EntreeDuJournal[] = [];
+    runCombatHooks('onRoundEnd', { ...ctx([cible, ...adversaires]), sink: (e) => { recu.push(e); } });
+    const pertes = recu.filter((e) => e.sorte === 'fait' && e.fait.genre === 'avantage');
+    expect(pertes).toEqual([{
+      sorte: 'fait', fait: { genre: 'avantage', cible: 'c', camp: 'groupe', valeur: -1, total: 1 }, nom: 'Cible',
+      source: { entite: { kind: 'regle', id: 'superiorite-numerique' } },
+    }]);
+    expect(pertes.map(texteRedige)).toEqual(['Cible perd 1 Avantage (reste 1).']);
+  });
+
   it('compte le défenseur pour deux si son Talent privé le déclare', () => {
     const id = 'maitrise-du-temoin-de-round';
     const livre = livreDe(banc.getState().catalogue);

@@ -755,7 +755,7 @@ function choixDesSorts(ent: SceneEntity, rang: number, narratif: NarratifBlock, 
   const avec = (id: string) => [...choisis.slice(0, rang), id, ...choisis.slice(rang + 1)];
   return collectionDuCatalogue('spells', cat)
     .filter((sp) => sp.id === choisis[rang] || (!choisis.includes(sp.id) && listes.some((l) => l.admet(sp))))
-    .map((sp) => ({ valeur: sp.id, libelle: sp.label, refus: (fiche && refusDesSortsChoisis(fiche, avec(sp.id), cat)) ?? null }));
+    .map((sp) => ({ valeur: sp.id, libelle: sp.label, refus: (fiche && refusDesSortsChoisis(fiche, avec(sp.id), cat, ent.combat?.gabarits)) ?? null }));
 }
 
 /** Le nœud de l'identifiant d'un Trait posé. */

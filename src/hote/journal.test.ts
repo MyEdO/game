@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps } from '../engine/ops';
 import { entreeDeDonnee } from '../engine/journal';
-import { entreeDeFait, faitDePrivation, faitDeResilience, type IssueDePrivation } from '../engine/faits';
+import { entreeDeFait, faitDePrivation, type FaitApplique, type IssueDePrivation } from '../engine/faits';
+import { modeleDe } from '../engine/modeleDeProgression';
+import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
@@ -39,7 +41,7 @@ import type {
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 import { DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty } from '../engine/types';
 import type { VainqueurOppose } from '../engine/tests';
-import { redigerLEntree, tonDeLEntree } from './journal';
+import { LIBELLE_DE_RESERVE, redigerLEntree, tonDeLEntree } from './journal';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
 
@@ -63,12 +65,44 @@ describe('le journal rédige l’acquisition et la donnée désignée', () => {
   });
 });
 
-describe('le journal rédige le Point de Résilience sacrifié (LDB 17 l.65-68)', () => {
-  it('une phrase qui vaut pour « Je ne faillirai pas ! » comme pour « Je te renie ! », au ton d’une perte du groupe', () => {
+describe('le journal rédige une réserve par le champ que le modèle de l’édition écrit (LDB 17 ; CRB 116 l.35)', () => {
+  for (const progression of ['4e', '5e'] as const) {
+    it(`${progression} : la perte de Résilience et la Détermination dépensée écrivent le champ du modèle, que la phrase nomme par la fiche`, () => {
+      const h = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [], ...(progression === '5e' ? { progression } : {}), fate: 3, fortune: 3, resilience: 2, resolve: 2, fortuneDeBase: 3 });
+      const { reserves } = modeleDe(h);
+      const perte = garanti(perdreUnPointDeResilience(h), h.id, 'perte de Résilience');
+      const depense = garanti(varierLaReserve(h, 'determination', -1), h.id, 'Détermination dépensée');
+      expect([perte.champ, depense.champ]).toEqual([reserves.perteDeResilience, reserves.determination]);
+      expect([perte.valeur, depense.valeur]).toEqual([-1, -1]);
+      const phrases = [perte, depense].map((f) => redigerLEntree(entreeDeFait(h, f)));
+      expect(phrases).toEqual([perte, depense].map((f) => `Cobaye : −1 Point de ${t(LIBELLE_DE_RESERVE[f.champ])} (total ${f.total}).`));
+      if (progression === '5e') expect(phrases.join(' '), 'la 5e ne connaît ni Résilience ni Détermination').not.toMatch(/Résilience|Détermination/);
+    });
+  }
+
+  it('une réserve n’accepte que les notions qu’un producteur fait varier, et rien ne se dit sans variation', () => {
+    const h = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [], fortune: 0 });
+    // @ts-expect-error la Détermination varie par sa notion, que le modèle de l’édition mappe à son champ
+    varierLaReserve(h, 'resolve', -1);
+    expect(varierLaReserve(h, 'fortune', -1)).toBeNull();
+  });
+});
+
+describe('le ton d’un compteur à total suit son sens pour le groupe', () => {
+  it('le Péché gagné est une perte, la réserve dépensée une perte, la réserve gagnée un gain', () => {
     const h = heros();
-    const entree = entreeDeFait(h, faitDeResilience(h));
-    expect(redigerLEntree(entree)).toBe('Cobaye sacrifie un Point de Résilience.');
-    expect(tonDeLEntree(entree)).toBe('echec');
+    const ton = (fait: FaitApplique) => tonDeLEntree(entreeDeFait(h, fait));
+    expect(ton({ genre: 'peche', cible: h.id, camp: 'groupe', valeur: 1, total: 1 })).toBe('echec');
+    expect(ton({ genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 })).toBe('echec');
+    expect(ton({ genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'fortune', valeur: 1, total: 3 })).toBe('reussite');
+  });
+});
+
+describe('le journal rédige l’Avantage perdu : en partie, son reste ; à zéro, tous ses Avantages', () => {
+  it('une perte partielle dit combien et le reste, une perte à 0 dit tous les Avantages', () => {
+    const h = heros();
+    const perte = (valeur: number, total: number) => redigerLEntree(entreeDeFait(h, { genre: 'avantage', cible: h.id, camp: 'groupe', valeur, total }));
+    expect([perte(-1, 2), perte(-2, 1), perte(-3, 0)]).toEqual(['Cobaye perd 1 Avantage (reste 2).', 'Cobaye perd 2 Avantages (reste 1).', 'Cobaye perd tous ses Avantages.']);
   });
 });
 

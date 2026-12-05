@@ -9,7 +9,7 @@ import { avancement } from './avancement';
 import { champsDeChoix } from './choixDeCreation';
 import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, nommerNoeud } from './meta';
-import { idDe, pick, refOuSpec, unionDeFormes } from './ref';
+import { idDe, pick, ref, refOuSpec, refs, unionDeFormes } from './ref';
 import { trappingRefSchema } from './reference';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -37,14 +37,24 @@ export const sortsDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps(
 /** Les dotations d'un gabarit, forme d'un Niveau de Carrière. TT p.16 */
 export const dotationsDeGabaritSchema = listeSansCle(z.array(trappingRefSchema));
 
-/** Une option d'un gabarit, que l'auteur prend ou non : ses dotations, ses Compétences au bonus, et l'option du même
- *  gabarit qu'elle requiert (`requiert`, par son `id`). TT p.17 ; MyEdO/game#6016 */
+/** Une option d'un gabarit, que l'auteur prend ou non : ses dotations, ses Compétences au bonus, l'option du même
+ *  gabarit qu'elle requiert (`requiert`, par son `id`), la monture qu'elle donne (`monture`) et les créatures de base
+ *  qui la prennent (`pour`). TT p.16-17, p.19 ; MyEdO/game#6016 */
 export const optionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   dotations: dotationsDeGabaritSchema.optional(),
   competences: competencesDeGabaritSchema.optional(),
   requiert: z.string().optional(),
-}), { id: { label: 'option', texte: { regime: 'technique' } }, dotations: { label: 'Dotations' }, competences: { label: 'Compétences' }, requiert: { label: 'option requise', texte: { regime: 'technique' } } }), { label: 'option de gabarit' }), DU_GABARIT);
+  monture: ref('creature').optional(),
+  pour: refs('creature', { min: 1 }).optional(),
+}), {
+  id: { label: 'option', texte: { regime: 'technique' } },
+  dotations: { label: 'Dotations' },
+  competences: { label: 'Compétences' },
+  requiert: { label: 'option requise', texte: { regime: 'technique' } },
+  monture: { label: 'monture', texte: { regime: 'technique' } },
+  pour: { label: 'créatures admises', texte: { regime: 'technique' } },
+}), { label: 'option de gabarit' }), DU_GABARIT);
 
 /** Ce que l'auteur désigne aux emplacements à choix d'un gabarit : les Compétences et Talents retenus, la branche de
  *  chaque dotation au choix par son adresse (`adresseDeCreation.dotation`), les options prises par leur `id`. */
