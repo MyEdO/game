@@ -509,21 +509,21 @@ test('murs/echap-import : `CODE_ECHAP` ne s’importe que sous src/state/clavier
 test('murs/resolveur-par-libelle : un test ou un script ne nomme aucun résolveur par LIBELLÉ de src/data/index.ts', () => {
   const REGLE='murs/resolveur-par-libelle'
   const cas = [
-    ['src/state/parite-resolveur.test.ts',"import { findSpell } from '../data';\nexport const s=findSpell('x');",1],
+    ['src/state/parite-resolveur.test.ts',"import { skillIdByLabel } from '../data';\nexport const s=skillIdByLabel('x');",1],
     ['src/state/parite-resolveur-index.test.ts',"import { talentIdByLabel } from '../data/index';\nexport const s=talentIdByLabel('x');",1],
     ['src/state/parite-resolveur-alias.test.ts',"import { skillIdByLabel } from '@/data';\nexport const s=skillIdByLabel('x');",1],
     ['src/state/parite-resolveur-renomme.test.ts',"import { traitIdByLabel as t } from '../data';\nexport const s=t('x');",1],
-    ['src/state/parite-resolveur-espace.test.ts',"import * as data from '../data'; export const s=data.findSpell('x');",1],
+    ['src/state/parite-resolveur-espace.test.ts',"import * as data from '../data'; export const s=data.traitIdByLabel('x');",1],
     ['src/state/parite-resolveur-relai.testkit.ts',"export { qualityIdByLabel } from '../data';",1],
     ['src/data/parite-resolveur.test.ts',"import { specIdByLabel } from './index';\nexport const s=specIdByLabel('x', 'y');",1],
-    ['scripts/parite-resolveur.mjs',"import { findSpell } from '../src/data/index.ts';\nexport const s=findSpell('x');",1],
+    ['scripts/parite-resolveur.mjs',"import { talentIdByLabel } from '../src/data/index.ts';\nexport const s=talentIdByLabel('x');",1],
     ['scripts/parite-resolveur-espace.mjs',"import * as data from '../src/data/index.ts'; export const s=data.specDeRefByLabel('x');",1],
     ['src/state/parite-resolveur-destructure.test.ts',"const { skillIdByLabel } = await import('../data');\nexport const s=skillIdByLabel('x');",1],
     ['src/state/parite-resolveur-indexe.test.ts',"import * as data from '../data'; export const s=data['talentIdByLabel']('x');",1],
     ['src/state/parite-resolveur-par-id.test.ts',"import { findSpellById, findTalentById } from '../data';\nexport const s=[findSpellById('x'),findTalentById('y')];",0],
     ['src/state/parite-resolveur-enumere.test.ts',"import * as data from '../data';\nexport const s=Object.values(data);",0],
     ['src/state/parite-resolveur-local.test.ts',"function skillIdByLabel(id) { return id; }\nexport const s=skillIdByLabel('x');",0],
-    ['src/state/parite-resolveur-prod.ts',"import { findSpell } from '../data';\nexport const s=findSpell('x');",0],
+    ['src/state/parite-resolveur-prod.ts',"import { skillIdByLabel } from '../data';\nexport const s=skillIdByLabel('x');",0],
   ]
   const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
   for(let i=0;i<cas.length;i++) {
