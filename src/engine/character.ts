@@ -191,10 +191,12 @@ export interface ReferenceDeVariante {
 }
 
 /** La pose de la variante `ref` pour l'espèce `sp` : la variante offerte (`variantesDeLEspece`) de sa clé, sa mutation tirée
- *  en argument ; `undefined` hors offre, ou pour un Trait de mutation sans mutation. LDB 85 l.245 ; #6003 */
+ *  en argument ; `undefined` hors offre, pour un Trait de mutation sans mutation, ou pour une mutation sur un Facultatif
+ *  qui n'en porte pas. LDB 85 l.245 ; #6003 ; #6048 */
 export function poseDeLaVariante(sp: SpeciesData, ref: ReferenceDeVariante, cat: Catalogue = catalogueDuProcessus()): TraitPose | undefined {
   const pose = variantesDeLEspece(sp, cat).find((o) => cleDuTrait(o) === ref.facultatif);
-  if (!pose || !entreeDe('traits', pose.id, cat)?.capabilities?.mutationAtSpawn) return pose;
+  if (!pose) return undefined;
+  if (!entreeDe('traits', pose.id, cat)?.capabilities?.mutationAtSpawn) return ref.mutation === undefined ? pose : undefined;
   return ref.mutation ? { ...pose, arg: ref.mutation } : undefined;
 }
 

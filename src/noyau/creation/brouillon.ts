@@ -53,6 +53,7 @@ import {
   variationDEspece,
   caracteristiquesDeLEspece,
   variantesDeLEspece,
+  poseDeLaVariante,
   type ReferenceDeVariante,
   type ChoixDeCreation,
   type ReservesDeDepart,
@@ -98,9 +99,8 @@ import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { generateName } from '../../engine/names';
-import { makeRNG, tirerUn, type RNG } from '../../engine/dice';
+import { makeRNG, type RNG } from '../../engine/dice';
 import { cleDuTrait } from '../../engine/statEntry';
-import { rollMutation } from '../../data/schemas/catalogue/mutations';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 
@@ -399,23 +399,19 @@ export function variantesOffertes(d: Pick<CreatorDraft, 'procedure' | 'speciesId
   return sp ? variantesDeLEspece(sp, cat) : [];
 }
 
-/** La variante offerte de clé `facultatif` (`cleDuTrait`) posée au brouillon, ou aucune (`null`) ; un Trait de mutation
- *  porte l'id de la mutation tirée sur son Tableau au flux `fluxDeCreation(seed, 'variante', 'mutation')`. Une clé hors
- *  de `variantesOffertes` rend le brouillon INCHANGÉ. LDB 85 l.245 ; #6003 */
+/** La variante offerte de clé `facultatif` (`cleDuTrait`) posée au brouillon, ou aucune (`null`) ; la mutation d'un Trait
+ *  de mutation reste à tirer (étape de la création, `creationEnCours.ts`). Une clé hors de `variantesOffertes` rend le
+ *  brouillon INCHANGÉ. LDB 85 l.245 ; #6003 ; #6048 */
 export function withVariante(d: CreatorDraft, facultatif: string | null, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   if (facultatif === null) return { ...d, variante: null };
-  const pose = variantesOffertes(d, cat).find((o) => cleDuTrait(o) === facultatif);
-  if (!pose) return d;
-  const table = entreeDe('traits', pose.id, cat)?.capabilities?.mutationAtSpawn;
-  return { ...d, variante: table ? { facultatif, mutation: rollMutation(table, fluxDeCreation(d.seed, 'variante', 'mutation'), undefined, cat).id } : { facultatif } };
+  return variantesOffertes(d, cat).some((o) => cleDuTrait(o) === facultatif) ? { ...d, variante: { facultatif } } : d;
 }
 
-/** Geste « Tirer une variante » au flux `fluxDeCreation(seed, 'variante')` : une chance sur deux d'aucune, sinon une
- *  variante offerte tirée uniformément (`facultatifs-a-la-creation`). #6003 */
-export function tirerUneVariante(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const rng = fluxDeCreation(d.seed, 'variante');
-  const pose = rng.int(0, 1) === 0 ? undefined : tirerUn(variantesOffertes(d, cat), rng);
-  return withVariante(d, pose ? garanti(cleDuTrait(pose), pose.id, 'clé de la variante') : null, cat);
+/** La variante du brouillon remise à trancher, pendant que son tirage tombe (étape de la création, `creationEnCours.ts`).
+ *  #6048 */
+export function varianteATirer(d: CreatorDraft): CreatorDraft {
+  const { variante: _variante, ...reste } = d;
+  return reste;
 }
 
 // ── 2) Carrière ──
@@ -1060,7 +1056,10 @@ interface StepCtx { d: CreatorDraft; sp: ReturnType<typeof draftSpecies>; level:
  */
 const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
   species: ({ sp }) => (sp ? null : t('crea.choisirRace')),
-  variante: ({ d }) => (d.variante === undefined ? t('crea.trancherLaVariante') : null),
+  variante: ({ d, sp, cat }) => {
+    if (d.variante === undefined) return t('crea.trancherLaVariante');
+    return d.variante && sp && !poseDeLaVariante(sp, d.variante, cat) ? t('crea.tirerLaMutation') : null;
+  },
   career: ({ d, sp, level, cat }) => {
     if (!d.careerId) return t('crea.choisirCarriere');
     // La carrière reste offerte au brouillon (`carrieresOffertes`) : changer d'espèce ou rétablir le filtre ne laisse pas

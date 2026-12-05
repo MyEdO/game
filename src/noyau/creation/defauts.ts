@@ -42,7 +42,7 @@ import {
   draftPorteur,
   withTrappingChoice,
   quotasDEspece,
-  tirerUneVariante,
+  validateStep,
 } from './brouillon';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -178,7 +178,7 @@ function fillDetails(d: CreatorDraft): CreatorDraft {
 
 const STEP_FILLERS: Record<StepId, (d: CreatorDraft, cat: Catalogue) => CreatorDraft> = {
   species: fillSpecies,
-  variante: (d, cat) => (d.variante === undefined ? tirerUneVariante(d, cat) : d),
+  variante: (d, cat) => (validateStep(d, 'variante', cat) === null ? d : { ...d, variante: null }), // LDB 76 l.45 ; #6048
   career: fillCareer,
   chars: fillChars,
   star: fillStar,

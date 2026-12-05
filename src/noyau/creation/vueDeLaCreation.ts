@@ -17,7 +17,7 @@ import {
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
-  withStar, withTrappingChoice, xpTotal, quotasDEspece, tirerUneVariante, variantesOffertes, withVariante,
+  withStar, withTrappingChoice, xpTotal, quotasDEspece, varianteATirer, variantesOffertes, withVariante,
   type Compteur, type CreatorDraft, type SkillsSub, type StepId,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
@@ -70,11 +70,12 @@ import type { PlayerText } from '../../i18n/playerText';
 
 type SpeciesData = EntreeDuDataset<'species'>;
 
-/** Les gestes du brouillon, par nom : chacun une transition pure de `brouillon.ts`, ses arguments en JSON. */
+/** Les gestes du brouillon, par nom : chacun une transition pure de `brouillon.ts`, ses arguments en JSON ; l'étape de la
+ *  porte des jets qu'un geste ouvre vit au module de la création (`creationEnCours.ts`, #6048). */
 const GESTES_DU_BROUILLON = {
   tirerLEspece: (d: CreatorDraft, cat: Catalogue) => rollDraftSpecies(d, cat),
   espece: (d: CreatorDraft, _cat: Catalogue, id: string) => withSpecies(d, id),
-  tirerUneVariante: (d: CreatorDraft, cat: Catalogue) => tirerUneVariante(d, cat),
+  tirerUneVariante: (d: CreatorDraft, _cat: Catalogue) => varianteATirer(d),
   variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),
   tirerLaCarriere: (d: CreatorDraft, cat: Catalogue) => rollDraftCareer(d, cat),
   tirerLaVariante: (d: CreatorDraft, cat: Catalogue, jet: number) => tirerLaVariante(d, jet, cat),

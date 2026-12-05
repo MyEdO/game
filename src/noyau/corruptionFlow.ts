@@ -66,7 +66,7 @@ import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/gram
 import { testDeRegle } from '../engine/reglesChiffrees';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
@@ -279,13 +279,18 @@ function natureStep(table: ReturnType<typeof natureDeMutationDe>, hero: Combatan
   });
 }
 
-function mutationTableStep(hero: Combatant, tableId: string, ctx: PendingMutationStep, cat: Catalogue): BuiltCascadeStep | undefined {
+/** L'étape à table du Tableau de Corruption `tableId` pour le porteur `porteurId`, de genre `kind` : celle de la mutation
+ *  d'un héros (`mutationTable`, sa charge `mutation`) comme celle de la mutation d'une variante d'espèce
+ *  (`creationEnCours.ts`, #6048), que leurs appliers lisent par la ligne tirée (`mutationOfRow`, `mutationSubTableFor`). */
+export function mutationTableStep(
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+): BuiltCascadeStep | undefined {
   return tableStep({
-    id: `mutation-table-${tableId}-${hero.id}`,
-    kind: 'mutationTable', actorId: hero.id, icon: 'navigation/mutation',
+    id: `mutation-table-${tableId}-${porteurId}`,
+    kind, actorId: porteurId, icon: 'navigation/mutation',
     label: stepDetail(t('step.mutation'), mutationTablePlayerLabel(tableId, cat)),
     table: { tableId },
-    mutation: { ...ctx, tableId },
+    ...(mutation ? { mutation: { ...mutation, tableId } } : {}),
     stake: combatStakeRef('mutation-tableau', undefined, cat),
   });
 }
@@ -456,7 +461,7 @@ export const TABLES = {
       const rolled = step.table?.result;
       if (!ctx || !rolled || !hero || !recoitLaCorruption(hero, cat)) return;
       const kind = rolled.id as 'physique' | 'mentale';
-      const suivante = mutationTableStep(hero, mutationTableIdFor(kind, ctx.align, cat), { ...ctx, kind, natureRoll: rolled.roll }, cat);
+      const suivante = mutationTableStep('mutationTable', hero.id, mutationTableIdFor(kind, ctx.align, cat), { ...ctx, kind, natureRoll: rolled.roll }, cat);
       return suivante ? { insert: [suivante] } : undefined;
     },
     /** ÉTAPES 2 et N : la LIGNE tirée (`result.id`) EST la mutation. Ligne à SOUS-TABLE → une étape de plus
@@ -469,7 +474,7 @@ export const TABLES = {
       const m = mutationOfRow(rolled.id, rolled.roll, cat);
       const sub = mutationSubTableFor(ctx.tableId, m, cat);
       if (sub) {
-        const suivante = mutationTableStep(hero, sub, ctx, cat);
+        const suivante = mutationTableStep('mutationTable', hero.id, sub, ctx, cat);
         return suivante ? { insert: [suivante] } : undefined;
       }
       const lines = finishMutation(get, set, hero, m, ctx.kind ?? 'physique', ctx.natureRoll ?? 0);

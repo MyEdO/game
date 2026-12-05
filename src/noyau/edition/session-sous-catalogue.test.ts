@@ -542,6 +542,11 @@ describe('la variante de la fiche de héros se choisit parmi celles que son esp�
     expect(deMutation.refus).toContain('variante');
   });
 
+  it('un Facultatif qui ne porte pas de mutation, choisi sur une variante qui en porte une, est refusé de la faute de la fiche (#6048)', () => {
+    const [deOrdinaire] = choix(sous(VARIANTES, { facultatif: mutation, mutation: MUTATION_PHYSIQUE }), 'facultatif');
+    expect([deOrdinaire.valeur, deOrdinaire.refus]).toEqual([ordinaire, expect.stringContaining('variante')]);
+  });
+
   it('sans offre, d’une espèce qui ne l’offre pas ou sans la règle, aucune variante ne s’offre', () => {
     expect(choix(sous(VARIANTES, undefined, ESPECE_SANS_OFFRE))).toEqual([]);
     expect(choix(sous(catalogueAVariantes(false)))).toEqual([]);

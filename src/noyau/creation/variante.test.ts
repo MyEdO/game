@@ -1,7 +1,8 @@
 /**
  * La variante d'espèce à la création d'un héros (#6003) : l'étape `variante` offre les Facultatifs du profil standard de
- * l'espèce filtrés pour la création, les tire à graine fixe, et le héros assemblé porte la variante choisie (Trait porté en
- * direct, mutation attachée, Taille en Talent), jusque dans l'aller-retour de sa fiche. LDB 76 l.45 ; LDB 77 l.110
+ * l'espèce filtrés pour la création, et le héros assemblé porte la variante choisie (Trait porté en direct, Taille en
+ * Talent), jusque dans l'aller-retour de sa fiche. Le tirage et la mutation passent par la porte des jets
+ * (`variante.hors-store.test.ts`, #6048). LDB 76 l.45 ; LDB 77 l.110
  */
 import { describe, expect, it } from 'vitest';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
@@ -12,10 +13,10 @@ import type { Combatant } from '../../engine/types';
 import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
 import {
-  AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, MUTATION_PHYSIQUE, ORDINAIRE, PORTE, TAILLE, TAILLE_DU_TALENT, TALENT_DE_TAILLE,
+  catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, ORDINAIRE, PORTE, TAILLE, TAILLE_DU_TALENT, TALENT_DE_TAILLE,
 } from '../../hote/varianteDEspece.testkit';
 import {
-  buildHero, newDraft, stepIds, tirerUneVariante, validateStep, variantesOffertes, withCareer, withSpecies, withVariante, type CreatorDraft,
+  buildHero, newDraft, stepIds, validateStep, variantesOffertes, withCareer, withSpecies, withVariante, type CreatorDraft,
 } from './brouillon';
 import { fillDraftDefaults } from './defauts';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
@@ -29,10 +30,6 @@ const cle = (pose: object) => cleDuTrait(pose)!;
 const brouillon = (graine: number, c = cat): CreatorDraft => withCareer(withSpecies(newDraft(graine, c), ESPECE), CARRIERE_DE_LA_RECRUE);
 /** Le brouillon complet à la variante `facultatif`. */
 const complet = (facultatif: string): CreatorDraft => fillDraftDefaults(withVariante(brouillon(4242), facultatif, cat), 'presentation', cat);
-/** La première graine dont le tirage rend une variante (`pose`) ou aucune. */
-const graineQui = (pose: boolean): number => {
-  for (let g = 1; ; g++) if ((tirerUneVariante(brouillon(g), cat).variante !== null) === pose) return g;
-};
 const mecanique = (c: Combatant) => ({
   talents: c.talents.map((t) => [refKey(t.talentId, t.spec), t.times]).sort(),
   traits: (c.traits ?? []).map((t) => cle(t)).sort(),
@@ -62,19 +59,16 @@ describe('la variante d’espèce à la création (#6003)', () => {
     expect(withSpecies(withVariante(d, cle({ id: ORDINAIRE }), cat), ESPECE_DE_LA_RECRUE).variante).toBeUndefined();
   });
 
-  it('le tirage est stable à graine fixe et suit la loi : une graine rend aucune variante, une autre une variante offerte', () => {
-    const aucune = graineQui(false);
-    const pose = graineQui(true);
-    expect(tirerUneVariante(brouillon(aucune), cat).variante).toBeNull();
-    const tiree = tirerUneVariante(brouillon(pose), cat).variante;
-    expect(tirerUneVariante(brouillon(pose), cat).variante).toEqual(tiree);
-    expect(variantesOffertes(brouillon(pose), cat).map(cle)).toContain(tiree!.facultatif);
+  it('les défauts tranchent la variante à aucune, sans rien tirer, et valident chaque étape (invariant de `fillDraftDefaults`)', () => {
+    for (const d of [brouillon(7), withVariante(brouillon(7), cle({ id: MUTATION }), cat)]) {
+      const rempli = fillDraftDefaults(d, 'presentation', cat);
+      expect(rempli.variante, 'LDB 76 l.45 : un Facultatif s’ajoute, il ne se pose pas d’office').toBeNull();
+      for (const id of stepIds(rempli, cat)) expect(validateStep(rempli, id, cat)).toBeNull();
+    }
   });
 
-  it('les défauts tranchent la variante et valident chaque étape (invariant de `fillDraftDefaults`)', () => {
-    const d = fillDraftDefaults(brouillon(7), 'presentation', cat);
-    expect(d.variante).not.toBeUndefined();
-    for (const id of stepIds(d, cat)) expect(validateStep(d, id, cat)).toBeNull();
+  it('une variante à mutation choisie, sa mutation à tirer, refuse l’étape', () => {
+    expect(validateStep(withVariante(brouillon(1), cle({ id: MUTATION }), cat), 'variante', cat)).not.toBeNull();
   });
 
   it('le héros assemblé porte la variante dans `traits` et `liveTraits`', () => {
@@ -83,23 +77,15 @@ describe('la variante d’espèce à la création (#6003)', () => {
     expect(h.liveTraits!.map((t) => t.id)).toEqual([ORDINAIRE]);
   });
 
-  it('une mutation tirée au brouillon est attachée au héros', () => {
-    const d = complet(cle({ id: MUTATION }));
-    expect([MUTATION_PHYSIQUE, AUTRE_MUTATION_PHYSIQUE]).toContain(d.variante!.mutation);
-    expect(buildHero(d, fabriqueLocale('h'), undefined, cat).mutations!.map((m) => m.id)).toEqual([d.variante!.mutation]);
-  });
-
   it('une Taille devient son Talent, et la Taille du héros', () => {
     const h = buildHero(complet(cle({ id: TAILLE, arg: TAILLE_DU_TALENT })), fabriqueLocale('h'), undefined, cat);
     expect(h.talents.map((t) => t.talentId)).toContain(TALENT_DE_TAILLE);
     expect([h.size, h.traits!.map((t) => t.id)]).toEqual([TAILLE_DU_TALENT, [PORTE]]);
   });
 
-  it('l’aller-retour fiche → héros rend le même héros, Talents et Traits compris, pour une Taille comme pour une mutation', () => {
-    for (const facultatif of [cle({ id: TAILLE, arg: TAILLE_DU_TALENT }), cle({ id: MUTATION })]) {
-      const d = complet(facultatif);
-      expect(mecanique(allerRetour(d))).toEqual(mecanique(buildHero(d, fabriqueLocale('b'), undefined, cat)));
-    }
+  it('l’aller-retour fiche → héros rend le même héros, Talents et Traits compris, pour une Taille', () => {
+    const d = complet(cle({ id: TAILLE, arg: TAILLE_DU_TALENT }));
+    expect(mecanique(allerRetour(d))).toEqual(mecanique(buildHero(d, fabriqueLocale('b'), undefined, cat)));
   });
 
   it('règle désactivée : aucune étape `variante`, et la création ne la tranche pas', () => {
@@ -112,6 +98,10 @@ describe('la variante d’espèce à la création (#6003)', () => {
     const { variante: _variante, ...sansVariante } = ficheAVariante();
     expect(refusDeLaFiche({ ...sansVariante, speciesId: ESPECE_SANS_OFFRE }, cat)).toBeUndefined();
     expect(refusDeLaFiche({ ...ficheAVariante(), speciesId: ESPECE_SANS_OFFRE }, cat)).toContain('variante');
+  });
+
+  it('la fiche d’une mutation posée sur un Facultatif qui n’en porte pas est refusée', () => {
+    expect(refusDeLaFiche({ ...ficheAVariante(), variante: { facultatif: cle({ id: ORDINAIRE }), mutation: 'une-mutation' } }, cat)).toContain('variante');
   });
 
   it('la fiche d’une variante est refusée sous un catalogue sans la règle', () => {

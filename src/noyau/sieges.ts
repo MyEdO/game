@@ -291,13 +291,13 @@ export function jetSurfaced(s: Jeu, c: Combatant): boolean {
 
 /**
  * UN SIÈGE HUMAIN TIENT-IL CE PORTEUR ? (#1426) — LE prédicat de possession HUMAINE, keyé par ID, pour
- * TOUT porteur de dé : héros (en combat COMME hors combat), ennemi, et le MONDE (`WORLD_STEP_OWNER`).
- * C'est `jetSurfaced` ci-dessus, atteint par id plutôt que par objet ; le surfaçage d'un jet
+ * TOUT porteur de dé : héros (en combat COMME hors combat), ennemi, le MONDE (`WORLD_STEP_OWNER`), et le
+ * porteur sans fiche que `net.ownership` attribue (`attribueSansFiche`). C'est `jetSurfaced` ci-dessus, atteint par id plutôt que par objet ; le surfaçage d'un jet
  * (`rollSeam.surfaceOf`) n'y ajoute que la cadence.
  *
  * « TENU PAR UN HUMAIN » N'EST PAS « POSSÉDÉ » : sans siège MJ, un ennemi est au siège du monde (`siegeDe`),
  * qui exécute pour l'automate qui le conduit — c'est l'ACTION, pas la TENUE du dé. Un ennemi sans siège MJ, un héros `aiControlled`, un porteur inconnu
- * ne tiennent donc aucune fenêtre : leur étape se résout d'office et se montre au bilan.
+ * et non attribué ne tiennent donc aucune fenêtre : leur étape se résout d'office et se montre au bilan.
  * Le MONDE fait exception par construction : `worldSeat` existe TOUJOURS et est humain — la
  * résolution de ce siège reste ici (`seatOwns` route déjà la sentinelle vers lui), jamais recopiée
  * chez un appelant.
@@ -306,5 +306,11 @@ export function tenuParUnHumain(s: Jeu, porteurId: string | undefined): boolean 
   if (!porteurId) return false;
   if (porteurId === WORLD_STEP_OWNER) return seatOwns(s, worldSeat(s), porteurId);
   const c = porteurParId(s, porteurId);
-  return !!c && jetSurfaced(s, c);
+  return c ? jetSurfaced(s, c) : attribueSansFiche(s, porteurId);
+}
+
+/** Le porteur sans fiche `porteurId` (le porteur d'un brouillon de création, #6048) est-il attribué à un siège
+ *  (`net.ownership`, que `siegeDe` lit) ? Attribué, son siège le tient ; sinon personne. */
+export function attribueSansFiche(s: Pick<Jeu, 'net'>, porteurId: string): boolean {
+  return s.net.ownership[porteurId] !== undefined;
 }
