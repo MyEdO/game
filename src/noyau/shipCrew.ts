@@ -288,7 +288,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   }));
   const pjs = s.party.filter((h) => !h.dead).map((h) => porteurDuHeros(h, ecrire(), s.catalogue));
   if (!s.vessel || !shipboardSouls(s).crew) return pjs;
-  const equipage: PorteurDeMaladies = { label: t('crew.lEquipage'), ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
+  const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
   return [...pjs, {
     id: WORLD_STEP_OWNER,
@@ -300,16 +300,16 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
 }
 
 /** Le verdict de la rangée `row` d'une bande de Contraction contre `diseaseId` : son porteur (`porteursDeMaladies`)
- *  contracte sur échec, puis son état s'écrit. Rend le porteur et les lignes de la contraction ;
- *  rien sans porteur ni dé. LDB 20 l.25 ; MDG 14 l.208-209 */
+ *  contracte sur échec, puis son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ;
+ *  MDG 14 l.208-209 */
 export function contracterABord(
   get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, rng: RNG, opts?: { instant?: boolean },
-): { porteur: PorteurDeMaladies; lignes: string[] } | undefined {
+): Applique {
   const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
-  if (!aLui || !row.result) return undefined;
-  const lignes = applyContraction(aLui.porteur, diseaseId, row.result.success, rng, opts, get().catalogue);
+  if (!aLui || !row.result) return [];
+  const contraction = applyContraction(aLui.porteur, diseaseId, row.result.success, rng, opts, get().catalogue);
   aLui.ecrire();
-  return { porteur: aLui.porteur, lignes };
+  return contraction;
 }
 
 /**

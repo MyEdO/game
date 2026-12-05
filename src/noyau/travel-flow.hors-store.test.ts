@@ -16,6 +16,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
+import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
 import { findTableEntry } from '../engine/tables';
@@ -1202,6 +1203,8 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
     expect([get().pendingCascade?.purpose, get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind], `prémisse : le poste du jour tient le slot (${etat()})`).toEqual(['travelDay', 'etapePosteEnBande']);
     avanceEtapeCascade(get);
   };
+  /** Les rangées du nœud telles qu'elles se valident, jets compris. */
+  let rangeesDuNoeud: readonly BatchParticipant[] = [];
   /** Le nœud au slot, le jour fini en pile derrière sa Rencontre ; joué jusqu'à sa clôture, le jour se dénoue. */
   const jouerLeNoeud = (cas: string, etape: string) => {
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, `le nœud tient le slot (${cas}, ${etat()})`).toBe(etape);
@@ -1213,6 +1216,8 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
       expect(get().pendingRest, `aucune halte sous le nœud (${cas}, ${etat()})`).toBeNull();
       expect(get().travelPlan, `aucune arrivée sous le nœud (${cas}, ${etat()})`).not.toBeNull();
       expect(get().suspendedCascades.map((c) => c.purpose), `le jour attend en pile (${cas}, ${etat()})`).toEqual(['travelDay']);
+      const noeud = get().pendingCascade?.participants.find((p) => p.kind === etape);
+      if (noeud) rangeesDuNoeud = noeud.participants ?? [];
       if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get, undefined, volontaire);
     }
     banc.reprendreTout();
@@ -1222,7 +1227,8 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   /** L'effet du nœud est joué : la branche du Test ou du choix, l'État du volontaire, le verdict de contagion. */
   const brancheJouee = (ouvreur: string) => {
     if (ouvreur === 'volontaires') return get().party[0]!.conditions.some((c) => c.id === 'extenue');
-    if (ouvreur === 'contagion') return get().journal.map((e) => texteDe(e)).includes(t('cf.resisteALInfection', { name: 'Hilda' })) || (get().party[0]!.diseases ?? []).length > 0;
+    // LDB 20 l.10-14
+    if (ouvreur === 'contagion') return rangeesDuNoeud.length > 0 && rangeesDuNoeud.every((r) => r.result) && ((get().party[0]!.diseases ?? []).length > 0) === rangeesDuNoeud.some((r) => !r.result!.success);
     return !!get().flags.branche;
   };
 

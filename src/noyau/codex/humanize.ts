@@ -15,7 +15,13 @@
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { attackKindSchema, contexteDeTestSchema, effetDurableSchema, posteDeRecompenseSchema } from '../../data/schemas/grammaire/valeurs';
+import {
+  attackKindSchema,
+  contexteDeTestSchema,
+  effetDurableSchema,
+  posteDeRecompenseSchema,
+  symptomSeveritySchema,
+} from '../../data/schemas/grammaire/valeurs';
 import {
   armourBypassCategorieSchema,
   capaciteDeCombatSchema,
@@ -672,9 +678,12 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'diseaseTestMod': return t(o.amount >= 0 ? 'codex.op.modificateurDeTestDeMaladie.gagne' : 'codex.op.modificateurDeTestDeMaladie.subit', { mod: signe(o.amount) })
       + (o.diseases?.length ? t('codex.op.modificateurDeTestDeMaladie.cible', { noms: o.diseases.map((id) => refLabel('maladies', { id }, undefined, cat)).join(', ') }) : '');
     case 'suppressSymptom': return t('codex.op.suppressionDeSymptome', { nom: refLabel('symptoms', { id: o.symptom.id }, undefined, cat) });
-    case 'aggravateSymptom': return t('codex.op.symptomeAggrave', { nom: refLabel('symptoms', { id: o.symptom.id }, undefined, cat) });
+    case 'aggravateSymptom': return t('codex.op.symptomeAggrave', { nom: refLabel('symptoms', { id: o.symptom.id }, undefined, cat), severite: libelleDeValeur(symptomSeveritySchema, o.severity) });
     case 'attenuateSymptom': return t('codex.op.symptomeAttenue', { nom: refLabel('symptoms', { id: o.symptom.id }, undefined, cat) });
-    case 'grantSymptom': return t('codex.op.octroiDeSymptome', { nom: refLabel('symptoms', { id: o.symptom.id }, undefined, cat) });
+    case 'grantSymptom': {
+      const nom = refLabel('symptoms', { id: o.symptom.id }, undefined, cat);
+      return o.severity ? t('codex.op.octroiDeSymptome.echelon', { nom, severite: libelleDeValeur(symptomSeveritySchema, o.severity) }) : t('codex.op.octroiDeSymptome', { nom });
+    }
     case 'delayed': return t('codex.op.differe', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'removeShipPoste': return t('codex.op.retraitDePoste');
     case 'teamCommander': return t('codex.op.commandantDEquipe');

@@ -12,7 +12,12 @@ import {
   removeSurgicalTrauma,
   amputationWoundDesc,
   avecSequelles,
+  plaieDAmputation,
 } from './trauma';
+import { applyOps } from './ops';
+import { faitsDe } from './faits';
+import { idsDeTest } from './idsDeTest.testkit';
+import { desDuTest } from './dice.testkit';
 import type { HitLocation } from './types';
 import type { UpkeepDeferTest } from './types';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -71,7 +76,7 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     const log = tickTraumaRecovery(c, 1, () => {}, cat);
     expect(c.traumas!.length).toBe(0);
     expect(c.criticalWounds).toBe(0);
-    expect(log.map((x) => texteDe(x)).join(' ')).toMatch(/guérit/);
+    expect(faitsDe(log)).toEqual([expect.objectContaining({ genre: 'sequelle', localisation: 'jambeD', valeur: -1 })]);
   });
 
   it('déchirure MAJEURE de jambe : rémission partielle (−20 → −10) à la mi-durée (l.326)', () => {
@@ -219,14 +224,6 @@ describe('#1318 V8c₃ — aucune ligne de séquelle ne rend un ID de Localisati
     expect(IDS.test(log), `id de Localisation à l'écran : « ${log} »`).toBe(false);
   });
 
-  it('tickTraumaRecovery : la guérison d’une déchirure nomme la Localisation en français', () => {
-    const t = tk('dechirure', 'mineur', 'brasD', { be: 4 });
-    const c = C({ traumas: avecSequelles([], [{ ...t, recoveryDays: 1 }]), criticalWounds: 1 });
-    const log = tickTraumaRecovery(c, 5, () => {}, cat).map((x) => texteDe(x)).join(' ');
-    expect(log).toContain('Bras droit');
-    expect(IDS.test(log), `id de Localisation à l'écran : « ${log} »`).toBe(false);
-  });
-
   it('treatTrauma : le diagnostic d’une déchirure MAJEURE nomme la Localisation', () => {
     const t = tk('dechirure', 'majeur', 'jambeD', { be: 4 });
     const c = C({ traumas: avecSequelles([], [{ ...t }]) });
@@ -249,5 +246,26 @@ describe('#1318 V8c₃ — aucune ligne de séquelle ne rend un ID de Localisati
     const label = c.traumas![0].label;
     expect(label).toBe('Fracture mal ressoudée (Bras gauche)');
     expect(IDS.test(label), `id de Localisation en libellé de séquelle : « ${label} »`).toBe(false);
+  });
+});
+
+/** La séquelle guérie se dit par le fait de sa pose, signé −1 : la fiche que la pose a nommée, sa Localisation. LDB 18 l.222 ;
+ *  LDB 43 l.97 */
+describe('séquelle guérie : le fait `sequelle` −1 de la fiche posée', () => {
+  const guerie = (fiche: string, localisation: HitLocation) => ({ genre: 'sequelle', cible: 'c', camp: 'groupe', fiches: [{ fiche, unites: 1 }], localisation, valeur: -1 });
+
+  it('`cureCriticalWound` à 2 sur deux Blessures critiques et une amputation : deux guérisons, l’amputation reste', () => {
+    const dechirure = tk('dechirure', 'mineur', 'brasG');
+    const fracture = tk('fracture', 'majeur', 'jambeD');
+    const c = C({ traumas: avecSequelles([], [dechirure, plaieDAmputation('brasD', cat), fracture]), criticalWounds: 3 });
+    const a = applyOps(c, [{ op: 'cureCriticalWound', count: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat });
+    expect(faitsDe(a)).toEqual([guerie(dechirure.traumaId!, 'brasG'), guerie(fracture.traumaId!, 'jambeD')]);
+    expect(c.traumas!.map((t) => t.traumaId)).toEqual(['amputation-plaie']);
+  });
+
+  it('la convalescence à son terme : le même fait', () => {
+    const dechirure = tk('dechirure', 'mineur', 'brasG', { be: 50 });
+    const c = C({ traumas: avecSequelles([], [dechirure]), criticalWounds: 1 });
+    expect(faitsDe(tickTraumaRecovery(c, 1, () => {}, cat))).toEqual([guerie(dechirure.traumaId!, 'brasG')]);
   });
 });

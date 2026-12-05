@@ -133,8 +133,11 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.311
       banc.getState().ouvrirLaGuerison('al');
       if (avec) banc.getState().jetRegler('soins', 'bandages', 'doc');
       jete(90, false, -5);
+      const avant = banc.getState().battle!.log.length;
       banc.getState().jetValider('soins');
       expect(enCombat('al').traumas![0].awaitingMedicalAid).toBe(!avec);
+      const aides = banc.getState().battle!.log.slice(avant).map((l) => l.entree).filter((e) => e.sorte === 'fait' && e.fait.genre === 'aideMedicale');
+      expect(aides.map((e) => (e.sorte === 'fait' ? e.fait.cible : null)), 'une Aide Médicale par acte (LDB 18 l.308-311)').toEqual(avec ? ['al'] : []);
       expect(enCombat('doc').items!.length).toBe(avec ? 0 : 1);
     }
   });

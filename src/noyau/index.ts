@@ -60,11 +60,14 @@ export {
   type FaitDAcquisition,
   type FaitDeBlessures,
   type FaitDeSequelle,
+  type FaitDeDureeDeMaladie,
+  type FaitDIvresse,
   type FaitDEtat,
 } from '../engine/faits';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
+export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,
   type ContexteDuJet,
