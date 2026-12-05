@@ -27,6 +27,7 @@ import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { tableTotale } from '../../src/lib/tableTotale.ts';
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url));
 const LIVRE = join(RACINE, 'projets/malepierre/livre.json');
@@ -86,7 +87,7 @@ function verse(d, fichier) {
   if (fichier === 'especes-aleatoires.json') out.id = d.id.replace(/-malepierre$/, `-${ID_DU_LIVRE}`);
   if (source) out.source = { ...source, book: source.book === ANCIEN ? ID_DU_LIVRE : source.book, ...(source.note ? { note: neutre(source.note) } : {}) };
   if (maison) out.maison = neutre(maison);
-  const ordonne = Object.fromEntries(Object.keys(d).map((k) => [k, out[k]]));
+  const ordonne = tableTotale(Object.keys(d), (k) => out[k]);
   if (fichier !== 'species.json') return ordonne;
   return Object.fromEntries(Object.entries(ordonne).flatMap(([k, v]) => (k === 'refCareer' ? [[k, v], ['gatedByRule', { id: ID_DE_LA_REGLE }]] : [[k, v]])));
 }
