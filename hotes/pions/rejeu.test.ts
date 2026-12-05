@@ -8,6 +8,9 @@ import { cliquerDansLeRejeu, dureeDesEffets, fermerLeRejeu, gisant, ouvrirLeReje
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLEntite, texteDeLaMarque } from '../../src/hote/journal';
+import { reglerUnePreference } from '../../src/hote/preferences';
+import { audioEnregistre } from '../kit/audioEnregistre.testkit';
+import type { Son } from '../kit/sons';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
@@ -303,5 +306,101 @@ describe('le rejeu tient tous ses minuteurs et les annule ensemble (MyEdO/game#5
     fermerLeRejeu();
     fermerLeRejeu();
     expect([vi.getTimerCount(), rejeuOuvert()]).toEqual([0, false]);
+  });
+});
+
+describe('le rejeu joue les sons de ses effets et de ses marques, au rythme du rejeu (#5792)', () => {
+  const o = partieDuScenario('salle-et-reduit', 7, 'auto');
+  const issue = jouerLeCombat(o, [o.lancement]);
+  o.partie.fermer();
+  const base = issue.pas[0];
+  const [a, b] = pionsDu(base);
+  type Effet = Pas['effets'][number];
+  const son = (id: string): Son => ({ id, fichiers: [`${id}.ogg`], volume: 0.5, canal: 'effets' });
+  const phase = (id: string) => ({ visuel: null, son: son(id) });
+  const sansMarque = Object.fromEntries(Object.keys(base.marques).map((id) => [id, []]));
+  const pasAvec = (effets: Effet[], marques: Pas['marques'] = sansMarque): Pas => ({ ...base, effets, marques, coups: [], journal: [] });
+  let ecran: HTMLElement;
+  let audio: ReturnType<typeof audioEnregistre>;
+  const ouvrir = (pas: Pas[]) => {
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeRejeu(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, habillage: {}, icones: { combat: '', journal: '' }, gloser: () => {} });
+  };
+  /** Les sons demandés, par leur fichier, et s'ils jouent encore. */
+  const lus = () => audio.lus.map((l) => [l.src.split('/').pop(), l.joue]);
+
+  poserLEcranDeJsdom();
+  beforeEach(() => {
+    vi.useFakeTimers();
+    reglerUnePreference(null, 'son-coupe', false);
+    audio = audioEnregistre();
+  });
+  afterEach(() => {
+    fermerLeRejeu();
+    fermerLeRejeu();
+    ecran.remove();
+    vi.useRealTimers();
+    audio.restaurer();
+  });
+
+  it('un coup joue le son de son départ à son départ et celui de son arrivée au contact, au gain du joueur', () => {
+    ouvrir([pasAvec([{ quoi: 'coup', de: a.id, vers: b.id, issue: 'touche', couleur: '#d8d8e0', depart: phase('depart'), trajet: null, arrivee: phase('arrivee'), flottants: [] }]), pasAvec([]), pasAvec([])]);
+    vi.advanceTimersByTime(299);
+    expect(lus()).toEqual([['depart.ogg', true]]);
+    vi.advanceTimersByTime(1);
+    expect(lus()).toEqual([['depart.ogg', true], ['arrivee.ogg', true]]);
+    expect(audio.lus.map((l) => l.volume)).toEqual([0.5, 0.5]);
+  });
+
+  it.each<[string, () => Effet, string[]]>([
+    ['une incantation', () => ({ quoi: 'incantation', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
+    ['une zone', () => ({ quoi: 'zone', de: a.id, centre: { x: b.pos![0], y: b.pos![1], z: 0 }, cases: [], couleur: '#fff', depart: phase('depart'), trajet: null, nappe: phase('arrivee') }), ['depart', 'arrivee']],
+    ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-5792' }, couleur: '#fff', rendu: phase('depart') }), ['depart']],
+    ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' } }), ['depart']],
+  ])('%s joue le son de chacune de ses phases', (_nom, effet, attendus) => {
+    ouvrir([pasAvec([effet()]), pasAvec([]), pasAvec([])]);
+    vi.advanceTimersByTime(1000);
+    expect(lus()).toEqual(attendus.map((id) => [`${id}.ogg`, true]));
+  });
+
+  it('un son joue `fois` fois à `ecartS` d’écart, au temps du rejeu : deux fois plus serrés à ×2', () => {
+    ouvrir([pasAvec([]), pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }]), pasAvec([])]);
+    cliquerDansLeRejeu(ecran.querySelector('[data-v="2"]')!);
+    const instants: number[] = [];
+    for (let ms = 1; ms <= 1000; ms++) {
+      vi.advanceTimersByTime(1);
+      while (instants.length < lus().length) instants.push(ms);
+    }
+    // Au minuteur près : un délai nul part à la milliseconde suivante.
+    expect(instants.slice(1).map((t, n) => Math.round((t - instants[n]) / 10) * 10)).toEqual([100, 100]);
+    expect(lus()).toEqual([['pas.ogg', true], ['pas.ogg', true], ['pas.ogg', true]]);
+  });
+
+  it('le son d’une marque joue en boucle tant qu’elle dure, et s’arrête quand son porteur la perd', () => {
+    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    ouvrir([pasAvec([], { ...sansMarque, [b.id]: [marque] }), pasAvec([], { ...sansMarque, [b.id]: [marque] }), pasAvec([]), pasAvec([])]);
+    expect([audio.lus.map((l) => l.loop), lus()]).toEqual([[true], [['crepitement.ogg', true]]]);
+    vi.advanceTimersToNextTimer();
+    expect(lus(), 'la marque dure : sa boucle continue, sans seconde').toEqual([['crepitement.ogg', true]]);
+    vi.advanceTimersToNextTimer();
+    expect(lus()).toEqual([['crepitement.ogg', false]]);
+  });
+
+  it('« Passer » coupe ce qui joue et ne joue plus rien ; la fermeture coupe la boucle d’une marque de l’issue', () => {
+    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const enFeu = { ...sansMarque, [b.id]: [marque] };
+    ouvrir([pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }], enFeu), pasAvec([], enFeu), pasAvec([], enFeu)]);
+    vi.advanceTimersByTime(1);
+    expect(lus()).toEqual([['crepitement.ogg', true], ['pas.ogg', true]]);
+    cliquerDansLeRejeu(ecran.querySelector('[data-v="0"]')!);
+    vi.runAllTimers();
+    expect(lus()).toEqual([['crepitement.ogg', false], ['pas.ogg', false]]);
+    fermerLeRejeu();
+    ouvrir([pasAvec([], enFeu), pasAvec([], enFeu)]);
+    vi.runAllTimers();
+    expect(lus().slice(2), 'au dernier pas, la marque dure encore').toEqual([['crepitement.ogg', true]]);
+    fermerLeRejeu();
+    expect(lus().slice(2)).toEqual([['crepitement.ogg', false]]);
   });
 });
