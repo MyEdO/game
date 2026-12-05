@@ -1033,7 +1033,12 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
  *  `additive===false` → volatil (trauma/maladie/sort) ; `additive===true` → Σ dans la base (mutation/qualité) ;
  *  absent → toutes (pour les op-types dont la combinaison ne dépend pas du kind : moveScale/maxWeaponHands). */
 function pmodsFull(c: Combatant, op: OpPassive['op'], additive: boolean | undefined, cat: Catalogue): PassiveMod[] {
-  return passiveMods(c, cat).filter((m) => m.op.op === op && (additive == null || isAdditiveKind(m.kind) === additive));
+  return filtrerPmods(passiveMods(c, cat), op, additive);
+}
+
+/** `pmodsFull` repliée sur la liste `mods` déjà collectée. */
+function filtrerPmods(mods: readonly PassiveMod[], op: OpPassive['op'], additive: boolean | undefined): PassiveMod[] {
+  return mods.filter((m) => m.op.op === op && (additive == null || isAdditiveKind(m.kind) === additive));
 }
 
 /** Idem, réduit aux OPS seules — pour les lectures qui n'ont que faire de la provenance (`src`). */
@@ -1055,13 +1060,23 @@ export function sommeAttrMods(mods: readonly PassiveMod[], attr: 'wounds' | 'for
 /** Les `charMod` ADDITIFS (mutation/qualité, kind `intrinseque`) pour la Caractéristique `key`, chacun nommé par
  *  son émetteur (`passivePartLine`). MyEdO/game#5815 */
 export function passiveCharLines(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof passivePartLine>[] {
-  return pmodsFull(c, 'charMod', true, cat).flatMap((m) => (m.op.op === 'charMod' && m.op.characteristic === key ? [passivePartLine(m, m.op.mod, cat)] : []));
+  return charModsAdditifs(passiveMods(c, cat), key).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'charMod' }>).mod, cat));
+}
+
+/** Les `charMod` ADDITIFS de `mods` pour la Caractéristique `key` (`passiveCharLines`). */
+function charModsAdditifs(mods: readonly PassiveMod[], key: CharKey): PassiveMod[] {
+  return filtrerPmods(mods, 'charMod', true).filter((m) => m.op.op === 'charMod' && m.op.characteristic === key);
 }
 
 /** Σ des `charMod` ADDITIFS (`passiveCharLines`) — sommés dans la BASE par `effectiveChar` (un corps transformé n'est
  *  pas un bonus magique : hors pool des Sorts). */
 export function passiveCharSum(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return passiveCharLines(c, key, cat).reduce((s, l) => s + l.value, 0);
+  return sommeCharModsAdditifs(passiveMods(c, cat), key);
+}
+
+/** `passiveCharSum` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
+export function sommeCharModsAdditifs(mods: readonly PassiveMod[], key: CharKey): number {
+  return charModsAdditifs(mods, key).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'charMod' }>).mod, 0);
 }
 
 /** Σ de TOUS les `moveMod` (modif ADDITIVE de Mouvement — mutation `intrinseque` + sort `magique`), additifs
@@ -1140,8 +1155,15 @@ export function passivePartLine(m: PassiveMod, amount: number, cat: Catalogue = 
  *  convertisseur UNIQUE `passivePartLine` (une séquelle s'appelle « Fracture », pas « Séquelle » — le
  *  canal `charMod` dit désormais la MÊME chose que le canal `skillMod`, #1153). `ref` accompagne le nom
  *  jusqu'à la modale d'attaque (`volatileCharLines`). Source UNIQUE : `traumaCharPenalties` en dérive. */
-export function traumaCharPenaltiesLabeled(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): { kind: PassiveKind; label: string; mod: number; ref?: CodexTarget; src?: CodexTarget }[] {
-  return passiveMods(c, cat)
+export function traumaCharPenaltiesLabeled(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): PenaliteDeCarac[] {
+  return penalitesDeCarac(passiveMods(c, cat), key, cat);
+}
+
+type PenaliteDeCarac = { kind: PassiveKind; label: string; mod: number; ref?: CodexTarget; src?: CodexTarget };
+
+/** `traumaCharPenaltiesLabeled` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
+export function penalitesDeCarac(mods: readonly PassiveMod[], key: CharKey, cat: Catalogue): PenaliteDeCarac[] {
+  return mods
     .filter((m) => m.op.op === 'charMod' && !isAdditiveKind(m.kind) && m.op.characteristic === key && m.op.mod < 0)
     .map((m) => {
       const kind = m.kind ?? 'intrinseque';

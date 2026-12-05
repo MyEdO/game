@@ -4,7 +4,7 @@
  * (`dessinerLeSol`), le même à tous les niveaux de zoom : le décor du plan (`DecorDuPlan`), ses fragments tels que le
  * noyau les compose, son sol d'abord, ses poses à l'échelle de la carte, et chaque route en segment d'un lieu à l'autre.
  * Les lieux (`dessinerLaCarte`), à l'un des niveaux : chaque lieu du plan à sa position, son symbole entier et son nom au
- * coin que le plan pose à partir de son niveau d'apparition, son symbole réduit avant lui, le nom suivi de ses lignes et
+ * coin que le plan pose à partir de son niveau d'apparition, son symbole réduit avant lui, le nom suivi de son tenant et
  * dessiné après toutes les marques des lieux. Un lieu ou une pose à symbole cite son dessin, que le projet donne
  * (`DessinsDeLaCarte`), posé une fois ; un lieu à emblème, le sien, en pastille au coin de sa marque (MyEdO/game#5638). Un nom en cartouche s'écrit sur le ruban que le plan pose, à la largeur qu'il lui
  * donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651, MyEdO/game#5652, MyEdO/game#5728
@@ -83,8 +83,8 @@ export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet): str
 }
 
 /** Le `<svg>` des lieux du plan `monde` à la vue `vue`, au repère de son cadre, par-dessus son sol (`dessinerLeSol`) :
- *  chaque lieu à sa position, son symbole dessiné par `motifs`, et le nom de chaque lieu nommé au niveau, suivi des
- *  lignes de tenant (une compagnie se dessine en pion, `dessinerLesCompagnies`). */
+ *  chaque lieu à sa position, son symbole dessiné par `motifs`, et le nom de chaque lieu nommé au niveau, suivi de
+ *  celui de son tenant (une compagnie se dessine en pion, `dessinerLesCompagnies`). */
 export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, vue: VueDeLaCarte, o: OptionsDeLaCarte = {}): string {
   const { w: L, h: H } = monde.cadre;
   const { niveau } = bornerLaVue(monde, vue);
@@ -98,7 +98,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
   /** Le corps `c` et son halo, en style d'un `<tspan>`. */
   const style = (c: number) => `font-size:${c}px;stroke-width:${monde.halo * c}px`;
   /** Le nom posé `e` du lieu `l` à la position `x`, `y` : son ruban s'il est en cartouche, son nom (à la largeur que le
-   *  plan lui donne, en cartouche), puis ses lignes, la première sous le ruban ou à une interligne du nom ; le tout à
+   *  plan lui donne, en cartouche), puis son tenant, sous le ruban ou à une interligne du nom ; le tout à
    *  l'échelle `k` autour de son ancre. */
   const nomPose = (l: LieuAMontrer, x: number, y: number, e: NonNullable<LieuAMontrer['etiquette']>) => {
     const corpsDuNom = (e.corps * L) / z;
@@ -109,7 +109,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const largeur = 'cartouche' in e ? ` textLength="${(e.largeur * L) / z}" lengthAdjust="spacing"` : '';
     const sousLeNom = c ? ((c.dy + c.hauteur - e.dy) * H) / z : corpsDuNom * monde.interligne;
     const nom = `${ruban}<text x="${ex}" y="${ey}" text-anchor="${ANCRE[e.ancre]}"><tspan class="nom" x="${ex}"${largeur} style="${style(corpsDuNom)}">${esc(l.nom)}</tspan>`
-      + l.lignes.filter((g) => g.genre === 'tenant').map((g, i) => `<tspan class="${g.genre}" x="${ex}" dy="${i ? corps * monde.interligne : sousLeNom}" style="${style(corps)}">${esc(g.nom)}</tspan>`).join('')
+      + (l.tenant ? `<tspan class="tenant" x="${ex}" dy="${sousLeNom}" style="${style(corps)}">${esc(l.tenant)}</tspan>` : '')
       + '</text>';
     return k === 1 ? nom : `<g transform="matrix(${k} 0 0 ${k} ${ex * (1 - k)} ${ey * (1 - k)})">${nom}</g>`;
   };

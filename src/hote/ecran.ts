@@ -561,7 +561,7 @@ const departDuTrajet = (tr: TrajetEnVue): Choix => ({
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :
  *  sa position, son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, son symbole à son
- *  échelle au premier niveau (`marqueAuNiveau`), son nom posé à ce niveau (`etiquetteAuNiveau`) et ses lignes quand il
+ *  échelle au premier niveau (`marqueAuNiveau`), son nom posé à ce niveau (`etiquetteAuNiveau`) et son tenant quand il
  *  porte un nom, aucun sinon. */
 const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => {
   const marque = 'echelleSansNom' in plan && 'apparition' in l ? marqueAuNiveau(plan, l, 0) : l.symbole ? { symbole: l.symbole, echelle: 1 } : null;
@@ -570,7 +570,7 @@ const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMi
     ...(marque && { symbole: marque.symbole }),
     ...(marque && marque.echelle !== 1 && { echelle: marque.echelle }),
     ...(l.bandeau && nom && { bandeau: l.bandeau }),
-    ...('etiquette' in l && { etiquette: nom ? etiquetteAuNiveau(l, 0) : null, lignes: nom ? l.lignes : [] }),
+    ...('etiquette' in l && { etiquette: nom ? etiquetteAuNiveau(l, 0) : null, tenant: nom ? l.tenant : null }),
   };
 };
 

@@ -22,7 +22,7 @@ import { ecrireLesBlessuresDeLaBete } from '../../engine/possession';
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
-import { reserveDuHeros, reserveSoumiseALEntretien } from '../compagnies';
+import { membreSoumisALEntretien, reserveDuHeros } from '../compagnies';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -100,8 +100,8 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
 }
 
 /**
- * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe, la
- * les réservistes suivis (`reserveSoumiseALEntretien`, MyEdO/game#5302) et, hors combat,
+ * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe,
+ * les réservistes suivis (`membreSoumisALEntretien`, MyEdO/game#5302) et, hors combat,
  * les bêtes qui le suivent (`betesHorsRencontre`).
  * DISTINCT d'`actorIn`, qui s'en tient aux acteurs en jeu : un héros du
  * groupe resté HORS de la file d'un combat ouvert (allié laissé hors de la file, héros non engagé) y est
@@ -114,7 +114,7 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
-  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? reserveSoumiseALEntretien(s).find((m) => m.heros.id === id)?.heros
+  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? membreSoumisALEntretien(s, id)?.heros
     ?? betesHorsRencontre(s).find((c) => c.id === id);
 }
 

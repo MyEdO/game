@@ -44,6 +44,7 @@ import {
   Combatant,
   HitLocation,
   Weapon,
+  type WeaponLoadout,
   Difficulty,
   type ShipPoste,
   type CoverClass,
@@ -388,6 +389,7 @@ import { rigDuNavire } from '../engine/shipBuild';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
   recomputeLoadout,
+  armesDuSet,
   weaponWithAmmo,
   loadedAmmo,
   selectedAmmo,
@@ -9728,21 +9730,12 @@ function describeAiAction(a: EnemyAction): string {
   }
 }
 
-/** Sélection de LOADOUT par l'IA (héros auto + ennemis à plusieurs sets d'armes). Un combattant qui porte un
- *  set À DISTANCE et un set de MÊLÉE dégaine le bon selon la situation : son arme à distance quand AUCUN
- *  adversaire ne l'engage (il tire/kite), son arme de mêlée au contact (ou en Frénésie, qui force la charge).
- *  Maneuver GRATUITE 1/tour (`cs.draw`, comme `prendreLaPanoplie`). Sans ça, un Chasseur dont la fronde est
- *  dans le set 2 (épée active en set 1) ne tirait JAMAIS (retour playtest 2026-06-27 : « le chasseur charge à
- *  l'arme simple alors qu'il a une fronde »). Les ennemis à statbloc (armes posées en dur, sans `loadouts`)
- *  ne passent pas ici. PUR-déterministe (aucun dé) → coop-safe ; seul l'état du combattant (set actif) change. */
+/** Set actif choisi par l'IA d'un porteur qui a un set de tir et un set de mêlée : la mêlée au contact ou en
+ *  Frénésie, le tir sinon. Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. */
 function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, battle: BattleState, cat: Catalogue): void {
   const sets = enemy.loadouts ?? [];
   if (sets.length < 2 || !enemy.pos) return;
-  const items = enemy.items ?? [];
-  const setKind = (lo: { main?: string }): 'distance' | 'melee' | null => {
-    const it = lo.main ? items.find((i) => i.uid === lo.main) : undefined;
-    return it?.kind === 'distance' ? 'distance' : it?.kind === 'melee' ? 'melee' : null;
-  };
+  const setKind = (lo: WeaponLoadout): Weapon['type'] | null => armesDuSet(enemy, lo, cat)[0]?.type ?? null;
   const rangedSet = sets.find((l) => setKind(l) === 'distance');
   const meleeSet = sets.find((l) => setKind(l) === 'melee');
   if (!rangedSet || !meleeSet) return; // pas un hybride tir+mêlée → on ne touche pas au set choisi

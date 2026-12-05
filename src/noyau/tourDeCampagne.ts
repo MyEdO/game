@@ -85,7 +85,7 @@ export interface TourDeCampagne {
   graine: number;
   ordres: Partial<Record<IdDeCompagnie, OrdreDeCampagne>>;
   motifs: Partial<Record<IdDeCompagnie, MotifDeLIA>>;
-  trajets: Partial<Record<IdDeCompagnie, TrajetDuTour>>;
+  readonly trajets: Readonly<Partial<Record<IdDeCompagnie, TrajetDuTour>>>;
   rencontres: RencontreDuTour[];
 }
 
@@ -155,10 +155,19 @@ function poserLesCompagniesDeDepart(get: Get, set: Set): void {
 
 const aUnMembreVivant = (s: Jeu, id: IdDeCompagnie): boolean => effectifDeLaCompagnie(s, id).some((h) => !h.dead);
 
-/** Le lieu `lieu` est-il à conquérir pour la faction `faction` : son tenant n'est pas elle (`tenantDe`) ; sans faction,
- *  tout lieu l'est. Lu par les buts de l'IA (`CANDIDATS`) et la prise sans combat (`prendreLesLieuxSansCombat`). */
-const aConquerir = (s: Jeu, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
-  faction === undefined || !memeTenant(tenantDe(s, { lieu }), { faction: { id: faction } });
+/** Le lieu `lieu` est-il tenu par la faction `faction` (`tenantDe`) ; sans faction, aucun ne l'est. Lu par le but
+ *  `defendre` (`CANDIDATS`). */
+const tenuParSaFaction = (s: Jeu, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
+  faction !== undefined && memeTenant(tenantDe(s, { lieu }), { faction: { id: faction } });
+
+/** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou tenu par une faction qui lui
+ *  est hostile (`factionsHostiles`) ; sans faction, tout lieu l'est. Lu par le but `conquerir` (`CANDIDATS`) et la prise
+ *  sans combat (`prendreLesLieuxSansCombat`). MyEdO/game#5958 */
+function aPrendre(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean {
+  if (faction === undefined) return true;
+  const tenant = tenantDe(s, { lieu });
+  return tenant === null || ('faction' in tenant && factionsHostiles({ attitudes: s.attitudes, cat: catalogueDu(s) }, faction, tenant.faction.id));
+}
 
 /** Le mode de la route `r` pour une compagnie, plan § 3.14 : `pied` quand elle l'offre, sinon `barge-fluviale` quand elle
  *  l'offre ; `null` : la route ne lui est pas ouverte (mer, monture ou diligence seule). Prédicat UNIQUE des ordres
@@ -294,15 +303,15 @@ function lieuxDesHostiles(s: Jeu, c: Compagnie): ReadonlySet<IdDeLieu> {
     .flatMap((h) => [h.position?.lieu, trajets[h.id]?.vers.lieu].filter((l): l is IdDeLieu => l !== undefined)));
 }
 
-/** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux` : `conquerir`, ceux que sa faction ne
- *  tient pas (`aConquerir`) ; `defendre`, ceux que sa faction tient où se trouve, ou vers lesquels marche, une compagnie
+/** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux` : `conquerir`, ceux qu'elle peut prendre
+ *  (`aPrendre`) ; `defendre`, ceux que sa faction tient où se trouve, ou vers lesquels marche, une compagnie
  *  hostile (`lieuxDesHostiles`) ; `chasser`, ceux où se trouve, ou vers lesquels marche, une compagnie hostile.
  *  MyEdO/game#5956 */
 const CANDIDATS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, lieux: readonly IdDeLieu[]) => IdDeLieu[]> = {
-  conquerir: (s, c, lieux) => lieux.filter((l) => aConquerir(s, c.faction, l)),
+  conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
   defendre: (s, c, lieux) => {
     const menaces = lieuxDesHostiles(s, c);
-    return lieux.filter((l) => menaces.has(l) && !aConquerir(s, c.faction, l));
+    return lieux.filter((l) => menaces.has(l) && tenuParSaFaction(s, c.faction, l));
   },
   chasser: (s, c, lieux) => {
     const proies = lieuxDesHostiles(s, c);
@@ -342,12 +351,16 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
 
 const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
 
-/** Les compagnies `a` et `b` sont-elles hostiles dans le monde `s` : `hostile` dans un sens ou l'autre
- *  (`attitudeEnvers`) ; sans faction : neutre. PUR. */
+/** Les factions `a` et `b` sont-elles hostiles dans le monde `monde` : `hostile` dans un sens ou l'autre
+ *  (`attitudeEnvers`). PUR. MyEdO/game#5958 */
+const factionsHostiles = (monde: Parameters<typeof attitudeEnvers>[0], a: Id<'faction'>, b: Id<'faction'>): boolean =>
+  attitudeEnvers(monde, a, b) === 'hostile' || attitudeEnvers(monde, b, a) === 'hostile';
+
+/** Les compagnies `a` et `b` sont-elles hostiles dans le monde `s` : leurs factions le sont (`factionsHostiles`) ; sans
+ *  faction : neutre. PUR. */
 function hostilite(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie, b: Compagnie) => boolean {
   const monde = { attitudes: s.attitudes, cat: catalogueDu(s) };
-  return (a, b) => a.faction !== undefined && b.faction !== undefined
-    && (attitudeEnvers(monde, a.faction, b.faction) === 'hostile' || attitudeEnvers(monde, b.faction, a.faction) === 'hostile');
+  return (a, b) => a.faction !== undefined && b.faction !== undefined && factionsHostiles(monde, a.faction, b.faction);
 }
 
 /** Les deux camps des compagnies `presentes` : la première et toute compagnie qui ne lui est pas hostile (`hostiles`),
@@ -529,7 +542,7 @@ function journaliserLesMorts(get: Get, avant: ReadonlySet<string>): void {
 function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = compagnieParId(get(), id);
   if (!c?.pilotage) return;
-  for (const m of c.reserve) if (m.lieu) installerLeReserviste(get, set, m.heros.id, undefined, 'toutes');
+  installerLeReserviste(get, set, c.reserve.filter((m) => m.lieu).map((m) => m.heros.id), undefined, 'toutes');
 }
 
 /** Joue l'op du monde `deplacerCompagnie` de la compagnie `id` vers `vers` (`null` : sur la route). */
@@ -725,14 +738,14 @@ function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'facti
 }
 
 /** La prise sans combat, valeur maison du tour, plan § 3.12 : chaque lieu, dans l'ordre de `worldMap.places`, où ne se
- *  tiennent que des compagnies à membre vivant d'une seule faction, et que cette faction doit conquérir (`aConquerir`),
+ *  tiennent que des compagnies à membre vivant d'une seule faction, et que cette faction peut prendre (`aPrendre`),
  *  passe à elle (`passerALaFaction`). */
 function prendreLesLieuxSansCombat(get: Get, set: Set): void {
   for (const p of get().worldMap?.places ?? []) {
     const s = get();
     const factions = new Set(s.compagnies.filter((c) => c.position?.lieu === p.id && aUnMembreVivant(s, c.id)).map((c) => c.faction));
     const [faction] = factions;
-    if (factions.size === 1 && faction !== undefined && aConquerir(s, faction, p.id)) passerALaFaction(get, set, { lieu: p.id }, faction);
+    if (factions.size === 1 && faction !== undefined && aPrendre(s, faction, p.id)) passerALaFaction(get, set, { lieu: p.id }, faction);
   }
 }
 

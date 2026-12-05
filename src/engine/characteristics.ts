@@ -4,7 +4,8 @@
 import { CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
-import { traumaCharPenaltiesLabeled, passiveCharLines, passiveCharSum, passiveMods, sommeAttrMods } from './trauma';
+import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
+import type { PassiveMod } from './ops';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
 import { SizeCategory, woundsForSize, tailleCourante } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -48,12 +49,12 @@ interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
  *  son meilleur bonus et sa pire pénalité (`effectPool`) ; le reste — effets hors pool, réductions
  *  passives (traumatisme, faim…, `traumaCharPenaltiesLabeled`) — est retenu en entier. Sépare la BASE
- *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles. */
-function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue): VolatileEntry[] {
+ *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles. `mods` : `passiveMods(c, cat)`. */
+function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
   const entries: VolatileEntry[] = (c.activeEffects ?? []).filter((e) => e.characteristic === key && retenu(e))
     .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat) }));
-  entries.push(...traumaCharPenaltiesLabeled(c, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
+  entries.push(...penalitesDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
 }
 
@@ -77,22 +78,32 @@ export function retenirParPool<T extends { value: number; pool?: string }>(entri
 }
 
 /** BASE + contributions volatiles retenues (`volatileCharEntries`) des effets actifs que `retenu` garde,
- *  écartés AVANT les pools de non-cumul. */
-function charRetenue(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue): number {
+ *  écartés AVANT les pools de non-cumul. `mods` : `passiveMods(c, cat)`. */
+function charRetenue(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): number {
   // Mutations de Corruption (LDB 19) : modifs PERMANENTES de la caractéristique (« +5 Force », « -10
   // Sociabilité »…) — s'ajoutent à la BASE via le collecteur passif unifié (kind `intrinseque`, sommé).
-  const base = c.characteristics[key] + passiveCharSum(c, key, cat);
-  return volatileCharEntries(c, key, retenu, cat).reduce((s, e) => s + e.value, base);
+  const base = c.characteristics[key] + sommeCharModsAdditifs(mods, key);
+  return volatileCharEntries(c, key, retenu, cat, mods).reduce((s, e) => s + e.value, base);
 }
 
 /** Valeur effective d'une Caractéristique : tous les effets actifs (`charRetenue`). */
 export function effectiveChar(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return charRetenue(c, key, () => true, cat);
+  return charRetenue(c, key, () => true, cat, passiveMods(c, cat));
 }
 
 /** Part PASSIVE du Bonus de Force de `c` : Σ des passifs `sbBonus`. LDB 21 l.33 */
 export function bonusPassifDeForce(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return passiveMods(c, cat).reduce((n, m) => n + (m.op.op === 'sbBonus' ? m.op.amount : 0), 0);
+  return sommeSbBonus(passiveMods(c, cat));
+}
+
+/** `bonusPassifDeForce` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
+function sommeSbBonus(mods: readonly PassiveMod[]): number {
+  return mods.reduce((n, m) => n + (m.op.op === 'sbBonus' ? m.op.amount : 0), 0);
+}
+
+/** Bonus de la Caractéristique `k` de valeur `valeur`, plus `passifDeForce()` pour la Force (`bonusDe`). LDB 21 l.33 */
+function bonusAvecPassifDeForce(k: CharKey, valeur: number, passifDeForce: () => number): number {
+  return bonus(valeur) + (k === 'force' ? passifDeForce() : 0);
 }
 
 /** Bonus de la Caractéristique `k` de `c`, lue par `lire` (défaut : `effectiveChar`) ; la Force y ajoute sa
@@ -104,7 +115,7 @@ export function bonusDe(
   lire: ((k: CharKey) => number) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return bonus(lire ? lire(k) : effectiveChar(c, k, cat)) + (k === 'force' ? bonusPassifDeForce(c, cat) : 0);
+  return bonusAvecPassifDeForce(k, lire ? lire(k) : effectiveChar(c, k, cat), () => bonusPassifDeForce(c, cat));
 }
 
 /** Bonus de Force de `c` (`bonusDe`) : Dégâts, Portée `{bf}`, fiche, IA. LDB 21 l.33 */
@@ -118,16 +129,17 @@ export function forceDuPorteur(c: Combatant, cat: Catalogue = catalogueDuProcess
   return { bf: bonusDeForce(c, cat), passif: bonusPassifDeForce(c, cat) };
 }
 
-/** Caractéristique qui entre dans le recalcul des Blessures max : sans les effets `blessuresAuTotal` (#3060). */
-function charDesBlessures(c: Combatant, key: CharKey, cat: Catalogue): number {
-  return charRetenue(c, key, (e) => !e.blessuresAuTotal, cat);
+/** Caractéristique qui entre dans le recalcul des Blessures max : sans les effets `blessuresAuTotal` (#3060).
+ *  `mods` : `passiveMods(c, cat)`. */
+function charDesBlessures(c: Combatant, key: CharKey, cat: Catalogue, mods: readonly PassiveMod[]): number {
+  return charRetenue(c, key, (e) => !e.blessuresAuTotal, cat, mods);
 }
 
 /** Lignes ÉTIQUETÉES des contributions volatiles retenues (issue #202 — affichage dans la modale
  *  d'attaque). `famille: 'jet'` : hors table des Difficultés de Combat (`LDB 14 l.48`) — ces valeurs
  *  vivent dans `effectiveChar`, aucun plafond de combinaison. */
 export function volatileCharLines(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  return volatileCharEntries(c, key, () => true, cat).map((e) => ({ label: e.label, value: e.value, famille: 'jet', ref: e.ref }));
+  return volatileCharEntries(c, key, () => true, cat, passiveMods(c, cat)).map((e) => ({ label: e.label, value: e.value, famille: 'jet', ref: e.ref }));
 }
 
 /** Lignes ÉTIQUETÉES de tout ce qui porte la Caractéristique `key` de `c` au-delà de son profil
@@ -163,15 +175,16 @@ function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits
 
 /** Parts du maximum des Blessures (LDB 05 l.1001, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
  *  `derive` (`maxWounds` sur `charDesBlessures`, à `tailleCourante`), `facteur` (`isSwarm`), `plats`
- *  (`attrMod{wounds}` de `passiveMods` et des effets actifs). */
+ *  (`attrMod{wounds}` de `passiveMods` et des effets actifs). `passiveMods` collecté une fois par évaluation (#5982). */
 function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; facteur: number; plats: number } {
-  const lire = (k: CharKey): number => charDesBlessures(c, k, cat);
-  const bonusDuPorteur = (k: CharKey): number => bonusDe(c, k, lire, cat);
+  const mods = passiveMods(c, cat);
+  const lire = (k: CharKey): number => charDesBlessures(c, k, cat, mods);
+  const bonusDuPorteur = (k: CharKey): number => bonusAvecPassifDeForce(k, lire(k), () => sommeSbBonus(mods));
   const effets = (c.activeEffects ?? []).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
   return {
     derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits),
     facteur: isSwarm(c.traits) ? 5 : 1,
-    plats: sommeAttrMods(passiveMods(c), 'wounds', { carac: lire, bonusDe: bonusDuPorteur }) + effets,
+    plats: sommeAttrMods(mods, 'wounds', { carac: lire, bonusDe: bonusDuPorteur }, cat) + effets,
   };
 }
 

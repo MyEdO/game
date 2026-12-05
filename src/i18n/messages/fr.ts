@@ -1387,6 +1387,7 @@ export const fr = {
   // Écran d'équipe (PartyScreen) — Phase D.
   'party.title': "Votre groupe d'aventuriers",
   'party.pretireInconnu': 'Aucun pré-tiré ne porte l’id « {id} ».',
+  'party.ficheInconnue': 'Aucune créature ne porte l’id « {id} ».',
   'party.niveauHorsCarriere': 'La carrière « {carriere} » n’a pas de niveau {niveau}.',
   'party.niveauEtBudget': 'Un héros s’engage à un niveau ou par un budget, pas les deux.',
   'party.budgetInvalide': 'Un budget se compte en PX et en pièces entiers et positifs : {px} PX, {or} CO, {argent} pistoles, {cuivre} sous.',
