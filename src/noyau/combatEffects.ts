@@ -588,23 +588,20 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
 
 /** Programme les ops d'une op IMPURE `delayed` (ext. #50-D) dans la file `scheduledEffects` — même
  *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterMinutes/Hours/Days` résolus
- *  MAINTENANT contre la cible, OU `afterDuration:true` = l'échéance du contexte (fin de la durée du
- *  consommable — Bonnet de fou « Quand l'effet se dissipe… », LDB 71 l.20). `forMinutes/Hours/Days` :
+ *  MAINTENANT contre la cible. `forMinutes/Hours/Days` :
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
  *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). MDG 15 l.258 */
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<import('../engine/ops').GameOp, { op: 'delayed' }>,
-  base: { now: number; untilTime?: number; label?: string },
+  base: { now: number; label?: string },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {
   const rng = battleRng();
-  const delayMin = op.afterDuration
-    ? Math.max(0, (base.untilTime ?? base.now) - base.now)
-    : resolveFormula(op.afterMinutes ?? 0, target, rng)
-      + resolveFormula(op.afterHours ?? 0, target, rng) * 60
-      + resolveFormula(op.afterDays ?? 0, target, rng) * 24 * 60;
+  const delayMin = resolveFormula(op.afterMinutes ?? 0, target, rng)
+    + resolveFormula(op.afterHours ?? 0, target, rng) * 60
+    + resolveFormula(op.afterDays ?? 0, target, rng) * 24 * 60;
   const executeAt = base.now + Math.max(0, delayMin);
   const forMin = resolveFormula(op.forMinutes ?? 0, target, rng)
     + resolveFormula(op.forHours ?? 0, target, rng) * 60
@@ -702,7 +699,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     ...crochetDeTeleportation(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
-  for (const o of e.ops) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, untilTime: ctx.defaultUntilTime, label: ctx.label });
+  for (const o of e.ops) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label });
   const rest = e.ops.filter((o) => o.op !== 'delayed');
   if (!rest.length) return [];
   // CANAL op → applier (#1508) : les dés que ces ops DEMANDENT (`demandesDeDes`) passent par la porte

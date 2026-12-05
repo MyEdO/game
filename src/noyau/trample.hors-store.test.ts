@@ -1,5 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiCreatureFreeAttacks, runEnemyAI } from './combatFlow';
 import { cibleDEcartDeTaille, availableAttacks } from './combatManeuvers';
@@ -199,7 +200,7 @@ describe('Piétinement en combat (store)', () => {
     pietiner(E.id);
     const st = banc.getState();
     expect(st.pendingAttack!.freeKind).toBe('pietinement');
-    expect(st.battle!.movementUsed).toBe(mountMovement(st.battle!, H));
+    expect(st.battle!.movementUsed).toBe(mountMovement(st.battle!, H, sceneMetresPerTile(st.scene)));
     expect(advDe(H.id)).toBe(2);
   });
 
@@ -208,7 +209,7 @@ describe('Piétinement en combat (store)', () => {
     H.size = 'grande';
     H.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
     H.advantage = 2;
-    const spent = mountMovement(banc.getState().battle!, H);
+    const spent = mountMovement(banc.getState().battle!, H, sceneMetresPerTile(banc.getState().scene));
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: spent } });
     pietiner(E.id);
     expect(banc.getState().pendingAttack!.freeKind).toBe('pietinement');
@@ -221,7 +222,7 @@ describe('Piétinement en combat (store)', () => {
     H.size = 'grande';
     H.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
     H.advantage = 0;
-    banc.setState({ battle: { ...banc.getState().battle!, movementUsed: mountMovement(banc.getState().battle!, H) } });
+    banc.setState({ battle: { ...banc.getState().battle!, movementUsed: mountMovement(banc.getState().battle!, H, sceneMetresPerTile(banc.getState().scene)) } });
     expect(availableAttacks(banc.getState().scene, H, banc.getState().battle!).some((o) => o.id === 'pietinement')).toBe(false);
   });
 
@@ -293,7 +294,7 @@ describe('Piétinement en combat (store)', () => {
     // pas du coût — sans Se cabrer, `enemy.advantage < 1` aurait sauté l'attaque (0 < 1).
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(1);
     // Preuve du VRAI coût (LDB 85 l.314 : « pour une Action de Mouvement ») : le plein Mouvement est dépensé.
-    expect(st.battle!.movementUsed).toBe(mountMovement(st.battle!, E));
+    expect(st.battle!.movementUsed).toBe(mountMovement(st.battle!, E, sceneMetresPerTile(st.scene)));
   });
 
   it('IA : Se cabrer NE piétine PAS gratuitement si l’Action de Mouvement est DÉJÀ dépensée (approche → plus de sacrifice possible)', () => {
@@ -310,7 +311,7 @@ describe('Piétinement en combat (store)', () => {
     H.conditions = [{ id: 'surpris', value: 1 }];
     // L'ennemi a déjà bougé ce Tour (approche vers sa cible, `runEnemyAI` case 'move') → plus d'Action de
     // Mouvement à sacrifier pour le Piétinement gratuit de Se cabrer.
-    banc.setState({ battle: { ...banc.getState().battle!, movementUsed: mountMovement(banc.getState().battle!, E) } });
+    banc.setState({ battle: { ...banc.getState().battle!, movementUsed: mountMovement(banc.getState().battle!, E, sceneMetresPerTile(banc.getState().scene)) } });
     const before = H.wounds.current;
     auTourDe(E.id);
     const suspended = aiCreatureFreeAttacks(banc.getState, banc.setState, E);
@@ -351,7 +352,7 @@ describe('Piétinement en combat (store)', () => {
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     H.conditions = [{ id: 'surpris', value: 1 }];
-    const spent = mountMovement(banc.getState().battle!, E);
+    const spent = mountMovement(banc.getState().battle!, E, sceneMetresPerTile(banc.getState().scene));
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: spent } });
     const before = H.wounds.current;
     auTourDe(E.id);
@@ -415,7 +416,7 @@ describe('Piétinement en combat (store)', () => {
     // Avantage à 0 : seul un Mouvement encore entier paie le Piétinement (`freeAttackCost`, LDB 85 l.314).
     const fenetre = st.pendingDefense?.suite;
     expect(fenetre?.mode === 'pilotee' && fenetre.pa.freeKind, 'le Piétinement est joué : sa fenêtre de défense attend le héros').toBe('pietinement');
-    expect(st.battle!.movementUsed, 'payé par l’Action de Mouvement, aucune approche avant').toBe(mountMovement(st.battle!, e));
+    expect(st.battle!.movementUsed, 'payé par l’Action de Mouvement, aucune approche avant').toBe(mountMovement(st.battle!, e, sceneMetresPerTile(st.scene)));
   });
 
   // LDB 85 l.387 ; LDB 85 l.237.

@@ -14,7 +14,8 @@ import {
   rayonEnCases,
   type LightField,
 } from './vision';
-import { Scene, WallSeg, emptyScene, sceneMetresPerTile, wallBetween } from './scene';
+import { Scene, WallSeg, emptyScene, wallBetween } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { couvertDArete, losClear } from './lineOfSight';
 import { pathTo } from './path';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';

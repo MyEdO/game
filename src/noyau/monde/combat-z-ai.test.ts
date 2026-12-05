@@ -91,7 +91,7 @@ function estrade(plat: boolean): Scene {
   return s;
 }
 
-/** Les zones du joueur à M 4 (`budgetDeCharge`, `budgetDeCourse`) : Charge 2M, Course nominale M + 2M. */
+/** Les zones du joueur à M 4 et 2 m par case (`budgetDeCharge`, `budgetDeCourse`) : Charge 16 m, Course nominale 8 + 16 m. */
 const BUDGETS_M4 = { charge: 8, course: 12 };
 
 function cibleChoisie(plat: boolean) {

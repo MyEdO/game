@@ -1087,8 +1087,8 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  créateur), le héros bâti par le noyau de `heros` (`herosDeLEngagement`), refusé par `refusDAjoutAuGroupe` ou par
  *  le brouillon incomplet. Les possessions aux dés d'un pré-tiré se tirent d'abord, puis sa Richesse de départ (`richesseDeLEngagement`, LDB 05 l.578-583), tirée ICI seul au RNG du
  *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531), comme la richesse de départ de sa compagnie
- *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202). */
-export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): void {
+ *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202). Rend `true` s'il est recruté. */
+export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): boolean {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
   const recrue = recrutement(s, heros, compagnie);
@@ -1096,7 +1096,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   const refus = 'refus' in recrue ? recrue.refus : avance?.refus;
   if ('refus' in recrue || refus) {
     compositionRefusee(get, set, refus ?? null);
-    return;
+    return false;
   }
   const { entree, seat } = recrue;
   const bati = ensureBourse(herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue), s.forgerUnId, s.catalogue);
@@ -1128,6 +1128,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   }
   if (avance) payerLAvanceDesGages(get, set, recrute, avance);
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, recrute.id);
+  return true;
 }
 
 /** Ouvre, pour le héros `heroId` né de la création, le dé de mutation de chaque Niveau qu'il a atteint dans chaque
@@ -1439,18 +1440,18 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
  *  Source UNIQUE du remplacement, réutilisée par le créateur (édition en place) et le bouton
  *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé, sans Richesse de départ ; l'argent que porte le héros bâti ne s'y
  *  ajoute que quand le remplaçant est un autre héros, une édition en place garde la Bourse du héros telle quelle. Un id
- *  déjà placé est refusé et dit (`refusDejaPlace`). */
-export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): void {
+ *  déjà placé est refusé et dit (`refusDejaPlace`). Rend `true` s'il est remplacé. */
+export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): boolean {
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
   const verdict = verdictDEngagement(get(), heros);
-  if (compositionRefusee(get, set, refusDeComposerLeHeros(get(), heroId, decidingSeat(get())) ?? ('refus' in verdict ? verdict.refus : null)) || 'refus' in verdict) return;
+  if (compositionRefusee(get, set, refusDeComposerLeHeros(get(), heroId, decidingSeat(get())) ?? ('refus' in verdict ? verdict.refus : null)) || 'refus' in verdict) return false;
   const s = get();
   const idx = s.party.findIndex((h) => h.id === heroId);
-  if (idx < 0) return;                                                    // l'ancien n'est plus là
+  if (idx < 0) return false;                                              // l'ancien n'est plus là
   const sortant = s.party[idx];
   const memeHeros = verdict.id === heroId;
   const refus = memeHeros ? (sortant.deces ? t('pf.herosDecede') : null) : refusDejaPlace(s, verdict.id);
-  if (compositionRefusee(get, set, refus)) return;
+  if (compositionRefusee(get, set, refus)) return false;
   const engage = herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue);
   const bati = withBourseMoney(engage, memeHeros ? bourseOf(sortant) : add(bourseOf(sortant), bourseOf(engage)), s.forgerUnId, s.catalogue);
   const patron = memeHeros ? sortant.patron : undefined;
@@ -1479,6 +1480,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
     net: { ...(premierJeu?.etat.net ?? s.net), ownership, rangs },
   });
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, remplace.id);
+  return true;
 }
 
 /** Raison du refus de lier le héros `heroId` au patron `patronId` (`null` : l'en délier) : composition close, héros ou

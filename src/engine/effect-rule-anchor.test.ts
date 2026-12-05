@@ -72,7 +72,7 @@ function postingKinds(): Set<string> {
   let pending: string[] = [];
   let body: string[] = [];
   const flush = () => {
-    if (pending.length && body.some((l) => /activeEffects\.push|applyActiveEffect\(|pushPerRound\(/.test(l))) {
+    if (pending.length && body.some((l) => /activeEffects\.push|applyActiveEffect\(|poserUnPorteur\(/.test(l))) {
       for (const k of pending) posts.add(k);
     }
   };

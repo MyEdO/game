@@ -16346,19 +16346,24 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "delayed",
-                  "afterDuration": true,
-                  "ops": [
-                    {
-                      "op": "wounds",
-                      "amount": 20,
-                      "ignoreTB": false,
-                      "ignoreAP": false
-                    },
-                    {
-                      "op": "suffocate"
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 20,
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        },
+                        {
+                          "op": "suffocate"
+                        }
+                      ]
                     }
-                  ]
+                  }
                 },
                 {
                   "op": "narrative",
@@ -20488,16 +20493,21 @@
                     "op": "loseTurn"
                   },
                   {
-                    "op": "delayed",
-                    "afterDuration": true,
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "extenue"
-                        }
+                    "op": "atExpiry",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            }
+                          }
+                        ]
                       }
-                    ]
+                    }
                   },
                   {
                     "op": "narrative",
@@ -21045,20 +21055,25 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "delayed",
-                  "afterDuration": true,
-                  "ops": [
-                    {
-                      "op": "wounds",
-                      "amount": 20,
-                      "ignoreTB": false,
-                      "ignoreAP": false,
-                      "bypassArmour": "nonMagic"
-                    },
-                    {
-                      "op": "suffocate"
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 20,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "bypassArmour": "nonMagic"
+                        },
+                        {
+                          "op": "suffocate"
+                        }
+                      ]
                     }
-                  ]
+                  }
                 },
                 {
                   "op": "narrative",
@@ -28785,8 +28800,34 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "À la fin du sort, le sorcier effectue un Test de Résistance (+0) VS 1 État « Fatigue »."
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }

@@ -14,12 +14,12 @@ import {
   hauteurDe,
   heightAt,
   plancherPresent,
-  sceneMetresPerTile,
   edgeOf,
   structureIsDown,
   croiseeOuverte,
   type WallSeg,
 } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi } from './opacite';

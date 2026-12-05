@@ -10,7 +10,8 @@ import { applyCriticalToTarget, firedAttackBlock } from '../../noyau/combatFlow'
 import { applyShipPostes } from '../../noyau/monde/shipPostes';
 import { availableAttacks } from '../../noyau/combatManeuvers';
 import { seedBattleRng } from '../../noyau/battleRng';
-import { layerTiles, sceneMetresPerTile } from '../../noyau/monde/scene';
+import { layerTiles } from '../../noyau/monde/scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { idDuHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { BattleState } from '../../noyau/etat';
 import type { Combatant } from '../../engine/types';

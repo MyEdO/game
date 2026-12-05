@@ -21,11 +21,14 @@ import { testValue, partyBest, peutTenter, refusNePeutTenter, refusPersonneNePeu
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
+import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { placementPenalty, translaterFormation } from './monde/shipPostes';
 import { inBattleId } from './monde/combatants';
 import { dansLaZoneJouable } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
+import { casesDansLaPortee } from '../engine/grid';
 import { garanti } from '../lib/garanti';
 import { reparationTemporaireApresLaManoeuvre } from './seaVoyageFlow';
 import { t } from '../i18n';
@@ -281,7 +284,8 @@ export function applyShipManeuver(get: Get, set: Set, shipId: string, result: Ma
     if (result.refus != null) get().ecrireAuJournal(ligneDeTexte(result.refus));
     get().ecrireAuJournal(ligneDeTexte(t('shipManv.failLine', { helmsman: result.helmsman ?? t('shipManv.crewFallback'), ship: nomDe(ship), dr: result.dr })));
   }
-  const advanced = get().avancerLeNavire(shipId, result.movement);
+  const cases = casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * result.movement, sceneMetresPerTile(get().scene));
+  const advanced = get().avancerLeNavire(shipId, cases);
   reparationTemporaireApresLaManoeuvre(get, set, ship);
   return advanced;
 }

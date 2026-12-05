@@ -106,7 +106,7 @@ describe('chaque voie de retrait traverse la même sortie', () => {
 
   it('expiration en Rounds : l’État échu pose sa sortie', () => {
     const c = porteur([{ id: 'sonne', value: 1, roundsLeft: 1 }]);
-    const lignes = tickDurations(c);
+    const lignes = tickDurations(c).journal;
     expect(portes(c)).toEqual({ extenue: 1 });
     expect(lignes).toContainEqual(ligneDePose(c, 'extenue'));
   });

@@ -24,9 +24,10 @@ export function buildDeLaCoop(): string {
 }
 
 /** Les clés de `EtatDeJeu` LOCALES au client, hors instantané (spec HUD zone 4, spec HUD §1d, `refusVisible.ts`, et la
- *  taille du groupe, le format du contenu, la succession du patron, la tenue d'une réserve, la richesse de départ d'une compagnie, les profils de compagnie et le réglage du tour que son jeu déclare,
- *  et la suite des brouillons posée depuis sa graine, `ouvrirAuGroupe`, #5717) : l'invité garde les siennes. */
-export const LOCALES_AU_CLIENT = ['localIntent', 'dispelCarrierId', 'refus', 'tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'offreLesPretires', 'richesseDeDepartDeCompagnie', 'profilsDeCompagnie', 'reglageDuTour', 'suiteDesBrouillons'] as const satisfies readonly (keyof EtatDeJeu)[];
+ *  taille du groupe, le format du contenu, la succession du patron, la tenue d'une réserve, la richesse de départ d'une compagnie, les profils de compagnie et le réglage du tour que son jeu déclare) :
+ *  l'invité garde les siennes. La suite des brouillons et la création en cours sont à la partie de l'hôte, où
+ *  s'ouvre toute création (#6048). */
+export const LOCALES_AU_CLIENT = ['localIntent', 'dispelCarrierId', 'refus', 'tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'offreLesPretires', 'richesseDeDepartDeCompagnie', 'profilsDeCompagnie', 'reglageDuTour'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** L'instantané coop de `etat` (spec coop §3, spec v2 §5) : les clés de la sauvegarde (`snapshotSave`), le paquet de
  *  campagne réduit à son stub (`campaignDoc` porte ses scènes), les règles maison de son catalogue et la cadence de table de l'hôte.
@@ -54,8 +55,7 @@ export interface InstantaneApplique {
 /** Applique l'instantané `data` à l'état `mien` d'un invité : l'état de jeu de l'hôte est posé sur l'état initial du
  *  jeu, sans ses règles maison, que l'hôte de l'invité compose dans son catalogue (`unpackHouseRules`), le paquet de campagne
  *  re-dérivé (`reposerPaquetDeCampagne`), et l'invité garde son identité réseau (mode, siège, liaison),
- *  `LOCALES_AU_CLIENT`, et son écran « créateur » pendant la composition d'équipe de l'hôte (son brouillon
- *  survit aux diffusions). La cadence reçue décrit le pilotage décidé par l'hôte. La préférence du joueur conserve
+ *  `LOCALES_AU_CLIENT`, et son écran « créateur » pendant la composition d'équipe de l'hôte. La cadence reçue décrit le pilotage décidé par l'hôte. La préférence du joueur conserve
  *  sa valeur. */
 export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDeJeu & Partial<CatalogueDeLaPartie>): InstantaneApplique {
   const { game } = unpackHouseRules(data);
