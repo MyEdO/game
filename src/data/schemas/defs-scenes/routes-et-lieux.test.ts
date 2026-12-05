@@ -164,3 +164,15 @@ describe('`routePerilSchema` — un péril de route n’a pas de scène : il en 
     expect(idsDeLaPortee(routePerilSchema, peril, DIALOGUES_DE_LA_SCENE)).toEqual([]);
   });
 });
+
+describe('`offresDEtablissementSchema` — l’offre d’un établissement n’a pas de scène : elle en ouvre les portées VIDES (#5476)', () => {
+  const avecOffre = (effet: unknown) => carte((c) => Object.assign(c.places[0], { services: [{ id: 'auberge', kind: { id: 'auberge' }, offres: [{ id: 'parler', label: 'Parler', flow: { kind: 'effet', effet } }] }] }));
+
+  it('une offre qui cite une entité de scène est refusée à la validation', () => {
+    expect(messages(avecOffre({ type: 'ouvrirLeMarchand', entityId: { id: 'pnj' } }))).toContain('places.0.services.0.offres.0.flow.effet.entityId.id « pnj » est absent du catalogue des marchands de la scène (collection « entities » du document).');
+  });
+
+  it('une offre qui ouvre l’écran de son établissement parse', () => {
+    expect(parserSousCatalogue(worldMapSchema, avecOffre({ type: 'ouvrirLEtablissement', ecran: 'repos' }), catalogueDuProcessus()).success).toBe(true);
+  });
+});

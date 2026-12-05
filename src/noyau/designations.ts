@@ -11,7 +11,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { gestesOfferts } from './creation/vueDeLaCreation';
 import { herosHorsScene, herosPlaces, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { portesDuMobile } from './marcheDuGroupe';
-import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu } from './lieuFlow';
+import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
 import { itemLabel } from '../engine/items';
@@ -23,7 +23,7 @@ import { cleDEntrainement, entrainementOptions, libelleDEntrainement, qualitesDA
 import { parseRefKey } from '../engine/careerSlots';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
-import { actionsDe } from './monde/usable';
+import { actionsDe, libelleDAction } from './monde/usable';
 import { creneauxDuHeros } from './partyFlow';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { actFirstIds } from './turnEconomy';
@@ -172,6 +172,10 @@ export type IdDActionDEntite = string;
 export type IdDEchoppeDuLieu = string;
 /** Un établissement d'hébergement du lieu où se tient le groupe (`hebergementsDuLieu`), par son `id`. */
 export type IdDHebergementDuLieu = string;
+/** Un service du lieu où se tient le groupe (`servicesDuLieu`), port, marché et auberge dérivée compris, par son `id`. */
+export type IdDeServiceDuLieu = string;
+/** Une offre d'un service du lieu où se tient le groupe (`ResolvedPlaceService.offres`), par son `id`. */
+export type IdDOffreDuService = string;
 /** Un couchage de la nuit à régler (`couchagesDeLaNuit`). LDB 66 */
 export type IdDeCouchage = string;
 /** Une ligne de la table des facteurs environnementaux de la bataille de masse (`mass-battle.json › hazards`). ADE II 08 l.309 */
@@ -471,6 +475,12 @@ export const DESIGNATIONS = {
   IdDActionDEntite: { mot: 'id d’offre d’entité', lire: (s) => sansDoublon(ids(lesActionsDEntite(s))), nom: (s) => parLabel(lesActionsDEntite(s)) },
   IdDEchoppeDuLieu: { mot: 'id d’échoppe du lieu', lire: (s) => sansDoublon(ids(echoppesDesCompagnies(s))), nom: (s) => parLabel(echoppesDesCompagnies(s)) },
   IdDHebergementDuLieu: { mot: 'id d’hébergement du lieu', lire: (s) => ids(hebergementsDuLieu(s)), nom: (s) => parLabel(hebergementsDuLieu(s)) },
+  IdDeServiceDuLieu: { mot: 'id de service du lieu', lire: (s) => ids(servicesDuLieu(s)), nom: (s) => parLabel(servicesDuLieu(s)) },
+  IdDOffreDuService: {
+    mot: 'id d’offre de service du lieu',
+    lire: (s) => sansDoublon(servicesDuLieu(s).flatMap((svc) => ids(svc.offres))),
+    nom: (s) => indexe(servicesDuLieu(s).flatMap((svc) => svc.offres), (o) => o.id, libelleDAction),
+  },
   IdDeCouchage: {
     mot: 'id de couchage',
     lire: (s) => (s.pendingRest ? ids(couchagesDeLaNuit(s.pendingRest, s.party)) : []),

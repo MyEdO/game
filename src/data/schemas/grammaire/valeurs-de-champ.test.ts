@@ -245,6 +245,8 @@ const NOMMES = [
   // `issueDuTestSchema` : l'issue du Test de Commerce d'opportunité (MDG 15 l.274-286).
   'reussite|echec',
   'reussite|echec|maladresse',
+  // L'écran qu'ouvre l'effet `ouvrirLEtablissement` (`defs-scenes/effets.ts`). MyEdO/game#5476
+  'repos|rumeurs|boutique|marche|port',
   'test|combat|threat|hold|rally',
   'any|all',
   ...hasWhatSchema.options,

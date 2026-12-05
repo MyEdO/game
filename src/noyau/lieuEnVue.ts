@@ -2,7 +2,7 @@
  * LE LIEU EN VUE (#3534) — ce qu'un hôte montre de l'écran du lieu qui tient la main : le nom du lieu, sa description
  * dite aux identités en vigueur (`nommer`), sa place sur le plan de la carte (`planDepuis`) et le geste qui l'ouvre,
  * chacun de ses services (`servicesDuLieu`), son icône, son fond,
- * le boniment de son hôte et ce qu'on y fait, écrit en verbe du noyau avec ce qui le ferme maintenant, les points
+ * le boniment de son hôte et ce qu'on y fait, ses offres, écrites en verbe du noyau avec ce qui les ferme maintenant, les points
  * d'intérêt de son plan qui mènent à une scène et le choix d'y entrer (`entreesDuLieu`, #3611), puis les trajets qui en partent
  * (`trajetsDepuis`). Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran.ts`, `hotes/texte/vue.ts`).
@@ -11,9 +11,9 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { lieuDuGroupe, serviceIcon, type ResolvedPlaceService } from './worldMap';
 import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
-import { refusAQuai } from './portFlow';
 import { offresDeLaCaleSeche } from './seaVoyageFlow';
-import { entreesDuLieu, refusDEntrerAuPoint, refusDuService, servicesDuLieu } from './lieuFlow';
+import { entreesDuLieu, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
+import { libelleDAction } from './monde/usable';
 import { identitesResolues, nommer } from './monde/identites';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX } from './choixDesFenetres';
@@ -35,24 +35,10 @@ export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuSer
  *  la carte, ses services, ses points d'intérêt, ses trajets. */
 export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[] }
 
-/** Ce qu'on fait au service `svc` du lieu (`gestesOfferts`), chaque geste refusé par la raison de sa fermeture tant que
- *  son accès réservé le ferme (`refusDuService`). */
+/** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`), prise par
+ *  `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`). */
 function gestesDuService(s: Jeu, svc: ResolvedPlaceService): GesteDuService[] {
-  const ferme = refusDuService(s, svc);
-  return gestesOfferts(s, svc).map((g) => ({ ...g, refus: ferme ?? g.refus }));
-}
-
-/** Ce qu'on fait au service `svc` du lieu : y dormir et y recueillir des informations à l'auberge, y entrer
- *  ailleurs (le port, le marché, l'échoppe de son marchand) ; rien pour un service sans écran. */
-function gestesOfferts(s: Jeu, svc: ResolvedPlaceService): GesteDuService[] {
-  const entrer = (geste: GesteDuNoyau, refus: string | null = null): GesteDuService[] => [{ id: 'entrer', libelle: svc.enterLabel ?? t('lieu.entrer'), geste, refus }];
-  if (svc.category === 'auberge') {
-    return [{ id: 'dormir', libelle: t('lieu.dormir'), geste: { verbe: 'ouvrirLeRepos', args: [svc.id] }, refus: null }, { id: 'informations', libelle: t('lieu.informations'), geste: { verbe: 'recueillirLesRumeurs', args: [svc.id] }, refus: null }];
-  }
-  if (svc.category === 'port' || svc.opensScreen === 'port') return entrer({ verbe: 'ouvrirLePort', args: [] }, refusAQuai(s));
-  if (svc.category === 'marche') return entrer({ verbe: 'ouvrirLeMarche', args: [] });
-  if (svc.merchantArchetype) return entrer({ verbe: 'ouvrirLaBoutique', args: [svc.id] });
-  return [];
+  return svc.offres.map((offre) => ({ id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id) }));
 }
 
 /** L'écran du lieu qui tient la main (`fenetreDuJeu`) ; `null` : il ne tient pas la main. PUR. */
@@ -74,7 +60,7 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
   });
   const pointsDInteret = entreesDuLieu(s).map((p): PointDInteretEnVue => ({
     id: p.id, nom: p.label,
-    geste: { id: 'entrer', libelle: t('lieu.entrer'), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', 'entrer', p.id] }, refus: refusDEntrerAuPoint(s, p) },
+    geste: { id: 'entrer', libelle: t('usable.entrer'), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', 'entrer', p.id] }, refus: refusDEntrerAuPoint(s, p) },
   }));
   const carte: GesteDuService = { id: 'carte', libelle: t('lieu.carte'), geste: { verbe: 'ouvrirLaCarte', args: [] }, refus: null };
   const trajets = trajetsDepuis(s, s.worldMap, ici);
