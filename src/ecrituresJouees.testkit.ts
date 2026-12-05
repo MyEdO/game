@@ -258,8 +258,9 @@ const choixDuGabarit = (v: unknown): Record<string, unknown> | undefined => (est
 
 /** Les gabarits de créature que reçoit la première des `FICHES`, chacun choisi à l'ajout par ses choix puis joué à leur
  *  branche, son profil de combat posé (MyEdO/game#6005) : le premier qui retient deux Talents, le premier qui retient une dotation ;
- *  celui que joue son inspecteur entier n'en retient aucun. Le premier qui pose des options (`aOptions`) va au Gobelin
- *  (`porteurDesOptions`), dont les armes d'hast et à deux mains remplissent ses dotations par défaut (MyEdO/game#6016). */
+ *  celui que joue son inspecteur entier n'en retient aucun. Le premier qui pose des options, la première ouverte à toute
+ *  créature (`aOptions`, sans `pour`), va au Gobelin (`porteurDesOptions`), dont les armes d'hast et à deux mains
+ *  remplissent ses dotations par défaut (MyEdO/game#6016). */
 const GABARITS = {
   combat: 'valeur/combat/ajouter',
   ajout: 'valeur/combat/gabarits/ajouter',
@@ -269,7 +270,7 @@ const GABARITS = {
     (v: unknown) => estObjet(choixDuGabarit(v)?.dotations),
   ],
   porteurDesOptions: 'gobelin',
-  aOptions: (v: unknown) => estObjet(v) && !!creatureTemplates.find((g) => g.id === v.id)?.options?.length,
+  aOptions: (v: unknown) => { const options = estObjet(v) ? creatureTemplates.find((g) => g.id === v.id)?.options : undefined; return !!options?.length && !options[0].pour; },
 } as const;
 
 /** La session `s` où le personnage sélectionné tient le premier objet que son inventaire offre d'ajouter
