@@ -126,12 +126,15 @@ import { LIEU_NEUF } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
-import { motifDuReposClos, ouvrirLeRepos, placesOfKind, sceneLieu } from './restFlow';
+import { motifDuReposClos, ouvrirLeRepos, placesOfKind, refusDuRepos, sceneLieu } from './restFlow';
+import { refusDesRumeurs } from './innFlow';
+import { refusDuMarche } from './landMarketFlow';
+import { refusDuPort } from './portFlow';
 import { refusDeLInterlude } from './interludeFlow';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
-import { porteUneAura, refusDuMarchand } from './merchantFlow';
+import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
 import { avecSequelles, traumaById, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
@@ -1802,6 +1805,15 @@ type EffectHandlerMap = {
 };
 
 
+/** Les écrans d'un établissement du lieu (`ouvrirLEtablissement`) : le refus du verbe qui ouvre chacun, et ce verbe. */
+const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string): string | null; ouvrir(get: Get, etablissement: string): void }>> = {
+  repos: { refus: refusDuRepos, ouvrir: (get, id) => get().ouvrirLeRepos(id) },
+  rumeurs: { refus: refusDesRumeurs, ouvrir: (get, id) => get().recueillirLesRumeurs(id) },
+  boutique: { refus: (s, id) => refusDeLaBoutique(s, id), ouvrir: (get, id) => get().ouvrirLaBoutique(id) },
+  marche: { refus: (s) => refusDuMarche(s), ouvrir: (get) => get().ouvrirLeMarche() },
+  port: { refus: (s) => refusDuPort(s), ouvrir: (get) => get().ouvrirLePort() },
+};
+
 /** Le refus d'ouverture d'un effet qui s'ouvre toujours, ou qui n'ouvre rien. */
 const sansRefus = (): null => null;
 
@@ -2637,7 +2649,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'giveSin', amount: 1, heroId: '' }),
     refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
     apply: (e, env) => {
-      // Points de Péché (LDB 40 l.36) : sanction d'auteur, 1 à 3 selon la gravité — appliquée par
+      // Points de Péché (LDB 40 l.25) : sanction d'auteur, 1 à 3 selon la gravité — appliquée par
       // l'op `sinMod` (COUTURE UNIQUE du Péché, partagée avec les issues d'Activité ACE).
       // Cible : héros désigné, sinon le premier sachant Prier (le Péché vise un Bienheureux).
       const amount = Math.max(1, e.amount ?? 1);
@@ -2848,6 +2860,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'openMerchant', entityId: { id: '' } }),
     refusDOuverture: (e, s) => refusDuMarchand(s, e.entityId.id),
     apply: (e, env) => { env.get().ouvrirLeMarchand(e.entityId.id); }, // ouvre la boutique de l'entité (Marchand inclus dans un dialogue, #2)
+  },
+  ouvrirLEtablissement: {
+    group: 'Combat & social', label: libelleEffet('ouvrirLEtablissement'), icon: 'navigation/point-d-entree',
+    make: () => ({ type: 'ouvrirLEtablissement', ecran: 'repos' }),
+    refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
+    refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id) : t('eff.etablissementAbsent')),
+    apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, e.etablissement.id); },
   },
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',

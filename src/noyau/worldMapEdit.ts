@@ -28,13 +28,16 @@ import {
   type CouchageDAuberge,
   type PlacePoi,
   type PlaceService,
-  type Acces,
   type RoutePeril,
   type WorldMap,
 } from './worldMap';
 import type { Scene } from './monde/scene';
+import type { Acces } from '../data/schemas/grammaire/acces';
 import type { DecorDeCarte, PoseDeCarte, TraceDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
 import { hash32 } from '../lib/hash';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { offresRenommees } from './monde/usable';
+import type { Offre } from '../data/schemas/grammaire/offre';
 import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
 
 type Pos = MapPlace['pos'];
@@ -159,6 +162,22 @@ export function etablissementRetire(lieu: MapPlace, id: string): PatchDeLieu | u
   if (poiQuiVise(lieu, id)) return undefined;
   const services = (lieu.services ?? []).filter((sv) => sv.id !== id);
   return { services: services.length ? services : undefined };
+}
+
+/** L'offre neuve d'un établissement qui porte déjà `offres` : sous le premier identifiant `offre`, `offre-2`… qu'elles
+ *  laissent libre (`uniqueSlugId`), libellée, sans enchaînement. #5476 */
+export function offreNeuve(offres: readonly Offre[] = []): Offre {
+  const id = uniqueSlugId('offre', new Set(offres.map((o) => o.id)));
+  return { id, label: t('ecran.editeur.offre.neuve'), flow: EMPTY_FLOW };
+}
+
+/** Le patch du lieu `lieu` où l'offre `de` de son établissement `service` prend l'identifiant `vers` (`offresRenommees`) ;
+ *  `undefined` quand rien ne change. #5476 */
+export function offreRenommee(lieu: MapPlace, service: string, de: string, vers: string): PatchDeLieu | undefined {
+  const sv = lieu.services?.find((x) => x.id === service);
+  const offres = sv?.offres && offresRenommees(sv.offres, de, vers);
+  if (!offres || offres === sv?.offres) return undefined;
+  return { services: lieu.services!.map((x) => (x.id === service ? { ...x, offres } : x)) };
 }
 
 /** Les couchages d'auberge d'un hébergement : ceux qu'il vend (`vendus`) et ceux de son type (`duType`), à la source

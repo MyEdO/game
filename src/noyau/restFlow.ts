@@ -820,7 +820,7 @@ export const motifDuReposClos = (s: Pick<Jeu, 'battle' | 'pendingRest'>): MsgKey
 /** Refus du verbe `ouvrirLeRepos` : le repos clos (`motifDuReposClos`), l'hébergement `hebergementId` fermé
  *  (`refusDuServiceFerme`) ou inconnu au lieu de la carte, ou, hors lieu, aucun repos là où se tient le groupe
  *  (`restPlacesHere`) ; `null` : il s'ouvre. Verdict UNIQUE du verbe et de son offre (`gesteDuRepos`). PUR. */
-function refusDuRepos(s: Jeu, hebergementId?: string): string | null {
+export function refusDuRepos(s: Jeu, hebergementId?: string): string | null {
   const clos = motifDuReposClos(s);
   if (clos) return t(clos);
   const ferme = refusDuServiceFerme(s, hebergementId);
