@@ -3,6 +3,7 @@
  *  marche, les compagnies d'un même lieu côte à côte ; la teinte de chaque faction ; le trajet qui reste, fléché ; les
  *  rencontres marquées ; tout à la taille du niveau. */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { dessinerLesCompagnies, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre, teintesDesFactions, type MarquesDesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { horsDesNoms } from '../../src/hote/projection';
@@ -60,6 +61,16 @@ describe('la teinte de chaque faction', () => {
     expect(MONDE.compagnies.map(teinte)).toEqual(
       [LANCIERS, GARDE].map((c) => `teinte-${[LANCIERS.faction!.id, GARDE.faction!.id].sort().indexOf(c.faction!.id)}`).concat('sans-faction'),
     );
+  });
+
+  it('douze factions, douze teintes que `pions.css` peint chacune d’une couleur propre ; la treizième revient à la première (MyEdO/game#5958)', () => {
+    const compagnies = Array.from({ length: 13 }, (_, i) => ({ ...LANCIERS, id: `c${i}` as never, faction: { ...LANCIERS.faction!, id: `f${String(i).padStart(2, '0')}` as never } }));
+    const teintes = compagnies.map(teintesDesFactions(compagnies));
+    expect(teintes).toEqual([...Array.from({ length: 12 }, (_, i) => `teinte-${i}`), 'teinte-0']);
+    const css = readFileSync('hotes/pions/pions.css', 'utf8');
+    const couleurs = teintes.slice(0, 12).map((t) => new RegExp(`\\.${t} \\{ --teinte: (#[0-9a-f]{6}); \\}`).exec(css)?.[1]);
+    expect(new Set(couleurs).size, `couleurs : ${couleurs.join(', ')}`).toBe(12);
+    expect(couleurs.every((c) => c !== undefined)).toBe(true);
   });
 });
 

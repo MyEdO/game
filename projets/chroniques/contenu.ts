@@ -35,7 +35,7 @@ const MODIFICATIONS = {
 } satisfies NonNullable<ContenuDUnJeu['composition']['modifications']>;
 
 /** Une recrue de la carrière `carriere`, engagée sans budget. */
-const recrue = (carriere: ProfilsDeCompagnie<typeof LIVRE>[string]['recrues'][number]['carriere']) => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } });
+const recrue = (carriere: Extract<ProfilsDeCompagnie<typeof LIVRE>[string]['recrues'][number], { carriere: unknown }>['carriere']) => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } });
 
 /** Un profil des compagnies de départ, aux buts `buts` : deux guerriers et un éclaireur, une recrue par jour, à une portée
  *  de 120 km et huit heures de route par jour ; un éclaireur nourrit la compagnie au camp. Valeur d'adaptation

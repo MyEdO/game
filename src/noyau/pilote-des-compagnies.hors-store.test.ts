@@ -20,6 +20,8 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from '../hote/partie';
 import { composerLeJeu } from '../hote/catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE, PLAN_DE_LA_RECRUE } from '../hote/catalogue.testkit';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 
 const PERIODE = 60;
 /** La récompense d'une période : une bonne séance. LDB 51 l.234 */
@@ -150,5 +152,31 @@ describe('le tour d’une compagnie de l’IA', () => {
     banc.setState((s) => ecrireActeur(s, a.id, (h) => ({ ...h, dead: true })));
     g().avancerLeTemps(PERIODE);
     expect(fiches(membres().filter((h) => !h.dead))).toEqual([['chasseur', PLAN_B], ['soldat', PLAN_A]]);
+  });
+
+  it('une compagnie de créatures : chaque tour récompense, suit le plan, loge et entretient ses fiches, et remplace un mort par sa fiche', () => {
+    const [bete] = LIVRE_DE_LA_BETE['creatures.json']!;
+    const SECONDE = idDeFixture('creature', 'seconde-bete');
+    const catalogue = catalogueAvec({ ...LIVRE_DE_LA_BETE, 'creatures.json': [bete, { ...bete, id: SECONDE, label: 'Seconde bête' }] });
+    const profil: ProfilDeCompagnie<Livre> = {
+      effectif: 2, periode: 24 * 60, recompense: { bareme: 'seance/bonne' },
+      recrues: [{ fiche: { ref: BETE_DE_FIXTURE } }, { fiche: { ref: SECONDE, parcours: { carrieres: { soldat: 1 } } } }],
+    };
+    expect(refusDuProfil(profil, catalogue, null)).toBeNull();
+    expect(refusDuProfil({ ...profil, recrues: [{ fiche: { ref: 'bete-absente' } }] }, catalogue, null)).toBe('Aucune créature ne porte l’id « bete-absente ».');
+    const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { betes: profil } } });
+    const g = banc.getState;
+    g().creerLaCompagnie('Bande', 'betes');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    const membres = () => effectifDeLaCompagnie(g(), id);
+    const vivants = () => membres().filter((h) => !h.dead).map((h) => [h.creatureId, h.career]);
+    g().avancerLeTemps(3 * profil.periode);
+    expect(vivants()).toEqual([[BETE_DE_FIXTURE, undefined], [SECONDE, 'soldat']]);
+    const [a, b] = membres();
+    expect([pxRecus(g(), a), pxRecus(g(), b)], 'chaque fiche reçoit les récompenses des tours qui la comptent').toEqual([2 * RECOMPENSE, RECOMPENSE]);
+    expect([a.xp, (b.xp ?? 0) < RECOMPENSE], 'la fiche sans carrière garde ses PX, celle du parcours les dépense par son plan').toEqual([2 * RECOMPENSE, true]);
+    banc.setState((s) => ecrireActeur(s, a.id, (h) => ({ ...h, dead: true })));
+    g().avancerLeTemps(2 * profil.periode);
+    expect(vivants()).toEqual([[SECONDE, 'soldat'], [BETE_DE_FIXTURE, undefined]]);
   });
 });

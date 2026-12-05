@@ -35,25 +35,32 @@ const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTie
  *  `null` (`jouerPourLIA`). */
 type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void) => string | null;
 
-/** Les recrues du profil `p` qui manquent à l'effectif vivant `vivants`, dans leur ordre : celles dont la carrière manque,
- *  chaque membre vivant couvrant une recrue de sa carrière ; aucune si l'effectif est complet. */
+/** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création, la créature d'une recrue de la
+ *  donnée (`Combatant.creatureId`). MyEdO/game#5958 */
+const appariement = (r: RecrueDuProfil<Livre>): ((h: Combatant) => boolean) =>
+  'fiche' in r ? (h) => h.creatureId === r.fiche.ref : (h) => h.career === r.carriere;
+
+/** Les recrues du profil `p` qui manquent à l'effectif vivant `vivants`, dans leur ordre : celles qu'aucun membre ne
+ *  couvre, chaque membre vivant couvrant une recrue qui l'apparie (`appariement`) ; aucune si l'effectif est complet.
+ *  MyEdO/game#5958 */
 function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combatant[]): RecrueDuProfil<Livre>[] {
   if (vivants.length >= p.effectif) return [];
-  const carrieres: (string | undefined)[] = vivants.map((h) => h.career);
+  const libres = [...vivants];
   return p.recrues.filter((r) => {
-    const i = carrieres.indexOf(r.carriere);
+    const i = libres.findIndex(appariement(r));
     if (i < 0) return true;
-    carrieres.splice(i, 1);
+    libres.splice(i, 1);
     return false;
   });
 }
 
-/** L'engagement de la recrue `r` sous la graine `graine` : un brouillon de création de cette graine, son espèce (celle que
- *  la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
+/** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
+ *  création, un brouillon de création de cette graine, son espèce (celle que la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
  *  création (`fluxDeCreation`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
  *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
- *  règles maison changées depuis (`Partie.recomposer`). */
+ *  règles maison changées depuis (`Partie.recomposer`). MyEdO/game#5958 */
 function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Catalogue): HerosEngage | undefined {
+  if ('fiche' in r) return { fiche: r.fiche };
   const vierge = newDraft(graine, cat);
   const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge, cat).map((e) => e.id), carriere: r.carriere }, cat);
   if (typeof espece !== 'string') return undefined;

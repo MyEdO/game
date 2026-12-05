@@ -6,7 +6,7 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
-import { refusDuBudget, type BudgetDEngagement } from './creation/engagement';
+import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
 import { t } from '../i18n';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import type { IdDeProfil } from './designations';
@@ -14,15 +14,24 @@ import type { WorldMap } from './worldMap';
 import type { ButDeCampagne } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne';
 
-/** Une recrue visée : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit et le
- *  budget qui la porte (`BudgetDEngagement`), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
+/** Une recrue de la création : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit et
+ *  le budget qui la porte (`BudgetDEngagement`), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
  *  variance en `L`, que TypeScript ne mesure pas à travers le type conditionnel d'`IdDuLivre`. */
-export interface RecrueDuProfil<out L extends Livre = LivreVide> {
+export interface RecrueDeCarriere<out L extends Livre = LivreVide> {
   carriere: IdDuJeu<'career', L>;
   espece?: IdDuJeu<'species', L>;
   plan?: IdDuJeu<'planDeCarriere', L>;
   budget: BudgetDEngagement;
 }
+
+/** Une recrue de la donnée : la fiche de créature qu'elle engage (`FicheDeCreature`), sa créature sous la base et le livre
+ *  `L` du jeu. MyEdO/game#5958 */
+export interface RecrueDeFiche<out L extends Livre = LivreVide> {
+  fiche: Omit<FicheDeCreature, 'ref'> & { ref: IdDuJeu<'creature', L> };
+}
+
+/** Une recrue visée : de la création (`RecrueDeCarriere`) ou de la donnée (`RecrueDeFiche`). MyEdO/game#5958 */
+export type RecrueDuProfil<L extends Livre = LivreVide> = RecrueDeCarriere<L> | RecrueDeFiche<L>;
 
 /** Un profil de compagnie : la taille visée (`effectif`), les recrues dans l'ordre, la durée d'une période en minutes de
  *  jeu et la récompense d'une période, un terme du barème de l'édition. LDB 51 l.232-249 ; CRB 076 l.127-138 */
@@ -40,11 +49,12 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
 export type ProfilsDeCompagnie<L extends Livre = LivreVide> = Readonly<Record<IdDeProfil, ProfilDeCompagnie<L>>>;
 
-/** Ce qui refuse la recrue `r` sous `cat` : carrière, espèce ou plan inconnus, carrière qu'aucune espèce n'offre ou que
- *  son espèce n'offre pas sous la procédure de création du catalogue branché
+/** Ce qui refuse la recrue `r` sous `cat` : sa fiche refusée (`refusDeLaFiche`) ; carrière, espèce ou plan inconnus,
+ *  carrière qu'aucune espèce n'offre ou que son espèce n'offre pas sous la procédure de création du catalogue branché
  *  (`especesQuiOffrent`), plan d'une autre carrière, budget refusé
  *  (`refusDuBudget`) ; `null` si elle est admise. */
 function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | null {
+  if ('fiche' in r) return refusDeLaFiche(r.fiche, cat);
   if (!entreeDe('careers', r.carriere, cat)) return t('profil.carriereInconnue', { carriere: r.carriere });
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return t('profil.especeInconnue', { espece: r.espece });
   const offrent = especesQuiOffrent(newDraft(0, cat), r.carriere, cat);

@@ -17,7 +17,7 @@ import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, ErreurDeGeste, 
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { factionDeTest, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -94,10 +94,19 @@ const carteDeDepart = (profil = 'conquerants'): WorldMap => {
   return { ...carte(), places: carte().places.map((p) => (compagnies[p.id] ? { ...p, compagnies: compagnies[p.id] } : p)) };
 };
 
+/** Une faction alliée de la ligue, et une sans relation, la neutre. MyEdO/game#5958 */
+const ALLIEE = factionDeTest('alliee-de-fixture');
+const NEUTRE = factionDeTest('neutre-de-fixture');
+const FACTIONS = [
+  ...LIVRE_DES_FACTIONS['factions.json'],
+  { type: 'factions', id: ALLIEE, label: 'L’alliée', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: LIGUE }, attitude: 'allie' }] },
+  { type: 'factions', id: NEUTRE, label: 'La neutre', source: { book: 'livre-de-base', page: 1 } },
+] as const;
+
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, ...LIVRE_DES_FACTIONS });
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS });
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
@@ -1189,6 +1198,28 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
       ]);
     } finally {
       o.partie.fermer();
+    }
+  });
+
+  it('la conquête ne vise et ne prend que le lieu libre ou tenu par une faction hostile : ni l’alliée ni la neutre (MyEdO/game#5958)', () => {
+    const tenants: Record<string, string | undefined> = { [A]: GUILDE, [C]: ALLIEE, [D]: LIGUE, [E]: NEUTRE };
+    const tenue: WorldMap = { ...carte(), places: carte().places.map(({ tenant: _t, ...p }) => (tenants[p.id] ? { ...p, tenant: { faction: { id: tenants[p.id] as never } } } : p)) };
+    const vise = lancerSur(tenue);
+    try {
+      const conquerant = poser(vise, 'Conquérant', 'lc', D, LIGUE);
+      expect(choixDeLIA(vise, conquerant), 'de D, l’alliée en C et la neutre en E à 4 km passées, le libre B à 8 km').toEqual({ ordre: marche(2, C), motif: { but: 'conquerir', cible: { lieu: B } } });
+    } finally {
+      vise.partie.fermer();
+    }
+    const prend = lancerSur(tenue);
+    try {
+      for (const lieu of [A, B, C, E]) poser(prend, `Ligue ${lieu}`, `l-${lieu}`, lieu, LIGUE, false);
+      auSiege(prend, 'resoudreLeTour');
+      expect([A, B, C, E].map((lieu) => tenantDe(prend.partie.etat(), { lieu })), 'seuls l’hostile A et le libre B passent à la ligue').toEqual([
+        { faction: { id: LIGUE } }, { faction: { id: LIGUE } }, { faction: { id: ALLIEE } }, { faction: { id: NEUTRE } },
+      ]);
+    } finally {
+      prend.partie.fermer();
     }
   });
 
