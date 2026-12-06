@@ -151,7 +151,7 @@ describe('la part perdue sous 0 s’éteint dès que le courant remonte au-dessu
   it('effet E −20 (BE 1) sur 3/12 : la baisse du courant est une perte dite, et 0 PB couche le porteur (#6093, LDB 18 l.15)', () => {
     const c = blesseDeTest(3, { kind: 'heros' });
     const a: Applique = [];
-    applyActiveEffect(c, effet({ characteristic: 'endurance', bonus: -20 }), a);
+    applyActiveEffect(c, effet({ characteristic: 'endurance', bonus: -20 }), a, cat);
     expect(c.wounds).toEqual({ current: 0, max: 8, ecart: 0, perduesSousZero: 1 });
     expect(a.map((e) => (e.sorte === 'fait' ? e.fait : e.sorte))).toEqual([
       expect.objectContaining({ genre: 'blessures', cible: c.id, valeur: -3 }),
