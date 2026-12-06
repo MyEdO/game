@@ -582,9 +582,10 @@ export const TABLES = {
     /** EDOC 08 l.172, l.195 */
     choixDActiviteSupplementaire: (get, _set, step) => {
       if (!step.chosen) return;
-      const heros = step.meta?.herosDuSupplement as string[];
-      const choix = [...(step.meta?.choixDuSupplement as string[]), step.chosen];
-      const suivant = choixDActiviteSupplementaire(get(), heros, Number(step.meta?.indexDuSupplement) + 1, choix);
+      const meta = garanti(step.meta, step.id, 'meta du choix d’Activité supplémentaire');
+      const heros = meta.herosDuSupplement as string[];
+      const choix = [...(meta.choixDuSupplement as string[]), step.chosen];
+      const suivant = choixDActiviteSupplementaire(get(), heros, Number(meta.indexDuSupplement) + 1, choix);
       return { insert: suivant ? [suivant] : bandeSupplementaire(get, heros, choix) };
     },
     /** EDOC 08 l.90, l.141 */
