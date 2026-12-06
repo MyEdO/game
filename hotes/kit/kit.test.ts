@@ -98,6 +98,14 @@ describe('les primitives du kit', () => {
     const c = poser(champ('Nom', 'data-a="nom"', { valeur: 'Bjorn "le Roux"', attente: 'Un nom…' }));
     const saisie = c.querySelector<HTMLInputElement>('label.champ > input')!;
     expect([saisie.value, saisie.placeholder, saisie.dataset.a, c.querySelector('.rubrique')?.textContent]).toEqual(['Bjorn "le Roux"', 'Un nom…', 'nom', 'Nom']);
+    expect(c.querySelector('.curseur-texte')).toBeNull();
+  });
+
+  it('le champ en saisie garde sa saisie et dessine sa valeur, échappée, suivie d’un curseur fixe, cachée aux lecteurs d’écran', () => {
+    const c = poser(champ('Nom', '', { valeur: 'Bjorn <le Roux>', enSaisie: true }));
+    const dessin = c.querySelector<HTMLElement>('label.champ.en-saisie > .valeur-saisie')!;
+    expect([c.querySelector<HTMLInputElement>('label.champ > input')!.value, dessin.textContent, dessin.lastElementChild?.className, dessin.getAttribute('aria-hidden')])
+      .toEqual(['Bjorn <le Roux>', 'Bjorn <le Roux>', 'curseur-texte', 'true']);
   });
 
   it('la ligne de liste dit son choix, son refus, et porte son aperçu', () => {

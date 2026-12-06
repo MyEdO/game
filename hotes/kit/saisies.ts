@@ -11,11 +11,14 @@ export const segments = (options: (readonly [string, string, (string | null)?])[
   `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${attrs} data-k="${k}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
- *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes`. */
-export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes' } = {}) =>
-  `<label class="champ" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
+ *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent
+ *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur (le jeu a
+ *  le curseur natif). */
+export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes', enSaisie = false } = {}) =>
+  `<label class="champ${enSaisie ? ' en-saisie' : ''}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
     ? `<textarea ${attrs} placeholder="${esc(attente)}">${esc(valeur)}</textarea>`
-    : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}</label>`;
+    : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}${
+    enSaisie ? `<span class="valeur-saisie" aria-hidden="true">${esc(valeur)}<i class="curseur-texte"></i></span>` : ''}</label>`;
 
 /** Une entrée d'une liste à choisir : sa clé (`data-k`), son nom, sa `precision` sous le nom. */
 export interface Entree { cle: string; nom: string; precision?: string }
