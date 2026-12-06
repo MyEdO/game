@@ -1759,6 +1759,9 @@ export type Cloture =
   /** Dénouement d'une séquence allée au bout sous un geste hors cascade ouvert (`dispatchCascadeDone`), joué à sa
    *  fermeture. #5640 */
   | { verbe: 'denouerLaSequence'; done: PendingCascade }
+  /** Reprise du pilote immédiat que le geste hors cascade ouvert par une de ses étapes a arrêté (`reprendreLePilote`),
+   *  jouée à sa fermeture. #6173 */
+  | { verbe: 'reprendreLePilote'; sequence: SequenceDuPilote }
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
@@ -2449,6 +2452,9 @@ export type RowSurface = 'pv';
  *  rend la main à la fenêtre : `'vraisChoix'`, chaque vrai choix d'un siège (`cascade.jouerLaJournee`, #3534) ;
  *  `'tenues'`, chaque étape qu'un siège humain tient (`rollSeam.openSequence`, #5042). */
 export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; arret?: 'vraisChoix' | 'tenues' };
+
+/** Une séquence que le pilote immédiat a parquée, et qu'il reprend (`reprendreLePilote`). */
+export type SequenceDuPilote = PendingCascade & { piloteImmediat: ReprisePilote };
 
 /**
  * CASCADE séquentielle influençable (régime choisi par l'utilisateur pour les jets de NUIT et de
