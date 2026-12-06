@@ -217,7 +217,7 @@ import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
-import { tenuParUnHumain } from './sieges';
+import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
 import { stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -227,7 +227,7 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
 import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /**
@@ -1912,13 +1912,15 @@ export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) =
 
 /** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous les camps de compagnies `camps` : la scène n'a
  *  pas cette rencontre ; la rencontre à `adversaire` sans camps, ou l'inverse ; un camp sans compagnie ; un camp du groupe
- *  nommé avec un groupe engagé (`party`) ; sans camp du groupe, un camp adverse de plus que `tailleDuGroupe` membres ; une
- *  compagnie inconnue ou nommée deux fois ; sans camp du groupe, la compagnie du groupe nommée, en route, ou une compagnie
- *  qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au lieu de la première nommée ; une compagnie
- *  qui n'engage aucun membre ; un membre hors de sa réserve, en double ou mort.
- *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 */
+ *  nommé avec un groupe engagé (`party`) sans la compagnie du groupe ; sans camp du groupe, un camp adverse de plus que `tailleDuGroupe` membres ; une
+ *  compagnie inconnue ou nommée deux fois ; une compagnie tenue par un siège (`estTenueParUnSiege`) au camp adverse ; sans
+ *  camp du groupe, une compagnie en route, ou qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au
+ *  lieu de la première nommée ; une compagnie qui n'engage aucun membre ; un membre hors de son effectif
+ *  (`effectifDeLaCompagnie`, `party` compris pour la compagnie du groupe), en double ou mort.
+ *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 ;
+ *  MyEdO/game#5221 */
 export function refusDeLancerLeCombat(
-  s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan'>,
+  s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan' | 'net'>,
   encounterId: string,
   camps?: CampsDeLaRencontre,
 ): string | null {
@@ -1928,7 +1930,7 @@ export function refusDeLancerLeCombat(
   if (!rencontre.adversaire) return t('combat.refus.adversaireSansEmplacement', { id: encounterId });
   const { groupe, adverses } = camps;
   if (!adverses.length || groupe?.length === 0) return t('combat.refus.campSansCompagnie');
-  if (groupe && s.party.length) return t('combat.refus.groupeEngage');
+  if (groupe && s.party.length && !groupe.some((e) => e.compagnie === s.compagnieDuGroupe)) return t('combat.refus.groupeEngage');
   const nombre = adverses.reduce((n, a) => n + a.membres.length, 0);
   if (!groupe && nombre > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: nombre, max: s.tailleDuGroupe });
   const nommees = [...(groupe ?? []), ...adverses];
@@ -1939,12 +1941,12 @@ export function refusDeLancerLeCombat(
     if (!compagnie) return t('combat.refus.compagnieInconnue', { id: engagee.compagnie });
     if (vues.has(compagnie.id)) return t('combat.refus.compagnieEnDouble', { nom: compagnie.label });
     vues.add(compagnie.id);
-    if (!groupe && compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { nom: compagnie.label });
+    if (adverses.includes(engagee) && estTenueParUnSiege(s, compagnie.id)) return t('combat.refus.compagnieTenueParUnSiege', { nom: compagnie.label });
     const ailleurs = groupe ? refusAutreLieu(s, nommees[0].compagnie, compagnie.id) : refusEnRoute(s) ?? refusAutreLieu(s, s.compagnieDuGroupe, compagnie.id);
     if (ailleurs) return ailleurs;
     if (!engagee.membres.length) return t('combat.refus.compagnieSansMembre', { nom: compagnie.label });
     for (const id of engagee.membres) {
-      const membre = compagnie.reserve.find((m) => m.heros.id === id)?.heros;
+      const membre = effectifDeLaCompagnie(s, compagnie.id).find((h) => h.id === id);
       if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
       if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
       if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });

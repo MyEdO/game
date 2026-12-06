@@ -479,10 +479,13 @@ export interface NetState {
    *  rencontres. `undefined` = IA (défaut, solo ET coop). UNIQUE (zéro ou un siège). Sérialisable (voyage
    *  dans les snapshots coop). Cf. `pilotedByHuman`/`aiDriven`/`controlsCombatant` (netOwnership). */
   gmSeat?: number;
+  /** Le siège qui tient chaque compagnie autre que celle du groupe, posé par `attribuerLaCompagnie` (`sieges.ts`) ; une
+   *  compagnie absente est au siège du monde (`siegeDeLaCompagnie`). MyEdO/game#5221 */
+  siegesDesCompagnies: Partial<Record<IdDeCompagnie, number>>;
 }
 export const initialNet = (): NetState => ({
   mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, participantParSiege: {}, presence: {},
-  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
+  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {}, siegesDesCompagnies: {},
 });
 
 /** Une valeur JSON : ce qu'une donnée persistée porte sans forme connue du noyau. */

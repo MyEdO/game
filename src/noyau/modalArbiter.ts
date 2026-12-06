@@ -520,13 +520,13 @@ export const estFenetreAValider = (cle: unknown): cle is FenetreAValider => vali
  * qui se déclare `tientLaMain`, ou une surface partagée hors `pending*` (`SURFACES_HORS_PENDING`).
  * Il garde le VERBE, là où il s'exécute (chez l'hôte) ; les surfaces PAR SIÈGE sont la pile des
  * couches du client (`dismissStack`). Dérivé des trois registres : une fenêtre neuve se classe à sa
- * déclaration, jamais dans une liste de consommateur.
+ * déclaration, jamais dans une liste de consommateur. `sauf` : une surface partagée que le verbe admet sous lui.
  */
-export function surfaceTientLaMain(s: ArbiterState): boolean {
+export function surfaceTientLaMain(s: ArbiterState, sauf?: (typeof SURFACES_HORS_PENDING)[number]['key']): boolean {
   if (modalHolds(s)) return true;
   const etat = s as Record<string, unknown>;
   if ((HORS_MODAL as readonly HorsModalDef[]).some((d) => d.tientLaMain && pendingOuvert(etat[d.pendingKey]))) return true;
-  return (SURFACES_HORS_PENDING as readonly SurfaceHorsPendingDef[]).some((d) => d.tientLaMain(s));
+  return (SURFACES_HORS_PENDING as readonly SurfaceHorsPendingDef[]).some((d) => d.key !== sauf && d.tientLaMain(s));
 }
 
 /** Toutes les clés `pending*` couvertes par `MODAL_DEFS` (owner MODALE, direct + coexistants). */
