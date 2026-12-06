@@ -50,7 +50,6 @@ import {
   RESOLVER_OWNER,
   type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
 } from '../engine/activities';
-import { buildActivityWorldRollSteps } from './activityWorldRolls';
 import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
 import { applyOps, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
@@ -259,7 +258,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
   purgeAdventureEffects(get, set);
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
-  for (const h of blesses) lines.push(...applyHealWounds(h, h.wounds.max - h.wounds.current, undefined, cat)); // CRB 044 l.19 ; CRB 101 l.17
+  for (const h of blesses) applyHealWounds(h, h.wounds.max - h.wounds.current, lines, {}, cat); // CRB 044 l.19 ; CRB 101 l.17
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
   // les commandes du cycle précédent sont livrées à l'ouverture de CET interlude.
   for (const o of get().pendingOrders ?? []) {
@@ -1218,10 +1217,10 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   return { lines, closeOps: ops.filter((o) => o.op === 'condition') };
 }
 
-/** Applique le jet d'Activité confirmé (consomme l'Activité). CHEMIN UNIQUE data-driven :
- *  l'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes`/`onSuccess` (GameOp + `resolver`
- *  de bande) OU `resolver` DIRECT (Revenus/Artisanat/Apprentissage/Identification, sans table). Les
- *  `patch` des résolveurs sont ACCUMULÉS puis fusionnés dans l'unique écriture finale. */
+/** Applique le jet d'une Activité à résolveur confirmé (consomme l'Activité) ; une entrée d'offre se joue par son Flow
+ *  (`pratiquer`). L'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes` (GameOp + `resolver` de bande) OU
+ *  `resolver` DIRECT (Revenus/Artisanat/Apprentissage/Identification, sans table). Les `patch` des résolveurs sont
+ *  ACCUMULÉS puis fusionnés dans l'unique écriture finale. */
 function appliquerLActivite(get: Get, set: Set): void {
   const pa = get().pendingActivity;
   if (!pa || !pa.activityId) return;
@@ -1256,21 +1255,19 @@ function appliquerLActivite(get: Get, set: Set): void {
   const closeOps: GameOp[] = [];
   let patch: Partial<InterludeHeroState> = {};
   const source: EffectSource = { kind: 'activite', id: def.id };
-  // Maladresse d'Activité : porte les bandes `on:'maladresse'`. LDB 12 ; ACE 12 l.15
+  // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 12 l.15
   const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
   const fumble = isFumble(roll, pa.success);
   // Résolveur DIRECT (pas de table d'issues) : Revenus/Artisanat/Apprentissage/Identification —
   // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
-  if (def.resolver && !def.outcomes?.length && !def.onSuccess?.length) {
+  if (def.resolver && !def.outcomes?.length) {
     const r = runActivityResolver(get, set, def.resolver, pa, h, st);
     lines.push(...r.lines);
     closeOps.push(...(r.closeOps ?? []));
     if (r.patch) patch = { ...patch, ...r.patch };
   } else {
-    // Défs à TABLE d'issues (bandes de DR) ou binaires (`onSuccess`, ex. Convalescence) — même chemin.
-    const bands = def.outcomes?.length
-      ? matchOutcomes(def, { success: pa.success, sl: pa.sl, roll, fumble })
-      : pa.success && def.onSuccess?.length ? [{ ops: def.onSuccess }] : [];
+    // Défs à TABLE d'issues (bandes de DR).
+    const bands = matchOutcomes(def, { success: pa.success, sl: pa.sl, roll, fumble });
     if (fumble && def.outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
       if (band.note) lines.push(ligneDeTexte(band.note)); // résultat VERBATIM de la table source
@@ -1303,11 +1300,6 @@ function appliquerLActivite(get: Get, set: Set): void {
   });
   set({ party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
-  // DÉS DE MONDE de l'Activité (`worldRolls`) — APRÈS l'écriture : ce que l'environnement roule sur
-  // l'acteur une fois son Test résolu (LDB 09 l.99). Bâtis par la
-  // PORTE (`worldStep`), donc fixables ; un acteur exempté n'a aucune étape (rien ne se tire).
-  const worldSteps = buildActivityWorldRollSteps(def, h);
-  if (worldSteps.length) startCascade(get, set, { title: def.label, icon: def.icon, purpose: 'interlude', steps: worldSteps });
 }
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.168 */

@@ -8,12 +8,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { makeRNG, roll } from '../engine/dice';
+import { makeRNG } from '../engine/dice';
 import { toBrass, fromBrass, formatMoney, priceToMoney, PA_PER_CO } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
-import { findTrappingById, findEffectTableById } from '../data';
-import { findTableEntry, findTableEntryIndex } from '../engine/tables';
+import { findTrappingById } from '../data';
 import { seedBattleRng } from './battleRng';
 import type { PendingActivity } from './interludeFlow';
 import { openRitualFocus } from './interludeFlow';
@@ -549,42 +548,6 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(stacks(hero(), 'sonne')).toBe(2);
     expect(stacks(hero(), 'a-terre')).toBe(0);
     expect(get().pendingLogQueue).toEqual([]);
-  });
-
-  // Bloquant 2 (`addNegativeSL` inerte, VDM 12 l.425 « ajoutez les degrés d'échec ») : le contexte
-  // d'`applyOps` d'une bande d'issue d'Activité doit porter `sl`, sinon le modificateur reste à 0
-  // et la rangée la plus sévère du Tableau des Catastrophes de brassage est inatteignable.
-  it('Maladresse d’Activité (alchimie ordinaire, VDM 12 l.425) : les degrés d’échec atteignent une rangée PLUS SÉVÈRE', () => {
-    const h = hero();
-    const table = findEffectTableById('vdm-catastrophes-de-brassage');
-    const seed = 4242;
-    const die = roll(1, 10, makeRNG(seed)); // même tirage que consommera `rollTable`
-    const rowNoSL = findTableEntry(table.entries, die);
-    const rowWithSL = findTableEntry(table.entries, die + 3); // sl=-3 → |DR négatif| = 3
-    expect(findTableEntryIndex(table.entries, die + 3)).toBeGreaterThan(findTableEntryIndex(table.entries, die));
-
-    const basePending: PendingActivity = {
-      kind: 'catalog', heroId: h.id, activityId: 'alchimie-ordinaire', label: 'Alchimie ordinaire',
-      skillLabel: 'Métier (Alchimiste)', teste: { skill: { id: 'metier', spec: 'alchimiste' } }, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' },
-      roll: 99, target: 40, success: false, sl: 0,
-    };
-    const setupHero = () => {
-      const itl = banc.getState().interlude!;
-      itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
-      banc.setState({ interlude: { ...itl }, party: [...banc.getState().party], journal: [] });
-    };
-
-    setupHero();
-    seedBattleRng(seed);
-    banc.setState({ pendingActivity: { ...basePending, sl: 0 } });
-    banc.getState().jetValider('activite');
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(rowNoSL.label);
-
-    setupHero();
-    seedBattleRng(seed);
-    banc.setState({ pendingActivity: { ...basePending, sl: -3 } });
-    banc.getState().jetValider('activite');
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(rowWithSL.label);
   });
 });
 

@@ -46,7 +46,7 @@ export interface RetraitsDElagage {
 }
 
 /** Les champs du combattant qui portent l'id d'une entrée de dataset, et ce dataset. */
-const CHAMPS_A_ENTREE = { planDeCarriere: 'plansDeCarriere', aiDoctrine: 'doctrines' } as const satisfies Partial<Record<keyof Combatant, CleDeListe>>;
+const CHAMPS_A_ENTREE = { planDeCarriere: 'plansDeCarriere', aiDoctrine: 'doctrines', faction: 'factions' } as const satisfies Partial<Record<keyof Combatant, CleDeListe>>;
 type ChampAEntree = keyof typeof CHAMPS_A_ENTREE;
 type DatasetAEntree = (typeof CHAMPS_A_ENTREE)[ChampAEntree];
 const DATASETS_A_ENTREE: readonly DatasetAEntree[] = Object.values(CHAMPS_A_ENTREE);
