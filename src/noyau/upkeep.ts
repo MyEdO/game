@@ -510,6 +510,14 @@ export function runDailyUpkeep(
         jourSansSoins(b);
         differe(get, set, b, d, opts.onDeferTest, cat)(testDeLaBeteNegligee());
       }
+      // LDB 09 l.254, l.265, l.521, l.523 ; LDB 20 l.10-14
+      const soignees = new Set([...soins.values()].flat().map((b) => b.id));
+      for (const b of betesHorsRencontre(get())) {
+        if (b.dead) continue;
+        const peutDeclarer = incubation ? (maladieId: string) => incubation(b.id, maladieId) : undefined;
+        const lignes = maladiesEtConvalescence(b, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe') || soignees.has(b.id), peutDeclarer, cat);
+        lines.push(...lignesDEntretien(lignes, b.id));
+      }
       set({ possessions: possessionsDesBetesTouchees(get()) });
       for (const { entree, heros: h, lieu: borne, services } of reserveDuJour) {
         if (h.dead) continue;
