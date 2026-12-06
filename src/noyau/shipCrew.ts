@@ -438,8 +438,8 @@ export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
  * (sinon elle serait « prise » d'emblée, l'ensemble vide étant vacuément vaincu). Mute EN PLACE, renvoie le
  * journal ; idempotent (une unité déjà résolue reste `outOfRencontre`). Appelé par `checkBattleOver`.
  */
-export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  const lines: EntreeDuJournal[] = [];
+export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): Applique {
+  const lines: Applique = [];
   for (const hull of combatants) {
     if (!estNavire(hull, cat) || !hull.crewIds?.length || !hull.wounds) continue;
     const crew = hull.crewIds
@@ -447,15 +447,10 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
       .filter((c): c is Combatant => !!c);
     if (isOutOfAction(hull)) {
       // Naufrage : l'équipage encore en état sombre avec le navire (sort de la rencontre).
-      const aboard = exposedCrew(crew).filter((c) => !isOutOfAction(c));
-      if (aboard.length) {
-        for (const c of aboard) sortirDeLaRencontre(c, 'naufrage', null); // #237 : éjecté vivant, lu « hors-combat »
-        lines.push(ligneDeTexte(t('crew.sinks', { ship: nomDe(hull), crew: aboard.map(nomDe).join(', ') })));
-      }
+      for (const c of exposedCrew(crew).filter((m) => !isOutOfAction(m))) sortirDeLaRencontre(c, 'naufrage', null, lines, cat);
     } else if (crew.length && crew.every((c) => isOutOfAction(c))) {
       // Plus personne à bord : la coque, sans équipage pour la défendre ni la manœuvrer, quitte le combat.
-      sortirDeLaRencontre(hull, 'prise', null); // #237 : coque amenée, lue « rendu » (pavillon baissé) au token de coque
-      lines.push(ligneDeTexte(t('crew.taken', { ship: nomDe(hull) })));
+      sortirDeLaRencontre(hull, 'prise', null, lines, cat);
     }
   }
   return lines;

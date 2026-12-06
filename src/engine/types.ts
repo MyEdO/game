@@ -1262,7 +1262,30 @@ export type CauseDuDeces =
   | { genre: 'hemorragie' }
   | { genre: 'maladie'; maladieId: string }
   | { genre: 'effet'; source?: EffectSource }
-  | { genre: 'noyade' };
+  | { genre: 'noyade' }
+  /** LDB 18 l.346 */
+  | { genre: 'suffocation' }
+  /** LDB 85 l.98 */
+  | { genre: 'bannissement' }
+  /** LDB 85 l.199 */
+  | { genre: 'dissolution' };
+
+/** La raison d'une sortie vivante de la rencontre (`sortirDeLaRencontre`). LDB 17 l.31 ; #215 ; #237 */
+export type RaisonDuRetrait =
+  /** #215 */
+  | 'reddition'
+  /** #237 */
+  | 'prise'
+  /** LDB 17 l.31 */
+  | 'destin'
+  /** MDG 13 l.674 ; #237 */
+  | 'naufrage'
+  /** NADJ 06 l.175-177 ; #471 */
+  | 'firstBlood'
+  /** MDG 15 l.143 ; #215 */
+  | 'repousse'
+  /** MSRC 14 l.163-165 ; LDB 13 l.19 */
+  | 'fuite';
 
 /** CRB 021 l.203 ; CRB 047 l.53 */
 export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
@@ -1669,15 +1692,10 @@ export interface Combatant {
   cadavresRencontres?: string[];
   /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
   important?: boolean;
-  /** « Meurs un autre jour » (Destin) : éjecté de la rencontre — vivant mais hors de combat. */
+  /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */
   outOfRencontre?: boolean;
-  /** MOTIF de sortie de rencontre (#237/#215/#471), pose le langage visuel de fin : `reddition` (seuil
-   *  de dommage franchi), `prise` (coque amenée à l'abordage) → lus « rendu » (pavillon amené) ;
-   *  `destin` (Meurs un autre jour), `naufrage` (passé par-dessus bord), `firstBlood` (Duel judiciaire,
-   *  premier sang, NADJ 06 l.175-177), `repousse` (créature repoussée au seuil de dommage, MDG 15 l.143),
-   *  `fuite` (bande en déroute, MSRC 14 l.163-165, LDB 13 l.19) → lus « hors-combat ». Absent = sortie générique
-   *  (hors-combat). Seul champ distinguant `rendu` de `hors-combat`. */
-  exitReason?: 'reddition' | 'prise' | 'destin' | 'naufrage' | 'firstBlood' | 'repousse' | 'fuite';
+  /** La raison de la sortie de rencontre (`outOfRencontre`). */
+  exitReason?: RaisonDuRetrait;
   /** Combattant INVOQUÉ par un Sort (champ `SpellSpec.summon` — Nécromancie, Hurlement du loup,
    *  Manifestation de démon…) : `byId` = le lanceur ; `expiresAtRound` = la créature se dissipe au
    *  franchissement de Round une fois ce numéro dépassé ; `despawnIfSummonerDown` = elle s'effondre

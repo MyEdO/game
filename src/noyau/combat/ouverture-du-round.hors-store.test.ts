@@ -6,9 +6,11 @@ import { scenario } from '../../scenes/test-scenarios/22-dome';
 import { advanceTurn, resolveRoundBoundary } from '../combatFlow';
 import { startCascade } from '../cascade';
 import { revealToStep } from '../revealStep';
-import { hasCondition, COND, poserEtatAAuteur } from '../../engine/conditions';
+import { COND, poserEtatAAuteur } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
-import { texteDe } from '../../engine/journal.testkit';
+import { faitDEtat, texteDe } from '../../engine/journal.testkit';
+import { isImportantEvent } from '../combatLog';
+import { faitsDuJournal } from '../combatLog.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -66,15 +68,17 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
     expect(b.movementUsed).toBe(0);
   });
 
-  it('saignement à 0 PB pendant l’entretien : Inconsciente, et la chute se lit au journal comme sur le coup', () => {
+  it('saignement à 0 PB pendant l’entretien : la chute est dite par À Terre puis Inconscient, temps forts de l’entretien (LDB 16 l.105 ; LDB 18 l.15)', () => {
     const { sorciere } = dernierTourSaigne();
     sorciere.wounds.current = 1;
     advanceTurn(banc.getState, banc.setState);
     const b = banc.getState().battle!;
-    const s = b.combatants.find((c) => c.id === sorciere.id)!;
-    expect(s.wounds.current).toBe(0);
-    expect(hasCondition(s, COND.inconscient)).toBe(true);
-    expect(b.log.some((e) => texteDe(e.entree) === `${s.label} est mis hors de combat !`)).toBe(true);
+    const chute = b.log.filter((e) => e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.cible === sorciere.id);
+    expect(faitsDuJournal(chute, 'etat')).toEqual([
+      { kind: 'etat', fait: faitDEtat(sorciere.id, 'a-terre') },
+      { kind: 'etat', fait: faitDEtat(sorciere.id, 'inconscient') },
+    ]);
+    expect(chute.map(isImportantEvent)).toEqual([true, true]);
   });
 
   it('séquence en vol d’un autre `purpose` au franchissement : sa fermeture ouvre le Round, une fois', () => {

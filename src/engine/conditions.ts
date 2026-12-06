@@ -14,6 +14,8 @@ import {
   type Difficulty,
   type Main,
   type ConditionId,
+  type RaisonDuRetrait,
+  type CauseDuDeces,
 } from './types';
 import { evalCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
@@ -196,8 +198,7 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
 /** Mort subite (LDB 18 l.44, l.46) : l'issue du coup qui dépasse les Blessures d'un figurant (#2654). */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
-  poserInconscientSiAbsent(target, auteur, cat);
-  log.push(ligneDeTexte(t('cf.effondrement', { name: nomDe(target) })));
+  for (const f of faitsDesPoses(target, [COND.inconscient], () => poserInconscientSiAbsent(target, auteur, cat))) log.push(entreeDeFait(target, f));
 }
 
 /** La Difficulté du Test qui retire l'État `id` quand sa pose n'en dicte aucune : le défaut de son Test
@@ -1268,9 +1269,10 @@ export function poserInconscientSiAbsent(c: Combatant, auteur: string | null, ca
   if (!c.conditions.some((x) => x.id === COND.inconscient)) poserInconscient(c, auteur, undefined, cat);
 }
 
-/** La sortie vivante de la rencontre, pour `raison`, par `auteur` : LDB 17 l.31 ; #215 ; #237. */
-export function sortirDeLaRencontre(c: Combatant, raison: NonNullable<Combatant['exitReason']>, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): void {
+/** La sortie vivante de la rencontre, pour `raison`, par `auteur`, émise dans `a` : LDB 17 l.31 ; #215 ; #237. */
+export function sortirDeLaRencontre(c: Combatant, raison: RaisonDuRetrait, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(c, auteur, () => { c.outOfRencontre = true; c.exitReason = raison; }, cat);
+  a.push(entreeDeFait(c, { genre: 'retrait', cible: c.id, camp: campOf(c), raison, valeur: -1 }));
 }
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */
@@ -1278,15 +1280,16 @@ export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProc
   return bonus(effectiveChar(c, 'endurance', cat));
 }
 
-/** Condition de mort lente (LDB 18 l.34) : Inconscient + 0 PB + (Blessures
- *  critiques > Bonus d'Endurance), et pas déjà mort/éjecté. Suffocation (LDB 18 l.346) :
- *  « au bout d'un nombre de Rounds égal à votre BE, vous mourez » — compteur à 0 = mort
- *  (même canal → un héros à Destin est suspendu, pendingFateSave). */
+/** Condition de mort lente : LDB 18 l.34, l.346 */
 export function inDeathCondition(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead || c.outOfRencontre) return false;
   if (c.suffocationCountdown != null && c.suffocationCountdown <= 0) return true;
   return aaDeathByCriticalCount(porteEtat(c, COND.inconscient), c.wounds.current, c.criticalWounds ?? 0, limiteDeCritiques(c, cat));
 }
+
+/** La cause d'une mort lente (`inDeathCondition`). LDB 18 l.34, l.346 */
+export const causeDeLaMortLente = (c: Combatant): Extract<CauseDuDeces, { genre: 'agonie' | 'suffocation' }> =>
+  (c.suffocationCountdown != null && c.suffocationCountdown <= 0 ? { genre: 'suffocation' } : { genre: 'agonie' });
 
 /** LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 ; AA 10 l.114 ; MDG 13 l.656. */
 export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
@@ -1348,19 +1351,15 @@ export function loseWounds(
   return perdues;
 }
 
-/** Upkeep de mort en fin de Round : LDB 18 l.15 ; MDG 13 l.656, l.674. Retourne le journal. */
-export function tickDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  const log: EntreeDuJournal[] = [];
-  if (c.dead || c.outOfRencontre || isInanimate(c)) return log; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
+/** Upkeep de mort en fin de Round, émis dans `a` : LDB 18 l.15 ; MDG 13 l.656, l.674. */
+export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
-    return log;
+    return;
   }
   c.roundsAtZero = (c.roundsAtZero ?? 0) + 1;
   if (c.roundsAtZero > limiteDeCritiques(c, cat)) {
-    const avant = pionsPortes(c, COND.inconscient);
-    poserInconscient(c, null, undefined, cat); // LDB 18 l.15.
-    if (!avant) log.push(ligneDeTexte(t('cond.unconscious', { name: nomDe(c), rounds: c.roundsAtZero })));
+    for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscient(c, null, undefined, cat))) a.push(entreeDeFait(c, f)); // LDB 18 l.15
   }
-  return log; // la mort (dead) est finalisée par le store (avec sauvetage par Destin)
 }

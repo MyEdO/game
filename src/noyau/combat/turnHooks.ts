@@ -4,14 +4,14 @@
  * `openRoundEndCascade`, LDB 21 l.9, l.25).
  */
 import { nomDe } from '../../engine/nom';
-import { entreeDeFait } from '../../engine/faits';
+import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { rollSansPilote, surfaceOf, choiceStep, pushMono, monoStep, openSequence } from '../rollSeam';
 import { battleRng } from '../battleRng';
-import { ev, evDEtat } from '../combatLog';
+import { ev, evLines } from '../combatLog';
 import {
-  isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
+  isOutOfAction, combatTestPenalty, COND, faitsDesPoses, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
 import { rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -114,16 +114,19 @@ export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): b
   }
   const cible = testValue(c, RESISTANCE, undefined, catalogue);
   const resultat = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-  const texte = appliquerLeTestDePerteDeSang(c, resultat.success, catalogue);
-  battle.log.push(resultat.success ? ev('detail', ligneDeTexte(texte), c.id) : evDEtat(COND.inconscient, texte, c.id));
+  const a: Applique = [];
+  appliquerLeTestDePerteDeSang(c, resultat.success, a, catalogue);
+  battle.log.push(
+    ev('detail', { sorte: 'jet', camp: { nom: nomDe(c), sujet: { teste: RESISTANCE, difficulte: 'intermediaire' }, roll: resultat.roll, cible: resultat.target, dr: resultat.sl }, reussi: resultat.success }, c.id),
+    ...evLines(a, 'etat', c.id),
+  );
   return false;
 }
 
 /** AA 07 l.5 */
-function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, catalogue: Catalogue): string {
-  if (success) return t('cond.aaBleedHold', { name: nomDe(c) });
-  poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique), catalogue);
-  return t('cond.hemorragieInconscient', { name: nomDe(c) });
+function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Applique, catalogue: Catalogue): void {
+  if (success) return;
+  for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique), catalogue))) a.push(entreeDeFait(c, f));
 }
 
 // ============================================================================================
@@ -183,9 +186,10 @@ export const TABLES = {
   appliers: {
     hemorragieInconscient: (get, set, step, hero) => {
       if (!hero || !step.result) return;
-      const ligne = appliquerLeTestDePerteDeSang(hero, step.result.success, get().catalogue);
+      const a: Applique = [];
+      appliquerLeTestDePerteDeSang(hero, step.result.success, a, get().catalogue);
       set(touchActors(get()));
-      return { applique: [ligneDeTexte(ligne)] };
+      return { applique: a };
     },
     // Étape `testDAgir` (porteur surfacé) : succès → rien à restreindre ; échec → étape de CHOIX insérée.
     testDAgir: (_get, _set, step, hero) => {

@@ -8,11 +8,11 @@ import {
   bleedDeathRoll,
   tickDeath,
   inDeathCondition,
+  causeDeLaMortLente,
   sourceDeLEtat,
   COND,
 } from '../engine/conditions';
 import { fateSaveOrDie } from '../engine/fortune';
-import { t } from '../i18n';
 import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
@@ -26,9 +26,9 @@ import { hebergerLePnjGarde } from './combatPlacement';
 import { libererLesPnjsHeberges } from './cascade';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set } from './flowTypes';
-import { nomDe } from '../engine/nom';
 import { TIME_COST } from '../engine/timeCost';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { Applique } from '../engine/faits';
 
 interface EffetDEtatEnFinDeRound {
   effet: TriggeredEffect;
@@ -83,11 +83,10 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
 /** LDB 16 l.105 ; LDB 18 l.15, l.34 */
 function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng(), catalogue);
-  const lignes = died ? log : [...log, ...tickDeath(c, catalogue)];
-  if (!died && !inDeathCondition(c, catalogue)) return lignes;
-  const sortie: EntreeDuJournal[] = [];
-  const nom = fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }, died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie) ? 'upkeep.fateSaved' : 'upkeep.succumb';
-  return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) })), ...sortie];
+  const sortie: Applique = [...log];
+  if (!died) tickDeath(c, sortie, catalogue);
+  if (died || inDeathCondition(c, catalogue)) fateSaveOrDie(c, died ? { genre: 'hemorragie' } : causeDeLaMortLente(c), died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue);
+  return sortie;
 }
 
 /** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe, de la réserve soumise à l'entretien

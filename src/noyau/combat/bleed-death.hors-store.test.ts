@@ -11,6 +11,9 @@ import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteDe } from '../../engine/journal.testkit';
+import { nomDe } from '../../engine/nom';
+import { campOf } from '../../engine/relations';
+import { t } from '../../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -70,6 +73,11 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
     const e = banc.getState().battle!.combatants.find((x) => x.id === E.id)!;
     expect(e.dead).toBe(true);
     expect(banc.getState().pendingFateSave).toBeNull(); // un ennemi n'a pas de Destin
+    const dits = banc.getState().battle!.log.filter((l) => l.actorId === E.id && l.kind === 'mort').map((l) => (l.entree.sorte === 'fait' ? l.entree.fait : texteDe(l.entree)));
+    expect(dits, 'le dé, puis EXACTEMENT la mort par l’hémorragie').toEqual([
+      t('cond.bleedDeath', { name: nomDe(E), roll: 2, threshold: 30 }),
+      { genre: 'mort', cible: E.id, camp: campOf(E), cause: 'hemorragie', valeur: -1 },
+    ]);
   });
 
   it('porteur CONSCIENT qui garde des PB après le saignement : aucun jet, aucune mort (jet ≤ 10×pions ignoré)', () => {
