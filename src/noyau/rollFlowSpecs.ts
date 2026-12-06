@@ -1791,15 +1791,16 @@ export const FLOWS = paresseux({
   enfoncerLaPorte: () => makeRollFlow<PendingForceDoor, ForceDoorParticipant>({
     key: 'pendingForceDoor',
     clotures: { valider: 'toujours', annuler: 'toujours' },
-    die: roll3Die<ForceDoorParticipant, PendingForceDoor>((_s, r, actor) => actor && testDEnfoncement(actor, armeDEnfoncement(actor, r))),
+    die: roll3Die<ForceDoorParticipant, PendingForceDoor>((s, r, actor) => actor && testDEnfoncement(actor, armeDEnfoncement(actor, r), catalogueDu(s))),
     multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
     rolled: (r) => !!r.result,
     actor: (s, r) => porteurParId(s, r.id),
-    resolve: (_s, r, actor, _get, forced, p) => {
+    resolve: (s, r, actor, _get, forced, p) => {
       if (!actor || !p) return null;
       const arme = armeDEnfoncement(actor, r);
-      const value = valeurDEnfoncement(actor, arme);
-      const jet: JetDeTest = { porteur: actor.id, teste: testDEnfoncement(actor, arme) };
+      const cat = catalogueDu(s);
+      const value = valeurDEnfoncement(actor, arme, cat);
+      const jet: JetDeTest = { porteur: actor.id, teste: testDEnfoncement(actor, arme, cat) };
       if (forced) {
         // Résilience « Je ne faillirai pas ! » : DR maximal (dé MEILLEUR) → dégâts max (LDB 17 l.68).
         const die = bestForcedRoll(value);
