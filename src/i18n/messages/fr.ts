@@ -2940,6 +2940,8 @@ export const fr = {
   'step.abriDeFortune': 'Abri de fortune',
   'step.campement': 'Camp',
   'step.campementResistance': 'Nuit sans abri',
+  'step.animalNeglige': 'Bête négligée',
+  'step.soinDesAnimaux': 'Soin des animaux',
   'step.recuperation': 'Récupération',
   'step.cauchemars': 'Cauchemars',
   // Voyage terrestre
