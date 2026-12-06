@@ -128,13 +128,6 @@
       "date": "2026-09-26"
     },
     {
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/018 - Class and Careers.md",
-      "ref": "paragraphe-non-prouve :: p.57 :: « (Any One), Fast Shot »",
-      "occurrence": 1,
-      "lot": "#1820",
-      "date": "2026-09-26"
-    },
-    {
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/020 - Skills.md",
       "ref": "paragraphe-non-prouve :: p.111 :: « Your  understanding  of  a  particular  type  of  animal,  and  ability »",
       "occurrence": 1,
@@ -2082,17 +2075,17 @@
     },
     {
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/119 - Appendix IV.md",
-      "ref": "N :: p.369 :: « Prone (page 186) »",
+      "ref": "N :: p.370 :: « Prone (page 186) »",
       "occurrence": 1,
-      "lot": "#1820",
-      "date": "2026-09-26"
+      "lot": "#6141",
+      "date": "2026-12-06"
     },
     {
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/119 - Appendix IV.md",
-      "ref": "N :: p.369 :: « Stunned (page 186) »",
+      "ref": "N :: p.370 :: « Stunned (page 186) »",
       "occurrence": 1,
-      "lot": "#1820",
-      "date": "2026-09-26"
+      "lot": "#6141",
+      "date": "2026-12-06"
     }
   ]
 }

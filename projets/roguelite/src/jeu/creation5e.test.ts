@@ -47,7 +47,7 @@ describe('recrues : la création 5e du noyau', () => {
     expect(offertes).toEqual(expect.arrayContaining([...ESPECES_RECRUTEES]));
   });
 
-  it('l’espèce d’une recrue se tire au poids de la table des espèces du CRB, parmi celles dont la colonne offre sa carrière. CRB 006 l.11-17 ; CRB 013 l.23-103', () => {
+  it('l’espèce d’une recrue se tire au poids de la table des espèces du CRB, parmi celles dont la colonne offre sa carrière. CRB 006 l.11-17 ; CRB 013 l.23-100', () => {
     const tirage = (carriere: string) => {
       const compte: Record<string, number> = {};
       for (let face = 1, fin = false; !fin; face++) {

@@ -1,7 +1,7 @@
 /**
  * L'AVANTAGE ET LE DÉSAVANTAGE DE TEST à la porte des jets, sans store (#5277 L2c) : une source posée par
  * `grantReverseToken` à `sens` module le d100 du Test que le porteur jette, sans geste du joueur ; entre deux aventures,
- * elle ne vaut que si elle le dit, et sur l'Activité qu'elle vise. CRB 024 l.46-50 ; CRB 046 l.41, l.97 ; CRB 047 l.49
+ * elle ne vaut que si elle le dit, et sur l'Activité qu'elle vise. CRB 024 l.50-54 ; CRB 046 l.41, l.97 ; CRB 047 l.49
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -57,7 +57,7 @@ const AVANTAGE_D_INTERMEDE = { op: 'grantReverseToken', sens: 'avantage', entreD
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-describe('la porte des jets applique l’Avantage de Test (CRB 024 l.46-50)', () => {
+describe('la porte des jets applique l’Avantage de Test (CRB 024 l.50-54)', () => {
   it('Avantage sur l’Activité visée : 71 devient 17 quand l’inversion réussit', () => {
     const { roll, target } = jetDActivite([{ ...AVANTAGE_D_INTERMEDE, activite: FX_NOUVELLES }], 'fx-nouvelles', 71);
     expect(target, 'témoin : 17 réussit, 71 échoue').toBeGreaterThanOrEqual(17);
