@@ -55,6 +55,7 @@ import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
 import type * as travelFlow from './travelFlow';
 import type * as travelPostes from './travelPostes';
+import type * as creationEnCours from './creation/creationEnCours';
 
 /** La fonction qui JOUE un verbe de clôture (#1508). */
 export type ClotureApplier<K extends Cloture['verbe']> = (get: Get, set: Set, c: Extract<Cloture, { verbe: K }>) => void;
@@ -111,7 +112,8 @@ export type GenreDEtape =
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
-  | (typeof travelPostes.GENRES_D_ETAPE)[number];
+  | (typeof travelPostes.GENRES_D_ETAPE)[number]
+  | (typeof creationEnCours.GENRES_D_ETAPE)[number];
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =

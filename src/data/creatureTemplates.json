@@ -596,7 +596,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 16,
-      "note": "TT p.16-17, Soldier"
+      "note": "TT 03 l.365-375, Soldier"
     },
     "caracteristiques": {
       "capacite-de-combat": 5,
@@ -742,7 +742,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 16,
-      "note": "TT p.16-17, Skirmisher"
+      "note": "TT 03 l.381-391, Skirmisher"
     },
     "caracteristiques": {
       "capacite-de-tir": 5,
@@ -916,7 +916,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 16,
-      "note": "TT p.16-17, Elite"
+      "note": "TT 03 l.397-407, Elite"
     },
     "caracteristiques": {
       "capacite-de-combat": 10,
@@ -1102,8 +1102,8 @@
     "label": "Chef",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 16,
-      "note": "TT p.16-17, Chief ; l’exemple du Chef Gobelin de la Nuit (TT p.16) donne Force Mentale +15 et Corps à corps +20, contre +25 et +15 à la table du Chief"
+      "page": 17,
+      "note": "TT 03 l.413-425, Chief ; l’exemple du Chef Gobelin de la Nuit (TT 03 l.347-359) donne Force Mentale +15 et Corps à corps +20, contre +25 et +15 à la table du Chief"
     },
     "caracteristiques": {
       "capacite-de-combat": 25,
@@ -1377,15 +1377,15 @@
     "label": "Chaman",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 16,
-      "note": "TT p.16-17, Shaman ; Shamans and Armour (TT p.17)"
+      "page": 17,
+      "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487)"
     },
     "caracteristiques": {
-      "initiative": 5,
-      "agilite": 15,
-      "intelligence": 10,
-      "force-mentale": 15,
-      "sociabilite": 15
+      "endurance": 5,
+      "initiative": 15,
+      "dexterite": 10,
+      "intelligence": 15,
+      "force-mentale": 15
     },
     "competences": [
       {
@@ -1569,8 +1569,8 @@
     "label": "Seigneur de guerre",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 16,
-      "note": "TT p.16-17, Warlord"
+      "page": 17,
+      "note": "TT 03 l.431-443, Warlord"
     },
     "caracteristiques": {
       "capacite-de-combat": 35,
@@ -1860,8 +1860,8 @@
     "label": "Seigneur chaman",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 16,
-      "note": "TT p.16-17, Shaman Lord ; Shamans and Armour (TT p.17)"
+      "page": 17,
+      "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487)"
     },
     "caracteristiques": {
       "capacite-de-combat": 10,
@@ -2088,7 +2088,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 88,
-      "note": "TT p.88, River Troll Type Template"
+      "note": "TT 10 l.133-139, River Troll Type Template"
     },
     "caracteristiques": {
       "initiative": 5
@@ -2122,7 +2122,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 88,
-      "note": "TT p.88, Stone Troll Type Template"
+      "note": "TT 10 l.117-127, Stone Troll Type Template"
     },
     "caracteristiques": {
       "endurance": 5
@@ -2171,7 +2171,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 88,
-      "note": "TT p.88, Chaos Troll Type Template"
+      "note": "TT 10 l.145-153, Chaos Troll Type Template"
     },
     "caracteristiques": {
       "capacite-de-combat": 10,
@@ -2197,7 +2197,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 88,
-      "note": "TT p.88, Bile Troll Type Template"
+      "note": "TT 10 l.159-169, Bile Troll Type Template"
     },
     "caracteristiques": {
       "capacite-de-combat": -10,
@@ -2232,8 +2232,8 @@
     "label": "Vieux troll",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 88,
-      "note": "TT p.88, Old Troll Character Template"
+      "page": 89,
+      "note": "TT 10 l.175-183, Old Troll Character Template"
     },
     "caracteristiques": {
       "capacite-de-combat": 10,
@@ -2271,8 +2271,8 @@
     "label": "Troll affamé",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 88,
-      "note": "TT p.88, Hungry Troll Character Template"
+      "page": 89,
+      "note": "TT 10 l.189-195, Hungry Troll Character Template"
     },
     "caracteristiques": {
       "capacite-de-combat": 10,
@@ -2300,8 +2300,8 @@
     "label": "Troll massif",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 88,
-      "note": "TT p.88, Hulking Troll Character Template"
+      "page": 89,
+      "note": "TT 10 l.201-207, Hulking Troll Character Template"
     },
     "caracteristiques": {
       "force": 5,
@@ -2329,8 +2329,8 @@
     "label": "Sorcière troll des rivières",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 88,
-      "note": "TT p.88, River Troll Hag Template"
+      "page": 89,
+      "note": "TT 10 l.217-227, River Troll Hag Template"
     },
     "caracteristiques": {
       "force": 10,
@@ -2412,7 +2412,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 16,
-      "note": "TT p.16-17, Soldier ; TT p.72-75, Ogres and Templates : Ironfist compté comme Buckler (Bouclier (Targe))"
+      "note": "TT 03 l.365-375, Soldier ; Ogres and Templates : Ironfist compté comme Buckler (Bouclier (Targe)) (TT 09 l.42)"
     },
     "caracteristiques": {
       "capacite-de-combat": 5,
@@ -2474,7 +2474,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 16,
-      "note": "TT p.16-17, Skirmisher ; TT p.72-75, Ogres and Templates : Hunter : Projectiles (Lancer) et trois javelots"
+      "note": "TT 03 l.381-391, Skirmisher ; TT 09 l.44, Ogres and Templates : Hunter : Projectiles (Lancer) et trois javelots"
     },
     "caracteristiques": {
       "capacite-de-tir": 5,
@@ -2536,7 +2536,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 16,
-      "note": "TT p.16-17, Elite ; TT p.72-75, Ogres and Templates : Ironguts ; Ironfist compté comme Buckler (Bouclier (Targe))"
+      "note": "TT 03 l.397-407, Elite ; TT 09 l.46, Ogres and Templates : Ironguts ; Ironfist compté comme Buckler (Bouclier (Targe)) (TT 09 l.42)"
     },
     "caracteristiques": {
       "capacite-de-combat": 10,
@@ -2659,8 +2659,8 @@
     "label": "Cogneur",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 16,
-      "note": "TT p.16-17, Chief ; l’exemple du Chef Gobelin de la Nuit (TT p.16) donne Force Mentale +15 et Corps à corps +20, contre +25 et +15 à la table du Chief ; TT p.72-75, Ogres and Templates : Bruiser ; Ironfist compté comme Buckler (Bouclier (Targe))"
+      "page": 17,
+      "note": "TT 03 l.413-425, Chief ; l’exemple du Chef Gobelin de la Nuit (TT 03 l.347-359) donne Force Mentale +15 et Corps à corps +20, contre +25 et +15 à la table du Chief ; TT 09 l.52, Ogres and Templates : Bruiser ; Ironfist compté comme Buckler (Bouclier (Targe)) (TT 09 l.42)"
     },
     "caracteristiques": {
       "capacite-de-combat": 25,
@@ -2871,8 +2871,8 @@
     "label": "Tyran",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 16,
-      "note": "TT p.16-17, Warlord ; TT p.72-75, Ogres and Templates : Tyrant ; Ironfist compté comme Buckler (Bouclier (Targe))"
+      "page": 17,
+      "note": "TT 03 l.431-443, Warlord ; TT 09 l.52, Ogres and Templates : Tyrant ; Ironfist compté comme Buckler (Bouclier (Targe)) (TT 09 l.42)"
     },
     "caracteristiques": {
       "capacite-de-combat": 35,
@@ -3079,15 +3079,15 @@
     "label": "Boucher ogre",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 16,
-      "note": "TT p.16-17, Shaman ; Shamans and Armour (TT p.17) ; TT p.72-75, Ogres and Templates : Butcher : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
+      "page": 17,
+      "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Butcher : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
     },
     "caracteristiques": {
-      "endurance": 10,
-      "initiative": 5,
-      "agilite": 15,
-      "force-mentale": 15,
-      "sociabilite": 15
+      "endurance": 15,
+      "initiative": 15,
+      "dexterite": 10,
+      "intelligence": 5,
+      "force-mentale": 15
     },
     "competences": [
       {
@@ -3186,8 +3186,8 @@
     "label": "Maître massacreur",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 16,
-      "note": "TT p.16-17, Shaman Lord ; Shamans and Armour (TT p.17) ; TT p.72-75, Ogres and Templates : Slaughtermaster : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
+      "page": 17,
+      "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Slaughtermaster : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
     },
     "caracteristiques": {
       "capacite-de-combat": 10,
@@ -3328,15 +3328,15 @@
     "label": "Ventre-Feu",
     "source": {
       "book": "tribes-and-tribulations",
-      "page": 16,
-      "note": "TT p.16-17, Shaman ; Shamans and Armour (TT p.17) ; TT p.72-75, Ogres and Templates : Firebelly : bonus d’Intelligence et d’Endurance échangés, Domaine du Feu"
+      "page": 17,
+      "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Firebelly : bonus d’Intelligence et d’Endurance échangés, Domaine du Feu"
     },
     "caracteristiques": {
-      "endurance": 10,
-      "initiative": 5,
-      "agilite": 15,
-      "force-mentale": 15,
-      "sociabilite": 15
+      "endurance": 15,
+      "initiative": 15,
+      "dexterite": 10,
+      "intelligence": 5,
+      "force-mentale": 15
     },
     "competences": [
       {

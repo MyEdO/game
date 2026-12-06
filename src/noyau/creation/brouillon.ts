@@ -52,6 +52,9 @@ import {
   baseDEspece,
   variationDEspece,
   caracteristiquesDeLEspece,
+  variantesDeLEspece,
+  poseDeLaVariante,
+  type ReferenceDeVariante,
   type ChoixDeCreation,
   type ReservesDeDepart,
   type CompetenceDeCarriere,
@@ -97,6 +100,8 @@ import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { generateName } from '../../engine/names';
 import { makeRNG, type RNG } from '../../engine/dice';
+import { cleDuTrait } from '../../engine/statEntry';
+import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 
 type SpeciesData = EntreeDuDataset<'species'>;
@@ -177,6 +182,9 @@ export interface CreatorDraft
   dwellings?: { house: string; sign: string }[];
   /** Apparence du héros d'un seul tenant ; l'espèce de rendu se dérive de `speciesId` (`createHero`). */
   apparence: Omit<Appearance, 'species'>;
+  /** La variante d'espèce : absente tant qu'elle n'est pas tranchée, `null` pour aucune, sinon sa référence
+   *  (`poseDeLaVariante`). #6003 */
+  variante?: ReferenceDeVariante | null;
 }
 
 export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
@@ -288,7 +296,7 @@ export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuPr
 }
 
 /** Race du brouillon — `undefined` tant qu'aucune n'est choisie (page blanche, id vide). */
-export const draftSpecies = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): SpeciesData | undefined => (d.speciesId ? especeDuModele(d.procedure, d.speciesId, cat) : undefined);
+export const draftSpecies = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData | undefined => (d.speciesId ? especeDuModele(d.procedure, d.speciesId, cat) : undefined);
 /** Les quotas de Compétences d'espèce du brouillon : ceux de sa procédure (LDB 05 l.484 ; CRB 008 l.59), plafonnés au
  *  nombre de Compétences de la liste de son espèce, les +5 d'abord. Plafond maison (lacune, règle voisine CRB 008 l.59),
  *  MyEdO/game#5216. */
@@ -366,9 +374,10 @@ function sansAdresse<V>(parAdresse: Record<AdresseDeCreation, V>, adresse: Adres
 export function withSpecies(d: CreatorDraft, id: string): CreatorDraft {
   if (id === d.speciesId) return d;
   // Changer d'espèce invalide les choix dépendants (compétences/talents d'espèce, carrière tirée, dotations offertes
-  // au porteur de l'espèce, `draftPorteur`) — le geste des Talents aléatoires compris (la table des tirages appartient à l'espèce).
+  // au porteur de l'espèce, `draftPorteur`, variante) — le geste des Talents aléatoires compris (la table des tirages appartient à l'espèce).
+  const { variante: _variante, ...sansVariante } = d;
   return {
-    ...d,
+    ...sansVariante,
     speciesId: id,
     speciesPlus5: [],
     speciesPlus3: [],
@@ -381,6 +390,28 @@ export function withSpecies(d: CreatorDraft, id: string): CreatorDraft {
     careerRolls: [],
     trappingChoices: {},
   };
+}
+
+// ── 1bis) Variante d'espèce ──
+/** Les variantes que l'espèce du brouillon offre (`variantesDeLEspece`) ; aucune sans espèce. #6003 */
+export function variantesOffertes(d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): TraitPose[] {
+  const sp = draftSpecies(d, cat);
+  return sp ? variantesDeLEspece(sp, cat) : [];
+}
+
+/** La variante offerte de clé `facultatif` (`cleDuTrait`) posée au brouillon, ou aucune (`null`) ; la mutation d'un Trait
+ *  de mutation reste à tirer (étape de la création, `creationEnCours.ts`). Une clé hors de `variantesOffertes` rend le
+ *  brouillon INCHANGÉ. LDB 85 l.245 ; #6003 ; #6048 */
+export function withVariante(d: CreatorDraft, facultatif: string | null, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  if (facultatif === null) return { ...d, variante: null };
+  return variantesOffertes(d, cat).some((o) => cleDuTrait(o) === facultatif) ? { ...d, variante: { facultatif } } : d;
+}
+
+/** La variante du brouillon remise à trancher, pendant que son tirage tombe (étape de la création, `creationEnCours.ts`).
+ *  #6048 */
+export function varianteATirer(d: CreatorDraft): CreatorDraft {
+  const { variante: _variante, ...reste } = d;
+  return reste;
 }
 
 // ── 2) Carrière ──
@@ -994,21 +1025,23 @@ export function rollDraftDetails(d: CreatorDraft, cat: Catalogue = catalogueDuPr
   return sp ? withEtatCivil(d, tirerLesDetails(sp.refChar, fluxDeCreation(d.seed, 'details'), cat)) : d;
 }
 
-export type StepId = 'species' | 'career' | 'chars' | 'star' | 'skills' | 'trappings' | 'details' | 'presentation';
+export type StepId = 'species' | 'variante' | 'career' | 'chars' | 'star' | 'skills' | 'trappings' | 'details' | 'presentation';
 
 /** Étapes du créateur dans l'ordre — `star` insérée après `chars` quand la règle optionnelle ADE II
  *  `creation-signes-astraux` est active. SOURCE UNIQUE de l'ordre ET de la présence des étapes (le
  *  rendu et la validation en dérivent — plus d'index positionnel fragile). Étape 8 renommée
  *  « Présentation » (#393, arbitrage README maquettes : « le personnage se PRÉSENTE »). */
-export function stepIds(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue = catalogueDuProcessus()): StepId[] {
+export function stepIds(d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): StepId[] {
   const ids: StepId[] = ['species', 'career', 'chars', 'skills', 'trappings', 'details', 'presentation'];
   if (procedureDe(d).signeAstral && regle('creation-signes-astraux', cat)) ids.splice(3, 0, 'star');
+  // #6003
+  if (variantesOffertes(d, cat).length) ids.splice(1, 0, 'variante');
   return ids;
 }
 
 /** L'étape de rang `i` de l'assistant du brouillon `d` ; au-delà de la dernière (la règle des signes astraux a retiré une
  *  étape), la dernière. */
-export function etapeDeRang(d: Pick<CreatorDraft, 'procedure'>, i: number, cat: Catalogue = catalogueDuProcessus()): StepId {
+export function etapeDeRang(d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, i: number, cat: Catalogue = catalogueDuProcessus()): StepId {
   const ids = stepIds(d, cat);
   return ids[i] ?? garanti(ids[ids.length - 1], i, 'dernière étape de l’assistant');
 }
@@ -1023,6 +1056,10 @@ interface StepCtx { d: CreatorDraft; sp: ReturnType<typeof draftSpecies>; level:
  */
 const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
   species: ({ sp }) => (sp ? null : t('crea.choisirRace')),
+  variante: ({ d, sp, cat }) => {
+    if (d.variante === undefined) return t('crea.trancherLaVariante');
+    return d.variante && sp && !poseDeLaVariante(sp, d.variante, cat) ? t('crea.tirerLaMutation') : null;
+  },
   career: ({ d, sp, level, cat }) => {
     if (!d.careerId) return t('crea.choisirCarriere');
     // La carrière reste offerte au brouillon (`carrieresOffertes`) : changer d'espèce ou rétablir le filtre ne laisse pas
@@ -1119,6 +1156,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
     xpBonus: xpTotal(d, cat),
     trappingChoices: d.trappingChoices,
     pettySpells: d.pettySpells,
+    ...(d.variante ? { variante: d.variante } : {}),
     details: {
       age: d.age,
       height: d.height,

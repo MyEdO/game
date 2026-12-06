@@ -544,7 +544,7 @@ const gabaritNeuf = (ent: SceneEntity, id: string) => {
 };
 
 /** Les gabarits de créature offerts à `ent`, groupés par leur livre : ceux qu'il n'applique pas et qu'il prend sans faute
- *  (`refusDesGabarits`) à la suite des siens. TT p.8-9, p.11, p.13, p.15, p.88 ; MyEdO/game#6005, MyEdO/game#6016 */
+ *  (`refusDesGabarits`) à la suite des siens. TT 03 l.110, l.220, l.276, l.324 ; TT 10 l.97-111 ; MyEdO/game#6005, MyEdO/game#6016 */
 export function gabaritsOfferts(ent: SceneEntity): Choix[] {
   const appliques = gabaritsDe(ent);
   return entreesDe('creatureTemplates').flatMap(({ id, label }) => {
@@ -570,7 +570,7 @@ const libelleDeDesignation = (ds: 'skills' | 'talents', d: { id: string; spec?: 
   `${libelleDe(ds, d.id)}${d.spec ? ` (${specialisationsDe(ds, d.id)?.find((c) => c.id === d.spec)?.label ?? d.spec})` : ''}`;
 
 /** Les gabarits que `ent` applique, chacun ses choix ouverts (`choixOuvertsDuGabarit`), ses dotations au choix et ses
- *  options : celles que sa créature prend (`pour`, TT p.19 ; MyEdO/game#6016), et celles qu'il a prises. */
+ *  options : celles que sa créature prend (`pour`, TT 03 l.537-565 ; MyEdO/game#6016), et celles qu'il a prises. */
 export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
   return gabaritsDe(ent).map((g, rang) => {
     const gabarit = entreeDe('creatureTemplates', g.id, catalogue())!;

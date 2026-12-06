@@ -464,8 +464,8 @@ const espacesPonctuationDuDossier = (dir, fichiers, exemptions) =>
  * `{ fichier, texte }` de ses `.md`. La configuration du livre servi (liste de découpe, `sansFolio`, onglets, gabarit de
  * titre, `niveauDeSection`, exemptions du dossier) se lit hors `Source/`, au `registre`. Rend les sites des familles à
  * stock (`sitesDuDossier`), puis ceux des `ROUGES`, chacun nommé à sa `famille` ; `compose-soude` et
- * `espace-ponctuation` ne jugent que le dossier d'un livre typographique (`estTypographique`), et une exemption d'un
- * autre dossier y couvre 0 site.
+ * `espace-ponctuation` ne jugent que le dossier d'un livre typographique (`estTypographique`), `imperatif-soude` que celui
+ * d'un livre hors VO, et une exemption d'un autre dossier y couvre 0 site.
  * @param {string} dir @param {readonly { fichier: string, texte: string }[]} lus
  * @param {Record<keyof typeof EXEMPTIONS, object[]>} [exemptions] @param {object[]} [registre]
  * @returns {(import('../guards/lib/stock.mjs').Site & { famille: string, nombre?: number })[]}
@@ -486,7 +486,7 @@ export function mesureDuDossier(dir, lus, exemptions = EXEMPTIONS, registre = RE
     ...nommes('mobilier', rougesAuSite(liste ? mobilierDuDossier(dir, texteDe, liste, ongletsDe(livre.id), { exemptions: mobilier }) : [], mobilier)),
     ...nommes('titre-soude', livre && livresATitres().includes(livre.id) ? titresSoudesDuDossier(dir, texteDe, decoupeDe(livre.id)) : []),
     ...nommes('titre-de-niveau', titresDeNiveauDuDossier(dir, fichiers, niveauDeSectionDe(livre?.abbr))),
-    ...nommes('imperatif-soude', fichiers.flatMap(({ nom, texte }) => sitesImperatifSoude(texte).map((s) => rougeDUnSite({ ...s, fichier: `${dir}/${nom}` })))),
+    ...nommes('imperatif-soude', livre?.language === 'VO' ? [] : fichiers.flatMap(({ nom, texte }) => sitesImperatifSoude(texte).map((s) => rougeDUnSite({ ...s, fichier: `${dir}/${nom}` })))),
     ...nommes('compose-soude', rougesAuSite(typographique ? composesSoudesDuDossier(dir, fichiers, compose) : [], compose)),
     ...nommes('espace-ponctuation', rougesAuSite(typographique ? espacesPonctuationDuDossier(dir, fichiers, espace) : [], espace)),
   ]

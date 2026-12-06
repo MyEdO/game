@@ -1,6 +1,7 @@
 /**
  * LE HÉROS D'UNE FICHE IMPRIMÉE (prétiré officiel) : Caractéristiques, Compétences, Talents, possessions, sorts et
- * parcours de carrière tels que la fiche les imprime, assemblés par `assemblerLeHeros`, sans aucun tirage.
+ * parcours de carrière tels que la fiche les imprime, assemblés par `assemblerLeHeros` ; seule la pose de la mutation
+ * d'une variante d'espèce prend un flux, déterministe, nommé par l'id de la fiche (#6003).
  */
 import type { Combatant, Characteristics, CharKey, HeroDetails, ItemInstance, SkillInstance, TalentInstance } from './types';
 import { CHAR_KEYS } from './types';
@@ -10,7 +11,9 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { acquerirTalent, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
-import { assemblerLeHeros, augmenterLaCompetence, type CreateHeroOptions } from './character';
+import { assemblerLeHeros, augmenterLaCompetence, fluxDeCreation, poseDeLaVariante, type CreateHeroOptions, type ReferenceDeVariante } from './character';
+import { hashSeed } from './dice';
+import { garanti } from '../lib/garanti';
 import { carriereActuelle, designationsDeCarriere, refusDuParcours, talentsDuParcours, type ParcoursDeCarriere } from './pnjDeCarriere';
 import { contexteDeNaissanceDObjet, customTrapping, inventaireDesDotations, type DotationResolue } from './items';
 import { baseWithTalents, talentCharBonusById } from './talentEffects';
@@ -43,6 +46,8 @@ export interface FicheDeHeros {
   motivation?: string;
   details?: HeroDetails;
   apparence?: CreateHeroOptions['apparence'];
+  /** La variante d'espèce (`poseDeLaVariante`), seule source de ce qu'elle apporte. #6003 */
+  variante?: ReferenceDeVariante;
 }
 
 /** Les désignations des emplacements « (Au choix) » de chaque carrière du parcours de `fiche`, Niveaux 1 à N : ses
@@ -82,14 +87,15 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, carriere: string, idNeuf: Fabr
   ];
 }
 
-/** Ce que `heroDeFiche` juge de la fiche : son espèce et son parcours (`refusDuParcours`), puis ses Talents, chacun
- *  sous son Maxi (`acquerirTalent`). */
-type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents'>;
+/** Ce que `heroDeFiche` juge de la fiche : son espèce, sa variante offerte (`poseDeLaVariante`) et son parcours
+ *  (`refusDuParcours`), puis ses Talents, chacun sous son Maxi (`acquerirTalent`). */
+type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante'>;
 
 /** Les Caractéristiques stockées et les Talents acquis de `fiche`, ou la faute qui la refuse. */
 function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: Characteristics; talents: TalentInstance[] } | { refus: string } {
   const espece = entreeDe('species', fiche.speciesId, cat);
   if (!espece) return { refus: `espèce inconnue « ${fiche.speciesId} »` };
+  if (fiche.variante && !poseDeLaVariante(espece, fiche.variante, cat)) return { refus: `variante « ${fiche.variante.facultatif} » hors de celles que l'espèce offre` };
   const refus = refusDuParcours(fiche.parcours, porteurDeLEspece(espece, cat), cat);
   if (refus) return { refus };
 
@@ -146,5 +152,11 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     details: fiche.details,
     motivation: fiche.motivation,
     apparence: fiche.apparence,
+    ...(fiche.variante ? {
+      variante: {
+        pose: garanti(poseDeLaVariante(espece, fiche.variante, cat), fiche.variante.facultatif, 'variante offerte'),
+        flux: fluxDeCreation(hashSeed(fiche.id), 'variante', 'mutation', 'pose'),
+      },
+    } : {}),
   }, cat);
 }

@@ -291,13 +291,13 @@ export function jetSurfaced(s: Jeu, c: Combatant): boolean {
 
 /**
  * UN SIÈGE HUMAIN TIENT-IL CE PORTEUR ? (#1426) — LE prédicat de possession HUMAINE, keyé par ID, pour
- * TOUT porteur de dé : héros (en combat COMME hors combat), ennemi, et le MONDE (`WORLD_STEP_OWNER`).
- * C'est `jetSurfaced` ci-dessus, atteint par id plutôt que par objet ; le surfaçage d'un jet
+ * TOUT porteur de dé : héros (en combat COMME hors combat), ennemi, le MONDE (`WORLD_STEP_OWNER`), et le
+ * porteur sans fiche de la création en cours (`porteurDeLaCreation`). C'est `jetSurfaced` ci-dessus, atteint par id plutôt que par objet ; le surfaçage d'un jet
  * (`rollSeam.surfaceOf`) n'y ajoute que la cadence.
  *
  * « TENU PAR UN HUMAIN » N'EST PAS « POSSÉDÉ » : sans siège MJ, un ennemi est au siège du monde (`siegeDe`),
  * qui exécute pour l'automate qui le conduit — c'est l'ACTION, pas la TENUE du dé. Un ennemi sans siège MJ, un héros `aiControlled`, un porteur inconnu
- * ne tiennent donc aucune fenêtre : leur étape se résout d'office et se montre au bilan.
+ * et hors de la création en cours ne tiennent donc aucune fenêtre : leur étape se résout d'office et se montre au bilan.
  * Le MONDE fait exception par construction : `worldSeat` existe TOUJOURS et est humain — la
  * résolution de ce siège reste ici (`seatOwns` route déjà la sentinelle vers lui), jamais recopiée
  * chez un appelant.
@@ -306,5 +306,11 @@ export function tenuParUnHumain(s: Jeu, porteurId: string | undefined): boolean 
   if (!porteurId) return false;
   if (porteurId === WORLD_STEP_OWNER) return seatOwns(s, worldSeat(s), porteurId);
   const c = porteurParId(s, porteurId);
-  return !!c && jetSurfaced(s, c);
+  return c ? jetSurfaced(s, c) : porteurDeLaCreation(s, porteurId);
+}
+
+/** Le porteur sans fiche `porteurId` est-il celui de la création en cours (`Jeu.creation`, sauvé) ? Il l'est, son siège
+ *  (`siegeDe`) le tient ; sinon personne. #6048 */
+export function porteurDeLaCreation(s: Pick<Jeu, 'creation'>, porteurId: string): boolean {
+  return s.creation?.porteur === porteurId;
 }

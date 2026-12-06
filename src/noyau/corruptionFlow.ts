@@ -73,7 +73,7 @@ import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/gram
 import { testDeRegle } from '../engine/reglesChiffrees';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
@@ -299,16 +299,32 @@ function natureStep(get: Get, table: ReturnType<typeof natureDeMutationDe>, hero
   });
 }
 
-function mutationTableStep(get: Get, hero: Combatant, tableId: string, ctx: PendingMutationStep): BuiltCascadeStep | undefined {
-  const { catalogue: cat } = get();
-  return etapeDeMutation(get, hero, {
-    id: `mutation-table-${tableId}-${hero.id}`,
-    kind: 'mutationTable', actorId: hero.id, icon: 'navigation/mutation',
+/** La spec de l'étape à table du Tableau de Corruption `tableId` pour le porteur `porteurId`, de genre `kind` : celle de
+ *  la mutation d'un héros (`mutationTable`, sa charge `mutation`) comme celle de la mutation d'une variante d'espèce
+ *  (`creationEnCours.ts`, #6048), que leurs appliers lisent par la ligne tirée (`mutationOfRow`, `mutationSubTableFor`). */
+function mutationTableSpec(
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+): TableSpec {
+  return {
+    id: `mutation-table-${tableId}-${porteurId}`,
+    kind, actorId: porteurId, icon: 'navigation/mutation',
     label: stepDetail(t('step.mutation'), mutationTablePlayerLabel(tableId, cat)),
     table: { tableId },
-    mutation: { ...ctx, tableId },
+    ...(mutation ? { mutation: { ...mutation, tableId } } : {}),
     stake: combatStakeRef('mutation-tableau', undefined, cat),
-  });
+  };
+}
+
+/** L'étape à table de `mutationTableSpec`, tirée une fois. */
+export function mutationTableStep(
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+): BuiltCascadeStep | undefined {
+  return tableStep(mutationTableSpec(kind, porteurId, tableId, mutation, cat));
+}
+
+/** L'étape à table de la mutation du héros, par `etapeDeMutation`. */
+function mutationTableDuHeros(get: Get, hero: Combatant, tableId: string, ctx: PendingMutationStep): BuiltCascadeStep | undefined {
+  return etapeDeMutation(get, hero, mutationTableSpec('mutationTable', hero.id, tableId, ctx, get().catalogue));
 }
 
 /** L'étape à table de la Cible n° `ctx.cibles.length` que tire la mutation atteinte (`ctx.ligne`). EDOC 12 l.217, l.241 */
@@ -549,7 +565,7 @@ export const TABLES = {
       if (!ctx || !rolled || !hero || !recoitLaCorruption(hero, cat)) return;
       const kind = rolled.id as 'physique' | 'mentale';
       const align = ctx.colonnes?.[kind] ?? ctx.align;
-      const suivante = mutationTableStep(get, hero, mutationTableIdFor(kind, align, cat), { ...ctx, kind, natureRoll: rolled.roll });
+      const suivante = mutationTableDuHeros(get, hero, mutationTableIdFor(kind, align, cat), { ...ctx, kind, natureRoll: rolled.roll });
       return suivante ? { insert: [suivante] } : undefined;
     },
     /** ÉTAPES 2 et N : la LIGNE tirée (`result.id`) EST la mutation. Ligne à SOUS-TABLE → une étape de plus
@@ -562,7 +578,7 @@ export const TABLES = {
       const m = mutationOfRow(rolled.id, rolled.roll, cat);
       const sub = mutationSubTableFor(ctx.tableId, m, cat);
       if (sub) {
-        const suivante = mutationTableStep(get, hero, sub, ctx);
+        const suivante = mutationTableDuHeros(get, hero, sub, ctx);
         return suivante ? { insert: [suivante] } : undefined;
       }
       return suiteDeLaMutation(get, set, hero, m, { ...ctx, ligne: { id: rolled.id, roll: rolled.roll } }, []);

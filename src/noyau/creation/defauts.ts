@@ -42,6 +42,7 @@ import {
   draftPorteur,
   withTrappingChoice,
   quotasDEspece,
+  validateStep,
 } from './brouillon';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -177,6 +178,7 @@ function fillDetails(d: CreatorDraft): CreatorDraft {
 
 const STEP_FILLERS: Record<StepId, (d: CreatorDraft, cat: Catalogue) => CreatorDraft> = {
   species: fillSpecies,
+  variante: (d, cat) => (validateStep(d, 'variante', cat) === null ? d : { ...d, variante: null }), // LDB 76 l.45 ; #6048
   career: fillCareer,
   chars: fillChars,
   star: fillStar,
@@ -187,13 +189,15 @@ const STEP_FILLERS: Record<StepId, (d: CreatorDraft, cat: Catalogue) => CreatorD
 };
 
 /** Applique les défauts de recette étape par étape jusqu'à `upto` INCLUSE — PUR, réutilise
- *  `brouillon.ts` (jamais un chemin parallèle). INVARIANT : `validateStep(fillDraftDefaults(d, s), s')`
- *  est `null` pour chaque étape `s' <= s` de `stepIds(d, cat)`. */
+ *  `brouillon.ts` (jamais un chemin parallèle) ; les étapes se relisent à chaque pas, celle qu'un choix fait naître
+ *  comprise (#6003). INVARIANT : `validateStep(fillDraftDefaults(d, s), s')` est `null` pour chaque étape `s' <= s` de
+ *  `stepIds(d, cat)`. */
 export function fillDraftDefaults(d: CreatorDraft, upto: StepId, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const order = stepIds(d, cat);
-  const idx = order.indexOf(upto);
-  const cutoff = idx === -1 ? order.length - 1 : idx;
   let cur = d;
-  for (let i = 0; i <= cutoff; i++) cur = STEP_FILLERS[order[i]](cur, cat);
-  return cur;
+  for (let i = 0; ; i++) {
+    const order = stepIds(cur, cat);
+    const idx = order.indexOf(upto);
+    if (i > (idx === -1 ? order.length - 1 : idx)) return cur;
+    cur = STEP_FILLERS[order[i]](cur, cat);
+  }
 }
