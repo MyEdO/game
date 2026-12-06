@@ -165,7 +165,7 @@ import {
   reachTiles,
   meleeReachTiles,
 } from '../engine/engagement';
-import { areGrappling, clearGrapple, grappleEnvMod } from '../engine/grapple';
+import { areGrappling, grappleEnvMod } from '../engine/grapple';
 import { avantageApresPerte } from '../engine/advantage';
 import { groupAdvantage } from '../engine/advantagePool';
 import {
@@ -180,7 +180,16 @@ import {
   roundEndAdvantageTransfer,
 } from './combat/advantagePool';
 import { sizeGap } from '../engine/size';
-import { budgetsDAllure, refusDeCharge, refusDeCourse, refusMouvementEntame, refusPriereImposee, refusRampe } from './refusDuTour';
+import {
+  budgetsDAllure,
+  hasFreeWeaponAttack,
+  refusActionIndisponible,
+  refusDeCharge,
+  refusDeCourse,
+  refusMouvementEntame,
+  refusPriereImposee,
+  refusRampe,
+} from './refusDuTour';
 import { adversairesEngages, departLibre, peutFuir, peutSacrifierLAvantage, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { bouclierDuBinomeEnJeu, effectifAuContactParmi, surnombreDeLAttaque } from './combat/surnombre';
 import { ancreDeLaScene, corpsDe, distanceDeCombat, distanceDeContact, footprintN, footprintChebyshev } from './monde/footprint';
@@ -336,7 +345,6 @@ import {
   opposedTest,
   rollTest,
   evaluateTest,
-  resolveOpposed,
   isDoubleRoll,
   easeDifficulty,
   hydrateTR,
@@ -577,7 +585,6 @@ import {
   budgetDuTourDeCourse,
   mountOf,
   chargeDmgProxy,
-  mountUp,
   mountableNear,
   movementRemaining,
   canMove,
@@ -754,12 +761,12 @@ import {
 } from './combat/hitModifiers';
 import {
   bestDefenseMode,
-  hasFreeWeaponAttack,
   frappeDArmeJouable,
   frappesDArmeDuTour,
-  freeAttackCost,
   freeAttackTargetOk,
   gratuitesRestantes,
+  gratuiteDeLaPrise,
+  OFFRE_D_EMPOIGNADE_PAR_TENTACULE,
   MELEE_MANEUVER_KINDS,
   rollManeuverAttacker,
   maneuverAttackerDifficulty,
@@ -2009,17 +2016,16 @@ export function startAuContact(get: Get, set: SetFn, mover: Combatant, foe: Comb
 /** Ancrage de regle des effets d'Empoignade (LDB 14 l.159-161) — entree `empoignade` de `regles.json`. */
 const GRAPPLE_SOURCE = { kind: 'regle', id: 'empoignade' } as const;
 
-export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combatant): void {
+export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combatant, membre?: string): void {
   const atk = rollGrappleForce(foe, battleRng(), get().catalogue); // Force du foe, figée (jamais relancée)
   const canBreak = actor.advantage > foe.advantage;
-  set({ pendingGrapple: { actorId: actor.id, foeId: foe.id, phase: 'jet', canBreak, atk, def: null, result: null } });
+  set({ pendingGrapple: { actorId: actor.id, foeId: foe.id, phase: 'jet', canBreak, atk, def: null, result: null, ...(membre ? { membre } : {}) } });
 }
 
-/** Cœur PARTAGÉ (flux joueur ET résolveur IA) d'une victoire d'Empoignade (LDB 14 l.161) : applique
- *  `win[mode]` (DONNÉE) — `liberer` se libère SOI-MÊME, `degats`/`empetrer` frappent l'adversaire — et
- *  renvoie la ligne de journal. `dr` = DR du Test gagné (→ `ctx.sl`) ; `forceRoll` = jet de Force du VAINQUEUR
- *  (Localisation au lancer de Force, l.161). MUTE actor/foe ; ne touche NI `battle` NI `pending` (chaque
- *  appelant fait son propre `set`) → une SEULE application, deux orchestrations (modale joueur / instantané IA). */
+/** Une victoire d'Empoignade (LDB 14 l.161) : applique `win[mode]` (DONNÉE) — `liberer` se libère SOI-MÊME,
+ *  `degats`/`empetrer` frappent l'adversaire — et renvoie la ligne de journal. `dr` = DR du Test gagné (→ `ctx.sl`) ;
+ *  `forceRoll` = jet de Force du VAINQUEUR (Localisation au lancer de Force, l.161). MUTE actor/foe ; ne touche NI
+ *  `battle` NI `pending`, que son appelant pose. */
 export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal {
   const beforeW = foe.wounds.current;
   const beforeEmp = stacks(actor, COND.empetre, cat);
@@ -2030,21 +2036,6 @@ export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueD
   }
   if (mode === 'empetrer') return ligneDeTexte(tr('cs.grappleEntangle', { name: nomDe(actor), foe: nomDe(foe) }));
   return ligneDeTexte(tr('cs.grappleFree', { name: nomDe(actor), n: beforeEmp - stacks(actor, COND.empetre, cat) }));
-}
-
-/** Résolution PARTAGÉE d'un Test opposé de FORCE d'Empoignade par l'IA (LDB 14 l.161) : `actor` (« attaquant »)
- *  vs `foe`, jets de Force FIGÉS (jamais relancés). Sur succès → option Dégâts (BF+DR, PA ignorés ; Localisation
- *  au lancer de Force, via `resolveGrappleWin`) ; sur échec → `foe` gagne +1 Avantage ; égalité → rien. Renvoie
- *  la ligne de journal. MUTE actor/foe ; ne touche NI `battle` NI `pending` (l'appelant orchestre — Action
- *  verrouillée vs Attaque gratuite de tentacule/langue). SOURCE UNIQUE de l'issue opposée IA. */
-export function resolveGrappleOpposed(get: Get, actor: Combatant, foe: Combatant): EntreeDuJournal {
-  const actorRoll = rollGrappleForce(actor, battleRng(), get().catalogue);
-  const foeRoll = rollGrappleForce(foe, battleRng(), get().catalogue);
-  const opp = resolveOpposed(actorRoll, foeRoll);
-  const result = disengageOutcome(opp.winner);
-  if (result === 'reussite') return resolveGrappleWin(actor, foe, 'degats', Math.max(0, opp.netSL), actorRoll.roll, get().forgerUnId, get().catalogue);
-  if (result === 'echec') campGain(get, foe, 1); // l'adversaire l'emporte → +1 Avantage (l.161) — réserve du camp en mode groupe (AA 11 l.11-13)
-  return ligneDeTexte(tr(result === 'echec' ? 'cs.grappleLose' : 'cs.grappleTie', { name: nomDe(actor), foe: nomDe(foe) }));
 }
 
 /** Case ATTEIGNABLE d'où `mover`, posé là (`positionPosee`), est au contact de `target` (`distanceDeContact` = 1) et
@@ -5200,11 +5191,11 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
  * Les gratuites de créature ne partent qu'au TOUR de la créature (garde d'entrée d'`aiCreatureFreeAttacks`,
  * LDB 13 l.14, LDB 85 l.43) : hors de son tour, la file reste intacte et l'appelant reprend sa suite.
  */
-export function drainerLesGratuites(get: Get, set: SetFn, actor: Combatant): boolean {
+export function drainerLesGratuites(get: Get, actor: Combatant): boolean {
   if (combatAdvanceBlocked(get())) return true; // une fenêtre tient la main (barre tenue) : la file attend sa fermeture
   const battle = get().battle;
   if (battle?.acted && activeCombatant(battle)?.id === actor.id && aiAvailableFreeAttack(get, actor)) return true;
-  return aiCreatureFreeAttacks(get, set, actor);
+  return aiCreatureFreeAttacks(get, actor);
 }
 
 // ── Attaques GRATUITES accordées par un TALENT déclenché (Assaut féroce `onHit`, Frappe réactive
@@ -5492,62 +5483,53 @@ export function fileDesGratuites(enemy: Combatant, cat: Catalogue = catalogueDuP
   return { zone, melee: [...cornes, ...traits] };
 }
 
+/** Pose sur `moi` la file de ses gratuites du tour (`fileDesGratuites`), persistée : la reprise re-appelle
+ *  `aiCreatureFreeAttacks`, qui saute son initialisation et enchaîne l'unité suivante. */
+function poserLaFileDesGratuites(moi: Combatant, cat: Catalogue): void {
+  const file = fileDesGratuites(moi, cat);
+  moi.chargedThisTurn = false; // consommée
+  moi.pendingFreeAttacks = [...file.zone, ...file.melee];
+}
+
 /** L'IA enchaîne ses attaques gratuites de créature après l'attaque principale (chacune 1 Avantage,
  *  OPPOSÉE). File initialisée au 1er appel (Morsure/Attaque caudale des traits, PUIS Piétinement de
  *  Taille — les Indices d'abord), puis poursuivie après chaque modale de défense résolue. Retourne
  *  true si une modale s'est ouverte (tour SUSPENDU). */
-export function aiCreatureFreeAttacks(get: Get, set: SetFn, enemy: Combatant): boolean {
+export function aiCreatureFreeAttacks(get: Get, enemy: Combatant): boolean {
   if (!aiDriven(get(), enemy) || isOutOfAction(enemy, get().catalogue)) { enemy.pendingFreeAttacks = undefined; return false; }
   const battle = get().battle;
   if (!battle || battle.over) { enemy.pendingFreeAttacks = undefined; return false; }
   if (activeCombatant(battle)?.id !== enemy.id) return false; // LDB 13 l.14 ; LDB 85 l.43
+  let moi = enemy;
   if (enemy.pendingFreeAttacks === undefined) {
-    const atks = attaquesNaturelles(enemy.traits ?? [], get().catalogue);
-    // Empoignade tenue par un Tentacule (LDB 85 l.405) UNIQUEMENT : « vous pouvez utiliser une Action d'Attaque
-    // GRATUITE pour résoudre l'Empoignade AU LIEU de l'Action de la créature » — le tentacule tient pendant que
-    // le corps agit. Pour CHAQUE adversaire encore Empoigné et en vie : Test opposé de Force GRATUIT (résolveur
-    // PARTAGÉ `resolveGrappleOpposed`), instantané. La créature N'EST PAS verrouillée (ai.ts saute le verrou
-    // LOT B pour le trait tentacule) → elle CONSERVE son Action normale. La Langue préhensile (p.340) n'a PAS
-    // cette dérogation (« voir page 163 ») → elle est verrouillée comme tout grappleur (LOT B), pas ici.
-    const tentacules = atks.find((a) => a.kind === 'tentacules');
-    if (tentacules) {
-      for (const fid of [...(enemy.grapplingWith ?? [])]) {
-        const foe = inBattleId(battle, fid);
-        if (!foe || isOutOfAction(foe, get().catalogue) || !areGrappling(enemy, foe)) continue;
-        // La résolution EST une gratuite de Tentacule : même plafond, même prix, même compteur. LDB 85 l.405
-        const prix = freeAttackCost(battle, enemy, tentacules.def, get().catalogue);
-        if (gratuitesRestantes(enemy, 'tentacules', tentacules) === 0 || enemy.advantage < prix.advantage) break;
-        campSpend(get, enemy, prix.advantage);
-        enemy.freeAttacksThisTurn = { ...enemy.freeAttacksThisTurn, tentacules: (enemy.freeAttacksThisTurn?.tentacules ?? 0) + 1 };
-        const line = resolveGrappleOpposed(get, enemy, foe);
-        const b = get().battle; if (!b) break;
-        set({ battle: { ...b, log: [...b.log, ev('attaque', line, enemy.id, foe.id)] } });
-        bus.emit(EVT.SCENE_DIRTY);
-        checkBattleOver(get, set);
-      }
+    // L'Empoignade que tient un Tentacule se résout par sa gratuite, au geste du joueur (`empoignerParLeGeste`). LDB 85 l.405
+    for (const fid of [...(enemy.grapplingWith ?? [])]) {
+      const b = get().battle!;
+      const foe = inBattleId(b, fid);
+      if (!foe || isOutOfAction(foe, get().catalogue) || !gratuiteDeLaPrise(b, moi, foe, get().catalogue)) continue;
+      empoignerParLeGeste(get, moi, foe, OFFRE_D_EMPOIGNADE_PAR_TENTACULE);
+      moi = inBattleId(get().battle!, enemy.id) ?? moi; // le geste a pu réécrire l'acteur (`ecrireActeur`)
+      if (combatAdvanceBlocked(get())) { poserLaFileDesGratuites(moi, get().catalogue); return true; }
+      if (get().battle?.over) break;
     }
-    // La file est persistée sur l'ennemi : la reprise re-appelle `aiCreatureFreeAttacks` (file DÉFINIE → bloc
-    // d'init sauté, on enchaîne l'unité suivante).
-    const file = fileDesGratuites(enemy, get().catalogue);
-    enemy.chargedThisTurn = false; // consommée
-    enemy.pendingFreeAttacks = [...file.zone, ...file.melee];
+    poserLaFileDesGratuites(moi, get().catalogue);
   }
   for (;;) {
     const b2 = get().battle; if (!b2 || b2.over) break;
     // Son tour a fini sous la gratuite précédente (mis hors de combat par la défense, #5992) : `advanceTurn` a levé sa file.
-    if (activeCombatant(b2)?.id !== enemy.id) return true;
+    if (activeCombatant(b2)?.id !== moi.id) return true;
     // L'unité se joue par le GESTE du joueur sur son offre (`availableAttacks` : prix, plafond, Avantage minimal) ;
     // sans offre ni cible, elle est sautée. LDB 85 l.387 ; LDB 85 l.314
-    const kind = enemy.pendingFreeAttacks.shift();
+    const kind = moi.pendingFreeAttacks?.shift();
     if (!kind) break;
-    const offre = availableAttacks(get().scene, enemy, b2, get().catalogue).find((o) => o.kind === kind);
-    const cible = offre && cibleDeLaGratuite(get().scene, b2, enemy, offre, get().catalogue);
+    const offre = availableAttacks(get().scene, moi, b2, get().catalogue).find((o) => o.kind === kind);
+    const cible = offre && cibleDeLaGratuite(get().scene, b2, moi, offre, get().catalogue);
     if (!offre || !cible?.pos) continue;
-    jouerSousLePiloteIA(get, enemy, () => jouerLOffre(get, enemy, offre, cible), cible.id);
+    jouerSousLePiloteIA(get, moi, () => jouerLOffre(get, moi, offre, cible), cible.id);
     // Une fenêtre ouverte (défense, cascade de manœuvre) : la reprise rappelle la file à sa fermeture.
-    if (!get().battle!.over && (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, enemy.id))) return true;
+    if (!get().battle!.over && (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, moi.id))) return true;
   }
-  enemy.pendingFreeAttacks = []; // file épuisée : posée pour ce tour, elle ne se repose qu'au suivant (`advanceTurn`)
+  moi.pendingFreeAttacks = []; // file épuisée : posée pour ce tour, elle ne se repose qu'au suivant (`advanceTurn`)
   return false;
 }
 
@@ -5563,7 +5545,7 @@ export function resumeManeuverDefense(get: Get, set: SetFn, resume: { attackerId
   if (attacker && !isOutOfAction(attacker, get().catalogue)) {
     // Manœuvre-ACTION (Regard/Étreinte) → libres d'Arme (Frénésie) après l'Action, puis la file de
     // créature : UN appel qui s'arrête à la première fenêtre ouverte (#1852).
-    if (drainerLesGratuites(get, set, attacker)) return;
+    if (drainerLesGratuites(get, attacker)) return;
   }
   resumeEnemyTurn(get, set); // → advanceTurn
 }
@@ -6623,7 +6605,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // geste arme (`offreDuGeste`), et sur l'arme décidée ; la cible de la Frénésie (LDB 21 l.33).
     tirRefuse: (w, cible) => !!firedAttackBlock(get, enemy, cible, offreDuGeste(get, enemy, w.uid)?.weaponUid) || !!firedAttackBlock(get, enemy, cible, w.uid),
     cibleDeFrenesie: frenzyTarget(get, enemy),
-    actionPrise: battle.acted,
+    sansAction: !!refusActionIndisponible(battle, enemy, get().catalogue),
     smoke, flying: mouvementDeVol(geom) != null, perceived, facing: get().facing, squad,
     combatants: battle.combatants,
     // Mémo de Ligne de Vue de CETTE décision : posé ici parce que c'est ici que la scène et les fumées de
@@ -8515,14 +8497,14 @@ function effacerLesTelegraphes(get: Get, set: SetFn, auteurId: string): void {
   clearActorAoe(get, set, auteurId);
 }
 
-/** Reprend le tour de l'IA suspendu par une fenêtre (défense, incantation, Destin…) : il FINIT (« avancer »), sauf
- *  si un geste de ce tour attend encore — alors `maybeRunEnemyTurn`, seul point de reprise, le réarme s'il est
+/** Reprend le tour de l'IA suspendu par une fenêtre (défense, incantation, Destin…) : il se POURSUIT sur son budget
+ *  vivant (« poursuivre », `poursuivreLeTour`), sauf si un geste de ce tour attend encore — alors `maybeRunEnemyTurn`, seul point de reprise, le réarme s'il est
  *  parqué. Le tour d'un acteur que l'IA ne pilote pas ne finit jamais ici : il reste au joueur. No-op si le combat
  *  est terminé. */
 export function resumeEnemyTurn(get: Get, set: SetFn): void {
   if (!detientLAutoriteDuJeu(get()) || combatAdvanceBlocked(get()) || reprendreLesTirsRapides(get, set)) return;
   const active = activeCombatant(get().battle!);
-  if (!active || !aiDriven(get(), active) || !armerLaSuite(get, set, active, { kind: 'avancer' }, beatHold(get, 'enemyAdvance'))) maybeRunEnemyTurn(get, set);
+  if (!active || !aiDriven(get(), active) || !armerLaSuite(get, set, active, { kind: 'poursuivre' }, beatHold(get, 'enemyAdvance'))) maybeRunEnemyTurn(get, set);
 }
 
 /** Reprend un tour d'IA SUSPENDU par la séquence de conséquences de combat (jets, révélations) une
@@ -8541,7 +8523,7 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
   if (isOutOfAction(active, get().catalogue)) { advanceTurn(get, set); return; }
   // Acteur IA ayant déjà agi (conséquence d'attaque) → ses gratuites restantes, puis fin de tour. LDB 85 l.41-43 ; #1858
   if (battle.acted) {
-    if (drainerLesGratuites(get, set, active)) return;
+    if (drainerLesGratuites(get, active)) return;
     resumeEnemyTurn(get, set);
     return;
   }
@@ -8804,14 +8786,14 @@ function servirLaFrappePilotee(get: Get, set: SetFn, battle: BattleState, acteur
 
 /** Chaque genre de geste différé : `tenue` de sa reprise parquée ; `decideParLIA` — un geste que l'IA a décidé, qui ne
  *  part que si elle tient toujours le siège ; `consomme` — le budget du tour qu'il dépense, caduc si ce budget a été
- *  dépensé depuis la décision (« avancer » à la place, `budgetCaduc`). */
+ *  dépensé depuis la décision (« poursuivre » à la place, `budgetCaduc`). */
 const GENRES_DE_GESTE: Record<GesteDeSuite['kind'], { tenue: keyof typeof TEMPO; decideParLIA: boolean; consomme?: 'action' | 'frappe' | 'mouvement' }> = {
   frappePilotee: { tenue: 'preAttack', decideParLIA: false },
   frappe: { tenue: 'preAttack', decideParLIA: true, consomme: 'frappe' },
   sort: { tenue: 'aimTelegraph', decideParLIA: true, consomme: 'action' },
   zone: { tenue: 'aimTelegraph', decideParLIA: true, consomme: 'action' },
   deplacer: { tenue: 'moveTelegraph', decideParLIA: true, consomme: 'mouvement' },
-  avancer: { tenue: 'enemyAdvance', decideParLIA: false },
+  poursuivre: { tenue: 'enemyAdvance', decideParLIA: false },
 };
 
 /** Le budget que dépense `geste` l'est-il déjà ? L'Action : prise, ou que l'acteur ne peut prendre ; la frappe : ni
@@ -8826,12 +8808,12 @@ function budgetCaduc(battle: BattleState, acteur: Combatant, geste: GesteDeSuite
   }
 }
 
-/** Réarme la suite parquée de `tour` ; un geste de l'IA dont le budget est déjà dépensé devient « avancer ». */
+/** Réarme la suite parquée de `tour` ; un geste de l'IA dont le budget est déjà dépensé devient « poursuivre ». */
 function reprendreLaSuite(get: Get, set: SetFn, acteur: Combatant, tour: TourEnCours): void {
   let geste = tour.suite!.geste;
   if (GENRES_DE_GESTE[geste.kind].decideParLIA && budgetCaduc(get().battle!, acteur, geste, get().catalogue)) {
     tour.suite = undefined;
-    geste = { kind: 'avancer' };
+    geste = { kind: 'poursuivre' };
   }
   armerLaSuite(get, set, acteur, geste, beatHold(get, GENRES_DE_GESTE[geste.kind].tenue));
 }
@@ -8840,23 +8822,23 @@ function reprendreLaSuite(get: Get, set: SetFn, acteur: Combatant, tour: TourEnC
  *  du tour courant, numérotée par son armement, pose le réticule d'une frappe d'IA, et la joue après `delai`
  *  (sur-le-champ à 0 sans déplacement associé). Après un déplacement, la tenue minimale est celle d’`afterMove`.
  *  Seule autre écriture de la suite, sans minuteur : la `reprise` qu'une frappe pilotée remet
- *  PARQUÉE dans `jouerLaSuite`, que `maybeRunEnemyTurn` réarme par ici. Un « avancer » n'écrase jamais un autre geste en attente : il est refusé (`false`), sans rien
- *  écrire ni programmer. Le geste de l'IA d'un acteur hors de combat devient « avancer ». */
+ *  PARQUÉE dans `jouerLaSuite`, que `maybeRunEnemyTurn` réarme par ici. Un « poursuivre » n'écrase jamais un autre geste en attente : il est refusé (`false`), sans
+ *  rien écrire ni programmer. Le geste de l'IA d'un acteur hors de combat devient « poursuivre ». */
 export function armerLaSuite(get: Get, set: SetFn, acteur: Combatant, geste: GesteDeSuite, delai: number, apresDeplacement?: readonly string[]): boolean {
   const s = get();
   if (!detientLAutoriteDuJeu(s) || !s.battle) return false;
   const battle = s.battle;
   // L'acteur hors de combat ne joue plus le geste de l'IA : son tour finit, sans télégraphe.
-  if (GENRES_DE_GESTE[geste.kind].decideParLIA && isOutOfAction(acteur, get().catalogue)) geste = { kind: 'avancer' };
+  if (GENRES_DE_GESTE[geste.kind].decideParLIA && isOutOfAction(acteur, get().catalogue)) geste = { kind: 'poursuivre' };
   const cle = cleDeTour(battle, acteur.id);
   const tour = tourEnCoursDe(battle, acteur.id) ?? (battle.tourEnCours = { cle, armements: 0 });
-  if (geste.kind === 'avancer' && tour.suite && tour.suite.geste.kind !== 'avancer') return false;
+  if (geste.kind === 'poursuivre' && tour.suite && tour.suite.geste.kind !== 'poursuivre') return false;
   // La frappe du joueur devance un geste de l'IA en attente : il reprend derrière elle (`jouerLaSuite`).
   if (geste.kind === 'frappePilotee' && tour.suite && tour.suite.geste.kind !== 'frappePilotee') geste = { ...geste, reprise: tour.suite.geste };
   const n = ++tour.armements;
   tour.suite = { geste, n };
   delete tour.parquee;
-  if (geste.kind === 'avancer') effacerLesTelegraphes(get, set, acteur.id);
+  if (geste.kind === 'poursuivre') effacerLesTelegraphes(get, set, acteur.id);
   if (geste.kind === 'frappe') {
     const cible = inBattleId(battle, geste.cibleId);
     // Télégraphe (réticule + ligne — PLEINE en mêlée, pointillée au tir) pendant la pré-attaque :
@@ -8873,7 +8855,7 @@ export function armerLaSuite(get: Get, set: SetFn, acteur: Combatant, geste: Ges
 /** SEULE garde d'un geste différé (#3058, #3059) : il ne part que s'il est l'armement `n` de la suite du tour `cle`,
  *  tour courant ; une main tenue à l'échéance, ou un geste de l'IA dont elle n'a plus le siège, est PARQUÉ, et
  *  `maybeRunEnemyTurn` le réarmera. Consommé AVANT d'être exécuté : un geste part au plus une fois. Un geste de l'IA
- *  dont l'acteur est hors de combat, ou dont le budget est déjà dépensé (`budgetCaduc`), finit le tour ; une frappe
+ *  dont l'acteur est hors de combat, ou dont le budget est déjà dépensé (`budgetCaduc`), se poursuit (`poursuivreLeTour`) ; une frappe
  *  pilotée caduque (acteur hors de combat, cible morte ou absente, Action prise sans attaque gratuite qui reste)
  *  s'abandonne : le tour du joueur reste le sien, celui que l'IA conduit se re-décide (`maybeRunEnemyTurn`). Une frappe pilotée qui devançait un geste de l'IA le remet en
  *  suite PARQUÉE, numérotée, sans minuteur (`reprise`). */
@@ -8897,7 +8879,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
   tour.suite = undefined;
   delete tour.parquee;
   if (genre.decideParLIA && (isOutOfAction(acteur, get().catalogue) || budgetCaduc(battle, acteur, geste, get().catalogue))) {
-    advanceTurn(get, set);
+    poursuivreLeTour(get, set, acteur);
     return;
   }
   const jouer = (): void => {
@@ -8916,8 +8898,8 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         jouerLesFenetresDuPiloteIA(get); // la fenêtre qu'ouvre la frappe d'un combattant que l'IA conduit (#5042)
         return;
       }
-      case 'avancer':
-        advanceTurn(get, set);
+      case 'poursuivre':
+        poursuivreLeTour(get, set, acteur);
         return;
       case 'frappe': {
         const cible = inBattleId(battle, geste.cibleId);
@@ -8928,12 +8910,15 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
       case 'sort': {
         const cible = inBattleId(battle, geste.cibleId);
         if (!cible) { advanceTurn(get, set); return; }
+        const avant = etatDuGeste(get, acteur);
         castSpell(get, set, acteur, cible, geste.spellId);
         // Étape tenue (ennemi `groupOwner`, héros en Auto-combat) : la modale d'incantation témoin (Lancer →
         // Contre-sort → Appliquer) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
         // est portée par jetValider('incantation')/jetAnnuler('incantation') → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
         // hors de portée…) → pas de modale → l'acteur passe.
-        if (!get().pendingCast) armerLaSuite(get, set, acteur, { kind: 'avancer' }, beatHold(get, 'enemyAdvance'));
+        if (get().pendingCast) return;
+        if (rienNaBouge(get, acteur, avant)) advanceTurn(get, set);
+        else armerLaSuite(get, set, acteur, { kind: 'poursuivre' }, beatHold(get, 'enemyAdvance'));
         return;
       }
       case 'zone':
@@ -8956,7 +8941,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
  *  une (`gesteSpecialDuTour`), puis l'attaque de l'offre (`armerLAttaque`) sur la cible, par le clic du joueur
  *  (`cliquerLaCase`) sous le pilote IA, Charge armée (`charge`) ; la fenêtre d'attaque reçoit les réglages de la
  *  décision (arme, deux armes). Refusé, rien n'a bougé : la cible est écartée et l'IA re-décide (`redeciderLeTour`).
- *  Une fenêtre ouverte reprend le tour à sa fermeture ; sinon ses gratuites, puis la fin de son tour. */
+ *  Une fenêtre ouverte reprend le tour à sa fermeture ; sinon « poursuivre » (`poursuivreApresLaFrappe`). */
 function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Combatant, geste: Extract<GesteDeSuite, { kind: 'frappe' }>): void {
   const special = geste.charge || (geste.weaponUid && isStructure(cible)) ? null : gesteSpecialDuTour(get, acteur, cible);
   if (special) {
@@ -8996,13 +8981,42 @@ function jouerLOffre(get: Get, acteur: Combatant, offre: AttackOption | undefine
   if (offre?.modeDAvantage === 'variable' && get().pendingManeuver) get().jetRegler('manoeuvre', 'avantage', acteur.advantage);
 }
 
+/** L'Empoignade de l'IA au geste du joueur (#5245) : l'offre `offreId` s'arme et l'adversaire se clique (`jouerLOffre`),
+ *  puis la fenêtre `empoignade` se joue jusqu'au bout : « Briser », ou le Test opposé de Force et l'issue Dégâts, la
+ *  politique de l'IA. Une fenêtre dont le Test reste refusé se referme. LDB 14 l.161 ; LDB 85 l.405 */
+function empoignerParLeGeste(get: Get, acteur: Combatant, foe: Combatant, offreId: string, briser = false): void {
+  const offre = availableAttacks(get().scene, acteur, get().battle!, get().catalogue).find((o) => o.id === offreId);
+  if (!offre) return;
+  jouerSousLePiloteIA(get, acteur, (a) => {
+    jouerLOffre(get, acteur, offre, foe);
+    if (get().pendingGrapple?.actorId !== acteur.id) return;
+    if (briser) a.jetRegler('empoignade', 'briser', true);
+    else {
+      a.jetLancer('empoignade');
+      a.jetValider('empoignade');
+      if (get().pendingGrapple?.phase === 'options') a.jetRegler('empoignade', 'issue', 'degats');
+    }
+    if (get().pendingGrapple?.actorId === acteur.id && !get().pendingGrapple!.result) a.jetAnnuler('empoignade');
+  });
+}
+
 /** La suite du tour après une frappe de l'IA : rien tant qu'une fenêtre la tient ou que sa frappe pilotée attend son
- *  ouverture (leur fermeture reprend le tour) ; l'Action encore libre (frappe gratuite, LDB 21 l.33), le tour se
- *  re-décide ; sinon ses gratuites (`drainerLesGratuites`), puis la fin de son tour. */
+ *  ouverture (leur fermeture reprend le tour) ; sinon « poursuivre » (`poursuivreLeTour`). */
 function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant): void {
   if (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, acteur.id)) return;
-  if (!get().battle!.acted) return redeciderLeTour(get, set, acteur);
-  if (!drainerLesGratuites(get, set, acteur)) armerLaSuite(get, set, acteur, { kind: 'avancer' }, beatHold(get, 'postAttack'));
+  armerLaSuite(get, set, acteur, { kind: 'poursuivre' }, beatHold(get, 'postAttack'));
+}
+
+/** SEULE sortie d'un geste joué du tour de l'IA (#5179) : ses gratuites, l'Action prise (`drainerLesGratuites`), puis
+ *  la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`canMove`,
+ *  `sansAction`). Sans Action ni Mouvement, ou pour l'acteur que l'IA ne conduit plus ou hors de combat, le tour
+ *  finit. LDB 13 l.14 */
+function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
+  if (!aiDriven(get(), acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
+  if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
+  const battle = get().battle!;
+  if (battle.acted && !canMove(battle, acteur, sceneMetresPerTile(get().scene))) return advanceTurn(get, set);
+  redeciderLeTour(get, set, acteur);
 }
 
 /** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
@@ -9149,30 +9163,29 @@ function deplacerPuisSuivre(get: Get, set: SetFn, enemy: Combatant, mv: Extract<
   // L'IA ne défait jamais son déplacement : il est irrévocable dès le geste joué (`sealApproachMoves`, LDB 21 l.27).
   if (bouge) sealApproachMoves(get, set, moi);
   else if (rienNaBouge(get, moi, avant)) return redeciderLeTour(get, set, moi, { case: mv.vers });
-  armerLaFrappeOuAvancer(get, set, moi, mv, bouge ? porteursDuDeplacement(moi, geom) : undefined);
+  armerLaFrappeOuPoursuivre(get, set, moi, mv, bouge ? porteursDuDeplacement(moi, geom) : undefined);
 }
 
 /** La re-décision du tour de l'IA : quand le geste lui refuse une case ou une cible, elle est écartée
  *  (`TourEnCours.casesRefusees`, `ciblesRefusees`) ; le tour resté sans suite se re-décide tel quel. Au plus
- *  `REDECISIONS_DU_TOUR_MAX` fois ; au-delà, son tour finit. */
+ *  `REDECISIONS_DU_TOUR_MAX` fois ; au-delà, son tour finit, comme celui d'un véhicule, que la décision ne conduit pas. */
 function redeciderLeTour(get: Get, set: SetFn, enemy: Combatant, refus?: { case: Pt } | { cibleId: string }): void {
   const tour = tourEnCoursDe(get().battle!, enemy.id);
-  if (!tour) return advanceTurn(get, set);
+  if (!tour || isVehicle(enemy)) return advanceTurn(get, set);
   if (refus && 'case' in refus) tour.casesRefusees = [...(tour.casesRefusees ?? []), tileKey(refus.case.x, refus.case.y, refus.case.z ?? 0)];
   else if (refus) tour.ciblesRefusees = [...(tour.ciblesRefusees ?? []), refus.cibleId];
   tour.redecisions = (tour.redecisions ?? 0) + 1;
   if (tour.redecisions > REDECISIONS_DU_TOUR_MAX) return advanceTurn(get, set);
-  deciderLeTour(get, set, enemy, false);
+  deciderLeTour(get, set, enemy);
 }
 
-/** La suite d'un déplacement de l'IA : la frappe s'il arrive au contact sans avoir Couru, la frappe encore jouable
- *  (`frappeDArmeJouable`) ; sinon la fin de son tour. */
-function armerLaFrappeOuAvancer(get: Get, set: SetFn, enemy: Combatant, mv: Extract<GesteDeSuite, { kind: 'deplacer' }>, apresDeplacement: readonly string[] | undefined): void {
+/** La suite d'un déplacement de l'IA : la frappe s'il arrive au contact, la frappe encore jouable
+ *  (`frappeDArmeJouable`, l'attaque gratuite comprise après une Course) ; sinon « poursuivre ». LDB 15 l.41 ; LDB 21 l.33 */
+function armerLaFrappeOuPoursuivre(get: Get, set: SetFn, enemy: Combatant, mv: Extract<GesteDeSuite, { kind: 'deplacer' }>, apresDeplacement: readonly string[] | undefined): void {
   const tgt = inBattleId(get().battle!, mv.thenTargetId);
-  // La Course a consommé l'Action (LDB 15 l.41) → pas d'attaque en arrivant ; ni quand l'Action est due
-  // à une Prière (LDB 40 l.74).
-  if (!tgt || mv.allure === 'course' || !frappeDArmeJouable(get().battle!, enemy, get().catalogue) || refusPriereImposee(enemy) || distanceDeContact(get().scene, enemy, tgt, get().catalogue) > meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene))) {
-    armerLaSuite(get, set, enemy, { kind: 'avancer' }, 0, apresDeplacement);
+  // LDB 40 l.74
+  if (!tgt || !frappeDArmeJouable(get().battle!, enemy, get().catalogue) || refusPriereImposee(enemy) || distanceDeContact(get().scene, enemy, tgt, get().catalogue) > meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene))) {
+    armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, 0, apresDeplacement);
     return;
   }
   armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: tgt.id }, TEMPO.preAttack, apresDeplacement);
@@ -9658,7 +9671,8 @@ function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: Combat
 // (l'« intention », via `consumeAiRanking`). Rempli au SEUL site d'enregistrement de `runEnemyAI`
 // (jamais pollué par les appels secondaires aiApproachPlan / peek de Frénésie). Lu par les devtools
 // (`__wfrp.aiLog`). N'a de contenu que si le flag `AI_TRACE` (ai.ts) est ON — sinon `top` reste vide.
-export interface AiTurnRec { round: number; id: string; label: string; action: string; top: AiCandTrace[]; }
+/** Une décision du tour : `redecision`, une re-décision du tour déjà ouvert (`redeciderLeTour`). */
+export interface AiTurnRec { round: number; id: string; label: string; action: string; top: AiCandTrace[]; redecision?: true }
 const AI_TURN_LOG: AiTurnRec[] = [];
 export function aiTurnLog(): AiTurnRec[] { return AI_TURN_LOG; }
 export function clearAiTurnLog() { AI_TURN_LOG.length = 0; }
@@ -9723,7 +9737,7 @@ function shipMaxPosteRange(ship: Combatant): number {
 /** Clôt le tour d'une coque IA (readability : mêmes tenues que le tour ennemi). Ne progresse PAS si la bordée a
  *  conclu le combat (reddition/naufrage — `checkBattleOver` l'a déjà fermé). */
 function endShipTurn(get: Get, set: SetFn, ship: Combatant, delay?: number): void {
-  armerLaSuite(get, set, ship, { kind: 'avancer' }, delay ?? beatHold(get, 'enemyAdvance'));
+  armerLaSuite(get, set, ship, { kind: 'poursuivre' }, delay ?? beatHold(get, 'enemyAdvance'));
 }
 
 /**
@@ -9796,23 +9810,17 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length) return advanceTurn(get, set);
   }
   // Combat monté (LDB 14 l.175-187) : un PNJ à pied, non Engagé, au Mouvement encore entier, adjacent à une monture
-  // libre de son camp, l'enfourche (`mountUp`) ; sa décision le tient ensuite pour sans Mouvement (`justMounted`). Le
-  // groupe choisit sa monture hors combat (#4804).
-  let justMounted = false;
+  // libre de son camp, l'enfourche par le geste du joueur (`monterEnSelle`), qui consomme son Mouvement. Le groupe
+  // choisit sa monture hors combat (#4804).
   if (!enemy.mountId && get().battle!.movementUsed === 0 && !isEngaged(enemy, battle.combatants) && canTakeAction(enemy, get().catalogue) && !choisitSaMontureHorsCombat(get(), enemy)) {
     const freeMount = mountableNear(get(), battle, scene, enemy);
-    if (freeMount) {
-      mountUp(enemy, freeMount);
-      justMounted = true;
-      battle.log.push(evDAction('deplacement', 'mise-en-selle', ligneDeTexte(tr('cs.mount', { name: nomDe(enemy), mount: nomDe(freeMount) })), enemy.id));
-      set({ battle: { ...battle } });
-      bus.emit(EVT.SCENE_DIRTY);
-    }
+    if (freeMount) jouerSousLePiloteIA(get, enemy, (a) => a.monterEnSelle(freeMount.id));
   }
+  const moi = inBattleId(get().battle!, enemy.id) ?? enemy;
   // Sélection de loadout (avant de bâtir l'entrée IA) : dégaine l'arme à distance hors de portée de mêlée,
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).
-  aiSelectLoadout(get().scene, set, enemy, battle, get().catalogue);
-  deciderLeTour(get, set, enemy, justMounted);
+  aiSelectLoadout(get().scene, set, moi, get().battle!, get().catalogue);
+  deciderLeTour(get, set, moi);
 }
 
 /** Les décisions dont l'Action se remplace par l'entrée en Frénésie : la frappe et l'approche, hors fuite. Amendement du
@@ -9885,7 +9893,7 @@ function frappeDeLAction(scene: Scene | null, battle: BattleState, input: EnemyT
  *  (`frappeDeLAction`), autant de fois que le tour lui donne d'attaques d'Arme (`frappesDArmeDuTour`). LDB 21 l.33 */
 function frappeDuFrenetique(get: Get, frenetique: Combatant, cible: Combatant, input: EnemyTurnInput, actionPrise: boolean): number {
   const battle: BattleState = { ...get().battle!, acted: actionPrise };
-  const apres: EnemyTurnInput = { ...input, enemy: frenetique, cibleDeFrenesie: cible, actionPrise, memoDeLaDecision: nouveauMemoDeLaDecision() };
+  const apres: EnemyTurnInput = { ...input, enemy: frenetique, cibleDeFrenesie: cible, sansAction: actionPrise, memoDeLaDecision: nouveauMemoDeLaDecision() };
   const frappe = distanceDeContact(get().scene, frenetique, cible, get().catalogue) <= meleeReachTiles(frenetique.weapons, sceneMetresPerTile(get().scene))
     ? frappeEsperee(apres, { kind: 'melee', targetId: cible.id })
     : frappeDeLAction(get().scene, battle, apres, chooseEnemyAction(apres), get().catalogue);
@@ -9893,10 +9901,9 @@ function frappeDuFrenetique(get: Get, frenetique: Combatant, cible: Combatant, i
 }
 
 /** La DÉCISION du tour de l'IA (`chooseEnemyAction`), puis le jeu de l'action décidée — une entrée d'`AI_TURN_LOG` par
- *  décision. Rejouée quand le geste de déplacement est refusé (`redeciderLeTour`).
- *  `justMounted` : il vient d'enfourcher, son Mouvement est consommé (LDB 14). */
-function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: boolean): void {
-  if (!tourEnJeu) return enJeu(() => deciderLeTour(get, set, enemy, justMounted));
+ *  décision. Rejouée sur le budget vivant (`redeciderLeTour`). */
+function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
+  if (!tourEnJeu) return enJeu(() => deciderLeTour(get, set, enemy));
   let battle = get().battle!;
   const scene = get().scene!;
   // Combat monté (LDB 14 l.179) : géométrie porteuse (monture) pour le déplacement réel — empreinte +
@@ -9917,9 +9924,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
     return choisie;
   };
   // Entrée de l'IA MUTUALISÉE (sorts résolus + escouade/orientation/perception/mouvement/vol/blocage).
-  // « Vient d'enfourcher » → Mouvement consommé ce tour (l'IA a seulement son Action).
   let input = buildAiInput(enemy, get);
-  if (justMounted) input.movement = 0;
   let action = choisir(input);
   // Dépense PROACTIVE de Détermination (LDB 17 l.57-61) : si l'IA décide de se DÉVERROUILLER (action
   // `spendResource`, ex. Brisé), on dépense la Détermination via l'action store `depenserLaDetermination`
@@ -9939,15 +9944,12 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       get().depenserLaDetermination(enemy.id, 'retirerUnEtat', action.id);
       if (stacks(enemy, action.id, get().catalogue) >= before) break; // dépense inopérante → on n'insiste pas (anti-boucle dure)
     } else if (action.kind === 'empoignade' && action.resolution === 'briser') {
-      const targetId = action.targetId; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
-      const foe = inBattleId(battle, targetId);
+      // « Briser » au geste du joueur, sans l'Action ; libéré, il re-décide. LDB 14 l.161
+      const foe = inBattleId(get().battle!, action.targetId);
       if (!foe) break;
-      clearGrapple(enemy, foe);
-      const sortie: Applique = [];
-      removeCondition(enemy, COND.empetre, stacks(enemy, COND.empetre, get().catalogue), sortie, get().catalogue); // se défait de l'*Empêtré* lié (LDB 14 l.161)
-      battle.log.push(ev('esquive', ligneDeTexte(tr('cs.grappleBreak', { name: nomDe(enemy), foe: nomDe(foe) })), enemy.id, foe.id), ...evLines(sortie, 'etat', enemy.id));
-      set({ battle: { ...battle } });
-      bus.emit(EVT.SCENE_DIRTY);
+      empoignerParLeGeste(get, enemy, foe, 'grapple', true);
+      const [moi, lui] = [inBattleId(get().battle!, enemy.id), inBattleId(get().battle!, foe.id)]; // le geste a pu réécrire les porteurs
+      if (!moi || !lui || areGrappling(moi, lui)) break;
     } else if (action.kind === 'poussee') {
       if (pousseeJouee) break;
       if (executerPoussee(get, set, enemy, action.to)) pousseeJouee = action;
@@ -9979,16 +9981,15 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       const avant = etatDuGeste(get, enemy);
       jouerSousLePiloteIA(get, enemy, (a) => a.entrerEnFrenesie());
       if (rienNaBouge(get, enemy, avant)) break;
-      if (drainerLesGratuites(get, set, enemy)) return;
+      if (drainerLesGratuites(get, enemy)) return;
     } else break;
     relire();
     input = buildAiInput(enemy, get);
-    if (justMounted) input.movement = 0;
     action = choisir(input);
   }
   relire();
   // TRACE IA (DEV) : SEUL site d'enregistrement, le classement de la décision jouée (`classement`). `top` vide si flag off.
-  AI_TURN_LOG.push({ round: battle.round, id: enemy.id, label: enemy.label, action: describeAiAction(action.kind === 'fin' ? pousseeJouee ?? action : action), top: classement });
+  AI_TURN_LOG.push({ round: battle.round, id: enemy.id, label: enemy.label, action: describeAiAction(action.kind === 'fin' ? pousseeJouee ?? action : action), top: classement, ...(tourEnCoursDe(battle, enemy.id)?.redecisions ? { redecision: true as const } : {}) });
   if (AI_TURN_LOG.length > 400) AI_TURN_LOG.shift();
   const targetOf = (id: string) => inBattleId(battle, id)!;
   const canAct = canTakeAction(enemy, get().catalogue); // Sonné : pas d'Action — déplacement seul (LDB 16 l.125)
@@ -10002,7 +10003,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
   if (enemy.riderId) {
     const skittish = isSkittishMount(enemy.traits, get().catalogue); // Nerveux (LDB 14 l.182) → la monture passe son tour
     const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
-    const foe = skittish ? undefined
+    const foe = skittish || !frappeDArmeJouable(battle, enemy, get().catalogue) ? undefined
       : battle.combatants.find((c) => c.kind !== enemy.kind && !isOutOfAction(c, get().catalogue) && !!c.pos && !refusees.includes(c.id) && cibleDeMeleeOuverte(enemy, c, battle.combatants) && distanceDeContact(get().scene, enemy, c, get().catalogue) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene)));
     if (foe) { attackThenAdvance(foe); return; }
     return advanceTurn(get, set);
@@ -10035,7 +10036,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       const avant = etatDuGeste(get, enemy);
       jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(maneuverId));
       if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
-      armerLaSuite(get, set, enemy, { kind: 'avancer' }, beatHold(get, 'enemyAdvance'));
+      armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'enemyAdvance'));
       return;
     }
     case 'incantationDeZone': {
@@ -10082,7 +10083,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       const jet = jetDeRecharge(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, recharge.porteur, recharge.arme, battle.combatants, get().catalogue);
       const test = rollSansPilote(get, recharge.porteur, jet.teste, jet.skillValue, 'intermediaire', battleRng());
       appliquerLaRecharge(get, set, { ...jet, roll: test.roll, target: test.target, sl: test.sl, success: test.success }, recharge.arme, true);
-      armerLaSuite(get, set, enemy, { kind: 'avancer' }, beatHold(get, 'afterMove'));
+      armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
       return;
     }
     case 'melee':
@@ -10108,27 +10109,21 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
         success = rt.requireSl != null ? t.success && netSL >= rt.requireSl : t.success; // ZI 02 l.176
         jet = entreeDeLaRecuperation(enemy, rt, t, success);
       }
-      const lignes = appliquerLaRecuperation(get, enemy, action.state, { ...rt, success, netSL });
-      set({ battle: { ...battle, log: [...battle.log, ...evLines([jet, ...lignes], 'etat', enemy.id, undefined, entiteDAction(actionDuVerbe(get().catalogue, 'seRemettreDeLEtat', action.state)))] } });
-      bus.emit(EVT.SCENE_DIRTY);
-      armerLaSuite(get, set, enemy, { kind: 'avancer' }, beatHold(get, 'afterMove'));
+      // La sortie du geste du joueur, qui prend l'Action.
+      finishPlayerAction(get, set, { auteur: enemy.id, action: actionDuVerbe(get().catalogue, 'seRemettreDeLEtat', action.state) }, [jet, ...appliquerLaRecuperation(get, enemy, action.state, { ...rt, success, netSL })], 'etat');
+      armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
       return;
     }
     case 'empoignade': {
-      // Empoignade (LDB 14 l.161) : l'Action d'un Empoigné = Test opposé de FORCE (le « Briser » a déjà été
-      // résolu en amont par la boucle de re-décision, comme `spendResource`). Résolution INSTANTANÉE (pas de
-      // modale ni de Chance) — calque du `recover` ; le `resolveGrappleWin` PARTAGÉ applique l'issue (joueur+IA).
-      if (!canAct) return advanceTurn(get, set);
+      // L'Action d'un Empoigné : le Test opposé de Force, au geste du joueur (`empoignerParLeGeste`). LDB 14 l.161
       const foe = targetOf(action.targetId);
-      if (!foe || isOutOfAction(foe, get().catalogue) || !areGrappling(enemy, foe)) return advanceTurn(get, set); // lien dénoué entre-temps
-      // Politique IA : l'option DÉGÂTS (BF + DR, PA ignorés) — meilleure valeur garantie pour une créature qui
-      // l'emporte (les options Empêtrer/Se libérer restent en DONNÉE, offertes au joueur). Test opposé PARTAGÉ
-      // avec l'Attaque gratuite de tentacule/langue (`resolveGrappleOpposed`) ; ici il CONSOMME l'Action (l.161).
-      const line = resolveGrappleOpposed(get, enemy, foe);
-      set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ev('attaque', line, enemy.id, foe.id)] } });
-      bus.emit(EVT.SCENE_DIRTY);
+      if (!foe) return advanceTurn(get, set);
+      const avant = etatDuGeste(get, enemy);
+      empoignerParLeGeste(get, enemy, foe, 'grapple');
+      if (combatAdvanceBlocked(get())) return;
+      if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
       checkBattleOver(get, set);
-      armerLaSuite(get, set, enemy, { kind: 'avancer' }, beatHold(get, 'postAttack'));
+      armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'postAttack'));
       return;
     }
     case 'deplacement': {
@@ -10141,7 +10136,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       // Vol sont ceux du joueur.
       const cible = inBattleId(battle, mv.thenTargetId);
       const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
-      if (approche.allure !== 'course' && approche.auContact && !action.fuite && cible && !refusees.includes(cible.id) && !refusDeCharge(scene, battle, enemy, get().catalogue) && frappeDArmeJouable(battle, enemy, get().catalogue)) {
+      if (approche.allure !== 'course' && approche.auContact && !action.fuite && cible && !refusees.includes(cible.id) && !refusDeCharge(scene, battle, enemy, get().catalogue)) {
         armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: cible.id, charge: true }, TEMPO.aimTelegraph);
         return;
       }

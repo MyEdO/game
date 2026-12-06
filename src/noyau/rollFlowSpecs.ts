@@ -122,6 +122,7 @@ import {
   distraireAttackValue,
   distraireAttackBase,
   ATHLETISME_DU_DISTRAIRE,
+  refusDuPrixDeLEmpoignade,
 } from './combatManeuvers';
 import { bus, EVT } from './bus';
 import { campRestitue, campSpend } from './combat/advantagePool';
@@ -771,7 +772,7 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
   refusDAnnuler?: RollFlowSpec<P>['refusDAnnuler'];
   /** Garde et patch du jet INITIAL (phase ouverte au jet), `null` quand le jet est refusé ; absent, le jet se
    *  joue dès que le foe a jeté. Le jet lui-même reste `rollActor` + `opposedPatch`. */
-  ouvrirLeJet?: (s: Jeu, p: P) => Partial<P> | null;
+  ouvrirLeJet?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => Partial<P> | null;
 }): RollFlowHandlers {
   const opposedPatch = (p: P, tr: TestResult): Partial<P> => {
     const foe = cfg.foeTR(p)!; // présent sur tous les chemins (resolve garde `foeTR != null` ; applyRoll = post-jet)
@@ -1873,6 +1874,12 @@ export const FLOWS = paresseux({
     foeTR: (p) => p.atk,
     // LDB 14 l.161
     refusDAnnuler: (s, p) => (p.result ? refusDeRenoncer(s, p.actorId) : null),
+    // Ouverte pour « Briser » seul, la fenêtre ne lance le Test que son prix payable. LDB 14 l.161 ; LDB 85 l.405
+    ouvrirLeJet: (s, p) => {
+      const actor = s.battle && inBattleId(s.battle, p.actorId);
+      const foe = s.battle && inBattleId(s.battle, p.foeId);
+      return s.battle && actor && foe && !refusDuPrixDeLEmpoignade(s.battle, actor, foe, p.membre, catalogueDu(s)) ? {} : null;
+    },
   }),
 
   /**

@@ -165,7 +165,7 @@ export const MODAL_DEFS = [
   // auto-drive : en Rapide la modale reste au joueur, l'IA ne la déclenche pas (pas de hang).
   { key: 'auContact', when: (s) => !!s.pendingAuContact, owner: (s) => s.pendingAuContact?.moverId, auto: { mode: 'choice' }, covers: ['pendingAuContact'], flux: ['auContact'] },
   // Empoignade (LDB 14 l.161) : Test opposé de Force OU « Briser » PUIS choix du vainqueur → vrai CHOIX
-  // (mode 'choice', comme `auContact`). Initiée par le joueur (jamais par l'IA) → pas d'auto-drive.
+  // (mode 'choice', comme `auContact`), sans auto-drive : l'IA la joue au bout dans son geste (`empoignerParLeGeste`).
   { key: 'empoignade', when: (s) => !!s.pendingGrapple, owner: (s) => s.pendingGrapple?.actorId, auto: { mode: 'choice' }, covers: ['pendingGrapple'], flux: ['empoignade'] },
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
   { key: 'frenesie', when: (s) => !!s.pendingFrenzy, owner: (s) => s.pendingFrenzy?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'frenesie' }, { verbe: 'jetValider', flux: 'frenesie' }] }, covers: ['pendingFrenzy'], flux: ['frenesie'] },
