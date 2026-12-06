@@ -26,6 +26,7 @@ import {
   type EnnemiSansPosition,
   type MarqueDEtat,
 } from '../noyau/index';
+import { memoByDeps } from '../lib/memoParIdentite';
 import type { PartieAuGroupe } from './partie';
 import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
 import { jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
@@ -125,7 +126,9 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
  *  rend les pas relevés jusque-là. Un résultat ajoute un pas de ses entrées de journal, du plateau, de ses coups
  *  (`EVT.ANIM_ATTACK`), de ses États (`marqueGagnee` d'un État) et de ce qu'il donne à voir (`effetsDeLAppel`) ; sans rien de neuf,
  *  il n'en ajoute aucun ; un pas sans journal, coup ni effet au même plateau et aux mêmes marques reçoit ceux du suivant. Hors combat,
- *  aucun : ses coups, ses États et ses effets passent au pas suivant. */
+ *  aucun : ses coups, ses États et ses effets passent au pas suivant. Plateau, marques, terrain, actif, ordre et
+ *  empreintes se projettent une fois par état du jeu (`memoByDeps`), un résultat sans écriture reprenant ceux du
+ *  précédent. MyEdO/game#5982 */
 export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatDeLAppel) => void; pas: Pas[] } {
   const pas: Pas[] = [];
   let vus = 0;
@@ -135,6 +138,7 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
   /** Les empreintes du plateau et des marques du dernier pas relevé, comparées à celles de chaque résultat ; le terrain,
    *  retenu tant que le groupe n'en connaît rien de neuf (`terrainEnVue`), se compare par identité. */
   let empreintes: { plateau: string; marques: string } | null = null;
+  const enVue = memoByDeps<Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif' | 'ordre'> & { ici: { plateau: string; marques: string } }>();
   const relever = (res: ResultatDeLAppel): void => {
     effets.push(...effetsDeLAppel(o.partie.etat(), res.evenements));
     for (const e of res.evenements) {
@@ -147,13 +151,16 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
     if (!b) return;
     const journal = b.log.slice(vus).map((l) => l.entree);
     vus = b.log.length;
-    const plateau = plateauEnVue(e);
-    const tour = b.order[b.turn];
-    const actif = tour !== undefined && porteurEnVue(e, tour) ? tour : null;
+    const { plateau, marques, terrain: vu, actif, ordre, ici } = enVue([e], () => {
+      const plateau = plateauEnVue(e);
+      const tour = b.order[b.turn];
+      const marques = marquesEnVue(e, plateau, e.catalogue);
+      return {
+        plateau, marques, terrain: terrainEnVue(e), actif: tour !== undefined && porteurEnVue(e, tour) ? tour : null, ordre: ordreEnVue(e),
+        ici: { plateau: JSON.stringify(plateau), marques: JSON.stringify(marques) },
+      };
+    });
     const precedent = pas[pas.length - 1];
-    const vu = terrainEnVue(e);
-    const marques = marquesEnVue(e, plateau, e.catalogue);
-    const ici = { plateau: JSON.stringify(plateau), marques: JSON.stringify(marques) };
     const memePlateau = precedent && precedent.actif === actif && precedent.terrain === vu && empreintes?.plateau === ici.plateau && empreintes.marques === ici.marques;
     if (memePlateau && journal.length === 0 && coups.length === 0 && etats.length === 0 && effets.length === 0) return;
     if (memePlateau && precedent.journal.length === 0 && precedent.coups.length === 0 && precedent.effets.length === 0) {
@@ -162,7 +169,7 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
       precedent.etats.push(...etats);
       precedent.effets.push(...effets);
     } else {
-      pas.push({ journal, plateau, marques, terrain: vu, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
+      pas.push({ journal, plateau, marques, terrain: vu, round: b.round, coups, etats, effets, actif, ordre });
       empreintes = ici;
     }
     coups = [];
@@ -173,8 +180,9 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
 }
 
 /** Le relevé d'un combat sur `o` : `relever` verse chaque résultat reçu au relevé des pas (`releveDesPas`) et retient
- *  l'état de chaque combattant de la bataille à ce relevé ; `issue` rend l'`IssueDuCombat` de la rencontre arrêtée
- *  `rencontre`, ses pas relevés jusque-là, le groupe tel qu'il est parti en impasse. */
+ *  l'état de chaque combattant de la bataille à ce relevé, recloné à chaque bataille remplacée (`memoByDeps`) ; `issue`
+ *  rend l'`IssueDuCombat` de la rencontre arrêtée `rencontre`, ses pas relevés jusque-là, le groupe tel qu'il est parti
+ *  en impasse. */
 export function releveDuCombat(o: PartieAuGroupe): {
   relever: (resultat: ResultatDeLAppel) => void;
   pas: Pas[];
@@ -183,6 +191,7 @@ export function releveDuCombat(o: PartieAuGroupe): {
   const groupe = structuredClone(o.partie.etat().party);
   const { relever, pas } = releveDesPas(o);
   let combattants: Combatant[] = [];
+  const clone = memoByDeps<Combatant[]>();
   function issue(r: RencontreClose): IssueDuCombat & RencontreClose;
   function issue(r: IssueDeRencontre): IssueDuCombat;
   function issue(r: IssueDeRencontre): IssueDuCombat {
@@ -193,7 +202,7 @@ export function releveDuCombat(o: PartieAuGroupe): {
     relever: (res) => {
       relever(res);
       const b = o.partie.etat().battle;
-      if (b) combattants = structuredClone(b.combatants);
+      if (b) combattants = clone([b], () => structuredClone(b.combatants));
     },
     pas,
     issue,
