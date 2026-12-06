@@ -1,7 +1,7 @@
 /**
- * L'issue d'un combat (#4411, #5742) : la victoire, le bilan de chaque membre et son butin (dépeçage : ZI 13
- * l.304-316), la défaite du dôme, puis le repli et l'anéantissement de la bataille (ADE II 08 l.175, l.223), chacun son
- * titre, ce qu'il laisse et sa sortie, sur la cour, en zones de l'hôte du gabarit `recit` du kit.
+ * L'issue d'un combat (#4411, #5742) : la victoire, le bilan de chaque membre et son butin (dépeçage :
+ * ZI 13 l.304-316), la défaite du dôme, puis le repli et l'anéantissement de la bataille (ADE II 08 l.175, l.223),
+ * chacun son titre, ce qu'il laisse et sa sortie, sur la cour, en zones de l'hôte du gabarit `recit` du kit.
  */
 import type { Ecran, IssueDuCombat } from './maquette.ts';
 
