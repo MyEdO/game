@@ -1083,7 +1083,7 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 
 **Icebergs** : M1, Indice de Collision moyen **25**. `MDG 13 l.475-479`
 
-**Débris marins** : M1, IC **3** ; 20 % d'empêtrement selon Taille (Minuscule-Petite : –2 DR Man, –1 M ; Moyenne-Grande : –1 DR Man ; > Grande : rien). Dégagement = Test étendu **Force Accessible (+20)** pour 10 DR. `MDG 13 l.481-491`
+**Débris marins** : M1, IC **3** ; 20 % d'empêtrement selon Taille (Minuscule-Petite : –2 DR Man, –1 M ; Moyenne-Grande : –1 DR Man ; > Grande : aucune pénalité, mais le navire reste empêtré, l'« aucun effet » de l.489 étant un cran de la liste des pénalités, l.485). Dégagement, quelle que soit la Taille = Test étendu **Force Accessible (+20)** pour 10 DR. `MDG 13 l.481-491`
 
 **Rochers et bas-fonds** : Rocher moyen IC **47**, 20 % de chance d'*Échouer* ; Bas-fonds IC **10**, 40 % de chance d'*Échouer*. `MDG 13 l.493-499`
 
