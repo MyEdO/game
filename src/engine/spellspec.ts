@@ -19,7 +19,7 @@ export interface SpellResolutionMeta {
  * Niveau de prise en charge MÉCANIQUE d'un sort (pour l'inventaire et les badges UI) :
  *  - 'mecanique' : tous ses effets connus sont appliqués par le moteur (ops mécaniques, touche de
  *    Projectile magique et/ou attaque de zone du Souffle) ;
- *  - 'partiel'   : effets mécaniques + un volet journalisé « arbitrage MJ » ;
+ *  - 'partiel'   : effets mécaniques + un volet que le vocabulaire ne porte pas, journalisé verbatim ;
  *  - 'narratif'  : RIEN n'est appliqué mécaniquement — l'effet est journalisé verbatim
  *    (sorts utilitaires, Traits temporisés, enchantements d'arme…).
  *
