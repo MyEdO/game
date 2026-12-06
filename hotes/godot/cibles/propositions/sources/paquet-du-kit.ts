@@ -4,7 +4,6 @@
 export * from '../../../../kit/bustes';
 export { CADRES } from '../../../../kit/ecran';
 export * from '../../../../kit/figures';
-export { monterLeGabarit } from '../../../../kit/gabarits';
 export * from '../../../../kit/kit';
 export * from '../../../../kit/listes';
 export * from '../../../../kit/marques';

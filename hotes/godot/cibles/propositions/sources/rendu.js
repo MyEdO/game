@@ -11,13 +11,13 @@
   const largeur = innerWidth / echelle, hauteur = innerHeight / echelle;
   Object.assign(ecran.style, { width: `${largeur}px`, height: `${hauteur}px`, transform: `scale(${echelle})`, transformOrigin: '0 0' });
 
-  /* ───────── les cadres : un rectangle par rôle, de la table `Kit.CADRES` (`hotes/kit/ecran.ts`), ou celui que porte un cadre du kit (`data-rect`) ───────── */
+  /* ───────── les cadres : un rectangle par rôle, de la table `Kit.CADRES` (`hotes/kit/ecran.ts`) ───────── */
   /* la place d'une ligne dans une vue plus large ou plus haute que 1280 × 720 : centrée si elle l'est, sinon ancrée au
      bord le plus proche ; aucune ne grandit (`../dispositions.md`, « Vue de référence et ancrages ») */
   const placeDe = ([x, y, l, h]) => [x + l / 2 === VUE.largeur / 2 ? x + (largeur - VUE.largeur) / 2 : x + l / 2 > VUE.largeur / 2 ? x + largeur - VUE.largeur : x,
     y + h / 2 > VUE.hauteur / 2 ? y + hauteur - VUE.hauteur : y];
-  const poserLesCadres = () => document.querySelectorAll('#ui [data-piece], #ui [data-rect]').forEach((e) => {
-    const ligne = e.dataset.rect ? e.dataset.rect.split(' ').map(Number) : Kit.CADRES[e.dataset.piece];
+  const poserLesCadres = () => document.querySelectorAll('#ui [data-piece]').forEach((e) => {
+    const ligne = Kit.CADRES[e.dataset.piece];
     if (!ligne || e.closest('[data-mobile]')) return;
     const [x, y] = placeDe(ligne);
     Object.assign(e.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto', width: `${ligne[2]}px`, height: `${ligne[3]}px` });
@@ -629,10 +629,39 @@
     Kit.actionDeCoin(c.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal })).join(''), 'data-piece="action-de-coin"'),
   ];
 
-  /* la nouvelle partie : l'écran du gabarit `gestion` du kit sur les zones de l'hôte (`Kit.monterLeGabarit`), aux dessins
-     des maquettes ; la salle commune peinte en fond */
-  const DESSINS = { icone: (id) => Kit.ICON_DEFS[id], portrait: (id) => portraitDuBuste(id) };
-  const nouvellePartie = (n) => [Kit.monterLeGabarit('gestion', n.zones, DESSINS, { fermer: true })];
+  /* la nouvelle partie, dans la salle commune : recruter (l'onglet, les voyageurs dans la salle, en créer, en importer) ;
+     les voyageurs debout, chacun sous son poste, « Recruter » au pied du visé ; les campagnes clouées au panneau, la
+     choisie en affiche ; le groupe au bandeau, la place libre */
+  const PICTO_DE_LA_CAMPAGNE = { route: 'route', fleuve: 'ancre', arene: 'epee', enquete: 'plume' };
+  /* les voyageurs se rangent entre le panneau de recrue et celui des campagnes, en quinconce s'ils sont trop serrés ;
+     le centre d'un poste reste à une demi-étiquette (un nom de 160 px) des deux colonnes */
+  const SALLE = { gauche: 500, droite: 860, haut: 116, quinconce: 160, serre: 170 };
+  const placesDesVoyageurs = (n) => {
+    const pas = n > 1 ? (SALLE.droite - SALLE.gauche) / (n - 1) : 0, serres = pas < SALLE.serre;
+    return Array.from({ length: n }, (_, k) => [n > 1 ? SALLE.gauche + k * pas : (SALLE.gauche + SALLE.droite) / 2, SALLE.haut + (serres && k % 2 ? SALLE.quinconce : 0)]);
+  };
+  const recruter = (n) => Kit.cadre(`<div class="deux">${Kit.plaque('Pré-tirés', '', { armee: n.onglet === 'pretires' })}${Kit.plaque('Mes personnages', '', { armee: n.onglet === 'roster' })}</div>
+    ${Kit.glose({ texte: `${pluriel(n.salle.voyageurs.length, n.onglet === 'roster' ? 'personnage' : 'voyageur')} dans la salle, sur ${n.salle.total}` })}
+    <div class="tourne">${Kit.rond(dessin('gauche'), 'Précédent', '', 'petit')}<span class="rubrique">D’autres voyageurs</span>${Kit.rond(dessin('droite'), 'Suivant', '', 'petit')}</div>
+    ${Kit.filet()}${Kit.plaque('Créer un personnage', '', { icone: dessin('plume'), gauche: true })}${Kit.plaque('Importer un personnage…', '', { icone: dessin('disque'), gauche: true })}`, { fond: 'bois', ruban: 'Recruter', attrs: pose('rail', { piece: 'colonne-gauche' }) });
+  const salleDe = (n) => {
+    const places = placesDesVoyageurs(n.salle.voyageurs.length);
+    return `<div id="salle">${n.salle.voyageurs.map((v, k) => { const [cx, y] = places[k];
+      return `${poste(cx, y, { nom: echapper(v.nom), sous: echapper(v.carriere), heros: v.id, vise: !!v.vise, piece: `voyageur ${v.id}` })}${v.vise ? `<div id="recruter" data-piece="recruter"${mobile('scene')} style="left:${cx - 75}px;top:${y + 105}px">${Kit.plaque('Recruter', '', { armee: true, icone: dessin('plus'), taille: 'petite' })}${n.onglet === 'roster' ? `<div class="du-roster">${Kit.outil(dessin('disque'), 'Exporter', '')}${Kit.outil(dessin('croix'), 'Supprimer', '')}</div>` : ''}</div>` : ''}`; }).join('')}</div>`;
+  };
+  const avisDe = (c) => `<div class="avis parchemin"><i class="clou"></i>${Kit.picto(dessin(PICTO_DE_LA_CAMPAGNE[c.genre]), 17, '#5a2a12')}${Kit.nom({ texte: echapper(c.nom), cle: `campagne ${echapper(c.nom)}` })}</div>`;
+  const campagnesDe = (n) => Kit.cadre(`<div class="affiche parchemin"><i class="clou" style="left:14px"></i><i class="clou" style="right:14px"></i>
+      <div class="sur rubrique">${echapper(n.campagne.sur)}</div>${Kit.titre({ texte: echapper(n.campagne.nom), cle: 'campagne' })}<div class="ch rubrique">${echapper(n.campagne.chapitre)}</div>
+      ${Kit.filet({ losange: true })}<p data-texte="description">${echapper(n.campagne.texte)}</p>${Kit.plaque('Lancer', '', { armee: true, icone: dessin('route') })}<div class="cachet">${Kit.sceau(dessin(PICTO_DE_LA_CAMPAGNE[n.campagne.genre]), 'moyen')}</div></div>
+    <div class="avis-cloues">${n.campagnes.map(avisDe).join('')}</div>`, { fond: 'bois', ruban: 'Campagnes', attrs: pose('campagnes') });
+  const renvoi = (modifier) => `<div class="renvoi"><span>${Kit.picto(dessin('croix'), 11, '', 1.8)}<span class="rubrique">Renvoyer</span></span>${modifier ? `<span>${Kit.picto(dessin('plume'), 12)}<span class="rubrique">Modifier</span></span>` : ''}</div>`;
+  const placeLibre = (l) => (l.siege ? { html: `<div class="siege"><span class="rubrique">Siège</span>${Kit.segments(l.siege.valeurs.map((v, k) => [String(k), echapper(v)]), String(l.siege.tenue), '')}</div>` } : { texte: echapper(l.dit) });
+  const nouvellePartie = (n) => [
+    Kit.cartouche({ icone: dessin('chope'), nom: echapper(n.titre.nom), sous: `${echapper(n.titre.sous)}${Kit.separateur()}${n.titre.places.n} sur ${n.titre.places.sur}`, taille: 'titre', cle: 'titre', attrs: AU_TITRE }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
+    recruter(n), salleDe(n), campagnesDe(n),
+    bandeau({ ...Object.fromEntries(n.groupe.map((h) => [h.id, { html: renvoi(n.modifier) }])), libre: placeLibre(n.libre) },
+      { groupe: [...n.groupe.map((h) => ({ id: h.id, nom: echapper(h.nom), car: echapper(h.carriere) })), { nom: echapper(n.libre.nom), car: echapper(n.libre.sous) }] }),
+  ];
 
   /* ───────── les outils ───────── */
   /* la prose d'une donnée, son gras Markdown rendu ; au champ de l'atelier, telle qu'elle s'écrit */
@@ -1714,8 +1743,8 @@
   const GESTIONS = {
     table: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', ...SUR_LA_TABLE.feuilles], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', ...SUR_LA_TABLE.scripts], poser: SUR_LA_TABLE.poser },
     salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: carnet, tracer: () => sceneAuberge({ sombre: 0.62 }) },
-    compagnie: { feuilles: [...LIEU.feuilles, '../../../../kit/page.css', '../../../../kit/ecran.css', 'accueil-et-systeme/nouvelle-partie.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/nouvelle-partie.js'], poser: nouvellePartie,
-      tracer: () => peindreLaSalleCommune() },
+    compagnie: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/nouvelle-partie.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/nouvelle-partie.js'], poser: nouvellePartie,
+      tracer: (n) => peindreLaSalleCommune(n.salle.voyageurs.map((v, k) => [placesDesVoyageurs(n.salle.voyageurs.length)[k][0], v.id, !!v.vise])) },
     jeu: { ...JEU, feuilles: [...JEU.feuilles, 'accueil-et-systeme/seance.css'], scripts: [...JEU.scripts, 'accueil-et-systeme/seance.js'], poser: finDeSeance, tracer: () => assombrirLeJeu({ voile: 0.38 }) },
   };
   GABARITS.gestion = GESTIONS[etat.decor];
