@@ -137,10 +137,10 @@
     {"titre":"Creature Traits","ouverture":"CREATURE TRAITS","chapitre":"BESTIARY","page":356,"pageFin":363},
     {"titre":"Appendix I","ouverture":"APPENDIX I","chapitre":"APPENDICES","page":364,"pageFin":364},
     {"titre":"Appendix II","ouverture":"APPENDIX II","chapitre":"APPENDICES","page":364,"pageFin":364},
-    {"titre":"Appendix III","ouverture":"APPENDIX III","chapitre":"APPENDICES","page":365,"pageFin":367},
-    {"titre":"Appendix IV","ouverture":"APPENDIX IV","chapitre":"APPENDICES","page":368,"pageFin":369},
-    {"titre":"Appendix V","ouverture":"APPENDIX V","chapitre":"APPENDICES","page":369,"pageFin":369},
-    {"titre":"Index","ouverture":"INDEX","page":370,"pageFin":375},
-    {"titre":"Character Sheet","page":376,"pageFin":378}
+    {"titre":"Appendix III","ouverture":"APPENDIX III","chapitre":"APPENDICES","page":365,"pageFin":368},
+    {"titre":"Appendix IV","ouverture":"APPENDIX IV","chapitre":"APPENDICES","page":369,"pageFin":370},
+    {"titre":"Appendix V","ouverture":"APPENDIX V","chapitre":"APPENDICES","page":370,"pageFin":370},
+    {"titre":"Index","ouverture":"INDEX","page":371,"pageFin":376},
+    {"titre":"Character Sheet","page":377,"pageFin":379}
   ]
 }

@@ -10,6 +10,9 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type TestResult } from './tests';
 import { effectiveMovement } from './encumbrance';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher } from './grid';
+import { getTestPolicy } from './testPolicy';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /**
  * Le plus PETIT Mouvement effectif (`effectiveMovement`) des membres fournis ; liste vide → 0, plancher
@@ -92,8 +95,9 @@ export function resolveLadderClimb(
   escalade: number,
   movement: number,
   rng: RNG,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { success: boolean; roll: number; target: number; dr: number; metres: number } {
-  const t = rollTest(jet, escalade, 'accessible', rng); // Escalade Accessible (+20)
+  const t = rollTest(jet, escalade, 'accessible', rng, 0, getTestPolicy(cat)); // Escalade Accessible (+20)
   return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: Math.max(0, movement + t.sl) };
 }
 
@@ -127,12 +131,13 @@ export function resolveSurfaceClimb(
   escalade: number,
   movement: number,
   rng: RNG,
-  opts: { difficulty?: import('./types').Difficulty; requiresGrimpeur?: boolean; hasGrimpeur?: boolean } = {},
+  opts: { difficulty?: Difficulty; requiresGrimpeur?: boolean; hasGrimpeur?: boolean } = {},
+  cat: Catalogue = catalogueDuProcessus(),
 ): { success: boolean; roll: number; target: number; dr: number; metres: number; impossible: boolean } {
   if (surfaceClimbImpossible(!!opts.requiresGrimpeur, !!opts.hasGrimpeur)) {
     return { success: false, roll: 0, target: 0, dr: 0, metres: 0, impossible: true };
   }
-  const t = rollTest(jet, escalade, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng);
+  const t = rollTest(jet, escalade, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng, 0, getTestPolicy(cat));
   return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: t.success ? Math.max(0, Math.floor(movement / 2) + t.sl) : 0, impossible: false };
 }
 
@@ -147,8 +152,9 @@ export function resolveDeliberateFall(
   difficulty: Difficulty,
   metres: number,
   rng: RNG,
+  cat: Catalogue = catalogueDuProcessus(),
 ): IssueDeChute {
-  return fallFromTest(rollTest(jet, athletics, difficulty, rng), metres);
+  return fallFromTest(rollTest(jet, athletics, difficulty, rng, 0, getTestPolicy(cat)), metres);
 }
 
 /** Issue rangée d'une chute volontaire : le jet (cible mesurée) et la hauteur effective. */
@@ -176,10 +182,13 @@ export function fallFromTest(t: TestResult, metres: number): IssueDeChute {
  *
  * Ses faits et leurs lignes sont émis dans `a`.
  */
-export function applyFall(c: Combatant, metres: number, d10Chute: number, a: Applique): void {
+export function applyFall(c: Combatant, metres: number, d10Chute: number, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   const m = Math.max(0, metres);
-  const be = Math.floor(effectiveChar(c, 'endurance') / 10);
+  const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
   const lost = Math.max(0, 3 * m + d10Chute - be);
-  loseWounds(c, lost, null, a, { pa: 'ignores', be: 'deduit' }); // LDB 15 l.80
-  if (lost > be) for (const f of faitsDesPoses(c, ['a-terre'], () => addCondition(c, 'a-terre'))) a.push(entreeDeFait(c, f));
+  loseWounds(c, lost, null, a, { pa: 'ignores', be: 'deduit' }, cat); // LDB 15 l.80
+  if (lost > be) {
+    const poser = () => addCondition(c, 'a-terre', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+    for (const f of faitsDesPoses(c, ['a-terre'], poser)) a.push(entreeDeFait(c, f));
+  }
 }

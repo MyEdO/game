@@ -29,7 +29,7 @@ import { accepteUnCavalier } from './traits/dispatch';
 import { rollDice, type RNG } from './dice';
 import { rollTest, testDetail, type JetDeTest } from './tests';
 import { testValue } from './skills';
-import { rollMountIncident, mountIncidentEffects, mountIncidentDie, type TravelTableEntry } from './travelTables';
+import { rollMountIncident, mountIncidentEffects, mountIncidentDie, type IncidentDeMonte } from './travelTables';
 import { t, type MsgKey } from '../i18n';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -37,6 +37,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { nomDe } from './nom';
+import type { Id } from '../data/schemas/grammaire/ref';
 
 export type Allure = 'pas' | 'trot' | 'galop';
 const ALLURE_KEY: Record<Allure, MsgKey> = { pas: 'mt.allurePas', trot: 'mt.allureTrot', galop: 'mt.allureGalop' };
@@ -63,8 +64,8 @@ export function mountProfileForCreature(creatureId: string, cat: Catalogue = cat
 /** Bonus d'Endurance d'un profil (dizaines de E). */
 export const mountBE = (p: MountProfile): number => Math.floor(p.e / 10);
 
-/** Incidents de monte PERSISTANTS sur l'instance (EDOC 07 l.157-174). */
-export type MountInjury = 'sangle-cassee' | 'perte-d-un-fer' | 'boiteux' | 'patte-brisee';
+/** Incidents de monte PERSISTANTS sur l'instance : l'id de l'incident (EDOC 07 l.157-174). */
+export type MountInjury = Id<'incidentDeMonte'>;
 
 /** Une monture du groupe : le héros propriétaire (= cavalier), la Possession `nature: 'bete'`, le profil EDOC. */
 export interface PartyMount {
@@ -178,7 +179,7 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
 export type MountTestLine = ReturnType<typeof testDetail>;
 
 export interface MountIncidentResolved {
-  entry: TravelTableEntry;
+  entry: IncidentDeMonte;
   /** État persistant posé sur la Possession (`mountInjury`). */
   injury?: MountInjury;
   /** Test de Chevaucher du cavalier (Sangle cassée / Perte d'un fer, l.165-174). */
@@ -193,7 +194,7 @@ export interface MountIncidentResolved {
  * la Possession : l'appelant pose `injury` et applique la chute). Le -20 d'une Sangle cassée antérieure
  * s'applique aux Tests de Chevaucher suivants (l.174) — lu sur `possession.mountInjury`.
  */
-export function resolveMountIncident(entry: TravelTableEntry, mount: PartyMount, rng: RNG, cat: Catalogue = catalogueDuProcessus()): MountIncidentResolved {
+export function resolveMountIncident(entry: IncidentDeMonte, mount: PartyMount, rng: RNG, cat: Catalogue = catalogueDuProcessus()): MountIncidentResolved {
   const mountLabel = possessionLabel(mount.possession, cat);
   const out: MountIncidentResolved = { entry, lines: [t('mt.incident', { mount: mountLabel, label: entry.label })] };
   const eff = entry.mount;

@@ -166,7 +166,7 @@ Knowledge of a subject you have been taught or have first-hand knowledge of. Bas
 
 ### **Melee (WS)** *basic, grouped*
 
-**Specialisations:** Basic, Brawling, Cavalry, Fencing, Flail, Parry, Polearm, Two-handed.
+**Specialisations:** Basic, Brawling, Cavalry, Fencing, Flail, Polearm, Two-handed.
 
 Training and experience with a single type of close combat weaponry. Each Melee Specialisation indicates expertise in using a specific class of weapon. If you do not have the correct Specialisation for a weapon, you will usually suffer a penalty when using it — see **Chapter 11: Consumer Guide** for more.
 

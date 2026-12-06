@@ -11,7 +11,8 @@
 ## d'une arête (mur ou porte) sur le côté de sa case et l'échelle d'une pièce de modèle d'arête qui s'y pose, l'échelle métrique d'un modèle et d'une hauteur sur le
 ## plateau et
 ## la hauteur d'un point du corps à son gabarit, le point d'un lieu sur le plan, le point du plan sous le pointeur et
-## sa case, le coin de ce qui se pose sous un lieu, la
+## sa case, le coin de ce qui se pose sous un lieu, la fenêtre d'un plan rapproché et son centre au zoom et au glissé,
+## les armes d'un lieu, l'écu, le disque, le chiffre et le trajet d'un pion, les pixels du tracé d'un emblème, la
 ## coupe d'un navire, le compte des triangles d'une géométrie, le texel d'une case au masque du retrait (celle d'un
 ## morceau ou d'une nappe) et à celui de la vision, la part d'un fondu de la vision après un pas de temps, l'état fondu
 ## d'une case et le plus grand de deux, la teinte d'instance d'un état, le relief d'un matériau à son facteur, et l'abscisse
@@ -115,6 +116,14 @@ const ENFOUISSEMENT_DU_HORS_CARTE := 0.02
 const FINESSE_DE_DESSIN := 2.0
 ## L'écart, en pixels, entre un point du plan et ce qui se pose sous lui.
 const ECART_SOUS_LE_POINT := 2.0
+## Les pas de chaque courbe du contour d'un écu de pion ou de tenant (`point_de_l_ecu`), et les points de ce contour.
+const PAS_DE_L_ECU := 8
+const POINTS_DE_L_ECU := 3 + 2 * PAS_DE_L_ECU
+## Le tiret du trajet d'un pion et l'aile de sa flèche, en largeurs de son écu, puis la longueur de la flèche, en ailes
+## (`tiret_du_trajet`, `aile_de_la_fleche`).
+const TIRET_DU_TRAJET := 0.2
+const AILE_DE_LA_FLECHE := 0.26
+const LONGUEUR_DE_LA_FLECHE := 1.6
 ## Ce que la coupe d'un navire ôte (m) sous le plus bas des sols qu'un regard lui retire (`hauteur_de_coupe`) : le
 ## plancher de ce pont, les baux qui le portent et l'imprécision de la hauteur que porte chaque sommet
 ## (`opacite_de_coupe`).
@@ -1167,6 +1176,127 @@ static func ancre_dans_le_ruban(gauche: float, largeur: float, haut: float) -> V
 ## pixels.
 static func origine_du_texte(coin: Vector2, ascendante: float) -> Vector2:
 	return coin + Vector2(0.0, ascendante)
+
+
+## Les pixels entiers d'un tracé qui couvre `cote` pixels, arrondis au-dessus pour couvrir toute sa place.
+static func pixels_du_trace(cote: float) -> float:
+	return ceilf(cote)
+
+
+## L'origine d'écriture d'un texte large de `largeur` pixels, d'ascendante `ascendante` et de descendante `descendante`,
+## centré sur le point `milieu`.
+static func origine_du_texte_centre(milieu: Vector2, largeur: float, ascendante: float, descendante: float) -> Vector2:
+	return Vector2(milieu.x - largeur / 2.0, milieu.y + (ascendante - descendante) / 2.0)
+
+
+## Le niveau de zoom d'un plan `pas` niveaux plus fort que `niveau` (négatif : plus faible), borné à ses `compte`
+## niveaux.
+static func niveau_au_pas(niveau: int, pas: int, compte: int) -> float:
+	return clampi(niveau + pas, 0, compte - 1)
+
+
+## Les pixels d'une fraction du cadre d'un plan à l'échelle `echelle` (`echelle_du_plan` de l'emprise entière), montré
+## au facteur de zoom `zoom` : la taille à l'écran que garde une marque quand le plan se rapproche.
+static func echelle_au_zoom(echelle: Vector2, zoom: float) -> Vector2:
+	return echelle / zoom
+
+
+## Le centre de l'emprise de coin (`x`, `y`), large de `largeur` et haute de `hauteur` fractions du cadre d'un plan.
+static func centre_de_l_emprise(x: float, y: float, largeur: float, hauteur: float) -> Vector2:
+	return Vector2(x + largeur / 2.0, y + hauteur / 2.0)
+
+
+## La taille de la fenêtre d'un plan montré au facteur `zoom` : son emprise de `largeur` sur `hauteur` fractions réduite
+## de ce facteur.
+static func taille_de_la_fenetre(zoom: float, largeur: float, hauteur: float) -> Vector2:
+	return Vector2(largeur, hauteur) / zoom
+
+
+## Le coin de la fenêtre (`taille_de_la_fenetre`) d'un plan montré au facteur `zoom` et centrée sur `centre`, bornée à
+## l'emprise de coin (`x`, `y`), large de `largeur` et haute de `hauteur` fractions.
+static func coin_de_la_fenetre(centre: Vector2, zoom: float, x: float, y: float, largeur: float, hauteur: float) -> Vector2:
+	var taille := taille_de_la_fenetre(zoom, largeur, hauteur)
+	var borne := Vector2(clampf(centre.x, x + taille.x / 2.0, x + largeur - taille.x / 2.0), clampf(centre.y, y + taille.y / 2.0, y + hauteur - taille.y / 2.0))
+	return borne - taille / 2.0
+
+
+## Le centre de la fenêtre d'un plan, de `centre`, quand le pointeur glisse de (`de_x`, `de_y`) à (`a_x`, `a_y`) pixels
+## sur un cadre de `echelle_x` sur `echelle_y` pixels (`echelle_du_plan`) : la carte suit le pointeur.
+static func centre_au_glisse(centre: Vector2, de_x: float, de_y: float, a_x: float, a_y: float, echelle_x: float, echelle_y: float) -> Vector2:
+	return centre - Vector2((a_x - de_x) / echelle_x, (a_y - de_y) / echelle_y)
+
+
+## Le centre de la fenêtre d'un plan, de (`centre_x`, `centre_y`), quand son zoom passe du facteur `de` au facteur
+## `vers` : le point `sous` du cadre reste où il est dans la fenêtre.
+static func centre_au_zoom(sous: Vector2, centre_x: float, centre_y: float, de: float, vers: float) -> Vector2:
+	return sous + (Vector2(centre_x, centre_y) - sous) * de / vers
+
+
+## Le côté d'une pièce héraldique qui fait la part `part` de la largeur `largeur` de ce qui la porte : la pastille ou
+## l'écu des armes d'un lieu sur sa marque, l'écu d'un pion sur le cadre du plan, le disque, l'emblème ou le chiffre sur
+## l'écu d'un pion.
+static func cote_d_une_piece(largeur: float, part: float) -> float:
+	return largeur * part
+
+
+## Le rayon du disque qui porte un emblème de côté `cote`, de `disque` fois ce côté.
+static func rayon_de_la_pastille(cote: float, disque: float) -> float:
+	return cote * disque
+
+
+## La pointe de l'écu large de `largeur` du tenant d'un lieu, sur le bord gauche de sa marque de coin haut-gauche
+## `coin`, à `pointe` fois cette largeur sous son haut.
+static func pointe_de_l_ecu_du_tenant(coin: Vector2, largeur: float, pointe: float) -> Vector2:
+	return coin + Vector2(0.0, largeur * pointe)
+
+
+## La taille d'un écu large de `largeur`, haut de `hauteur` fois sa largeur.
+static func taille_de_l_ecu(largeur: float, hauteur: float) -> Vector2:
+	return Vector2(largeur, largeur * hauteur)
+
+
+## Le coin haut-gauche d'un écu large de `largeur`, haut de `hauteur` fois sa largeur, sa pointe en `pointe`.
+static func coin_de_l_ecu(pointe: Vector2, largeur: float, hauteur: float) -> Vector2:
+	return pointe - Vector2(largeur / 2.0, largeur * hauteur)
+
+
+## Le point `i` (de 0 à `POINTS_DE_L_ECU` exclu) du contour d'un écu large de `largeur`, sa pointe en `pointe`, haut de
+## `hauteur` fois sa largeur, aux flancs droits jusqu'à `flanc` de sa hauteur au-dessus de la pointe, puis deux courbes
+## de Bézier quadratiques de `PAS_DE_L_ECU` pas jusqu'à elle, leur contrôle sur chaque flanc à `courbe` de sa hauteur :
+## ses deux coins du haut, le bas du flanc droit, la courbe droite, puis la courbe gauche jusqu'au bas du flanc gauche.
+static func point_de_l_ecu(pointe: Vector2, i: int, largeur: float, hauteur: float, flanc: float, courbe: float) -> Vector2:
+	var a := largeur / 2.0
+	var h := largeur * hauteur
+	var bas := Vector2(a, -h * flanc)
+	var controle := Vector2(a, -h * courbe)
+	if i < 2:
+		return pointe + Vector2(a if i == 1 else -a, -h)
+	var k := i - 2
+	var t := float(k) / PAS_DE_L_ECU if k <= PAS_DE_L_ECU else float(k - PAS_DE_L_ECU) / PAS_DE_L_ECU
+	var miroir := Vector2(-1.0, 1.0)
+	var debut := bas if k <= PAS_DE_L_ECU else Vector2.ZERO
+	var fin := Vector2.ZERO if k <= PAS_DE_L_ECU else bas * miroir
+	var milieu := controle if k <= PAS_DE_L_ECU else controle * miroir
+	return pointe + debut.lerp(milieu, t).lerp(milieu.lerp(fin, t), t)
+
+
+## Le point au-dessus du pied `pied` de l'écu d'un pion large de `largeur`, à `haut` fois cette largeur : le centre de
+## son disque ou de son chiffre.
+static func au_dessus_du_pied(pied: Vector2, largeur: float, haut: float) -> Vector2:
+	return pied - Vector2(0.0, largeur * haut)
+
+
+## La longueur des tirets du trajet d'un pion dont l'écu est large de `largeur`.
+static func tiret_du_trajet(largeur: float) -> float:
+	return largeur * TIRET_DU_TRAJET
+
+
+## La pointe d'une aile (`cote` : 1 à gauche du sens, -1 à droite) de la flèche du trajet d'un pion dont l'écu est large
+## de `largeur`, qui finit en `vers`, venu de (`de_x`, `de_y`).
+static func aile_de_la_fleche(vers: Vector2, de_x: float, de_y: float, largeur: float, cote: float) -> Vector2:
+	var sens := (vers - Vector2(de_x, de_y)).normalized()
+	var f := largeur * AILE_DE_LA_FLECHE
+	return vers - sens * f * LONGUEUR_DE_LA_FLECHE + sens.orthogonal() * f * cote
 
 
 ## Le lieu, au sol, de la cible de la vitrine des effets de l'atelier, à `distance_m` mètres de l'auteur posé à l'origine

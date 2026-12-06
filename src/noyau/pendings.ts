@@ -27,7 +27,7 @@ import type { EscaladeEnAttente } from './monde/climbMove';
 import type { ModeDEvaluation, ModeDeMarche } from './merchantFlow';
 import type { Dir8 } from '../geometry/dir8';
 import type { CapDePoussee } from './reglagesDIncantation';
-import type { Dialogue } from './monde/scene';
+import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { TestResult, OpposedResult, EchecSansJet, JetPose } from '../engine/tests';
@@ -143,7 +143,7 @@ export type DialogueTransition = EtatDialogue | 'close';
 
 /** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
- *  Tests jettent (`modulerLeJet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.46-50 ; CRB 046 l.5 ; CRB 047 l.5 */
+ *  Tests jettent (`modulerLeJet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ; CRB 046 l.5 ; CRB 047 l.5 */
 export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite }
 
 /** Test de compétence interactif en attente d'acquittement par le joueur. */
@@ -1812,9 +1812,11 @@ export interface CascadeStepMeta {
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
-  /** Donnée de la rangée et UID de la bête visée par le Test d'interlude (LDB 22 l.24, l.103). */
+  /** Donnée de la rangée de l'incident de bête (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
-  beteDInterlude?: string;
+  /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites
+   *  de la négligence tire le sort (AA 09 l.15). */
+  beteLiee?: string;
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;
@@ -2136,12 +2138,10 @@ export interface CascadeDeResult {
  *  `result` absent = dé non jeté (interaction `'table'`). */
 export type CascadeTableDecl = CascadeDeTirage & {
   tableId: string;
-  /** PLANCHER : le dé effectif est ramené à la PREMIÈRE ligne de la table au lieu de lever. Déclaré
-   *  par les tables dont le RAW borne LITTÉRALEMENT par le BAS — Blessures critiques, LDB 18 l.17 :
-   *  « vous ôtez -20 à votre résultat sur le Tableau des Critiques avec un résultat minimum de 01 ».
-   *  La borne HAUTE n'est PAS couverte (le RAW cité ne donne qu'un minimum) : un dé effectif au-dessus
-   *  de la table reste un fail-fast, `clamp` ou non. */
-  clamp?: boolean;
+  /** La borne du dé effectif, au lieu de lever hors de la table : `'minimum'` le ramène à la PREMIÈRE ligne (Blessures
+   *  critiques, LDB 18 l.17 : « avec un résultat minimum de 01 »), `'plage'` à la première ou à la dernière (le jet de
+   *  météo d'étape décalé par la région, MyEdO/game#5490). Sans borne, un dé effectif hors de la table est un fail-fast. */
+  clamp?: 'minimum' | 'plage';
   result?: CascadeTableResult | null;
 };
 
@@ -2227,6 +2227,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId` (une étape forceDoor n'a pas d'acteur
    *  unique). Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
   groupOwner?: boolean;
+  /** La scène où la conséquence de l'étape se joue (`worldStep`) : la séquence parquée derrière elle ne reprend pas hors
+   *  de cette scène, ses étapes restantes tombent (`resumeSuspendedCascade`). #4115 */
+  sceneDeLEtape?: Scene['id'];
   /** Étape tenue par le siège MONDE (#275 Décision 3 — désertion, Moral, périls sans acteur unique, Test
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */

@@ -51,11 +51,11 @@ Constat de lecture : parmi les treize Conditions de la liste, **aucune** ne port
 Deux règles, à ne pas confondre (`CRB 042 l.9-13`) :
 
 - **la même Condition, plusieurs fois** : on peut subir plusieurs fois la même Condition, parfois plusieurs d'un coup par un même événement ; les **pénalités s'additionnent** (*stacked*). Trois *Bleeding* font perdre 3 Wounds par Round ; trois *Fatigued* infligent −3 SL à tous les Tests (`CRB 042 l.11`) ;
-- **des Conditions différentes à la fois** : leurs effets **ne se cumulent pas** ; on subit **la plus forte des deux pénalités** et on l'applique (`CRB 042 l.13`).
+- **des Conditions différentes à la fois** : leurs effets **ne se cumulent pas** ; on subit **la plus forte des deux pénalités** et on l'applique. L'exemple du livre : 2 *Fatigued* (−2 SL, `CRB 042 l.93`) et 1 *Stunned* (−1 SL, `CRB 042 l.115`) donnent −2 SL à tous les Tests actifs, pas −3 SL (`CRB 042 l.13`).
 
 > « You can be subject to the same Condition more than once; indeed, sometimes you will receive multiples of the same Condition from a single event. If this occurs, any penalties suffered are stacked. So, if you have 3 *Bleeding* Conditions, you are losing a worrying 3 Wounds per Round; or if you have 3 *Fatigued* Conditions, you suffer -3 SL to all Tests. » — `CRB 042 l.11`
 
-> « You can also be subject to multiple, different Conditions at once. When this occurs, the effects do not stack; you suffer the highest of the two penalties and apply it. So, if you had 1 *Fatigued* and the *Prone* Condition, you would suffer a -2 SL penalty to all active Tests, not -3 SL. » — `CRB 042 l.13`
+> « You can also be subject to multiple, different Conditions at once. When this occurs, the effects do not stack; you suffer the highest of the two penalties and apply it. So, if you had 2 *Fatigued* and 1 *Stunned* Condition, you would suffer a -2 SL penalty to all active Tests, not -3 SL. » — `CRB 042 l.13`
 
 **Les quatre Conditions qui ne s'empilent pas** — leur propre description déroge à `l.11` : *Besmirched* (`CRB 042 l.49`), *Prone* (`CRB 042 l.111`), *Surprised* (`CRB 042 l.125`), *Unconscious* (`CRB 042 l.133`). Chacune est détaillée à son topic.
 
@@ -81,16 +81,16 @@ L'index du livre range **douze** des treize sous « (Condition) » aux folios 18
 
 ### CONDITIONS AND FORTUNE — retirer une Condition par un Fortune Point
 
-L'encadré **CONDITIONS AND FORTUNE** (`CRB 042 l.31`) : un **Fortune Point retire une Condition** : débilitantes, elles restent gérables avec prudence (`CRB 042 l.33`, reformulation ; verbatim ci-dessous). La dépense est listée au chapitre **FATE AND FORTUNE** (« Remove one Condition (page 184). », `CRB 025 l.11`, porteur : fiche [`tests`](tests.md#fortune--spend-a-fortune-point-to-et-replenishing-fortune)). La seule restriction propre à une Condition est celle d'*Unconscious* : retirée par Fortune sans que la cause soit résolue, elle revient en fin de Round (`CRB 042 l.137`, topic [Unconscious — inconscient, Helpless et réveil](#unconscious--inconscient-helpless-et-réveil)).
+L'encadré **CONDITIONS AND FORTUNE** (`CRB 042 l.31`) : un **Fortune Point retire une seule instance** (*a single instance*) de **n'importe quelle Condition**, soit un Fortune Point par instance retirée ; débilitantes, les Conditions restent gérables avec prudence (`CRB 042 l.33`, verbatim ci-dessous). La dépense est listée au chapitre **FATE AND FORTUNE** (« Remove one Condition (page 184). », `CRB 025 l.11`, porteur : fiche [`tests`](tests.md#fortune--spend-a-fortune-point-to-et-replenishing-fortune)). La seule restriction propre à une Condition est celle d'*Unconscious* : retirée par Fortune sans que la cause soit résolue, elle revient en fin de Round (`CRB 042 l.137`, topic [Unconscious — inconscient, Helpless et réveil](#unconscious--inconscient-helpless-et-réveil)).
 
-> « A Condition can be removed with a Fortune Point, so while they are debilitating, they can be managed if you are careful (see page 133). » — `CRB 042 l.33`
+> « You may remove a single instance of any Condition with a Fortune Point, so while they are debilitating, they can be managed if you are careful (see page 133). » — `CRB 042 l.33`
 
 ### Les Conditions et les 0 Wounds
 
 Le chapitre des Conditions ne pose **aucune règle générale** liant 0 Wounds à une Condition : la règle des Wounds (plancher à 0, Critical Wound au-delà) vit au chapitre **INJURY, HEALING, AND DEATH** (`CRB 038 l.9`, `l.45`, aire [`traumatisme`](traumatisme.md)), et c'est **chaque Condition** qui dit ce qu'elle fait à 0 Wounds :
 
 - *Ablaze* : si ses Damage **réduisent à 0 Wounds**, Critical Wound au **Body** (`CRB 042 l.41`) ;
-- *Bleeding* : à 0 Wounds, on **cesse de perdre des Wounds** et on teste chaque Round contre l'*Unconscious* ; inconscient, saignant et à 0 Wounds, on jette le d10 de mort (`CRB 042 l.53-55`) ;
+- *Bleeding* : à 0 Wounds, on **cesse de perdre des Wounds** et on teste chaque Round contre l'*Unconscious* ; inconscient, saignant et à 0 Wounds, on jette le d10 de mort, et atteindre 10 *Bleeding* ou plus dans cet état tue (`CRB 042 l.53-55`) ;
 - *Poisoned* : à 0 Wounds, plus aucune Wound ne se soigne tant que des *Poisoned* demeurent (`CRB 042 l.103`) ; aucune clause n'arrête sa perte de Wounds, qui donne alors une Critical Wound par `CRB 038 l.9` (détail au topic *Poisoned*).
 
 > « Wound loss represents minor cuts, bruises, and depleted reserves of energy. Wounds are lost by sustaining Damage (page 164). The lowest number of Wounds you can ever have is 0. If you would be taken to negative Wounds, you instead suffer a Critical Wound. » — `CRB 038 l.9`
@@ -104,9 +104,9 @@ L'**Appendix IV** (`CRB 119 l.3-91`) reprend les treize Conditions sous l'intitu
 | Condition | Ce que le résumé d'Appendix IV omet ou change | Réfs |
 |---|---|---|
 | *Ablaze* | omet la restriction aux créatures inflammables (et son exception magique ou divine) et la clause du GM sur la Difficulty de l'Athletics Test | `CRB 042 l.39`, `l.43` contre `CRB 119 l.9-11` |
-| *Bleeding* | omet l'arrêt de la perte de Wounds à 0 et **tout le paragraphe de retrait** (Wound récupérée, Heal Test, Bandage) | `CRB 042 l.53`, `l.57` contre `CRB 119 l.17-21` |
+| *Bleeding* | omet l'arrêt de la perte de Wounds à 0, la mort à 10 *Bleeding* ou plus en état mourant et **tout le paragraphe de retrait** (Wound récupérée, Heal Test, Bandage) | `CRB 042 l.53-57` contre `CRB 119 l.17-21` |
 | *Blinded* | fait de la durée prolongée une exception ferme au retrait, élargie à « other lasting malaise » ; omet « such as Climb or Ride » | `CRB 042 l.61-63` contre `CRB 119 l.25-27` |
-| *Broken* | réduit la fuite à « Flee (page 163) and hide », sans sa fin (bonne cachette hors de vue) ni l'Action qui suit ; écrit « Tests » pour « all Tests » ; omet l'interdiction de tester pour se rallier si Engaged | `CRB 042 l.67-69` contre `CRB 119 l.31-33` |
+| *Broken* | emploie Move **et** Action à Flee, là où le chapitre fait Flee au Move et Sprint à l'Action ; réduit la fuite à « Flee (page 163) and hide », sans sa fin (cachette hors de vue) ni l'Action qui suit ; écrit « Tests » pour « all Tests » ; omet l'interdiction de tester pour se rallier si Engaged | `CRB 042 l.67-69` contre `CRB 119 l.31-33` |
 | *Entangled* | omet « On your Turn » et « (including Grappling; see page 167) » ; change le critère de recours à la table | `CRB 042 l.77-79` contre `CRB 119 l.41-43` |
 | *Fatigued* | omet les durées de repos ; « encumbered » pour « Overburdened » | `CRB 042 l.95-97` contre `CRB 119 l.59` |
 | *Poisoned* | omet la clause « determined by the poison or venom » et le *Fatigued* final | `CRB 042 l.105` contre `CRB 119 l.65` |
@@ -117,21 +117,13 @@ Pour les six autres (*Besmirched*, *Deafened*, *Prone*, *Stunned*, *Surprised*, 
 
 L'**Appendix I** (`CRB 116 l.3-35`), qui liste les changements à connaître pour employer le matériel de la 4e, a quatre entrées : **Creature Traits** (`CRB 116 l.9-11`), **Advantage and Momentum** (`CRB 116 l.13-15`), **Test Difficulty** (`CRB 116 l.17-31`), **Resilience and Resolve** (`CRB 116 l.33-35`). **Aucune ne nomme une Condition** (motifs cherchés dans `116 - Appendix I.md` : les treize noms de la liste, et `Condition`, dont la seule occurrence est le nom commun *under the same conditions*, `CRB 116 l.35`). Une Condition citée par un supplément ne reçoit donc aucune clause de conversion propre ; seules les clauses générales s'appliquent à son texte — l'Advantage gagné, perdu ou dépensé devient du Momentum (`CRB 116 l.15`), une ancienne Difficulty se lit en SL modifier (`CRB 116 l.19`), par exemple *Average (+20)* (`CRB 116 l.27`) — aire `conversion`, fiche à extraire, sans développement ici.
 
-> « In this edition, Advantage refers to swapping the results of a die role when doing so would benefit you. When older materials refer to Advantage, it means Momentum. If an ability or effect would cause a creature to gain any amount of Advantage, they gain Momentum instead. If it would cause them to lose any amount of Advantage, they lose Momentum instead. If an expenditure of Advantage is required, that creature loses Momentum instead. » — `CRB 116 l.15`
-
-### Écart RAW — l'exemple *Fatigued* + *Prone* de Multiple Conditions
-
-L'exemple de `l.13` donne à *Prone* une pénalité de **−2 SL** « to all active Tests ». Or la définition de *Prone* ne porte **aucune pénalité de SL** : elle inflige **Disadvantage** aux Tests impliquant un mouvement, et accorde Advantage aux Melee Attacks contre soi (`CRB 042 l.109`). Et *Fatigued* vaut −1 SL (`CRB 042 l.93`). Aucune des deux définitions ne produit le « -2 SL » de l'exemple, ni le « -3 SL » qu'il écarte.
-
-> « So, if you had 1 *Fatigued* and the *Prone* Condition, you would suffer a -2 SL penalty to all active Tests, not -3 SL. » — `CRB 042 l.13`
-
-> « You suffer Disadvantage to all Tests involving movement of any kind, and Melee Attacks against you benefit from Advantage. » — `CRB 042 l.109`
+> « In this edition, Advantage refers to swapping the results of a die roll when doing so would benefit you. When older materials refer to Advantage, it means Momentum. If an ability or effect would cause a creature to gain any amount of Advantage, they gain Momentum instead. If it would cause them to lose any amount of Advantage, they lose Momentum instead. If an expenditure of Advantage is required, that creature loses Momentum instead. » — `CRB 116 l.15`
 
 ### Écart RAW — non-cumul des Conditions différentes contre cumul des sources de Disadvantage
 
-Le chapitre des Tests fait **cumuler** les sources multiples de Disadvantage (chaque source après la première inflige −1 SL, `CRB 024 l.50`, fiche [`tests`](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)). Le chapitre des Conditions dit que les effets de Conditions **différentes** ne se cumulent pas (`CRB 042 l.13`). Plusieurs Conditions infligent Disadvantage : *Besmirched* (Fellowship Tests, `l.47`), *Blinded* (Melee Attacks et Tests reposant sur la vue, `l.61`), *Prone* (Tests impliquant un mouvement, `l.109`). Un Test touché par deux d'entre elles relève des deux règles à la fois ; le livre ne dit pas laquelle l'emporte.
+Le chapitre des Tests fait **cumuler** les sources multiples de Disadvantage (chaque source après la première inflige −1 SL, `CRB 024 l.54`, fiche [`tests`](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)). Le chapitre des Conditions dit que les effets de Conditions **différentes** ne se cumulent pas (`CRB 042 l.13`). Plusieurs Conditions infligent Disadvantage : *Besmirched* (Fellowship Tests, `l.47`), *Blinded* (Melee Attacks et Tests reposant sur la vue, `l.61`), *Prone* (Tests impliquant un mouvement, `l.109`). Un Test touché par deux d'entre elles relève des deux règles à la fois ; le livre ne dit pas laquelle l'emporte.
 
-> « Advantage and Disadvantage cancel each other out. If you have multiple sources of Advantage, each one after the first grants +1 SL, while multiple sources of Disadvantage inflict -1 SL. » — `CRB 024 l.50`
+> « Advantage and Disadvantage cancel each other out. If you have multiple sources of Advantage, each one after the first grants +1 SL, while multiple sources of Disadvantage inflict -1 SL. » — `CRB 024 l.54`
 
 > « You can also be subject to multiple, different Conditions at once. When this occurs, the effects do not stack; you suffer the highest of the two penalties and apply it. » — `CRB 042 l.13`
 
@@ -148,23 +140,23 @@ La règle de `l.13` dit « the effects do not stack » mais ne s'illustre que pa
 
 La liste complète ne compte que treize Conditions (`CRB 042 l.17-29`) et *Fear* est un **Psychological Trait** (`CRB 041 l.21-25`). Le Talent *War Leader* parle pourtant de « *Fear* Conditions ».
 
-> « The effect ends if you die, or while you are subject to *Broken*, *Unconscious*, or *Fear* Conditions. » — `CRB 021 l.724`
+> « The effect ends if you die, or while you are subject to *Broken*, *Unconscious*, or *Fear* Conditions. » — `CRB 021 l.720`
 
 **Sources RAW** :
 - `CRB 042 l.3-5` — définition des Conditions ; notation ; durée portée par chaque description ; la cause (Spell, Critical Wound) peut la réécrire
 - `CRB 042 l.7` — acquérir une Condition fait perdre le Momentum ; on peut encore en gagner, sauf mention contraire
 - `CRB 042 l.9-11` — **Multiple Conditions** : la même Condition s'empile, pénalités additionnées
-- `CRB 042 l.13` — Conditions différentes : pas de cumul, la plus forte pénalité s'applique ; exemple *Fatigued* + *Prone*
+- `CRB 042 l.13` — Conditions différentes : pas de cumul, la plus forte pénalité s'applique ; exemple 2 *Fatigued* + 1 *Stunned*
 - `CRB 042 l.15-29` — **COMPLETE CONDITION LIST** : treize Conditions
-- `CRB 042 l.31-33` — **CONDITIONS AND FORTUNE** : un Fortune Point retire une Condition
+- `CRB 042 l.31-33` — **CONDITIONS AND FORTUNE** : un Fortune Point retire une seule instance d'une Condition
 - `CRB 042 l.35` — **Master Condition List** : titre de la section des définitions
 - `CRB 042 l.49`, `l.111`, `l.125`, `l.133` — les quatre Conditions qui ne s'empilent pas
 - `CRB 025 l.11` — dépense de Fortune « Remove one Condition »
 - `CRB 037 l.17`, `CRB 076 l.81` — perte de Momentum par une Condition — aire `combat`
 - `CRB 038 l.9`, `l.45` — plancher de 0 Wounds et Critical Wound au-delà — aire `traumatisme`
 - `CRB 038 l.76`, `l.111`, `l.117`, `l.155`, `l.170`, `l.172` — Critical Wounds qui réécrivent durée ou retrait d'une Condition — aire `traumatisme`
-- `CRB 024 l.50` — cumul des sources de Disadvantage — fiche `tests`
-- `CRB 021 l.724` — *War Leader* et les « *Fear* Conditions » — aire `talents`
+- `CRB 024 l.54` — cumul des sources de Disadvantage — fiche `tests`
+- `CRB 021 l.720` — *War Leader* et les « *Fear* Conditions » — aire `talents`
 - `CRB 119 l.3-91` — **Appendix IV — Conditions Reference** : résumé des treize Conditions
 - `CRB 116 l.3-35` — **Appendix I** : aucune entrée sur les Conditions ; `l.15` Advantage → Momentum — aire `conversion`
 - `CRB 026 l.17`, `CRB 121 l.87` — renvois au chapitre « Conditions 184 »
@@ -271,7 +263,7 @@ Le retrait tient à « a chance to clean yourself » (`CRB 042 l.47`) : ni duré
 
 **Effet.** On perd **1 Wound à la fin de chaque Round**, en ignorant **Toughness Bonus et Armour Points**. **À 0 Wounds**, on **cesse de perdre des Wounds** ; à la place, à la fin de chaque Round, on fait un **Challenging (+0 SL) Endurance** Test pour ne pas tomber *Unconscious* (`CRB 042 l.53`).
 
-**Mort.** Si l'on est à la fois *Unconscious*, *Bleeding* et à 0 Wounds, on jette **un d10 à la fin de chaque Round** : un résultat **inférieur ou égal au nombre de *Bleeding*** tue ; un **10** retire un *Bleeding*. On **ne peut pas se réveiller** tant que tous les *Bleeding* ne sont pas retirés (`CRB 042 l.55`).
+**Mort.** Si l'on est à la fois *Unconscious*, *Bleeding* et à 0 Wounds, on jette **un d10 à la fin de chaque Round** : un résultat **inférieur ou égal au nombre de *Bleeding*** tue ; un **10** retire un *Bleeding*. On **ne peut pas se réveiller** tant que tous les *Bleeding* ne sont pas retirés. Atteindre **10 *Bleeding* ou plus** dans cet état **tue** (`CRB 042 l.55`).
 
 **Retrait** (`CRB 042 l.57`) :
 - chaque **Wound récupérée**, par quelque moyen que ce soit, retire un *Bleeding* ;
@@ -282,7 +274,7 @@ Texte verbatim complet :
 
 > « You are bleeding badly. Lose 1 Wound at the end of every Round, ignoring Toughness Bonus and Armour Points. If you reach 0 Wounds, you no longer lose Wounds; instead, at the end of each Round, make a **Challenging (+0 SL) Endurance** Test to avoid falling *Unconscious*. » — `CRB 042 l.53`
 
-> « If you are *Unconscious*, *Bleeding*, and at 0 Wounds, then at the end of each Round roll a d10. If the result is equal to or less than the number of *Bleeding* Conditions you have, you die. If you roll a 10, remove one *Bleeding* Condition. You cannot wake up until all *Bleeding* Conditions are removed. » — `CRB 042 l.55`
+> « If you are *Unconscious*, *Bleeding*, and at 0 Wounds, then at the end of each Round roll a d10. If the result is equal to or less than the number of *Bleeding* Conditions you have, you die. If you roll a 10, remove one *Bleeding* Condition. You cannot wake up until all *Bleeding* Conditions are removed. If you reach 10 or more *Bleeding* Conditions in this state, you die. » — `CRB 042 l.55`
 
 > « For each Wound you recover by any means, remove a *Bleeding*  Condition. A **Challenging (+0 SL) Heal** Test removes Intelligence Bonus + SL *Bleeding* Conditions. Applying a Bandage requires an Action, but no Test, and removes one *Bleeding* Condition — you may apply a Bandage as part of a Heal Test, even if the Test fails. » — `CRB 042 l.57`
 
@@ -301,6 +293,7 @@ Le chapitre des Conditions fixe le Heal Test qui retire des *Bleeding* à **Chal
 ### Écart RAW — Appendix IV sur Bleeding : arrêt à 0 Wounds et retrait omis
 
 - Le résumé d'Appendix IV (`CRB 119 l.19`) omet « you no longer lose Wounds; instead » (`CRB 042 l.53`). Lu seul, il laisse *Bleeding* continuer à retirer 1 Wound par Round à 0 Wounds, ce qui, par la règle générale, donne une Critical Wound (`CRB 038 l.9`) ; le chapitre 042 arrête la perte.
+- Il omet la mort à **10 *Bleeding* ou plus** en état mourant, dernière phrase de `CRB 042 l.55` : son paragraphe du d10 de mort s'arrête à l'interdiction de se réveiller tant que des *Bleeding* demeurent (`CRB 119 l.21`).
 - Il omet **tout le paragraphe de retrait** de `CRB 042 l.57` (Wound récupérée, Heal Test, Bandage) : le résumé (`CRB 119 l.17-21`) ne retire un *Bleeding* que sur le 10 du d10 de l'inconscient (`CRB 119 l.21`).
 
 > « If you reach 0 Wounds, at the end of each Round, make a **Challenging (+0 SL) Endurance** Test to avoid falling *Unconscious*. » — `CRB 119 l.19`
@@ -308,7 +301,7 @@ Le chapitre des Conditions fixe le Heal Test qui retire des *Bleeding* à **Chal
 > « If you reach 0 Wounds, you no longer lose Wounds; instead, at the end of each Round, make a **Challenging (+0 SL) Endurance** Test to avoid falling *Unconscious*. » — `CRB 042 l.53`
 
 **Sources RAW** :
-- `CRB 042 l.51-57` — **Bleeding** : 1 Wound par Round sans TB ni AP ; arrêt à 0 Wounds et Endurance contre *Unconscious* ; d10 de mort ; pas de réveil tant que des *Bleeding* demeurent ; retrait par Wound récupérée, Heal Test, Bandage
+- `CRB 042 l.51-57` — **Bleeding** : 1 Wound par Round sans TB ni AP ; arrêt à 0 Wounds et Endurance contre *Unconscious* ; d10 de mort ; pas de réveil tant que des *Bleeding* demeurent ; mort à 10 *Bleeding* ou plus en état mourant ; retrait par Wound récupérée, Heal Test, Bandage
 - `CRB 119 l.17-21` — résumé d'Appendix IV (écart nommé ci-dessus)
 - `CRB 038 l.17`, `l.21-23` — Heal Skill et *Bleeding* — aire `traumatisme`
 - `CRB 038 l.92` — mort par *Unconscious* au-delà de TB Critical Wounds — aire `traumatisme`
@@ -345,7 +338,7 @@ Texte verbatim complet :
 
 **Constat de transcription** : la `l.63` est rendue en blockquote (`> `) dans `042 - Conditions.md`, alors que la même règle est un paragraphe ordinaire dans le résumé d'Appendix IV (`CRB 119 l.27`) ; la forme imprimée n'a pas été vérifiée au PDF (absent du dépôt).
 
-L'obscurité, qui inflige Disadvantage aux Tests fondés sur la vue contre une cible dans le noir, est une **autre règle** (`CRB 024 l.25-27`, fiche [`tests`](tests.md#darkness-and-tests--lobscurité-et-les-tests-fondés-sur-la-vue)).
+L'obscurité, qui inflige Disadvantage aux Tests fondés sur la vue contre une cible dans le noir, est une **autre règle** (`CRB 024 l.29-31`, fiche [`tests`](tests.md#darkness-and-tests--lobscurité-et-les-tests-fondés-sur-la-vue)).
 
 ### Écart RAW — Appendix IV sur Blinded : l'exception au retrait
 
@@ -356,7 +349,7 @@ Le chapitre 042 dit qu'un *Blinded* de poison ou de blessure « may persist for 
 **Sources RAW** :
 - `CRB 042 l.59-63` — **Blinded** : pas de tâche exigeant la vue ; Disadvantage aux Melee Attacks et Tests reposant sur la vue ; Advantage aux Melee Attacks contre soi sauf adversaire aveuglé ; retrait d'un *Blinded* en fin de Turn
 - `CRB 119 l.23-27` — résumé d'Appendix IV (écart nommé ci-dessus)
-- `CRB 024 l.25-27` — **DARKNESS AND TESTS** — fiche `tests`
+- `CRB 024 l.29-31` — **DARKNESS AND TESTS** — fiche `tests`
 - `CRB 038 l.106`, `l.109`, `l.111`, `l.114` — Critical Wounds donnant *Blinded* — aire `traumatisme`
 
 **Voir aussi** :
@@ -374,7 +367,7 @@ Le chapitre 042 dit qu'un *Blinded* de poison ou de blessure « may persist for 
 *Broken*, c'est être **terrifié, vaincu, paniqué**, ou autrement convaincu qu'on va mourir (`CRB 042 l.67`).
 
 **Effet** (`CRB 042 l.67`) :
-- **à son Turn**, on **doit** employer son **Move et son Action pour Flee** (page 163) jusqu'à se trouver dans **une bonne cachette hors de vue de tout ennemi** ; ensuite, on peut employer son Action à une Skill qui permet de mieux se cacher ;
+- **à son Turn**, on **doit** employer son **Move pour Flee** et son **Action pour Sprint** (page 163) jusqu'à trouver **une cachette hors de vue de tout ennemi** ; une fois dans la cachette, on peut employer son Action à une Skill qui permet de mieux se cacher ;
 - **−1 SL** à tous les Tests **qui n'impliquent pas de courir ni de se cacher**.
 
 **Ralliement et retrait** (`CRB 042 l.69`) :
@@ -384,11 +377,12 @@ Le chapitre 042 dit qu'un *Blinded* de poison ou de blessure « may persist for 
 
 Texte verbatim complet :
 
-> « You are terrified, defeated, panicked, or otherwise convinced you are going to die. On your Turn, you must use your Move and Action to Flee (page 163) until you are in a good hiding place beyond the sight of any enemy; then you can use your Action on a Skill that allows you to hide more effectively. You also receive a -1 SL penalty to all Tests not involving running and hiding. » — `CRB 042 l.67`
+> « You are terrified, defeated, panicked, or otherwise convinced you are going to die. On your Turn, you must use your Move to Flee and Action to Sprint (page 163) until you find a hiding place beyond the sight of any enemy. When at a hiding place, you can use your Action on a Skill that allows you to hide more effectively. You also receive a -1 SL penalty to all Tests not involving running and hiding. » — `CRB 042 l.67`
 
 > « You cannot Test to rally from being *Broken* if you are Engaged with an enemy (see page 163). If you are not Engaged, at the end of each Round, you may attempt a Cool Test. A success removes 1 *Broken* Condition, and one more for each SL after the first. If you spend a full Round hiding out of sight of any enemy, you lose 1 *Broken* Condition. » — `CRB 042 l.69`
 
 Hors du chapitre :
+- **Sprinting** : l'Action de Sprint demande un **Average (+2 SL) Athletics** Test et ajoute à son Move la distance de Run + SL en yards (`CRB 035 l.35-37`, aire `combat`) ;
 - **Fleeing** : fuir donne un *Broken* par ennemi avec qui l'on était Engaged (`CRB 035 l.55-57`), et l'on est Engaged dès qu'on attaque ou qu'on est la cible d'une Melee Attack (`CRB 035 l.29-31`) — aire `combat` ;
 - **Leadership in Combat** : un allié non *Broken* peut, en Free Action, retirer par un Leadership Test un *Broken* à un allié, plus un par SL après le premier (`CRB 037 l.27`, aire `combat`) ;
 - **Terror** : un Psychology Test raté donne autant de *Broken* que le *Terror* Rating, plus un par SL négatif après le premier (`CRB 041 l.43`, aire `psychologie`).
@@ -405,26 +399,26 @@ Hors du chapitre :
 
 ### Difficulty du Cool Test de ralliement
 
-Le Cool Test de ralliement (`CRB 042 l.69`) ne porte pas de Difficulty : la règle générale le fait **Challenging (+0 SL)** (`CRB 024 l.73`, fiche [`tests`](tests.md#difficulty-and-character-modifiers--difficulty-table)), la Difficulty étant par ailleurs fixée par la GM (`CRB 024 l.56`).
+Le Cool Test de ralliement (`CRB 042 l.69`) ne porte pas de Difficulty : la règle générale le fait **Challenging (+0 SL)** (`CRB 024 l.77`, fiche [`tests`](tests.md#difficulty-and-character-modifiers--difficulty-table)), la Difficulty étant par ailleurs fixée par la GM (`CRB 024 l.60`).
 
-> « If a difficulty is not specified, you should assume it is Challenging (+0 SL). Most Tests made during Combat are Challenging (+0 SL). » — `CRB 024 l.73`
+> « If a difficulty is not specified, you should assume it is Challenging (+0 SL). Most Tests made during Combat are Challenging (+0 SL). » — `CRB 024 l.77`
 
 ### Écart RAW — Appendix IV sur Broken : fin de la fuite et interdiction de ralliement omises
 
-Le résumé d'Appendix IV réduit l'obligation à *Flee (page 163) and hide* : il perd la fin de la fuite (une bonne cachette hors de vue de tout ennemi) et l'Action qui suit, employée à mieux se cacher (`CRB 042 l.67`) ; il écrit *Tests* pour *all Tests*. Il omet aussi la phrase « You cannot Test to rally from being *Broken* if you are Engaged with an enemy (see page 163). » (`CRB 042 l.69`), et n'en garde que la condition « If you are not Engaged » du Cool Test.
+Le résumé d'Appendix IV emploie le Move **et** l'Action à Flee, là où le chapitre 042 fait Flee au Move et Sprint à l'Action ; il réduit l'obligation à *Flee (page 163) and hide* et perd la fin de la fuite (une cachette hors de vue de tout ennemi) et l'Action qu'on y emploie à mieux se cacher (`CRB 042 l.67`) ; il écrit *Tests* pour *all Tests*. Il omet aussi la phrase « You cannot Test to rally from being *Broken* if you are Engaged with an enemy (see page 163). » (`CRB 042 l.69`), et n'en garde que la condition « If you are not Engaged » du Cool Test.
 
 > « You are terrified and convinced you are going to die. You must use your Move and Action to Flee (page 163) and hide. You suffer a -1 SL penalty to Tests not involving running and hiding. » — `CRB 119 l.31`
 
 > « If you are not Engaged, at the end of each Round, you may attempt a Cool Test. A success removes 1 *Broken* Condition, and one more for each SL after the first. If you spend a full Round hiding out of sight of any enemy, you lose 1 *Broken* Condition. » — `CRB 119 l.33`
 
 **Sources RAW** :
-- `CRB 042 l.65-69` — **Broken** : Flee obligatoire jusqu'à la cachette ; −1 SL hors course et dissimulation ; pas de ralliement Engaged ; Cool Test de fin de Round ; un Round caché retire 1 *Broken*
+- `CRB 042 l.65-69` — **Broken** : Flee au Move et Sprint à l'Action, obligatoires jusqu'à la cachette ; −1 SL hors course et dissimulation ; pas de ralliement Engaged ; Cool Test de fin de Round ; un Round caché retire 1 *Broken*
 - `CRB 119 l.29-33` — résumé d'Appendix IV (écart nommé ci-dessus)
-- `CRB 024 l.56`, `l.73` — Difficulty fixée par la GM ; Challenging (+0 SL) faute de précision — fiche `tests`
-- `CRB 035 l.29-31`, `l.53-57` — Engaged, Fleeing — aire `combat`
+- `CRB 024 l.60`, `l.77` — Difficulty fixée par la GM ; Challenging (+0 SL) faute de précision — fiche `tests`
+- `CRB 035 l.29-31`, `l.35-37`, `l.53-57` — Engaged, Sprinting, Fleeing — aire `combat`
 - `CRB 037 l.27` — Leadership retire des *Broken* — aire `combat`
 - `CRB 041 l.43` — *Terror* donne des *Broken* — aire `psychologie`
-- `CRB 021 l.724` — *War Leader* cesse sous *Broken* — aire `talents`
+- `CRB 021 l.720` — *War Leader* cesse sous *Broken* — aire `talents`
 
 **Voir aussi** :
 
@@ -625,7 +619,7 @@ Le même paragraphe fixe l'Endurance Test de fin de Round à **Challenging (+0 S
 ### Poisoned à 0 Wounds et Endurance Test de l'inconscient
 
 - *Bleeding* arrête sa perte de Wounds à 0 (`CRB 042 l.53`) ; *Poisoned* n'a pas cette clause (`CRB 042 l.101-103`). Rien n'arrête donc la Wound perdue par Round : à 0 Wounds, la perte qui mènerait sous 0 donne une **Critical Wound** par la règle générale (`CRB 038 l.9`).
-- L'Endurance Test *every Toughness Bonus Rounds* de l'empoisonné inconscient (`CRB 042 l.103`) ne porte pas de Difficulty : il est **Challenging (+0 SL)** par la règle générale (`CRB 024 l.73`), à moins que la clause « The Difficulty of these Tests is determined by the poison or venom » (`CRB 042 l.105`) ne le vise aussi ; elle suit les Tests de retrait de `l.105`, et le livre ne dit pas si « these Tests » inclut celui de `l.103`.
+- L'Endurance Test *every Toughness Bonus Rounds* de l'empoisonné inconscient (`CRB 042 l.103`) ne porte pas de Difficulty : il est **Challenging (+0 SL)** par la règle générale (`CRB 024 l.77`), à moins que la clause « The Difficulty of these Tests is determined by the poison or venom » (`CRB 042 l.105`) ne le vise aussi ; elle suit les Tests de retrait de `l.105`, et le livre ne dit pas si « these Tests » inclut celui de `l.103`.
 
 > « If you would be taken to negative Wounds, you instead suffer a Critical Wound. » — `CRB 038 l.9`
 
@@ -638,7 +632,7 @@ Le même paragraphe fixe l'Endurance Test de fin de Round à **Challenging (+0 S
 
 ### Écart RAW — Appendix IV sur Poisoned : clause du poison et Fatigued final omis
 
-Le résumé d'Appendix IV omet la clause « The Difficulty of these Tests is determined by the poison or venom. » et **omet le *Fatigued*** gagné quand tous les *Poisoned* sont retirés (`CRB 042 l.105` contre `CRB 119 l.65`). Son « an Endurance Test » sans Difficulty se lit Challenging (+0 SL) par la règle générale (`CRB 024 l.73`), comme le chapitre 042.
+Le résumé d'Appendix IV omet la clause « The Difficulty of these Tests is determined by the poison or venom. » et **omet le *Fatigued*** gagné quand tous les *Poisoned* sont retirés (`CRB 042 l.105` contre `CRB 119 l.65`). Son « an Endurance Test » sans Difficulty se lit Challenging (+0 SL) par la règle générale (`CRB 024 l.77`), comme le chapitre 042.
 
 > « At the end of each Round, you may attempt an Endurance Test. A success removes 1 *Poisoned* Condition, and one more for each SL after the first. A successful Heal Test made by you or another Character removes 1 *Poisoned* Condition, and one more for each SL after the first. » — `CRB 119 l.65`
 
@@ -647,7 +641,7 @@ Le résumé d'Appendix IV omet la clause « The Difficulty of these Tests is det
 - `CRB 119 l.61-65` — résumé d'Appendix IV (écart nommé ci-dessus)
 - `CRB 040 l.7` — les poisons imposent des *Poisoned* — aire `maladies`
 - `CRB 038 l.9`, `l.45` — Critical Wound sous 0 Wounds, sur la table de la Location frappée — aire `traumatisme`
-- `CRB 024 l.73` — Challenging (+0 SL) faute de Difficulty précisée — fiche `tests`
+- `CRB 024 l.77` — Challenging (+0 SL) faute de Difficulty précisée — fiche `tests`
 
 **Voir aussi** :
 
@@ -681,37 +675,31 @@ Sources de *Prone* ailleurs : les Critical Wounds aux jambes et au corps (`CRB 0
 
 > « When you fall, you suffer 3 Damage for each yard, reduced by your Toughness Bonus, but not any Armour you may be wearing. If you lose more Wounds than your Toughness Bonus, make a **Challenging (+0 SL) Endurance** Test. If you fail, you fall *Prone* and suffer an immediate Critical Wound to your Leg. » — `CRB 037 l.45`
 
-L'exemple de **Multiple Conditions** prête à *Prone* une pénalité de −2 SL que sa définition ne porte pas : écart nommé au topic [CONDITIONS — règles générales : durée, Momentum, cumul et liste fermée](#conditions--règles-générales--durée-momentum-cumul-et-liste-fermée).
-
 ### Prone et les Combat Modifiers : Ranged Attacks et attaquant à terre
 
-La définition ne traite que des Melee Attacks contre soi (`CRB 042 l.109`) ; les tables de **Combat Modifiers** couvrent le reste (`CRB 036 l.147-170`, aire `combat`), ces modificateurs ne valant que pour les Attack Tests (`CRB 036 l.151`) :
+La définition ne traite que des Melee Attacks contre soi, qui bénéficient d'**Advantage** (`CRB 042 l.109`) ; les tables de **Combat Modifiers** (`CRB 036 l.147-171`, aire `combat`), qui ne valent que pour les Attack Tests (`CRB 036 l.151`), portent le reste :
 - **Ranged Attack** contre une cible *Prone* : **−1 SL** (« Target is in cover or Prone (-1 SL) », `CRB 036 l.159`) ;
-- **Melee Attack** contre une cible *Prone* : **+1 SL** (« Target is Prone or attacker has high ground (+1 SL) », `CRB 036 l.169`) ;
-- **attaquant *Prone*** en Melee : **−1 SL** (« Attacker is Prone (-1 SL) », `CRB 036 l.169`).
+- **Melee Attack** contre une cible *Prone* : la table **MELEE ATTACK MODIFIERS** ne porte **aucun** modificateur ; seul l'Advantage de la définition s'applique (`CRB 036 l.163-171`) ;
+- **attaquant *Prone*** en Melee : **−1 SL** (`CRB 036 l.169`).
 
 > « | Target is Surprised (+1 SL) | Target is in cover or Prone (-1 SL) | » — `CRB 036 l.159`
 
-> « | Target is Prone or attacker has high ground (+1 SL) | Attacker is Prone (-1 SL) | » — `CRB 036 l.169`
-
-### Écart RAW — Prone : Advantage contre +1 SL aux Melee Attacks
-
-Contre une cible *Prone*, la définition accorde **Advantage** aux Melee Attacks (`CRB 042 l.109`) ; la table **MELEE ATTACK MODIFIERS** donne **+1 SL** (`CRB 036 l.169`). Le livre ne dit pas si les deux s'appliquent ensemble ni lequel prévaut.
+> « | Attacker has high ground (+1 SL) | Attacker is Prone (-1 SL) | » — `CRB 036 l.169`
 
 **Sources RAW** :
 - `CRB 042 l.107-111` — **Prone** : Move limité à se relever ou ramper ; Disadvantage aux Tests de mouvement ; Advantage aux Melee Attacks contre soi ; non-cumul ; perdu en se relevant
 - `CRB 119 l.67-71` — résumé d'Appendix IV
 - `CRB 038 l.168`, `l.180-197`, `l.252` — sources de *Prone* — aire `traumatisme`
 - `CRB 037 l.43-45` — **Falling** : Endurance raté → *Prone* — aire `deplacement`
-- `CRB 036 l.147-151`, `l.159`, `l.169` — **Combat Modifiers** : cible *Prone* −1 SL à distance, +1 SL en Melee ; attaquant *Prone* −1 SL — aire `combat`
+- `CRB 036 l.147-151`, `l.159`, `l.163-171` — **Combat Modifiers** : cible *Prone* −1 SL à distance, aucun modificateur en Melee ; attaquant *Prone* −1 SL — aire `combat`
 
 **Voir aussi** :
 
-- [CONDITIONS — règles générales : durée, Momentum, cumul et liste fermée](#conditions--règles-générales--durée-momentum-cumul-et-liste-fermée) — écart de l'exemple *Fatigued* + *Prone*
+- [CONDITIONS — règles générales : durée, Momentum, cumul et liste fermée](#conditions--règles-générales--durée-momentum-cumul-et-liste-fermée) — non-cumul des Conditions différentes
 - [ADVANTAGE AND DISADVANTAGE — inversion des chiffres et cumul](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul) — fiche `tests`
 - aire [`combat`](combat.md) — Movement et Walking, `CRB 035`
 
-**Implémente :** [État calculé](../implemente.generated.md#5eetatsecart-raw-prone-advantage-contre-1-sl-aux-melee-attacks)
+**Implémente :** [État calculé](../implemente.generated.md#5eetatsprone-et-les-combat-modifiers-ranged-attacks-et-attaquant-a-terre)
 
 ---
 

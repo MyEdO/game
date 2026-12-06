@@ -1087,8 +1087,9 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  créateur), le héros bâti par le noyau de `heros` (`herosDeLEngagement`), refusé par `refusDAjoutAuGroupe` ou par
  *  le brouillon incomplet. Les possessions aux dés d'un pré-tiré se tirent d'abord, puis sa Richesse de départ (`richesseDeLEngagement`, LDB 05 l.578-583), tirée ICI seul au RNG du
  *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531), comme la richesse de départ de sa compagnie
- *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202), et ses biens tiennent les
- *  établissements que la carte leur réserve (`poserLesBiensDuHeros`, MyEdO/game#5484). Rend `true` s'il est recruté. */
+ *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202) ; sa compagnie en reçoit
+ *  l'offrande (`poserLOffrande`), et ses biens tiennent les établissements que la carte leur réserve
+ *  (`poserLesBiensDuHeros`, MyEdO/game#5484). Rend `true` s'il est recruté. */
 export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): boolean {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
@@ -1129,8 +1130,18 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(richesse.montant))));
   }
   if (avance) payerLAvanceDesGages(get, set, recrute, avance);
+  poserLOffrande(get, set, effectifDeLaCompagnie(s, compagnieDeLEntree(s, entree)));
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, recrute.id);
   return true;
+}
+
+/** L'offrande d'un acte qui la vaut, un recrutement (`recruterLeHeros`) ou une prise de lieu (`tourDeCampagne.ts`), posée
+ *  au niveau courant de chaque héros vivant de `heros` dont la carrière courante porte l'ascension (`CareerData.ascension`,
+ *  `Combatant.offrandeAuNiveau`). MSRC 17 l.303 */
+export function poserLOffrande(get: Get, set: Set, heros: readonly Combatant[]): void {
+  const cat = catalogueDu(get());
+  const porteurs = heros.filter((h) => !h.dead && entreeDe('careers', h.career, cat)?.ascension === true).map((h) => h.id);
+  if (porteurs.length) set((etat) => ecrireActeur(etat, porteurs, (h) => ({ ...h, offrandeAuNiveau: true })));
 }
 
 /** Ouvre, pour le héros `heroId` né de la création, le dé de mutation de chaque Niveau qu'il a atteint dans chaque

@@ -1274,7 +1274,7 @@ export function freeAttackWeapon(gratuite: CreatureAttack): Weapon {
     damage: def.damage ? { ...def.damage } : { plusBF: false, flat: gratuite.bonus, ...(gratuite.bfInclus ? { bfInclus: true as const } : {}) },
     uid: `gratuite-${gratuite.cle}`, // #2907
   });
-  return gratuite.confere?.length ? { ...w, traitsConferes: gratuite.confere } : w; // ZI 03 l.77
+  return def.confere?.length ? { ...w, traitsConferes: def.confere } : w; // ZI 03 l.77
 }
 
 /** Attaque gratuite « dans le dos » lors d'une Fuite (LDB 15 l.63/66) : Test de Corps
@@ -1933,7 +1933,7 @@ function applyHit(
   // COQUE de navire (MDG 13) : petites armes sans effet sur le vaisseau (l.605) ; corps à corps mitigé
   // par le TABLEAU DE COMPARAISON DES TAILLES (l.618-637), qui « remplace les modificateurs normaux » de
   // Taille (l.616) → `noSize` ; plancher 0 Blessure (un coup trop faible ricoche, comme la bordée).
-  const hullAdj = hullHitAdjust(dmgSize, weapon, defender);
+  const hullAdj = hullHitAdjust(dmgSize, weapon, defender, cat);
   const hullBlocked = !!hullAdj && 'blocked' in hullAdj;
   // AA 10 l.98
   const beMult = structureEnduranceMult(weapon, defender, attacker.size, cat);

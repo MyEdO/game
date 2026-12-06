@@ -72,7 +72,7 @@ describe('l’incantation par le pont', () => {
     expect(suite.vue.zones['fenetre.reglages'], 'avant le jet, aucun pas de Surincantation').toEqual([]);
 
     suite = jouer(appel('jouer', enFocus(suite.vue)!.jeu));
-    expect(corps().jet, 'le jet tombe').toMatchObject({ resultat: '15', verdict: 'réussite' });
+    expect(corps().jet, 'le jet tombe, DR +8 : Succès Stupéfiant (LDB 12 l.104-114)').toMatchObject({ resultat: '15', dr: 'DR +8', verdict: 'Succès Stupéfiant' });
     expect(corps().ni).toMatchObject({ texte: 'Sort · Niveau d’incantation 0' });
     expect(corps().surincantation, 'le DR ouvre la Surincantation').toMatchObject({ valeur: '1 pas sur 1' });
     const reglages = suite.vue.zones['fenetre.reglages'];

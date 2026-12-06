@@ -50,6 +50,11 @@ export function consommableDe(item: Pick<ItemInstance, 'trappingId'>, resolveTra
   return flow?.kind === 'sequence' && flow.etapes.length === 0 ? undefined : flow;
 }
 
+/** L'usage de l'objet le consomme-t-il ? Un objet `reutilisable` reste à son porteur. LDB 67 l.13 ; MSR 08 l.70 */
+export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
+  return !ficheDObjetPorte(item, resolveTrapping)?.reutilisable;
+}
+
 /** L'objet offre-t-il un usage de consommable ? */
 export function isConsumable(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
   return consommableDe(item, resolveTrapping) !== undefined;
