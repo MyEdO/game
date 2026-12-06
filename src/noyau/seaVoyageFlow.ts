@@ -92,7 +92,7 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 import { vehicleCombatant } from '../engine/vehicle';
 import type { StakeRef, VoyageStakeId, SteamBreakdownEntry } from '../data';
 import { profilNavalDe } from '../engine/coque';
-import { findCargoById } from '../engine/cargo';
+import { cargoTotalEnc, findCargoById, removeCargo, spoilCargoByEnc, spoilCargoByPct, type CargoLot } from '../engine/cargo';
 import {
   installAmount,
   installCost,
@@ -139,9 +139,9 @@ import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { findSeaHazard, findWhirlpool, strandingOccurs, strandingPenaltyLine, debrisEntangleFor } from '../engine/seaPerils';
 import {
   evenementsDeBord, deDesEvenementsDeBord, deDesEvenementsDePort, deDuVoyageRapide, rollPortEvent, rollDaysToNextEvent, manannBase, seaBoardEventById,
-  spoilCargoByEnc, spoilCargoByPct, cargoTotalEnc, removeCargo, cargoOverload, resolveFastVoyage,
+  cargoOverload, resolveFastVoyage,
   meteosActives, modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
-  type SeaEventDef, type ManannMood, type PortProfile, type CargoLot,
+  type SeaEventDef, type ManannMood, type PortProfile,
 } from '../engine/seaVoyage';
 import {
   navalMoveMod,

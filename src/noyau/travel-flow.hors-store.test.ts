@@ -26,7 +26,7 @@ import { recitEnVue } from './recitEnVue';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { aucunDe, desEnSuite } from '../engine/dice.testkit';
-import { encounterDie, encounterTable, type TravelTableEntry } from '../engine/travelTables';
+import { encounterDie, encounterTable, type RencontreDEtape } from '../engine/travelTables';
 import { emptyScene, Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { documentDeProjet, parseProject, type MapRouteTrace, type RoutePeril, type WorldMap } from './worldMap';
@@ -351,11 +351,11 @@ describe('GOLDEN — issues figées à graine égale', () => {
 describe('Rencontre du bilan sous le catalogue du trajet', () => {
   const source = { book: 'livre-des-rencontres', page: 1 };
   const libre = { id: 'temps-libre', label: 'Halte au moulin', desc: 'Le meunier offre le gîte.', min: 1, max: 6, stageOutcome: 'fullRecovery' } as const;
-  const tranquille = { id: 'voyage-tranquille', label: 'Le gué', desc: 'Le groupe franchit le gué.', min: 2, max: 8, stageOutcome: 'extraActivity' } as const;
+  const tranquille = { id: 'voyage-tranquille', label: 'Le gué', desc: 'Le groupe franchit le gué.', min: 2, max: 8 } as const;
   let ambiant: Banc;
   beforeEach(() => { ambiant = ouvrirLeBanc(); });
 
-  function livre(positives: TravelTableEntry[], die = { n: 1, sides: 6 }) {
+  function livre(positives: RencontreDEtape[], die = { n: 1, sides: 6 }) {
     const fond = ambiant.getState().catalogue;
     const autre = { min: die.n, max: die.n * die.sides, id: 'passage', label: 'Passage', desc: 'La route continue.' };
     return catalogueDeTest({
@@ -406,7 +406,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     return rencontre;
   }
 
-  function lancer(faces: number[], sides: number, entree: TravelTableEntry) {
+  function lancer(faces: number[], sides: number, entree: RencontreDEtape) {
     verifierLeRepli();
     const rencontre = rencontreCourante();
     expect(rencontre.table?.result ?? null).toBeNull();
@@ -434,7 +434,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     }
   }
 
-  function valider(entree: TravelTableEntry, repos: boolean) {
+  function valider(entree: RencontreDEtape, repos: boolean) {
     verifierLeRepli();
     sansTirage(() => get().jetValider('cascade'));
     expect(get().travelPlan?.evenements).toEqual([{
@@ -452,7 +452,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
   it('le bilan ouvre la table du trajet et le jet validé en applique une fois la rangée', () => {
     const a = livre([libre]);
     const b = livre([tranquille], { n: 2, sides: 4 });
-    const jouer = (cat: Catalogue, faces: number[], sides: number, entree: TravelTableEntry, repos: boolean) => {
+    const jouer = (cat: Catalogue, faces: number[], sides: number, entree: RencontreDEtape, repos: boolean) => {
       sansTirage(() => jouerLeBilan(cat));
       lancer(faces, sides, entree);
       valider(entree, repos);
@@ -465,7 +465,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
   it('la validation relit l’id joué après le déplacement de sa bande et la modification de son issue', () => {
     jouerLeBilan(livre([libre]));
     lancer([5], 6, libre);
-    const deplacee = { ...libre, min: 1, max: 4, desc: 'Le moulin est fermé.', stageOutcome: 'extraActivity' } as const;
+    const deplacee = { id: libre.id, label: libre.label, min: 1, max: 4, desc: 'Le moulin est fermé.' } as const;
     banc.recomposer(livre([deplacee, { ...tranquille, min: 5, max: 6, stageOutcome: 'fullRecovery' }]));
     valider(deplacee, false);
   });

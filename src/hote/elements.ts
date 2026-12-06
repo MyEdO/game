@@ -234,12 +234,33 @@ export interface Curseur {
 /** Un point du plan : son nom, sa position dans le cadre du plan (0..1 sur chaque axe), son ton, et les éléments
  *  qui se posent sous lui ; son symbole (`symbole`, clé de `DESSINS_DES_MOTIFS`, absent : un cercle) et le rang du
  *  cartouche de son nom (`bandeau`, `'ville'` ou `'capitale'`, absent : un nom sans cartouche), ceux de son `LieuDuPlan`.
- *  Sur un plan dont le noyau pose les noms (`Plan.noms`), son symbole et son échelle au premier niveau (`marqueAuNiveau` :
- *  `echelle`, en largeurs de `Plan.symbole`, absente : 1), son nom posé à ce niveau (`etiquette`, `etiquetteAuNiveau` :
- *  `null`, masqué), ceux de son `LieuMisEnPage` ; absents, son nom se pose sous lui. */
+ *  Sur un plan dont le noyau pose les noms (`Plan.noms`), ce qu'il montre à chaque niveau de `Plan.niveaux`
+ *  (`auNiveau`) ; absent, son nom se pose sous lui. */
 export interface PointDuPlan {
-  type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; echelle?: number; bandeau?: LieuDuPlan['bandeau'];
-  etiquette?: Etiquette | null;
+  type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; bandeau?: LieuDuPlan['bandeau'];
+  auNiveau?: PointAuNiveau[];
+  /** L'id de l'emblème du lieu (`LieuDuPlan.embleme`, une entrée `embleme` de la garde-robe), en pastille au coin de sa
+   *  marque ; absent : aucun. MyEdO/game#5638 */
+  embleme?: string;
+  /** La teinte de la faction de son tenant (`teintesDesFactions`, `factionDuTenant`), un jeton `carte-*` du kit, sur
+   *  l'écu au coin de sa marque ; absente : le lieu n'est pas tenu. MyEdO/game#5985 */
+  tenant?: string;
+}
+
+/** Ce qu'un point du plan montre à un niveau de zoom : l'échelle de son symbole, en largeurs de `Plan.symbole`
+ *  (`marqueAuNiveau`, 1 sans symbole), et son nom posé (`etiquetteAuNiveau` : `null`, masqué). */
+export interface PointAuNiveau { echelle: number; etiquette: Etiquette | null }
+
+/** Le pion d'une compagnie sur le plan (`PlanMisEnPage.compagnies`) : son id et son nom, la teinte de sa faction (jeton
+ *  `carte-*` du kit, `teintesDesFactions`), son effectif, l'id de l'emblème de sa faction (absent sans lui), la largeur
+ *  de son écu au premier niveau en fraction de la largeur du cadre (`LARGEUR_DU_PION` symboles ; au niveau de zoom `z`,
+ *  divisée par `z` comme un symbole), où se plante la pointe de son écu à chaque niveau de `Plan.niveaux`
+ *  (`piedsDesPions`, en fractions du cadre), et le lieu qu'elle vise en marche (`vers`, son point en fractions du
+ *  cadre ; `null` : elle se tient à un lieu). MyEdO/game#5985 */
+export interface PionDuPlan {
+  id: string; nom: string; teinte: string; effectif: number; embleme?: string; largeur: number;
+  auNiveau: { x: number; y: number }[];
+  vers: { x: number; y: number } | null;
 }
 
 /** Un trait du plan, d'un point à l'autre (leurs ids), à son ton. */
@@ -270,6 +291,11 @@ export interface Plan {
   /** La boîte, en pixels, que l'hôte lui donne au moins (`PlanMisEnPage.ecran`), celle où le noyau mesure le corps de
    *  ses noms ; `null` : la place que son panneau lui donne. */
   ecran: PlanMisEnPage['ecran'] | null;
+  /** Ses niveaux de zoom (`PlanMisEnPage.niveaux`) : le premier montre son emprise, chaque autre la rapproche de son
+   *  facteur ; un seul sur un plan qui ne se zoome pas. MyEdO/game#5708 */
+  niveaux: readonly number[];
+  /** Le pion de chaque compagnie qui s'y tient (`PionDuPlan`) ; aucun sur un plan sans compagnies. MyEdO/game#5985 */
+  pions: PionDuPlan[];
   symbole: number;
   decor: DecorDuPlan;
   esquisse: EsquisseDuPlan | null;

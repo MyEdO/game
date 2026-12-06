@@ -93,8 +93,7 @@ export const battleCondSchema = enumNomme({
 
 /** `ActivityResolver` (`src/engine/activities.ts`) — VOCABULAIRE FERMÉ des résolveurs bespoke
  *  d'Activité (dispatch `runActivityResolver`/`seaActivities`/`travelPostes`/`battleActivities`).
- *  Dupliqué à l'identique côté schéma (même patron que `stageOutcomeSchema`, `grammaire/mecanique.ts`) : un
- *  résolveur de plus = une ligne ici ET sa branche moteur. */
+ *  Un résolveur de plus = une ligne ici ET sa branche moteur. */
 const activityResolverSchema = z.enum([
   // Interlude — socle (LDB 23, ACE Annexe I)
   'income', 'craftExtended', 'learnTalent', 'identify', 'entrainement', 'mecenat',
