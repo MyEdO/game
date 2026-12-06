@@ -62,6 +62,7 @@ const doc = document(
     modificateur: enumNomme({ bonus: 'Bonus', malus: 'Malus' }).optional(),
     hint: z.string().optional(),
     reprojetteEquipement: z.boolean().optional(),
+    coeur: enumNomme({ '4e': '4e édition', '5e': '5e édition' }).optional(),
     action: nommerChamps(z
       .strictObject({
         when: ruleValueSchema,
@@ -92,6 +93,7 @@ const doc = document(
     modificateur: { label: 'Lecture signée', hint: 'Un nombre qui modifie un Test : un bonus se lit tel quel (+60), un malus en négatif (−30)' },
     hint: { label: 'Aide affichée', hint: 'Aide courte affichée sous le contrôle' },
     reprojetteEquipement: { label: 'Recalculer l’équipement', hint: 'Applique le réglage actif à l’équipement possédé quand la valeur de cette règle change' },
+    coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la règle est offerte ; vide = sous les deux' },
     action: { label: 'Action liée', hint: 'Proposée sous la rangée quand la condition de déclenchement est remplie' },
   },
   {
