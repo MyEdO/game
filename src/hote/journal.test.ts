@@ -557,10 +557,11 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(redigerLEntree(tour({ numero: 3, genre: 'mort', compagnie: camp, heros: { id: 'h', nom: 'Hanna Vogt' } }))).toBe('Hanna Vogt, de Couronne rouge de Grünburg, meurt.');
   });
 
-  it('chaque « de {lieu} » élide devant une voyelle', () => {
+  it('chaque « de {lieu} » élide devant une voyelle ; la rencontre en route se date du jour de son croisement (MyEdO/game#5898)', () => {
     const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
     const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'Les Ours' }]] as const;
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, camps }))).toBe('Sur la route d’Altdorf à Onling, Les Loups rencontre Les Ours.');
+    const minute = 2 * 1440 + 300;
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, minute, camps }))).toBe(`Sur la route d’Altdorf à Onling, le ${jourImperial(toDate(minute))}, Les Loups rencontre Les Ours.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0] }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
   });
