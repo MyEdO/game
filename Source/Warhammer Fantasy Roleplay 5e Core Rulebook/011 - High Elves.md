@@ -38,9 +38,9 @@ Ulthuan, an island continent hundreds of miles west of the Old World, is the hom
 
 Elves use their forename and an epithet translated into Reikspiel when travelling, as they usually consider it a futile task to explain the deeper meanings of their names to non-elves.
 
-**Forenames:** Aesdiaric, Athsoranel, Dorolmor, Farolandril, Gythael, Irandyl, Linmarfin, Mirealiath, Morolric, Ulliadiaellion
+**Forenames:** Aesdiaric, Athsoranel, Dorolmor, Gilandiril, Gythael, Irandyl, Linmarfin, Milambir, Morolric, Toruviel
 
-**Epithets:** Arrowshaper, Echostrider, Fallowhair, Falconsinger, Foamheart, Goldenhair, Hopestrider, Lightprow, Silverspray, Spellsign
+**Epithets:** Brighthand, Echostrider, Fallowhair, Falconsinger, Firebrow, Goldenhair, Iceblade, Lightprow, Silverspray, Spellsign
 
 #### **High Elf Physical Characteristics**
 
@@ -54,11 +54,11 @@ Elves use their forename and an epithet translated into Reikspiel when travellin
 
 ## **Fluent Languages**
 
-Take six Advances (+30) in both the Language (Elthárin) and Language (Reikspiel) Skills
+Take six Advances (+30) in both the Language (Elthárin) and Language (Reikspiel) Skills.
 
 ## <span id="page-32-0" data-folio="33"></span>**Starting Skills**
 
-Add one Advance (+5) to any five of the following Skills: Cool, Entertain (Sing), Evaluate, Leadership, Melee (Basic), Navigation, Perception, Play (any one), Ranged (Bow), Sail, Swim
+Add one Advance (+5) to any five of the following Skills: Cool, Entertain (Sing), Evaluate, Leadership, Melee (Basic), Navigation, Perception, Play (Any One), Ranged (Bow), Sail, Swim
 
 #### **Starting Talents**
 

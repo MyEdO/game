@@ -17,9 +17,9 @@ import {
   type WorldMap,
 } from './worldMap';
 import {
-  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement,
+  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
 } from './worldMapEdit';
-import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 
 const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id), label: id, pos: { x, y }, scene: { id: 's' } });
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;
@@ -274,5 +274,49 @@ describe('décor de la carte (#5630)', () => {
     const lac = majDuDecor(dense, 'zones', 'z', { motif: 'eau/lac' }).decor!.zones[0];
     expect(lac).not.toHaveProperty('densite');
     expect([lac.motif, lac.graine]).toEqual(['eau/lac', posee.decor!.zones[0].graine]);
+  });
+});
+
+describe('régions de la carte (MyEdO/game#5490)', () => {
+  const region = (id: string, parent?: string): NonNullable<WorldMap['regions']>[number] =>
+    ({ id: regionDeTest(id), label: id, ...(parent ? { parent: { id: regionDeTest(parent) } } : {}) });
+  const dans = <N extends object>(n: N, r: string): N => ({ ...n, region: { id: regionDeTest(r) } });
+  /** Une province, son fief et le domaine du fief ; un lieu et une route dans le fief, un lieu dans le domaine. */
+  const m: WorldMap = {
+    ...carte([dans(lieu('a', 10), 'fief'), dans(lieu('b', 60), 'domaine')], [dans(route('ab', 'a', 'b'), 'fief')]),
+    regions: [region('province'), region('fief', 'province'), region('domaine', 'fief')],
+  };
+
+  it('ajouterRegion déclare la région, son contour plafonné au plan ; refuse un id pris ou un contour de moins de trois sommets', () => {
+    const contour = [{ x: -5, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }];
+    expect(ajouterRegion(carte(), 'r', 'R', contour).regions).toEqual([{ id: 'r', label: 'R', contour: [{ x: 0, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }] }]);
+    expect(ajouterRegion(carte(), 'r', 'R').regions).toEqual([{ id: 'r', label: 'R' }]);
+    expect(ajouterRegion(m, 'fief', 'Autre')).toBe(m);
+    expect(ajouterRegion(carte(), 'r', 'R', contour.slice(0, 2))).toEqual(carte());
+  });
+
+  it('deplacerSommetDeRegion pose le sommet de son rang au point, les autres gardés', () => {
+    const r = ajouterRegion(carte(), 'r', 'R', [{ x: 10, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }]);
+    expect(deplacerSommetDeRegion(r, 'r', 1, { x: 55, y: 15 }).regions![0].contour).toEqual([{ x: 10, y: 10 }, { x: 55, y: 15 }, { x: 30, y: 40 }]);
+  });
+
+  it('supprimerRegion efface la région des lieux et des routes qui la désignent et rattache ses sous-régions à sa parente', () => {
+    expect(supprimerRegion(m, 'fief')).toEqual({
+      ...carte([lieu('a', 10), dans(lieu('b', 60), 'domaine')], [route('ab', 'a', 'b')]),
+      regions: [region('province'), region('domaine', 'province')],
+    });
+  });
+
+  it('supprimerRegion d’une région racine laisse ses sous-régions sans parente ; la dernière retirée, la carte n’a plus de régions', () => {
+    const sansProvince = supprimerRegion(m, 'province');
+    expect(sansProvince.regions).toEqual([region('fief'), region('domaine', 'fief')]);
+    const vide = supprimerRegion(supprimerRegion(sansProvince, 'fief'), 'domaine');
+    expect(vide).toEqual(carte([lieu('a', 10), lieu('b', 60)], [route('ab', 'a', 'b')]));
+  });
+
+  it('supprimerLieu retire le départ de la carte qui le désigne, et garde celui d’un autre lieu', () => {
+    const avecDepart = { ...carte([lieu('a', 10), lieu('b', 60)]), depart: { id: lieuDeTest('a') } };
+    expect(supprimerLieu(avecDepart, 'a')).toEqual(carte([lieu('b', 60)]));
+    expect(supprimerLieu(avecDepart, 'b')).toEqual({ ...carte([lieu('a', 10)]), depart: { id: lieuDeTest('a') } });
   });
 });

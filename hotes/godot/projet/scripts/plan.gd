@@ -424,7 +424,7 @@ func _dessiner_l_esquisse() -> void:
 		if precedent != null:
 			draw_line(precedent, point, couleur, get_theme_constant(&"epaisseur", &"Plan"), true)
 		precedent = point
-	var clot: Vector2 = les_points[0] if esquisse.outil == "etendue" else les_points[-1]
+	var clot: Vector2 = les_points[-1] if esquisse.outil == "trace" else les_points[0]
 	for point in les_points:
 		draw_circle(point, _rayon("neutre"), _couleur("alerte") if point == clot else couleur, true, -1.0, true)
 

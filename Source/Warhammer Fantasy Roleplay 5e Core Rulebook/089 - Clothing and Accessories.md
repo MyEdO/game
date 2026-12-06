@@ -44,7 +44,7 @@ Clothing styles in the Empire vary considerably. As a general guideline, commone
 
 **Hat:** Fine quality hats are status symbols in the Empire's towns and cities. The more flamboyant the hat, the better.
 
-**Jewellery:** Prices vary by craftsmanship, metal type, and gem value. As a general guideline, common rings without any gemstones cost 10 coins equal to their metal type (i.e. brass, silver or gold) whereas necklaces cost 20 coins of the same
+**Jewellery:** Prices vary by craftsmanship, metal type, and gem value. As a general guideline, common rings without any gemstones cost 10 coins equal to their metal type (i.e. brass, silver or gold) whereas necklaces cost 20 coins of the same metal type.
 
 **Sceptre:** The highest-ranking legal officials carry sceptres to indicate their status.
 

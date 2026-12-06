@@ -60,13 +60,13 @@ Le livre déclare n'imposer **aucune limite** au nombre d'Augmentations, et sa t
 | +30 | 700 | 2,100 | 400 | 1,025 |
 | +35 | 950 | 3,050 | 600 | 1,625 |
 | +40 | 1,300 | 4,350 | 850 | 2,475 |
-| +45 | 1,800 | 6,150 | 850 | 3,325 |
-| +50 | 2,550 | 8,700 | 1700 | 5,025 |
-| +55 | 3,600 | 12,300 | 2500 | 7,525 |
-| +60 | 5,025 | 17,325 | 3500 | 11,025 |
-| +65 | 6,950 | 24,275 | 4750 | 15,775 |
-| +70 | 9,000 | 33,275 | 6500 | 22,275 |
-| +75 | 11,250 | 44,525 | 8500 | 30,775 |
+| +45 | 1,800 | 6,150 | 1,200 | 3,675 |
+| +50 | 2,550 | 8,700 | 1,700 | 5,375 |
+| +55 | 3,600 | 12,300 | 2,500 | 7,875 |
+| +60 | 5,025 | 17,325 | 3,500 | 11,375 |
+| +65 | 6,950 | 24,275 | 4,750 | 16,125 |
+| +70 | 9,000 | 33,275 | 6,500 | 22,625 |
+| +75 | 11,250 | 44,525 | 8,500 | 31,125 |
 
 Le livre ne donne aucun coût au-delà de +75 (`CRB 045 l.52`).
 
@@ -76,7 +76,7 @@ Un Talent du niveau courant **ou d'un niveau inférieur** s'achète ; chaque Tal
 
 > « Each Talent costs 100 XP, and purchasing it grants your Character access to the Talent's special rules. Some Talents can be taken multiple times, for 100 XP each time, as listed in their description. » — `CRB 045 l.60`
 
-> « So a Sergeant (Soldier level 3) could purchase Talents available to: Recruits (level 1), Soldiers (level 2), and Sergeants. » — `CRB 018 l.73`
+> « So a Sergeant (Soldier level 3) could purchase Talents available to: Recruits (level 1), Soldiers (level 2), and Sergeants (level 3). » — `CRB 018 l.73`
 
 ## Augmentations hors carrière
 
@@ -120,7 +120,7 @@ Avec l'accord de la GM, changer pour une carrière **de la même Classe** coûte
 
 > « Assuming your GM agrees, you may pay 100 XP to change to a Career within your current Class, or 200 XP to change to a Career in another Class. » — `CRB 048 l.72`
 
-La carrière de cet exemple, *Soldier*, imprime son *Advance Scheme* (`CRB 018 l.3183-3187`) puis ses quatre niveaux, de *Recruit* à *Officer*, chacun avec son statut, ses Compétences, ses Talents et ses dotations (`CRB 018 l.3191-3221`).
+La carrière de cet exemple, *Soldier*, imprime son *Advance Scheme* (`CRB 018 l.3171-3175`) puis ses quatre niveaux, de *Recruit* à *Officer*, chacun avec son statut, ses Compétences, ses Talents et ses dotations (`CRB 018 l.3179-3209`).
 
 ## Training et Unusual Learning — l'hors-carrière payé à un tuteur
 
@@ -128,11 +128,11 @@ La carrière de cet exemple, *Soldier*, imprime son *Advance Scheme* (`CRB 018 l
 
 > « Training in Basic Skills and Characteristics costs a number of pennies equal to the XP cost of the Advance. Advanced Skills cost twice that amount. » — `CRB 048 l.216`
 
-*Unusual Learning* apprend le **premier niveau** d'un Talent hors carrière, jamais un niveau supplémentaire ; une fois le tuteur trouvé, il coûte **4d10 silver shillings** (`CRB 048 l.222-226`).
+*Unusual Learning* apprend le **premier niveau** d'un Talent hors carrière, jamais un niveau supplémentaire ; une fois le tuteur trouvé, il coûte **4d10 silver shillings** en plus du coût habituel en PX (`CRB 048 l.222-226`).
 
 > « This Endeavour allows you to learn the first level of a Talent outside your Career. It cannot be used to gain additional levels in a Talent you already possess. » — `CRB 048 l.224`
 
-> « Once you have found a tutor, training costs 4d10 silver shillings. » — `CRB 048 l.226`
+> « Once you have found a tutor, training costs 4d10 silver shillings in addition to the usual XP costs. » — `CRB 048 l.226`
 
 ## Awarding XP — barème de récompense
 

@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 import '../../../lib/zodEnFrancais';
-import type { IdDeLieu, IdDEtablissement } from '../../../lib/idDeLieu';
+import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../../../lib/idDeLieu';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { controlerSousPortee } from './collection-cle';
@@ -19,6 +19,10 @@ export const idDeLieuSchema = z.string() as z.ZodType<string, string> as z.ZodTy
 /** L'id d'un établissement, à sa déclaration (`placeServiceSchema.id`). */
 // eslint-disable-next-line murs/marques -- #5473 : l'unique cast de la marque d'établissement — le parse du lieu forge l'id de l'établissement qu'il déclare.
 export const idDEtablissementSchema = z.string() as z.ZodType<string, string> as z.ZodType<IdDEtablissement, string>;
+
+/** L'id d'une région, à sa déclaration (`regionSchema.id`). */
+// eslint-disable-next-line murs/marques -- #5490 : l'unique cast de la marque de région — le parse de la carte forge l'id de la région qu'il déclare.
+export const idDeRegionSchema = z.string() as z.ZodType<string, string> as z.ZodType<IdDeRegion, string>;
 
 /** Ce qui désigne un lieu de la carte, ou l'un de ses établissements. */
 export type RefDeLieu = { lieu: IdDeLieu; etablissement?: IdDEtablissement };

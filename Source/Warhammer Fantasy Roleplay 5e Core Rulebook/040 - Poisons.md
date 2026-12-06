@@ -12,11 +12,10 @@ Most poisons are prepared with the intention of harming a human-sized target. A 
 
 **CREATURE SIZE AND DOSAGE**
 
-|   |   |
+| Size | Dosage Effect |
 |---|---|
-| Tiny | A single dose counts as 10 doses. |
-| Little | A single dose counts as 4 doses. |
-| Small or Average | Dosage as normal |
+| Small | A single dose counts as 4 doses. |
+| Average | Dosage as normal |
 | Large | 2 doses count as a single dose. |
 | Enormous | 5 doses count as a single dose. |
 | Monstrous | 20 doses count as a single dose. |

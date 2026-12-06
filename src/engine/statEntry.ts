@@ -8,6 +8,7 @@
  * démêle UNE fois pour TOUT le code (combat ET Codex) — fini les regex recopiées par consommateur.
  */
 import type { Difficulty, EffectSource } from './types';
+import type { ChaosAlign } from './corruption';
 import type { z } from 'zod';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import type { optionalEntrySchema } from '../data/schemas/defs/creatures';
@@ -165,6 +166,8 @@ export interface TraitInstance extends SansFourchette {
   matiere?: MatiereDArmure;
   /** Difficulté des Tests qui éliminent l'État que le Trait inflige. MDG 16 l.226 ; LDB 16 l.70 */
   difficulte?: Difficulty;
+  /** Puissance dont la colonne tire les mutations du Trait. EDOC 12 l.58, l.63 ; TT 10 l.153 */
+  alignement?: ChaosAlign;
   /** Traits conférés aux touches de ce Trait d'attaque, lus par l'arme qui en naît. ZI 03 l.75, l.77 */
   confere?: TraitInstance[];
   /** ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */

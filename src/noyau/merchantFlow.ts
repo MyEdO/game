@@ -88,7 +88,8 @@ import {
   lieuDeLaScene,
   lieuDuGroupe,
   placeServiceMerchantId,
-  regionDeLaCompagnie,
+  regionDe,
+  ouSeTient,
   type MapPlace,
 } from './worldMap';
 import { echoppesAchetables, echoppesDuLieu, refusDuService } from './lieuFlow';
@@ -314,9 +315,9 @@ export function porteursDeLaVisite(s: Jeu, m: MerchantState): Combatant[] {
   return porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, m.compagnie, entiteDuMarchand(s, m)?.merchant?.portee));
 }
 
-/** La position du marché de l'étal que visite la compagnie `compagnie` : la région où elle se tient
- *  (`regionDeLaCompagnie`). MyEdO/game#5214 */
-const positionDuMarche = (s: Jeu, compagnie: IdDeCompagnie) => ({ region: regionDeLaCompagnie(s, compagnie) });
+/** La position du marché de l'étal que visite la compagnie `compagnie` : la région où elle se tient (`ouSeTient`,
+ *  `regionDe`). MyEdO/game#5214 ; MyEdO/game#5490 */
+const positionDuMarche = (s: Jeu, compagnie: IdDeCompagnie) => ({ region: regionDe(s.worldMap, ouSeTient(s, compagnie)) });
 
 /** Une visite de l'étal lue par la cotation d'un bien : l'état et la visite `m`. */
 interface CotationDeLaVisite { s: Jeu; m: Pick<MerchantState, 'compagnie'> }
