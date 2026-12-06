@@ -195,12 +195,6 @@
     "ticket": "#5361"
   },
   {
-    "id": "5e/bestiaire#monture-d-un-gabarit",
-    "type": "raw.manifest",
-    "label": "Monture d'un gabarit",
-    "bloque": "Reste : MyEdO/game#6109. Implémenté : la monture d’un gabarit est une option (`monture`, `pour`) qui ajoute Chevaucher (au choix) +15 (TT 03 l.343) ; `refusDesGabarits` refuse une option que la créature de base ne prend pas et une seconde monture ; Sanglier de guerre, Loup géant, Araignée géante, Squig bondissant, Squig géant et Mournfang au bestiaire (TT 03 l.567-613). La monture en rencontre reste le membre `mount` que le cavalier désigne (`ridesEntityId`). Manquent au catalogue l’Orc noir (Sanglier de guerre du Chef et du Seigneur de guerre, TT 03 l.541), le Hobgobelin (Loup géant, TT 03 l.557) et le Gnoblar (TT 03 l.146-152) : aucune option ne les admet."
-  },
-  {
     "id": "5e/bestiaire#gabarits-de-troll",
     "type": "raw.manifest",
     "label": "Gabarits de Troll",

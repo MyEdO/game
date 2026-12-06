@@ -686,7 +686,8 @@
           "id": "loup-geant"
         },
         "pour": [
-          "gobelin"
+          "gobelin",
+          "hobgobelin"
         ]
       },
       {
@@ -880,7 +881,8 @@
           "id": "loup-geant"
         },
         "pour": [
-          "gobelin"
+          "gobelin",
+          "hobgobelin"
         ]
       },
       {
@@ -906,7 +908,8 @@
     ],
     "exclut": [
       "troll",
-      "ogre"
+      "ogre",
+      "orc-noir"
     ]
   },
   {
@@ -1046,7 +1049,8 @@
           "id": "loup-geant"
         },
         "pour": [
-          "gobelin"
+          "gobelin",
+          "hobgobelin"
         ]
       },
       {
@@ -1301,7 +1305,8 @@
         },
         "pour": [
           "orc",
-          "orc-sauvage"
+          "orc-sauvage",
+          "orc-noir"
         ]
       },
       {
@@ -1321,7 +1326,8 @@
           "id": "loup-geant"
         },
         "pour": [
-          "gobelin"
+          "gobelin",
+          "hobgobelin"
         ]
       },
       {
@@ -1513,7 +1519,8 @@
           "id": "loup-geant"
         },
         "pour": [
-          "gobelin"
+          "gobelin",
+          "hobgobelin"
         ]
       },
       {
@@ -1560,7 +1567,9 @@
     "exclut": [
       "snotling",
       "troll",
-      "ogre"
+      "ogre",
+      "orc-noir",
+      "gnoblar"
     ]
   },
   {
@@ -1784,7 +1793,8 @@
         },
         "pour": [
           "orc",
-          "orc-sauvage"
+          "orc-sauvage",
+          "orc-noir"
         ]
       },
       {
@@ -1804,7 +1814,8 @@
           "id": "loup-geant"
         },
         "pour": [
-          "gobelin"
+          "gobelin",
+          "hobgobelin"
         ]
       },
       {
@@ -1851,7 +1862,8 @@
     "exclut": [
       "snotling",
       "troll",
-      "ogre"
+      "ogre",
+      "gnoblar"
     ]
   },
   {
@@ -2031,7 +2043,8 @@
           "id": "loup-geant"
         },
         "pour": [
-          "gobelin"
+          "gobelin",
+          "hobgobelin"
         ]
       },
       {
@@ -2078,7 +2091,9 @@
     "exclut": [
       "snotling",
       "troll",
-      "ogre"
+      "ogre",
+      "orc-noir",
+      "gnoblar"
     ]
   },
   {
