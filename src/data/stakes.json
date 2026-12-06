@@ -283,6 +283,10 @@
       "book": "aux-armes",
       "page": 105,
       "note": "AA 09 l.15"
+    },
+    "rule": {
+      "id": "soin-aux-animaux",
+      "type": "skill"
     }
   },
   {

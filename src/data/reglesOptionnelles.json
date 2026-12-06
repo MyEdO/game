@@ -1977,10 +1977,6 @@
     "type": "reglesOptionnelles",
     "label": "Suites de la négligence des animaux",
     "ref": "AA 09 l.15",
-    "source": {
-      "book": "aux-armes",
-      "page": 105
-    },
     "maison": "AA 09 l.15 annonce des « problèmes plus importants » après le premier Échec de la bête négligée sans les chiffrer : la table maison `animal-neglige-suite` les tire (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281). Activée par défaut : le livre affirme les suites, seule leur forme est laissée au MJ.",
     "group": "Possessions",
     "kind": "flag",
