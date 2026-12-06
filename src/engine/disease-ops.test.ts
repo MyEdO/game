@@ -68,7 +68,7 @@ describe('cureDisease — Amère catharsis (LDB 42)', () => {
 
   it('immunité post-guérison préservée (Vérole Urticante)', () => {
     const c = dummy({ diseases: [sick('verole-urticante')] });
-    cureDiseases(c, 1, catalogue);
+    cureDiseases(c, 1, undefined, catalogue);
     expect(c.diseaseImmunities).toContain('verole-urticante');
   });
 });

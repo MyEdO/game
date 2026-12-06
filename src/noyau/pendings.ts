@@ -1812,9 +1812,11 @@ export interface CascadeStepMeta {
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
-  /** Donnée de la rangée et UID de la bête visée par le Test d'interlude (LDB 22 l.24, l.103). */
+  /** Donnée de la rangée de l'incident de bête (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
-  beteDInterlude?: string;
+  /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites
+   *  de la négligence tire le sort (AA 09 l.15). */
+  beteLiee?: string;
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;

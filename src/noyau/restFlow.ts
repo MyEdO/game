@@ -37,7 +37,7 @@ import { reposDeLaScene } from './monde/scene';
 import { partyAssisted } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
-import { addCondition, COND, faitsDesPoses, loseWounds } from '../engine/conditions';
+import { addCondition, COND, faitsDesPoses, hasCondition, loseWounds } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import {
@@ -68,14 +68,17 @@ import { applyForcedMarch } from '../engine/travel';
 import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
 import { nightBands, bandeDeNuit, nightRowId, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { monoStep, choiceStep, displayStep, pousseSi } from './rollSeam';
+import { monoStep, choiceStep, displayStep, pousseSi, tableStep } from './rollSeam';
+import { jouerLaRangee } from './rangeesDeTable';
+import { enjeuDuTirage } from './verdictsDInterlude';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, type PorteurABord } from './shipCrew';
 import { appliquerContagion, bandesDeContagion, type ContagionSpec } from './contagion';
 import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
 import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture } from './pendings';
-import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations } from '../engine/provisions';
+import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins } from '../engine/provisions';
 import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { payFromGroup, totalDesBourses } from './bourseFlow';
@@ -85,7 +88,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
-import { runDailyUpkeep } from './upkeep';
+import { runDailyUpkeep, testDeLaBeteNegligee } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
@@ -435,7 +438,15 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
 const UPKEEP_STEP_ICON: Record<string, IconId> = {
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-gangrene': 'medical/infection', 'maladie-persistance': 'medical/infection',
   'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
+  'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
 };
+
+/** Un État Exténué posé au porteur, dit au journal. LDB 09 l.554 ; AA 09 l.15 */
+const poserLExtenue = (porteur: Combatant, cat: Catalogue): Applique =>
+  faitsDesPoses(porteur, [COND.extenue], () => addCondition(porteur, COND.extenue, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat)).map((f) => entreeDeFait(porteur, f));
+
+/** Un Échec pose un État Exténué au porteur de la rangée. LDB 09 l.554 */
+const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLExtenue(hero, get().catalogue) }));
 
 /** Le Test de marche forcée du marcheur `h`, étape de nuit. LDB 51 l.195 */
 export const etapeDeMarcheForcee = (h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined =>
@@ -594,7 +605,7 @@ function construireLesEtapesDeLaNuitReglee(
 
   // Journal : le titre de nuit + tout ce qui s'est ajouté APRÈS l'entretien (tente, récupération sans
   // jet…) — l'entretien lui-même est déjà dans le journal (`runDailyUpkeep`, écriture unique, #216).
-  set({ party: [...get().party] });
+  set(touchActors(get()));
   get().ecrireAuJournal([ligneDeTexte(t('rf.titleNight')), ...log]);
   bus.emit(EVT.SCENE_DIRTY);
   return banded;
@@ -1081,11 +1092,14 @@ export function creerActionsDuRepos(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
+/** La table des suites de la bête négligée (`tables.json`), et le genre de son étape. AA 09 l.15 */
+const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
   'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene',
-  'maladie-persistance', 'contagion', 'campement', 'campement-resistance', 'suiteDuRepos',
+  'maladie-persistance', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1154,10 +1168,47 @@ export const TABLES = {
         ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}) }, catalogue);
       return { insert: resistance ? [resistance] : [] };
     }),
-    'campement-resistance': bandeDeNuit((get, _set, _band, row, hero) => {
+    'campement-resistance': extenueSurEchec,
+    // AA 09 l.15 ; EDOC 07 l.146
+    'animal-neglige': bandeDeNuit((get, _set, band, row, bete) => {
       if (row.result!.success) return {};
       const cat = get().catalogue;
-      return { applique: faitsDesPoses(hero, [COND.extenue], () => addCondition(hero, COND.extenue, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat)).map((f) => entreeDeFait(hero, f)) };
+      const dejaExtenuee = hasCondition(bete, COND.extenue, cat);
+      const applique = poserLExtenue(bete, cat);
+      if (!dejaExtenuee || !regle('entretien-des-animaux-suites', cat)) return { applique };
+      const proprietaire = garanti(get().possessions.find((p) => p.uid === bete.id), bete.id, 'possession de la bête négligée').ownerId;
+      const suite = tableStep({
+        id: `${ANIMAL_NEGLIGE_SUITE}-${bete.id}`, kind: ANIMAL_NEGLIGE_SUITE, label: t('step.animalNegligeSuite'), icon: UPKEEP_STEP_ICON['animal-neglige'],
+        actorId: proprietaire, table: { tableId: ANIMAL_NEGLIGE_SUITE }, stake: enjeuDuTirage(ANIMAL_NEGLIGE_SUITE, cat),
+        meta: { beteLiee: bete.id, ...(band.meta?.day !== undefined ? { day: band.meta.day } : {}) },
+      });
+      return { applique, insert: suite ? [suite] : [] };
+    }),
+    // AA 09 l.15
+    [ANIMAL_NEGLIGE_SUITE]: (get, set, step, proprietaire) => {
+      const rangee = step.table?.result?.id;
+      const bete = step.meta?.beteLiee;
+      if (!proprietaire || !rangee || bete === undefined) return;
+      const ev = garanti(findEffectTableById(ANIMAL_NEGLIGE_SUITE, get().catalogue).entries.find((r) => r.id === rangee), rangee, 'rangée des suites de la négligence');
+      return { applique: jouerLaRangee(get, set, ev, [proprietaire], bete) };
+    },
+    // AA 09 l.13, l.15
+    'soin-des-animaux': bandeDeNuit((get, _set, band, row) => {
+      if (row.result!.success) return {};
+      const { catalogue } = get();
+      const test = testDeLaBeteNegligee();
+      const betes = ((row.meta?.betes ?? []) as string[]).flatMap((id) => {
+        const b = porteurParId(get(), id);
+        return b && !b.dead ? [b] : [];
+      });
+      return {
+        insert: betes.flatMap((b) => {
+          jourSansSoins(b);
+          return monoStep({ id: `${test.kind}-${b.id}`, kind: test.kind, actor: b, label: test.label, icon: UPKEEP_STEP_ICON[test.kind],
+            rollLabel: SKILL_RESISTANCE(catalogue), difficulty: test.difficulty, stake: stakeRef('nuit', test.kind, undefined, catalogue),
+            ligne: { test: test.test }, ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}) }, catalogue) ?? [];
+        }),
+      };
     }),
     'marche-forcee': bandeDeNuit((_get, _set, _band, row, hero) => {
       return { applique: [ligneDeTexte(applyForcedMarch(hero, row.result!.success).line)] }; // LDB 51 l.195 : échec → +Exténué

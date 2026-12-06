@@ -21,11 +21,10 @@ import { pushReveal } from './combatEffects';
 import { ecrireActeur } from './monde/combatants';
 import { regionDuGroupe } from './worldMap';
 import { t } from '../i18n';
-import { ouvrirLIncidentDeBete } from './incidentsDeBetesDInterlude';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
  *  Activités du groupe, l'argent par Échelon et la Faveur acquise). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'incidentDeBete' | 'modificateurDuMarche' }>;
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'modificateurDuMarche' }>;
 
 type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
 
@@ -49,11 +48,6 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (o.op === 'modificateurDuMarche') {
     const rangee = garanti(source, o.op, 'rangée du marché');
     return poserLeModificateurDuMarche(get, set, o, rangee);
-  }
-  if (o.op === 'incidentDeBete') {
-    const rangee = garanti(source, o.op, 'rangée de l’incident');
-    for (const heros of get().party.filter((h) => !h.dead && heroIds.includes(h.id))) ouvrirLIncidentDeBete(get, set, heros, o, rangee);
-    return [];
   }
   if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin);
   if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o));

@@ -1936,6 +1936,54 @@
     "hint": "Les armures légère, moyenne et lourde, d’une pièce, remplacent en vente les armures par pièces. Les armures de monture restent en vente. Les pièces déjà possédées se fondent dans leur armure d’une pièce, et désactiver l’option ne rend pas les pièces. Désactivé par défaut."
   },
   {
+    "id": "animaux-par-soigneur",
+    "type": "reglesOptionnelles",
+    "label": "Animaux par soigneur",
+    "ref": "AA 09 l.15",
+    "source": {
+      "book": "aux-armes",
+      "page": 105
+    },
+    "group": "Possessions",
+    "kind": "param",
+    "default": 6,
+    "min": 1,
+    "max": 12,
+    "hint": "« une seule personne peut aisément prendre soin de six animaux dans de mauvaises conditions » (AA 09 l.15). Chaque jour, un héros qui a au moins une Augmentation en Soin aux animaux s’occupe d’autant de bêtes du groupe, les siennes d’abord. Chaque bête que personne ne soigne fait un Test de Résistance Intermédiaire (+0) ; un Échec lui donne un État Exténué."
+  },
+  {
+    "id": "entretien-des-animaux-laborieux",
+    "type": "reglesOptionnelles",
+    "label": "Entretien laborieux des animaux",
+    "ref": "AA 09 l.13",
+    "maison": "AA 09 l.13 laisse au MJ décider quand les circonstances rendent les soins laborieux, et la Difficulté du Test quotidien de Soin aux animaux, Accessible (+20) ou Intermédiaire (+0). Désactivé par défaut.",
+    "group": "Possessions",
+    "kind": "mode",
+    "default": "off",
+    "options": [
+      "off",
+      "accessible",
+      "intermediaire"
+    ],
+    "libelles": {
+      "off": "Non",
+      "accessible": "Accessible (+20)",
+      "intermediaire": "Intermédiaire (+0)"
+    },
+    "hint": "Activée, cette option impose chaque jour un Test de Soin aux animaux à la Difficulté choisie à chaque héros qui s’occupe d’au moins une bête. En cas d’Échec, ses bêtes sont négligées ce jour-là et font chacune le Test de Résistance de la bête négligée. « Non » : une Augmentation en Soin aux animaux suffit, sans Test (LDB 09 l.523)."
+  },
+  {
+    "id": "entretien-des-animaux-suites",
+    "type": "reglesOptionnelles",
+    "label": "Suites de la négligence des animaux",
+    "ref": "AA 09 l.15",
+    "maison": "AA 09 l.15 annonce des « problèmes plus importants » après le premier Échec de la bête négligée sans les chiffrer : la table maison `animal-neglige-suite` les tire (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281). Activée par défaut : le livre affirme les suites, seule leur forme est laissée au MJ.",
+    "group": "Possessions",
+    "kind": "flag",
+    "default": true,
+    "hint": "Une bête négligée qui rate son Test de Résistance alors qu’elle est déjà Exténuée tire 1d10 : 1-3 rien de plus ; 4-5 Vérole du Tanneur, à laquelle son propriétaire s’expose ; 6-7 un fer perdu ; 8-9 des Poux, auxquels son propriétaire s’expose ; 10 elle s’enfuit et son propriétaire la rattrape sur un Test de Dressage Accessible (+20). Désactivée, l’Échec ne fait que poser un État Exténué."
+  },
+  {
     "id": "mer-carte-orientation-dr",
     "type": "reglesOptionnelles",
     "label": "Carte marine : bonus d’Orientation",
