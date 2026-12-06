@@ -483,7 +483,7 @@ function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow)
 export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   const etat = ctx.get();
   const oc: OpsCtx = { rng: battleRng(), idNeuf: etat.forgerUnId, caster: ctx.caster, ...ctx.opsCtx, catalogue: catalogueDu(etat), auteurId: auteurDuFlow(ctx.opsCtx, ctx.caster) };
-  const lie = lierLesValeursDuFlow(ctx.get, ctx.set, structuredClone(flow), () => suiteDeCombat(ctx, garanti(ctx.target ?? ctx.caster, ctx.label, 'porteur du Flow'), oc, structuredClone(flow))); // #2097
+  const lie = lierLesValeursDuFlow(ctx.get, ctx.set, structuredClone(flow), () => suiteDeCombat(ctx, garanti(ctx.target ?? ctx.caster, oc.auteurId ?? undefined, 'porteur du Flow'), oc, structuredClone(flow))); // #2097
   if (lie === MAIN_RENDUE) return;
   executerFlow<Effect, void>(lie, {
     conditions: () => conditionsDuFlow(ctx),
