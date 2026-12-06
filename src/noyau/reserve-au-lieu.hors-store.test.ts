@@ -31,6 +31,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { installerLeReserviste, serviceDuLieu } from './lieuDeLaReserve';
+import { developper, refusDeDevelopper } from './developpement';
 import { surfaceTientLaMain } from './modalArbiter';
 import { creerPartie } from './partie';
 import type { Jeu } from './etat';
@@ -58,9 +59,15 @@ const GUERISON = [{ id: 'guerison', advances: 10, characteristic: 'intelligence'
 /** Les sortes d'établissement de la suite : un hébergement, et une échoppe qui ne loge personne. */
 const HEBERGEMENT = 'hebergement-de-test';
 const ECHOPPE = 'echoppe-de-test';
+/** Un hébergement dont le niveau 1 sert une grande chambre. */
+const HEBERGEMENT_A_NIVEAUX = 'hebergement-a-niveaux-de-test';
 const CATALOGUE = catalogueAvec({
   'lieux-services.json': [
     { id: HEBERGEMENT, type: 'lieux-services', label: 'Hébergement de test', hebergement: true },
+    {
+      id: HEBERGEMENT_A_NIVEAUX, type: 'lieux-services', label: 'Hébergement à niveaux de test', hebergement: true,
+      niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { rest: { quality: 'grande' } }, source: SOURCE }],
+    },
     { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de test' },
   ],
 });
@@ -610,35 +617,28 @@ describe('les candidats du logement désignés par la carte de l’état', () =>
   });
 });
 
-describe('le repos posé à un établissement de la carte de l’état', () => {
-  it('change la qualité servie au membre qui y loge, et la carte rechargée la garde', () => {
-    const banc = bancALaReserve([hero('temoin')], [hero('membre')]);
-    banc.getState().installerLeMembre('membre', a('relais'));
-    const partie = creerPartie(banc.getState(), ENTREES);
-    try {
-      expect(qualiteServie(partie.etat(), 'membre')).toBe('normale');
-      expect(partie.poserLeReposDeLEtablissement(a('relais'), { quality: 'grande', couchages: [couchage('chambre'), couchage('repas')] }).refus).toBeUndefined();
-      expect(qualiteServie(partie.etat(), 'membre')).toBe('grande');
-      const lue = lireSave(JSON.stringify(snapshotSave(partie.etat(), '2026-12-02T00:00:00Z')), null, CATALOGUE);
-      if (typeof lue === 'string') throw new Error(lue);
-      expect(qualiteServie(chargerLaSave(lue, CATALOGUE).etat, 'membre')).toBe('grande');
-    } finally { partie.fermer(); }
+describe('le niveau qui change le repos d’un établissement de la carte de l’état', () => {
+  const GRAND_RELAIS = etablissement('grand-relais', { quality: 'normale', couchages: [couchage('chambre'), couchage('repas')] }, undefined, HEBERGEMENT_A_NIVEAUX);
+  const carte = () => carteDeTest([...ETABLISSEMENTS, GRAND_RELAIS]);
+
+  it('sert la qualité du niveau atteint au membre qui y loge, et la carte rechargée la garde', () => {
+    const banc = bancALaReserve([hero('temoin')], [hero('membre')], carte());
+    banc.getState().installerLeMembre('membre', a('grand-relais'));
+    expect(qualiteServie(banc.getState(), 'membre')).toBe('normale');
+    expect(refusDeDevelopper(banc.getState(), a('grand-relais'))).toBeNull();
+    developper(banc.getState, banc.setState, a('grand-relais'));
+    expect(qualiteServie(banc.getState(), 'membre')).toBe('grande');
+    recharger(banc);
+    expect(qualiteServie(banc.getState(), 'membre')).toBe('grande');
   });
 
-  it('refuse un nœud que la carte ne porte pas, un établissement qui n’offre aucun toit, et la borne due d’un séjour passé au même établissement', () => {
-    const banc = bancALaReserve([hero('temoin')], [blesse('blesse')]);
-    banc.getState().installerLeMembre('blesse', a('relais'));
+  it('refuse la montée tant que la borne d’un séjour passé au même établissement reste due', () => {
+    const banc = bancALaReserve([hero('temoin')], [blesse('blesse')], carte());
+    banc.getState().installerLeMembre('blesse', a('grand-relais'));
     banc.getState().avancerLHorloge(aubeApresNuits(0, 1));
     banc.getState().installerLeMembre('blesse', a('village'));
-    expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.noeud)).toEqual([a('relais')]);
-    const partie = creerPartie(banc.getState(), ENTREES);
-    try {
-      const repos = { quality: 'grande' as const, couchages: [couchage('chambre'), couchage('repas')] };
-      expect(partie.poserLeReposDeLEtablissement(a('nulle-part'), repos).refus).toBe(t('carte.refus.lieuInconnu', { lieu: 'nulle-part' }));
-      expect(partie.poserLeReposDeLEtablissement(a('chambre'), { couchages: [couchage('repas')] }).refus).toBe(t('reserve.lieuACiel', { lieu: 'chambre' }));
-      expect(partie.poserLeReposDeLEtablissement(a('relais'), repos).refus).toBe(t('jet.ferme.etapesDues'));
-      expect(partie.etat().worldMap).toEqual(carteDeTest());
-    } finally { partie.fermer(); }
+    expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.noeud)).toEqual([a('grand-relais')]);
+    expect(refusDeDevelopper(banc.getState(), a('grand-relais'))).toBe(t('jet.ferme.etapesDues'));
   });
 });
 

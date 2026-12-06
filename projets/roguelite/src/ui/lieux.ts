@@ -33,7 +33,7 @@ import { CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, ty
 import { habillageDe } from './habillage';
 import { dessinerLeSon } from '../../../../hotes/pions/son';
 import { busteDuHeros, casesDuSac, herosEnLigne, icone } from './pieces';
-import { PICTO_DU_BATIMENT, type PanneauDeService } from './services';
+import type { PanneauDeService } from './services';
 
 /** Les cases du fond de l'expédition. */
 const FOND = { w: 7, h: 4 };
@@ -76,18 +76,18 @@ export function ajusterLeFond(): void {
 
 const ressources = (...e: string[]) => `<div class="ressources">${e.map((x) => `<span class="etiquette compte or">${x}</span>`).join('')}</div>`;
 
-function enseigne(e: J.PartieDuRoguelite, b: J.Batiment) {
+function enseigne(e: J.PartieDuRoguelite, b: J.Etablissement) {
   const [x, y] = ANCRES[b.id];
-  const suivant = b.paliers[e.batiments[b.id] + 1];
+  const suivant = J.palierSuivant(e, b.id);
   const peutBatir = !!suivant && !refusDuMontant(e.etat, J.enCouronnes(suivant.cout), 'compagnie') && e.trophees >= suivant.trophees;
-  const ruine = J.enRuine(e.batiments, b.id);
-  const etape = batimentDeQuete(e) === b.id ? J.etapeCourante(e)! : null;
+  const ruine = J.enRuine(e.niveaux, b.id);
+  const etape = etablissementDeQuete(e) === b.id ? J.etapeCourante(e)! : null;
   return `<button type="button" class="enseigne${ruine ? ' ruine' : ''}${etape ? ' quete' : ''}"${etape ? ` data-bulle="${esc(etape.titre)}"` : ''} style="left:${(100 * x) / LARGEUR}%;top:${(100 * y) / HAUTEUR}%" data-a="batiment" data-id="${b.id}">
-    ${medaillon(icone(PICTO_DU_BATIMENT[b.id]), { taille: 'petit', ferme: ruine })}<span><span class="nom gothique">${esc(b.nom)}</span><span class="sous">${ruine ? 'en ruine' : b.role}</span></span>${peutBatir ? '<i class="pastille-batir" data-bulle="Vous pouvez bâtir"></i>' : ''}${b.id === 'temple' && !ruine && e.roster.some(J.aSoigner) ? '<i class="pastille-soins" data-bulle="Des blessés à soigner"></i>' : ''}</button>`;
+    ${medaillon(icone(b.icone), { taille: 'petit', ferme: ruine })}<span><span class="nom gothique">${esc(b.nom)}</span><span class="sous">${ruine ? 'en ruine' : b.role}</span></span>${peutBatir ? '<i class="pastille-batir" data-bulle="Vous pouvez bâtir"></i>' : ''}${b.id === 'hospice' && !ruine && e.roster.some(J.aSoigner) ? '<i class="pastille-soins" data-bulle="Des blessés à soigner"></i>' : ''}</button>`;
 }
 
-/** Le bâtiment où mène l'étape en cours de la quête : le départ se prépare au Cartographe. */
-const batimentDeQuete = (e: J.PartieDuRoguelite): J.IdBatiment | undefined => {
+/** L'établissement où mène l'étape en cours de la quête : le départ se prépare au Cartographe. */
+const etablissementDeQuete = (e: J.PartieDuRoguelite): J.IdEtablissement | undefined => {
   const mene = J.etapeCourante(e)?.mene;
   return mene === 'depart' ? 'cartographe' : mene;
 };
@@ -133,7 +133,7 @@ export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: Pa
     vide: 'La compagnie est vide. Engagez des voyageurs à l’auberge relais : ils s’engagent sans frais.',
   });
   return `<div class="ecran hameau">
-    <div class="panorama"><div class="toile">${sceneDuHameau(e.batiments)}${fiche || carte || service ? '' : J.BATIMENTS.map((b) => enseigne(e, b)).join('')}</div></div>
+    <div class="panorama"><div class="toile">${sceneDuHameau(e.niveaux)}${fiche || carte || service ? '' : J.ETABLISSEMENTS.map((b) => enseigne(e, b)).join('')}</div></div>
     ${J.victoireFinale(e) ? '<div class="bandeau-victoire gothique">L’Autel du Chaos est tombé</div>' : ''}
     ${scene}
   </div>`;

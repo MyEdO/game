@@ -14,6 +14,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
+import { refusDesSejoursDus } from './lieuDeLaReserve';
 import { t } from '../i18n';
 
 /** L'établissement que désigne `ref` sur la carte `carte` ; `undefined` : `ref` ne désigne aucun établissement. */
@@ -29,7 +30,8 @@ export const niveauSuivant = (service: Pick<PlaceService, 'kind' | 'niveau'>, ca
   entreeDe('lieuxServices', service.kind.id, cat)?.niveaux?.[service.niveau ?? 0];
 
 /** Pourquoi l'établissement `ref` ne monte pas d'un niveau : `ref` ne désigne aucun établissement de la carte de l'état, sa
- *  sorte n'a plus de niveau à lui donner, ou le prérequis de son niveau suivant est faux ; `null` : il monte. PUR. */
+ *  sorte n'a plus de niveau à lui donner, le prérequis de son niveau suivant est faux, ou ce niveau change le repos de
+ *  logés dont une borne d'entretien reste due (`refusDesSejoursDus`) ; `null` : il monte. PUR. */
 export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): string | null {
   const refus = refusDuNoeud(s, ref);
   if (refus) return refus;
@@ -37,7 +39,8 @@ export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: Re
   if (!service) return t('eff.developper.pasUnEtablissement');
   const suivant = niveauSuivant(service, catalogueDu(s));
   if (!suivant) return t('eff.developper.acheve', { etablissement: service.label ?? service.kind.id });
-  return suivant.prerequis && !evalCondition(suivant.prerequis, conditionCtxDe(s)) ? t('eff.developper.prerequis') : null;
+  if (suivant.prerequis && !evalCondition(suivant.prerequis, conditionCtxDe(s))) return t('eff.developper.prerequis');
+  return suivant.apporte?.rest ? refusDesSejoursDus(s, ref) : null;
 }
 
 /** Monte d'un niveau l'établissement `ref`, que `refusDeDevelopper` a laissé passer. */

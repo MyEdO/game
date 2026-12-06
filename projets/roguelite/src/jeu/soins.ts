@@ -20,11 +20,11 @@ type SoinVendu = Extract<Extract<FlowDeScene, { kind: 'effet' }>['effet'], { typ
 
 /** Le tarif de l'acte au palier de l'hospice, `null` s'il n'y est pas pratiqué. */
 export const tarifDeLActe = (e: PartieDuRoguelite, acte: ActeDeLHospice): Money | null => {
-  const co = TARIFS_DE_L_HOSPICE[acte][e.batiments.temple];
+  const co = TARIFS_DE_L_HOSPICE[acte][e.niveaux.hospice];
   return co == null ? null : enCouronnes(co);
 };
 /** Le prix des Larmes de Shallya au palier de l'hospice, `null` sous le palier qui les offre. */
-export const prixDesLarmes = (e: PartieDuRoguelite): Money | null => { const co = PRIX_DES_LARMES[e.batiments.temple]; return co == null ? null : enCouronnes(co); };
+export const prixDesLarmes = (e: PartieDuRoguelite): Money | null => { const co = PRIX_DES_LARMES[e.niveaux.hospice]; return co == null ? null : enCouronnes(co); };
 export const blesse = (h: Heros): boolean => h.c.wounds.current < h.c.wounds.max || h.c.conditions.length > 0;
 /** Le héros attend l'hospice : blessé, ou marqué d'une séquelle. */
 export const aSoigner = (h: Heros): boolean => blesse(h) || sequelles(h.c).length > 0;

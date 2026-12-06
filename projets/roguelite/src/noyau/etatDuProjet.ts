@@ -1,13 +1,14 @@
 /** Les membres, le temps, les bourses et les drapeaux sont lus dans la partie du noyau. MyEdO/game#5251 */
 import {
-  campaignStart, cleDuNoeud, dawnMinute, dayIndex, effectifDeLaCompagnie, entreeDe, membresDeLaCompagnieDuGroupe, placeDuHeros, reserveDuGroupe, unitesDuTrapping,
+  campaignStart, cleDuNoeud, dawnMinute, dayIndex, effectifDeLaCompagnie, entreeDe, membresDeLaCompagnieDuGroupe, niveauDe, placeDuHeros, reserveDuGroupe, unitesDuTrapping,
   type Catalogue, type Combatant, type Intention, type ResultatDeLAppel,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 import type { ContenuDuProjet, SuiviDuHeros } from '../../format';
 import type { LieuDeSejour } from '../jeu/valeurs';
-import { LOGEMENT_DE_L_HOSPICE } from './hameau';
+import { etablissementDuHameau, LOGEMENT_DE_L_HOSPICE } from './hameau';
+import { ETABLISSEMENTS_DU_HAMEAU, TROPHEE, type IdEtablissement } from './livre';
 import { piloterLaPartie } from './partie';
 
 /** Le séjour d'un membre à l'hospice : les nuits qu'il lui reste à y passer, sur `total`. MyEdO/game#5122 */
@@ -19,7 +20,6 @@ export type HerosEnVue = { c: Combatant; espece: string; sejour?: Sejour } & Sui
 /** Le libellé de l'espèce de `c` au catalogue `cat`, modifications de la composition comprises. */
 export const libelleDEspece = (c: Pick<Combatant, 'species'>, cat: Catalogue): string => entreeDe('species', c.species, cat)?.label ?? c.species ?? '';
 
-export const TROPHEE = 'trophee';
 const suiviNeuf = (): SuiviDuHeros => ({ expeditions: 0, victoires: 0 });
 const PREFIXE_DU_BOSS = 'boss-vaincu-';
 export const drapeauDuBoss = (id: string): string => PREFIXE_DU_BOSS + id;
@@ -27,7 +27,6 @@ export const drapeauDuBoss = (id: string): string => PREFIXE_DU_BOSS + id;
 /** Le seul contenu éditorial additionnel d'une partie neuve. */
 export const nouveauContenu = (graine: number): ContenuDuProjet => ({
   graine,
-  batiments: { relais: 0, temple: 0, salle: 0, forge: 0, cartographe: 0 },
   expedition: null, journal: [], heros: {},
 });
 
@@ -44,7 +43,10 @@ export class PartieDuRoguelite {
     return enveloppe.donnees as ContenuDuProjet;
   }
 
-  get batiments() { return this.contenu.batiments; }
+  /** Le niveau atteint de chaque établissement du hameau, lu de la carte de l'état (`niveauDe`). MyEdO/game#5479 */
+  get niveaux(): Record<IdEtablissement, number> {
+    return Object.fromEntries(ETABLISSEMENTS_DU_HAMEAU.map((id) => [id, niveauDe(this.etat, etablissementDuHameau(id))])) as Record<IdEtablissement, number>;
+  }
   get expedition() { return this.contenu.expedition; }
   get journal() { return this.contenu.journal; }
   get bossVaincus() {
@@ -78,10 +80,6 @@ export class PartieDuRoguelite {
 
   envoyer(intention: Intention): ResultatDeLAppel {
     return this.relever(this.session.partie.envoyer(intention));
-  }
-
-  poserLeReposDeLEtablissement(...args: Parameters<PartieAuGroupe['partie']['poserLeReposDeLEtablissement']>): ResultatDeLAppel {
-    return this.relever(this.session.partie.poserLeReposDeLEtablissement(...args));
   }
 
   installerLeReserviste(...args: Parameters<PartieAuGroupe['partie']['installerLeReserviste']>): ResultatDeLAppel {
@@ -119,6 +117,6 @@ export class PartieDuRoguelite {
     if (!lieu || cleDuNoeud(lieu.noeud) !== cleDuNoeud(LOGEMENT_DE_L_HOSPICE)) return undefined;
     const aube = dawnMinute();
     const reste = this.nuitsALHospice - (dayIndex(this.etat.gameTime - aube) - dayIndex(lieu.depuis - aube));
-    return reste > 0 ? { ou: 'temple', reste, total: this.nuitsALHospice } : undefined;
+    return reste > 0 ? { ou: 'hospice', reste, total: this.nuitsALHospice } : undefined;
   }
 }
