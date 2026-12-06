@@ -3952,18 +3952,53 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Pour la durée du Sort, gagnez + DR PA à toutes les Localisations contre les Attaques de Corps à corps."
+                "op": "ap",
+                "amount": {
+                  "sl": true
+                },
+                "attackType": "melee"
               },
               {
-                "op": "narrative",
-                "text": "Si vous êtes attaqué par une arme en métal –dagues, épées ou lances avec une pointe métal – votre attaquant subit un nombre de Dégâts égal à votre Bonus de Force Mentale."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onAttacked",
+                    "on": "victime",
+                    "attackType": "melee",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "armeAdverse",
+                        "is": "metal"
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": {
+                                "bonusOf": "force-mentale"
+                              },
+                              "ignoreTB": false,
+                              "ignoreAP": false,
+                              "apFrom": "membreAttaquant"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
         }
       ]
     },
+    "maison": "Lecture maison : « attaqué par une arme en métal » = toute attaque de corps à corps d’une arme de métal, touchée ou non ; un tir ne déclenche rien (LDB 48 l.134). Là où les PA réduisent la riposte, ils se lisent au membre qui frappe, comme pour Malebouclier (LRCC 23 l.245) et le même sort en 5e (CRB 071 l.229), #6089.",
     "source": {
       "book": "livre-de-base",
       "page": 246
@@ -3981,6 +4016,61 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 98
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "ap",
+                    "amount": {
+                      "sl": true
+                    },
+                    "attackType": "melee"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onAttacked",
+                        "on": "victime",
+                        "attackType": "melee",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "armeAdverse",
+                            "is": "metal"
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "wounds",
+                                  "amount": {
+                                    "bonusOf": "force-mentale"
+                                  },
+                                  "ignoreTB": false,
+                                  "ignoreAP": true
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ],

@@ -40,7 +40,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'benediction-de-l-albatros', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'benediction-du-marinier', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'bosquet-d-ombre', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'bouclier-ceruleen', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'bouclier-magique', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'bourbier-vivant', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'boussole-d-argent-de-puchta', occurrence: 1 },

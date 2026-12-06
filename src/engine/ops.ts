@@ -18,7 +18,7 @@ import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualityRefLabel, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
-import { RNG, roll, type DiceSpec, rollDice, totalDuDe } from './dice';
+import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt, blessuresReconciliees } from './characteristics';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
@@ -35,7 +35,6 @@ import {
   effetActif,
   pionsRetirables,
   faitsDesPoses,
-  COND,
 } from './conditions';
 import { MINUTES_PER_DAY, joursParSemaine, minutesParSemaine } from './clock';
 import { contractDiseaseOnce, exposerALaMaladie, aggravateDiseaseSymptom, attenuateDiseaseSymptom, grantDiseaseSymptom, suspendSymptom } from './disease';
@@ -720,11 +719,11 @@ export interface OpsCtx {
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — lu par la Condition Flow
    *  `attackKind` (Vampirique : Vol de vie sur Morsure seulement). */
   attackKind?: string;
-  /** Matière de l'arme qui touche le porteur (`onHitTaken`) — lue par la Condition Flow `armeAdverse`. */
+  /** Matière de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
   matiereAdverse?: MatiereDArmure;
-  /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`) — lue par la Condition Flow `armeAdverse`. */
+  /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
   contactDuCorps?: boolean;
-  /** Main de l'arme qui touche le porteur (`onHitTaken`) — lue par `wounds { apFrom: 'membreAttaquant' }`. LRCC 23 l.245 */
+  /** Main de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par `wounds { apFrom: 'membreAttaquant' }`. LRCC 23 l.245 */
   mainAdverse?: Main;
   /** CAUSE de l'effarouchement courant ('noise'/'magic', LDB 85 l.197) — lue par la Condition Flow
    *  `startleCause` (exemption Dressé : Guerre ignore les bruits, Magie ignore la magie). */
@@ -1182,25 +1181,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const appliquer = (op: OpAppliquee, d?: Duration) => emettre(target, { genre: 'effet', ...sur(target), op, valeur: 1, ...dureeDuFait(d) });
   // Ce qu'une application imbriquée ou un socle d'États a dit : ses lignes ET ses faits.
   const absorber = (a: Applique) => sortie.push(...a);
-  // Soin par la SOURCE UNIQUE `applyHealWounds` : le fait dit les Blessures RÉELLEMENT regagnées (post-plafond).
-  // `magique` : Sort ou Prière ; l'Hémorragie part avant le réveil. LDB 16 l.107 ; LDB 18 l.15
+  // `magique` : Sort ou Prière. LDB 16 l.107 ; LDB 18 l.15
   const soigner = (qui: Combatant, n: number, magique: boolean, vol?: true) => {
-    const avant = qui.wounds.current;
-    const sortieDuSaignement: Applique = [];
-    const saignement = magique
-      ? faitsDesPoses(qui, [COND.hemorragique], () => removeCondition(qui, COND.hemorragique, cappedHealAmount(qui, n), sortieDuSaignement, cat))
-      : [];
-    let reveil: Applique | undefined;
-    const suite = applyHealWounds(qui, n, { log: (_, reveille) => { reveil = reveille; return []; } }, cat);
-    const regagnees = qui.wounds.current - avant;
-    if (!vol || regagnees > 0) emettre(qui, { genre: 'blessures', ...sur(qui), valeur: regagnees, ...(vol ? { vol } : {}) });
-    for (const f of saignement) emettre(qui, f);
-    absorber(sortieDuSaignement);
-    if (reveil) {
-      emettre(qui, { genre: 'etat', ...sur(qui), id: COND.inconscient, valeur: -1 });
-      absorber(reveil);
-    }
-    lines.push(...suite);
+    applyHealWounds(qui, n, sortie, { ...(vol ? { vol } : {}), ...(magique ? { magique: true } : {}), source: sourceDuLot(ctx) }, cat);
   };
   // DISSIPATION (LDB 46) : on retient les ActiveEffect PRÉ-EXISTANTS (par référence) pour ne marquer,
   // en fin d'op, QUE ceux posés par CE sort source (robuste au dédoublonnage en place de `applyActiveEffect`).
@@ -1488,7 +1471,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: dur, ...(loc ? { apAt: { [loc]: n } } : { apAll: n }),
-          ...(o.noDeviation ? { noDeviation: true } : {}),
+          ...(o.noDeviation ? { noDeviation: true } : {}), ...(o.attackType ? { apContre: o.attackType } : {}),
         });
         const { atHitLocation: _aLaTouche, loc: _loc, ...charge } = o;
         appliquer({ ...charge, amount: n, ...(loc ? { loc } : {}) }, dur);
@@ -2043,10 +2026,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'rollThreshold': {
-        const de = roll(1, o.sides, rng);
+        const de = lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jet');
         const rolled = Math.floor(de / diviseurDuJetDeTrait(target, source, cat)); // TT 10 l.167
         for (const th of o.thresholds) {
-          if (de >= th.atLeast) absorber(applyOps(target, th.ops, imbrique({ rolled })));
+          if (de >= valeurSansTirage(th.atLeast, target, cat)) absorber(applyOps(target, th.ops, imbrique({ rolled })));
         }
         break;
       }

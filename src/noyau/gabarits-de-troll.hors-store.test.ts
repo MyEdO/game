@@ -14,7 +14,8 @@ import { placeCombatant } from './monde/spawn';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { skillDRBonus } from '../engine/ops';
 import { bonus } from '../engine/characteristics';
-import { makeRNG, type RNG } from '../engine/dice';
+import { makeRNG } from '../engine/dice';
+import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import type { Combatant } from '../engine/types';
@@ -72,9 +73,6 @@ function combat(traits: Combatant['traits'], over: Partial<Combatant> = {}): Com
   return relu('t');
 }
 
-/** Un dé qui tombe toujours sur `n`. */
-const de = (n: number): RNG => ({ int: () => n });
-
 describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à ses touches (TT 10 l.153 ; ZI 03 l.75, l.77)', () => {
   const vomir = (traits: Combatant['traits']) => {
     const troll = combat(traits);
@@ -93,10 +91,13 @@ describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à 
 });
 
 describe('Régénération pourrie — le dé du Trait divisé, ses seuils au dé (TT 10 l.167 ; LDB 85 l.300)', () => {
-  /** Les Blessures que la Régénération rend au Troll sur le dé `n`, et ses Blessures critiques restantes. */
+  /** Les Blessures que la Régénération rend au porteur sur le dé `n`, posé à la porte des jets (porteur tenu par un joueur,
+   *  cadence manuelle), et ses Blessures critiques restantes. */
   const regenerer = (traits: Combatant['traits'], n: number, blessures = 5) => {
-    const troll = combat(traits, { wounds: blessuresDeBase(30, blessures), criticalWounds: 1, traumas: [{ uid: 'f', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG', kind: 'fracture' }] });
-    fireTriggers(get, troll, 'onRoundStart', { rng: de(n), set: banc.setState });
+    const troll = combat(traits, { kind: 'heros', wounds: blessuresDeBase(30, blessures), criticalWounds: 1, traumas: [{ uid: 'f', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG', kind: 'fracture' }] });
+    setCadence('manuel');
+    fireTriggers(get, troll, 'onRoundStart', { rng: makeRNG(1), set: banc.setState });
+    draineEtapes(get, 50, poseSurDeNonTombe(n));
     return { soin: relu('t').wounds.current - blessures, critiques: relu('t').criticalWounds ?? 0 };
   };
   const POURRIE = [{ id: 'regeneration-de-test' }, { id: 'regeneration-divisee-de-test' }];
