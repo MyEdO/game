@@ -16526,7 +16526,7 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 10
+      "page": 15
     },
     "family": "invocation"
   },
@@ -21071,40 +21071,8 @@
             "on": "caster",
             "ops": [
               {
-                "op": "effetsDeclenches",
-                "effects": [
-                  {
-                    "trigger": "onRoundStart",
-                    "on": "engages",
-                    "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "wounds",
-                            "amount": 8,
-                            "ignoreTB": false,
-                            "ignoreAP": false
-                          },
-                          {
-                            "op": "wounds",
-                            "amount": 8,
-                            "ignoreTB": false,
-                            "ignoreAP": false
-                          },
-                          {
-                            "op": "wounds",
-                            "amount": 8,
-                            "ignoreTB": false,
-                            "ignoreAP": false
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
+                "op": "narrative",
+                "text": "Lames d'Azur : Un adversaire au corps à corps subit 3 frappes faisant 8 Dégâts à des Localisations déterminées aléatoirement à chaque Round lors de son tour. Ces frappes ne peuvent pas être esquivées ou parées."
               },
               {
                 "op": "narrative",
