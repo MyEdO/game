@@ -4,6 +4,7 @@
  * `CrewAssignment[]` que `resolveBattery`/la manœuvre attendent. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
+import { avecSigne } from '../lib/avecSigne';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -505,7 +506,7 @@ export function applyShipMoraleDelta(get: Get, set: SetFn, ship: Combatant, delt
   const before = vessel.morale.score;
   const after = before + delta;
   set({ vessel: { ...vessel, morale: { ...vessel.morale, score: after } } });
-  const lines = [ligneDeTexte(t('crew.moraleDelta', { delta: `${delta > 0 ? '+' : ''}${delta}`, before, after }))];
+  const lines = [ligneDeTexte(t('crew.moraleDelta', { delta: avecSigne(delta), before, after }))];
   const bandAfter = moraleBand(after, catalogue);
   if (bandAfter.id !== moraleBand(before, catalogue).id) lines.push(ligneDeTexte(t('crew.moraleBand', { titre: bandAfter.label })));
   return lines;
@@ -674,7 +675,7 @@ function factorLedger(rolls: MoraleRoll[]): NightEntry[] {
     id: `council-factor-${i}`,
     icon: 'scenario/naval',
     label: f.label,
-    issue: [ligneDeTexte(t('crew.factorMorale', { delta: `${f.rolled >= 0 ? '+' : ''}${f.rolled}` }))],
+    issue: [ligneDeTexte(t('crew.factorMorale', { delta: avecSigne(f.rolled) }))],
     tone: f.rolled > 0 ? 'reussite' : f.rolled < 0 ? 'echec' : 'neutre',
   }));
 }
@@ -824,7 +825,7 @@ export function applyVesselCrewLoss(
   }
   if (variation > 0) suivant = bornerLesRegistresDuBord(suivant, catalogue);
   set({ vessel: after < nominal ? suivant : avecLEquipage(suivant, undefined) });
-  const lignes = [ligneDeTexte(t('crew.crewDelta', { delta: `${variation > 0 ? '−' : '+'}${Math.abs(variation)}`, left: nominal - after, nominal }))];
+  const lignes = [ligneDeTexte(t('crew.crewDelta', { delta: avecSigne(-variation), left: nominal - after, nominal }))];
   return { lignes, variation };
 }
 

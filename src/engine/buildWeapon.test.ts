@@ -2,7 +2,7 @@
  * Constructeur d'arme UNIQUE (`engine/items.buildWeapon`) : stocke la `WeaponDamageSpec` STRUCTURÉE telle
  * quelle (jamais une chaîne re-parsée). Le token `BF` est désormais porté par le flag `plusBF` (lu par
  * `effectiveWeaponDamage` sans regex) ; le formateur `damageString` reste la source unique de l'écriture
- * canonique (« +BF+N »/« +N »/« +BF »/« -2 ») — vérifiée ici en round-trip.
+ * canonique (« +BF+N »/« +N »/« +BF »/« −2 »), vérifiée ici.
  */
 import { describe, it, expect } from 'vitest';
 import { buildWeapon, weaponItem, damageString } from './items';
@@ -18,8 +18,8 @@ describe('buildWeapon — convention de Dégâts (le flag plusBF est porteur)', 
     expect(damageString(buildWeapon({ label: 'Tentacule', damage: { plusBF: true, flat: 0, bare: true }, uid: 'x' }).damage)).toBe('+BF');
     expect(damageString(buildWeapon({ label: 'X', damage: { plusBF: true, flat: 0 }, uid: 'x' }).damage)).toBe('+BF+0');
   });
-  it('Indice négatif → « -2 » (pas « +-2 »)', () => {
-    expect(damageString(buildWeapon({ label: 'Débile', damage: { plusBF: false, flat: -2 }, uid: 'x' }).damage)).toBe('-2');
+  it('Indice négatif → « −2 »', () => {
+    expect(damageString(buildWeapon({ label: 'Débile', damage: { plusBF: false, flat: -2 }, uid: 'x' }).damage)).toBe('−2');
   });
   it('literal → verbatim (catalogue)', () => {
     expect(damageString(buildWeapon({ label: 'Mains nues', damage: { literal: '+BF+0' }, uid: 'x' }).damage)).toBe('+BF+0');

@@ -3,6 +3,7 @@ import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import type { AttackKind } from './creatureAttacks';
 import type { HitLocation } from './localisations';
 import { t } from '../i18n';
+import { avecSigne } from '../lib/avecSigne';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as structuresDef from '../data/schemas/defs/structures';
 import type * as vehiclesDef from '../data/schemas/defs/vehicles';
@@ -1915,9 +1916,6 @@ export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
   presqueImpossible: t('difficulty.presqueImpossible'),
   impossible: t('difficulty.impossible'),
 };
-
-/** Un nombre signé tel qu'il se lit (« +10 », « −20 », « +0 ») : le signe moins typographique. */
-export const avecSigne = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`;
 
 /** Chaque Difficulté telle qu'elle s'affiche : son nom et son modificateur (« Difficile (−20) »). */
 const cran = (d: Difficulty): string => t('difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(DIFFICULTY_MODIFIERS[d]) });

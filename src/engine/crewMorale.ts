@@ -28,6 +28,7 @@ import { talentTestSLBonus } from './magic';
 import { skillDRBonus } from './ops';
 import { priceToMoney, toBrass } from './money';
 import { effectRef, type Combatant, type Difficulty } from './types';
+import { avecSigne } from '../lib/avecSigne';
 import type { ModLine } from './combat';
 import type { PairedSense } from './ops';
 import { precipitationTestMods } from './seaWeather';
@@ -77,7 +78,7 @@ export function recalcMorale(current: number, activeFactorIds: string[], rng: RN
     const rolled = tirerSigne(f.effect, rng);
     delta += rolled;
     rolls.push({ id: f.id, label: f.label, rolled });
-    lines.push(`${f.label} : ${rolled >= 0 ? '+' : ''}${rolled} Moral.`);
+    lines.push(`${f.label} : ${avecSigne(rolled)} Moral.`);
   }
   return { delta, score: current + delta, rolls, lines };
 }
@@ -221,9 +222,9 @@ export function resolveCrewTest(
   const total = baseTotal + moraleDR + extraDR;
   const lines = contributions.map((c) => (c.refus != null
     ? `${c.label} : ${c.refus}`
-    : `${c.label} : ${c.sl >= 0 ? '+' : ''}${c.sl} DR${c.essential ? ` (essentiel ×2 → ${c.counted})` : ''}.`));
-  if (moraleDR) lines.push(`Moral : ${moraleDR >= 0 ? '+' : ''}${moraleDR} DR.`);
-  if (extraDR) lines.push(`Modificateur : ${extraDR >= 0 ? '+' : ''}${extraDR} DR.`);
+    : `${c.label} : ${avecSigne(c.sl)} DR${c.essential ? ` (essentiel ×2 → ${c.counted})` : ''}.`));
+  if (moraleDR) lines.push(`Moral : ${avecSigne(moraleDR)} DR.`);
+  if (extraDR) lines.push(`Modificateur : ${avecSigne(extraDR)} DR.`);
   return { contributions, baseTotal, moraleDR, total, lines };
 }
 

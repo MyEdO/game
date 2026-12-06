@@ -1,3 +1,4 @@
+import { avecSigne } from '../lib/avecSigne';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { IconId } from '../data/schemas/icons';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -3008,7 +3009,7 @@ export function etapesDExpositionHydrique(heroes: readonly Combatant[], e: { mod
   const src = sourceExposureMod(e.source, cat);
   return heroes.flatMap((actor) => {
     const parts = [...(src ? [src] : []), ...autoExposureMods(actor, e.mode, cat)];
-    const detail = parts.map((m) => `${m.label} ${m.mod > 0 ? '+' : ''}${m.mod}`).join(' · ');
+    const detail = parts.map((m) => `${m.label} ${avecSigne(m.mod)}`).join(' · ');
     const surLaCible = parts.map((m): ModLine => ({
       label: m.label, value: m.mod, famille: 'jet', ref: RULE_REF['exposition-hydrique'],
     }));

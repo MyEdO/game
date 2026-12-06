@@ -1712,7 +1712,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(parque?.piloteImmediat, 'le jour parqué a perdu son contexte de lancement').toEqual({ rowSurface: 'pv' });
     const joues = parque.participants.slice(0, parque.cursor);
     expect(joues.map((x) => x.kind)).toEqual(expect.arrayContaining(['equipage-progression', 'equipage-embuscade']));
-    const resumesDR = (lignes: string[]) => lignes.filter((l) => / : DR [+-]?\d+ → (succès|échec)\.$/.test(l));
+    const resumesDR = (lignes: string[]) => lignes.filter((l) => / : DR [+−]\d+ → (succès|échec)\.$/.test(l));
     expect(get().travelPlan!.procesVerbal!.map((e) => e.id), 'à l’arrêt, le compte rendu du trajet ne porte pas les bandes déjà jouées, et elles seules').toEqual([
       'mer-equipage-progression-0-sorcier-de-test-0', 'mer-equipage-embuscade-0-sorcier-de-test-0',
     ]);
@@ -4451,7 +4451,7 @@ describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG
     runSeaDay(get, set);
 
     const journal = get().journal.map((e) => texteDe(e)).join(' | ');
-    expect(journal, 'la Progression du jour n’est pas journalisée au plancher').toMatch(/Progression du jour[^|]*DR d'équipage -2/);
+    expect(journal, 'la Progression du jour n’est pas journalisée au plancher').toMatch(/Progression du jour[^|]*DR d'équipage −2/);
     const etapes: CascadeStep[] = get().pendingCascade?.participants ?? [];
     expect(etapes.some((e) => e.kind === 'equipage-progression'), 'une étape de Progression a été posée sans PJ apte').toBe(false);
 

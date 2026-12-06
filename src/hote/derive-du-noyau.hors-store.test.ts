@@ -20,7 +20,7 @@ import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichier
 import { COUCHES, HOTES_DU_NOYAU, dossierDe, ligneDeProjet } from '../../scripts/guards/lib/couches.mjs';
 import { calculsDeRegle, estMiseEnPage } from '../../scripts/guards/lib/gdscriptSansRegle.mjs';
 import { lexemesGdscript } from '../../scripts/guards/lib/gdscript.mjs';
-import { analyserCorpus, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
+import { analyserCorpus, EXTENSION_GDSCRIPT, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
 import { GENERATORS, estCiblePure } from '../../scripts/docs/build-all.mjs';
 import { VERBES } from './verbes.generated';
 import { CLES_DE_FENETRE, nomsDesGestesDuBrouillon } from '../noyau/index';
@@ -36,14 +36,15 @@ const derivantes = (zones: readonly string[], couches: Readonly<Record<string, {
 const dossiersPresents = (zones: readonly string[]): string[] => zones.map(dossierDe).filter((d) => existsSync(new URL(d, RACINE)));
 const DOSSIERS = dossiersPresents(derivantes(HOTES_DU_NOYAU, COUCHES));
 
+const estGdscript = (f: string): boolean => f.endsWith(EXTENSION_GDSCRIPT);
+
 /** Les fichiers de code des hôtes, relatifs à la racine du dépôt : TypeScript ou GDScript, ni test, ni table de test, ni
  *  cible générée, ni cible de design (`hotes/godot/cibles/`, #4411 : des maquettes qui écrivent leurs gestes en donnée,
  *  pas du code d'hôte). La recette JavaScript pilote l'hôte de l'extérieur : elle nomme les gestes
  *  précis dont elle vérifie le parcours. */
 const fichiersDesHotes = (dossiers = DOSSIERS): string[] =>
-  dossiers.flatMap((d) => listerArbre(fileURLToPath(new URL(d, RACINE)), { filtre: (f) => /\.(tsx?|gd)$/.test(f) && !estFichierVitest(f) && !estKitDeTest(f), porte: porteDeTousLesProjets }).map((f) => `${d}/${f}`).filter((f) => !estCiblePure(f, GENERATORS)))
+  dossiers.flatMap((d) => listerArbre(fileURLToPath(new URL(d, RACINE)), { filtre: (f) => (/\.tsx?$/.test(f) || estGdscript(f)) && !estFichierVitest(f) && !estKitDeTest(f), porte: porteDeTousLesProjets }).map((f) => `${d}/${f}`).filter((f) => !estCiblePure(f, GENERATORS)))
     .filter((f) => !f.startsWith('hotes/godot/cibles/'));
-const estGdscript = (f: string): boolean => f.endsWith('.gd');
 
 /** Un id d'une chaîne, et s'il suit un `@` : la fenêtre d'un id de geste (`'<verbe>@<clé>#axe'`). */
 interface IdDeChaine { mot: string; ligne: number; fenetre: boolean }
@@ -91,7 +92,7 @@ function gestesDuBrouillonNommes(fichiers: readonly FichierSource[]): string[] {
     return expression;
   };
   const sites: string[] = [];
-  for (const { fichier, sourceFile } of analyserCorpus(fichiers.filter(({ rel, text }) => !estGdscript(rel) && /\bgeste\b/.test(text)))) {
+  for (const { fichier, sourceFile } of analyserCorpus(fichiers.filter(({ text }) => /\bgeste\b/.test(text)))) {
     if (!sourceFile) continue;
     const visiter = (noeud: Node): void => {
       if (ts.isPropertyAssignment(noeud)) {

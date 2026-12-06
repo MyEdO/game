@@ -2,6 +2,7 @@
  * L'équipement : le catalogue et ce qu'il vend, l'encombrement (LDB 61).
  */
 import {
+  damageString,
   refusDeConsommer,
   objetDuNarratif,
   bandeDe,
@@ -104,10 +105,9 @@ export const nomDeGroupe = (id: string): string => weaponGroups.find((g) => g.id
 export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; desc?: string; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
 export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   const t = findTrappingById(id);
-  const d = t?.damage as { plusBF?: boolean; flat?: number } | undefined;
   return {
     label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0), desc: t?.desc,
-    ...(d ? { degats: d.plusBF ? `BF+${d.flat ?? 0}` : String(d.flat ?? 0) } : {}),
+    ...(t?.damage ? { degats: damageString(t.damage) } : {}),
     ...(t?.hands ? { mains: Number(t.hands) } : {}), ...(t?.reach ? { allonge: String(t.reach) } : {}), ...(typeof t?.range === 'number' ? { portee: t.range } : {}),
     ...(isShieldTrapping(id) ? { bouclier: true as const } : {}), ...(t?.pa ? { pa: Number(t.pa) } : {}), ...(t?.loc ? { zones: String(t.loc) } : {}),
     qualites: qualitesDites((t?.qualities ?? []) as { id: string; value?: number }[]),

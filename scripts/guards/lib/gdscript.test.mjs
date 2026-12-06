@@ -1,5 +1,5 @@
 // PORTE DU DIALECTE GDSCRIPT (#2928) : code blanchi aux lignes et colonnes gardées, chaînes de toutes formes rendues,
-// commentaires de lignes adjacentes fusionnés et leurs marqueurs de continuation blanchis. Patron des voisins de
+// commentaires de lignes adjacentes fusionnés et leurs marqueurs de continuation blanchis, jamais avec du code. Patron des voisins de
 // `scripts/guards/lib/` : `node:test` + `node:assert/strict`.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -14,12 +14,13 @@ test('le code : commentaires et chaînes blanchis, lignes et colonnes gardées ;
   assert.deepEqual(chaines, [{ texte: 'x # y', ligne: 1 }, { texte: 'nom', ligne: 2 }, { texte: 'un\ndeux', ligne: 3 }, { texte: '\\d', ligne: 5 }])
 })
 
-test('les commentaires : délimiteurs compris, lignes adjacentes fusionnées comme en TypeScript, continuations blanchies', () => {
+test('les commentaires : délimiteurs compris, lignes adjacentes fusionnées comme en TypeScript, continuations blanchies ; une fin de ligne de code ouvre son bloc (#2940)', () => {
   const src = '## un\n## deux\nvar a := 1 # trois\n\n# quatre\nvar t := "# pas un commentaire"'
   const { commentaires } = lexemesGdscript(src)
   assert.deepEqual(commentaires.map(({ text, line }) => ({ text, line })), [
-    { text: '## un\n   deux\n  trois', line: 1 },
+    { text: '## un\n   deux', line: 1 },
+    { text: '# trois', line: 3 },
     { text: '# quatre', line: 5 },
   ])
-  assert.deepEqual(commentaires.map(({ start, end }) => src.slice(start, end)), ['## un\n## deux\nvar a := 1 # trois', '# quatre'])
+  assert.deepEqual(commentaires.map(({ start, end }) => src.slice(start, end)), ['## un\n## deux', '# trois', '# quatre'])
 })

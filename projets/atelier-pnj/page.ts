@@ -16,6 +16,7 @@ import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments, type Branche } from '../../hotes/kit/saisies';
 import { glose, rubrique, titre } from '../../hotes/kit/textes';
 import { t } from '../../src/i18n';
+import { avecSigne } from '../../src/lib/avecSigne';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { parseRefKey, refKey } from '../../src/noyau';
 import type { Aide } from './aides';
@@ -584,7 +585,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     if (!g) return '';
     const sb = e.ent.statblock;
     const nombre = (attrs: string, v: number | undefined) => champ('', attrs, { valeur: v === undefined ? '' : String(v), nature: 'nombre' });
-    const signe = (n: number) => (n > 0 ? `+${n}` : n ? String(n) : '');
+    const signe = (n: number) => (n ? avecSigne(n) : '');
     /** Chaque colonne de la grille : son en-tête, puis ses cellules Profil, Augm., Modif. et Total. */
     const colonnes: [string, string[]][] = [
       [`<th title="Mouvement">${esc(abrege('M'))}</th>`, [sb ? nombre('data-a="car" data-k="M"', sb.char.M) : '', '', '', String(g.mouvement)]],

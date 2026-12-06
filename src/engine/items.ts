@@ -4,6 +4,7 @@
  * (`Combatant.weapons` / `armour`) sont DÉRIVÉES de l'équipement via
  * recomputeLoadout : équiper une hache ou une armure change donc le combat.
  */
+import { avecSigne } from '../lib/avecSigne';
 import {
   Combatant,
   ItemInstance,
@@ -149,8 +150,8 @@ function deciderApparenceALaNaissance<T extends GabaritDObjet>(
 export function damageString(d: WeaponDamageSpec): string {
   if ('literal' in d) return d.literal;
   if ('aucun' in d) return '–';
-  if (d.plusBF) return d.flat === 0 && d.bare ? '+BF' : `+BF+${d.flat}`;
-  return d.flat < 0 ? `${d.flat}` : `+${d.flat}`; // Indice négatif : « -2 », pas « +-2 »
+  if (d.plusBF) return d.flat === 0 && d.bare ? '+BF' : `+BF${avecSigne(d.flat)}`;
+  return avecSigne(d.flat);
 }
 
 /** Axe d'ALLONGE de mêlée : ids STABLES, ordonnés du plus COURT au plus LONG (LDB 62 l.156-164).
@@ -172,20 +173,6 @@ export function reachIdOf(reach: string | null | undefined): ReachId | null {
 export function reachRankOf(reach: string | null | undefined): number | null {
   const id = reachIdOf(reach);
   return id ? REACH_IDS.indexOf(id) : null;
-}
-
-/** INVERSE de `damageString` (chaîne → spec) — pour la migration des données et la saisie éditeur,
- *  JAMAIS au runtime. « +BF+4 »→{plusBF,flat:4}, « +9 »→{plusBF:false,flat:9}, « +BF »→{plusBF,flat:0,bare},
- *  « -2 »→{plusBF:false,flat:-2}, « – »→{aucun}, sinon « Spécial » → {literal}. */
-export function parseDamage(s: string): WeaponDamageSpec {
-  const t = s.trim();
-  if (t === '–' || t === '-') return { aucun: true };
-  const plusBF = /BF/i.test(t);
-  const nums = t.replace(/BF/gi, '').match(/[+-]?\d+/g);
-  if (!plusBF && !nums) return { literal: t }; // non chiffrable (« Spécial »)
-  const flat = (nums ?? []).reduce((a, n) => a + parseInt(n, 10), 0);
-  if (plusBF) return flat === 0 && !/\+\s*BF\s*[+-]\s*\d/i.test(t) ? { plusBF: true, flat: 0, bare: true } : { plusBF: true, flat };
-  return { plusBF: false, flat };
 }
 
 /** #2967 */

@@ -4,6 +4,7 @@
 // chemin sans extension : ses imports portent la leur.
 
 import { fr } from '../i18n/messages/fr.ts';
+import { avecSigne } from '../lib/avecSigne.ts';
 import { norm } from '../lib/normalize.ts';
 import { tableTotale } from '../lib/tableTotale.ts';
 import { LOCALISATIONS_DE_COUP, type HitLocation } from './localisations.ts';
@@ -189,7 +190,7 @@ export function formaterIndiceRelatif(f: FormuleSansTirage, sigle: (k: CharKey) 
   if (!('sum' in f) || f.sum.length !== 2) return undefined;
   const [b, n] = f.sum;
   if (typeof b !== 'object' || b === null || !('bonusOf' in b) || typeof n !== 'number') return undefined;
-  return `B${sigle(b.bonusOf)} ${n < 0 ? '-' : '+'}${Math.abs(n)}`;
+  return `B${sigle(b.bonusOf)} ${avecSigne(n)}`;
 }
 
 /** Matière d'un Aspect d'Armure : celle que nomme le premier mot de chacun de ses groupes (le dernier élément

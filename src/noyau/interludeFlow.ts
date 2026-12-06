@@ -4,6 +4,7 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
+import { avecSigne } from '../lib/avecSigne';
 import { membresDeLaCompagnieDuGroupe, positionDuGroupe } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
@@ -356,7 +357,7 @@ function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): Ent
   const heros = (heroId: string) => garanti(s.party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   return [
     ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct })),
-    ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => ligneDeTexte(msg('if.activitesDeLaPeriode', { name: nomDe(heros(heroId)), sign: m.delta > 0 ? '+' : '', n: m.delta, event: libelleDuModificateur(m) })))),
+    ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => ligneDeTexte(msg('if.activitesDeLaPeriode', { name: nomDe(heros(heroId)), n: avecSigne(m.delta), event: libelleDuModificateur(m) })))),
   ];
 }
 
@@ -740,7 +741,7 @@ function gagnerLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSta
   const parEvenement = revenusDeLaPeriode(get(), h.id);
   if (parEvenement.effets.length) {
     brass = Math.max(0, Math.floor((brass * (100 + parEvenement.pct)) / 100));
-    for (const m of parEvenement.effets) if (m.pct !== undefined) lines.push(ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), sign: m.pct > 0 ? '+' : '', pct: m.pct })));
+    for (const m of parEvenement.effets) if (m.pct !== undefined) lines.push(ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), pct: avecSigne(m.pct) })));
   }
   lines.push(ligneDeTexte(msg('if.incomeWeek', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })));
   if (regagnerUnStanding(h)) lines.push(entreeDeFait(h, {
@@ -771,7 +772,7 @@ function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: n
   const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.reputationSpend', { name: nomDe(h), money: formatMoney(fromBrass(costBrass)) }))];
   payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(costBrass)), motif: 'interlude' });
   if (delta === 0) return { lines: [...lines, ligneDeTexte(msg('if.reputationWasted', { name: nomDe(h) }))] };
-  lines.push(ligneDeTexte(msg('if.reputationAPoser', { name: nomDe(h), delta: `${delta > 0 ? '+' : ''}${delta}` })));
+  lines.push(ligneDeTexte(msg('if.reputationAPoser', { name: nomDe(h), delta: avecSigne(delta) })));
   return { lines, closeOps: [{ op: 'statusMod', amount: delta }] };
 }
 

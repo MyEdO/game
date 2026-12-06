@@ -36,10 +36,10 @@ describe('l’op posée se rédige par le Codex', () => {
   });
 
   it.each([
-    ['charMod', 'Aldric subit -10 en Agilité pendant 2 Rounds (Sort de test).'],
+    ['charMod', 'Aldric subit −10 en Agilité pendant 2 Rounds (Sort de test).'],
     ['suppressSymptom', 'Aldric voit le symptôme Bubons suspendu pendant 2 heures (Sort de test).'],
     ['suppressTalents', 'Aldric voit ses Talents Béni, Invocation suspendus pendant 3 jours (Sort de test).'],
-    ['diseaseTestMod ciblé', `Aldric subit -10 aux Tests de maladie (${refLabel('maladies', { id: 'peste-noire' })}) (Sort de test).`],
+    ['diseaseTestMod ciblé', `Aldric subit −10 aux Tests de maladie (${refLabel('maladies', { id: 'peste-noire' })}) (Sort de test).`],
   ] as const)('%s : sa phrase dit la pose, sa durée et ce qu’elle vise', (nom, phrase) => {
     const cas = MATRICE_DES_OPS_POSEES.find((c) => c.nom === nom)!;
     expect(effetsDu(cas).map(redigerLEntree)).toEqual([phrase]);

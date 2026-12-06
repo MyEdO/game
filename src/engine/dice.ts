@@ -1,3 +1,5 @@
+import { avecSigne } from '../lib/avecSigne';
+
 /**
  * Générateur aléatoire injectable (seedable) — indispensable pour des tests
  * déterministes et, plus tard, pour une coop réseau reproductible.
@@ -96,7 +98,7 @@ export const rollDice = (dc: DiceSpec, rng: RNG): number => totalDuDe(dc, roll(d
 /** Écriture canonique d'un `DiceSpec` (« 1d10 », « 3d10+5 », « 1d10×2,5+100 ») — formateur
  *  d'affichage. */
 export const formatDice = (dc: DiceSpec): string =>
-  `${dc.n}d${dc.sides}${dc.fois !== undefined ? `×${String(dc.fois).replace('.', ',')}` : ''}${dc.plus ? (dc.plus > 0 ? `+${dc.plus}` : `${dc.plus}`) : ''}`;
+  `${dc.n}d${dc.sides}${dc.fois !== undefined ? `×${String(dc.fois).replace('.', ',')}` : ''}${dc.plus ? avecSigne(dc.plus) : ''}`;
 
 /** Valeur authorée TIRÉE au dé (`tirageSchema`, `src/data/schemas/grammaire/valeurs.ts`). #1652 */
 export interface Tirage { dice: DiceSpec }
@@ -114,4 +116,4 @@ export interface EffetSigne { sign: 1 | -1; dice: DiceSpec }
 export const tirerSigne = (e: EffetSigne, rng: RNG): number => e.sign * rollDice(e.dice, rng);
 /** Écriture d'un `EffetSigne` (« +2d10 », « −1d10 », « +2d10+5 », « +5 ») — affichage. */
 export const formatEffetSigne = (e: EffetSigne): string =>
-  `${e.sign > 0 ? '+' : '−'}${e.dice.n > 0 ? formatDice(e.dice) : String(e.dice.plus ?? 0)}`;
+  (e.dice.n > 0 ? avecSigne(e.sign, () => formatDice(e.dice)) : avecSigne(e.sign * (e.dice.plus ?? 0)));

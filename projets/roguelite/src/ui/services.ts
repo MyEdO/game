@@ -5,6 +5,7 @@
  * son geste, prix compris (`achat`) ; la croix du kit rend le village. Le socle dit ce qu'un clic fait : servir ce héros
  * (relais, forge, hospice, salle d'armes), l'emmener (départ), ou ouvrir sa fiche (ailleurs).
  */
+import { avecSigne } from '../../../../src/lib/avecSigne';
 import * as J from '../jeu';
 import {
   deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, texteDuTalent, toBrass,
@@ -150,7 +151,7 @@ const tendance = (ecart: number): Tendance => (ecart > 0 ? 'hausse' : ecart < 0 
 /** Une mesure d'un objet : son nom, sa valeur, et face à ce que le héros porte son sens (`ecart`) ; `chiffre` : l'écart
  *  se dit en nombre. */
 const mesure = (nom: string, valeur: string | number, ecart?: number, o: { chiffre?: boolean; bulle?: string } = {}) =>
-  `<div class="mesure${typeof valeur === 'string' ? ' mot' : ''} ${ecart == null ? '' : tendance(ecart)}"${o.bulle ? ` data-bulle="${esc(o.bulle)}"` : ''}><span class="sous-titre">${nom}</span><b class="chiffres">${valeur}</b>${ecart ? `<i class="chiffres">${ecart > 0 ? '▲' : '▼'}${o.chiffre ? `${ecart > 0 ? '+' : '−'}${Math.abs(ecart)}` : ''}</i>` : ecart === 0 ? '<i class="chiffres">=</i>' : ''}</div>`;
+  `<div class="mesure${typeof valeur === 'string' ? ' mot' : ''} ${ecart == null ? '' : tendance(ecart)}"${o.bulle ? ` data-bulle="${esc(o.bulle)}"` : ''}><span class="sous-titre">${nom}</span><b class="chiffres">${valeur}</b>${ecart ? `<i class="chiffres">${ecart > 0 ? '▲' : '▼'}${o.chiffre ? `${avecSigne(ecart)}` : ''}</i>` : ecart === 0 ? '<i class="chiffres">=</i>' : ''}</div>`;
 
 /** Ce que dit l'étiquette d'une arme mal maîtrisée : sans sa Spécialisation (Caractéristique seule), ou maniée par une
  *  autre Spécialisation de Tir qui lui fait perdre ses Atouts. LDB 62 l.180-184 */

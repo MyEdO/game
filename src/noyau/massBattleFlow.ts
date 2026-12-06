@@ -18,6 +18,7 @@
  * spectaculaire NON opposé est un jet d'ARMÉE (sans Chance/Résilience personnelles) résolu directement.
  * Une Scène `combat`/`threat` réutilise le combat tactique existant (`lancerLeCombat`).
  */
+import { avecSigne } from '../lib/avecSigne';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Get, Set } from './flowTypes';
@@ -787,13 +788,13 @@ function applyBattleBands(
 
 /** Libellé chiffré d'une issue appliquée (journal). */
 function outcomeLabel(o: BattleOutcomeDelta, amount: number): string {
-  const sign = amount >= 0 ? '+' : '';
+  const signe = avecSigne(amount);
   switch (o.target) {
-    case 'might': return t('mbf.outMight', { side: t((o.side ?? 'ennemi') === 'allie' ? 'mbf.sideAlly' : 'mbf.sideEnemy'), amount: `${sign}${amount}` });
-    case 'startMight': return t('mbf.outStartMight', { side: t((o.side ?? 'allie') === 'allie' ? 'mbf.sideAlly' : 'mbf.sideEnemy'), amount: `${sign}${amount}` });
-    case 'allyTestMod': return t('mbf.outAllyTestMod', { amount: `${sign}${amount}` });
-    case 'firstRoundBonus': return t('mbf.outFirstRound', { amount: `${sign}${amount}` });
-    case 'planningBonus': return t('mbf.outPlanning', { amount: `${sign}${amount}` });
+    case 'might': return t('mbf.outMight', { side: t((o.side ?? 'ennemi') === 'allie' ? 'mbf.sideAlly' : 'mbf.sideEnemy'), amount: signe });
+    case 'startMight': return t('mbf.outStartMight', { side: t((o.side ?? 'allie') === 'allie' ? 'mbf.sideAlly' : 'mbf.sideEnemy'), amount: signe });
+    case 'allyTestMod': return t('mbf.outAllyTestMod', { amount: signe });
+    case 'firstRoundBonus': return t('mbf.outFirstRound', { amount: signe });
+    case 'planningBonus': return t('mbf.outPlanning', { amount: signe });
   }
 }
 
@@ -1078,7 +1079,7 @@ function shortOutcomeLabel(o: BattleOutcomeDelta): string {
     allyTestMod: t('mbf.shortAllyTestMod'), firstRoundBonus: t('mbf.shortFirstRound'), planningBonus: t('mbf.shortPlanning'),
   };
   const per = o.scale === 'perDR' ? t('mbf.perDR') : o.scale === 'perHit' ? t('mbf.perHit') : o.scale === 'perKill' ? t('mbf.perKill') : '';
-  return t('mbf.shortOutcome', { amount: `${o.amount >= 0 ? '+' : ''}${o.amount}`, per, target: target[o.target] });
+  return t('mbf.shortOutcome', { amount: avecSigne(o.amount), per, target: target[o.target] });
 }
 
 const BATTLE_WHEN_LABEL = (): Record<string, string> => ({

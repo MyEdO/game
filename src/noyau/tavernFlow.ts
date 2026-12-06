@@ -23,6 +23,7 @@
  *
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
+import { avecSigne } from '../lib/avecSigne';
 import { DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { FlowTest, JetFixe } from '../engine/flowCore';
@@ -1700,7 +1701,7 @@ function potBoard(game: TavernGame, p: TavernPayload): SequenceBoard {
         score: p.gains?.[s.id] ?? 0,
         ...(out.includes(s.id) ? { note: t('tavern.potSorti') } : {}),
         ...(mouvement != null && !out.includes(s.id)
-          ? { note: t('tavern.potSolde', { montant: formatMoney(fromBrass(Math.abs(mouvement))), signe: mouvement < 0 ? '−' : '+' }) }
+          ? { note: t('tavern.potSolde', { montant: avecSigne(mouvement, (v) => formatMoney(fromBrass(v))) }) }
           : {}),
       };
     }),
@@ -2650,7 +2651,7 @@ export const TABLES = {
     /** Applier de la manche : MUET côté conséquence (l'issue est GLOBALE — elle se décide à la clôture,
      *  dans le réducteur du socle) ; ne pousse que la ligne de récit de ce qui est tombé. */
     [TAVERN_ROUND_KIND]: (get, set, step, acteur) => {
-      const dr = (n: number) => `${n >= 0 ? '+' : ''}${n} DR`;
+      const dr = (n: number) => `${avecSigne(n)} DR`;
       if (step.participants) {
         const lines = step.participants.map((row): EntreeDuJournal => {
           // Le porteur se résout par l'accesseur de la TABLE (`tavernActor`), pas par celui du combat :
