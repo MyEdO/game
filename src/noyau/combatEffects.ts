@@ -1153,7 +1153,10 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`) et `tables.json`
  *    (`jouerLaRangee`, `interludeFlow.ts`) — le marcheur de scène, donc sa table, sans le testeur : sa grammaire
  *    (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le
- *    placement.
+ *    placement ;
+ *  - `offre` : `prendreUneOffre` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
+ *    (`pratiquer`, `interludeFlow.ts`) — le marcheur de scène sous son porteur (`avecLePorteur`), dont la grammaire
+ *    (`sceneFlowSchema`) prouve le placement du testeur.
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -1164,6 +1167,7 @@ export const CIBLES_PAR_RACINE = {
   consommable: [{ on: 'target', label: 'Le buveur' }],
   critiqueDeCoque: [{ on: 'target', label: 'Le marin touché' }],
   consequenceDeRangee: CIBLES_DU_MARCHEUR_DE_SCENE,
+  offre: CIBLES_D_EFFET_DE_SCENE,
 } as const;
 export type RacineDEffet = keyof typeof CIBLES_PAR_RACINE;
 export type RacineDeCatalogue = Exclude<RacineDEffet, 'scene'>;
@@ -1347,8 +1351,9 @@ function preparerLeTestDeScene(
     ? (!imposed.dead ? { actor: imposed } : null)
     : partyBest(s.party.filter(admis), spec, socialMod, undefined, cat);
   if (!best) return undefined;
-  // `parmi` : la `gate` s'est jugée par héros ; la décision se lit sur le testeur retenu, seul. MDG 15 l.197
-  const decision = resoudreFlowTest(spec, { cc: parmi ? ccDuTesteur(cc, best.actor) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
+  // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur le testeur retenu,
+  // seul. MDG 15 l.197 ; LDB 23 l.197
+  const decision = resoudreFlowTest(spec, { cc: parmi || imposed ? ccDuTesteur(cc, best.actor) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
   if (!decision.joue) return undefined;
   const { difficulty } = decision;
   // L'allègement se NOMME : la difficulté affichée porte ce qui l'a permise (compétence ou talent).
@@ -1637,7 +1642,7 @@ function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx, cat: Cata
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */
-function ccDuTesteur(cc: ConditionCtx, h: Combatant): ConditionCtx {
+export function ccDuTesteur(cc: ConditionCtx, h: Combatant): ConditionCtx {
   return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h) };
 }
 

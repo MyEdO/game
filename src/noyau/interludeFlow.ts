@@ -39,7 +39,7 @@ import { progresDActivite } from './progresEtendu';
 import { refuserGeste } from './refusVisible';
 import {
   activiteDuVerbe, inventionPlanifiee, prixDeLaCommande, recetteDe, brouillonDe, ciblesDActivite, devisDeDepot, poserDansLeBrouillon, optionDEntrainement, refusDActivite,
-  refusDeCommande, refusDeConfirmerLActivite, testDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, periodeDeLInterlude, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
+  refusDeCommande, refusDeConfirmerLActivite, testDeGain, refusDeRetrait, flowDeLActivite, opsDeReussite, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, periodeDeLInterlude, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { confirmBattleActivity, engagerLaBataille, battlePrepEntries } from './massBattleFlow';
@@ -92,7 +92,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
-import { offresDeCommerceDeScene } from './interactionsDExploration';
+import { offresDeCommerceDeScene, prendreUneOffre } from './interactionsDExploration';
 import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 export interface InterludeHeroState {
@@ -477,9 +477,6 @@ export interface PendingActivityFields extends PendingBase {
   spellId?: string;
   /** Retrait de Mécénat (ACE 12 l.49) : le dépôt `bank` soldé par le Test d'Évaluation. */
   depotId?: IdDeDepot;
-  /** Convalescence (ADE II 09 l.33) : la visée du Trait psychologique « de votre choix » à éliminer
-   *  (`viseDuTrait`). */
-  traitPsy?: TraitPsyVise;
   // ── Activité/Scène de BATAILLE de masse (ADE II 8 — contextes 'bataille'/'bataille-round') ──
   /** Activité de bataille : l'issue (delta de Puissance / modificateur de Test) porte sur l'ARMÉE, pas
    *  sur le héros — routée par `jetValider('activite')` vers le résolveur de bataille. `prep` = Activité de
@@ -708,7 +705,6 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
       ...(opts.itemUid ? { itemUid: opts.itemUid } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
       ...(opts.depotId ? { depotId: opts.depotId } : {}),
-      ...(opts.traitPsy !== undefined ? { traitPsy: viseDuTrait(h, opts.traitPsy) } : {}),
       ...extra,
       difficulty: preJet.difficulty,
     },
@@ -754,7 +750,7 @@ function gagnerLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSta
   const closeOps = [...(st.closeOps ?? [])];
   for (const id of parEvenement.effets.flatMap((m) => m.activitesComptees ?? [])) {
     const comptee = garanti(activityById(id, get().catalogue), id, 'Activité comptée aux Revenus');
-    const issue = jouerLesOpsDIssue(get, set, h, comptee.onSuccess ?? [], comptee, 0);
+    const issue = jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, 0);
     lines.push(...issue.lines);
     if (issue.closeOps.length) closeOps.push({ ops: issue.closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: comptee.label, source: { kind: 'activite', id } }) });
   }
@@ -944,8 +940,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: [ligneDeTexte(msg('if.identifyFailAware', { name: nomDe(h), item: it.label }))] };
     }
     case 'wrathOfTheGods':
-      // « réalisez un Test sur le Tableau de la Colère des Dieux […] à la place » (ACE 12 l.15) —
-      // point d'entrée hors-Prière sur la table existante (engine/miscast).
+      // Point d'entrée hors-Prière sur la table existante (engine/miscast). ACE 12 l.15
       return { lines: applyMiscast(get, set, h, 'colere') };
     case 'masterWeapon': {
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
@@ -1283,8 +1278,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   const closeOps: GameOp[] = [];
   let patch: Partial<InterludeHeroState> = {};
   const source: EffectSource = { kind: 'activite', id: def.id };
-  // Maladresse d'Activité (LDB 12 : double raté) — porte les bandes `on:'maladresse'` (Pénitence :
-  // Colère des dieux « à la place », ACE 12 l.15).
+  // Maladresse d'Activité : porte les bandes `on:'maladresse'`. LDB 12 ; ACE 12 l.15
   const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
   const fumble = isFumble(roll, pa.success);
   // Résolveur DIRECT (pas de table d'issues) : Revenus/Artisanat/Apprentissage/Identification —
@@ -1296,10 +1290,9 @@ function appliquerLActivite(get: Get, set: Set): void {
     if (r.patch) patch = { ...patch, ...r.patch };
   } else {
     // Défs à TABLE d'issues (bandes de DR) ou binaires (`onSuccess`, ex. Convalescence) — même chemin.
-    const bands = (def.outcomes?.length
+    const bands = def.outcomes?.length
       ? matchOutcomes(def, { success: pa.success, sl: pa.sl, roll, fumble })
-      : pa.success && def.onSuccess?.length ? [{ ops: def.onSuccess }] : [])
-      .map((b) => (b.ops ? { ...b, ops: opsCiblees(b.ops, pa.traitPsy) } : b));
+      : pa.success && def.onSuccess?.length ? [{ ops: def.onSuccess }] : [];
     if (fumble && def.outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
       if (band.note) lines.push(ligneDeTexte(band.note)); // résultat VERBATIM de la table source
@@ -1334,7 +1327,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   set({ party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
   // DÉS DE MONDE de l'Activité (`worldRolls`) — APRÈS l'écriture : ce que l'environnement roule sur
-  // l'acteur une fois son Test résolu (« surpris à mendier par ses pairs », LDB 09 l.99). Bâtis par la
+  // l'acteur une fois son Test résolu (LDB 09 l.99). Bâtis par la
   // PORTE (`worldStep`), donc fixables ; un acteur exempté n'a aucune étape (rien ne se tire).
   const worldSteps = buildActivityWorldRollSteps(def, h);
   if (worldSteps.length) startCascade(get, set, { title: def.label, icon: def.icon, purpose: 'interlude', steps: worldSteps });
@@ -1557,7 +1550,11 @@ export function creerActionsDInterlude(get: Get, set: Set) {
 function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite): void {
   const def = garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée');
   const heros = garanti(get().party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
-  if (def.resolver === 'craftExtended' && !heros.craft) {
+  if (def.flow) {
+    // L'entrée d'offre se prend par le cœur de l'offre, portée par le héros qui la pratique, sur son budget. LDB 23 l.5, l.197
+    depenserDesActivites(get, set, heroId, def);
+    prendreUneOffre(get, set, { offre: def, flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy)), nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id } });
+  } else if (def.resolver === 'craftExtended' && !heros.craft) {
     craftStart(get, set, heroId, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts);
   } else if (def.resolver === 'craftExtended' && heros.craft?.etape === ETAPES_D_INVENTION.pret) {
     construireLInvention(get, set, heroId);

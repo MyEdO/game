@@ -10,7 +10,7 @@ import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER
 import type { CharKey, Combatant, Difficulty, SkillInstance, Availability } from './types';
 import type { GameOp } from './ops';
 import { valeurSansTirage } from './formule';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, walkFlow, type ConditionCtx } from './flowCore';
 import { buildActorView } from './actorView';
 import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestDesigne } from './skills';
@@ -162,8 +162,7 @@ export type BattleCond =
   | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
 
 /** Bandes d'issue applicables à un jet résolu. Maladresse : les bandes `on:'maladresse'` REMPLACENT toute
- *  autre issue (« réalisez un Test sur le Tableau de la Colère des Dieux […] à la place », ACE 12 l.15) ;
- *  sans bande de Maladresse déclarée, la Maladresse reste un échec ordinaire. Une bande sans `on`
+ *  autre issue (ACE 12 l.15) ; sans bande de Maladresse déclarée, la Maladresse reste un échec ordinaire. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une résolution sans dé (Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
 export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }): OutcomeBand[] {
@@ -231,10 +230,7 @@ export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution): Outc
  * `compare`/`has`/`visiblePassive`) ET comme groupe d'UN pour les Conditions party-level
  * (`status`/`career`/`species`/`skill`).
  *
- * Le membre de groupe est présenté au NIVEAU 1 de sa carrière : ce que le RAW qualifie est la CARRIÈRE
- * (« à moins qu'ils n'aient déjà une Carrière de Mendiant, ou une autre Carrière sans ressources »,
- * LDB 09 l.99), pas l'avancement du personnage — le Statut d'ENTRÉE est la propriété de la carrière.
- * PURE.
+ * Le membre de groupe est présenté au NIVEAU 1 de sa carrière (LDB 09 l.99). PURE.
  */
 export function activityConditionCtx(actor: Combatant): ConditionCtx {
   const vue = buildActorView(actor);
@@ -303,10 +299,12 @@ const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExte
 /** Résolveurs dont la Difficulté vient de la cible : l'ouvrage d'Artisanat (LDB 23 l.78-95), le sort focalisé. */
 const DIFFICULTE_DE_LA_CIBLE = new Set<ActivityResolver>(['craftExtended', 'ritualFocus']);
 
-/** L'Activité LANCE-t-elle un Test ? `tests`/`freeSkill` déclarés, ou résolveur qui dérive sa
- *  compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation
- *  CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de zone d'enjeu muette. PURE. */
-export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty'>): boolean {
+/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow ; entrée à résolveur : `tests`/`freeSkill`
+ *  déclarés, ou résolveur qui dérive sa compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer,
+ *  Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de
+ *  zone d'enjeu muette. PURE. */
+export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty' | 'flow'>): boolean {
+  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' ? 'stop' : undefined));
   if (def.tests?.length || def.freeSkill) return true;
   const r = def.resolver;
   return !!r && SKILL_DERIVING_RESOLVERS.has(r) && (def.difficulty !== undefined || DIFFICULTE_DE_LA_CIBLE.has(r));

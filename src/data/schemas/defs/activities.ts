@@ -4,9 +4,14 @@ import { nommerChamps } from '../grammaire/meta';
  * ADE II 8 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
  * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
  * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
+ *
+ * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
+ * `temps.activites`, `prix`, `when`/`refus` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
+ * l'affichage, `contexts`, `blocked`, `consultationLibre`, l'enjeu et sa règle. `docs/plans/2026-12-01-lieu-unique.md`
+ * § 7.4-7.5
  */
 import { z } from 'zod';
-import { document } from '../grammaire/document';
+import { CLES_ENVELOPPE, document } from '../grammaire/document';
 import {
   blocageDeLivraison,
   difficultySchema,
@@ -21,6 +26,9 @@ import {
   stakeFormSchema,
 } from '../grammaire/valeurs';
 import { conditionSchema, executeesDe, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
+import { refuserLAccesMuet } from '../grammaire/acces';
+import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
+import { sceneFlowSchema } from '../defs-scenes/effets';
 import { weatherIdSchema } from './weather';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
 import type { SLTier } from '../../../engine/tests';
@@ -32,6 +40,17 @@ export type TestDOption = TestFixe & (
   | { skill?: undefined; characteristic: NonNullable<TestFixe['characteristic']> }
 );
 const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined) !== (t.characteristic === undefined);
+
+/** Les champs propres à l'entrée d'offre. */
+const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'when', 'refus'] as const;
+/** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
+const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm'] as const;
+const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
+
+/** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
+type EntreeAResolveur = { flow?: undefined; temps?: undefined };
+/** L'entrée d'offre : son Flow et son temps ; le refine refuse ses champs d'entrée à résolveur. */
+type EntreeDOffre = { flow: z.output<typeof sceneFlowSchema>; temps: z.output<typeof tempsDActiviteSchema> };
 
 export const file = 'activities.json';
 export const famille = 'entite';
@@ -226,6 +245,10 @@ const doc = document(
     /** FOYER de la règle derrière le jet — l'entité qui la PORTE. Absent : le foyer est
      *  l'Activité elle-même (sa `desc` verbatim, catégorie Codex `activities`). */
     rule: foyerDeRegleSchema.optional(),
+    // ── OFFRE (`grammaire/offre.ts`) — l'entrée d'offre est jouée par son Flow, porté par le héros qui la prend.
+    flow: sceneFlowSchema.optional(),
+    temps: tempsDActiviteSchema.optional(),
+    ...champsDuPrixEtDeLAcces,
   },
   {
     contexts: {
@@ -319,6 +342,11 @@ const doc = document(
       label: 'Règle associée',
       hint: 'Entité qui porte la règle derrière le jet ; absent, c’est l’Activité elle-même',
     },
+    flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },
+    temps: { label: 'Temps', hint: 'Les Activités d’interlude que coûte l’Activité' },
+    prix: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },
+    when: { label: 'Condition', hint: 'Ce qui ouvre l’Activité au héros' },
+    refus: { label: 'Refus', hint: 'Ce que lit le joueur quand la condition la lui ferme' },
   },
   {
     codex: { keys: ['activities'] },
@@ -359,10 +387,19 @@ const doc = document(
         if (a.stakeForm && !a.stake) {
           ctx.addIssue({ code: 'custom', message: `${a.id} : forme d’enjeu déclarée sans enjeu` });
         }
+        const offre = v as { flow?: unknown; temps?: unknown; when?: unknown; refus?: { texte: string } };
+        if (offre.flow === undefined) {
+          for (const cle of CHAMPS_D_OFFRE) if (cle in offre) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » est un champ d’offre, réservé à l’entrée qui porte son enchaînement (« flow »).` });
+          return;
+        }
+        if (offre.temps === undefined) ctx.addIssue({ code: 'custom', path: ['temps'], message: `${a.id} : une entrée d’offre dit les Activités qu’elle coûte (« temps.activites »).` });
+        for (const cle of Object.keys(offre)) if (!ADMIS_A_L_OFFRE.has(cle)) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » appartient à l’entrée à résolveur ; une entrée d’offre se joue par son enchaînement.` });
+        refuserLAccesMuet(offre, ctx, 'une Activité');
       }).refine((e): e is { tests?: TestDOption[] } => {
         const tests: unknown = Reflect.get(e, 'tests');
         return tests === undefined || (Array.isArray(tests) && tests.every(designeSaVoie));
-      }, { path: ['tests'], error: 'un Test au choix nomme sa Compétence ou sa Caractéristique.', when: (p) => p.issues.length === 0 }),
+      }, { path: ['tests'], error: 'un Test au choix nomme sa Compétence ou sa Caractéristique.', when: (p) => p.issues.length === 0 })
+        .refine((e): e is { tests?: TestDOption[] } & (EntreeAResolveur | EntreeDOffre) => Reflect.get(e, 'flow') === undefined || Reflect.get(e, 'temps') !== undefined, { path: ['temps'], error: 'une entrée d’offre dit les Activités qu’elle coûte.', when: (p) => p.issues.length === 0 }),
   },
 );
 

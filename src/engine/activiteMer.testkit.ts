@@ -7,7 +7,7 @@ import { setDataset } from '../data/overrides';
  * (résolveur retiré, id propre) : la donnée est éditable au Compendium, et le chemin réel qu'une telle
  * entrée emprunte est `merActiviteGenerique` (`buildSeaGenericStep`). `over` surcharge ses champs.
  */
-export const activiteMer = (over: Partial<ActivityDef> = {}): ActivityDef => {
+export const activiteMer = (over: Omit<Partial<ActivityDef>, 'flow' | 'temps'> = {}): ActivityDef => {
   const { resolver: _resolver, ...reelle } = structuredClone(activityById('cartographie')!);
   return { ...reelle, id: 'veille-en-mer', label: 'Veille en mer', ...over };
 };

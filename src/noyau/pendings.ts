@@ -54,7 +54,7 @@ import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
 import type { CampaignVessel, RegistreDuBord } from './etat';
-import type { IdDeChoixDeCibles, IdDeLigneDeButin, IdDePlaieDeLOperation, IdDIntention } from './designations';
+import type { IdDActivite, IdDeChoixDeCibles, IdDeLigneDeButin, IdDePlaieDeLOperation, IdDIntention } from './designations';
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
  *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
  *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
@@ -141,9 +141,10 @@ export interface EtatDialogue {
  *  session CONSERVÉS — on avance DANS la conversation, on n'en ouvre pas une autre), ou clôture. */
 export type DialogueTransition = EtatDialogue | 'close';
 
-/** Le héros qui porte un Flow tiré d'une rangée de table (`runFlow`), et la rangée qui l'a tiré (`source`, id stable) :
- *  les ops du monde de ses branches s'écrivent sous elle (`jouerLesOpsDuMonde`). LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-export interface PorteurDuFlow { heroId: string; source?: string }
+/** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
+ *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
+ *  Tests jettent (`modulerLeJet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.46-50 ; CRB 046 l.5 ; CRB 047 l.5 */
+export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite }
 
 /** Test de compétence interactif en attente d'acquittement par le joueur. */
 export interface PendingTest {

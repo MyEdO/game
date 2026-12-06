@@ -69,7 +69,6 @@ const CIBLES: Record<string, (b: Banc, heroId: string) => CiblesChoisies> = {
   identify: () => ({ itemUid: 'art-1' }),
   'tester-objets-magiques': () => ({ itemUid: 'art-1' }),
   'entrainement-arme-inhabituelle': () => ({ itemUid: 'arme-1' }),
-  convalescence: () => ({ traitPsy: 'peur' }),
   mecenat: (b, id) => { b.actions.deposerALaBanque(id, 'mecenat', 1200); return { depotId: b.getState().bank[0]?.uid }; },
   'recherche-universitaire': (b, id) => ({ spellId: learnableSpells(héros(b, id)).find((x) => x.cost > 0)!.spell.id }),
 };
@@ -81,7 +80,6 @@ const ORACLES: Record<string, { test: string; valeur: number; difficulte: Diffic
   craft: { test: 'Métier (Forgeron)', valeur: 41, difficulte: 'accessible' },
   learn: { test: 'Agilité', valeur: 37, difficulte: 'difficile' },
   identify: { test: 'Savoir (Magie)', valeur: 41, difficulte: 'intermediaire' },
-  convalescence: { test: 'Calme', valeur: 42, difficulte: 'tresDifficile' },
   'entrainement-arme-inhabituelle': { test: 'Corps à corps', valeur: 41, difficulte: 'complexe' },
   mecenat: { test: 'Évaluation', valeur: 39, difficulte: 'intermediaire' },
   'dernieres-nouvelles': { test: 'Ragot', valeur: 36, difficulte: 'complexe' },
@@ -162,6 +160,18 @@ describe('Pré-jet d’Activité — le volet affiche le Test que le geste pose'
   });
   it.each(Object.keys(ORACLES_INSTRUIT))('%s, Vétéran instruit : le pré-jet == le jet posé == l’oracle', (id) => {
     confronte(ouvrir(id, undefined, undefined, true), id, ORACLES_INSTRUIT[id]);
+  });
+});
+
+describe('Activité d’offre — le Test que son Flow pose, porté par le héros qui la pratique (LDB 23 l.197 ; ADE II 09 l.33)', () => {
+  it('convalescence : Calme Très Difficile, jeté par le Vétéran, sans pré-jet d’Activité', () => {
+    const h = vétéran();
+    const b = banc([h]);
+    pratiquer(b.getState, h.id, 'convalescence', { traitPsy: 'peur' });
+    const pt = b.getState().pendingTest;
+    expect(b.getState().pendingActivity, 'aucun jet d’Activité : le Flow pose son Test').toBeNull();
+    expect({ heros: pt?.actorId, porteur: pt?.porteur, sujet: pt?.sujet, valeur: pt?.skillValue, difficulte: pt?.difficulty })
+      .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: 'convalescence' }, sujet: { skill: { id: 'calme' } }, valeur: 42, difficulte: 'tresDifficile' });
   });
 });
 
