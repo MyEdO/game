@@ -806,12 +806,13 @@ function entreeDuJetMono(step: CascadeRollStep, nom: PlayerText | null, jet: Cas
 }
 
 /** La TRACE du jet d'une rangée de bande qu'aucune surface n'a montré, que l'hôte rédige : la ligne de son refus sans
- *  jet, l'entrée `jet` de son dé, rien pour une rangée non jetée. */
-export function traceDeLaRangee(get: Get, row: BatchParticipant): EntreeDuJournal | null {
+ *  jet, l'entrée `jet` de son dé précisée de la situation de sa bande (`situation`, son libellé), rien pour une rangée non
+ *  jetée. #5790 */
+export function traceDeLaRangee(get: Get, row: BatchParticipant, situation?: PlayerText): EntreeDuJournal | null {
   const refus = refusSansJet(row);
   if (refus != null) return ligneDeTexte(refus);
   if (!estJete(row.result)) return null;
-  return entreeDuTest(nomDuPorteurDeTrace(get(), row.id), row, row.result);
+  return entreeDuTest(nomDuPorteurDeTrace(get(), row.id), row, row.result, situation);
 }
 
 /** Le nom du porteur `id` d'une trace : un porteur de la partie (`porteurParId`), sinon le PNJ de scène hors rencontre
@@ -843,7 +844,7 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   const out: EntreeDuJournal[] = [];
   for (const row of rowSurface ? [] : step.participants ?? []) {
     if (!row.meta?.autoResolved || !row.result) continue;
-    const trace = traceDeLaRangee(get, row);
+    const trace = traceDeLaRangee(get, row, step.label);
     if (trace) out.push(trace);
   }
   const refusMono = refusSansJet(step);

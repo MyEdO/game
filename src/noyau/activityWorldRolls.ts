@@ -18,7 +18,6 @@ import { worldStep } from './rollSeam';
 import { dataLabel } from '../data';
 import { t } from '../i18n';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { ligneDeTexte } from '../engine/journal';
 
 export const ACTIVITY_WORLD_ROLL_KIND = 'jetDuMondeDActivite';
 
@@ -57,13 +56,13 @@ export const TABLES = {
       const wr = def?.worldRolls?.find((w) => w.id === String(step.meta?.rollId ?? ''));
       const h = get().party.find((x) => x.id === String(step.meta?.heroId ?? ''));
       if (!def || !wr || !h) return {};
-      // ÉVITÉ : le dé garde sa ligne et la conséquence DIT l'issue (patron `authorPerils`).
-      if (!step.result.success) return { applique: [ligneDeTexte(t('out.rienNAdvient', { label: wr.label }), { ton: 'neutre' })] };
+      // La rangée porte le verdict ; seule la conséquence des ops s'écrit. .claude/rules/contrat-hote.md
+      if (!step.result.success) return {};
       const lignes = applyOps(h, wr.ops, { idNeuf: get().forgerUnId, auteurId: null,
         rng: battleRng(), label: wr.label, now: get().gameTime, source: { kind: 'activite', id: def.id },
       });
       set({ party: [...get().party] });
-      return { applique: [ligneDeTexte(wr.label, { ton: 'echec' }), ...lignes.map((e) => (e.sorte === 'ligne' ? { ...e, ton: 'echec' as const } : e))] };
+      return { applique: lignes.map((e) => (e.sorte === 'ligne' ? { ...e, ton: 'echec' as const } : e)) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

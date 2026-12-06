@@ -95,7 +95,7 @@ describe('la journée de route par le pont', () => {
       expect(jets.map((j) => [j.qui, j.resultat]), `${h.nom} : son jet de l’étape, sur sa carte, à lancer`).toEqual([[null, null]]);
     }
     expect(Object.values(c).some((e) => e.type === 'jet'), 'aucun jet de héros dans le corps de la fenêtre').toBe(false);
-    expect(lignes.map((l) => l.texte), 'la météo du jour, tirée sans arrêt').toContain('Météo : Temps sec.');
+    expect(lignes.map((l) => l.texte), 'la météo du jour, tirée sans arrêt').toContain('Temps sec');
   });
 
   /** Le trajet en route rechargé avec ses distances remplacées par `plan`. */

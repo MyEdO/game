@@ -1894,19 +1894,7 @@ export const fr = {
   'eff.ambitionTrauma': 'échec : il développe un Trauma psychologique, un Trait à choisir',
   'eff.ambitionTenue': 'réussite, sans sombrer',
   'eff.repas': 'Le groupe prend un vrai repas — chacun mange à sa faim.',
-  // ── Issues (`out.*`) : phrases d'issue que le noyau rédige (jets, Activités sans Test), titres du marchandage. ──
-  'out.rienNAdvient': '{label} : rien n’advient.',
-
-  // Activité de voyage SANS Test exécutée (EDOC 8 l.131) — le nom est porté en var (la rangée batch/poste
-  // n'a pas toujours d'actorId pour l'attribution).
-  'out.activityDone': '{name} — {activity} (effectué).',
-  // Rencontre d'Étape (EDOC 8) : catégorie + libellé + texte VERBATIM, sans id d'icône dans la prose.
-  'out.travelEncounter': '{label} : {text}',
-  // Météo d'Étape (EDOC 8 l.50) : libellé seul — le d100 est un tirage de MONDE, jamais montré au joueur.
-  'out.stageWeather': 'Météo : {weather}.',
-
-  'out.corruptExposureResist': '{name} — exposition à la Corruption ({label}) : résiste.',
-  'out.corruptExposureFail': '{name} — exposition à la Corruption ({label}) : cède.',
+  // ── Issues (`out.*`) : exposition à la Corruption de fin de combat, titres du marchandage. ──
   'out.bargainTitreAchat': 'Marchander l’achat',
   'out.bargainTitreVente': 'Marchander la vente',
   'out.bargainTitreBillet': 'Marchander le billet',
