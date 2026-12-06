@@ -38,7 +38,6 @@
         "max": 75,
         "id": "temps-libre",
         "label": "Temps libre",
-        "stageOutcome": "extraActivity",
         "desc": "le voyage est si détendu et sans encombre que les Personnages se retrouvent avec du temps libre. Chaque Personnage peut effectuer une Activité de voyage supplémentaire."
       },
       {
@@ -53,7 +52,6 @@
         "max": 95,
         "id": "raccourci",
         "label": "Raccourci",
-        "stageOutcome": "skipStage",
         "desc": "en revérifiant les cartes ou en demandant des conseils sur place, les Personnages découvrent un raccourci à travers la région. Ils peuvent sauter l'étape suivante de leur voyage."
       },
       {
@@ -143,7 +141,44 @@
         "max": 10,
         "id": "voyage-fatigant",
         "label": "Voyage fatigant !",
-        "desc": "La route est bloquée. Un pont peut être tombé, une rivière encombrée, une route inondée, ou tout autre obstacle insurmontable. Un Personnage fait un Test de Survie en extérieur Accessible (+20) pour trouver un bon itinéraire alternatif, sinon tout le monde continue à avancer, et reçoit un État Exténué."
+        "desc": "La route est bloquée. Un pont peut être tombé, une rivière encombrée, une route inondée, ou tout autre obstacle insurmontable. Un Personnage fait un Test de Survie en extérieur Accessible (+20) pour trouver un bon itinéraire alternatif, sinon tout le monde continue à avancer, et reçoit un État Exténué.",
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voyage-fatigant",
+                "entryId": "voyage-fatigant",
+                "entryCategory": "rencontresDangereuses"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 11,
@@ -178,7 +213,6 @@
         "max": 70,
         "id": "tres-mauvais-temps",
         "label": "Très mauvais temps",
-        "stageOutcome": "worsenWeather",
         "desc": "alors que les Personnages montent leur camp, le ciel s'assombrit, le vent se lève et le temps change de façon inattendue durant la nuit. Pour le prochain jet de Météo que vous faites, ajoutez +40 au résultat. S'il s'agit de la dernière étape du voyage, les intempéries s'abattent sur leur destination, mettant tout le monde de mauvaise humeur."
       },
       {
@@ -193,7 +227,22 @@
         "max": 90,
         "id": "conditions-repugnantes",
         "label": "Conditions répugnantes !",
-        "desc": "Qu'il s'agisse d'un camp mal famé ou d'une auberge infestée, les Personnages se sont tous exposés à la terrible Vérole du Tanneur ! Voir le Livre de Règles page 187 pour les règles concernant la manière de contracter cette maladie."
+        "desc": "Qu'il s'agisse d'un camp mal famé ou d'une auberge infestée, les Personnages se sont tous exposés à la terrible Vérole du Tanneur ! Voir le Livre de Règles page 187 pour les règles concernant la manière de contracter cette maladie.",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "verole-du-tanneur"
+                }
+              }
+            ]
+          }
+        }
       },
       {
         "min": 91,
