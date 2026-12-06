@@ -1094,8 +1094,8 @@ function texteDuDocument(etat: Jeu): Element[] {
   return doc ? [ligne('lecture', redigerLeDocument(doc).texte)] : [];
 }
 
-/** La victoire en attente, telle que son récit la dit (`recitDeLaFenetre`) : la suite de son titre, ses pertes, puis
- *  ses vaincus ; le butin, le dépeçage et la sortie restent les gestes de la fenêtre. */
+/** La victoire en attente, telle que son récit la dit (`recitDeLaFenetre`) : la suite de son titre, une ligne par
+ *  morceau, ses pertes, puis ses vaincus ; le butin, le dépeçage et la sortie restent les gestes de la fenêtre. */
 function victoire(etat: Jeu): Element[] {
   const r = etat.pendingVictory ? recitDeLaFenetre(etat) : null;
   return r ? [...r['recit.titre'].flatMap((e) => e.elements), ...r['recit.pertes'], ...r['recit.vaincus'].filter((e) => e.type === 'ligne')] : [];

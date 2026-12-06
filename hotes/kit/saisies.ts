@@ -222,9 +222,10 @@ function clavier(ev: KeyboardEvent, liste: HTMLElement): void {
 /** Fait vivre chaque liste à choisir de la page : un clic sur le champ ou le chevron la déroule sous lui, le survol ou →
  *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes ;
  *  la colonne de `fiche` montre la fiche de l'entrée survolée ou tenue au clavier, en HTML rendu par l'hôte ; le clic sur
- *  une entrée la choisit et poursuit vers la page. Sous 700 px, une colonne à la fois, sans fiche. */
+ *  une entrée la choisit et poursuit vers la page. Sous 700 px, une colonne à la fois, sans fiche. Installée de nouveau
+ *  sans `fiche` (un écran de la page qui en montre), elle garde celle que la page a donnée. */
 export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElement, cle: string) => string } = {}): void {
-  ficheDe = fiche;
+  if (fiche) ficheDe = fiche;
   if (document.documentElement.hasAttribute('data-listes-a-choisir')) return;
   document.documentElement.setAttribute('data-listes-a-choisir', '');
   const listeDe = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>('.liste-a-choisir') : null);

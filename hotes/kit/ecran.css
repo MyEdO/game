@@ -1,13 +1,18 @@
-/* Le gabarit d'écran de gestion du kit (`ecran.ts`, MyEdO/game#5805) : la scène fixe de 1280 × 720, ses cadres placés,
+/* Le gabarit d'écran de gestion du kit (`ecran.ts`, MyEdO/game#5805) : la scène fixe de 1280 × 720, dans la police
+   courante des maquettes (`#ecran`, `gestes.css`), ses cadres placés,
    le socle des cartes en rangée, la croix ; la scène d'un lieu (`lieu`) laisse voir et toucher son décor entre ses pièces ;
    sur un écran étroit, les cadres s'empilent. */
-.ecran-plein { position: fixed; inset: 0; z-index: 20; background: radial-gradient(120% 90% at 50% 30%, #2a1d14, #0d0907 70%); }
+.ecran-plein { position: fixed; inset: 0; z-index: 20; font-family: "Spectral", serif; background: radial-gradient(120% 90% at 50% 30%, #2a1d14, #0d0907 70%); }
 .ecran-plein.lieu { background: none; pointer-events: none; }
 .ecran-plein.lieu [data-rect] { pointer-events: auto; }
 .scene-fixe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
 .place-cadre { position: absolute; display: flex; }
 .place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }
 .place-cadre > .cadre.pan > .fond { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
+/* la fenêtre du bas (`fenetreDuBas`) posée à son rect, que son fond remplit sans la marge d'un cadre de page : ses places
+   s'y posent depuis son coin */
+.scene-fixe > [data-piece="fenetre"] { position: absolute; }
+.scene-fixe > [data-piece="fenetre"] > .fond { height: 100%; padding: 0; }
 .socle-compagnie .rang-heros { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n, 4) - 1) * 8px) / var(--n, 4)); grid-template-rows: minmax(0, 1fr); gap: 8px; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x mandatory; }
 .socle-compagnie .carte { min-width: 0; max-width: none; scroll-snap-align: start; }
 /* une case du socle : la carte prend la hauteur que ses gestes laissent, ses gestes en rangée sous elle */

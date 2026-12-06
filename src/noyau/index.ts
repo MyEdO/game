@@ -552,7 +552,6 @@ export {
   combattantEnVue,
   coquesEnVue,
   entiteConnue,
-  nomDuMembre,
   nomEnVue,
   porteurEnVue,
   visionDuMonde,

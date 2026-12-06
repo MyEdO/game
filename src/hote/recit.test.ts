@@ -72,7 +72,7 @@ describe('recitDeLaFenetre : la victoire', () => {
   it('titre, pertes, vaincus, butin et geste : chaque zone contient exactement ce que la fenêtre offre', () => {
     const banc = victoire({ xp: { kurt: 20, berta: 20, lotte: 20 }, gold: { gold: 0, silver: 14, brass: 6 } });
     const r = recitDeLaFenetre(banc.getState())!;
-    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre · 14/6 répartis entre les bourses']]]);
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', '14/6 répartis entre les bourses']]]);
     expect(textes(r['recit.pertes'])).toEqual([
       ['kurt', [['Mort', 'echec']]],
       ['berta', [['Nez cassé', 'echec'], ['Main amputée', 'echec']]],
@@ -99,7 +99,7 @@ describe('recitDeLaFenetre : la victoire', () => {
 
   it('PX inégaux sans argent : un morceau par montant, du plus fort au plus faible, sans morceau d’argent', () => {
     const r = recitDeLaFenetre(victoire({ xp: { kurt: 15, berta: 20, lotte: 20 }, gold: SANS_ARGENT }).getState())!;
-    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour 2 membres · 15 PX pour 1 membre']]]);
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour 2 membres', '15 PX pour 1 membre']]]);
   });
 
   it('un seul montant qui ne touche pas tout l’effectif se dit par son nombre de membres', () => {

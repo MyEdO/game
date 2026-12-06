@@ -15,7 +15,7 @@ import { elementsDesGestes, ligne, type Bouton, type Element, type Entite } from
 import { fenetreADessiner, renduDe, type GesteDeLaFenetre } from './gestes';
 
 export interface ZonesDuRecit {
-  /** l'issue : son nom (la bannière), au plus une ligne, sa suite */
+  /** l'issue : son nom (la bannière), une ligne par morceau de sa suite */
   'recit.titre': Entite[];
   /** une entité par membre touché, une ligne par perte */
   'recit.pertes': Element[];
@@ -38,13 +38,13 @@ type Perte = Victoire['pertes'][number]['pertes'][number];
 /** La suite d'une fin autre que la victoire, sous sa bannière. */
 const SUITES = { defaite: 'fenetre.defaite.suite', repli: 'fenetre.repli.suite', aneantissement: 'fenetre.aneantissement.suite' } as const;
 
-/** Le titre du récit : l'issue `nom` au ton `ton`, sa `suite` en ligne quand elle en a une. */
-const titre = (nom: string, ton: Entite['ton'], suite: string | null): Entite[] => [{ type: 'entite', id: 'issue', ton, nom, elements: suite ? [ligne('suite', suite)] : [] }];
+/** Le titre du récit : l'issue `nom` au ton `ton`, une ligne par morceau de sa `suite`. */
+const titre = (nom: string, ton: Entite['ton'], suite: readonly string[]): Entite[] => [{ type: 'entite', id: 'issue', ton, nom, elements: suite.map((s, i) => ligne(`suite/${i}`, s)) }];
 
-/** Ce que rapporte la victoire `v` sur `etat` : les PX par montant, du plus fort au plus faible, « pour chaque membre »
- *  quand un seul montant touche tout l'effectif (`herosPlaces`), puis l'argent réparti s'il n'est pas nul ; `null` :
- *  rien. */
-function gainsDeLaVictoire(etat: Jeu, v: Victoire): string | null {
+/** Ce que rapporte la victoire `v` sur `etat`, un morceau par gain : les PX par montant, du plus fort au plus faible,
+ *  « pour chaque membre » quand un seul montant touche tout l'effectif (`herosPlaces`), puis l'argent réparti s'il
+ *  n'est pas nul. */
+function gainsDeLaVictoire(etat: Jeu, v: Victoire): string[] {
   const parMontant = new Map<number, number>();
   for (const px of Object.values(v.xp)) parMontant.set(px, (parMontant.get(px) ?? 0) + 1);
   const montants = [...parMontant].sort(([a], [b]) => b - a);
@@ -53,8 +53,7 @@ function gainsDeLaVictoire(etat: Jeu, v: Victoire): string | null {
     ? [t('ecran.victoire.px.chacun', { px: montants[0][0] })]
     : montants.map(([montant, n]) => t('ecran.victoire.px', { px: montant, n, s: pluriel(n) }));
   const argent = v.gold.gold || v.gold.silver || v.gold.brass ? [t('ecran.victoire.bourses', { argent: formatMoney(v.gold) })] : [];
-  const morceaux = [...px, ...argent];
-  return morceaux.length ? morceaux.join(t('ecran.separateur')) : null;
+  return [...px, ...argent];
 }
 
 /** Le nom d'une séquelle portée : celui de sa fiche (`traumas.json`) par son id stable, sinon son libellé (séquelle
@@ -118,7 +117,7 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
   const ouvert = (g: GesteDuJeu) => gestes.find((x) => x.cle === cleDuGeste(g) && x.ouvert);
   const fermer = ouvert({ verbe: VERBE_DE_SORTIE, fenetre: cle });
   const geste = fermer ? elementsDesGestes([fermer]).filter((e): e is Bouton => e.type === 'bouton') : [];
-  if (cle !== 'victoire') return { 'recit.titre': titre(t(`fenetre.${cle}`), 'echec', t(SUITES[cle])), 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste };
+  if (cle !== 'victoire') return { 'recit.titre': titre(t(`fenetre.${cle}`), 'echec', [t(SUITES[cle])]), 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste };
   const v = garanti(etat.pendingVictory, cle, 'victoire de la fenêtre');
   const depecer = ouvert({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe: 'depecer' });
   return {
@@ -138,7 +137,7 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
 export function recitDeLIssue(issue: IssueDuCombat, suite: string | null): ZonesDuRecit {
   const [nom, ton] = issue.issue === 'victoire' ? [t('fenetre.victoire'), 'reussite' as const] : issue.issue === 'defaite' ? [t('fenetre.defaite'), 'echec' as const] : [t('ecran.issue.impasse'), 'neutre' as const];
   return {
-    'recit.titre': titre(nom, ton, suite),
+    'recit.titre': titre(nom, ton, suite ? [suite] : []),
     'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [],
     'recit.geste': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.issue.reprendre'), jeu: { finDuCombat: true }, presse: false, focus: true, detail: null, touche: null, refus: null }],
   };

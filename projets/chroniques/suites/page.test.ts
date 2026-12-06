@@ -9,6 +9,7 @@
  *  précédent. */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
+import { GESTE_DU_RECIT } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { redigerLEntree } from '../../../src/hote/journal';
 import { dansLaChronique } from '../../../src/hote/partieDeCampagne';
 import { demarrer } from '../page';
@@ -82,7 +83,7 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
     const camps = (camp: string) => combat.querySelectorAll(`.plateau .pion.camp-${camp}`).length;
     expect([camps('heros') > 0, camps('ennemi') > 0], 'les deux camps au premier pas').toEqual([true, true]);
     combat.querySelector<HTMLElement>('[data-v="0"]')!.click();
-    combat.querySelector<HTMLElement>('#combat-fin')!.click();
+    combat.querySelector<HTMLElement>(GESTE_DU_RECIT)!.click();
     expect(combat.hidden, 'le rejeu fermé').toBe(true);
   }, 60_000);
 });

@@ -6,6 +6,7 @@ import {
   enSous,
   erreurs,
   geste,
+  GESTE_DU_RECIT,
   jouerLeCombat,
   lancer,
   page,
@@ -193,7 +194,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
         revu = true;
         await p.click('.carton [data-a="revoir"]');
         constater(await p.isVisible('#combat') && !(await p.$('#combat .main')), '« Revoir le combat » rouvre l’écran du combat en source figée');
-        await p.waitForTimeout(400); await p.click('#combat [data-v="0"]'); await p.click('#combat-fin');
+        await p.waitForTimeout(400); await p.click('#combat [data-v="0"]'); await p.click(GESTE_DU_RECIT);
         constater(await p.isVisible('.carton [data-a="fermer"]'), 'revoir le combat rend le carton');
       }
     }
