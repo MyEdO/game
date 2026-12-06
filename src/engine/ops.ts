@@ -11,7 +11,7 @@
  *
  * Fidélité (règle 1) : une op n'existe que si la règle source la décrit — la
  * citation est portée par la spec/table qui l'emploie ; ce qui n'est pas
- * modélisable reste une op `narrative` (journalisée, arbitrage MJ, rien d'inventé).
+ * modélisable reste une op `narrative`, sa phrase recopiée VERBATIM de la prose (règle 5 d'`AGENTS.md`).
  */
 import type { z } from 'zod';
 import type { RegleOptionnelleId } from './policy';
@@ -83,7 +83,7 @@ import {
   setGrapple,
 } from './grapple';
 import type { CodexTarget } from './ruleRefs'; // module FEUILLE (aucun import) : type de l'identité de source portée par PassiveMod
-import { cureDiseases, blessDiseaseDuration, maladieABenir, aucuneMaladieABenir } from './rest';
+import { cureDiseases, blessDiseaseDuration, maladieABenir, aucuneMaladieABenir, maladiesAGuerir } from './rest';
 import { applyAlcoholTest, EFFET_D_IVRESSE } from './drunkenness';
 import {
   cureCriticalWounds,
@@ -190,6 +190,7 @@ export {
   estNomDeTeleportation,
   estOpDAttaquesSubies,
   estOpDeDeplacement,
+  estOpDeLaBete,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
   estOpDIntermede,
@@ -206,6 +207,7 @@ export {
   seJoueSurLesHerosVises,
   type DemandeDe,
   type OpDeDeplacement,
+  type OpDeLaBete,
   type OpDeLaTenue,
   type OpDIntermede,
   type NomDeMarqueurDeCombat,
@@ -434,6 +436,16 @@ function offTerrainOps(c: Combatant, cat: Catalogue): Extract<GameOp, { op: 'off
     for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'offTerrainMod') out.push(op);
   }
   return out;
+}
+
+/** Le diviseur du dé que lance l'effet du Trait `source` porté par `c` : le `parTranche` de son op passive
+ *  `jetDeTraitDivise` qui nomme ce Trait, 1 sans elle. TT 10 l.167 */
+function diviseurDuJetDeTrait(c: Combatant, source: EffectSource | undefined, cat: Catalogue): number {
+  if (source?.kind !== 'trait') return 1;
+  for (const t of c.traits ?? []) {
+    for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'jetDeTraitDivise' && op.trait.id === source.id) return op.parTranche;
+  }
+  return 1;
 }
 
 /** Terrains d'ÉLECTION requis par les passifs `offTerrainMod` (`eau` pour Créature marine/Aquatique) —
@@ -735,6 +747,9 @@ export interface OpsCtx {
   alliesAuContact?: ActorView[];
   engaged?: boolean;
   nearestFoeDist?: number;
+  /** Le porteur, actif, a-t-il bougé ou agi pendant son tour — précalculé par le dispatcher de combat sur la `battle`.
+   *  Résout la Condition `aBougeOuAgi`. */
+  aBougeOuAgi?: boolean;
   /** Gain de Corruption de `cible` AVEC seuil → mutation (`noyau/corruptionFlow.crochetsDeCorruption`) ;
    *  sans hook, l'op `corruption` incrémente simplement le compteur. */
   onCorruption?: (cible: Combatant, n: number, align?: ChaosAlign) => Applique;
@@ -932,7 +947,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'matiereAdverse', 'contactDuCorps', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
-  'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'alliesAuContact', 'weapon', 'centreDeZone',
+  'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'alliesAuContact', 'weapon', 'centreDeZone',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
@@ -1074,12 +1089,12 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait = {}
     case 'removePsychTrait': return rangDuTraitARetirer(c, o) < 0 ? t('op.sansPsychologieARetirer', { name: nomDe(c) }) : null;
     case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? t('op.sansPecheARetirer', { name: nomDe(c) }) : null;
     case 'cureDisease':
-      return c.diseases?.length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansMaladieAGuerir', { name: nomDe(c) });
+      return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansMaladieAGuerir', { name: nomDe(c) });
     case 'cureCriticalWound':
       return (c.traumas ?? []).some((tr) => tr.kind != null) && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansCritiqueAGuerir', { name: nomDe(c) });
     case 'reduceDiseaseDays': {
       const opts = { disease: o.disease?.id, once: o.oncePerDisease };
-      const dz = maladieABenir(c, opts);
+      const dz = maladieABenir(c, opts, cat);
       if (!dz) return aucuneMaladieABenir(c, opts);
       const raccourcit = dz.minutesLeft > MINUTES_PER_DAY && (!!o.dice || comptePositif(o.days ?? 1, o.daysPerSL, ctx));
       return o.oncePerDisease || raccourcit ? null : t('rest.diseaseUnchanged', { name: nomDe(c), disease: libelleDeRef('maladies', { id: dz.id }, undefined, cat) });
@@ -1647,13 +1662,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'cureDisease': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx.sl, o.countPerSL));
-        lines.push(...cureDiseases(target, n, cat));
+        lines.push(...cureDiseases(target, n, o.disease?.id, cat));
         break;
       }
       case 'reduceDiseaseDays': {
         // LDB 41 l.84 ; MSRC 04 l.186, l.241
         const days = (o.dice ? rollDice(o.dice, rng) : (o.days ?? 1)) + slBonus(ctx.sl, o.daysPerSL);
-        absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease })!, days, o.oncePerDisease));
+        absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease }, cat)!, days, o.oncePerDisease));
         break;
       }
       case 'preventInfection': {
@@ -2011,9 +2026,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'rollThreshold': {
-        const rolled = lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jet');
+        const de = lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jet');
+        const rolled = Math.floor(de / diviseurDuJetDeTrait(target, source, cat)); // TT 10 l.167
         for (const th of o.thresholds) {
-          if (rolled >= valeurSansTirage(th.atLeast, target, cat)) absorber(applyOps(target, th.ops, imbrique({ rolled })));
+          if (de >= valeurSansTirage(th.atLeast, target, cat)) absorber(applyOps(target, th.ops, imbrique({ rolled })));
         }
         break;
       }
@@ -2253,6 +2269,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'argentParEchelon':
       case 'faveurAcquise':
       case 'incidentDeBete':
+      case 'sequelleDeMonte':
       case 'modificateurDuMarche':
       case 'px':
         // Effets IMPURS (grille + initiative / reconstitution programmée / ouverture
@@ -2261,7 +2278,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // couche state (combatFlow : applySummon / scheduleRespawn → file horloge ; les
         // hooks `freeAttack`/`focusInterrupt`/`piegeALame` appelés par `runCombatFlow` ; `applyCast` scanne
         // push/teleport/chain ; `delayed` → `scheduleDelayedOps` aux points d'application d'un EffectOp ;
-        // les ops de navire → `noyau/navireOps.ts` ; l'op du marché d'un port → `noyau/portFlow.ts` ; le paiement en objets → `noyau/bourseFlow.ts` ; les ops d'intermède et les PX → `noyau/opsDuMonde.ts` ; les
+        // les ops de navire → `noyau/navireOps.ts` ; l'op du marché d'un port → `noyau/portFlow.ts` ; le paiement en objets → `noyau/bourseFlow.ts` ; les ops d'intermède, de la bête et les PX → `noyau/opsDuMonde.ts` ; les
         // attaques subies → l'effet de scène `ops`),
         // qui détient get/set et le combattant. `applyOps` (moteur pur) les laisse INERTES.
         break;
@@ -2519,9 +2536,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'armourPierce':
       case 'critOnRoll':
       case 'offTerrainMod':
+      case 'jetDeTraitDivise':
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
         // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
+        // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
         break;
       case 'spendAdvantage': {
         const who = ctx.caster ?? target;

@@ -40,7 +40,7 @@ La Skill **Cool** est une Basic Skill fondée sur la Willpower (`CRB 020 l.103`)
 
 Le jet, le calcul du SL et la lecture de la Difficulty suivent la procédure générale des Tests : [ROLL DICE](tests.md#roll-dice--le-d100-et-le-calcul-du-success-level-sl), [DIFFICULTY TABLE](tests.md#difficulty-and-character-modifiers--difficulty-table). L'exemple du chapitre est un **échec simple** : Brokk, *Animosity (Elves)*, lance 68 contre une Cool de 40 et part invectiver les elfes (`CRB 041 l.11`).
 
-On n'aide **normalement pas** à résister à la peur (« Characters cannot normally help resist disease, poison, fear, hazards… », `CRB 024 l.142`) — porteur : topic [Getting Help](tests.md#getting-help--se-faire-aider-sur-un-test).
+On n'aide **normalement pas** à résister à la peur (« Characters cannot normally help resist disease, poison, fear, hazards… », `CRB 024 l.146`) — porteur : topic [Getting Help](tests.md#getting-help--se-faire-aider-sur-un-test).
 
 ### Psychology Tests nommés hors du chapitre
 
@@ -48,7 +48,7 @@ D'autres chapitres appellent un Psychology Test à Difficulty imprimée, ou le m
 
 | Source | Test ou modificateur | Effet d'un échec | Aire |
 |---|---|---|---|
-| *Blackpowder* (Weapon Quality) — `CRB 086 l.206-208` | « **Average (+20) Psychology** » | *Broken* Condition, « even if the shot misses » | `equipement` |
+| *Blackpowder* (Weapon Quality) — `CRB 086 l.206-208` | « **Average (+2 SL) Psychology** » | *Broken* Condition, « even if the shot misses » | `equipement` |
 | *The Horror!* (**MINOR MISCAST TABLE**, 56–60) — `CRB 070 l.161`, `l.176` | « Hard (-2 SL) Psychology » | 1 *Broken* Condition | `magie` |
 | *Haunting Horror* (Spell) — `CRB 072 l.140-146` | « **Challenging (+0 SL) Psychology** » | *Fatigued* + *Broken*, retirés en quittant le lieu | `magie` |
 | *Screaming Skull* (Spell) — `CRB 073 l.63-67` | « **Challenging (+0 SL) Psychology** » | *Broken* Condition | `magie` |
@@ -56,13 +56,11 @@ D'autres chapitres appellent un Psychology Test à Difficulty imprimée, ou le m
 | Lore of Slaanesh (Lore Attribute) — `CRB 074 l.35`, `l.39` | -2 SL contre *Animosity*, *Hatred* ; +2 SL contre *Fear*, *Terror* | — | `magie` |
 | *'Marienburger's Courage!'* (**STINKING DRUNK**, 1–2) — `CRB 028 l.216`, `l.220` | « Gain a bonus of +2 SL to resist Fear. » | — | `social` |
 
-La notation « Average (+20) » de *Blackpowder* est l'une des notations 4e résiduelles du corps du CRB ; leur lecture vit au topic [SL Modifiers](tests.md#sl-modifiers--origine-moment-dapplication-et-marge-du-gm) et à [Expression héritée de la 4e](tests.md#expression-héritée-de-la-4e).
-
 ### Silence RAW — la Difficulty, la rencontre et le changement de circonstances
 
 Le Test lui-même laisse trois valeurs au GM, sans barème :
 
-- la **Difficulty** du Psychology Test, fixée par la GM (`CRB 041 l.9`) : aucune table ne la relie au Rating d'un trait ni à la source. Le chapitre des Tests pose un défaut général pour toute Difficulty non précisée — « If a difficulty is not specified, you should assume it is Challenging (+0 SL). » (`CRB 024 l.73`, topic [DIFFICULTY TABLE](tests.md#difficulty-and-character-modifiers--difficulty-table)) ; ici la Difficulty est confiée à la GM, sans valeur imprimée ;
+- la **Difficulty** du Psychology Test, fixée par la GM (`CRB 041 l.9`) : aucune table ne la relie au Rating d'un trait ni à la source. Le chapitre des Tests pose un défaut général pour toute Difficulty non précisée — « If a difficulty is not specified, you should assume it is Challenging (+0 SL). » (`CRB 024 l.77`, topic [DIFFICULTY TABLE](tests.md#difficulty-and-character-modifiers--difficulty-table)) ; ici la Difficulty est confiée à la GM, sans valeur imprimée ;
 - la borne de l'**encounter** : le chapitre ne définit pas où finit une rencontre — le nom *encounter* (la rencontre comme durée) : `l.9`, `l.43`, sans définition ;
 - les **circonstances** qui exigent un nouveau Test (« additional Tests may be required if circumstances change », `CRB 041 l.9`) : aucune liste.
 
@@ -74,7 +72,7 @@ Le chapitre ne dit pas non plus comment un personnage **acquiert** un trait psyc
 - `CRB 041 l.11` — exemple : Brokk, *Animosity (Elves)*, 68 contre Cool 40
 - `CRB 041 l.13` — section **Psychological Traits** (cinq traits, `l.15`, `l.21`, `l.27`, `l.35`, `l.41`)
 - `CRB 020 l.103-105` — Skill **Cool (WP)**, renvoi au chapitre Psychology — aire `competences`
-- `CRB 024 l.142` — on n'aide normalement pas à résister à la peur — topic [Getting Help](tests.md#getting-help--se-faire-aider-sur-un-test)
+- `CRB 024 l.146` — on n'aide normalement pas à résister à la peur — topic [Getting Help](tests.md#getting-help--se-faire-aider-sur-un-test)
 - `CRB 086 l.206-208`, `CRB 070 l.161`, `l.176`, `CRB 072 l.140-146`, `CRB 073 l.63-67`, `CRB 039 l.163-165`, `CRB 074 l.35`, `l.39`, `CRB 028 l.216`, `l.220` — Psychology Tests et modificateurs nommés hors du chapitre — aires porteuses au tableau
 
 > « Our emotions and instincts have a powerful impact on how we react in certain circumstances. These rules bring another level of drama to your game and help bring the Old World's inhabitants to life. » — `CRB 041 l.5`
@@ -83,7 +81,7 @@ Le chapitre ne dit pas non plus comment un personnage **acquiert** un trait psyc
 
 > « Allows you to remain calm under stress, resist fear in the face of horror, and stick to your convictions. It is generally used to resist the attempts of others to Charm or Intimidate you, or to curtail other Psychological effects (see page 183). » — `CRB 020 l.105`
 
-> « The crack of gunfire followed by gouts of smoke and confusion can be terrifying. If you are targeted by a *Blackpowder* weapon, you must pass an **Average (+20) Psychology** Test or take a *Broken* Condition, even if the shot misses. » — `CRB 086 l.208`
+> « The crack of gunfire followed by gouts of smoke and confusion can be terrifying. If you are targeted by a *Blackpowder* weapon, you must pass an **Average (+2 SL) Psychology** Test or take a *Broken* Condition, even if the shot misses. » — `CRB 086 l.208`
 
 **Voir aussi** :
 
@@ -191,7 +189,7 @@ La procédure générale de l'Extended Test (objectif de SL, fréquence, planche
 |---|---|---|
 | *Creature Trait* **Fear (Rating)** — `CRB 115 l.102-104` | « (1, if not stated) » | `bestiaire` |
 | *Creature Trait* **Terror (Rating)** — `CRB 041 l.45`, `CRB 115 l.324` | *Fear* de Rating égal au Terror Rating, après le Test de Terror | topic [Terror](#terror-rating--la-terreur) |
-| *Size* — `CRB 115 l.232-234` | « Agressive creatures cause *Fear* in those smaller than them. » — aucun Rating | `bestiaire` |
+| *Size* — `CRB 115 l.232-234` | « Aggressive creatures cause *Fear* in those smaller than them. » — aucun Rating | `bestiaire` |
 | Montures — `CRB 036 l.246` | « they may cause *Fear* … as explained on page 360 » | `combat` |
 | Talent *Frightening* — `CRB 021 l.288-290` | *Fear* Trait de Rating 1, ou 2 si Large | `talents` |
 | **Intimidate in Combat** — `CRB 037 l.31-37` | « treating you as having a *Fear* rating of 1, plus 1 more for each SL after the first » | `combat` |
@@ -249,7 +247,7 @@ Le chapitre fixe « Make one roll each round, with a target number of SL equal t
 
 *War Leader* range la *Fear* parmi les **Conditions** ; la **COMPLETE CONDITION LIST** n'en porte pas (treize Conditions, d'*Ablaze* à *Unconscious*, sans *Fear*), et le chapitre Psychology en fait un trait psychologique.
 
-> « The effect ends if you die, or while you are subject to *Broken*, *Unconscious*, or *Fear* Conditions. » — `CRB 021 l.724`
+> « The effect ends if you die, or while you are subject to *Broken*, *Unconscious*, or *Fear* Conditions. » — `CRB 021 l.720`
 
 La **COMPLETE CONDITION LIST** (`CRB 042 l.15`) énumère ses Conditions aux `CRB 042 l.17-29`, sans *Fear*.
 
@@ -283,7 +281,7 @@ La *Fear* interdit de **gagner** la Momentum (`CRB 041 l.25`) ; elle n'est pas u
 - `CRB 115 l.17-19` — *Creature Trait* **Belligerent** — aire `bestiaire`
 - `CRB 115 l.232-234` — *Size* : **Fear** — aire `bestiaire`
 - `CRB 021 l.288-290` — Talent **Frightening** — aire `talents`
-- `CRB 021 l.722-724` — Talent **War Leader** — aire `talents`
+- `CRB 021 l.718-720` — Talent **War Leader** — aire `talents`
 - `CRB 042 l.7`, `l.15-29` — perte de Momentum à la Condition ; liste des Conditions, sans *Fear* — aire `etats`
 - `CRB 037 l.11-13`, `l.31-37` — Momentum ; **Intimidate in Combat** — aire `combat`
 - `CRB 036 l.246` — montures et *Fear* — aire `combat`
@@ -299,7 +297,7 @@ La *Fear* interdit de **gagner** la Momentum (`CRB 041 l.25`) ; elle n'est pas u
 
 > « The creature loves to win a fight. As long as they possess Momentum, they are immune to *Fear*. » — `CRB 115 l.19`
 
-> « Agressive creatures cause *Fear* in those smaller than them. » — `CRB 115 l.234` (graphie « Agressive » telle qu'imprimée dans la source `.md`)
+> « Aggressive creatures cause *Fear* in those smaller than them. » — `CRB 115 l.234`
 
 **Voir aussi** :
 
@@ -324,7 +322,7 @@ La *Frenzy* est une rage **volontaire** : on s'y met **à son tour** en réussis
 **Tant qu'on y est soumis** (`CRB 041 l.31`) :
 
 - **immunité à toute autre Psychologie** ;
-- **une Melee Attack supplémentaire** par Round, en Free Action ;
+- **une Melee Attack supplémentaire**, en Free Action, **une fois par Round** ;
 - **+1 Damage** sur toutes les Melee Attacks.
 
 **Contraintes** (`CRB 041 l.33`) :
@@ -356,7 +354,7 @@ Le *Creature Trait* **Frenzy** reprend la règle côté créature, avec des éca
 
 Le chapitre et le *Creature Trait* donnent l'immunité à **toute** autre Psychologie ; le Talent *Frenzy*, qui renvoie à la page 184 pour la règle complète, dit « ignore **most** psychological effects ».
 
-> « While subject to *Frenzy,* you are immune to all other Psychology, may make an extra Melee Attack as a Free Action each round, and inflict +1 Damage on all Melee Attacks. » — `CRB 041 l.31`
+> « While subject to *Frenzy,* you are immune to all other Psychology, may make an extra Melee Attack as a Free Action once per round, and inflict +1 Damage on all Melee Attacks. » — `CRB 041 l.31`
 
 > « Making a successful Willpower Test lets you enter a *Frenzy,* allowing you to make additional attacks, ignore most psychological effects, and inflict additional Damage in melee. » — `CRB 021 l.286`
 
@@ -373,7 +371,7 @@ Le chapitre fait durer la *Frenzy* jusqu'à ce que **tous les ennemis proches so
 - Le chapitre écrit « On your Turn, you may enter a state of *Frenzy* by passing a Willpower Test » (`CRB 041 l.29`) sans dire qui y a droit ; *Battle Rage* et *Flagellant* supposent qu'**une autre capacité** l'accorde (« If another ability would allow you to enter a state of *Frenzy* », `CRB 021 l.59` ; « if another ability or effect allows you to *Frenzy* », `CRB 021 l.274`). Le livre ne dit pas si un personnage sans telle capacité peut tenter le Willpower Test.
 - *Bestial* : « or unless it has the *Territorial* Trait. If so, it enters *Frenzy* (see page 184). » (`CRB 115 l.23`) — sans Willpower Test nommé, et sans dire si *If so* vise les trois cas (petits, acculée, *Territorial*) ou le seul dernier.
 - *nearby* (`CRB 041 l.33`) : distance non chiffrée.
-- La **Difficulty** du Willpower Test d'entrée n'est imprimée ni au chapitre (`CRB 041 l.29`), ni au Talent (`CRB 021 l.286`), ni au *Creature Trait* (`CRB 115 l.114`), et n'est pas confiée à la GM : le défaut général s'applique, « If a difficulty is not specified, you should assume it is Challenging (+0 SL). » (`CRB 024 l.73`).
+- La **Difficulty** du Willpower Test d'entrée n'est imprimée ni au chapitre (`CRB 041 l.29`), ni au Talent (`CRB 021 l.286`), ni au *Creature Trait* (`CRB 115 l.114`), et n'est pas confiée à la GM : le défaut général s'applique, « If a difficulty is not specified, you should assume it is Challenging (+0 SL). » (`CRB 024 l.77`).
 
 **Sources RAW** :
 - `CRB 041 l.27-29` — **Frenzy** : entrée par Willpower Test, à son tour
@@ -384,7 +382,7 @@ Le chapitre fait durer la *Frenzy* jusqu'à ce que **tous les ennemis proches so
 - `CRB 115 l.21-23` — *Creature Trait* **Bestial** — aire `bestiaire`
 - `CRB 021 l.57-59`, `l.272-274`, `l.284-286` — Talents *Battle Rage*, *Flagellant*, *Frenzy* — aire `talents`
 - `CRB 115 l.160`, `CRB 043 l.113`, `l.135`, `CRB 071 l.67-73`, `l.179-187`, `CRB 067 l.123-129`, `l.412-416`, `l.432-436` — autres sources — aires porteuses au tableau
-- `CRB 024 l.73` — Difficulty non précisée : Challenging (+0 SL) — topic [DIFFICULTY TABLE](tests.md#difficulty-and-character-modifiers--difficulty-table)
+- `CRB 024 l.77` — Difficulty non précisée : Challenging (+0 SL) — topic [DIFFICULTY TABLE](tests.md#difficulty-and-character-modifiers--difficulty-table)
 - `CRB 115 l.338` — *Trained* (**Broken**) : l'animal ignore son Trait *Bestial* — aire `bestiaire`
 
 > « You can work yourself into a frothing rage by howling like a wolf, flaying strips of sinful skin from your unworthy flesh, or simply embracing the deep well of bloodlust within. On your Turn, you may enter a state of *Frenzy* by passing a Willpower Test. » — `CRB 041 l.29`
@@ -441,7 +439,7 @@ Le chapitre rend le +1 SL et les immunités **permanents**, même après un Psyc
 
 ### Silence RAW — « fastest and most deadly means »
 
-Le moyen « fastest and most deadly means possible » n'est pas défini (`CRB 041 l.37`), ni la durée de l'apaisement (« you calm down sufficiently to consider other courses of action », `CRB 041 l.37`). Le Test de retenue « at the end of each round after the first » (`CRB 041 l.37`) n'a pas de Difficulty imprimée : c'est un Psychology Test, dont la Difficulty est fixée par la GM (`CRB 041 l.9`) ; à défaut d'une Difficulty précisée, le défaut général est « Challenging (+0 SL) » (`CRB 024 l.73`).
+Le moyen « fastest and most deadly means possible » n'est pas défini (`CRB 041 l.37`), ni la durée de l'apaisement (« you calm down sufficiently to consider other courses of action », `CRB 041 l.37`). Le Test de retenue « at the end of each round after the first » (`CRB 041 l.37`) n'a pas de Difficulty imprimée : c'est un Psychology Test, dont la Difficulty est fixée par la GM (`CRB 041 l.9`) ; à défaut d'une Difficulty précisée, le défaut général est « Challenging (+0 SL) » (`CRB 024 l.77`).
 
 **Sources RAW** :
 - `CRB 041 l.35-37` — **Hatred (Target)** : pas d'interaction sociale, Psychology Test à chaque rencontre ou destruction, Test de retenue en fin de Round après le premier
@@ -483,7 +481,7 @@ La *Terror* est une terreur glaçante que provoquent certaines créatures (`CRB 
 
 La Condition *Broken* (fuite obligatoire, -1 SL, ralliement par Cool Test hors mêlée) vit à l'aire `etats` (`CRB 042 l.65-69`, fiche à extraire) ; la fuite (*Fleeing*), « often involuntary, caused by *Terror* (page 184) », à l'aire `combat` (`CRB 035 l.53-57`, fiche à extraire). *Hatred* n'immunise **pas** contre la *Terror* (`CRB 041 l.39`).
 
-Sources hors du chapitre : *Creature Trait* **Terror (Rating)** (`CRB 115 l.322-324`, aire `bestiaire`) ; Spell *Terrifying* — « You gain the *Terror 1* Creature Trait (see page 362). » (`CRB 070 l.579`, aire `magie`) ; Lore of Slaanesh, +2 SL pour résister à la *Terror* (`CRB 074 l.39`) ; Talent *Stout-hearted*, une Condition *Broken* de moins la première fois dans une rencontre (`CRB 021 l.626-628`, aire `talents`).
+Sources hors du chapitre : *Creature Trait* **Terror (Rating)** (`CRB 115 l.322-324`, aire `bestiaire`) ; Spell *Terrifying* — « You gain the *Terror 1* Creature Trait (see page 362). » (`CRB 070 l.579`, aire `magie`) ; Lore of Slaanesh, +2 SL pour résister à la *Terror* (`CRB 074 l.39`) ; Talent *Stout-hearted*, une Condition *Broken* de moins la première fois dans une rencontre (`CRB 021 l.622-624`, aire `talents`).
 
 ### Écart RAW — Broken : « after the first » (Psychology) contre « for each negative SL » (Creature Trait)
 
@@ -505,7 +503,7 @@ Un échec peut se lire à **0 SL** (*Marginal Failure*, topic [ROLL DICE](tests.
 - `CRB 035 l.53-57` — *Fleeing* causée par la *Terror* — aire `combat`
 - `CRB 070 l.573-579` — Spell *Terrifying* — aire `magie`
 - `CRB 074 l.39` — Lore of Slaanesh — aire `magie`
-- `CRB 021 l.626-628` — Talent *Stout-hearted* — aire `talents`
+- `CRB 021 l.622-624` — Talent *Stout-hearted* — aire `talents`
 
 > « Some creatures are so profoundly unsettling as to provoke a dire, bone-chilling terror in their foes. When you first encounter a creature causing *Terror*, make a Psychology Test unless they are a known ally. If you pass, you suffer no further effects of any *Terror* for the rest of the encounter. If you fail, you receive a number of *Broken* Conditions equal to the creature's *Terror* Rating, plus one more for every negative SL after the first. When encountering multiple sources of *Terror*, this test is made against the highest *Terror* Rating among them. » — `CRB 041 l.43`
 
@@ -650,9 +648,9 @@ Relevé des Talents de `CRB 021` qui donnent un trait psychologique, en immunise
 | *Frenzy* | `CRB 021 l.284-286` | Willpower Test réussi → *Frenzy* | [Frenzy](#frenzy--la-frénésie) |
 | *Frightening* | `CRB 021 l.288-290` | *Fear* Trait de Rating 1, ou 2 si Large | [Fear](#fear-rating--la-peur) |
 | *Hatred (Group)* | `CRB 021 l.308-312` | *Hatred* pour un groupe | [Hatred](#hatred-target--la-haine) |
-| *Stout-hearted* | `CRB 021 l.626-628` | une Condition *Broken* de moins, la première fois dans une rencontre | [Terror](#terror-rating--la-terreur) |
-| *Unshakeable* | `CRB 021 l.710-712` | pas de Test pour résister à la *Broken* quand on est visé par une arme *Blackpowder* (Psychology Test de `CRB 086 l.208`) | [PSYCHOLOGY TEST](#psychology-test--le-test-de-psychologie-cool) |
-| *War Leader* | `CRB 021 l.722-724` | les alliés influencés par Leadership en bataille résistent à la *Fear* avec la Leadership du porteur au lieu de leur Cool | [Fear](#fear-rating--la-peur) |
+| *Stout-hearted* | `CRB 021 l.622-624` | une Condition *Broken* de moins, la première fois dans une rencontre | [Terror](#terror-rating--la-terreur) |
+| *Unshakeable* | `CRB 021 l.706-708` | pas de Test pour résister à la *Broken* quand on est visé par une arme *Blackpowder* (Psychology Test de `CRB 086 l.208`) | [PSYCHOLOGY TEST](#psychology-test--le-test-de-psychologie-cool) |
+| *War Leader* | `CRB 021 l.718-720` | les alliés influencés par Leadership en bataille résistent à la *Fear* avec la Leadership du porteur au lieu de leur Cool | [Fear](#fear-rating--la-peur) |
 
 **Voisins sans effet psychologique écrit** — à ne pas confondre :
 
@@ -663,16 +661,16 @@ Relevé des Talents de `CRB 021` qui donnent un trait psychologique, en immunise
 - *Flee!* (`CRB 021 l.276-278`) : pas de *Broken* en choisissant de fuir.
 
 **Sources RAW** :
-- `CRB 021 l.57-59`, `l.256-258`, `l.272-274`, `l.284-286`, `l.288-290`, `l.308-312`, `l.626-628`, `l.710-712`, `l.722-724` — Talents à part psychologique — aire `talents`
+- `CRB 021 l.57-59`, `l.256-258`, `l.272-274`, `l.284-286`, `l.288-290`, `l.308-312`, `l.622-624`, `l.706-708`, `l.718-720` — Talents à part psychologique — aire `talents`
 - `CRB 021 l.155-157`, `l.276-278`, `l.314-316`, `l.364-366`, `l.516-518` — voisins sans effet psychologique écrit — aire `talents`
 
 > « You are always on the edge of self-control, ready to slip into a violent *Frenzy* at any moment (see page 184). If another ability would allow you to enter a state of *Frenzy*, you may do so without making a Test. Furthermore, when you exit the *Frenzy*  state, you do not incur a *Fatigued* Condition. » — `CRB 021 l.59`
 
-> « No matter how bad things get, you always seem to come back for more. The first time in an encounter you gain one or more *Broken* Conditions, you gain one less. » — `CRB 021 l.628`
+> « No matter how bad things get, you always seem to come back for more. The first time in an encounter you gain one or more *Broken* Conditions, you gain one less. » — `CRB 021 l.624`
 
-> « You are a jaded veteran who has survived more than one hail of shots from blackpowder weapons. You do not need to Test to resist a *Broken* Condition if shot at by a *Blackpowder* weapon. » — `CRB 021 l.712`
+> « You are a jaded veteran who has survived more than one hail of shots from blackpowder weapons. You do not need to Test to resist a *Broken* Condition if shot at by a *Blackpowder* weapon. » — `CRB 021 l.708`
 
-> « Your stern gaze and inspiring words motivate your soldiers to fight on to the end. All allies you influence with Leadership during battle (see page 169) may use your Leadership rather than their Cool to resist *Fear* until the end of the battle. The effect ends if you die, or while you are subject to *Broken*, *Unconscious*, or *Fear* Conditions. » — `CRB 021 l.724`
+> « Your stern gaze and inspiring words motivate your soldiers to fight on to the end. All allies you influence with Leadership during battle (see page 169) may use your Leadership rather than their Cool to resist *Fear* until the end of the battle. The effect ends if you die, or while you are subject to *Broken*, *Unconscious*, or *Fear* Conditions. » — `CRB 021 l.720`
 
 **Voir aussi** :
 

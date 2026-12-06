@@ -2,14 +2,15 @@ import type { Combatant } from './types';
 import type { DiceSpec } from './dice';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize } from './coque';
-import { findFallTable } from '../data/shipCriticals';
+import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import type { CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { catalogueDu } from './catalogueDu';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
@@ -62,12 +63,19 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'incidentDeBete', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
 export type OpDIntermede = Extract<GameOp, { op: (typeof OPS_D_INTERMEDE)[number] }>;
 export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMEDE as readonly string[]).includes(o.op);
+
+/** Les ops de la BÊTE : jouées sur la bête liée de la liste qui les porte (`ContexteDuMonde.bete`) ou, sans elle, sur
+ *  les bêtes de chaque héros visé (`noyau/incidentsDeBetes.ts`), inertes dans `applyOps`. LDB 22 l.24, l.103 ;
+ *  EDOC 07 l.167 */
+const OPS_DE_LA_BETE = ['incidentDeBete', 'sequelleDeMonte'] as const satisfies readonly GameOp['op'][];
+export type OpDeLaBete = Extract<GameOp, { op: (typeof OPS_DE_LA_BETE)[number] }>;
+export const estOpDeLaBete = (o: GameOp): o is OpDeLaBete => (OPS_DE_LA_BETE as readonly string[]).includes(o.op);
 
 /** Op de la BOURSE DU GROUPE (`money` à `groupe`) : résolue une fois par la feuille de scène qui la porte
  *  (Effet `ops`, `noyau/combatEffects.ts`), inerte dans `applyOps`. */
@@ -97,9 +105,9 @@ export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE 
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
 /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
- *  de l'intermède et des PX. Une liste jouée une fois par héros (conséquence d'une rangée de table régionale, `delayed`
+ *  de l'intermède, de la bête et des PX. Une liste jouée une fois par héros (conséquence d'une rangée de table régionale, `delayed`
  *  d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime `opsDesHerosVises`. #5676 */
-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, 'px'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
@@ -122,7 +130,7 @@ export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as read
 /** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */
 const OPS_DU_MONDE = [...OPS_DES_HEROS_VISES, ...OPS_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export const estNomDOpDuMonde = (op: string): boolean => (OPS_DU_MONDE as readonly string[]).includes(op);
-/** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, des PX, du
+/** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, de la bête, des PX, du
  *  dieu tiré, de la tenue, du déplacement ou du trajet. */
 export const estOpDuMonde = (o: GameOp): boolean => estNomDOpDuMonde(o.op) || estOpDeLaBourseDuGroupe(o);
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille de scène `ops` qui la porte ; `applyOps`
@@ -229,9 +237,10 @@ export const D10_CHUTE: DiceSpec = Object.freeze({ n: 1, sides: 10 }); // #2097
  * couverte, station sans colonne : anomalie NOMMÉE (une chute sans hauteur n'est pas une chute).
  */
 export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Combatant, ctx: OpsCtx): { hauteur: Formula; table: string } {
-  const table = findFallTable(o.hauteur.table.id);
+  const cat = catalogueDu(ctx);
+  const table = findFallTable(o.hauteur.table.id, cat);
   if (!table) throw new Error(`op « fall » : table de hauteur inconnue « ${o.hauteur.table.id} » (tablesDeChute, ship-criticals.json).`);
-  const taille = ctx.hull ? hullShipSize(ctx.hull) : undefined;
+  const taille = ctx.hull ? hullShipSize(ctx.hull, cat) : undefined;
   if (!taille) throw new Error(`op « fall » (« ${table.label} ») : aucune Taille de coque au contexte (ctx.hull) — la hauteur se lit par la Taille du bateau (MDG 12 l.122-129).`);
   const bande = table.bandes.find((b) => b.tailles.includes(taille));
   if (!bande) throw new Error(`op « fall » (« ${table.label} ») : aucune bande ne couvre la Taille « ${taille} ».`);
@@ -244,7 +253,7 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
 type OpDeTirage = Extract<GameOp, { op: 'rollTable' }>;
 type ContexteDuTirage = Pick<OpsCtx, 'sl' | 'overcastDurationSteps' | 'chosenTableRolls'>;
 
-const tableAvecIssue = (o: OpDeTirage, cat = catalogueDuProcessus()) => {
+const tableAvecIssue = (o: OpDeTirage, cat: Catalogue) => {
   const table = o.table && entreeDe('effectTables', o.table.id, cat);
   const issue = table && issueDeTable(table);
   return table && issue ? { id: table.id, label: table.label, enjeu: issue.enjeu } : undefined;
@@ -295,7 +304,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   ],
   rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
   rollTable: (o, _target, ctx) => {
-    const cat = ctx.catalogue ?? catalogueDuProcessus();
+    const cat = catalogueDu(ctx);
     const table = tableAvecIssue(o, cat);
     if (!table) return [];
     const spec = effectTableDie(table.id, cat);
@@ -336,8 +345,8 @@ export function demandesDeDesDuMonde(ops: readonly GameOp[]): DemandeDe[] {
  * PRÉDICAT PUR et TOTAL : il ne lit ni cible ni contexte, donc il ne LÈVE pas — c'est ce qui permet à
  * un appelant de DÉCIDER de son chemin (différable ou non) avant d'avoir de quoi annoncer.
  */
-export function opDemandeUnDe(op: GameOp): boolean {
-  return op.op === 'rollTable' ? tableAvecIssue(op) !== undefined : op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
+export function opDemandeUnDe(op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return op.op === 'rollTable' ? tableAvecIssue(op, cat) !== undefined : op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
 }
 
 /** Les dés déclarés, typés par les champs de l’op consommée. */

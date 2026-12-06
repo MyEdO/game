@@ -8,7 +8,7 @@ You can also use XP to change Career, see the *Change Career* Endeavour, page 19
 
 # **Characteristic Advances**
 
-Every Career has an Advance Scheme governing its Characteristic Advances. The Advance Scheme shows your character's 10 Characteristics, 3 marked with h, 1 marked with ② on a brass background, 1 marked with a ③ on silver, and the last marked ④ on gold.
+Every Career has an Advance Scheme governing its Characteristic Advances. The Advance Scheme shows your character's 10 Characteristics, 3 marked with h, 1 marked with ② on a green background, 1 marked with a ③ on silver, and the last marked ④ on gold.
 
 The three marked h are Characteristics you can advance in the first level of the Career. When you enter the second level of a career, the ② Characteristic also becomes available, and so on.
 
@@ -43,13 +43,13 @@ The full rules for how to use your Skills can be found in **Chapter 4: Skills an
 | +30      | 700                            | 2,100      | 400                   | 1,025      |
 | +35      | 950                            | 3,050      | 600                   | 1,625      |
 | +40      | 1,300                          | 4,350      | 850                   | 2,475      |
-| +45      | 1,800                          | 6,150      | 850                   | 3,325      |
-| +50      | 2,550                          | 8,700      | 1700                  | 5,025      |
-| +55      | 3,600                          | 12,300     | 2500                  | 7,525      |
-| +60      | 5,025                          | 17,325     | 3500                  | 11,025     |
-| +65      | 6,950                          | 24,275     | 4750                  | 15,775     |
-| +70      | 9,000                          | 33,275     | 6500                  | 22,275     |
-| +75      | 11,250                         | 44,525     | 8500                  | 30,775     |
+| +45      | 1,800                          | 6,150      | 1,200                 | 3,675      |
+| +50      | 2,550                          | 8,700      | 1,700                 | 5,375      |
+| +55      | 3,600                          | 12,300     | 2,500                 | 7,875      |
+| +60      | 5,025                          | 17,325     | 3,500                 | 11,375     |
+| +65      | 6,950                          | 24,275     | 4,750                 | 16,125     |
+| +70      | 9,000                          | 33,275     | 6,500                 | 22,625     |
+| +75      | 11,250                         | 44,525     | 8,500                 | 31,125     |
 
 When you purchase a Skill or Characteristic Advance from your Career, tick a box on the Career Advancement Tracker.
 

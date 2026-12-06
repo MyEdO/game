@@ -72,7 +72,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
@@ -152,7 +152,7 @@ function passerLaMeteo(): void {
 describe('cascade du JOUR terrestre — les jets d’Étape sont influençables (purpose travelDay)', () => {
   beforeEach(() => reglerLaPartie('voyage-etapes', true));
 
-  it('la Météo d’Étape déclare la table de SA SAISON, SANS modificateur (#1426)', () => {
+  it('la Météo d’Étape déclare la table de SA SAISON, SANS modificateur hors d’une région décalée (#1426)', () => {
     seedBattleRng(1);
     setup(map({ km: 12, perilDie: 0 }), [hero({ travelRole: { activityId: 'approvisionnement' }, items: [] })]);
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -164,6 +164,25 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     const saison = currentSeason(get().gameTime);
     expect(meteo.table!.tableId).toBe(`stage-weather-${saison}`);
     expect(meteo.table!.mod ?? 0).toBe(0);
+  });
+
+  it('la région de la route décale le jet de Météo d’Étape : la plus interne qui en déclare un, borné à la table (EDOC 08 l.62-66)', () => {
+    seedBattleRng(1);
+    const carte: WorldMap = {
+      ...map({ km: 12, perilDie: 0, region: { id: regionDeTest('fief') } }),
+      regions: [
+        { id: regionDeTest('nord'), label: 'Nord', decalageMeteo: 20, provenanceDuDecalage: { maison: 'fixture' } },
+        { id: regionDeTest('fief'), label: 'Fief', parent: { id: regionDeTest('nord') } },
+      ],
+    };
+    setup(carte, [hero({ travelRole: { activityId: 'approvisionnement' }, items: [] })]);
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    const meteo = get().pendingCascade!.participants.find((st) => st.kind === 'etape-meteo')!;
+    expect(meteo.table).toMatchObject({ mod: 20, clamp: 'plage' });
+    const saison = currentSeason(get().gameTime);
+    const rng = makeRNG(1);
+    expect(rollTableStep({ tableId: `stage-weather-${saison}`, mod: 30, clamp: 'plage', forcedRoll: 95 }, rng).id).toBe(weatherFromRoll(100, saison));
+    expect(rollTableStep({ tableId: `stage-weather-${saison}`, mod: -30, clamp: 'plage', forcedRoll: 5 }, rng).id).toBe(weatherFromRoll(1, saison));
   });
 
   it('la rangée APPLIQUÉE est celle que la ligne AFFICHÉE annonce — 100 jets × 4 saisons (#1463 L4)', () => {
@@ -1525,11 +1544,11 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
       else banc.reprendreTout();
     }
   };
-  const partir = (km: number) => {
+  const partir = (km: number, carte: WorldMap = map({ km, perilDie: 0 })) => {
     banc.recomposer(livreDeLOrage());
     releverLesMeteos();
     seedBattleRng(7);
-    setup(map({ km, perilDie: 0 }), groupe());
+    setup(carte, groupe());
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
   };
   beforeEach(() => { reglerLaPartie('voyage-etapes', true); setDesFixes(true); });
@@ -1545,6 +1564,19 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
       { mod: 0, id: 'pluie', die: 70 },
     ]);
     expect(meteos.map((m) => m.reste), 'le modificateur est servi une fois : effacé par la Météo qui le lit').toEqual([undefined, undefined, undefined]);
+  });
+
+  it('le modificateur s’ajoute au décalage de la région de la route : −20 puis +20, borné à la table (EDOC 08 l.62-66, l.230)', () => {
+    partir(200, {
+      ...map({ km: 200, perilDie: 0, region: { id: regionDeTest('sud') } }),
+      regions: [{ id: regionDeTest('sud'), label: 'Sud', decalageMeteo: -20, provenanceDuDecalage: { maison: 'fixture' } }],
+    });
+    jouer(poser((n) => (n === 1 ? 1 : 4)), () => meteos.length >= 3);
+    expect(meteos.map(({ mod, id, die }) => ({ mod, id, die })), 'Météo des trois premières Étapes').toEqual([
+      { mod: -20, id: 'beau', die: 50 },
+      { mod: 20, id: 'pluie', die: 90 },
+      { mod: -20, id: 'beau', die: 50 },
+    ]);
   });
 
   it('un trajet qui arrive emporte le modificateur : le trajet suivant tire sa première Météo à +0', () => {
