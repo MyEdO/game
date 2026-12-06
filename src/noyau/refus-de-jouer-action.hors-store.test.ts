@@ -5,7 +5,7 @@
  *
  * Scènes FABRIQUÉES (doctrine : jamais une scène de campagne utilisée comme fixture).
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type ActionAuthoree, type SceneEntity } from './monde/scene';
 
@@ -18,7 +18,7 @@ import { draineCascade } from './cascade.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { t } from '../i18n';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { traumaById, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
@@ -31,7 +31,6 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-afterEach(() => { resetRule('priere-petites'); });
 
 const SOEUR = 'soeur';
 /** La sœur soignante : Guérison sur sa fiche, et le Talent Chirurgie s'il est demandé. */
@@ -45,7 +44,7 @@ const heros = (over: Partial<Combatant> = {}): Combatant =>
 
 /** La sœur offre l'action « Se faire soigner », `unique` par défaut, qui joue `flow`, au groupe posé à son contact. */
 function poser(flow: Flow, party: Combatant[], porteur: SceneEntity = soeur(true), etat: Partial<Jeu> = {}, unique = true): void {
-  const sc = emptyScene('hospice', 8, 8);
+  const sc = emptyScene('hospice', 8, 8, banc.getState().catalogue);
   const action: ActionAuthoree = { id: 'soigner', label: 'Se faire soigner', unique, flow };
   sc.entities = [{ ...porteur, usable: { actions: [action] } } as SceneEntity];
   banc.setState({ scene: sc, mode: 'exploration', partyPos: { x: 1, y: 1 }, dialogue: null, flags: {}, party, medic: null, pendingHeal: null, pendingSurgery: null, journal: [], ...etat });
@@ -68,7 +67,7 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 const PATIENTS: Record<HealMode, () => Combatant> = {
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragie: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
-  traumatisme: () => heros({ traumas: avecSequelles([], [traumaById(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG')]) }),
+  traumatisme: () => heros({ traumas: avecSequelles([], [traumaById(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
   chirurgie: () => heros({ conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] }),
   munition: () => heros({ conditions: [{ id: 'munition-logee', value: 1 }] }),
   reeducation: () => heros({ traumas: [{ uid: 'luxation', id: 'epaule-luxee', label: 'Épaule luxée', location: 'brasG', drCible: 6 } as never] }),
@@ -114,7 +113,7 @@ describe('le Talent Chirurgie d’un PNJ (LDB 10 l.184)', () => {
     poser(effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }, { act: 'chirurgie' }] }), [PATIENTS.chirurgie()], soeur(false));
     expect(jouerLOffre().refus, 'elle soigne les Blessures, n’opère pas').toBe(t('medic.acteNonPropose', { pnj: 'Sœur' }));
 
-    const ctx = { sceneIds: new Set<string>(), entityIds: new Set([SOEUR]), npcSheet: () => combattantDeTest({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] }), within: () => true, walkable: () => true };
+    const ctx = { catalogue: banc.getState().catalogue, sceneIds: new Set<string>(), entityIds: new Set([SOEUR]), npcSheet: () => combattantDeTest({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] }), within: () => true, walkable: () => true };
     expect(EFFECT_HANDLERS.medicalAid.refs!({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'chirurgie' }] }, ctx).map((i) => i.level)).toEqual(['error']);
   });
 });
@@ -158,12 +157,12 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['startCombat', { type: 'startCombat', encounter: { id: 'embuscade' } }, () => ({}), () => t('combat.refus.rencontreInconnue', { id: 'embuscade' })],
     ['openPort', { type: 'openPort', lieu: { id: lieuDeTest('altdorf') } }, () => ({ worldMap: null }), () => t('eff.portInconnu', { lieu: 'altdorf' })],
     ['openTavernGames', { type: 'openTavernGames' }, () => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': false })); return {}; }, () => t('tavern.optionEteinte')],
-    ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), () => refusPersonneNePeutTenter({ skill: { id: 'crochetage' } })],
+    ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), () => refusPersonneNePeutTenter({ skill: { id: 'crochetage' } }, banc.getState().catalogue)],
     ['forceDoor', { type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: 'enfoncee' }, () => ({ party: [mort()] }), () => t('eff.porteSansHeros')],
     ['openMerchant', { type: 'openMerchant', entityId: { id: SOEUR } }, () => ({}), () => t('mf.marchandAbsent', { id: SOEUR })],
     ['interlude', { type: 'interlude', weeks: 1 }, () => { banc.recomposer(catalogueDuBanc({ 'interlude-actif': false })); return {}; }, () => t('if.optionEteinte')],
     ['startPursuit', { type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [] }, () => ({}), () => t('pursuit.none')],
-    ['petitePriere', { type: 'petitePriere', reward: { kind: 'sequence', etapes: [] } }, () => { setRule('priere-petites', false); return {}; }, () => t('eff.petitePriereOptionEteinte')],
+    ['petitePriere', { type: 'petitePriere', reward: { kind: 'sequence', etapes: [] } }, () => { reglerLaPartie('priere-petites', false); return {}; }, () => t('eff.petitePriereOptionEteinte')],
     ['document', { type: 'document', documentId: 'lettre-perdue' }, () => ({}), () => t('eff.documentInconnu', { id: 'lettre-perdue' })],
     ['designerHeros', { type: 'designerHeros', etat: 'elu' }, () => ({ party: [mort()] }), () => t('eff.designationSansHeros')],
     ['transition', { type: 'transition', scene: { id: 'nulle-part' } }, () => ({}), () => t('store.sceneMissing', { scene: 'nulle-part' })],

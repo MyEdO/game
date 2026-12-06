@@ -292,8 +292,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
 }
 
 /** Effet par défaut d'un type — délégué à la FABRIQUE du registre (`EFFECT_HANDLERS[t].make`). */
-export function newEffect(type: Effect['type']): Effect {
-  return EFFECT_HANDLERS[type].make();
+export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProcessus()): Effect {
+  return EFFECT_HANDLERS[type].make(cat);
 }
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,
