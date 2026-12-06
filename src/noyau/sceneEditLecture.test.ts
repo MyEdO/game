@@ -4,7 +4,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import { capsOfferts, DOCUMENTS, fichesDePersonnage, formulaireDe } from './sceneEditLecture';
-import { champDeLElement, champsDuRecord } from './codex/editFields';
 import { sourceServie } from './edition/adresseDeProse';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
@@ -34,29 +33,18 @@ describe('les lectures de l’édition', () => {
     expect(capsOfferts({ id: 'c', kind: 'personnage', creature: { id: 'humain' }, pos }, CAT)).toHaveLength(8);
   });
 
-  it('projette les régions dans les réglages avec les noms du tuple et les choix du projet', () => {
+  it('projette dans les réglages du projet ses seuls axes actifs, et les y réécrit', () => {
     const scene = { ...emptyScene('bourg', 4, 4, CAT), label: 'Le Bourg' };
-    const relais = { ...emptyScene('relais', 4, 4, CAT), label: 'Le Relais' };
     const projet = documentDeProjet(
       { type: 'projet', id: 'essai', label: 'Essai', versionContenu: 1, maison: 'fixture de test' },
-      [scene, relais],
-      { narratif: emptyNarratif(), activeAxes: ['melee'], regions: { ouest: ['Ouest', ['bourg']] } },
+      [scene],
+      { narratif: emptyNarratif(), activeAxes: ['melee'] },
     );
     const reglages = DOCUMENTS.projet.lire(projet, scene.id)!;
-    expect(reglages).toStrictEqual({ id: 'essai', activeAxes: ['melee'], regions: { ouest: ['Ouest', ['bourg']] } });
-    const champ = formulaireDe('projet', reglages, { scene, projet, source: sourceServie(null), catalogue: CAT }).find(({ key }) => key === 'regions')!;
-    const [region] = champsDuRecord(champ, reglages.regions!, [champ.key], CAT);
-    expect(champDeLElement(region, 0).label).toBe('Nom');
-    const scenes = champDeLElement(region, 1);
-    expect(scenes.label).toBe('Scènes');
-    expect(champDeLElement(scenes, 0).label).toBe('Scènes 1');
-    expect(scenes.contexte?.choix(['regions', 'ouest', 1, 0])).toEqual([
-      { valeur: 'bourg', libelle: 'Le Bourg', refus: null },
-      { valeur: 'relais', libelle: 'Le Relais', refus: null },
-    ]);
+    expect(reglages).toStrictEqual({ id: 'essai', activeAxes: ['melee'] });
+    expect(formulaireDe('projet', reglages, { scene, projet, source: sourceServie(null), catalogue: CAT }).map(({ key }) => key)).toEqual(['activeAxes']);
     const vierge = DOCUMENTS.projet.ecrire(projet, scene.id, { id: projet.id });
     expect(DOCUMENTS.projet.lire(vierge, scene.id)).toStrictEqual({ id: 'essai' });
-    expect('activeAxes' in vierge || 'regions' in vierge).toBe(false);
     expect(DOCUMENTS.projet.ecrire(vierge, scene.id, reglages)).toStrictEqual(projet);
   });
 });

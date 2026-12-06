@@ -163,7 +163,7 @@ const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success
  *  l'Avantage améliore l'issue ou quand le Désavantage l'empire ; le DR des sources nettes après la première (+1 chacune
  *  d'Avantage, −1 de Désavantage) ; et les jetons à usage unique de la polarité nette, consommés seulement s'ils ont
  *  changé l'issue. Avantage et Désavantage s'annulent source pour source ; `null` quand rien ne change. Seuls les jetons
- *  à `sens` sont des sources (`JetonDInversion`). CRB 024 l.46-50 */
+ *  à `sens` sont des sources (`JetonDInversion`). CRB 024 l.50-54 */
 export function avantageDuTest(c: Combatant, q: ReverseQuery, roll: number, cible: number, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number; consommes: ActiveEffect[] } | null {
   const sources = (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat));
   const pour = sources.filter((e) => e.reverseToken!.sens === 'avantage');

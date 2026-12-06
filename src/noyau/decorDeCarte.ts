@@ -3,23 +3,27 @@
  * (`WorldMap.decor`) composé une fois au noyau, que chaque hôte dessine tel quel. Chaque pose, posée ou semée, à sa
  * position en fractions du plan, au symbole d'une variante de son motif (`DESSINS_DES_MOTIFS`), à son échelle et en
  * miroir ou non ; le sol de la carte (`STYLE_DU_SOL`), le fond de chaque zone semée, chaque aplat et chaque tracé, en
- * fragment SVG au cadre de la carte (`CADRE`), aux attributs de son motif (`SEMIS_DES_MOTIFS`, `STYLES_DES_MOTIFS`).
- * MyEdO/game#5696. PUR.
+ * fragment SVG au cadre de la carte (`CADRE`), aux attributs de son motif (`SEMIS_DES_MOTIFS`, `STYLES_DES_MOTIFS`) ;
+ * et la zone de chaque région (`WorldMap.regions`) aux couleurs de son tenant. Les fragments se peignent du premier au
+ * dernier : le sol, les fonds des zones semées, les aplats, les zones des régions, les tracés ; les poses par-dessus.
+ * MyEdO/game#5696, MyEdO/game#5490 (plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8). PUR.
  */
 import type { IdDeMotifDe } from '../data/schemas/motifs';
 import { SEMIS_DES_MOTIFS, STYLE_DU_SOL, STYLES_DES_MOTIFS, VARIANTES_PAR_MOTIF, estDeNature } from '../data/schemas/motifs';
 import type { DecorDeCarte, PoseDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { n } from '../data/schemas/paysages/formes';
+import { cerne } from '../data/schemas/motifs/formes';
 import { hash32, seedStream } from '../lib/hash';
 import { memoByRef } from './monde/sceneMemo';
-import { CADRE, RAYON_DU_LIEU, auCadre, type WorldMap } from './worldMap';
+import { CADRE, RAYON_DU_LIEU, auCadre, dansLaRegion, lignee, type Region, type WorldMap } from './worldMap';
 
 /** Une pose du décor sur le plan : sa position dans le cadre (0..1 sur chaque axe), son symbole (clé `<motif>/<n>` de
  *  `DESSINS_DES_MOTIFS`), son échelle (en largeurs de symbole, `LARGEUR_DU_SYMBOLE`) et si elle se dessine en miroir. */
 export interface PoseDuPlan { x: number; y: number; symbole: string; echelle: number; miroir: boolean }
 
-/** Le décor d'une carte sur son plan : son sol, les fonds de ses zones semées, ses aplats puis ses tracés en fragments SVG au cadre de la carte (`CADRE`), sous
- *  ses poses, rangées du haut vers le bas du plan. */
+/** Le décor d'une carte sur son plan : son sol, les fonds de ses zones semées, ses aplats, les zones de ses régions puis
+ *  ses tracés en fragments SVG au cadre de la carte (`CADRE`), sous ses poses, rangées du haut vers le bas du plan. */
 export interface DecorDuPlan { fragments: string[]; poses: PoseDuPlan[] }
 
 /** Le décor sur le plan d'un plan qui n'est pas une carte (le plan des lieux d'une scène, la frise d'un voyage) : ni
@@ -108,17 +112,91 @@ const deNature = <N extends 'seme' | 'aplat'>(nature: N) => (zone: ZoneDeCarte):
 /** Le sol d'une carte : le cadre entier (`CADRE`) aux attributs du sol (`STYLE_DU_SOL`). */
 const SOL = `<rect x="0" y="0" width="${CADRE.w}" height="${CADRE.h}" ${STYLE_DU_SOL}/>`;
 
+/** Le cercle de rayon `r` autour du point `c` du cadre, en chemin SVG de deux demi-arcs. */
+const cercle = (c: Point, r: number) => `M${n(c.x - r)} ${n(c.y)}A${n(r)} ${n(r)} 0 1 0 ${n(c.x + r)} ${n(c.y)}A${n(r)} ${n(r)} 0 1 0 ${n(c.x - r)} ${n(c.y)}Z`;
+
+/** L'enveloppe convexe des points `points` (chaîne monotone), ses sommets dans le sens des angles croissants du cadre,
+ *  sans sommet aligné ni doublon : un seul sommet pour des points confondus. */
+function enveloppeConvexe(points: readonly Point[]): Point[] {
+  const tries = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const croix = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const demi = (suite: readonly Point[]) => suite.reduce<Point[]>((h, p) => {
+    while (h.length >= 2 && croix(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();
+    return [...h, p];
+  }, []);
+  const bas = demi(tries);
+  const haut = demi([...tries].reverse());
+  const tour = [...bas.slice(0, -1), ...haut.slice(0, -1)];
+  return tour.length ? tour : tries.slice(0, 1);
+}
+
+/** Le chemin SVG de l'enveloppe convexe des points `points` du cadre élargie du rayon `r` : chaque côté poussé de `r`
+ *  vers l'extérieur, raccordé au suivant par un arc de rayon `r` autour de leur sommet ; un disque pour un seul point,
+ *  une gélule pour deux. */
+function enveloppeElargie(points: readonly Point[], r: number): string {
+  const tour = enveloppeConvexe(points);
+  if (tour.length === 1) return cercle(tour[0], r);
+  const normale = (a: Point, b: Point) => {
+    const l = Math.hypot(b.x - a.x, b.y - a.y);
+    return { x: (r * (b.y - a.y)) / l, y: (r * (a.x - b.x)) / l };
+  };
+  const cotes = tour.map((a, i) => {
+    const b = tour[(i + 1) % tour.length];
+    const d = normale(a, b);
+    return { de: { x: a.x + d.x, y: a.y + d.y }, a: { x: b.x + d.x, y: b.y + d.y } };
+  });
+  return `M${pt(cotes[0].de)}${cotes.map((c, i) => `L${pt(c.a)}A${n(r)} ${n(r)} 0 0 1 ${pt(cotes[(i + 1) % cotes.length].de)}`).join('')}Z`;
+}
+
+/** L'épaisseur du trait de la zone d'une région, en unités du cadre. */
+const TRAIT_DE_LA_REGION = 0.3;
+/** L'opacité du remplissage de la zone d'une région à la couleur de son tenant. */
+const OPACITE_DE_LA_REGION = 0.2;
+/** La zone d'une région sans couleur de tenant : son trait seul, au ton de l'encre de la carte (`cerne`). */
+const STYLE_DE_LA_REGION_NEUTRE = `fill="none" ${cerne(TRAIT_DE_LA_REGION)}`;
+/** La zone d'une région tenue par une faction de couleur `couleur` : remplie de sa couleur, translucide, et cernée d'elle. */
+const styleDeLaRegion = (couleur: string) =>
+  `fill="${couleur}" fill-opacity="${n(OPACITE_DE_LA_REGION)}" stroke="${couleur}" stroke-width="${n(TRAIT_DE_LA_REGION)}" stroke-linejoin="round"`;
+
+/** Le tracé, au cadre, de la zone de la région `region` de la carte `carte` : son contour (`Region.contour`) lissé
+ *  (`cheminLisse`), sinon l'enveloppe convexe des lieux qu'elle contient avec ses sous-régions élargie du rayon d'un lieu
+ *  (`RAYON_DU_LIEU`) ; aucun sans contour ni lieu. */
+function zoneDeLaRegion(carte: Pick<WorldMap, 'regions' | 'places'>, region: Region): string | undefined {
+  if (region.contour) return cheminLisse(region.contour, true);
+  const regionNommee = (id: string | undefined) => carte.regions?.find((r) => r.id === id);
+  const lieux = (carte.places ?? []).filter((p) => dansLaRegion(carte, region.id, regionNommee(p.region?.id)));
+  return lieux.length ? enveloppeElargie(lieux.map((p) => auCadre(p.pos)), RAYON_DU_LIEU) : undefined;
+}
+
+/** Les zones des régions de la carte `carte` (`zoneDeLaRegion`), en fragments SVG au cadre, chaque région parente
+ *  avant ses sous-régions ; une région sans zone ne se dessine pas. À la couleur de la faction qui la tient au catalogue
+ *  `cat` (`Faction.couleur`), sinon d'un trait seul à l'encre. */
+function zonesDesRegions(carte: Pick<WorldMap, 'regions' | 'places'>, cat: Catalogue): string[] {
+  return (carte.regions ?? [])
+    .map((region) => ({ region, rang: lignee(carte, region).length }))
+    .sort((a, b) => a.rang - b.rang)
+    .flatMap(({ region }) => {
+      const d = zoneDeLaRegion(carte, region);
+      if (!d) return [];
+      const couleur = entreeDe('factions', region.tenant?.faction.id, cat)?.couleur;
+      return [`<path d="${d}" ${couleur ? styleDeLaRegion(couleur) : STYLE_DE_LA_REGION_NEUTRE}/>`];
+    });
+}
+
 /** Le décor de la carte `carte` sur son plan (`DecorDuPlan`) : son sol, le fond de ses zones semées, les aplats de ses
- *  zones, ses tracés, ses poses et celles que ses zones sèment (`semerLaZone`) ; sans décor, son sol seul. PUR. */
-export function decorDuPlan(carte: Pick<WorldMap, 'decor'>): DecorDuPlan {
+ *  zones, les zones de ses régions aux couleurs de leurs tenants au catalogue `cat` (`zonesDesRegions`), ses tracés, ses
+ *  poses et celles que ses zones sèment (`semerLaZone`) ; sans décor, son sol et les zones de ses régions. PUR. */
+export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions' | 'places'>, cat: Catalogue): DecorDuPlan {
   const decor = carte.decor;
-  if (!decor) return { fragments: [SOL], poses: [] };
+  const regions = zonesDesRegions(carte, cat);
+  if (!decor) return { fragments: [SOL, ...regions], poses: [] };
   const semees = decor.zones.filter(deNature('seme'));
   return {
     fragments: [
       SOL,
       ...semees.map((z) => `<path d="${cheminLisse(z.contour, true)}" ${SEMIS_DES_MOTIFS[z.motif].fond}/>`),
       ...decor.zones.filter(deNature('aplat')).map((z) => `<path d="${cheminLisse(z.contour, true)}" ${STYLES_DES_MOTIFS[z.motif]}/>`),
+      ...regions,
       ...decor.traces.map((t) => `<path d="${cheminLisse(t.points, false)}" ${STYLES_DES_MOTIFS[t.motif]} stroke-width="${n(t.largeur ?? LARGEUR_DU_TRACE)}"/>`),
     ],
     poses: [...decor.poses.map(poseDuPlan), ...semees.flatMap(semerLaZone)].sort((a, b) => a.y - b.y || a.x - b.x),
@@ -128,9 +206,6 @@ export function decorDuPlan(carte: Pick<WorldMap, 'decor'>): DecorDuPlan {
 /** Le trait qui surligne l'élément du décor sélectionné, au ton de la sélection de la carte (`--or-eclat`,
  *  `hotes/pions/pions.css` `.lieu.ici`), en unités du cadre. */
 const STYLE_DU_SURLIGNE = 'fill="none" stroke="var(--or-eclat)" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"';
-
-/** Le cercle de rayon `r` autour du point `c` du cadre, en chemin SVG de deux demi-arcs. */
-const cercle = (c: Point, r: number) => `M${n(c.x - r)} ${n(c.y)}A${n(r)} ${n(r)} 0 1 0 ${n(c.x + r)} ${n(c.y)}A${n(r)} ${n(r)} 0 1 0 ${n(c.x - r)} ${n(c.y)}Z`;
 
 /** Le chemin qui cerne un élément de chaque collection du décor, au cadre : une pose, le cercle où le pointeur la
  *  touche (`RAYON_DU_LIEU`) ; une zone, son contour lissé ; un tracé, son trait lissé (`cheminLisse`). */
@@ -145,4 +220,12 @@ const CERNES: { readonly [C in keyof DecorDeCarte]: (e: DecorDeCarte[C][number])
 export function surligneDuDecor<C extends keyof DecorDeCarte>(carte: Pick<WorldMap, 'decor'>, collection: C, id: string): string | undefined {
   const element = (carte.decor?.[collection] as readonly DecorDeCarte[C][number][] | undefined)?.find((e) => e.id === id);
   return element && `<path d="${CERNES[collection](element)}" ${STYLE_DU_SURLIGNE}/>`;
+}
+
+/** Le surlignage de la zone de la région `id` de la carte `carte` (`zoneDeLaRegion`), au style du surlignage du décor ;
+ *  rien sans elle ou sans zone. MyEdO/game#5490 */
+export function surligneDeLaRegion(carte: Pick<WorldMap, 'regions' | 'places'>, id: string): string | undefined {
+  const region = carte.regions?.find((r) => r.id === id);
+  const d = region && zoneDeLaRegion(carte, region);
+  return d && `<path d="${d}" ${STYLE_DU_SURLIGNE}/>`;
 }

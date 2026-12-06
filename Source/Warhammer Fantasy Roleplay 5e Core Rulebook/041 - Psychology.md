@@ -28,7 +28,7 @@ When subject to *Fear*, you may not gain Momentum, and Melee Attacks made agains
 
 You can work yourself into a frothing rage by howling like a wolf, flaying strips of sinful skin from your unworthy flesh, or simply embracing the deep well of bloodlust within. On your Turn, you may enter a state of *Frenzy* by passing a Willpower Test.
 
-While subject to *Frenzy,* you are immune to all other Psychology, may make an extra Melee Attack as a Free Action each round, and inflict +1 Damage on all Melee Attacks.
+While subject to *Frenzy,* you are immune to all other Psychology, may make an extra Melee Attack as a Free Action once per round, and inflict +1 Damage on all Melee Attacks.
 
 While in this murderous state, you must move towards your nearest foe and attack them. You may only use your Move or Action to further this goal. You remain in *Frenzy* until all nearby foes are bested, or you become *Stunned* or fall *Unconscious.* After your *Frenzy* is over, you immediately receive a *Fatigued*  Condition.
 

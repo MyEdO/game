@@ -68,7 +68,7 @@ export const opposeSansMainSecondaire = (groupe: string | null | undefined, cat:
 export function maniementRetenu(
   c: Pick<Combatant, 'mountId' | 'skills'>,
   weapon: Pick<Weapon, 'manieAussi' | 'weaponGroup' | 'subType' | 'qualities' | 'hands'>,
-  mainsTenues?: 1 | 2,
+  mainsTenues: 1 | 2 | undefined,
   cat: Catalogue = catalogueDuProcessus(),
   bonusDOpposition = 0,
 ): ManiementRetenu | undefined {

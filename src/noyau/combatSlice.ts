@@ -168,6 +168,7 @@ import {
   drainPendingLog,
   rencontreDeLaScene,
   refusDeLancerLeCombat,
+  jouerLesClotures,
   gesteOuvert,
   confierLaSuite,
 } from './combatEffects';
@@ -209,7 +210,7 @@ import { recomputeLoadout, chargerLesArmesDuCombattant, unloadWeapon, choisirLaM
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from './monde/commandTeam';
-import { consommableDe } from '../engine/consumables';
+import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
 import {
   isOutOfAction,
@@ -244,7 +245,7 @@ import {
   IDS_DU_TEST_DE_SOIN,
 } from '../engine/healing';
 import { jetDuSoigneur, refusDesBandages, refusDuModeDuSoin, refusDuSoigneur, refusDuTestDuSoin } from './soin';
-import { soinDeLActe } from './acteDeSoin';
+import { patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
 import { suspendSource } from '../engine/suspension';
@@ -729,13 +730,15 @@ export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCriti
 function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, etat: string | undefined, now: number, cat: Catalogue): EntreeDuJournal[] | null {
   switch (option) {
     case 'immuniserALaPsychologie': {
-      const depense = spendResolveForPsychImmunity(c);
-      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense)];
+      const sortie: Applique = [];
+      const depense = spendResolveForPsychImmunity(c, sortie);
+      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
     }
     case 'ignorerLesCritiques': {
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
-      poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', cat);
-      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense)];
+      const sortie: Applique = [];
+      poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', sortie, cat);
+      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
     }
     case 'retirerUnEtat': {
       const sortie: Applique = [];
@@ -811,6 +814,9 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
     if (!confierLaHalte(get, set)) travelFlow.continueTravelAfterNight(get, set);
     handled = true;
   }
+  // La SUITE confiée à la séquence (#5904, `combatEffects.confierLaSuite`) : la continuation de l'appelant, pas un
+  // dénouement — elle ne retient pas la reprise de l'IA.
+  if (done?.apresSequence) jouerLesClotures(get, set, done.apresSequence);
   // Fin de combat : l'écran de victoire/défaite prend la main. EXCLUSION MÉTIER déclarée avec les deux
   // bornes suivantes (jamais un accident de chaîne) — combat TERMINÉ ⇒ ni tour à reprendre, ni Round
   // suivant à ouvrir.
@@ -2178,8 +2184,8 @@ export function createCombatSlice(get: Get, set: Set) {
       castSpell(get, set, lanceur, cible, spellId, fromGrimoire); // pose `pendingCast` (missile:false)
     },
 
-    /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise (potion, drogue, bandage), Action gratuite
-     *  (LDB 13 l.106) : consommé AVANT l'effet (dose unique), son Flow joué par la voie du contexte (`runConsumable` : un
+    /** Le porteur de l'objet `uid` (`porteurDeLObjet`) l'utilise (potion, drogue, bandage, outil), Action gratuite
+     *  (LDB 13 l.106) : consommé AVANT l'effet (dose unique) sauf s'il est réutilisable (`usageConsommeLObjet`), son Flow joué par la voie du contexte (`runConsumable` : un
      *  Test « au boire » devient en combat une étape de cascade influençable, hors combat il ouvre sa modale). En combat,
      *  l'actif à sa barre ; hors combat, un héros du groupe depuis sa fiche. */
     utiliserLObjet: (uid: string) => {
@@ -2195,10 +2201,11 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refus) return void refuserGesteDuSiege(get, set, refus);
       }
       const it = (porteur.items ?? []).find((i) => i.uid === uid)!;
-      const flow = consommableDe(it, objetDuNarratif(s.campaignNarratif, get().catalogue));
+      const resolveTrapping = objetDuNarratif(s.campaignNarratif, get().catalogue);
+      const flow = consommableDe(it, resolveTrapping);
       if (!flow) return void refuserGesteDuSiege(get, set, t('cs.objetNonConsommable', { item: it.label }));
       if (refuseSi(get, set, (s) => refusDeConsommer(s, porteur, it, flow))) return;
-      porteur.items = (porteur.items ?? []).filter((i) => i.uid !== uid);
+      if (usageConsommeLObjet(it, resolveTrapping)) porteur.items = (porteur.items ?? []).filter((i) => i.uid !== uid);
       consignerLaDose(get(), porteur, it);
       porteur.aiming = false; // une autre action que le tir gâche la visée
       set(touchActors(get()));
@@ -3335,7 +3342,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!ph) return;
       set({ pendingHeal: null });
       const st = get();
-      const target = membreParId(st, ph.targetId);
+      const target = patientDuSoin(st, ph.targetId);
       if (!target) return;
       const log: EntreeDuJournal[] = [];
       // Bandages engagés : une unité s'use réussite ou échec (décision de l'orchestrateur, 2026-11-03, #3059, maison).

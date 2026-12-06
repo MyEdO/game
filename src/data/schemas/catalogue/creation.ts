@@ -1,4 +1,4 @@
-import type { CouleurDePersonnage } from '../../../engine/types';
+import type { CouleurDePersonnage, ReferenceDeCouleur } from '../../../engine/types';
 import type { PlayerText } from '../../../i18n/playerText';
 import { dataLabel } from '../dataLabel';
 import { garanti } from '../../../lib/garanti';
@@ -48,10 +48,18 @@ export function tableDeTalents({ id }: TirageDeTalents['table'], cat: Catalogue)
   return { entries: table.entries, die: deDeLaTableTiree(table) };
 }
 
+/** La rangée du tableau `tableau` que désigne `choix`, au document de sa race. */
+const rangeeDeCouleur = (tableau: TableauDeCouleur, choix: ReferenceDeCouleur, cat: Catalogue) =>
+  entreeDe('races', choix.colonne, cat)?.[tableau].entries.find((r) => r.id === choix.id);
+
 /** Libellé de la rangée de couleur, ou libellé déjà résolu d'une ancienne fiche. */
 export function libelleDeCouleur(tableau: TableauDeCouleur, choix: CouleurDePersonnage | undefined, cat: Catalogue): PlayerText | null {
   if (!choix) return null;
   if ('label' in choix) return dataLabel(choix.label);
-  const rangee = entreeDe('races', choix.colonne, cat)?.[tableau].entries.find((r) => r.id === choix.id);
+  const rangee = rangeeDeCouleur(tableau, choix, cat);
   return rangee ? dataLabel(rangee.label) : null;
 }
+
+/** La couleur du nuancier de la rangée tirée (#5415) ; aucune pour une couleur au choix ou un libellé d'ancienne fiche. */
+export const couleurTiree = (tableau: TableauDeCouleur, choix: CouleurDePersonnage | undefined, cat: Catalogue) =>
+  choix && !('label' in choix) ? rangeeDeCouleur(tableau, choix, cat)?.couleur : undefined;

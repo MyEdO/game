@@ -60,7 +60,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   reposer », « Fouiller la pièce ». Une dague au sol porte son infobulle « Ramasser » ; la croisée porte un poste
   « Enjamber la fenêtre » ; « Carnet d'enquête » s'ouvre sous « Carte du monde ».
 - Verbes : `fouillerLaPiece()`, `ramasserLObjet(entityId, key, heroId?)`, `franchirLArete(vers)`,
-  `ouvrirLeRepos(hebergementId?)`, `ouvrirLeMedecin(membreId?)` (`src/noyau/actionsDuNoyau.ts`). L'ouverture du
+  `ouvrirLeRepos(hebergementId?)`, `ouvrirLeMedecin(patientId?)` (`src/noyau/actionsDuNoyau.ts`). L'ouverture du
   carnet est un geste d'hôte. Libellés : `fouille.geste`, `usable.ramasser`, `arete.enjamberFenetre`,
   `ecran.offre.soins` (`src/i18n/messages/fr.ts`).
 - RAW : LDB 12 l.200 ; LDB 15 l.55 ; LDB 18 l.296-298.
@@ -110,7 +110,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   prix ni docteur : Greta à 8 / 14, « Panser
   les Blessures » (Guérison), « Arrêter l'Hémorragie » fermée (elle ne saigne pas), plaque « Soigner » ; au bandeau,
   la patiente et le héros qui possède Guérison ; « Explorer » ramène.
-- Verbes : `ouvrirLeMedecin(membreId?)`, `fenetreChoisir('infirmerie','patient', id)`, `jetRegler('soins','mode')`,
+- Verbes : `ouvrirLeMedecin(patientId?)`, `fenetreChoisir('infirmerie','patient', id)`, `jetRegler('soins','mode')`,
   `jetRegler('soins','soigneur', id)` (#4833), `jetLancer('soins')` (`src/noyau/medicFlow.ts`).
 - RAW : LDB 09 l.260 ; LDB 12 (Soutien du soigneur choisi).
 - À valider : le soigneur choisi dans le bandeau du jet, pas sur la page ; la Chirurgie entre héros non dessinée.

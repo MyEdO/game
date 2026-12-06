@@ -273,31 +273,25 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
     return { banc, lu: () => banc.getState().party[0], argent: () => toBrass(partyMoneyTotal(banc.getState)) };
   }
 
-  it('Entraînement : le tuteur coûte le prix en PX en sous de cuivre, le double pour une Compétence avancée, sans tirage', () => {
+  it('Entraînement d’une Compétence avancée : le tuteur coûte le double du prix en PX en sous de cuivre, sans tirage', () => {
     const { banc, lu, argent } = interlude({ ...voleur('5e'), expertConnu: true });
-    const base = entrainementOptions(lu()).find((o) => o.kind === 'competence' && !o.advanced)!;
     const avancee = entrainementOptions(lu()).find((o) => o.kind === 'competence' && o.advanced)!;
-    expect([base.tutorMinBrass, base.tutorMaxBrass]).toEqual([base.xpCost, base.xpCost]);
-    expect([avancee.tutorMinBrass, avancee.tutorMaxBrass]).toEqual([2 * avancee.xpCost, 2 * avancee.xpCost]);
     const avant = argent();
     pratiquer(banc.getState, lu().id, 'entrainement-5e', { entrainement: cleDEntrainement(avancee) });
     expect(argent()).toBe(avant - 2 * avancee.xpCost);
     expect(lu().skills.find((s) => s.id === avancee.id && memeSpecialisation(s.spec, avancee.spec))!.advances).toBe(5);
   });
-  it('Apprentissage : premier niveau d’un Talent absent, tuteur 4d10 pistoles, sans Test', () => {
+  it('Apprentissage : premier niveau d’un Talent absent, tuteur 4d10 pistoles (posé à 4), sans Test', () => {
     const { banc, lu, argent } = interlude(voleur('5e'));
     const appris = learnableTalents(lu());
     expect(appris.some((o) => lu().talents.some((t) => t.talentId === o.id))).toBe(false);
     const o = appris[0];
-    expect([o.xpCost, o.tutorMinBrass, o.tutorMaxBrass]).toEqual([100, 4 * PA_PER_SC, 40 * PA_PER_SC]);
+    expect(o.xpCost).toBe(100);
     const avant = argent();
-    pratiquer(banc.getState, lu().id, 'learn-5e', { talentId: o.id });
+    pratiquer(banc.getState, lu().id, 'learn-5e', { talentId: o.id, tuteur: 4 });
     expect(banc.getState().pendingActivity, 'aucun Test ne s’ouvre').toBeNull();
     expect(lu().talents.find((t) => t.talentId === o.id)?.times).toBe(1);
     expect(lu().xp).toBe(100_000 - 100);
-    const paye = avant - argent();
-    expect(paye % PA_PER_SC).toBe(0);
-    expect(paye).toBeGreaterThanOrEqual(4 * PA_PER_SC);
-    expect(paye).toBeLessThanOrEqual(40 * PA_PER_SC);
+    expect(avant - argent()).toBe(4 * PA_PER_SC);
   });
 });

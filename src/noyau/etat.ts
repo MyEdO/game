@@ -23,7 +23,6 @@ import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import type { RegionsDeProjet } from '../data/schemas/defs-scenes/projet';
 import type { MoveSnapshot } from './monde/combatGeometry';
 import type { BattleZone } from './monde/zones';
 import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
@@ -335,7 +334,6 @@ export interface Objective {
 export interface CampaignDoc {
   scenes: Scene[];
   worldMap?: import('./worldMap').WorldMap | null;
-  regions?: RegionsDeProjet;
   narratif: NarratifBlock;
   startSceneId: string;
   /** Identité du document de projet chargé : l'`id` du `ProjectDoc` PARSÉ, jamais la clé d'une entrée
@@ -349,7 +347,6 @@ export interface PaquetALancer {
   scenes: Scene[];
   entryId: string;
   worldMap?: import('./worldMap').WorldMap | null;
-  regions?: RegionsDeProjet;
   narratif?: NarratifBlock;
   projet: CampaignDoc['projet'];
 }
@@ -909,7 +906,7 @@ export interface EtatDeJeu {
    *  null = « Nouvelle partie » standard (campagne par défaut). `id` (#608) : plombé à la sélection
    *  (builtin/publié) pour que `PartyScreen` surligne par id, jamais par `label`. `projet` : l'id du
    *  DOCUMENT lancé (`CampaignDoc.projet`), distinct de `id` pour une entrée de bibliothèque (#2206). */
-  pendingCampaign: (Pick<CampaignDoc, 'scenes' | 'startSceneId' | 'worldMap' | 'regions'> & {
+  pendingCampaign: (Pick<CampaignDoc, 'scenes' | 'startSceneId' | 'worldMap'> & {
     id: string; label: string; activeAxes?: string[]; narratif?: NarratifBlock; projet: { id: string };
   }) | null;
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */

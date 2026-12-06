@@ -334,6 +334,23 @@ test('regenererStock : écrit le texte régénéré, retire un stock JSON soldé
   assert.equal(existsSync(a), false)
 }))
 
+test('#5965 regenererStock : une mesure incomplète d’un stock identique au tronc n’écrit rien et rend 0 ; touché ou absent du tronc, refus', () => withTempDir((dir) => {
+  const a = join(dir, 'a-stock.json')
+  const auTronc = texteDeStock('q', [A1])
+  const incomplete = [decl(a, REMESURE, [], { manque: ['LDB — NON TRIABLE (PDF absent) : 1 candidat(s)'] })]
+  writeFileSync(a, auTronc)
+  assert.equal(regenererStock(incomplete, { outil: 'banc', args: [], auTronc: () => auTronc }), 0)
+  assert.equal(readFileSync(a, 'utf8'), auTronc)
+  assert.equal(regenererStock(incomplete, { outil: 'banc', args: [], auTronc: () => null }), 1)
+  writeFileSync(a, texteDeStock('q', [A1, B1]))
+  assert.equal(regenererStock(incomplete, { outil: 'banc', args: [], auTronc: () => auTronc }), 1)
+  assert.equal(readFileSync(a, 'utf8'), texteDeStock('q', [A1, B1]))
+  assert.equal(regenererStock(incomplete, { outil: 'banc', args: ['--check'], auTronc: () => texteDeStock('q', [A1, B1]) }), 1)
+  rmSync(a)
+  assert.equal(regenererStock(incomplete, { outil: 'banc', args: [], auTronc: () => null }), 1)
+  assert.equal(existsSync(a), false)
+}))
+
 test('regenererStock --amorce : l’avertissement nomme chaque stock et sa politique, et la politique reçoit l’amorce', () => withTempDir((dir) => {
   const a = join(dir, 'a-stock.json')
   writeFileSync(a, texteDeStock('q', [A1]))

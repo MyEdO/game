@@ -35,7 +35,7 @@ import { arriverAuLieu } from './lieuFlow';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { bandesDeContagion } from './contagion';
 import { calculerLesTestsDExposition } from './expositionAMaladie';
-import { porteursABord } from './shipCrew';
+import { porteursABord, porteursDesBetes } from './shipCrew';
 import {
   damageVesselHull,
   healVesselHull,
@@ -860,7 +860,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   // cascade de nuit (`buildNightCascade`), APRÈS `feedFromMeal`.
   const minutes = arrived ? MINUTES_PER_DAY : minutesUntilNext(get().gameTime, duskMinute(get().catalogue));
   const navireDeCampagne = estLeNavireDeCampagne(plan.vehicle, get().vessel);
-  const voyageurs = porteursABord(get, set).filter(({ id }) => navireDeCampagne || id !== WORLD_STEP_OWNER);
+  const voyageurs = [...porteursABord(get, set).filter(({ id }) => navireDeCampagne || id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
   const dus = calculerLesTestsDExposition(get, set, minutes, [voyageurs]);
   get().avancerLHorloge(minutes);
   set({

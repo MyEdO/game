@@ -279,9 +279,15 @@ const tablesDeCibles = memoParIdentite((cat: Catalogue) => new Map(tablesDeCible
  *  niveau) PRIME ; sinon la règle `corruption-tables-edoc` ('ldb' → Tableaux du Livre de base ;
  *  sinon table EDOC alignée par Puissance). SOURCE UNIQUE nature+alignement → id de table. */
 export function mutationTableIdFor(kind: 'physique' | 'mentale', align: ChaosAlign | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string {
-  const mode = String(regle('corruption-tables-edoc', cat));
-  const a = align ?? (mode === 'ldb' ? null : mode);
+  const a = align ?? alignementDesTablesEdoc(cat);
   return a ? `edoc-${kind === 'physique' ? 'phys' : 'mental'}-${a}` : kind;
+}
+
+/** La Puissance des tables d'EDOC que la règle `corruption-tables-edoc` met en jeu, `null` sous les Tableaux du Livre de
+ *  base (`ldb`). EDOC 12 l.63 */
+export function alignementDesTablesEdoc(cat: Catalogue): string | null {
+  const mode = String(regle('corruption-tables-edoc', cat));
+  return mode === 'ldb' ? null : mode;
 }
 
 /** La séquence des tirages s'ouvre dans la cascade de COMBAT quand un combat tourne (append à celle en
@@ -430,12 +436,14 @@ function finishMutation(
   const rng = battleRng();
   const lines: EntreeDuJournal[] = [];
   const { catalogue: cat } = get();
-  attacherLaMutation(hero, m, rng, cat, cibles);
+  const pertes: Applique = [];
+  attacherLaMutation(hero, m, rng, pertes, cat, cibles);
   // Le dé de table (`m.roll`) est DÉJÀ affiché par la rangée `TableRollLine` (dice: m.roll, révélation
   // ci-dessous) — pas de re-print (#295 Lot 4). Le jet du Test `corrompu` est lui aussi
   // déjà affiché par SA propre rangée (Corruption/Renounce) en amont — jamais réimprimé ici (#295 Lot 5).
   lines.push(ligneDeTexte(t('cor.mutates', { name: nomDe(hero), label: m.label, kind: kind === 'physique' ? t('cor.kindPhysique') : t('cor.kindMentale'), roll: kindRoll, what: kind === 'physique' ? t('cor.body') : t('cor.mind') })));
   if (m.note) lines.push(ligneDeTexte(t('cor.mutationNote', { label: m.label, note: m.note })));
+  lines.push(...pertes);
 
   // Limites de Corruption (l.87) : plus de mutations physiques que BE ou mentales que
   // BFM → l'âme appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort).

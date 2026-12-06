@@ -5,6 +5,7 @@ import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.m
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { mutationById } from '../../../src/data/mutations';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { makeRNG } from '../../../src/noyau/index';
 import { attachMutation, effectiveChar, weaponFromTrait } from '../../../src/noyau/moteur.testkit';
 import { fautesDuPorteur, porteursDuPaquet } from '../../../src/noyau/spawnMutations.testkit';
@@ -31,7 +32,7 @@ describe('mutations au spawn — garde de propriété sur les paquets livrés (#
     const morsure = c.traits?.find((t) => t.id === 'morsure' && t.src?.id === 'tete-bestiale-chien');
     expect(morsure).toMatchObject({ id: 'morsure', uid: expect.any(String), value: 5, src: { kind: 'mutation', id: 'tete-bestiale-chien' } });
     expect(c.weapons).toContainEqual(expect.objectContaining({
-      uid: morsure?.uid, label: weaponFromTrait({ id: 'morsure', value: 5 })!.label,
+      uid: morsure?.uid, label: weaponFromTrait({ id: 'morsure', value: 5 }, undefined, catalogueDuProcessus())!.label,
     }));
     expect(c.talents).toContainEqual({ talentId: 'sens-aiguise', spec: 'odorat', times: 1 });
     expect(effectiveChar(c, 'intelligence')).toBe(20);

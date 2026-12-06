@@ -26,7 +26,7 @@ import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
 import { engage } from './creation/engagement.testkit';
 import { heros } from './herosDeRencontre.testkit';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
@@ -877,6 +877,47 @@ const ligneDeMarche = (h: Combatant, n: number | null): string => (n === null ? 
 /** Les verbes de la suite confiée aux étapes de la cascade en cours de `o`. */
 const suiteConfiee = (o: PartieAuGroupe): string[] =>
   o.partie.etat().pendingCascade?.participants.flatMap((p) => p.meta?.apresSuite ?? []).map((s) => s.verbe) ?? [];
+/** Les verbes de la suite confiée aux séquences de `o`, celle du slot puis les parquées (`PendingCascade.apresSequence`). */
+const suiteDesSequences = (o: PartieAuGroupe): string[] => {
+  const s = o.partie.etat();
+  return [...(s.pendingCascade ? [s.pendingCascade] : []), ...s.suspendedCascades].flatMap((c) => c.apresSequence ?? []).map((c) => c.verbe);
+};
+/** Un tour de 24 h d'un groupe vivant hors de la carte dont le `meneur` est ivre (`drunk`), cadence `manuel`, lancé sur
+ *  la scène de route ; les conquérants `ma`, nourris, en X ; un Test de Force programmé à `minutes` (`delayedEffect`),
+ *  sinon aucun. MyEdO/game#5904 */
+function tourDUnGroupeIvre(minutes: number | null): PartieAuGroupe {
+  const carte = carteDeBase(40);
+  const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
+  const ivre = { ...heros('meneur', 40, []), drunk: { failedTests: 1 } };
+  const o = ouvrirLeLancement({ ...ENTREES, cadence: 'manuel' }, JEU_D_UN_JOUR,
+    () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [ivre], scenes[scenes.length - 1].id, null), () => {});
+  poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
+  const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+  if (minutes !== null) {
+    const issue = (desc: string) => ({ kind: 'effet', effet: { type: 'journal', desc } }) as const;
+    const test = { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: issue('réussi'), echec: issue('raté') } as const;
+    r.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'delayedEffect', afterMinutes: minutes, flow: test } } });
+  }
+  return r;
+}
+/** Vide la cascade de `o` étape par étape (`avanceEtapeCascade`), le tour tenu au premier tant qu'une séquence est
+ *  ouverte, puis clos au second : rend les `kind` des étapes jouées. MyEdO/game#5904 */
+function videEnTenantLeTour(o: PartieAuGroupe): string[] {
+  const jouees: string[] = [];
+  for (let i = 0; i < 20 && o.partie.etat().pendingCascade; i++) {
+    expect(o.partie.etat().tourDeCampagne?.numero, 'le tour tenu sous une séquence ouverte').toBe(1);
+    const p = o.partie.etat().pendingCascade!;
+    const cur = p.participants[p.cursor];
+    if (cur) jouees.push(cur.kind);
+    avanceEtapeCascade(() => o.partie.etat());
+  }
+  expect([o.partie.etat().pendingCascade, o.partie.etat().suspendedCascades], 'les séquences vidées').toEqual([null, []]);
+  expect(o.partie.etat().tourDeCampagne?.numero, 'le tour clos une fois').toBe(2);
+  return jouees;
+}
+/** Les issues du Test de Force de `tourDUnGroupeIvre` au journal de `o`. */
+const issuesDuTest = (o: PartieAuGroupe): string[] =>
+  o.partie.etat().journal.flatMap((e) => (e.sorte === 'ligne' && (e.texte === 'réussi' || e.texte === 'raté') ? [e.texte] : []));
 /** Un tour de 24 h dont le pas rencontre un Test (MyEdO/game#5803) : le groupe vivant hors de la carte, lancé sur la scène
  *  de route ; les conquérants `ma`, Encombré, frais et nourri, en X ; un Test de Force programmé à +2 h (`delayedEffect`) ;
  *  le tour résolu, suspendu au Test, la suite de son pas confiée. */
@@ -1091,6 +1132,56 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       reprisApresLeTest(rouverte, c, fatigue);
     } finally {
       r.partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h, le groupe ivre hors de la carte : le dessoûlage de l’entretien suspend le pas, la suite confiée à sa séquence ; le tour reste au premier tant qu’elle n’est pas vidée, puis se clôt (MyEdO/game#5904)', () => {
+    const o = tourDUnGroupeIvre(null);
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(o.partie.etat().pendingCascade?.purpose, 'le dessoûlage au slot').toBe('upkeep');
+      expect(suiteDesSequences(o), 'la suite du pas confiée à la séquence').toEqual(['reprendreLeTour']);
+      expect(videEnTenantLeTour(o), 'le dessoûlage, puis la gueule de bois').toEqual(['dessoulage', 'dessoulage-gueule-de-bois']);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h, le groupe ivre hors de la carte, un Test programmé après l’aube : le Test puis le dessoûlage se jouent une fois chacun, le tour au premier jusqu’à leur vidange (MyEdO/game#5904)', () => {
+    const o = tourDUnGroupeIvre(1300);
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h, le groupe ivre hors de la carte, un Test programmé avant l’aube : le Test puis le dessoûlage se jouent une fois chacun, le tour au premier jusqu’à leur vidange (MyEdO/game#5904)', () => {
+    const o = tourDUnGroupeIvre(120);
+    try {
+      auSiege(o, 'resoudreLeTour');
+      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h suspendu au dessoûlage du groupe ivre, la sauvegarde prise pendant la suspension, rouverte et vidée, clôt le tour une fois (MyEdO/game#5904)', () => {
+    const o = tourDUnGroupeIvre(null);
+    let rouverte: PartieAuGroupe | undefined;
+    try {
+      auSiege(o, 'resoudreLeTour');
+      const lue = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-06T00:00:00.000Z')), null);
+      if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+      rouverte = rouvrirLaSauvegarde(lue, JEU_D_UN_JOUR, () => {});
+      expect(suiteDesSequences(rouverte), 'la suite du pas, sauvegardée avec sa séquence').toEqual(['reprendreLeTour']);
+      expect(videEnTenantLeTour(rouverte)).toEqual(['dessoulage', 'dessoulage-gueule-de-bois']);
+    } finally {
+      o.partie.fermer();
       rouverte?.partie.fermer();
     }
   });

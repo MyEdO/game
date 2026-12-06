@@ -8,12 +8,14 @@ import { enumNomme, maisonSchema, ouReserve, palierSchema, sourceRefSchema } fro
 import { refuserSansProvenance } from './document';
 import { marquerCollection, marqueDeRecord } from './collection-cle';
 import { idDe, ref, refs, type PorteeLocale } from './ref';
-import type { IdDeLieu } from '../../../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../../../lib/idDeLieu';
 
 /** Les lieux de la carte, que désignent les extrémités d'une route et le départ d'un billet. */
 export const LIEUX_DE_LA_CARTE: PorteeLocale<IdDeLieu> = { collection: 'places', catalogue: 'lieux de la carte' };
 /** Les lieux de la carte du projet, que désigne hors de la carte l'Effet `openPort` ; le projet l'ouvre (`projetSchema`). */
 export const LIEUX_DU_PROJET: PorteeLocale<IdDeLieu> = { collection: 'worldMap.places', catalogue: 'lieux de la carte' };
+/** Les régions de la carte, que désignent la région d'un lieu, d'une route et le parent d'une région. MyEdO/game#5490 */
+export const REGIONS_DE_LA_CARTE: PorteeLocale<IdDeRegion> = { collection: 'regions', catalogue: 'régions de la carte' };
 /** Les routes de la carte, que désigne la suite d'un billet. */
 export const ROUTES_DE_LA_CARTE = { collection: 'routes', catalogue: 'routes de la carte' } as const satisfies PorteeLocale;
 
