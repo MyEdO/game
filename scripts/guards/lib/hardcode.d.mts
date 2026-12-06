@@ -3,6 +3,7 @@ export interface Finding {
   detail: string;
 }
 
+export const PORTEE_HARDCODE: readonly string[];
 export function stripComments(src: string): string;
 export const TRAIT_TALENT_RX: RegExp;
 export const NAME_CALL_RX: RegExp;

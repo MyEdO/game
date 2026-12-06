@@ -17,10 +17,9 @@ import type { Money } from '../engine/money';
 import { ACTIVITIES, offertASonEdition } from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { pratiquer, jetSansEffet, tirerSansEffet } from './interlude.testkit';
+import { confirmerLeTestDuFlow, offreALOp, pratiquer, jetSansEffet, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { interludeCatalog } from './interludeFlow';
-import { tableDIntermede, evenementDuJet } from './verdictsDInterlude';
+import { tableDIntermede, evenementDuJet, refusDeLActivite } from './verdictsDInterlude';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -64,16 +63,10 @@ function intermede(party: Combatant[], des: Record<string, number>, semaines = 1
   return { banc, choix, h: (id: string) => banc.getState().party.find((x) => x.id === id)!, perdus: (id: string) => objetsAvant[id] - objets(id) };
 }
 
-function jouerLeJet(banc: Banc, success: boolean): void {
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success, sl: success ? 1 : -2 } }));
-  banc.actions.jetValider('activite');
-}
-
 describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-89)', () => {
   const r = rangee(PERSONNAGE, (x) => x.ops.some((o) => o.op === 'effetDurable'));
   const effet = r.ops.find((o): o is Extract<OpDeRangee, { op: 'effetDurable' }> => o.op === 'effetDurable')!.effet;
-  const laver = ACTIVITIES.find((a) => a.sousLEffet === effet && a.onSuccess?.some((o) => o.op === 'leverLEffetDurable' && o.effet === effet))!;
+  const laver = ACTIVITIES.find((a) => offreALOp(a, 'leverLEffetDurable') && a.when?.kind === 'effetDurable' && a.when.id === effet)!;
   const accuse = (h: Combatant) => (h.activeEffects ?? []).filter((e) => e.effectId === effet);
 
   it('la rangée laisse l’accusation sur le seul porteur, sans échéance', () => {
@@ -82,18 +75,22 @@ describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-
     expect(accuse(h('B'))).toEqual([]);
   });
 
-  it('laver son nom : un Test de Charme Difficile (CRB 116 l.17-31), offert au seul accusé', () => {
-    expect(laver.tests?.[0]).toMatchObject({ skill: { id: 'charme' }, difficulty: 'complexe' });
-    const { banc, h } = intermede([heros('A'), heros('B')], { A: r.min });
-    expect(interludeCatalog(banc.getState(), h('A')).map((a) => a.id)).toContain(laver.id);
-    expect(interludeCatalog(banc.getState(), h('B')).map((a) => a.id)).not.toContain(laver.id);
+  it('laver son nom : un Test de Charme Difficile (CRB 116 l.17-31), que seul l’accusé pratique ; l’autre reçoit le refus', () => {
+    expect(laver.flow).toMatchObject({ kind: 'test', test: { skill: { id: 'charme' }, difficulty: 'complexe' } });
+    const { banc } = intermede([heros('A'), heros('B')], { A: r.min });
+    expect(refusDeLActivite(banc.getState(), 'A', laver)).toBeNull();
+    expect(refusDeLActivite(banc.getState(), 'B', laver)).toBe(laver.refus?.texte);
+    pratiquer(banc.getState, 'B', laver.id);
+    expect(banc.getState().pendingTest).toBeNull();
+    pratiquer(banc.getState, 'A', laver.id);
+    expect(banc.getState().pendingTest?.actorId).toBe('A');
   });
 
-  it('la réussite lève l’accusation ; l’échec la laisse', () => {
+  it('la réussite lève l’accusation de l’accusé ; l’échec la laisse', () => {
     for (const [success, reste] of [[true, 0], [false, 1]] as const) {
       const { banc, h } = intermede([heros('A')], { A: r.min }, 2);
       pratiquer(banc.getState, 'A', laver.id);
-      jouerLeJet(banc, success);
+      confirmerLeTestDuFlow(banc, success, success ? 1 : -2);
       expect(accuse(h('A')), String(success)).toHaveLength(reste);
     }
   });
@@ -109,12 +106,12 @@ describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-
     tirerSansEffet(recharge.getState);
 
     pratiquer(recharge.getState, 'A', laver.id);
-    jouerLeJet(recharge, true);
+    confirmerLeTestDuFlow(recharge, true, 1);
     expect(accuse(recharge.getState().party[0])).toEqual([]);
 
     const avant = recharge.getState().interlude!.perHero.A.left;
     recharge.actions.fenetreChoisir('interlude', 'pratiquer', true, 'A');
-    expect(recharge.getState().pendingActivity).toBeNull();
+    expect(recharge.getState().pendingTest).toBeNull();
     expect(recharge.getState().interlude!.perHero.A.left).toBe(avant);
   });
 });
@@ -170,7 +167,7 @@ describe('achat de rangée : la Bourse du porteur, jamais celle du groupe (CRB 0
 });
 
 describe('l’expert connu : sans Activité au LDB, pour son Endeavour au CRB (LDB 23 l.126, CRB 048 l.88)', () => {
-  const consulter = (edition: '4e' | '5e') => ACTIVITIES.find((a) => a.expert === 'trouve' && !a.blocked && offertASonEdition(a, edition))!;
+  const consulter = (edition: '4e' | '5e') => ACTIVITIES.find((a) => offreALOp(a, 'expertTrouve') && !a.blocked && offertASonEdition(a, edition))!;
 
   it('héros 4e qui connaît son expert : la consultation ne coûte aucune Activité ; héros 5e : une', () => {
     for (const [edition, cout] of [['4e', 0], ['5e', 1]] as const) {

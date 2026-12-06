@@ -58,14 +58,13 @@ import {
   ensureDefaultLoadout,
   hydratePoste,
   loadoutSetActive,
-  loadWeapon,
+  chargerLesArmesDuCombattant,
   objetsDeLInventaire,
   objetDeSlot,
   recomputeLoadout,
   attacherLaMutation,
   customTrapping,
   type TrappingResolver,
-  weaponFromItem,
 } from '../../engine/items';
 import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
 import { doterLePorteur } from '../../engine/bourse';
@@ -90,7 +89,7 @@ import { hashSeed } from '../../engine/dice';
 import { bodyShapeForSpecies } from '../../engine/bodyForm';
 import { estPoseParSesPonts } from '../planDeNavire';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
-import { deplierLeProfil, deplierLesDotations, quotasDesGabarits } from '../../engine/gabaritsDeCreature';
+import { deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
 
 /** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`heightAt`). `z` omis quand nul, `h` à 0 m
  *  et sans scène. PUR. */
@@ -310,6 +309,19 @@ export interface SpawnExtras {
   charAdvances?: Partial<Record<CharKey, number>>;
   /** Gabarits de créature appliqués, dépliés dans les canaux ci-dessus (`auteurAvecLesGabarits`). CRB 113 ; MyEdO/game#6005 */
   gabarits?: GabaritApplique[];
+  /** Traits que posent les gabarits : chacun remplace son homonyme imprimé, et la Taille qu'il pose ne change pas le
+   *  profil. TT 10 l.117-227 ; MyEdO/game#6016 */
+  traitsDesGabarits?: TraitPose[];
+  /** Mouvement ajouté par les gabarits. TT 10 l.179, l.193, l.205 ; MyEdO/game#6016 */
+  mouvement?: number;
+}
+
+/** Les Traits imprimés `imprimes` que gardent les Traits des gabarits de `extras`, et ceux-ci : un Trait de gabarit
+ *  remplace son homonyme imprimé. TT 10 l.117-227 ; MyEdO/game#6016 */
+function traitsSousLesGabarits<T extends { id: string }>(imprimes: readonly T[], extras: SpawnExtras | undefined): { gardes: T[]; poses: (T | TraitPose)[] } {
+  const desGabarits = extras?.traitsDesGabarits ?? [];
+  const gardes = imprimes.filter((t) => !desGabarits.some((x) => x.id === t.id));
+  return { gardes, poses: [...gardes, ...desGabarits] };
 }
 
 /** Traits d'un individu : ses poses tirées pour lui (`traitsDuPorteur`), puis ses Traits APPRIS (dresse-*
@@ -394,6 +406,7 @@ function auteurAvecLesGabarits(
   return {
     ...extras, gabarits: undefined, charAdvances, skills: d.skills,
     talents: parDessus(d.talents, extras.talents ?? [], memeEntree), optionals: [...extras.optionals ?? [], ...d.optionals],
+    ...(d.traits.length ? { traitsDesGabarits: d.traits } : {}), ...(d.mouvement ? { mouvement: d.mouvement } : {}),
   };
 }
 
@@ -445,11 +458,12 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   const base = charsFrom(creature.char, 0);
   const avecGabarits = auteurAvecLesGabarits(extras, creature.skills, creature.talents, base, {}, id, cat);
   const deLAuteur = isNamed(creature) ? { ...avecGabarits, randomChars: undefined } : avecGabarits;
-  const auteur = profilDAuteur(base, {}, tailleDuProfil({ ...creature, talents: talentsDAuteur(creature.talents, avecGabarits) }, cat), id, deLAuteur, cat);
+  const sousLesGabarits = traitsSousLesGabarits(creature.traits, avecGabarits);
+  const auteur = profilDAuteur(base, {}, tailleDuProfil({ ...creature, traits: sousLesGabarits.poses, talents: talentsDAuteur(creature.talents, avecGabarits) }, cat), id, deLAuteur, cat);
   const { optPoses, size } = auteur;
   let { chars } = auteur;
   const talents = talentsFromBook(talentsDAuteur(creature.talents, avecGabarits), cat);
-  const poses = posesALaForceAugmentee([...creature.traits, ...optPoses], chars.force, auteur.augmentations.force, cat);
+  const poses = posesALaForceAugmentee([...sousLesGabarits.poses, ...optPoses], chars.force, auteur.augmentations.force, cat);
   const appris = posesApprises(poses, avecGabarits);
   const charsEff = withTraitChars(chars, [...optPoses, ...appris], cat);
   // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.29). Variante « swap »
@@ -458,14 +472,14 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   // psy, nuée…), puis les Traits retirés par les variantes sont ôtés.
   const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }, { appris });
   const traits = individu.filter((t) => !auteur.retires.has(t.id));
-  const ajoutes = new Set(individu.slice(creature.traits.length));
+  const ajoutes = new Set(individu.slice(sousLesGabarits.gardes.length));
   const liveTraits = traits.filter((t) => ajoutes.has(t));
   const livre = auteur.blessuresImposees ?? (typeof creature.char.B === 'number' && !auteur.profilChange ? creature.char.B : undefined);
   const skills = parDessus(skillsFromBook(creature.skills, auteur.avantTirage, `spec:${id}`, cat), auteur.competences, memeEntree);
   const swarm = isSwarm(traits, cat);
   const imprimes = traits.filter((t) => !ajoutes.has(t));
   if (swarm && !isSwarm(imprimes, cat)) chars = applySwarmBuild(chars);
-  const movement = typeof creature.char.M === 'number' ? creature.char.M : 4; // facultatifs → liveTraits (effectiveMovement)
+  const movement = (typeof creature.char.M === 'number' ? creature.char.M : 4) + (avecGabarits?.mouvement ?? 0); // facultatifs → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
     label: creature.label,
@@ -536,10 +550,12 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   const base = charsFrom(sb.char);
   const imprimesSurLeProfil = modsDesTraitsImprimes(sb.traits ?? [], cat);
   const avecGabarits = auteurAvecLesGabarits(extras, sb.skills, sb.talents, base, imprimesSurLeProfil, id, cat);
-  const auteur = profilDAuteur(base, imprimesSurLeProfil, tailleDuProfil({ size: sb.size, traits: sb.traits, talents: talentsDAuteur(sb.talents, avecGabarits) }, cat), id, avecGabarits, cat);
+  const sousLesGabarits = traitsSousLesGabarits(sb.traits ?? [], avecGabarits);
+  const tailleDesGabarits = sizeFromTraits(avecGabarits?.traitsDesGabarits) !== null;
+  const auteur = profilDAuteur(base, imprimesSurLeProfil, tailleDuProfil({ size: tailleDesGabarits ? undefined : sb.size, traits: sousLesGabarits.poses, talents: talentsDAuteur(sb.talents, avecGabarits) }, cat), id, avecGabarits, cat);
   const { size } = auteur;
   let { chars } = auteur;
-  const poses = posesALaForceAugmentee([...sb.traits ?? [], ...auteur.optPoses], chars.force + (imprimesSurLeProfil.force ?? 0), auteur.augmentations.force, cat);
+  const poses = posesALaForceAugmentee([...sousLesGabarits.poses, ...auteur.optPoses], chars.force + (imprimesSurLeProfil.force ?? 0), auteur.augmentations.force, cat);
   const appris = posesApprises(poses, avecGabarits);
   const designes = [...poses, ...appris];
   const skills = parDessus(skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`, cat), auteur.competences, memeEntree);
@@ -550,10 +566,10 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   const charsEff = withTraitChars(chars, designes, cat);
   const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }, { appris }); // Middenheim 04 l.29
   const traits = individu.filter((t) => !auteur.retires.has(t.id));
-  const ajoutes = new Set(individu.slice(sb.traits?.length ?? 0));
+  const ajoutes = new Set(individu.slice(sousLesGabarits.gardes.length));
   const swarm = isSwarm(traits, cat);
   if (swarm) chars = applySwarmBuild(chars);
-  const movement = typeof sb.char.M === 'number' ? (sb.char.M as number) : 4; // traits → liveTraits (effectiveMovement)
+  const movement = (typeof sb.char.M === 'number' ? (sb.char.M as number) : 4) + (avecGabarits?.mouvement ?? 0); // traits → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
     label: sb.label,
@@ -712,7 +728,8 @@ export function spawnEnemy(
     : ficheDuCorps(porteur, cat, id, pos, opts);
   c.porteurDeFiche = porteur;
   if (opts?.mutations?.length) porterLesMutationsChoisies(c, opts.mutations, cat);
-  const sorts = sortsDuPnj(c, opts?.spells ?? [], cat, quotasDesGabarits(opts?.gabarits, cat));
+  const desGabarits = sortsConnusDesGabarits(opts?.gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
+  const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], cat, quotasDesGabarits(opts?.gabarits, cat));
   if (sorts.length) c.spells = sorts;
   if (opts?.crewIds) c.crewIds = opts.crewIds;
   if (opts?.postes) c.postes = opts.postes.map((a, i) => hydratePoste(a, `${id}-poste-${i}`, cat)); // #222 — réf catalogue → base HYDRATÉE (couture unique)
@@ -734,7 +751,7 @@ export function spawnEnemy(
   const resolveTrapping: TrappingResolver = opts?.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
   const profil = porteur.presetCreature ?? porteur.statblock ?? entreeDe('creatures', porteur.ref, cat);
   const trappings = porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
-  const dotations = deplierLesDotations(opts?.gabarits ?? [], opts?.inventaire ?? {}, cat); // TT p.16 ; MyEdO/game#6005
+  const dotations = deplierLesDotations(opts?.gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
   if (trappings?.length || c.items?.length || Object.keys(dotations.inventaire).length) {
     equiperDeLInventaire(c, dotations.inventaire, resolveTrapping, trappings, profil?.traits ?? [], cat);
   }
@@ -743,21 +760,7 @@ export function spawnEnemy(
   if (porteur.parcours || porteur.heros) argentDuPnj(c, cat);
   lierLesComposants(c, cat);
   deciderApparencesDesArmes(resolveTrapping, c.weapons, c.appearanceOverride, c.creatureId, c.items, cat);
-  // Arme à distance CHARGÉE au spawn (miroir du héros dans lancerLeCombat) — LDB 62 l.335 : le `loaded` ne gate
-  // que les armes à Recharge, un tireur fraîchement engagé peut donc tirer au 1er Round (pas de recharge à vide).
-  // Couture UNIQUE : le coup porte SA munition dès le spawn (aucune capture posée ailleurs).
-  const spawnRanged = c.weapons.find((w) => w.type === 'distance');
-  if (spawnRanged) loadWeapon(resolveTrapping, c, spawnRanged, undefined, cat);
-  if (trappings?.some(estDotationDObjet)) {
-    const chargees = new Set([spawnRanged?.uid]);
-    for (const set of c.loadouts ?? []) for (const uid of [set.main, set.secondaire]) {
-      if (chargees.has(uid)) continue;
-      const item = objetDeSlot(c, uid, cat);
-      if (item?.kind !== 'distance') continue;
-      loadWeapon(resolveTrapping, c, weaponFromItem(item, undefined, undefined, undefined, cat), undefined, cat);
-      chargees.add(uid);
-    }
-  }
+  chargerLesArmesDuCombattant(resolveTrapping, c, cat);
   return structuredClone(c); // #2097
 }
 

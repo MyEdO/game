@@ -26,7 +26,7 @@ import { combatTestPenalty } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { nomDeSource } from '../../engine/faits';
-import type { CharKey, Combatant, Difficulty, EffectSource } from '../../engine/types';
+import type { ActiveEffect, CharKey, Combatant, Difficulty, EffectSource } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -434,6 +434,21 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
     }
   }
   return [...steps, ...optional];
+}
+
+/** Joue sur `c`, à la cadence de jet (`runCombatFlow`), le Flow d'expiration (`flowAtExpiry`) de chaque effet de
+ *  `echus` : collecteur UNIQUE de tout retrait qui achève un effet — frontière de Round (`tickDurations`,
+ *  `resolvePlusExtension`) en combat comme hors combat, purge d'horloge (`purgeClockEffects`), Dissipation
+ *  (`dissipateSpell`). Rend le journal de ces fins (`drainPendingLog`), que l'appelant verse juste après la ligne de fin
+ *  d'effet. #6043 */
+export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): EntreeDuJournal[] {
+  const fins = echus.flatMap((e) => (e.flowAtExpiry ? [{ e, flow: e.flowAtExpiry }] : []));
+  if (!fins.length) return [];
+  for (const { e, flow } of fins) {
+    const opsCtx: ContexteDOps = { label: e.label, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
+    runCombatFlow({ get, set, target: c, caster: c, label: e.label, opsCtx }, flow);
+  }
+  return drainPendingLog(get, set).map((e) => e.entree);
 }
 
 /** Rejoue la CONTINUATION `after` d'un `test` (le reste du `sequence`) sur `c` EN COMBAT (peut ré-appender
@@ -935,7 +950,7 @@ export const TABLES = {
       if (hullId && !hull) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       const journal: EntreeDuJournal[] = [];
       for (const part of step.participants) {
-        const hero = actorIn(get(), part.id);
+        const hero = porteurParId(get(), part.id);
         if (!hero || !part.result) continue;
         const oc = { ...(caster ? { caster } : {}), ...(hull ? { hull } : {}), ...(step.meta?.source ? { source: step.meta.source } : {}) };
         journal.push(...applyTriggeredTestBranch(hero, part.result, { onSuccess, onFail }, { get, set, opsCtx: oc }));
@@ -950,8 +965,7 @@ export const TABLES = {
      * (sérialisables) et exécute la MÊME conséquence partagée `applyTriggeredTestBranch`, PUIS la
      * continuation `meta.after` (l'`ExecCtx` est RECONSTRUIT depuis get()/hero — jamais capturé).
      */
-    testDeclenche: (get, set, step) => {
-      const hero = step.actorId ? porteurParId(get(), step.actorId) : undefined;
+    testDeclenche: (get, set, step, hero) => {
       if (!hero || !step.result) return;
       const onSuccess = step.meta?.onSuccess;
       const onFail = step.meta?.onFail;
@@ -989,8 +1003,7 @@ export const TABLES = {
      * branche et le contexte d'ops PORTÉ (`ctxRepris`), en combat comme hors combat. Le contexte `freeAttack`
      * sérialisé rejoint l'exécution pour la frappe contre le tiers.
      */
-    choixDeclenche: (get, set, step) => {
-      const hero = step.actorId ? porteurParId(get(), step.actorId) : undefined;
+    choixDeclenche: (get, set, step, hero) => {
       if (!hero) return;
       const yes = step.chosen === 'oui';
       const cost = typeof step.meta?.coutEnAvantage === 'number' ? step.meta.coutEnAvantage : undefined;

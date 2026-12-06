@@ -85,6 +85,15 @@ export function mutationSubTableFor(table: string, m: Pick<EntreeDuDataset<'muta
   return entreeDe('mutationTables', m.subTable + suffix, cat) ? m.subTable + suffix : null;
 }
 
+/** Les mutations FEUILLES de la table `table`, dans l'ordre de ses lignes : une ligne à sous-table (`mutationSubTableFor`)
+ *  y est remplacée par les feuilles de sa sous-table, comme `rollMutation` la suit. EDOC 12 l.71 ; EDOC 12 l.152 */
+export function mutationsFeuillesDeLaTable(table: string, cat: Catalogue): string[] {
+  return mutationTableRows(table, cat).flatMap((r) => {
+    const sub = mutationSubTableFor(table, garanti(entreeDe('mutations', r.id, cat), r.id, 'mutation de la ligne'), cat);
+    return sub ? mutationsFeuillesDeLaTable(sub, cat) : [r.id];
+  });
+}
+
 /** Tire une mutation sur la TABLE d'`id` `table` (LDB : 'physique'/'mentale' ; Compagnon T1 : 'khorne'…), à son dé
  *  de tirage (`mutationTableDie`), RNG seedable.
  *  Les plages référencent les mutations par **id** (plus de label).

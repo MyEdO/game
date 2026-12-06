@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Banc } from './banc.testkit';
-import { ARTICLE, ECHOPPE, ETAL, REF_DE_L_ARTICLE, ouvrirLeBancDuPlan, type BancDuPlan } from './delegationDuPlan.testkit';
+import { ARTICLE, ECHOPPE, ETAL, LIBELLE_DE_L_OFFRE, OFFRE_D_ACHAT, REF_DE_L_ARTICLE, ouvrirLeBancDuPlan, type BancDuPlan } from './delegationDuPlan.testkit';
 import { engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -17,6 +17,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { jouerPourLIA } from './cascade';
 import { texteDe } from '../engine/journal.testkit';
 import { canalDuNoyau } from './delegationDuPlan';
+import { echoppesDInterlude } from './interludeFlow';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 
@@ -29,9 +30,9 @@ const unites = (id: string) => lu.unites(id);
 const enStock = () => lu.enStock();
 const stockTire = () => lu.stockTire();
 
-/** Le banc du plan (`ouvrirLeBancDuPlan`). */
-function ouvrir(xp: number, groupeAilleurs: boolean): void {
-  lu = ouvrirLeBancDuPlan(xp, groupeAilleurs);
+/** Le banc du plan (`ouvrirLeBancDuPlan`), son échoppe sans offre de boutique si `sansBoutique`. */
+function ouvrir(xp: number, groupeAilleurs: boolean, sansBoutique = false): void {
+  lu = ouvrirLeBancDuPlan(xp, groupeAilleurs, sansBoutique);
   banc = lu.banc;
 }
 
@@ -69,6 +70,28 @@ describe('le joueur délègue le plan de son héros (MyEdO/game#5601)', () => {
     expect(unites('a1')).toBe(0);
     expect(heros('a1').xp).toBeLessThan(1000);
     expect(g().merchant).toBeNull();
+  });
+});
+
+describe('une seule source de ce qu’un établissement offre : l’offre qui ouvre sa boutique (#5477)', () => {
+  it('la délégation prend l’offre d’achat de l’échoppe, quel que soit son id, que le journal nomme, et y achète', () => {
+    ouvrir(1000, false);
+    stockTire();
+    const lignes: string[] = [];
+    const stop = banc.subscribe((s, p) => { if (s.journal !== p.journal) lignes.push(texteDe(s.journal[s.journal.length - 1])); });
+    g().suivreLePlanDuHeros('a1');
+    stop();
+    expect(lignes).toContain(t('store.actionJouee', { what: 'L’échoppe', action: LIBELLE_DE_L_OFFRE }));
+    expect(unites('a1')).toBe(1);
+  });
+
+  it('l’échoppe dont aucune offre n’ouvre la boutique n’est proposée ni à l’intermède ni à la délégation', () => {
+    ouvrir(1000, false);
+    expect(echoppesDInterlude(g()).map((e) => e.geste), 'l’échoppe achetable : son offre de boutique').toEqual([{ verbe: 'prendreLOffre', args: [ECHOPPE, OFFRE_D_ACHAT] }]);
+    ouvrir(1000, false, true);
+    expect(echoppesDInterlude(g()), 'son offre `entrer` ouvre le port : aucune échoppe').toEqual([]);
+    g().suivreLePlanDuHeros('a1');
+    expect([unites('a1'), g().merchant]).toEqual([0, null]);
   });
 });
 
@@ -157,14 +180,15 @@ describe('le canal du noyau (MyEdO/game#5214 D2)', () => {
     expect(g().merchant).toBeNull();
   });
 
-  it('l’article que la bourse ne paie pas rend son refus, sans rien dire au journal ni payer', () => {
+  it('l’article que la bourse ne paie pas rend son refus, sans le dire au journal ni payer', () => {
     ouvrir(1000, false);
     stockTire();
     banc.setState((s) => ecrireActeur(s, 'a1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
     const journal = g().journal.length;
     const refus = canalDuNoyau(g(), g, 'a1').acheter({ genre: 'objet', ref: REF_DE_L_ARTICLE });
-    expect(refus).toBe(t('mf.bourseInsuffisante', { label: 'Article de test' }));
-    expect(g().journal.length, 'le refus revient au canal, rien au journal').toBe(journal);
+    expect(refus).toBe(t('bourse.montantRefuse', { cost: '1/–' }));
+    expect(g().journal.slice(journal).map(texteDe), 'le refus revient au canal ; le journal ne dit que la prise de l’offre d’achat (#5477)')
+      .toEqual([t('store.actionJouee', { what: 'L’échoppe', action: LIBELLE_DE_L_OFFRE })]);
     expect([unites('a1'), g().merchant]).toEqual([0, null]);
   });
 });

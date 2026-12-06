@@ -26,7 +26,7 @@ import type { Condition } from '../../../engine/flowCore';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'career', 'species', 'status',
+  'skill', 'career', 'species', 'status', 'effetDurable',
   'tenant', 'presente', 'attitude', 'position',
   'all', 'any', 'not',
 ]);

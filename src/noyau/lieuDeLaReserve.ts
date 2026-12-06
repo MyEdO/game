@@ -2,7 +2,8 @@
  * LE LOGEMENT DE LA RÉSERVE (MyEdO/game#5302, MyEdO/game#5474) : un membre de la réserve se tient à l'établissement de la
  * carte de l'état où le projet le loge (`Logement`). Le temps qui passe lui joue l'entretien, le repas, la veille et la
  * nuit de cet établissement, dont il paie la note de sa bourse (`runDailyUpkeep`, MyEdO/game#5906) : son repos se lit dans
- * la `worldMap` de l'état, ses veilleurs dans la scène de l'établissement (`PlaceService.scene`).
+ * la `worldMap` de l'état, ses veilleurs dans la scène de l'établissement (`PlaceService.scene`). Logé à un lieu habité
+ * sans établissement, il y a le gîte et le couvert au train de vie (`nuitDuLogement`, LDB 57 l.36, MyEdO/game#6083).
  */
 import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
@@ -16,6 +17,7 @@ import {
   placeById,
   placeServices,
   refusDuNoeud,
+  tailleDuLieu,
   type MapPlace,
   type ReposDAuberge,
   type ResolvedPlaceService,
@@ -26,7 +28,8 @@ import { refusDuService } from './lieuFlow';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
 import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
-import { toBrass, type Money } from '../engine/money';
+import { fromBrass, toBrass, type Money } from '../engine/money';
+import { coutDUnJour } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -49,22 +52,26 @@ export const sceneDuLogement = (ref: RefDeLieu, carte: WorldMap | null, cat: Cat
 
 /** Ce qu'un logement sert à un membre : la nuit qu'il offre, le couchage sous toit et la pitance que le membre y prend. */
 export interface ServiceDuLieu {
-  nuit: Pick<PendingRest, 'places' | 'couchages' | 'quality'>;
+  /** `auTrainDeVie` : la nuit se paie au prix d'un jour du Statut tenu (`coutDUnJour`), à la pitance. LDB 57 l.36 */
+  nuit: Pick<PendingRest, 'places' | 'couchages' | 'quality'> & { auTrainDeVie?: true };
   /** Le couchage sous toit le moins cher ; `null` : le logement n'offre aucun toit, le membre n'y dort pas. */
   couchage: RestLodging | null;
   /** Le repas des couchages, sinon la table du logis ; `null` : le membre mange son sac. */
   pitance: Extract<RestFood, 'repas' | 'maison'> | null;
 }
 
-/** Ce que le membre vivant `h` paie pour la prise `prise` de la nuit `nuit` (`partsDuRepos`). LDB 66 l.12-16, l.28 */
-export const noteDuService = (h: Combatant, nuit: ServiceDuLieu['nuit'], prise: PendingRest['perHero'][string], cat: Catalogue): Money =>
-  garanti(partsDuRepos({ ...nuit, perHero: { [h.id]: prise }, days: 1 }, [h], cat)[h.id], h.id, 'note d’un membre vivant');
+/** Ce que le membre vivant `h` paie pour la prise `prise` de la nuit `nuit` : un jour de son Statut tenu à la pitance
+ *  d'une nuit au train de vie (`coutDUnJour`), sinon sa part du repos (`partsDuRepos`). LDB 66 l.12-16, l.28 ;
+ *  LDB 57 l.36 ; MyEdO/game#6083 */
+export function noteDuService(h: Combatant, nuit: ServiceDuLieu['nuit'], prise: PendingRest['perHero'][string], cat: Catalogue): Money {
+  if (nuit.auTrainDeVie) return fromBrass(prise.food === 'rien' ? 0 : coutDUnJour(h));
+  return garanti(partsDuRepos({ ...nuit, perHero: { [h.id]: prise }, days: 1 }, [h], cat)[h.id], h.id, 'note d’un membre vivant');
+}
 
-/** Ce que le logement `ref` de la carte `carte` sert au membre `h` : la nuit de l'établissement d'hébergement
- *  (`placeServices`), son couchage sous toit le moins cher (`noteDuService`) et la première pitance (`pitancesDuLieu`).
- *  LDB 66 l.12-16 */
+/** Ce que le logement `ref` de la carte `carte` sert au membre `h` : sa nuit (`nuitDuLogement`), son couchage sous toit
+ *  le moins cher (`noteDuService`) et la première pitance (`pitancesDuLieu`). LDB 66 l.12-16 */
 export function serviceDuLieu(h: Combatant, ref: RefDeLieu, carte: WorldMap | null, cat: Catalogue = catalogueDuProcessus()): ServiceDuLieu {
-  const nuit = nuitDuLogement(etablissementDuLogement(ref, carte, cat));
+  const nuit = nuitDuLogement(ref, carte, cat);
   const prix = (lodging: RestLodging) => toBrass(noteDuService(h, nuit, { lodging, food: 'rien' }, cat));
   const couchage = couchagesSousToit(nuit).reduce<RestLodging | null>((moins, id) => (moins === null || prix(id) < prix(moins) ? id : moins), null);
   return { nuit, couchage, pitance: pitancesDuLieu(nuit)[0] ?? null };
@@ -80,7 +87,16 @@ export function noteDuJour(h: Combatant, ref: RefDeLieu, carte: WorldMap | null,
 
 const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale', couchages: [] };
 
-const nuitDuLogement = (etablissement: ResolvedPlaceService | undefined): ServiceDuLieu['nuit'] => etablissement?.rest ?? NUIT_SANS_SERVICE;
+/** Le gîte et le couvert d'un lieu habité : le logis et sa table, au train de vie. LDB 57 l.36 ; MyEdO/game#6083 */
+const NUIT_AU_TRAIN_DE_VIE: ServiceDuLieu['nuit'] = { places: { maison: true }, quality: 'normale', couchages: [], auTrainDeVie: true };
+
+/** La nuit du logement `ref` de la carte `carte` : le repos de son établissement (`etablissementDuLogement`) ; à un lieu
+ *  habité sans établissement (`tailleDuLieu`), le gîte et le couvert ; sinon aucun service. */
+function nuitDuLogement(ref: RefDeLieu, carte: WorldMap | null, cat: Catalogue): ServiceDuLieu['nuit'] {
+  if (ref.etablissement !== undefined) return etablissementDuLogement(ref, carte, cat)?.rest ?? NUIT_SANS_SERVICE;
+  const lieu = carte && placeById(carte, ref.lieu);
+  return lieu && tailleDuLieu(lieu) !== undefined ? NUIT_AU_TRAIN_DE_VIE : NUIT_SANS_SERVICE;
+}
 
 /** Les couchages sous toit de la nuit `nuit` : ceux dont le toit n'est pas le campement (`toitDuCouchage`). LDB 66 l.12-16, l.28 */
 const couchagesSousToit = (nuit: ServiceDuLieu['nuit']): RestLodging[] => couchagesDeLaNuit({ ...nuit, perHero: {} }, [])
@@ -152,23 +168,26 @@ export function installerLeReserviste(get: Get, set: Set, membreIds: readonly st
   set({ compagnies: s.compagnies.map((c) => (touchees.has(c.id) ? { ...c, reserve: c.reserve.map(changerDeLieu) } : c)) });
 }
 
-/** Le premier établissement d'hébergement déclaré du lieu `lieu` (`placeServices`, sans la scène du lieu) ouvert à la
- *  compagnie `id` (`refusDuService`) ; `undefined` : aucun. */
-export function hebergementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): (ServiceDHebergement & { id: IdDEtablissement }) | undefined {
-  return placeServices(lieu, undefined, s.catalogue)
+/** Le logement de la compagnie `id` au lieu `lieu` : le premier établissement d'hébergement déclaré du lieu
+ *  (`placeServices`, sans la scène du lieu) ouvert à elle (`refusDuService`), sinon, à un lieu habité (`tailleDuLieu`), le
+ *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`) ; `undefined` : aucun. LDB 57 l.36 ; MyEdO/game#6083 */
+export function logementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): RefDeLieu | undefined {
+  const hebergement = placeServices(lieu, undefined, s.catalogue)
     .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
+  if (hebergement) return { lieu: lieu.id, etablissement: hebergement.id };
+  return tailleDuLieu(lieu) !== undefined ? { lieu: lieu.id } : undefined;
 }
 
-/** La compagnie pilotée `id` loge chacun de ses membres vivants nommés par `membres` (absent : tous) à l'établissement
- *  d'hébergement du lieu où elle se tient (`hebergementDuLieu`, `installerLeReserviste`) ; sans établissement, il se tient
- *  où elle se tient. MyEdO/game#5906 */
+/** La compagnie pilotée `id` loge chacun de ses membres vivants nommés par `membres` (absent : tous) au logement du lieu
+ *  où elle se tient (`logementDuLieu`, `installerLeReserviste`) ; sans logement, il se tient où elle se tient.
+ *  MyEdO/game#5906 ; MyEdO/game#6083 */
 export function logerLaCompagnieASonLieu(get: Get, set: Set, id: IdDeCompagnie, membres?: readonly string[]): void {
   const s = get();
   const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
-  const hebergement = lieu && hebergementDuLieu(s, lieu, id);
-  if (!lieu || !hebergement) return;
+  const logement = lieu && logementDuLieu(s, lieu, id);
+  if (!logement) return;
   const loges = effectifDeLaCompagnie(s, id).filter((h) => !h.dead && (!membres || membres.includes(h.id))).map((h) => h.id);
-  installerLeReserviste(get, set, loges, { lieu: lieu.id, etablissement: hebergement.id }, 'toutes');
+  installerLeReserviste(get, set, loges, logement, 'toutes');
 }
 
 /** La carte de l'état où l'établissement `ref` porte le repos `rest`, ou le refus de l'y poser : un nœud que la carte ne
@@ -181,7 +200,7 @@ export function preparerLeReposDeLEtablissement(
   const carte = s.worldMap && carteAvecLeNoeud(s.worldMap, ref, (noeud) => ({ ...noeud, rest: structuredClone(rest) }));
   const etablissement = carte ? etablissementDuLogement(ref, carte, cat) : undefined;
   if (!carte || !etablissement) return { refus: t('carte.refus.lieuInconnu', { lieu: ref.etablissement }) };
-  if (!couchagesSousToit(nuitDuLogement(etablissement)).length) return { refus: t('reserve.lieuACiel', { lieu: etablissement.label }) };
+  if (!couchagesSousToit(nuitDuLogement(ref, carte, cat)).length) return { refus: t('reserve.lieuACiel', { lieu: etablissement.label }) };
   const cle = cleDuNoeud(ref);
   for (const { reserve } of s.compagnies) for (const { heros, lieu, sejoursPasses } of reserve) {
     if (heros.dead) continue;

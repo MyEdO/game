@@ -39,6 +39,7 @@ import {
   effectOpDeSceneSchema,
   executeesDe,
   extendedTestSchema,
+  compagnieDeLaPartieSchema,
   montantSansTirageSchema,
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
@@ -59,6 +60,7 @@ import {
   SCENES_DU_PROJET,
   wallSideSchema,
 } from './communs';
+import { idDEtablissementSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { testeursHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
@@ -266,6 +268,17 @@ export const setTimeSchema = nommerChamps(z
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
 export const openMerchantSchema = nommerChamps(z.strictObject({ type: z.literal('openMerchant'), entityId: ref(MARCHANDS_DE_LA_SCENE) }), { type: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } });
+
+/** Ouvre l'écran `ecran` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie`, par défaut celle
+ *  du groupe (`servicesDuLieu`). L'offre d'un établissement l'écrit sans `etablissement` ni `compagnie`, que sa prise
+ *  remplit (`avecLEtablissement`) ; ailleurs, `etablissement` est exigé (`EFFECT_HANDLERS.ouvrirLEtablissement.refs`).
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
+export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
+  type: z.literal('ouvrirLEtablissement'),
+  ecran: enumNomme({ repos: 'Repos', rumeurs: 'Rumeurs', boutique: 'Boutique', marche: 'Marché', port: 'Port' }),
+  etablissement: ref(idDEtablissementSchema).optional(),
+  compagnie: compagnieDeLaPartieSchema.optional(),
+}), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" } });
 
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
@@ -630,6 +643,7 @@ export type Effect =
   | z.infer<typeof setTimeSchema>
   | DelayedEffect
   | z.infer<typeof openMerchantSchema>
+  | z.infer<typeof ouvrirLEtablissementSchema>
   | z.infer<typeof openPortSchema>
   | z.infer<typeof medicalAidSchema>
   | z.infer<typeof restoreFortuneSchema>
@@ -697,6 +711,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     setTimeSchema,
     delayedEffectSchema,
     openMerchantSchema,
+    ouvrirLEtablissementSchema,
     openPortSchema,
     medicalAidSchema,
     restoreFortuneSchema,
@@ -809,6 +824,7 @@ nommerEffet(startCombatSchema, "Démarrer un combat");
 nommerEffet(startPursuitSchema, "Poursuite terrestre");
 nommerEffet(startMassBattleSchema, "Combat de masse");
 nommerEffet(openMerchantSchema, "Ouvrir une boutique");
+nommerEffet(ouvrirLEtablissementSchema, "Ouvrir un établissement du lieu");
 nommerEffet(openPortSchema, "Ouvrir un port");
 nommerEffet(openTavernGamesSchema, "Jeux de taverne");
 nommerEffet(medicalAidSchema, "Acte de soin payant");

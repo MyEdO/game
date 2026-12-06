@@ -32,6 +32,8 @@ const doc = document(
     talents: z.array(talentDEspece),
     /** Traits de l'espèce, même forme que `species.traits` ; absent : aucun Trait. CRB 102 l.13 */
     traits: z.array(traitInstanceSchema).optional(),
+    /** Optional Traits du profil, même forme que `traits` ; absent : aucun. CRB 102 l.13 ; #6003 */
+    optionals: z.array(traitInstanceSchema).optional(),
   },
   {
     movement: { label: 'Mouvement' },
@@ -42,6 +44,7 @@ const doc = document(
     skills: { label: 'Compétences d’espèce', inverseCodex: true },
     talents: { label: 'Talents d’espèce', inverseCodex: { type: 'talent' } },
     traits: { label: 'Traits d’espèce' },
+    optionals: { label: 'Traits facultatifs', hint: 'Variantes de l’espèce offertes à la création (règle `facultatifs-a-la-creation`)' },
   },
   {
     codex: { keys: ['especesCrb'] },

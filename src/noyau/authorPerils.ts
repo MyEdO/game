@@ -58,7 +58,7 @@ export interface PerilInterruptHandler {
 export function buildAuthorPerilSteps(route: MapRoute, destLabel: string, interruptId: InterruptionDePeril): BuiltCascadeStep[] {
   return (route.perils ?? []).map((peril, i) => worldStep({
     id: `author-peril-${i}`,
-    kind: AUTHOR_PERIL_KIND,
+    kind: AUTHOR_PERIL_KIND, worldOwner: true,
     label: dataLabel(peril.label),
     icon: 'interface/attention',
     cible: Math.max(0, Math.min(100, peril.chancePct)),

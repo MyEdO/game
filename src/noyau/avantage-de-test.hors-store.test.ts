@@ -30,8 +30,9 @@ const AUTRE: ActivityDef = { ...structuredClone(activityById('dernieres-nouvelle
 /** Un héros 5e. */
 const heros = (): Combatant => ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat-5e', label: 'H', seed: 5277 }), progression: '5e' as const });
 
-/** Le d100 retenu du Test de `activite` d'un héros 5e sur le dé naturel `de`, l'intermède ouvert, son tirage dénoué, puis
- *  les sources `ops` posées sur lui par la feuille d'ops de scène (celle des rangées d'événement, `jouerLaRangee`). */
+/** Le d100 retenu du Test de `activite` d'un héros 5e sur le dé naturel `de` (le nœud `test` du Flow de l'Activité, qu'il
+ *  porte), l'intermède ouvert, son tirage dénoué, puis les sources `ops` posées sur lui par la feuille d'ops de scène (celle
+ *  des rangées d'événement, `jouerLaRangee`). */
 function jetDActivite(ops: GameOp[], activite: string, de: number): { roll: number; target: number; banc: Banc } {
   const h = heros();
   return avecActivite(NOUVELLES, () => avecActivite(AUTRE, () => {
@@ -41,8 +42,9 @@ function jetDActivite(ops: GameOp[], activite: string, de: number): { roll: numb
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: h.id, ops, label: 'Source' }]);
     pratiquer(banc.getState, h.id, activite);
     imposerLesD100(de);
-    banc.actions.jetLancer('activite');
-    const p = banc.getState().pendingActivity!;
+    banc.actions.jetLancer('test');
+    const p = banc.getState().pendingTest!;
+    expect(p.porteur, 'témoin : le héros porte le Flow de l’Activité qu’il pratique').toEqual({ heroId: h.id, activite });
     return { roll: p.roll!, target: p.target, banc };
   }));
 }

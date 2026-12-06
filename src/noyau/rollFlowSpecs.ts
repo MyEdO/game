@@ -126,8 +126,9 @@ import {
 import { bus, EVT } from './bus';
 import { campRestitue, campSpend } from './combat/advantagePool';
 import { attaqueDeCle } from '../engine/creatureAttacks';
-import { mouvementDeCourse, chargeDmgProxy, defenseDodgeMods } from './mount';
-import { sceneMetresPerTile, type Scene } from './monde/scene';
+import { chargeDmgProxy, defenseDodgeMods } from './mount';
+import { type Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { metresRetenus, phaseDeChute, rangeesDuesDeChute } from './fallMove';
 import { refusDesDeclarationsDues, tombantsNommes } from './refusDeChute';
 import {
@@ -414,7 +415,7 @@ function jetDeSoin(s: Jeu, porteur: string, cible: number, actor: Combatant | un
   return jetPose({ ...res, ...issueDuSoin(s, actor, test, res) });
 }
 
-/** Le jet du soin déclaré `p` (`FLOWS.soins`) ; le soigneur peut être un PNJ hors `actorIn` : le jet se fait sans acteur live. */
+/** Le jet du soin déclaré `p` (`FLOWS.soins`) ; le soigneur peut être un PNJ hors `porteurParId` : le jet se fait sans acteur live. */
 const jetDuSoin = (s: Jeu, p: PendingHeal, actor: Combatant | undefined): JetPose => jetDeSoin(s, p.healerId, cibleDuTest(p.skillValue, p.difficulty), actor, p.test);
 
 /** Issue d'un dé du soin (tiré, fixé, renversé) : le dé, +DR de réussite du soigneur combattant (`drDeReussiteDuTest`) —
@@ -569,7 +570,7 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
         return die.write(s, r, actor, get, { ...tr, sl: tr.sl + dr }, p);
       },
     },
-    actor: (s, r) => actorIn(s, r.id),
+    actor: (s, r) => porteurParId(s, r.id),
     clotures: { annuler: 'toujours' },
     caps: { forcer: true },
     resolve: (s, r, actor, get, forced, p) => {
@@ -780,13 +781,13 @@ function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & {
     ...(cfg.refusDAnnuler ? { refusDAnnuler: cfg.refusDAnnuler } : {}),
     ...(cfg.ouvrirLeJet ? {
       onRoll: (get: Get, set: Set, p: P) => {
-        const s = get(); const ouverture = cfg.ouvrirLeJet!(s, p); const actor = actorIn(s, cfg.actorId(p));
+        const s = get(); const ouverture = cfg.ouvrirLeJet!(s, p); const actor = porteurParId(s, cfg.actorId(p));
         if (!ouverture || !actor || cfg.foeTR(p) == null) return;
         set({ [cfg.key]: { ...p, ...ouverture, ...opposedPatch(p, cfg.rollActor(s, actor)) } } as PatchDeFlux);
       },
     } : {}),
     rolled: cfg.rolled ?? ((p) => cfg.actorTR(p) != null),
-    actor: (s, p) => actorIn(s, cfg.actorId(p)),
+    actor: (s, p) => porteurParId(s, cfg.actorId(p)),
     caps: { forcer: true },
     resolve: (s, p, actor) => (actor && cfg.foeTR(p) != null ? opposedPatch(p, cfg.rollActor(s, actor)) : null),
     outcome: (p) => testOutcome(cfg.actorTR(p)),
@@ -941,7 +942,7 @@ function refusDuJetDeChute(s: Jeu, pid: string): string | null {
 /** Patch d'un jet d'incantation qui remplace `result` : le budget de Surincantation a changé, l'allocation
  *  retombe (`overcastReset`) et le moteur la refait pour le lanceur qu'il conduit (`surincantationDuMoteur`). */
 function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, result: CastResult): Partial<PendingCast> {
-  const caster = actorIn(s, p.casterId);
+  const caster = porteurParId(s, p.casterId);
   const cat = catalogueDu(s);
   const spell = effectiveSpellOf(p, cat);
   const plan = caster && spell ? surincantationDuMoteur(s, p, caster, spell, result, p.critChoice) : {};
@@ -1055,7 +1056,7 @@ export const FLOWS = paresseux({
     key: 'pendingAttack',
     onRoll: lancerLAttaque,
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.attackerId),
+    actor: (s, p) => porteurParId(s, p.attackerId),
     // Résolveur UNIQUE (`caps.forced`) : jet normal (relance Chance/Pacte = re-résolution complète,
     // mêmes environnement et options de tir) OU Résilience (LDB 17 l.68) selon `forced`.
     // Dé choisi (`picker`) : le d100 de l'attaquant — son inverse donne la localisation (LDB 13 l.142).
@@ -1281,7 +1282,7 @@ export const FLOWS = paresseux({
       const spell = effectiveSpellOf(p, catalogueDu(s));
       return p.result?.isCritical && !p.critChoice && spell && !castInfoIsPrayer(spell) ? 'choixCritiqueDu' : null;
     },
-    actor: (s, p) => actorIn(s, p.casterId),
+    actor: (s, p) => porteurParId(s, p.casterId),
     // Résolveur UNIQUE (`caps.forced`) : jet normal (Relance Chance/Pacte) OU Résilience
     // (LDB 17 l.68) selon `forced` — plus de dérives `force`/`forceRoll` séparées. La localisation d'un
     // Projectile suit le dé inversé (LDB 46 l.156) : choisir le dé le re-dérive (socle + accesseur).
@@ -1394,7 +1395,7 @@ export const FLOWS = paresseux({
     // PARALLÈLE : chaque participant est un contre-lanceur (slot indépendant).
     multi: { slots: (p) => p.participants, idOf: (part) => part.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuContreSort },
     rolled: (part) => !!part.result,
-    actor: (s, part) => actorIn(s, part.id),
+    actor: (s, part) => porteurParId(s, part.id),
     // Le jet d'incantation ENNEMI vit dans `pendingCast` (figé) ; le participant oppose son Langue
     // (Magick). Jet NORMAL (RNG) ou Résilience (`forced`).
     resolve: (s, part, actor, get, forced) => {
@@ -1483,7 +1484,7 @@ export const FLOWS = paresseux({
     // La clôture se montre refusée tant qu'une cible doit encore opposer son Test.
     clotures: { valider: 'toujours' },
     cloture: (p) => (oppositionsEnAttente(p).length ? 'oppositionsDues' : null),
-    actor: (s, part) => actorIn(s, part.id),
+    actor: (s, part) => porteurParId(s, part.id),
     resolve: (s, part, actor, _get, forced) => {
       const pcCast = s.pendingCast?.result;
       const pco = s.pendingCastOpposition;
@@ -1568,7 +1569,7 @@ export const FLOWS = paresseux({
     multi: { slots: (p) => p.rounds, idOf: (r) => r.id, replace: (p, rounds) => ({ ...p, rounds }) },
     clotures: { annuler: 'toujours' },
     rolled: (r) => !!r.result,
-    actor: (s, _r, p) => (p ? actorIn(s, p.actorId) : undefined),
+    actor: (s, _r, p) => (p ? porteurParId(s, p.actorId) : undefined),
     resolve: (_s, _r, _actor, _get, forced, p) => {
       if (!p) return null;
       const jet: JetDeTest = { porteur: p.actorId, teste: testeDuTestEtendu(p) };
@@ -1610,7 +1611,7 @@ export const FLOWS = paresseux({
     cloture: fermetureDeLEtape,
     multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape, sansRangee: toutResoudre },
     rolled: (st) => !!st.result,
-    actor: (s, st) => (st.actorId ? actorIn(s, st.actorId) : undefined),
+    actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
     // ACCESSEUR DE DÉ de l'étape (une étape sans jet — `target` nul — n'en a pas). En Test OPPOSÉ,
     // l'issue reste celle de l'opposition contre le jet FIGÉ de l'attaquant. Aucun `base` ici : le
     // Niveau de Compétence du défenseur est imposé au SEUL point d'opposition (`opposedCascadeRoll`,
@@ -1752,7 +1753,7 @@ export const FLOWS = paresseux({
       refusDuSlot: refusDuDeDEtape,
     },
     rolled: (st, s) => deDEtape(st, catalogueDu(s))?.roll != null,
-    actor: (s, st) => (st.actorId ? actorIn(s, st.actorId) : undefined),
+    actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
     die: {
       read: (st, _a, _p, s) => {
         const de = deDEtape(st, catalogueDu(s ?? {}));
@@ -1776,7 +1777,7 @@ export const FLOWS = paresseux({
     multi: { slots: (p) => { const m = maladresseCourante(p); return m ? [m] : []; }, idOf: (st) => st.id, replace: remplacerLEtape, refusDuSlot: refusHorsDeLEtapeCourante },
     cloture: (p) => (maladresseCourante(p) ? null : 'sansJet'),
     rolled: (st) => !!st.maladresse?.result,
-    actor: (s, st) => (st.actorId ? actorIn(s, st.actorId) : undefined),
+    actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
     resolve: (s, st) => (st.maladresse ? { maladresse: { ...st.maladresse, result: rollOups(battleRng(), catalogueDu(s)) } } : null),
     outcome: (st) => sealOutcome(true, 0, st.maladresse?.result?.roll ?? 0, 100),
   }),
@@ -1792,7 +1793,7 @@ export const FLOWS = paresseux({
     die: roll3Die<ForceDoorParticipant, PendingForceDoor>((_s, r, actor) => actor && testDEnfoncement(actor, armeDEnfoncement(actor, r))),
     multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
     rolled: (r) => !!r.result,
-    actor: (s, r) => actorIn(s, r.id),
+    actor: (s, r) => porteurParId(s, r.id),
     resolve: (_s, r, actor, _get, forced, p) => {
       if (!actor || !p) return null;
       const arme = armeDEnfoncement(actor, r);
@@ -1894,7 +1895,7 @@ export const FLOWS = paresseux({
     // Le coup dans le dos est porté, puis le Test du fuyard quand il est dû (LDB 15 l.66) ; une rangée témoin se lance
     // à la clôture (`jetValider('fuite')`).
     jetPose: (p) => !!fleeBackstab(p)?.result && (!fleeToucheDu(p) || !!fleeTouche(p)?.jet || fleeTouche(p)?.interactive === false),
-    actor: (s, slot) => actorIn(s, slot.id),
+    actor: (s, slot) => porteurParId(s, slot.id),
     caps: {
       forcer: true,
     },
@@ -1967,7 +1968,7 @@ export const FLOWS = paresseux({
     key: 'pendingBattement',
     clotures: { annuler: 'toujours' },
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.attackerId),
+    actor: (s, p) => porteurParId(s, p.attackerId),
     caps: { forcer: true },
     resolve: (s, _p, actor) => {
       if (!actor) return null;
@@ -2024,7 +2025,7 @@ export const FLOWS = paresseux({
     key: 'pendingManeuver',
     clotures: { annuler: 'toujours' },
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.attackerId),
+    actor: (s, p) => porteurParId(s, p.attackerId),
     caps: { forcer: true },
     resolve: (s, p, actor) => {
       if (!actor) return null;
@@ -2056,11 +2057,11 @@ export const FLOWS = paresseux({
     // ACCESSEUR DE DÉ : le d100 du Test `course` ; la distance se REPROJETTE par `runFromTest` (engine).
     die: {
       read: (p) => pick4(p.result),
-      write: (s, _p, actor, _g, tr) => (s.battle && actor ? { result: runFromTest(tr, mouvementDeCourse(s.battle, actor)) } : null),
+      write: (s, _p, actor, _g, tr) => (s.battle && actor ? { result: runFromTest(tr) } : null),
       teste: (_s, p) => designeGaranti(p.test, p.test.label),
     },
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.combatantId),
+    actor: (s, p) => porteurParId(s, p.combatantId),
     caps: { forcer: true },
     resolve: (s, p, actor, _get, forced) => {
       if (!s.battle || !actor) return null;
@@ -2070,24 +2071,18 @@ export const FLOWS = paresseux({
         // RAW LDB 17 l.68 : avant le jet (result==null → on choisit 01) OU après un échec ; avant le jet,
         // la cible est celle que le dé aurait affrontée (`cibleDuTest`, la même que `rollTest`).
         const tr = forcedTR(jetDuTestNomme(actor, p.test), base?.roll ?? 1, base ? cibleBrute(base) : cibleBrute(ligneDuTestNomme(actor, p.test, catalogueDu(s))), Math.max(0, base?.dr ?? 0));
-        return { result: runFromTest(tr, mouvementDeCourse(s.battle, actor)) };
+        return { result: runFromTest(tr) };
       }
-      // Sprinter : LDB 11 l.41-47 (`mouvementDeCourse`).
-      return { result: runFromTest(jetDeLaLigne(jetDuTestNomme(actor, p.test), ligneDuTestNomme(actor, p.test, catalogueDu(s))), mouvementDeCourse(s.battle, actor)) };
+      return { result: runFromTest(jetDeLaLigne(jetDuTestNomme(actor, p.test), ligneDuTestNomme(actor, p.test, catalogueDu(s)))) };
     },
     outcome: (p) => sealOutcome(!!p.result?.success, p.result?.dr ?? 0, p.result?.roll ?? 0, p.result?.target ?? 0),
-    // Chance « +1 DR » (LDB 17 l.24) s'applique à TOUT Test : sur une Course, +1 DR ALLONGE la distance.
-    // Le porteur du DR est `dr`/`bonusCases` (PAS `sl`) → dérive BESPOKE (pas lentillée). Le DR de Course est
-    // en MÈTRES (LDB 15 l.82), converti en cases comme `resolveRun` (÷2 arrondi, la CONSTANTE réelle — pas +2) :
-    // +1 DR = +[round((dr+1)/2) − round(dr/2)] case(s). N'écrit PAS `success`, qui reste dérivé du d100
-    // (LDB 12 l.11).
+    // Chance « +1 DR » (LDB 17 l.24) : le porteur du DR est `dr` (PAS `sl`) → dérive BESPOKE (pas lentillée), dont
+    // `distanceDeCourse` lit la distance (LDB 15 l.41). N'écrit PAS `success`, dérivé du d100 (LDB 12 l.11).
     bonus: {
       guard: (p) => !!p.result, // pas de +DR avant le jet
       derive: (_s, p) => {
         if (!p.result) return null;
-        const dr = p.result.dr + 1;
-        const bonusCases = p.result.bonusCases + Math.round(dr / 2) - Math.round(p.result.dr / 2);
-        return { result: { ...p.result, dr, bonusCases } };
+        return { result: { ...p.result, dr: p.result.dr + 1 } };
       },
     },
   }),
@@ -2110,7 +2105,7 @@ export const FLOWS = paresseux({
     jetPose: (p) => rangeesDuesDeChute(p).length === 0,
     clotures: { valider: 'toujours' },
     cloture: (p) => (phaseDeChute(p) === 'choix' ? 'declarationsDues' : rangeesDuesDeChute(p).length ? 'jetNonLance' : null),
-    actor: (s, part) => actorIn(s, part.id),
+    actor: (s, part) => porteurParId(s, part.id),
     caps: { forcer: true },
     resolve: (s, part, actor, _get, forced, p) => {
       if (!actor || !p || part.attempt !== true || phaseDeChute(p) !== 'jet') return null;
@@ -2125,7 +2120,7 @@ export const FLOWS = paresseux({
     },
     outcome: (part) => sealOutcome(!!part.result?.success, part.result?.dr ?? 0, part.result?.roll ?? 0, part.result?.target ?? 0),
     // Chance « +1 DR » (LDB 17 l.24) réduit la chute d'1 m de plus (LDB 15 l.82 : « pour chaque DR, 1 m
-    // de moins ») — porteur BESPOKE `dr`/`effectiveMetres` (comme `run`/`bonusCases`), pas `sl`.
+    // de moins ») — porteur BESPOKE `dr`/`effectiveMetres` (comme `course`/`dr`), pas `sl`.
     bonus: {
       guard: (part) => !!part.result,
       derive: (_s, part, _actor, p) => {
@@ -2187,7 +2182,7 @@ export const FLOWS = paresseux({
       }),
     },
     rolled: (r) => !!r.result,
-    actor: (s, r) => actorIn(s, r.id),
+    actor: (s, r) => porteurParId(s, r.id),
     // Une bande met en jeu les mêmes règles qu'une étape seule, et chaque rangée les joue POUR ELLE :
     // Résilience (`forced`) et Résistance (Menace) (`resister`, LDB 10 l.1016-1020).
     caps: {
@@ -2244,7 +2239,7 @@ export const FLOWS = paresseux({
   chansonDeMarin: () => makeRollFlow<PendingShanty>({
     key: 'pendingShanty',
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.singerId),
+    actor: (s, p) => porteurParId(s, p.singerId),
     caps: { forcer: true },
     resolve: (s, p, actor, get) => p.shantyId // chanson non choisie → pas de jet
       ? simpleTestResultResolve((_p, a) => valeurDeChanson(a, get().catalogue), 'intermediaire', TEST_DE_CHANSON)(s, p, actor)
@@ -2254,7 +2249,7 @@ export const FLOWS = paresseux({
     lens: resultRollLens((_p, actor, s) => valeurDeChanson(actor, catalogueDu(s ?? {})), TEST_DE_CHANSON),
   }),
 
-  /** Focalisation (Test étendu de magie) — vaut en combat ET hors combat (`actorIn`). */
+  /** Focalisation (Test étendu de magie) — vaut en combat ET hors combat (`porteurParId`). */
   focalisation: () => makeRollFlow<PendingFocus>({
     key: 'pendingFocus',
     clotures: { annuler: 'toujours' },
@@ -2271,7 +2266,7 @@ export const FLOWS = paresseux({
       teste: (s, p, actor) => { const spell = entreeDe('spells', p.spellId, catalogueDu(s)); return actor && spell ? testeDeFocalisation(actor, spell) : undefined; },
     },
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.casterId),
+    actor: (s, p) => porteurParId(s, p.casterId),
     caps: { forcer: true },
     resolve: (s, p, actor, _get, forced) => {
       const spell = entreeDe('spells', p.spellId, catalogueDu(s));
@@ -2309,7 +2304,7 @@ export const FLOWS = paresseux({
     key: 'pendingDispel',
     clotures: { annuler: 'toujours' },
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.casterId),
+    actor: (s, p) => porteurParId(s, p.casterId),
     caps: { forcer: true },
     resolve: simpleTestResultResolve((p) => p.value, 'intermediaire', TEST_DU_CONTRE_SORT),
     outcome: (p) => testOutcome(p.result), // Round réussi → pas de Chance ; le cumul gère le DR négatif
@@ -2323,7 +2318,7 @@ export const FLOWS = paresseux({
     key: 'pendingFrenzy',
     die: resultDie<PendingFrenzy>(() => TEST_DE_FRENESIE),
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.combatantId),
+    actor: (s, p) => porteurParId(s, p.combatantId),
     caps: { forcer: true },
     resolve: (s, p, actor, _get, forced) => {
       if (!s.battle || !actor) return null;
@@ -2340,7 +2335,7 @@ export const FLOWS = paresseux({
     key: 'pendingApproach',
     die: resultDie<PendingApproach>((p) => designeGaranti(p.test, p.test.label)),
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.combatantId),
+    actor: (s, p) => porteurParId(s, p.combatantId),
     caps: { forcer: true },
     resolve: (s, p, actor, _get, forced) => {
       if (!actor) return null;
@@ -2365,7 +2360,7 @@ export const FLOWS = paresseux({
     key: 'pendingWard',
     die: resultDie<PendingWard>(() => JET_DE_PROTECTION.test),
     rolled: (p) => !!p.result,
-    actor: (s, p) => actorIn(s, p.attackerId),
+    actor: (s, p) => porteurParId(s, p.attackerId),
     caps: { forcer: true },
     resolve: (s, p, actor, _get, forced) => {
       if (!actor) return null;
@@ -2401,7 +2396,7 @@ export const FLOWS = paresseux({
     },
     key: 'pendingActivity',
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.heroId),
+    actor: (s, p) => porteurParId(s, p.heroId),
     // Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68, `caps.forced` + verbe `forcerLaReussite`) ; Chance
     // « +1 DR » (success intact). Cas simple + combiné/opposé unifiés dans `resolve`/`bonus` (pas de lentille :
     // le combiné/opposé porte deux issues, hors du cadre mono-jet de la lentille).
@@ -2509,7 +2504,7 @@ export const FLOWS = paresseux({
   rechargement: () => makeRollFlow<PendingReload>({
     key: 'pendingReload',
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.actorId),
+    actor: (s, p) => porteurParId(s, p.actorId),
     // Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68) via la lentille (`caps.forced` + verbe
     // `forcerLaReussite`) ; Chance « +1 DR » par `bumpSL` (success intact). Calque `heal`.
     caps: { forcer: true },
@@ -2527,7 +2522,7 @@ export const FLOWS = paresseux({
   mainEnsanglantee: () => makeRollFlow<PendingHandGate>({
     key: 'pendingHandGate',
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.attackerId),
+    actor: (s, p) => porteurParId(s, p.attackerId),
     caps: { forcer: true },
     resolve: (_s, p) => jetPose(jetDeLaLigne({ porteur: p.attackerId, teste: TEST_DE_LA_MAIN }, p.ligne)) as Partial<PendingHandGate>, // ligne FIGÉE à l'ouverture
     outcome: (p) => rollOutcome(p.roll, p.target, p.sl),
@@ -2540,7 +2535,7 @@ export const FLOWS = paresseux({
     key: 'pendingStateRecovery',
     die: trDie<PendingStateRecovery>((p) => p.teste),
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.actorId),
+    actor: (s, p) => porteurParId(s, p.actorId),
     // Test opposé de héros (Force/Athlétisme) → Résilience GLOBALE (LDB 17 l.68) : le résolveur forcé
     // fait L'EMPORTER l'acteur sur la source FIGÉE (`p.opponentRoll`), calque `disengage`/`bargain`.
     caps: { forcer: true },
@@ -2588,7 +2583,7 @@ export const FLOWS = paresseux({
     annulation: (p) => (p.cancellable ? null : 'nonOffert'),
     die: deDuTest,
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.actorId),
+    actor: (s, p) => porteurParId(s, p.actorId),
     touch: touchActors,
     caps: { forcer: true },
     resolve: (_s, p, actor, _get, forced) => {
@@ -2629,7 +2624,7 @@ export const FLOWS = paresseux({
   fuiteDeVapeur: () => makeRollFlow<PendingSteamSave>({
     key: 'pendingSteamSave',
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.actorId),
+    actor: (s, p) => porteurParId(s, p.actorId),
     caps: { forcer: true },
     resolve: simpleTestResolve((p) => p.skillValue, (p) => p.difficulty, () => TEST_DE_LA_FUITE_DE_VAPEUR),
     outcome: (p) => rollOutcome(p.roll, p.target, p.sl),
@@ -2643,7 +2638,7 @@ export const FLOWS = paresseux({
   corruption: () => makeRollFlow<PendingCorruption>({
     key: 'pendingCorruption',
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.heroId),
+    actor: (s, p) => porteurParId(s, p.heroId),
     // Résistance (Menace) (LDB 10, `caps.resister`) : exposition → menace 'Corruption' ; seuil (échec =
     // mutation) → menace 'Mutation'. Résilience (LDB 17 l.68, `caps.forced`) : ce Test en est un comme
     // un autre. Test SIMPLE → aucun plancher opposé ; l'accesseur de dé vient de la lentille.
@@ -2669,7 +2664,7 @@ export const FLOWS = paresseux({
   evaluation: () => makeRollFlow<PendingAppraise>({
     key: 'pendingAppraise',
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.actorId),
+    actor: (s, p) => porteurParId(s, p.actorId),
     touch: touchActors,
     // Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68) via la lentille (`caps.forced` + verbe
     // `forcerLaReussite`) ; Chance « +1 DR » par `bumpSL` (success intact).
@@ -2695,7 +2690,7 @@ export const FLOWS = paresseux({
       },
     },
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.playerId),
+    actor: (s, p) => porteurParId(s, p.playerId),
     touch: touchActors,
     // Test opposé de héros vs marchand FIGÉ → Résilience GLOBALE (LDB 17 l.68) : le résolveur forcé fait
     // L'EMPORTER le joueur sur le marchand figé (`p.merchantRoll`), calque `recover`/`disengage`.
@@ -2733,7 +2728,7 @@ export const FLOWS = paresseux({
     },
   }),
 
-  /** Soin de Guérison (LDB 09) — combat ⇄ hors combat (`actorIn`). La Chirurgie (Test étendu
+  /** Soin de Guérison (LDB 09) — combat ⇄ hors combat (`porteurParId`). La Chirurgie (Test étendu
    *  multi-passes) a son propre flux `chirurgie` ci-dessous (une passe = une modale influençable). */
   soins: () => makeRollFlow<PendingHeal>({
     key: 'pendingHeal',
@@ -2742,7 +2737,7 @@ export const FLOWS = paresseux({
     premierJet: (get, set, p) => !!get().battle || lancerLActeDeSoin(get, set, p),
     annulation: (_p, s) => (s.battle ? null : 'acteAChanger'),
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.healerId),
+    actor: (s, p) => porteurParId(s, p.healerId),
     caps: { forcer: true },
     resolve: (s, p, actor) => jetDuSoin(s, p, actor),
     outcome: (p) => rollOutcome(p.roll, p.target, p.sl),
@@ -2769,9 +2764,9 @@ export const FLOWS = paresseux({
   chirurgie: () => makeRollFlow<PendingSurgery>({
     key: 'pendingSurgery',
     rolled: (p) => p.roll != null,
-    actor: (s, p) => actorIn(s, p.healerId),
+    actor: (s, p) => porteurParId(s, p.healerId),
     caps: { forcer: true },
-    resolve: (s, p, actor) => jetDeSoin(s, p.healerId, cibleBrute(p.ligne), actor, 'guerison'), // le chirurgien peut être un PNJ hors actorIn : le jet se fait sans acteur live
+    resolve: (s, p, actor) => jetDeSoin(s, p.healerId, cibleBrute(p.ligne), actor, 'guerison'), // le chirurgien peut être un PNJ hors porteurParId : le jet se fait sans acteur live
     outcome: (p) => rollOutcome(p.roll, p.target, p.sl),
     // Résilience GLOBALE via la lentille plate ; le garde du forceSuccess (déjà réussi → rien à forcer)
     // vit dans `dieTarget` (→ null), pas dans `actorTR` (qui sert aussi le `ajouterUnDR`).

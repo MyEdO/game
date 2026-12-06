@@ -1,4 +1,4 @@
-/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran du rejeu (`ouvrirLeRejeu`) : le cartouche, l'ordre du round, la vitesse, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue ; puis le combat tenu (`ouvrirLeCombatTenu`) : ses cases jouables et ses pions désignés ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
+/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : le cartouche, l'ordre du round, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue, et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .pions { position: absolute; left: 0; top: 0; }
@@ -6,8 +6,10 @@
 .pion { transition: left .45s ease, top .45s ease; }
 .repere { pointer-events: none; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
-.combat-ecran { min-height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; position: relative;
+.combat-ecran { min-height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); gap: 8px; position: relative;
   background: #0b0b12; }
+.combat-ecran:has(> .main) { grid-template-columns: minmax(0, 1fr) min(400px, 34vw); }
+.combat-ecran > :is(.combat-tete, .tour, .combat-pied) { grid-column: 1 / -1; }
 .combat-tete { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .combat-tete > .cadre.de-titre { flex: none; width: 230px; }
 .ordre { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; flex: 1; justify-content: center; }
@@ -17,6 +19,10 @@
 .ordre li.hors { opacity: .35; filter: grayscale(1); }
 .vitesse { display: flex; gap: 6px; }
 .vitesse .plaque { min-width: 52px; }
+.son-du-combat { display: flex; gap: 6px; }
+.options-du-son { position: absolute; top: 96px; right: 8px; z-index: 210; width: min(360px, calc(100vw - 16px)); }
+.reglages-du-son { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 12px; align-items: end; }
+.reglages-du-son .champ > input { height: 30px; font-size: 15px; }
 .tour { min-height: 34px; display: flex; justify-content: center; }
 .tour .ruban { position: static; transform: none; display: inline-block; font-size: 19px; }
 .tour.ennemi .ruban { background: linear-gradient(180deg, #4a1a12, #24090a); }
@@ -28,7 +34,7 @@
 .pion .halo { fill: transparent; transition: fill .2s; filter: blur(5px); }
 .pion.actif .halo { fill: rgba(255,226,166,.55); }
 .pion.camp-ennemi.actif .halo { fill: rgba(224,85,58,.5); }
-.pion.cible .halo { fill: rgba(224,85,58,.6); }
+.pion.cible .halo, .pion.ciblable .halo { fill: rgba(224,85,58,.6); }
 .pion.actif .socle { stroke-width: 3; }
 .pion.actif::before { content: ""; position: absolute; left: 50%; top: calc(130px - var(--haut) - 26px); width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: var(--or-eclat); box-shadow: 0 0 10px var(--halo-vif); animation: flotte 1s ease-in-out infinite; }
 .pion.camp-ennemi.actif::before { background: #e07a62; box-shadow: 0 0 10px var(--halo-ennemi); }
@@ -39,8 +45,9 @@
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.gisant .socle { opacity: .5; }
 .pion.sorti .figurine { opacity: .45; }
-.combat-tenu .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
-.combat-tenu .pion[data-jeu] { cursor: pointer; }
+.combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
+.combat-ecran .pion[data-jeu] { cursor: pointer; }
+.combat-ecran > .main { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; contain: size; scrollbar-width: thin; }
 .pion.tire .figurine { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }

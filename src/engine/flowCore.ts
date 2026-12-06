@@ -35,10 +35,11 @@ import type {
   testFixeSchema,
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
+import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { toDate } from './clock';
 import type { CharKey, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
-import { groupMatch } from './groups';
+import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
@@ -188,8 +189,13 @@ export interface ConditionCtx {
     /** Carrière/espèce/niveau de carrière courants (#711 `career`/`species`/`status`) — bruts,
      *  comme `Combatant.career`/`species`/`careerLevel`. */
     career?: string; species?: string; careerLevel?: number;
-    /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus`). */
-    activeEffects?: PorteurDeStatut['activeEffects'] }[];
+    /** Carrières un jour portées (`classeDeCarriere` `depuis: 'toujours'`), comme `Combatant.careerHistory`. */
+    careerHistory?: Readonly<Record<string, number>>;
+    /** Le héros connaît un expert (`expertConnu`), comme `Combatant.expertConnu`. */
+    expertConnu?: true;
+    /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus` ; `effectId` : l'effet durable lu par la
+     *  Condition `effetDurable`). */
+    activeEffects?: readonly (NonNullable<PorteurDeStatut['activeEffects']>[number] & { effectId?: string })[] }[];
   money?: Purse;
   /** Budget d'Activités NET de chaque participant de l'intermède ouvert, par id de héros — lu par la Condition
    *  `activitesDuGroupe`. Absent hors intermède. */
@@ -219,6 +225,10 @@ export interface ConditionCtx {
   engagedAdvantageLead?: number;
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — lu par la Condition `attackKind`. */
   attackKind?: string;
+  /** Matière de l'arme qui touche le porteur (`onHitTaken`) — lue par la Condition `armeAdverse`. */
+  matiereAdverse?: MatiereDArmure;
+  /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`) — lue par la Condition `armeAdverse`. */
+  contactDuCorps?: boolean;
   /** CAUSE de l'effarouchement courant ('noise'/'magic') — lue par la Condition `startleCause` (exemption Dressé). */
   startleCause?: 'noise' | 'magic';
   /** Un adversaire vivant est-il dans la Ligne de Vue du porteur — lu par la Condition `foeInLoS`
@@ -344,6 +354,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
     case 'slThreshold': return applyCompareOp(ctx.sl ?? 0, cond.op, cond.value);
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;
+    case 'armeAdverse': return cond.is === 'corps' ? ctx.contactDuCorps === true : ctx.matiereAdverse === cond.is;
     case 'startleCause': return ctx.startleCause != null && ctx.startleCause === cond.is;
     case 'woundsDealt': return applyCompareOp(ctx.woundsDealt ?? 0, cond.op, cond.value);
     case 'engagedAdvantageGap': return applyCompareOp(ctx.engagedAdvantageGap ?? 0, cond.op, cond.value);
@@ -386,6 +397,12 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));
     case 'career': return matchParty(ctx, cond.who ?? 'any', (m) => m.career === cond.id);
+    case 'classeDeCarriere': return matchParty(ctx, 'any', (m) => {
+      const siennes = classesDeCarriere(m, cond.depuis, ctx.monde?.cat);
+      return cond.classes.some((c) => siennes.has(c));
+    });
+    case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
+    case 'effetDurable': return matchParty(ctx, 'any', (m) => (m.activeEffects ?? []).some((e) => e.effectId === cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(m), cond.atLeast));
@@ -526,13 +543,31 @@ export function isEffectOp(e: unknown): e is EffectOp {
  *  sous-Flow (target vs caster) via `runCombatFlow`, mais les badges UI (`spellSupport`) ont besoin de
  *  la liste d'ops. Visite récursive (les feuilles peuvent vivre sous si/test). `on` absent ⇒ `target`. */
 export function spellOps<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): GameOp[] {
-  if (!flow) return [];
+  return opsDuSort(flow, on, false);
+}
+
+/** OPS VISÉES d'un Flow de sort : celles de `spellOps`, sauf qu'un `test` joué dans la passe de cible
+ *  (`passeDuNoeud`, la règle de `spellFlowFor`) n'apporte que sa branche `echec`, l'effet que la cible n'a pas
+ *  résisté ; un `test` jeté par le lanceur garde ses deux branches. SOURCE UNIQUE de la POLARITÉ d'un sort
+ *  (IA, ciblage joueur). #6035 */
+export function spellOpsVisees<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): GameOp[] {
+  return opsDuSort(flow, on, true);
+}
+
+function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster', visees: boolean): GameOp[] {
   const out: GameOp[] = [];
-  walkFlow(flow, (n) => {
-    if (n.kind !== 'effet') return;
-    const e = n.effet;
-    if (isEffectOp(e) && (e.on ?? 'target') === on) out.push(...e.ops);
-  });
+  const visiter = (f: Flow<E>): void => {
+    walkFlow(f, (n) => {
+      if (visees && n.kind === 'test' && passeDuNoeud(n) === 'target') {
+        visiter(n.echec);
+        return 'ignorer';
+      }
+      if (n.kind !== 'effet') return;
+      const e = n.effet;
+      if (isEffectOp(e) && (e.on ?? 'target') === on) out.push(...e.ops);
+    });
+  };
+  if (flow) visiter(flow);
   return out;
 }
 
@@ -586,27 +621,36 @@ export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
  *  fois pour une même cible : la passe de cible se rejoue, elle, à chaque cible du lancement. */
 export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): Flow<E> {
   if (!flow) return { kind: 'sequence', etapes: [] };
-  const feuilleDe = (f: Extract<Flow<E>, { kind: 'effet' }>): 'target' | 'caster' =>
-    (isEffectOp(f.effet) ? (f.effet.on ?? 'target') : 'target') === 'caster' ? 'caster' : 'target';
-  const porte = (f: Flow<E>, cote: 'target' | 'caster'): boolean => {
-    let oui = false;
-    walkFlow(f, (n) => { if (n.kind === 'effet' && feuilleDe(n) === cote) oui = true; });
-    return oui;
-  };
   const vide: Flow<E> = { kind: 'sequence', etapes: [] };
   const keep = (f: Flow<E>): Flow<E> => {
     switch (f.kind) {
-      case 'effet': return feuilleDe(f) === on ? f : vide;
+      case 'effet': return porteurDeFeuille(f) === on ? f : vide;
       case 'sequence': return { kind: 'sequence', etapes: f.etapes.map(keep) };
       case 'si': return { kind: 'si', condition: f.condition, alors: keep(f.alors), ...(f.sinon ? { sinon: keep(f.sinon) } : {}) };
       case 'test':
-      case 'choix': {
-        const passe = porte(f, 'target') || !porte(f, 'caster') ? 'target' : 'caster';
-        return passe === on ? f : vide;
-      }
+      case 'choix':
+        return passeDuNoeud(f) === on ? f : vide;
     }
   };
   return keep(flow);
+}
+
+/** Porteur qu'une feuille de sort adresse : `on` d'un EffectOp, `target` par défaut et pour une feuille non-ops. */
+function porteurDeFeuille<E>(f: Extract<Flow<E>, { kind: 'effet' }>): 'target' | 'caster' {
+  return isEffectOp(f.effet) && f.effet.on === 'caster' ? 'caster' : 'target';
+}
+
+/** Passe où se joue un nœud INTERACTIF d'un sort : celle de la cible dès qu'il porte une feuille de cible ou
+ *  n'en porte aucune, celle du lanceur sinon (`spellFlowFor`). */
+function passeDuNoeud<E>(f: Flow<E>): 'target' | 'caster' {
+  let cible = false;
+  let lanceur = false;
+  walkFlow(f, (n) => {
+    if (n.kind !== 'effet') return;
+    if (porteurDeFeuille(n) === 'caster') lanceur = true;
+    else cible = true;
+  });
+  return cible || !lanceur ? 'target' : 'caster';
 }
 
 /** Visite toutes les fenêtres horaires d'une Condition (validation des bornes h/min). */
@@ -759,18 +803,6 @@ export function avecLeTesteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId:
     case 'choix': return { ...flow, oui: avecLeTesteur(flow.oui, heroId), ...(flow.non ? { non: avecLeTesteur(flow.non, heroId) } : {}) };
     case 'test': return flow;
     case 'effet': return isEffectOp(flow.effet) && flow.effet.on === 'testeur' ? { ...flow, effet: { ...flow.effet, on: 'heros', heroId } } : flow;
-  }
-}
-
-/** `flow` porté par le héros `heroId` : chaque feuille `on:'heros'` qui ne désigne personne le vise, à toute profondeur
- *  (branches de Test et de choix comprises). Immuable. CRB 047 l.5 ; LDB 22 l.5 */
-export function avecLePorteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId: string): ArbreDeFlow<E, T, C, D> {
-  switch (flow.kind) {
-    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLePorteur(s, heroId)) };
-    case 'si': return { ...flow, alors: avecLePorteur(flow.alors, heroId), ...(flow.sinon ? { sinon: avecLePorteur(flow.sinon, heroId) } : {}) };
-    case 'choix': return { ...flow, oui: avecLePorteur(flow.oui, heroId), ...(flow.non ? { non: avecLePorteur(flow.non, heroId) } : {}) };
-    case 'test': return { ...flow, reussite: avecLePorteur(flow.reussite, heroId), echec: avecLePorteur(flow.echec, heroId) };
-    case 'effet': return isEffectOp(flow.effet) && flow.effet.on === 'heros' && !flow.effet.heroId ? { ...flow, effet: { ...flow.effet, heroId } } : flow;
   }
 }
 

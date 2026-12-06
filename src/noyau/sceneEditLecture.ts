@@ -8,7 +8,6 @@
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 import {
   dialoguesDeLaScene,
-  sceneMetresPerTile,
   type Dialogue,
   type DialogueChoice,
   type DialogueNode,
@@ -26,6 +25,7 @@ import {
   canonEdge,
   porteAuteur,
 } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
@@ -98,7 +98,7 @@ import { entreeEmbarquee as trappingEntree } from '../data/schemas/defs/trapping
 import { traitInstanceSchema } from '../data/schemas/grammaire/reference';
 import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDuContexte, type FieldDesc } from './codex/editFields';
 import { variantesAChoisir } from './valeursNeuves';
-import { isOptionalNote } from '../engine/statEntry';
+import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
 import { chargeLArme, gabaritDObjet } from '../engine/items';
 import { travelModeLabels, vehicleTravel } from '../engine/travel';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -111,7 +111,7 @@ import { libelleDAuteur } from '../data/schemas/catalogue/libelles';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
-import { choixOuvertsDuGabarit, choixParDefautDuGabarit, refusDesGabarits } from '../engine/gabaritsDeCreature';
+import { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, refusDesGabarits } from '../engine/gabaritsDeCreature';
 import {
   emplacementsDeDotation,
   emplacementsOuverts,
@@ -128,12 +128,16 @@ import { mergeCreatureProfile, objetDuNarratif, objetInstanciableDuNarratif, pre
 import { entreesDeStades, entreesNarratives, type CleDeReferenceNarrative } from './codex/libellesNarratifs';
 import { REFERENCES_NARRATIVES } from '../data/schemas/defs-scenes/registres-narratifs';
 import { SOUS_REFERENCES, type CleDeSousReference } from '../data/schemas/defs-scenes/refs-narratives';
-import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
-import { emptyWorldMap, estUnHebergement, resolvePortRef, type MapPlace, type MapRoute, type ProjectDoc, type WorldMap } from './worldMap';
+import { marcheNeuf, offreNeuve, peripetieNeuve, portNeuf } from './worldMapEdit';
+import { emptyWorldMap, estUnHebergement, resolvePortRef, type MapPlace, type MapRoute, type PlaceService, type ProjectDoc, type WorldMap } from './worldMap';
 import type { Warning } from './validateScene';
 import { emptyStatblock, ficheDeHerosDuPretire } from '../data/valeursNeuves';
-import { partDeLaFiche } from '../data/schemas/grammaire/ficheDeHeros';
-import { refusDeLaFiche } from '../engine/heroDeFiche';
+import { partDeLaFiche, type FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
+import { especeDeLaFiche, refusDeLaFiche } from '../engine/heroDeFiche';
+import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '../engine/character';
+import { garanti } from '../lib/garanti';
+import { traitLisible } from '../engine/traits/dispatch';
+import { mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
 import { entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
@@ -696,10 +700,15 @@ const PROFILS_D_AUTEUR: readonly Segment[] = ['statblock', 'presetId', 'heros'];
  *  (`refusDeLEntite`). */
 const EXCLUS_PAR_LA_FICHE_DE_HEROS: CheminsOfferts = [...CLES_DU_CORPS.map((k) => [k]), ...PROFILS_D_AUTEUR.flatMap((k) => (k === 'heros' ? [] : [[k]])), ...HORS_DU_FORMULAIRE_DU_HEROS];
 
+/** Le Facultatif de la variante d'une fiche de héros, dont l'écriture exclut la mutation tirée pour le précédent. #6048 */
+const FACULTATIF_DE_LA_VARIANTE = ['heros', 'variante', 'facultatif'] as const;
+
 /** Ce qu'exclut l'écriture de `valeur` au chemin `chemin` d'une entité : de sa fiche de héros, ce qu'elle exclut
- *  (`EXCLUS_PAR_LA_FICHE_DE_HEROS`) ; d'un autre profil d'auteur (`PROFILS_D_AUTEUR`), sa fiche de héros ; rien d'un
- *  retrait. Seul le personnage porte ces champs : d'une autre entité, l'écriture qu'elles précèdent est refusée. */
+ *  (`EXCLUS_PAR_LA_FICHE_DE_HEROS`) ; d'un autre profil d'auteur (`PROFILS_D_AUTEUR`), sa fiche de héros ; du Facultatif
+ *  de sa variante, sa mutation ; rien d'un retrait. Seul le personnage porte ces champs : d'une autre entité, l'écriture
+ *  qu'elles précèdent est refusée. */
 function exclusDeLEntite(chemin: readonly Segment[], valeur: unknown): CheminsOfferts {
+  if (valeur !== undefined && chemin.length === FACULTATIF_DE_LA_VARIANTE.length && FACULTATIF_DE_LA_VARIANTE.every((cle, i) => chemin[i] === cle)) return [['heros', 'variante', 'mutation']];
   if (chemin.length !== 1 || valeur === undefined || !PROFILS_D_AUTEUR.includes(chemin[0])) return [];
   return chemin[0] === 'heros' ? EXCLUS_PAR_LA_FICHE_DE_HEROS : [['heros']];
 }
@@ -755,7 +764,7 @@ function choixDesSorts(ent: SceneEntity, rang: number, narratif: NarratifBlock, 
   const avec = (id: string) => [...choisis.slice(0, rang), id, ...choisis.slice(rang + 1)];
   return collectionDuCatalogue('spells', cat)
     .filter((sp) => sp.id === choisis[rang] || (!choisis.includes(sp.id) && listes.some((l) => l.admet(sp))))
-    .map((sp) => ({ valeur: sp.id, libelle: sp.label, refus: (fiche && refusDesSortsChoisis(fiche, avec(sp.id), cat)) ?? null }));
+    .map((sp) => ({ valeur: sp.id, libelle: sp.label, refus: (fiche && refusDesSortsChoisis(fiche, avec(sp.id), cat, ent.combat?.gabarits)) ?? null }));
 }
 
 /** Le nœud de l'identifiant d'un Trait posé. */
@@ -801,7 +810,8 @@ const GABARITS = ['combat', 'gabarits'] as const;
  *  défaut (`choixParDefautDuGabarit`) ; à son id, chaque gabarit ; à une Compétence ou un Talent retenu, les options de
  *  son choix ouvert (`choixOuvertsDuGabarit`), à son id leurs ids, à sa spécialisation celles de son id ; aux dotations
  *  d'un gabarit qui en ouvre, l'adresse de chaque emplacement que leurs choix ouvrent (`emplacementsOuverts`) ; à une
- *  dotation, les valeurs de son emplacement (`valeursDeLEmplacement`). Chacun refusé de la première faute des gabarits
+ *  dotation, les valeurs de son emplacement (`valeursDeLEmplacement`) ; à une option prise, les options du gabarit
+ *  (`libelleDeLOption`, MyEdO/game#6016). Chacun refusé de la première faute des gabarits
  *  qu'il ferait (`refusDesGabarits`) ; aucun à une fiche de héros ou un parcours de carrière, qui tirent leur profil de
  *  leur parcours. MyEdO/game#6005 */
 function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
@@ -837,6 +847,13 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
     if (sous !== 'spec' || !retenu) return undefined;
     return options.flatMap((o) => (o.id === retenu.id && o.spec !== undefined ? [{ valeur: o.spec, libelle: o.spec, refus: refusDe(o) }] : []));
   }
+  if (sorte === 'options' && typeof cle === 'number' && sous === undefined) {
+    return (entreeDe('creatureTemplates', actuel.id, cat)?.options ?? []).map((o) => {
+      const prises = [...(actuel.choix?.options ?? [])];
+      prises[cle] = o.id;
+      return { valeur: o.id, libelle: libelleDeLOption(o, cat), refus: refus({ ...actuel, choix: { ...actuel.choix, options: prises } }) };
+    });
+  }
   if (sorte !== 'dotations' || sous !== undefined) return undefined;
   const dotations = entreeDe('creatureTemplates', actuel.id, cat)?.dotations ?? [];
   if (cle === undefined) {
@@ -868,6 +885,39 @@ function choixDeLaFicheDeHeros(cat: Catalogue): readonly ChoixDuContexte[] {
   return collectionDuCatalogue('pregens', cat).map((p) => {
     const fiche = ficheDeHerosDuPretire(p);
     return { valeur: fiche, libelle: t('ecran.editeur.profil.copie', { fiche: p.label }), refus: refusDeLaFiche(partDeLaFiche(fiche), cat) ?? null };
+  });
+}
+
+/** Les choix que la fiche de héros `heros` d'un personnage pose à sa variante (`ficheDeHerosSchema.variante`), sous `cat`,
+ *  au chemin `reste` sous elle : absente, chaque variante offerte par son espèce (`variantesDeLEspece`), celle d'un Trait de
+ *  mutation à chaque mutation feuille de son Tableau (`mutationAtSpawn`, `mutationsFeuillesDeLaTable`) ; de son Facultatif,
+ *  chaque clé offerte (`cleDuTrait`), posée sans la mutation du précédent (`exclusDeLEntite`) ; de sa mutation, chaque
+ *  feuille du Tableau du Facultatif choisi, aucune s'il n'en porte pas ; chacun refusé de la faute qui refuse la fiche qui
+ *  le porte (`refusDeLaFiche`). #6003 ; #6048 */
+function choixDeLaVariante(heros: FicheDeHerosEcrite, reste: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
+  const [cle, ...plus] = reste;
+  if (plus.length || (cle !== undefined && cle !== 'facultatif' && cle !== 'mutation')) return undefined;
+  const espece = especeDeLaFiche({ speciesId: heros.species.id }, cat);
+  const offertes = espece ? variantesDeLEspece(espece, cat) : [];
+  const tableDe = (facultatif: string | undefined) => {
+    const pose = offertes.find((p) => cleDuTrait(p) === facultatif);
+    return pose && entreeDe('traits', pose.id, cat)?.capabilities?.mutationAtSpawn;
+  };
+  const choixDe = (variante: ReferenceDeVariante, valeur: unknown): ChoixDuContexte => {
+    const pose = espece && poseDeLaVariante(espece, variante, cat);
+    return { valeur, libelle: pose ? traitLisible(pose, undefined, cat) : variante.facultatif, refus: refusDeLaFiche({ ...partDeLaFiche(heros), variante }, cat) ?? null };
+  };
+  if (cle === 'mutation') {
+    const facultatif = heros.variante?.facultatif ?? '';
+    const table = tableDe(facultatif);
+    return table ? mutationsFeuillesDeLaTable(table, cat).map((mutation) => choixDe({ facultatif, mutation }, mutation)) : [];
+  }
+  const cles = offertes.map((p) => garanti(cleDuTrait(p), p.id, 'clé de la variante'));
+  if (cle === 'facultatif') return cles.map((facultatif) => choixDe({ facultatif }, facultatif));
+  return cles.flatMap((facultatif) => {
+    const table = tableDe(facultatif);
+    const references: ReferenceDeVariante[] = table ? mutationsFeuillesDeLaTable(table, cat).map((mutation) => ({ facultatif, mutation })) : [{ facultatif }];
+    return references.map((r) => choixDe(r, r));
   });
 }
 
@@ -925,7 +975,7 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
 }
 
 /** Les choix que le contexte d'un personnage pose au chemin `chemin` de sa donnée, dans le cadre `cadre` : ceux de son
- *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`), de ses postes (`choixDesPostes`), de l'apparence de ses objets
+ *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`) et de sa variante (`choixDeLaVariante`), de ses postes (`choixDesPostes`), de l'apparence de ses objets
  *  (`APPARENCES_D_OBJETS`, `choixDesApparencesDObjets`), les armes de ce qu'il déclare dans sa scène
  *  (`armesDEntite`, `equipementDAuteurDe`), de ses Caractéristiques aléatoires (`choixDuTirage`), d'un sort choisi
  *  (`choixDesSorts`), de ses options (`choixDesOptions`). */
@@ -933,6 +983,7 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
   const { narratif } = cadre.projet;
   if (chemin.length === 1 && chemin[0] === 'statblock') return choixDuProfil(ent, presetDuNarratif(narratif), cadre.catalogue);
   if (chemin.length === 1 && chemin[0] === 'heros') return choixDeLaFicheDeHeros(cadre.catalogue);
+  if (chemin[0] === 'heros' && chemin[1] === 'variante' && ent.heros) return choixDeLaVariante(ent.heros, chemin.slice(2), cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
   if (jsonCanonique(chemin) === jsonCanonique(CARACTERISTIQUES_ALEATOIRES)) return choixDuTirage(ent, cadre);
   if (APPARENCES_D_OBJETS.every((cle, i) => chemin[i] === cle)) {
@@ -1005,7 +1056,7 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
 
 /** Les champs qu'offre le formulaire d'un lieu : chacun de son schéma, hors de son identifiant, de sa position sur la
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
- *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, ses factions présentes et sa scène, son type et son identifiant posés à sa création
+ *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
  *  (`etablissementAjoute`), et, s'il héberge
  *  (`estUnHebergement`), la qualité de son repos et, de chacun de ses couchages déclarés, à son rang, chaque champ hors de
  *  son identifiant, le couchage s'ajoutant et se retirant par ses écrivains (`couchageAjoute`, `couchageRetire`) ; de chacun de
@@ -1028,6 +1079,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'tenant'],
     ['services', i, 'presences'],
     ['services', i, 'scene'],
+    ['services', i, 'offres'],
     ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),
@@ -1052,11 +1104,24 @@ const PROFILS_NEUFS_DU_LIEU = {
 const portsDuCatalogue = (cat: Catalogue): readonly ChoixDuContexte[] =>
   collectionDuCatalogue('navalPorts', cat).map((p) => ({ valeur: resolvePortRef({ ref: p.id }, cat), libelle: `${p.label} (${p.region})`, refus: null }));
 
+/** Les offres d'un établissement (`PlaceService.offres`). */
+const OFFRES = ['offres'] as const;
+
+/** Les choix que le contexte de l'établissement `sv` pose au chemin `chemin` de sa donnée : à ses offres absentes, puis au
+ *  rang qui suit sa dernière offre, l'offre neuve que ses offres laissent libre (`offreNeuve`), par son identifiant. #5476 */
+function choixDesOffres(sv: PlaceService | undefined, chemin: readonly Segment[]): readonly ChoixDuContexte[] | undefined {
+  const offres = sv?.offres ?? [];
+  const neuve = offreNeuve(offres);
+  if (chemin.length === 1 && chemin[0] === OFFRES[0]) return sv?.offres ? undefined : [{ valeur: [neuve], libelle: neuve.id, refus: null }];
+  return auRangNeuf(chemin, OFFRES, offres.length) ? poseNeuf(neuve) : undefined;
+}
+
 /** Les choix que le contexte du lieu `lieu` pose au chemin `chemin` de sa donnée : à son point d'entrée, ceux de sa
  *  scène (`entreesDeLaScene`) ; à son port ou à son marché absent, son profil neuf (`PROFILS_NEUFS_DU_LIEU`), et, au
  *  port, chaque port du catalogue (`portsDuCatalogue`). #3606 */
 function choixDuLieu(lieu: MapPlace, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...reste] = chemin;
+  if (cle === 'services' && typeof reste[0] === 'number') return choixDesOffres(lieu.services?.[reste[0]], reste.slice(1));
   if (reste.length) return undefined;
   if (cle === 'entry') return entreesDeLaScene(lieu.scene.id, cadre);
   if ((cle !== 'port' && cle !== 'market') || lieu[cle] !== undefined) return undefined;

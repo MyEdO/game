@@ -25,7 +25,8 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { propFootTiles } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
-import { sceneMetresPerTile, type Scene, type SceneEntity } from './scene';
+import { type Scene, type SceneEntity } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 
 interface IndexDecor {
   /** Clé `x,y` — la vue COUVERTURE, SANS étage. */

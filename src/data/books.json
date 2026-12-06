@@ -188,6 +188,8 @@
     "type": "books",
     "label": "Tribes and Tribulations",
     "abbr": "TT",
+    "dir": "Source/Tribes and Tribulations",
+    "pdf": "Tribes and Tribulations.pdf",
     "language": "VO",
     "folder": "Cadre de campagne"
   },

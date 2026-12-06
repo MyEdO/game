@@ -65,7 +65,7 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET } from './slotsDeJet';
 import { modaleActive } from './modalArbiter';
 import { recapDe, type RecapLine } from './recapLine';
-import { actorIn, porteurParId } from './monde/combatants';
+import { porteurParId } from './monde/combatants';
 import {
   rollTest,
   evaluateTest,
@@ -98,6 +98,8 @@ import { faitsDe } from '../engine/faits';
  * (`ctx.steps[0..index-1]` committées) : une escalade cumulative (Exposition au froid : 1ᵉʳ échec →
  * −10 CT/Ag/Dex, 2ᵉ → reste, 3ᵉ → Blessures) lit le nombre d'échecs précédents de CE héros — c'est
  * cette dépendance qui rend la séquence séquentielle.
+ *
+ * `hero` : le porteur de l'étape (`step.actorId`), lu par `porteurParId` comme sa possession et sa surface (#1426).
  *
  * `applique` (`Applique` : ses entrées de journal et ses faits, sans accès au jet) est la SEULE voie de dénouement,
  * écrite par le seul goulot `commitStep` — aucun canal de chaîne libre n'existe dans ce type, le compilateur interdit
@@ -318,7 +320,7 @@ export function liveDeDecl(s: Jeu, step: CascadeStep): CascadeDeDecl {
  *  ajouté à `CascadeDeDecl` traverse les deux lectures sans être recopié. */
 function declVivante<T extends CascadeDeTirage>(s: Jeu, decl: T, actorId: string | undefined): T {
   if (!decl?.modPerActor) return decl;
-  const actor = actorId ? actorIn(s, actorId) : undefined;
+  const actor = actorId ? porteurParId(s, actorId) : undefined;
   const live = (actor?.[decl.modPerActor.counter] ?? 0) * decl.modPerActor.factor;
   return { ...decl, mod: (decl.mod ?? 0) + live };
 }
@@ -1393,7 +1395,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // INDÉPENDANTS — RIEN à agréger, l'applier lit CHAQUE `participants[i].result` lui-même.
   let step = steps[i];
   if (step.participants && !step.result && step.aggregate !== 'none') step = { ...step, result: aggregateBatchStep(step, get().catalogue) };
-  const hero = step.actorId ? actorIn(get(), step.actorId) : undefined;
+  const hero = step.actorId ? porteurParId(get(), step.actorId) : undefined;
   // TRACE des jets qu'aucune SURFACE n'a montrés — AVANT la conséquence : le dé se lit d'abord, l'effet
   // ensuite, comme dans la fenêtre qui ne s'est pas ouverte.
   const traces = unwitnessedTraceLines(get, step, unwitnessed, rowSurface);

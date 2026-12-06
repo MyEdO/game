@@ -100,6 +100,14 @@ Folio **337** (ancre `data-folio="337"`, `CRB 107 l.55`) ; profil `CRB 107 l.55-
 |-----|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4   | 25 | 30 | 30 | 30 | 20 | 30 | 25  | 20  | 20 | 15  | 11 |
 
+**Errata.** Le tableau imprimé est faux ([Écart du profil Orc](#écart-du-profil-orc--tableau-contre-texte)) ; la fiche Orc corrigée que l'utilisateur a fournie le 2026-12-05 (consignée à MyEdO/game#6009, image hors dépôt) porte :
+
+| M   | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|-----|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4   | 35 | 30 | 35 | 45 | 20 | 25 | 20  | 18  | 35 | 15  | 14 |
+
+Ses Attacks, Armour, Skills et Traits sont ceux de `CRB 107 l.67-99`.
+
 **Attacks** (`CRB 107 l.67-69`) :
 
 > **Hand Weapon: (40/+7)** — `CRB 107 l.67`
@@ -312,38 +320,42 @@ Le texte du même profil Orc contredit ce tableau :
 
 Le bonus d'une Caractéristique est son chiffre des dizaines (« The first or 'tens' digit of each Characteristic is its bonus value. » — `CRB 014 l.25`) : un *Toughness Bonus* de 4 suppose une Endurance (T) de 40 à 49, que le tableau donne à 30 ; le texte dit l'Orc *bigger, tougher* que le Goblin, dont il recopie la ligne. Le profil Goblin, lui, est cohérent : *Toughness Bonus* 3 (`CRB 107 l.29`) pour T 30 (`CRB 107 l.19`).
 
-**Constat.** Le tableau Orc est le défaut, le texte du profil n'en est pas un : c'est le tableau qui duplique la section voisine (`CRB 107 l.17-19`), et les rubriques Armour et Skills de l'Orc portent leurs propres valeurs. Le dépôt ne dit pas si la duplication vient de l'extraction ou du livre imprimé : le PDF déclaré par `src/data/books.json` (`Warhammer Fantasy Roleplay 5e Core Rulebook.pdf`) est absent du dépôt, et la ligne 63 ne se confronte pas au folio 337. L'Atlas ne remplace donc aucune valeur du tableau : la seule Caractéristique que le profil Orc fixe hors tableau est le *Toughness Bonus* 4 (`CRB 107 l.73`), et les autres valeurs Orc restent sans source sûre tant que la page n'est pas lue.
+**Constat.** Le tableau Orc est le défaut, le texte du profil n'en est pas un : c'est le tableau qui duplique la section voisine (`CRB 107 l.17-19`), et les rubriques Armour et Skills de l'Orc portent leurs propres valeurs. La duplication est celle du livre imprimé : l'utilisateur a lu au folio 337 la ligne de `CRB 107 l.63` (2026-12-05, MyEdO/game#6009).
+
+**Errata.** La fiche Orc corrigée que l'utilisateur a fournie le 2026-12-05 (MyEdO/game#6009) remplace le tableau : M 4, WS 35, BS 30, S 35, T 45, I 20, Ag 25, Dex 20, Int 18, WP 35, Fel 15, W 14 ([Orc](#orc)). Elle s'accorde au *Toughness Bonus* 4 (`CRB 107 l.73`) et à la rubrique Skills (`CRB 107 l.85`), qu'elle garde. `src/data/especesCrb.json › orcs` en dérive ses Caractéristiques (`CRB 102 l.19`).
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiaireecart-du-profil-orc-tableau-contre-texte)
 
 ## Gabarits de créature
 
-Un gabarit ajoute à une créature de base des bonus de Caractéristiques, des Compétences à un bonus, des Talents, des dotations et des quotas de sorts ; les Blessures se recalculent (`CRB 113 l.5`, `TT p.16`). Gabarits du cœur 5e : *Leader*, *Commander*, *Soldier*, *Skirmisher*, *Elite*, *Spellcaster*, *Spellcaster Lord* (`CRB 113 l.11-145`). Gabarits de *Tribes and Tribulations*, supplément sans cœur : *Soldier*, *Skirmisher*, *Elite*, *Chief*, *Shaman*, *Warlord*, *Shaman Lord* (`TT p.16-17`). Le *Shaman* et le *Shaman Lord* retirent le Trait *Armour* (`TT p.17`). Exclusions d'espèce : `TT p.8-9`, `TT p.11`, `TT p.13`, `TT p.15`.
+Un gabarit ajoute à une créature de base des bonus de Caractéristiques, des Compétences à un bonus, des Talents, des dotations et des quotas de sorts ; les Blessures se recalculent (`CRB 113 l.5`, `TT 03 l.342`). Gabarits du cœur 5e : *Leader*, *Commander*, *Soldier*, *Skirmisher*, *Elite*, *Spellcaster*, *Spellcaster Lord* (`CRB 113 l.11-145`). Gabarits de *Tribes and Tribulations*, supplément sans cœur : *Soldier*, *Skirmisher*, *Elite*, *Chief*, *Shaman*, *Warlord*, *Shaman Lord* (`TT 03 l.365-483`). Le *Shaman* et le *Shaman Lord* retirent le Trait *Armour* (`TT 03 l.485-487`). Exclusions d'espèce : `TT 03 l.110`, `TT 03 l.220`, `TT 03 l.276`, `TT 03 l.324`.
 
-Exemples d'application : *Ungrakk's Brayherd* (`CRB 114 l.7-133`), *Night Goblin Chief* (`TT p.16`). Aucun des deux ne départage, pour une Compétence que la créature tient déjà, le bonus qui s'ajoute de celui qui la remplace (`CRB 114 l.37`, `TT p.16`) : valeur maison au code.
+Exemples d'application : *Ungrakk's Brayherd* (`CRB 114 l.7-133`), *Night Goblin Chief* (`TT 03 l.345-359`). Aucun des deux ne départage, pour une Compétence que la créature tient déjà, le bonus qui s'ajoute de celui qui la remplace (`CRB 114 l.37`, `TT 03 l.355`) : valeur maison au code.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairegabarits-de-creature)
 
 ### Options du Chef et du Seigneur de guerre
 
-Arc et flèches au choix, avec la Compétence qui s'y attache (`TT p.16-17`).
+Le *Chief* peut prendre un arc et 12 flèches, et alors *Ranged (Bow)* +10 ; le *Warlord* de même, à +15 (`TT 03 l.425`, `TT 03 l.443`, rubriques *Options*). Au code : les `options` du gabarit, chacune prise par l'auteur, l'option de Compétence requérant celle de l'arc.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiaireoptions-du-chef-et-du-seigneur-de-guerre)
 
 ### Monture d'un gabarit
 
-`TT p.16`, `TT p.19`.
+`TT 03 l.343`, `TT 03 l.529-613`.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairemonture-d-un-gabarit)
 
 ### Ogres et gabarits
 
-`TT p.14`, `TT p.72-74`.
+`TT 03 l.302-304`, `TT 09 l.38-52`.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiaireogres-et-gabarits)
 
 ### Gabarits de Troll
 
-`TT p.88-89`.
+Un Troll prend un seul gabarit de type (*River*, *Stone*, *Chaos*, *Bile*), puis des gabarits de personnage seuls ou cumulés (*Old*, *Hungry*, *Hulking*, *Troll Hag*), le *Troll Hag* seulement après le *River Troll* (`TT 10 l.99-111`). Leurs bonus sont négatifs compris, Mouvement compris ; ils ajoutent des Traits, et le *Troll Hag* des sorts nommés (`TT 10 l.117-227`). Les gabarits des Orcs et Gobelins ne s'appliquent pas au Troll (`TT 03 l.324`).
+
+Exemples d'application : *Cragtooth*, *Old Stone Troll*, et *Grua Gribbleback*, *River Troll Hag* (`TT 10 l.299-309`, `TT 10 l.319-335`). Grua se recalcule entière ; Cragtooth imprime Int 15 et *Armour 2*, contre Int 10 (aucune table n'ajoute d'Int) et *Armour 3* du *Stone Troll*.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairegabarits-de-troll)

@@ -1,3 +1,4 @@
+import type { CreationEnCours } from './creation/creationEnCours';
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -215,7 +216,7 @@ export interface BattleState {
   /** Cases de Mouvement déjà parcourues ce Tour. Le Mouvement est DÉCOMPOSABLE (règle maison : on peut
    *  fractionner son déplacement tant que le total ≤ Marche) MAIS non entrelacé avec l'Action : séquences
    *  permises = `Mouvement* puis Action` OU `Action puis Mouvement*` ; INTERDIT = Mouvement → Action →
-   *  Mouvement. 0 en début de tour. « Mouvement restant » = `movementRemaining(battle, c)`. */
+   *  Mouvement. 0 en début de tour. « Mouvement restant » = `movementRemaining(battle, c, metresPerTile)`. */
   movementUsed: number;
   /** Du Mouvement a-t-il été parcouru AVANT l'Action ce Tour ? Si oui, une fois l'Action prise, plus aucun
    *  Mouvement (pas de « Mouvement → Action → Mouvement », règle maison). Cf. `canMove`. */
@@ -536,6 +537,10 @@ export interface Compagnie {
    *  semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail`. Retiré par `avecLaPosition`.
    *  LDB 08 l.105-112 ; MyEdO/game#5906 */
   readonly travail?: { semaine: number; depuis: Record<IdDeMembre, number> };
+  /** Absent : la compagnie n'est pas vaincue à sa position. Posé par l'après d'une rencontre de lieu à son camp vaincu
+   *  qui garde un membre vivant (`apresLaRencontreDeLieu`), lu par `enLice` et `ordreDeLIA`, retiré par `avecLaPosition` : son
+   *  départ. MyEdO/game#6081 */
+  readonly vaincue?: true;
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
@@ -624,8 +629,11 @@ export interface EtatDeJeu {
   /** Rang du prochain id du monde (`forgerUnId`, `idsDuMonde.ts`) : clé réservée, écrite par sa seule fabrique. #2907 */
   prochainId: number;
   /** La suite des brouillons de création de la partie (`brouillonDeLaPartie`) : sa graine et le rang du prochain. Clé
-   *  réservée, écrite par `Partie.tirerUnBrouillon`. #5717 */
+   *  réservée, écrite par `tirerUnBrouillon` (`creationEnCours.ts`). #5717 */
   suiteDesBrouillons: { graine: number; rang: number };
+  /** La création en cours (`creationEnCours.ts`) : son brouillon, son porteur, que `net.ownership` attribue au siège qui la
+   *  crée, et l'entrée de son engagement ; `null` sans. #6048 */
+  creation: CreationEnCours | null;
   partyPos: Pt;
   /** Niveau de lumière de scène (mise en scène) : 0 = noir, 1 = plein jour ; null = auto
    *  (horloge/ambiance). Posé par l'Effet `setLight`, lu par le rendu (overlay d'assombrissement). */
@@ -1055,6 +1063,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     dispelCarrierId: null,
     prochainId: 1,
     suiteDesBrouillons: { graine: 0, rang: 0 },
+    creation: null,
     partyPos: { x: 0, y: 0 },
     lightLevel: null,
     flags: {},

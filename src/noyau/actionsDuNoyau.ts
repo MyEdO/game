@@ -6,7 +6,7 @@ import type { AttackKind } from '../engine/creatureAttacks';
 import type { OptionDeDetermination } from './combatSlice';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
-import type { HerosEngage } from './creation/engagement';
+import type { EntreeDeLEngagement, HerosEngage } from './creation/engagement';
 import type { OptionsDeCreationDeCompagnie, OptionsDeRecrutement } from './partyFlow';
 import type { VerbesDeJet } from './rollFlowSpecs';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
@@ -20,7 +20,7 @@ import type {
   IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDIntention, IdDeLigneDeButin,
   IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
   IdDActivite, IdDObjetDuCatalogue, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
-  IdDeCompetenceOuDeTalent, IdDActionDEntite, IdDEchoppeDuLieu, IdDHebergementDuLieu, IdDeRoute,
+  IdDeCompetenceOuDeTalent, IdDActionDEntite, IdDEchoppeDuLieu, IdDHebergementDuLieu, IdDeServiceDuLieu, IdDOffreDuService, IdDeRoute,
   IdDeModeDeVoyage, IdDeRoleABord, IdDeStation, IdDePoste, IdDeTraitNaval, IdDeCompetence, IdDAttaque, IdDeManoeuvre,
   IdDObjetRamassable, IdDeRangeeDeSite, IdDeFouille,
 } from './designations';
@@ -182,6 +182,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  gages (`options.aGages`), sa première semaine se paie d'avance par la compagnie qu'il rejoint, refusé sinon.
    *  LDB 75 l.5 */
   recruterLeHeros: (heros: HerosEngage, compagnie?: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
+  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le prochain brouillon de la partie, au siège qui décide, à
+   *  engager par `entree` (`intentionDEngagement`) ; refusée et dite quand une autre est en cours ou que l'entrée se
+   *  refuse (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
+   *  `fenetreFermer`). */
+  ouvrirLaCreation: (entree: EntreeDeLEngagement) => void;
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
   renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
   /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe, pilotée par un profil du jeu (#5214) ; engage au groupe un héros de la réserve
@@ -346,6 +351,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLaCarte: () => void;
   /** Rouvre l'écran du lieu où se tient le groupe (`lieuFlow`). */
   ouvrirLeLieu: () => void;
+  /** PREND l'offre `offre` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie`, par défaut
+   *  celle du groupe (`prendreUneOffre`). Refus DIT par `refusDePrendreLOffre` (`lieuFlow.ts`), le verdict du geste de
+   *  l'écran du lieu et des achats d'interlude. #5477 */
+  prendreLOffre: (etablissement: IdDeServiceDuLieu, offre: IdDOffreDuService, compagnie?: IdDeCompagnie) => void;
   /** « Marchander » le billet de `routeId` en `modeDeVoyage` depuis le lieu courant (`billetFlow`). */
   marchanderLeBillet: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage) => void;
   /** Démarre un voyage depuis le lieu courant le long d'une route (mode + classe + allure). */
@@ -412,11 +421,6 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Évalue la qualité secrète d'un lot de Vin proposé (Test d'Évaluation, MSRC 13 l.95) ; chaque refus est dit
    *  (`refusDEvaluerLeVin`, `landMarketFlow.ts`). */
   evaluerLeVin: (cargoId: IdDOffreDeCargaison) => void;
-  /** Ouvre le Test de Ragot de l'auberge du hub de ville (#352, Activité `recueillir-informations`
-   *  étendue au contexte `auberge`) : succès → rumeur commerciale (`generateTradeRumour`), échec →
-   *  Exténué (EDOC 8 l.133). Avance l'horloge (`auberge-recueillir-informations-minutes`) quelle que soit l'issue. À un
-   *  lieu de la carte, à son établissement d'hébergement `hebergementId`. */
-  recueillirLesRumeurs: (hebergementId?: IdDHebergementDuLieu) => void;
 }
 
 /** Un geste écrit en verbe du noyau et ses arguments, tel qu'un hôte le joue. */

@@ -66,8 +66,8 @@ const CATALOGUE = catalogueDeTest({
   'etats.json': collectionDuCatalogue('etats', catalogueDuBanc())
     .filter(({ id }) => ['aveugle', 'en-flammes', 'extenue', 'hemorragique'].includes(id)),
   'weaponGroups.json': [
-    { id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', material: 'metal', couche: 2, source: sourceArmure },
-    { id: 'cuir-souple', type: 'weaponGroups', label: 'Cuir souple', kind: 'armour', material: 'leather', couche: 0, source: sourceArmure },
+    { id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', matiere: 'metal', couche: 2, source: sourceArmure },
+    { id: 'cuir-souple', type: 'weaponGroups', label: 'Cuir souple', kind: 'armour', matiere: 'leather', couche: 0, source: sourceArmure },
   ],
   'domains.json': [
     {
@@ -185,8 +185,8 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
     const groupe = {
       id: 'groupe-armure-prive', type: 'weaponGroups', label: 'Groupe privé', kind: 'armour', couche: 1, source: sourceArmure,
     } as const;
-    const a = catalogueDeTest({ ...livreDe(CATALOGUE), 'weaponGroups.json': [{ ...groupe, material: 'metal' }] });
-    const b = catalogueDeTest({ ...livreDe(CATALOGUE), 'weaponGroups.json': [{ ...groupe, material: 'leather' }] });
+    const a = catalogueDeTest({ ...livreDe(CATALOGUE), 'weaponGroups.json': [{ ...groupe, matiere: 'metal' }] });
+    const b = catalogueDeTest({ ...livreDe(CATALOGUE), 'weaponGroups.json': [{ ...groupe, matiere: 'leather' }] });
     const porteur = combattantDeTest({
       items: [{
         uid: 'piece-de-test', label: 'Pièce de test', kind: 'armor', subType: groupe.id, pa: 3, locs: ['corps'],

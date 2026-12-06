@@ -10,6 +10,7 @@
 import { document } from '../grammaire/document';
 import { ref, refs, specRef } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
+import { mutationALEntreeDeNiveauSchema } from '../grammaire/avancement';
 
 export const file = 'careers.json';
 /** Les champs qui bornent la substitution `aLaPlaceDe`, refusés sans elle. */
@@ -35,11 +36,13 @@ const doc = document(
     talentALaPlaceDe: specRef('talent').optional(),
     /** ADE I 07 l.9 */
     gatedByRule: ref('regleOptionnelle').optional(),
+    /** EDOC 13 l.143 */
+    mutationALEntreeDeNiveau: mutationALEntreeDeNiveauSchema.optional(),
   },
   {
     class: { label: 'Classe', inverseCodex: true },
     grantGroups: { label: 'Groupes accordés' },
-    races: { label: 'Races', hint: 'Présentes : seules ces races tirent cette carrière au Tableau des Classes et Carrières aléatoires' },
+    races: { label: 'Races', hint: 'Présentes : seules ces races tirent cette carrière au Tableau des Classes et Carrières aléatoires, et ce sont les races à qui elle s’ouvre au choix, au Tableau ou hors de lui ; absentes, la carrière s’ouvre au choix des seules races dont le Tableau la porte' },
     aLaPlaceDe: { label: 'À la place de', hint: 'Présente : qui tire cette carrière au Tableau peut choisir celle-ci à la place' },
     especesALaPlaceDe: {
       label: 'Espèces de la substitution',
@@ -50,6 +53,10 @@ const doc = document(
       hint: 'Présent : prise à la place de la carrière tirée (« À la place de »), la carrière perd le bonus d’XP du tirage si son Talent de carrière est ce Talent à une spécialisation hors de cette liste',
     },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : la carrière n’est offerte que si cette règle optionnelle est active' },
+    mutationALEntreeDeNiveau: {
+      label: 'Mutation à l’entrée d’un niveau',
+      hint: 'Présente : chaque niveau de la carrière atteint pour la première fois ouvre un dé de cette chance ; s’il réussit, le porteur subit une mutation, sa table physique prise à la colonne nommée',
+    },
   },
   {
     codex: { keys: ['careers'] },

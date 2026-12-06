@@ -1189,8 +1189,8 @@ describe('les actions d’un décor au formulaire tiré du schéma (#3606 M1e)',
     expect(choixDuDecor(une, ['usable', 'actions', 1]), 'hors de l’identifiant du catalogue, l’action neuve porte son libellé').toEqual([seconde]);
     const deux = jouer(une, valeur(une, ['usable', 'actions'], [fouille('fouiller'), seconde]));
     const ecrite = jouer(deux, valeur(deux, ['usable', 'actions', 1, 'label'], 'Ouvrir le coffre'), valeur(deux, ['usable', 'actions', 1, 'consume'], true),
-      valeur(deux, ['usable', 'actions', 1, 'unique'], false), valeur(deux, ['usable', 'actions', 1, 'minutes'], 5));
-    expect(decor(ecrite).usable?.actions?.[1]).toEqual({ id: 'fouiller-2', label: 'Ouvrir le coffre', flow: { kind: 'sequence', etapes: [] }, consume: true, unique: false, minutes: 5 });
+      valeur(deux, ['usable', 'actions', 1, 'unique'], false), valeur(deux, ['usable', 'actions', 1, 'temps'], { minutes: 0 }), valeur(deux, ['usable', 'actions', 1, 'temps', 'minutes'], 5));
+    expect(decor(ecrite).usable?.actions?.[1]).toEqual({ id: 'fouiller-2', label: 'Ouvrir le coffre', flow: { kind: 'sequence', etapes: [] }, consume: true, unique: false, temps: { minutes: 5 } });
     expect(refusDeLaValeur(ecrite, valeur(ecrite, ['usable', 'actions', 1, 'id'], 'coffre')), 'l’identifiant ne s’écrit qu’à son geste dédié').toBe('nonOffert');
     const pas = flowFromEffects([{ type: 'endDialogue' }]);
     const enchainee = jouer(ecrite, valeur(ecrite, ['usable', 'actions', 1, 'flow'], pas));
@@ -2237,6 +2237,27 @@ describe('les points d’intérêt d’un lieu, sur le plan du lieu de la carte 
     const retire = jouer(vise, { geste: 'supprimer', element: 'auberge' });
     expect([carte(retire).places[0].services, retire.sel]).toEqual([[{ id: 'auberge-2', kind: { id: 'auberge' } }], { type: 'place', id: 'x' }]);
     expect(carte(jouer(retire, { geste: 'annuler' }))).toEqual(carte(vise));
+  });
+
+  it('l’offre d’un établissement se crée au rang qui suit ses offres, s’écrit champ par champ, se renomme par son geste dédié adressée par son établissement, se retire de la liste, vidée retirée (#5476)', () => {
+    const s = jouer(surLePlan(), { geste: 'ajouterEtablissement', kind: 'auberge' });
+    const lieu = (x: SessionDEdition) => carte(x).places[0];
+    const offres = (x: SessionDEdition) => lieu(x).services?.[0].offres;
+    const valeur = (chemin: Segment[], v?: unknown): Extract<GesteDEdition, { geste: 'valeur' }> => ({ geste: 'valeur', porteur: { sorte: 'lieu', id: 'x' }, chemin: ['services', 0, 'offres', ...chemin], ...(v === undefined ? {} : { valeur: v }) });
+    const choix = (x: SessionDEdition, chemin: Segment[]) => choixDuChamp('lieu', lieu(x), ['services', 0, 'offres', ...chemin], cadreDeLaSession(x))?.map((c) => c.valeur);
+    const neuve = (id: string) => ({ id, label: 'Offre', flow: { kind: 'sequence', etapes: [] } });
+    expect(choix(s, []), 'les offres absentes se posent avec la première').toEqual([[neuve('offre')]]);
+    const une = jouer(s, valeur([], [neuve('offre')]));
+    expect(choix(une, [1]), 'l’offre neuve prend le premier identifiant libre').toEqual([neuve('offre-2')]);
+    const ecrite = jouer(une, valeur([0, 'label'], 'Boire un verre'), valeur([0, 'temps'], { minutes: 0 }), valeur([0, 'temps', 'minutes'], 30));
+    expect(offres(ecrite)).toEqual([{ ...neuve('offre'), label: 'Boire un verre', temps: { minutes: 30 } }]);
+    expect(refusDeLaValeur(ecrite, valeur([0, 'id'], 'boire')), 'l’identifiant ne s’écrit qu’à son geste dédié').toBe('nonOffert');
+    const renommee = jouer(ecrite, { geste: 'identifier', element: 'offre', parent: 'auberge', id: ' boire ' });
+    expect(offres(renommee)?.map((o) => o.id)).toEqual(['boire']);
+    expect(jouer(renommee, { geste: 'identifier', element: 'boire', parent: 'absente', id: 'autre' }), 'un établissement absent : aucun cran').toBe(renommee);
+    expect(jouer(renommee, { geste: 'identifier', element: 'boire', parent: 'auberge', id: ' ' }), 'un identifiant vide : aucun cran').toBe(renommee);
+    const retiree = jouer(renommee, valeur([], []));
+    expect(offres(retiree), 'la liste vidée retirée').toBeUndefined();
   });
 
   it('une auberge du lieu sélectionné cesse de vendre le repas du livre puis le revend, chacun sur un cran ; ses couchages déclarées s’écrivent au formulaire sauf leur identifiant ; la carte écrite passe la validation, une offre doublée non (#4277)', () => {

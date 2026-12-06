@@ -31,7 +31,7 @@ const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2
  *  geste (paramètres `name`, `cost`, et ceux que le geste ajoute), ou `null`. Verdict UNIQUE des dépenses
  *  sur la bourse d'un héros. */
 export function refusDeBourse(hero: Combatant, cout: Money, cle: MsgKey, params?: Parameters<typeof t>[1]): string | null {
-  return canAfford(bourseOf(hero), cout) ? null : t(cle, { ...params, name: nomDe(hero), cost: formatMoney(cout) });
+  return bourseCouvre([hero], cout) ? null : t(cle, { ...params, name: nomDe(hero), cost: formatMoney(cout) });
 }
 
 /** Somme des bourses des héros — SEULE source d'un affichage d'argent agrégé (il n'y a pas de bourse
@@ -64,9 +64,16 @@ export function cotisationDeLaCompagnie(s: EtatDesCompagnies, compagnie: IdDeCom
 }
 
 /** Somme des bourses d'un groupe donné (forme PURE de `partyMoneyTotal`, pour un verdict sur un état). */
-export function totalDesBourses(party: Combatant[]): Money {
+export function totalDesBourses(party: readonly Combatant[]): Money {
   return party.reduce((sum, h) => moneyAdd(sum, bourseOf(h)), ZERO_MONEY);
 }
+
+/** Les bourses de `porteurs`, ensemble, couvrent-elles `montant` ? Verdict UNIQUE de solvabilité. */
+export const bourseCouvre = (porteurs: readonly Combatant[], montant: Money): boolean => canAfford(totalDesBourses(porteurs), montant);
+
+/** Pourquoi les bourses de `porteurs` ne paient pas `montant` (`bourseCouvre`) ; `null` si elles le paient. */
+export const refusDesPorteurs = (porteurs: readonly Combatant[], montant: Money): string | null =>
+  bourseCouvre(porteurs, montant) ? null : t('bourse.montantRefuse', { cost: formatMoney(montant) });
 
 /** La cotisation que le `payeur` d'un prix sollicite (`porteursDeLaCotisation`) ; `payeurId` : le héros qui paie un prix
  *  `heros`. MyEdO/game#5468 */
@@ -80,7 +87,7 @@ function cotisationDuPrix(payeur: Prix['payeur'], payeurId: string | undefined):
  *  Verdict UNIQUE d'une dépense. */
 export function refusDuMontant(s: EtatDesCompagnies, montant: Money, cotisation?: Cotisation): string | null {
   if (typeof cotisation === 'object' && 'heros' in cotisation && cotisation.heros === undefined) return t('bourse.prixSansPayeur');
-  return canAfford(totalDesBourses(porteursDeLaCotisation(s, cotisation)), montant) ? null : t('bourse.montantRefuse', { cost: formatMoney(montant) });
+  return refusDesPorteurs(porteursDeLaCotisation(s, cotisation), montant);
 }
 
 /** Paie `montant` de gages par la cotisation `cotisation`, au seul motif des gages, ou rend son refus sans rien débiter.
@@ -221,7 +228,7 @@ export function payWithAllocation(
   const consent = opts.consent ?? canDebitBourse;
   for (const [heroId, m] of Object.entries(opts.debits)) {
     const hero = membreParId(get(), heroId);
-    if (!hero || !consent(heroId) || !canAfford(bourseOf(hero), m)) return false;
+    if (!hero || !consent(heroId) || !bourseCouvre([hero], m)) return false;
   }
   const compte = { motif: opts.motif, beneficiaires: opts.beneficiaires ?? opts.debits, sens: 1 as const };
   const { forgerUnId, catalogue } = get();
@@ -237,7 +244,7 @@ export function payWithAllocation(
  *  répartit par tête sur les héros vivants du groupe (`perHead`). Renvoie l'allocation débitée, `null` sur refus. */
 export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, cotisation?: Cotisation): Record<string, Money> | null {
   const porteurs = porteursDeLaCotisation(get(), cotisation);
-  if (!canAfford(totalDesBourses(porteurs), cost)) return null;
+  if (!bourseCouvre(porteurs, cost)) return null;
   const debits = debitsDesPorteurs(porteurs, toBrass(cost));
   return payWithAllocation(get, set, { debits, motif: depense.motif,
     beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) }) ? debits : null;

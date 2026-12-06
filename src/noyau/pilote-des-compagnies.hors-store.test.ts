@@ -22,6 +22,10 @@ import { composerLeJeu } from '../hote/catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE, PLAN_DE_LA_RECRUE } from '../hote/catalogue.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import { statutTenu } from '../engine/social';
+import { enPieces, gainDeStatut, toBrass } from '../engine/money';
+import { makeRNG } from '../engine/dice';
+import { richesseDeLEngagement } from './creation/engagement';
 
 const PERIODE = 60;
 /** La récompense d'une période : une bonne séance. LDB 51 l.234 */
@@ -197,5 +201,19 @@ describe('le tour d’une compagnie de l’IA', () => {
     banc.setState((s) => ecrireActeur(s, a.id, (h) => ({ ...h, dead: true })));
     g().avancerLeTemps(2 * profil.periode);
     expect(vivants()).toEqual([[SECONDE, 'soldat'], [BETE_DE_FIXTURE, undefined]]);
+  });
+
+  it('une fiche du parcours entre avec la richesse du Statut de sa carrière actuelle, tirée ; une fiche sans parcours, sans richesse (LDB 05 l.574, MyEdO/game#6083)', () => {
+    const catalogue = catalogueAvec(LIVRE_DE_LA_BETE);
+    const parcours = { carrieres: { chasseur: 1, soldat: 2 } };
+    const { tier, standing } = statutTenu({ career: 'soldat', careerLevel: 2 }, catalogue);
+    const { de, unite } = gainDeStatut(tier, standing);
+    for (const graine of [1, 2, 3]) {
+      expect(toBrass(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE } }, makeRNG(graine), catalogue)), 'sans parcours').toBe(0);
+      const richesse = richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE, parcours } }, makeRNG(graine), catalogue);
+      expect(richesse, 'en pièces du Statut de la carrière actuelle').toEqual(enPieces(unite, richesse[unite]));
+      expect(richesse[unite]).toBeGreaterThanOrEqual(de.n);
+      expect(richesse[unite]).toBeLessThanOrEqual(de.n * de.sides);
+    }
   });
 });

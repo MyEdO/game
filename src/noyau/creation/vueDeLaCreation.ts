@@ -17,7 +17,7 @@ import {
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
-  withStar, withTrappingChoice, xpTotal, quotasDEspece,
+  withStar, withTrappingChoice, xpTotal, quotasDEspece, varianteATirer, variantesOffertes, withVariante,
   type Compteur, type CreatorDraft, type SkillsSub, type StepId,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
@@ -41,6 +41,7 @@ import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar } from '../../engine/characteristics';
 import type { Money } from '../../engine/money';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
+import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import {
   atoutChoisi,
   brancheChoisie,
@@ -62,14 +63,20 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
+import { traitLisible } from '../../engine/traits/dispatch';
+import { cleDuTrait } from '../../engine/statEntry';
+import { garanti } from '../../lib/garanti';
 import type { PlayerText } from '../../i18n/playerText';
 
 type SpeciesData = EntreeDuDataset<'species'>;
 
-/** Les gestes du brouillon, par nom : chacun une transition pure de `brouillon.ts`, ses arguments en JSON. */
+/** Les gestes du brouillon, par nom : chacun une transition pure de `brouillon.ts`, ses arguments en JSON ; l'étape de la
+ *  porte des jets qu'un geste ouvre vit au module de la création (`creationEnCours.ts`, #6048). */
 const GESTES_DU_BROUILLON = {
   tirerLEspece: (d: CreatorDraft, cat: Catalogue) => rollDraftSpecies(d, cat),
   espece: (d: CreatorDraft, _cat: Catalogue, id: string) => withSpecies(d, id),
+  tirerUneVariante: (d: CreatorDraft, _cat: Catalogue) => varianteATirer(d),
+  variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),
   tirerLaCarriere: (d: CreatorDraft, cat: Catalogue) => rollDraftCareer(d, cat),
   tirerLaVariante: (d: CreatorDraft, cat: Catalogue, jet: number) => tirerLaVariante(d, jet, cat),
   carriere: (d: CreatorDraft, _cat: Catalogue, id: string) => withCareer(d, id),
@@ -121,9 +128,12 @@ const geste = <N extends keyof Gestes>(nom: N, ...args: ArgumentsDu<N>): GesteDu
 export const apresLeGeste = (d: CreatorDraft, g: GesteDuBrouillon, cat: Catalogue = catalogueDuProcessus()): CreatorDraft =>
   (GESTES_DU_BROUILLON[g.geste] as (d: CreatorDraft, cat: Catalogue, ...args: readonly unknown[]) => CreatorDraft)(d, cat, ...g.args);
 
+/** Le porteur du brouillon de rang `rang` de la partie de graine `graine` : son id stable, dérivé des deux. #6048 */
+export const porteurDuBrouillon = (graine: number, rang: number): string => `creation/${graine}/${rang}`;
+
 /** Le brouillon neuf de rang `rang` qu'ouvre un hôte sans entropie dans la partie de graine `graine` : sa graine se
- *  dérive des deux (`hashSeed`). */
-export const brouillonDeLaPartie = (graine: number, rang: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft => newDraft(hashSeed(`creation/${graine}/${rang}`), cat);
+ *  dérive de son porteur (`porteurDuBrouillon`, `hashSeed`). */
+export const brouillonDeLaPartie = (graine: number, rang: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft => newDraft(hashSeed(porteurDuBrouillon(graine, rang)), cat);
 
 /** Une page de l'assistant : une étape (`StepId`), l'étape des Compétences en ses trois sous-écrans (`SkillsSub`). */
 export type PageDeCreation = Exclude<StepId, 'skills'> | `skills.${SkillsSub}`;
@@ -139,7 +149,7 @@ const SOUS_ECRANS: Partial<Record<StepId, readonly PageDeCreation[]>> = {
 };
 
 /** Les pages de l'assistant du brouillon `d`, dans l'ordre de ses étapes (`stepIds`). */
-export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue = catalogueDuProcessus()): PageDeCreation[] => stepIds(d, cat).flatMap((id): readonly PageDeCreation[] => SOUS_ECRANS[id] ?? [id as PageDeCreation]);
+export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): PageDeCreation[] => stepIds(d, cat).flatMap((id): readonly PageDeCreation[] => SOUS_ECRANS[id] ?? [id as PageDeCreation]);
 
 const sousEcran = (p: PageDeCreation): SkillsSub | null => (p.startsWith('skills.') ? (p.slice('skills.'.length) as SkillsSub) : null);
 
@@ -357,6 +367,21 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   ];
 }
 
+/** 1bis) La variante d'espèce : le tirage, aucune, puis chaque Facultatif offert (`variantesOffertes`). LDB 76 l.45 ;
+ *  #6003 */
+function pageDeLaVariante(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  return [
+    gesteDe('tirage', geste('tirerUneVariante')),
+    choix('variante', null, [
+      nomme(t('crea.vue.aucuneVariante'), geste('variante', null), d.variante === null),
+      ...variantesOffertes(d, cat).map((pose) => {
+        const cle = garanti(cleDuTrait(pose), pose.id, 'clé de la variante');
+        return nomme(dataLabel(traitLisible(pose, undefined, cat)), geste('variante', cle), d.variante?.facultatif === cle);
+      }),
+    ]),
+  ];
+}
+
 /** 3bis) Le signe astral (ADE II 3) : le tirage, puis le signe. */
 function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const signe = entreeDe('stars', d.star, cat);
@@ -566,6 +591,7 @@ function pageDeLaPresentation(d: CreatorDraft, cat: Catalogue): RubriqueDeCreati
 
 const PAGES: Record<PageDeCreation, (d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue) => RubriqueDeCreation[]> = {
   species: pageDeLEspece,
+  variante: (d, _contexte, cat) => pageDeLaVariante(d, cat),
   career: pageDeLaCarriere,
   chars: (d, _contexte, cat) => pageDesCaracteristiques(d, cat),
   star: (d, _contexte, cat) => pageDuSigne(d, cat),
@@ -579,3 +605,33 @@ const PAGES: Record<PageDeCreation, (d: CreatorDraft, contexte: ContexteDeCreati
 
 /** Les rubriques de la page `p` du brouillon `d`, avec les choix directs et le tirage du nom déterminés par le contexte. */
 export const rubriquesDeLaPage = (d: CreatorDraft, p: PageDeCreation, contexte: ContexteDeCreation = {}, cat: Catalogue = catalogueDuProcessus()): RubriqueDeCreation[] => PAGES[p](d, contexte, cat);
+
+/** Les pages du brouillon `d` qu'un hôte atteint : jusqu'à la première qui ne se quitte pas (`refusDeLaPage`), incluse. */
+function pagesAtteignables(d: CreatorDraft, cat: Catalogue): PageDeCreation[] {
+  const pages = pagesDeCreation(d, cat);
+  const bloquante = pages.findIndex((p) => refusDeLaPage(d, p, cat) !== null);
+  return bloquante < 0 ? pages : pages.slice(0, bloquante + 1);
+}
+
+/** Un geste que la vue du brouillon offre : sa clé (`cleDuGesteDeCreation`), le geste, et la raison qui le ferme (`null` : ouvert). */
+export interface GesteOffert { cle: string; geste: GesteDuBrouillon; refus: string | null }
+
+/** La clé d'un geste du brouillon : son nom et ses arguments en JSON canonique. #6048 */
+export const cleDuGesteDeCreation = (g: GesteDuBrouillon): string => jsonCanonique(g);
+
+/** Les gestes que la vue du brouillon `d` offre sur ses pages atteignables (`pagesDeCreation`, `rubriquesDeLaPage`),
+ *  jusqu'à la première qui ne se quitte pas (`refusDeLaPage`) : chaque geste d'une rubrique et chaque option d'un choix,
+ *  une fois par clé, avec sa raison de fermeture. #6048 */
+export function gestesOfferts(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): GesteOffert[] {
+  const parCle = new Map<string, GesteOffert>();
+  for (const p of pagesAtteignables(d, cat)) {
+    for (const r of rubriquesDeLaPage(d, p, undefined, cat)) {
+      const offerts = r.genre === 'geste' ? [r] : r.genre === 'choix' ? r.options : [];
+      for (const { geste: g, refus } of offerts) {
+        const cle = cleDuGesteDeCreation(g);
+        if (!parCle.has(cle)) parCle.set(cle, { cle, geste: g, refus });
+      }
+    }
+  }
+  return [...parCle.values()];
+}

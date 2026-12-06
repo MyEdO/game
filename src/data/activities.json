@@ -631,40 +631,50 @@
     "contexts": [
       "interlude"
     ],
-    "source": {
-      "book": "archives-de-l-empire-2",
-      "page": 92
-    },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "calme"
         },
         "difficulty": "tresDifficile"
-      }
-    ],
-    "outcomes": [
-      {
-        "on": "reussite",
-        "ops": [
-          {
-            "op": "removePsychTrait"
-          }
-        ]
       },
-      {
-        "on": "echec",
-        "ops": [
-          {
-            "op": "grantReverseToken",
-            "skill": {
-              "id": "calme"
-            },
-            "contexte": "psych"
-          }
-        ]
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "removePsychTrait"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "grantReverseToken",
+              "skill": {
+                "id": "calme"
+              },
+              "contexte": "psych"
+            }
+          ]
+        }
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 92
+    },
     "desc": "Vous faites des efforts concertés pour vous reposer et réfléchir, et tenter de trouver la paix sans vous soucier des peines d'autrui. Effectuez un Test de **Calme Très Difficile (–30)**. La difficulté peut être réduite en fonction de la qualité des soins reçus. En cas de réussite, vous pouvez éliminer un Trait Psychologique de votre choix. Même en cas d'échec, vous vous sentez mieux après avoir fait face à vos problèmes et pouvez inverser un Test de **Calme** pour résister aux effets du Trait Psychologique au cours de votre prochaine aventure.",
     "stake": "Réussite : un Trait psychologique de ton choix disparaît. Échec : un Test de Calme pour résister à un Trait Psychologique pourra être inversé au cours de la prochaine aventure.",
     "stakeForm": "descripteur"
@@ -1982,33 +1992,64 @@
       "book": "livre-de-base",
       "page": 200
     },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "ragot"
         },
-        "difficulty": "intermediaire"
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "itinerants",
+                  "riverains"
+                ]
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Tu apprends une rumeur intéressante, et une de plus par DR ; l’une d’elles touche peut-être ta prochaine aventure.",
+          "adapteDe": {
+            "book": "livre-de-base",
+            "page": 200
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": -4
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+            "adapteDe": {
+              "book": "livre-de-base",
+              "page": 200
+            }
+          }
+        }
       }
-    ],
-    "classGate": {
-      "classes": [
-        "itinerants",
-        "riverains"
-      ],
-      "outsidePenalty": 1
+    },
+    "temps": {
+      "activites": 1
     },
     "desc": "Cette Activité vous permet d'apprendre les dernières nouvelles venant de loin. Tentez un Test de **Ragot Intermédiaire (+0)**. Sur un succès, vous apprenez une rumeur intéressante : chaque DR ajoute une autre rumeur, et elles peuvent même être en lien avec votre aventure à venir. Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est réel ; pour faciliter les choses, le MJ peut effectuer le lancer en secret à votre place.",
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "Sur un succès, vous apprenez une rumeur intéressante : chaque DR ajoute une autre rumeur, et elles peuvent même être en lien avec votre aventure à venir."
-      },
-      {
-        "on": "echec",
-        "maxSL": -4,
-        "note": "Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est réel."
-      }
-    ],
     "stake": "Réussite : une rumeur, plus une par DR. Échec Impressionnant (−4 DR ou pire) : une nouvelle fausse, tenue pour vraie.",
     "stakeForm": "descripteur"
   },
@@ -2039,25 +2080,48 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "ragot"
         },
         "difficulty": "intermediaire"
-      }
-    ],
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "On a success, you hear an interesting rumour, with your SL determining how accurate and detailed it is."
       },
-      {
-        "on": "echec",
-        "maxSL": -4,
-        "note": "If you fail particularly badly (an Impressive Failure) you learn something false you are convinced is true."
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Tu entends une rumeur intéressante ; tes DR en disent la justesse et le détail.",
+          "adapteDe": {
+            "book": "core-rulebook-5e",
+            "page": 200
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": -4
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "Tu apprends une nouvelle fausse, que tu tiens pour vraie.",
+            "adapteDe": {
+              "book": "core-rulebook-5e",
+              "page": 200
+            }
+          }
+        }
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : une rumeur, dont la justesse suit les DR. Échec Impressionnant : une nouvelle fausse, tenue pour vraie.",
     "stakeForm": "descripteur"
   },
@@ -2126,17 +2190,27 @@
     "contexts": [
       "interlude"
     ],
-    "onSuccess": [
-      {
-        "op": "freeReroll",
-        "competences": [
-          "corps-a-corps",
-          "projectiles"
-        ],
-        "enAventure": true,
-        "pourLaProchaineAventure": true
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "freeReroll",
+            "competences": [
+              "corps-a-corps",
+              "projectiles"
+            ],
+            "enAventure": true,
+            "pourLaProchaineAventure": true
+          }
+        ]
       }
-    ]
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "avancement-de-carriere-5e",
@@ -2224,25 +2298,67 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "ragot"
+    "flow": {
+      "kind": "si",
+      "condition": {
+        "kind": "expertConnu"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "freeReroll",
+              "competences": [
+                "savoir"
+              ],
+              "pourLaProchaineAventure": true
+            },
+            {
+              "op": "expertTrouve"
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "ragot"
+          },
+          "difficulty": "intermediaire"
         },
-        "difficulty": "intermediaire"
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "pourLaProchaineAventure": true
+              },
+              {
+                "op": "expertTrouve"
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
       }
-    ],
-    "expert": "trouve",
+    },
+    "temps": {
+      "activites": 1
+    },
     "consultationLibre": true,
-    "onSuccess": [
-      {
-        "op": "freeReroll",
-        "competences": [
-          "savoir"
-        ],
-        "pourLaProchaineAventure": true
-      }
-    ],
     "maison": "Consulter un expert (LDB 23 l.118-124) : un échec ne donne ni expert ni conseil (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés », l.118) ; l’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
     "stake": "Réussite : tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Expert déjà connu : sans Test ni Activité.",
     "stakeForm": "descripteur"
@@ -2274,25 +2390,102 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "ragot"
+    "flow": {
+      "kind": "si",
+      "condition": {
+        "kind": "expertConnu"
+      },
+      "alors": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "competences": [
+                    "savoir"
+                  ],
+                  "pourLaProchaineAventure": true
+                },
+                {
+                  "op": "expertTrouve"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "grantFavor",
+              "level": "mineure",
+              "owedTo": "l’expert consulté",
+              "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 197
+              }
+            }
+          }
+        ]
+      },
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "ragot"
+          },
+          "difficulty": "intermediaire"
         },
-        "difficulty": "intermediaire"
+        "reussite": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "pourLaProchaineAventure": true
+                  },
+                  {
+                    "op": "expertTrouve"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "grantFavor",
+                "level": "mineure",
+                "owedTo": "l’expert consulté",
+                "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+                "adapteDe": {
+                  "book": "core-rulebook-5e",
+                  "page": 197
+                }
+              }
+            }
+          ]
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
       }
-    ],
-    "expert": "trouve",
-    "faveurDue": "mineure",
-    "onSuccess": [
-      {
-        "op": "freeReroll",
-        "competences": [
-          "savoir"
-        ],
-        "pourLaProchaineAventure": true
-      }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "maison": "Consulter un expert (CRB 048 l.86-96) : un échec ne donne ni expert ni conseil (« the quality of their advice is up to the GM », l.90) ; l'expert trouvé demande une Faveur Mineure à chaque consultation (« The GM determines what, if anything, the expert demands », l.92) ; la consultation donne à la fois le contact et l'Expert Reroll, valable sur un Test de Savoir (le « Test directly related to the knowledge », l.96) jusqu'à la fin de la prochaine aventure.",
     "stake": "Réussite : tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Expert déjà connu : sans Test.",
     "stakeForm": "descripteur"
@@ -2354,6 +2547,13 @@
     "contexts": [
       "interlude"
     ],
+    "flow": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "temps": {
+      "activites": 1
+    },
     "blocked": {
       "ticket": "#5277",
       "raison": "Omission documentée (maison) : les objets sur mesure de CRB 048 l.123 (commandes de la Guilde des Ingénieurs, poisons rares, objets ensorcelés, prix « very high » à « staggering », Faveurs) n'existent dans aucune donnée d'objet : aucune liste ni aucun prix ne les porte, la Commission enchaînée n'aurait rien à commander."
@@ -2554,21 +2754,46 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "charme"
         },
         "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "leverLEffetDurable",
+              "effet": "accuse-de-sorcellerie"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "sousLEffet": "accuse-de-sorcellerie",
-    "onSuccess": [
-      {
-        "op": "leverLEffetDurable",
-        "effet": "accuse-de-sorcellerie"
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "effetDurable",
+      "id": "accuse-de-sorcellerie"
+    },
+    "refus": {
+      "texte": "Seul un héros accusé de sorcellerie a un nom à laver.",
+      "adapteDe": {
+        "book": "core-rulebook-5e",
+        "page": 195
       }
-    ],
+    },
     "maison": "Laver son nom (CRB 047 l.89) : le livre ne nomme pas cette Endeavour ; titre maison français. Elle s’offre à chaque intermède au héros accusé, tant que l’accusation dure ; Difficult (-1 SL) est la Difficulté Complexe que CRB 116 l.17-31 lui fait correspondre.",
     "stake": "Réussite : l’accusation de sorcellerie est levée. Échec : elle demeure, et un chasseur de sorcières s’intéresse à toi.",
     "stakeForm": "descripteur"
@@ -2585,32 +2810,65 @@
       "book": "livre-de-base",
       "page": 200
     },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "perception"
         },
-        "difficulty": "intermediaire"
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "roublards"
+                ]
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantReverseToken"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Une fois pendant ta prochaine aventure, tu pourras inverser un Test qui concerne ta cible.",
+              "adapteDe": {
+                "book": "livre-de-base",
+                "page": 200
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "classGate": {
-      "classes": [
-        "roublards"
-      ],
-      "outsidePenalty": 1
+    },
+    "temps": {
+      "activites": 1
     },
     "desc": "Vous utilisez cette Activité pour observer une cible potentielle et obtenir des avantages lors de futures entreprises criminelles. Un Charlatan peut étudier un marchand afin d'usurper au mieux son identité lors d'une escroquerie future, ou un Pilleur de Tombes peut rôder autour d'un Temple de Morr, surveillant les allées et venues des prêtres pour avoir une idée de leurs pratiques et de l'agencement des Jardins de Morr.\n\nTentez un Test de **Perception Intermédiaire (+0)**, bien que la Difficulté puisse être modifiée pour une cible particulièrement facile ou difficile. Sur un succès, vous pouvez inverser un Test concernant votre cible une fois pendant votre prochaine aventure. Notez-le sur votre Feuille de Personnage. Vous pouvez entreprendre cette Activité plusieurs fois si vous le souhaitez. En outre, le MJ devrait vous fournir des informations (ou désinformations !) concernant votre cible en fonction des DR que vous obtenez.",
-    "outcomes": [
-      {
-        "on": "reussite",
-        "ops": [
-          {
-            "op": "grantReverseToken"
-          }
-        ],
-        "note": "Sur un succès, vous pouvez inverser un Test concernant votre cible une fois pendant votre prochaine aventure."
-      }
-    ],
     "stake": "Réussite : un jeton d'inversion sur un Test concernant ta cible, pour ta prochaine aventure.",
     "stakeForm": "descripteur"
   },
@@ -2641,25 +2899,35 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "perception"
         },
         "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "grantReverseToken",
+              "sens": "avantage"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "outcomes": [
-      {
-        "on": "reussite",
-        "ops": [
-          {
-            "op": "grantReverseToken",
-            "sens": "avantage"
-          }
-        ]
-      }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : l'Avantage sur un Test concernant ta cible, une fois pendant ta prochaine aventure.",
     "stakeForm": "descripteur"
   },
@@ -2732,25 +3000,48 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "recherche"
         },
         "difficulty": "accessible"
-      }
-    ],
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "If you succeed, you learn one piece of interesting, useful, or hidden knowledge about the subject researched, and each SL adds another piece of relevant information."
       },
-      {
-        "on": "echec",
-        "maxSL": -4,
-        "note": "If you fail particularly badly (an Impressive or Astounding Failure), you learn something false that you are convinced is true."
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Tu apprends une information intéressante, utile ou cachée sur ton sujet, et une de plus par DR.",
+          "adapteDe": {
+            "book": "core-rulebook-5e",
+            "page": 200
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": -4
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "Tu apprends une information fausse, que tu tiens pour vraie.",
+            "adapteDe": {
+              "book": "core-rulebook-5e",
+              "page": 200
+            }
+          }
+        }
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : une information, plus une par DR. Échec Impressionnant ou Stupéfiant : une information fausse, tenue pour vraie.",
     "stakeForm": "descripteur"
   },
@@ -2975,29 +3266,50 @@
       "book": "aux-armes",
       "page": 138
     },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "projectiles",
           "spec": "arc"
         },
-        "difficulty": "complexe"
+        "difficulty": "complexe",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "guerriers"
+                ],
+                "depuis": "toujours"
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Une fois pendant ta prochaine aventure, après un Round de combat à viser ton adversaire, tu pourras accomplir un Tir parfait.",
+          "adapteDe": {
+            "book": "aux-armes",
+            "page": 138
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "classGate": {
-      "classes": [
-        "guerriers"
-      ],
-      "outsidePenalty": 1,
-      "scope": "ever"
+    },
+    "temps": {
+      "activites": 1
     },
     "desc": "Tous ceux qui pratiquent le combat à distance connaissent la valeur d'un tir parfait au moment idéal. Une flèche ou une balle bien placée sur la bonne cible peut mettre fin à une bataille aussi sûrement qu'une charge d'un ordre de chevalerie. Le Personnage cherche à améliorer ses capacités de tir en consultant le manuel d'entraînement d'Allavandrel Fanmaris et s'entraîne à tirer dans des conditions distrayantes et sur des cibles compliquées. Après avoir entrepris cette Activité, effectuez un Test de **Projectiles (Arc) Complexe (–10)**. En cas de Succès, une fois au cours de la prochaine aventure, vous pouvez utiliser le bénéfice suivant : après avoir passé un Round de combat à viser votre adversaire, vous pouvez déclarer que vous accomplissez un Tir parfait. Effectuez un Test de **Projectiles** avec les pénalités et les bonus normaux, y compris le +20 de la visée. Votre attaque gagne les effets supplémentaires ci-dessous en fonction du DR total obtenu sur votre Test de Projectiles. Tous les effets sont cumulatifs.\n\n| DR | Effet (cumulatif) |\n|---|---|\n| +1 | Vous pouvez choisir la Localisation des Dégâts. |\n| +2 à +3 | Votre arme gagne l'Atout Perforante (page 298 de WFJDR) pour cette attaque. Si elle est déjà Perforante, augmentez ses Dégâts de 2. |\n| +4 à +5 | Vous infligez automatiquement un Coup Critique. |\n| +6 | Votre arme gagne l'Atout Dévastatrice (page 298 de WFJDR) pour cette attaque. Si elle est déjà Dévastatrice, elle gagne l'Atout Percutante (page 298 de WFJDR). |\n\nVous pouvez entreprendre cette Activité plusieurs fois si vous le désirez.",
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "En cas de Succès, une fois au cours de la prochaine aventure, vous pouvez utiliser le bénéfice suivant : après avoir passé un Round de combat à viser votre adversaire, vous pouvez déclarer que vous accomplissez un Tir parfait."
-      }
-    ],
     "stake": "Réussite : une fois pendant la prochaine aventure, un Tir parfait après un Round de visée.",
     "stakeForm": "descripteur"
   },
@@ -3013,28 +3325,49 @@
       "book": "aux-armes",
       "page": 137
     },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "corps-a-corps"
         },
-        "difficulty": "complexe"
+        "difficulty": "complexe",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "guerriers"
+                ],
+                "depuis": "toujours"
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Une fois pendant ta prochaine aventure, après au moins un Round Engagé contre un adversaire, tu pourras employer la Défense de Leitdorf.",
+          "adapteDe": {
+            "book": "aux-armes",
+            "page": 137
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "classGate": {
-      "classes": [
-        "guerriers"
-      ],
-      "outsidePenalty": 1,
-      "scope": "ever"
+    },
+    "temps": {
+      "activites": 1
     },
     "desc": "Comme tous les guerriers ne le savent que trop bien, chaque style possède sa méthode pour le contrer. Un épéiste est vaincu par la longue allonge d'une lance et une zweihänder ne parvient pas à toucher un noble agile armé d'une rapière.\n\nCe sont ces expériences frustrantes qui poussent souvent un combattant à explorer de nouvelles approches, par exemple frapper son adversaire avec la garde de son épée, lui donner des coups de tête ou attraper sa lame à mains nues. Ces tactiques sont risquées par nature, mais elles déstabilisent un opposant qui s'attendait à une attaque plus organisée.\n\nLes plus braves consultent le fascicule décrivant la Défense de Leitdorf, censé avoir été rédigé par le comte Marius Leitdorf d'Averland. Paradoxalement, il décrit une série de manœuvres offensives inhabituelles pour contrer les défenses orthodoxes. Après avoir utilisé cette technique, d'abord vous panserez vos blessures et ensuite, vous pourriez décider de ne plus jamais tenter de bravade aussi excessive.\n\nAprès avoir entrepris cette Activité, effectuez un Test de **Corps à Corps Complexe (–10)**. En cas de Succès, une fois au cours de la prochaine aventure, vous pouvez faire appel au bénéfice suivant : après un ou plusieurs Rounds lors desquels vous êtes Engagé contre un adversaire, vous pouvez déclarer que vous employez la Défense de Leitdorf. Portez une attaque en effectuant un Test opposé de **Corps à Corps** avec une pénalité de -10.\n\nVotre adversaire ne peut ni utiliser ses Talents ni ajouter ses Augmentations de Compétence quand il se défend contre cette attaque. Après avoir résolu l'attaque, si vous remportez le Test, vous subissez 1d10 Dégâts qui ignorent l'Armure. Si votre adversaire remporte le Test, il vous inflige un Coup Critique car la manœuvre risquée vous expose et vous rend vulnérable.",
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "En cas de Succès, une fois au cours de la prochaine aventure, vous pouvez faire appel au bénéfice suivant : après un ou plusieurs Rounds lors desquels vous êtes Engagé contre un adversaire, vous pouvez déclarer que vous employez la Défense de Leitdorf."
-      }
-    ],
     "stake": "Réussite : une fois pendant la prochaine aventure, la Défense de Leitdorf contre un adversaire engagé.",
     "stakeForm": "descripteur"
   },
@@ -3050,28 +3383,49 @@
       "book": "aux-armes",
       "page": 138
     },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "commandement"
         },
-        "difficulty": "complexe"
+        "difficulty": "complexe",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "guerriers"
+                ],
+                "depuis": "toujours"
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Pour chaque DR, tu peux donner à un Personnage un rang du Talent Coude-à-coude pour toute ta prochaine aventure.",
+          "adapteDe": {
+            "book": "aux-armes",
+            "page": 138
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "classGate": {
-      "classes": [
-        "guerriers"
-      ],
-      "outsidePenalty": 1,
-      "scope": "ever"
+    },
+    "temps": {
+      "activites": 1
     },
     "desc": "Tous les généraux partent à la guerre avec l'armée qu'ils ont, pas avec celle qu'ils veulent. Mais les canailles des rues et les laboureurs des champs ne servent pas à grand-chose sur un champ de bataille s'ils ne sont pas suffisamment entraînés pour suivre les ordres et bien appliquer les instructions.\n\nLa Méthode Alcatani utilise un mélange de cris, de menaces, de discours, d'alcool et de subornation pour transformer rapidement un groupe de mécréants en quelque chose qui ressemble à une unité militaire fonctionnelle. Cependant, sans une pratique régulière, ces leçons sont vite oubliées.\n\nAprès avoir entrepris cette Activité, effectuez un Test de **Commandement Complexe (–10)**. Pour chaque DR que vous obtenez sur ce Test, vous pouvez donner à un Personnage un seul rang dans le Talent Coude-à-coude (page 135 de **WFJDR**) pendant toute la durée de la prochaine aventure. Les Personnages possédant déjà le Talent Coude-à-coude peuvent augmenter de 1 leur rang de Coude-à-coude, sans dépasser le rang de Coude-à-coude du Personnage qui entreprend l'Activité.\n\nLes Personnages dotés du Talent Exaltant multiplient le nombre de Personnages qui reçoivent Coude-à-coude de la manière indiquée dans le **Livre de Règles** (voir page 137 de **WFJDR**). Par exemple, un Personnage qui a obtenu DR +3 sur son Test de Commandement et possède 2 rangs dans le Talent Exaltant pourrait accorder +1 rang de Coude-à-coude à jusqu'à 30 personnes.\n\n*Guerriers devant posséder au moins deux rangs dans le Talent Coude-à-coude*",
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "Pour chaque DR que vous obtenez sur ce Test, vous pouvez donner à un Personnage un seul rang dans le Talent Coude-à-coude (page 135 de **WFJDR**) pendant toute la durée de la prochaine aventure."
-      }
-    ],
     "stake": "Réussite : un rang de Coude-à-coude par DR, à donner pour la prochaine aventure.",
     "stakeForm": "descripteur"
   },
@@ -3174,29 +3528,44 @@
     "contexts": [
       "interlude"
     ],
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 34
-    },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "recherche"
         },
         "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Ton familier peut entreprendre une Activité de son propre chef ; il lui reste à la réaliser pour en avoir les bénéfices.",
+          "adapteDe": {
+            "book": "vents-de-la-magie",
+            "page": 34
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 34
+    },
     "desc": "Les familiers sont assez limités dans leurs capacités à s'améliorer, étant en partie mus par le pouvoir de leur sorcier créateur. Ils ne peuvent pas utiliser les règles d'Activités, sauf si leur créateur passe du temps à les éduquer.\n\nPour améliorer son familier, le sorcier qui l'a créé doit choisir cette Activité et effectuer un Test de **Recherche Difficile (−20)**. Le familier peut lui apporter son soutien. S'il réussit ce Test, le sorcier peut imprégner son familier du pouvoir nécessaire pour qu'il entreprenne une Activité de son propre chef. Toutefois, même si le sorcier est parvenu à donner une Activité à son familier, celui-ci doit encore la réaliser pour en avoir les bénéfices.\n\nLe familier peut immédiatement entreprendre l'une des Activités suivantes chaque fois que son créateur accomplit l'Activité *Améliorer un familier* :\n\n- 0 Entraînement (voir **WFJDR**, page 197)\n- 0 Apprentissage particulier (voir **WFJDR**, page 196 ; un familier ne peut pas apprendre les Talents Béni, Invocation ou Âme pure)\n- 0 Entraînement avec une arme inhabituelle (voir **Altdorf**, page 219 ; uniquement pour les familiers de combat)\n- 0 Tester des objets magiques (voir **Altdorf**, page 219 ; uniquement pour les familiers de sorts et de pouvoir)",
-    "outcomes": [
-      {
-        "on": "reussite",
-        "note": "S'il réussit ce Test, le sorcier peut imprégner son familier du pouvoir nécessaire pour qu'il entreprenne une Activité de son propre chef. Toutefois, même si le sorcier est parvenu à donner une Activité à son familier, celui-ci doit encore la réaliser pour en avoir les bénéfices."
-      }
-    ],
     "blocked": {
       "ticket": "#731",
       "raison": "Aucun familier n'existe en donnée ni en entité de jeu : l'Activité octroyée au familier n'a aucun porteur, et le budget d'Activités ne connaît que les héros du groupe."
-    }
+    },
+    "stake": "Réussite : ton familier peut entreprendre une Activité de son propre chef.",
+    "stakeForm": "descripteur"
   },
   {
     "id": "brasser-une-potion",
@@ -3254,25 +3623,39 @@
     "contexts": [
       "interlude"
     ],
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 34
-    },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "savoir",
           "spec": "herbes"
         },
         "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 34
+    },
     "desc": "Réunir des ingrédients pour des potions suppose qu'un Personnage passe une semaine dans un lieu adéquat comme expliqué à la page 155. Si le MJ pense qu'un tel endroit est suffisamment proche, le Personnage peut dépenser une Activité à réunir des ingrédients. S'il échoue au premier essai, il peut réessayer en réalisant une deuxième Activité.",
     "maison": "La récolte est un Test de Savoir (Herbes) « modifié par la Difficulté des ingrédients », propre à chaque potion (VDM 12 folio 160) : sans catalogue de potions en donnée, Intermédiaire (+0) par défaut.",
     "blocked": {
       "ticket": "#890",
       "raison": "Les potions existent en donnée (trappings.json) mais leur Difficulté des ingrédients et leur Emplacement restent en PROSE, pas des champs consommables par la récolte : la Difficulté de ce Test dépend de la potion visée sans pouvoir être lue."
-    }
+    },
+    "stake": "Réussite : les ingrédients de la potion sont réunis. Échec : une deuxième Activité permet de réessayer.",
+    "stakeForm": "descripteur"
   },
   {
     "id": "alchimie-ordinaire",
@@ -3527,25 +3910,39 @@
     "contexts": [
       "interlude"
     ],
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 153
-    },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "savoir",
           "spec": "magie"
         },
         "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 153
+    },
     "desc": "Il est possible de créer des parchemins en entreprenant l'Activité *Artisanat* comme cela est expliqué dans **Archives de l'Empire Vol. II**. Un lanceur de sorts peut également créer un parchemin en cours de partie selon le procédé suivant :\n\n- 0 Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.\n- 0 Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.\n- 0 Il doit avoir le Talent *Lire/Écrire*.\n- 0 Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).\n- 0 Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.",
     "maison": "Le Test est ÉTENDU et totalise 20 DR (chaque Test dure 1 minute) : ActivityDef.extended n'exprime qu'un DR PAR Étape de voyage, pas une cible cumulée — la cible de 20 DR reste non exprimable sans résolveur (patron craftExtended).",
     "blocked": {
       "ticket": "#890",
       "raison": "Un objet générique `parchemin-de-sort` existe (trappings.json) mais sans liaison à un Sort précis : `ItemCapabilities` (src/data/schemas/defs/trappings.ts) n'a pas de canal reliant un parchemin au Sort mémorisé qu'il inscrirait. Cible de DR cumulée du Test étendu : #864."
-    }
+    },
+    "stake": "Réussite : le Sort est inscrit sur le parchemin. Échec : le parchemin est détruit.",
+    "stakeForm": "descripteur"
   },
   {
     "id": "mendier",
@@ -4220,14 +4617,26 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "marchandage"
         },
         "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : l’objet recherché est trouvé, à son prix augmenté du double de sa valeur ; vendu par un receleur ou un entremetteur, l’objet illicite part à la moitié de sa valeur, +10 % tous les 2 DR supplémentaires.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4262,14 +4671,26 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "pari"
         },
         "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : la mise est rendue, plus une mise par DR. Échec : la mise est perdue, et une dette envers la maison égale à la mise par DR négatif.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4304,15 +4725,27 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "divertissement",
           "spec": "comedie"
         },
         "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : +2 DR aux Tests de Charme et de Représentation sous cette identité à l’aventure suivante, et le Talent Identité secrète dans la même région.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4347,14 +4780,26 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "charme"
         },
         "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : le Statut de la cible monte ou baisse d’un niveau pendant une semaine, un détail de plus tous les 2 DR. Échec : tous les 2 DR négatifs, la rumeur produit l’effet inverse.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4389,14 +4834,26 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "ragot"
         },
         "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
+    },
+    "temps": {
+      "activites": 1
+    },
     "stake": "Réussite : le Contact est établi, contre une somme égale à son Statut. Échec : une nouvelle Activité permet de réessayer.",
     "stakeForm": "descripteur",
     "blocked": {
@@ -4431,6 +4888,13 @@
     "contexts": [
       "interlude"
     ],
+    "flow": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "temps": {
+      "activites": 1
+    },
     "blocked": {
       "ticket": "#5966",
       "raison": "La prison n’existe pas au moteur : aucun personnage n’y est détenu, aucune gravité de crime ne fixe la Difficulté et le total de DR du Test étendu (5, 7 ou 10 DR en cinq Rounds), et le statut de hors-la-loi de l’évadé n’a aucun porteur."

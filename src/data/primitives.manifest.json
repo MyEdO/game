@@ -173,9 +173,9 @@
   {
     "id": "herosPlaces",
     "type": "primitives.manifest",
-    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
+    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDebout/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
     "fichier": "src/noyau/compagnies.ts",
-    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
+    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie et ses membres debout ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
     "perimetre": "toute lecture d'un héros hors de la file de combat, d'une compagnie ou de sa réserve ; toute lecture de l'appartenance à une faction ; toute écriture d'une compagnie par id (#5251, #5252, #5474)",
     "verrou": "compagnies.hors-store.test.ts"
   },
@@ -205,6 +205,15 @@
     "concept": "crédit de PX : chaque héros visé, vivant et sans patron, reçoit son montant lu sur lui, et chacun de ses Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; écriture par id, un fait `px` par héros crédité",
     "perimetre": "op du monde `px` (feuille de scène, `onVictory`, rangée de table, roguelite), Ambitions de fin de séance (#4907)",
     "verrou": "hommes-de-main.hors-store.test.ts ; couture-de-retour.hors-store.test.ts"
+  },
+  {
+    "id": "varierLaReserve",
+    "type": "primitives.manifest",
+    "label": "varierLaReserve",
+    "fichier": "src/engine/talentEffects.ts",
+    "concept": "variation d'une réserve de Points (Chance, Destin, Détermination, perte de Résilience) : le champ que le modèle de l'édition écrit, plancher 0, et le fait `reserve` de la variation réelle, `null` sans variation",
+    "perimetre": "`gainResource`, relance et +1 DR de Chance, agir en premier, Destin sacrifié, Détermination dépensée et regagnée, perte de Résilience, retrait des octrois expirés (#4574)",
+    "verrou": "journal.test.ts (hote) ; ops.test.ts ; resilience-au-journal.hors-store.test.ts"
   },
   {
     "id": "referentAuGroupe",

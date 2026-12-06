@@ -14,7 +14,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { getTestPolicy } from '../engine/testPolicy';
-import { type Combatant, type Weapon, type HitLocation, type EffectSource } from '../engine/types';
+import { type Combatant, type Weapon, type HitLocation, type EffectSource, type Main } from '../engine/types';
+import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { auteurDeLEffet, type OpsCtx, type GameOp } from '../engine/ops';
@@ -36,7 +37,7 @@ import {
   type ActorView,
 } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { armureUtilisable, ficheDObjetPorte, weaponIdentity, type TrappingResolver } from '../engine/items';
+import { armureUtilisable, ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
 import { degatsDeLEtatIgnores } from '../engine/traits/dispatch';
@@ -48,10 +49,10 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { SIZE_ORDER, effectiveSize } from '../engine/size';
 import { distanceDeCombat } from './monde/footprint';
-import { chebyshev } from '../engine/grid';
+import { chebyshev, porteeEnCases } from '../engine/grid';
 import { tileSeenByFoe } from './monde/lineOfSight';
-import { smokeOf, combatantsWithinRadius, porteeEnCases } from './monde/combatGeometry';
-import { sceneMetresPerTile } from './monde/scene';
+import { smokeOf, combatantsWithinRadius } from './monde/combatGeometry';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
@@ -118,7 +119,8 @@ function withArg(effects: TriggeredEffect[], arg?: string, value?: number): Trig
 
 /**
  * SOURCE UNIQUE d'énumération des sources d'effet DÉCLENCHÉ d'un combattant — TOUS les KINDS en UN endroit :
- * Atouts d'arme (`weapon.onHitEffects`), objets portés ou tenus (`TrappingData.effects`), Traits, Qualités d'arme, Talents, symptômes, MUTATIONS, ÉTATS,
+ * Atouts d'arme (`weapon.onHitEffects`), objets portés ou tenus (`TrappingData.effects`), Traits, Qualités d'arme, Talents, symptômes, MUTATIONS,
+ * effets actifs (`ActiveEffect.effects`), ÉTATS,
  * états PSY. Chaque source
  * est taguée `key`/`cap`/`label` (+ `stacks` pour les statuts, pions réduits d'une capacité de la cible).
  * TOUT le reste en DÉRIVE (zéro énumérateur parallèle) : `fireTriggers` (via `effectsOf` non-statut +
@@ -126,7 +128,7 @@ function withArg(effects: TriggeredEffect[], arg?: string, value?: number): Trig
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
  * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés → traits → atouts → talents → symptômes → mutations →
- * États → psy) = déroulé RNG déterministe. */
+ * effets actifs → États → psy) = déroulé RNG déterministe. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
@@ -165,6 +167,8 @@ export function effectSourcesOf(
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
+  // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
+  for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label });
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
@@ -262,6 +266,12 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — alimente la Condition Flow
    *  `attackKind` (Vampirique : Vol de vie sur Morsure seulement). */
   attackKind?: string;
+  /** Faits de l'arme qui touche le porteur (`onHitTaken`), jamais l'arme elle-même, qui ferait d'elle une source
+   *  d'effets du porteur : sa matière et le contact du corps (`natural` ou mains nues) alimentent la Condition
+   *  `armeAdverse` ; sa main (`Weapon.hand`). LRCC 23 l.245 */
+  matiereAdverse?: MatiereDArmure;
+  contactDuCorps?: boolean;
+  mainAdverse?: Main;
   /** CAUSE de l'effarouchement courant ('noise'/'magic', LDB 85 l.197) — alimente la Condition Flow
    *  `startleCause` (exemption Dressé : Guerre ignore les bruits, Magie ignore la magie). Posé par les
    *  émetteurs `onStartled` (arme à feu/Explosion → 'noise' ; incantation → 'magic'). */
@@ -275,7 +285,7 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
    *  `condition` ne le matche pas (Mâchoires d'acier : `condition:'sonne'`). */
   conditionName?: string;
   /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onWoundLoss`
-   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onWoundLoss. */
+   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onWoundLoss. */
   attackType?: 'melee' | 'distance';
   /** D'où naît la Blessure critique (`onCrit`) — filtre les effets `coupCritique` par `estUnCoupCritique`. */
   origine?: OrigineCritique;
@@ -302,6 +312,11 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
    *  pour `onTurnStart` ; threadé tel quel dans le `flowCtx` de CHAQUE effet (l'op `topUpAdvantage` porteuse
    *  du flag `feedOpposingPool` l'appelle). Absent ailleurs → clause inerte (cf. `engine/ops.ts`). */
   onOpposingAdvantage?: (n: number) => EntreeDuJournal[] }
+
+/** Les faits à plat de l'arme qui touche, pour le contexte d'`onHitTaken` du touché. LRCC 23 l.245 ; LDB 62 l.28 */
+export function faitsDeLArmeAdverse(weapon: Weapon): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'attackKind' | 'attackType'> {
+  return { matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, attackKind: weapon.attackKind, attackType: weapon.type };
+}
 
 /** Flow INTERACTIF (`flowHasTest`) atteint SANS `set` (la voie cadence-aware `routeTriggeredTest` en exige un) : un `test` TOP-LEVEL se joue
  *  inline ; toute autre forme n'a pas de voie d'interaction ici — ses parties PURES jouent (l'État
@@ -522,7 +537,7 @@ export function applyTriggeredEffects(
       // fournit `set`. Un Flow `test` non routé (pas de `set`) atteindrait
       // `runPureFlowLines`, qui LÈVE (jamais de branche succès muette). Le contexte de la touche
       // (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
-      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId: auteurDeLEffet(actor, eff.source), round: get().battle?.round, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId: auteurDeLEffet(actor, eff.source), round: get().battle?.round, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, mainAdverse: ctx.mainAdverse, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         ...(ctx.set ? crochetsDeCorruption(get, ctx.set) : {}),
         // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
         // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).

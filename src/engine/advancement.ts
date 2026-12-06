@@ -287,20 +287,28 @@ export function mentorBlocks(inCareer: boolean, policyOn: boolean, hasMentor: bo
   return !inCareer && policyOn && !hasMentor;
 }
 
+/** Les Carrières que `hero` a un jour portées, chacune à son plus haut Niveau atteint (`Combatant.careerHistory`) ;
+ *  sans historique, sa carrière courante à son Niveau. */
+export function carrieresAtteintes(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>): Readonly<Record<string, number>> {
+  return hero.careerHistory ?? (hero.career ? { [hero.career]: hero.careerLevel ?? 1 } : {});
+}
+
+/** Le Niveau `level` de `career` est-il atteint par `hero` pour la première fois ? EDOC 13 l.143 */
+export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, career: string, level: number): boolean {
+  return level > (carrieresAtteintes(hero)[career] ?? 0);
+}
+
 /** Change de Carrière/Niveau si la cible est valide et les PX suffisent (mute le héros).
  *  Validation + coût par `validateCareerChange` ; les désignations d'emplacements de l'ANCIENNE
- *  carrière sont conservées (elles sont par carrière — un retour les retrouve). */
+ *  carrière sont conservées (elles sont par carrière — un retour les retrouve). L'historique garde
+ *  chaque Carrière à son plus haut Niveau atteint. AA 12 l.5 ; EDOC 13 l.143 */
 export function changeCareer(hero: Combatant, newCareer: string, newLevel: number, ctx: CareerChangeContext): AdvanceResult {
   const v = validateCareerChange(hero, newCareer, newLevel, ctx);
   if (!v.ok) return { ok: false, cost: v.cost, reason: v.reason };
   if ((hero.xp ?? 0) < v.cost) return { ok: false, cost: v.cost, reason: t('adv.notEnoughXp') };
   hero.xp = (hero.xp ?? 0) - v.cost;
-  // « N'a jamais appartenu » (AA 12 l.5) : la Carrière QUITTÉE (et la nouvelle) rejoignent l'historique
-  // CUMULÉ, jamais purgé — `everBelongedClasses` (`engine/activities.ts`).
-  const history = hero.careerHistory ? [...hero.careerHistory] : (hero.career ? [hero.career] : []);
-  if (hero.career && !history.includes(hero.career)) history.push(hero.career);
-  if (!history.includes(newCareer)) history.push(newCareer);
-  hero.careerHistory = history;
+  const history = carrieresAtteintes(hero);
+  hero.careerHistory = { ...history, [newCareer]: Math.max(history[newCareer] ?? 0, newLevel) };
   hero.career = newCareer;
   hero.careerLevel = newLevel;
   return { ok: true, cost: v.cost };

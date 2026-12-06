@@ -1,6 +1,6 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
 import { ligneDeTexte } from '../engine/journal';
-import { entreeDeFait, faitDObjet } from '../engine/faits';
+import { entreeDeFait, faitDObjet, type Applique } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { fireOwnTestFailed } from './triggeredEffects';
@@ -20,14 +20,14 @@ import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
 import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
 import { bus, EVT } from './bus';
-import { actorIn, inBattleId } from './monde/combatants';
+import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { placeCombatant } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { markActed } from './combatFlow';
-import { reprendreTestSubi } from './combat/triggeredTest';
+import { jouerLesFinsDEffet, reprendreTestSubi } from './combat/triggeredTest';
 import { avecLeTesteur, EMPTY_FLOW } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import type { Cloture, PendingExtendedTest } from './pendings';
@@ -78,7 +78,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
       arme: (armeUid, heroId) => {
         const p = get().pendingForceDoor;
         const part = p?.participants.find((x) => x.id === heroId);
-        const actor = part ? actorIn(get(), part.id) : undefined;
+        const actor = part ? porteurParId(get(), part.id) : undefined;
         if (!p || !part || !actor || (armeUid && !armeDEnfoncement(actor, { armeUid }))) {
           refuserGeste(get, set, t('store.armeDEnfoncementIndisponible'));
           return;
@@ -145,9 +145,13 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           if (done && p.dispel) {
             // DISSIPATION réussie (LDB 46 l.160) : retire tous les effets du Sort de tous ses porteurs.
             const b = get().battle;
-            const n = b ? dissipateSpell(b.combatants, p.dispel.spellId, p.dispel.casterId) : 0;
-            set(touchActors(get()));
+            const portes: Applique = [];
+            const retraits = b ? dissipateSpell(b.combatants, p.dispel.spellId, p.dispel.casterId, portes) : [];
+            const n = retraits.length;
+            if (portes.length) get().ecrireAuJournal(portes);
             get().ecrireAuJournal(ligneDeTexte(t('cs.dispelDone', { spell: p.dispel.label, extra: n > 1 ? t('cs.fragDispelFreed', { n }) : '' })));
+            for (const { porteur, echus } of retraits) get().ecrireAuJournal(jouerLesFinsDEffet(get, set, porteur, echus));
+            set(touchActors(get()));
           }
           if (done && p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // gate la suite (porte/serrure d'éditeur)
           // Issue de DOMAINE en donnée (kind-agnostique) : appliée qu'elle ait réussi ou buté sur `tentativesMax`.

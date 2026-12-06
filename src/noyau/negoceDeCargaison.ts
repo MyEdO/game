@@ -19,7 +19,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { resoudreOppositionDeCascade, stepOpposedFreeze } from './cascade';
 import type { Jeu } from './etat';
-import { actorIn, meneurDuMonde } from './monde/combatants';
+import { meneurDuMonde, porteurParId } from './monde/combatants';
 import type { CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
 import { recapDe } from './recapLine';
 import type { GenreDEtape } from './tablesPosees';
@@ -89,7 +89,7 @@ export function issueDuNegoce(
 ): IssueDuNegoce {
   const jet = garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet du Marchandage');
   const fige = garanti(stepOpposedFreeze(step), step.id, 'opposition figée du Marchandage');
-  const acteur = garanti(step.actorId ? actorIn(s, step.actorId) : undefined, step.actorId, 'marchandeur du groupe');
+  const acteur = garanti(step.actorId ? porteurParId(s, step.actorId) : undefined, step.actorId, 'marchandeur du groupe');
   const opp = resoudreOppositionDeCascade(hydrateTR({ ...jet, base: step.base }), fige, step.base);
   const pct = variationDuNegoce({ winner: VAINQUEUR_DU_GROUPE[opp.winner], netSL: opp.netSL }, sens, {
     joueur: hasBargainBonus(acteur, cat), marchand: marchandNegociateur,
@@ -109,7 +109,7 @@ export const sansMarchandeur = (ligne: PlayerText): IssueDuNegoce => ({ pct: 0, 
 
 /** Le porteur de l'étape de choix de négoce `step`, qui y tranche. */
 export const porteurDuChoix = (s: Jeu, step: CascadeStep): Combatant =>
-  garanti(step.actorId ? actorIn(s, step.actorId) : undefined, step.actorId, 'porteur du choix de négoce');
+  garanti(step.actorId ? porteurParId(s, step.actorId) : undefined, step.actorId, 'porteur du choix de négoce');
 
 /** L'issue sans Marchandage du marchandeur `negociateur`, qui ne marchande pas : le prix tel quel, dit par `ligne`. */
 export const sansMarchander = (negociateur: Combatant, ligne: PlayerText): IssueDuNegoce => ({ pct: 0, negociateur, ligne });

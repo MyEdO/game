@@ -9,6 +9,7 @@ import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { meta } from './schemas/defs/pregens';
 import { validateDataset } from './schemas/validate';
 import { versDisque } from './schemas/grammaire/prose';
+import { ficheDeHerosSchema } from './schemas/grammaire/ficheDeHeros';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const pregens = collectionDuCatalogue('pregens', cat);
@@ -17,11 +18,8 @@ const pregens = collectionDuCatalogue('pregens', cat);
 const borne = (cote: 'min' | 'max'): RNG => ({ int: (min, max) => (cote === 'min' ? min : max) });
 
 describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
-  it('la forme est celle de la fiche : EXACTEMENT ces champs, aucun choix de création', () => {
-    expect(Object.keys(meta).sort()).toEqual([
-      'age', 'carrieres', 'charAdvances', 'fate', 'initiales', 'motivation', 'resilience', 'richesse',
-      'sex', 'skills', 'species', 'spells', 'talents', 'trappings', 'xp',
-    ]);
+  it('la forme est la fiche de héros et son identité imprimée, EXACTEMENT', () => {
+    expect(Object.keys(meta).sort()).toEqual([...Object.keys(ficheDeHerosSchema.shape), 'age', 'motivation', 'richesse', 'sex', 'xp'].sort());
   });
 
   it('chaque prétiré se bâtit, à l’id stable de son entrée', () => {
@@ -29,7 +27,7 @@ describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
       const h = pretire(idsDeTest, d.id, cat);
       expect(h.id, d.id).toBe(idDuPretire(d.id));
       expect([h.kind, h.label, h.species], d.id).toEqual(['heros', d.label, d.species.id]);
-      expect(h.careerHistory, d.id).toEqual(Object.keys(d.carrieres));
+      expect(h.careerHistory, d.id).toEqual(d.carrieres);
     }
     expect(pretires(idsDeTest, cat).map((h) => h.id)).toEqual(pregens.map((d) => idDuPretire(d.id)));
   });

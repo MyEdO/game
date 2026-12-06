@@ -80,7 +80,7 @@ import { jouerLaJournee, type CascadeApplier } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { composeRollLabel, monoStep, choiceStep, displayStep, refusePorte, surfaceOf, pousseSi, worldStep, type LigneNommee } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
-import { actorIn, equipageApte } from './monde/combatants';
+import { equipageApte, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageCadence, type VoyageOrders } from './voyageCadence';
 import { WORLD_STEP_OWNER, type CascadeStep, type CascadeStepMeta, type PendingCascade } from './pendings';
@@ -541,7 +541,7 @@ function ouvrirLExpositionDuJour(get: Get, set: Set, route: MapRoute, sunk: bool
   if (!ex || sunk) return false;
   const actionLabel = t('fleuve.libelleDExposition');
   jouerLaJournee(get, set, [worldStep({
-    id: RIVER_EXPOSURE_KIND, kind: RIVER_EXPOSURE_KIND,
+    id: RIVER_EXPOSURE_KIND, kind: RIVER_EXPOSURE_KIND, worldOwner: true,
     label: composeRollLabel(undefined, actionLabel, {}, get().catalogue), rollLabel: actionLabel,
     cible: Math.max(0, Math.min(100, ex.chancePct)),
     verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') },
@@ -587,7 +587,7 @@ function rightingStep(get: Get, source: CascadeStep, round: number, be: number):
   // fenêtre aussi. C'est un CHANGEMENT assumé : l'étape reprenait jusqu'ici l'`actorId` du chavirage,
   // qui pouvait n'être plus celui qui roule. À défaut de barreur, le porteur du chavirage garde
   // l'étape (le bateau est le sien) : sans lui, la fenêtre échoirait au siège du monde.
-  const porteur = pilot?.actor ?? actorIn(get(), source.actorId ?? '');
+  const porteur = pilot?.actor ?? porteurParId(get(), source.actorId ?? '');
   if (!porteur) {
     refusePorte(`redressement « ${source.id} » (Round ${round + 1}) : plus aucun porteur à bord — sans lui `
       + 'le bateau ne serait ni redressé ni coulé, la note 4 (l.40) resterait en suspens. Aucun jet ouvert.');

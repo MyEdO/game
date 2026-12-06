@@ -12,17 +12,53 @@ export const chroniques: BuiltinCampaign = campagneDuPaquet(chroniquesProjet, 'c
 /** Les vivres d'une recrue, en tête de son équipement de niveau 1. LDB 18 l.342 ; valeur d'adaptation MyEdO/game#5906 */
 const RATIONS = Array.from({ length: 3 }, () => ({ id: 'ration' }) as const);
 
+/** Les sorts de Magie mineure qu'un lanceur des cultes apprend avec le Talent : ceux que le noyau applique et que l'IA
+ *  lance en combat avec effet, mesurés au ticket. Valeur d'adaptation MyEdO/game#6002 */
+const SORTS_MINEURS = [{ id: 'flechette' }, { id: 'choc' }, { id: 'eblouissant' }] as const;
+
 /** Le livre du projet : les plans des carrières de recrue sans plan dans la base, chacun ses vivres et la première
- *  Caractéristique de son niveau 1. Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958 */
+ *  Caractéristique de son niveau 1 ; ceux des lanceurs des cultes, les Talents clés de chaque niveau, au niveau 1 dans
+ *  l'ordre où le Talent de carrière les vise (`talentDuPlan`), les sorts qu'ils ouvrent, puis les Compétences et Caractéristiques de la carrière (careerLevels.json `magus-du-culte-de-tzeentch-1` à
+ *  `-4`, `guerrier-de-tzeentch-1` à `-4`). Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#6002 */
 const LIVRE = {
-  'plans-de-carriere.json': ([
-    ['garde', 'Garde', 'capacite-de-combat'], ['eclaireur', 'Éclaireur', 'endurance'],
-    ['patrouilleur-routier', 'Patrouilleur routier', 'capacite-de-tir'], ['patrouilleur-fluvial', 'Patrouilleur fluvial', 'capacite-de-tir'],
-    ['hors-la-loi', 'Hors-la-loi', 'capacite-de-combat'], ['contrebandier', 'Contrebandier', 'agilite'],
-  ] as const).map(([id, label, carac]) => ({
-    id, type: 'plans-de-carriere', label, maison: `plan de la recrue ${id} des compagnies de Chroniques, MyEdO/game#5906`, carriere: { id },
-    talents: {}, competences: {}, caracteristiques: { 1: [carac] }, equipement: { 1: RATIONS },
-  } as const)),
+  'plans-de-carriere.json': [
+    ...([
+      ['garde', 'Garde', 'capacite-de-combat'], ['eclaireur', 'Éclaireur', 'endurance'],
+      ['patrouilleur-routier', 'Patrouilleur routier', 'capacite-de-tir'], ['patrouilleur-fluvial', 'Patrouilleur fluvial', 'capacite-de-tir'],
+      ['hors-la-loi', 'Hors-la-loi', 'capacite-de-combat'], ['contrebandier', 'Contrebandier', 'agilite'],
+    ] as const).map(([id, label, carac]) => ({
+      id, type: 'plans-de-carriere', label, maison: `plan de la recrue ${id} des compagnies de Chroniques, MyEdO/game#5906`, carriere: { id },
+      talents: {}, competences: {}, caracteristiques: { 1: [carac] }, equipement: { 1: RATIONS },
+    } as const)),
+    {
+      id: 'magus-du-culte-de-tzeentch', type: 'plans-de-carriere', label: 'Magus du culte de Tzeentch',
+      maison: 'plan du magus de la Main pourpre des compagnies de Chroniques, MyEdO/game#6002', carriere: { id: 'magus-du-culte-de-tzeentch' },
+      talents: { 1: [{ id: 'magie-mineure' }], 2: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 3: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 4: [{ id: 'effrayant' }] },
+      sorts: { 1: SORTS_MINEURS, 2: [{ id: 'feu-rose-de-tzeentch' }], 3: [{ id: 'feu-bleu-de-tzeentch' }] },
+      competences: {
+        1: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'perception' }],
+        2: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'esquive' }],
+        3: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'corps-a-corps', spec: 'base' }],
+        4: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'esquive' }],
+      },
+      caracteristiques: { 1: ['force-mentale', 'intelligence'], 2: ['force-mentale', 'intelligence'], 3: ['force-mentale', 'agilite'], 4: ['force-mentale', 'endurance'] },
+      equipement: { 1: RATIONS },
+    },
+    {
+      id: 'guerrier-de-tzeentch', type: 'plans-de-carriere', label: 'Guerrier de Tzeentch',
+      maison: 'plan du guerrier de la Couronne rouge des compagnies de Chroniques, MyEdO/game#6002', carriere: { id: 'guerrier-de-tzeentch' },
+      talents: { 1: [{ id: 'corruption-choisie' }, { id: 'coup-puissant' }], 2: [{ id: 'magie-mineure' }], 3: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 4: [{ id: 'tueur' }] },
+      sorts: { 2: SORTS_MINEURS, 3: [{ id: 'feu-rose-de-tzeentch' }] },
+      competences: {
+        1: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'athletisme' }, { id: 'perception' }],
+        2: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'esquive' }, { id: 'resistance' }],
+        3: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }],
+        4: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'esquive' }, { id: 'calme' }],
+      },
+      caracteristiques: { 1: ['capacite-de-combat', 'endurance'], 2: ['capacite-de-combat', 'force-mentale'], 3: ['capacite-de-combat', 'agilite'], 4: ['capacite-de-combat', 'force'] },
+      equipement: { 1: RATIONS },
+    },
+  ],
 } as const;
 
 /** Les plans du soldat et du répurgateur de la base, leurs vivres en tête de leur équipement de niveau 1, le reste tel
@@ -74,7 +110,7 @@ const CULTE = { conquerir: 1 } as const;
 /** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, garnison de 5, répurgateurs de 4, harde
  *  de 6, bande de mutants de 4, bande de brigands de 5, équipage de pirates de 4, bande de gobelins de 6, cellule de culte
  *  de 4, chacun aux membres que la source de sa faction cite (`src/data/factions.json`). Valeur d'adaptation
- *  MyEdO/game#5958 */
+ *  MyEdO/game#5958, MyEdO/game#6002 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier')),
   'patrouille-fluviale': profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')),
@@ -85,8 +121,8 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   brigands: profil(PILLARD, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')]),
   pirates: profil(PILLARD, [...creatures(3, 'pirate-fluvial'), ...recrues(1, 'contrebandier')]),
   gobelins: profil(PILLARD, creatures(6, 'gobelin-des-forets')),
-  'cellule-de-culte': profil(CULTE, [...recrues(2, 'garde'), ...recrues(1, 'soldat'), ...recrues(1, 'eclaireur')]),
-  'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'garde'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
+  'cellule-de-culte': profil(CULTE, [...recrues(1, 'magus-du-culte-de-tzeentch'), ...recrues(1, 'garde'), ...recrues(1, 'soldat'), ...recrues(1, 'eclaireur')]),
+  'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'guerrier-de-tzeentch'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
 };
 
 /** Les rythmes de levée, en jours, par genre de profil : les pillards (`PILLARD`) chaque semaine, les gardiens et les
@@ -110,9 +146,10 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'couronne-rouge': { profil: 'cercle-de-la-couronne-rouge', label: 'Levée de la Couronne rouge', rythme: RYTHME.culte, plafond: 4 },
 };
 
-/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu, la scène de route `rencontre-en-chemin` et les
- *  levées (`LEVEES`). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin', levees: LEVEES };
+/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de sa nature : ville, village, château,
+ *  lande) et les levées (`LEVEES`) ; une rencontre de route se joue au combat de sa route (`MapRoute.ambush` : route, campagne,
+ *  forêt, collines, fleuve). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959, MyEdO/game#6082 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison, le plan du

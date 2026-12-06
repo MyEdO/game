@@ -10,8 +10,9 @@ import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER
 import type { CharKey, Combatant, Difficulty, SkillInstance, Availability } from './types';
 import type { GameOp } from './ops';
 import { valeurSansTirage } from './formule';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, walkFlow, type ConditionCtx } from './flowCore';
 import { buildActorView } from './actorView';
+import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestDesigne } from './skills';
 import { maxBy } from './pick';
@@ -162,8 +163,7 @@ export type BattleCond =
   | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
 
 /** Bandes d'issue applicables à un jet résolu. Maladresse : les bandes `on:'maladresse'` REMPLACENT toute
- *  autre issue (« réalisez un Test sur le Tableau de la Colère des Dieux […] à la place », ACE 12 l.15) ;
- *  sans bande de Maladresse déclarée, la Maladresse reste un échec ordinaire. Une bande sans `on`
+ *  autre issue (ACE 12 l.15) ; sans bande de Maladresse déclarée, la Maladresse reste un échec ordinaire. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une résolution sans dé (Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
 export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }): OutcomeBand[] {
@@ -231,10 +231,7 @@ export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution): Outc
  * `compare`/`has`/`visiblePassive`) ET comme groupe d'UN pour les Conditions party-level
  * (`status`/`career`/`species`/`skill`).
  *
- * Le membre de groupe est présenté au NIVEAU 1 de sa carrière : ce que le RAW qualifie est la CARRIÈRE
- * (« à moins qu'ils n'aient déjà une Carrière de Mendiant, ou une autre Carrière sans ressources »,
- * LDB 09 l.99), pas l'avancement du personnage — le Statut d'ENTRÉE est la propriété de la carrière.
- * PURE.
+ * Le membre de groupe est présenté au NIVEAU 1 de sa carrière (LDB 09 l.99). PURE.
  */
 export function activityConditionCtx(actor: Combatant): ConditionCtx {
   const vue = buildActorView(actor);
@@ -303,10 +300,12 @@ const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExte
 /** Résolveurs dont la Difficulté vient de la cible : l'ouvrage d'Artisanat (LDB 23 l.78-95), le sort focalisé. */
 const DIFFICULTE_DE_LA_CIBLE = new Set<ActivityResolver>(['craftExtended', 'ritualFocus']);
 
-/** L'Activité LANCE-t-elle un Test ? `tests`/`freeSkill` déclarés, ou résolveur qui dérive sa
- *  compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation
- *  CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de zone d'enjeu muette. PURE. */
-export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty'>): boolean {
+/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow ; entrée à résolveur : `tests`/`freeSkill`
+ *  déclarés, ou résolveur qui dérive sa compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer,
+ *  Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de
+ *  zone d'enjeu muette. PURE. */
+export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty' | 'flow'>): boolean {
+  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' ? 'stop' : undefined));
   if (def.tests?.length || def.freeSkill) return true;
   const r = def.resolver;
   return !!r && SKILL_DERIVING_RESOLVERS.has(r) && (def.difficulty !== undefined || DIFFICULTE_DE_LA_CIBLE.has(r));
@@ -320,35 +319,20 @@ export function activityModLines(mod: number | undefined, modLabel: string | und
   return mod ? [{ label: modLabel ?? 'Modificateur', value: mod, famille: 'jet' as const }] : [];
 }
 
-/** Carrières JAMAIS PERDUES d'un héros (`Combatant.careerHistory`, cumulé — absent = `[career]`) →
- *  Classes correspondantes (ids de `ClassData`, via `findCareerById`). PURE. Sert le gate `scope:'ever'`
- *  (AA 12 l.5 « n'a jamais appartenu »), distinct de la Classe COURANTE (LDB 23 l.197). */
-export function everBelongedClasses(h: Pick<Combatant, 'career' | 'careerHistory'>, cat: Catalogue = catalogueDuProcessus()): Set<string> {
-  const ids = h.careerHistory ?? (h.career ? [h.career] : []);
-  const out = new Set<string>();
-  for (const id of ids) {
-    const cls = entreeDe('careers', id, cat)?.class.id;
-    if (cls) out.add(cls);
-  }
-  return out;
-}
-
 /** Difficulté EFFECTIVE d'une Activité pour le héros — gate de Classe GÉNÉRIQUE : hors les Classes
- *  couvertes (au sens du `scope` déclaré, cf. `ActivityDef.classGate`), la Difficulté durcit de
+ *  couvertes (au sens du `scope` déclaré, `classesDeCarriere`), la Difficulté durcit de
  *  `classGate.outsidePenalty` crans (sens `easeDifficulty` : négatif = plus dur). Sans `classGate`
  *  (ou Classe couverte), la Difficulté déclarée (`base`) reste inchangée. PURE. */
 export function classGatedDifficulty(
   def: { difficulty?: Difficulty; classGate?: { classes: string[]; outsidePenalty: number; scope?: 'current' | 'ever' } },
-  hero: Pick<Combatant, 'career' | 'careerHistory'>,
+  hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): Difficulty {
   const base = def.difficulty ?? DIFFICULTE_PAR_DEFAUT;
   const gate = def.classGate;
   if (!gate) return base;
-  const covered = gate.scope === 'ever'
-    ? [...gate.classes].some((c) => everBelongedClasses(hero, cat).has(c))
-    : gate.classes.includes(entreeDe('careers', hero.career, cat)?.class.id ?? '');
-  if (covered) return base;
+  const siennes = classesDeCarriere(hero, gate.scope === 'ever' ? 'toujours' : undefined, cat);
+  if (gate.classes.some((c) => siennes.has(c))) return base;
   return easeDifficulty(base, -gate.outsidePenalty);
 }
 

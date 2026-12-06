@@ -14,6 +14,7 @@
  *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée ;
  *  - `chain` (`rebonds`, #5698) : sort, que `applyCast` lit à la touche d'un Projectile magique.
  * Tout autre conteneur la refuse au parse, nommément. Un témoin par conteneur, avec son contrôle positif.
+ * La fin d'un sort (`atExpiry`, #6043) ne s'écrit que dans un sort qui dure.
  */
 import { describe, expect, it } from 'vitest';
 import { executeesDe, flowSchema, passifsDe } from './mecanique';
@@ -323,5 +324,21 @@ describe('#5698 — le rebond d’un sort est celui que `applyCast` déclare à 
   it('un second rebond, ou un rebond hors d’une feuille `on: caster` de premier niveau : refusé', () => {
     expect(fautes(effets, effet([REBOND, REBOND]))).toEqual(['effet.ops.1 un sort déclare un seul rebond.']);
     expect(fautes(effets, effet([REBOND], 'target'))).toEqual(['effet.ops.0 le rebond d’un sort se pose depuis une feuille « on: caster » de premier niveau.']);
+  });
+});
+
+describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un sort qui dure', () => {
+  const sort = (duration: unknown) => ({
+    id: 'sort-de-la-fixture-6043', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+    range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
+    effects: effet([{ op: 'atExpiry', flow: effet([JOUEE], 'target') }], 'target'),
+  });
+
+  it('un sort à durée en Rounds : admis', () => {
+    expect(fautes(sortEntree, sort({ kind: 'rounds', value: 3 }))).toEqual([]);
+  });
+
+  it('un sort instantané : refusé', () => {
+    expect(fautes(sortEntree, sort({ kind: 'instant' }))).toEqual(['effects op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.']);
   });
 });

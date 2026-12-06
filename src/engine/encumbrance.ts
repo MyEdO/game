@@ -54,17 +54,14 @@ function partSousLesEtats(c: Combatant, allure: 'marche' | 'vol'): 0 | 0.5 | 1 {
   return gate === 'half' || gate === 'crawl' ? 0.5 : 1;
 }
 
-/** Mètres de Marche par point de Mouvement (grille du jeu : un point, une case). LDB 15 l.18-31 */
-const METRES_PAR_POINT_DE_MOUVEMENT = 2;
-
-/** Vol (Indice) de `c` en points de Mouvement sous ses États (`partSousLesEtats`) et son Encombrement ; `null` quand il
+/** Vol (Indice) de `c` en MÈTRES sous ses États (`partSousLesEtats`) et son Encombrement ; `null` quand il
  *  ne peut pas voler maintenant. SOURCE UNIQUE du Vol, lue sur la géométrie porteuse par le geste (`mountMovement`,
  *  `moveReachFor`) et par la décision de l'IA (`buildAiInput`). LDB 85 l.431-439 ; LDB 61 l.35-40 */
 export function mouvementDeVol(c: Combatant): number | null {
   const metres = flyMeters(c.traits);
   const part = partSousLesEtats(c, 'vol');
   if (metres == null || part === 0 || encumbrancePenalties(c).immobile) return null;
-  return Math.floor((metres * part) / METRES_PAR_POINT_DE_MOUVEMENT);
+  return metres * part;
 }
 
 /**

@@ -7,6 +7,10 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, erreurDe, ficheDuHeros, sectionDeLaFiche, suiteDe, table, enFocus } from './pont.testkit';
 import { chargerLeRoster } from '../../../src/hote/roster';
+import { zonesDeLaCreation } from '../../../src/hote/creation';
+import { cleDEmplacement } from '../../../src/hote/sauvegardes';
+import { chargerLaSave } from '../../../src/noyau/index';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { Pont, Suite } from './pont';
 import type { Bouton, Choix, Element, Jet, Puce } from '../../../src/hote/elements';
 
@@ -27,7 +31,7 @@ describe('la création d’un héros par le pont', () => {
   afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
 
   it('chaque page jouée par ses boutons, le héros engagé rejoint le groupe avec ses valeurs', () => {
-    const { pont, appel, roster, catalogue } = table();
+    const { pont, appel, roster, catalogue, stockage } = table();
     ouvert = pont;
     let s = drainer(appel, appel('demarrer', { scenario: 'marche-equipement', graine: 7 })).suite;
     while (s.vue.projection.fenetre) s = drainer(appel, appel('jouer', (enFocus(s.vue) as Bouton).jeu)).suite;
@@ -39,7 +43,6 @@ describe('la création d’un héros par le pont', () => {
     s = jouer(creer);
     expect(boutonDe(s, 'groupe.gestes', 'creation').presse, 'ouverte, son bouton est pressé').toBe(true);
     expect(titre(s), 'la première page, son rang parmi les pages').toBe('Race · 1/10');
-    const pas = s.vue.projection.pas;
 
     // Race : aucun résultat avant le geste du joueur.
     expect(s.vue.zones['creation.corps'].some((e) => e.type === 'jet'), 'avant le d100, aucun jet n’est dit').toBe(false);
@@ -121,7 +124,10 @@ describe('la création d’un héros par le pont', () => {
     const valeurs = (x: Suite, zone: 'creation.corps' | 'fiche.profil') => Object.fromEntries((x.vue.zones[zone] as Element[]).filter((e): e is Puce => e.type === 'puce').map((p) => [p.id, p.valeur]));
     const presentation = valeurs(s, 'creation.corps');
     expect((s.vue.zones['creation.corps'] as Puce[]).slice(0, 3).map((p) => p.libelle), 'le héros se présente : son nom, sa race, sa carrière').toEqual([nom, espece, carriere]);
-    expect(s.vue.projection.pas, 'la création n’a joué aucun geste de la partie').toBe(pas);
+    expect(appel('sauvegarder', { sauvegarder: 1 }).ok, 'témoin : la partie sauvée').toBe(true);
+    const { etat } = chargerLaSave(JSON.parse(stockage.getItem(cleDEmplacement(contenuDeTest, 1))!), catalogue);
+    expect(zonesDeLaCreation(etat, { page: 'presentation' })['creation.corps'], 'le brouillon de la création de la partie (#6048) est celui que la page montre')
+      .toEqual(s.vue.zones['creation.corps']);
     const engager = boutonDe(s, 'creation.gestes', 'engager');
     expect([engager.refus, engager.focus], 'l’engagement se joue à l’Entrée').toEqual([null, true]);
     const fin = jouer(engager);

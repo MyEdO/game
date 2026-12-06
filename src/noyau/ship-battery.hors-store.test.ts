@@ -9,7 +9,7 @@ import { rollCrewRole } from './shipManeuver';
 import { makeRNG } from '../engine/dice';
 import { jete } from '../engine/tests.testkit';
 import { rangeBandName, toucheAuJetPose } from '../engine/combat';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
 import { propulsionDuNavire } from '../engine/shipBuild';

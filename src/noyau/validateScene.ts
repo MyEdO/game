@@ -5,11 +5,11 @@ import {
   idDuCorps,
   isMerScene,
   isWalkable,
-  sceneMetresPerTile,
   solPraticable,
   startOf,
   type Scene,
 } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { aUnRoleEnJeu } from './monde/usable';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
@@ -392,7 +392,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       const appui = fauteDAppui(vue, e, cat);
       if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
       const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
-      const refusDesSorts = npc && refusDesSortsChoisis(npc, e.combat?.spells ?? [], cat);
+      const refusDesSorts = npc && refusDesSortsChoisis(npc, e.combat?.spells ?? [], cat, e.combat?.gabarits);
       if (refusDesSorts) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → ${refusDesSorts}`);
       // LDB 09 l.265 ; un veilleur sans fiche a déjà la faute de tout personnage sans fiche (#1882)
       const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;

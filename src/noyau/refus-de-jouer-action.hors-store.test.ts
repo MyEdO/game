@@ -118,6 +118,21 @@ describe('le Talent Chirurgie d’un PNJ (LDB 10 l.184)', () => {
   });
 });
 
+describe('l’accès réservé d’une action authorée (`champsDAcces`, #5476)', () => {
+  const RAISON = 'La sœur ne reçoit que les fidèles du temple.';
+  it('à `when` faux, refusée par la raison de l’auteur, à l’offre et au verbe, sans horloge ni Flow ; vrai, elle se joue', () => {
+    poser(effet({ type: 'setFlag', flag: 'recu', value: true }), [heros()], soeur(false));
+    const sc = banc.getState().scene!;
+    const reservee = (a: ActionAuthoree): ActionAuthoree => ({ ...a, when: { kind: 'flag', expr: 'fidele' }, refus: { texte: RAISON } });
+    banc.setState({ scene: { ...sc, entities: sc.entities.map((e) => ({ ...e, usable: { actions: (e.usable?.actions ?? []).map(reservee) } })) } });
+    const ferme = jouerLOffre();
+    expect([ferme.refus, ferme.dit, ferme.minutes, banc.getState().flags.recu]).toEqual([RAISON, RAISON, 0, undefined]);
+    banc.setState({ flags: { fidele: true } });
+    const ouvert = jouerLOffre();
+    expect([ouvert.refus, banc.getState().flags.recu]).toEqual([undefined, true]);
+  });
+});
+
 describe('`jouerAction` sous une fenêtre qui tient la main', () => {
   it('l’état est inchangé, et le refus dit est celui de l’offre', () => {
     poser(effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }] }), [PATIENTS.blessures()], soeur(true), {}, false);

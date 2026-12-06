@@ -1,5 +1,5 @@
 /* La page d'un jeu de campagne (`pageDeCampagne.ts`) : l'écran de la carte du monde plein page, le contenu de ses
-   panneaux (la chronique des tours, les rencontres jouées) et le rejeu d'un combat par-dessus. */
+   panneaux (la chronique des tours, les rencontres jouées) et, par-dessus, l'écran de combat qui revoit une rencontre jouée. */
 body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit); color: var(--ivoire); }
 .panneau-de-la-carte .aucune { margin: 0; text-align: center; }
 .panneau-de-la-carte .rencontres { display: grid; gap: 2px; }

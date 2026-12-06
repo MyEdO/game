@@ -235,7 +235,7 @@ import { tableTotale } from '../lib/tableTotale';
  * d'effet sélectionnée, ou de la scène sans sélection, se joue `{ type: 'identifier', args }`, en `{ geste:
  * 'identifier', id }` (`renameEffectZone`, `renameScene`), refusé comme un nom vide ou déjà pris ; celui qui change
  * l'identifiant d'une action authorée du décor sélectionné, `{ type: 'identifier', args: [action, id] }`, en `{ geste:
- * 'identifier', id, element: action }` (`renameActionAuthoree`), ou d'un nœud du dialogue sélectionné, `{ type:
+ * 'identifier', id, element: action }` (`offresRenommees`), ou d'un nœud du dialogue sélectionné, `{ type:
  * 'identifier', args: [noeud, id] }`, en `{ geste: 'identifier', id, element: noeud }`, ou d'une réponse d'un de ses
  * nœuds, adressée par lui, `{ type: 'identifier', args: [noeud, reponse, id] }`, en `{ geste: 'identifier', id, element:
  * reponse, parent: noeud }` (`elementDuDialogueRenomme`), refusé de même, le refus du dialogue dit ;
@@ -450,7 +450,7 @@ export interface ZonesDeLEditeur {
    * (`labelEmplacement`), chaque occupant refusé avec la raison d'`assoirALaPlace` ; pour chacune de ses actions
    * authorées, le formulaire qui change son identifiant, `{ type: 'identifier', args: [action, id] }`, l'action
    * désignée par son identifiant en vigueur, refusé vide ou déjà porté par une autre action du décor
-   * (`renameActionAuthoree`) ; puis le formulaire tiré du schéma de son type, ses actions (`usable.actions`), chacune
+   * (`offresRenommees`) ; puis le formulaire tiré du schéma de son type, ses actions (`usable.actions`), chacune
    * neuve sous le premier identifiant libre (`actionNeuve`), écrite champ par champ, son identifiant excepté ;
    *
    * d'un emplacement de siège, l'engin de son poste en liste, son arc, omni ou l'un des quatre, ses servants parmi les
@@ -948,7 +948,7 @@ const formulaireDeLIdentifiant = (id: string): Formulaire =>
  *  sélectionné (`renommerElement`), l'élément désigné par son identifiant en vigueur, précédé de son parent `parent`
  *  quand sa clé n'est unique que dans lui (la réponse, dans son nœud), chacun en saisie fixe, son champ prérempli de
  *  lui, libellé `libelle`. */
-const identifiantsDesElements = (famille: 'action' | 'noeud' | 'choix' | 'stade' | 'valeur' | 'repere', ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
+const identifiantsDesElements = (famille: 'action' | 'offre' | 'noeud' | 'choix' | 'stade' | 'valeur' | 'repere', ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
   const id = `identifier/${famille}/${parent === undefined ? '' : `${parent}/`}${el}`;
   return {
     type: 'formulaire', id, libelle: libelle(el), verbe: 'identifier', focus: false, refus: null,
@@ -1826,9 +1826,10 @@ function boutonsDesCouchages(prefixe: string, couchages: ReturnType<typeof couch
  *  du lieu (`placeServices`), la courante pressée (`{ geste: 'ciblerPoi', cible }`) ; ses établissements (`MapPlace.services`),
  *  chacun nommé avec son type, le bouton qui le retire, refusé avec sa raison (`{ geste: 'supprimer', element }`,
  *  `refusDeRetrait`), et, s'il héberge, chaque couchage qu'il vend, à retirer, et le choix de celui à ajouter
- *  (`couchagesDeLEtablissement`), puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
- *  kind }`). #3606 #4277 */
-function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choix | Ligne | Bouton)[] {
+ *  (`couchagesDeLEtablissement`), et le formulaire qui change l'identifiant de chacune de ses offres, adressée par lui
+ *  (`identifiantsDesElements`), puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
+ *  kind }`). #3606 #4277 #5476 */
+function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choix | Ligne | Bouton | Formulaire)[] {
   const plan = planDuLieuOuvert(s);
   const ouvert = plan?.lieu.id === lieu.id;
   const services = placeServices(lieu, undefined, s.catalogue);
@@ -1850,6 +1851,7 @@ function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choi
         ligne(`lieu/etablissement/${e.id}`, t('ecran.editeur.lieu.etablissement', { nom, type: nomDuType(e.kind.id) })),
         boutonDEdition(`lieu/etablissement/${e.id}/retirer`, t('ecran.editeur.lieu.etablissement.retirer', { nom }), { geste: 'supprimer', element: e.id }, false, refusDeRetrait(s, e.id)),
         ...boutonsDesCouchages(`lieu/etablissement/${e.id}`, couchagesDeLEtablissement(lieu, e.id, s.catalogue) ?? [], (c) => ('ajouter' in c ? { geste: 'ajouterCouchage', etablissement: e.id, couchage: c.ajouter } : { geste: 'retirerCouchage', etablissement: e.id, couchage: c.retirer })),
+        ...identifiantsDesElements('offre', (e.offres ?? []).map((o) => o.id), (id) => t('ecran.editeur.offre.identifier', { id }), e.id),
       ];
     }),
     choix('lieu/etablissement/ajouter', t('ecran.editeur.lieu.etablissement.ajouter'), types.map((sv) => boutonDEdition(`lieu/etablissement/ajouter/${sv.id}`, sv.label, { geste: 'ajouterEtablissement', kind: sv.id })), 'liste'),

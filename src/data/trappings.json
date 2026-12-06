@@ -101,7 +101,8 @@
           "empaleuse"
         ]
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "lance",
@@ -140,7 +141,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pique",
@@ -179,7 +181,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "mains-nues",
@@ -239,7 +242,8 @@
     },
     "shape": {
       "id": "poing"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "arme-improvisee",
@@ -333,7 +337,8 @@
     ],
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "bouclier",
@@ -510,7 +515,8 @@
     "rangement": {
       "id": "ceinture_avant"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "dague",
@@ -545,7 +551,8 @@
     "rangement": {
       "id": "ceinture_d"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "cimeterre",
@@ -593,7 +600,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "dague-ballock",
@@ -646,7 +654,8 @@
     "rangement": {
       "id": "ceinture_avant"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "massue",
@@ -730,7 +739,8 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "lance-de-cavalerie",
@@ -815,7 +825,8 @@
           ]
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "marteau-a-bec-de-corbin",
@@ -859,7 +870,8 @@
       "deux-mains": {
         "aPied": true
       }
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "epee-batarde",
@@ -927,7 +939,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "grande-hache",
@@ -986,7 +999,8 @@
         },
         "availability": "commune"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "marteau-de-guerre",
@@ -1031,7 +1045,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pioche-a-deux-mains",
@@ -1076,7 +1091,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "zweihander",
@@ -1119,7 +1135,8 @@
     "rangement": {
       "id": "dos"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "fleuret",
@@ -1181,7 +1198,8 @@
           }
         ]
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "rapiere",
@@ -1216,7 +1234,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "fleau",
@@ -1250,7 +1269,8 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "fleau-a-grain",
@@ -1330,7 +1350,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "brise-epee",
@@ -1385,7 +1406,8 @@
           "flat": 1
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "main-gauche",
@@ -1439,7 +1461,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "arbalete",
@@ -8831,82 +8854,87 @@
       "page": 306
     },
     "consumable": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "charMod",
-                "characteristic": "force",
-                "mod": 10
-              },
-              {
-                "op": "attrMod",
-                "attr": "wounds",
-                "mod": 4,
-                "auTotal": true
-              },
-              {
-                "op": "grantTalent",
-                "talent": {
-                  "id": "frenesie"
-                }
-              },
-              {
-                "op": "delayed",
-                "afterDuration": true,
-                "ops": [
-                  {
-                    "op": "wounds",
-                    "amount": {
-                      "dice": {
-                        "n": 1,
-                        "sides": 10
-                      }
-                    },
-                    "ignoreTB": true,
-                    "ignoreAP": true
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "intermediaire",
-            "exceptGroups": [
-              "peau-verte"
-            ],
-            "label": "Bonnet de fou"
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "charMod",
+            "characteristic": "force",
+            "mod": 10
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
+          {
+            "op": "attrMod",
+            "attr": "wounds",
+            "mod": 4,
+            "auTotal": true
           },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "frenesie"
+            }
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "contractDisease",
-                  "disease": {
-                    "id": "infection-mineure"
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "exceptGroups": [
+                      "peau-verte"
+                    ],
+                    "label": "Bonnet de fou"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "contractDisease",
+                          "disease": {
+                            "id": "infection-mineure"
+                          }
+                        }
+                      ]
+                    }
                   }
                 }
               ]
             }
           }
-        }
-      ]
+        ]
+      }
     },
     "consumableDuration": {
       "minutes": {
@@ -11890,7 +11918,8 @@
     },
     "capabilities": {
       "improvisedWithoutCharge": true
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "sabre",
@@ -11945,7 +11974,8 @@
       "escrime": {
         "aPied": true
       }
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "epee-de-cour",
@@ -11985,7 +12015,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "gaffe-2",
@@ -12024,7 +12055,8 @@
     },
     "shape": {
       "id": "gaffe"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "gantelet-a-pointes",
@@ -12063,7 +12095,8 @@
     },
     "shape": {
       "id": "gantelet_pointes"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "griffe-de-tigre",
@@ -12096,7 +12129,8 @@
     "shape": {
       "id": "griffe_tigre"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "gantelet-verrouille",
@@ -12135,7 +12169,8 @@
     },
     "shape": {
       "id": "gantelet_verrouille"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "lacet-etrangleur",
@@ -12315,7 +12350,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "attrape-coquin",
@@ -12358,7 +12394,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "hache-d-armes",
@@ -12420,7 +12457,8 @@
       "taille",
       "empaleuse",
       "assommante"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pertuisane-fauchard",
@@ -12483,7 +12521,8 @@
     "qualitesAuChoix": [
       "empaleuse",
       "taillade"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "serpe-de-guerre",
@@ -12541,7 +12580,8 @@
     "qualitesAuChoix": [
       "taille",
       "destabilisante"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "zweihander-flamberge",
@@ -12589,7 +12629,8 @@
     "rangement": {
       "id": "dos"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "baton-pointu",
@@ -14650,7 +14691,8 @@
         "note": "LRCC 21 l.73",
         "quote": "Malelames"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "decharge-de-malelame",
@@ -14743,7 +14785,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "mousquet-a-malepierre",
@@ -14949,7 +14992,8 @@
     },
     "shape": {
       "id": "griffe_tigre"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "encensoir-de-la-peste",
@@ -15064,7 +15108,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "boulet",
@@ -15105,7 +15150,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "baiser-de-la-vouivre",
@@ -15650,7 +15696,8 @@
     "rangement": {
       "id": "ceinture_avant"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "armure-de-plates-du-leviathan",
@@ -15726,7 +15773,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "trempe-au-sang-de-dragon",
@@ -15783,7 +15831,8 @@
     "rangement": {
       "id": "ceinture_avant"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "seve-de-tregara",
@@ -15983,7 +16032,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "vision-de-vie",
@@ -16481,7 +16531,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "grande-massue-ogre",
@@ -17951,17 +18002,22 @@
             "text": "et ne peut subir d’État *Exténué*"
           },
           {
-            "op": "delayed",
-            "afterDuration": true,
-            "ops": [
-              {
-                "op": "condition",
-                "id": {
-                  "id": "extenue"
-                },
-                "value": 3
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 3
+                  }
+                ]
               }
-            ]
+            }
           }
         ]
       }
@@ -18453,7 +18509,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "dechireur-de-sociabilite",
@@ -18574,7 +18631,8 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "epee-de-retenue",
@@ -18610,7 +18668,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "fibule-d-attraction-non-souhaitee",
@@ -18667,7 +18726,8 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "hache-de-fureur-incessante",
@@ -18703,7 +18763,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "pistolet-de-solitude-involontaire",
@@ -18845,7 +18906,8 @@
     },
     "shape": {
       "id": "poing"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "anneau-d-opsianon",
@@ -19526,7 +19588,8 @@
     "shape": {
       "id": "dague"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "dague-coup-de-poing",
@@ -19582,7 +19645,8 @@
     "rangement": {
       "id": "ceinture_d"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "lame-de-corruption",
@@ -19631,7 +19695,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "lame-de-nurglitch",
@@ -19710,7 +19775,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "lame-malemaudite",
@@ -19763,7 +19829,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "electro-fouet",
@@ -21207,7 +21274,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "baton-de-corruption",
@@ -21381,7 +21449,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "heaume-du-kraken",
@@ -21479,7 +21548,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "epee-de-distorsion",
@@ -21523,7 +21593,8 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "bladed": true
+    "bladed": true,
+    "matiere": "metal"
   },
   {
     "id": "cape-de-plumes",
@@ -22082,7 +22153,8 @@
           "sum": "6471f68f186c12b0"
         }
       ]
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "tenue-de-chasseur",

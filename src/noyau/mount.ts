@@ -15,7 +15,8 @@ import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { reachTiles, meleeReachTiles } from '../engine/engagement';
-import { Scene, isWalkable, sceneMetresPerTile } from './monde/scene';
+import { Scene, isWalkable } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { occupiesTile, footprintN, distanceDeContact } from './monde/footprint';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, isSkittishMount } from '../engine/traits/dispatch';
@@ -26,7 +27,8 @@ import type { BattleState, Jeu } from './etat';
 import { sceneCombatModifiers } from './monde/sceneRules';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { t } from '../i18n';
-import { chebyshev } from '../engine/grid';
+import { casesDansLaPortee, chebyshev } from '../engine/grid';
+import { distanceDeCourse } from '../engine/movement';
 import { effectiveTalents } from '../engine/talentEffects';
 import { itemCapability } from '../engine/capabilities';
 import { equipConflicts, recomputeLoadout } from '../engine/items';
@@ -287,41 +289,50 @@ export function mouvementDeMarche(battle: BattleState, c: Combatant): number {
   return effectiveMovement(mountOf(battle, c) ?? c);
 }
 
-/** Le budget de Déplacement du Tour : la Marche (`mouvementDeMarche`), ou le Vol s'il porte plus loin
- *  (`mouvementDeVol`). LDB 85 l.433 */
-export function mountMovement(battle: BattleState, c: Combatant): number {
-  return Math.max(mouvementDeMarche(battle, c), mouvementDeVol(mountOf(battle, c) ?? c) ?? 0);
+/** Le budget de Déplacement du Tour en CASES à l'échelle `metresPerTile` : la Marche `2·M` mètres
+ *  (`mouvementDeMarche`), ou le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; LDB 85 l.433.
+ *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
+ *  2 m), #4127. */
+export function mountMovement(battle: BattleState, c: Combatant, metresPerTile: number): number {
+  const vol = mouvementDeVol(mountOf(battle, c) ?? c) ?? 0;
+  return Math.max(casesDansLaPortee(2 * mouvementDeMarche(battle, c), metresPerTile), casesDansLaPortee(vol, metresPerTile));
 }
 
 /** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
- *  celui qui agit (LDB 11 l.41-47). SOURCE UNIQUE de l'issue du Test (`rollFlowSpecs`) et de la zone
- *  (`computeRunReach`). */
+ *  celui qui agit (LDB 11 l.41-47). Lu par `budgetDuTourDeCourse`. */
 export function mouvementDeCourse(battle: BattleState, c: Combatant): number {
   return mouvementDeMarche(battle, c) + runMovementBonus(c);
+}
+
+/** Le budget du Tour de Course en CASES, le parcouru compris : le Déplacement du Tour (`mountMovement`) ou la Marche
+ *  plus la Course jouée (`distanceDeCourse` du DR `dr`) s'ils portent plus loin. LDB 15 l.41. SOURCE UNIQUE du budget
+ *  joué (`battle.runBudget`) et de la zone nominale (`budgetDeCourse`, `dr` 0). */
+export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: number, metresPerTile: number): number {
+  return Math.max(mountMovement(battle, c, metresPerTile), distanceDeCourse(mouvementDeMarche(battle, c), mouvementDeCourse(battle, c), dr, metresPerTile));
 }
 
 /** Cases de Mouvement encore disponibles ce Tour : budget du Tour moins le Mouvement déjà parcouru
  *  (déplacement DÉCOMPOSABLE — règle maison, cf. `BattleState.movementUsed`). Le budget est la Marche
  *  (de la monture si cavalier), ÉTENDU par la Course (`battle.runBudget` = Marche + Course + DR, LDB 15 l.41). Le
  *  reliquat ne se dépense que si `canMove` l'admet (aucune Marche avant l'Action). */
-export function movementRemaining(battle: BattleState, c: Combatant): number {
-  const budget = Math.max(battle.runBudget ?? 0, mountMovement(battle, c));
+export function movementRemaining(battle: BattleState, c: Combatant, metresPerTile: number): number {
+  const budget = Math.max(battle.runBudget ?? 0, mountMovement(battle, c, metresPerTile));
   return Math.max(0, budget - (battle.movementUsed ?? 0));
 }
 
 /** Le Mouvement du Tour EN COURS, tel que la jauge le montre (#2898) : ce qui reste (`movementRemaining`) et le
  *  budget du Tour, le parcouru compris. Lu par la console et par l'hôte texte. */
-export function mouvementDuTour(battle: BattleState, c: Combatant): { restant: number; total: number } {
-  const restant = movementRemaining(battle, c);
+export function mouvementDuTour(battle: BattleState, c: Combatant, metresPerTile: number): { restant: number; total: number } {
+  const restant = movementRemaining(battle, c, metresPerTile);
   return { restant, total: restant + (battle.movementUsed ?? 0) };
 }
 
 /** Ce combattant peut-il (encore) se déplacer librement ce Tour ? Mouvement décomposable, mais NON entrelacé
  *  avec l'Action (règle maison) : interdit une fois l'Action prise SI du Mouvement a déjà été parcouru avant
  *  elle (pas de « Mouvement → Action → Mouvement »). Faire « Action puis Mouvement » reste permis. */
-export function canMove(battle: BattleState, c: Combatant): boolean {
+export function canMove(battle: BattleState, c: Combatant, metresPerTile: number): boolean {
   if (battle.acted && battle.movedPreAction) return false;
-  return movementRemaining(battle, c) > 0;
+  return movementRemaining(battle, c, metresPerTile) > 0;
 }
 
 /** Modificateurs d'attaque liés au Combat monté, injectés dans `env` (combat.ts reste pur, ignorant des

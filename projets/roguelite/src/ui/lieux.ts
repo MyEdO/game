@@ -16,6 +16,7 @@ import {
   partiesDuTest,
   refusDuMontant,
   saitSoigner,
+  sceneMetresPerTile,
   type Epreuve,
   type IconId,
 } from '../noyau';
@@ -30,6 +31,7 @@ import type { Vignette } from '../vignettes';
 import { CADRES, cadreA, cartoucheAuTitre, place } from '../../../../hotes/kit/ecran';
 import { CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
 import { habillageDe } from './habillage';
+import { dessinerLeSon } from '../../../../hotes/pions/son';
 import { busteDuHeros, casesDuSac, herosEnLigne, icone } from './pieces';
 import { PICTO_DU_BATIMENT, type PanneauDeService } from './services';
 
@@ -39,8 +41,8 @@ const FOND = { w: 7, h: 4 };
 /** Le fond de l'expédition vers la destination `d` : un plateau de son terrain, tout en vue, habillé de son décor, où se
  *  tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
-  const sol = { terrain: d.terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: d.terrain }), vue: 2 as const };
-  const plateau = dessinerLePlateau({ ...FOND, cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [] }, habillageDe(d.id));
+  const sol = { terrain: d.terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: d.terrain }), hauteurM: 0, vue: 2 as const };
+  const plateau = dessinerLePlateau({ ...FOND, metresParCase: sceneMetresPerTile(null), cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [] }, habillageDe(d.id));
   const places = heros.map((_, i) => placeDuPion(plateau, 2 + (i % 2) * 2, i, 1));
   const pions = heros.map((h, i) => {
     const q = places[i];
@@ -334,13 +336,14 @@ export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: V
   });
 }
 
-/** Les réglages : la taille de l'interface, passer le tutoriel s'il court, et Recommencer. */
+/** Les réglages : la taille de l'interface, le son (`dessinerLeSon`), passer le tutoriel s'il court, et Recommencer. */
 export function reglagesEnCarton(e: J.PartieDuRoguelite): string {
   const noms: Record<Taille, string> = { petite: 'Petite', moyenne: 'Moyenne', grande: 'Grande' };
   const actuelle = tailleChoisie();
   return carton({
     ruban: 'Réglages', vignette: 'reglages', titre: 'Réglages', surTitre: 'Grisefosse',
     texte: `<div class="rub">Taille de l’interface</div><div class="gestes">${(Object.keys(TAILLES) as Taille[]).map((t) => plaque(noms[t], `data-a="taille" data-k="${t}"`, { armee: t === actuelle, taille: 'petite' })).join('')}</div>
+      <div class="rub">Le son</div>${dessinerLeSon()}
       <div class="rub">La partie</div><div class="gestes">${J.tutorielEnCours(e) ? plaque('Passer le tutoriel', 'data-a="passer-tutoriel"', { icone: icone('scenario/voyage'), taille: 'petite' }) : ''}${plaque('Recommencer…', 'data-a="reset"', { icone: icone('navigation/nouvelle-partie'), taille: 'petite' })}</div>`,
     gestes: plaque('Fermer', 'data-a="fermer"', { armee: true }),
   });

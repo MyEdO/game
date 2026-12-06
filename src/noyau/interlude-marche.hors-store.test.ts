@@ -30,7 +30,7 @@ import { emptyScene } from './monde/scene';
 import { creerPartie, type EntreesDeLaPartie, type Partie } from './partie';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { tableDIntermede } from './verdictsDInterlude';
-import type { PlaceService } from './worldMap';
+import { placeServiceMerchantId, type PlaceService } from './worldMap';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 
@@ -153,6 +153,22 @@ describe('rabais personnel du marché d’intermède', () => {
   });
 });
 
+describe('l’échoppe de l’intermède s’achète par l’offre qui ouvre sa boutique (#5477)', () => {
+  it('le geste d’achat prend l’offre de boutique de l’établissement, joué sous la fenêtre de l’intermède : l’étal s’ouvre', () => {
+    const { partie } = preparerLaPartie();
+    try {
+      tirerLeRabais(partie);
+      expect(partie.etat().interlude?.phase).toBe('achats');
+      const achat = interludeEnVue(partie.etat())?.achats?.find((a) => a.id === FORGE.id);
+      expect([achat?.geste, achat?.refus]).toEqual([{ verbe: 'prendreLOffre', args: [FORGE.id, 'entrer'] }, null]);
+      partie.envoyer({ type: 'prendreLOffre', args: [FORGE.id, 'entrer'] });
+      expect(partie.etat().merchant?.entityId).toBe(placeServiceMerchantId({ lieu: LIEU, etablissement: FORGE.id }));
+    } finally {
+      partie.fermer();
+    }
+  });
+});
+
 /** LDB 22 l.62-64 ; CRB 046 l.5, l.89 */
 describe('conditions du marché pour la prochaine aventure', () => {
   const ALIMENT = 'nourriture-courses-journee';
@@ -174,7 +190,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
     scene.ambientLight = 'jour';
     scene.entities.push({
       id: 'homonyme', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 },
-      usable: { actions: [{ id: 'commercer', label: 'Offre sans commerce', flow: EMPTY_FLOW, minutes: 1 }] },
+      usable: { actions: [{ id: 'commercer', label: 'Offre sans commerce', flow: EMPTY_FLOW, temps: { minutes: 1 } }] },
     });
     scene.entities.push(...[PREMIER, SECOND].map((id, x) => ({
       id, kind: 'personnage' as const, creature: { id: 'humain' }, pos: { x, y: 0 },

@@ -1,8 +1,10 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { Combatant, type CharKey, type UpkeepDeferTest } from './types';
+import { faitsDe } from './faits';
+import { campOf } from './relations';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import { RNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
@@ -106,7 +108,8 @@ const catalogue = catalogueDeTest({
     personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] } },
     navire: localisation, 'navire-fluvial': localisation,
   },
-  'etats.json': ['extenue', 'sonne'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
+  'etats.json': ['extenue', 'sonne', 'a-terre'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
 });
 
 const contracter = (id: string, rng: RNG, opts?: Parameters<typeof contractDisease>[2]) => contractDisease(id, rng, opts, catalogue);
@@ -357,6 +360,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     it('Test raté MAIS 1 Point de Destin (LDB 17 l.29-37) → sauvé in extremis, pas mort', () => {
       const { c, tick } = toxine({ fate: 1, wounds: blessuresDeBase(10, 0) });
       const log = consequence(c, tick, { success: false }, desDuTest);
+      expect(faitsDe(log).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: c.id, camp: campOf(c), champ: 'fate', valeur: -1, total: 0 }]);
       expect(c.dead).toBeFalsy();
       expect(c.fate).toBe(0);
       expect(log.some((l) => /sauvé/.test(texteDe(l)))).toBe(true);
@@ -486,6 +490,18 @@ describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
     avancer(c, MINUTES_PER_DAY, seq([]), ignore); // 7ᵉ jour actif → cloque éclate
     expect(c.wounds.current).toBe(11);
     expect(c.conditions.find((x) => x.id === 'sonne')?.value).toBe(1);
+  });
+
+  it('éclatement à 1 PB : la perte réelle, puis l’État À Terre de 0 PB (MSRC 16 l.142 ; LDB 18 l.15)', () => {
+    const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 0 })!] });
+    for (let d = 0; d < 6; d++) avancer(c, MINUTES_PER_DAY, seq([]), ignore);
+    c.wounds.current = 1;
+    const faits = faitsDe(avancer(c, MINUTES_PER_DAY, seq([]), ignore)).filter((f) => f.genre === 'blessures' || f.genre === 'etat');
+    expect(faits.slice(0, 2)).toEqual([
+      { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -1, mitigation: 'sans' },
+      { genre: 'etat', cible: c.id, camp: campOf(c), id: 'a-terre', valeur: 1 },
+    ]);
+    expect(c.wounds.current).toBe(0);
   });
 });
 

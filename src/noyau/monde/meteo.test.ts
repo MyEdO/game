@@ -3,7 +3,8 @@ import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { sonDEffet } from '../../data/schemas/sons/registre';
 import { MAX_PRECIP, meteoDuRegard, meteoSurLesBandes, openSkyRuns, sceneGroundSpan, scenePrecip, sceneWeatherFx } from './meteo';
-import { emptyScene, sceneMetresPerTile, type BuildingMass, type Scene } from './scene';
+import { emptyScene, type BuildingMass, type Scene } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { isSheltered, shelterField } from './volume/toits';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);

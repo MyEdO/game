@@ -67,13 +67,15 @@ import { sizeGap } from '../engine/size';
 
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
 import { distanceDeContact } from './monde/footprint';
-import { sceneMetresPerTile, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { type Pt } from './monde/path';
-import { chebyshev } from '../engine/grid';
-import { combatantsWithinRadius, porteeEnCases } from './monde/combatGeometry';
+import { chebyshev, porteeEnCases } from '../engine/grid';
+import { combatantsWithinRadius } from './monde/combatGeometry';
 import { smokeZone } from './monde/lineOfSight';
 import { clampZoneTiles, discTiles } from './monde/zones';
 import { applyTriggeredEffects, maneuverEffects } from './triggeredEffects';
+import { emitCombatEvent } from './combatEvents';
 import { refusActionDepensee, refusCoque, refusHorsDEtatDAgir } from './refusDuTour';
 import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
 import { areGrappling } from '../engine/grapple';
@@ -139,6 +141,8 @@ export function applyManeuverEffects(
   const before = tgt.wounds.current;
   lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def), 'onHit', { victim: tgt, margin, indice, rng, set }));
   const wl = before - tgt.wounds.current;
+  // Une manœuvre de mêlée touche du corps de la créature, sans arme. LRCC 23 l.245
+  if (def.ciblage === 'melee') emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt: wl, margin, contactDuCorps: true, attackKind: def.kind, attackType: 'melee', rng } });
   if (wl > 0) floatDamage(tgt, wl);
   const consequences: Applique = [];
   if (tgt.wounds.current <= 0) applyZeroWounds(tgt, attacker.id, consequences, cat);

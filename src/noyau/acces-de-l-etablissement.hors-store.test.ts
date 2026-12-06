@@ -32,7 +32,7 @@ const worldMap: WorldMap = {
 let banc: Banc;
 const g = () => banc.getState();
 const dernier = () => texteDe(g().journal[g().journal.length - 1]);
-const gestes = () => lieuEnVue(g())?.services.map((s) => [s.id, s.gestes.map((x) => [x.geste.verbe, x.refus])]);
+const gestes = () => lieuEnVue(g())?.services.map((s) => [s.id, s.gestes.map((x) => [x.geste.verbe, ...x.geste.args, x.refus])]);
 
 beforeEach(() => {
   resetSceneRegistry();
@@ -47,15 +47,15 @@ beforeEach(() => {
 describe('un club fermé tant que le groupe n’en est pas membre', () => {
   it('fermé, il reste à l’écran du lieu, chacun de ses gestes refusé par la raison de l’auteur', () => {
     expect(gestes()).toEqual([
-      ['club', [['ouvrirLeRepos', REFUS], ['recueillirLesRumeurs', REFUS]]],
-      ['forge', [['ouvrirLaBoutique', PARRAINE]]],
+      ['club', [['prendreLOffre', 'club', 'dormir', REFUS], ['prendreLOffre', 'club', 'informations', REFUS]]],
+      ['forge', [['prendreLOffre', 'forge', 'entrer', PARRAINE]]],
     ]);
   });
 
   it('fermé, le geste direct qui l’ouvre est refusé au noyau, et le refus est dit', () => {
     g().ouvrirLeRepos('club');
     expect([dernier(), g().pendingRest]).toEqual([REFUS, null]);
-    g().recueillirLesRumeurs('club');
+    g().prendreLOffre('club', 'informations');
     expect([dernier(), g().pendingCascade]).toEqual([REFUS, null]);
     g().ouvrirLaBoutique('forge');
     expect([dernier(), g().merchant]).toEqual([PARRAINE, null]);
@@ -64,8 +64,8 @@ describe('un club fermé tant que le groupe n’en est pas membre', () => {
   it('la Condition devenue vraie, il s’ouvre : ses gestes se jouent', () => {
     banc.setState({ flags: { [MEMBRE]: true } });
     expect(gestes()).toEqual([
-      ['club', [['ouvrirLeRepos', null], ['recueillirLesRumeurs', null]]],
-      ['forge', [['ouvrirLaBoutique', null]]],
+      ['club', [['prendreLOffre', 'club', 'dormir', null], ['prendreLOffre', 'club', 'informations', null]]],
+      ['forge', [['prendreLOffre', 'forge', 'entrer', null]]],
     ]);
     g().ouvrirLeRepos('club');
     expect(g().pendingRest?.lieu).toEqual({ nom: 'Le Club des Gentilshommes' });

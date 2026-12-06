@@ -74,7 +74,7 @@ describe('plusieurs carrières : la somme sur tous les Niveaux traversés (R2)',
   });
   it('la dernière carrière est l’actuelle : carrière, Niveau et carrières portées', () => {
     const c = porte({ carrieres: { soldat: 1, medecin: 3 } });
-    expect([c.career, c.careerLevel, c.careerHistory]).toEqual(['medecin', 3, ['soldat', 'medecin']]);
+    expect([c.career, c.careerLevel, c.careerHistory]).toEqual(['medecin', 3, { soldat: 1, medecin: 3 }]);
     expect(carriereActuelle({ carrieres: { soldat: 1, medecin: 3 } })).toEqual({ id: 'medecin', niveau: 3 });
   });
 });

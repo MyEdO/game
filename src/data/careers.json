@@ -742,7 +742,8 @@
       "religion"
     ],
     "races": [
-      "humain"
+      "humain",
+      "gnome"
     ],
     "aLaPlaceDe": {
       "id": "flagellant"
@@ -5532,6 +5533,12 @@
     "races": [
       "humain"
     ],
+    "mutationALEntreeDeNiveau": {
+      "chance": 50,
+      "colonnes": {
+        "physique": "tzeentch"
+      }
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "13",

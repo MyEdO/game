@@ -54,7 +54,7 @@ import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
 import type { CampaignVessel, RegistreDuBord } from './etat';
-import type { IdDeChoixDeCibles, IdDeLigneDeButin, IdDePlaieDeLOperation, IdDIntention } from './designations';
+import type { IdDActivite, IdDeChoixDeCibles, IdDeLigneDeButin, IdDePlaieDeLOperation, IdDIntention } from './designations';
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
  *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
  *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
@@ -141,9 +141,10 @@ export interface EtatDialogue {
  *  session CONSERVÉS — on avance DANS la conversation, on n'en ouvre pas une autre), ou clôture. */
 export type DialogueTransition = EtatDialogue | 'close';
 
-/** Le héros qui porte un Flow tiré d'une rangée de table (`runFlow`), et la rangée qui l'a tiré (`source`, id stable) :
- *  les ops du monde de ses branches s'écrivent sous elle (`jouerLesOpsDuMonde`). LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-export interface PorteurDuFlow { heroId: string; source?: string }
+/** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
+ *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
+ *  Tests jettent (`modulerLeJet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.46-50 ; CRB 046 l.5 ; CRB 047 l.5 */
+export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite }
 
 /** Test de compétence interactif en attente d'acquittement par le joueur. */
 export interface PendingTest {
@@ -1191,6 +1192,14 @@ export interface PendingCasseDArme {
   reprise: RepriseDeCasse;
 }
 
+/** Charge SÉRIALISABLE d'une étape de garde (`rollSeam.gardeDeDeuxJets`) : la déclaration de l'étape doublée
+ *  (sa table sans dé posé) et les deux jets tirés au montage. MSRC 17 l.307 */
+export interface PendingDeuxJets {
+  etape: import('./rollSeam').TableSpec;
+  jets: import('./rollSeam').DeuxJets;
+}
+/** La colonne du Tableau de Corruption de chaque nature de mutation qu'une source désigne. EDOC 13 l.143 */
+export type ColonnesDeMutation = NonNullable<NonNullable<import('../data').CareerData['mutationALEntreeDeNiveau']>['colonnes']>;
 /** Contexte SÉRIALISABLE des tirages CHAÎNÉS d'une mutation de Corruption (#942 L5, LDB 19 l.73-83) :
  *  nature (corps ou esprit) → Tableau de Corruption → sous-table éventuelle (« Tête bestiale », EDOC 12).
  *  `tableId` = la table de CETTE étape (absent sur l'étape de nature) ; `kind`/`natureRoll` = l'issue de
@@ -1198,9 +1207,15 @@ export interface PendingCasseDArme {
 export interface PendingMutationStep {
   heroId: string;
   align?: import('../engine/corruption').ChaosAlign;
+  /** La colonne de la table de chaque nature qu'elle désigne (`applyMutation`). EDOC 13 l.143 */
+  colonnes?: ColonnesDeMutation;
   tableId?: string;
   kind?: 'physique' | 'mentale';
   natureRoll?: number;
+  /** La rangée de la mutation atteinte, quand ses Cibles se tirent avant l'attache. EDOC 12 l.217, l.241 */
+  ligne?: { id: string; roll: number };
+  /** Les Cibles déjà tirées pour cette mutation (`tablesDeCiblesDe`). EDOC 12 l.217, l.241 */
+  cibles?: string[];
 }
 /** Contexte SÉRIALISABLE d'un tirage d'Incantation Imparfaite / Colère des dieux resté À POSER
  *  (#942 L6, LDB 46 / LDB 40) : la sévérité DÉCIDE la table (`miscastTableId`). AUCUN compteur n'y est
@@ -1776,7 +1791,7 @@ type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | undefined;
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | ColonnesDeMutation | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1786,6 +1801,8 @@ export interface CascadeStepMeta {
   differeLaSuite?: boolean;
   /** CRB 021 l.203 */
   defuntId?: string;
+  /** La colonne de la table de chaque nature que désigne le dé de la mutation à l'entrée d'un Niveau. EDOC 13 l.143 */
+  colonnes?: ColonnesDeMutation;
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 14 l.163-165 */
   bande?: import('../engine/relations').Camp;
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
@@ -2303,6 +2320,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape de CHOIX « piège-lame » (folding P3b) : contexte du Test opposé ; l'applier appelle
    *  `resolveBladeTrap(step.piegeLame, chosen === 'piege')`. */
   piegeLame?: PendingBladeTrap;
+  /** Étape de CHOIX « deux jets, en garder un » (`rollSeam.gardeDeDeuxJets`) : l'étape doublée et ses deux jets
+   *  tirés au montage ; l'applier insère l'étape doublée au jet gardé (`chosen`). MSRC 17 l.307 */
+  deuxJets?: PendingDeuxJets;
   /** Étape de REPRISE « fuite » (LDB 15 l.68) : le coup dans le dos a SUSPENDU son application (choix
    *  de Déviation Critique du fuyard) ; une fois le Critique tranché, l'applier `mouvementDeFuite` complète la
    *  fuite (États Brisés + libération des Engagements + budget de Course) — jamais avant. */

@@ -43,11 +43,13 @@ import {
   listesDeSorts,
   choixOuvertsDuGabarit,
   choixParDefautDuGabarit,
+  libelleDeLOption,
   emplacementsDeDotation,
   emplacementsOuverts,
   libelleDeLaValeur,
   porteurDuProfil,
   quotasDesGabarits,
+  refusDesGabarits,
   valeursDeLEmplacement,
   type ChoixDeDotation,
   newDraft,
@@ -535,27 +537,30 @@ export const auxGabarits = (ent: SceneEntity, gabarits: ReturnType<typeof gabari
 /** Le porteur des armes que dotent les gabarits de `ent` : son profil du bestiaire (`porteurDuProfil`). */
 const porteurDe = (ent: SceneEntity) => porteurDuProfil(entreeDe('creatures', ent.creature?.id, catalogue()) ?? {}, catalogue());
 
-/** Les gabarits de créature offerts à `ent`, groupés par leur livre : ceux qu'il n'applique pas et qui n'excluent pas
- *  son profil du bestiaire. TT p.8-9, p.11, p.13, p.15 ; MyEdO/game#6005 */
+/** Le gabarit `id` appliqué par `ent`, chaque choix à sa première option (`choixParDefautDuGabarit`). */
+const gabaritNeuf = (ent: SceneEntity, id: string) => {
+  const choix = choixParDefautDuGabarit(id, porteurDe(ent), catalogue());
+  return { id, ...(Object.keys(choix).length ? { choix } : {}) } as ReturnType<typeof gabaritsDe>[number];
+};
+
+/** Les gabarits de créature offerts à `ent`, groupés par leur livre : ceux qu'il n'applique pas et qu'il prend sans faute
+ *  (`refusDesGabarits`) à la suite des siens. TT 03 l.110, l.220, l.276, l.324 ; TT 10 l.97-111 ; MyEdO/game#6005, MyEdO/game#6016 */
 export function gabaritsOfferts(ent: SceneEntity): Choix[] {
-  const appliques = new Set<string>(gabaritsDe(ent).map((g) => g.id));
+  const appliques = gabaritsDe(ent);
   return entreesDe('creatureTemplates').flatMap(({ id, label }) => {
     const def = entreeDe('creatureTemplates', id, catalogue())!;
-    return appliques.has(id) || def.exclut?.some((x) => x === ent.creature?.id) ? [] : [{ id, label, ...(def.source ? { group: libelleDe('books', def.source.book) } : {}) }];
+    return appliques.some((g) => g.id === id) || refusDesGabarits([...appliques, gabaritNeuf(ent, id)], ent.creature?.id, catalogue()).length
+      ? [] : [{ id, label, ...(def.source ? { group: libelleDe('books', def.source.book) } : {}) }];
   });
 }
 
 /** `ent` qui applique de plus le gabarit `id`, chaque choix à sa première option (`choixParDefautDuGabarit`). */
-export const avecLeGabarit = (ent: SceneEntity, id: string): SceneEntity => {
-  const def = entreeDe('creatureTemplates', id, catalogue())!;
-  const choix = choixParDefautDuGabarit(def.id, porteurDe(ent), catalogue());
-  return auxGabarits(ent, [...gabaritsDe(ent), { id: def.id, ...(Object.keys(choix).length ? { choix } : {}) }]);
-};
+export const avecLeGabarit = (ent: SceneEntity, id: string): SceneEntity => auxGabarits(ent, [...gabaritsDe(ent), gabaritNeuf(ent, id)]);
 /** `ent` sans son `rang`-ième gabarit. */
 export const sansLeGabarit = (ent: SceneEntity, rang: number): SceneEntity => auxGabarits(ent, gabaritsDe(ent).filter((_, i) => i !== rang));
 
-/** Un choix d'un gabarit appliqué : sa clé (`competences:<rang>`, `talents:<rang>` ou l'adresse d'une dotation), son
- *  nom, ses valeurs et celle retenue. */
+/** Un choix d'un gabarit appliqué : sa clé (`competences:<rang>`, `talents:<rang>`, `options:<id>` ou l'adresse d'une
+ *  dotation), son nom, ses valeurs et celle retenue. */
 export interface ChoixDuGabarit { cle: string; libelle: string; valeurs: Choix[]; valeur: string | undefined }
 /** Un gabarit que le personnage applique : son rang, son id, son nom et ses choix. */
 export interface GabaritDuPersonnage { rang: number; id: string; libelle: string; choix: ChoixDuGabarit[] }
@@ -564,10 +569,11 @@ export interface GabaritDuPersonnage { rang: number; id: string; libelle: string
 const libelleDeDesignation = (ds: 'skills' | 'talents', d: { id: string; spec?: string }): string =>
   `${libelleDe(ds, d.id)}${d.spec ? ` (${specialisationsDe(ds, d.id)?.find((c) => c.id === d.spec)?.label ?? d.spec})` : ''}`;
 
-/** Les gabarits que `ent` applique, chacun ses choix ouverts (`choixOuvertsDuGabarit`) et ses dotations au choix. */
+/** Les gabarits que `ent` applique, chacun ses choix ouverts (`choixOuvertsDuGabarit`), ses dotations au choix et ses
+ *  options : celles que sa créature prend (`pour`, TT 03 l.537-565 ; MyEdO/game#6016), et celles qu'il a prises. */
 export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
   return gabaritsDe(ent).map((g, rang) => {
-    const def = entreeDe('creatureTemplates', g.id, catalogue())!;
+    const gabarit = entreeDe('creatureTemplates', g.id, catalogue())!;
     const avancement = choixOuvertsDuGabarit(g.id, catalogue()).map(({ sorte, rang: r, options }) => {
       const ds = sorte === 'competences' ? 'skills' : 'talents';
       const retenu = g.choix?.[sorte]?.[r];
@@ -577,12 +583,18 @@ export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
       };
     });
     const choisis = (g.choix?.dotations ?? {}) as ChoixDeDotation;
-    const dotations = emplacementsOuverts(def.dotations ?? [], choisis).map((e) => ({
+    const dotations = emplacementsOuverts(gabarit.dotations ?? [], choisis).map((e) => ({
       cle: e.adresse, libelle: 'Dotation',
       valeurs: valeursDeLEmplacement(e, porteurDe(ent), catalogue()).map((v) => ({ id: String(v), label: libelleDeLaValeur(e, v, catalogue()) })),
       valeur: choisis[e.adresse] === undefined ? undefined : String(choisis[e.adresse]),
     }));
-    return { rang, id: g.id, libelle: def.label, choix: [...avancement, ...dotations] };
+    const creature = ent.creature?.id;
+    const admises = (gabarit.options ?? []).filter((o) => g.choix?.options?.includes(o.id) || creature === undefined || !o.pour || o.pour.some((x) => x === creature));
+    const options = admises.map((o) => ({
+      cle: `options:${o.id}`, libelle: libelleDeLOption(o, catalogue()),
+      valeurs: [{ id: 'sans', label: 'Sans' }, { id: 'avec', label: 'Avec' }], valeur: g.choix?.options?.includes(o.id) ? 'avec' : 'sans',
+    }));
+    return { rang, id: g.id, libelle: gabarit.label, choix: [...avancement, ...dotations, ...options] };
   });
 }
 
@@ -596,6 +608,10 @@ export function auChoixDuGabarit(ent: SceneEntity, rang: number, cle: string, va
       const { id, spec } = parseRefKey(valeur);
       liste[Number(r)] = { id, ...(spec ? { spec } : {}) };
       return { ...g, choix: { ...g.choix, [sorte]: liste } };
+    }
+    if (sorte === 'options') {
+      const prises = (g.choix?.options ?? []).filter((o) => o !== r);
+      return { ...g, choix: { ...g.choix, options: valeur === 'avec' ? [...prises, r] : prises } };
     }
     const e = emplacementsDeDotation(entreeDe('creatureTemplates', g.id, catalogue())!.dotations ?? []).find((x) => x.adresse === cle)!;
     return { ...g, choix: { ...g.choix, dotations: { ...g.choix?.dotations, [cle]: e.sorte === 'branches' ? Number(valeur) : valeur } } };

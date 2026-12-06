@@ -10,6 +10,7 @@ import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { testScene } from '../scenes/test-fixture';
 import { draineCascade } from './cascade.testkit';
 import { nomDe } from '../engine/nom';
+import { METRES_PER_LEVEL } from './monde/relief';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -26,7 +27,8 @@ function sceneWithParapet(): Scene {
   const s = structuredClone(testScene());
   s.walls = [{ x: EDGE.x, y: EDGE.y, side: EDGE.side, structure: 'porte-de-ville' }];
   // Chemin de ronde au 1ᵉʳ étage : grille marchable surplombant le sol et la herse.
-  s.layers = [...s.layers, { z: 1, tiles: new Array(s.dimensions.w * s.dimensions.h).fill('herbe') as Terrain[] }];
+  const n = s.dimensions.w * s.dimensions.h;
+  s.layers = [...s.layers, { z: 1, tiles: new Array(n).fill('herbe') as Terrain[], height: new Array(n).fill(METRES_PER_LEVEL) as number[] }];
   return s;
 }
 

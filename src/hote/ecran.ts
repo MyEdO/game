@@ -114,9 +114,9 @@ import {
 } from '../noyau/index';
 import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
+import { combattantDeLEcran, etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
-import { libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
+import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import type { ContenuDUnJeu } from './contenu';
@@ -368,9 +368,10 @@ const jet = (id: string, parties: Partial<Omit<Jet, 'type' | 'id'>> & { libelle:
   type: 'jet', id, ton: 'neutre', qui: null, combattant: null, cible: null, resultat: null, dr: null, verdict: null, modificateurs: [], detail: null, ...parties,
 });
 
-/** Qui jette (`id`, `null` : nul ne jette) : son nom en vue (`nomEnVue`) et son id, `null` hors de vue (`porteurEnVue`). */
+/** Qui jette (`id`, `null` : nul ne jette) : son nom en vue (`nomEnVue`) et son id, `null` hors de vue (`porteurEnVue`) ou
+ *  sans corps à l'écran (`combattantDeLEcran`), tel le porteur du brouillon d'une création. #6048 */
 const jeteur = (etat: Jeu, id: string | null): Pick<Jet, 'qui' | 'combattant'> =>
-  id === null ? { qui: null, combattant: null } : { qui: nomEnVue(etat, id), combattant: porteurEnVue(etat, id) ? id : null };
+  id === null ? { qui: null, combattant: null } : { qui: nomEnVue(etat, id), combattant: porteurEnVue(etat, id) && combattantDeLEcran(etat, id) ? id : null };
 
 const verdictDuTest = (reussi: boolean) => ({ verdict: t(reussi ? 'ecran.jet.reussite' : 'ecran.jet.echec'), ton: reussi ? 'reussite' as const : 'echec' as const });
 
@@ -1140,7 +1141,8 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'gages': return puce(`${cle}/gages/${i}`, t('ecran.gages'), f.depart ? t('ecran.gages.depart') : formatMoney(fromBrass(f.valeur)), null, ton);
     case 'logement': return puce(`${cle}/logement/${i}`, t('ecran.logement'), f.depart ? t('ecran.logement.depart') : `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'fuite': return puce(`${cle}/fuite/${i}`, t('ecran.fuite'), null, null, ton);
-    case 'resilience': return puce(`${cle}/resilience/${i}`, t('ecran.fiche.resilience'), avecSigne(f.valeur), null, ton);
+    case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(LIBELLE_DE_RESERVE[f.champ]), avecSigne(f.valeur), null, ton);
+    case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'planDInvention': return puce(`${cle}/planDInvention/${i}`, refLabel('trappings', { id: f.ouvrage }),
       f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);
@@ -1666,12 +1668,12 @@ function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLE
  *  l'hôte montre au groupe à composer (`null` : le jeu n'en a pas) et des campagnes `campagnes` que le jeu remet (`zonesDeLaPartie`), chaque geste
  *  refusé d'abord au siège local qui ne le joue pas (`auSiege`). */
 export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
-  return auSiegeDesZones(etat, zonesSansLeSiege(etat, p, fenetre, panneau, roster, campagnes));
+  return refaireLesZones(zonesSansLeSiege(etat, p, fenetre, panneau, roster, campagnes), (x) => auSiege(etat, x));
 }
 
-/** Chaque élément des zones `zones` refusé d'abord au siège local (`auSiege`), à toute profondeur (`refaire`). */
-function auSiegeDesZones<Z extends { [K in keyof Z]: Element[] }>(etat: Jeu, zones: Z): Z {
-  return Object.fromEntries(Object.entries<Element[]>(zones).map(([zone, elements]) => [zone, elements.map((e) => refaire(e, (x) => auSiege(etat, x)))])) as Z;
+/** Chaque élément des zones `zones` refait par `f`, à toute profondeur (`refaire`). */
+export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: Z, f: (x: Element) => Element): Z {
+  return Object.fromEntries(Object.entries<Element[]>(zones).map(([zone, elements]) => [zone, elements.map((e) => refaire(e, f))])) as Z;
 }
 
 /** Les zones de l'écran (`zonesDeLEcran`) avant le refus du siège local. */

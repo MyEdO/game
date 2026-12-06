@@ -25,7 +25,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "prejuge",
@@ -92,7 +94,9 @@
         "value": 7,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "haine",
@@ -160,7 +164,9 @@
         "value": 5,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "taille",
@@ -225,7 +231,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "prejuge",
@@ -401,7 +409,9 @@
         "value": 8,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "armure",
@@ -472,7 +482,9 @@
         "value": 5,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "coriace"
@@ -708,7 +720,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 3
+        "value": 3,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -827,7 +840,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -907,7 +921,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -1015,7 +1030,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1113,7 +1129,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1209,7 +1226,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -1287,7 +1305,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 4
+        "value": 4,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -1373,7 +1392,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1477,7 +1497,8 @@
       },
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1579,7 +1600,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1668,7 +1690,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       },
       {
         "id": "fabrique"
@@ -1759,7 +1782,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -1842,7 +1866,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 10
+        "value": 10,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2127,7 +2152,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2223,7 +2249,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "belliqueux"
@@ -2315,7 +2342,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2404,7 +2432,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2497,7 +2526,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -2588,7 +2618,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "foulee"
@@ -2737,7 +2768,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -2953,7 +2985,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 10
+        "value": 10,
+        "natural": true
       },
       {
         "id": "armure",
@@ -3055,7 +3088,9 @@
         "value": 8,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "armure",
@@ -3136,7 +3171,9 @@
         "value": 7,
         "shape": {
           "id": "lance"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "armure",
@@ -3267,6 +3304,187 @@
     ]
   },
   {
+    "id": "orc-noir",
+    "type": "creatures",
+    "title": null,
+    "folder": "Les hordes de peaux-vertes",
+    "label": "Orc noir",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 20,
+      "agilite": 25,
+      "dexterite": 20,
+      "intelligence": 20,
+      "force-mentale": 45,
+      "sociabilite": 20,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 5
+      },
+      {
+        "id": "belliqueux"
+      },
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "shape": {
+          "id": "hache"
+        }
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 11,
+      "note": "TT 03 l.226-232"
+    },
+    "appearance": {
+      "species": "orc"
+    },
+    "grantGroups": [
+      "peau-verte"
+    ]
+  },
+  {
+    "id": "hobgobelin",
+    "type": "creatures",
+    "title": null,
+    "folder": "Les hordes de peaux-vertes",
+    "label": "Hobgobelin",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 35,
+      "force": 30,
+      "endurance": 35,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 25,
+      "force-mentale": 25,
+      "sociabilite": 20,
+      "B": 11
+    },
+    "traits": [
+      {
+        "id": "animosite",
+        "arg": "peau-verte"
+      },
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 12,
+      "note": "TT 03 l.252-258"
+    },
+    "appearance": {
+      "species": "gobelin"
+    },
+    "grantGroups": [
+      "peau-verte"
+    ]
+  },
+  {
+    "id": "gnoblar",
+    "type": "creatures",
+    "title": null,
+    "folder": "Les hordes de peaux-vertes",
+    "label": "Gnoblar",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 35,
+      "force": 25,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 25,
+      "force-mentale": 18,
+      "sociabilite": 15,
+      "B": 9
+    },
+    "traits": [
+      {
+        "id": "animosite",
+        "arg": "peau-verte"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "a-distance",
+        "value": 6,
+        "arg": "fronde",
+        "range": 60
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 9,
+      "note": "TT 03 l.146-152 ; À distance : TT 03 l.108"
+    },
+    "appearance": {
+      "species": "gobelin"
+    },
+    "grantGroups": [
+      "peau-verte"
+    ]
+  },
+  {
     "id": "banshee",
     "type": "creatures",
     "label": "Banshee",
@@ -3370,7 +3588,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       },
       {
         "id": "armure",
@@ -3614,7 +3833,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "armure",
@@ -3787,7 +4007,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "armure",
@@ -3867,7 +4089,9 @@
         "value": 9,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "morsure",
@@ -4161,7 +4385,9 @@
         "value": 7,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "armure",
@@ -4192,7 +4418,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Bêtes"
+        "arg": "bete"
       },
       {
         "id": "maladie",
@@ -4255,7 +4481,9 @@
         "value": 9,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "cornes",
@@ -4343,7 +4571,9 @@
         "value": 6,
         "shape": {
           "id": "lance"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "vision-nocturne"
@@ -4424,7 +4654,9 @@
         "value": 6,
         "shape": {
           "id": "dague"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [
@@ -4496,10 +4728,6 @@
       },
       {
         "id": "mutation"
-      },
-      {
-        "id": "mutation",
-        "arg": "cornes-asymetriques"
       }
     ],
     "optionals": [
@@ -4559,7 +4787,9 @@
         "value": 8,
         "shape": {
           "id": "hache"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "armure",
@@ -5295,7 +5525,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "armure",
@@ -5469,7 +5701,9 @@
         "value": 8,
         "shape": {
           "id": "hallebarde"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "armure",
@@ -5537,7 +5771,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       },
       {
         "id": "dresse-cavalerie-de-choc"
@@ -7703,7 +7938,9 @@
         "arg": "Armes rouillées ou griffes",
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [
@@ -12051,7 +12288,9 @@
         },
         "shape": {
           "id": "gantelet_pointes"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [],
@@ -12190,7 +12429,9 @@
         },
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "armure",
@@ -12399,7 +12640,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "armure",
@@ -19142,7 +19384,9 @@
       {
         "id": "arme",
         "value": 6,
-        "arg": "crochet"
+        "arg": "crochet",
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "arme",
@@ -19446,7 +19690,9 @@
       {
         "id": "arme",
         "value": 8,
-        "arg": "crochet"
+        "arg": "crochet",
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "arme",
@@ -22130,7 +22376,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       },
       {
         "id": "dresse-dompte"
@@ -22195,7 +22442,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "dresse-dompte"
@@ -22266,7 +22514,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "brutal"
@@ -22341,7 +22590,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       },
       {
         "id": "bestial"
@@ -22407,7 +22657,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "dresse-dompte"
@@ -22475,7 +22726,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "dresse-dompte"
@@ -22565,7 +22817,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "dresse-monture"
@@ -22632,7 +22885,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "dresse-monture"
@@ -22698,7 +22952,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       },
       {
         "id": "dresse-monture"
@@ -22762,7 +23017,8 @@
     "traits": [
       {
         "id": "arme",
-        "value": 4
+        "value": 4,
+        "natural": true
       },
       {
         "id": "armure",
@@ -74589,7 +74845,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       },
       {
         "id": "venin",
@@ -75633,7 +75890,8 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       }
     ],
     "optionals": [
@@ -75844,7 +76102,8 @@
       },
       {
         "id": "arme",
-        "value": 13
+        "value": 13,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -75910,7 +76169,9 @@
         "value": 8,
         "shape": {
           "id": "fleau"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [
@@ -76046,7 +76307,9 @@
         "value": 7,
         "shape": {
           "id": "dague"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [
@@ -76231,7 +76494,9 @@
         "arg": "Épée",
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [
@@ -76311,7 +76576,8 @@
       },
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       }
     ],
     "optionals": [
@@ -76379,7 +76645,8 @@
       },
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true
       }
     ],
     "optionals": [
@@ -76741,7 +77008,9 @@
         "value": 4,
         "shape": {
           "id": "dague"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [],
@@ -76806,7 +77075,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [
@@ -76877,7 +77147,8 @@
       },
       {
         "id": "arme",
-        "value": 13
+        "value": 13,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -76939,7 +77210,8 @@
       },
       {
         "id": "arme",
-        "value": 11
+        "value": 11,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77001,7 +77273,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77063,7 +77336,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77124,7 +77398,8 @@
       },
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77184,7 +77459,8 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       }
     ],
     "optionals": [
@@ -77260,7 +77536,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       }
     ],
     "optionals": [
@@ -77673,7 +77950,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [
@@ -77744,7 +78022,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       }
     ],
     "optionals": [
@@ -77813,7 +78092,8 @@
       },
       {
         "id": "arme",
-        "value": 3
+        "value": 3,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -77953,7 +78233,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78163,7 +78444,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -78227,7 +78509,8 @@
       },
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -78296,7 +78579,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78367,7 +78651,8 @@
       },
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78446,7 +78731,8 @@
       },
       {
         "id": "arme",
-        "value": 1
+        "value": 1,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78524,7 +78810,8 @@
       },
       {
         "id": "arme",
-        "value": 0
+        "value": 0,
+        "natural": true
       }
     ],
     "optionals": [
@@ -78792,7 +79079,9 @@
       {
         "id": "arme",
         "value": 11,
-        "arg": "Mace Zoat"
+        "arg": "Mace Zoat",
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "mace-zoat"
@@ -78989,7 +79278,8 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "natural": true
       }
     ],
     "optionals": [
@@ -79374,7 +79664,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [],
@@ -80317,7 +80608,9 @@
         "arg": "Glaive du Destin",
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       },
       {
         "id": "glaive-du-destin"
@@ -80735,7 +81028,9 @@
         "arg": "Épée",
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [
@@ -80941,7 +81236,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [
@@ -81020,7 +81317,8 @@
       {
         "id": "arme",
         "value": 10,
-        "count": 2
+        "count": 2,
+        "natural": true
       }
     ],
     "optionals": [
@@ -81975,7 +82273,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [
@@ -82352,7 +82651,8 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "natural": true
       }
     ],
     "optionals": [
@@ -82863,7 +83163,8 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true
       }
     ],
     "optionals": [
@@ -83191,7 +83492,8 @@
       },
       {
         "id": "arme",
-        "value": 3
+        "value": 3,
+        "natural": true
       }
     ],
     "optionals": [
@@ -83285,7 +83587,8 @@
       },
       {
         "id": "arme",
-        "value": 10
+        "value": 10,
+        "natural": true
       }
     ],
     "optionals": [
@@ -86492,7 +86795,8 @@
       },
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "natural": true
       },
       {
         "id": "armure",
@@ -88218,7 +88522,9 @@
         "value": 8,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [],
@@ -89046,7 +89352,9 @@
         "value": 8,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [],
@@ -89229,7 +89537,9 @@
         "value": 9,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [],
@@ -90244,7 +90554,9 @@
         "value": 7,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [],
@@ -90460,7 +90772,9 @@
         "value": 9,
         "shape": {
           "id": "epee"
-        }
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
       }
     ],
     "optionals": [],
@@ -94224,6 +94538,443 @@
     "grantGroups": [
       "monstres",
       "serpent"
+    ]
+  },
+  {
+    "id": "sanglier-de-guerre",
+    "type": "creatures",
+    "label": "Sanglier de guerre",
+    "title": null,
+    "folder": "Montures de guerre",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 33,
+      "endurance": 35,
+      "initiative": 33,
+      "agilite": 35,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 35,
+      "sociabilite": 10,
+      "B": 24
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "cornes",
+        "arg": "Défenses",
+        "value": 7
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-magie"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 6
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19,
+      "note": "TT 03 l.567-573"
+    },
+    "appearance": {
+      "species": "sanglier"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "loup-geant",
+    "type": "creatures",
+    "label": "Loup géant",
+    "title": null,
+    "folder": "Montures de guerre",
+    "char": {
+      "M": 9,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 35,
+      "endurance": 30,
+      "initiative": 35,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 15,
+      "sociabilite": 10,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "pisteur"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-magie"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 6
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19,
+      "note": "TT 03 l.575-581"
+    },
+    "appearance": {
+      "species": "loup"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "araignee-geante-tt",
+    "type": "creatures",
+    "label": "Araignée géante",
+    "title": null,
+    "folder": "Montures de guerre",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 35,
+      "endurance": 29,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 14,
+      "force-mentale": 35,
+      "sociabilite": 10,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-magie"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "venin",
+        "arg": "intermediaire"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "Crocs",
+        "natural": true
+      },
+      {
+        "id": "toile",
+        "value": 40
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19,
+      "note": "TT 03 l.583-589"
+    },
+    "appearance": {
+      "species": "araignee-geante"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "squig-bondissant",
+    "type": "creatures",
+    "label": "Squig bondissant",
+    "title": null,
+    "folder": "Montures de guerre",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 50,
+      "endurance": 30,
+      "initiative": 10,
+      "agilite": 40,
+      "dexterite": null,
+      "intelligence": 5,
+      "force-mentale": 15,
+      "sociabilite": 10,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "bond"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 9
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19,
+      "note": "TT 03 l.591-597"
+    },
+    "appearance": {
+      "species": "squig-des-cavernes"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "squig-geant",
+    "type": "creatures",
+    "label": "Squig géant",
+    "title": null,
+    "folder": "Montures de guerre",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": null,
+      "force": 58,
+      "endurance": 38,
+      "initiative": 10,
+      "agilite": 40,
+      "dexterite": null,
+      "intelligence": 5,
+      "force-mentale": 15,
+      "sociabilite": 10,
+      "B": 24
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "bond"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 9
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19,
+      "note": "TT 03 l.599-605"
+    },
+    "appearance": {
+      "species": "squig-des-cavernes"
+    },
+    "grantGroups": [
+      "bete"
+    ]
+  },
+  {
+    "id": "mournfang",
+    "type": "creatures",
+    "label": "Mournfang",
+    "title": null,
+    "folder": "Montures de guerre",
+    "char": {
+      "M": 8,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": null,
+      "force": 55,
+      "endurance": 45,
+      "initiative": 25,
+      "agilite": 35,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 35,
+      "sociabilite": 10,
+      "B": 64
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "cornes",
+        "arg": "Défenses",
+        "value": 9
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "pisteur"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "arme",
+        "value": 9
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 19,
+      "note": "TT 03 l.607-613"
+    },
+    "appearance": {
+      "species": "sanglier"
+    },
+    "grantGroups": [
+      "bete"
     ]
   }
 ]

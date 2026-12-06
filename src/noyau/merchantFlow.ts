@@ -46,7 +46,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { AVAILABILITIES, type Availability } from '../engine/types';
 import { t, t as msg } from '../i18n';
  // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
-import { priceToMoney, add as moneyAdd, canAfford, fromBrass, toBrass, formatMoney, statusBudgetBrass, type Money } from '../engine/money';
+import { priceToMoney, add as moneyAdd, fromBrass, toBrass, formatMoney, statusBudgetBrass, type Money } from '../engine/money';
 import {
   payWithAllocation,
   payFromGroup,
@@ -54,12 +54,11 @@ import {
   cotisationDeLaCompagnie,
   soloPayer,
   creditBourse,
-  totalDesBourses,
   refusDeBourse,
+  refusDesPorteurs,
   type Cotisation,
 } from './bourseFlow';
 import { actorStatus } from '../engine/social';
-import { bourseOf } from '../engine/bourse';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -92,7 +91,7 @@ import {
   regionDeLaCompagnie,
   type MapPlace,
 } from './worldMap';
-import { echoppesDuLieu, refusDuService } from './lieuFlow';
+import { echoppesAchetables, echoppesDuLieu, refusDuService } from './lieuFlow';
 import { facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
@@ -278,7 +277,6 @@ export interface ContexteDAchat {
   ent: SceneEntity | undefined;
   party: Combatant[];
   payeur: Combatant | null;
-  bourse: Money;
   /** Qui cotise à la visite (`cotisationDeLaCompagnie`). */
   cotisation: Cotisation | undefined;
   /** Facteur de prix en vigueur pour cet article. */
@@ -334,7 +332,7 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   const facteurAliments = facteurDuPrixDesAliments(s, position);
   const refusAliments = refusDuPrixDesAliments(s, position);
   return {
-    ent, party, payeur, bourse: payeur ? bourseOf(payeur) : totalDesBourses(party), cotisation,
+    ent, party, payeur, cotisation,
     ...(facteurAliments === 1 ? {} : { facteurRegional: (id: string) => entreeDe('trappings', id, cat)?.aliment ? facteurAliments : 1 }),
     ...(refusAliments ? { refusAliments } : {}),
     ...(beneficiaire && articleId ? { rabaisDIntermede: { beneficiaireId: beneficiaire.id, articleId } } : {}),
@@ -344,6 +342,11 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
 /** Refus du héros `hero` de payer seul le total `total` du panier : la raison affichée, ou `null`. Verdict UNIQUE du
  *  payeur, lu par le devis (`devisDuPanier`) et par les valeurs du choix `marchand.payeur`. */
 export const refusDuPayeur = (hero: Combatant, total: Money): string | null => refusDeBourse(hero, total, 'mf.bourseDuPayeurInsuffisante');
+
+/** Refus de la bourse d'un achat de payer `montant` : celui de son payeur (`refusDuPayeur`), sinon celui des porteurs de
+ *  sa cotisation (`refusDesPorteurs`). */
+const refusDeLaBourseDAchat = ({ payeur, party }: ContexteDAchat, montant: Money): string | null =>
+  payeur ? refusDuPayeur(payeur, montant) : refusDesPorteurs(party, montant);
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au meilleur négociateur du groupe, en % :
  *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818 ; `bargainPct`). 0 sans
@@ -411,7 +414,7 @@ export interface DevisDuPanier { lignes: LigneDuPanier[]; total: Money; refus: s
 /** Devis du panier d'achat contre la bourse qui paie (`ContexteDAchat`) — SOURCE UNIQUE du total payé par
  *  `payerLesAchats` et affiché par l'écran. */
 export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat, cat: Catalogue = catalogueDuProcessus()): DevisDuPanier {
-  const { payeur, bourse, rabaisDIntermede } = contexte;
+  const { rabaisDIntermede } = contexte;
   const panier = m.cart ?? [];
   const indexDuRabais = rabaisDIntermede
     ? panier.findIndex(({ id, qty }) => id === rabaisDIntermede.articleId && qty > 0)
@@ -423,7 +426,7 @@ export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat, cat: C
     return { id: c.id, qty: c.qty, unitaire, sousTotal, ...(uniteEnRabais ? { uniteEnRabais } : {}) };
   });
   const total = fromBrass(lignes.reduce((s, l) => s + (l.sousTotal ? toBrass(l.sousTotal) : 0), 0));
-  const refusDeLaBourse = payeur ? refusDuPayeur(payeur, total) : canAfford(bourse, total) ? null : t('mf.bourseInsuffisantePourLePanier');
+  const refusDeLaBourse = refusDeLaBourseDAchat(contexte, total);
   const refusDuPrix = contexte.refusAliments && lignes.some(({ id, qty, unitaire }) => qty > 0 && alimentPayant(id, unitaire, cat))
     ? contexte.refusAliments : null;
   const refus = !lignes.length ? t('mf.panierVide') : refusDuPrix ?? refusDeLaBourse;
@@ -467,7 +470,6 @@ function titulairesPourLeMarche(s: Jeu, m: MerchantState, cat: Catalogue): Comba
 }
 
 function ligneDAchat(m: MerchantState, contexte: ContexteDAchat, totalDuPanier: Money, ligne: LigneDeStock, cat: Catalogue, demandeALaGuilde?: DemandeALaGuilde): LigneDAchat {
-  const { bourse } = contexte;
   const { id, qty } = ligne;
   const auPanier = m.cart.find((c) => c.id === id)?.qty ?? 0;
   const { unitaire, uniteEnRabais } = tarifsDeLigne(m, id, contexte, auPanier === 0, cat);
@@ -477,7 +479,7 @@ function ligneDAchat(m: MerchantState, contexte: ContexteDAchat, totalDuPanier: 
   const refus = m.bargainBuy != null ? t('mf.panierFige')
     : !demandeALaGuilde && auPanier >= qty ? t('mf.stockEpuise', { label: nom })
     : !prix ? t('mf.sansPrix', { label: nom })
-    : refusDuPrix ?? (!demandeALaGuilde && !canAfford(bourse, moneyAdd(totalDuPanier, prix)) ? t('mf.bourseInsuffisante', { label: nom }) : null);
+    : refusDuPrix ?? (demandeALaGuilde ? null : refusDeLaBourseDAchat(contexte, moneyAdd(totalDuPanier, prix)));
   return { ...ligne, nom, prix, auPanier, refus, demandeALaGuilde };
 }
 
@@ -766,23 +768,29 @@ export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
  *  `openMerchantByArchetype`, keyé sur l'id virtuel `placeServiceMerchantId` (stock persistant propre au lieu+service).
  *  Extension du général, pas un fork. MyEdO/game#5214 */
 export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagnie: IdDeCompagnie = get().compagnieDuGroupe): void {
-  const ici = lieuDuGroupe(get(), compagnie);
-  const svc = echoppesDuLieu(get(), compagnie).find((x) => x.id === echoppeId);
-  if (!ici) return void refuserGeste(get, set, t('mf.boutiqueSansLieu'));
-  if (!svc) return void refuserGeste(get, set, t('mf.boutiqueInconnue', { service: echoppeId }));
-  const ferme = refusDuService(get(), svc, compagnie);
-  if (ferme !== null) return void refuserGeste(get, set, ferme);
+  const refus = refusDeLaBoutique(get(), echoppeId, compagnie);
+  if (refus) return void refuserGeste(get, set, refus);
+  const ici = garanti(lieuDuGroupe(get(), compagnie), compagnie, 'lieu de la boutique');
+  const svc = garanti(echoppesDuLieu(get(), compagnie).find((x) => x.id === echoppeId), echoppeId, 'échoppe du lieu');
   openMerchantByArchetype(get, set, placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id }), compagnie, svc.merchantArchetype, ici, undefined, svc.backdrop);
 }
 
-/** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte du lieu où se tient la
- *  compagnie du héros `heroId` (`placeDuHeros`), sa visite par cette compagnie au stock en vigueur, persisté s'il n'est
+/** Refus de `ouvrirLaBoutique` : la compagnie `compagnie` à aucun lieu, l'échoppe `echoppeId` absente de son lieu
+ *  (`echoppesDuLieu`) ou fermée (`refusDuService`) ; `null` : la boutique s'ouvre. PUR. MyEdO/game#5214 */
+export function refusDeLaBoutique(s: Jeu, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string | null {
+  if (!lieuDuGroupe(s, compagnie)) return t('mf.boutiqueSansLieu');
+  const svc = echoppesDuLieu(s, compagnie).find((x) => x.id === echoppeId);
+  return svc ? refusDuService(s, svc, compagnie) : t('mf.boutiqueInconnue', { service: echoppeId });
+}
+
+/** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte et achetable (`echoppesAchetables`)
+ *  du lieu où se tient la compagnie du héros `heroId` (`placeDuHeros`), sa visite par cette compagnie au stock en vigueur, persisté s'il n'est
  *  pas échu, sinon le tirage pur `computeFreshStockLines`, le héros payeur ; aucune hors de tout lieu. PUR.
  *  MyEdO/game#5214 ; MyEdO/game#5601 */
 export function lignesDuLieu(s: EtatDeLEchoppe, heroId: string): LigneDAchat[] {
   const compagnie = compagnieDeLaPlace(s, garanti(placeDuHeros(s, heroId), heroId, 'héros placé'));
   const ici = lieuDuGroupe(s, compagnie);
-  return ici ? echoppesDuLieu(s, compagnie).filter((svc) => refusDuService(s, svc, compagnie) === null).flatMap((svc) => {
+  return ici ? echoppesAchetables(s, compagnie).map((e) => e.echoppe).filter((svc) => refusDuService(s, svc, compagnie) === null).flatMap((svc) => {
     const arch = entreeDe('merchants', svc.merchantArchetype, s.catalogue);
     if (!arch) return [];
     const entityId = placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id });
@@ -915,7 +923,7 @@ function payerLesAchats(get: Get, set: Set): void {
   const debits = devis.refus ? null : seul === undefined
     ? payFromGroup(get, set, total, { motif: 'achat' }, contexte.cotisation)
     : payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
-  if (!debits) { refuserGeste(get, set, devis.refus ?? t('mf.bourseInsuffisantePourLePanier')); return; }
+  if (!debits) { refuserGeste(get, set, garanti(devis.refus, m.entityId, 'refus du panier impayé')); return; }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
   // choisit le héros PROPRIÉTAIRE via le même écran de répartition que les objets de sac ;
@@ -1710,7 +1718,7 @@ export const TABLES = {
       if (!step.result.success) return { applique: [ligneDeTexte(t('mf.guildeSansPiste'))] };
       const relance = worldStep({
         id: `${step.id}:${MERCHANT_GUILD_AVAILABILITY}`,
-        kind: MERCHANT_GUILD_AVAILABILITY,
+        kind: MERCHANT_GUILD_AVAILABILITY, worldOwner: true,
         label: stepDetail(t('mf.guildeRelance'), dataLabel(recours.article.label)),
         cible: recours.seuilDeRelance,
         verdict: { reussite: t('mf.guildeArticleTrouve'), echec: t('mf.guildeArticleAbsent') },
@@ -1738,14 +1746,13 @@ export const TABLES = {
       const base = step.de?.result?.total;
       return recours && base !== undefined ? stockApresRecours(set, recours, base) : {};
     },
-    [MERCHANT_RAGOT_KIND]: (get, set, step) => {
+    [MERCHANT_RAGOT_KIND]: (get, set, step, actor) => {
       if (!step.result) return {};
       const meta = step.meta ?? {};
       const entityId = String(meta.entityId ?? '');
       const m = get().merchant;
       if (!m || m.entityId !== entityId) return {}; // visite fermée entre-temps
       const gossipDay = step.result.success;
-      const actor = step.actorId ? actorIn(get(), step.actorId) : undefined;
       finalizeSearchAvailability(get, set, entityId, Number(meta.restockPeriod ?? MINUTES_PER_DAY), gossipDay);
       return {
         applique: [ligneDeTexte(stepDetail(

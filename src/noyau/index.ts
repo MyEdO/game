@@ -25,6 +25,7 @@ export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
   effectifDeLaCompagnie,
+  membresDebout,
   herosPlaces,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -63,6 +64,7 @@ export {
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
+  type ChampDeReserve,
   type FaitDEtat,
   type FaitDObjet,
   type IssueDObjet,
@@ -208,7 +210,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
-export { choixOuvertsDuGabarit, choixParDefautDuGabarit, quotasDesGabarits } from '../engine/gabaritsDeCreature';
+export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
 export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
@@ -312,7 +314,7 @@ export { distanceDeCombat, footprintN } from './monde/footprint';
 export { bonusDe, charModLines, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
-export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
+export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
@@ -334,7 +336,8 @@ export { sansParticipantDuSiege } from './participantsDeCampagne';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
-export { gestesDExploration, type GesteDExploration } from './gestesDExploration';
+export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration } from './gestesDExploration';
+export { apercuDuPreview, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
 export { capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId } from './monde/combatants';
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
@@ -374,6 +377,9 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
+export { facesDuDecor } from './monde/volume/propVolumes';
+export { displayHeightAt } from './monde/volume/pente';
+export { memoByRef } from './monde/sceneMemo';
 export { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type EchantillonDessine, type FamilleDEchantillons } from './monde/echantillons';
 export { PLAN_DEFECT_FAMILIES } from './planDefects';
 export {
@@ -514,7 +520,8 @@ export {
   type SorteDeRepere,
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
-export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, reposDeScene, sceneMetresPerTile, secretAuteur } from './monde/scene';
+export { crenellatedAt, tileAt, heightAt, idDuCorps, porteAuteur, reposDeScene, secretAuteur } from './monde/scene';
+export { sceneMetresPerTile } from '../geometry/grid';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';
 export {
@@ -676,9 +683,9 @@ export {
   intentionDeRenvoi,
   pretiresOfferts,
   refusDEngagement,
-  refusDUnNouveauHeros,
-  type IntentionDEngagement,
+  type EntreeDeLEngagement,
 } from './creation/engagement';
+export { creationDuSiege, refusDOuvrirLaCreation } from './creation/creationEnCours';
 export {
   gesteDAchatDuSort,
   partieEnCours,
@@ -697,6 +704,7 @@ export { cheminLisible, type Faute } from '../data/schemas/validate';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
+  cleDuGesteDeCreation,
   nomsDesGestesDuBrouillon,
   pagesDeCreation,
   PARTS_DU_GAIN,
@@ -724,11 +732,13 @@ export {
   gesteDeResoudreLeTour,
   ouDeLaRencontre,
   partieDeLaRencontre,
+  plateauDeLaRencontre,
   premierTour,
   rapportDeLaRencontre,
   refusDesCompagniesDeDepart,
   refusDuReglageDuTour,
   type OuDeLaRencontre,
+  type RencontreDuTour,
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';

@@ -14,7 +14,8 @@ import {
   rayonEnCases,
   type LightField,
 } from './vision';
-import { Scene, WallSeg, emptyScene, sceneMetresPerTile, wallBetween } from './scene';
+import { Scene, WallSeg, emptyScene, wallBetween } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { couvertDArete, losClear } from './lineOfSight';
 import { pathTo } from './path';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -414,16 +415,17 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
 
   /** Les postes : un dans chaque aile, sur le SEUIL de la porte, contre la FENÊTRE, aux quatre coins,
    *  et deux à l'ÉTAGE. Empreintes MESURÉES sur la fixture (croisée transparente : #1712), l'air vu par sa colonne
-   *  compris (#4471), le rez que le plancher de l'étage couvre ou cache exclu (#4106). */
+   *  compris (#4471), le rez que le plancher de l'étage couvre ou cache exclu (#4106), l'étage vu du rez et le rez vu de
+   *  l'étage quand ni le plancher ni un mur, là où le rayon le coupe, ne cachent l'œil et les pieds de la case (#5864). */
   const POSTES: [number, number, number, string][] = [
-    [0, 0, 0, '94:342098e6'],
-    [2, 3, 0, '111:94fbcc4c'],
+    [0, 0, 0, '106:62a283f2'],
+    [2, 3, 0, '119:b82657ca'],
     [5, 3, 0, '88:692014f7'],
     [6, 5, 0, '82:59c34b28'],
     [4, 5, 0, '124:53a9cd51'],
     [9, 7, 0, '78:5f4d77e'],
-    [0, 7, 0, '118:abcb0fbd'],
-    [6, 1, 1, '36:5bb98f9'],
+    [0, 7, 0, '127:b4f079c4'],
+    [6, 1, 1, '68:3b06ed49'],
     [8, 2, 1, '20:9b0592b1'],
   ];
 

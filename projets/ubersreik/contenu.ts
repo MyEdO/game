@@ -12,32 +12,48 @@ export const ubersreik: BuiltinCampaign = campagneDuPaquet(ubersreikProjet, 'ube
 /** Une recrue de profil. */
 type Recrue = ProfilsDeCompagnie[string]['recrues'][number];
 
-/** `n` recrues de la créature `ref` du bestiaire. */
-const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
-  Array.from({ length: n }, () => ({ fiche: { ref } }));
+/** La fiche d'une recrue du bestiaire. */
+type FicheDeRecrue = Extract<Recrue, { fiche: unknown }>['fiche'];
+
+/** `n` recrues de la créature `ref` du bestiaire, au parcours des carrières `carrieres` (`ParcoursDeCarriere`). */
+const creatures = (n: number, ref: FicheDeRecrue['ref'], carrieres: NonNullable<FicheDeRecrue['parcours']>['carrieres']): Recrue[] =>
+  Array.from({ length: n }, () => ({ fiche: { ref, parcours: { carrieres } } }));
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
- *  d'un kilomètre, la traversée de la ville, et huit heures de marche par jour. Valeur d'adaptation MyEdO/game#5994 */
+ *  d'un kilomètre, la traversée de la ville, huit heures de marche par jour, et un repli sous la moitié de son effectif.
+ *  Valeur d'adaptation MyEdO/game#5994, MyEdO/game#6081 */
 const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 1, heuresParJour: 8 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 1, heuresParJour: 8, seuilDeRepli: 1 / 2 },
 });
 
 /** Les profils, un par puissance de la ville, chacun des membres que le livre d'Ubersreik de la Boîte d'initiation lui
  *  donne : la patrouille du Guet d'un sergent et de trois hommes, les gangs du Baron de voyous et d'un voleur, les
  *  rançonneurs Havrebas halflings, les Doigts Crochus, voleurs et prêtre de Ranald. Le Guet défend et chasse, les gangs
- *  conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Valeur d'adaptation MyEdO/game#5993 (passages
- *  cités), MyEdO/game#5994 */
+ *  conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Chaque recrue porte la carrière de son rôle : le
+ *  sergent Sergent de la Milice, l'homme du Guet Milicien, le voyou et le halfling Coupe-jarret, le racketteur
+ *  Rançonneur, le voleur Voleur, le voleur aguerri Maître voleur, le prêtre de Ranald Prêtre-voleur. Valeur d'adaptation
+ *  MyEdO/game#5993 (passages cités), MyEdO/game#5994, MyEdO/game#6083 */
 const PROFILS: ProfilsDeCompagnie = {
-  'patrouille-du-guet': profil({ defendre: 1, chasser: 0.8 }, [...creatures(1, 'sergent-du-guet'), ...creatures(3, 'homme-du-guet')]),
-  'bande-du-baron': profil({ conquerir: 1, chasser: 0.6 }, [...creatures(3, 'voyou'), ...creatures(1, 'voleur')]),
-  'bande-havrebas': profil({ conquerir: 1, chasser: 0.6 }, [...creatures(2, 'halfling'), ...creatures(2, 'racketteur')]),
-  'doigts-crochus': profil({ defendre: 1 }, [...creatures(2, 'voleur'), ...creatures(1, 'voleur-aguerri'), ...creatures(1, 'pretre-voleur-de-ranald-niveau-2')]),
+  'patrouille-du-guet': profil({ defendre: 1, chasser: 0.8 }, [...creatures(1, 'sergent-du-guet', { milicien: 3 }), ...creatures(3, 'homme-du-guet', { milicien: 2 })]),
+  'bande-du-baron': profil({ conquerir: 1, chasser: 0.6 }, [...creatures(3, 'voyou', { ranconneur: 1 }), ...creatures(1, 'voleur', { voleur: 2 })]),
+  'bande-havrebas': profil({ conquerir: 1, chasser: 0.6 }, [...creatures(2, 'halfling', { ranconneur: 1 }), ...creatures(2, 'racketteur', { ranconneur: 2 })]),
+  'doigts-crochus': profil({ defendre: 1 }, [...creatures(2, 'voleur', { voleur: 2 }), ...creatures(1, 'voleur-aguerri', { voleur: 3 }), ...creatures(1, 'pretre-voleur-de-ranald-niveau-2', { 'pretre-voleur': 2 })]),
 };
 
-/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu et la scène des rues `rencontre-en-chemin`.
- *  Valeur d'adaptation MyEdO/game#5994 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin' };
+/** La levée de chaque puissance de la ville, sous le profil de ses compagnies de départ, au plafond de celles-ci plus
+ *  une : les gangs chaque semaine, le Guet et les Doigts Crochus chaque quinzaine. Valeur d'adaptation MyEdO/game#6081 */
+const LEVEES: NonNullable<ReglageDuTour['levees']> = {
+  'guet-d-ubersreik': { profil: 'patrouille-du-guet', label: 'Levée du Guet', rythme: 14, plafond: 4 },
+  'gangs-du-baron': { profil: 'bande-du-baron', label: 'Levée du Baron', rythme: 7, plafond: 3 },
+  'clan-havrebas': { profil: 'bande-havrebas', label: 'Levée des Havrebas', rythme: 7, plafond: 3 },
+  'doigts-crochus': { profil: 'doigts-crochus', label: 'Levée des Doigts Crochus', rythme: 14, plafond: 2 },
+};
+
+/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier) et les levées
+ *  (`LEVEES`) ; une rencontre de rue se joue au combat de sa rue (`MapRoute.ambush`). Valeur d'adaptation
+ *  MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#6082 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison ; sa

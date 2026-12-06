@@ -21,8 +21,9 @@ import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
-import { refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
+import { confirmerLeTestDuFlow, offreALOp, poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
+import { walkFlow } from '../engine/flowCore';
+import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
 
 const DIX_CO = { gold: 10, silver: 0, brass: 0 };
 
@@ -30,8 +31,9 @@ const DIX_CO = { gold: 10, silver: 0, brass: 0 };
 const heros = (careerId: string, progression?: '5e', speciesId = 'humains-reiklander'): Combatant =>
   withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'H', seed: 5277 }), progression, xp: 1000 }, DIX_CO, idsDeTest);
 
-/** Un banc sur `h`, hors intermède, sous les règles `reglesMaison`. */
-const bancDe = (h: Combatant, reglesMaison: Parameters<typeof catalogueDuBanc>[0] = {}): Banc => ouvrirLeBanc({ graine: 7, desFixes: true, catalogue: catalogueDuBanc(reglesMaison), etat: { party: [h], screen: 'interlude', bank: [] } });
+/** Un banc sur `h`, hors intermède, sous les règles `reglesMaison`, les carrières du CRB ouvertes (`carrieres-crb`). */
+const bancDe = (h: Combatant, reglesMaison: Parameters<typeof catalogueDuBanc>[0] = {}): Banc =>
+  ouvrirLeBanc({ graine: 7, desFixes: true, catalogue: catalogueDuBanc({ 'carrieres-crb': true, ...reglesMaison }), etat: { party: [h], screen: 'interlude', bank: [] } });
 
 /** L'intermède ouvert sur le banc, chaque dé de table posé par `pose` (sinon sur sa rangée sans effet). */
 function ouvrir(banc: Banc, pose: (tableId: string) => number | undefined = () => undefined, semaines = 1): void {
@@ -118,7 +120,7 @@ describe('Change Career et Advance Career : des Endeavours, à l’intermède se
 });
 
 describe('Combat Training et Levy : une relance d’un Test de combat pour l’aventure suivante (CRB 048 l.74-76 ; CRB 046 l.47-49)', () => {
-  const COMBAT = entree5e((a) => !!a.onSuccess?.some((o) => o.op === 'freeReroll' && !!o.enAventure));
+  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && !!o.enAventure));
 
   it('sans Test : un Endeavour, et la relance vaut pour un Test de Corps à corps en aventure, pas pour un autre Test ni à l’intermède', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
@@ -145,31 +147,49 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
   });
 });
 
-describe('Consult an Expert (CRB 048 l.86-96)', () => {
-  const CONSULTER = entree5e((a) => a.expert === 'trouve');
+describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CRB 048 l.86-96 ; LDB 23 l.197)', () => {
+  const CONSULTER = entree5e((a) => offreALOp(a, 'expertTrouve'));
+  /** Le niveau de la Faveur que la branche de réussite doit à l'expert, lu dans la donnée. */
+  const NIVEAU = ((): string | undefined => {
+    let niveau: string | undefined;
+    walkFlow(CONSULTER.flow!, (n) => (n.kind === 'effet' && n.effet.type === 'grantFavor' ? ((niveau = n.effet.level), 'stop') : undefined));
+    return niveau;
+  })();
+  /** A, puis B qui consulte : B n'est pas le premier du groupe. */
+  const deux = (b: Combatant = heros('soldat-5e', '5e')): Combatant[] => [heros('soldat-5e', '5e'), { ...b, id: 'B', label: 'B' }];
+  const banc2 = (b?: Combatant) => ouvrirLeBanc({ graine: 7, desFixes: true, catalogue: catalogueDuBanc({ 'carrieres-crb': true }), etat: { party: deux(b), screen: 'interlude', bank: [] } });
+  const hB = (banc: Banc) => banc.getState().party.find((h) => h.id === 'B')!;
+  const hA = (banc: Banc) => banc.getState().party.find((h) => h.id !== 'B')!;
 
-  it('réussite au Test de Ragot : l’expert connu, une Faveur due, et un Expert Reroll de Savoir', () => {
-    const banc = bancDe(heros('soldat-5e', '5e'));
+  it('réussite au Test de Ragot de B : B connaît l’expert, lui doit la Faveur, et a l’Expert Reroll de Savoir ; A rien', () => {
+    expect(NIVEAU, 'témoin : la branche de réussite doit une Faveur').toBeDefined();
+    const banc = banc2();
     ouvrir(banc);
-    pratiquer(banc.getState, lui(banc).id, CONSULTER.id);
-    jouerLeJet(banc, true);
-    expect([lui(banc).expertConnu, banc.getState().favors?.map((f) => [f.level, f.sens]), freeRerollOf(lui(banc), 'savoir', true)])
-      .toEqual([true, [[CONSULTER.faveurDue, 'due']], true]);
+    pratiquer(banc.getState, 'B', CONSULTER.id);
+    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet]).toEqual(['B', { skill: { id: 'ragot' } }]);
+    confirmerLeTestDuFlow(banc, true, 1);
+    expect([hB(banc).expertConnu, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir', true)])
+      .toEqual([true, [['B', NIVEAU, 'due']], true]);
+    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir', true)]).toEqual([undefined, false]);
   });
 
-  it('échec : ni expert, ni Faveur, ni relance (maison)', () => {
-    const banc = bancDe(heros('soldat-5e', '5e'));
+  it('échec : ni expert, ni Faveur, ni relance (maison), l’Endeavour dépensé', () => {
+    const banc = banc2();
     ouvrir(banc);
-    pratiquer(banc.getState, lui(banc).id, CONSULTER.id);
-    jouerLeJet(banc, false);
-    expect([lui(banc).expertConnu, banc.getState().favors ?? [], freeRerollOf(lui(banc), 'savoir', true)]).toEqual([undefined, [], false]);
+    const avant = banc.getState().interlude!.perHero.B.left;
+    pratiquer(banc.getState, 'B', CONSULTER.id);
+    confirmerLeTestDuFlow(banc, false, -1);
+    expect([hB(banc).expertConnu, banc.getState().favors ?? [], freeRerollOf(hB(banc), 'savoir', true), banc.getState().interlude!.perHero.B.left])
+      .toEqual([undefined, [], false, avant - 1]);
   });
 
-  it('expert déjà connu : sans Test, un Endeavour, la Faveur et la relance', () => {
-    const banc = bancDe({ ...heros('soldat-5e', '5e'), expertConnu: true });
+  it('expert déjà connu de B : sans Test, un Endeavour, la Faveur et la relance sur B', () => {
+    const banc = banc2({ ...heros('soldat-5e', '5e'), expertConnu: true });
     ouvrir(banc);
-    pratiquer(banc.getState, lui(banc).id, CONSULTER.id);
-    expect([banc.getState().pendingActivity, accordees(banc) - restantes(banc), banc.getState().favors?.length, freeRerollOf(lui(banc), 'savoir', true)]).toEqual([null, 1, 1, true]);
+    const avant = banc.getState().interlude!.perHero.B.left;
+    pratiquer(banc.getState, 'B', CONSULTER.id);
+    expect([banc.getState().pendingTest, avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir', true)])
+      .toEqual([null, 1, ['B'], true]);
   });
 });
 

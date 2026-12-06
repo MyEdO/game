@@ -70,7 +70,7 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
         : f) },
     });
     const [semaineA, semaineB, retour] = [a, b, a].map((cat) => resolveVesselWeek(
-      vessel, { gold: 0, silver: 0, brass: 0 }, null, 1, false, { int: () => 4 }, cat,
+      vessel, [], null, 1, false, { int: () => 4 }, cat,
     ));
     expect(semaineA.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'La nourriture est uniquement composée de biscuits de mer', rolled: -4 }]);
     expect(semaineB.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'Biscuits du catalogue B', rolled: -8 }]);

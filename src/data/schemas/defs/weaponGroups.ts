@@ -21,14 +21,14 @@ type Kind = keyof typeof KINDS;
 const chargeParDiscriminant = {
   weapon: ['combat', 'maniement', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'manieLesDefensives', 'opposeSansMainSecondaire'],
   ammo: ['poudre'],
-  armour: ['material', 'couche', 'seuil', 'teinte'],
+  armour: ['matiere', 'couche', 'seuil', 'teinte'],
   inventory: [],
 } as const satisfies Record<Kind, readonly string[]>;
 /** Clés EXIGÉES de la charge (`espace.requisesParDiscriminant`). */
 const requisesParDiscriminant = {
   weapon: ['maniement'],
   ammo: [],
-  armour: ['material', 'couche'],
+  armour: ['matiere', 'couche'],
   inventory: [],
 } as const satisfies { readonly [K in Kind]: readonly (typeof chargeParDiscriminant)[K][number][] };
 /** Rangs d'un Groupe d'armure UNIQUES parmi les Groupes d'armure : deux couches égales laisseraient l'ordre
@@ -40,7 +40,7 @@ const doc = document(
   famille,
   {
     kind: enumNomme(KINDS),
-    material: matiereDArmureSchema.optional(),
+    matiere: matiereDArmureSchema.optional(),
     combat: genreDArmeSchema.optional(),
     /** Qualités COMMUNES à toute la famille, mergées par `resolveQualities` (LDB 62 l.137). */
     qualities: z.array(qualityRefSchema).optional(),
@@ -72,8 +72,8 @@ const doc = document(
       label: 'Type de Groupe',
       hint: 'Arme, munition, armure ou inventaire',
     },
-    material: {
-      label: 'Matériau (armure)',
+    matiere: {
+      label: 'Matière (armure)',
       hint: 'Matériau typé de l’armure (Perforante, Domaines des Cieux et du Métal, exemptions de Magie des Arcanes) — présent seulement sur les Groupes d’armure',
     },
     combat: {

@@ -58,7 +58,7 @@ describe('l’allure d’un déplacement, nommée par le site qui résout son ac
     const { H } = setup();
     const M = effectiveMovement(H);
     const dest = { x: H.pos!.x - M - 2, y: H.pos!.y };
-    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: true, roll: 10, target: 60, dr: 4, bonusCases: 2 * M } } });
+    banc.setState({ pendingRun: { combatantId: H.id, test: testDeRegle('course', 'courir'), dest, result: { success: true, roll: 10, target: 60, dr: 4 } } });
     banc.getState().jetValider('course');
     expect(deplacements.filter((d) => d.id === H.id).map((d) => d.allure)).toEqual(['course']);
   });

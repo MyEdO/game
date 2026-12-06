@@ -249,7 +249,7 @@ describe('lumiereDeLaScene — les foyers tels que le groupe les voit', () => {
 });
 
 /**
- * #4471 — le plan `toit` du masque. Un corps clos de murs (rez) porte un étage (plancher z1) coiffé d'une masse ; le
+ * #4471 — le plan `toit` du masque. Un corps clos de murs au rez et à l'étage (plancher z1) est coiffé d'une masse ; le
  * groupe se tient dans la cour, de jour. La nappe se lit à l'état de son pied, le plancher qu'elle coiffe gardant le sien.
  */
 describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nappe (#4471)', () => {
@@ -262,7 +262,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
     return {
       ...emptyScene('toit-du-pied', W, H, banc.getState().catalogue),
       layers: [{ z: 0, tiles: new Array(W * H).fill('herbe') }, { z: 1, tiles: t1, height: h1 }],
-      walls: perimeterWallSegs([CORPS]),
+      walls: [...perimeterWallSegs([CORPS]), ...perimeterWallSegs([CORPS], 1)],
       architecture: [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [
         { id: 'logis', z: 1, footprint: [CORPS], levels: 2, profile: 'hip', pitchDeg: 30, material: { id: 'tuile' } },
       ] }],

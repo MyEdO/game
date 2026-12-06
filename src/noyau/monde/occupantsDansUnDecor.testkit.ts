@@ -13,7 +13,8 @@
 
 import { propFootTiles } from './footprint';
 import { propIsSolid } from './sceneRules';
-import { sceneMetresPerTile, type Scene, type SceneEntity } from './scene';
+import { type Scene, type SceneEntity } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 
 const zDe = (e: SceneEntity): number => e.z ?? 0;
 

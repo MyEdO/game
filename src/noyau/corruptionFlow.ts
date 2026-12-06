@@ -31,6 +31,8 @@ import {
   corruptionGain,
   recoitLaCorruption,
   mutationLimitExceeded,
+  limitesDeMutation,
+  tablesDeCiblesDe,
   type ChaosAlign,
   type Mutation,
 } from '../engine/corruption';
@@ -40,16 +42,19 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
+import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
+import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/mecanique';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { actorIn, groupeEnJeu, inBattleId } from './monde/combatants';
-import type { PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
+import { actorIn, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
+import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import { ligneDExposition, type OpsCtx } from '../engine/ops';
 import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
@@ -59,14 +64,16 @@ import { pushReveal } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
-import { tableStep, rollSansPilote, stepDetail } from './rollSeam';
+import { gardeDeDeuxJets, plusHaut, tableStep, rollSansPilote, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
+import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
+import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
 import { t, deElide } from '../i18n';
 import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
@@ -201,7 +208,7 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
     lines.push(ligneDeTexte(t('cor.contained', { name: nomDe(hero) })));
     return sortie;
   }
-  lines.push(...applyMutation(get, set, hero, { roll: tst.roll, target: tst.target }, align));
+  lines.push(...applyMutation(get, set, hero, align));
   return sortie;
 }
 
@@ -255,6 +262,19 @@ const tablesDeMutation = memoParIdentite((cat: Catalogue) => {
   return tables;
 });
 
+// Une table par table de Cibles (`TABLES_DE_CIBLES`, sous son id) : la ligne tirée EST le Groupe visé. EDOC 12 l.170
+const tablesDeCibles = memoParIdentite((cat: Catalogue) => new Map(tablesDeCiblesSchema.options.flatMap((id): [string, TableStepDef][] => {
+  const table = TABLES_DE_CIBLES[id](cat);
+  if (!table) return [];
+  const { rows, die } = table;
+  return [[id, {
+    label: libelleDeValeur(tablesDeCiblesSchema, id),
+    die,
+    rows: rows.map(({ id: groupe, min, max }) => ({ id: groupe, min, max })),
+    lines: (de) => [refLabel('groups', { id: findTableEntry(rows, de).id }, undefined, cat)],
+  }]];
+})));
+
 /** Table de Corruption d'une nature de mutation : l'alignement de la SOURCE (posé par l'éditeur de
  *  niveau) PRIME ; sinon la règle `corruption-tables-edoc` ('ldb' → Tableaux du Livre de base ;
  *  sinon table EDOC alignée par Puissance). SOURCE UNIQUE nature+alignement → id de table. */
@@ -268,60 +288,149 @@ export function mutationTableIdFor(kind: 'physique' | 'mentale', align: ChaosAli
  *  cours), en séquence autonome sinon — doctrine du slot (#942 L1) : jamais d'écrasement. */
 const mutationPurpose = (get: Get): PendingCascade['purpose'] => (get().battle ? 'combat' : 'test');
 
-function natureStep(table: ReturnType<typeof natureDeMutationDe>, hero: Combatant, align: ChaosAlign | undefined, index: number, cat: Catalogue): BuiltCascadeStep | undefined {
-  return tableStep({
+function natureStep(get: Get, table: ReturnType<typeof natureDeMutationDe>, hero: Combatant, align: ChaosAlign | undefined, colonnes: ColonnesDeMutation | undefined, index: number, cat: Catalogue): BuiltCascadeStep | undefined {
+  return etapeDeMutation(get, hero, {
     id: `mutation-nature-${hero.id}-${index}`,
     kind: 'mutationNature', actorId: hero.id, icon: 'navigation/mutation',
     label: t('step.dissolution'),
     table: { tableId: table.id },
-    mutation: { heroId: hero.id, align },
+    mutation: { heroId: hero.id, align, ...(colonnes ? { colonnes } : {}) },
     stake: combatStakeRef('mutation-nature', undefined, cat),
   });
 }
 
-function mutationTableStep(hero: Combatant, tableId: string, ctx: PendingMutationStep, cat: Catalogue): BuiltCascadeStep | undefined {
-  return tableStep({
-    id: `mutation-table-${tableId}-${hero.id}`,
-    kind: 'mutationTable', actorId: hero.id, icon: 'navigation/mutation',
+/** La spec de l'étape à table du Tableau de Corruption `tableId` pour le porteur `porteurId`, de genre `kind` : celle de
+ *  la mutation d'un héros (`mutationTable`, sa charge `mutation`) comme celle de la mutation d'une variante d'espèce
+ *  (`creationEnCours.ts`, #6048), que leurs appliers lisent par la ligne tirée (`mutationOfRow`, `mutationSubTableFor`). */
+function mutationTableSpec(
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+): TableSpec {
+  return {
+    id: `mutation-table-${tableId}-${porteurId}`,
+    kind, actorId: porteurId, icon: 'navigation/mutation',
     label: stepDetail(t('step.mutation'), mutationTablePlayerLabel(tableId, cat)),
     table: { tableId },
-    mutation: { ...ctx, tableId },
+    ...(mutation ? { mutation: { ...mutation, tableId } } : {}),
+    stake: combatStakeRef('mutation-tableau', undefined, cat),
+  };
+}
+
+/** L'étape à table de `mutationTableSpec`, tirée une fois. */
+export function mutationTableStep(
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+): BuiltCascadeStep | undefined {
+  return tableStep(mutationTableSpec(kind, porteurId, tableId, mutation, cat));
+}
+
+/** L'étape à table de la mutation du héros, par `etapeDeMutation`. */
+function mutationTableDuHeros(get: Get, hero: Combatant, tableId: string, ctx: PendingMutationStep): BuiltCascadeStep | undefined {
+  return etapeDeMutation(get, hero, mutationTableSpec('mutationTable', hero.id, tableId, ctx, get().catalogue));
+}
+
+/** L'étape à table de la Cible n° `ctx.cibles.length` que tire la mutation atteinte (`ctx.ligne`). EDOC 12 l.217, l.241 */
+function cibleStep(get: Get, hero: Combatant, table: TableDeCibles, ctx: PendingMutationStep): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
+  return etapeDeMutation(get, hero, {
+    id: `mutation-cible-${hero.id}-${ctx.cibles?.length ?? 0}`,
+    kind: 'mutationCible', actorId: hero.id, icon: 'navigation/mutation',
+    label: stepDetail(t('step.mutation'), dataLabel(libelleDeValeur(tablesDeCiblesSchema, table))),
+    table: { tableId: table },
+    mutation: ctx,
     stake: combatStakeRef('mutation-tableau', undefined, cat),
   });
 }
 
+/** La mutation `m` atteinte, ses `cibles` tirées : l'étape de sa Cible suivante, sinon son attache. EDOC 12 l.217, l.241 */
+function suiteDeLaMutation(get: Get, set: Set, hero: Combatant, m: Mutation, ctx: PendingMutationStep, cibles: string[]): { insert: BuiltCascadeStep[] } | { applique: EntreeDuJournal[] } | undefined {
+  const table = tablesDeCiblesDe(m)[cibles.length];
+  if (table) {
+    const suivante = cibleStep(get, hero, table, { ...ctx, cibles });
+    return suivante ? { insert: [suivante] } : undefined;
+  }
+  const lines = finishMutation(get, set, hero, m, ctx.kind ?? 'physique', ctx.natureRoll ?? 0, cibles);
+  set({ ...touchActors(get()) });
+  return { applique: lines };
+}
+
+/** Une étape à table de la mutation de `hero` : doublée par la garde quand il lance deux fois le dé de mutation
+ *  (`lanceDeuxFois`), le héros choisissant le jet gardé. MSRC 17 l.307 */
+function etapeDeMutation(get: Get, hero: Combatant, etape: TableSpec): BuiltCascadeStep | undefined {
+  return lanceDeuxFois(hero, 'mutation', get().catalogue) ? gardeDeDeuxJets(get, etape, hero.id) : tableStep(etape);
+}
+
+/** Franchit-il ses Limites si une mutation de nature `kind` s'ajoute aux siennes ? LDB 19 l.87 */
+function natureFranchitLesLimites(hero: Combatant, kind: string, cat: Catalogue): boolean {
+  const { phys, ment, limitePhys, limiteMent } = limitesDeMutation(hero, cat);
+  return phys + (kind === 'physique' ? 1 : 0) > limitePhys || ment + (kind === 'mentale' ? 1 : 0) > limiteMent;
+}
+
+/** Franchit-il ses Limites une fois la mutation `m` portée, sur une copie (ses `charMod` d'Endurance et de Force
+ *  Mentale, lus en direct sur `mutations`, compris) ? LDB 19 l.87 */
+function mutationFranchitLesLimites(hero: Combatant, m: Mutation, cat: Catalogue): boolean {
+  return mutationLimitExceeded({ ...hero, mutations: [...(hero.mutations ?? []), m] }, cat);
+}
+
+/** Le jet gardé d'office : celui qui ne franchit pas les Limites quand l'autre les franchit, sinon `plusHaut`. LDB 19 l.87 */
+function jetQuiEpargne(franchit: readonly [boolean, boolean], get: Get, etape: TableSpec, jets: DeuxJets): 0 | 1 {
+  if (franchit[0] !== franchit[1]) return franchit[0] ? 1 : 0;
+  return plusHaut(get, etape, jets);
+}
+
 /** Applique la MUTATION (l.82-91) : −BFM Points, d100 corps/esprit par espèce, tirage sur le
- *  Tableau de Corruption physique/mentale, effets dérivés, puis LIMITES (l.87) → damné. */
-export function applyMutation(get: Get, set: Set, hero: Combatant, _test?: { roll: number; target: number }, align?: ChaosAlign): EntreeDuJournal[] {
+ *  Tableau de Corruption physique/mentale, effets dérivés, puis LIMITES (l.87) → damné. Rend le fait du débit, aucun
+ *  s'il ne retire rien. L'alignement `align` de la source vise les deux tables ; `colonnes`, la table de chaque nature
+ *  qu'elle désigne. EDOC 13 l.143 */
+export function applyMutation(get: Get, set: Set, hero: Combatant, align?: ChaosAlign, colonnes?: ColonnesDeMutation): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   if (!recoitLaCorruption(hero, cat)) return [];
   const table = natureDeMutationDe(hero.species, cat);
-  // LDB 19 l.76, dans CET ordre : « D'abord, vous perdez autant de Points de Corruption que la valeur
-  // de votre Bonus de Force Mentale […] Ensuite, effectuez un lancer de pourcentage ». Le débit est
-  // donc À L'ENTRÉE, avant la première étape : pendant la séquence des dés, un nouveau gain relit
-  // `corruptionThresholdExceeded` sur la Corruption DÉJÀ débitée — sinon il rouvrirait un Test de seuil
-  // (et une 2ᵉ mutation) que la séquence en cours exclut.
-  hero.corruption = Math.max(0, (hero.corruption ?? 0) - bonus(effectiveChar(hero, 'force-mentale', cat)));
+  // LDB 19 l.76. Le débit est À L'ENTRÉE, avant la première étape : pendant la séquence des dés, un nouveau gain relit
+  // `corruptionThresholdExceeded` sur la Corruption DÉJÀ débitée — sinon il rouvrirait un Test de seuil (et une 2ᵉ
+  // mutation) que la séquence en cours exclut.
+  const avant = hero.corruption ?? 0;
+  hero.corruption = Math.max(0, avant - bonus(effectiveChar(hero, 'force-mentale', cat)));
   // Les dés de la mutation sont des étapes à TABLE CHAÎNÉES, poussées NON RÉSOLUES (#1426) : chaque
   // ligne tirée insère la suivante (appliers `mutationNature`/`mutationTable`), et AUCUNE mutation
   // n'est attachée avant que le DERNIER dé ne tombe (parité avec l'offre de Déviation). Ce qu'il
   // advient de chaque étape appartient au socle (`cascade.poserLeCurseur`) : fenêtre pour le siège
   // qui tient la victime, résolution d'office si nul siège ne la tient — l'option « Dés fixés » n'y
   // ajoute que la POSE. Les dés tombent au RANG de leur étape, jamais tous à l'appel.
-  pushStep(set, (index) => natureStep(table, hero, align, index, cat), mutationPurpose(get));
-  return [];
+  pushStep(set, (index) => natureStep(get, table, hero, align, colonnes, index, cat), mutationPurpose(get));
+  return hero.corruption === avant ? [] : [entreeDeFait(hero, { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: hero.corruption - avant, total: hero.corruption })];
+}
+
+/** Le genre du dé de la mutation à l'entrée d'un Niveau de carrière. EDOC 13 l.143 */
+export const MUTATION_DE_CARRIERE = 'mutationDeCarriere';
+
+/** La mutation que déclare une carrière à l'entrée de chacun de ses Niveaux (`CareerData.mutationALEntreeDeNiveau`). */
+export type MutationDEntreeDeNiveau = NonNullable<CareerData['mutationALEntreeDeNiveau']>;
+
+/** Ouvre le dé de la mutation `m` que `hero` risque en atteignant le Niveau `niveau` de la carrière `carriere` :
+ *  sa réussite ouvre la séquence de mutation (`applyMutation`). EDOC 13 l.143 */
+export function ouvrirLaMutationDEntreeDeNiveau(get: Get, set: Set, hero: Combatant, carriere: string, niveau: number, m: MutationDEntreeDeNiveau): void {
+  const label = t('cor.mutationDEntreeDeNiveau', { name: nomDe(hero), carriere: careerLabelFor({ career: carriere }, get().catalogue), niveau });
+  pushStep(set, (index) => worldStep({
+    id: `mutation-entree-${hero.id}-${index}`,
+    kind: MUTATION_DE_CARRIERE,
+    actorId: hero.id,
+    label,
+    icon: 'navigation/mutation',
+    cible: m.chance,
+    verdict: { reussite: t('seuil.survient'), echec: t('seuil.evite') },
+    ...(m.colonnes ? { meta: { colonnes: { ...m.colonnes } } } : {}),
+  }), mutationPurpose(get));
 }
 
 /** DÉNOUEMENT de la dernière étape à table (applier `mutationTable`) : attache de la
  *  mutation + effets dérivés, journal & révélation, puis LIMITES (l.87) → damné. Les Points sont
  *  déjà débités par `applyMutation` (l.76, « D'abord… »). */
 function finishMutation(
-  get: Get, set: Set, hero: Combatant, m: Mutation, kind: 'physique' | 'mentale', kindRoll: number,
+  get: Get, set: Set, hero: Combatant, m: Mutation, kind: 'physique' | 'mentale', kindRoll: number, cibles: readonly string[],
 ): EntreeDuJournal[] {
   const rng = battleRng();
   const lines: EntreeDuJournal[] = [];
   const { catalogue: cat } = get();
-  attacherLaMutation(hero, m, rng, cat);
+  attacherLaMutation(hero, m, rng, cat, cibles);
   // Le dé de table (`m.roll`) est DÉJÀ affiché par la rangée `TableRollLine` (dice: m.roll, révélation
   // ci-dessous) — pas de re-print (#295 Lot 4). Le jet du Test `corrompu` est lui aussi
   // déjà affiché par SA propre rangée (Corruption/Renounce) en amont — jamais réimprimé ici (#295 Lot 5).
@@ -352,11 +461,10 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
   const lines: EntreeDuJournal[] = [];
   if (renounce) {
     const fait = perdreUnPointDeResilience(hero);
-    const renie = ligneDeTexte(t('cor.renounced', { name: nomDe(hero) }));
-    lines.push(entreeDeFait(hero, fait), renie);
-    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [renie], subjectId: hero.id }, { faits: [fait] });
+    if (fait) lines.push(entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
+    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
   } else {
-    lines.push(...applyMutation(get, set, hero, { roll: pr.testRoll, target: pr.testTarget }, pr.align));
+    lines.push(...applyMutation(get, set, hero, pr.align));
   }
   set({ ...touchActors(get()) });
   journaliser(get, set, lines, 'information', { actorId: hero.id });
@@ -403,7 +511,7 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
       get().ecrireAuJournal(ligneDeTexte(t('cor.thresholdFail', { name: nomDe(hero) })));
       set({ pendingRenounce: { heroId: hero.id, testRoll: pc.roll, testTarget: pc.target ?? 0, align: pc.align } });
     } else {
-      for (const l of applyMutation(get, set, hero, { roll: pc.roll, target: pc.target ?? 0 }, pc.align)) get().ecrireAuJournal(l);
+      for (const l of applyMutation(get, set, hero, pc.align)) get().ecrireAuJournal(l);
     }
     set({ ...touchActors(get()) });
     return;
@@ -443,7 +551,7 @@ export function reglagesDeCorruption(get: Get, set: Set): Pick<CorpsDesReglages,
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['mutationNature', 'mutationTable'] as const;
+export const GENRES_D_ETAPE = ['mutationNature', 'mutationTable', 'mutationCible', MUTATION_DE_CARRIERE] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -456,7 +564,8 @@ export const TABLES = {
       const rolled = step.table?.result;
       if (!ctx || !rolled || !hero || !recoitLaCorruption(hero, cat)) return;
       const kind = rolled.id as 'physique' | 'mentale';
-      const suivante = mutationTableStep(hero, mutationTableIdFor(kind, ctx.align, cat), { ...ctx, kind, natureRoll: rolled.roll }, cat);
+      const align = ctx.colonnes?.[kind] ?? ctx.align;
+      const suivante = mutationTableDuHeros(get, hero, mutationTableIdFor(kind, align, cat), { ...ctx, kind, natureRoll: rolled.roll });
       return suivante ? { insert: [suivante] } : undefined;
     },
     /** ÉTAPES 2 et N : la LIGNE tirée (`result.id`) EST la mutation. Ligne à SOUS-TABLE → une étape de plus
@@ -469,17 +578,50 @@ export const TABLES = {
       const m = mutationOfRow(rolled.id, rolled.roll, cat);
       const sub = mutationSubTableFor(ctx.tableId, m, cat);
       if (sub) {
-        const suivante = mutationTableStep(hero, sub, ctx, cat);
+        const suivante = mutationTableDuHeros(get, hero, sub, ctx);
         return suivante ? { insert: [suivante] } : undefined;
       }
-      const lines = finishMutation(get, set, hero, m, ctx.kind ?? 'physique', ctx.natureRoll ?? 0);
-      set({ ...touchActors(get()) });
-      return { applique: lines };
+      return suiteDeLaMutation(get, set, hero, m, { ...ctx, ligne: { id: rolled.id, roll: rolled.roll } }, []);
+    },
+    /** ÉTAPE de CIBLE : la LIGNE tirée (`result.id`) est la Cible d'un Trait que la mutation atteinte octroie ; la
+     *  suivante est INSÉRÉE, ou la mutation attachée. EDOC 12 l.217, l.241 */
+    mutationCible: (get, set, step, hero) => {
+      const { catalogue: cat } = get();
+      const ctx = step.mutation;
+      const rolled = step.table?.result;
+      if (!ctx?.ligne || !rolled || !hero || !recoitLaCorruption(hero, cat)) return;
+      return suiteDeLaMutation(get, set, hero, mutationOfRow(ctx.ligne.id, ctx.ligne.roll, cat), ctx, [...(ctx.cibles ?? []), rolled.id]);
+    },
+    /** Le dé de la mutation à l'entrée d'un Niveau : sa réussite ouvre la séquence de mutation. EDOC 13 l.143 */
+    [MUTATION_DE_CARRIERE]: (get, set, step, hero) => {
+      if (!step.result?.success || !hero) return {};
+      const colonnes = step.meta?.colonnes;
+      return { applique: applyMutation(get, set, hero, undefined, colonnes) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  politiquesDeGarde: {
+    /** La nature dont une mutation ne franchit pas les Limites. MSRC 17 l.307 ; LDB 19 l.87 */
+    mutationNature: (get, etape, jets) => {
+      const { catalogue: cat } = get();
+      const hero = etape.mutation && porteurParId(get(), etape.mutation.heroId);
+      if (!hero) return plusHaut(get, etape, jets);
+      return jetQuiEpargne([natureFranchitLesLimites(hero, jets[0].id, cat), natureFranchitLesLimites(hero, jets[1].id, cat)], get, etape, jets);
+    },
+    /** La mutation dont l'attache ne franchit pas les Limites ; un jet qui renvoie à une sous-table : `plusHaut`.
+     *  MSRC 17 l.307 ; LDB 19 l.87 */
+    mutationTable: (get, etape, jets) => {
+      const { catalogue: cat } = get();
+      const hero = etape.mutation && porteurParId(get(), etape.mutation.heroId);
+      const tableId = etape.table.tableId;
+      const ms = jets.map((j) => mutationOfRow(j.id, j.roll, cat));
+      if (!hero || ms.some((m) => mutationSubTableFor(tableId, m, cat))) return plusHaut(get, etape, jets);
+      return jetQuiEpargne([mutationFranchitLesLimites(hero, ms[0], cat), mutationFranchitLesLimites(hero, ms[1], cat)], get, etape, jets);
+    },
+  } satisfies PartDeTable<'politiquesDeGarde', readonly ['mutationNature', 'mutationTable']>,
   famillesTirables: [
     tablesDeNature,
     tablesDeMutation,
+    tablesDeCibles,
   ],
 } satisfies FragmentDeTables;
 

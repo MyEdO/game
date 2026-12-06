@@ -26,7 +26,7 @@ const CRB = 'core-rulebook-5e';
 const FORME_LDB_L2A = '28681709abb97ee2dc1f98182d2c0da9ee5e4c526f0641e3eb3626acd77f9dca';
 
 const RIEN = { kind: 'sequence', etapes: [] };
-/** Une feuille d'ops portée par le héros qui tire la rangée (`avecLePorteur`). */
+/** Une feuille d'ops portée par le héros qui tire la rangée (`PorteurDuFlow`, `makeEffectEnv`). */
 const auPorteur = (...ops) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 const choix = (invite, oui, non) => ({ kind: 'choix', invite, oui, ...(non ? { non } : {}) });
 const test = (skill, difficulty, reussite = RIEN, echec = RIEN) => ({ kind: 'test', test: { skill, difficulty }, reussite, echec });

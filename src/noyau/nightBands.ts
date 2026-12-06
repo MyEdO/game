@@ -25,7 +25,7 @@ import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import { isNightTestKind } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
-import { actorIn, estReservisteHorsGroupe, porteurParId } from './monde/combatants';
+import { estReservisteHorsGroupe, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { bandStep, bandRowOfStep, bandCommonMeta, makeBandFactory, refusePorte, surfaceOf, surfaceRow, type BandSpec } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -255,7 +255,7 @@ export function nextExposureWave(get: Get, band: CascadeStep, steps: CascadeStep
   if (wave >= Number(band.meta?.waves ?? 1)) return [];
   const kind = (band.meta?.kind as ExposureKind) ?? 'froid';
   const rows = (band.participants ?? []).map((row) => {
-    const hero = actorIn(get(), row.id);
+    const hero = porteurParId(get(), row.id);
     const meta = { ...row.meta, priorFails: hero ? exposurePriorFails(steps, hero, kind) : 0 };
     return { ...row, result: null, outcome: undefined, rerolled: undefined, forcee: undefined, immune: undefined, fixed: undefined, meta };
   });

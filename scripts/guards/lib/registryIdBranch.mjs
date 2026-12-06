@@ -25,7 +25,7 @@ import * as tsModule from 'typescript/unstable/ast';
 import { parUnitesDeCode } from './lister.mjs'
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs';
 import { estTableTotale } from './canonUnique.mjs';
-import { porteeDeGarde } from './couches.mjs';
+import { porteeDeGarde, ZONES_HOTES_ET_PROJETS } from './couches.mjs';
 
 /** Liaison LOCALE du compilateur : sous le transformeur SSR de Vitest, chaque `ts.x` d'un import est
  *  une traversée de module (`__vite_ssr_import_N__.default.x`) — sur le visiteur d'AST, chaud, elle
@@ -33,12 +33,12 @@ import { porteeDeGarde } from './couches.mjs';
 const ts = tsModule;
 
 /** Dossiers scannés, dérivés de `COUCHES` (`porteeDeGarde`) : `engine` et `noyau` portent le code générique des
- *  gardes de doctrine ; `data` les registres chargés ; les zones `ui` (le trou d'origine, que `hardcode.mjs` ne
- *  scannait pas), `state`, `gameIso` (les ROUTAGES D'ART : le dépôt a déjà payé un routage d'art d'arme par id) et
- *  `web` sont celles de l'hôte web (#3556) ; `scripts`, hors des zones, porte les compilateurs d'authoring, qui
- *  écrivent de la donnée de scène — un branchement par id y produit du contenu non généralisable. */
+ *  gardes de doctrine ; `data` les registres chargés ; `ZONES_HOTES_ET_PROJETS` le commun des hôtes, les hôtes
+ *  TypeScript et chaque projet (#6056) ; `scripts`, hors des zones, porte les compilateurs d'authoring, qui
+ *  écrivent de la donnée de scène — un branchement par id y produit du contenu non généralisable. Lire sous
+ *  `projets/` exige la passe `porteDeTousLesProjets` (`porteDesProjets.mjs`). */
 
-export const SCAN_DIRS = [...porteeDeGarde(['engine', 'noyau', 'data']), 'scripts'];
+export const SCAN_DIRS = [...porteeDeGarde(['engine', 'noyau', 'data', ...ZONES_HOTES_ET_PROJETS]), 'scripts'];
 
 /** Arbre syntaxique d'un fichier, bâti à chaque appel : l'appelant qui passe les deux scans sur le
  *  même fichier le tient et le leur passe (`tsProgram.mjs`, en-tête, pour la durée de vie).

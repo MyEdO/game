@@ -1,11 +1,8 @@
 /**
  * DÉS DE MONDE d'une Activité (`ActivityDef.worldRolls`) — le pendant « après le Test » des périls
  * d'auteur d'une route (`authorPerils.ts`, MÊME patron) : un pourcentage que l'ENVIRONNEMENT roule,
- * pas le héros. Mendier : « les Personnages surpris à mendier par leurs pairs ou associés perdront
- * probablement leur Statut, à moins qu'ils n'aient déjà une Carrière de Mendiant, ou une autre
- * Carrière sans ressources » (LDB 09 l.99) — la probabilité n'est pas chiffrée par le livre, elle vit
- * donc en règle optionnelle (`{rule}`), l'issue en `GameOp`, et l'exemption en `Condition` GÉNÉRALE
- * sur le Statut d'entrée de la carrière (jamais un id de carrière : `activityConditionCtx`).
+ * pas le héros (LDB 09 l.99). La probabilité vit en règle optionnelle (`{rule}`), l'issue en `GameOp`,
+ * l'exemption en `Condition` sur le Statut d'entrée de la carrière (`activityConditionCtx`).
  *
  * Le dé passe par la PORTE (`worldStep`, évaluation `'seuil'` : `dé ≤ cible`, ni Difficulté ni DR) —
  * il est donc fixable sous « Dés fixés » et tracé au journal qu'il tombe ou non (doctrine utilisateur
@@ -35,7 +32,7 @@ export function buildActivityWorldRollSteps(def: ActivityDef, actor: Combatant):
     .filter((wr) => !(wr.unless && evalCondition(wr.unless, ctx)))
     .map((wr) => worldStep({
       id: `activity-world-${def.id}-${wr.id}`,
-      kind: ACTIVITY_WORLD_ROLL_KIND,
+      kind: ACTIVITY_WORLD_ROLL_KIND, worldOwner: true,
       label: dataLabel(wr.label),
       icon: 'interface/attention',
       // La CIBLE d'un dé de monde est un POURCENTAGE d'auteur : elle se LIT, elle ne se tire pas.

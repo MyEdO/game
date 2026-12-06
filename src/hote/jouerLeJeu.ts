@@ -4,16 +4,25 @@
  * appel ou une suite d'appels joués par la porte (`jouerLAppel`), la fiche ouverte ou fermée, un geste de la création,
  * un geste du Compendium ; la
  * création qu'un appel demande (`demandeUnHeros`) ; les lignes que le journal ajoute. Ce que chaque hôte fait d'un
- * résultat (ses jetons vidés ou programmés) et le roster de son jeu sont à lui (`HoteDuPanneau`). Un état de
- * l'hôte, jamais de la partie.
+ * résultat (ses jetons vidés ou programmés) et le roster de son jeu sont à lui (`HoteDuPanneau`). Le panneau est un état
+ * de l'hôte ; la création en cours qu'il montre est à la partie (`creationDuSiege`, #6048).
  */
-import { horlogeVirtuelle, pagesDeCreation, type ResultatDeLAppel } from '../noyau/index';
+import {
+  cleDuGesteDeCreation,
+  creationDuSiege,
+  GESTES_DE_LA_CREATION,
+  horlogeVirtuelle,
+  refusDOuvrirLaCreation,
+  type GesteDuJeu,
+  type ResultatDeLAppel,
+} from '../noyau/index';
+import { NOM_DE_VERBE } from './verbes.generated';
+import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
-import { apresLaCreation } from './creation';
 import { lignesDuJournal } from './ecran';
 import type { Appel, CompendiumOuvert, CreationOuverte, Jeu, Ligne, PanneauDeLHote } from './elements';
 import { idDEntropie } from './entropie';
-import { envoyerLIntention, jouerLAppel } from './geste';
+import { jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
 import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
 import { engagerLeHeros, type RosterDuJeu } from './roster';
@@ -43,11 +52,29 @@ export interface CoupJoue {
 /** L'événement du noyau qui demande la création d'un héros neuf (`EVT.HEROS_A_CREER`, `src/noyau/bus.ts`). */
 export const demandeUnHeros = (e: ResultatDeLAppel['evenements'][number]): boolean => e.type === 'emis' && e.evt === 'heros_a_creer';
 
-/** La création ouverte sur le prochain brouillon de la partie de `o` (`Partie.tirerUnBrouillon`), à sa première page. */
-function creationNeuve(o: PartieDeLHote): CreationOuverte {
-  const brouillon = o.partie.tirerUnBrouillon();
-  return { brouillon, page: pagesDeCreation(brouillon, o.partie.etat().catalogue)[0] };
+/** L'appel du geste `g` de la création en cours (`GESTES_DE_LA_CREATION`) : son verbe sur la fenêtre et l'axe qu'il
+ *  pose, puis la valeur `valeur` d'un choix. */
+const appelDeLaCreation = (g: GesteDuJeu, ...valeur: string[]): Appel => ({ type: g.verbe, args: [g.fenetre, ...(g.axe ? [g.axe] : []), ...valeur] });
+
+/** La création en cours du siège de `o` montrée à sa première page : reprise si le siège en a une, sinon ouverte
+ *  (`ouvrirLaCreation`), à engager au roster sous un id de son entropie, l'appel remis à `hote.apresLAppel`, qui dit
+ *  son refus ; `null` quand l'ouverture se refuse (`refusDOuvrirLaCreation`). La page se lit au brouillon quand il
+ *  arrive (`CreationOuverte`) : chez un invité, l'ouverture part à l'hôte. */
+function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau): CreationOuverte | null {
+  const etat = o.partie.etat();
+  if (creationDuSiege(etat)) return { page: null };
+  const entree = { idDeLEntree: idDEntropie(GENRE_DU_HEROS) };
+  const refus = refusDOuvrirLaCreation(etat, {});
+  hote.apresLAppel(jouerLAppel(o.partie, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [entree] }));
+  return refus ? null : { page: null };
 }
+
+/** Le panneau `panneau` où se montre la création du siège de `o` (`creationMontree`), laissé tel quel quand son
+ *  ouverture se refuse. */
+const avecLaCreation = (o: PartieDeLHote, panneau: PanneauDeLHote, hote: HoteDuPanneau): PanneauDeLHote => {
+  const creation = creationMontree(o, hote);
+  return creation ? { creation } : panneau;
+};
 
 /** Le panneau `panneau` sans le panneau `cle` : sans panneau s'il est celui ouvert, l'autre laissé ouvert sinon. */
 const sansLePanneau = (panneau: PanneauDeLHote, cle: 'fiche' | 'creation' | 'compendium'): PanneauDeLHote => (panneau && cle in panneau ? null : panneau);
@@ -75,8 +102,9 @@ function panneauDuCompendium(o: PartieDeLHote, jeu: { compendium: Parameters<typ
 /** Le panneau que tient l'hôte après le jeu `jeu` sous le panneau `panneau`, chaque appel joué sur `o` remis à
  *  `hote.apresLAppel` : un appel, sauf un formulaire des zones du Compendium ouvert, qui s'y joue, ou une suite
  *  d'appels qui s'arrête dès qu'une fenêtre tient la main (`fenetreADessiner`) ; la fiche ouverte, ou fermée ; un
- *  geste du Compendium (`panneauDuCompendium`) ; un geste de la création, dont l'engagement écrit l'entrée du héros au
- *  roster de son jeu (`hote.roster`) et envoie l'intention qui l'engage au groupe, puis ferme la création. */
+ *  geste du Compendium (`panneauDuCompendium`) ; un geste de la création en cours du siège, joué par sa fenêtre : la
+ *  page, un geste offert du brouillon, l'abandon, l'engagement (`GESTES_DE_LA_CREATION`), qui écrit d'abord l'entrée
+ *  du héros au roster de son jeu (`hote.roster`), puis l'engage au groupe et ferme la page. */
 export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, hote: HoteDuPanneau): PanneauDeLHote {
   const jouer = (a: Appel) => hote.apresLAppel(jouerLAppel(o.partie, a));
   if ('type' in jeu) {
@@ -99,24 +127,34 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
   if ('compendium' in jeu) return panneauDuCompendium(o, jeu, panneau);
   if ('creation' in jeu) {
     const g = jeu.creation;
-    if (g === null) return sansLePanneau(panneau, 'creation');
-    if (g.geste === 'ouvrir') return { creation: creationNeuve(o) };
+    const enCours = creationDuSiege(o.partie.etat());
+    if (g === null) {
+      if (enCours) jouer(appelDeLaCreation(GESTES_DE_LA_CREATION.abandonner));
+      return sansLePanneau(panneau, 'creation');
+    }
+    if (g.geste === 'ouvrir') return avecLaCreation(o, panneau, hote);
     const ouverte = panneau && 'creation' in panneau ? panneau.creation : null;
-    if (!ouverte) throw new ErreurDeGeste('regle', `creation : ${g.geste}, sans création ouverte`);
-    if (g.geste !== 'engager') return { creation: apresLaCreation(ouverte, g, o.partie.etat().catalogue) };
-    const engage = engagerLeHeros(hote.roster, o.partie.etat(), ouverte.brouillon, idDEntropie);
-    if ('refus' in engage) throw new ErreurDeGeste('regle', engage.refus);
-    hote.apresLAppel(envoyerLIntention(o.partie, engage.intention));
-    return null;
+    if (!ouverte || !enCours) throw new ErreurDeGeste('regle', `creation : ${g.geste}, sans création ouverte`);
+    if (g.geste === 'page') return { creation: { page: g.args[0] } };
+    if (g.geste !== 'engager') {
+      jouer(appelDeLaCreation(GESTES_DE_LA_CREATION.jouer, cleDuGesteDeCreation(g)));
+      return panneau;
+    }
+    if ('idDeLEntree' in enCours.entree) {
+      const engage = engagerLeHeros(hote.roster, o.partie.etat(), enCours.brouillon, idDEntropie, enCours.entree.idDeLEntree);
+      if ('refus' in engage) throw new ErreurDeGeste('regle', engage.refus);
+    }
+    jouer(appelDeLaCreation(GESTES_DE_LA_CREATION.engager));
+    return creationDuSiege(o.partie.etat()) ? panneau : null;
   }
   throw new ErreurDeGeste('validation', `jeu hors du panneau : ${Object.keys(jeu).join(', ')}`);
 }
 
-/** Le panneau `panneau` après les événements `evenements` : la création ouverte sur un brouillon neuf quand l'un d'eux
- *  demande un héros (`demandeUnHeros`), sauf déjà ouverte. */
-export function panneauDesEvenements(o: PartieDeLHote, panneau: PanneauDeLHote, evenements: ResultatDeLAppel['evenements']): PanneauDeLHote {
-  return (panneau && 'creation' in panneau) || !evenements.some(demandeUnHeros) ? panneau : { creation: creationNeuve(o) };
-}
+/** Le panneau `panneau` après les événements `evenements` : la création du siège montrée (`avecLaCreation`) quand l'un
+ *  d'eux demande un héros (`demandeUnHeros`), sauf déjà montrée ; son ouverture refusée (celle d'un autre siège en
+ *  cours, le groupe plein), le refus dit et le panneau laissé tel quel. */
+export const panneauDesEvenements = (o: PartieDeLHote, panneau: PanneauDeLHote, evenements: ResultatDeLAppel['evenements'], hote: HoteDuPanneau): PanneauDeLHote =>
+  ((panneau && 'creation' in panneau) || !evenements.some(demandeUnHeros) ? panneau : avecLaCreation(o, panneau, hote));
 
 /** Les lignes du journal `journal` à la suite de celles de `o` (`lignesDuJournal`) : le rang de sa prochaine ligne et
  *  le jour de la dernière avancés. */
@@ -130,32 +168,41 @@ export function lignesSuivantes(o: PartieDeLHote, journal: ResultatDeLAppel['jou
 /** Ce que l'hôte sans stockage dont l'horloge se vide après chaque appel (`horlogeVirtuelle`) laisse des appels que
  *  `jouer` remet à son `apresLAppel` sur `o` : le panneau que `jouer` rend, rouvert sur la création quand un événement
  *  la demande (`panneauDesEvenements`), les lignes du journal de chaque résultat et ces résultats, reprises de
- *  l'horloge comprises. */
-function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauDeLHote): CoupJoue {
+ *  l'horloge comprises. `ecouter` reçoit chaque résultat dès qu'il tombe, la partie dans l'état qu'il laisse, comme
+ *  l'`ecouter` de `jouerLaRencontre` (`EcouteDeLaRencontre`, `src/hote/rencontre.ts`). */
+function sousLHorloge(o: PartieDeLHote, jouer: (hote: HoteDuPanneau) => PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue {
   const resultats: ResultatDeLAppel[] = [];
-  const apresLAppel = (r: ResultatDeLAppel): void => {
+  const recevoir = (r: ResultatDeLAppel): void => {
     resultats.push(r);
+    ecouter?.(r);
+  };
+  const apresLAppel = (r: ResultatDeLAppel): void => {
+    recevoir(r);
     horlogeVirtuelle((id) => {
       const repris = o.jetons.reprendre(id);
-      resultats.push(repris);
+      recevoir(repris);
       return o.jetons.programmes(repris);
     }, o.jetons.programmes(r)).vider();
   };
-  const panneau = jouer({ apresLAppel, roster: null });
+  const hote = { apresLAppel, roster: null };
+  const panneau = panneauDesEvenements(o, jouer(hote), resultats.flatMap((r) => r.evenements), hote);
   return {
-    panneau: panneauDesEvenements(o, panneau, resultats.flatMap((r) => r.evenements)),
+    panneau,
     journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)),
     resultats,
   };
 }
 
 /** Joue sur `o` le jeu `jeu` d'un élément, sous le panneau `panneau`, en hôte sans stockage (`sousLHorloge`) : rend le
- *  panneau suivant (`panneauApres`) et les lignes du journal que ses appels écrivent. */
-export const jouerLeJeu = (o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote): CoupJoue => sousLHorloge(o, (hote) => panneauApres(o, jeu, panneau, hote));
+ *  panneau suivant (`panneauApres`) et les lignes du journal que ses appels écrivent ; `ecouter` reçoit chaque résultat
+ *  dès qu'il tombe. */
+export const jouerLeJeu = (o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue =>
+  sousLHorloge(o, (hote) => panneauApres(o, jeu, panneau, hote), ecouter);
 
 /** Remet à l'hôte sans stockage (`sousLHorloge`) le résultat `r` d'un appel que l'hôte a joué sur `o` hors d'un élément,
- *  sous le panneau `panneau` : rend le panneau suivant et les lignes du journal que `r` et ses reprises écrivent. */
-export const jouerLeResultat = (o: PartieDeLHote, r: ResultatDeLAppel, panneau: PanneauDeLHote): CoupJoue => sousLHorloge(o, (hote) => {
+ *  sous le panneau `panneau` : rend le panneau suivant et les lignes du journal que `r` et ses reprises écrivent ;
+ *  `ecouter` reçoit chacun dès qu'il tombe. */
+export const jouerLeResultat = (o: PartieDeLHote, r: ResultatDeLAppel, panneau: PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue => sousLHorloge(o, (hote) => {
   hote.apresLAppel(r);
   return panneau;
-});
+}, ecouter);

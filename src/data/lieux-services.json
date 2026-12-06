@@ -38,6 +38,36 @@
           "page": 302
         }
       }
+    ],
+    "offres": [
+      {
+        "id": "dormir",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "repos"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      },
+      {
+        "id": "informations",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "rumeurs"
+          }
+        },
+        "temps": {
+          "minutes": {
+            "rule": "auberge-recueillir-informations-minutes"
+          }
+        }
+      }
     ]
   },
   {
@@ -48,7 +78,22 @@
     "hostLine": "Bienvenue à quai ! Amarrage, fret et passage — ici on négocie tout ce qui flotte, et le reste aussi.",
     "backdrop": {
       "id": "port"
-    }
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "port"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
   },
   {
     "id": "marche",
@@ -58,14 +103,28 @@
     "hostLine": "Bonnes gens, approchez ! Étoffes, grains, fer et bon vin — la halle est ouverte, et mes prix ne mordent pas plus que ma voix !",
     "backdrop": {
       "id": "halle-marchande"
-    }
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "marche"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
   },
   {
     "id": "temple",
     "type": "lieux-services",
     "label": "Temple",
-    "icon": "foi/chapelle",
-    "desc": "Le temple ne reçoit personne pour l’instant."
+    "icon": "foi/chapelle"
   },
   {
     "id": "forgeron",
@@ -77,7 +136,22 @@
     },
     "backdrop": {
       "id": "forge"
-    }
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
   },
   {
     "id": "taverne",
@@ -86,22 +160,49 @@
     "icon": "repos/chope",
     "merchantArchetype": {
       "id": "taverniere"
-    }
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
   },
   {
     "id": "guilde",
     "type": "lieux-services",
     "label": "Guilde",
-    "icon": "marchand/marche-conclu",
-    "desc": "La guilde n’ouvre pas encore ses portes."
+    "icon": "marchand/marche-conclu"
   },
   {
     "id": "chantier",
     "type": "lieux-services",
     "label": "Chantier naval",
     "icon": "objet/divers",
-    "opensScreen": "port",
-    "enterLabel": "Entrer au chantier"
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "port"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
   },
   {
     "id": "boutique",
@@ -110,7 +211,22 @@
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "avitailleur"
-    }
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
   },
   {
     "id": "apothicairerie",
@@ -119,7 +235,22 @@
     "icon": "objet/pot",
     "merchantArchetype": {
       "id": "herboriste"
-    }
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
   },
   {
     "id": "administration",

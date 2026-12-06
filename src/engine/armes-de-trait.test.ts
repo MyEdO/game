@@ -27,8 +27,11 @@ const relire = (c: Combatant): Combatant => JSON.parse(JSON.stringify(c)) as Com
 
 describe('état des armes de Trait', () => {
   it('l’arme de profil lâchée ne revient ni au recompte ni au retour de rencontre (LDB 62 l.28)', () => {
-    const ours = creatureToCombatant(findCreatureById('ours')!, 'ours');
-    const combat = entreeEnRencontre(ours, []);
+    const porteur = statblockToCombatant({
+      type: 'statblock', label: 'Porteur', char: { force: 39, endurance: 32 },
+      traits: [{ id: 'arme', value: 8 }, { id: 'morsure', value: 9 }],
+    }, 'porteur');
+    const combat = entreeEnRencontre(porteur, []);
     const tenue = combat.weapons.find(estUneVraieArme)!;
     const morsure = combat.weapons.find((w) => w.attackKind === 'morsure')!;
     lacherLArme(combat, morsure);
@@ -36,7 +39,7 @@ describe('état des armes de Trait', () => {
 
     applyOps(combat, [{ op: 'disarm' }], contexte());
     expect(combat.weapons.some(estUneVraieArme)).toBe(false);
-    const sorti = sortieDeRencontre(ours, relire(combat), []);
+    const sorti = sortieDeRencontre(porteur, relire(combat), []);
     expect(sorti.weapons.some((w) => w.uid === tenue.uid)).toBe(false);
     recomputeLoadout(sorti);
     expect(sorti.weapons.some((w) => w.uid === tenue.uid)).toBe(false);

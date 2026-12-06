@@ -210,6 +210,10 @@ Au moindre doute, **lire le \`.md\` et citer**
     événements lustriens) —
     Atlas \`docs/raw/4e/lustrie.md\`. Le reste (ch.I-VII géographie, puissances et histoire, ch.VIII-IX
     serviteurs des Anciens et bestiaire, ch.XI aventures) = citable par passage.
+  - **${abbr('tribes-and-tribulations')}** (*Tribes and Tribulations*) = \`${dir('tribes-and-tribulations')}\` — périmètre :
+    **gabarits de créature** (#6005 : ch.I « Introduction », fichier 03 : *How to use Templates*, Soldier à Shaman Lord,
+    *Mounts* ; ch.VIII « Trolls in Several Forms », fichier 10 : *Templates for Trolls*) — Atlas \`docs/raw/5e/bestiaire.md\`.
+    Le reste (ch.II-VII tribus, ch.IX magie Waaagh!, ch.X Némésis) = citable par passage. Un fichier par chapitre (#6016).
 - **Tomes de campagne (règles ponctuelles)** : **${abbr('mort-sur-le-reik')}** (T2 base) — statblocs (\`creatures.json\`) ;
   **${abbr('pouvoir-derriere-le-trone')}** (T3 base) — 1 entrée de compétence (\`skills.json\`). Admis par l'arbitrage 2026-07-10, chaque
   entrée taguée à sa \`source\`.

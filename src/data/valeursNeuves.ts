@@ -10,11 +10,11 @@ import { EMPTY_FLOW, type Condition } from '../engine/flowCore';
 import type { CustomStatblock } from '../engine/statblock';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import type { Catalogue, EntreeDuDataset } from './schemas/catalogue/catalogue';
-import { factionSemee, objetSeme } from './schemas/catalogue/semences';
+import { classeSemee, factionSemee, objetSeme } from './schemas/catalogue/semences';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from './schemas/grammaire/ficheDeHeros';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema } from './schemas/grammaire/mecanique';
-import { hitLocationSchema } from './schemas/grammaire/valeurs';
+import { armeAdverseSchema, hitLocationSchema } from './schemas/grammaire/valeurs';
 import { LIEU_NEUF } from './schemas/grammaire/lieu';
 import { attitudeSchema } from './schemas/grammaire/faction';
 
@@ -48,6 +48,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'slThreshold': return cond.kind === 'slThreshold' ? cond : { kind: 'slThreshold', op: '>=', value: 6 };
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
     case 'attackKind': return { kind: 'attackKind', is: cond.kind === 'attackKind' ? cond.is : 'morsure' };
+    case 'armeAdverse': return { kind: 'armeAdverse', is: cond.kind === 'armeAdverse' ? cond.is : armeAdverseSchema.options[0] };
     case 'startleCause': return { kind: 'startleCause', is: cond.kind === 'startleCause' ? cond.is : startleCauseSchema.options[0] };
     case 'woundsDealt': return cond.kind === 'woundsDealt' ? cond : { kind: 'woundsDealt', op: '>', value: 0 };
     case 'engagedAdvantageGap': return cond.kind === 'engagedAdvantageGap' ? cond : { kind: 'engagedAdvantageGap', op: '>', value: 0 };
@@ -70,6 +71,13 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'talent': return cond.kind === 'talent' ? cond : { kind: 'talent', id: '', who: HEROS };
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
+    case 'classeDeCarriere': {
+      if (cond.kind === kind) return cond;
+      const id = classeSemee(cat);
+      return id === undefined ? undefined : { kind, classes: [id] };
+    }
+    case 'expertConnu': return { kind: 'expertConnu' };
+    case 'effetDurable': return cond.kind === 'effetDurable' ? cond : { kind: 'effetDurable', id: 'accuse-de-sorcellerie' };
     case 'status': return cond.kind === 'status' ? cond : { kind: 'status', atLeast: { tier: 'bronze', standing: 1 }, who: HEROS };
     case 'tenant': {
       if (cond.kind === kind) return cond;

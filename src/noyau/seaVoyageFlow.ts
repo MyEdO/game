@@ -75,7 +75,8 @@ import { buildAuthorPerilSteps, applyPerilEffectsNow } from './authorPerils';
  *  interrupteur sur-le-champ (`reprendreLeVoyage` rejoue la traversée). Exporté pour être NOMMÉ par les
  *  contrats, jamais recopié en littéral. */
 export const SEA_PERIL_INTERRUPT = 'voyage-mer';
-import { sceneMetresPerTile, type Scene, type VictoryCondition } from './monde/scene';
+import { type Scene, type VictoryCondition } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -171,8 +172,8 @@ import {
   SUCCES_MINIME_CAP,
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas, rationsDeCale } from '../engine/provisions';
-import { toMoney, toBrass, canAfford, formatMoney, fromBrass, type Money } from '../engine/money';
-import { partyMoneyTotal, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses } from './bourseFlow';
+import { toMoney, toBrass, formatMoney, fromBrass } from '../engine/money';
+import { payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
   appliquerCritiqueDeNavire,
   avarieDeVoile,
@@ -250,7 +251,7 @@ import { t, t as tr } from '../i18n';
  // `tr` : alias pour les portées où `t` est un identifiant local (résultat de jet)
 
 import { stepPrecision, idDansLaSequence, dieStep } from './rollSeam';
-import { actorIn, coqueParId, equipageApte, inBattleId } from './monde/combatants';
+import { coqueParId, equipageApte, inBattleId, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
 import { lierLesRetoursDesMarins, referentDuNavire, scinderLeRetourDesMarins } from './navireOps';
@@ -2701,7 +2702,7 @@ function joursDuChantier(s: Jeu & Partial<CatalogueDeLaPartie>, f: Formula, rng:
   return Math.max(1, Math.round(resolveFormula(f, garanti(referentDuNavire(s), 'navire', 'référent du navire au chantier'), rng, undefined, undefined, undefined, undefined, undefined, undefined, catalogueDu(s))));
 }
 
-/** Devis du CHANTIER naval d'un navire contre la bourse `bourse` du groupe : réparation (ch.13 l.643 ;
+/** Devis du CHANTIER naval d'un navire contre les bourses du groupe `party` (`refusDesPorteurs`) : réparation (ch.13 l.643 ;
  *  ch.12 l.295) et carénage (ch.13 l.150-159), avec le refus de chaque geste (`null` : le geste passe).
  *  SOURCE UNIQUE de `portRepairVessel`, `reparerParLeGroupe` (son réparateur et les pièces détachées de `party`),
  *  `portCareenVessel` et de l'écran du port. PUR. */
@@ -2713,7 +2714,7 @@ export interface DevisDeChantier {
 }
 
 export function devisDeChantier(
-  vessel: CampaignVessel, bourse: Money, refusDuQuai: string | null, party: Combatant[], cat: Catalogue = catalogueDuProcessus(),
+  vessel: CampaignVessel, refusDuQuai: string | null, party: Combatant[], cat: Catalogue = catalogueDuProcessus(),
 ): DevisDeChantier {
   const v = entreeDe('vehicles', vessel.vehicleId, cat);
   const { max, current, missing } = blessuresDeCoqueARestaurer(vessel, cat);
@@ -2725,16 +2726,14 @@ export function devisDeChantier(
   return {
     max, current, missing, lissage, reparationGold, foulLevel, carenagePct, carenageGold,
     refusReparation: refusDuQuai ?? (missing <= 0 && !vessel.criticals?.length && !vessel.reparationTemporaire ? t('sv.hullIntact')
-      : !canAfford(bourse, toMoney({ gold: reparationGold })) ? t('sv.yardTooExpensive', { cost: reparationGold })
-      : null),
+      : refusDesPorteurs(party, toMoney({ gold: reparationGold }))),
     // MDG 13 l.641 ; MDG 15 l.306
     refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !vessel.reparationTemporaire ? t('sv.aucuneBlessureARestaurer')
       : !reparateurDuGroupe(party, false, cat) ? t('sv.sansReparateur')
       : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? t('sv.sansPiecesDetachees', { enc: piecesDeLaReparation(1, lissage, cat) })
       : null),
     refusCarenage: refusDuQuai ?? (foulLevel <= 0 && !modificateursAuCarenage(vessel.modificateurs).length ? t('sv.hullClean')
-      : carenageGold > 0 && !canAfford(bourse, toMoney({ gold: carenageGold })) ? t('sv.careenTooExpensive', { cost: carenageGold, pct: carenagePct })
-      : null),
+      : refusDesPorteurs(party, toMoney({ gold: carenageGold }))),
   };
 }
 
@@ -2749,7 +2748,7 @@ export function portRepairVessel(get: Get, set: Set): EntreeDuJournal[] {
   const vessel = get().vessel;
   const v = vessel ? entreeDe('vehicles', vessel.vehicleId, get().catalogue) : undefined;
   if (!vessel || !v?.hull) { refuserGeste(get, set, t('sv.noVesselToRepair')); return []; }
-  const devis = devisDeChantier(vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), get().party, get().catalogue);
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), get().party, get().catalogue);
   if (devis.refusReparation) { refuserGeste(get, set, devis.refusReparation); return []; }
   const { max, missing, lissage } = devis;
   const rng = battleRng();
@@ -2860,7 +2859,7 @@ export function reparerParLeGroupe(get: Get, set: Set): void {
   if (!vessel || !entreeDe('vehicles', vessel.vehicleId, get().catalogue)?.hull) { refuserGeste(get, set, t('sv.noVesselToRepair')); return; }
   if (estBateauFluvial(vessel, get().catalogue)) return reparerEnCaleSeche(get, set, 'groupe');
   const party = get().party;
-  const devis = devisDeChantier(vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), party, get().catalogue);
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, get().catalogue);
   if (devis.refusReparationParLeGroupe) { refuserGeste(get, set, devis.refusReparationParLeGroupe); return; }
   const reparateur = garanti(reparateurDuGroupe(party, false, get().catalogue), 'groupe', 'réparateur du navire');
   const plafond = plafondDeLaReparationDuGroupe(vessel, party, get().catalogue);
@@ -2932,7 +2931,7 @@ function devisDeReparationFluviale(
   const refus = !porteur
     ? t(voie === 'constructeur' ? 'fleuve.sansConstructeur' : cale.materiauxPourLeGroupe ? 'fleuve.sansReparateur' : 'fleuve.sansMateriaux')
     : !accord && missing <= 0 && !vessel.reparationTemporaire ? t('sv.aucuneBlessureARestaurer')
-    : !accord && limite > 0 && plafond <= 0 ? t('sv.yardTooExpensive', { cost: tarif })
+    : !accord && limite > 0 && plafond <= 0 ? t('bourse.montantRefuse', { cost: formatMoney(toMoney({ gold: tarif })) })
     : null;
   return { max, current, missing, plafond, tarif, porteur, refus };
 }
@@ -3008,14 +3007,14 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
   const n = Math.max(0, Math.min(tirees, devis.plafond));
   const prix = toMoney({ gold: n * devis.tarif });
   if (prix.gold > 0 && !payFromGroup(get, set, prix, { motif: 'navire' })) {
-    return { applique: [ligneDeTexte(t('sv.yardTooExpensive', { cost: prix.gold }))] };
+    return { applique: [ligneDeTexte(t('bourse.montantRefuse', { cost: formatMoney(prix) }))] };
   }
   const permanente = n > 0 || plafondReparation === 0 || devis.tarif === 0;
   if (n > 0) setVesselHull(get, set, devis.current + n, devis.max);
   if (permanente) set({ vessel: { ...garanti(get().vessel, chantier.escale, 'bateau de la cale sèche'), reparationTemporaire: undefined } });
   get().avancerLeTemps(heures * 60);
   const ligne = permanente ? t('fleuve.reparationAchevee', { n })
-    : devis.missing > 0 ? t('sv.yardTooExpensive', { cost: devis.tarif }) : t('sv.hullIntact');
+    : devis.missing > 0 ? t('bourse.montantRefuse', { cost: formatMoney(toMoney({ gold: devis.tarif })) }) : t('sv.hullIntact');
   return { applique: [
 ligneDeTexte(ligne),
 ...(prix.gold > 0 ? [ligneDeTexte(t('fleuve.reparationPayee', { prix: formatMoney(prix) }))] : []),
@@ -3030,7 +3029,7 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   const vessel = get().vessel;
   const v = vessel ? entreeDe('vehicles', vessel.vehicleId, get().catalogue) : undefined;
   if (!vessel || !v) { refuserGeste(get, set, t('sv.noVesselToCareen')); return []; }
-  const devis = devisDeChantier(vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), get().party, get().catalogue);
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), get().party, get().catalogue);
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
   const { carenageGold: cost, carenagePct: pct } = devis;
   const costMoney = toMoney({ gold: cost });
@@ -3040,12 +3039,12 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
 }
 
 /** Devis de POSE d'une Amélioration navale (MDG 12 l.195-364 ; MSRC 12 l.21-25, l.54-135) : coût et poids
- *  (`installCost`), durée en jours (`duree`, tirée à la pose), et refus (`null` : la pose passe) contre la bourse
- *  `bourse` du groupe et le port `portRef` (`MapPlace.port.ref`, `naval-ports.json`). SOURCE UNIQUE de
+ *  (`installCost`), durée en jours (`duree`, tirée à la pose), et refus (`null` : la pose passe) contre les bourses
+ *  de `porteurs` (`refusDesPorteurs`) et le port `portRef` (`MapPlace.port.ref`, `naval-ports.json`). SOURCE UNIQUE de
  *  `installerLAmelioration` et de l'écran du port. PUR. MDG 15 l.255 ; MDG 12 l.230 */
 export type DevisDAmelioration = { traitId: string; label: string; enc: number | null } & ({ refus: null; gold: number; duree: Formula } | { refus: string; gold: number | null; duree: Formula | null });
 
-export function devisDAmelioration(vessel: CampaignVessel | null, traitId: string, units: number, bourse: Money, refusDuQuai: string | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration {
+export function devisDAmelioration(vessel: CampaignVessel | null, traitId: string, units: number, porteurs: readonly Combatant[], refusDuQuai: string | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration {
   const v = vessel ? entreeDe('vehicles', vessel.vehicleId, cat) : undefined;
   const entry = entreeDe('navalTraits', traitId, cat);
   const label = entry?.label ?? traitId;
@@ -3060,17 +3059,17 @@ export function devisDAmelioration(vessel: CampaignVessel | null, traitId: strin
   if (gold == null) return { traitId, label, gold, enc, duree, refus: t('sv.upgradeEmbedded', { label }) };
   if (entry.install.chantierSpecialise && !(portRef && entreeDe('navalPorts', portRef, cat)?.chantierNavalSpecialise)) return { traitId, label, gold, enc, duree, refus: t('sv.upgradeNeedsShipyard', { label }) };
   if (refusDuQuai) return { traitId, label, gold, enc, duree, refus: refusDuQuai };
-  if (!canAfford(bourse, toMoney({ gold }))) return { traitId, label, gold, enc, duree, refus: t('sv.upgradeTooExpensive', { label, gold }) };
-  return { traitId, label, gold, enc, duree, refus: null };
+  const refus = refusDesPorteurs(porteurs, toMoney({ gold }));
+  return refus ? { traitId, label, gold, enc, duree, refus } : { traitId, label, gold, enc, duree, refus: null };
 }
 
 /** Améliorations proposées au chantier : celles à pose chiffrée que le navire ne porte pas encore, chacune
  *  avec son devis (une unité). */
-export function ameliorationsAuChantier(vessel: CampaignVessel, bourse: Money, refusDuQuai: string | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration[] {
+export function ameliorationsAuChantier(vessel: CampaignVessel, porteurs: readonly Combatant[], refusDuQuai: string | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration[] {
   const owned = new Set((vessel.upgrades ?? []).map((u) => u.id));
   return collectionDuCatalogue('navalTraits', cat)
     .filter((tr) => tr.kind === 'amelioration' && tr.install && !owned.has(tr.id))
-    .map((tr) => devisDAmelioration(vessel, tr.id, 1, bourse, refusDuQuai, portRef, cat))
+    .map((tr) => devisDAmelioration(vessel, tr.id, 1, porteurs, refusDuQuai, portRef, cat))
     .filter((d) => d.gold != null);
 }
 
@@ -3082,7 +3081,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const { vessel } = s;
   const port = lieuDuGroupe(s)?.port;
   const refusDuQuai = port ? refusAQuai(s) : refusDeGesteAQuai(s);
-  const devis = devisDAmelioration(vessel, traitId, units, partyMoneyTotal(get), refusDuQuai, port?.ref, get().catalogue);
+  const devis = devisDAmelioration(vessel, traitId, units, s.party, refusDuQuai, port?.ref, get().catalogue);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, enc, label } = devis;
@@ -3323,7 +3322,7 @@ export const TABLES = {
       // BANDE : le verdict se lit RANGÉE PAR RANGÉE, dans l'ordre de la partie — le dé de contraction
       // d'un porteur qui échoue tombe au rang de SA rangée.
       for (const row of step.participants ?? []) {
-        const hero = actorIn(get(), row.id);
+        const hero = porteurParId(get(), row.id);
         if (!hero || !row.result || row.result.success) continue;
         lignes.push(...applyContraction(hero, 'mal-de-mer', false, battleRng(), undefined, catalogue));
       }
@@ -3350,7 +3349,7 @@ export const TABLES = {
     'mer-epuisement': (get, set, step) => {
       const lignes: EntreeDuJournal[] = [];
       for (const row of step.participants ?? []) {
-        const hero = actorIn(get(), row.id);
+        const hero = porteurParId(get(), row.id);
         // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
         // Succès sans effet (rien à ajouter) → aucune conséquence.
         if (!hero || !row.result || row.result.success) continue;

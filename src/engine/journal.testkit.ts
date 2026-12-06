@@ -1,7 +1,7 @@
 /** Les lecteurs de test d'une entrée du journal (#4574). */
 import { expect } from 'vitest';
 import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
-import type { FaitApplique, OpAppliquee } from './faits';
+import type { FaitApplique, MitigationDesBlessures, OpAppliquee } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey, HitLocation } from './types';
 import type { ToucheDuCoup } from './combat';
@@ -46,6 +46,10 @@ export const critiquesDeStructureDe = (entrees: readonly EntreeDuJournal[]): Cri
 
 /** Le motif d'un fait d'État `id` sur `cible`, de `valeur` pions (une pose, par défaut). */
 export const faitDEtat = (cible: string, id: string, valeur = 1) => expect.objectContaining({ genre: 'etat', cible, id, valeur });
+
+/** Le motif du fait de la perte de `perdues` Blessures de `cible`, à la mitigation `mitigation`. */
+export const faitDePerte = (cible: string, perdues: number, mitigation: MitigationDesBlessures) =>
+  expect.objectContaining({ genre: 'blessures', cible, valeur: -perdues, mitigation });
 
 /** Le motif du fait de la pose des fiches `fiches`, d'une unité chacune, sur `cible` à `localisation`. */
 export const faitDeSequelle = (cible: string, fiches: readonly string[], localisation: HitLocation) =>

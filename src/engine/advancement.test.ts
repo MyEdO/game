@@ -10,6 +10,7 @@ import {
   careerCompletionAdvances,
   isCareerLevelComplete,
   changeCareer,
+  niveauNeuf,
   validateCareerChange,
   inCareerChar,
   mentorBlocks,
@@ -292,13 +293,14 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     expect(refused.reason).toBe('PX insuffisants');
   });
 
-  it("changeCareer : la Carrière QUITTÉE rejoint `careerHistory` (AA 12 l.5 « n'a jamais appartenu »), sans doublon sur des changements répétés", () => {
-    const h = completedHero(1000); // career: 'Test'
-    changeCareer(h, 'Érudit', 1, { completed: true, sameClass: true, targetLevelExists: true });
-    expect(h.careerHistory).toEqual(['Test', 'Érudit']);
-    // retour à 'Test' : pas de doublon, l'ordre d'apparition est conservé.
-    changeCareer(h, 'Test', 1, { completed: true, sameClass: true, targetLevelExists: true });
-    expect(h.careerHistory).toEqual(['Test', 'Érudit']);
+  it("changeCareer : `careerHistory` garde chaque Carrière portée à son plus haut Niveau atteint, qu'une rétrogradation ne baisse pas (AA 12 l.5 ; EDOC 13 l.143)", () => {
+    const h = completedHero(1000); // career: 'Test', Niveau 1
+    const ctx = { completed: true, sameClass: true, targetLevelExists: true };
+    for (const [career, level] of [['Érudit', 1], ['Érudit', 2], ['Test', 1]] as const) expect(changeCareer(h, career, level, ctx).ok).toBe(true);
+    expect(h.careerHistory).toEqual({ Test: 1, 'Érudit': 2 });
+    expect([niveauNeuf(h, 'Érudit', 1), niveauNeuf(h, 'Érudit', 2), niveauNeuf(h, 'Érudit', 3)]).toEqual([false, false, true]);
+    expect(changeCareer(h, 'Érudit', 1, ctx).ok).toBe(true);
+    expect(h.careerHistory).toEqual({ Test: 1, 'Érudit': 2 });
   });
 
   it('gmJump : SAUT de Niveau supérieur non-adjacent — refusé sans accord MJ, permis avec (l.140)', () => {

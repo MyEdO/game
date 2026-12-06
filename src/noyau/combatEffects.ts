@@ -113,12 +113,15 @@ import { LIEU_NEUF } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
-import { motifDuReposClos, ouvrirLeRepos, placesOfKind, sceneLieu } from './restFlow';
+import { motifDuReposClos, ouvrirLeRepos, placesOfKind, refusDuRepos, sceneLieu } from './restFlow';
+import { recueillirLesRumeurs, refusDesRumeurs } from './innFlow';
+import { refusDuMarche } from './landMarketFlow';
+import { refusDuPort } from './portFlow';
 import { refusDeLInterlude } from './interludeFlow';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
-import { porteUneAura, refusDuMarchand } from './merchantFlow';
+import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
 import { avecSequelles, traumaById, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
@@ -158,7 +161,6 @@ import {
   leafOpsCtx,
   lierLesTirages,
   EMPTY_FLOW,
-  avecLePorteur,
   testFlow,
   type ArretDeFlow,
   type ResteDuFlow,
@@ -577,24 +579,21 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
 
 /** Programme les ops d'une op IMPURE `delayed` (ext. #50-D) dans la file `scheduledEffects` — même
  *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterMinutes/Hours/Days` résolus
- *  MAINTENANT contre la cible, OU `afterDuration:true` = l'échéance du contexte (fin de la durée du
- *  consommable — Bonnet de fou « Quand l'effet se dissipe… », LDB 71 l.20). `forMinutes/Hours/Days` :
+ *  MAINTENANT contre la cible. `forMinutes/Hours/Days` :
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
  *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). MDG 15 l.258 */
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<import('../engine/ops').GameOp, { op: 'delayed' }>,
-  base: { now: number; untilTime?: number; label?: string; catalogue?: Catalogue },
+  base: { now: number; label?: string; catalogue?: Catalogue },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {
   const rng = battleRng();
   const cat = base.catalogue ?? get().catalogue;
-  const delayMin = op.afterDuration
-    ? Math.max(0, (base.untilTime ?? base.now) - base.now)
-    : resolveFormula(op.afterMinutes ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)
-      + resolveFormula(op.afterHours ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 60
-      + resolveFormula(op.afterDays ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 24 * 60;
+  const delayMin = resolveFormula(op.afterMinutes ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)
+    + resolveFormula(op.afterHours ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 60
+    + resolveFormula(op.afterDays ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 24 * 60;
   const executeAt = base.now + Math.max(0, delayMin);
   const forMin = resolveFormula(op.forMinutes ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)
     + resolveFormula(op.forHours ?? 0, target, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * 60
@@ -692,7 +691,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     ...crochetDeTeleportation(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
-  for (const o of e.ops) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, untilTime: ctx.defaultUntilTime, label: ctx.label, catalogue });
+  for (const o of e.ops) if (o.op === 'delayed') scheduleDelayedOps(get, set, c, o, { now, label: ctx.label, catalogue });
   const rest = e.ops.filter((o) => o.op !== 'delayed');
   if (!rest.length) return [];
   // CANAL op → applier (#1508) : les dés que ces ops DEMANDENT (`demandesDeDes`) passent par la porte
@@ -1143,7 +1142,10 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`) et `tables.json`
  *    (`jouerLaRangee`, `interludeFlow.ts`) — le marcheur de scène, donc sa table, sans le testeur : sa grammaire
  *    (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le
- *    placement.
+ *    placement ;
+ *  - `offre` : `prendreUneOffre` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
+ *    (`pratiquer`, `interludeFlow.ts`) — le marcheur de scène sous son porteur (`makeEffectEnv`), dont la grammaire
+ *    (`sceneFlowSchema`) prouve le placement du testeur.
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -1154,6 +1156,7 @@ export const CIBLES_PAR_RACINE = {
   consommable: [{ on: 'target', label: 'Le buveur' }],
   critiqueDeCoque: [{ on: 'target', label: 'Le marin touché' }],
   consequenceDeRangee: CIBLES_DU_MARCHEUR_DE_SCENE,
+  offre: CIBLES_D_EFFET_DE_SCENE,
 } as const;
 export type RacineDEffet = keyof typeof CIBLES_PAR_RACINE;
 export type RacineDeCatalogue = Exclude<RacineDEffet, 'scene'>;
@@ -1339,8 +1342,9 @@ function preparerLeTestDeScene(
     ? (!imposed.dead ? { actor: imposed } : null)
     : partyBest(s.party.filter(admis), spec, socialMod, undefined, cat);
   if (!best) return undefined;
-  // `parmi` : la `gate` s'est jugée par héros ; la décision se lit sur le testeur retenu, seul. MDG 15 l.197
-  const decision = resoudreFlowTest(spec, { cc: parmi ? ccDuTesteur(cc, best.actor, cat) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
+  // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur le testeur retenu,
+  // seul. MDG 15 l.197 ; LDB 23 l.197
+  const decision = resoudreFlowTest(spec, { cc: parmi || imposed ? ccDuTesteur(cc, best.actor, cat) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
   if (!decision.joue) return undefined;
   const { difficulty } = decision;
   // L'allègement se NOMME : la difficulté affichée porte ce qui l'a permise (compétence ou talent).
@@ -1540,8 +1544,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, sl, porteur)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
-  const porte = porteur !== undefined ? avecLePorteur(flow, porteur.heroId) : flow;
-  const lie = lierLesValeursDuFlow(get, set, structuredClone(porte), { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuPorteur }); // #2097
+  const lie = lierLesValeursDuFlow(get, set, structuredClone(flow), { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuPorteur }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   return executerFlow<Effect, SignalDeSuite>(lie, {
     // Le DR du Test dont ce Flow est la branche se lit aux Conditions (`slThreshold`).
@@ -1629,7 +1632,7 @@ function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx, cat: Cata
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */
-function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): ConditionCtx {
+export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): ConditionCtx {
   return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h, cat) };
 }
 
@@ -1671,6 +1674,9 @@ export interface EffectEnv {
   label?: string;
   /** La rangée de table qui a tiré ce lot (`PorteurDuFlow.source`, id stable) : les ops du monde s'écrivent sous elle. */
   source?: string;
+  /** Le héros qui porte ce lot (`PorteurDuFlow.heroId`) : la cible `heros` d'un Effet qui ne désigne personne. CRB 047 l.5 ;
+   *  LDB 22 l.5 */
+  porteurId?: string;
   /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
@@ -1691,15 +1697,17 @@ export interface EffectEnv {
   ): Combatant | null;
 }
 
-function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, source?: string): EffectEnv {
+/** L'environnement d'un lot d'Effets, sous son `porteur` quand il en a un. */
+function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteur?: PorteurDuFlow): EffectEnv {
   return {
     get,
     set,
     sl,
     label,
-    ...(source !== undefined ? { source } : {}),
+    ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
+    ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
     pushReveal: (entry) => pushReveal(set, entry),
-    targets: (on, heroId) => effectTargets(get(), on, heroId),
+    targets: (on, heroId) => effectTargets(get(), on, heroId ?? porteur?.heroId),
     hero: (heroId, pick) => choisirHeros(get(), heroId, pick),
     mutateHero: (heroId, mutate, pick) => {
       const chosen = choisirHeros(get(), heroId, pick);
@@ -1803,6 +1811,16 @@ type EffectHandlerMap = {
 };
 
 
+/** Les écrans d'un établissement du lieu (`ouvrirLEtablissement`) : le refus de l'ouvrir pour la compagnie `compagnie` (par
+ *  défaut celle du groupe ; seule l'échoppe la lit, #5477), et ce qui l'ouvre. */
+const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string, compagnie?: string): string | null; ouvrir(get: Get, set: SetFn, etablissement: string, compagnie?: string): void }>> = {
+  repos: { refus: refusDuRepos, ouvrir: (get, _set, id) => get().ouvrirLeRepos(id) },
+  rumeurs: { refus: refusDesRumeurs, ouvrir: (get, set, id) => recueillirLesRumeurs(get, set, id) },
+  boutique: { refus: (s, id, compagnie) => refusDeLaBoutique(s, id, compagnie), ouvrir: (get, _set, id, compagnie) => get().ouvrirLaBoutique(id, compagnie) },
+  marche: { refus: (s) => refusDuMarche(s), ouvrir: (get) => get().ouvrirLeMarche() },
+  port: { refus: (s) => refusDuPort(s), ouvrir: (get) => get().ouvrirLePort() },
+};
+
 /** Le refus d'ouverture d'un effet qui s'ouvre toujours, ou qui n'ouvre rien. */
 const sansRefus = (): null => null;
 
@@ -1812,12 +1830,13 @@ const refusSansCible = (cibles: readonly Combatant[]): string | null => (cibles.
 /** Un effet sur le héros `heroId` (`choisirHeros`, celui que lit son `apply`) ne fait rien sans lui : son refus. PUR. */
 const refusSansHeros = (s: Jeu, heroId?: string): string | null => (choisirHeros(s, heroId) ? null : t('eff.aucuneCible'));
 
-/** La compagnie se choisit explicitement pour un effet hors scène. MyEdO/game#5251 */
-function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp): Combatant[] {
-  if (e.portee === undefined || s.battle) return effectTargets(s, on, e.heroId);
+/** Les cibles des ops `e`, le héros `heroId` pour `heros` ; la compagnie se choisit explicitement pour un effet hors
+ *  scène. MyEdO/game#5251 */
+function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp, heroId = e.heroId): Combatant[] {
+  if (e.portee === undefined || s.battle) return effectTargets(s, on, heroId);
   const vivants = porteursDeLaCotisation(s, e.portee).filter((h) => !h.dead);
   if (on === 'groupe') return vivants;
-  const id = e.heroId ?? vivants[0]?.id;
+  const id = heroId ?? vivants[0]?.id;
   return vivants.filter((h) => h.id === id);
 }
 
@@ -2346,7 +2365,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           return;
         }
         targets = [tire.heros];
-      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e);
+      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e, e.heroId ?? env.porteurId);
       if (!targets.length) {
         if (typeof on === 'object') env.get().ecrireAuJournal(ligneDeTexte(t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role, undefined, env.get().catalogue) })));
         return;
@@ -2482,7 +2501,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, env.get().catalogue);
+        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
@@ -2507,7 +2526,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, null, consequences, env.get().catalogue);
+        loseWounds(c, damage, null, consequences, { pa: 'ignores', be: 'deduit' }, env.get().catalogue);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
@@ -2648,7 +2667,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'giveSin', amount: 1, heroId: '' }),
     refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
     apply: (e, env) => {
-      // Points de Péché (LDB 40 l.36) : sanction d'auteur, 1 à 3 selon la gravité — appliquée par
+      // Points de Péché (LDB 40 l.25) : sanction d'auteur, 1 à 3 selon la gravité — appliquée par
       // l'op `sinMod` (COUTURE UNIQUE du Péché, partagée avec les issues d'Activité ACE).
       // Cible : héros désigné, sinon le premier sachant Prier (le Péché vise un Bienheureux).
       const amount = Math.max(1, e.amount ?? 1);
@@ -2866,6 +2885,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: (e, s) => refusDuMarchand(s, e.entityId.id),
     apply: (e, env) => { env.get().ouvrirLeMarchand(e.entityId.id); }, // ouvre la boutique de l'entité (Marchand inclus dans un dialogue, #2)
   },
+  ouvrirLEtablissement: {
+    group: 'Combat & social', label: libelleEffet('ouvrirLEtablissement'), icon: 'navigation/point-d-entree',
+    make: () => ({ type: 'ouvrirLEtablissement', ecran: 'repos' }),
+    refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
+    refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : t('eff.etablissementAbsent')),
+    apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e.compagnie?.id); },
+  },
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',
     make: () => ({ type: 'openPort', lieu: { id: LIEU_NEUF } }),
@@ -3043,7 +3069,7 @@ const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => 
  * ne se perd ni ne passe devant.
  */
 export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: number, label?: string, porteur?: PorteurDuFlow): SignalDeSuite {
-  const env = makeEffectEnv(get, set, sl, label, porteur?.source);
+  const env = makeEffectEnv(get, set, sl, label, porteur);
   const file = structuredClone(effects); // #2097
   let differe: SignalDeSuite;
   while (file.length) {
@@ -3237,14 +3263,10 @@ export const TABLES = {
       if (typeof metres !== 'number' || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
-      const avant = hero.wounds.current;
       const chute: Applique = [];
       applyFall(hero, metres, step.de.result.total, chute);
-      // Ce que LA CHUTE a coûté, lu IMMÉDIATEMENT après elle : la ligne dit sa propre conséquence, pas le
-      // solde de tout ce qui suivra (la suite confiée à l'étape est rejouée par le goulot, plus tard).
-      const perte = avant - hero.wounds.current;
       set(touchActors(get()));
-      return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres, lost: perte })), ...chute] };
+      return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres })), ...chute] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

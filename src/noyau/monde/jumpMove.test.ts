@@ -62,8 +62,13 @@ describe('planJump', () => {
     expect(fall.metres).toBe(4); // 1 étage ≈ 4 m
   });
 
-  it('avec un élan suffisant (≥ M/2 cases), le Test est celui « avec élan » de la fiche `saut`', () => {
-    const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 2, cat); // élan 2 ≥ ceil(4/2)=2
+  it('avec un élan suffisant (≥ M mètres), le Test est celui « avec élan » de la fiche `saut`', () => {
+    const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 2, cat); // élan 2 cases × 2 m ≥ 4 m
+    expect(plan.kind === 'test' && (plan.flow as Extract<Flow, { kind: 'test' }>).test).toMatchObject({ difficulty: 'accessible', label: 'Saut avec élan' });
+  });
+
+  it('à M 0, un élan de 0 m atteint déjà M mètres : Test « avec élan » (LDB 15 l.76)', () => {
+    const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 0, 0, cat);
     expect(plan.kind === 'test' && (plan.flow as Extract<Flow, { kind: 'test' }>).test).toMatchObject({ difficulty: 'accessible', label: 'Saut avec élan' });
   });
 

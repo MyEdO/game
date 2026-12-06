@@ -21,7 +21,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { nightBands, splitBandRows } from './nightBands';
+import { exposureWaveBand, nextExposureWave, nightBands, splitBandRows } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { pushStep } from './cascade';
 import { modalOwnerOf } from './modalArbiter';
@@ -471,5 +471,25 @@ describe('SONDE D — Exposition (chaleur) de bout en bout : drop → cancelsRow
     expect(Object.fromEntries(wave1.participants!.map((r) => [r.id, r.meta?.priorFails])))
       .toEqual({ h1: 0, h2: 1 }); // h1 : échec ANNULÉ par le délestage ; h2 : échec bien compté
     expect(get().party.find((c) => c.id === 'h1')!.items).toHaveLength(0); // la Possession a bien été jetée
+  });
+});
+
+/** Le porteur d'une rangée d'Exposition se lit par `porteurParId` (#1426) : un réserviste d'une compagnie pilotée hors
+ *  du groupe, absent des acteurs en jeu, garde son escalade d'une vague à la suivante. LDB 18 l.330 */
+describe('vague suivante d’Exposition : le porteur réserviste de la rangée', () => {
+  it('l’échec subi par le réserviste à la vague 0 dote sa rangée de vague 1 de priorFails 1', () => {
+    const r = h('r');
+    set({
+      party: [h('g')],
+      compagnies: [...get().compagnies, {
+        id: 'compagnie-pilotee', label: 'Compagnie pilotée', position: { lieu: 'lieu-de-fixture' }, reserve: [{ heros: r, lieu: null }],
+        pilotage: { profil: 'profil-de-fixture', dernierTour: 0 },
+      }],
+    } as never); // ids de fixture hors de l'index des ids
+    const [vague0] = exposureWaveBand([nuit({ id: 'expo-r', kind: 'exposition-nocturne', hero: 'r' })], 'chaleur', 2);
+    const ratee = { ...vague0, participants: vague0.participants!.map((row) => ({ ...row, result: { roll: 99, target: row.target, sl: -5, success: false } })) };
+
+    const [vague1] = nextExposureWave(get, ratee, [ratee]);
+    expect(vague1.participants!.map((row) => [row.id, row.meta?.priorFails])).toEqual([['r', 1]]);
   });
 });

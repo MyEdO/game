@@ -8,7 +8,8 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Regard } from './aretes';
 import { sonDEffet, type SonDEffet } from '../../data/schemas/sons/registre';
-import { heightAt, isIndoor, sceneMetresPerTile, type Scene } from './scene';
+import { heightAt, isIndoor, type Scene } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { shelterField, shelterSectionAt } from './volume/toits';
 
 type RegistreMeteo = Catalogue['ambiance.json']['iso']['weather'];

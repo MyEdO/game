@@ -195,27 +195,9 @@
     "ticket": "#5361"
   },
   {
-    "id": "5e/bestiaire#options-du-chef-et-du-seigneur-de-guerre",
-    "type": "raw.manifest",
-    "label": "Options du Chef et du Seigneur de guerre",
-    "bloque": "TT p.16-17 : une dotation et une Compétence facultatives, liées ; un gabarit (`creatureTemplates.json`) n’a aucun emplacement facultatif, tout ce qu’il porte s’applique."
-  },
-  {
-    "id": "5e/bestiaire#monture-d-un-gabarit",
-    "type": "raw.manifest",
-    "label": "Monture d'un gabarit",
-    "bloque": "TT p.16 : un gabarit ne pose aucune monture ni la Compétence qu’elle ajoute ; aucun champ de `creatureTemplates.json` ne les porte."
-  },
-  {
-    "id": "5e/bestiaire#ogres-et-gabarits",
-    "type": "raw.manifest",
-    "label": "Ogres et gabarits",
-    "bloque": "TT p.72-74 : substitutions propres aux Ogres (objet, Compétence, Caractéristique de Langue (Magick)) qu’aucun champ de gabarit ne porte ; le Chef et le Seigneur de guerre, eux, s’appliquent aux Ogres (TT p.14)."
-  },
-  {
     "id": "5e/bestiaire#gabarits-de-troll",
     "type": "raw.manifest",
     "label": "Gabarits de Troll",
-    "bloque": "TT p.88-89 : gabarits de type (un seul) et de personnage (cumulables) propres aux Trolls, non entrés à `creatureTemplates.json`."
+    "bloque": "Reste : MyEdO/game#6109. Implémenté : gabarits de type (`exclusif`) et de personnage (`creatureTemplates.json`, `seulement` troll, `requiert` pour la Sorcière), bonus négatifs et Mouvement, Traits ajoutés, sorts connus (TT 10 l.99-227). Sans op : Bénédiction des Dieux sombres et Vomi corrupteur (TT 10 l.153), Régénération pourrie (TT 10 l.167), Vomi bileux (TT 10 l.169), « That’s No Mound » (TT 10 l.181), Rassasié et Affamé à mort (TT 10 l.195), Sage des eaux (TT 10 l.227) : aucune op de Trait conditionnel à l’immobilité ou au milieu, ni de gabarit qui cesse."
   }
 ]

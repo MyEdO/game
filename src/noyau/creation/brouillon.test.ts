@@ -336,13 +336,12 @@ describe('Riverains ⇄ Côtiers (MDG 09 l.9, #393 P2 correctif utilisateur)', (
   const swappableSpecies = allSpecies.find((s) => coastalSwapAvailable(withSpecies(newDraft(1, cat), s.id), cat))!;
   const swappable = () => withSpecies(newDraft(1234, cat), swappableSpecies.id);
 
-  it('les carrières offertes portent Riverains XOR Côtiers selon la bascule — jamais les deux', () => {
-    const off = carrieresOffertes({ ...swappable(), coastalSwap: false }, cat);
-    expect(off.some((c) => c.class.id === 'cotiers')).toBe(false);
-    expect(off.some((c) => c.class.id === 'riverains')).toBe(true);
-    const on = carrieresOffertes({ ...swappable(), coastalSwap: true }, cat);
-    expect(on.some((c) => c.class.id === 'riverains')).toBe(false);
-    expect(on.some((c) => c.class.id === 'cotiers')).toBe(true);
+  it('au choix, les carrières offertes portent Riverains et Côtiers quelle que soit la bascule, qui ne vaut qu’au jet (LDB 05 l.208 ; MDG 09 l.9)', () => {
+    for (const coastalSwap of [false, true]) {
+      const offertes = carrieresOffertes({ ...swappable(), coastalSwap }, cat);
+      expect(offertes.some((c) => c.class.id === 'riverains'), `swap=${coastalSwap}`).toBe(true);
+      expect(offertes.some((c) => c.class.id === 'cotiers'), `swap=${coastalSwap}`).toBe(true);
+    }
   });
 
   it('anti-exploit : la bascule refuse de changer d\'état une fois un jet posé (relance gratuite bloquée)', () => {

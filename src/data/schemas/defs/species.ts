@@ -43,6 +43,8 @@ const doc = document(
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }),
     /** LDB 77 l.7 */
     profilStandard: ref('creature').optional(),
+    /** LDB 77 l.110 ; #6003 */
+    offreSesVariantes: z.boolean().optional(),
     /** Trait RACIAL de l'espèce (#572) — MÊME `TraitPose` que le bestiaire (Ogre `{id:'ogre'}`,
      *  encombrance/consommation ×2 ; la Taille est portée par le TALENT Massif/Petit, pas ici).
      *  Absent (26/27 observées) = aucun trait racial mécanique. */
@@ -68,6 +70,10 @@ const doc = document(
     profilStandard: {
       label: 'Profil standard',
       hint: 'LDB 77 l.7 — fiche du bestiaire d’un PNJ ordinaire de l’espèce',
+    },
+    offreSesVariantes: {
+      label: 'Offre ses variantes',
+      hint: 'Un héros de l’espèce peut naître avec un Facultatif de son espèce sous le modèle de la création : `optionals` de son profil standard (LDB), ou de son entrée d’`especesCrb.json` (CRB) (règle `facultatifs-a-la-creation`)',
     },
     traits: { label: 'Traits raciaux' },
     arcaneDomainsBonusOf: { label: 'Bonus de Domaines arcaniques', hint: 'Relève le plafond de Domaines tenus' },

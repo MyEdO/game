@@ -3,7 +3,6 @@
  * (`engine/corruption.ts`) partagent. Dans la composante fortement connexe d'`ops.ts` par `formule.ts` :
  * #3044.
  */
-import type { RNG } from './dice';
 import type { Combatant, EffectSource } from './types';
 import type { GameOp } from './ops';
 import { indiceSurLeProfil, slBonus } from './formule';
@@ -12,7 +11,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { TIRAGE_DE_CIBLE } from '../data/schemas/catalogue/obsessions';
+import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
 import type { PlayerText } from '../i18n/playerText';
 import { groupMatch, groupesDe } from './groups';
 
@@ -39,6 +38,12 @@ export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = ca
   return [...arcanes, ...chaos];
 }
 
+/** Les tables de Cibles qu'un octroi tire, une par tirage. EDOC 12 l.217, l.241 */
+export function tablesDuTirage(o: Pick<OctroiDeTrait, 'cible'>): TableDeCibles[] {
+  const cible = o.cible;
+  return cible ? Array.from({ length: cible.pick }, () => cible.table.id) : [];
+}
+
 export function resoudreLeChoixDuTrait(o: OctroiDeTrait, arg: string): OctroiDeTrait {
   const { choix: _choix, ...octroi } = o;
   return { ...octroi, trait: { ...o.trait, arg } };
@@ -46,13 +51,13 @@ export function resoudreLeChoixDuTrait(o: OctroiDeTrait, arg: string): OctroiDeT
 
 /**
  * Les instances qu'accorde un Trait octroyé à `porteur`, chacune à la provenance `src` : l'Indice formulé se
- * lit sur le `lanceur` (LDB 47 l.441), plus `indicePerSL` au DR `sl` (LDB 47 l.420) ; une Cible tirée donne
- * une instance par tirage (EDOC 12 l.217, l.241) ; une fourchette se tire pour le porteur (`traitsDuPorteur`).
- * SEULE résolution d'un Trait octroyé.
+ * lit sur le `lanceur` (LDB 47 l.441), plus `indicePerSL` au DR `sl` (LDB 47 l.420) ; chaque Cible déjà tirée
+ * (`cibles`, une par table de `tablesDuTirage`) donne une instance (EDOC 12 l.217, l.241) ; une fourchette se tire
+ * pour le porteur (`traitsDuPorteur`). SEULE résolution d'un Trait octroyé.
  */
 export function traitsOctroyes(
   o: Pick<OctroiDeTrait, 'trait' | 'cible' | 'indicePerSL' | 'choix'>,
-  { lanceur, porteur, rng, sl, src }: { lanceur: Combatant; porteur: Combatant; rng: RNG; sl?: number; src?: EffectSource },
+  { lanceur, porteur, cibles, sl, src }: { lanceur: Combatant; porteur: Combatant; cibles: readonly string[]; sl?: number; src?: EffectSource },
   cat: Catalogue = catalogueDuProcessus(),
 ): TraitInstance[] {
   const { value, ...pose } = o.trait;
@@ -63,9 +68,6 @@ export function traitsOctroyes(
   }
   const parDR = slBonus(sl, o.indicePerSL);
   const indice = value === undefined ? {} : { value: parDR ? { sum: [value, parDR] } : value };
-  const cible = o.cible;
-  const poses = cible
-    ? Array.from({ length: cible.pick }, () => ({ ...pose, ...indice, arg: TIRAGE_DE_CIBLE[cible.table.id](rng, cat) }))
-    : [{ ...pose, ...indice }];
+  const poses = o.cible ? cibles.map((arg) => ({ ...pose, ...indice, arg })) : [{ ...pose, ...indice }];
   return traitsDuPorteur(poses, { id: porteur.id, indice: indiceSurLeProfil(lanceur, cat) }, porteur.traits, { src });
 }

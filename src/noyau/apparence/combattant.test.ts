@@ -126,8 +126,8 @@ const cat = catalogueDeTest({
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
   'weaponGroups.json': [
-    { ...groupes, id: GROUPE_CUIR, label: 'Cuir de test', material: 'leather', couche: 0, seuil: 0, teinte: { id: TEINTE_CUIR } },
-    { ...groupes, id: GROUPE_METAL, label: 'Métal de test', material: 'metal', couche: 1, seuil: 3, teinte: { id: TEINTE_METAL } },
+    { ...groupes, id: GROUPE_CUIR, label: 'Cuir de test', matiere: 'leather', couche: 0, seuil: 0, teinte: { id: TEINTE_CUIR } },
+    { ...groupes, id: GROUPE_METAL, label: 'Métal de test', matiere: 'metal', couche: 1, seuil: 3, teinte: { id: TEINTE_METAL } },
   ],
   'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.8 } }],
   'materials.json': [

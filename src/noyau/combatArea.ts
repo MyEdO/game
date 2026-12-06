@@ -31,7 +31,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon, HitLocation } from '../engine/types';
 import { estNavire } from '../engine/coque';
 import { woundsFromHit, rangeBandName } from '../engine/combat';
-import { sceneMetresPerTile } from './monde/scene';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { porteeDeTir } from '../engine/items';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { loseWounds, isOutOfAction } from '../engine/conditions';
@@ -40,6 +40,7 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
+import { faitsDeLArmeAdverse } from './triggeredEffects';
 import { t as tr, type MsgKey } from '../i18n';
 import { RNG } from '../engine/dice';
 import type { Pt } from './monde/path';
@@ -124,14 +125,16 @@ function hitSecondary(
   const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, 0, 0, hit.attacker.size); // plancher 0 (navire/ricochet)
   const lines: EntreeDuJournal[] = [];
   const consequences: Applique = [];
-  loseWounds(victim, wl, hit.attacker.id, consequences);
-  lines.push(ligneDeTexte(tr(msgKey, { name: nomDe(victim), wl })), ...consequences);
+  loseWounds(victim, wl, hit.attacker.id, consequences, null);
+  lines.push(ligneDeTexte(tr(msgKey, { name: nomDe(victim) })), ...consequences);
   // États « infligés par l'arme » via le MÊME dispatcher que le tir individuel (Empêtré, En flammes, Venin…),
   // déclenchés dès la touche, comme pour la cible PRIMAIRE (`toucheNonIgnoree`).
   // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
   // les effets qui EXIGENT une Blessure se gardent EUX-MÊMES (Condition Flow `woundsDealt > 0` : Venin/Empoisonnement).
-  if (!isOutOfAction(victim))
+  if (!isOutOfAction(victim)) {
     emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, woundsDealt: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type, rng } });
+    emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon), rng } });
+  }
   return lines;
 }
 
@@ -160,7 +163,7 @@ export function resolveWeaponArea(
       // d'aire (les N plus proches autour de la case), via la condition `&& target`.
       const extra = woundsFromHit(weapon, target, hit.location, hit.damage + indice, 0, 0, hit.attacker.size) - woundsFromHit(weapon, target, hit.location, hit.damage, 0, 0, hit.attacker.size);
       const consequences: Applique = [];
-      if (!isOutOfAction(target)) loseWounds(target, extra, hit.attacker.id, consequences);
+      if (!isOutOfAction(target)) loseWounds(target, extra, hit.attacker.id, consequences, null);
       lines.push(ligneDeTexte(tr('cf.souffleABoutPortant', { name: nomDe(target), indice })), ...consequences);
     } else {
       // Courte-Longue : cible + Indice plus proches. Extrême : idem mais −Indice aux Dégâts.

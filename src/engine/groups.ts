@@ -91,6 +91,17 @@ function groupesDuTrait(t: Pick<TraitInstance, 'id' | 'arg'>, cat: Catalogue): s
   return [...(def?.capabilities?.grantGroups ?? []), ...(groupesDeLaValeur(def, t.arg, cat) ?? [])];
 }
 
+/** Les Classes (ids de `ClassData`) d'un porteur : celle de sa carrière courante ; `depuis: 'toujours'`, celles de
+ *  toutes les carrières qu'il a eues (`Combatant.careerHistory`, absent : la courante). LDB 23 l.197 ; AA 12 l.5 */
+export function classesDeCarriere(
+  h: { career?: string; careerHistory?: Readonly<Record<string, number>> },
+  depuis?: 'toujours',
+  cat: Catalogue = catalogueDuProcessus(),
+): Set<string> {
+  const carrieres = depuis === 'toujours' && h.careerHistory ? Object.keys(h.careerHistory) : h.career ? [h.career] : [];
+  return new Set(carrieres.flatMap((id) => entreeDe('careers', id, cat)?.class.id ?? []));
+}
+
 /** Groupes EFFECTIFS d'un porteur, lus en direct : Groupes DÉCLARÉS (`Combatant.groups`) ∪ Traits portés
  *  (`groupesDuTrait`) ∪ carrière et classe (`grantGroups`) ∪ faction dont il est membre (`factionDe`, `grantGroups` de
  *  son entrée au catalogue de la partie) ∪ Talents (`TalentData.grantGroups`, et ceux de leur

@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { jouerAuClic } from '../../../hotes/pions/combatTenu.testkit';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { avancerJusquALaMain, basculer, jouerAuClic, mainPosee, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
 import {
-  candidatsOfferts, effectifDeLaCompagnie, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
+  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
-import type { Jeu } from '../../../src/hote/elements';
-import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { garder, leverLaBande, MEMBRES_POUR_LIVRER, ouvrir, refusDeLivrer, reprendre } from '../partie';
+import type { Jeu, Puce } from '../../../src/hote/elements';
+import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import {
+  ecranDe, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre,
+} from '../partie';
+import { livrerBataille } from '../bataille';
+import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
 import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
@@ -57,8 +61,9 @@ function page(stockage: Stockage) {
     o.partie.fermer();
     return etat;
   };
-  /** Un membre créé par la création générique, ouverte par `ouvrir`, chaque page menée jusqu'à « Engager ». */
-  const creer = (ouvrir: HTMLElement | null) => {
+  /** La création ouverte menée de sa page courante jusqu'à « Engager » : chaque tirage de la page, la fenêtre qu'il
+   *  ouvre menée (`mener`), puis chaque choix ouvert à sa première valeur libre. */
+  const achever = () => {
     const corps = () => [...racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] > [data-element]')];
     const libre = (b: HTMLElement) => !b.hasAttribute('disabled') && b.getAttribute('aria-pressed') !== 'true';
     const valeurs = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('button[data-jeu]')];
@@ -68,29 +73,39 @@ function page(stockage: Stockage) {
       const ouvert = choix().find((c) => !valeurs(c).some((b) => b.getAttribute('aria-pressed') === 'true'));
       return ouvert ? valeurs(ouvert).find(libre) ?? null : corps().find((c) => c.dataset.element === 'bouton' && libre(c)) ?? null;
     };
-    cliquer(ouvrir);
     for (let page = 0; page < 12 && suivante(); page++) {
       for (const id of ['tirage', 'defaut', 'bourse', 'nom', 'physique']) {
         const tirage = corps().find((c) => c.dataset.element === 'bouton' && c.dataset.id === id && !c.hasAttribute('disabled'));
-        if (tirage) cliquer(tirage);
+        if (tirage) {
+          cliquer(tirage);
+          mener();
+        }
       }
       for (let n = 0; n < 40 && suivante()!.hasAttribute('disabled'); n++) cliquer(aTrancher());
       cliquer(suivante());
     }
     cliquer($('[data-zone="creation.gestes"] [data-id="engager"]:not([disabled])'));
   };
-  /** La bataille livrée et rejouée jusqu'à sa fin ; rend les noms des adverses posés sur le plateau. */
+  /** Un membre créé par la création générique, ouverte par `ouvrir`, menée jusqu'à « Engager » (`achever`). */
+  const creer = (ouvrir: HTMLElement | null) => {
+    cliquer(ouvrir);
+    achever();
+  };
+  /** La bataille livrée dans l'écran de combat, en cadence auto, chaque file passée et chaque fenêtre de la main pressée jusqu'à
+   *  sa fin ; rend les noms des adverses posés sur le plateau. */
   const bataille = (): string[] => {
     geste('bataille');
     const combat = $('.combat')!;
-    expect(combat.hidden, 'le rejeu posé').toBe(false);
+    expect(combat.hidden, 'l’écran de combat posé').toBe(false);
     const adverses = [...combat.querySelectorAll<HTMLElement>('.camp-ennemi')].map((e) => e.dataset.bulle!);
-    cliquer(combat.querySelector<HTMLElement>('[data-v="0"]'));
-    cliquer(combat.querySelector<HTMLElement>('#combat-fin'));
-    expect(combat.hidden, 'le rejeu fermé').toBe(true);
+    for (let n = 0; n < 10 && !combat.hidden; n++) {
+      cliquer(combat.querySelector<HTMLElement>('[data-v="0"]'));
+      if (!combat.hidden) cliquer(combat.querySelector<HTMLElement>('.main [data-zone^="fenetre."] .plaque.armee[data-jeu]'));
+    }
+    expect(combat.hidden, 'l’écran de combat fermé').toBe(true);
     return adverses;
   };
-  return { racine, $, cliquer, geste, onglet, jouant, mener, gardee, creer, bataille };
+  return { racine, $, cliquer, geste, onglet, jouant, mener, gardee, achever, creer, bataille };
 }
 
 /** Une partie de `membres` membres levés par la façade, `avant` jouée sur elle, gardée dans un stockage neuf. */
@@ -129,7 +144,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(p.$('[data-zone="fiche.porteur"]')?.textContent).toContain(membres[0]!.label);
   }, 60_000);
 
-  it('la bataille contre une bande adverse levée se rejoue et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
+  it('la bataille contre une bande adverse levée se joue dans l’écran de combat et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
     let mort = '';
     const stockage = stockageDUneBande(11, MEMBRES_POUR_LIVRER + 1, (o) => {
       expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
@@ -287,57 +302,212 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(refusDeLivrer(o.partie.etat())).toBeNull();
     o.partie.fermer();
   });
+
+  it('une création ouverte à gages, la bataille, où le chef peut tomber, est refusée et dite ; abandonnée, elle se livre (#6048)', () => {
+    const o = ouvrir(3);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    const compagnie = o.partie.etat().compagnieDuGroupe;
+    const options = optionsDuMembre(o, compagnie);
+    expect(options, 'témoin : la bande a son chef, le membre suivant est à gages').toEqual({ aGages: true });
+    const { panneau } = jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options }] }, null);
+    expect(refusDeLivrer(o.partie.etat())).toBe(t('malepierre.refus.creationEnCours'));
+    jouerLeJeu(o, { creation: null }, panneau);
+    expect([o.partie.etat().creation, refusDeLivrer(o.partie.etat())]).toEqual([null, null]);
+    o.partie.fermer();
+  });
+
+  /** Les boutons `boutons` rendus : fermés, et leur raison. */
+  const fermes = (boutons: (HTMLElement | null)[]) => boutons.map((b) => [(b as HTMLButtonElement).disabled, b!.dataset.bulle]);
+
+  /** `bouton` rouvert à la main puis cliqué, comme un geste reçu malgré tout : le refus que la page dit. */
+  const forcer = (p: ReturnType<typeof page>, bouton: HTMLElement | null) => {
+    (bouton as HTMLButtonElement).disabled = false;
+    bouton!.click();
+    return p.$('.refus')?.textContent;
+  };
+
+  it('le chef seul et une création ouverte, « Renvoyer » le chef est fermé, la raison dite, et refusé au clic ; abandonnée puis engagée, « Renvoyer » et « Engager » se rouvrent (#6048)', () => {
+    const p = page(stockageEnMemoire());
+    const creation = () => p.$('.vue [data-element="bouton"][data-id="creation"]');
+    p.creer(creation());
+    const [chef] = p.gardee().party;
+    const candidat = candidatsOfferts(p.gardee())[0]!;
+    const renvoyer = () => p.$(`.vue [data-element="bouton"][data-id="renvoyer/${chef!.id}"]`);
+    const engager = () => p.$(`.vue [data-element="bouton"][data-id="engager/${candidat.id}"]`);
+    const raison = t('malepierre.refus.creationEnCours');
+    const ouverts = fermes([renvoyer(), engager()]);
+    expect(ouverts.map(([ferme]) => ferme), 'témoin : sans création, les deux ouverts').toEqual([false, false]);
+
+    p.cliquer(creation());
+    expect(fermes([renvoyer()]), 'la création ouverte, « Renvoyer » fermé, la raison dite').toEqual([[true, raison]]);
+    expect(forcer(p, renvoyer()), 'le renvoi reçu malgré tout, refusé au clic').toBe(raison);
+    expect(p.gardee().party.map((h) => h.id), 'le chef gardé').toEqual([chef!.id]);
+
+    p.cliquer(creation());
+    expect([p.gardee().creation, fermes([renvoyer(), engager()])], 'abandonnée, les deux rouverts').toEqual([null, ouverts]);
+    p.creer(creation());
+    expect([p.gardee().creation, fermes([renvoyer(), engager()]).map(([ferme]) => ferme)], 'engagée, les deux rouverts').toEqual([null, [false, false]]);
+  }, 60_000);
+
+  it('la création du chef en cours, rouverte à la fondation, « Engager » un candidat et « Livrer la bataille » sont fermés, la raison dite, et l’engagement refusé au clic ; abandonnée, chacun revient au refus de sa règle (#6048)', () => {
+    const stockage = stockageDUneBande(3, 0, (o) => {
+      leverLesCandidats(o, 2);
+      const compagnie = o.partie.etat().compagnieDuGroupe;
+      jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(o, compagnie) }] }, null);
+    });
+    const p = page(stockage);
+    const creation = () => p.$('.vue [data-element="bouton"][data-id="creation"]');
+    const candidat = candidatsOfferts(p.gardee())[0]!;
+    const engager = () => p.$(`.vue [data-element="bouton"][data-id="engager/${candidat.id}"]`);
+    const raison = t('malepierre.refus.creationEnCours');
+    expect(fermes([engager(), livrer(p)]), 'la création en cours, les deux fermés, la raison dite').toEqual([[true, raison], [true, raison]]);
+    expect(forcer(p, engager()), 'l’engagement reçu malgré tout, refusé au clic').toBe(raison);
+    expect(effectifDeLaCompagnie(p.gardee(), p.gardee().compagnieDuGroupe), 'la bande vide').toEqual([]);
+
+    p.cliquer(creation());
+    p.cliquer(creation());
+    const { refus } = candidatsOfferts(p.gardee())[0]!;
+    expect([p.gardee().creation, fermes([engager(), livrer(p)])], 'abandonnée, chacun au seul refus de sa règle : la bourse du candidat, l’effectif de la bande')
+      .toEqual([null, [[refus !== null, refus ?? ''], [true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]]]);
+  }, 60_000);
 });
 
-describe('la bataille de la page malepierre jouée au clic en cadence manuel (#5209)', () => {
+describe('la bataille de la page malepierre jouée au clic dans l’écran de combat, en cadence manuel (#5209, #6036)', () => {
   sousLaCadence('manuel');
+  poserLEcranDeJsdom();
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
 
-  it('la bataille s’ouvre dans l’écran tenu, chaque geste pressé à l’écran la mène à son issue ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
+  /** La page d'une bande prête, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
+  function livree() {
     const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
     const avant = p.gardee();
     p.geste('bataille');
     const combat = p.$('.combat')!;
-    expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'l’écran tenu ouvert').toEqual([false, true]);
+    let remontes = 0;
+    p.racine.addEventListener('click', (ev) => { if (combat.contains(ev.target as Node)) remontes++; });
+    const racine = combat.firstElementChild as HTMLElement;
+    return { p, avant, combat, racine, remontes: () => remontes };
+  }
+
+  /** Le solde de la bataille : l'Expérience de chaque survivant a crû depuis `avant`. */
+  const solde = (avant: Partie, apres: Partie) => {
+    const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
+    expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
+  };
+
+  it('la bataille s’ouvre dans l’écran de combat, la main posée ; chaque geste pressé la mène à son issue sans qu’aucun clic ne remonte à la page ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
+    const { p, avant, combat, racine, remontes } = livree();
+    vi.runAllTimers();
+    expect([combat.hidden, mainPosee(racine)], 'l’écran de combat ouvert, la main posée').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
     expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
     expect(compte.cible, 'aucune cible pressée').toBeGreaterThan(0);
+    expect(remontes(), 'un clic de l’écran de combat remonte à la page').toBe(0);
     const apres = p.gardee();
-    const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
-    expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
+    solde(avant, apres);
     expect(apres.party.filter((h) => h.dead), 'un mort reste au groupe').toEqual([]);
     const adverses = apres.compagnies.filter((c) => c.id !== apres.compagnieDuGroupe);
     expect(adverses.length, 'aucune bande adverse levée').toBeGreaterThan(0);
     expect(adverses.flatMap((c) => effectifDeLaCompagnie(apres, c.id)), 'la bande adverse quitte le monde').toEqual([]);
   }, 120_000);
 
-  it('pendant la bataille tenue, Au bourg pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
-    const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
-    const avant = p.gardee();
-    p.geste('bataille');
-    const combat = p.$('.combat')!;
+  it('pendant la bataille, Au bourg pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
+    const { p, avant, combat, racine } = livree();
     p.geste('bourg');
-    expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'l’écran tenu reste ouvert').toEqual([false, true]);
+    vi.runAllTimers();
+    expect([combat.hidden, mainPosee(racine)], 'l’écran de combat reste ouvert').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
-    expect(combat.querySelector('.zones-tenues > .refus')?.textContent ?? null, 'un geste du combat tenu refusé').toBeNull();
     expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
-    const apres = p.gardee();
-    const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
-    expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
+    solde(avant, p.gardee());
   }, 120_000);
 
-  it('Auto pressé dans la bataille tenue la finit seule ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre tenue', () => {
-    const p = page(stockageDUneBande(11, MEMBRES_POUR_LIVRER));
-    p.geste('bataille');
-    const combat = p.$('.combat')!;
-    expect(!!combat.querySelector('.combat-tenu'), 'l’écran tenu ouvert').toBe(true);
-    p.cliquer(combat.querySelector<HTMLElement>('.cadence [data-id="preference/combat-cadence/auto"]'));
-    for (let n = 0; n < 10 && !combat.hidden; n++) p.cliquer(combat.querySelector<HTMLElement>('[data-zone^="fenetre."] .plaque.armee[data-jeu]'));
-    expect(combat.hidden, 'la bataille ne finit pas seule en auto').toBe(true);
+  it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
+    const { p, avant, combat, racine, remontes } = livree();
+    vi.runAllTimers();
+    for (let n = 0; n < 5 && !racine.querySelector('.pion.actif.camp-heros'); n++) {
+      presserLaFenetre(racine);
+      vi.runAllTimers();
+    }
+    basculer(racine, 'auto');
+    expect(avancerJusquALaMain(combat, racine), 'les pas ne se posent pas un à un').toBeGreaterThanOrEqual(3);
+    expect(combat.hidden, 'la bataille saute à sa fin').toBe(false);
+    for (let n = 0; n < 5 && !combat.hidden; n++) {
+      presserLaFenetre(racine);
+      vi.runAllTimers();
+    }
+    expect([combat.hidden, remontes()], 'la bataille finie, aucun clic remonté à la page').toEqual([true, 0]);
     const choix = () => p.racine.querySelector<HTMLElement>(':scope > .cadence [data-id="preference/combat-cadence/manuel"]');
     expect(choix()?.getAttribute('aria-pressed'), 'la page n’offre pas le choix de la cadence').toBe('false');
     p.cliquer(choix());
     expect(choix()?.getAttribute('aria-pressed'), 'manuel non tenu').toBe('true');
     p.geste('bataille');
-    expect([combat.hidden, !!combat.querySelector('.combat-tenu')], 'la bataille suivante s’ouvre tenue').toEqual([false, true]);
+    vi.runAllTimers();
+    expect([combat.hidden, mainPosee(combat.firstElementChild as HTMLElement)], 'la bataille suivante s’ouvre la main posée').toEqual([false, true]);
+    solde(avant, p.gardee());
+  }, 120_000);
+});
+
+describe('les variantes d’espèce de la page malepierre, sous la règle de sa composition (#6003)', () => {
+  poserLEcranDeJsdom();
+  sousLaCadence('auto');
+
+  /** La création ouverte sur la page `p`, l'espèce `espece` choisie, menée à la page suivante, celle de la variante. */
+  function aLaVariante(p: ReturnType<typeof page>, espece: string): void {
+    p.cliquer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
+    p.cliquer(p.jouant((j) => 'creation' in j && j.creation?.geste === 'espece' && j.creation.args[0] === espece)[0] ?? null);
+    p.cliquer(p.$('[data-zone="creation.gestes"] [data-id="suivante"]'));
+  }
+
+  it('sous la création 5e, la page « Variante » d’un orc offre les Optional Traits de son profil CRB, aucune autre que la sienne', () => {
+    const stockage = stockageEnMemoire();
+    const p = page(stockage);
+    aLaVariante(p, 'orcs');
+    const lue = reprendre(stockage)!;
+    const painless = entreeDe('traits', 'insensible-a-la-douleur', lue.partie.etat().catalogue)!.label;
+    lue.partie.fermer();
+    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] [data-element="choix"] button[data-jeu]')]
+      .filter((b) => (JSON.parse(b.dataset.jeu!) as Jeu & { creation?: { args: unknown[] } }).creation?.args[0] !== null)
+      .map((b) => b.textContent?.trim());
+    expect(options, 'CRB 107 l.99').toEqual([painless]);
+  }, 60_000);
+
+  it('la page « Variante » d’un gobelin dessine la fenêtre du dé de la variante, qui se mène jusqu’à la variante tranchée', () => {
+    const p = page(stockageEnMemoire());
+    aLaVariante(p, 'gobelins');
+    p.cliquer(p.$('[data-zone="creation.corps"] [data-element="bouton"][data-id="tirage"]'));
+    expect(p.$('.vue [data-zone="fenetre.gestes"]'), 'la fenêtre du dé dessinée').toBeTruthy();
+    const ouverte = p.gardee().pendingCascade!;
+    expect(ouverte.participants.map((x) => x.kind), 'le dé de la variante tient la main').toContain('facultatifsALaCreation');
+    p.mener();
+    const menee = p.gardee();
+    expect([menee.pendingCascade, menee.creation!.brouillon.variante !== undefined], 'la fenêtre menée, la variante tranchée par le dé').toEqual([null, true]);
+  }, 60_000);
+
+  it('un gobelin choisi Venimeux à sa création, seul contre un adversaire, l’empoisonne en bataille du coup qui le blesse, et sa fiche montre le Venin', () => {
+    const stockage = stockageEnMemoire();
+    const p = page(stockage);
+    aLaVariante(p, 'gobelins');
+    const lue = reprendre(stockage)!;
+    const venin = entreeDe('traits', 'venin', lue.partie.etat().catalogue)!.label;
+    lue.partie.fermer();
+    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-zone="creation.corps"] [data-element="choix"] button[data-jeu]')];
+    p.cliquer(options.find((b) => b.textContent?.trim() === venin) ?? null);
+    p.cliquer(p.$('[data-zone="creation.gestes"] [data-id="suivante"]'));
+    p.achever();
+    const o = reprendre(stockage)!;
+    try {
+      const [gobelin, ...autres] = o.partie.etat().party;
+      expect([gobelin!.species, autres], 'le gobelin seul au groupe : tout coup du groupe est le sien').toEqual(['gobelins', []]);
+      const fiche = ecranDe(o, { fiche: { porteur: gobelin!.id } })['fiche.sections'];
+      expect(fiche.flatMap((e) => e.elements).filter((x): x is Puce => x.type === 'puce').map((x) => x.libelle), 'le Venin à la fiche').toContain(venin);
+      const { adversaire } = leverLaBandeAdverse(o, 1);
+      const issue = livrerBataille(o, adversaire);
+      const empoisonnes = issue.pas.flatMap((pas) => pas.coups
+        .filter((c) => c.de === gobelin!.id && c.touche && c.blessures > 0 && pas.etats.some((e) => e.porteur === c.vers && e.etat === 'empoisonne')));
+      expect(empoisonnes.length, 'aucun coup blessant du gobelin n’a empoisonné sa cible').toBeGreaterThan(0);
+    } finally {
+      o.partie.fermer();
+    }
   }, 120_000);
 });
