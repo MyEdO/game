@@ -8,6 +8,8 @@
  * Données règles (rangedMod, shipboardEnc) : document `sizes.json` du catalogue.
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type * as sizesDef from '../data/schemas/defs/sizes';
+import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';
 import type { TraitsDesignes } from './statEntry';
@@ -33,7 +35,8 @@ export const SIZE_ORDER: Record<SizeCategory, number> = {
   monstrueuse: 6,
 };
 
-const taillesDe = (cat: Catalogue) => garanti(cat['sizes.json'], 'sizes.json', 'document sizes.json');
+/** Le document des Tailles au catalogue `cat`. */
+const taillesDe = (cat: Catalogue) => datasetDe<typeof sizesDef>(garanti(cat['sizes.json'], 'sizes.json', 'document sizes.json'));
 
 /** Modificateur au Tir selon la Taille de la cible, au catalogue `cat`. LDB 14 l.118-131 */
 export const sizeRangedMod = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).rangedMod;

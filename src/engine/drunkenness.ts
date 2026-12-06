@@ -31,9 +31,6 @@ export interface DrunkState {
 
 /** Entrée du Tableau d'Ivresse. */
 type DrunkEntry = RangeeDe<typeof ivresse>;
-/** Le document du Tableau d'Ivresse au catalogue `cat`. */
-const tableauDIvresse = (cat: Catalogue) => garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json');
-
 /** La rangée `id` du Tableau d'Ivresse au catalogue `cat`. */
 export function rangeeDIvresse(id: string, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {
   return garanti(entreeDe('drunkenness', id, cat), id, 'rangée du Tableau d’Ivresse');
@@ -67,7 +64,7 @@ export function applyAlcoholTest(c: Combatant, be: number, rng: RNG, a: Applique
  *  ici (cf. en-tête) ; c'est `applyAlcoholTest`/l'appelant qui la joue via `applyOps`. La gueule de bois
  *  et le risque d'Empoisonné du résultat « blackout » restent résolus au dessoûlage (`soberUpDissipate`, `soberUpHangover`). Mute `c`. */
 export function applyDrunkResult(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {
-  const tableau = tableauDIvresse(cat);
+  const tableau = garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json');
   const entry = findTableEntry(rangeesDe<typeof ivresse>(tableau), rollDice(deDeTirageDe<typeof ivresse>(tableau), rng));
   const s = c.drunk ?? { failedTests: 0 };
   s.drunk = true;
