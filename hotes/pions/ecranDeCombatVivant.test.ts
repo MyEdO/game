@@ -13,7 +13,7 @@ import type { DessinsDeLHote } from '../kit/elements';
 import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { avancerJusquALaMain, basculer, cliquer, GESTE_DU_RECIT, jouerAuClic, mainPosee, presserLaFenetre } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
-import { partieDuScenario } from './partie.testkit';
+import { partieDuScenario, type Variante } from './partie.testkit';
 
 /** Les dessins de l'hôte de test : aucun tracé, un portrait par id. */
 const DESSINS: DessinsDeLHote = {
@@ -21,11 +21,11 @@ const DESSINS: DessinsDeLHote = {
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
 
-/** « La salle et le réduit » à la graine `graine`, en cadence `cadence`, chaque objet de `butin` donné à sa victoire, ouverte à l'écran de combat en source vivante dans un écran
+/** « La salle et le réduit » à la graine `graine`, en cadence `cadence`, sous la variante `variante`, ouverte à l'écran de combat en source vivante dans un écran
  *  du document ; `close`, lue à chaque appel, la rencontre close que l'écran de combat a rendue au projet (`fin`), `null` avant ;
  *  `poses`, les éléments posés dans l'écran depuis son ouverture, par classe. */
-function ouvrir(cadence: Entete['cadence'], graine = 3, butin: readonly string[] = []) {
-  const ouverte = partieDuScenario('salle-et-reduit', graine, cadence, butin);
+function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {}) {
+  const ouverte = partieDuScenario('salle-et-reduit', graine, cadence, variante);
   const ecran = document.createElement('div');
   document.body.replaceChildren(ecran);
   let close: RencontreClose | null = null;
@@ -119,7 +119,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('la fenêtre de victoire se monte au récit du kit, ses trois places dans la fenêtre du bas ; choisir le destinataire d’un objet le joue et le coche ; « Reprendre » la ferme et rend l’issue au projet', () => {
-    const v = ouvrir('auto', 3, ['Hache', 'Arc']);
+    const v = ouvrir('auto', 3, { butin: ['Hache', 'Arc'] });
     try {
       for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {
         avancerJusquALaMain(v.ecran, v.racine);
@@ -148,6 +148,26 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       cliquer(reprendre);
       vi.runAllTimers();
       expect([v.close()?.issue, v.ecran.hidden]).toEqual(['victoire', true]);
+    } finally {
+      v.fermer();
+    }
+  });
+
+  it('une victoire qui coûte une perte, donne des PX et laisse un vaincu à dépecer se lit au récit : les PX en suite, la perte en ligne, « Dépecer » au bout du vaincu, qui joue son jeu', () => {
+    const v = ouvrir('auto', 6, { adverses: ['gobelin', 'grand-loup'], px: 20 });
+    try {
+      for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {
+        avancerJusquALaMain(v.ecran, v.racine);
+        if (!v.racine.querySelector('.main .ecran-plein')) presserLaFenetre(v.racine);
+      }
+      const recit = v.racine.querySelector<HTMLElement>('.main .ecran-plein')!;
+      expect(recit, 'aucun récit posé').toBeTruthy();
+      expect(recit.querySelector('[data-place="issue/suite"]')!.textContent, 'les PX de la victoire').toBe(t('ecran.victoire.px.chacun', { px: 20 }));
+      expect(recit.querySelectorAll('[data-place="fenetre/pleine-gauche"] .ligne-b').length, 'la perte du membre touché').toBe(1);
+      const depecer = recit.querySelector<HTMLElement>('[data-place="fenetre/pleine-centre"] .options [data-jeu]')!;
+      const jeu = JSON.parse(depecer.dataset.jeu!) as { type: string; args: string[] };
+      expect([depecer.closest('.ligne-de-liste')!.querySelector('.n')!.textContent, jeu.type, ...jeu.args.slice(0, 2)], 'le dépeçage au bout du vaincu')
+        .toEqual([expect.stringContaining('×1'), 'fenetreChoisir', 'victoire', 'depecer']);
     } finally {
       v.fermer();
     }

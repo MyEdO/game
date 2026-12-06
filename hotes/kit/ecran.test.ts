@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805
 import { afterEach, describe, expect, it } from 'vitest';
-import { ajusterLaScene, CADRES, cadreA, ecran } from './ecran';
+import { ajusterLaScene, CADRES, cadreA, ecran, fenetreDuBas } from './ecran';
 
 const poser = (html: string) => {
   document.body.innerHTML = html;
@@ -11,6 +11,11 @@ const vue = (largeur: number, hauteur: number) => Object.assign(window, { innerW
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('le gabarit d’écran du kit', () => {
+  it('la fenêtre du bas pose sa rangée de gestes quand elle porte une plaque ou sa réserve, rien sinon : la rangée vide ne couvre pas le bas de ses places', () => {
+    const rangee = (plaques: string[], reserve = '') => poser(fenetreDuBas('Butin', { 'pleine-droite': 'objets' }, plaques, { reserve })).querySelector('#jet [data-place="fenetre/gestes"]');
+    expect([rangee([]), !!rangee(['<button class="plaque">Lancer</button>']), !!rangee([], '<span>réserve</span>')]).toEqual([null, true, true]);
+  });
+
   it('l’écran est un dialogue nommé : ses cadres à leur rôle, le socle en rangée avec sa consigne, la croix', () => {
     const page = poser(ecran({ nom: 'Fiche de Bjorn', fermer: '', cadres: cadreA(CADRES.identite, 'identité'), socle: { cartes: ['<button class="carte">A</button>', '<button class="carte">B</button>'], consigne: 'Qui tente ?' } }));
     const dialogue = page.querySelector('[role="dialog"]')!;

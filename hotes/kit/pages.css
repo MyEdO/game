@@ -21,4 +21,4 @@
 .issue-du-combat .banniere::before{content:"";position:absolute;inset:10px 48px;border:1px solid var(--filet-or)}
 .issue-du-combat .banniere span{font-size:60px;line-height:90px;letter-spacing:1px;color:var(--ivoire);text-shadow:0 3px 4px var(--ombre-forte);white-space:nowrap}
 .issue-du-combat p{margin:0;text-align:center;font-style:italic;font-size:17px;color:var(--creme)}
-.issue-du-combat>.place>.plaque{width:100%}
+.issue-du-combat .place>.plaque{width:100%}

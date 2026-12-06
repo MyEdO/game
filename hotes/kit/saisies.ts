@@ -123,11 +123,24 @@ function dessiner(d: Deroulee, montrer = false): void {
   panneau.innerHTML = `<div class="colonnes">${colonnes}</div>${fiche}`;
   if (!etroit()) panneau.querySelectorAll('.colonne').forEach((c, i) => { c.scrollTop = defilements[i] ?? 0; });
   panneau.hidden = false;
-  panneau.style.left = '0px';
-  const deborde = panneau.getBoundingClientRect().right - (window.innerWidth - 8);
-  if (deborde > 0) panneau.style.left = `${-Math.min(deborde, liste.getBoundingClientRect().left - 8)}px`;
+  poserLePanneau(liste, panneau);
   champDe(liste).setAttribute('aria-expanded', 'true');
   if (montrer) panneau.querySelector('.tenue')?.scrollIntoView?.({ block: 'nearest' });
+}
+
+/** Pose le panneau déroulé `panneau` de `liste` sous sa tête, hors de ce qui défile autour d'elle : en position fixe,
+ *  dans le repère de ce qui le contient (une scène mise à l'échelle comprise) ; au-dessus de la tête s'il ne tient pas
+ *  dessous dans la vue, et rentré à 8 px de ses bords. */
+function poserLePanneau(liste: HTMLElement, panneau: HTMLElement): void {
+  panneau.style.left = panneau.style.top = '0px';
+  const origine = panneau.getBoundingClientRect();
+  const echelle = origine.width / panneau.offsetWidth || 1;
+  const tete = liste.querySelector('.tete')!.getBoundingClientRect();
+  const x = Math.max(8, Math.min(tete.left, innerWidth - 8 - origine.width));
+  const dessous = tete.bottom + 4 + origine.height <= innerHeight - 8 || tete.top - 4 - origine.height < 8;
+  const y = dessous ? tete.bottom + 4 : tete.top - 4 - origine.height;
+  panneau.style.left = `${(x - origine.left) / echelle}px`;
+  panneau.style.top = `${(y - origine.top) / echelle}px`;
 }
 
 /** Déroule la liste `liste`, sous le filtre `filtre` ; sans filtre, ouverte sur le chemin de la choisie. */
@@ -222,7 +235,8 @@ function clavier(ev: KeyboardEvent, liste: HTMLElement): void {
 /** Fait vivre chaque liste à choisir de la page : un clic sur le champ ou le chevron la déroule sous lui, le survol ou →
  *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes ;
  *  la colonne de `fiche` montre la fiche de l'entrée survolée ou tenue au clavier, en HTML rendu par l'hôte ; le clic sur
- *  une entrée la choisit et poursuit vers la page. Sous 700 px, une colonne à la fois, sans fiche. Installée de nouveau
+ *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle, ou la vue qui change, la replie. Sous 700 px,
+ *  une colonne à la fois, sans fiche. Installée de nouveau
  *  sans `fiche` (un écran de la page qui en montre), elle garde celle que la page a donnée. */
 export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElement, cle: string) => string } = {}): void {
   if (fiche) ficheDe = fiche;
@@ -275,6 +289,10 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
   document.addEventListener('focusout', (ev) => {
     if (deroulee && listeDe(ev.target) === deroulee.liste && listeDe(ev.relatedTarget) !== deroulee.liste) replier(true);
   });
+  document.addEventListener('scroll', (ev) => {
+    if (deroulee && !deroulee.liste.querySelector('.deroulant')!.contains(ev.target as Node)) replier(true);
+  }, true);
+  addEventListener('resize', () => replier(true));
 }
 
 /** Cocher : la case du kit, son `libelle` à côté, `attrs` sur la case native (cachée), `cochee` son état, `coche` le

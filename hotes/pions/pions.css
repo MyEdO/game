@@ -1,4 +1,4 @@
-/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : le cartouche, l'ordre du round, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants, le journal et les héros (le récit de la fin, au gabarit du kit : `ecran.css`, `recit.css`), et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
+/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : le cartouche, l'ordre du round, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants, le journal et les héros (le récit de la fin, au gabarit du kit : `ecran.css`, `recit.css` ; posé, il retire le décor du combat), et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .pions { position: absolute; left: 0; top: 0; }
@@ -48,6 +48,13 @@
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
 .combat-ecran .pion[data-jeu] { cursor: pointer; }
 .combat-ecran > .main { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; contain: size; scrollbar-width: thin; }
+/* le récit de la fin posé (vivant comme figé) : seuls restent le plateau en fond, sous le récit, et les réglages à leur place ;
+   la main, qui le porte, sort de la grille */
+.combat-ecran:has(.ecran-plein) > :not(.combat-tete, .options-du-son, .champ, .main, .ecran-plein),
+.combat-ecran:has(.ecran-plein) > .combat-tete > :not(.son-du-combat),
+.combat-ecran:has(.ecran-plein) .son-du-combat > .coupure { visibility: hidden; }
+.combat-ecran:has(.ecran-plein) { grid-template-columns: minmax(0, 1fr); }
+.combat-ecran:has(.ecran-plein) > .main { position: absolute; }
 .pion.tire .figurine { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }

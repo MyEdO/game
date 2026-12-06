@@ -176,8 +176,10 @@ place d'une part, de son nom (`data-place="<nom>"` sans elle). Leurs règles : `
 `.issue-du-combat` de `hotes/kit/pages.css`. Les maquettes les lisent sous `Kit` ; `colonneAuxPlaces(cadre, parts)`
 (`S/gestes.js`) pose chaque part au rect de sa place (`aLaPlace` : `cadre/<part>`, `cadre/plein` sans tête) ;
 `issueAuxPlaces(texte, { suite, geste })` et `fenetreDuBas(ruban, places, plaques, { classe, reserve })` de
-`hotes/kit/ecran.ts` posent chacune ses parts en style relatif à leur rect de `PLACES` (`issue/suite`, `issue/geste` ;
-`fenetre/<place>`) ; `suites` et `paginer` (`S/gestes.js`) restent aux maquettes.
+`hotes/kit/ecran.ts` posent chacune ses parts à leur rect de `PLACES` : l'issue l'une sous l'autre (`issue/suite`,
+`issue/geste`), chacune au moins de sa hauteur, une suite sur deux lignes descendant la sortie d'autant ; la fenêtre
+en style relatif (`fenetre/<place>`), sa rangée de gestes posée seulement quand elle porte une plaque ou la réserve ;
+`suites` et `paginer` (`S/gestes.js`) restent aux maquettes.
 
 #### Onglets et signets : `onglets`, `signets`
 

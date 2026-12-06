@@ -258,4 +258,13 @@ describe('le gabarit du récit', () => {
     expect(appel.textContent).toBe('Reprendre');
     expect(jeuDuClic(appel.querySelector('span'))).toEqual({ type: 'fenetreFermer', args: ['victoire'] });
   });
+
+  it('sous la bannière, la suite puis la sortie en colonne au haut de la suite : chacune au moins de sa hauteur, la sortie à son écart de la suite, qu’une suite plus longue descend', () => {
+    const page = recit(DEFAITE);
+    const [suite, geste] = ['suite', 'geste'].map((n) => page.querySelector<HTMLElement>(`[data-piece="issue"] .places-empilees > div > [data-place="issue/${n}"]`)!);
+    const [[, ys, , hs], [xg, yg, lg, hg]] = ['suite', 'geste'].map((n) => PLACES[`issue/${n}`]);
+    expect(page.querySelector<HTMLElement>('.places-empilees')!.style.top).toBe(`${ys}px`);
+    expect([suite.style.minHeight, geste.parentElement!.style.paddingTop, geste.parentElement!.style.paddingLeft, geste.style.width, geste.style.minHeight].map(parseFloat)).toEqual([hs, yg - ys - hs, xg, lg, hg]);
+    expect([suite.style.position, suite.style.height, geste.style.position, geste.style.height], 'dans le flux, de hauteur libre').toEqual(['', '', '', '']);
+  });
 });

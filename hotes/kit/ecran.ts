@@ -145,21 +145,38 @@ const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, [ox, o
   }).join('');
 
 /** La fenêtre du bas, posée au rôle `fenetre` à la place du socle : son `ruban`, ses `places` (`fenetre/<nom>`), puis la
- *  rangée des gestes, une place par plaque (`plaques`, la principale en premier) et la `reserve` qu'elles dépensent ;
+ *  rangée des gestes, une place par plaque (`plaques`, la principale en premier) et la `reserve` qu'elles dépensent,
+ *  posée seulement quand elle porte quelque chose, pour ne pas couvrir le bas des places ;
  *  `classe` : la variante de son fond. */
 export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly string[], { classe = '', reserve = '' } = {}): string => {
   const gestes = rectDeLaPlace('fenetre/gestes');
   const rangee = auxPlaces('fenetre', { reserve, ...Object.fromEntries(plaques.map((p, k) => [`plaque-${k + 1}`, p])) }, 'fenetreDuBas', gestes);
   return cadre(`
   ${auxPlaces('fenetre', places, 'fenetreDuBas')}
-  <div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${rangee}</div>
+  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${rangee}</div>`}
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
 
-/** La bannière d'issue d'un combat (`issue`), posée au rôle `issue`, et sous elle, chacun à sa place (`issue/suite`,
- *  `issue/geste`), ce que l'issue laisse (`suite`) et sa sortie (`geste`, une plaque d'appel). */
+/** Chaque contenu `contenus` du cadre `cadre` à sa place (`<cadre>/<nom>`, `PLACES`), l'une sous l'autre dans leur
+ *  ordre, en colonne posée au haut de la première, chacune dans son écart à la précédente : chacune au moins de sa
+ *  hauteur, celle que son contenu allonge pousse les suivantes d'autant ; `primitive` : celle qui pose. */
+function placesEmpilees(cadre: string, contenus: AuxPlaces, primitive: string): string {
+  const poses = Object.entries(contenus).flatMap(([nom, html]) => (html ? [{ nom, html, rect: rectDeLaPlace(`${cadre}/${nom}`) }] : []));
+  if (!poses.length) return '';
+  let bas = poses[0].rect[1];
+  const colonne = poses.map(({ nom, html, rect: [x, y, l, h] }) => {
+    const ecart = y - bas;
+    bas = y + h;
+    return `<div style="padding:${ecart}px 0 0 ${x}px"><div class="place" data-primitive="${primitive}" data-emplacement="place" data-place="${cadre}/${nom}" style="width:${l}px;min-height:${h}px">${html}</div></div>`;
+  }).join('');
+  return `<div class="places-empilees" style="position:absolute;left:0;top:${poses[0].rect[1]}px">${colonne}</div>`;
+}
+
+/** La bannière d'issue d'un combat (`issue`), posée au rôle `issue`, et sous elle, l'une sous l'autre à leur place
+ *  (`issue/suite`, `issue/geste`, `placesEmpilees`), ce que l'issue laisse (`suite`) et sa sortie (`geste`, une plaque
+ *  d'appel) : une suite sur deux lignes descend la sortie d'autant. */
 export const issueAuxPlaces = (texte: string, { suite = '', geste = '' } = {}): string =>
-  issue(texte, { cle: 'issue', attrs: `data-piece="issue" ${place(CADRES.issue)}`, geste: auxPlaces('issue', { suite: suite && `<p class="ombre"${releve("suite de l'issue")}>${suite}</p>`, geste }, 'issueAuxPlaces') });
+  issue(texte, { cle: 'issue', attrs: `data-piece="issue" ${place(CADRES.issue)}`, geste: placesEmpilees('issue', { suite: suite && `<p class="ombre"${releve("suite de l'issue")}>${suite}</p>`, geste }, 'issueAuxPlaces') });
 
 /** Le geste qui fait avancer le combat ou le clôt : le rond maître de son dessin `trace` sous son libellé `texte`, posé
  *  au rôle `fin-du-tour` ; `ferme` : éteint, il ne se presse pas ; `attrs`, ceux du rond. */
