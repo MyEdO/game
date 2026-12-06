@@ -32,7 +32,9 @@ import {
   type JetDeTest,
   type OpposedResult,
   type OrigineDuJet,
+  palierDuJet,
   type TestResult,
+  type VerdictDuJet,
 } from '../engine/tests';
 import type { TestJete } from './bus';
 import { castInfo, castInfoIsPrayer, castTestOf } from '../engine/magic';
@@ -75,15 +77,13 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { fenetreDIncantation } from './fenetreDIncantation';
 
-export type VerdictDuJet = 'reussite' | 'echec';
-
 export interface DeDuTest {
   d100: number;
   dr: number | null;
   reussi: boolean;
   verdict: VerdictDuJet;
-  critique?: true;
-  maladresse?: true;
+  /** Le palier Stupéfiant du Tableau des Résultats (`palierDuJet`), publié avec le DR d'un Test. LDB 12 l.104-114, l.127 */
+  stupefiant?: true;
   forcee?: true;
 }
 
@@ -573,8 +573,6 @@ type ReglagesDeLigne = {
   seuil?: RollBreakdown['seuil'];
   mods?: ModLine[];
   modsDR?: ModLine[];
-  critique?: boolean;
-  maladresse?: boolean;
   forcee?: boolean;
   puissance?: true;
 };
@@ -588,17 +586,17 @@ export function referenceDuSujet(sujet: { skill?: RefDesignee; characteristic?: 
 }
 
 function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: number | null | undefined, options: ReglagesDeLigne = {}, cat: Catalogue): LigneLue {
-  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, critique, maladresse, forcee, puissance } = options;
+  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, forcee, puissance } = options;
   const teste: TestJete['reference'] | null | undefined = puissance ? { genre: 'puissance' } : reference;
   const c = r?.target ?? cible ?? null;
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, c, undefined, getTestPolicy(cat)).success);
+  const dr = cacherDR || !r ? null : r.sl ?? 0;
   return {
     genre: 'test', id, qui: qui ?? null, test, reference, ...(sort ? { sort } : {}),
     cible: masque ? null : c,
     jet: r && masque !== 'roll' ? {
-      d100: r.roll, dr: cacherDR ? null : r.sl ?? 0, reussi, verdict: reussi ? 'reussite' : 'echec',
-      ...(critique ? { critique: true } : {}),
-      ...(maladresse ? { maladresse: true } : {}),
+      d100: r.roll, dr, reussi, verdict: reussi ? 'reussite' : 'echec',
+      ...(dr !== null && !seuil && palierDuJet(dr, r.roll, cat) === 'stupefiant' ? { stupefiant: true } : {}),
       ...(forcee ? { forcee: true } : {}),
     } : null,
     ...(r && masque === 'roll' ? { masque: true, ...(teste ? { jete: { porteur: qui ?? null, reference: teste, issue: { roll: r.roll, cible: c, dr: r.sl ?? 0, reussi }, ...(forcee ? { forcee: true as const } : {}) } } : {}) } : {}),
@@ -750,8 +748,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       ...referencesDIncantation(pc.spellId, cat),
       mods: annonce?.mods,
       composition: annonce && compositionDuJet(annonce),
-      critique: r?.isCritical,
-      maladresse: r?.isFumble,
     }, cat)]);
   },
   contreSort: (s, cat) => {
