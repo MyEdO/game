@@ -263,7 +263,7 @@ const champsDuTraitPose = {
    *  si la def la déclare. */
   difficulte: difficultySchema.optional(),
   /** Puissance dont la colonne tire les mutations du Trait sous la règle `corruption-tables-edoc` ; admise si la def
-   *  déclare `mutationAtSpawn`. EDOC 12 l.57, l.63 ; TT 10 l.153 */
+   *  déclare `mutationAtSpawn`. EDOC 12 l.58, l.63 ; TT 10 l.153 */
   alignement: chaosAlignSchema.optional(),
   profilDArme: ajustementsDArmeSchema.optional(),
   /** Forme racine de l'arme générique du Trait d'arme, lue au dessin par `armeDuTrait`. #5409 */

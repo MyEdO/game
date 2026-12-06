@@ -152,7 +152,7 @@ function applySwarmBuild(chars: Characteristics): Characteristics {
   return chars;
 }
 
-/** Mutation / Corruption mentale (LDB 85 l.92/245 ; EDOC 12 l.57, l.63) : les mutations d'un statbloc, tirées sur les
+/** Mutation / Corruption mentale (LDB 85 l.92/245 ; EDOC 12 l.58, l.63) : les mutations d'un statbloc, tirées sur les
  *  Tableaux des Corruptions, à la colonne de l'alignement du Trait quand la règle met les tables d'EDOC en jeu, avec le
  *  `rng` SEEDÉ du porteur ; seul l'arg ABSENT tire. Un `arg` irrésolu LÈVE : le schéma d'instance le refuse
  *  (`refusDArgHorsRegistre`, `data/schemas/grammaire/reference.ts`) — #1853. */

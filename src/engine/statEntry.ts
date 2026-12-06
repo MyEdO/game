@@ -166,7 +166,7 @@ export interface TraitInstance extends SansFourchette {
   matiere?: MatiereDArmure;
   /** Difficulté des Tests qui éliminent l'État que le Trait inflige. MDG 16 l.226 ; LDB 16 l.70 */
   difficulte?: Difficulty;
-  /** Puissance dont la colonne tire les mutations du Trait. EDOC 12 l.57, l.63 ; TT 10 l.153 */
+  /** Puissance dont la colonne tire les mutations du Trait. EDOC 12 l.58, l.63 ; TT 10 l.153 */
   alignement?: ChaosAlign;
   /** Traits conférés aux touches de ce Trait d'attaque, lus par l'arme qui en naît. ZI 03 l.75, l.77 */
   confere?: TraitInstance[];

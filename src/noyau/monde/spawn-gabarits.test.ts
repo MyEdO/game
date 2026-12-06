@@ -101,7 +101,7 @@ const GOBELIN = creature('gobelin-de-la-nuit-de-test', [25, 35, 30, 30, 30, 35, 
 });
 /** TT 03 l.326-332 (Basic Common Troll) */
 const TROLL = creature('troll-de-test', [30, 15, 55, 45, 10, 15, 15, 10, 20, 5], 6, 30, {
-  // Vomit : CRB 106 l.401
+  // Vomit : LDB 85 l.443
   traits: [{ id: 'armure', value: 2 }, { id: 'morsure', value: 8 }, { id: 'taille', arg: 'grande' }, { id: 'arme', value: 9 }, { id: 'vomissement', value: 8 }], skills: [],
 });
 /** Un mutant à la Mutation imprimée sans alignement. LDB 85 l.245 */
@@ -356,18 +356,18 @@ describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l
     expect(mutationsDesDeuxChemins(sousLaRegle('khorne'))).toEqual([[t, t], [t, t]]);
   });
 
-  it('sous `corruption-tables-edoc` à une autre Puissance, à la colonne de l’alignement du Trait (EDOC 12 l.57)', () => {
+  it('sous `corruption-tables-edoc` à une autre Puissance, à la colonne de l’alignement du Trait (EDOC 12 l.58)', () => {
     const t = MUTATION_DU_TABLEAU['edoc-phys-khorne'];
     expect(mutationsDesDeuxChemins(sousLaRegle('nurgle'))).toEqual([[t, t], [t, t]]);
   });
 
-  it('une Mutation sans alignement tire au Tableau du Livre de base, quelle que soit la règle (EDOC 12 l.57)', () => {
+  it('une Mutation sans alignement tire au Tableau du Livre de base, quelle que soit la règle (EDOC 12 l.58)', () => {
     const sous = sousLaRegle('nurgle');
     const mutant = spawnEnemy({ ref: MUTANT.id }, 'mutant-1', undefined, undefined, sous);
     expect((mutant.mutations ?? []).map((m) => m.id)).toEqual([MUTATION_DU_TABLEAU.physique]);
   });
 
-  it('le Vomissement que le gabarit pose garde l’Indice imprimé et y ajoute le Trait conféré (TT 10 l.153 ; CRB 106 l.401)', () => {
+  it('le Vomissement que le gabarit pose garde l’Indice imprimé et y ajoute le Trait conféré (TT 10 l.153 ; LDB 85 l.443)', () => {
     for (const c of lesDeuxChemins(cat)) {
       const vomi = c.traits!.filter((t) => t.id === 'vomissement');
       expect(vomi.map((t) => [t.value, t.confere?.map((x) => x.id)])).toEqual([[8, ['vomi-corrupteur-de-test']]]);
