@@ -365,13 +365,13 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     expect(vente).toBeGreaterThan(demi); // ordre de la résolution synchrone d'origine, préservé
   });
 
-  it('les DEUX tentatives ratées : aucun acheteur, et la ligne NOMME la Demande visée', () => {
+  it('les DEUX tentatives ratées : aucun acheteur, la ligne dit la conséquence et laisse la Demande visée à la rangée', () => {
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(99);
     lancer(); // « Proposer la moitié »
     poser(99);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('aucun acheteur intéressé à Altdorf (Demande 70)');
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('lm.aucunAcheteur', { label: 'Vin/Eau-de-vie', lieu: 'Altdorf' }));
     expect(get().pendingCascade).toBeNull();
   });
 });

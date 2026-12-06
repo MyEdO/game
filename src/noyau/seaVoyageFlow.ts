@@ -1332,7 +1332,7 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   else {
     // Aucun membre apte (LDB 16, État Inconscient) au rôle du Test (`shipCrew`, rôles épinglés compris) :
     // Progression au plancher de Manque de bras (MDG 14 l.55).
-    tell(get, set, applySeaProgress(get, set, capToSuccesMinime(UNDERCREW_DR)));
+    tell(get, set, applySeaProgress(get, set, capToSuccesMinime(UNDERCREW_DR), 'sv.progressOfDayPlancher'));
     steps.push(...buildPostProgressionSteps(get));
   }
   return steps;
@@ -1797,8 +1797,8 @@ function noteManieurs(get: Get, set: Set, step: CascadeStep): void {
 }
 
 /** Applique les MILLES du jour depuis le total du Test de Progression (±10 %/DR, ch.15 l.78). Renvoie
- *  la ligne d'annonce (le call-site décide du canal — `tell()` build-time ou `applique` d'applier). */
-function applySeaProgress(get: Get, set: Set, progressionDR: number): EntreeDuJournal[] {
+ *  la ligne d'annonce `cle` (le call-site décide du canal — `tell()` build-time ou `applique` d'applier). */
+function applySeaProgress(get: Get, set: Set, progressionDR: number, cle: 'sv.progressOfDay' | 'sv.progressOfDayPlancher' = 'sv.progressOfDay'): EntreeDuJournal[] {
   const plan = get().travelPlan!;
   const eff = effectiveSeaM(get);
   if (eff.m == null || plan.sea!.sailsDown) { patchSea(get, set, { milesToday: 0 }); return []; }
@@ -1807,7 +1807,7 @@ function applySeaProgress(get: Get, set: Set, progressionDR: number): EntreeDuJo
   // `effMToday` PERSISTE le M effectif qui a servi à CETTE Progression, pour que le Test de survitesse (#443)
   // le lise sans le recalculer après coup.
   patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.mode ?? undefined });
-  return [ligneDeTexte(t('sv.progressOfDay', { miles, dr: `${progressionDR >= 0 ? '+' : ''}${progressionDR}` }))];
+  return [ligneDeTexte(t(cle, { miles }))];
 }
 
 /** Tonneau d'eau contaminé (MDG 14 l.209) — DEUX volets INDÉPENDANTS, chacun UNE bande dont les porteurs à bord

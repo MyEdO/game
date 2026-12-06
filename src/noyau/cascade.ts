@@ -59,13 +59,15 @@ import { refuserGeste } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
-import { surfaceDesEtapes, surfaceOf } from './rollSeam';
+import { entreeDOppositionFigee, surfaceDesEtapes, surfaceOf } from './rollSeam';
+import { garanti } from '../lib/garanti';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
 import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET } from './slotsDeJet';
 import { modaleActive } from './modalArbiter';
 import { recapDe, type RecapLine } from './recapLine';
 import { porteurParId } from './monde/combatants';
+import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import {
   rollTest,
   evaluateTest,
@@ -75,6 +77,7 @@ import {
   opposedBranchSuccess,
   estJete,
   forcedTR,
+  hydrateTR,
   refusSansJet,
   type JetDeTest,
   type TestResult,
@@ -101,7 +104,7 @@ import { faitsDe } from '../engine/faits';
  *
  * `hero` : le porteur de l'étape (`step.actorId`), lu par `porteurParId` comme sa possession et sa surface (#1426).
  *
- * `applique` (`Applique` : ses entrées de journal et ses faits, sans accès au jet) est la SEULE voie de dénouement,
+ * `applique` (`Applique` : ses entrées de journal et ses faits : la conséquence, jamais le jet que sa rangée dit, `cascade-consequence-guard.test.ts`) est la SEULE voie de dénouement,
  * écrite par le seul goulot `commitStep` — aucun canal de chaîne libre n'existe dans ce type, le compilateur interdit
  * toute réapparition.
  *
@@ -602,6 +605,13 @@ export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFree
   return resolveOpposed(opp.aT, { ...def, sl: def.sl + (opp.bonusSL ?? 0), base: defBase });
 }
 
+/** L'opposition d'une étape mono jetée `jet` contre le jet figé de son `meta.opposed` (`resoudreOppositionDeCascade`) ;
+ *  `undefined` pour une étape non opposée. LDB 12 l.160 */
+export function oppositionDeLEtape(step: CascadeStep, jet: CascadeRoll) {
+  const fige = stepOpposedFreeze(step);
+  return fige && resoudreOppositionDeCascade(hydrateTR({ ...jet, base: step.base }), fige, step.base);
+}
+
 export function opposedCascadeRoll(def: TestResult, opp: OpposedRowFreeze, target: number, defBase?: number): CascadeRoll {
   const o = resoudreOppositionDeCascade(def, opp, defBase);
   return {
@@ -780,12 +790,19 @@ function entreeDuTest(nom: PlayerText | null, test: { teste: TestDesigne; diffic
 }
 
 /** L'entrée du jet d'une étape mono selon la LECTURE du dé (`LectureDuDe`, #2389) : un seuil pur nomme sa situation, ne
- *  porte aucun DR, et son issue est le VERDICT de l'étape ; un Test sans porteur (siège MONDE) est précisé du libellé de
- *  l'étape, seul à nommer QUI lance (#1595). */
-function entreeDuJetMono(step: CascadeRollStep, nom: PlayerText | null, jet: CascadeRoll): EntreeDuJournal {
-  if (step.evaluation !== 'seuil') return entreeDuTest(nom, step, jet, nom ? undefined : step.label);
-  const verdict = step.verdict[jet.success ? 'reussite' : 'echec'];
-  return { sorte: 'jet', camp: { nom, sujet: { libelle: step.label }, roll: jet.roll, cible: jet.target }, reussi: jet.success, contexte: { id: 'seuil', verdict } };
+ *  porte aucun DR, et son issue est le VERDICT de l'étape ; un Test opposé à jet figé porte ses DEUX camps
+ *  (`entreeDOppositionFigee`) ; un Test sans porteur (siège MONDE) est précisé du libellé de l'étape, seul à nommer QUI
+ *  lance (#1595). LDB 12 l.160 */
+function entreeDuJetMono(step: CascadeRollStep, nom: PlayerText | null, jet: CascadeRoll, cat: Catalogue): EntreeDuJournal {
+  if (step.evaluation === 'seuil') {
+    const verdict = step.verdict[jet.success ? 'reussite' : 'echec'];
+    return { sorte: 'jet', camp: { nom, sujet: { libelle: step.label }, roll: jet.roll, cible: jet.target }, reussi: jet.success, contexte: { id: 'seuil', verdict } };
+  }
+  const opp = step.meta?.opposed;
+  const opposition = oppositionDeLEtape(step, jet);
+  if (!opp || !opposition) return entreeDuTest(nom, step, jet, nom ? undefined : step.label);
+  const defenseur = { nom: garanti(nom, step.id, 'défenseur d’une étape opposée'), sujet: { teste: step.teste, difficulte: step.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl };
+  return entreeDOppositionFigee(opp, defenseur, opposition.winner, cat);
 }
 
 /** La TRACE du jet d'une rangée de bande qu'aucune surface n'a montré, que l'hôte rédige : la ligne de son refus sans
@@ -794,8 +811,14 @@ export function traceDeLaRangee(get: Get, row: BatchParticipant): EntreeDuJourna
   const refus = refusSansJet(row);
   if (refus != null) return ligneDeTexte(refus);
   if (!estJete(row.result)) return null;
-  const porteur = porteurParId(get(), row.id);
-  return entreeDuTest(porteur ? nomDe(porteur) : null, row, row.result);
+  return entreeDuTest(nomDuPorteurDeTrace(get(), row.id), row, row.result);
+}
+
+/** Le nom du porteur `id` d'une trace : un porteur de la partie (`porteurParId`), sinon le PNJ de scène hors rencontre
+ *  (`pnjDeSceneHorsRencontre`) ; `null` sans porteur (siège MONDE). */
+function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
+  const porteur = porteurParId(s, id) ?? pnjDeSceneHorsRencontre(s, id);
+  return porteur ? nomDe(porteur) : null;
 }
 
 /**
@@ -824,11 +847,10 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
     if (trace) out.push(trace);
   }
   const refusMono = refusSansJet(step);
-  const acteurDuPas = step.actorId ? porteurParId(get(), step.actorId) : undefined;
-  const nomDuPas = acteurDuPas ? nomDe(acteurDuPas) : null;
+  const nomDuPas = step.actorId ? nomDuPorteurDeTrace(get(), step.actorId) : null;
   if (unwitnessed && !step.participants && refusMono != null) out.push(ligneDeTexte(refusMono));
   if (unwitnessed && !step.participants && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {
-    out.push(entreeDuJetMono(step, nomDuPas, step.result));
+    out.push(entreeDuJetMono(step, nomDuPas, step.result, get().catalogue));
   }
   // DÉ NU (#1508) : même règle, même déclaration du pilote — le dé qu'aucune fenêtre n'a montré a le
   // journal pour SEULE surface. Le total (et son unité) y figure : c'est lui qui fait la conséquence.

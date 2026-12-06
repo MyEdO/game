@@ -56,8 +56,7 @@ export interface CampDuJet {
 /** Un camp d'un Test opposé : nommé, son DR toujours dit. */
 type CampOppose = CampDuJet & { nom: PlayerText; dr: number };
 
-/** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi` ;
- *  `cargaison`, l'id de la cargaison. */
+/** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
   | { id: 'faim' | 'soif'; malus: number }
   | { id: 'marcheForcee'; extenue: number }
@@ -65,7 +64,6 @@ export type ContexteDuJet =
   | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'beteExtenuee' | 'calfatage' | 'detection' }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
-  | { id: 'ragot'; cargaison: string; relation?: 'surplus' | 'produit' }
   | { id: 'disponibilite'; quantite: number }
   | { id: 'seuil'; verdict: PlayerText };
 
