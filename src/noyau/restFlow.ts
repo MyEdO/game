@@ -39,6 +39,7 @@ import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, COND, faitsDesPoses, loseWounds } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import {
   restRecovery,
   applyRecoveryDay,
@@ -313,8 +314,8 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
   for (const h of dormeurs) {
     if (h.dead) continue;
     const jets: RestRoll[] = [];
-    const notes: string[] = [];
-    const log = restRecovery(h, rng, n, { jets, notes }, s.catalogue);
+    const constats: EntreeDuJournal[] = [];
+    const log = restRecovery(h, rng, n, { jets, constats }, s.catalogue);
     const recuperation = testDeRecuperation();
     jets.forEach((r, ri) => {
       entries.push({
@@ -328,7 +329,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
         reKind: r.kind,
       });
     });
-    for (const note of notes) entries.push({ actorId: h.id, icon: 'repos/lit', label: t('rf.nuit'), issue: [ligneDeTexte(note)], tone: 'neutre' });
+    for (const constat of constats) entries.push({ actorId: h.id, icon: 'repos/lit', label: t('rf.nuit'), issue: [constat], tone: 'neutre' });
     journal.push(...log);
   }
 
@@ -1106,14 +1107,9 @@ export const TABLES = {
     recuperation: bandeDeNuit((get, _set, _band, row, hero) => {
       const before = hero.wounds.current;
       const sortie: Applique = [];
-      const { wokeUp } = applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, get().catalogue);
-      const j: EntreeDuJournal[] = [];
-      const healed = hero.wounds.current - before;
-      if (healed > 0) j.push(ligneDeTexte(t('rf.recovered', { name: nomDe(hero), n: healed })));
-      else j.push(ligneDeTexte(t('rf.noRecovery', { name: nomDe(hero) })));
-      if (wokeUp) j.push(ligneDeTexte(t('heal.awake', { name: nomDe(hero) })));
-      j.push(...sortie);
-      return { applique: j };
+      applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, get().catalogue);
+      if (hero.wounds.current <= before) sortie.unshift(entreeDeFait(hero, { genre: 'blessures', cible: hero.id, camp: campOf(hero), valeur: 0 }));
+      return { applique: sortie };
     }),
     cauchemar: bandeDeNuit((get, _set, _band, row, hero) => {
       if (row.result!.success) return { applique: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))] };

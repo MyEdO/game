@@ -35,7 +35,6 @@ import {
   effetActif,
   pionsRetirables,
   faitsDesPoses,
-  COND,
 } from './conditions';
 import { MINUTES_PER_DAY, joursParSemaine, minutesParSemaine } from './clock';
 import { contractDiseaseOnce, exposerALaMaladie, aggravateDiseaseSymptom, attenuateDiseaseSymptom, grantDiseaseSymptom, suspendSymptom } from './disease';
@@ -1166,25 +1165,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const appliquer = (op: OpAppliquee, d?: Duration) => emettre(target, { genre: 'effet', ...sur(target), op, valeur: 1, ...dureeDuFait(d) });
   // Ce qu'une application imbriquée ou un socle d'États a dit : ses lignes ET ses faits.
   const absorber = (a: Applique) => sortie.push(...a);
-  // Soin par la SOURCE UNIQUE `applyHealWounds` : le fait dit les Blessures RÉELLEMENT regagnées (post-plafond).
-  // `magique` : Sort ou Prière ; l'Hémorragie part avant le réveil. LDB 16 l.107 ; LDB 18 l.15
+  // `magique` : Sort ou Prière. LDB 16 l.107 ; LDB 18 l.15
   const soigner = (qui: Combatant, n: number, magique: boolean, vol?: true) => {
-    const avant = qui.wounds.current;
-    const sortieDuSaignement: Applique = [];
-    const saignement = magique
-      ? faitsDesPoses(qui, [COND.hemorragique], () => removeCondition(qui, COND.hemorragique, cappedHealAmount(qui, n), sortieDuSaignement, cat))
-      : [];
-    let reveil: Applique | undefined;
-    const suite = applyHealWounds(qui, n, { log: (_, reveille) => { reveil = reveille; return []; } }, cat);
-    const regagnees = qui.wounds.current - avant;
-    if (!vol || regagnees > 0) emettre(qui, { genre: 'blessures', ...sur(qui), valeur: regagnees, ...(vol ? { vol } : {}) });
-    for (const f of saignement) emettre(qui, f);
-    absorber(sortieDuSaignement);
-    if (reveil) {
-      emettre(qui, { genre: 'etat', ...sur(qui), id: COND.inconscient, valeur: -1 });
-      absorber(reveil);
-    }
-    lines.push(...suite);
+    applyHealWounds(qui, n, sortie, { ...(vol ? { vol } : {}), ...(magique ? { magique: true } : {}), source: sourceDuLot(ctx) }, cat);
   };
   // DISSIPATION (LDB 46) : on retient les ActiveEffect PRÉ-EXISTANTS (par référence) pour ne marquer,
   // en fin d'op, QUE ceux posés par CE sort source (robuste au dédoublonnage en place de `applyActiveEffect`).

@@ -683,11 +683,13 @@ const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: 
  * déclare (LDB 17 l.61), rendues AVANT le retrait — c'est ce soin qui lève le verrou d'À Terre
  * (LDB 18 l.15). La dépense est ATOMIQUE : retrait non acquis, le soin est repris.
  */
-function retireEtatParDetermination(c: Combatant, conditionName: string, now: number, a: Applique, cat: Catalogue): { retire: boolean; soigne: number } {
-  if (raisonRefusDetermination(c, conditionName, cat)) return { retire: false, soigne: 0 };
+function retireEtatParDetermination(c: Combatant, conditionName: string, now: number, a: Applique, cat: Catalogue): boolean {
+  if (raisonRefusDetermination(c, conditionName, cat)) return false;
   const avant = stacks(c, conditionName, cat);
   const soigne = soinDeDetermination(c, conditionName, cat);
-  if (soigne > 0) applyHealWounds(c, soigne, { wake: false, log: () => [] }, cat);
+  const soin: Applique = [];
+  const retrait: Applique = [];
+  if (soigne > 0) applyHealWounds(c, soigne, soin, { wake: false }, cat);
   const src = c.conditions.find((x) => x.id === conditionName)?.derivedFrom?.src;
   const fenetre = src ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
   if (src && fenetre) {
@@ -697,9 +699,9 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
     // Le retrait du pion porté est dit par `cs.determinationRemove` : la réconciliation n'en verse que le fait.
     const r = syncDerivedConditions(c, cat);
     const dit = faitsDe(r).find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
-    a.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
+    retrait.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
   }
-  if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, 1, a, cat); // « Retirez un État » (un pion), LDB 17 l.61
+  if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, 1, retrait, cat); // « Retirez un État » (un pion), LDB 17 l.61
   const retire = stacks(c, conditionName, cat) < avant;
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).
@@ -707,7 +709,8 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
     c.wounds.current -= soigne;
     syncDerivedConditions(c, cat);
   }
-  return { retire, soigne: retire ? soigne : 0 };
+  if (retire) a.push(...soin, ...retrait);
+  return retire;
 }
 
 /** Les trois options de la dépense d'un Point de Détermination (LDB 17 l.59-61). */
@@ -728,10 +731,10 @@ function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, eta
     }
     case 'retirerUnEtat': {
       const sortie: Applique = [];
-      const { retire, soigne } = retireEtatParDetermination(c, garanti(etat, c.id, 'État retiré par Détermination'), now, sortie, cat);
+      const retire = retireEtatParDetermination(c, garanti(etat, c.id, 'État retiré par Détermination'), now, sortie, cat);
       if (!retire) return null;
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
-      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: refLabel('etats', { id: etat! }, etat, cat), extra: soigne > 0 ? t('cs.fragGettingUp') : '' })), entreeDeFait(c, depense), ...sortie];
+      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: refLabel('etats', { id: etat! }, etat, cat) })), entreeDeFait(c, depense), ...sortie];
     }
     default: return option satisfies never;
   }

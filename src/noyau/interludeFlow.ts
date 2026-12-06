@@ -259,7 +259,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
   purgeAdventureEffects(get, set);
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
-  for (const h of blesses) lines.push(...applyHealWounds(h, h.wounds.max - h.wounds.current, undefined, cat)); // CRB 044 l.19 ; CRB 101 l.17
+  for (const h of blesses) applyHealWounds(h, h.wounds.max - h.wounds.current, lines, {}, cat); // CRB 044 l.19 ; CRB 101 l.17
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
   // les commandes du cycle précédent sont livrées à l'ouverture de CET interlude.
   for (const o of get().pendingOrders ?? []) {
