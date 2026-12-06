@@ -12252,6 +12252,70 @@
     "family": "chaos"
   },
   {
+    "id": "oeil-de-la-bete",
+    "type": "spells",
+    "label": "Œil de la bête",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Tzeentch",
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "il-de-la-bete",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "384aeddf7e663148"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "vision-nocturne"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Si vous disposez déjà de la Vision nocturne, la portée de votre vision est doublée."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 98,
+      "note": "MSRC 17 l.149"
+    }
+  },
+  {
     "id": "encalmine",
     "type": "spells",
     "label": "Encalminé",
@@ -30895,6 +30959,93 @@
       "book": "rat-cornu-compagnon",
       "page": 46,
       "note": "LRCC 23 l.269"
+    }
+  },
+  {
+    "id": "fletrissement",
+    "type": "spells",
+    "label": "Flétrissement",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Peste (skaven)",
+    "domainId": {
+      "id": "peste"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fletrissement",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "af79149123bffdc8"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "charDamage",
+                  "characteristic": "endurance",
+                  "amount": {
+                    "sl": "incantation"
+                  }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Les créatures dont l'Endurance est réduite à 0 sont tuées. Les Personnages peuvent dépenser un point de Destin pour être réduits à 1 point d'Endurance et 0 Blessure à la place."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Les victimes qui survivent regagnent 1 point d'Endurance par jour de repos complet. S'il est soigné avec une forme de guérison capable de supprimer une Blessure Critique, le Personnage récupère 1d10 points d'Endurance supplémentaires perdue."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 46,
+      "note": "LRCC 23 l.301"
     }
   },
   {
