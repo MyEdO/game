@@ -92,6 +92,11 @@ async function recharger(p, regler, attendre = '.enseigne', argument) {
   return page(navigateur, [width, height], { ...entrees, [cle]: JSON.stringify(regle) }, attendre);
 }
 
+/** Attend les polices de la page `p` : une face que l'écran emploie pour la première fois se charge à son premier
+ *  usage, et une mesure prise avant porte les métriques de la police de repli. La lecture de `offsetHeight` force la
+ *  mise en page qui déclenche ce chargement, que `document.fonts.ready` attend. */
+const polices = (p) => p.evaluate(async () => { void document.body.offsetHeight; await document.fonts.ready; });
+
 /** Clique un bouton par son geste (`data-a`) et son id, sans viser une enseigne du panorama ni un groupe SVG. */
 const geste = (p, a, id) => p.evaluate(([x, i]) => document.querySelector(`button[data-a="${x}"]${i ? `[data-id="${i}"]` : ''}`).click(), [a, id]);
 
@@ -126,6 +131,7 @@ export {
   lancer,
   membres,
   page,
+  polices,
   poserLaBourse,
   poserLesTrophees,
   recharger,
