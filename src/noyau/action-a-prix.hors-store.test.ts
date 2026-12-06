@@ -20,7 +20,7 @@ import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
-import type { Prix } from '../data/schemas/grammaire/mecanique';
+import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import type { Dialogue } from './monde/scene';
@@ -35,7 +35,7 @@ const TEMOIN: FlowDeScene = {
   sinon: { kind: 'effet', effet: { type: 'setFlag', flag: 'apres-le-debit', value: true } },
 };
 const MONTANT = 12;
-const prix = (payeur: Prix['payeur']): Prix => ({ montant: { brass: MONTANT }, payeur });
+const prix = (payeur: PrixSansTirage['payeur']): PrixSansTirage => ({ montant: { brass: MONTANT }, payeur });
 const REFUS = refusDuMontant({ party: [], compagnies, compagnieDuGroupe }, fromBrass(MONTANT));
 
 /** La bourse du héros `id`, au groupe ou en réserve, en sous. */
@@ -43,7 +43,7 @@ const bourseDans = (s: Jeu, id: string): number => toBrass(bourseOf(garanti(plac
 
 /** Un groupe `g` (son meneur) et `r` de la compagnie, aux bourses `bourses` (en sous), devant le tronc `tronc` qui vend
  *  son service `offrir` au prix de `payeur` ; `r` est réserviste, ou au groupe (`auGroupe`). */
-function auTronc(payeur: Prix['payeur'], bourses: { g: number; r: number }, auGroupe = false) {
+function auTronc(payeur: PrixSansTirage['payeur'], bourses: { g: number; r: number }, auGroupe = false) {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 2, tientUneReserve: true } });
   banc.getState().creerLaCompagnie('Candidats');
   banc.getState().recruterLeHeros(engage('g'));
@@ -89,7 +89,7 @@ describe('une action authorée à prix (MyEdO/game#5468)', () => {
 
 describe('le flow à prix que l’hôte joue (`jouerLeFlowDeScene`, MyEdO/game#5468)', () => {
   /** La partie ouverte sur l'état du tronc ; fermée à son retour. */
-  function joue(payeur: Prix['payeur'], bourses: { g: number; r: number }) {
+  function joue(payeur: PrixSansTirage['payeur'], bourses: { g: number; r: number }) {
     const partie = creerPartie(auTronc(payeur, bourses).banc.getState(), ENTREES_DU_BANC);
     try {
       const resultat = partie.jouerLeFlowDeScene({ flow: TEMOIN, label: 'Offrande', prix: prix(payeur) });
