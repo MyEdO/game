@@ -89,6 +89,7 @@ import {
   formulaSchema,
   formuleNommee,
   formulaSinSchema,
+  formuleLieeSchema,
   formuleSansTirageSchema,
   genreDArmeSchema,
   hitLocationSchema,
@@ -492,11 +493,21 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
 
 /** Qui paie un prix : les bourses du groupe, celle d'un seul héros (le décideur d'un `choix`, sinon le meneur), ou celles
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
-const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
+export const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
-/** Le prix d'un service : son montant, et qui le paie. MyEdO/game#5468 */
-export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, payeur: payeurSchema }), { montant: { label: 'montant' }, payeur: { label: 'payeur' } });
-export type Prix = z.output<typeof prixSchema>;
+const metaDesChampsDuPrix = { montant: { label: 'montant' }, payeur: { label: 'payeur' } } as const;
+/** Le prix d'un service payé hors de la portée d'un Flow qui lie : son montant, sans tirage, et qui le paie.
+ *  MyEdO/game#5468 */
+export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, payeur: payeurSchema }), metaDesChampsDuPrix);
+export type PrixSansTirage = z.output<typeof prixSchema>;
+/** Le prix d'un nœud `choix` : son montant peut définir la valeur liée tirée au départ du Flow (`formuleLieeSchema`).
+ *  MDG 15 l.245-247 ; MyEdO/game#5489 */
+export const prixDuChoixSchema = nommerChamps(z.strictObject({
+  montant: nommerChamps(z.strictObject({ brass: formuleLieeSchema }), metaDuMontant),
+  payeur: payeurSchema,
+}), metaDesChampsDuPrix);
+/** Un prix, lié ou non (`FormuleLiee` ⊇ `FormuleSansTirage`). */
+export type Prix = z.output<typeof prixDuChoixSchema>;
 
 const nomDOpManann = { op: z.literal('manann') };
 const nomDOpCargaison = { op: z.literal('cargaison') };
@@ -1888,11 +1899,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Bourse ≥', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('money'),
       portee: porteeDeCotisationSchema.optional(),
-      atLeast: z.union([
-        variante('Montant', marquerProduit(nommerChamps(z.strictObject({ gold: z.number().optional(), silver: z.number().optional(), brass: z.number().optional() }), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } }), 'conditionDe', 'condition.money.atLeast')),
-        // MDG 15 l.245-247.
-        variante('Valeur liée', marquerProduit(nommerChamps(z.strictObject({ brass: marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: "valeur liée", texte: { regime: "technique" } } }), 'conditionDe', 'condition.money.atLeast.tire.brass') }), { brass: { label: "sous de cuivre" } }), 'conditionDe', 'condition.money.atLeast.tire')),
-      ]),
+      atLeast: marquerProduit(nommerChamps(z.strictObject({ gold: z.number().optional(), silver: z.number().optional(), brass: z.number().optional() }), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } }), 'conditionDe', 'condition.money.atLeast'),
     }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, ...metaDeLaCotisation }), 'conditionDe', 'condition.money')),
     // CRB 047 l.85 ; LDB 22 l.12
     variante('Activités du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('activitesDuGroupe'), atLeast: z.number().int().positive(), who: partySelectorSchema.optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  } }), 'conditionDe', 'condition.activitesDuGroupe')),
@@ -2893,7 +2900,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     variante('Choix', proseNommee(nommerChamps(z.strictObject({
       kind: z.literal('choix'),
       coutEnAvantage: coutDAvantage.optional(),
-      prix: prixSchema.optional(),
+      prix: prixDuChoixSchema.optional(),
       icon: idDIconeSchema.optional(),
       oui: renvoi,
       non: renvoi.optional(),

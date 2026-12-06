@@ -306,6 +306,10 @@ export type Formula = FormuleDe<TermeDeJet>;
  *  affiché : aucun terme de jet n'y entre (#2817), son évaluation (`valeurSansTirage`) ne tire rien. */
 export type FormuleSansTirage = FormuleDe<never>;
 
+/** Le prix d'un nœud `choix` : sans tirage, hormis la valeur liée qu'il définit, liée au départ du Flow
+ *  (`lierLesTirages`) ; son évaluation (`valeurLiee`) ne tire rien. MDG 15 l.245-247 */
+export type FormuleLiee = FormuleDe<TermeLie>;
+
 /** L'Avantage d'un CAMP SANS FICHE (habitué, figurants) après des ops DÉCLARÉES : seul le vocabulaire
  *  d'Avantage s'y lit (`gainAdvantage`, `spendAdvantage`), par les primitives d'`engine/advantage`. Toute
  *  autre op lève : elle n'a aucun porteur où tomber (#2333). */

@@ -16,7 +16,7 @@ import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { compagnieParId, effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, placeDuHeros, type EtatDesCompagnies } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { PorteeDeCotisation, Prix } from '../data/schemas/grammaire/mecanique';
-import { valeurSansTirage } from '../engine/formule';
+import { valeurLiee } from '../engine/formule';
 import { referentDeScene } from './navireOps';
 import { garanti } from '../lib/garanti';
 import { t, type MsgKey } from '../i18n';
@@ -105,14 +105,14 @@ const MOTIF_DU_PRIX = 'service' satisfies MotifDeDepense;
 export interface PrixResolu { montant: Money; payeur: Prix['payeur']; cotisation: Cotisation | undefined }
 
 /** Le prix `prix` payé, pour un payeur `heros`, par le héros `payeurId` : son montant, jamais négatif, évalué contre ce
- *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`). Sans héros qui le paie, son montant
- *  est nul et son refus le dit (`refusDuPrix`). MyEdO/game#5468 */
+ *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`) ; une valeur liée encore là lève
+ *  (`valeurLiee`). Sans héros qui le paie, son montant est nul et son refus le dit (`refusDuPrix`). MyEdO/game#5468 */
 export function resoudreLePrix(s: Jeu, prix: Prix, payeurId: string | undefined): PrixResolu {
   const cotisation = cotisationDuPrix(prix.payeur, payeurId);
   const referent = typeof cotisation === 'object'
     ? porteursDeLaCotisation(s, cotisation)[0]
     : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
-  const montant = referent ? fromBrass(Math.max(0, Math.round(valeurSansTirage(prix.montant.brass, referent)))) : ZERO_MONEY;
+  const montant = referent ? fromBrass(Math.max(0, Math.round(valeurLiee(prix.montant.brass, referent)))) : ZERO_MONEY;
   return { montant, payeur: prix.payeur, cotisation };
 }
 
