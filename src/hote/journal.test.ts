@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps } from '../engine/ops';
-import { entreeDeDonnee } from '../engine/journal';
+import { campDuJet, entreeDeDonnee } from '../engine/journal';
 import { entreeDeFait, faitDePrivation, type FaitApplique, type IssueDePrivation } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
@@ -126,8 +126,10 @@ describe('le journal rédige la Faim et la Soif (LDB 18 l.338-342)', () => {
 });
 
 /** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
-const campDe = (characteristic: CharKey, extra: Partial<CampDuJet> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
-  ({ nom: fixtureText('Brawn'), sujet: { teste: { characteristic }, difficulte }, roll: 45, cible: 60, dr: 2, ...extra });
+const campDe = (characteristic: CharKey, extra: Partial<Pick<CampDuJet, 'nom' | 'sujet' | 'roll' | 'cible' | 'dr'>> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
+  ({ ...campDuJet(fixtureText('Brawn'), { teste: { characteristic }, difficulte }, { roll: 45, target: 60, success: true, sl: 2 }), ...extra });
+/** Un camp sans DR : `libelle`, son dé `roll` sous `cible`. */
+const campSansDr = (libelle: string, roll: number, cible: number): CampDuJet => campDuJet(null, { libelle: fixtureText(libelle) }, { roll, target: cible });
 
 const jet = (camp: CampDuJet, reussi: boolean, contexte?: ContexteDuJet): EntreeDuJournal => ({ sorte: 'jet', camp, reussi, ...(contexte ? { contexte } : {}) });
 
@@ -143,14 +145,14 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
   });
 
   it('sans porteur et sans DR : le libellé seul', () => {
-    expect(redigerLEntree(jet({ nom: null, sujet: { libelle: fixtureText('Péril') }, roll: 30, cible: 25 }, false, { id: 'seuil', verdict: fixtureText('la route cède') })))
+    expect(redigerLEntree(jet(campSansDr('Péril', 30, 25), false, { id: 'seuil', verdict: fixtureText('la route cède') })))
       .toBe('Péril : 30/25, la route cède.');
     expect(redigerLEntree(jet({ ...campDe('endurance'), nom: null }, true))).toBe('Test d’Endurance Intermédiaire (+0) : 45/60, réussi (DR +2).');
   });
 
   it('une opposition : les deux jets sur une ligne, l’issue vue du défenseur sur les trois verdicts (LDB 12 l.160)', () => {
-    const attaquant = { nom: fixtureText('Gobelin'), sujet: { libelle: fixtureText('Force/Athlétisme') }, roll: 33, cible: 40, dr: 0 };
-    const defenseur = { nom: fixtureText('Brawn'), sujet: { teste: { characteristic: 'endurance' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Étreinte') } }, roll: 21, cible: 55, dr: 3 } as const;
+    const attaquant = { ...campDe('force', { nom: fixtureText('Gobelin'), sujet: { libelle: fixtureText('Force/Athlétisme') }, roll: 33, cible: 40, dr: 0 }), nom: fixtureText('Gobelin'), dr: 0 };
+    const defenseur = { ...campDe('endurance', { sujet: { teste: { characteristic: 'endurance' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Étreinte') } }, roll: 21, cible: 55, dr: 3 }), nom: fixtureText('Brawn'), dr: 3 };
     const opposition = (vainqueur: VainqueurOppose, drAccorde?: number): EntreeDuJournal =>
       ({ sorte: 'opposition', attaquant, defenseur: { ...defenseur, ...(drAccorde ? { drAccorde } : {}) }, vainqueur });
     expect(redigerLEntree(opposition('defenseur'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — résiste.');
@@ -184,8 +186,8 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
       [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR -1 (DR +2)."],
       [{ id: 'ragot', cargaison: 'cargaison-de-test' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en produit) (DR +2).'],
       [{ id: 'ragot', cargaison: 'cargaison-de-test', relation: 'surplus' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en regorge) (DR +2).'],
-      [{ id: 'disponibilite', quantite: 3 }, { nom: null, sujet: { libelle: fixtureText('Corde') }, roll: 33, cible: 70 }, 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
-      [{ id: 'seuil', verdict: fixtureText('verdict') }, { nom: null, sujet: { libelle: fixtureText('Péril') }, roll: 33, cible: 70 }, 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
+      [{ id: 'disponibilite', quantite: 3 }, campSansDr('Corde', 33, 70), 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
+      [{ id: 'seuil', verdict: fixtureText('verdict') }, campSansDr('Péril', 33, 70), 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
     ];
     for (const [contexte, camp, reussi, rate] of cas) {
       expect(redigerLEntree(jet(camp, true, contexte)), `${contexte.id} réussi`).toBe(reussi);

@@ -359,7 +359,7 @@ import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testDuCavalier } from '../engine/movement';
 import { varierLaReserve } from '../engine/talentEffects';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -618,13 +618,13 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
   journaliser(get, set, [
     ...(d ? [{
       sorte: 'jet' as const,
-      camp: { nom: nomDe(foe), sujet: { teste: { skill: { id: 'corps-a-corps' } }, difficulte: d.difficulty }, roll: d.roll, cible: d.target, dr: d.sl },
+      camp: campDuJet(nomDe(foe), { teste: { skill: { id: 'corps-a-corps' } }, difficulte: d.difficulty }, d),
       reussi: d.success,
       contexte: { id: 'dansLeDos' as const },
     }] : []),
     ...(slot && jet?.target != null ? [{
       sorte: 'jet' as const,
-      camp: { nom: nomDe(mover), sujet: { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+      camp: campDuJet(nomDe(mover), { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, { ...jet, target: jet.target }),
       reussi: jet.success,
     }] : []),
   ], 'information', { actorId: mover.id });

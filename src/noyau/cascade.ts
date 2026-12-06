@@ -15,7 +15,7 @@
  *  - IMMÉDIAT (`runCascadeImmediate`) — repos de plusieurs jours, reprise auto, triche de recette :
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
@@ -776,7 +776,7 @@ function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: 
 /** L'entrée d'un Test qu'aucune surface n'a montré : ce qu'il teste à sa Difficulté, précisé de `precision`. */
 function entreeDuTest(nom: PlayerText | null, test: { teste: TestDesigne; difficulty: Difficulty }, jet: CascadeRoll, precision?: PlayerText): EntreeDuJournal {
   const sujet = { teste: test.teste, difficulte: test.difficulty, ...(precision ? { precision: { libelle: precision } } : {}) };
-  return { sorte: 'jet', camp: { nom, sujet, roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
+  return { sorte: 'jet', camp: campDuJet(nom, sujet, jet), reussi: jet.success };
 }
 
 /** L'entrée du jet d'une étape mono selon la LECTURE du dé (`LectureDuDe`, #2389) : un seuil pur nomme sa situation, ne
@@ -785,7 +785,7 @@ function entreeDuTest(nom: PlayerText | null, test: { teste: TestDesigne; diffic
 function entreeDuJetMono(step: CascadeRollStep, nom: PlayerText | null, jet: CascadeRoll): EntreeDuJournal {
   if (step.evaluation !== 'seuil') return entreeDuTest(nom, step, jet, nom ? undefined : step.label);
   const verdict = step.verdict[jet.success ? 'reussite' : 'echec'];
-  return { sorte: 'jet', camp: { nom, sujet: { libelle: step.label }, roll: jet.roll, cible: jet.target }, reussi: jet.success, contexte: { id: 'seuil', verdict } };
+  return { sorte: 'jet', camp: campDuJet(nom, { libelle: step.label }, { roll: jet.roll, target: jet.target }), reussi: jet.success, contexte: { id: 'seuil', verdict } };
 }
 
 /** La TRACE du jet d'une rangée de bande qu'aucune surface n'a montré, que l'hôte rédige : la ligne de son refus sans
