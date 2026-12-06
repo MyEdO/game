@@ -656,13 +656,23 @@ function passeDuNoeud<E>(f: Flow<E>): 'target' | 'caster' {
   return cible || !lanceur ? 'target' : 'caster';
 }
 
-/** Visite toutes les fenêtres horaires d'une Condition (validation des bornes h/min). */
-export function walkConditionTimes(cond: Condition, cb: (w: TemporalCondition) => void): void {
+/** Visite les feuilles d'une Condition, sous ses `all`, `any` et `not`. */
+export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) => void): void {
   switch (cond.kind) {
-    case 'time': cb(cond.window); break;
-    case 'all': case 'any': cond.of.forEach((c) => walkConditionTimes(c, cb)); break;
-    case 'not': walkConditionTimes(cond.of, cb); break;
+    case 'all': case 'any': cond.of.forEach((c) => walkConditionLeaves(c, cb)); break;
+    case 'not': walkConditionLeaves(cond.of, cb); break;
+    default: cb(cond);
   }
+}
+
+/** Un `si` du Flow lit-il, à quelque profondeur, la Condition `roundDeCombat` ? */
+export function flowLitLeRoundDeCombat<E = EffectOp>(flow: Flow<E>): boolean {
+  let lu = false;
+  walkFlow(flow, (n) => {
+    if (n.kind === 'si') walkConditionLeaves(n.condition, (c) => { lu ||= c.kind === 'roundDeCombat'; });
+    return lu ? 'stop' : undefined;
+  });
+  return lu;
 }
 
 /** Le Flow contient-il un nœud INTERACTIF — `test` (jet) ou `choix` (décision joueur) ? Si oui, son
