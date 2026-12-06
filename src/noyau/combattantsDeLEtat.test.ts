@@ -4,7 +4,7 @@ import { libererSessions, virtualProgram, VIRTUAL_ROOT } from '../../scripts/gua
 
 /**
  * Le générateur des chemins de combattants (`scripts/gen-combattants-de-l-etat.mjs`, #1463), sur un `EtatDeJeu`
- * fabriqué : ce qu'il lit du type, et le LIEU qu'il nomme quand un combattant y est hors de portée de la transition.
+ * fabriqué : ce qu'il lit du type, et le LIEU qu'il nomme quand un combattant y est hors de portée de `combattantsReecrits`.
  */
 const chemins = (champs: string, annexes = ''): string[][] => {
   const session = virtualProgram({
@@ -31,14 +31,14 @@ describe('gen-combattants-de-l-etat — les chemins lus du type', () => {
 describe('gen-combattants-de-l-etat — le lieu d’un combattant hors de portée est NOMMÉ par son chemin', () => {
   it('signature d’index : le champ fautif, jamais le premier lieu où le type `Combatant` a été vu', () => {
     expect(() => chemins('travelPlan: { vehicle: Combatant };\ntroupes: Record<string, Combatant>;'))
-      .toThrow('gen-combattants-de-l-etat : EtatDeJeu.troupes{} porte un Combatant que transitionDuJeu ne sait pas écrire');
+      .toThrow('gen-combattants-de-l-etat : EtatDeJeu.troupes{} porte un Combatant que combattantsReecrits ne sait pas écrire');
     expect(() => chemins('troupes: Record<string, Combatant>;\ntravelPlan: { vehicle: Combatant };'))
-      .toThrow('gen-combattants-de-l-etat : EtatDeJeu.troupes{} porte un Combatant que transitionDuJeu ne sait pas écrire');
+      .toThrow('gen-combattants-de-l-etat : EtatDeJeu.troupes{} porte un Combatant que combattantsReecrits ne sait pas écrire');
   });
 
   it('`Map` imbriquée : le parent et le pas', () => {
     expect(() => chemins('party: Combatant[];\ngarnison: { postes: Map<string, Combatant> };'))
-      .toThrow('gen-combattants-de-l-etat : EtatDeJeu.garnison.postes<Map> porte un Combatant que transitionDuJeu ne sait pas écrire');
+      .toThrow('gen-combattants-de-l-etat : EtatDeJeu.garnison.postes<Map> porte un Combatant que combattantsReecrits ne sait pas écrire');
   });
 
   it('type récursif : le chemin où il se referme', () => {
