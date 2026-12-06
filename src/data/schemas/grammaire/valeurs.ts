@@ -1428,8 +1428,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, avecJet: boolean): z.ZodType<
   marquerProduit(nommerChamps(z.strictObject({ valeurCargaison: z.literal(true) }), { valeurCargaison: { label: "valeur de la cargaison" } }), 'optionsDeFormule', 'valeurCargaison'),
   // LDB 51 l.232-249 ; CRB 076 l.127-138.
   marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
-  // LDB 09 l.97.
-  ...(avecJet ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.literal(true) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+  // LDB 09 l.97 ; LRCC 23 l.197.
+  ...(avecJet ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
   // MDG 15 l.245.
   ...(avecJet ? [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')] : []),
   marquerProduit(nommerChamps(z.strictObject({ rule: refRegleOptionnelle }), { rule: { label: "règle" } }), 'optionsDeFormule', 'rule'),

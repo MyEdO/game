@@ -29696,11 +29696,13 @@
                   "op": "condition",
                   "id": {
                     "id": "sonne"
+                  },
+                  "value": 0,
+                  "valuePerSL": {
+                    "every": 1,
+                    "amount": 1,
+                    "de": "incantation"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Toute personne atteinte par ce sort doit réussir un Test de **Résistance Intermédiaire (+0)** ou gagner un État *Sonné* pour chaque DR au Test d'Incantation."
                 }
               ]
             }

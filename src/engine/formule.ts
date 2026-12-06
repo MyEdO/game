@@ -7,7 +7,10 @@ import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
-import type { Formula, FormuleDe, FormuleSansTirage, PerSL, TermeDeJet, TermeLie } from './ops';
+import type { Formula, FormuleDe, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
+
+/** Les DR qu'une Formule ou une échelle `PerSL` peut lire : celui du Test courant et celui du Test d'Incantation. */
+export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation'>;
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
@@ -84,10 +87,10 @@ export function resolveFormula(
   stacks: number | undefined = undefined,
   gap: number | undefined = undefined,
   woundsDealt: number | undefined = undefined,
-  sl: number | undefined = undefined,
+  drs: DrsDuCtx = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => rollDice(spec, rng), rolled, sl), indice, stacks, gap, woundsDealt, cat);
+  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => rollDice(spec, rng), rolled, drs), indice, stacks, gap, woundsDealt, cat);
 }
 
 /** Valeur d'une formule dont chaque terme `{dice}` vaut `de(spec, rang)`, `rang` comptant les termes de dés dans
@@ -99,8 +102,19 @@ export function valeurAuxDes(f: Formula, ref: Combatant | Referent, de: (spec: D
 }
 
 /** Le terme de jet `t`, son dé résolu par `de`. */
-const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, sl?: number): number =>
-  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? sl ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
+const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
+  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? drLu(drs, t.sl === 'incantation' ? 'incantation' : undefined) ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
+
+/** Le DR que lit un terme `{ sl }` ou une échelle `PerSL` : celui du Test courant, ou celui du Test d'Incantation (`de`). LRCC 23 l.235 */
+function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
+  if (de !== 'incantation') return drs.sl;
+  return drs.drDIncantation ?? drDIncantationNonLie();
+}
+
+/** Un DR d'Incantation lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */
+export function drDIncantationNonLie(): never {
+  throw new Error(`#5363 — DR du Test d'Incantation lu hors du contexte d'un lancer qui le pose (OpsCtx.drDIncantation, ctxDuLancer).`);
+}
 
 /** Une valeur liée atteint l'évaluation sans avoir été tirée : anomalie de portée, jamais un 0 muet. */
 export function valeurNonLiee(t: TermeLie): never {
@@ -117,9 +131,11 @@ export function valeurSansTirage(f: FormuleSansTirage, ref: Combatant | LectureD
 export const indiceSurLeProfil = (ref: Combatant | LectureDeCarac, cat: Catalogue = catalogueDuProcessus()) => (f: FormuleSansTirage): number =>
   valeurSansTirage(f, lectureDuProfil(typeof ref === 'function' ? ref : (k) => effectiveChar(ref, k, cat)), cat);
 
-/** Bonus de l'échelle « par +N DR » au DR `sl` (`PerSL`). */
-export function slBonus(sl: number | undefined, p?: PerSL): number {
-  if (!p || sl == null || !Number.isFinite(sl)) return 0; // DR absent OU non fini → 0 (jamais de NaN propagé)
+/** Bonus de l'échelle « par +N DR » (`PerSL`) au DR qu'elle lit dans `drs`. */
+export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
+  if (!p) return 0;
+  const sl = drLu(drs, p.de);
+  if (sl == null || !Number.isFinite(sl)) return 0; // DR absent OU non fini → 0 (jamais de NaN propagé)
   const magnitude = p.onFailure ? Math.max(0, -sl) : Math.max(0, sl);
   return Math.floor(magnitude / Math.max(1, p.every)) * p.amount;
 }

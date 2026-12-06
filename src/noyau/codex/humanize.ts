@@ -33,7 +33,7 @@ import {
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
 import { INDICE_TEMPLATE, seuilDeBourse, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM, type GameOp, type Formula, type FormuleSansTirage, type ResolveWindow } from '../../engine/ops';
+import { DIFFICULTE_DE_LA_GARDE_PAR_FM, type GameOp, type Formula, type PerSL, type FormuleSansTirage, type ResolveWindow } from '../../engine/ops';
 import type { OpAppliquee, OpLevable } from '../../engine/faits';
 import type { Camp, Relation } from '../../engine/relations';
 import { CHAR_LABELS, DIFFICULTY_LABELS, HIT_LOCATION_LABELS, type CharKey, type ArmourBypass } from '../../engine/types';
@@ -175,7 +175,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
     const poste = libelleDeValeur(posteDeRecompenseSchema, f.bareme);
     return f.valeur === undefined ? t('codex.f.bareme', { poste }) : t('codex.f.bareme.valeur', { poste, valeur: f.valeur });
   }
-  if ('sl' in f) return t('codex.f.sl');
+  if ('sl' in f) return t(f.sl === 'incantation' ? 'codex.f.slIncantation' : 'codex.f.sl');
   if ('tire' in f) return f.de === undefined ? t('codex.f.tire', { nom: f.tire }) : t('codex.f.tire.de', { de: formuleEnMots(f.de, regles, cat), nom: f.tire });
   // Un brouillon peut porter un id inconnu. Seule une règle numérique a une valeur à afficher.
   if ('rule' in f) {
@@ -409,9 +409,9 @@ const armourBypassCatLabel = (b: ArmourBypass | undefined): string | undefined =
   typeof b === 'string' ? libelleDeValeur(armourBypassCategorieSchema, b) : undefined;
 
 /** Libellé joueur de l'échelle `PerSL` avant la résolution du jet. LDB 21 l.54 */
-export function humanizePerSL(p: { every: number; amount: number; onFailure?: boolean }): string {
+export function humanizePerSL(p: PerSL): string {
   const pas = p.every > 1 ? `${p.every} DR` : 'DR';
-  return t(p.onFailure ? 'codex.parDR.echec' : 'codex.parDR', { n: `${p.amount >= 0 ? '+' : '−'}${Math.abs(p.amount)}`, pas });
+  return t(p.onFailure ? 'codex.parDR.echec' : p.de === 'incantation' ? 'codex.parDR.incantation' : 'codex.parDR', { n: `${p.amount >= 0 ? '+' : '−'}${Math.abs(p.amount)}`, pas });
 }
 
 /** Les mètres qu'une poussée ou une téléportation gagne par DR (`perSL`), ou rien. */
@@ -668,7 +668,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return t(perte ? 'codex.op.bonusDeDRDeCaracteristique.perd' : 'codex.op.bonusDeDRDeCaracteristique', { n, car: deElide(CHAR_LABELS[o.characteristic]) });
     }
     case 'crewTestMod': return t(o.mod >= 0 ? 'codex.op.modificateurDeTestDEquipage.gagne' : 'codex.op.modificateurDeTestDEquipage.subit', { mod: signe(o.mod) });
-    case 'fall': return humanizeFall(o.hauteur.table.id, cat);
+    case 'fall': return 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) });
     case 'incomingAttackMod': return t('codex.op.modificateurDAttaqueSubie', { mod: signe(o.amount) });
     case 'incomingAdvantage': return t('codex.op.avantageSubi', { n: o.amount });
     // LDB 10 l.1026 ; LDB 85 l.302

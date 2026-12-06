@@ -217,7 +217,8 @@ export const D10_CHUTE: DiceSpec = Object.freeze({ n: 1, sides: 10 }); // #2097
  * Rend la `Formula` de hauteur ET le libellé de la table. Table inconnue, coque absente, Taille non
  * couverte, station sans colonne : anomalie NOMMÉE (une chute sans hauteur n'est pas une chute).
  */
-export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Combatant, ctx: OpsCtx): { hauteur: Formula; table: string } {
+export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Combatant, ctx: OpsCtx): { hauteur: Formula; table?: string } {
+  if ('metres' in o.hauteur) return { hauteur: o.hauteur.metres };
   const table = findFallTable(o.hauteur.table.id);
   if (!table) throw new Error(`op « fall » : table de hauteur inconnue « ${o.hauteur.table.id} » (tablesDeChute, ship-criticals.json).`);
   const taille = ctx.hull ? hullShipSize(ctx.hull) : undefined;
@@ -268,7 +269,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     return [
       // MDG 13 l.684
       ...(typeof hauteur === 'object' && 'dice' in hauteur
-        ? [{ champ: 'hauteur' as const, spec: hauteur.dice, libelle: t('op.chute.deHauteur', { table }), unite: 'm' }]
+        ? [{ champ: 'hauteur' as const, spec: hauteur.dice, libelle: table === undefined ? t('op.chute.deHauteur.sansTable') : t('op.chute.deHauteur', { table }), unite: 'm' }]
         : []),
       { champ: 'degats' as const, spec: D10_CHUTE, libelle: t('op.chute.deDegats') },
     ];

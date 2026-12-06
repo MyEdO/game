@@ -66,9 +66,9 @@ function heros(soc: number): Combatant {
 describe('Formula `{sl}` — le DR du Test courant (LDB 09 l.97 « Bonus de Sociabilité x DR »)', () => {
   it('BSoc 4, DR 3 → 12 ; le facteur d’heures multiplie ensuite', () => {
     const h = heros(45); // Bonus de Sociabilité = 4
-    expect(resolveFormula({ times: { of: { bonusOf: 'sociabilite' }, factor: { sl: true } } }, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, 3)).toBe(12);
+    expect(resolveFormula({ times: { of: { bonusOf: 'sociabilite' }, factor: { sl: true } } }, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, { sl: 3 })).toBe(12);
     reglerLaPartie('mendier-heures-par-jour', 4);
-    expect(resolveFormula(GAIN, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, 3)).toBe(48);
+    expect(resolveFormula(GAIN, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, { sl: 3 })).toBe(48);
     retablirLaPartie('mendier-heures-par-jour');
   });
 

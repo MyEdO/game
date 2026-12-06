@@ -21,7 +21,7 @@ import { combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { missileDamage } from '../../engine/magic';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
-import { slBonus } from '../../engine/formule';
+import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
 import { probabiliteDeReussite } from '../../engine/tests';
 import type { SizeCategory } from '../../engine/size';
@@ -35,8 +35,9 @@ import { RefIrresoluble, spawnEnemy } from './spawn';
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
 const AVG_DR = 1;
-/** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL). */
+/** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL), quel que soit le Test qu'elle lit. */
 const MED_DR = 2;
+const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR };
 /** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
  *  l'ordre des évaluations, ni des dés de la partie. */
 const GRAINE_DU_CLONE = 1;
@@ -135,7 +136,7 @@ function missileComponent(caster: Combatant, target: Combatant | null, spell: Sp
 function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null): number {
   if (op.op === 'wounds') {
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target)))) return 0;
-    let dmg = finite(formulaExpectation(op.amount, caster), 0) + slBonus(MED_DR, op.perSL);
+    let dmg = finite(formulaExpectation(op.amount, caster), 0) + slBonus(DRS_MEDIANS, op.perSL);
     // RAW (ops.ts:170-174) : `wounds` IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
     if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance')), 0) : 0) + (op.ignoreAP === false ? bodyPA(target) : 0);
     return Math.max(op.min ?? 0, dmg);
@@ -288,7 +289,7 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
       return damageOpOutput(op, caster, subject);
     // SOIN — sur un allié/soi (plafonné aux PB manquants) ; `perSL` estimé à `MED_DR`, comme les dégâts.
     case 'heal':
-      return Math.min(finite(formulaExpectation(op.amount, caster), 0) + slBonus(MED_DR, op.perSL), missingWounds(subject));
+      return Math.min(finite(formulaExpectation(op.amount, caster), 0) + slBonus(DRS_MEDIANS, op.perSL), missingWounds(subject));
     case 'healCaster':
       return Math.min(finite(formulaExpectation(op.amount, caster), 0), missingWounds(subject));
     case 'cureCriticalWound':

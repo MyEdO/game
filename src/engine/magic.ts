@@ -579,7 +579,7 @@ export function durationClockMinutes(duration: SpellDuration | null | undefined,
   }
   if (duration.kind !== 'clock') return null;
   const UNIT = { minutes: 1, hours: 60, days: MINUTES_PER_DAY };
-  return resolveFormula(duration.value, caster, rng, undefined, undefined, undefined, undefined, undefined, sl, cat) * UNIT[duration.unit];
+  return resolveFormula(duration.value, caster, rng, undefined, undefined, undefined, undefined, undefined, { sl, drDIncantation: sl }, cat) * UNIT[duration.unit];
 }
 
 /**

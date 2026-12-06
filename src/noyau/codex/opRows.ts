@@ -9,7 +9,7 @@
  */
 import { type GameOp, type Formula, type PerSL } from '../../engine/ops';
 import type { OpAppliquee } from '../../engine/faits';
-import { slBonus } from '../../engine/formule';
+import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './registry';
 import {
@@ -45,16 +45,16 @@ const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 't
  * `sl` = DR du jet réalisé (verdict). Absent = AVANT le jet (ou hors jet : fiche de Codex, passif) —
  * la ligne annonce alors la RÈGLE (base + échelle par DR), jamais un nombre qui deviendra faux.
  */
-export interface OpRowCtx { sl?: number }
+export type OpRowCtx = DrsDuCtx;
 
 /** Quantité d'État telle qu'`applyOps` l'appliquera une fois le DR connu (`ops.ts` : `Math.max(1,
- *  value + slBonus(ctx.sl, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
+ *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
-function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, sl: number | undefined): number | undefined {
-  if (sl == null || perSL == null) return undefined;
+function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
+  if (perSL == null || (perSL.de === 'incantation' ? ctx?.drDIncantation : ctx?.sl) == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
-  return Math.max(1, base + slBonus(sl, perSL));
+  return Math.max(1, base + slBonus(ctx!, perSL));
 }
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon
@@ -139,7 +139,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       // Quantité : le nombre RÉSOLU dès que le DR du jet est connu (verdict) — sinon la base, et la
       // progression par DR passe en badge, pour que l'annonce dise la règle ENTIÈRE et jamais un
       // nombre que la résolution démentira.
-      const n = resolvedCount(o.value, o.valuePerSL, ctx?.sl);
+      const n = resolvedCount(o.value, o.valuePerSL, ctx);
       const show = n != null ? `${n} × ${label}`
         : o.value != null && o.value !== 1 ? `${humanizeFormula(o.value, cat)} × ${label}` : label;
       const duree = dureePropre(o, cat);
@@ -152,7 +152,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'removeCondition': {
       if (!o.id) return textRow(o, cat); // « au choix » : pas d'ancre
       const label = refLabel('etats', { id: o.id.id }, undefined, cat);
-      const n = resolvedCount(o.value, o.valuePerSL, ctx?.sl); // même contrat de quantité que `condition`
+      const n = resolvedCount(o.value, o.valuePerSL, ctx); // même contrat de quantité que `condition`
       const show = n != null ? `${n} × ${label}` : label;
       const badge = n == null && o.valuePerSL ? humanizePerSL(o.valuePerSL) : undefined;
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };
