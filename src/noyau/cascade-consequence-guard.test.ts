@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
+import { readCorpus, type CorpusFile } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { porteeDeGarde } from '../../scripts/guards/lib/couches.mjs';
 import { analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 import * as ts from 'typescript/unstable/ast';
@@ -380,7 +380,7 @@ function ecrituresDuJet(region: ts.Node, sf: ts.SourceFile, puitsDe: ReadonlySet
 }
 
 /** Les écritures du jet par un applier dans `fichiers` : `fichier:ligne texte`. */
-function ecrituresDesAppliers(fichiers: Iterable<{ rel: string; text: string }>): string[] {
+function ecrituresDesAppliers(fichiers: Iterable<Pick<CorpusFile, 'rel' | 'text'>>): string[] {
   const arbres = [...analyserCorpus(fichiers)].flatMap(({ fichier, sourceFile }) => (sourceFile ? [{ rel: fichier.rel, sf: sourceFile }] : []));
   const fabriques = fabriquesDApplier(arbres);
   return arbres.flatMap(({ rel, sf }) => {
