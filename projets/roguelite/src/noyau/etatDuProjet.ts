@@ -5,6 +5,7 @@ import {
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
+import { tableTotale } from '../../../../src/lib/tableTotale';
 import type { ContenuDuProjet, SuiviDuHeros } from '../../format';
 import type { LieuDeSejour } from '../jeu/valeurs';
 import { etablissementDuHameau, LOGEMENT_DE_L_HOSPICE } from './hameau';
@@ -45,7 +46,7 @@ export class PartieDuRoguelite {
 
   /** Le niveau atteint de chaque établissement du hameau, lu de la carte de l'état (`niveauDe`). MyEdO/game#5479 */
   get niveaux(): Record<IdEtablissement, number> {
-    return Object.fromEntries(ETABLISSEMENTS_DU_HAMEAU.map((id) => [id, niveauDe(this.etat, etablissementDuHameau(id))])) as Record<IdEtablissement, number>;
+    return tableTotale(ETABLISSEMENTS_DU_HAMEAU, (id) => niveauDe(this.etat, etablissementDuHameau(id)));
   }
   get expedition() { return this.contenu.expedition; }
   get journal() { return this.contenu.journal; }
