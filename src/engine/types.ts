@@ -108,7 +108,10 @@ export const HIT_LOCATION_LABELS: Record<HitLocation, PlayerText> = {
  * changent (quadrupède : membres antérieurs/postérieurs ; oiseau : ailes) et les Tableaux de Critiques
  * sont les mêmes. Serpent & araignée utilisent les « Localisations Alternatives » (p.312).
  */
-export type BodyShape = 'humanoide' | 'quadrupede' | 'oiseau' | 'serpent' | 'araignee' | 'vehicule' | 'structure' | 'engin' | 'army';
+export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee'] as const;
+/** La table de Localisation d'une espèce, que son plan de bestiaire déclare (`planDeBestiaire.localisations`). LDB 76 l.15-29 */
+export type FormeDePersonnage = (typeof FORMES_DE_PERSONNAGE)[number];
+export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'army';
 
 /** Côté d'arête de mur — DÉRIVÉ du canon `wallSideSchema` (`data/schemas/defs-scenes/communs.ts`),
  *  import de TYPE seul : le moteur PUR ne dépend ni de l'état ni d'un module zod à l'exécution
