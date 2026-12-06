@@ -856,5 +856,5 @@ function cliquer(cible: Element) {
   liste.scrollTop = liste.scrollHeight;
 }
 
-/** Un écran de combat est-il ouvert ? */
-export const combatOuvert = (): boolean => enCours !== null;
+/** Un écran de combat est-il ouvert : un combat en cours sur un écran encore au document ? */
+export const combatOuvert = (): boolean => enCours?.scene.isConnected === true;

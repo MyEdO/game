@@ -86,7 +86,7 @@ import {
   portionDeLaColonne,
 } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
-import { MODELES_DE_PROGRESSION, especeDuModele, modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
+import { MODELES_DE_PROGRESSION, especeDuModele, modeleDe, type CleDeProgression, type EspeceDuModele } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
@@ -296,7 +296,7 @@ export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuPr
 }
 
 /** Race du brouillon — `undefined` tant qu'aucune n'est choisie (page blanche, id vide). */
-export const draftSpecies = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData | undefined => (d.speciesId ? especeDuModele(d.procedure, d.speciesId, cat) : undefined);
+export const draftSpecies = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): EspeceDuModele | undefined => (d.speciesId ? especeDuModele(d.procedure, d.speciesId, cat) : undefined);
 /** Les quotas de Compétences d'espèce du brouillon : ceux de sa procédure (LDB 05 l.484 ; CRB 008 l.59), plafonnés au
  *  nombre de Compétences de la liste de son espèce, les +5 d'abord. Plafond maison (lacune, règle voisine CRB 008 l.59),
  *  MyEdO/game#5216. */

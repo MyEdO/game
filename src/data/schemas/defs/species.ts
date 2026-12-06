@@ -73,7 +73,7 @@ const doc = document(
     },
     offreSesVariantes: {
       label: 'Offre ses variantes',
-      hint: 'Un héros de l’espèce peut naître avec un Facultatif de son profil standard (règle `facultatifs-a-la-creation`)',
+      hint: 'Un héros de l’espèce peut naître avec un Facultatif de son espèce sous le modèle de la création : `optionals` de son profil standard (LDB), ou de son entrée d’`especesCrb.json` (CRB) (règle `facultatifs-a-la-creation`)',
     },
     traits: { label: 'Traits raciaux' },
     arcaneDomainsBonusOf: { label: 'Bonus de Domaines arcaniques', hint: 'Relève le plafond de Domaines tenus' },

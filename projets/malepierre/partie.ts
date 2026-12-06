@@ -22,11 +22,12 @@ import {
  *  de main en Commandement, valeur d'adaptation (MyEdO/game#5276), une réserve (MyEdO/game#5474), et la richesse de
  *  départ d'une bande, 100 CO au premier membre de chaque compagnie, valeur d'adaptation (MyEdO/game#5201 § 7). Sa
  *  composition : création, carrières et PX de la 5e, combat de la 4e (MyEdO/game#5201), et les espèces du livre fan
- *  Peuples du bestiaire, celles de ses bandes (MyEdO/game#5216, MyEdO/game#5998). CRB 005 l.13 ; CRB 102 l.19 */
+ *  Peuples du bestiaire, celles de ses bandes (MyEdO/game#5216, MyEdO/game#5998), et leurs variantes (#6003). CRB 005 l.13 ;
+ *  CRB 102 l.19 ; LDB 76 l.45 */
 const JEU: JeuOuvert & JeuQuiSauvegarde = {
   id: 'malepierre',
   tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
-  richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: { 'creation-5e': true, 'creation-peuples-du-bestiaire': true } },
+  richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: { 'creation-5e': true, 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true } },
 };
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
