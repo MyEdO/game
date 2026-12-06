@@ -262,7 +262,7 @@ entrée, éditée au Compendium en jeu (Codex → catégorie « Sorts »).
 ## 0. Tableau de bord — \`docs/sorts-implementation.md\`
 
 Fichier **généré** (\`npm run docs:sorts\`) : chaque sort avec son état ✅ mécanique / 🟡 partiel /
-📜 narratif, et le texte « arbitrage MJ » restant à journaliser. C'est le point
+📜 narratif, et la phrase verbatim restant journalisée. C'est le point
 d'entrée pour repérer un sort à curer, ou vérifier qu'un ajout a bien basculé.
 
 **État du catalogue au moment de cette génération** : ${SORTS.length} entrées, dont ${RITUELS} Rituels (\`isRitual\`), ${AVEC_EFFETS} portant un \`effects\`.

@@ -7,7 +7,7 @@ import type { Combatant } from '../engine/types';
 import type { CascadeApplier } from './cascade';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { refusDAcces } from './possessionsFlow';
+import { possessionLaOuEstLeGroupe } from './compagnies';
 import { pushDie, stepDetail } from './rollSeam';
 import type { CibleDeDressage } from './verdictsDInterlude';
 
@@ -26,7 +26,7 @@ export const specialisationDeLaBete = (bete: BetePossedee, catalogue: Catalogue 
 
 export function animauxDuHeros(s: EtatDesBetesDInterlude, h: Pick<Combatant, 'id'>): BetePossedee[] {
   return s.possessions.filter((p): p is BetePossedee =>
-    p.nature === 'bete' && p.ownerId === h.id && !p.destroyed && refusDAcces(s, p) === null);
+    p.nature === 'bete' && p.ownerId === h.id && possessionLaOuEstLeGroupe(s, p));
 }
 
 /** LDB 23 l.130 ; LDB 85 l.100-118 ; CRB 048 l.49 ; CRB 115 l.334-354 */

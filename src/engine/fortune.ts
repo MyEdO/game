@@ -1,4 +1,6 @@
 import { fortuneMax, varierLaReserve } from './talentEffects';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CauseDuDeces, Combatant } from './types';
 import { entreeDeFait, type Applique } from './faits';
 import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerEtats, sortirDeLaRencontre } from './conditions';
@@ -25,9 +27,9 @@ export function canReroll(ownRollFailed: boolean, alreadyRerolled: boolean): boo
  * `restaurerLaFortune()` (règle optionnelle « Longues Séances de Jeu », LDB 17 l.47) et la fin de
  * séance (`terminerLaSeance`, partyFlow).
  */
-export function restoreFortune(party: Combatant[]): Combatant[] {
+export function restoreFortune(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   return party.map((h) => (h.kind === 'heros'
-    ? { ...h, ...(h.fate != null ? { fortune: fortuneMax(h) } : {}), resistanceUsed: undefined }
+    ? { ...h, ...(h.fate != null ? { fortune: fortuneMax(h, cat) } : {}), resistanceUsed: undefined }
     : h));
 }
 
@@ -44,9 +46,9 @@ export function fateSaveOptions(source: FateSaveSource): readonly FateSaveOption
 }
 
 /** LDB 18 l.34 ; CRB 038 l.92 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347. */
-export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null): void {
+export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.dead) return;
-  basculerHorsDeCombat(c, auteur, () => { c.dead = true; });
+  basculerHorsDeCombat(c, auteur, () => { c.dead = true; }, cat);
   c.deces = cause;
 }
 
@@ -56,21 +58,21 @@ export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.ge
 /** `survivre` : LDB 17 l.31 ; LDB 16 l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
  *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; le Point de Destin sacrifié et la sortie des États
  *  sont émis dans `a`. */
-export function survivreParLeDestin(c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique): boolean {
+export function survivreParLeDestin(c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead) return false;
   const sacrifice = varierLaReserve(c, 'fate', -1);
   if (!sacrifice) return false;
   a.push(entreeDeFait(c, sacrifice));
-  purgerEtats(c, (x) => x.id === COND.hemorragique, a);
+  purgerEtats(c, (x) => x.id === COND.hemorragique, a, cat);
   c.wounds.current = Math.max(1, c.wounds.current);
-  poserInconscientSiAbsent(c, auteur);
-  if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur);
+  poserInconscientSiAbsent(c, auteur, cat);
+  if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur, cat);
   return true;
 }
 
 /** LDB 17 l.29-37 */
-export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique): boolean {
-  if (survivreParLeDestin(c, auteur, enRencontre, a)) return true;
-  constaterDeces(c, cause, auteur);
+export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (survivreParLeDestin(c, auteur, enRencontre, a, cat)) return true;
+  constaterDeces(c, cause, auteur, cat);
   return false;
 }

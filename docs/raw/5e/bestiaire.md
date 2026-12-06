@@ -19,7 +19,6 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 - [Gor](#gor)
 - [Ungor](#ungor)
 - [Clanrat](#clanrat)
-- [Écart du profil Orc : tableau contre texte](#écart-du-profil-orc--tableau-contre-texte)
 - [Gabarits de créature](#gabarits-de-créature)
 - [Options du Chef et du Seigneur de guerre](#options-du-chef-et-du-seigneur-de-guerre)
 - [Monture d'un gabarit](#monture-dun-gabarit)
@@ -68,7 +67,7 @@ Folio **336** (ancre `data-folio="336"`, `CRB 107 l.3`) ; profil `CRB 107 l.7-53
 
 > **Optional Helmet:** +2 AP to Head — `CRB 107 l.33`
 
-> **Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee* — `CRB 107 l.35`
+> **Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee* — `CRB 107 l.35`
 
 **Skills** (`CRB 107 l.39`) :
 
@@ -80,13 +79,13 @@ Folio **336** (ancre `data-folio="336"`, `CRB 107 l.3`) ; profil `CRB 107 l.7-53
 
 > **Animosity (Orcs and Goblins):** The creature dislikes orcs and goblins, see page 183 — `CRB 107 l.45`
 
-> **Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound — `CRB 107 l.47`
+> **Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound — `CRB 107 l.47`
 
 > **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards — `CRB 107 l.49`
 
 **Optional Traits** (`CRB 107 l.53`) :
 
-> *Dark Vision, Hatred (Dwarfs), Ranged (Shortbow and Arrows) +7 (20) (Impale), Striding Gait (Woodland), Venom* — `CRB 107 l.53`
+> *Dark Vision, Hatred (Dwarfs), Striding Gait (Woodland), Venom* — `CRB 107 l.53`
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairegoblin)
 
@@ -98,15 +97,7 @@ Folio **337** (ancre `data-folio="337"`, `CRB 107 l.55`) ; profil `CRB 107 l.55-
 
 | M   | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |-----|----|----|----|----|----|----|-----|-----|----|-----|----|
-| 4   | 25 | 30 | 30 | 30 | 20 | 30 | 25  | 20  | 20 | 15  | 11 |
-
-**Errata.** Le tableau imprimé est faux ([Écart du profil Orc](#écart-du-profil-orc--tableau-contre-texte)) ; la fiche Orc corrigée que l'utilisateur a fournie le 2026-12-05 (consignée à MyEdO/game#6009, image hors dépôt) porte :
-
-| M   | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
-|-----|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4   | 35 | 30 | 35 | 45 | 20 | 25 | 20  | 18  | 35 | 15  | 14 |
-
-Ses Attacks, Armour, Skills et Traits sont ceux de `CRB 107 l.67-99`.
 
 **Attacks** (`CRB 107 l.67-69`) :
 
@@ -124,7 +115,7 @@ Ses Attacks, Armour, Skills et Traits sont ceux de `CRB 107 l.67-99`.
 
 > **Optional Helmet:** +2 AP to Head — `CRB 107 l.79`
 
-> **Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee* — `CRB 107 l.81`
+> **Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee* — `CRB 107 l.81`
 
 **Skills** (`CRB 107 l.85`) :
 
@@ -134,9 +125,9 @@ Ses Attacks, Armour, Skills et Traits sont ceux de `CRB 107 l.67-99`.
 
 > **Animosity (Orcs and Goblins):** The creature dislikes orcs and goblins, see page 183 — `CRB 107 l.89`
 
-> **Belligerent:** As long as they possess Advantage and their opponent does not, they are immune to *Fear* — `CRB 107 l.91`
+> **Belligerent:** As long as they possess Momentum and their opponent does not, they are immune to *Fear* — `CRB 107 l.91`
 
-> **Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound — `CRB 107 l.93`
+> **Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound — `CRB 107 l.93`
 
 > **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards — `CRB 107 l.95`
 
@@ -172,7 +163,7 @@ Folio **338** (ancre `data-folio="338"`, `CRB 108 l.3`) ; profil `CRB 108 l.7-39
 
 **Traits** (`CRB 108 l.33-35`) :
 
-> **Infected:** Wounded opponents must take an *Easy (+4 SL) Endurance* Test to avoid a Festering Wound — `CRB 108 l.33`
+> **Infected:** Wounded opponents must make an *Easy (+4 SL) Endurance* Test to avoid a Festering Wound — `CRB 108 l.33`
 
 > **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards — `CRB 108 l.35`
 
@@ -206,7 +197,7 @@ Folio **345** (ancre `data-folio="345"`, `CRB 109 l.3`) ; profil `CRB 109 l.7-49
 
 > **Optional Medium Armour:** +3 AP — `CRB 109 l.33`
 
-> **Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee* — `CRB 109 l.35`
+> **Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee* — `CRB 109 l.35`
 
 **Skills** (`CRB 109 l.39`) :
 
@@ -246,7 +237,7 @@ Folio **345** (ancre `data-folio="345"`, `CRB 109 l.3`) ; profil `CRB 109 l.51-8
 
 > **Optional Light Armour:** +1 AP — `CRB 109 l.67`
 
-> **Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee* — `CRB 109 l.69`
+> **Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee* — `CRB 109 l.69`
 
 **Skills** (`CRB 109 l.73`) :
 
@@ -286,7 +277,7 @@ Folio **351** (ancre `data-folio="351"`, `CRB 112 l.3`) ; profil `CRB 112 l.15-5
 
 > **Optional Medium Armour:** +3 AP — `CRB 112 l.35`
 
-> **Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee* — `CRB 112 l.37`
+> **Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee* — `CRB 112 l.37`
 
 **Skills** (`CRB 112 l.41`) :
 
@@ -294,7 +285,7 @@ Folio **351** (ancre `data-folio="351"`, `CRB 112 l.3`) ; profil `CRB 112 l.15-5
 
 **Traits** (`CRB 112 l.45-49`) :
 
-> **Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound — `CRB 112 l.45`
+> **Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound — `CRB 112 l.45`
 
 > **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards — `CRB 112 l.47`
 
@@ -305,26 +296,6 @@ Folio **351** (ancre `data-folio="351"`, `CRB 112 l.3`) ; profil `CRB 112 l.15-5
 > *Disease (Ratte Fever), Mutation, Skittish, Tracker* — `CRB 112 l.53`
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiaireclanrat)
-
-## Écart du profil Orc : tableau contre texte
-
-Le tableau de Caractéristiques de l'Orc (`CRB 107 l.61-63`, [ci-dessus](#orc)) reproduit, valeur pour valeur, celui du Goblin (`CRB 107 l.17-19`, [ci-dessus](#goblin)) : `4 | 25 | 30 | 30 | 30 | 20 | 30 | 25 | 20 | 20 | 15 | 11` dans l'ordre M, WS, BS, S, T, I, Ag, Dex, Int, WP, Fel, W (`CRB 107 l.19`, `l.63`).
-
-Le texte du même profil Orc contredit ce tableau :
-
-> **Toughness Bonus:** 4 — `CRB 107 l.73`
-
-> « Endurance 50, Melee (Basic) 40, Ranged (Bow) 35 » — `CRB 107 l.85`
-
-> « Orcs are nasty, brutal, belligerent, and almost immune to pain. Muscular and broad-shouldered, they are built for fighting and will not let something as trivial as a lost arm spoil a good scrap. If no enemies can be found, they fight rival tribes of orcs and goblins, and if there are none, they fight each other. Though less numerous than goblins, they are bigger, tougher, and never let them forget it. Larger orcs are stronger, more aggressive, and command greater prestige, for might equals right in their warlike society. Some ride enormous boars into battle, a sight that rarely fails to terrify. » — `CRB 107 l.57`
-
-Le bonus d'une Caractéristique est son chiffre des dizaines (« The first or 'tens' digit of each Characteristic is its bonus value. » — `CRB 014 l.25`) : un *Toughness Bonus* de 4 suppose une Endurance (T) de 40 à 49, que le tableau donne à 30 ; le texte dit l'Orc *bigger, tougher* que le Goblin, dont il recopie la ligne. Le profil Goblin, lui, est cohérent : *Toughness Bonus* 3 (`CRB 107 l.29`) pour T 30 (`CRB 107 l.19`).
-
-**Constat.** Le tableau Orc est le défaut, le texte du profil n'en est pas un : c'est le tableau qui duplique la section voisine (`CRB 107 l.17-19`), et les rubriques Armour et Skills de l'Orc portent leurs propres valeurs. La duplication est celle du livre imprimé : l'utilisateur a lu au folio 337 la ligne de `CRB 107 l.63` (2026-12-05, MyEdO/game#6009).
-
-**Errata.** La fiche Orc corrigée que l'utilisateur a fournie le 2026-12-05 (MyEdO/game#6009) remplace le tableau : M 4, WS 35, BS 30, S 35, T 45, I 20, Ag 25, Dex 20, Int 18, WP 35, Fel 15, W 14 ([Orc](#orc)). Elle s'accorde au *Toughness Bonus* 4 (`CRB 107 l.73`) et à la rubrique Skills (`CRB 107 l.85`), qu'elle garde. `src/data/especesCrb.json › orcs` en dérive ses Caractéristiques (`CRB 102 l.19`).
-
-**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireecart-du-profil-orc-tableau-contre-texte)
 
 ## Gabarits de créature
 

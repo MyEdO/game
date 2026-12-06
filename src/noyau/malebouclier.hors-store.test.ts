@@ -148,6 +148,6 @@ describe('#6026 — main et bras : la main directrice au bras droit (#153)', () 
 describe('#6026 — Codex : la riposte nomme celui qui la subit', () => {
   it('l’effet déclenché se rend « déclencheur — destinataire »', () => {
     const op = SORT_DE_FIXTURE.effects.effet.ops[0] as unknown as GameOp;
-    expect(humanizeOp(op)).toContain('Quand touché — l’autre partie de l’événement');
+    expect(humanizeOp(op)).toContain('Quand touché (Corps à corps) — l’autre partie de l’événement');
   });
 });

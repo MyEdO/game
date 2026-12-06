@@ -94,7 +94,7 @@ export type Etiquette = NomPose | (NomPose & { cartouche: Ruban });
 /** Un lieu du plan mis en page : son nom posé (`etiquette`), montré avec son symbole entier à partir du niveau d'indice
  *  `apparition` de `PlanMisEnPage.niveaux`, son symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) avant lui, ou son point
  *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), son tenant (`tenueDuLieu`, `null` : aucun),
- *  que l'hôte marque sur son symbole sans lui réserver de place au plan, et le nom de chacun de ses établissements
+ *  que l'hôte marque sur son symbole et dont l'écu arrête les noms (`boiteDeLaMarque`), et le nom de chacun de ses établissements
  *  (`placeServices`). MyEdO/game#5728, MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#5989 */
 export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; tenant: TenantEnVue | null; etablissements: string[] }
 
@@ -257,6 +257,8 @@ const MESURE_DU_NOM: Readonly<Record<RangDuCartouche | 'sans', { corps: number; 
   ville: { corps: 1, chasse: 0.86 },
   capitale: { corps: 18 / 14, chasse: 0.86 },
 };
+/** Les lignes dont un nom s'écarte au plus de sa marque, une à une, au niveau le plus fort, pour ne pas couper une route. */
+const LIGNES_D_ECART = 2;
 /** L'ordre de chaque rang de cartouche au placement, avant le nom sans cartouche. */
 const ORDRE_DU_RANG: Readonly<Record<RangDuCartouche, number>> = { capitale: 0, ville: 1 };
 /** La marge de l'emprise autour de ce qu'elle montre, en unités du cadre. */
@@ -273,14 +275,61 @@ const aLEchelle = (c: { x: number; y: number }, b: Boite, z: number): Boite => (
 /** Les boîtes `a` et `b` se coupent-elles. */
 export const coupe = (a: Boite, b: Boite) => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
 const dansLeCadre = (b: Boite) => b.x >= 0 && b.y >= 0 && b.x + b.l <= CADRE.w && b.y + b.h <= CADRE.h;
+/** Le trait d'une route tracée, d'un bout à l'autre, en unités du cadre (`CADRE`). */
+export interface Trait { x1: number; y1: number; x2: number; y2: number }
+/** La boîte `b` et le trait `t` se coupent-ils : la part du trait que la boîte retient (découpe de Liang-Barsky) n'est
+ *  pas vide. PUR. */
+export function coupeLeTrait(b: Boite, t: Trait): boolean {
+  const [dx, dy] = [t.x2 - t.x1, t.y2 - t.y1];
+  let [debut, fin] = [0, 1];
+  for (const [p, q] of [[-dx, t.x1 - b.x], [dx, b.x + b.l - t.x1], [-dy, t.y1 - b.y], [dy, b.y + b.h - t.y1]]) {
+    if (p === 0) {
+      if (q <= 0) return false;
+      continue;
+    }
+    const r = q / p;
+    if (p < 0) debut = Math.max(debut, r);
+    else fin = Math.min(fin, r);
+    if (debut >= fin) return false;
+  }
+  return true;
+}
+
+/** Les armes d'un lieu sur sa marque, en largeurs de sa marque : la pastille de son emblème, de côté `pastille`, sur un
+ *  disque de rayon `disque` pastilles, centrée sur son coin haut droit ; l'écu de son tenant, large de `ecu`, centré sur
+ *  son bord gauche, sa pointe `pointe` largeurs d'écu sous son bord haut. MyEdO/game#5638, MyEdO/game#5989 */
+export const ARMES_DU_LIEU = { pastille: 0.5, disque: 0.62, ecu: 0.36, pointe: 0.6 } as const;
+/** Le contour d'un écu, en largeurs d'écu : haut de `hauteur`, ses flancs droits jusqu'à `flanc` de sa hauteur, puis
+ *  deux courbes jusqu'à sa pointe, leur contrôle sur chaque flanc à `courbe` de sa hauteur au-dessus d'elle. */
+export const ECU = { hauteur: 1.2, flanc: 0.45, courbe: 0.12 } as const;
+
+/** La boîte de la marque d'un lieu large de `cote` et de ses armes (`ARMES_DU_LIEU`) : celle de son emblème quand
+ *  `embleme`, celle de l'écu de son tenant quand `tenant`, en décalage de sa position. Un nom ne la coupe pas. PUR. */
+export function boiteDeLaMarque(cote: number, { embleme, tenant }: { embleme: boolean; tenant: boolean }): Boite {
+  const haut = (cote * CADRE_DES_MOTIFS.hauteur) / CADRE_DES_MOTIFS.largeur;
+  const boites: Boite[] = [{ x: -cote / 2, y: -haut / 2, l: cote, h: haut }];
+  if (embleme) {
+    const r = cote * ARMES_DU_LIEU.pastille * ARMES_DU_LIEU.disque;
+    boites.push({ x: cote / 2 - r, y: -haut / 2 - r, l: 2 * r, h: 2 * r });
+  }
+  if (tenant) {
+    const l = cote * ARMES_DU_LIEU.ecu;
+    const pointe = -haut / 2 + l * ARMES_DU_LIEU.pointe;
+    boites.push({ x: -cote / 2 - l / 2, y: pointe - l * ECU.hauteur, l, h: l * ECU.hauteur });
+  }
+  const [x, y] = [Math.min(...boites.map((b) => b.x)), Math.min(...boites.map((b) => b.y))];
+  return { x, y, l: Math.max(...boites.map((b) => b.x + b.l)) - x, h: Math.max(...boites.map((b) => b.y + b.h)) - y };
+}
 
 /** Le nom de chaque lieu des `lieux` de la carte `map` posé sous, à droite, à gauche puis au-dessus de
- *  son symbole, puis sous et au-dessus calé à droite puis à gauche de son centre, au plus petit des `niveaux` de zoom et
+ *  sa marque et de ses armes (`boiteDeLaMarque`), puis sous et au-dessus calé à droite puis à gauche de son centre, puis en diagonale de ses coins, au plus petit des `niveaux` de zoom et
  *  au premier coin qui, à ce niveau et à chaque niveau plus fort, reste dans le cadre quand le niveau rapproche la carte
- *  (le premier montre l'emprise, qui s'étend à ce qu'elle montre), ne coupe ni un nom déjà posé à ce niveau ni le
- *  symbole d'un lieu déjà nommé à ce niveau (`marques`), ni au plus fort, où chaque lieu se nomme, aucun autre symbole,
+ *  (le premier montre l'emprise, qui s'étend à ce qu'elle montre), ne coupe ni un nom déjà posé à ce niveau, ni le
+ *  symbole d'un lieu déjà nommé à ce niveau (`marques`), ni le trait d'une route tracée (`traits`, `coupeLeTrait`,
+ *  MyEdO/game#5708), ni au plus fort, où chaque lieu se nomme, aucun autre symbole,
  *  quand le symbole du lieu lui-même ne coupe ni ces noms ni ces symboles ; à chaque niveau, un coin qui ne coupe aucun
- *  autre symbole passe avant les autres. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
+ *  autre symbole passe avant les autres. Sans un tel coin, au seul niveau le plus fort, le nom s'écarte de la marque
+ *  d'une ligne de plus, puis passe sur une route plutôt que de manquer. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
  *  arrête rien.
  *  Symboles et noms gardent leur taille à l'écran, leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
  *  coin se prend sur le bord du ruban. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
@@ -288,14 +337,12 @@ const dansLeCadre = (b: Boite) => b.x >= 0 && b.y >= 0 && b.x + b.l <= CADRE.w &
  *  cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Le décor n'arrête aucun nom.
  *  Rend aussi l'emprise des symboles, des noms posés à tous les niveaux et des boîtes du `decor`, aux proportions du
  *  cadre quand `auxProportions`, aux siennes sinon. MyEdO/game#5728 PUR. */
-function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[], auxProportions: boolean, niveaux: readonly number[], corpsDesLignes: number) {
+function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; tenant: TenantEnVue | null }[], ctx: ReturnType<typeof condCtx>, decor: readonly Boite[], traits: readonly Trait[], auxProportions: boolean, niveaux: readonly number[], corpsDesLignes: number) {
   const groupe = lieuDuGroupe(s);
   const bouts = new Set(groupe ? routesCliquables(map, groupe.id, ctx).filter((e) => e.ouverte).map((e) => otherEnd(e.route, groupe.id)) : []);
-  const demiL = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
-  const demiH = (demiL * CADRE_DES_MOTIFS.hauteur) / CADRE_DES_MOTIFS.largeur;
   const centres = lieux.map(({ p }) => auCadre(p.pos));
-  const symbole: Boite = { x: -demiL, y: -demiH, l: 2 * demiL, h: 2 * demiH };
-  const symboles = niveaux.map((z) => centres.map((c) => aLEchelle(c, symbole, z)));
+  const boites = lieux.map(({ l, tenant }) => boiteDeLaMarque(LARGEUR_DU_SYMBOLE * CADRE.w, { embleme: !!l.embleme, tenant: !!tenant }));
+  const symboles = niveaux.map((z) => centres.map((c, i) => aLEchelle(c, boites[i], z)));
   const rang = ({ p, l }: (typeof lieux)[number]) => {
     const taille = tailleDuLieu(p);
     return [p.id === groupe?.id ? 0 : 1, bouts.has(p.id) ? 0 : 1, l.bandeau ? ORDRE_DU_RANG[l.bandeau] : 2, taille === undefined ? 1 : 0, -(taille ?? 0)];
@@ -308,6 +355,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
   for (const i of ordre) {
     const { l } = lieux[i];
     const c = centres[i];
+    const marque = boites[i];
     const mesure = MESURE_DU_NOM[l.bandeau ?? 'sans'];
     const corpsDuNom = mesure.corps * corpsDesLignes * CADRE.w;
     const lNom = l.nom.length * mesure.chasse * corpsDuNom;
@@ -315,21 +363,31 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
     const hNom = corpsDuNom * INTERLIGNE + 2 * r;
     const larg = lNom + 2 * r;
     const m = HALO * corpsDuNom;
-    const coins: { gauche: number; haut: number; ancre: NomPose['ancre']; x: number }[] = [
-      { gauche: -larg / 2, haut: demiH + m, ancre: 'milieu', x: 0 },
-      { gauche: demiL + m, haut: -hNom / 2, ancre: 'debut', x: demiL + m + r },
-      { gauche: -demiL - m - larg, haut: -hNom / 2, ancre: 'fin', x: -demiL - m - r },
-      { gauche: -larg / 2, haut: -demiH - m - hNom, ancre: 'milieu', x: 0 },
-      ...[demiH + m, -demiH - m - hNom].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f }))),
-    ];
+    const coins = (e: number): { gauche: number; haut: number; ancre: NomPose['ancre']; x: number }[] => {
+      const [droite, gauche, dessous, dessus] = [marque.x + marque.l + e, marque.x - e, marque.y + marque.h + e, marque.y - e - hNom];
+      return [
+        { gauche: -larg / 2, haut: dessous, ancre: 'milieu', x: 0 },
+        { gauche: droite, haut: -hNom / 2, ancre: 'debut', x: droite + r },
+        { gauche: gauche - larg, haut: -hNom / 2, ancre: 'fin', x: gauche - r },
+        { gauche: -larg / 2, haut: dessus, ancre: 'milieu', x: 0 },
+        ...[dessous, dessus].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f }))),
+        ...[dessus, dessous].flatMap((h) => [
+          { gauche: droite, haut: h, ancre: 'debut' as const, x: droite + r },
+          { gauche: gauche - larg, haut: h, ancre: 'fin' as const, x: gauche - r },
+        ]),
+      ];
+    };
     const libre = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b)) && !marques[n].some((o) => coupe(o, b));
-    const tient = (b: Boite, n: number, egard: boolean) => {
+    const tient = (b: Boite, n: number, egard: boolean, surLesRoutes: boolean) => {
       const ici = aLEchelle(c, b, niveaux[n]);
       const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
-      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && libre(symboles[n][i], n);
+      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && libre(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
     };
-    const pris = niveaux.flatMap((_, k) => [true, false].flatMap((egard) => coins.map((coin) => ({ k, egard, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } }))))
-      .find(({ k, egard, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard)));
+    const dernier = niveaux.length - 1;
+    const essais = (ecart: number, surLesRoutes: boolean, depuis: number) => niveaux.flatMap((_, k) => (k < depuis ? [] : [true, false].flatMap((egard) => coins(ecart).map((coin) => ({ k, egard, surLesRoutes, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } })))));
+    const ecartes = Array.from({ length: LIGNES_D_ECART }, (_, j) => essais(m + (j + 1) * hNom, false, dernier)).flat();
+    const pris = [...essais(m, false, 0), ...ecartes, ...essais(m, true, dernier)]
+      .find(({ k, egard, surLesRoutes, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard, surLesRoutes)));
     if (!pris) continue;
     niveaux.forEach((z, n) => {
       if (n < pris.k) return;
@@ -338,7 +396,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
     });
     const { coin } = pris;
     const dy = (coin.haut + r) / CADRE.h;
-    const pivot = coin.ancre === 'milieu' ? { dx: 0, dy: coin.haut < 0 ? -demiH / CADRE.h : dy } : { dx: coin.x / CADRE.w, dy };
+    const pivot = coin.ancre === 'milieu' ? { dx: 0, dy: coin.haut < 0 ? marque.y / CADRE.h : dy } : { dx: coin.x / CADRE.w, dy };
     const nom: NomPose = { dx: coin.x / CADRE.w, dy, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w, pivot };
     const etiquette: Etiquette = l.bandeau
       ? { ...nom, cartouche: { dx: coin.gauche / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h } }
@@ -349,7 +407,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
 }
 
 /** Les boîtes du décor de la carte `map` au cadre : chaque pose (`decor`) à la largeur d'un symbole à son échelle,
- *  chaque contour de zone et chaque tracé à son enveloppe. PUR. */
+ *  chaque contour de zone ou de région et chaque tracé à son enveloppe. PUR. */
 function boitesDuDecor(map: WorldMap, decor: DecorDuPlan): Boite[] {
   const enveloppe = (points: readonly { x: number; y: number }[]): Boite => {
     const p = points.map(auCadre);
@@ -364,6 +422,7 @@ function boitesDuDecor(map: WorldMap, decor: DecorDuPlan): Boite[] {
     }),
     ...(map.decor?.zones ?? []).map((z) => enveloppe(z.contour)),
     ...(map.decor?.traces ?? []).map((t) => enveloppe(t.points)),
+    ...(map.regions ?? []).flatMap((r) => (r.contour ? [enveloppe(r.contour)] : [])),
   ];
 }
 
@@ -397,17 +456,22 @@ const pixelsDUneUnite = (ecran: EcranDuPlan, e: PlanMisEnPage['emprise']) => Mat
  *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
  *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
  *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. Une route hors-piste (`MapRoute.horsPiste`) n'y
- *  est pas tracée, son trajet reste offert. MyEdO/game#5702 PUR. */
+ *  est pas tracée, son trajet reste offert ; une route tracée arrête les noms (`placerLesEtiquettes`). MyEdO/game#5702 PUR. */
 export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace | null, ecran: EcranDuPlan, montres?: readonly IdDeLieu[]): PlanMisEnPage {
   const ctx = condCtx(() => s);
   const visibles = visiblePlaces(map, ctx);
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
   const lieux = visibles.filter((p) => !montres || montres.includes(p.id)).map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id), tenant: tenueDuLieu(s, p.id).tenant }));
   const existe = new Set(lieux.map(({ p }) => p.id));
-  const decor = decorDuPlan(map);
+  const decor = decorDuPlan(map, catalogueDu(s));
   const boites = montres ? [] : boitesDuDecor(map, decor);
   const niveaux = montres ? SANS_ZOOM : NIVEAUX_DE_ZOOM;
-  const auCorps = (c: number) => ({ corps: c, ...placerLesEtiquettes(s, map, lieux, ctx, boites, !montres, niveaux, c) });
+  const routes = map.routes.filter((r) => !r.horsPiste && existe.has(r.a.id) && existe.has(r.b.id));
+  const traits = routes.map((r): Trait => {
+    const [a, b] = [r.a, r.b].map((bout) => auCadre(garanti(placeById(map, bout.id), r.id, 'bout de route').pos));
+    return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+  });
+  const auCorps = (c: number) => ({ corps: c, ...placerLesEtiquettes(s, map, lieux, ctx, boites, traits, !montres, niveaux, c) });
   let mise = auCorps(0);
   for (let essai = 0; essai < ESSAIS_DU_CORPS; essai++) {
     const tenu = ecran.corps / (CADRE.w * pixelsDUneUnite(ecran, mise.emprise));
@@ -418,7 +482,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   return {
     lieux: lieux.map(({ p, l, tenant }, i) => ({ ...l, ...places[i], tenant, etablissements: placeServices(p, undefined, catalogueDu(s)).map((sv) => sv.label) })),
     compagnies: compagniesDuPlan(s, existe),
-    routes: map.routes.filter((r) => !r.horsPiste && existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
+    routes: routes.map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
     symbole: LARGEUR_DU_SYMBOLE,
     decor,
     cadre: { w: CADRE.w, h: CADRE.h }, niveaux, corps, interligne: INTERLIGNE, halo: HALO, emprise, ecran,
@@ -460,17 +524,20 @@ export function carteEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): CarteEnVue | 
  *  largeur que le plan lui donne. */
 interface TexteDuPlan { id: string; boites: Boite[]; cartouche: { ruban: Boite; nom: Boite } | null }
 
-/** Chaque symbole et chaque texte montré du plan `p` à son niveau d'indice `n`, en unités de son cadre (`montres` : le
+/** Chaque symbole avec ses armes (`boiteDeLaMarque`) et chaque texte montré du plan `p` à son niveau d'indice `n`, en unités de son cadre (`montres` : le
  *  lieu s'y montre-t-il, son symbole avec son nom, `montreAuNiveau`) : tailles et décalages divisés par le zoom du
- *  niveau, chaque texte à l'échelle `k` autour de son pivot (`NomPose.pivot`, celle que l'hôte donne aux noms, 1 au corps du plan). Un nom
+ *  niveau, chaque texte à l'échelle `k` autour de son pivot (`NomPose.pivot`, celle que l'hôte donne aux noms, 1 au corps du plan), et le
+ *  trait de chaque route (`Trait`), le même à tout niveau. Un nom
  *  se mesure à la largeur que le plan lui donne (`largeur`) ; sans cartouche, son halo compris ; en cartouche, dans son
  *  ruban (`ruban`). Chaque texte est ancré comme l'hôte l'ancre. PUR. */
 export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
   const { w, h } = p.cadre;
   const z = p.niveaux[n];
   const cote = (p.symbole * w) / z;
-  const haut = (cote * CADRE_DES_MOTIFS.hauteur) / CADRE_DES_MOTIFS.largeur;
-  const symboles = p.lieux.map((l): Boite => ({ x: l.x * w - cote / 2, y: l.y * h - haut / 2, l: cote, h: haut }));
+  const symboles = p.lieux.map((l): Boite => {
+    const b = boiteDeLaMarque(cote, { embleme: !!l.embleme, tenant: !!l.tenant });
+    return { ...b, x: l.x * w + b.x, y: l.y * h + b.y };
+  });
   const textes = p.lieux.flatMap((l): TexteDuPlan[] => {
     const e = l.etiquette;
     if (!e || !montreAuNiveau(l, n)) return [];
@@ -490,5 +557,10 @@ export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
     const nom: Boite = { x: gauche(largeur), y, l: largeur, h: corpsDuNom * p.interligne };
     return [{ id: l.id, boites: [autour(ruban)], cartouche: { ruban: autour(ruban), nom: autour(nom) } }];
   });
-  return { symboles, textes, montres: p.lieux.map((l) => montreAuNiveau(l, n)) };
+  const point = new Map(p.lieux.map((l) => [l.id, { x: l.x * w, y: l.y * h }]));
+  const traits = p.routes.map((r): Trait => {
+    const [a, b] = [garanti(point.get(r.de), r.route, 'bout de route'), garanti(point.get(r.vers), r.route, 'bout de route')];
+    return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+  });
+  return { symboles, textes, traits, montres: p.lieux.map((l) => montreAuNiveau(l, n)) };
 }

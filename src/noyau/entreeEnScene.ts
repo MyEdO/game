@@ -101,7 +101,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // sont parqués par la doctrine du slot et repris à la clôture de la carte — jamais perdus.
       if (scene.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: scene.label, lines: [ligneDeTexte(scene.startMessage.texte)], sceneId: scene.id }, { own: true });
     },
-    chargerLeProjet: ({ scenes, entryId, worldMap, regions, narratif, projet }) => {
+    chargerLeProjet: ({ scenes, entryId, worldMap, narratif, projet }) => {
       // Enregistre toutes les scènes du projet (pour que les portes reveal:'door'
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
@@ -119,10 +119,10 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       for (const s of scenes) registerScene(s, cat);
       get().lancerLaScene(entry, narratif);
       // La carte du PROJET remplace la carte vide de l'état de départ (remise par le reset de
-      // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le groupe se tient au lieu de la scène d'entrée, les
-      // compagnies de départ de la carte aux leurs.
+      // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le groupe se tient au lieu de la scène d'entrée, sinon
+      // au lieu de départ de la carte, les compagnies de départ de la carte aux leurs.
       if (worldMap !== undefined) {
-        const lieu = placeOfScene(worldMap, entry.id)?.id;
+        const lieu = placeOfScene(worldMap, entry.id)?.id ?? worldMap?.depart?.id;
         set({ worldMap, ...avecLaPosition(get(), lieu === undefined ? null : { lieu }) });
         get().poserLesCompagniesDeDepart();
       }
@@ -133,7 +133,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // `stateFields` → au chargement, `applyLoadedSave` ré-enregistre ces scènes et re-dérive le narratif.
       // Posé APRÈS lancerLaScene (qui vide `campaignDoc` via le reset à l'init).
       set({ campaignDoc: {
-        scenes, worldMap: worldMap ?? null, ...(regions ? { regions } : {}),
+        scenes, worldMap: worldMap ?? null,
         narratif: narratif ?? emptyNarratif(), startSceneId: entry.id, projet,
       } });
     },

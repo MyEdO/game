@@ -234,6 +234,7 @@ import {
   castInfo,
   focalisationTestee,
   focusValueOf,
+  critiqueEtMaladresseDeFocalisation,
   type CastResult,
   type SpellLike,
 } from '../engine/magic';
@@ -248,7 +249,7 @@ import { APPRAISE_SKILL } from './merchantFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { armeDuJetDeRecharge } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -1032,7 +1033,7 @@ export function entreeDuJetDeFrenesie(actor: Combatant, r: NonNullable<PendingFr
   const ligne = ligneDeFrenesie(actor, cat);
   return {
     sorte: 'jet',
-    camp: { nom: nomDe(actor), sujet: { teste: TEST_DE_FRENESIE, difficulte: ligne.difficulty }, roll: r.roll, cible: r.target ?? cibleBrute(ligne), ...(r.sl != null ? { dr: r.sl } : {}) },
+    camp: campDuJet(nomDe(actor), { teste: TEST_DE_FRENESIE, difficulte: ligne.difficulty }, { ...r, target: r.target ?? cibleBrute(ligne) }),
     reussi: r.success,
   };
 }
@@ -2261,7 +2262,7 @@ export const FLOWS = paresseux({
         const spell = entreeDe('spells', p.spellId, catalogueDu(s));
         if (!p.result || !actor || !spell) return null;
         const adj = withCastTestDRMods(actor, 'focalisation', tr, { spell, sea: { atSea: seaMagicContext(s).atSea } }, catalogueDu(s));
-        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, success: adj.success, dr: Math.max(0, adj.sl), isCritical: adj.isDouble && adj.success, isFumble: adj.isDouble && !adj.success } };
+        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, success: adj.success, dr: Math.max(0, adj.sl), ...critiqueEtMaladresseDeFocalisation(adj, spell, seaMagicContext(s).atSea, catalogueDu(s)) } };
       },
       teste: (s, p, actor) => { const spell = entreeDe('spells', p.spellId, catalogueDu(s)); return actor && spell ? testeDeFocalisation(actor, spell) : undefined; },
     },

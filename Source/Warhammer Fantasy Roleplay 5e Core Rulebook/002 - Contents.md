@@ -2,159 +2,158 @@
 
 # <span id="page-1-0" data-folio="2"></span>**CONTENTS**
 
-| INTRODUCTION                          | Bounty Hunter53 | Townsman100                           |
-|---------------------------------------|-----------------|---------------------------------------|
-| Using This Book7                      | Cavalryman54    | Villager101                           |
-| Creating a Character7                 | Charlatan55     | Warden102                             |
-| Our Great Nation11                    | Coachman56      | Warrior Priest103                     |
-| Our Friends and Allies14              | Duellist57      | Watchman104                           |
-|                                       | Engineer58      | Witch105                              |
-| II<br>CHARACTER BUILDING              | Entertainer59   | Witch Hunter106                       |
-| 1. Species23                          | Envoy60         | Wizard107                             |
-| Character Sheet Explained24           | Fence61         | Wrecker108                            |
-| Humans (Reiklanders)26                | Flagellant62    |                                       |
-| Opinions26                            | Grave Robber63  | IV<br>SKILLS AND TALENTS              |
-| Dwarfs28                              | Guard64         | Skills109                             |
-| Opinions28                            | Hedge Witch65   | Basic and Advanced Skills109          |
-| Halflings30                           | Herbalist66     | Grouped Skills and Specialisation 110 |
-| Opinions30                            | Hunter67        | Talents114                            |
-| High Elves32                          | Investigator68  | Tests 129                          |
-| Opinions32                            | Knave69         |                                       |
-| Wood Elves34                          | Knight70        | V<br>RULES                            |
-| Opinions34                            | Lawyer71        | Making a Test132                      |
-| 2. Class and Career36                 | Merchant72      | Test Examples132                      |
-| 3. Characteristics38                  | Messenger73     | Fate and Fortune133                   |
-| Characteristic Bonuses38              | Miner74         | using the Rules133                    |
-| 4. Skills38                           | Mystic75        | Theft and Skullduggery134             |
-| 5. Talents, Trappings, and Final Game | Noble76         | Stealth and Surveillance134           |
-| Details39                             | Nun 77       | Gambling and Cheating135              |
-| Wounds40                              | Outlaw78        | Traps136                              |
-| Movement (M)40                        | Pedlar79        | Breaking and Entering136              |
-| Maximum Encumbrance40                 | Physician80     | Secret Signs138                       |
-| Oh Fickle Fate40                      | Pilot 81     | Theft and Scams138                    |
-| 6. Personality and Background41       | Pit Fighter82   | Flattery, Bribery, and Status140      |
-| Who are You?41                        | Priest83        | Status and Social Standing140         |
-| Choose an Ambition41                  | Protagonist84   | Maintaining Status141                 |
-| What Brings You Together?41           | Racketeer85     | Changing Status141                    |
-| Classes43                             | Rat Catcher86   | Status and Social Tests141            |
-| Careers43                             | Riverwarden87   | Making Friends (and Enemies)142       |
-| Advancing Through Your Career43       | Riverwoman88    | Getting Your Way143                   |
-| Anatomy of a Career43                 | Roadwarden89    | Carousing144                          |
-| III                                   | Sailor90        | Public Speaking145                    |
-| CLASS AND CAREERS                     | Scholar91       | Lies and Deception145                 |
-| Adviser45                             | Scout92         | Nosing Around146                      |
-| Agitator46                            | Servant93       | What You Already Know148              |
-| Apothecary47                          | Slayer94        | Research150                           |
-| Artisan48                             | Smuggler95      | Asking Around150                      |
-| Artist49                              | Soldier96       | Investigating150                      |
-| Bailiff50                             | Spy 97       | Tracking151                           |
-| Beggar51                              | Stevedore98     | Life Beyond the Walls152              |
-| Boatman52                             | Thief 99     | Cunning Crafts153                     |
+| INTRODUCTION                          | Bounty Hunter 53 | Townsman 100                          |
+|---------------------------------------|------------------|---------------------------------------|
+| Using This Book 7                     | Cavalryman 54    | Villager 101                          |
+| Creating a Character 7                | Charlatan 55     | Warden 102                            |
+| Our Great Nation 11                   | Coachman 56      | Warrior Priest 103                    |
+| Our Friends and Allies 14             | Duellist 57      | Watchman 104                          |
+|                                       | Engineer 58      | Witch 105                             |
+| II<br>CHARACTER BUILDING              | Entertainer 59   | Witch Hunter 106                      |
+| 1. Species 23                         | Envoy 60         | Wizard 107                            |
+| Character Sheet Explained 24          | Fence 61         | Wrecker 108                           |
+| Humans (Reiklanders) 26               | Flagellant 62    |                                       |
+| Opinions 26                           | Grave Robber 63  | IV<br>SKILLS AND TALENTS              |
+| Dwarfs 28                             | Guard 64         | Skills 109                            |
+| Opinions 28                           | Hedge Witch 65   | Basic and Advanced Skills 109         |
+| Halflings 30                          | Herbalist 66     | Grouped Skills and Specialisation 110 |
+| Opinions 30                           | Hunter 67        | Talents 114                           |
+| High Elves 32                         | Investigator 68  |                                       |
+| Opinions 32                           | Knave 69         | V<br>RULES                            |
+| Wood Elves 34                         | Knight 70        | Tests 129                             |
+| Opinions 34                           | Lawyer 71        | Making a Test 132                     |
+| 2. Class and Career 36                | Merchant 72      | Test Examples 132                     |
+| 3. Characteristics 38                 | Messenger 73     | Fate and Fortune 133                  |
+| Characteristic Bonuses 38             | Miner 74         | using the Rules 133                   |
+| 4. Skills 38                          | Mystic 75        | Theft and Skullduggery 134            |
+| 5. Talents, Trappings, and Final Game | Noble 76         | Stealth and Surveillance 134          |
+| Details 39                            | Nun 77           | Gambling and Cheating 135             |
+| Wounds 40                             | Outlaw 78        | Traps 136                             |
+| Movement (M) 40                       | Pedlar 79        | Breaking and Entering 136             |
+| Maximum Encumbrance 40                | Physician 80     | Secret Signs 138                      |
+| Oh Fickle Fate 40                     | Pilot 81         | Theft and Scams 138                   |
+| 6. Personality and Background 41      | Pit Fighter 82   | Flattery, Bribery, and Status 140     |
+| Who are You? 41                       | Priest 83        | Status and Social Standing 140        |
+| Choose an Ambition 41                 | Protagonist 84   | Maintaining Status 141                |
+| What Brings You Together? 41          | Racketeer 85     | Changing Status 141                   |
+| Classes 43                            | Rat Catcher 86   | Status and Social Tests 141           |
+| Careers 43                            | Riverwarden 87   | Making Friends (and Enemies) 142      |
+| Advancing Through Your Career 43      | Riverwoman 88    | Getting Your Way 143                  |
+| Anatomy of a Career 43                | Roadwarden 89    | Carousing 144                         |
+| III<br>CLASS AND CAREERS              | Sailor 90        | Public Speaking 145                   |
+| Adviser 45                            | Scholar 91       | Lies and Deception 145                |
+| Agitator 46                           | Scout 92         | Nosing Around 146                     |
+| Apothecary 47                         | Servant 93       | What You Already Know 148             |
+| Artisan 48                            | Slayer 94        | Research 150                          |
+| Artist 49                             | Smuggler 95      | Asking Around 150                     |
+| Bailiff 50                            | Soldier 96       | Investigating 150                     |
+| Beggar 51                             | Spy 97           | Tracking 151                          |
+| Boatman 52                            | Stevedore 98     | Life Beyond the Walls 152             |
+|                                       | Thief 99         | Cunning Crafts 153                    |
 
-| Making Medicine153            | Characteristic Advances191             | Miracles of Taal227        |
-|-------------------------------|----------------------------------------|----------------------------|
-| Concocting Poison154          | Skill Advances191                      | Miracles of Ulric228       |
-<span id="page-2-0" data-folio="3"></span>| Getting Around156             | Purchasing Talents191                  | Miracles of Verena229      |
-| Swimming157                   | Advancing Careers191                   | VIII                       |
-| Riding a Mount157             | Regional Events192                     | MAGIC                      |
-| Vehicle Movement157           | Character Events194                    | The Aethyr230              |
-| Pursuits158                   | Endeavours196                          | The Winds of Magic230      |
-| Combat161                     | Duties & Responsibilities196           | The Languages of Magick231 |
-| Timing161                     | Common Endeavours196                   | The Eight Lores231         |
-| Combat Summary161             |                                        | Elven Magic234             |
-| Combat Initiative Order161    | VII<br>RELIGION AND BELIEF             | Dark Magic234              |
-| Surprise161                   | Gods of the Empire202                  | Other Lores234             |
-| Taking Your Turn162           | Other Pantheons203                     | Magic Rules235             |
-| Move162                       | The Cults203                           | Casting Test235            |
-| Action162                     | Primary Cults of the Empire203         | Overcasting236             |
-| Moving in Combat163           | The Grand Conclave204                  | Second Sight236            |
-| Attacking164                  | The Cult of Manann, God of the Sea205  | Spells236                  |
-| Critical Hits and Fumbles165  | The Cult of Morr, God of Death206      | Malignant Influences237    |
-| Ranged Combat165              | The Cult of Myrmidia,                  | Armour Repels the Winds237 |
-| Combat Modifiers166           | Goddess of Strategy207                 | Dispelling237              |
-| Two-weapon Fighting167        | The Cult of Ranald, God of Trickery208 | Multiple Arcane Lores237   |
-| Unarmed Combat167             | The Cult of Rhya,                      | Petty Spells240            |
-| Mounted Combat168             | Goddess of Fertility209                | Arcane Spells242           |
-| Scatter168                    | The Cult of Shallya,                   | Colour Magic245            |
-| Momentum168                   | Goddess of Mercy210                    | Lore of Beasts245          |
-| Leadership in Combat169       | The Cult of Sigmar,                    | Lore of Death247           |
-| Non-Combat Damage169          | God of the Empire211                   | Lore of Fire248            |
-| Injury, Healing, and Death170 | The Cult of Taal, God of the Wild212   | Lore of Heavens249         |
-| Wounds170                     | The Cult of Ulric,                     | Lore of Life250            |
-| Critical Wounds171            | God of Wolves, War, and Winter213      | Lore of Light251           |
-| Healing Critical Wounds172    | The Cult of Verena,                    | Lore of Metal252           |
-| Death172                      | Goddess of Wisdom214                   | Lore of Shadows254         |
-| Injuries176                   | Dwarf Ancestor Gods215                 | Witch Magic255             |
-| Amputated Parts177            | Elven Gods215                          | Lore of Hedgecraft255      |
-| Disease and Infection179      | Halfling Gods215                       | Lore of Witchcraft256      |
-| Disease Format179             | Chaos Gods217                          | Dark Magic258              |
-| The Litany of Pestilence179   | Prayers217                             | Lore of Daemonology258     |
-| Symptoms181                   | Sin Points217                          | Lore of Necromancy258      |
-| Treatment of Disease182       | Wrath of the Gods218                   | Chaos Magic259             |
-| Poisons183                    | Blessings220                           | Lore of Nurgle259          |
-| Psychology183                 | Success Levels220                      | Lore of Slaanesh260        |
-| Psychology Test183            | Miracles222                            | Lore of Tzeentch260        |
-| Psychological Traits183       | Success Levels222                      |                            |
-| Conditions184                 | Touch Miracles in Combat222            | IX<br>THE GAMEMASTER       |
-| Multiple Conditions184        | Miracles of Manann222                  | Running the game262        |
-| Master Condition List185      | Miracles of Morr223                    | Magic and Witch Hunters263 |
-| Corruption and Mutation187    | Miracles of Myrmidia224                | Gods and Religion263       |
-| Corrupting188                 | Miracles of Ranald224                  | Chaos and Corruption263    |
-|                               | Miracles of Rhya225                    | NPCs with Character264     |
-| VI<br>BETWEEN ADVENTURES      | Miracles of Shallya226                 | How Do You Folks Know Each |
-| Spending XP191                | Miracles of Sigmar226                  | Other?264                  |
+| Making Medicine 153            | Characteristic Advances 191             | Miracles of Taal 227        |
+|--------------------------------|-----------------------------------------|-----------------------------|
+| Concocting Poison 154          | Skill Advances 191                      | Miracles of Ulric 228       |
+<span id="page-2-0" data-folio="3"></span>| Getting Around 156             | Purchasing Talents 191                  | Miracles of Verena 229      |
+| Swimming 157                   | Advancing Careers 191                   | VIII                        |
+| Riding a Mount 157             | Regional Events 192                     | MAGIC                       |
+| Vehicle Movement 157           | Character Events 194                    | The Aethyr 230              |
+| Pursuits 158                   | Endeavours 196                          | The Winds of Magic 230      |
+| Combat 161                     | Duties & Responsibilities 196           | The Languages of Magick 231 |
+| Timing 161                     | Common Endeavours 196                   | The Eight Lores 231         |
+| Combat Summary 161             |                                         | Elven Magic 234             |
+| Combat Initiative Order 161    | VII<br>RELIGION AND BELIEF              | Dark Magic 234              |
+| Surprise 161                   | Gods of the Empire 202                  | Other Lores 234             |
+| Taking Your Turn 162           | Other Pantheons 203                     | Magic Rules 235             |
+| Move 162                       | The Cults 203                           | Casting Test 235            |
+| Action 162                     | Primary Cults of the Empire 203         | Overcasting 236             |
+| Moving in Combat 163           | The Grand Conclave 204                  | Second Sight 236            |
+| Attacking 164                  | The Cult of Manann, God of the Sea 205  | Spells 236                  |
+| Critical Hits and Fumbles 165  | The Cult of Morr, God of Death 206      | Malignant Influences 237    |
+| Ranged Combat 165              | The Cult of Myrmidia,                   | Armour Repels the Winds 237 |
+| Combat Modifiers 166           | Goddess of Strategy 207                 | Dispelling 237              |
+| Two-weapon Fighting 167        | The Cult of Ranald, God of Trickery 208 | Multiple Arcane Lores 237   |
+| Unarmed Combat 167             | The Cult of Rhya,                       | Petty Spells 240            |
+| Mounted Combat 168             | Goddess of Fertility 209                | Arcane Spells 242           |
+| Scatter 168                    | The Cult of Shallya,                    | Colour Magic 245            |
+| Momentum 168                   | Goddess of Mercy 210                    | Lore of Beasts 245          |
+| Leadership in Combat 169       | The Cult of Sigmar,                     | Lore of Death 247           |
+| Non-Combat Damage 169          | God of the Empire 211                   | Lore of Fire 248            |
+| Injury, Healing, and Death 170 | The Cult of Taal, God of the Wild 212   | Lore of Heavens 249         |
+| Wounds 170                     | The Cult of Ulric,                      | Lore of Life 250            |
+| Critical Wounds 171            | God of Wolves, War, and Winter 213      | Lore of Light 251           |
+| Healing Critical Wounds 172    | The Cult of Verena,                     | Lore of Metal 252           |
+| Death 172                      | Goddess of Wisdom 214                   | Lore of Shadows 254         |
+| Injuries 176                   | Dwarf Ancestor Gods 215                 | Witch Magic 255             |
+| Amputated Parts 177            | Elven Gods 215                          | Lore of Hedgecraft 255      |
+| Disease and Infection 179      | Halfling Gods 215                       | Lore of Witchcraft 256      |
+| Disease Format 179             | Chaos Gods 217                          | Dark Magic 258              |
+| The Litany of Pestilence 179   | Prayers 217                             | Lore of Daemonology 258     |
+| Symptoms 181                   | Sin Points 217                          | Lore of Necromancy 258      |
+| Treatment of Disease 182       | Wrath of the Gods 218                   | Chaos Magic 259             |
+| Poisons 183                    | Blessings 220                           | Lore of Nurgle 259          |
+| Psychology 183                 | Success Levels 220                      | Lore of Slaanesh 260        |
+| Psychology Test 183            | Miracles 222                            | Lore of Tzeentch 260        |
+| Psychological Traits 183       | Success Levels 222                      |                             |
+| Conditions 184                 | Touch Miracles in Combat 222            | IX<br>THE GAMEMASTER        |
+| Multiple Conditions 184        | Miracles of Manann 222                  | Running the game 262        |
+| Master Condition List 185      | Miracles of Morr 223                    | Magic and Witch Hunters 263 |
+| Corruption and Mutation 187    | Miracles of Myrmidia 224                | Gods and Religion 263       |
+| Corrupting 188                 | Miracles of Ranald 224                  | Chaos and Corruption 263    |
+|                                | Miracles of Rhya 225                    | NPCs with Character 264     |
+| VI<br>BETWEEN ADVENTURES       | Miracles of Shallya 226                 | How Do You Folks Know Each  |
+| Spending XP 191                | Miracles of Sigmar 226                  | Other? 264                  |
 
-<span id="page-3-0" data-folio="4"></span>| Using the Rules265                  | Armour and Size306             | The Restless Dead338                 |
-|-------------------------------------|--------------------------------|--------------------------------------|
-| Awarding XP267                      | Packs and Containers308        | Crypt Ghoul338                       |
-| The Dangerous Business of Getting   | Clothing and Accessories308    | Skeleton339                          |
-| from Here to There267               | Food, Drink, and Lodging309    | Zombie340                            |
-|                                     | Tools and Kits310              | Dire Wolf341                         |
-| X<br>GLORIOUS REIKLAND              | Books and Documents311         | Ghost341                             |
-| The Lie of the Land273              | Trade Tools and Workshops312   | Cairn Wraith342                      |
-| The Mountains, Foothills,           | Animals and Vehicles312        | Tomb Banshee342                      |
-| and Vorbergland273                  | Travel Prices313               | Vampire343                           |
-| The Grim, Dark Forests275           | Poisons313                     | Varghulf344                          |
-| The Rivers, Canals, and Lakes276    | Herbs and Remedies314          | Beastmen, The Children of Chaos345   |
-| The Cursed and Fetid Marshlands.277 | Prosthetics315                 | Gor345                               |
-| The Powers That Be279               | Magical Items315               | Ungor345                             |
-| Ruling the Empire279                | Miscellaneous Trappings316     | Minotaur346                          |
-| Ruling the Reikland279              | Hirelings317                   | Cultists, The Lost and the Damned347 |
-| Other Powers in the Reikland282     | Henchmen317                    | Cultist347                           |
-| Settlements288                      |                                | Mutant347                            |
-| Altdorf and the Manifold Towns288   | XII<br>BESTIARY                | Chaos Warrior348                     |
-| The Bastions and Fortresses292      | Customising Creatures318       | Daemons, The Gibbering Hosts349      |
-|                                     |                                | Bloodletter of Khorne349             |
-| The Villages, Hamlets,              | Creature Hit Locations318      |                                      |
-| and Holy Places293                  | Creatures and Equipment318     | Daemonette of Slaanesh350            |
-| The Ancient Sites                   | The Peoples of the Reikland319 | The Loathsome Ratmen351              |
-| and Terrible Ruins295               | Human Watchman321              | Clanrat351                           |
-| XI<br>CONSUMER GUIDE                | Human Merchant321              | Stormvermin352                       |
-|                                     | Human Thug322                  | Rat Ogre352                          |
-| Money296                            | Halfling Thief322              | Creature Templates353                |
-| Coin and Status296                  | Gnome323                       | Leader353                            |
-| Criminal Coinage297                 | Ogre324                        | Commander353                         |
-| Going to Market297                  | The Beasts of the Reikland325  | Soldier353                           |
-| Bargaining and Trading298           | Boar325                        | Skirmisher353                        |
-| Selling298                          | Dog325                         | Elite353                             |
-| Craftsmanship298                    | Giant Rat326                   | Spellcaster354                       |
-| Item Qualities298                   | Giant Spider326                | Spellcaster Lord354                  |
-| Item Flaws299                       | Horse327                       | Ungrakk's Brayherd354                |
-| Encumbrance299                      | Wolf327                        | Skrakk - Bestigor (Elite)354         |
-| Small Items299                      | The Monstrous Beasts           | Ungrakk - Gor Beastlord              |
-| Oversized Items299                  | of the Reikland328             | (Commander)355                       |
-| Beasts of Burden299                 | Bog Octopus328                 | Swilegrakk - Bray Shaman             |
-| Worn Items299                       | Cave Squig329                  | (Spellcaster)355                     |
-| Overburdened299                     | Demigryph329                   | Guzgog - Ungor Skirmisher356         |
-| Melee Weapon Groups300              | Dragon330                      | Creature Traits356                   |
-| Weapons300                          | Fenbeast331                    |                                      |
-| Weapon Reach300                     | Giant332                       | APPENDICES                           |
-| Weapon Reach and Defence300         | Griffon332                     | Appendix I                           |
-| Ranged Weapon Groups302             | Manticore333                   | Creature Traits364                   |
-| Weapon Range302                     | Pegasus334                     | Advantage and Momentum364            |
-| Weapon Qualities304                 | Troll335                       | Test Difficulty364                   |
-| Weapon Flaws305                     | The Orc and Goblin Hordes336   | Resilience and Resolve364            |
-| Armour306                           | Goblin336                      | Appendix II                          |
-| Armour Qualities306                 | Orc 337                     | Appendix III                         |
-| Armour Flaws306                     | Snotling338                    | Appendix IV                          |
-|                                     |                                | Appendix V                           |
+<span id="page-3-0" data-folio="4"></span>| Using the Rules 265                 | Armour and Size 306             | The Restless Dead 338                 |
+|-------------------------------------|---------------------------------|---------------------------------------|
+| Awarding XP 267                     | Packs and Containers 308        | Crypt Ghoul 338                       |
+| The Dangerous Business of Getting   | Clothing and Accessories 308    | Skeleton 339                          |
+| from Here to There 267              | Food, Drink, and Lodging 309    | Zombie 340                            |
+|                                     | Tools and Kits 310              | Dire Wolf 341                         |
+| X<br>GLORIOUS REIKLAND              | Books and Documents 311         | Ghost 341                             |
+| The Lie of the Land 273             | Trade Tools and Workshops 312   | Cairn Wraith 342                      |
+| The Mountains, Foothills,           | Animals and Vehicles 312        | Tomb Banshee 342                      |
+| and Vorbergland 273                 | Travel Prices 313               | Vampire 343                           |
+| The Grim, Dark Forests 275          | Poisons 313                     | Varghulf 344                          |
+| The Rivers, Canals, and Lakes 276   | Herbs and Remedies 314          | Beastmen, The Children of Chaos 345   |
+| The Cursed and Fetid Marshlands 277 | Prosthetics 315                 | Gor 345                               |
+| The Powers That Be 279              | Magical Items 315               | Ungor 345                             |
+| Ruling the Empire 279               | Miscellaneous Trappings 316     | Minotaur 346                          |
+| Ruling the Reikland 279             | Hirelings 317                   | Cultists, The Lost and the Damned 347 |
+| Other Powers in the Reikland 282    | Henchmen 317                    | Cultist 347                           |
+| Settlements 288                     |                                 | Mutant 347                            |
+| Altdorf and the Manifold Towns 288  | XII<br>BESTIARY                 | Chaos Warrior 348                     |
+| The Bastions and Fortresses 292     | Customising Creatures 318       | Daemons, The Gibbering Hosts 349      |
+|                                     |                                 | Bloodletter of Khorne 349             |
+| The Villages, Hamlets,              | Creature Hit Locations 318      |                                       |
+| and Holy Places 293                 | Creatures and Equipment 318     | Daemonette of Slaanesh 350            |
+| The Ancient Sites                   | The Peoples of the Reikland 319 | The Loathsome Ratmen 351              |
+| and Terrible Ruins 295              | Human Watchman 321              | Clanrat 351                           |
+| XI<br>CONSUMER GUIDE                | Human Merchant 321              | Stormvermin 352                       |
+|                                     | Human Thug 322                  | Rat Ogre 352                          |
+| Money 296                           | Halfling Thief 322              | Creature Templates 353                |
+| Coin and Status 296                 | Gnome 323                       | Leader 353                            |
+| Criminal Coinage 297                | Ogre 324                        | Commander 353                         |
+| Going to Market 297                 | The Beasts of the Reikland 325  | Soldier 353                           |
+| Bargaining and Trading 298          | Boar 325                        | Skirmisher 353                        |
+| Selling 298                         | Dog 325                         | Elite 353                             |
+| Craftsmanship 298                   | Giant Rat 326                   | Spellcaster 354                       |
+| Item Qualities 298                  | Giant Spider 326                | Spellcaster Lord 354                  |
+| Item Flaws 299                      | Horse 327                       | Ungrakk's Brayherd 354                |
+| Encumbrance 299                     | Wolf 327                        | Creature Traits 356                   |
+| Small Items 299                     | The Monstrous Beasts            |                                       |
+| Oversized Items 299                 | of the Reikland 328             | APPENDICES                            |
+| Beasts of Burden 299                | Bog Octopus 328                 | Appendix I                            |
+| Worn Items 299                      | Cave Squig 329                  | Creature Traits 364                   |
+| Overburdened 299                    | Demigryph 329                   | Advantage and Momentum 364            |
+| Melee Weapon Groups 300             | Dragon 330                      | Test Difficulty 364                   |
+| Weapons 300                         | Fenbeast 331                    | Resilience and Resolve 364            |
+| Weapon Reach 300                    | Giant 332                       | Appendix II                           |
+| Weapon Reach and Defence 300        | Griffon 332                     | Appendix III                          |
+| Ranged Weapon Groups 302            | Manticore 333                   | Appendix IV                           |
+| Weapon Range 302                    | Pegasus 334                     | Appendix V                            |
+| Weapon Qualities 304                | Troll 335                       |                                       |
+| Weapon Flaws 305                    | The Orc and Goblin Hordes 336   |                                       |
+| Armour 306                          | Goblin 336                      |                                       |
+| Armour Qualities 306                | Orc 337                         |                                       |
+| Armour Flaws 306                    | Snotling 338                    |                                       |
