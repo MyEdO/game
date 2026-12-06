@@ -1584,11 +1584,13 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   if (get().pendingCascade) return false;
   const stack = get().suspendedCascades;
   if (!stack.length) return false;
-  const top = stack[stack.length - 1];
+  const parquee = stack[stack.length - 1];
+  // Parquée derrière une étape dont le groupe a quitté la scène : ses étapes restantes tombent, elle se dénoue au curseur. #4115
+  const top = parqueeHorsDeSaScene(get(), parquee) ? { ...parquee, participants: parquee.participants.slice(0, parquee.cursor) } : parquee;
   // Parquée par le pilote IMMÉDIAT (combat ou séquence ouverts par un applier) : CE pilote la reprend
   // depuis son curseur, et son dénouement passe par la clôture de cascade (`dispatchCascadeDone`, injectée par `combatSlice`).
   if (top.piloteImmediat) {
-    reconcileSuspended(get, set, top, null);
+    reconcileSuspended(get, set, parquee, null);
     const done = piloterDepuisLeCurseur(get, set, top, top.piloteImmediat);
     if (done) clotureDeCascade(done);
     return true;
@@ -1597,6 +1599,17 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   // applier a ouvert un combat en plein vol) — elle passe par le même seam que l'ouverture.
   set({ pendingCascade: poserLeCurseur(get, top), suspendedCascades: stack.slice(0, -1) });
   return true;
+}
+
+/** Le groupe a-t-il quitté la scène de l'étape (`CascadeStep.sceneDeLEtape`) ? #4115 */
+export function horsDeSaScene(s: Pick<Jeu, 'scene'>, st: CascadeStep | undefined): boolean {
+  return st?.sceneDeLEtape !== undefined && st.sceneDeLEtape !== s.scene?.id;
+}
+
+/** La séquence est-elle parquée derrière une étape hors de sa scène (`horsDeSaScene`) ? Lu à sa reprise et à son
+ *  dénouement. #4115 */
+export function parqueeHorsDeSaScene(s: Pick<Jeu, 'scene'>, c: Pick<PendingCascade, 'participants' | 'cursor'>): boolean {
+  return horsDeSaScene(s, c.participants[c.cursor - 1]);
 }
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
