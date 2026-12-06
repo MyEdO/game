@@ -81,7 +81,7 @@ export function betesQuiPeuventLePorter(h: Combatant, possessions: Possession[],
 }
 
 /** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), avec lui (`avec-son-proprietaire`) et montables (`possessionRideable`). */
-function betesEnSelle(h: Combatant, possessions: Possession[], cat: Catalogue): (Possession & { nature: 'bete' })[] {
+export function betesEnSelle(h: Combatant, possessions: Possession[], cat: Catalogue): (Possession & { nature: 'bete' })[] {
   return betesQuiPeuventLePorter(h, possessions, cat).filter((p) => p.location.kind === 'avec-son-proprietaire' && possessionRideable(p, cat));
 }
 

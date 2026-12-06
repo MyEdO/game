@@ -16,6 +16,7 @@
  *    EDOC 08 l.90, l.131, l.133, l.195
  */
 import type { IconId } from '../data/schemas/icons';
+import type { CodexTarget } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import {
   travelActivitySpec, aggregateActivityOutcomes, activityById, activitiesFor, competencesAPratiquer,
@@ -33,12 +34,12 @@ import { pionsRetirables, removeCondition, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, type EchecSansJet } from '../engine/tests';
 import { appliquerIssueActivite } from './activityIssue';
-import { rollStep, monoStep, displayStep, bandStep, choiceStep, pousseSi, tableStep } from './rollSeam';
+import { rollStep, monoStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi, tableStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { noteEvent } from './evenementDuJour';
-import { jouerFlowEntier, runFlow } from './combatEffects';
+import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import {
@@ -108,6 +109,9 @@ const pionsDExtenue = (h: Combatant): number => stacks(h, 'extenue');
 function aSouffertDExtenue(hero: Combatant, stage: StageContext): boolean {
   return pionsDExtenue(hero) > 0 || stage.relevesDuCamp.includes(hero.id);
 }
+
+/** Un Plein air réussi à l'Étape `stage` dispense le groupe de tout Test d'Exposition dû au mauvais temps. EDOC 08 l.141 */
+const dispenseParLePleinAir = (stage: StageContext): boolean => aggregateActivityOutcomes(stage.results).gates.includes('suppressExposure');
 
 /** EDOC 08 l.157. */
 export function groupeAuxAguets(stage: StageContext | undefined): boolean {
@@ -371,8 +375,22 @@ export function buildWeatherResistanceSteps(get: Get, weather: Weather): BuiltCa
   return out;
 }
 
+/** L'étape `id` du Test d'EXPOSITION du héros `h` sous la Météo de l'Étape `stage`, à la Difficulté `difficulty`
+ *  (`stageExposureDifficulty`), appliquée par `etapeExposition`. Protection magique = pas de jet (issue directe).
+ *  EDOC 08 l.90 ; LDB 18 l.326-334 */
+function etapeDExposition(h: Combatant, stage: StageContext, difficulty: Difficulty, id: string, cat: Catalogue): BuiltCascadeStep | undefined {
+  return monoStep({
+    id, kind: 'etapeExposition', actor: h, icon: 'repos/froid', label: t('step.exposition'),
+    rollLabel: refLabel('skills', { id: 'resistance' }, undefined, cat), difficulty,
+    // MÊME Test d'Exposition que la nuit de repos : EDOC 08 l.90 renvoie à LDB p181, donc MÊME entrée.
+    stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars('froid') } }, cat),
+    ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
+    meta: { weatherLabel: dataLabel(weatherCondition(stage.weather, cat).label), warded: isWeatherWarded(h), coldSeason: isColdSeason(stage.season) },
+  }, cat);
+}
+
 /** Jets d'EXPOSITION de fin d'Étape (l.73) à insérer : un par héros vivant devant un Test de Résistance
- *  (météo × équipement via `stageExposureDifficulty`). Protection magique = pas de jet (issue directe). */
+ *  (météo × équipement via `stageExposureDifficulty`). */
 function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue }, stage: StageContext): BuiltCascadeStep[] {
   const { party, catalogue: cat } = state;
   if (!regle('voyage-attraper-froid', cat)) return [];
@@ -383,17 +401,23 @@ function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue },
     if (!h || h.dead) continue;
     const diff = stageExposureDifficulty(stage.weather, hasCoat(h), tent);
     if (!diff) continue; // bien équipé sous pluie/neige normale, ou beau temps → aucun Test
-    const st = monoStep({
-      id: `expo-${id}`, kind: 'etapeExposition', actor: h, icon: 'repos/froid', label: t('step.exposition'),
-      rollLabel: refLabel('skills', { id: 'resistance' }, undefined, cat), difficulty: diff as Difficulty,
-      // MÊME Test d'Exposition que la nuit de repos : EDOC 08 l.90 renvoie à LDB p181, donc MÊME entrée.
-      stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars('froid') } }, cat),
-      ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
-      meta: { weatherLabel: dataLabel(weatherCondition(stage.weather, cat).label), warded: isWeatherWarded(h), coldSeason: isColdSeason(stage.season) },
-    }, cat);
-    pousseSi(out, st);
+    pousseSi(out, etapeDExposition(h, stage, diff, `expo-${id}`, cat));
   }
   return out;
+}
+
+/** Ouvre, dans la séquence en cours, le Test d'EXPOSITION de chaque héros vivant des `heros` qui cherche hors du camp, sans
+ *  tente : aucun sous une Météo clémente ni après un Plein air réussi à l'Étape. EDOC 08 l.90, l.141, l.233 */
+export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly string[]): [] {
+  const { party, catalogue: cat, travelPlan } = get();
+  const stage = garanti(travelPlan?.stage, 'testDExposition', 'Étape terrestre en cours');
+  if (dispenseParLePleinAir(stage)) return [];
+  for (const h of party.filter((x) => !x.dead && heros.includes(x.id))) {
+    const diff = stageExposureDifficulty(stage.weather, hasCoat(h), false);
+    const st = diff ? etapeDExposition(h, stage, diff, idDansLaSequence(get, `expo-${h.id}`), cat) : undefined;
+    if (st) pushStep(set, st, purposeDeLaCascadeEnCours);
+  }
+  return [];
 }
 
 /** Suite « Rhume commun » d'une Exposition ratée (`contractDiseaseOnce`) : contraction à l'incubation authorée en saison
@@ -499,6 +523,19 @@ function choixDuCamp(
 /** Les catégories de Rencontre, une table tirable chacune. EDOC 8 l.186-233 */
 const CATEGORIES_DE_RENCONTRE = ['positives', 'fortuites', 'dangereuses'] as const satisfies readonly EncounterCategory[];
 const tableDeRencontre = (c: EncounterCategory) => `rencontres-${c}` as const;
+/** La catégorie de Codex des rangées de chaque table de Rencontre (`src/data/schemas/defs/rencontres-edoc.ts`). */
+const FICHE_DE_RENCONTRE = { positives: 'rencontresPositives', fortuites: 'rencontresFortuites', dangereuses: 'rencontresDangereuses' } as const satisfies Record<EncounterCategory, string>;
+
+/** La rangée de Rencontre tirée ce jour, dernier événement d'une table de Rencontre (`noteEvent`) : la donnée qui cause
+ *  les conséquences qu'elle joue. EDOC 08 l.233 */
+export function rangeeDeRencontreDuJour(s: Jeu): CodexTarget | undefined {
+  const evenements = s.travelPlan?.evenements ?? [];
+  for (let k = evenements.length - 1; k >= 0; k--) {
+    const categorie = CATEGORIES_DE_RENCONTRE.find((c) => tableDeRencontre(c) === evenements[k].source.table);
+    if (categorie) return { category: FICHE_DE_RENCONTRE[categorie], id: evenements[k].source.id };
+  }
+  return undefined;
+}
 /** Le ton de l'événement du jour d'une Rencontre, par sa catégorie. EDOC 8 l.186-233 */
 const TON_DE_RENCONTRE: Record<EncounterCategory, RecapTone> = { positives: 'reussite', fortuites: 'neutre', dangereuses: 'echec' };
 
@@ -595,7 +632,7 @@ export const TABLES = {
     etapeFinDEtape: (get) => {
       const plan = get().travelPlan;
       if (!plan?.stage) return;
-      const pleinAir = aggregateActivityOutcomes(plan.stage.results).gates.includes('suppressExposure');
+      const pleinAir = dispenseParLePleinAir(plan.stage);
       const jours = plan.recap?.days ?? [];
       if (pleinAir && jours.length) jours[jours.length - 1].pleinAir = true;
       return { insert: pleinAir ? [] : buildExposureSteps(get(), plan.stage) };
@@ -641,7 +678,9 @@ export const TABLES = {
       const entree = tiree && categorie && encounterTable(categorie, get().catalogue).find((e) => e.id === tiree.id);
       if (!tiree || !categorie || !entree) return;
       const j: EntreeDuJournal[] = [ligneDeTexte(noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] }))];
-      if (entree.consequence) jouerFlowEntier(runFlow(get, set, entree.consequence, entree.label));
+      const refus = entree.consequence && refusDOuvrirLeFlow(get(), entree.consequence);
+      if (refus) j.push(ligneDeTexte(refus));
+      else if (entree.consequence) jouerFlowEntier(runFlow(get, set, entree.consequence, entree.label));
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
           // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
@@ -670,7 +709,7 @@ export const TABLES = {
       const j: EntreeDuJournal[] = [ligneDeTexte(t('tp.exposureLine', { name: nomDe(hero), weather: weatherLabel }))];
       const prior = (hero.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
       j.push(...applyExposureFailure(hero, exposureFailureRank(prior), battleRng()).log);
-      j.push(...coldExposureChill(hero, !!step.meta?.coldSeason, get().catalogue));
+      if (regle('voyage-attraper-froid', get().catalogue)) j.push(...coldExposureChill(hero, !!step.meta?.coldSeason, get().catalogue));
       return { applique: j };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

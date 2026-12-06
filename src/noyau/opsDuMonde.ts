@@ -12,6 +12,7 @@ import type { Combatant } from '../engine/types';
 import type { Referent } from '../engine/formule';
 import type { RNG } from '../engine/dice';
 import {
+  cleDeDe,
   demandesDeDesDuMonde,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
@@ -30,6 +31,12 @@ import {
 } from '../engine/ops';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { betesEnSelle } from '../engine/mountTravel';
+import { catalogueDu } from '../engine/catalogueDu';
+import { possessionLabel, type Possession } from '../engine/possession';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { detruireLaPossession } from './possessionsFlow';
+import { entreeDeBetePerdue } from './incidentsDeBetesDInterlude';
 import { toBrass } from '../engine/money';
 import { mouvementDeLaBourseDuGroupe, payerEnObjets, porteursDeLaCotisation } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
@@ -38,12 +45,13 @@ import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde } from './combatEffect
 import { priestCult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
 import { crediterLesPx } from './partyFlow';
 import { referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
-import { ouvrirLActiviteSupplementaire } from './travelPostes';
+import { ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition, rangeeDeRencontreDuJour } from './travelPostes';
 import { tomberDansLEmbuscade } from './travelFlow';
 import { garanti } from '../lib/garanti';
 
@@ -57,13 +65,37 @@ const trajetTerrestre = (s: Jeu) => (s.travelPlan && !s.travelPlan.sea && !s.tra
 
 type LigneDuMonde = string | EntreeDuJournal;
 
+/** L'état que lisent les refus : le jeu et, en partie, son catalogue. */
+type EtatDuRefus = Jeu & Partial<CatalogueDeLaPartie>;
+
 /** Le refus PUR d'une op du trajet sur l'état `s` (`null` : elle se joue) et son geste, qui se fie au refus. */
 type GesteDuTrajet<N extends NomDOpDuTrajet> = {
-  refus: (s: Jeu) => string | null;
-  jouer: (get: Get, set: Set, o: Extract<GameOp, { op: N }>) => LigneDuMonde[];
+  refus: (s: EtatDuRefus) => string | null;
+  jouer: (get: Get, set: Set, o: Extract<GameOp, { op: N }>, ctx: ContexteDuMonde) => LigneDuMonde[];
 };
 
-/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.195, l.227, l.230 */
+/** Les bêtes en selle (`betesEnSelle`) des héros vivants de `s`, chacune avec son propriétaire, dans l'ordre du groupe. */
+const betesTirables = (s: EtatDuRefus): { bete: Possession & { nature: 'bete' }; proprietaire: Combatant }[] =>
+  s.party.filter((h) => !h.dead).flatMap((h) => betesEnSelle(h, s.possessions, catalogueDu(s)).map((bete) => ({ bete, proprietaire: h })));
+
+/** La bête en fuite du trajet terrestre en cours (`TravelPlan.montureEnFuite`), `undefined` sans elle. */
+const beteEnFuite = (s: Jeu): (Possession & { nature: 'bete' }) | undefined => {
+  const uid = trajetTerrestre(s)?.montureEnFuite?.possessionUid;
+  return s.possessions.find((p): p is Possession & { nature: 'bete' } => p.uid === uid && p.nature === 'bete');
+};
+
+/** La rangée de Rencontre qui cause l'op `op` (`rangeeDeRencontreDuJour`). EDOC 08 l.233 */
+const rangeeQuiLaCause = (s: Jeu, op: NomDOpDuTrajet) => garanti(rangeeDeRencontreDuJour(s), op, 'rangée de Rencontre du jour');
+
+/** Réécrit le trajet terrestre en cours, que l'op `op` exige, par `f` : seul écrivain du plan des ops du trajet. */
+const reecrireLeTrajet = (get: Get, set: Set, op: NomDOpDuTrajet, f: (plan: NonNullable<Jeu['travelPlan']>) => NonNullable<Jeu['travelPlan']>): void =>
+  set({ travelPlan: f(garanti(trajetTerrestre(get()), op, 'trajet terrestre')) });
+
+/** Le trajet terrestre en cours sans la bête en fuite. */
+const sansLaBeteEnFuite = (get: Get, set: Set, op: NomDOpDuTrajet): void =>
+  reecrireLeTrajet(get, set, op, ({ montureEnFuite: _effacee, ...plan }) => plan);
+
+/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.195, l.227, l.230, l.233 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : t('eff.meteoHorsDuTrajet')),
@@ -82,13 +114,48 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       return tomberDansLEmbuscade(get, set, route, garanti(plan.land, plan.routeId, 'journée du trajet').destLabel);
     },
   },
+  montureEnFuite: {
+    refus: (s) => (!trajetTerrestre(s) ? t('eff.montureHorsDuTrajet') : betesTirables(s).length ? null : t('eff.montureSansBete')),
+    jouer: (get, set, o, ctx) => {
+      const betes = betesTirables(get());
+      const cle = cleDeDe(0, 'monture');
+      const tiree = betes.length === 1 ? 1 : ctx.des?.get(cle);
+      if (tiree === undefined) {
+        ouvrirLeDeDuMonde(set, o, ctx, { cle, spec: { n: 1, sides: betes.length }, libelle: t('op.montureEnFuite.de') });
+        return [];
+      }
+      const { bete, proprietaire } = garanti(betes[tiree - 1], String(tiree), 'bête tirée');
+      reecrireLeTrajet(get, set, 'montureEnFuite', (plan) => ({ ...plan, montureEnFuite: { possessionUid: bete.uid } }));
+      return [entreeDeDonnee(rangeeQuiLaCause(get(), 'montureEnFuite'), { nature: 'beteEnFuite', animal: dataLabel(possessionLabel(bete, catalogueDu(get()))), proprietaire: nomDe(proprietaire) })];
+    },
+  },
+  montureRetrouvee: {
+    refus: (s) => (beteEnFuite(s) ? null : t('eff.montureSansFuite')),
+    jouer: (get, set) => {
+      sansLaBeteEnFuite(get, set, 'montureRetrouvee');
+      return [];
+    },
+  },
+  monturePerdue: {
+    refus: (s) => (beteEnFuite(s) ? null : t('eff.montureSansFuite')),
+    jouer: (get, set) => {
+      const bete = garanti(beteEnFuite(get()), 'monturePerdue', 'bête en fuite');
+      detruireLaPossession(set, bete.uid);
+      sansLaBeteEnFuite(get, set, 'monturePerdue');
+      return [entreeDeBetePerdue(rangeeQuiLaCause(get(), 'monturePerdue'), bete, 'perdue')];
+    },
+  },
+  testDExposition: {
+    refus: (s) => (trajetTerrestre(s)?.stage ? null : t('eff.expositionHorsDEtape')),
+    jouer: (get, set, _o, ctx) => ouvrirLeTestDExposition(get, set, ctx.heros()),
+  },
 };
 
 /** Le geste de l'op du trajet `o` : la table indexée par son nom. */
 const gesteDuTrajet = <N extends NomDOpDuTrajet>(o: { op: N }): GesteDuTrajet<N> => GESTES_DU_TRAJET[o.op];
 
 /** Le refus PUR de l'op du monde `o` sur l'état `s`, déclaré par sa famille ; `null` : elle se joue. */
-export const refusDOpDuMonde = (s: Jeu, o: GameOp): string | null =>
+export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp): string | null =>
   (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s)
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s) : null);
@@ -112,7 +179,7 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
   const lignes = ops.filter(estOpDuMonde).flatMap((o) => {
     if (estOpDeLaTenue(o)) return jouerLOpDeLaTenue(get, set, o);
     if (estOpDeDeplacement(o)) return jouerLeDeplacement(get, set, o);
-    if (estOpDuTrajet(o)) return jouerLOpDuTrajet(get, set, o);
+    if (estOpDuTrajet(o)) return jouerLOpDuTrajet(get, set, o, ctx);
     const ref = ctx.referent(o);
     if (!ref) return [];
     const demande = demandesDeDesDuMonde([o]).find((d) => !ctx.des?.has(d.cle));
@@ -141,15 +208,15 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
 }
 
 /** L'op du trajet `o`, jouée si son refus ne la retient pas. */
-function jouerLOpDuTrajet(get: Get, set: Set, o: OpDuTrajet): LigneDuMonde[] {
+function jouerLOpDuTrajet(get: Get, set: Set, o: OpDuTrajet, ctx: ContexteDuMonde): LigneDuMonde[] {
   const geste = gesteDuTrajet(o);
-  return geste.refus(get()) === null ? geste.jouer(get, set, o) : [];
+  return geste.refus(get()) === null ? geste.jouer(get, set, o, ctx) : [];
 }
 
 /** Le modificateur `mod` du prochain jet de Météo du trajet terrestre en cours (`TravelPlan.prochaineMeteo`), servi à la
  *  Météo de l'Étape suivante. EDOC 08 l.230 */
 function poserLaMeteoDuProchainJet(get: Get, set: Set, mod: number): [] {
-  set({ travelPlan: { ...garanti(get().travelPlan, 'meteoDuProchainJet', 'trajet terrestre'), prochaineMeteo: { mod } } });
+  reecrireLeTrajet(get, set, 'meteoDuProchainJet', (plan) => ({ ...plan, prochaineMeteo: { mod } }));
   return [];
 }
 

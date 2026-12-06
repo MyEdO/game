@@ -77,7 +77,7 @@ function rendu() {
     ['Suffocation, respiration, exposition météo', /suffocation|suffoqu|respirer|m[ée]t[ée]o|exposition m[ée]t[ée]o|intemp[ée]ries/i],
     ['Tests : modificateur, DR, relance, inversion, gate', /modificateur de test|modificateur au test|\bDR\b|relanc|inversion|\bgate\b|tests? (?:du|de la|d'|li[ée]s|par)|tous les tests|^maladresseIgnoree\b/i],
     ['Traits de créature : octroyer, retirer', /\btraits?\b/i],
-    ['Voyage par Étapes : Activités de voyage, embuscade de la route', /activit[ée] de voyage|embuscade de la route/i],
+    ['Voyage par Étapes : Activités de voyage, embuscade de la route, monture en fuite', /activit[ée] de voyage|embuscade de la route|monture (?:en fuite|retrouv[ée]e|perdue)|exposition \(voyage\)/i],
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
     ['Tour de jeu : perdre son Action / son Mouvement', /perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
     ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation/i],

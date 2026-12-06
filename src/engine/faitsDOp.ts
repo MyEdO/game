@@ -96,24 +96,29 @@ export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE 
  *  #5474 */
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
+/** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */
+const OPS_DU_TRAJET_DES_HEROS = ['testDExposition'] as const satisfies readonly GameOp['op'][];
 /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
- *  de l'intermède et des PX. Une liste jouée une fois par héros (conséquence d'une rangée de table régionale, `delayed`
- *  d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime `opsDesHerosVises`. #5676 */
-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, 'px'] as const satisfies readonly GameOp['op'][];
+ *  de l'intermède, des PX et du trajet. Une liste jouée une fois par héros (conséquence d'une rangée de table régionale,
+ *  `delayed` d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime
+ *  `opsDesHerosVises`. #5676 */
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, 'px', ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
+/** Les ops du TRAJET terrestre en cours jouées une fois pour le groupe : la Météo du prochain jet, l'Activité de voyage
+ *  supplémentaire, l'embuscade de la route et la monture en fuite, retrouvée ou perdue. EDOC 08 l.195, l.227, l.230, l.233 */
+const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
 /** Les ops du TRAJET terrestre en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
- *  déclare le refus et le geste de chacune : la Météo du prochain jet, l'Activité de voyage supplémentaire et l'embuscade
- *  de la route. EDOC 08 l.195, l.227, l.230 */
-const OPS_DU_TRAJET = ['meteoDuProchainJet', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute'] as const satisfies readonly GameOp['op'][];
+ *  déclare le refus et le geste de chacune. */
+const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuTrajet = (typeof OPS_DU_TRAJET)[number];
 export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);
 /** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
  *  le déplacement, le marché, le paiement en objets, le dieu tiré, la dépense d'Activités du groupe et celles du trajet ;
  *  rejouées par héros, elles le seraient N fois : régime `opsDuGroupe`. #5676 */
-const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET] as const satisfies readonly GameOp['op'][];
+const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuGroupe = (typeof OPS_DU_GROUPE)[number];
 export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as readonly string[]).includes(op);
 /** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */

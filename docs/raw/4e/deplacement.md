@@ -604,7 +604,7 @@ l.205-216, l.223-233) ; EDOC 09 l.3-5 (usage facultatif, nombre par Étape).
 | 51–70 | **Très mauvais temps** | EDOC 08 l.230 | +40 au prochain jet de Météo (op du groupe `meteoDuProchainJet`, servie une fois à la Météo de l'Étape suivante, perdue avec le trajet) ; à la dernière Étape, les intempéries frappent la destination (narratif, aucun effet chiffré). |
 | 71–80 | **Équipement essentiel endommagé** | EDOC 08 l.231 | Un équipement de voyage crucial perdu ou détruit (exemples : ciré, tente, roue) ; réparations, ou Test d'Exposition (WFJDR p.181). Objet non désigné — au MJ. |
 | 81–90 | **Conditions répugnantes !** | EDOC 08 l.232 | Tous les Personnages exposés à la Vérole du Tanneur (contraction : LDB 20 l.107-112). |
-| 91–00 | **Monture en fuite** | EDOC 08 l.233 | Une monture s'enfuit ; la récupérer coûte un État *Exténué* à un Personnage, plus un Test d'Exposition de nuit sous pluie, neige ou blizzard. |
+| 91–00 | **Monture en fuite** | EDOC 08 l.233 | Une monture s'enfuit ; chaque Personnage qui le souhaite part la récupérer, prend un État *Exténué* et fait un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard. Jouée : une bête en selle d'un héros vivant tirée au dé du monde (op du trajet `montureEnFuite`) ; chaque volontaire prend un Exténué et fait le Test d'Exposition (`testDExposition`, Difficulté sans tente, EDOC 08 l.90 ; aucun sous une Météo clémente ni après un Plein air réussi, l.141) et retrouve la bête (`montureRetrouvee`) ; sans volontaire, elle est perdue (`monturePerdue`) ; sans monture, la rangée est sans effet. |
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementrencontres-d-etape)
 

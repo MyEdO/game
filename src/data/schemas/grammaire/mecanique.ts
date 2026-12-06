@@ -881,6 +881,14 @@ const DECLARATIONS_D_OPS = {
   activiteDeVoyageSupplementaire: nommerChamps(z.strictObject({ op: z.literal('activiteDeVoyageSupplementaire') }), { op: { label: "opération" } }),
   /** Le groupe tombe dans l'embuscade de la route du trajet terrestre en cours (`MapRouteTrace.ambush`). EDOC 08 l.227 */
   embuscadeDeRoute: nommerChamps(z.strictObject({ op: z.literal('embuscadeDeRoute') }), { op: { label: "opération" } }),
+  /** Une bête en selle d'un héros vivant, tirée au dé du monde, s'enfuit (`TravelPlan.montureEnFuite`). EDOC 08 l.233 */
+  montureEnFuite: nommerChamps(z.strictObject({ op: z.literal('montureEnFuite') }), { op: { label: "opération" } }),
+  /** La bête en fuite est retrouvée. EDOC 08 l.233 */
+  montureRetrouvee: nommerChamps(z.strictObject({ op: z.literal('montureRetrouvee') }), { op: { label: "opération" } }),
+  /** La bête en fuite est perdue. EDOC 08 l.233 */
+  monturePerdue: nommerChamps(z.strictObject({ op: z.literal('monturePerdue') }), { op: { label: "opération" } }),
+  /** Le héros visé fait un Test d'Exposition sous la Météo de l'Étape terrestre en cours. EDOC 08 l.90, l.233 ; LDB 18 l.326-334 */
+  testDExposition: nommerChamps(z.strictObject({ op: z.literal('testDExposition') }), { op: { label: "opération" } }),
 
   failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),
   /** Une Faveur due AU héros visé, de niveau `level`, que sa rangée lui vaut. LDB 22 l.12 ; CRB 047 l.85 */
@@ -2558,6 +2566,10 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   meteoDuProchainJet: 'Modificateur du prochain jet de Météo (voyage)',
   activiteDeVoyageSupplementaire: 'Activité de voyage supplémentaire (voyage)',
   embuscadeDeRoute: 'Embuscade de la route (voyage)',
+  montureEnFuite: 'Monture en fuite (voyage)',
+  montureRetrouvee: 'Monture retrouvée (voyage)',
+  monturePerdue: 'Monture perdue (voyage)',
+  testDExposition: 'Test d’Exposition (voyage)',
   argentParEchelon: 'Somme selon l’Échelon (intermède)',
   faveurAcquise: 'Faveur due au héros',
   failliteBancaire: 'Vérification de faillite bancaire',

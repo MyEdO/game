@@ -46,7 +46,7 @@ import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { t } from '../i18n';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { buildWeatherResistanceSteps, buildStageSteps } from './travelPostes';
-import { currentSeason, weatherFromRoll, type Season } from '../engine/travelStages';
+import { currentSeason, isColdSeason, weatherFromRoll, type Season } from '../engine/travelStages';
 import { creditBourse } from './bourseFlow';
 import { DIFFICULTY_MODIFIERS, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -76,6 +76,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -2148,5 +2149,178 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
 
   it('hors d’une journée de voyage terrestre, l’embuscade de la route est refusée', () => {
     expect(refusDOpDuMonde(get(), { op: 'embuscadeDeRoute' })).toBe(t('eff.embuscadeHorsDuTrajet'));
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+// #4005 — « Monture en fuite » : une bête en selle tirée au dé du monde s'enfuit ; chaque volontaire prend un Exténué, fait
+// le Test d'Exposition que la nuit lui impose et la retrouve ; sans volontaire, elle est perdue. EDOC 08 l.233
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la bête (#4005)', () => {
+  type Consequence = NonNullable<RencontreDEtape['consequence']>;
+  type Meteo = (typeof weatherIdSchema.options)[number];
+  const QUESTION = 'Chercher la bête';
+  const fuite: Consequence = { kind: 'sequence', etapes: [
+    { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite' }] } },
+    { kind: 'effet', effet: { type: 'ops', on: { volontaires: QUESTION }, ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }, { op: 'testDExposition' }, { op: 'montureRetrouvee' }] } },
+    { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'monturePerdue' }] } },
+  ] };
+  const SAISONS: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
+  /** Chaque saison tire la Météo `meteo` ; chaque table de Rencontre au d6 ne porte qu'une rangée, la fuite ; la bête de
+   *  fixture est au bestiaire. */
+  function livreDeLaFuite(meteo: Meteo): Catalogue {
+    const fond = get().catalogue;
+    const source = { book: 'livre-de-la-fuite', page: 1 };
+    const rangee = (id: string): RencontreDEtape => ({ min: 1, max: 6, id, label: 'La fuite', desc: 'Une bête s’enfuit.', consequence: fuite });
+    return catalogueDeTest({
+      ...bibliothequeDe(fond), regles: fond.composition.regles,
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de la fuite', abbr: 'TEST', language: 'VF', folder: null }],
+      'creatures.json': [...fond['creatures.json'], ...LIVRE_DE_LA_BETE['creatures.json']!],
+      'montures.json': [...fond['montures.json'], ...LIVRE_DE_LA_BETE['montures.json']!],
+      'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
+      'weather.json': {
+        ...fond['weather.json'],
+        seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [{ min: 1, max: null, weather: meteo }] })),
+        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}` })),
+        physicalTestChars: [],
+      },
+      'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },
+        tables: { positives: [rangee('fuite-positive')], fortuites: [rangee('fuite-fortuite')], dangereuses: [rangee('fuite-dangereuse')] } },
+    });
+  }
+  /** La bête de fixture dressée à la monte : elle porte son propriétaire. */
+  const bete = (uid: string, ownerId: string): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: BETE_DE_FIXTURE }, learnedTraits: ['dresse-monture'], location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession);
+  const cape = (uid: string): ItemInstance => ({ ...itemFromTrappingById('cape', idsDeTest)!, uid, equipped: true });
+  const tente = (uid: string): ItemInstance => ({ ...itemFromTrappingById('tente', idsDeTest)!, uid });
+  type Applier = NonNullable<ReturnType<typeof tablesDuJeu>['appliers'][string]>;
+  /** Les étapes appliquées, dans l'ordre : genre, porteur, Difficulté, et à l'instant de l'application la bête marquée en
+   *  fuite et les bêtes détruites. */
+  const jouees: { kind: string; actorId?: string; difficulty?: string; faces?: number; enFuite?: string; detruites: string[] }[] = [];
+  const GENRES = ['etapeRencontre', 'volontaireDeFlux', 'operationsDuMondeDe', 'etapeExposition', 'etapeFinDEtape'];
+  const detruites = () => get().possessions.filter((p) => p.destroyed).map((p) => p.uid);
+  const relever = () => {
+    jouees.length = 0;
+    const jeu = tablesDuJeu().appliers;
+    const espion = (kind: string): Applier => (g, s, step, h, sctx) => {
+      jouees.push({
+        kind: step.kind, ...(step.actorId ? { actorId: step.actorId } : {}), ...('difficulty' in step && step.difficulty ? { difficulty: step.difficulty } : {}),
+        ...(step.de ? { faces: step.de.spec.sides } : {}),
+        ...(g().travelPlan?.montureEnFuite ? { enFuite: g().travelPlan!.montureEnFuite!.possessionUid } : {}), detruites: detruites(),
+      });
+      return garanti(jeu[kind], kind, 'applier')(g, s, step, h, sctx);
+    };
+    avecLesTables({ appliers: { ...jeu, ...tableTotale(GENRES, (kind) => espion(kind)) } });
+  };
+  const CADENCES = [
+    ['rapide', () => setCadence('rapide'), undefined],
+    ['manuelle', () => setCadence('manuel'), { cadence: 'jourParJour' }],
+    ['sous ordres', () => setCadence('manuel'), { cadence: 'commande' }],
+  ] as const;
+  /** Chaque dé du jet tombe à 5 (au plus à la face haute du dé) : chaque Test réussit, le dé de deux bêtes tire la seconde. */
+  const desA5 = () => { const des = vi.spyOn(battleRng(), 'int').mockImplementation((min, max) => Math.max(min, Math.min(max, 5))); onTestFinished(() => des.mockRestore()); };
+  const finDuJour = () => !!get().pendingRest || !get().travelPlan;
+  /** Part sous la Météo `meteo` avec le groupe et ses bêtes, puis joue le jour : les `volontaires` disent oui. */
+  const jouerLeJour = (meteo: Meteo, groupe: Combatant[], betes: Possession[], volontaires: readonly string[], orders?: { cadence: 'jourParJour' | 'commande' }, pose?: PoseDe) => {
+    banc.recomposer(livreDeLaFuite(meteo));
+    relever();
+    seedBattleRng(7);
+    setup(map({ km: 30, perilDie: 0 }), groupe);
+    banc.setState({ possessions: betes });
+    desA5();
+    get().partirEnVoyage('r1', 'pied', orders);
+    const choisir: ChoisitCle = (etape) => (etape.kind === 'volontaireDeFlux' ? (volontaires.includes(etape.actorId ?? '') ? 'oui' : 'non') : undefined);
+    for (let i = 0; i < 300 && !finDuJour(); i++) {
+      if (get().pendingCascade) avanceEtapeCascade(get, pose, choisir);
+      else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
+      else banc.reprendreTout();
+    }
+    expect(jouees.filter((j) => j.kind === 'etapeRencontre'), 'prémisse : la Rencontre est tirée').toHaveLength(1);
+    expect(finDuJour(), 'prémisse : le jour se clôt').toBe(true);
+  };
+  /** Chaque héros s'approvisionne (Survie 70) : au dé de 5, un Succès impressionnant tire la Rencontre. EDOC 08 l.182 */
+  const poste = (activityId: string): Partial<Combatant> => ({ travelRole: { activityId }, skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
+  const anna = (p: Partial<Combatant> = {}) => hero({ id: 'a', label: 'Anna', items: [ration('ra')], ...poste('approvisionnement'), ...p });
+  const bert = (p: Partial<Combatant> = {}) => hero({ id: 'b', label: 'Bert', items: [ration('rb')], ...poste('approvisionnement'), ...p });
+  const extenues = () => get().party.map((h) => [h.id, stacks(h, 'extenue')]);
+  const expositions = () => jouees.filter((j) => j.kind === 'etapeExposition').map((j) => [j.actorId, j.difficulty]);
+
+  beforeEach(() => { reglerLaPartie('voyage-etapes', true); reglerLaPartie('voyage-attraper-froid', false); });
+  afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); retablirLaPartie('voyage-attraper-froid'); });
+
+  for (const [nom, poserLaCadence, orders] of CADENCES) describe(`cadence ${nom}`, () => {
+    beforeEach(() => poserLaCadence());
+
+    it('aucun volontaire : la bête est perdue', () => {
+      jouerLeJour('beau', [anna(), bert()], [bete('m1', 'a')], [], orders);
+      expect(jouees.filter((j) => j.kind === 'volontaireDeFlux').map((j) => [j.actorId, j.enFuite]), 'la question suit la marque').toEqual([['a', 'm1'], ['b', 'm1']]);
+      expect(detruites()).toEqual(['m1']);
+      expect(get().journal.flatMap((e) => (e.sorte === 'donnee' && e.detail ? [e.detail] : [])), 'la fuite nomme la bête et son propriétaire, puis la perte').toEqual([
+        { nature: 'beteEnFuite', animal: 'Bête de fixture', proprietaire: 'Anna' },
+        { nature: 'betePerdue', animal: 'Bête de fixture', issue: 'perdue' },
+      ]);
+      expect(get().travelPlan?.montureEnFuite, 'la marque est effacée').toBeUndefined();
+      expect(extenues()).toEqual([['a', 0], ['b', 0]]);
+    });
+
+    it('deux volontaires : chacun prend un Exténué, la bête est gardée', () => {
+      jouerLeJour('beau', [anna(), bert()], [bete('m1', 'a')], ['a', 'b'], orders);
+      expect(extenues()).toEqual([['a', 1], ['b', 1]]);
+      expect(detruites()).toEqual([]);
+      expect(get().travelPlan?.montureEnFuite).toBeUndefined();
+      expect(expositions(), 'Beau temps : aucun Test d’Exposition').toEqual([]);
+    });
+
+    it('cape et tente sous la Pluie : un seul Test, celui du chercheur, à la Difficulté sans tente', () => {
+      reglerLaPartie('voyage-attraper-froid', true);
+      jouerLeJour('pluie', [anna({ items: [ration('ra'), cape('ca'), tente('ta')] }), bert({ items: [ration('rb'), cape('cb')] })], [bete('m1', 'a')], ['a'], orders);
+      expect(expositions()).toEqual([['a', 'complexe']]);
+    });
+
+    it('option « Attraper froid » éteinte, l’Exposition encore ouverte : la bête retrouvée n’est pas perdue', () => {
+      jouerLeJour('pluie', [anna(), bert()], [bete('m1', 'a')], ['a'], orders);
+      expect(jouees.filter((j) => j.kind === 'etapeExposition').map((j) => [j.actorId, j.enFuite ?? null, j.detruites]), 'à l’Exposition, la marque est effacée').toEqual([['a', null, []]]);
+      expect(detruites()).toEqual([]);
+    });
+
+    it('deux bêtes : le dé du monde tire la seconde', () => {
+      jouerLeJour('beau', [anna(), bert()], [bete('m1', 'a'), bete('m2', 'b')], [], orders);
+      expect(jouees.filter((j) => j.kind === 'operationsDuMondeDe').map((j) => j.faces), 'un dé à deux faces').toEqual([2]);
+      expect(detruites()).toEqual(['m2']);
+    });
+  });
+
+  it('Plein air réussi à l’Étape : le chercheur ne fait aucun Test d’Exposition', () => {
+    jouerLeJour('pluie', [anna(poste('plein-air')), bert()], [bete('m1', 'a')], ['a', 'b']);
+    expect(extenues(), 'prémisse : les deux cherchent').toEqual([['a', 1], ['b', 1]]);
+    expect(expositions()).toEqual([]);
+  });
+
+  it('Météo clémente : aucun Test d’Exposition', () => {
+    jouerLeJour('beau', [anna(), bert()], [bete('m1', 'a')], ['a']);
+    expect(extenues()).toEqual([['a', 1], ['b', 0]]);
+    expect(expositions()).toEqual([]);
+  });
+
+  describe('le chercheur rate son Test d’Exposition sous la Pluie, en saison froide : le rhume suit l’option « Attraper froid » ; EDOC 08 l.92', () => {
+    beforeEach(() => { setCadence('manuel'); setDesFixes(true); });
+    afterEach(() => resetDesFixes());
+    /** Le dé du Test d'Exposition tombe à 100 ; tout autre dé suit le jet. */
+    const rateLExposition: PoseDe = (etape) => (etape.kind === 'etapeExposition' ? 100 : undefined);
+    for (const [option, rhume] of [[true, ['rhume-commun']], [false, []]] as const) it(`option ${option ? 'allumée' : 'éteinte'} : ${rhume.length ? 'le rhume' : 'aucun rhume'}, l’issue d’Exposition s’applique`, () => {
+      reglerLaPartie('voyage-attraper-froid', option);
+      jouerLeJour('pluie', [anna({ items: [ration('ra'), cape('ca'), tente('ta')] }), bert({ items: [ration('rb'), cape('cb')] })], [bete('m1', 'a')], ['a'], { cadence: 'jourParJour' }, rateLExposition);
+      const a = garanti(get().party.find((h) => h.id === 'a'), 'a', 'chercheuse');
+      expect(expositions(), 'prémisse : le seul Test est celui de la chercheuse').toEqual([['a', 'complexe']]);
+      expect(isColdSeason(currentSeason(get().gameTime, get().catalogue)), 'prémisse : saison froide').toBe(true);
+      expect((a.activeEffects ?? []).some((e) => e.effectId === 'exposition-froid'), 'l’issue d’Exposition').toBe(true);
+      expect((a.diseases ?? []).map((d) => d.id)).toEqual(rhume);
+    });
+  });
+
+  it('sans monture : ni question ni Exténué, le refus se dit au journal', () => {
+    jouerLeJour('pluie', [anna(), bert()], [], ['a', 'b']);
+    expect(jouees.filter((j) => j.kind === 'volontaireDeFlux')).toEqual([]);
+    expect(extenues()).toEqual([['a', 0], ['b', 0]]);
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.montureSansBete'));
   });
 });

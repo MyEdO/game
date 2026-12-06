@@ -187,6 +187,9 @@ export interface TravelPlan {
    *  versé au `mod` de l'étape `etape-meteo` du jour suivant (`buildTravelDayCascade`) et effacé par son applier : servi
    *  une fois, perdu avec le trajet. EDOC 08 l.230 */
   prochaineMeteo?: { mod: number };
+  /** La bête en selle qui s'est enfuie (`Possession.uid`), posée par l'op du groupe `montureEnFuite` et effacée quand elle
+   *  est retrouvée (`montureRetrouvee`) ou perdue (`monturePerdue`, `noyau/opsDuMonde.ts`). EDOC 08 l.233 */
+  montureEnFuite?: { possessionUid: string };
   /** Coque transitoire du véhicule du trajet (`Combatant`, depuis `vehicles.json` hull) — encaisse les
    *  incidents (`vehicleWounds`). Présente seulement si le trajet utilise un véhicule à coque.
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */

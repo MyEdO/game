@@ -805,6 +805,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'meteoDuProchainJet': return t('codex.op.meteoDuProchainJet', { mod: formuleSignee(o.mod, cat) });
     case 'activiteDeVoyageSupplementaire': return t('codex.op.activiteDeVoyageSupplementaire');
     case 'embuscadeDeRoute': return t('codex.op.embuscadeDeRoute');
+    case 'montureEnFuite': return t('codex.op.montureEnFuite');
+    case 'montureRetrouvee': return t('codex.op.montureRetrouvee');
+    case 'monturePerdue': return t('codex.op.monturePerdue');
+    case 'testDExposition': return t('codex.op.testDExposition');
     case 'marcheDuPort': return o.colonnes !== undefined
       ? t(o.colonnes === 'penurie' ? 'codex.op.marcheDuPort.penurie' : 'codex.op.marcheDuPort.saturation')
       : o.offre !== undefined
