@@ -8,7 +8,7 @@
  *  (`jouerLaRencontre`) et rejouée par les pions (`ouvrirLeCombat`).
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814 */
 import { graineDEntropie } from '../../src/hote/entropie';
-import { traceDeLIcone } from '../../src/hote/elements';
+import { dessinDeLIcone } from '../../src/hote/icones';
 import { cadre, esc, onglets, picto, plaque } from '../../hotes/kit/kit';
 import { dialogue } from '../../hotes/kit/dialogues';
 import { installerLaPage } from '../../hotes/pions/page';
@@ -326,14 +326,14 @@ const fautes = (liste: readonly Faute[]): string =>
   `<ul class="fautes">${liste.map((x) => `<li>${esc(`${cheminLisible(x.lieu)} : ${x.message}`)}</li>`).join('')}</ul>`;
 
 /** Le dessin de la coche des listes et des cases. */
-const COCHE = traceDeLIcone('interface/fait');
+const COCHE = dessinDeLIcone('interface/fait');
 /** Une liste à choisir du kit, sur l'arbre `branche`, la valeur `la` tenue. */
 const choix = (libelle: string, attrs: string, branche: Branche, la: string | undefined, attente?: string): string =>
   listeAChoisir(branche, la ?? '', attrs, { libelle, coche: COCHE, ...(attente ? { attente } : {}) });
 /** Une case à cocher libellée. */
 const coche = (libelle: string, attrs: string, oui: boolean): string => caseACocher(esc(libelle), attrs, { cochee: oui, coche: COCHE });
 /** Le dessin du cadenas. */
-const VERROU = traceDeLIcone('interface/verrou');
+const VERROU = dessinDeLIcone('interface/verrou');
 /** Un bloc de la saisie sous son intertitre. */
 const bloc = (titreDuBloc: string, corps: readonly string[]): string => `<section class="bloc">${rubrique({ texte: esc(titreDuBloc) })}${corps.join('')}</section>`;
 

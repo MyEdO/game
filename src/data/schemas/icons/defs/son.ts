@@ -28,10 +28,6 @@ export const icons: IconFamily = [
   {
     id: 'son/musique',
     label: 'Musique',
-    // Croche double (deux notes reliées par une barre).
-    svg:
-      `<path ${K} d="M9.6 16.4 V6.3 L16.6 4.8 V14.9"/>` +
-      `<circle ${F} cx="7.8" cy="16.9" r="2.4"/>` +
-      `<circle ${F} cx="14.8" cy="15.4" r="2.4"/>`,
+    trace: '<path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
   },
 ];

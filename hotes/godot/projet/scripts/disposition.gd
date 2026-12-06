@@ -50,7 +50,7 @@ extends Node
 ## ruban (`art/bandeau_de_jet.tres`), le corps à l'encre (`art/statbloc.tres`), les gestes en rangée dessous, celui que
 ## l'Entrée joue en laiton plein. Le camp du joueur à gauche (`jetDuCamp`), l'autre à droite en miroir
 ## (`jetDuCampEnMiroir`), chacun son portrait au bord (`Jet.combattant` : le joueur dans le laiton, l'autre sur la cire,
-## les cadres des rangs de `art/rang.tres`, aucun sans combattant), son nom, sa compétence, son seuil, ses deux dés à dix faces (`navigation/des`, la face
+## les cadres des rangs de `art/rang.tres`, aucun sans combattant), son nom, sa compétence, son seuil, ses deux dés à dix faces (`navigation/d10-plein`, la face
 ## de chacun lue au résultat, `Liaison.face`), son résultat en sceau, son verdict en petites capitales, son DR et ses modificateurs ; au centre le reste,
 ## centré, le DR net en gothique (`art/dr_net.tres`), l'issue
 ## penchée (`art/issue_du_jet.tres`), chaque réglage en ligne qui coule (`choixEnLigne`). Le bandeau se centre sur la

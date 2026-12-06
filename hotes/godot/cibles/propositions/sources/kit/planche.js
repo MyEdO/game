@@ -64,7 +64,7 @@ const FEUILLES = {
   marques: () => [
     page('disques', 24, 22, 440, 200, 'bois', 'Kit.disque(n, { taille, vide }) · Kit.reserves(jetons, taille)',
       suite(...['grand', 'moyen', 'petit'].map((t) => piece(`'${t}'`, Kit.disque(3, { taille: t }))), piece('{ vide: true }', Kit.disque(0, { vide: true }))),
-      suite(piece("Kit.reserves([{ valeur: 2, icone, nom: 'Destin' }], 'grand')", Kit.reserves([{ valeur: 2, icone: Kit.picto(dessin('noeud'), 20), nom: 'Destin' }], 'grand')))),
+      suite(piece("Kit.reserves([{ valeur: 2, icone, nom: 'Destin' }], 'grand')", Kit.reserves([{ valeur: 2, icone: Kit.picto(dessin('noeud'), 20, '', 1.8), nom: 'Destin' }], 'grand')))),
     page('sceaux', 24, 246, 440, 450, 'bois', 'Kit.sceau(dessin(nom) ou n, taille, { etat, de })',
       suite(...TAILLES.map((t) => piece(`'${t}'`, Kit.sceau(dessin('goutte'), t)))),
       suite(piece("Kit.sceau(7, 'grand')", Kit.sceau(7, 'grand')), piece("'reussite'", Kit.sceau(7, 'grand', { etat: 'reussite' })), piece("'vide'", Kit.sceau('', 'grand', { etat: 'vide' }))),

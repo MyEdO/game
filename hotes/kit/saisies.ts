@@ -2,7 +2,7 @@
  * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir et la case
  * à cocher (MyEdO/game#5805). Chaînes HTML que dessinent `kit.css` et, pour les deux dernières, `page.css`.
  */
-import { esc, picto } from './kit';
+import { esc, picto, type DessinDIcone } from './kit';
 import { ligneDeListe, puce } from './listes';
 
 /** Un choix parmi quelques valeurs nommées (`[clé, nom, refus]`) : chacune un bouton qui porte `attrs` et sa clé
@@ -43,9 +43,9 @@ function chercher(b: Branche, cle: string, chemin: number[] = []): { entree: Ent
  *  `champ` qui porte le nom de la choisie (`la`), le bouton qui le vide et le chevron qui montre la liste, déroulée sous
  *  lui par `installerLesListesAChoisir`. Chaque entrée y est un bouton qui porte `attrs` et sa clé (`data-k`) ; `libre` :
  *  une saisie hors de la liste se choisit aussi, sa clé étant le texte saisi ; `coche`, le dessin `interface/fait`. */
-export const listeAChoisir = (arbre: Branche, la: string, attrs: string, { libelle = '', attente = 'Choisir ou chercher', coche, libre = false }: { libelle?: string; attente?: string; coche: string; libre?: boolean }) => {
+export const listeAChoisir = (arbre: Branche, la: string, attrs: string, { libelle = '', attente = 'Choisir ou chercher', coche, libre = false }: { libelle?: string; attente?: string; coche: DessinDIcone; libre?: boolean }) => {
   const nomDeLa = chercher(arbre, la)?.entree.nom ?? (libre ? la : '');
-  return `<div class="liste-a-choisir" data-primitive="listeAChoisir" data-arbre="${esc(JSON.stringify(arbre))}" data-la="${esc(la)}" data-nom="${esc(nomDeLa)}" data-attrs="${esc(attrs)}" data-coche="${esc(coche)}"${libre ? ' data-libre' : ''}><div class="tete">${
+  return `<div class="liste-a-choisir" data-primitive="listeAChoisir" data-arbre="${esc(JSON.stringify(arbre))}" data-la="${esc(la)}" data-nom="${esc(nomDeLa)}" data-attrs="${esc(attrs)}" data-coche="${esc(JSON.stringify(coche))}"${libre ? ' data-libre' : ''}><div class="tete">${
     champ(esc(libelle), 'data-filtre role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off"', { valeur: nomDeLa, attente })
   }<button type="button" class="vider" data-vider aria-label="Vider le champ">×</button><button type="button" class="voir" data-voir aria-label="Voir la liste"><i class="chevron"></i></button></div><div class="deroulant" role="listbox" hidden></div></div>`;
 };
@@ -95,12 +95,12 @@ function tenue(d: Deroulee): Entree | undefined {
 function dessiner(d: Deroulee, montrer = false): void {
   const { liste } = d;
   const attrs = liste.dataset.attrs!;
-  const coche = liste.dataset.coche!;
+  const coche: DessinDIcone = JSON.parse(liste.dataset.coche!);
   const ligne = (l: LigneDeLaListe, col: number, rang: number) => {
     const tenu = col === d.colonne && rang === d.rang ? ' tenue' : '';
     if ('groupe' in l) return `<div class="ligne-groupe${d.ouverts[col] === rang ? ' ouvert' : ''}${tenu}" role="option" data-col="${col}" data-ligne="${rang}"><span>${esc(l.groupe.nom)}</span><i class="chevron"></i></div>`;
     const choisie = l.entree.cle === liste.dataset.la;
-    return `<button type="button" class="entree${tenu}" ${attrs} data-k="${esc(l.entree.cle)}" role="option" aria-selected="${choisie}" data-col="${col}" data-ligne="${rang}">${ligneDeListe({ marque: puce(choisie ? coche : ''), nom: esc(l.entree.nom), precision: l.entree.precision ? esc(l.entree.precision) : '', choisie })}</button>`;
+    return `<button type="button" class="entree${tenu}" ${attrs} data-k="${esc(l.entree.cle)}" role="option" aria-selected="${choisie}" data-col="${col}" data-ligne="${rang}">${ligneDeListe({ marque: puce(choisie ? coche : undefined), nom: esc(l.entree.nom), precision: l.entree.precision ? esc(l.entree.precision) : '', choisie })}</button>`;
   };
   let colonnes: string;
   if (d.filtre) {
@@ -279,5 +279,5 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
 
 /** Cocher : la case du kit, son `libelle` à côté, `attrs` sur la case native (cachée), `cochee` son état, `coche` le
  *  dessin `interface/fait`. */
-export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: string }) =>
+export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: DessinDIcone }) =>
   `<label class="case-a-cocher" data-primitive="caseACocher"><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}><i class="trou">${picto(coche, 14)}</i><span>${libelle}</span></label>`;

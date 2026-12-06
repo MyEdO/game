@@ -2,14 +2,14 @@
  * Les figures du kit (#5220), une image et ses mots : le cartouche, le rang d'un personnage, la carte de choix, la bourse
  * et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
  */
-import { apercuDe, cadre, medaillon, moinsPlus, type Apercu, type Reglage } from './kit';
+import { apercuDe, cadre, medaillon, moinsPlus, type Apercu, type DessinDIcone, type Reglage } from './kit';
 import { de, etiquette, nom, releve, sousTitre } from './textes';
 
 /** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
  *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
  *  `titre` : celui de l'écran, dans son cadre de chêne (`attrs`, ceux du cadre), médaillon de fer inerte ; `cle` : le rôle
  *  de son nom au relevé. */
-export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false, cle = '', attrs = '' }: { icone: string; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean; cle?: string; attrs?: string }) => {
+export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false, cle = '', attrs = '' }: { icone: DessinDIcone; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean; cle?: string; attrs?: string }) => {
   const deTitre = taille === 'titre';
   const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
   const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique"${releve(cle)}>${tenu}</div>` : nom({ texte: tenu, taille: 'grand', cle })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
@@ -43,12 +43,12 @@ export interface Part { nom: string; part: string; avoir: string; reglage?: Regl
 const chiffres = (texte: string) => `<b class="chiffres">${texte}</b>`;
 /** Qui paie (`icone`, le dessin de la bourse) : la bourse de celui qui agit (`heros`, `avoir`), ou, pour une entreprise
  *  commune, la part de chacun (`parts`), réglable avant validation, et le `total`. */
-export const bourse = (o: { icone: string } & ({ heros: string; avoir: string } | { parts: Part[]; total: string })) =>
+export const bourse = (o: { icone: DessinDIcone } & ({ heros: string; avoir: string } | { parts: Part[]; total: string })) =>
   `<div class="qui-paie${'parts' in o ? ' parts' : ''}" data-primitive="bourse">${medaillon(o.icone)}<div class="q">${'parts' in o
     ? `<span class="rubrique">Bourses du groupe</span>${o.parts.map(({ nom: n, part, avoir, reglage }) => `<div class="part"><span>${n}</span>${reglage ? moinsPlus(chiffres(part), reglage) : chiffres(part)}<i>sur ${avoir}</i></div>`).join('')}<div class="total"><span class="rubrique">Total</span>${chiffres(o.total)}</div>`
     : `<span class="rubrique">Bourse ${de(o.heros)}</span>${chiffres(o.avoir)}`}</div></div>`;
 
 /** Les bourses du groupe au pied d'une page : une case fixe par héros, son portrait (rendu, taille `menu`) et sa part,
  *  le −/+ de la part réglée autour du portrait, ce que la bourse contient dans la bulle du survol ; puis le total. */
-export const rangeeDeBourses = ({ icone, parts, total }: { icone: string; parts: (Part & { portrait: string })[]; total: string }) =>
+export const rangeeDeBourses = ({ icone, parts, total }: { icone: DessinDIcone; parts: (Part & { portrait: string })[]; total: string }) =>
   `<div class="bourses" data-primitive="rangeeDeBourses">${parts.map(({ portrait, nom: n, part, avoir, reglage }) => `<div class="case-bourse" data-bulle="${n} : ${part} sur ${avoir}">${reglage ? moinsPlus(portrait, reglage) : portrait}${chiffres(part)}</div>`).join('')}<div class="case-bourse total">${medaillon(icone, { taille: 'petit' })}${chiffres(total)}</div></div>`;

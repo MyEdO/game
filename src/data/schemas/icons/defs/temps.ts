@@ -64,19 +64,12 @@ export const icons: IconFamily = [
   {
     id: 'temps/nuit',
     label: 'Nuit',
-    svg:
-      HORIZON +
-      `<path ${F} d="M13.9 2.8 C10.4 2.6 7.4 5.1 7 8.5 C6.6 11.9 9 14.9 12.4 15.3 C13 15.4 13.6 15.3 14.1 15.2 C11.5 13.6 10.2 11.3 10.2 8.9 C10.2 6.5 11.5 4.3 13.9 2.8 Z"/>` +
-      `<path ${F} d="M18.6 5.1 C18.8 6.3 19.3 6.8 20.5 7 C19.3 7.2 18.8 7.7 18.6 8.9 C18.4 7.7 17.9 7.2 16.7 7 C17.9 6.8 18.4 6.3 18.6 5.1 Z"/>` +
-      `<circle ${F} cx="17.4" cy="11.9" r="0.8"/>`,
+    trace: '<path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z"/>',
   },
   {
     id: 'temps/heure',
     label: 'Heure',
-    // Cadran d'horloge, aiguilles pointant une heure précise (réglage manuel, distinct des phases du jour).
-    svg:
-      `<circle ${K} cx="12" cy="12" r="8.1"/>` +
-      `<path ${K} d="M12 7.4 V12.3 L15.6 14.5"/>`,
+    trace: '<path d="M7 3h10M7 21h10M8.500 3c0 5 7 6.500 7 9s-7 4-7 9M15.500 3c0 5-7 6.500-7 9s7 4 7 9"/>',
   },
   {
     id: 'temps/calendrier',

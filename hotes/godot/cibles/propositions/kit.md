@@ -386,13 +386,16 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 
 ## 3. Correspondance des signatures, pour le migrateur
 
-**`picto`**. Retenue : `Kit.picto(dessin(nom), taille = 22, couleur)`, `picto` de `hotes/kit/kit.ts`. Sans `couleur`, le
+**`picto`**. Retenue : `Kit.picto(dessin(nom), taille = 22, couleur, trait = 1.6)`, `picto` de `hotes/kit/kit.ts`.
+`dessin(nom)` est l'icône du catalogue (`ICONE`, `S/gestes.js`) : un tracé nu, que `picto` peint (`fill="none"`,
+`stroke="currentColor"`, bouts et jointures ronds) à `trait`, ou une pièce peinte, tracée telle quelle. Sans `couleur`, le
 tracé prend la teinte de la pièce qui le porte (`currentColor` : `--or` au repos, `--encre` armé, `--eteint`
-fermé, `--encre-cire` dans un sceau) ; `couleur` ne se passe que hors pièce.
+fermé, `--encre-cire` dans un sceau) ; `couleur` ne se passe que hors pièce, `''` quand seul le trait se passe. Chaque
+primitive peint au sien : rond `menu` 3, plaque 1,7, sceau 1,9, puce 2, place libre d'un portrait 1,4, les autres 1,6.
 
 | Avant (socle combat) | Après |
 |---|---|
-| `picto(PICTOS.x, t, c, tr)` | `Kit.picto(dessin('x'), t, c)` |
+| `picto(PICTOS.x, t, c, tr)` | `Kit.picto(dessin('x'), t, c, tr)` |
 | `picto(PICTOS[id], …)` | `Kit.picto(dessin(id), …)` |
 | `PICTOS.course`, `PICTOS.hemorragique`, `PICTOS.quitter` | `'botte'`, `'goutte'`, `'sortie'` |
 | `PICTOS.coque`, `PICTOS.barre` (ajoutés par `voyage/navale.js`) | `dessin('coque')`, `dessin('barre')` |

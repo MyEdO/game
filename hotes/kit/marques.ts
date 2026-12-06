@@ -2,7 +2,7 @@
  * Les marques du kit (#5220) : disque numéroté, réserves, sceau de cire, d10, rang de pas, réglette et clous d'un cadre.
  * Chaînes HTML que dessine `kit.css`.
  */
-import { picto } from './kit';
+import { picto, type DessinDIcone } from './kit';
 
 /** Le disque numéroté ; `vide` : la réserve est épuisée. */
 export const disque = (n: number, { taille = 'moyen', vide = false }: { taille?: 'grand' | 'moyen' | 'petit'; vide?: boolean } = {}) =>
@@ -16,14 +16,15 @@ export interface Reserve { valeur: number; icone: string; nom: string; bulle?: s
 export const reserves = (jetons: Reserve[], taille: 'grand' | 'petit' = 'petit') =>
   `<div class="en-reserve ${taille}" data-primitive="reserves">${jetons.map(({ valeur, icone, nom, bulle = '' }) => `<div class="res${valeur ? '' : ' vide'}" data-bulle="${nom} : ${valeur}">${icone}${disque(valeur, { taille, vide: !valeur })}${bulle}</div>`).join('')}</div>`;
 
-/** Le d10 du d100, vu de face : la silhouette et la face du dé de `navigation/des`, à 36×40, son chiffre dessus. */
+/** Le d10 du d100, vu de face : la silhouette et la face du dé de `navigation/d10-plein`, à 36×40, son chiffre dessus. */
 export const d10 = (texte: string) => `<svg data-primitive="d10" width="36" height="40" viewBox="0.5 -0.5 23 25" role="img" aria-label="${texte}"><path d="M12 1L21.5 9.9V14.1L12 23L2.5 14.1V9.9Z" fill="#b8a67e"/><path d="M12 23V18.4L4.8 13.6L2.5 14.1ZM12 23V18.4L19.2 13.6L21.5 14.1Z" fill="#2a1d12" fill-opacity=".16"/><path d="M12 1L19.2 13.6L12 18.4L4.8 13.6Z" fill="#f1e6cc"/><path d="M12 1L19.2 13.6L12 18.4L4.8 13.6ZM4.8 13.6L2.5 14.1M19.2 13.6L21.5 14.1M12 18.4V23" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-linejoin="round"/><path d="M12 1L21.5 9.9V14.1L12 23L2.5 14.1V9.9Z" fill="none" stroke="#2a1d12" stroke-width=".8" stroke-linejoin="round"/><text x="12" y="${texte.length > 1 ? 14.2 : 14.8}" text-anchor="middle" font-family="Grenze Gotisch" font-weight="600" font-size="${texte.length > 1 ? 6.6 : 8.4}" fill="#2a1d12">${texte}</text></svg>`;
 
 type TailleDeSceau = 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre';
-/** Le sceau de cire : un pictogramme gravé (`picto`) ou un chiffre, nombre ou chiffres écrits (`05` d'un d100) ; `etat` :
- *  réussite, réussite critique (cerclée d'or) ou empreinte vide ; `de` : le dé dont le chiffre est le jet, écrit dessous. */
-export const sceau = (contenu: string | number, taille: TailleDeSceau = 'petit', { etat = '', de = '' }: { etat?: '' | 'reussite' | 'critique' | 'vide'; de?: string } = {}) =>
-  `<div class="sceau ${taille}${etat === 'critique' ? ' reussite critique' : etat ? ` ${etat}` : ''}${de ? ' de' : ''}" data-primitive="sceau">${typeof contenu === 'number' || /^\d+$/.test(contenu) ? `<b>${contenu}</b>` : contenu && picto(contenu, { menu: 12, petit: 15, moyen: 20, grand: 26, maitre: 32 }[taille])}${de ? `<i>${de}</i>` : ''}</div>`;
+/** Le sceau de cire : un pictogramme gravé (`picto`) ou un chiffre, nombre ou chiffres écrits (`05` d'un d100), rien pour
+ *  une chaîne vide ; `etat` : réussite, réussite critique (cerclée d'or) ou empreinte vide ; `de` : le dé dont le chiffre
+ *  est le jet, écrit dessous. */
+export const sceau = (contenu: DessinDIcone | string | number, taille: TailleDeSceau = 'petit', { etat = '', de = '' }: { etat?: '' | 'reussite' | 'critique' | 'vide'; de?: string } = {}) =>
+  `<div class="sceau ${taille}${etat === 'critique' ? ' reussite critique' : etat ? ` ${etat}` : ''}${de ? ' de' : ''}" data-primitive="sceau">${typeof contenu === 'object' ? picto(contenu, { menu: 12, petit: 15, moyen: 20, grand: 26, maitre: 32 }[taille], '', 1.9) : contenu === '' ? '' : `<b>${contenu}</b>`}${de ? `<i>${de}</i>` : ''}</div>`;
 
 /** Un rang de pas : `pleins` sur `total` ; en losanges, `taille` moyen ou petit, `teinte` cire ; `forme` clous : des ronds
  *  d'or par groupes de cinq. */
