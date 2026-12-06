@@ -37,6 +37,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { nomDe } from './nom';
+import type { Id } from '../data/schemas/grammaire/ref';
 
 export type Allure = 'pas' | 'trot' | 'galop';
 const ALLURE_KEY: Record<Allure, MsgKey> = { pas: 'mt.allurePas', trot: 'mt.allureTrot', galop: 'mt.allureGalop' };
@@ -63,8 +64,8 @@ export function mountProfileForCreature(creatureId: string, cat: Catalogue = cat
 /** Bonus d'Endurance d'un profil (dizaines de E). */
 export const mountBE = (p: MountProfile): number => Math.floor(p.e / 10);
 
-/** Incidents de monte PERSISTANTS sur l'instance (EDOC 07 l.157-174). */
-export type MountInjury = 'sangle-cassee' | 'perte-d-un-fer' | 'boiteux' | 'patte-brisee';
+/** Incidents de monte PERSISTANTS sur l'instance : l'id de l'incident (EDOC 07 l.157-174). */
+export type MountInjury = Id<'incidentDeMonte'>;
 
 /** Une monture du groupe : le héros propriétaire (= cavalier), la Possession `nature: 'bete'`, le profil EDOC. */
 export interface PartyMount {

@@ -191,6 +191,7 @@ export {
   estNomDeTeleportation,
   estOpDAttaquesSubies,
   estOpDeDeplacement,
+  estOpDeLaBete,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
   estOpDIntermede,
@@ -206,6 +207,7 @@ export {
   seJoueSurLesHerosVises,
   type DemandeDe,
   type OpDeDeplacement,
+  type OpDeLaBete,
   type OpDeLaTenue,
   type OpDIntermede,
   type NomDeMarqueurDeCombat,
@@ -2264,6 +2266,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'argentParEchelon':
       case 'faveurAcquise':
       case 'incidentDeBete':
+      case 'sequelleDeMonte':
       case 'modificateurDuMarche':
       case 'px':
         // Effets IMPURS (grille + initiative / reconstitution programmée / ouverture
@@ -2272,7 +2275,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // couche state (combatFlow : applySummon / scheduleRespawn → file horloge ; les
         // hooks `freeAttack`/`focusInterrupt`/`piegeALame` appelés par `runCombatFlow` ; `applyCast` scanne
         // push/teleport/chain ; `delayed` → `scheduleDelayedOps` aux points d'application d'un EffectOp ;
-        // les ops de navire → `noyau/navireOps.ts` ; l'op du marché d'un port → `noyau/portFlow.ts` ; le paiement en objets → `noyau/bourseFlow.ts` ; les ops d'intermède et les PX → `noyau/opsDuMonde.ts` ; les
+        // les ops de navire → `noyau/navireOps.ts` ; l'op du marché d'un port → `noyau/portFlow.ts` ; le paiement en objets → `noyau/bourseFlow.ts` ; les ops d'intermède, de la bête et les PX → `noyau/opsDuMonde.ts` ; les
         // attaques subies → l'effet de scène `ops`),
         // qui détient get/set et le combattant. `applyOps` (moteur pur) les laisse INERTES.
         break;

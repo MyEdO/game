@@ -21,7 +21,8 @@ const doc = document(
   {
     edit: { niche: { categories: { incidentsMonture: 'entries' } } },
   },
-  { rangee, deDeTirage: true },
+  // EDOC 07 l.157-174 ; l'espace des rangées est celui des séquelles de monte `incidentDeMonte` (`grammaire/ref.ts`).
+  { rangee, deDeTirage: true, espace: {} },
 );
 
 export const schema = doc.schema;

@@ -1973,6 +1973,21 @@
     "hint": "Activée, cette option impose chaque jour un Test de Soin aux animaux à la Difficulté choisie à chaque héros qui s’occupe d’au moins une bête. En cas d’Échec, ses bêtes sont négligées ce jour-là et font chacune le Test de Résistance de la bête négligée. « Non » : une Augmentation en Soin aux animaux suffit, sans Test (LDB 09 l.523)."
   },
   {
+    "id": "entretien-des-animaux-suites",
+    "type": "reglesOptionnelles",
+    "label": "Suites de la négligence des animaux",
+    "ref": "AA 09 l.15",
+    "source": {
+      "book": "aux-armes",
+      "page": 105
+    },
+    "maison": "AA 09 l.15 annonce des « problèmes plus importants » après le premier Échec de la bête négligée sans les chiffrer : la table maison `animal-neglige-suite` les tire (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281). Activée par défaut : le livre affirme les suites, seule leur forme est laissée au MJ.",
+    "group": "Possessions",
+    "kind": "flag",
+    "default": true,
+    "hint": "Une bête négligée qui rate son Test de Résistance alors qu’elle est déjà Exténuée tire 1d10 : 1-3 rien de plus ; 4-5 Vérole du Tanneur, à laquelle son propriétaire s’expose ; 6-7 un fer perdu ; 8-9 des Poux, auxquels son propriétaire s’expose ; 10 elle s’enfuit et son propriétaire la rattrape sur un Test de Dressage Accessible (+20). Désactivée, l’Échec ne fait que poser un État Exténué."
+  },
+  {
     "id": "mer-carte-orientation-dr",
     "type": "reglesOptionnelles",
     "label": "Carte marine : bonus d’Orientation",
