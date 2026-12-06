@@ -4,7 +4,8 @@
  * (qui les laisse inertes). Composé par la feuille de scène `ops` (`noyau/combatEffects.ts`) et par la rangée du Tableau
  * des Événements (`noyau/interludeFlow.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
  * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique.ts`). Celles de la tenue et du déplacement se jouent
- * sans référent, comme la Météo du prochain jet, sur le seul trajet terrestre.
+ * sans référent, comme la Météo du prochain jet, sur le seul trajet terrestre, et l'Activité de voyage supplémentaire, sur
+ * la seule Étape terrestre en cours.
  * MDG 15 l.245-247, l.253, l.256, l.259, l.263 ; LDB 22 ; LDB 75 l.11
  */
 import type { Get, Set } from './flowTypes';
@@ -40,10 +41,12 @@ import { crediterLesPx } from './partyFlow';
 import { referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
+import { ouvrirLActiviteSupplementaire } from './travelPostes';
 
-/** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue, du déplacement et de
- *  la Météo du prochain jet se jouent sans. */
-export const exigeUnReferent = (o: GameOp): boolean => !(estOpDeLaTenue(o) || estOpDeDeplacement(o) || o.op === 'meteoDuProchainJet');
+/** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue, du déplacement, de
+ *  la Météo du prochain jet et de l'Activité de voyage supplémentaire se jouent sans. */
+export const exigeUnReferent = (o: GameOp): boolean =>
+  !(estOpDeLaTenue(o) || estOpDeDeplacement(o) || o.op === 'meteoDuProchainJet' || o.op === 'activiteDeVoyageSupplementaire');
 
 /** Le trajet TERRESTRE en cours de `s`, celui dont chaque Étape tire sa Météo (`buildTravelDayCascade`, `noyau/travelFlow.ts`) ;
  *  `null` sans trajet, en mer ou au fleuve. EDOC 08 l.50 */
@@ -53,7 +56,8 @@ const trajetTerrestre = (s: Jeu) => (s.travelPlan && !s.travelPlan.sea && !s.tra
 export const refusDOpDuMonde = (s: Jeu, o: GameOp): string | null =>
   (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s)
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
-      : o.op === 'meteoDuProchainJet' && !trajetTerrestre(s) ? t('eff.meteoHorsDuTrajet') : null);
+      : o.op === 'meteoDuProchainJet' && !trajetTerrestre(s) ? t('eff.meteoHorsDuTrajet')
+        : o.op === 'activiteDeVoyageSupplementaire' && !trajetTerrestre(s)?.stage ? t('eff.activiteSupplementaireHorsDEtape') : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, et les dés déjà tombés à la
@@ -77,6 +81,7 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
     if (estOpDeLaTenue(o)) return jouerLOpDeLaTenue(get, set, o);
     if (estOpDeDeplacement(o)) return jouerLeDeplacement(get, set, o);
     if (o.op === 'meteoDuProchainJet') return poserLaMeteoDuProchainJet(get, set, o.mod);
+    if (o.op === 'activiteDeVoyageSupplementaire') return trajetTerrestre(get())?.stage ? ouvrirLActiviteSupplementaire(get, set) : [];
     const ref = ctx.referent(o);
     if (!ref) return [];
     const demande = demandesDeDesDuMonde([o]).find((d) => !ctx.des?.has(d.cle));

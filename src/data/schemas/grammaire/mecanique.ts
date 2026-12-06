@@ -876,6 +876,8 @@ const DECLARATIONS_D_OPS = {
   activitesDuGroupe: nommerChamps(z.strictObject({ op: z.literal('activitesDuGroupe'), n: z.number().int().min(1) }), { op: { label: "opération" }, n: { label: "Activités dépensées par le groupe" } }),
   /** Le modificateur du prochain jet de Météo d'Étape du trajet terrestre (`TravelPlan.prochaineMeteo`). EDOC 08 l.230 */
   meteoDuProchainJet: nommerChamps(z.strictObject({ op: z.literal('meteoDuProchainJet'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur du prochain jet de Météo" } }),
+  /** Chaque héros choisit une Activité de voyage supplémentaire à l'Étape terrestre en cours (`TravelPlan.stage`). EDOC 08 l.195 */
+  activiteDeVoyageSupplementaire: nommerChamps(z.strictObject({ op: z.literal('activiteDeVoyageSupplementaire') }), { op: { label: "opération" } }),
 
   failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),
   /** Une Faveur due AU héros visé, de niveau `level`, que sa rangée lui vaut. LDB 22 l.12 ; CRB 047 l.85 */
@@ -2532,6 +2534,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   depotsRestreints: 'Dépôts bancaires restreints (intermède)',
   activitesDuGroupe: 'Activités dépensées par le groupe (intermède)',
   meteoDuProchainJet: 'Modificateur du prochain jet de Météo (voyage)',
+  activiteDeVoyageSupplementaire: 'Activité de voyage supplémentaire (voyage)',
   argentParEchelon: 'Somme selon l’Échelon (intermède)',
   faveurAcquise: 'Faveur due au héros',
   failliteBancaire: 'Vérification de faillite bancaire',

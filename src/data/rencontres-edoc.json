@@ -38,7 +38,19 @@
         "max": 75,
         "id": "temps-libre",
         "label": "Temps libre",
-        "desc": "le voyage est si détendu et sans encombre que les Personnages se retrouvent avec du temps libre. Chaque Personnage peut effectuer une Activité de voyage supplémentaire."
+        "desc": "le voyage est si détendu et sans encombre que les Personnages se retrouvent avec du temps libre. Chaque Personnage peut effectuer une Activité de voyage supplémentaire.",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "activiteDeVoyageSupplementaire"
+              }
+            ]
+          }
+        }
       },
       {
         "min": 76,

@@ -480,7 +480,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
  * hors du type de l'entrée le dit par sa raison (`RAISONS_DES_ZEROS`) ; il reste au rapport.
  */
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
-  ActivityDef: ['rounds', 'stakeForm', 'unavailableIfExtenue'],
+  ActivityDef: ['rounds', 'stakeForm'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur'],
   DetailRecipe: ['courses', 'timber'],
   DomainData: ['grantGroups'],

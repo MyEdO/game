@@ -12,7 +12,8 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { itemFromTrappingById } from '../engine/items';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { activitiesFor } from '../engine/activities';
+import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -35,7 +36,7 @@ import { campaignStart, dayIndex } from '../engine/clock';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { applierQuiOuvre, avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { stacks } from '../engine/conditions';
+import { addCondition, stacks } from '../engine/conditions';
 import { jouerFlowEntier, runFlow } from './combatEffects';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { weatherIdSchema } from '../data/schemas/defs/weather';
@@ -1209,11 +1210,12 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   };
   /** Les rangées du nœud telles qu'elles se valident, jets compris. */
   let rangeesDuNoeud: readonly BatchParticipant[] = [];
-  /** Le nœud au slot, le jour fini en pile derrière sa Rencontre ; joué jusqu'à sa clôture, le jour se dénoue. */
+  /** Le nœud au slot, le jour en pile derrière sa Rencontre, devant sa seule fin d'Étape (EDOC 08 l.90) ; joué jusqu'à sa
+   *  clôture, le jour se dénoue. */
   const jouerLeNoeud = (cas: string, etape: string) => {
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, `le nœud tient le slot (${cas}, ${etat()})`).toBe(etape);
-    const jour = get().suspendedCascades.map((c) => [c.purpose, c.cursor === c.participants.length]);
-    expect(jour, `le jour attend en pile, fini (${cas}, ${etat()})`).toEqual([['travelDay', true]]);
+    const jour = get().suspendedCascades.map((c) => [c.purpose, c.participants.slice(c.cursor).map((st) => st.kind)]);
+    expect(jour, `le jour attend en pile, devant sa fin d'Étape (${cas}, ${etat()})`).toEqual([['travelDay', ['etapeFinDEtape']]]);
     let tours = 0;
     for (; tours < 20 && (get().pendingTest || get().pendingCascade); tours++) {
       expect(jours(), `aucune journée comptée sous le nœud (${cas}, ${etat()})`).toBe(0);
@@ -1509,6 +1511,177 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
     expect(get().travelPlan, 'aucun trajet n’est créé').toBeNull();
     get().partirEnVoyage('r1', 'pied');
     expect(refusDOpDuMonde(get(), op), 'en route : l’op se joue').toBeNull();
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+// #4005 — « Temps libre » : chaque héros choisit une Activité de voyage supplémentaire (op du groupe
+// `activiteDeVoyageSupplementaire`), tenue en une bande et soldée par son bilan avant la fin d'Étape. EDOC 08 l.195
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire par héros (#4005)', () => {
+  type Consequence = NonNullable<RencontreDEtape['consequence']>;
+  const tempsLibre: Consequence = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'activiteDeVoyageSupplementaire' }] } };
+  const SAISONS: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
+  /** Chaque saison tire au d100 Beau temps (1-60), puis Pluie, à la Météo `pluie` dès 1 ; chaque table de Rencontre au d6
+   *  ne porte qu'une rangée, le Temps libre. */
+  function livreDuTempsLibre(pluie = false): Catalogue {
+    const fond = get().catalogue;
+    const source = { book: 'livre-du-temps-libre', page: 1 };
+    const rangee = (id: string): RencontreDEtape => ({ min: 1, max: 6, id, label: 'Le temps libre', desc: 'La route est calme.', consequence: tempsLibre });
+    return catalogueDeTest({
+      ...bibliothequeDe(fond), regles: fond.composition.regles,
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre du temps libre', abbr: 'TEST', language: 'VF', folder: null }],
+      'weather.json': {
+        ...fond['weather.json'],
+        seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [
+          ...(pluie ? [] : [{ min: 1, max: 60, weather: 'beau' as const }]), { min: pluie ? 1 : 61, max: null, weather: 'pluie' as const },
+        ] })),
+        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}` })),
+        physicalTestChars: [],
+      },
+      'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },
+        tables: { positives: [rangee('libre-positif')], fortuites: [rangee('libre-fortuit')], dangereuses: [rangee('libre-dangereux')] } },
+    });
+  }
+  type Applier = NonNullable<ReturnType<typeof tablesDuJeu>['appliers'][string]>;
+  /** Les étapes de l'Étape appliquées, dans l'ordre : genre, porteur, rangées et le poste de leur meta (Activité, puis
+   *  Compétence pratiquée), clé choisie. */
+  const jouees: { kind: string; actorId?: string; rangees?: [string, string][]; chosen?: string }[] = [];
+  const GENRES = ['etapePosteEnBande', 'etapePoste', 'etapeBilan', 'etapePosteCamp', 'etapeRencontre', 'choixDActiviteSupplementaire', 'etapeBilanSupplementaire', 'etapeFinDEtape', 'etapeExposition'];
+  const relever = () => {
+    jouees.length = 0;
+    const jeu = tablesDuJeu().appliers;
+    const espion = (kind: string): Applier => (g, s, step, h, sctx) => {
+      jouees.push({
+        kind: step.kind, ...(step.actorId ? { actorId: step.actorId } : {}), ...(step.chosen ? { chosen: step.chosen } : {}),
+        ...(step.participants ? { rangees: step.participants.map((r): [string, string] => [r.id, [r.meta?.activityId, r.meta?.freeSkillId].filter((x) => x !== undefined).join(':')]) } : {}),
+      });
+      return garanti(jeu[kind], kind, 'applier')(g, s, step, h, sctx);
+    };
+    avecLesTables({ appliers: { ...jeu, ...Object.fromEntries(GENRES.map((kind) => [kind, espion(kind)])) } });
+  };
+  /** Les options offertes au choix de chaque héros, relevées au geste, et son Exténué à cet instant. */
+  const offertes: Record<string, { cles: string[]; extenue: number }> = {};
+  const choisir = (cles: Record<string, string>): ChoisitCle => (etape) => {
+    if (etape.kind === 'etapePosteCamp') { const cle = cles[`camp-${etape.actorId}`]; return etape.options?.some((o) => o.key === cle) ? cle : 'renoncer'; }
+    if (etape.kind !== 'choixDActiviteSupplementaire' || !etape.actorId) return undefined;
+    const heros = garanti(get().party.find((h) => h.id === etape.actorId), etape.actorId, 'héros du choix');
+    offertes[etape.actorId] = { cles: (etape.options ?? []).map((o) => o.key), extenue: stacks(heros, 'extenue') };
+    return garanti(cles[etape.actorId], etape.actorId, 'clé choisie');
+  };
+  /** Les Activités de voyage que l'Exténué de l'Étape ferme, lues sur leur donnée. EDOC 08 l.176 */
+  const fermeesParLExtenue = () => activitiesFor('voyage', get().catalogue).filter((d) => d.unavailableIfExtenue).map((d) => d.id);
+  const jouer = (fin: () => boolean, choix?: ChoisitCle, pose?: PoseDe) => {
+    for (let i = 0; i < 300 && !fin(); i++) {
+      if (get().pendingCascade) avanceEtapeCascade(get, pose, choix);
+      else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
+      else banc.reprendreTout();
+    }
+  };
+  const finDuJour = () => !!get().pendingRest || !get().travelPlan;
+  const choixAuSlot = () => { const p = get().pendingCascade; const st = p?.participants[p.cursor]; return st?.kind === 'choixDActiviteSupplementaire' ? st : undefined; };
+  const partir = (groupe: Combatant[], orders?: { cadence: 'commande' | 'jourParJour' }, pluie = false) => {
+    for (const k of Object.keys(offertes)) delete offertes[k];
+    banc.recomposer(livreDuTempsLibre(pluie));
+    relever();
+    seedBattleRng(7);
+    setup(map({ km: 30, perilDie: 0 }), groupe);
+    get().partirEnVoyage('r1', 'pied', orders);
+  };
+
+  describe('chaque héros choisit ou renonce, sa bande et son bilan passent avant les Expositions de fin d’Étape', () => {
+    const groupe = (): Combatant[] => [
+      hero({ id: 'a', label: 'Anna', travelRole: { activityId: 'approvisionnement' }, items: [ration('ra')], skills: [{ id: 'survie-en-exterieur', advances: 5 } as any] }),
+      hero({ id: 'b', label: 'Bert', travelRole: { activityId: 'approvisionnement' }, items: [ration('rb')], skills: [{ id: 'survie-en-exterieur', advances: 5 } as any] }),
+      hero({ id: 'c', label: 'Cora', travelRole: { activityId: 'approvisionnement' }, items: [ration('rc')], skills: [{ id: 'survie-en-exterieur', advances: 5 } as any] }),
+    ];
+    /** Sous la Pluie, chaque dé du jet tombe à 70 : chaque Test d'Activité et d'Exposition échoue. */
+    const desA70 = () => { const des = vi.spyOn(battleRng(), 'int').mockImplementation((_min, max) => Math.min(max, 70)); onTestFinished(() => des.mockRestore()); };
+    const CADENCES = [
+      ['rapide', () => setCadence('rapide'), undefined],
+      ['manuelle', () => setCadence('manuel'), { cadence: 'jourParJour' }],
+      ['sous ordres', () => setCadence('manuel'), { cadence: 'commande' }],
+    ] as const;
+    beforeEach(() => { reglerLaPartie('voyage-etapes', true); reglerLaPartie('voyage-attraper-froid', true); });
+    afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); retablirLaPartie('voyage-attraper-froid'); });
+    for (const [nom, poserLaCadence, orders] of CADENCES) it(`cadence ${nom} : le choix s’ouvre sans défaut, puis la bande supplémentaire, son bilan, la fin d’Étape`, () => {
+      poserLaCadence();
+      partir(groupe(), orders, true);
+      desA70();
+      jouer(() => !!choixAuSlot() || finDuJour());
+      const choix = garanti(choixAuSlot(), 'r1', `le choix du premier héros tient le slot (${nom})`);
+      expect([choix.actorId, choix.defaultChoice, jouees.some((j) => j.kind === 'choixDActiviteSupplementaire')], `aucun défaut pris d’office (${nom})`).toEqual(['a', undefined, false]);
+      jouer(finDuJour, choisir({ a: 'plein-air', b: 'renoncer', c: 'approvisionnement' }));
+      const apres = jouees.slice(jouees.findIndex((j) => j.kind === 'etapeRencontre'));
+      expect(apres.map(({ kind, actorId, rangees, chosen }) => [kind, actorId ?? rangees ?? null, chosen ?? null]), `la suite de la Rencontre (${nom})`).toEqual([
+        ['etapeRencontre', null, null],
+        ['choixDActiviteSupplementaire', 'a', 'plein-air'],
+        ['choixDActiviteSupplementaire', 'b', 'renoncer'],
+        ['choixDActiviteSupplementaire', 'c', 'approvisionnement'],
+        ['etapePosteEnBande', [['a', 'plein-air'], ['c', 'approvisionnement']], null],
+        ['etapeBilanSupplementaire', null, null],
+        ['etapeFinDEtape', null, null],
+        ['etapeExposition', 'a', null],
+        ['etapeExposition', 'b', null],
+        ['etapeExposition', 'c', null],
+      ]);
+      expect(jouees.filter((j) => j.kind === 'etapeRencontre'), `une seule Rencontre à l’Étape (${nom}) ; EDOC 09 l.5`).toHaveLength(1);
+      expect(get().pendingRest, `la halte s’ouvre (${nom})`).toBeTruthy();
+    });
+  });
+
+  describe('cadence manuelle, dés posés', () => {
+    beforeEach(() => { reglerLaPartie('voyage-etapes', true); setDesFixes(true); });
+    afterEach(() => { retablirLaPartie('voyage-etapes'); resetDesFixes(); });
+    /** Beau temps, la Rencontre au 1, chaque rangée au dé que `rangs` lui donne (5 sinon). */
+    const poser = (rangs: Record<string, number>): PoseDe => (etape, rangee) =>
+      etape.kind === 'etape-meteo' || etape.kind === 'etapeRencontre' ? 1 : rangee ? rangs[rangee.id] ?? 5 : etape.target != null ? 5 : undefined;
+
+    it('Récupérer exclue pour l’Exténué de l’Étape, levé par le camp ou toujours là ; Pratiquer une Compétence offre ses Compétences', () => {
+      const cora = hero({ id: 'c', label: 'Cora', travelRole: { activityId: 'approvisionnement' }, items: [ration('rc')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
+      addCondition(cora, 'extenue', 1);
+      partir([
+        hero({ id: 'a', label: 'Anna', travelRole: { activityId: 'plein-air' }, items: [ration('ra')], skills: [{ id: 'survie-en-exterieur', advances: 5 } as any] }),
+        hero({ id: 'b', label: 'Bert', travelRole: { activityId: 'monter-camp' }, items: [ration('rb')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any, { id: 'pistage', advances: 10 } as any] }),
+        cora,
+      ], { cadence: 'jourParJour' });
+      jouer(finDuJour, choisir({ 'camp-b': 'extenue:a', a: 'renoncer', b: 'pratiquer-competence:pistage', c: 'renoncer' }), poser({ a: 100 }));
+      const fermees = fermeesParLExtenue();
+      expect(fermees.length, 'prémisse : une Activité de voyage se ferme à l’Exténué').toBeGreaterThan(0);
+      expect(offertes.a.extenue, 'prémisse : le camp a levé l’Exténué de Plein air raté').toBe(0);
+      expect(fermees.filter((id) => offertes.a.cles.includes(id)), 'levé par le camp pendant l’Étape : exclue').toEqual([]);
+      expect(fermees.filter((id) => offertes.c.cles.includes(id)), 'Exténué au choix : exclue').toEqual([]);
+      expect(fermees.filter((id) => offertes.b.cles.includes(id)), 'sans Exténué de l’Étape : offerte').toEqual(fermees);
+      const pratiquer = offertes.b.cles.filter((k) => k.startsWith('pratiquer-competence'));
+      expect(pratiquer, 'une option par Compétence, keyée par ids').toContain('pratiquer-competence:pistage');
+      expect(pratiquer.every((k) => k.startsWith('pratiquer-competence:')), 'jamais l’Activité sans sa Compétence').toBe(true);
+      const bande = garanti(jouees.filter((j) => j.kind === 'etapePosteEnBande')[1], 'r1', 'bande supplémentaire');
+      expect(bande.rangees, 'Bert pratique sa Compétence').toEqual([['b', 'pratiquer-competence:pistage']]);
+    });
+
+    for (const [choix, attendues] of [['renoncer', ['a', 'b']], ['plein-air', []]] as const) it(`Activité supplémentaire « ${choix} » sous la Pluie : les Expositions de fin d’Étape le lisent ; EDOC 08 l.90, l.141`, () => {
+      reglerLaPartie('voyage-attraper-froid', true);
+      onTestFinished(() => retablirLaPartie('voyage-attraper-froid'));
+      partir([
+        hero({ id: 'a', label: 'Anna', travelRole: { activityId: 'approvisionnement' }, items: [ration('ra')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] }),
+        hero({ id: 'b', label: 'Bert', travelRole: { activityId: 'approvisionnement' }, items: [ration('rb')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] }),
+      ], { cadence: 'jourParJour' }, true);
+      jouer(finDuJour, choisir({ a: choix, b: 'renoncer' }), poser({}));
+      expect(jouees.some((j) => j.kind === 'etapeFinDEtape'), 'prémisse : la fin d’Étape est jouée').toBe(true);
+      expect(jouees.filter((j) => j.kind === 'etapeExposition').map((j) => j.actorId), 'un Plein air supplémentaire réussi dispense le groupe').toEqual(attendues);
+    });
+
+    it('la chaîne de camp du bilan supplémentaire s’ouvre au camp neuf : le camp de la première bande ne se rejoue pas', () => {
+      partir([
+        hero({ id: 'a', label: 'Anna', travelRole: { activityId: 'monter-camp' }, items: [ration('ra')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] }),
+        hero({ id: 'b', label: 'Bert', travelRole: { activityId: 'approvisionnement' }, items: [ration('rb')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] }),
+      ], { cadence: 'jourParJour' });
+      jouer(finDuJour, choisir({ a: 'renoncer', b: 'monter-camp' }), poser({}));
+      const camps = jouees.filter((j) => j.kind === 'etapePosteCamp');
+      expect(camps.map((j) => [j.actorId, j.chosen]), 'Anna renonce à ses DR, Bert campe à l’Activité supplémentaire et renonce aux siens').toEqual([['a', 'renoncer'], ['b', 'renoncer']]);
+      expect(jouees.findIndex((j) => j.kind === 'etapePosteCamp' && j.actorId === 'b'), 'le camp de Bert suit le bilan supplémentaire')
+        .toBeGreaterThan(jouees.findIndex((j) => j.kind === 'etapeBilanSupplementaire'));
+    });
   });
 });
 

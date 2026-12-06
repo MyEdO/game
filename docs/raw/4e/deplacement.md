@@ -572,7 +572,7 @@ l.205-216, l.223-233) ; EDOC 09 l.3-5 (usage facultatif, nombre par Étape).
 | 01–25 | **Bonne compagnie** | EDOC 08 l.192 | Voyageurs honnêtes rencontrés ; aucun effet chiffré — au MJ. |
 | 26–45 | **Voilà qui est utile !** | EDOC 08 l.193 | Découverte utile à l'aventure (ragot, message, scène) — contenu d'aventure, au MJ. |
 | 46–60 | **Un merveilleux hébergement** | EDOC 08 l.194 | Contre « quelques pièces » (montant non chiffré), auberge-relais : corps guéri de tout État persistant. Ligne Source défectueuse (« auberge Exténué relais »). |
-| 61–75 | **Temps libre** | EDOC 08 l.195 | Chaque Personnage peut effectuer une Activité de voyage supplémentaire. |
+| 61–75 | **Temps libre** | EDOC 08 l.195 | Chaque Personnage peut effectuer une Activité de voyage supplémentaire (op du groupe `activiteDeVoyageSupplementaire` : un choix par héros parmi les Activités de voyage, ou renoncer, puis une bande et un bilan supplémentaires avant les Expositions de fin d'Étape ; Récupérer exclue après un Exténué de l'Étape, EDOC 08 l.176). |
 | 76–90 | **Un mot gentil** | EDOC 08 l.196 | Au moins un PNJ de la destination a une bonne opinion d'eux — au MJ. |
 | 91–95 | **Raccourci** | EDOC 08 l.197 | Ils peuvent sauter l'Étape suivante. |
 | 96–00 | **Voyage tranquille** | EDOC 08 l.198 | Ils peuvent guérir toutes les Blessures et récupérer de tous les États *Exténué*. |

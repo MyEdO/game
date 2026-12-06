@@ -80,7 +80,7 @@ interface DayPhaseDef {
 }
 
 const DAY_PHASE_CATALOG: DayPhaseDef[] = [
-  { key: 'activites', match: (k) => k.startsWith('etapePoste') || k === 'etapeBilan' || k === 'etapeExposition' },
+  { key: 'activites', match: (k) => k.startsWith('etapePoste') || k.startsWith('etapeBilan') || k === 'choixDActiviteSupplementaire' || k === 'etapeFinDEtape' || k === 'etapeExposition' },
   { key: 'rencontre', match: (k) => k.startsWith('perilATerre') },
   { key: 'route', match: (k) => k.startsWith('rythmeForceATerre') },
 ];
