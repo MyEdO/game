@@ -30,6 +30,7 @@ import {
   flowHasTest,
   flowHasFreeAttack,
   flowHasImpureOp,
+  flowHasOpADe,
   spellEffectOps,
   EMPTY_FLOW,
   reecrireFlow,
@@ -279,7 +280,7 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — alimente la Condition Flow
    *  `attackKind` (Vampirique : Vol de vie sur Morsure seulement). */
   attackKind?: string;
-  /** Faits de l'arme qui touche le porteur (`onHitTaken`), jamais l'arme elle-même, qui ferait d'elle une source
+  /** Faits de l'arme qui touche ou attaque le porteur (`onHitTaken`, `onAttacked`), jamais l'arme elle-même, qui ferait d'elle une source
    *  d'effets du porteur : sa matière et le contact du corps (`natural` ou mains nues) alimentent la Condition
    *  `armeAdverse` ; sa main (`Weapon.hand`). LRCC 23 l.245 */
   matiereAdverse?: MatiereDArmure;
@@ -298,7 +299,7 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
    *  `condition` ne le matche pas (Mâchoires d'acier : `condition:'sonne'`). */
   conditionName?: string;
   /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onWoundLoss`
-   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onWoundLoss. */
+   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked/onWoundLoss. */
   attackType?: 'melee' | 'distance';
   /** D'où naît la Blessure critique (`onCrit`) — filtre les effets `coupCritique` par `estUnCoupCritique`. */
   origine?: OrigineCritique;
@@ -326,7 +327,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
    *  du flag `feedOpposingPool` l'appelle). Absent ailleurs → clause inerte (cf. `engine/ops.ts`). */
   onOpposingAdvantage?: (n: number) => EntreeDuJournal[] }
 
-/** Les faits à plat de l'arme qui touche, pour le contexte d'`onHitTaken` du touché. LRCC 23 l.245 ; LDB 62 l.28 */
+/** Les faits à plat de l'arme qui touche ou attaque, pour le contexte d'`onHitTaken` et d'`onAttacked` du visé. LRCC 23 l.245 ;
+ *  LDB 48 l.134 ; LDB 62 l.28 */
 export function faitsDeLArmeAdverse(weapon: Weapon): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'attackKind' | 'attackType'> {
   return { matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, attackKind: weapon.attackKind, attackType: weapon.type };
 }
@@ -519,7 +521,7 @@ function aBougeOuAgiCeTour(battle: BattleState | null, actor: Combatant): boolea
 
 /** CŒUR d'application : applique une LISTE d'effets `TriggeredEffect` de `actor` correspondant à
  *  `trigger`, chacun via `runPureFlowLines` aux cibles résolues (`on`) — via `runCombatFlow` s'il porte une op
- *  IMPURE (`flowHasImpureOp`) et que le contexte porte `set`. Source UNIQUE : utilisé par
+ *  IMPURE (`flowHasImpureOp`) ou à dé (`flowHasOpADe`) et que le contexte porte `set`. Source UNIQUE : utilisé par
  *  `fireTriggers` (effets de traits/atouts) ET par les manœuvres (effets du profil de manœuvre).
  *  Un effet dont le Flow est un nœud `test` ET pour lequel `ctx.set` est fourni (hook
  *  `onGainCondition`) est ROUTÉ vers la voie cadence-aware (jamais la branche succès silencieuse).
@@ -584,9 +586,9 @@ export function applyTriggeredEffects(
         lines.push(...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, ctx.set));
         continue;
       }
-      // Op IMPURE (`zone`…) : le walker de COMBAT la résout par son crochet, le chemin pur l'avalerait. Son journal
-      // part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
-      if (ctx.set && flowHasImpureOp(eff.flow)) {
+      // Op IMPURE (`zone`…) ou op à DÉ (`rollThreshold`…) : le walker de COMBAT la résout par son crochet ou ouvre son dé à
+      // la porte, le chemin pur l'avalerait. Son journal part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
+      if (ctx.set && (flowHasImpureOp(eff.flow) || flowHasOpADe(eff.flow))) {
         runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
         continue;
       }

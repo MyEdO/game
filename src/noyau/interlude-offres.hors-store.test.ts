@@ -21,6 +21,7 @@ import { avecLaPosition } from './compagnies';
 import { runFlow } from './combatEffects';
 import { activityById } from '../engine/activities';
 import { freeRerollOf } from '../engine/activeFlags';
+import { walkFlow } from '../engine/flowCore';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -236,5 +237,73 @@ describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le pre
     const avant = restantes(banc, a.id);
     pratiquer(banc.getState, a.id, consulter);
     expect([banc.getState().pendingTest, restantes(banc, a.id), freeRerollOf(lui(banc, a.id), 'savoir', true)]).toEqual([null, avant, true]);
+  });
+});
+
+describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LDB 12 l.127 ; VDM 12 l.389)', () => {
+  /** Un Test d'Athlétisme dont l'échec tire le Tableau des Catastrophes de brassage sur Maladresse, aggravé des DR négatifs. */
+  const BRASSAGE: Flow = {
+    kind: 'test',
+    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' },
+    reussite: { kind: 'sequence', etapes: [] },
+    echec: {
+      kind: 'si', condition: { kind: 'maladresse' },
+      alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table: { id: 'vdm-catastrophes-de-brassage' }, addNegativeSL: true }] } },
+      sinon: { kind: 'effet', effet: { type: 'journal', desc: 'Le procédé n’a pas fonctionné.' } },
+    },
+  };
+
+  /** Joue `BRASSAGE` porté par A, échoué à −3 DR sur le d100 `roll` ; rend les tables tirées (id, modificateur) et le journal. */
+  function echoue(roll: number) {
+    const a = heros('A', 11);
+    const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a], scene: SCENE, flags: {} } });
+    runFlow(banc.getState, banc.setState, BRASSAGE, 'Brassage', undefined, { heroId: a.id });
+    const n = banc.getState().journal.length;
+    confirmerLeTestDuFlow(banc, false, -3, roll);
+    const etapes = draineEtapes(banc.getState, 40);
+    return { tables: etapes.flatMap((e) => (e.table ? [[e.table.tableId, e.table.mod]] : [])), dit: journalDepuis(banc, n) };
+  }
+
+  /** MUTATION : ne plus passer `isFumble(lance, pt.success)` à la branche (`testsDeScene.ts`) — le double raté prend
+   *  la branche d'échec simple et la table n'est plus tirée. */
+  it('double raté (88) : Maladresse, la table tombe à la porte, aggravée des 3 degrés d’échec', () => {
+    const { tables, dit } = echoue(88);
+    expect(tables).toEqual([['vdm-catastrophes-de-brassage', 3]]);
+    expect(dit).not.toContain('Le procédé n’a pas fonctionné.');
+  });
+
+  it('échec simple (87) : la branche « sinon », aucune table', () => {
+    const { tables, dit } = echoue(87);
+    expect(tables).toEqual([]);
+    expect(dit).toContain('Le procédé n’a pas fonctionné.');
+  });
+});
+
+describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symboles tirés à la porte (VDM 03 l.480-497)', () => {
+  /** Toutes les lignes de journal que le Flow d'Augure peut écrire. */
+  const lignesDAugure = (() => {
+    const out: string[] = [];
+    walkFlow(activityById('augure')!.flow!, (n) => { if (n.kind === 'effet' && n.effet.type === 'journal') out.push(n.effet.desc!); return undefined; });
+    return out;
+  })();
+
+  /** MUTATION : inverser l'opérateur `>=` de la première bande de réussite en `<=` (`activities.json › augure`) —
+   *  les réussites à +6 et +4 ne tirent plus deux symboles. */
+  it.each([
+    [true, 6, 2], [true, 4, 2], [true, 2, 1], [true, 0, 1],
+    [false, -1, 0], [false, -2, 1], [false, -4, 2], [false, -6, 3],
+  ] as const)('réussite %s à %s DR : %s symbole(s), et une seule ligne du Tableau', (success, sl, n) => {
+    const a = heros4e('A', 11, 'soldat');
+    a.skills = [...a.skills, { id: 'augure', characteristic: 'intelligence', advances: 5 } as Combatant['skills'][number]];
+    const banc = intermede([a]);
+    const avant = restantes(banc, a.id);
+    pratiquer(banc.getState, a.id, 'augure');
+    expect(banc.getState().pendingTest?.actorId).toBe(a.id);
+    const j = banc.getState().journal.length;
+    confirmerLeTestDuFlow(banc, success, sl);
+    const etapes = draineEtapes(banc.getState, 40);
+    expect(etapes.filter((e) => e.table?.tableId === 'vdm-symboles-augure')).toHaveLength(n);
+    expect(journalDepuis(banc, j).filter((l) => lignesDAugure.includes(l))).toHaveLength(1);
+    expect(restantes(banc, a.id)).toBe(avant - 1);
   });
 });
