@@ -61,8 +61,8 @@ export function doterLePorteur(
   refs: TrappingRef[],
   rng: RNG,
   idNeuf: FabriqueDId,
-  contexte?: ContexteDeNaissanceDObjet,
-  resolveTrapping?: TrappingResolver,
+  contexte: ContexteDeNaissanceDObjet | undefined,
+  resolveTrapping: TrappingResolver | undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): { items: ItemInstance[]; mentions?: MentionDuPorteur[] } {
   const porteur = { items: buildInventory(refs, rng, idNeuf, contexte, resolveTrapping, cat) };
