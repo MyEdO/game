@@ -116,8 +116,8 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
 /** Purge les effets à durée d'HORLOGE arrivés à échéance (`untilTime` ≤ maintenant) : contrecoups
  *  d'incantation (LDB 46/40) ET buffs de sort à durée en minutes/heures/jours (LDB 47 — cascade #T3).
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
- *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302) ET les combattants
- *  d'une bataille en cours (copies de spawn).
+ *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302), les bêtes qui le suivent
+ *  (`betesHorsRencontre`, #6159) ET les combattants d'une bataille en cours (copies de spawn).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
 export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const { gameTime: now, catalogue: cat } = get();
@@ -126,7 +126,7 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const gardees = fichesGardees(get());
   // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
   // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
-  const pool = avecLaBataille(get(), [...get().party, ...reserve, ...gardees.map((g) => g.fiche)]);
+  const pool = avecLaBataille(get(), [...get().party, ...reserve, ...betesHorsRencontre(get()), ...gardees.map((g) => g.fiche)]);
   for (const h of pool) {
     const lignes: EntreeDuJournal[] = [];
     const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= now);
@@ -151,7 +151,7 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     expiredLog.push(...lignesDEntretien(lignes, h.id));
   }
   if (expiredLog.length) {
-    set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies });
+    set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies, possessions: possessionsDesBetesTouchees(get()) });
     garderSousLeursScenes(get, set, gardees);
     get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
   }

@@ -39,6 +39,7 @@ import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, COND, faitsDesPoses, hasCondition, loseWounds } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import {
   restRecovery,
   applyRecoveryDay,
@@ -64,7 +65,7 @@ import {
 } from '../engine/exposure';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { applyForcedMarch } from '../engine/travel';
-import { startCascade, runCascadeImmediate } from './cascade';
+import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
 import { nightBands, bandeDeNuit, nightRowId, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { monoStep, choiceStep, displayStep, pousseSi, tableStep } from './rollSeam';
@@ -316,8 +317,8 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
   for (const h of dormeurs) {
     if (h.dead) continue;
     const jets: RestRoll[] = [];
-    const notes: string[] = [];
-    const log = restRecovery(h, rng, n, { jets, notes }, s.catalogue);
+    const constats: EntreeDuJournal[] = [];
+    const log = restRecovery(h, rng, n, { jets, constats }, s.catalogue);
     const recuperation = testDeRecuperation();
     jets.forEach((r, ri) => {
       entries.push({
@@ -331,7 +332,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
         reKind: r.kind,
       });
     });
-    for (const note of notes) entries.push({ actorId: h.id, icon: 'repos/lit', label: t('rf.nuit'), issue: [ligneDeTexte(note)], tone: 'neutre' });
+    for (const constat of constats) entries.push({ actorId: h.id, icon: 'repos/lit', label: t('rf.nuit'), issue: [constat], tone: 'neutre' });
     journal.push(...log);
   }
 
@@ -1020,7 +1021,7 @@ export function openRestNight(
   const isLast = remaining <= 0;
   if (steps.length) {
     startCascade(get, set, {
-      title: t(TITRE_DE_LA_NUIT[toitDeLaNuit(p, get().party)]), icon: 'temps/nuit', purpose: isLast && p.travelHalt ? 'travel' : 'night',
+      title: t(TITRE_DE_LA_NUIT[toitDeLaNuit(p, get().party)]), icon: 'temps/nuit', purpose: 'night',
       travelHalt: isLast ? p.travelHalt : undefined, steps, restNights: { p, nightsLeft: remaining },
     });
   } else if (checkPartyWiped(get, set)) {
@@ -1029,7 +1030,7 @@ export function openRestNight(
     // `buildNightCascade` a DÉJÀ journalisé le titre + tout ce qui suit l'entretien (#216) — rien à
     // influencer cette nuit-ci (PB pleins, pas de campement) → enchaîne directement la suivante.
     openRestNight(get, set, p, remaining, []);
-  } else if (p.travelHalt) {
+  } else if (p.travelHalt && !confierLaHalte(get, set)) {
     continueTravelAfterNight(get, set);
   }
 }
@@ -1120,14 +1121,9 @@ export const TABLES = {
     recuperation: bandeDeNuit((get, _set, _band, row, hero) => {
       const before = hero.wounds.current;
       const sortie: Applique = [];
-      const { wokeUp } = applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, get().catalogue);
-      const j: EntreeDuJournal[] = [];
-      const healed = hero.wounds.current - before;
-      if (healed > 0) j.push(ligneDeTexte(t('rf.recovered', { name: nomDe(hero), n: healed })));
-      else j.push(ligneDeTexte(t('rf.noRecovery', { name: nomDe(hero) })));
-      if (wokeUp) j.push(ligneDeTexte(t('heal.awake', { name: nomDe(hero) })));
-      j.push(...sortie);
-      return { applique: j };
+      applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, get().catalogue);
+      if (hero.wounds.current <= before) sortie.unshift(entreeDeFait(hero, { genre: 'blessures', cible: hero.id, camp: campOf(hero), valeur: 0 }));
+      return { applique: sortie };
     }),
     cauchemar: bandeDeNuit((get, _set, _band, row, hero) => {
       if (row.result!.success) return { applique: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))] };

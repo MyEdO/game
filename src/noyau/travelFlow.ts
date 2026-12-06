@@ -231,7 +231,7 @@ export interface LandDayContext {
   toLabel: string;
   destLabel: string;
   marchHeroes: string[];
-  /** INTERRUPTION posée par une péripétie (le voyage s'arrête, le combat/l'embuscade attend le recap). */
+  /** La SUITE différée d'une péripétie qui interrompt (`travelPlan.interrupted`) : le combat ou l'embuscade qui attend le récit. */
   interrupt?: TravelThen;
   /** Progression et état de l'attelage surfacé, relus à la clôture pour poser `kmDone` et l'allure (#270). */
   forcedPaceResult?: { km: number; hours: number; vehicleOut: boolean; vehicleLame: boolean };
@@ -860,7 +860,7 @@ function buildTravelDayCascade(
   // qui possède l'environnement le POSE (« Dés fixés ») ou le voit passer. Sa rangée dit « aucune
   // péripétie » ou insère le dé de la table des péripéties (`perilATerreTable`). Ordre des dés : d100
   // d'auteur ×N, dé de seuil, dé de table.
-  steps.push(...buildAuthorPerilSteps(route, dest.destLabel, LAND_PERIL_INTERRUPT));
+  steps.push(...buildAuthorPerilSteps(route, dest.destLabel, LAND_PERIL_INTERRUPT, get().scene?.id));
   const perilDie = route.perilDie ?? get().worldMap?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
   if (estFaceDeSeuil(perilDie, catalogue)) {
     pousseSi(steps, tableStep({
@@ -873,7 +873,7 @@ function buildTravelDayCascade(
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).
-  // L'interruption d'une péripétie s'y posera.
+  // La suite différée d'une péripétie qui interrompt s'y posera (`markLandInterrupt`).
   set({ travelPlan: { ...get().travelPlan!, land: {
     toLabel: dest.toLabel, destLabel: dest.destLabel, marchHeroes: [...marchHeroes],
   } } });
@@ -930,10 +930,11 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   const arrived = (get().travelPlan?.km ?? 0) - (get().travelPlan?.kmDone ?? 0) < 1e-9;
   // Chaque sortie du jour (interruption, arrivée, halte) part avec ses événements rangés (#4005).
   if (recapDay) rangerLesEvenements(get, set, recapDay);
+  const interrompu = get().travelPlan!.interrupted;
 
   // Efface les contextes transitoires du jour ; le `recap` d'un jour INTERROMPU reste jusqu'à
   // `reprendreLeVoyage`, qui le clôt au log (#2533, 2026-10-09 01:51).
-  set({ travelPlan: { ...get().travelPlan!, land: undefined, stage: undefined, ...(ctx?.interrupt ? {} : { recap: undefined }) } });
+  set({ travelPlan: { ...get().travelPlan!, land: undefined, stage: undefined, ...(interrompu ? {} : { recap: undefined }) } });
 
   // Marche forcée du jour (LDB 51 l.195) : DIFFÉRÉE à la nuit si halte ; sinon roulée EAGER (arrivée/interruption).
   const rollMarchEager = () => {
@@ -946,11 +947,10 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     set({ party: [...get().party] });
   };
 
-  // INTERRUPTION par une péripétie (combat/embuscade différé) : le voyage s'arrête sur le récit.
-  if (ctx?.interrupt) {
+  // INTERRUPTION (une péripétie, sa suite différée ; une scène quittée en route) : le voyage s'arrête sur le récit.
+  if (interrompu) {
     rollMarchEager();
-    set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
-    finishRecap(get, set, recap, 'interrupted', ctx.interrupt);
+    finishRecap(get, set, recap, 'interrupted', ctx?.interrupt);
     return true;
   }
   if (!route || !ctx) { set({ travelPlan: null }); return true; }
@@ -1041,7 +1041,7 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: stri
     // EDOC 08 l.157.
     const interrupt: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
       ? { ...then, noSurprise: 'groupe' } : then;
-    set({ travelPlan: { ...plan, land: { ...plan.land, interrupt } } });
+    set({ travelPlan: { ...plan, interrupted: true, land: { ...plan.land, interrupt } } });
   }
   return [ligneDeTexte(t('tf.voyageInterrompu', { to: destLabel }))];
 }
@@ -1476,11 +1476,7 @@ export const TABLES = {
         for (const h of party) {
           if (h.dead) continue;
           if (h.wounds.current < h.wounds.max) {
-            // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
-            j.push(...applyHealWounds(h, h.wounds.max - h.wounds.current, {
-              wake: false,
-              log: () => [ligneDeTexte(h.wounds.current >= h.wounds.max ? t('tf.soinComplet', { name: nomDe(h) }) : t('tf.soinPartiel', { name: nomDe(h) }))],
-            }, get().catalogue));
+            applyHealWounds(h, h.wounds.max - h.wounds.current, j, { wake: false }, get().catalogue);
           }
           const n = stacks(h, 'extenue');
           if (n > 0) {
