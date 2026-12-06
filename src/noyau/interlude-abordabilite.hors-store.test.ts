@@ -1,20 +1,18 @@
 /**
  * L'ABORDABILITÉ DES ACTIVITÉS D'INTERLUDE, sans store (#3059 S4) : Apprentissage particulier, Entraînement
  * et Réputation sont refusés, ET le disent, quand les PX ou la bourse PERSONNELLE du héros ne suivent pas :
- * avant le tirage du tuteur si la bourse est sous son coût minimal (le dé ne roule pas), après le tirage
+ * avant le dé du tuteur si la bourse est sous son prix le plus bas (le dé ne s'ouvre pas), après sa pose
  * sinon, et à la confirmation avant tout débit. Rien n'est débité, aucune Activité consommée.
  * LDB 23 l.66-72, l.132-136, l.228-234
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng } from './battleRng';
 import { debitBourse } from './bourseFlow';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
-import { makeRNG } from '../engine/dice';
-import { fromBrass, type Money } from '../engine/money';
+import { formatMoney, fromBrass, type Money } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { conditionCtx, evalCondition } from '../engine/flowCore';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -47,13 +45,16 @@ const empreinte = (banc: Banc) => {
   return JSON.stringify([horsComposition(s.interlude), s.pendingActivity, s.party.map((h) => [h.xp, h.talents, h.skills, h.charAdvances, h.activeEffects, bourseOf(h)])]);
 };
 
-/** Joue `geste` sur un RNG réensemencé : les lignes qu'il ajoute au journal, et si le dé a roulé. */
-function jouer(banc: Banc, geste: () => void): { journal: string[]; deRoule: boolean } {
+/** Joue `geste` sur un RNG réensemencé : les lignes qu'il ajoute au journal, et si un dé s'est ouvert à la porte. */
+function jouer(banc: Banc, geste: () => void): { journal: string[]; deOuvert: boolean } {
   banc.actions.ensemencerLeTirage(GRAINE_DU_GESTE);
   const avant = banc.getState().journal.length;
   geste();
-  return { journal: banc.getState().journal.map((e) => texteDe(e)).slice(avant), deRoule: battleRng().int(1, 1e9) !== makeRNG(GRAINE_DU_GESTE).int(1, 1e9) };
+  return { journal: banc.getState().journal.map((e) => texteDe(e)).slice(avant), deOuvert: banc.getState().pendingCascade !== null };
 }
+
+/** Le refus d'un prix de `sous` sous de cuivre (`refusDuPrix`). */
+const refusDuMontant = (sous: number) => t('bourse.montantRefuse', { cost: formatMoney(fromBrass(sous)) });
 
 /** Vide la bourse du héros par la couture de débit. */
 function viderLaBourse(banc: Banc, heroId: string): void {
@@ -74,51 +75,50 @@ describe('Apprentissage particulier — PX et tuteur', () => {
     const avant = empreinte(banc);
     const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT }));
     expect(r.journal).toEqual(['Vétéran : PX insuffisants (100).']);
-    expect(r.deRoule, 'le tuteur a été tiré').toBe(false);
+    expect(r.deOuvert, 'le dé du tuteur s’est ouvert').toBe(false);
     expect(empreinte(banc)).toBe(avant);
   });
 
-  it('bourse sous le tuteur le moins cher : refusé et dit AVANT le tirage, le dé ne roule pas', () => {
+  it('bourse sous le tuteur le moins cher : refusé et dit AVANT le dé, qui ne s’ouvre pas', () => {
     const { banc, heroId } = apresLeTirage(300, fromBrass(23));
     const avant = empreinte(banc);
     const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT }));
-    expect(r.journal).toEqual(['Vétéran : la bourse ne couvre même pas le tuteur le moins cher (2/–).']);
-    expect(r.deRoule, 'le tuteur a été tiré').toBe(false);
+    expect(r.journal).toEqual([refusDuMontant(24)]);
+    expect(r.deOuvert, 'le dé du tuteur s’est ouvert').toBe(false);
     expect(empreinte(banc)).toBe(avant);
   });
 
-  it('bourse entre le minimum et le tuteur tiré : refusé et dit APRÈS le tirage, rien débité', () => {
+  it('bourse entre le minimum et le tuteur tiré : refusé et dit APRÈS la pose du dé, rien débité', () => {
     const { banc, heroId } = apresLeTirage(300, fromBrass(24));
     const avant = empreinte(banc);
-    const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT }));
-    expect(r.journal).toEqual(['Vétéran : le tuteur demande 12/–, la bourse ne suit pas.']);
-    expect(r.deRoule, 'témoin : le tuteur est tiré').toBe(true);
+    const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT, tuteur: 7 }));
+    expect(r.journal.slice(-1), 'la dernière ligne, après la pose du dé').toEqual([refusDuMontant(84)]);
     expect(empreinte(banc)).toBe(avant);
   });
 
   it('bourse vidée entre l’ouverture et la confirmation : refusé et dit, ni Talent ni PX ni Activité', () => {
     const { banc, heroId } = apresLeTirage(300, { gold: 20, silver: 0, brass: 0 });
-    pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT });
-    const tuteur = banc.getState().pendingActivity?.tutorBrass;
+    pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT, tuteur: 2 });
+    const tuteur = banc.getState().pendingActivity?.prixDuChoix;
     expect(tuteur, 'témoin : le tuteur tiré à l’ouverture (2 pa)').toBe(24);
     viderLaBourse(banc, heroId);
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party[0].talents, banc.getState().party[0].xp]);
     const journal = banc.getState().journal.length;
     confirmerReussi(banc);
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toEqual(['Vétéran : le tuteur demande 2/–, la bourse ne suit pas.']);
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toEqual([refusDuMontant(24)]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party[0].talents, banc.getState().party[0].xp]), 'Talent appris, PX ou Activité dépensés').toBe(avant);
     expect(banc.getState().pendingActivity).toBeNull();
   });
 });
 
 describe('Entraînement — PX et tuteur', () => {
-  it('bourse sous le tuteur le moins cher : refusé et dit AVANT le tirage, le dé ne roule pas', () => {
+  it('bourse sous le tuteur le moins cher : refusé et dit AVANT le dé, qui ne s’ouvre pas', () => {
     const { banc, heroId } = apresLeTirage(2000, fromBrass(0));
     const opt = entrainementOptions(banc.getState().party[0]).find((o) => o.kind === 'caracteristique')!;
     const avant = empreinte(banc);
     const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) }));
-    expect(r.journal).toEqual(['Vétéran : la bourse ne couvre même pas le tuteur le moins cher (1 sc).']);
-    expect(r.deRoule, 'le tuteur a été tiré').toBe(false);
+    expect(r.journal).toEqual([refusDuMontant(opt.xpCost + 1)]);
+    expect(r.deOuvert, 'le dé du tuteur s’est ouvert').toBe(false);
     expect(empreinte(banc)).toBe(avant);
   });
 
@@ -128,7 +128,7 @@ describe('Entraînement — PX et tuteur', () => {
     const avant = empreinte(banc);
     const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) }));
     expect(r.journal).toEqual([`Vétéran : PX insuffisants (${opt.xpCost}).`]);
-    expect(r.deRoule, 'le tuteur a été tiré').toBe(false);
+    expect(r.deOuvert, 'le dé du tuteur s’est ouvert').toBe(false);
     expect(empreinte(banc)).toBe(avant);
   });
 });
@@ -155,13 +155,13 @@ describe('Apprentissage particulier — seul un Talent de la liste du volet s’
     const avant = empreinte(banc);
     const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT_AU_MAXI }));
     expect(r.journal).toEqual([t('choix.refus.valeur')]);
-    expect(r.deRoule, 'le tuteur a été tiré').toBe(false);
+    expect(r.deOuvert, 'le dé du tuteur s’est ouvert').toBe(false);
     expect(empreinte(banc)).toBe(avant);
   });
 
   it('Talent devenu inapprenable avant la confirmation : refusé et dit, bourse, PX et Activité intacts', () => {
     const { banc, heroId } = apresLeTirage(5000, { gold: 20, silver: 0, brass: 0 });
-    pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT });
+    pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT, tuteur: 2 });
     expect(banc.getState().pendingActivity?.talent, 'témoin : le jet est ouvert').toBe(TALENT);
     banc.setState((s) => ({ party: s.party.map((h) => (h.id === heroId ? { ...h, talents: [...h.talents, { talentId: TALENT, times: 99 }] } : h)) }));
     const horsDuJet = () => JSON.stringify([banc.getState().interlude, banc.getState().party.map((h) => [h.xp, h.talents, bourseOf(h)])]);
@@ -178,7 +178,7 @@ describe('Apprentissage particulier — seul un Talent de la liste du volet s’
 describe('Apprentissage particulier — l’achat jugé avant tout débit', () => {
   it('PX dépensés entre l’ouverture et un succès : refusé et dit, bourse et Activité intactes', () => {
     const { banc, heroId } = apresLeTirage(300, { gold: 20, silver: 0, brass: 0 });
-    pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT });
+    pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT, tuteur: 2 });
     expect(banc.getState().pendingActivity?.talent, 'témoin : le jet est ouvert').toBe(TALENT);
     banc.setState((s) => ({ party: s.party.map((h) => (h.id === heroId ? { ...h, xp: 0 } : h)) }));
     const horsDuJet = () => JSON.stringify([banc.getState().interlude, banc.getState().party.map((h) => [h.xp, h.talents, bourseOf(h)])]);

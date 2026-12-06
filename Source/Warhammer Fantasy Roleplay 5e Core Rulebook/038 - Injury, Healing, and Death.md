@@ -28,11 +28,11 @@ When attempting to heal an animal, follow the rules for healing as laid out here
 
 # **OPEN WOUNDS**
 
-If you lose Wounds and do not apply a Bandage (page 316) or have your injury seen to in some other way, such as by a successful use of the Heal Skill, you risk infection. At the end of the day, make an **Average (+ 2 SL) Endurance** Test. If you fail, you incur the *Infection* Symptom (page 182) until you are treated with a successful **Difficult (-1 SL) Heal** Test, or obtain a herbal Remedy (page 314) or other suitable cure.
+If you lose Wounds and do not apply a Bandage (page 316) or have your injury seen to in some other way, such as by a successful use of the Heal Skill, you risk infection. At the end of the day, make an **Average (+2 SL) Endurance** Test. If you fail, you incur the *Infection* Symptom (page 182) until you are treated with a successful **Difficult (-1 SL) Heal** Test, or obtain a herbal Remedy (page 314) or other suitable cure.
 
 # **Magic, Alchemy, and Healing**
 
-Spells, Blessings, and some rare concoctions (page 314) can also heal Wounds, though such means are all either rare, expensive, or both.
+Spells and Blessings can also heal Wounds, though such means are all either rare, expensive, or both.
 
 # **Critical Wounds**
 
@@ -56,7 +56,7 @@ For a Critical Wound caused by a Critical Hit, do not reverse your attack roll t
 
 The rules assume you wish to inflict every possible Critical Wound you can. It is also possible you may just want to subdue, not kill, your opponents — or you may be sparring. With that in mind, you may ignore any Critical Wound you should inflict upon your opponents if you declare you are 'pulling your blow' before you roll to hit. If you do this, make sure you describe the situation appropriately, making it clear you are using the flat of your blade or otherwise doing what you can to avoid properly hurting your opponent.
 
-You may not pull blows with missiles, Spells, Miracles, or weapons that cause *Ablaze* Conditions. The following Weapon Qualities are lost when pulling your blows: *Damaging*, *Hack*, *Impact*, *Impale*, and *Penetrating*.
+You may not pull blows with missiles, Spells, Miracles, or weapons that cause *Ablaze* Conditions. The following Weapon Qualities are lost when pulling your blows: *Damaging*, *Hack*, *Impale*, and *Penetrating*.
 
 If you are trying to knock your opponent out you will need to:
 

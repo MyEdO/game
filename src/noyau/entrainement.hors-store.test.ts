@@ -1,13 +1,12 @@
 /**
- * Entraînement (LDB 23 l.130-136) : Compétence de Base/Caractéristique hors carrière — PX + 1D10 sc,
- * Compétence Avancée — tuteur doublé. PAS de jet (achat direct, comme Passer commande/Banque).
+ * Entraînement (LDB 23 l.130-136) : Compétence de Base/Caractéristique hors carrière, Compétence Avancée ; aucun Test
+ * (achat direct, comme Passer commande/Banque), le dé du tuteur posé à la porte (`prixDuTuteur`).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { makeRNG, roll as rollDice } from '../engine/dice';
 import { toBrass, fromBrass } from '../engine/money';
 import { partyMoneyTotal, creditBourse, debitBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
@@ -50,7 +49,7 @@ function pickChar(): EntrainementOption {
 }
 
 describe('Entraînement (LDB 23 l.130-136)', () => {
-  it('Compétence de Base hors carrière : coût EXACT = PX doublé hors carrière (LDB 07 l.91) + 1d10 sc de tuteur (le d10 SEEDÉ)', () => {
+  it('Compétence de Base hors carrière : coût EXACT = PX doublé hors carrière (LDB 07 l.91) + (PX + 1d10) sc de tuteur', () => {
     const heroId = setup();
     hero().xp = 2000;
     const opt = pickSkill(false);
@@ -58,16 +57,13 @@ describe('Entraînement (LDB 23 l.130-136)', () => {
     const moneyBefore = toBrass(partyMoneyTotal(banc.getState));
     const leftBefore = st(heroId).left;
     const attendu = coutDeLAugmentation(hero(), { kind: 'competence', competence: { id: opt.id, spec: opt.spec } }, false);
-    // Re-seed juste avant l'action : le tirage du tuteur est le PREMIER jet consommé depuis là.
-    banc.getState().ensemencerLeTirage(42);
-    const expectedTutor = rollDice(1, 10, makeRNG(42));
-    pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) });
+    pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt), tuteur: 7 });
     const h = hero();
     const owned = h.skills.find((s) => s.id === opt.id && memeSpecialisation(s.spec, opt.spec));
     expect(owned?.advances).toBe(opt.advances + 1);
     expect(h.xp).toBe(xpBefore - opt.xpCost);
     expect(attendu).toEqual<Chiffrage>({ ok: true, cout: opt.xpCost });
-    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - expectedTutor);
+    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - (opt.xpCost + 7));
     expect(st(heroId).left).toBe(leftBefore - 1);
   });
 
@@ -78,15 +74,13 @@ describe('Entraînement (LDB 23 l.130-136)', () => {
     const xpBefore = hero().xp!;
     const moneyBefore = toBrass(partyMoneyTotal(banc.getState));
     const attendu = coutDeLAugmentation(hero(), { kind: 'competence', competence: { id: opt.id, spec: opt.spec } }, false);
-    banc.getState().ensemencerLeTirage(42);
-    const expectedTutor = rollDice(1, 10, makeRNG(42)) * 2;
-    pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) });
+    pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt), tuteur: 7 });
     const h = hero();
     const owned = h.skills.find((s) => s.id === opt.id && memeSpecialisation(s.spec, opt.spec));
     expect(owned?.advances).toBe(opt.advances + 1);
     expect(h.xp).toBe(xpBefore - opt.xpCost);
     expect(attendu).toEqual<Chiffrage>({ ok: true, cout: opt.xpCost }); // même coût PX que la Base
-    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - expectedTutor);
+    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - (opt.xpCost + 7) * 2);
   });
 
   it('Caractéristique hors carrière : +1 à la valeur, tuteur simple (non doublé)', () => {
@@ -98,14 +92,12 @@ describe('Entraînement (LDB 23 l.130-136)', () => {
     const attendu = coutDeLAugmentation(hero(), { kind: 'caracteristique', char: charKey }, false);
     const xpBefore = hero().xp!;
     const moneyBefore = toBrass(partyMoneyTotal(banc.getState));
-    banc.getState().ensemencerLeTirage(7);
-    const expectedTutor = rollDice(1, 10, makeRNG(7));
-    pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) });
+    pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt), tuteur: 7 });
     const h = hero();
     expect(h.characteristics[charKey]).toBe(charBefore + 1);
     expect(h.xp).toBe(xpBefore - opt.xpCost);
     expect(attendu).toEqual<Chiffrage>({ ok: true, cout: opt.xpCost });
-    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - expectedTutor);
+    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - (opt.xpCost + 7));
   });
 
   it('refuse une Caractéristique DE la carrière (Capacité de Combat, Soldat niv.1) — sans jet, sans coût', () => {

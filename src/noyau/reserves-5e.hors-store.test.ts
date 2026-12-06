@@ -90,7 +90,7 @@ describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
   it('un `attrMod{resolve}` gonfle la Fortune, reporté une seule fois', () => {
     const h = en5e(heros());
     const avant = maximaDesReserves(h);
-    applyActiveEffect(h, { label: 'Obstiné', bonus: 0, attrMods: { resolve: 1 }, duration: { scale: 'rounds', left: 2 } });
+    applyActiveEffect(h, { label: 'Obstiné', bonus: 0, attrMods: { resolve: 1 }, duration: { scale: 'rounds', left: 2 } }, []);
     reporterLaHausseDesMaxima(h, avant);
     expect(fortuneMax(h)).toBe(4);
     expect(h.fortune).toBe(4);

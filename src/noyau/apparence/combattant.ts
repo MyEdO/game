@@ -16,6 +16,8 @@ import { findTierEntry } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { piecesDeLObjet, tenueDeLaCarriere } from '../../data/schemas/catalogue/garde-robe';
+import { couleurTiree } from '../../data/schemas/catalogue/creation';
+import type { Couleurs } from '../../data/schemas/grammaire/valeurs';
 import { armesDuCombattant, emblemeDe } from '../equipementDessine';
 import { definitionDeVehicule } from './cleDElement';
 import {
@@ -140,15 +142,23 @@ function couvreChefDeLaPiece({ cle }: Portee, cat: Catalogue) {
   return ligneDeGardeRobe('emplacement', emplacement?.id, cat)?.couvreChef;
 }
 
-/** La palette de `c` (`paletteDesCouleurs`) : les couleurs de sa `race` de rendu (#4379), chacune remplacée par celle de
- *  sa tenue, puis par celle de sa créature et de son apparence d'auteur (`appearanceOverride`). */
+/** Les couleurs que `c` a tirées (`HeroDetails`), au nuancier de leur rangée (#5415) : ses cheveux, et la première de ses
+ *  couleurs d'yeux, la palette n'ayant qu'un emplacement `yeux`. LDB 05 l.716, l.744-768 */
+function couleursTirees(c: Combatant, cat: Catalogue): Couleurs {
+  const cheveux = couleurTiree('hairs', c.details?.hair, cat);
+  const yeux = couleurTiree('eyes', c.details?.eyes?.[0], cat);
+  return { ...(cheveux ? { cheveux } : {}), ...(yeux ? { yeux } : {}) };
+}
+
+/** La palette de `c` (`paletteDesCouleurs`) : les couleurs de sa `race` de rendu (#4379), chacune remplacée par celle qu'il
+ *  a tirée (`couleursTirees`), puis par celle de sa tenue, de sa créature et de son apparence d'auteur (`appearanceOverride`). */
 const paletteDuCombattant = (
   c: Combatant,
   race: EntreeDuDataset<'raceAppearance'> | undefined,
   tenue: LigneDeGardeRobe<'tenue'> | undefined,
   cat: Catalogue,
 ): Pick<PorteeDeComposition, 'palette'> =>
-  paletteDesCouleurs({ ...race?.couleurs, ...tenue?.couleurs, ...entreeDe('creatures', c.creatureId, cat)?.appearance?.couleurs, ...c.appearanceOverride?.couleurs }, cat);
+  paletteDesCouleurs({ ...race?.couleurs, ...couleursTirees(c, cat), ...tenue?.couleurs, ...entreeDe('creatures', c.creatureId, cat)?.appearance?.couleurs, ...c.appearanceOverride?.couleurs }, cat);
 
 /** Les formes de la tête de `c` : celles de chacune de ses Mutations, lues au catalogue par son id (#4413), au plus fort
  *  des poids qui nomment une même forme ; absentes si aucune n'en donne. */

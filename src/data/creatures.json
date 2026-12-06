@@ -788,7 +788,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 326,
-          "note": "CRB 105 l.161"
+          "note": "CRB 105 l.167"
         },
         "alsoIn": [
           {
@@ -2665,7 +2665,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "sujets-de-dressage"
     ]
   },
   {
@@ -75358,10 +75359,7 @@
     },
     "appearance": {
       "species": "kroxigor"
-    },
-    "grantGroups": [
-      "bete"
-    ]
+    }
   },
   {
     "id": "tigres-a-dents-de-sabre",
@@ -75603,10 +75601,7 @@
     },
     "appearance": {
       "species": "homme-lezard"
-    },
-    "grantGroups": [
-      "bete"
-    ]
+    }
   },
   {
     "id": "skinks",
@@ -75683,10 +75678,7 @@
     },
     "appearance": {
       "species": "skink"
-    },
-    "grantGroups": [
-      "bete"
-    ]
+    }
   },
   {
     "id": "cameleons",
@@ -75772,10 +75764,7 @@
     },
     "appearance": {
       "species": "skink"
-    },
-    "grantGroups": [
-      "bete"
-    ]
+    }
   },
   {
     "id": "slann",
@@ -75839,10 +75828,7 @@
     },
     "appearance": {
       "species": "slann"
-    },
-    "grantGroups": [
-      "bete"
-    ]
+    }
   },
   {
     "id": "terradons",
@@ -77823,10 +77809,7 @@
     },
     "appearance": {
       "species": "homme-lezard"
-    },
-    "grantGroups": [
-      "bete"
-    ]
+    }
   },
   {
     "id": "momies",

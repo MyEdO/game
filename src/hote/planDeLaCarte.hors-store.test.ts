@@ -46,8 +46,9 @@ describe('le lieu du plan (`lieuDuPlan`) : la partie et l’éditeur le composen
     const banc = ouvrirLeBanc();
     banc.setState({ worldMap: CARTE });
     const jeu = mondeEnVue(banc.getState())!;
+    const { catalogue } = banc.getState();
     const session = editer(ouvrirLEdition({ scenes: [emptyScene('village')], narratif: emptyNarratif(), worldMap: CARTE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
-    return { jeu, edition: planDeLEdition(session) };
+    return { jeu, edition: planDeLEdition(session), catalogue };
   }
 
   it('chaque lieu à sa position exacte, son symbole et le rang de son cartouche, le même en partie et à l’éditeur', () => {
@@ -65,8 +66,8 @@ describe('le lieu du plan (`lieuDuPlan`) : la partie et l’éditeur le composen
   });
 
   it('le décor de la carte, composé une fois (`decorDuPlan`), le même en partie et à l’éditeur (#5630)', () => {
-    const { jeu, edition } = plans();
+    const { jeu, edition, catalogue } = plans();
     expect(jeu.decor.poses.length).toBeGreaterThan(1);
-    expect([jeu.decor, edition.decor]).toEqual([decorDuPlan(CARTE), decorDuPlan(CARTE)]);
+    expect([jeu.decor, edition.decor]).toEqual([decorDuPlan(CARTE, catalogue), decorDuPlan(CARTE, catalogue)]);
   });
 });

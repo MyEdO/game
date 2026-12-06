@@ -47,7 +47,7 @@ describe('recrues : la création 5e du noyau', () => {
     expect(e.candidats.every((h) => h.c.progression === '5e')).toBe(true);
   });
 
-  it('l’espèce d’une recrue se tire au poids de la table des espèces du CRB, parmi celles dont la colonne offre sa carrière. CRB 006 l.11-17 ; CRB 013 l.23-103', () => {
+  it('l’espèce d’une recrue se tire au poids de la table des espèces du CRB, parmi celles dont la colonne offre sa carrière. CRB 006 l.11-17 ; CRB 013 l.23-100', () => {
     expect(poids('soldat')).toEqual({ 'humains-reiklander': 90, halflings: 4, nains: 4, 'hauts-elfes': 1, 'elfes-sylvains': 1 });
     expect(poids('duelliste')).toEqual({ 'humains-reiklander': 90, nains: 4, 'hauts-elfes': 1 });
     expect(poids('tueur')).toEqual({ nains: 4 });
