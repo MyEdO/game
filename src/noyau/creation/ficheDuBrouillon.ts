@@ -2,7 +2,8 @@
  * LA FICHE DE HÉROS D'UN BROUILLON DE CRÉATION (MyEdO/game#5744) : la part mécanique (`ficheDeHerosSchema`) du héros que
  * le brouillon bâtit (`buildHero`), porté le long d'un parcours de carrière par les achats de progression du noyau.
  */
-import { buildHero, ID_D_APERCU, type CreatorDraft } from './brouillon';
+import { buildHero, draftSpecies, ID_D_APERCU, type CreatorDraft } from './brouillon';
+import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT, porterAuNiveau } from '../monde/planDuNiveau';
 import { simulerAchatsDeProgression } from '../partyFlow';
@@ -55,21 +56,27 @@ function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
   return [...lignes.values()].map(({ dotation, n }) => (n === 1 ? dotation : { ...dotation, count: { fixed: n } }));
 }
 
-/** La fiche de héros du héros `c` au parcours `carrieres` : ses Initiales, ses Caractéristiques avec les `charMod` de ses
- *  Talents (`baseWithTalents`), sans ses Augmentations. */
-function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], cat: Catalogue): FicheDeHerosEcrite {
+/** La fiche de héros du héros `c` au parcours `carrieres` et à la variante d'espèce `variante` : ses Initiales, ses
+ *  Caractéristiques avec les `charMod` de ses Talents (`baseWithTalents`), sans ses Augmentations ; le Talent de Taille
+ *  de la variante (`talentDeLaTaille`) n'est pas écrit, la variante en est la seule source (#6003). */
+function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], variante: { ref: ReferenceDeVariante; talentDeTaille?: string } | undefined, cat: Catalogue): FicheDeHerosEcrite {
   const charAdvances = c.charAdvances ?? {};
+  const talents = c.talents.flatMap((t) => {
+    const times = t.talentId === variante?.talentDeTaille && !t.spec ? t.times - 1 : t.times;
+    return times ? [{ ...t, times }] : [];
+  });
   const lu = parserSousCatalogue(ficheDeHerosSchema, {
     species: { id: c.species },
     carrieres,
     initiales: tableTotale(CHAR_KEYS, (k) => baseWithTalents(c, k, cat) - (charAdvances[k] ?? 0)),
     charAdvances: Object.fromEntries(Object.entries(charAdvances).filter(([, n]) => n)),
     skills: c.skills.map(({ id, spec, advances }) => ({ id, ...(spec ? { spec } : {}), advances })),
-    talents: c.talents.map(({ talentId, spec, times }) => ({ id: talentId, ...(spec ? { spec } : {}), times })),
+    talents: talents.map(({ talentId, spec, times }) => ({ id: talentId, ...(spec ? { spec } : {}), times })),
     trappings: possessionsDe(c, cat),
     spells: c.spells ?? [],
     fate: c.fate ?? 0,
     resilience: c.resilience ?? 0,
+    ...(variante ? { variante: variante.ref } : {}),
   }, cat);
   if (!lu.success) throw new Error(`Fiche du brouillon : ${lu.error.message}`);
   return lu.data;
@@ -89,5 +96,8 @@ export function ficheDeHerosDuBrouillon(
   const idNeuf: FabriqueDId = fabriqueLocale(ID_D_APERCU);
   let c = buildHero(d, idNeuf, ID_D_APERCU, cat);
   for (const [rang, [carriere, niveau]] of etapes.entries()) c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat);
-  return ficheDuHeros(c, carrieres, cat);
+  const sp = draftSpecies(d, cat);
+  const pose = d.variante && sp ? poseDeLaVariante(sp, d.variante, cat) : undefined;
+  const talentDeTaille = pose && talentDeLaTaille(pose, cat);
+  return ficheDuHeros(c, carrieres, d.variante ? { ref: d.variante, ...(talentDeTaille ? { talentDeTaille } : {}) } : undefined, cat);
 }

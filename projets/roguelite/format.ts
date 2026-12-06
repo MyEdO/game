@@ -3,7 +3,11 @@ import type { Money } from '../../src/noyau';
 import type { IdBatiment, Rang, TypeDeSalle } from './src/jeu/valeurs';
 
 /** MyEdO/game#5206 */
-export type Salle = { type: TypeDeSalle; ennemis: string[]; faite: boolean; ouverte?: true };
+export type Salle = {
+  type: TypeDeSalle; ennemis: string[]; faite: boolean; ouverte?: true;
+  /** Les CO que la victoire de la salle de combat octroie, tirées à son entrée. MyEdO/game#6036 */
+  butin?: number;
+};
 
 /** MyEdO/game#5206 */
 export type Expedition = {
