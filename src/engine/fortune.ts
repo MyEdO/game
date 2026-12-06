@@ -1,10 +1,10 @@
 import { fortuneMax, varierLaReserve } from './talentEffects';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CauseDuDeces, Combatant } from './types';
 import { entreeDeFait, type Applique } from './faits';
 import { basculerHorsDeCombat, COND, faitsDesPoses, poserInconscientSiAbsent, purgerEtats, sortirDeLaRencontre } from './conditions';
 import { applyHealWounds } from './healing';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /**
  * Relance d'un Test par un Point de Chance — LDB 17 l.23 ; unicité de la relance — LDB 12 l.40.
@@ -28,9 +28,9 @@ export function canReroll(ownRollFailed: boolean, alreadyRerolled: boolean): boo
  * `restaurerLaFortune()` (règle optionnelle « Longues Séances de Jeu », LDB 17 l.47) et la fin de
  * séance (`terminerLaSeance`, partyFlow).
  */
-export function restoreFortune(party: Combatant[]): Combatant[] {
+export function restoreFortune(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   return party.map((h) => (h.kind === 'heros'
-    ? { ...h, ...(h.fate != null ? { fortune: fortuneMax(h) } : {}), resistanceUsed: undefined }
+    ? { ...h, ...(h.fate != null ? { fortune: fortuneMax(h, cat) } : {}), resistanceUsed: undefined }
     : h));
 }
 
@@ -47,9 +47,9 @@ export function fateSaveOptions(source: FateSaveSource): readonly FateSaveOption
 }
 
 /** LDB 18 l.34 ; CRB 038 l.92 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347. */
-export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null): void {
+export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.dead) return;
-  basculerHorsDeCombat(c, auteur, () => { c.dead = true; });
+  basculerHorsDeCombat(c, auteur, () => { c.dead = true; }, cat);
   c.deces = cause;
 }
 
@@ -80,6 +80,6 @@ export function fateSaveOrDie(
   c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   if (survivreParLeDestin(c, auteur, enRencontre, a, cat)) return true;
-  constaterDeces(c, cause, auteur);
+  constaterDeces(c, cause, auteur, cat);
   return false;
 }

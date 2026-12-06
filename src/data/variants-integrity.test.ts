@@ -382,7 +382,6 @@ const FLOW_FILES = [...RESOLVED_BY_FILE].filter(([, f]) => f.includes(MECHANICAL
 /** Stock nominatif DÉCROISSANT de #880 : divergences par OMISSION que le critère voit, hors du lot
  *  des 4 contradictions franches. La liste ne remonte JAMAIS — une entrée soldée la fait rougir. */
 const A_TRAITER_880 = [
-  { id: 'bouclier-ceruleen', tokens: ["bonus:Endurance"] },
   { id: 'l-egide-d-aqshy', tokens: ['trait:Souffle'] },
   { id: 'metal-changeant', tokens: ['competence:Art'] },
   { id: 'destrier-d-ombre', tokens: ['trait:Nerveux'] },
