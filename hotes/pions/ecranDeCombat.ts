@@ -299,7 +299,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     </header>
     <div class="options-du-son" hidden></div>
     <div class="tour" id="tour" aria-live="polite"></div>
-    <div class="champ"><div class="plateau-cadre"><div class="plateau"></div></div></div>
+    <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     ${vivante ? '<div class="main"></div>' : ''}
     <div class="combat-pied">
       ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', classe: 'panneau-journal' })}
@@ -751,7 +751,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   plateau = poserLePas($('.plateau'), p, r.habillage);
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
   const actif = pions.find((q) => q.id === p.actif);
-  const champ = $('.champ');
+  const champ = $('.champ-de-bataille');
   if (actif && champ && champ.scrollWidth > champ.clientWidth) {
     const k = Number($('.plateau-cadre')?.style.getPropertyValue('--k')) || 1;
     champ.scrollTo({ left: (Number(figureDe(actif.id)!.dataset.px) - plateau.cadrage.x) * k - champ.clientWidth / 2, behavior: anime ? 'smooth' : 'auto' });
