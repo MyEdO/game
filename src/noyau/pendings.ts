@@ -1962,8 +1962,9 @@ export const WORLD_STEP_OWNER = '__world-step__';
  *  `'none'` (#351) : jets INDÉPENDANTS — aucun `CascadeRoll` scalaire n'est calculé/posé sur `step.result`,
  *  chaque `part.result` porte SEULE sa conséquence (patron `etapePosteEnBande`/`resistanceALaMeteo`, arbitrage
  *  user 2026-07-11 : « jets INDÉPENDANTS, un par héros posté »). Sans cette valeur, `summed-dr` (le défaut)
- *  se calcule quand même — un calcul MORT, jamais lu par l'applier ni affiché (aucun `step.outcome`). */
-export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'none';
+ *  se calcule quand même — un calcul MORT, jamais lu par l'applier ni affiché (aucun `step.outcome`).
+ *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 08 l.227). */
+export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'none';
 
 /**
  * SECONDE LECTURE d'un jet — Test COMBINÉ (`LDB 12 l.202-208`, verbatim l.206 : « Faire un seul Test,

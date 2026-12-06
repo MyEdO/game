@@ -2019,3 +2019,133 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
     expect(get().travelRecap?.mode).toBe('pied');
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+// #4005 — « Territoire hostile » : le groupe choisit de traverser (un Test que chaque héros fait, un seul échec le jette
+// dans l'embuscade de la route, `embuscadeDeRoute`) ou de contourner (un Exténué pour chacun). EDOC 08 l.227
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)', () => {
+  type Consequence = NonNullable<RencontreDEtape['consequence']>;
+  const territoire: Consequence = {
+    kind: 'choix', invite: 'Traverser la lande',
+    oui: {
+      kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: true },
+      reussite: { kind: 'sequence', etapes: [] },
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute' }] } },
+    },
+    non: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
+  };
+  /** Les trois tables de Rencontre, au d6, ne portent qu'une rangée : la lande. */
+  function livreDeLaLande(): Catalogue {
+    const fond = get().catalogue;
+    const source = { book: 'livre-de-la-lande', page: 1 };
+    const rangee = (id: string): RencontreDEtape => ({ min: 1, max: 6, id, label: 'La lande', desc: 'La lande est tenue par des brigands.', consequence: territoire });
+    return catalogueDeTest({
+      ...bibliothequeDe(fond), regles: fond.composition.regles,
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres de la lande', abbr: 'TEST', language: 'VF', folder: null }],
+      'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },
+        tables: { positives: [rangee('lande-positive')], fortuites: [rangee('lande-fortuite')], dangereuses: [rangee('lande-dangereuse')] } },
+    });
+  }
+  /** Anna se fond dans la lande (Discrétion 95), Bert pas (30). */
+  const groupe = (): Combatant[] => [
+    hero({ id: 'a', label: 'Anna', items: [ration('ra')], skills: [{ id: 'discretion', advances: 65 } as any] }),
+    hero({ id: 'b', label: 'Bert', items: [ration('rb')] }),
+  ];
+  const AVEC_EMBUSCADE = { ambush: { scene: { id: 'lieu-a-scene' }, encounter: 'enc-test' } };
+  const extenue = { avant: {} as Record<string, number>, passages: 0 };
+  /** Les verdicts du Test de chacun, relevés au seam des tables : les rangées jouées et l'issue agrégée. */
+  const verdicts: { rangees: { id: string; success: boolean }[]; success: boolean }[] = [];
+  const partir = (route: Partial<MapRouteTrace>, orders?: { cadence: 'commande' }) => {
+    banc.recomposer(livreDeLaLande());
+    extenue.passages = 0;
+    verdicts.length = 0;
+    const appliers = tablesDuJeu().appliers;
+    const rencontre = garanti(appliers.etapeRencontre, 'etapeRencontre', 'applier');
+    const testDeChacun = garanti(appliers.testDeChacun, 'testDeChacun', 'applier');
+    avecLesTables({ appliers: { ...appliers,
+      etapeRencontre: (g, s, step, h, sctx) => {
+        extenue.passages++;
+        extenue.avant = Object.fromEntries(g().party.map((m) => [m.id, stacks(m, 'extenue')]));
+        return rencontre(g, s, step, h, sctx);
+      },
+      testDeChacun: (g, s, step, h, sctx) => {
+        if (step.result) verdicts.push({ rangees: (step.participants ?? []).map((r) => ({ id: r.id, success: !!r.result?.success })), success: step.result.success });
+        return testDeChacun(g, s, step, h, sctx);
+      },
+    } });
+    seedBattleRng(7);
+    setup(map({ km: 30, perilDie: 0, ...route }), groupe());
+    get().partirEnVoyage('r1', 'pied', orders);
+    for (let i = 0; i < 40 && extenue.passages === 0; i++) avanceEtapeCascade(get);
+    expect(extenue.passages, 'prémisse : la Rencontre est tirée').toBe(1);
+  };
+  const enCours = () => { const p = get().pendingCascade; return p?.participants[p.cursor]; };
+  /** Joue la décision du groupe et, s'il traverse, le Test de chacun au d100 `d100`. */
+  const decider = (choix: 'oui' | 'non', d100 = 50): void => {
+    const des = vi.spyOn(battleRng(), 'int').mockImplementation(() => d100);
+    try {
+      for (let i = 0; i < 20 && (enCours()?.kind === 'choixDeFlux' || enCours()?.kind === 'testDeChacun'); i++) avanceEtapeCascade(get, undefined, () => choix);
+    } finally { des.mockRestore(); }
+    for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(get);
+    banc.reprendreTout();
+  };
+  const extenues = () => Object.fromEntries(get().party.map((m) => [m.id, stacks(m, 'extenue')]));
+  const plus = (n: number) => Object.fromEntries(Object.entries(extenue.avant).map(([id, v]) => [id, v + n]));
+  const embuscadePosee = () => {
+    expect(get().travelPlan?.interrupted, 'l’embuscade interrompt le jour').toBe(true);
+    expect(get().travelRecap?.then, 'la rencontre de la route, sa scène, sans surprise').toEqual({ kind: 'ambush', scene: 'lieu-a-scene', encounter: 'enc-test', noSurprise: false });
+    expect(get().battle, 'le combat attend l’acquittement du récit').toBeNull();
+    get().fenetreFermer('recitDeVoyage');
+    expect(get().battle, 'le combat se lance à l’acquittement').not.toBeNull();
+  };
+  const laHalteSOuvre = () => {
+    expect(get().travelPlan?.interrupted ?? false, 'aucune interruption').toBe(false);
+    expect(get().pendingRest, 'la halte s’ouvre').toBeTruthy();
+  };
+
+  for (const [cadence, orders] of [['rapide', undefined], ['manuel', undefined], ['commande', { cadence: 'commande' } as const]] as const) {
+    describe(`cadence ${cadence}`, () => {
+      beforeEach(() => { if (cadence !== 'commande') setCadence(cadence); reglerLaPartie('voyage-etapes', true); });
+      afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); });
+
+      it('traverser, chacun réussit : pas d’embuscade, la halte', () => {
+        partir(AVEC_EMBUSCADE, orders);
+        decider('oui', 3);
+        expect(verdicts).toEqual([{ rangees: [{ id: 'a', success: true }, { id: 'b', success: true }], success: true }]);
+        laHalteSOuvre();
+      });
+
+      it('traverser, un seul échoue : l’embuscade de la route, le combat à l’acquittement', () => {
+        partir(AVEC_EMBUSCADE, orders);
+        decider('oui', 50);
+        expect(verdicts).toEqual([{ rangees: [{ id: 'a', success: true }, { id: 'b', success: false }], success: false }]);
+        embuscadePosee();
+      });
+
+      it('contourner : un Exténué pour chacun, aucun Test', () => {
+        partir(AVEC_EMBUSCADE, orders);
+        decider('non');
+        expect(verdicts, 'aucun Test').toEqual([]);
+        expect(extenues()).toEqual(plus(1));
+        laHalteSOuvre();
+      });
+    });
+  }
+
+  it('route sans embuscade : un échec le dit, rien d’autre', () => {
+    reglerLaPartie('voyage-etapes', true);
+    try {
+      partir({});
+      decider('oui', 50);
+      expect(verdicts.map((v) => v.success), 'le Test échoue').toEqual([false]);
+      expect(get().journal.map((e) => texteDe(e))).toContain(t('tf.sansEmbuscade'));
+      expect(extenues()).toEqual(plus(0));
+      laHalteSOuvre();
+    } finally { retablirLaPartie('voyage-etapes'); }
+  });
+
+  it('hors d’une journée de voyage terrestre, l’embuscade de la route est refusée', () => {
+    expect(refusDOpDuMonde(get(), { op: 'embuscadeDeRoute' })).toBe(t('eff.embuscadeHorsDuTrajet'));
+  });
+});

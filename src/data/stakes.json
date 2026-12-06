@@ -963,6 +963,23 @@
     }
   },
   {
+    "id": "etape-rencontre-territoire-hostile",
+    "type": "stakes",
+    "label": "Territoire hostile — traversée",
+    "cascade": "voyage",
+    "template": "Réussi par chaque Personnage : le groupe traverse le territoire. Un seul échec : ils tombent dans une embuscade.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 08 l.227 (table des Rencontres dangereuses, 21-30)"
+    }
+  },
+  {
     "id": "route-peripetie-survie",
     "type": "stakes",
     "label": "Voyage éreintant — itinéraire de substitution",

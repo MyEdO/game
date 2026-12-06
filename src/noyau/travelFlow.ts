@@ -1048,6 +1048,14 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: stri
   return [ligneDeTexte(t('tf.voyageInterrompu', { to: destLabel }))];
 }
 
+/** Le groupe tombe dans l'embuscade de la route `route` : l'interruption du jour (`markLandInterrupt`), dont la garde du
+ *  groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
+export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, destLabel: string): EntreeDuJournal[] {
+  const ambush = route.ambush;
+  if (!ambush?.scene.id || !ambush.encounter) return [ligneDeTexte(t('tf.sansEmbuscade'))];
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: false }, destLabel);
+}
+
 /**
  * Applique la journée EN SELLE (EDOC 07 l.142-146) : le moteur PUR `resolveMountedDay` rend la fatigue
  * des bêtes et les Incidents de monte ; ici on APPLIQUE — chute du cavalier (Dégâts de Chute, brique
@@ -1522,8 +1530,7 @@ export const TABLES = {
           meta: { destLabel, configured, ambushScene: route.ambush?.scene.id ?? '', ambushEntry: route.ambush?.entry ?? '', ambushEnc: route.ambush?.encounter ?? '' },
         }, get().catalogue);
         if (st) return { applique: j, insert: [st] };
-        if (configured) { j.push(...markLandInterrupt(get, set, { kind: 'ambush', scene: route.ambush!.scene.id, entry: route.ambush!.entry, encounter: route.ambush!.encounter, noSurprise: false }, destLabel)); return { applique: j }; }
-        j.push(ligneDeTexte(t('tf.sansEmbuscade')));
+        j.push(...tomberDansLEmbuscade(get, set, route, destLabel));
       }
       // narratif (default) : le texte au journal suffit.
       return { applique: j };

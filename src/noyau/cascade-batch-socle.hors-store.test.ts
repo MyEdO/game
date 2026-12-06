@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { bonus } from '../engine/characteristics';
-import { startCascade } from './cascade';
+import { aggregateBatchRolls, startCascade } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { estVerbeDeFenetre, FLOW_VERBS } from './flowVerbs';
 import { VERBES_D_INTERACTION } from './combatAuto';
@@ -234,5 +234,21 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     const [a, b] = banc.getState().party;
     expect(a.conditions.some((c) => c.id === 'sonne')).toBe(false);
     expect(b.conditions.some((c) => c.id === 'sonne')).toBe(true);
+  });
+});
+
+describe('agrégat `tous` : le Test que chaque participant fait (EDOC 08 l.227)', () => {
+  const jete = (id: string, sl: number, success: boolean): BatchParticipant => row(id, { result: { roll: 50, target: 50, sl, success } });
+
+  it('réussi si chacun réussit, au pire DR', () => {
+    expect(aggregateBatchRolls([jete('a', 3, true), jete('b', 1, true), jete('c', 4, true)], 'tous')).toEqual({ sl: 1, success: true });
+  });
+
+  it('un seul échec suffit, et le pire DR est le sien', () => {
+    expect(aggregateBatchRolls([jete('a', 3, true), jete('b', -2, false), jete('c', 4, true)], 'tous')).toEqual({ sl: -2, success: false });
+  });
+
+  it('un échec à DR positif reste un échec', () => {
+    expect(aggregateBatchRolls([jete('a', 3, true), jete('b', 0, false)], 'tous')).toEqual({ sl: 0, success: false });
   });
 });

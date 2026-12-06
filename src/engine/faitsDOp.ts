@@ -103,18 +103,24 @@ const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, 'px'] as const satisf
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
+/** Les ops du TRAJET terrestre en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
+ *  déclare le refus et le geste de chacune : la Météo du prochain jet, l'Activité de voyage supplémentaire et l'embuscade
+ *  de la route. EDOC 08 l.195, l.227, l.230 */
+const OPS_DU_TRAJET = ['meteoDuProchainJet', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute'] as const satisfies readonly GameOp['op'][];
+export type NomDOpDuTrajet = (typeof OPS_DU_TRAJET)[number];
+export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
+export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);
 /** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
- *  le déplacement, le marché, le paiement en objets, le dieu tiré, la dépense d'Activités du groupe, la Météo du prochain
- *  jet du trajet et l'Activité de voyage supplémentaire ; rejouées par héros, elles le seraient N fois : régime
- *  `opsDuGroupe`. #5676 ; EDOC 08 l.195, l.230 */
-const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie', 'activitesDuGroupe', 'meteoDuProchainJet', 'activiteDeVoyageSupplementaire'] as const satisfies readonly GameOp['op'][];
+ *  le déplacement, le marché, le paiement en objets, le dieu tiré, la dépense d'Activités du groupe et celles du trajet ;
+ *  rejouées par héros, elles le seraient N fois : régime `opsDuGroupe`. #5676 */
+const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuGroupe = (typeof OPS_DU_GROUPE)[number];
 export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as readonly string[]).includes(op);
 /** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */
 const OPS_DU_MONDE = [...OPS_DES_HEROS_VISES, ...OPS_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export const estNomDOpDuMonde = (op: string): boolean => (OPS_DU_MONDE as readonly string[]).includes(op);
 /** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, des PX, du
- *  dieu tiré, de la tenue, du déplacement, de la Météo du trajet ou de l'Étape en cours. */
+ *  dieu tiré, de la tenue, du déplacement ou du trajet. */
 export const estOpDuMonde = (o: GameOp): boolean => estNomDOpDuMonde(o.op) || estOpDeLaBourseDuGroupe(o);
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille de scène `ops` qui la porte ; `applyOps`
  *  la laisse inerte ; seule une famille mécanique au régime `attaquesSubies` l'admet. #5663 */

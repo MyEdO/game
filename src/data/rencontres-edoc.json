@@ -204,7 +204,62 @@
         "max": 30,
         "id": "territoire-hostile",
         "label": "Territoire hostile",
-        "desc": "Au fur et à mesure que les Personnages voyagent, il leur apparaît que la région abrite des bandits, des monstres, ou pire. Ils peuvent prendre le risque de traverser le territoire ; demandez alors à chaque Personnage de réussir un Test de Discrétion (Rural) Intermédiaire (+0) sans quoi ils tombent dans une embuscade. Ils peuvent également trouver un moyen de contourner la zone, sans quoi ils tombent dans un État Exténué à cause de la difficulté supplémentaire."
+        "desc": "Au fur et à mesure que les Personnages voyagent, il leur apparaît que la région abrite des bandits, des monstres, ou pire. Ils peuvent prendre le risque de traverser le territoire ; demandez alors à chaque Personnage de réussir un Test de Discrétion (Rural) Intermédiaire (+0) sans quoi ils tombent dans une embuscade. Ils peuvent également trouver un moyen de contourner la zone, en sans quoi ils tombent dans un État Exténué à cause de la difficulté supplémentaire.",
+        "consequence": {
+          "kind": "choix",
+          "invite": "Traverser le territoire",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "rurale"
+              },
+              "difficulty": "intermediaire",
+              "chacun": true,
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-territoire-hostile",
+                  "entryId": "territoire-hostile",
+                  "entryCategory": "rencontresDangereuses"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "embuscadeDeRoute"
+                  }
+                ]
+              }
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 31,
