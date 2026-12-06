@@ -28,6 +28,7 @@ import {
   flowHasTest,
   flowHasFreeAttack,
   flowHasImpureOp,
+  flowHasOpADe,
   spellEffectOps,
   EMPTY_FLOW,
   reecrireFlow,
@@ -486,7 +487,7 @@ export function flowOffert(eff: TriggeredEffect): Flow {
 
 /** CŒUR d'application : applique une LISTE d'effets `TriggeredEffect` de `actor` correspondant à
  *  `trigger`, chacun via `runPureFlowLines` aux cibles résolues (`on`) — via `runCombatFlow` s'il porte une op
- *  IMPURE (`flowHasImpureOp`) et que le contexte porte `set`. Source UNIQUE : utilisé par
+ *  IMPURE (`flowHasImpureOp`) ou à dé (`flowHasOpADe`) et que le contexte porte `set`. Source UNIQUE : utilisé par
  *  `fireTriggers` (effets de traits/atouts) ET par les manœuvres (effets du profil de manœuvre).
  *  Un effet dont le Flow est un nœud `test` ET pour lequel `ctx.set` est fourni (hook
  *  `onGainCondition`) est ROUTÉ vers la voie cadence-aware (jamais la branche succès silencieuse).
@@ -549,9 +550,9 @@ export function applyTriggeredEffects(
         lines.push(...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, ctx.set));
         continue;
       }
-      // Op IMPURE (`zone`…) : le walker de COMBAT la résout par son crochet, le chemin pur l'avalerait. Son journal
-      // part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
-      if (ctx.set && flowHasImpureOp(eff.flow)) {
+      // Op IMPURE (`zone`…) ou op à DÉ (`rollThreshold`…) : le walker de COMBAT la résout par son crochet ou ouvre son dé à
+      // la porte, le chemin pur l'avalerait. Son journal part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
+      if (ctx.set && (flowHasImpureOp(eff.flow) || flowHasOpADe(eff.flow))) {
         runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
         continue;
       }

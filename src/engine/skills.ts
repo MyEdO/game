@@ -27,6 +27,9 @@ import { agilityTestPenalty } from './encumbrance';
 import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
 import type { GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
+import { buildActorView } from './actorView';
+import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
+import { valeurSansTirage } from './formule';
 import { RULE_REF } from './ruleRefs';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
@@ -106,14 +109,26 @@ export function testValue(
   // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
   const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill) });
-  return base + (sk?.advances ?? 0) + states + enc + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat);
+  const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
+  return base + (sk?.advances ?? 0) + states + enc + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
+}
+
+/** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
+ *  `when` se juge sur lui seul, chaque `mod` se lit sans tirage. LDB 12 l.137 */
+function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
+  if (!sujet.modificateurs?.length) return [];
+  const vue = buildActorView(c, cat);
+  const cc: ConditionCtx = { flags: {}, gameTime: 0, target: vue, caster: vue, party: [c] };
+  return sujet.modificateurs
+    .filter((m) => m.when === undefined || evalCondition(m.when, cc))
+    .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const }));
 }
 
 /** Ce qu'un Test désigne : sa Compétence (`TestNomme` d'une fiche, `RefDesignee` d'une donnée) ou sa
  *  seule Caractéristique. */
 export type TestDesigne = { readonly skill: RefDesignee; readonly characteristic?: undefined } | { readonly characteristic: CharKey; readonly skill?: undefined };
 
-export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease'>;
+export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease'> & Pick<FlowTest, 'modificateurs'>;
 
 /**
  * DÉCOMPOSITION EXHAUSTIVE de `testValue` en composantes NOMMÉES — LE socle d'affichage de tout Test
@@ -150,6 +165,7 @@ export function testValueParts(
   // la fiche de la Compétence elle-même, qui porte la règle.
   const tool = skillToolMod(c, skill, cat);
   if (tool && skill) out.push({ label: 'Sans outil', value: tool, famille: 'jet', ref: { category: 'skills', id: skill } });
+  out.push(...modificateursDeSituation(c, sujet, cat));
   return out.filter((l) => l.value !== 0);
 }
 
