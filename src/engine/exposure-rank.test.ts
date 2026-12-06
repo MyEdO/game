@@ -1,8 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { applyExposureFailure, exposureFailureRank, type ExposureKind } from './exposure';
+import { catalogueDExposition } from './expositionDeTest.testkit';
 import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';
+
+const cat = catalogueDExposition();
 
 /** Rang d'échec d'Exposition déduit des effets déjà posés (#3517). LDB 18 l.330/334. */
 const dummy = (): Combatant => combattantDeTest({ kind: 'heros' });
@@ -24,7 +27,7 @@ describe('exposureFailureRank — rang d’échec depuis les effets posés', () 
       for (let i = 0; i < 3; i++) {
         const rang = exposureFailureRank(posed(c, kind), kind);
         rangs.push(rang);
-        applyExposureFailure(c, rang, makeRNG(1), kind);
+        applyExposureFailure(c, rang, makeRNG(1), kind, cat);
       }
       expect(rangs).toEqual([1, 2, 3]);
     });
