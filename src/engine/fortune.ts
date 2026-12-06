@@ -1,7 +1,11 @@
 import { fortuneMax, varierLaReserve } from './talentEffects';
-import type { CauseDuDeces, Combatant } from './types';
+import type { CauseDuDeces, Combatant, EffectSource } from './types';
 import { entreeDeFait, type Applique } from './faits';
-import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerEtats, sortirDeLaRencontre } from './conditions';
+import { campOf } from './relations';
+import { basculerHorsDeCombat, COND, faitsDesPoses, poserInconscientSiAbsent, purgerEtats, sortirDeLaRencontre } from './conditions';
+import { applyHealWounds } from './healing';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /**
  * Relance d'un Test par un Point de Chance — LDB 17 l.23 ; unicité de la relance — LDB 12 l.40.
@@ -43,34 +47,47 @@ export function fateSaveOptions(source: FateSaveSource): readonly FateSaveOption
   return source === 'hit' ? ['survivre', 'eviter'] : ['survivre'];
 }
 
-/** LDB 18 l.34 ; CRB 038 l.92 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347. */
-export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null): void {
+/** L'entité que la cause d'une mort désigne : la maladie, ou la source de l'effet. */
+export const entiteDeLaCause = (cause: CauseDuDeces): EffectSource | undefined =>
+  (cause.genre === 'maladie' ? { kind: 'maladie', id: cause.maladieId } : cause.genre === 'effet' ? cause.source : undefined);
+
+/** LDB 18 l.34 ; CRB 038 l.92 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347 ; le fait de la
+ *  mort est émis dans `a`. */
+export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null, a: Applique): void {
   if (c.dead) return;
   basculerHorsDeCombat(c, auteur, () => { c.dead = true; });
   c.deces = cause;
+  const entite = entiteDeLaCause(cause);
+  a.push(entreeDeFait(c, { genre: 'mort', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: -1 }, entite && { entite }));
 }
 
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
 /** `survivre` : LDB 17 l.31 ; LDB 16 l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
- *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; le Point de Destin sacrifié et la sortie des États
- *  sont émis dans `a`. */
-export function survivreParLeDestin(c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique): boolean {
+ *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; émis dans `a`, dans l'ordre : le Point de Destin
+ *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. */
+export function survivreParLeDestin(
+  c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(),
+): boolean {
   if (c.dead) return false;
   const sacrifice = varierLaReserve(c, 'fate', -1);
   if (!sacrifice) return false;
   a.push(entreeDeFait(c, sacrifice));
-  purgerEtats(c, (x) => x.id === COND.hemorragique, a);
-  c.wounds.current = Math.max(1, c.wounds.current);
-  poserInconscientSiAbsent(c, auteur);
-  if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur);
+  const sortieDuSaignement: Applique = [];
+  for (const f of faitsDesPoses(c, [COND.hemorragique], () => purgerEtats(c, (x) => x.id === COND.hemorragique, sortieDuSaignement, cat))) a.push(entreeDeFait(c, f));
+  a.push(...sortieDuSaignement);
+  if (c.wounds.current < 1) applyHealWounds(c, 1 - c.wounds.current, a, { wake: false }, cat);
+  for (const f of faitsDesPoses(c, [COND.inconscient], () => poserInconscientSiAbsent(c, auteur, cat))) a.push(entreeDeFait(c, f));
+  if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur, a, cat);
   return true;
 }
 
-/** LDB 17 l.29-37 */
-export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique): boolean {
-  if (survivreParLeDestin(c, auteur, enRencontre, a)) return true;
-  constaterDeces(c, cause, auteur);
+/** LDB 17 l.29-37 ; les faits de la survie, ou celui de la mort, sont émis dans `a`. */
+export function fateSaveOrDie(
+  c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  if (survivreParLeDestin(c, auteur, enRencontre, a, cat)) return true;
+  constaterDeces(c, cause, auteur, a);
   return false;
 }

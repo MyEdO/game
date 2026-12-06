@@ -7,7 +7,7 @@
  */
 import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
-import { entreeDeFait, faitDeFuite } from '../engine/faits';
+import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { rule } from '../engine/policy';
 import { isPsychImmune } from '../engine/psychology';
@@ -49,11 +49,10 @@ function chefDe(s: Jeu, camp: Camp, aptes: Combatant[]): Combatant | undefined {
 
 /** Chaque membre encore debout la quitte en fuyant, sauf l'immunisé à la Psychologie ; rend les faits du journal.
  *  LDB 13 l.19 ; LDB 85 l.179 */
-function fuir(membres: Combatant[]): EntreeDuJournal[] {
-  return membres.filter((c) => !isOutOfAction(c) && !isPsychImmune(c)).map((c) => {
-    sortirDeLaRencontre(c, 'fuite', null);
-    return entreeDeFait(c, faitDeFuite(c));
-  });
+function fuir(membres: Combatant[]): Applique {
+  const a: Applique = [];
+  for (const c of membres.filter((m) => !isOutOfAction(m) && !isPsychImmune(m))) sortirDeLaRencontre(c, 'fuite', null, a);
+  return a;
 }
 
 /** Pèse la bande `camp` : au-delà du seuil de fuite en tués ou hors de combat elle fuit, à partir du seuil du premier

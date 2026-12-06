@@ -5763,8 +5763,7 @@
                 "op": "banish",
                 "onlyGroups": [
                   "demon"
-                ],
-                "narration": "unravel"
+                ]
               },
               {
                 "op": "narrative",
