@@ -27,7 +27,7 @@ import type { EscaladeEnAttente } from './monde/climbMove';
 import type { ModeDEvaluation, ModeDeMarche } from './merchantFlow';
 import type { Dir8 } from '../geometry/dir8';
 import type { CapDePoussee } from './reglagesDIncantation';
-import type { Dialogue } from './monde/scene';
+import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { TestResult, OpposedResult, EchecSansJet, JetPose } from '../engine/tests';
@@ -2227,6 +2227,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId` (une étape forceDoor n'a pas d'acteur
    *  unique). Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
   groupOwner?: boolean;
+  /** La scène où la conséquence de l'étape se joue (`worldStep`) : la séquence parquée derrière elle ne reprend pas hors
+   *  de cette scène, ses étapes restantes tombent (`resumeSuspendedCascade`). #4115 */
+  sceneDeLEtape?: Scene['id'];
   /** Étape tenue par le siège MONDE (#275 Décision 3 — désertion, Moral, périls sans acteur unique, Test
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */

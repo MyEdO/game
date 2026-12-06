@@ -91,7 +91,7 @@ import { metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } fr
 import { avecLeMontant } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
-import { ligneDeTexte, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
 
 const ancreDuDeclencheur = (s: Jeu) => ancreDeLaCascade(s) ?? (rencontreEngagee(s) ? 'combat' : 'sequence');
 
@@ -221,7 +221,7 @@ function sujetDuTestDeclenche(teste: TestDesigne, ft: FlowTest, difficulte: Diff
 
 /** L'entrée du Test de donnée de `c` résolu sans fenêtre : le journal est sa seule surface. */
 export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult, source: EffectSource | undefined): EntreeDuJournal {
-  return { sorte: 'jet', camp: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulte, source), roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
+  return { sorte: 'jet', camp: campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulte, source), jet), reussi: jet.success };
 }
 
 /** SOURCE UNIQUE du squelette d'étape `testDeclenche` d'un Test SIMPLE (non opposé) : ligne montée par
@@ -646,7 +646,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     // jets de ce Test opposé, il les PORTE sur une entrée d'opposition (`entreeDOppositionFigee`), le côté
     // attaquant nommé par la MÊME source que la fenêtre (`opposedAttackerFreeze`).
     const gel = { aT, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp), ...(bonusSL ? { bonusSL } : {}) };
-    const defenseur = { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulty, oc.source), roll: t.roll, cible: t.target, dr: t.sl };
+    const defenseur = campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t);
     enfilerAuJournal(ctx.get, ctx.set, [entreeDOppositionFigee(gel, defenseur, o.winner, cat)], c.id);
     const lines = applyTriggeredTestBranch(c, { success: branchSuccess, sl: t.sl }, { onSuccess: node.reussite, onFail: node.echec }, exec);
     // SEAM `onOwnTestFailed` (combat, jet inline ennemi/auto — Test OPPOSÉ PERDU par le porteur). Une

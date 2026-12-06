@@ -62,13 +62,13 @@ import { applyVesselCrewLoss, inscrireLesRecrues } from './shipCrew';
 import { t } from '../i18n';
 import { soldeDuRole, weeklyCrewWageBrass } from '../engine/crewMorale';
 import {
-  rollCargoAvailability, rollMerchantSkill, rollMerchantOpposition, buySellerDR, cargoBasePrice, rollRandomCargo,
-  sellChance, offerPricePct, sellRelation, dumpingPricePct, cargoTotalEnc,
+  rollCargoAvailability, rollMerchantSkill, rollMerchantOpposition, buySellerDR, rollRandomCargo,
+  sellChance, offerPricePct, sellRelation, dumpingPricePct,
   cargoOverload, overloadMaxEnc, alterationsDuPort, profilDuMarche,
-  type PortProfile, type CargoLot, type AlterationDuMarche,
+  type PortProfile, type AlterationDuMarche,
 } from '../engine/seaVoyage';
 import type { Formula, GameOp } from '../engine/ops';
-import { findCargoById, isTradeHubColumn } from '../engine/cargo';
+import { cargoBasePrice, cargoTotalEnc, findCargoById, isTradeHubColumn, type CargoLot } from '../engine/cargo';
 import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';

@@ -68,8 +68,7 @@
         "characteristic": "sociabilite",
         "bonus": 1
       }
-    ],
-    "note": "L'INTENTION (« fraterniser ou apaiser ») n'est pas suivie par le moteur : le +1 DR s'applique à tout Test de Sociabilité réussi de l'équipage — arbitrage MJ pour les usages hostiles."
+    ]
   },
   {
     "id": "tous-a-la-vigie",
@@ -88,8 +87,7 @@
         },
         "mod": 10
       }
-    ],
-    "note": "Le +20 « sur tous les Tests qui l'endormiraient en cas d'échec » dépend de la CONSÉQUENCE du Test (aucun Test de sommeil n'est modélisé) — arbitrage MJ."
+    ]
   },
   {
     "id": "les-dames-de-l-anguille",
@@ -105,8 +103,7 @@
         "op": "ignoreStatePenalties",
         "count": 1
       }
-    ],
-    "note": "« Ignorer un État » est mécanisé sur ses PÉNALITÉS DE TEST (le pire État est ignoré) ; les restrictions d'action d'un État (À Terre, Inconscient…) restent — arbitrage MJ."
+    ]
   },
   {
     "id": "suivez-le-capitaine",
@@ -123,7 +120,6 @@
         "amount": 20,
         "characteristic": "sociabilite"
       }
-    ],
-    "note": "Le +20 est posé sur le CAPITAINE (titulaire du rôle) pour ses Tests de Sociabilité ; la restriction « ciblant l'équipage » n'est pas suivie par le moteur — arbitrage MJ hors bord."
+    ]
   }
 ]
