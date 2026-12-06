@@ -230,8 +230,8 @@ function sequelleDeFiche(f: TraumaFiche, location: HitLocation | undefined): Seq
   return out;
 }
 
-/** Instancie la séquelle SANS convalescence de la fiche `id` (amputation, cicatrice, séquelle cumulative : LDB 18
- *  l.233-286) à la `location` du coup. Une fiche à `kind` (déchirure, fracture) a une convalescence : elle passe par
+/** Instancie la séquelle SANS convalescence de la fiche `id` (amputation, cicatrice, séquelle cumulative :
+ *  LDB 18 l.233-286) à la `location` du coup. Une fiche à `kind` (déchirure, fracture) a une convalescence : elle passe par
  *  `traumaAvecConvalescence`. La donnée qui en nommerait une ici est refusée au chargement (`SANS_CONVALESCENCE` aux
  *  références, `cumul` refusé à une fiche à `kind`) : ce qui lève ici est l'id lu d'une SAUVEGARDE (`amputateSequel`). */
 export function traumaById(id: string, location: HitLocation | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): SequelleNeuve {

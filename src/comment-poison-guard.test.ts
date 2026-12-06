@@ -1061,7 +1061,7 @@ describe('garde-fou commentaires — renvoi de ligne vers du code (#2962)', () =
   });
 
   it('faux positifs écartés : la réf de RÈGLE, le document, le symbole, l’extension plus longue et la chaîne', () => {
-    expect(nb('src/x.ts', '// LDB 41 l.142, ADE II 8 p.12')).toBe(0);
+    expect(nb('src/x.ts', '// LDB 41 l.142, MDG 15 l.378')).toBe(0);
     expect(nb('src/x.ts', '// Amphibie (LDB 85 l.21, VERBATIM du desc), `magic.ts` lit sa ligne de règle EDOC 13 l.270')).toBe(0);
     expect(nb('src/x.ts', '// voir docs/raw/4e/combat.md l.12 et donnees.json ligne 3')).toBe(0);
     expect(nb('src/x.ts', '// `src/geometry/iso.ts` : 0 au sud-est, `formule.ts` : 3044 arêtes')).toBe(0);
