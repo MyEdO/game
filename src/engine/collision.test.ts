@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { collisionIndex, resolveCollision } from './collision';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+/** Une coque sans effet ni trait : son Endurance est sa fiche. */
+const cat = catalogueDeTest({});
 
 /** Coque minimale (forme d'un Combattant-coque) : seuls Endurance + Blessures restantes sont lus par collisionIndex. */
 const mkHull = (E: number, wounds: number): Combatant =>
@@ -20,10 +24,10 @@ const mkHull = (E: number, wounds: number): Combatant =>
  */
 describe('collisionIndex — BE + Bonus de Blessures restantes (MDG 13 l.444)', () => {
   it('exemple RAW : E20 (BE 2) + 15 Blessures (BB 1) → IC 3', () => {
-    expect(collisionIndex(mkHull(20, 15))).toBe(3);
+    expect(collisionIndex(mkHull(20, 15), cat)).toBe(3);
   });
   it('grosse coque : E45 (BE 4) + 50 Blessures (BB 5) → IC 9', () => {
-    expect(collisionIndex(mkHull(45, 50))).toBe(9);
+    expect(collisionIndex(mkHull(45, 50), cat)).toBe(9);
   });
 });
 

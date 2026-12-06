@@ -1,7 +1,6 @@
-import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect, vi } from 'vitest';
 import type { RNG } from './dice';
-import { createHero } from './character';
+import { combattantDeTest } from './combattantDeTest.testkit';
 import { makeRNG } from './dice';
 import { RULE_REF } from './ruleRefs';
 import { t } from '../i18n';
@@ -110,7 +109,7 @@ describe('Table des vents (MSRC 7 l.21-33)', () => {
 
 describe('Navigation & rame (l.11-17)', () => {
   it('Savoir (Voies fluviales) → +1 DR si la Compétence est ACQUISE (avances > 0), sinon 0 (l.13)', () => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'B', motivation: 'x', seed: 1 });
+    const h = combattantDeTest({ skills: [] });
     expect(savoirVoiesFluvialesBonus(h, catVent)).toBe(0);
     h.skills.push({ id: 'savoir', spec: 'voies-fluviales', characteristic: 'intelligence', advances: 10 });
     expect(savoirVoiesFluvialesBonus(h, catVent)).toBe(1);

@@ -46,6 +46,8 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
+import { coeurDeLaPartie } from '../../engine/policy';
+import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
 export type InitialisationDuRecrute = {
@@ -104,10 +106,18 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): string | nul
  *  niveau absent de sa carrière, niveau et budget posés ensemble, budget refusé (`refusDuBudget`), plan de carrière
  *  inconnu ou d'une autre carrière, ou
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
- *  `refusDeDecisionDeGroupe`).
- *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 */
+ *  `refusDeDecisionDeGroupe`), puis son édition hors du cœur de la partie (`refusDeLEdition`).
+ *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
 export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   const cat = catalogueDu(s);
+  const verdict = verdictDeLaForme(s, h, cat);
+  if ('refus' in verdict) return verdict;
+  const refus = refusDeLEdition(h, cat);
+  return refus === null ? verdict : { refus };
+}
+
+/** Le verdict de `h` dans `s` sous `cat` propre à sa forme (`verdictDEngagement`). */
+function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: string } {
   if ('pretire' in h) {
     const def = entreeDe('pregens', h.pretire, cat);
     return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };
@@ -190,6 +200,20 @@ export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogue
     return { career: actuelle?.id, careerLevel: actuelle?.niveau };
   }
   return { career: h.brouillon.careerId, careerLevel: niveauDeLEngagement(h, cat) };
+}
+
+/** L'édition du héros que `h` bâtira, lue avant de le bâtir : celle d'un pré-tiré ou d'une fiche, qui ne portent pas
+ *  la leur (`especeDeLaFiche`), ou la procédure du brouillon. #6161 */
+function editionDeLEngagement(h: HerosEngage): Coeur {
+  return 'brouillon' in h ? h.brouillon.procedure : cleDeProgression({});
+}
+
+/** Ce qui refuse l'édition du héros que `h` bâtira (`editionDeLEngagement`) sous le cœur de `cat` (`coeurDeLaPartie`) :
+ *  un héros hors de l'édition 5e sous le cœur 5e ; `null` s'il est admis. #6161 */
+export function refusDeLEdition(h: HerosEngage, cat: Catalogue): string | null {
+  const coeur = coeurDeLaPartie(cat);
+  const edition = editionDeLEngagement(h);
+  return coeur === '5e' && edition !== coeur ? t('party.editionHorsCoeur', { edition, coeur }) : null;
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
@@ -303,9 +327,11 @@ export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJug
 }
 
 /** Le refus d'engager `d` par l'entrée `entree` pour le siège qui décide : le refus de l'entrée
- *  (`refusDeLEntreeDeLEngagement`), puis la première étape invalide (`refusDuBrouillon`). `null` s'il s'engage. */
+ *  (`refusDeLEntreeDeLEngagement`), puis la première étape invalide (`refusDuBrouillon`), puis son édition
+ *  (`refusDeLEdition`). `null` s'il s'engage. */
 export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): string | null {
-  return refusDeLEntreeDeLEngagement(s, entree) ?? refusDuBrouillon(d, catalogueDu(s));
+  const cat = catalogueDu(s);
+  return refusDeLEntreeDeLEngagement(s, entree) ?? refusDuBrouillon(d, cat) ?? refusDeLEdition({ brouillon: d }, cat);
 }
 
 /** Ce que l'engagement de `d` écrit au roster : le héros sous l'id `heroId` (celui du héros édité, ou celui de son
