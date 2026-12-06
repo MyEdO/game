@@ -7,7 +7,6 @@ import {
   CHAR_LABELS,
   conditionLabel,
   DIFFICULTY_LABELS,
-  findCargoById,
   formatMoney,
   fromBrass,
   jourImperial,
@@ -261,11 +260,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     label: t('contreSort.trace', { name: e.camp.nom ?? '' }),
     issue: e.reussi ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: c.net }),
     nomme: false, dr: true,
-  }),
-  ragot: (c, e) => ({
-    label: t('port.gossipRow', { skill: nomDuSujet(e.camp.sujet), label: findCargoById(c.cargaison)?.label ?? c.cargaison }),
-    issue: e.reussi ? t('port.gossipOk') : t('port.gossipFail', { relation: c.relation === 'surplus' ? t('port.hasSurplus') : t('port.produces') }),
-    nomme: true, dr: true,
   }),
   disponibilite: (c, e) => ({
     label: stepDetail(nomDuSujet(e.camp.sujet), t('mf.traceDeDisponibilite')),

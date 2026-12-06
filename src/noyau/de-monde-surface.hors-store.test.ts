@@ -23,7 +23,8 @@ import { campaignStart } from '../engine/clock';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import type { CascadeStep } from './pendings';
-import { weatherFromRoll } from '../engine/travelStages';
+import { weatherFromRoll, weatherRef, type Weather } from '../engine/travelStages';
+import { entreeDeDonnee } from '../engine/journal';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { DE_NON_NOMME } from './monde/etalLot';
 import type { MapRoute } from './worldMap';
@@ -365,13 +366,13 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     expect(vente).toBeGreaterThan(demi); // ordre de la résolution synchrone d'origine, préservé
   });
 
-  it('les DEUX tentatives ratées : aucun acheteur, et la ligne NOMME la Demande visée', () => {
+  it('les DEUX tentatives ratées : aucun acheteur, la ligne dit la conséquence et laisse la Demande visée à la rangée', () => {
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(99);
     lancer(); // « Proposer la moitié »
     poser(99);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('aucun acheteur intéressé à Altdorf (Demande 70)');
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('lm.aucunAcheteur', { label: 'Vin/Eau-de-vie', lieu: 'Altdorf' }));
     expect(get().pendingCascade).toBeNull();
   });
 });
@@ -978,7 +979,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
     expect(canFixDie(get(), undefined), 'option OFF : le siège qui possède le monde n’a rien à poser').toBe(false);
     expect(meteo.table!.result, 'le socle l’a tirée sans arrêt').toBeTruthy();
     expect(etapeCourante()!.kind, 'la journée s’arrête au premier vrai choix, après elle').not.toBe('etape-meteo');
-    expect(get().journal.some((l) => texteDe(l).includes('Météo')), 'la Météo d’Étape est au journal').toBe(true);
+    expect(get().journal, 'la Météo d’Étape est au journal').toContainEqual(entreeDeDonnee(weatherRef(meteo.table!.result!.id as Weather)));
     expect(draineJour(false), 'aucune autre table ne retient la journée').toBeUndefined();
     expect(get().pendingRest, 'la journée va jusqu’à la halte de nuit').toBeTruthy();
   });

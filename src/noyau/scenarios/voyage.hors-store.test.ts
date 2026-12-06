@@ -77,7 +77,7 @@ describe('16-voyage — intégration Voyage par Étapes', () => {
     // lignes de postes/Exposition arrivent au journal (comme la halte de nuit du fluvial).
     draineCascade(banc.getState);
     const j = banc.getState().journal;
-    expect(j.some((l) => texteDe(l).includes('Météo'))).toBe(true);
+    expect(j.filter((l) => l.sorte === 'donnee' && l.cible.category === 'weatherConditions'), 'la Météo d’Étape est au journal, désignée par sa donnée').toHaveLength(1);
     // Postes résolus : leurs conséquences arrivent au journal en lignes STRUCTURÉES (batch #328 + #295) —
     // Exténué DÉRIVÉ de l'op, carte d'itinéraire (Test étendu cumulé), ou ration fourragée à l'agrégation.
     expect(j.some((l) => texteDe(l).includes('Exténué') || texteDe(l).includes('itinéraire') || texteDe(l).includes('ration'))).toBe(true);

@@ -35,6 +35,9 @@ import type { Combatant } from '../engine/types';
 import { ligneDeTexte } from '../engine/journal';
 import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/scene';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -347,6 +350,29 @@ describe('Cascade séquentielle influençable', () => {
     expect(done.participants.every((x) => x.committed)).toBe(true);
     expect(applied).toEqual(appliquesTemoin);
     expect(done.participants.map((x) => x.result?.roll)).toEqual(temoin.map((x) => x.result?.roll));
+  });
+
+  it('runCascadeImmediate : une étape mono OPPOSÉE qu’aucune fenêtre n’a montrée trace ses DEUX camps (LDB 12 l.160)', () => {
+    banc.getState().ensemencerLeTirage(7);
+    const h = hero();
+    const aT = { roll: 99, target: 5, success: false, sl: -9, isDouble: true, base: 5 }; // DR sous celui de tout défenseur à 55
+    const opposee: CascadeStep = { ...step('o1', h.id), meta: { opposed: { aT, attackerName: fixtureText('Le tricheur'), attackerLabel: fixtureText('Pari') } } };
+    const jet = runCascadeImmediate(banc.getState, banc.setState, [opposee])![0].result!;
+    expect(banc.getState().journal.filter((e) => e.sorte === 'opposition' || e.sorte === 'jet')).toEqual([{
+      sorte: 'opposition',
+      attaquant: { nom: 'Le tricheur', sujet: { libelle: 'Pari' }, roll: 99, cible: 5, dr: -9 },
+      defenseur: { nom: h.label, sujet: { teste: TESTE_DE_TEST, difficulte: 'intermediaire' }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+      vainqueur: 'defenseur',
+    }]);
+  });
+
+  it('runCascadeImmediate : le jet qu’aucune fenêtre n’a montré d’un PNJ de scène hors rencontre est tracé à son nom', () => {
+    const scene = emptyScene('salle', 4, 4);
+    scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } }, { id: 'passant', kind: 'personnage', pos: { x: 2, y: 2 }, statblock: { type: 'statblock', label: 'Passant', char: { endurance: 30 } } });
+    banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'salle', projet: null });
+    banc.getState().ensemencerLeTirage(7);
+    runCascadeImmediate(banc.getState, banc.setState, [step('p1', 'passant')]);
+    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'jet' ? [e.camp.nom] : []))).toEqual([nomDe(ficheDuPnjDeScene(banc.getState(), 'passant')!)]);
   });
 
   it('runCascadeImmediate : CHOIX avec `defaultChoice` authoré → tranché sans surfacer (comportement inchangé)', () => {

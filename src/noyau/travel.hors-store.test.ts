@@ -20,6 +20,7 @@ import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
 import { devisDeTrajet, refusDOuvrirLaCarte } from './travelFlow';
 import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis, trajetsDepuis } from './carteEnVue';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
 import { placeById } from './worldMap';
@@ -484,16 +485,14 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     expect(st.journal.some((l) => texteDe(l).includes("Exposition de fin d'Étape"))).toBe(false);
   });
 
-  it('ON : la Météo du jour est journalisée (libellé seul — le d100 est un tirage de MONDE, pas montré)', () => {
+  it('ON : la Météo du jour est journalisée par sa donnée (le d100 est un tirage de MONDE, pas montré)', () => {
     reglerLaPartie('voyage-etapes', true);
     setup(map({ km: 12, perilDie: 0 }));
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // cascade travelDay (postes) → drainer, puis arrivée
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb'); // arrive toujours (l'enrichissement ne bloque pas la route)
-    const weatherLine = texteDe(st.journal.find((l) => texteDe(l).includes('Météo')));
-    expect(weatherLine).toBeDefined();
-    expect(weatherLine).not.toMatch(/\(\d+\)/); // aucun d100 dans la prose (« y'a que le MJ qui voit le jet »)
+    expect(st.journal.filter((l) => l.sorte === 'donnee' && l.cible.category === 'weatherConditions'), 'la Météo du jour au journal, désignée par sa donnée, sans son d100').toHaveLength(1);
   });
 
   it('ON, sans « Attraper froid » : les POSTES se résolvent, mais aucun Test d’Exposition de fin d’Étape', () => {
@@ -507,7 +506,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     const st = banc.getState();
     expect(st.journal.some((l) => texteDe(l).includes("Exposition de fin d'Étape"))).toBe(false);
     // Le poste assigné (Récupérer) a bien été résolu pour l'Étape (EDOC 8 l.131 : un héros = une Activité).
-    expect(st.journal.some((l) => texteDe(l).includes('Récupérer'))).toBe(true);
+    expect(st.journal.map(texteDe), 'Récupérer résolu : l’Étape compte comme un repos').toContain(t('tp.countsAsRest', { name: nomDe(h) }));
   });
 
   it('ON : un héros au poste Approvisionnement fourrage (Test de Survie en extérieur, EDOC 8 l.145)', () => {

@@ -1896,19 +1896,7 @@ export const fr = {
   'eff.ambitionTrauma': 'échec : il développe un Trauma psychologique, un Trait à choisir',
   'eff.ambitionTenue': 'réussite, sans sombrer',
   'eff.repas': 'Le groupe prend un vrai repas — chacun mange à sa faim.',
-  // ── Issues (`out.*`) : phrases d'issue que le noyau rédige (jets, Activités sans Test), titres du marchandage. ──
-  'out.rienNAdvient': '{label} : rien n’advient.',
-
-  // Activité de voyage SANS Test exécutée (EDOC 8 l.131) — le nom est porté en var (la rangée batch/poste
-  // n'a pas toujours d'actorId pour l'attribution).
-  'out.activityDone': '{name} — {activity} (effectué).',
-  // Rencontre d'Étape (EDOC 8) : catégorie + libellé + texte VERBATIM, sans id d'icône dans la prose.
-  'out.travelEncounter': '{label} : {text}',
-  // Météo d'Étape (EDOC 8 l.50) : libellé seul — le d100 est un tirage de MONDE, jamais montré au joueur.
-  'out.stageWeather': 'Météo : {weather}.',
-
-  'out.corruptExposureResist': '{name} — exposition à la Corruption ({label}) : résiste.',
-  'out.corruptExposureFail': '{name} — exposition à la Corruption ({label}) : cède.',
+  // ── Issues (`out.*`) : exposition à la Corruption de fin de combat, titres du marchandage. ──
   'out.bargainTitreAchat': 'Marchander l’achat',
   'out.bargainTitreVente': 'Marchander la vente',
   'out.bargainTitreBillet': 'Marchander le billet',
@@ -2348,7 +2336,7 @@ export const fr = {
   'if.prixDesAlimentsRegionInconnue': 'La région du groupe est inconnue. Le prix des aliments ne peut pas être confirmé.',
   'if.noPurseEvent': 'Aucun événement ne ponctionne les bourses du groupe.',
   'if.orderDelivered': '{name} reçoit sa commande : {label}.',
-  'if.eventLine': '{name} — Événement ({roll}) : {label}.',
+  'if.eventLine': '{name} — Événement : {label}.',
   'if.activitesDuGroupe': 'Le groupe dépense {n} Activité(s).',
   'if.objetVole': 'Les voleurs ont aussi pris {objet} à {name}.',
   'if.argentRecu': '{name} reçoit {money}.',
@@ -2470,13 +2458,13 @@ export const fr = {
   // ACE 12 l.49
   'if.bankMecenat': "{name} sponsorise un dramaturge prometteur : {money} (retrait par Test d'Évaluation Intermédiaire).",
   'if.bankStash': '{name} planque {money} (retrait libre — découverte sur ≤ 10).',
-  'if.bankLost': '{name} — {roll} ≤ {threshold} : {what} — {money} perdus !',
+  'if.bankLost': '{name} — {what} : {money} perdus !',
   'if.bankFailBank': 'la banque a fait faillite',
   'if.bankFailStash': 'la planque a été découverte',
   'if.bankCrashDue': 'Vérification de faillite (émeutes) : chaque placement en banque la passe.',
-  'if.bankCrashOk': 'Vérification de faillite (émeutes) — {roll} > {rate} : la banque tient bon.',
-  'if.bankWithdraw': '{name} récupère {money} ({roll}{extra}).',
-  'if.bankInterest': ' > {rate}, intérêts {rate} %',
+  'if.bankCrashOk': 'Vérification de faillite (émeutes) : la banque tient bon.',
+  'if.bankWithdraw': '{name} récupère {money}{extra}.',
+  'if.bankInterest': ' (intérêts {rate} %)',
   // LDB 23 l.168-172 ; CRB 048 l.59, l.64
   'if.deBancaireTitre': 'Dépôt',
   'if.deBancaireInvest': 'Placement de {name}',
@@ -2661,7 +2649,7 @@ export const fr = {
   'lm.rumeur': 'Rumeur au marché : {biens} se vendraient le double à {lieu}.',
   'lm.moitieTrouvePreneur': '{label} : pas d’acheteur pour tout le lot — la moitié ({enc} Enc) trouve preneur.',
   'auberge.rumeurAucune': 'Personne ne semble savoir grand-chose ce soir-là.',
-  'lm.aucunAcheteur': '{label} : aucun acheteur intéressé à {lieu} (Demande {demande}).',
+  'lm.aucunAcheteur': '{label} : aucun acheteur intéressé à {lieu}.',
   'lm.transfert': '{enc} Enc de {label} transférés de {de} vers {vers}.',
   'lm.charge': '{enc} Enc de {label} chargés sur {porteur}.{partiel} Prix payé : {prix}.',
   'lm.sansMarchandeurVente': 'Aucun marchandeur — mise à prix prise telle quelle.',
@@ -2717,7 +2705,6 @@ export const fr = {
   'pursuit.open': 'Poursuite — {camp} (Distance {distance}, évasion à {evasion}).',
   'pursuit.openFleeing': 'le groupe prend la fuite',
   'pursuit.openPursuing': 'le groupe se lance à la poursuite',
-  'pursuit.row': '{who} — {label} : {dr} DR.',
   'pursuit.round': 'Manche {round} : {mouvement} ({delta} → Distance {distance}/{evasion}).',
   'pursuit.roundGain': 'les poursuivis creusent l’écart',
   'pursuit.roundLoss': 'les poursuivants gagnent du terrain',
@@ -3648,7 +3635,9 @@ export const fr = {
   'sv.paceRefus': 'Forcer le rythme : {refus} Le navire garde son allure.',
   'sv.waterContaminated': "Le tonneau d'eau est CONTAMINÉ ({disease}) — quiconque y boit s'expose désormais.",
   'sv.exhaustionGot': '{name} — Épuisement (Résistance {diff}) : +1 Exténué.',
-  'sv.progressOfDay': "Progression du jour : {miles} milles (DR d'équipage {dr}).",
+  'sv.progressOfDay': 'Progression du jour : {miles} milles.',
+  // MDG 14 l.55
+  'sv.progressOfDayPlancher': "Progression du jour, au plancher de Manque de bras (aucun membre d'équipage apte) : {miles} milles.",
   'sv.waterBarrelTainted': 'Tonneau d’eau contaminé',
   'sv.waterBarrel': 'Tonneau d’eau',
   'sv.seasickFirst': 'Mal de mer du premier voyage',
@@ -4386,13 +4375,10 @@ export const fr = {
   'port.sold': '{enc} Enc de {label} vendus (prix d’offre {pct} % du base) : {money}.',
   'port.buyerSearch': 'Recherche d’acheteur',
   'port.halfLot': '↔ {label} : personne pour tout le lot — la moitié ({enc} Enc) trouve preneur.',
-  'port.noBuyer': '{label} : aucun marchand intéressé à {port} (nombre visé {target}).',
-  'port.gossipRow': '{skill} — {label}',
+  'port.noBuyer': '{label} : aucun marchand intéressé à {port}.',
   'port.hasSurplus': 'en regorge',
   'port.produces': 'en produit',
-  'port.gossipFail': 'échoue — aucun acheteur trouvé (ce port {relation})',
-  'port.gossipSansJet': '{name} — Ragot non tenté : {issue}.',
-  'port.gossipOk': 'un acheteur potentiel est approché',
+  'port.gossipFail': '{label} — ce port {relation} : aucun acheteur trouvé.',
   'port.noCamelot': '{label} — ce port {relation} : le Test de Ragot ne trouve pas de camelot — aucun acheteur trouvé.',
   'port.dumpRefused': '{label} : ce port ne rachète pas les cargaisons à brader (ni « commerce » ni Demande).',
   'port.dumped': '{enc} Enc de {label} bradés ({pct} % du prix de base) : {money}.',
