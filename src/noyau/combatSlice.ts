@@ -187,6 +187,7 @@ import {
   spellTargetCount,
   castAfterCrit,
   focusCriticalDR,
+  tableDeMaladresseDeFocalisation,
   roundsDeReserveAboutie,
   consumeMalepierre,
   malepierreItemOf,
@@ -1903,14 +1904,15 @@ export function createCombatSlice(get: Get, set: Set) {
           return c;
         })
         .filter((c): c is Combatant => !!c);
-      // Une bête possédée entre en rencontre par `projeterLaBete` (writeback #618 dans `finalizeBattle`) ;
+      // Une bête possédée entre en rencontre par `projeterLaBete`, puis comme un héros (`entreeEnRencontre`, #6143 ;
+      // writeback #618 dans `finalizeBattle`) ;
       // `heroesAlive` ne la compte pas (`possessionEnJeu`, checkBattleOver, combatFlow.ts).
       // #621 — Montures-possession des héros (combat monté, LDB 14 l.179), appairées au cavalier.
       const mountCombatants: Combatant[] = [];
       for (const hero of heroes) {
         const mp = heroCombatMount(hero, get().possessions, cat);
         if (!mp) continue;
-        const mount = projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat);
+        const mount = entreeEnRencontre(projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortieALEntree, cat);
         mount.mountable = true;
         mountUp(hero, mount); // câble mountId/riderId + partage la case (LDB 14 l.179)
         mountCombatants.push(mount);
@@ -1922,7 +1924,7 @@ export function createCombatSlice(get: Get, set: Set) {
       for (const hero of heroes) {
         if (!hero.pos) continue;
         for (const { bete, montable } of compagnonsDuHeros(hero, get().possessions, cat)) {
-          const compagnon = projeterLaBete(bete, undefined, cat);
+          const compagnon = entreeEnRencontre(projeterLaBete(bete, undefined, cat), sortieALEntree, cat);
           const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon)[0];
           if (!pos) continue;
           compagnon.pos = pos;
@@ -3440,8 +3442,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const borne = caster.focus.dr >= ni ? roundsDeReserveAboutie() : undefined;
       if (borne) caster.focus = { ...caster.focus, roundsLeft: borne }; // LDB 46 l.130, l.136
       logLines.push(ligneDeTexte(caster.focus.dr >= ni ? t('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : t('cs.focusProgress', { dr: caster.focus.dr, ni })));
-      // Maladresse en Focalisation → Incantation Imparfaite Majeure (LDB 46 l.140).
-      if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, 'majeure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+      // LDB 46 l.140 ; VDM 02 l.149
+      if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(get().catalogue), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
       finishPlayerAction(get, set, { auteur: caster.id, action: 'focalisation' }, logLines, 'focalisation'); // sortie commune combat / hors combat (pose `acted:true`)
       // Lanceur ENNEMI (modale auto-pilotée) : le tour de l'IA était suspendu → reprise (calqué sur
       // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle

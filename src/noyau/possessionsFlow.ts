@@ -4,7 +4,7 @@
  * `Jeu.possessions` est le SEUL foyer d'existence des possessions (bêtes/serviteurs/véhicules/
  * navires/engins) : aucun mirroir, aucune copie par kind.
  */
-import { compagnieDeLaPossession, positionDuGroupe } from './compagnies';
+import { possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -155,16 +155,13 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
 /** Le héros propriétaire de `p`, que `refusDeDetention` a trouvé au groupe. */
 const proprietaire = (p: Possession, s: EtatDesPossessions): Combatant => s.party.find((h) => h.id === p.ownerId)!;
 
-/** La possession `chose` est-elle là où est le groupe ? Avec la compagnie du groupe (`compagnieDeLaPossession`), au
- *  lieu courant, ou embarquée sur un hôte qui l'est lui-même. `null` = oui ; sinon la raison. Condition PARTAGÉE de tout geste qui déplace
- *  une possession entre le groupe et un autre endroit. */
+/** La possession `chose` est-elle là où est le groupe (`possessionLaOuEstLeGroupe`) ? `null` = oui ; sinon la raison,
+ *  dite au bout de sa chaîne d'hôtes. Condition PARTAGÉE de tout geste qui déplace une possession entre le groupe et un
+ *  autre endroit. */
 export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: ReadonlySet<string> = new Set()): string | null {
   if (!chose) return t('pos.introuvable');
-  if (vus.has(chose.uid)) return t('pos.ailleurs', { chose: possessionLabel(chose) });
-  const ici = (chose.location.kind === 'avec-son-proprietaire' && compagnieDeLaPossession(s, chose) === s.compagnieDuGroupe)
-    || (chose.location.kind === 'au-lieu' && chose.location.ref.lieu === positionDuGroupe(s)?.lieu);
-  if (ici) return null;
-  if (chose.location.kind === 'embarquee') {
+  if (possessionLaOuEstLeGroupe(s, chose)) return null;
+  if (chose.location.kind === 'embarquee' && !vus.has(chose.uid)) {
     const hote = hoteDe(chose, s);
     return hote ? refusDAcces(s, hote, new Set([...vus, chose.uid])) : t('pos.introuvable');
   }

@@ -8,6 +8,10 @@ import {
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { applyOps } from './ops';
+import { resoudreLeChoixDuTrait } from './traitOctroye';
+import { makeRNG } from './dice';
+import { idsDeTest } from './idsDeTest.testkit';
 import {
   CAT_DE_SORTS as CAT, SORT_LISTE_PAR_LE_FEU, SORT_MINEUR_PROPRE, SORT_SANS_DOMAINE, TALENT_MINEUR, dieuDeTest, sortDeTest as sp,
 } from './grimoireCatalogue.testkit';
@@ -171,6 +175,16 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
     expect(canCastFromGrimoire({ ...c, spells: ['arme-aethyrique'] } as Combatant, sp('arme-aethyrique'), CAT)).toBe(false);
     expect(canCastFromGrimoire({ ...c, items: [] } as Combatant, sp('arme-aethyrique'), CAT)).toBe(false);
     expect(canCastFromGrimoire(c, sp('benediction-de-guerison'), CAT)).toBe(false);
+  });
+
+  it('un sort qu’un Trait octroyé rend lançable sans livre ne se lit pas au grimoire', () => {
+    const c = hero({
+      talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }],
+    });
+    expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(true);
+    applyOps(c, [resoudreLeChoixDuTrait({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
+    expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(false);
   });
 });
 

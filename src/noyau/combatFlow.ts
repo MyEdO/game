@@ -376,8 +376,9 @@ import {
   porteurParId,
   possessionEnJeu,
   acteursEnJeu,
+  betesHorsRencontre,
 } from './monde/combatants';
-import { ecrireLesBlessuresDeLaBete } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete } from '../engine/possession';
 import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
@@ -467,7 +468,7 @@ function critRollTwiceFor(c: Combatant | undefined | null, cat: Catalogue): bool
 }
 import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironmentBonus } from '../engine/domainAttributes';
 import { decayZones, discTiles, wallTiles, clampZoneTiles, resolveZoneMeters, type BattleZone } from './monde/zones';
-import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
+import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
 import { contractionDue, applyContraction, hasActiveCapability, diseaseDefs, type PorteurDeMaladies } from '../engine/disease';
 import {
@@ -2356,7 +2357,7 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
 }
 
 /** Le BALAYAGE UNIQUE des mises hors de combat et des morts (#5347) : `notifySlain` sur chaque acteur en jeu
- *  (`acteursEnJeu`), sauf le héros dont le Destin est en suspens (`pendingFateSave`, LDB 17 l.29), ses lignes au
+ *  (`acteursEnJeu`) et, hors combat, sur chaque bête qui suit le groupe (`betesHorsRencontre`, #6143), sauf le héros dont le Destin est en suspens (`pendingFateSave`, LDB 17 l.29), ses lignes au
  *  journal. Appelé par `checkBattleOver`, qui suit chaque résolution de combat, et à la fin de chaque verbe de premier
  *  niveau (`partie.ts`, `appeler`), hors bataille compris (#3984), et en tête de `fermerLaSerieSubie`, dont la sortie
  *  de rencontre retire l'assaillant d'`acteursEnJeu` et efface `misHorsDeCombatPar` dans le même geste. L'invité n'a pas l'autorité du jeu. */
@@ -2364,7 +2365,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   const enSuspens = get().pendingFateSave?.heroId;
   let touche = false;
-  for (const c of acteursEnJeu(get())) {
+  for (const c of [...acteursEnJeu(get()), ...betesHorsRencontre(get())]) {
     if (c.id === enSuspens) continue;
     const gardes = [c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
@@ -8150,6 +8151,30 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   });
   set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: reporte(m.heros) })) })) });
   garderLesFichesDesPnj(get, set, fichesDesPnj);
+  // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
+  // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
+  // voyage, `travelFlow.ts`) ; une bête vivante garde son état de corps tel qu'il sort de la rencontre pour un héros
+  // (`carryOverState`, `ecrireLeCorpsDeLaBete`) ; une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
+  const possessions = get().possessions;
+  if (possessions.length) {
+    let changed = false;
+    const nextPossessions = possessions.map((p) => {
+      const c = inBattleId(battle, p.uid);
+      if (!c) return p;
+      if (c.dead) { changed = true; return { ...p, destroyed: true }; }
+      if (p.nature === 'bete') {
+        const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat) });
+        if (suivante !== p) changed = true;
+        return suivante;
+      }
+      if ('wounds' in p && p.wounds) {
+        const current = Math.max(0, Math.min(c.wounds.current, p.wounds.max));
+        if (current !== p.wounds.current) { changed = true; return { ...p, wounds: { ...p.wounds, current } }; }
+      }
+      return p;
+    });
+    if (changed) set({ possessions: nextPossessions });
+  }
   endLines.push(...sortieDuReport);
   if (endLines.length) get().ecrireAuJournal(endLines);
   // #30/#296 — Blessures de COQUE persistantes : si une coque du combat EST le navire de campagne
@@ -8169,30 +8194,6 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // des entités de scène (jamais touchés).
   const fallen = battle.combatants.filter((c) => entIds.has(c.id) && isOutOfAction(c, cat)).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
-  // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
-  // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
-  // voyage, `travelFlow.ts`) ; une bête vivante garde ses Blessures courantes (`ecrireLesBlessuresDeLaBete`) ;
-  // une autre possession qui porte `wounds` l'écrit, clampé à SON max.
-  const possessions = get().possessions;
-  if (possessions.length) {
-    let changed = false;
-    const nextPossessions = possessions.map((p) => {
-      const c = inBattleId(battle, p.uid);
-      if (!c) return p;
-      if (c.dead) { changed = true; return { ...p, destroyed: true }; }
-      if (p.nature === 'bete') {
-        const suivante = ecrireLesBlessuresDeLaBete(p, c);
-        if (suivante !== p) changed = true;
-        return suivante;
-      }
-      if ('wounds' in p && p.wounds) {
-        const current = Math.max(0, Math.min(c.wounds.current, p.wounds.max));
-        if (current !== p.wounds.current) { changed = true; return { ...p, wounds: { ...p.wounds, current } }; }
-      }
-      return p;
-    });
-    if (changed) set({ possessions: nextPossessions });
-  }
 }
 
 /** `c` garde-t-il le groupe en vie dans l'issue du combat (`checkBattleOver`, `finishCombatEnd`) ? Un allié en action,
