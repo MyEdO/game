@@ -48,7 +48,7 @@ const lui = (banc: Banc) => banc.getState().party[0];
 const bourse = (banc: Banc) => toBrass(bourseOf(lui(banc)));
 
 /** L'entrée `id`, dérivée de `modele`, au livre `book`. */
-const auLivre = (modele: string, id: string, book: string, over: Partial<ActivityDef> = {}): ActivityDef =>
+const auLivre = (modele: string, id: string, book: string, over: Omit<Partial<ActivityDef>, 'flow' | 'temps'> = {}): ActivityDef =>
   ({ ...structuredClone(activityById(modele)!), id, source: { book, page: 1 }, ...over });
 
 describe('Catalogue par édition (CRB 116 l.3-35)', () => {

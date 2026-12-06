@@ -345,7 +345,7 @@ function rendu() {
     const reconnaissances: string[] = [];
     if (posesDuConcept.length) reconnaissances.push(`sa pose ${posesDuConcept.join(' ')}`);
     if (parCles) reconnaissances.push(conditions.length ? `${parCles} (si l’objet ${conditions.join(' et ')})` : parCles);
-    if (c.reconnaitProseNommee) reconnaissances.push('la déclaration `PROSES_NOMMEES` au schéma de projet pour les porteurs sans forme');
+    if (c.reconnaitProseNommee) reconnaissances.push('la déclaration `PROSES_NOMMEES` au schéma de son document pour les porteurs sans forme');
     const parForme = reconnaissances.join(', sinon ');
     out += `Reconnu par : ${c.resolvables ? 'RÉSOLUTION vers l’index des ids (cible majoritaire du site), ou GRAPHIE du lexique sous un champ porteur mesuré' : c.listeIdsNus ? 'tableau de chaînes dont au moins un élément résout' : parForme}${c.datasets ? `, dans ${c.datasets.map((x) => `\`${x}\``).join(' ')}` : ''}.`;
     out += ` Rang dans la strate **${rang}**.\n\n`;

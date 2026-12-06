@@ -38,7 +38,7 @@ import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import { ACTIVITIES, rangeesNommees } from '../data';
-import { consequenceDeLaRangee } from './verdictsDInterlude';
+import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
@@ -84,6 +84,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`).
   'tables.json': () => rangeesNommees().flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
+  // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
+  // l'Activité, dont la fiche est le foyer ; `pratiquer` le passe tel quel à `prendreUneOffre`.
+  'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.id, stake: n.test.stake })) : [])),
 };
 
 /** Les nœuds `test` d'un Flow, dans l'ordre. */

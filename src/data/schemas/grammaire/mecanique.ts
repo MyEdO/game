@@ -1151,8 +1151,10 @@ const DECLARATIONS_D_OPS = {
   /** Aucun point de Chance dépensé aux Tests de la Caractéristique `characteristic` (sa Compétence comprise). CRB 047 l.77 */
   chanceInterdite: nommerChamps(z.strictObject({ op: z.literal('chanceInterdite'), characteristic: charKeySchema, ...champsDuModExecute }), { op: { label: "opération" }, characteristic: { label: "caractéristique" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, sans échéance, jusqu'à ce que `leverLEffetDurable` le
-   *  lève ; une Activité qui le déclare (`sousLEffet`) n'est offerte qu'à son porteur. CRB 047 l.89 */
+   *  lève, que la Condition `effetDurable` lit. CRB 047 l.89 */
   effetDurable: nommerChamps(z.strictObject({ op: z.literal('effetDurable'), effet: effetDurableSchema }), { op: { label: "opération" }, effet: { label: "effet durable" } }),
+  /** Le porteur connaît un expert (`Combatant.expertConnu`). LDB 23 l.126 ; CRB 048 l.88 */
+  expertTrouve: nommerChamps(z.strictObject({ op: z.literal('expertTrouve') }), { op: { label: "opération" } }),
   /** Lève l'effet durable `effet` du porteur. CRB 047 l.89 */
   leverLEffetDurable: nommerChamps(z.strictObject({ op: z.literal('leverLEffetDurable'), effet: effetDurableSchema }), { op: { label: "opération" }, effet: { label: "effet durable" } }),
   /** La première Maladresse que le porteur subirait est ignorée, puis l'effet tombe. CRB 047 l.21 */
@@ -1810,6 +1812,14 @@ const conditionDEspeceSchema = ref(idDe('species', undefined, { nue: true }), {
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
 
+/** `{ kind: 'classeDeCarriere' }` — un héros du groupe est de l'une des Classes `classes` (`classesDeCarriere`) : celle de
+ *  sa carrière courante, ou, `depuis: 'toujours'`, de l'une de ses carrières. LDB 23 l.197 ; AA 12 l.5 */
+const conditionDeClasseSchema = marquerProduit(nommerChamps(z.strictObject({
+  kind: z.literal('classeDeCarriere'),
+  classes: refs('classe', { min: 1 }),
+  depuis: enumNomme({ toujours: 'l’une de ses carrières, passées comprises' }).optional(),
+}), { kind: { label: 'type' }, classes: { label: 'classes', texte: { regime: 'technique' } }, depuis: { label: 'depuis' } }), 'conditionDe', 'condition.classeDeCarriere');
+
 export const capaciteDeCombatSchema = z.lazy(() => {
   const combat = combatFeatureSchema.unwrap();
   const champs = metaDesChamps(combat, { exigees: true });
@@ -1884,6 +1894,9 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Talent du groupe', conditionDeTalentSchema),
     variante('Carrière du groupe', conditionDeCarriereSchema),
     variante('Espèce du groupe', conditionDEspeceSchema),
+    variante('Classe de carrière', conditionDeClasseSchema),
+    variante('Expert connu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('expertConnu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.expertConnu')),
+    variante('Sous un effet durable', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('effetDurable'), id: effetDurableSchema }), { kind: { label: "type"  }, id: { label: "effet durable" } }), 'conditionDe', 'condition.effetDurable')),
     variante('Statut du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('status'), atLeast: statutSchema, who: partySelectorSchema.optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  } }), 'conditionDe', 'condition.status')),
     variante('État du porteur (comparaison)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('compare'), subject: compareSubjectSchema, op: compareOpSchema, value: compareValueSchema }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.slThreshold')),
@@ -1948,7 +1961,9 @@ function conditionDe(regimes: RegimesDeCondition): z.ZodType<Condition> {
   const deja = ALGEBRES_DE_CONDITION.get(cle);
   if (deja) return deja;
   // Le renvoi de `conditionAllieAuContactSchema` est le `LienRecursif`, que `ConditionDans` referme en `Condition`.
-  const condition = z.lazy(() => branchesDeCondition(condition, admises)) as unknown as z.ZodType<Condition>;
+  // Les branches se bâtissent une fois : un schéma dérivé (`superRefine` de `conditionCondCtxSchema`) partage ses nœuds.
+  let branches: z.ZodType | undefined;
+  const condition = z.lazy(() => (branches ??= branchesDeCondition(condition, admises))) as unknown as z.ZodType<Condition>;
   ALGEBRES_DE_CONDITION.set(cle, condition);
   return condition;
 }
@@ -2016,8 +2031,12 @@ export const decisionDuTestSchema = nommerChamps(z.strictObject({
   easierIf: facilitationSchema.optional(),
   /** MDG 15 l.197, l.231 */
   gate: conditionSchema.optional(),
-  /** LDB 16 l.54 */
-  difficultyBy: z.array(nommerChamps(z.strictObject({ cond: conditionSchema, difficulty: difficultySchema }), { cond: { label: "condition" }, difficulty: { label: "difficulté"  } })).optional(),
+  /** La première ligne dont la Condition est vraie fixe la Difficulté (`difficulty`), ou la décale de `crans` depuis la
+   *  déclarée, au signe d'`easeDifficulty` (négatif : plus dure). LDB 16 l.54 ; LDB 23 l.197 */
+  difficultyBy: z.array(z.union([
+    nommerChamps(z.strictObject({ cond: conditionSchema, difficulty: difficultySchema }), { cond: { label: "condition" }, difficulty: { label: "difficulté"  } }),
+    nommerChamps(z.strictObject({ cond: conditionSchema, crans: z.number().int().refine((n) => n !== 0, 'un décalage de zéro cran ne change rien.') }), { cond: { label: "condition" }, crans: { label: "crans de Difficulté" } }),
+  ])).optional(),
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
   exceptGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
 }), { easierIf: { label: "facilité conditionnelle" }, gate: { label: "condition d’accès" }, difficultyBy: { label: "difficultés conditionnelles" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, exceptGroups: { label: "groupes exclus" , texte: { regime: "technique"} } });
@@ -2454,6 +2473,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   modificateurDuMarche: 'Modifier les achats pour la prochaine aventure',
   effetDurable: 'Effet durable (jusqu’à ce qu’il soit levé)',
   leverLEffetDurable: 'Lever un effet durable',
+  expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',

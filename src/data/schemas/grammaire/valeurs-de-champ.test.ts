@@ -90,7 +90,7 @@ const NOMMES = [
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
   'N|NE|E|SE|S|SO|O|NO',
-  // `effetDurableSchema` : les effets durables d'une op `effetDurable` et d'une Activité `sousLEffet`.
+  // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
   'accuse-de-sorcellerie',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
@@ -202,7 +202,10 @@ const NOMMES = [
   // `difficultySchema` (#1921) : l'échelle canon des Difficultés (LDB 12 l.143-151, EDO App.2), nommée
   // par `DIFFICULTY_LABELS` ; `couvertDifficultySchema` en est le sous-univers de couvert (AA 10 l.28-51).
   'tresFacile|facile|accessible|intermediaire|complexe|difficile|tresDifficile|presqueImpossible|impossible',
-  'trouve|requis|pourAvancee',
+  // `ActivityDef.expert` : l'expert que l'Activité exige (CRB 048 l.80, l.216).
+  'requis|pourAvancee',
+  // `classeDeCarriere.depuis` : la Classe de l'une des carrières du porteur, passées comprises (AA 12 l.5).
+  'toujours',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.

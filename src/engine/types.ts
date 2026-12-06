@@ -1401,7 +1401,7 @@ export interface Combatant {
   /** Le plan de carrière que suit le héros (`plans-de-carriere.json`) ; sans lui, celui qui porte l'id de sa carrière. #5600 */
   planDeCarriere?: string;
   /** Chaque Carrière un jour portée (courante comprise), par son id, au plus haut Niveau atteint : une
-   *  rétrogradation ne le baisse pas. Ses clés font la Classe historique (`everBelongedClasses`), son
+   *  rétrogradation ne le baisse pas. Ses clés font la Classe historique (`classesDeCarriere` `depuis: 'toujours'`, `engine/groups.ts`), son
    *  Niveau dit si un Niveau s'atteint pour la première fois (`niveauNeuf`). Écrit par `changeCareer` et
    *  la création ; absent = `{ [career]: careerLevel }`. AA 12 l.5 ; EDOC 13 l.143 */
   careerHistory?: Record<string, number>;
@@ -1552,8 +1552,8 @@ export interface Combatant {
    *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute,
    *  LDB 09 l.44 ; Défauts contextuels du Groupe — cf. `weaponUnmastered`). */
   masteredWeapons?: string[];
-  /** Le héros connaît un expert : le Test pour en trouver un ne se tente plus, ce qui l'exige s'ouvre (`ActivityDef.expert`).
-   *  CRB 048 l.80, l.88 */
+  /** Le héros connaît un expert : posé par l'op `expertTrouve`, lu par la Condition `expertConnu` et par ce qui l'exige
+   *  (`ActivityDef.expert`). CRB 048 l.80, l.88 */
   expertConnu?: true;
   /** Effets magiques actifs et temporisés (buffs de Bénédiction/Sort). */
   activeEffects?: ActiveEffect[];

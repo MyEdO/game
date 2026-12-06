@@ -71,10 +71,11 @@ function groupesOuvrent(ft: TestAResoudre, sujet: Combatant | undefined): boolea
   return !ft.exceptGroups?.some((g) => groupMatch(g, siens));
 }
 
-/** LDB 16 l.54 · LDB 12 l.166 · LDB 12 l.197 */
+/** LDB 16 l.54 · LDB 12 l.166 · LDB 12 l.197 · LDB 23 l.197 */
 export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): DecisionDuTest {
   const declaree = ft.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-  const dynamique = ft.difficultyBy?.find((d) => evalCondition(d.cond, ctx.cc))?.difficulty ?? declaree;
+  const ligne = ft.difficultyBy?.find((d) => evalCondition(d.cond, ctx.cc));
+  const dynamique = !ligne ? declaree : 'crans' in ligne ? easeDifficulty(declaree, ligne.crans) : ligne.difficulty;
   const allegePar = causeDAllegement(ft, ctx);
   return {
     joue: (ft.gate == null || evalCondition(ft.gate, ctx.cc)) && groupesOuvrent(ft, ctx.sujet),

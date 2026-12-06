@@ -38,7 +38,7 @@ import type {
 import { toDate } from './clock';
 import type { CharKey, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
-import { groupMatch } from './groups';
+import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
@@ -188,8 +188,13 @@ export interface ConditionCtx {
     /** Carrière/espèce/niveau de carrière courants (#711 `career`/`species`/`status`) — bruts,
      *  comme `Combatant.career`/`species`/`careerLevel`. */
     career?: string; species?: string; careerLevel?: number;
-    /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus`). */
-    activeEffects?: PorteurDeStatut['activeEffects'] }[];
+    /** Carrières un jour portées (`classeDeCarriere` `depuis: 'toujours'`), comme `Combatant.careerHistory`. */
+    careerHistory?: Readonly<Record<string, number>>;
+    /** Le héros connaît un expert (`expertConnu`), comme `Combatant.expertConnu`. */
+    expertConnu?: true;
+    /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus` ; `effectId` : l'effet durable lu par la
+     *  Condition `effetDurable`). */
+    activeEffects?: readonly (NonNullable<PorteurDeStatut['activeEffects']>[number] & { effectId?: string })[] }[];
   money?: Purse;
   /** Budget d'Activités NET de chaque participant de l'intermède ouvert, par id de héros — lu par la Condition
    *  `activitesDuGroupe`. Absent hors intermède. */
@@ -386,6 +391,12 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));
     case 'career': return matchParty(ctx, cond.who ?? 'any', (m) => m.career === cond.id);
+    case 'classeDeCarriere': return matchParty(ctx, 'any', (m) => {
+      const siennes = classesDeCarriere(m, cond.depuis, ctx.monde?.cat);
+      return cond.classes.some((c) => siennes.has(c));
+    });
+    case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
+    case 'effetDurable': return matchParty(ctx, 'any', (m) => (m.activeEffects ?? []).some((e) => e.effectId === cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(m), cond.atLeast));
@@ -786,18 +797,6 @@ export function avecLeTesteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId:
     case 'choix': return { ...flow, oui: avecLeTesteur(flow.oui, heroId), ...(flow.non ? { non: avecLeTesteur(flow.non, heroId) } : {}) };
     case 'test': return flow;
     case 'effet': return isEffectOp(flow.effet) && flow.effet.on === 'testeur' ? { ...flow, effet: { ...flow.effet, on: 'heros', heroId } } : flow;
-  }
-}
-
-/** `flow` porté par le héros `heroId` : chaque feuille `on:'heros'` qui ne désigne personne le vise, à toute profondeur
- *  (branches de Test et de choix comprises). Immuable. CRB 047 l.5 ; LDB 22 l.5 */
-export function avecLePorteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId: string): ArbreDeFlow<E, T, C, D> {
-  switch (flow.kind) {
-    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLePorteur(s, heroId)) };
-    case 'si': return { ...flow, alors: avecLePorteur(flow.alors, heroId), ...(flow.sinon ? { sinon: avecLePorteur(flow.sinon, heroId) } : {}) };
-    case 'choix': return { ...flow, oui: avecLePorteur(flow.oui, heroId), ...(flow.non ? { non: avecLePorteur(flow.non, heroId) } : {}) };
-    case 'test': return { ...flow, reussite: avecLePorteur(flow.reussite, heroId), echec: avecLePorteur(flow.echec, heroId) };
-    case 'effet': return isEffectOp(flow.effet) && flow.effet.on === 'heros' && !flow.effet.heroId ? { ...flow, effet: { ...flow.effet, heroId } } : flow;
   }
 }
 

@@ -351,11 +351,12 @@ describe('Convalescence — Activité d’interlude (ADE II Annexe I « Les chos
     const conv = activityById('convalescence');
     expect(conv).toBeTruthy();
     expect(conv!.contexts).toContain('interlude');
-    expect(conv!.tests).toEqual([{ skill: { id: 'calme' }, difficulty: 'tresDifficile' }]); // ADE II 09 l.33
-    expect(conv!.outcomes).toEqual([ // ADE II 09 l.33
-      { on: 'reussite', ops: [{ op: 'removePsychTrait' }] },
-      { on: 'echec', ops: [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }] },
-    ]);
+    expect(conv!.flow).toEqual({ // ADE II 09 l.33
+      kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'tresDifficile' },
+      reussite: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'removePsychTrait' }] } },
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }] } },
+    });
+    expect(conv!.temps).toEqual({ activites: 1 }); // LDB 23 l.5
     expect(conv!.source.book).toBe('archives-de-l-empire-2');
   });
   it("apparaît dans le catalogue des Activités d'interlude", () => {
