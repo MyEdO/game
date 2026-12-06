@@ -8,6 +8,7 @@ import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { restRecovery, type RestRoll } from '../engine/rest';
+import type { EntreeDuJournal } from '../engine/journal';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
@@ -56,7 +57,7 @@ describe('Cauchemar dans le repos en résolution directe', () => {
       kind: 'heros', nightmares: true, characteristics: { 'force-mentale': 35 },
       conditions: [{ id: 'extenue', value: 1 }], hunger: { days: 1, tests: 0, failures: 0 },
     });
-    const bilan = { jets: [] as RestRoll[], notes: [] as string[] };
+    const bilan = { jets: [] as RestRoll[], constats: [] as EntreeDuJournal[] };
 
     restRecovery(dormeur, deFixe(90), 1, bilan, catalogue);
 

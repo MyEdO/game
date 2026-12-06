@@ -11,6 +11,7 @@ import { nomDe } from '../engine/nom';
 import type { BuiltCascadeStep } from './stepBrand';
 import { pousseSi, hostStep, idDansLaSequence, openSequence } from './rollSeam';
 import { extendedTestStep } from '../engine/tests';
+import { isFumble } from '../engine/oups';
 import { t } from '../i18n';
 import { dissipateSpell } from '../engine/dispel';
 import { curseurPose, sortirDeLHote } from './cascade';
@@ -232,7 +233,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         }
         const issue = pt.subi
           ? reprendreTestSubi(get, set, pt, pt.success)
-          : runFlow(get, set, avecLeTesteur(branch ?? EMPTY_FLOW, pt.actorId), pt.label, pt.sl, pt.porteur);
+          : runFlow(get, set, avecLeTesteur(branch ?? EMPTY_FLOW, pt.actorId), pt.label, pt.sl, pt.porteur, isFumble(lance, pt.success) || undefined);
         // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
         //  · SEAM `onOwnTestFailed` (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat,
         //    réf memory « JAMAIS rollTest inline chemin joueur ») : un Test RATÉ émet le trigger (Crampes
