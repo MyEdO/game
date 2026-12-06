@@ -76,6 +76,7 @@ export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,
+  type CampDuJet,
   type ContexteDuJet,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -121,7 +122,11 @@ export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
-export { cibleDuTest, probabiliteDeReussite } from '../engine/tests';
+export {
+  cibleDuTest,
+  probabiliteDeReussite,
+  type VerdictDuJet,
+} from '../engine/tests';
 export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
@@ -134,7 +139,7 @@ export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
-export type { Prix } from '../data/schemas/grammaire/mecanique';
+export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -604,6 +609,8 @@ export { remettreEtPorter } from './remiseDObjets';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {
+  ARMES_DU_LIEU,
+  ECU,
   EMPRISE_ENTIERE,
   boitesAuNiveau,
   carteEnVue,
@@ -615,6 +622,7 @@ export {
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
+  type CompagnieDuPlan,
   type Etiquette,
   type LieuDuPlan,
   type LieuMisEnPage,
@@ -623,7 +631,7 @@ export {
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';
-export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
+export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';

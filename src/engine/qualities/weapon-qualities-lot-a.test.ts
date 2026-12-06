@@ -8,17 +8,27 @@ import {
 import { woundsFromHit, finishMelee, rollMeleeDefender } from '../combat';
 import { makeRNG } from '../dice';
 import { rollTest } from '../tests';
-import type { Combatant, Weapon } from '../types';
-import { parseQualityInstance } from '../../data/refFormatLivre';
+import type { Combatant, QualityInstance, Weapon } from '../types';
+import { getTestPolicy } from '../testPolicy';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLES_DU_COMBAT } from '../armesDeTest.testkit';
 
 /**
  * Lot A — les 10 derniers Atouts/Défauts d'armes (LDB 62 l.229-302 / LDB 62 l.313-331) :
  * À Répétition, Immobilisante, Perturbante, Piège-lame, Protectrice, Rapide,
  * Dangereuse, Épuisante, Imprécise, Lente. Tests PURS (moteur).
  */
-const w = (qualities: string[], over: Partial<Weapon> = {}): Weapon =>
-  ({ label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: qualities.map((s) => parseQualityInstance(s)!), ...over });
+const cat = catalogueDeTest({
+  'qualities.json': QUALITES_D_ARME, 'etats.json': ETATS_DU_COMBAT, 'localisation.json': LOCALISATION_DU_COMBAT,
+  'reglesOptionnelles.json': REGLES_DU_COMBAT,
+});
+
+/** Une arme portant les qualités `qualities`, chacune par son id ou par son id et son Indice. */
+const w = (qualities: (string | [string, number])[], over: Partial<Weapon> = {}): Weapon => ({
+  label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, ...over,
+  qualities: qualities.map((q): QualityInstance => (typeof q === 'string' ? { id: q } : { id: q[0], value: q[1] })),
+});
 
 function fighter(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -33,32 +43,32 @@ function fighter(over: Partial<Combatant> = {}): Combatant {
 
 describe('préséance `beats` (LDB 62 l.302/323)', () => {
   it('Imprécise prend le dessus sur Précise (les deux présentes → Précise inerte)', () => {
-    const keys = resolveQualities(w(['Imprécise', 'Précise'])).map((r) => r.def.key);
+    const keys = resolveQualities(w(['imprecise', 'precise']), cat).map((r) => r.def.key);
     expect(keys).toContain('Imprécise');
     expect(keys).not.toContain('Précise');
   });
   it('Lente prend le dessus sur Rapide', () => {
-    const both = w(['Rapide', 'Lente']);
-    expect(strikesLast([both])).toBe(true);
-    expect(canStrikeFirst([both])).toBe(false);
+    const both = w(['rapide', 'lente']);
+    expect(strikesLast([both], cat)).toBe(true);
+    expect(canStrikeFirst([both], cat)).toBe(false);
   });
 });
 
 describe('Imprécise — −1 DR à l’attaque (LDB 62 l.323)', () => {
   it('attackDRAdjust = −1, Test réussi comme raté', () => {
-    expect(attackDRAdjust(w(['Imprécise']), true)).toBe(-1);
-    expect(attackDRAdjust(w(['Imprécise']), false)).toBe(-1);
-    expect(attackDRAdjust(w([]), true)).toBe(0);
+    expect(attackDRAdjust(w(['imprecise']), true, cat)).toBe(-1);
+    expect(attackDRAdjust(w(['imprecise']), false, cat)).toBe(-1);
+    expect(attackDRAdjust(w([]), true, cat)).toBe(0);
   });
 });
 
 describe('Lente — +1 DR à TOUTE défense adverse + frappe en dernier (LDB 62 l.329-331)', () => {
   it('vsDefenseDRAdjust = +1 (Parade ET Esquive : appliqué hors du bloc parade de finishMelee)', () => {
-    expect(vsDefenseDRAdjust(w(['Lente']))).toBe(1);
+    expect(vsDefenseDRAdjust(w(['lente']), cat)).toBe(1);
   });
   it('strikesLast sur l’arme active', () => {
-    expect(strikesLast([w(['Lente'])])).toBe(true);
-    expect(strikesLast([w([])])).toBe(false);
+    expect(strikesLast([w(['lente'])], cat)).toBe(true);
+    expect(strikesLast([w([])], cat)).toBe(false);
   });
   it('finishMelee : le +1 DR fait basculer une ESQUIVE perdante en défense gagnante', () => {
     const a = fighter({ id: 'a' });
@@ -66,91 +76,91 @@ describe('Lente — +1 DR à TOUTE défense adverse + frappe en dernier (LDB 62 
     // Jets figés : attaque DR 3 (cible 40), esquive DR 2 (cible 50).
     const atk = { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
     const def = { roll: 30, target: 50, success: verdictFixe(true), sl: drFixe(2), isDouble: false };
-    const sans = finishMelee(a, d, w([]), atk, def, 'esquive', { rng: makeRNG(1595) });
+    const sans = finishMelee(a, d, w([]), atk, def, 'esquive', { rng: makeRNG(1595), catalogue: cat }, undefined, [], [], undefined, undefined, false, undefined, undefined, undefined, cat);
     expect(sans.hit).toBe(true); // DR 3 vs 2 → l'attaquant gagne
-    const avec = finishMelee(a, d, w(['Lente']), atk, def, 'esquive', { rng: makeRNG(1595) });
+    const avec = finishMelee(a, d, w(['lente']), atk, def, 'esquive', { rng: makeRNG(1595), catalogue: cat }, undefined, [], [], undefined, undefined, false, undefined, undefined, undefined, cat);
     expect(avec.hit).toBe(false); // +1 DR au défenseur → 3 vs 3, départage par valeur cible : 50 > 40 → défenseur
   });
 });
 
 describe('Rapide — −10 à la parade adverse non-Rapide + pré-emption (LDB 62 l.298-302)', () => {
   it('rapideParryMod : −10 contre parade non-Rapide, 0 si l’arme de parade est Rapide', () => {
-    expect(rapideParryMod(w(['Rapide']), w([]))).toBe(-10);
-    expect(rapideParryMod(w(['Rapide']), w(['Rapide']))).toBe(0);
-    expect(rapideParryMod(w([]), w([]))).toBe(0);
+    expect(rapideParryMod(w(['rapide']), w([]), cat)).toBe(-10);
+    expect(rapideParryMod(w(['rapide']), w(['rapide']), cat)).toBe(0);
+    expect(rapideParryMod(w([]), w([]), cat)).toBe(0);
   });
   it('rollMeleeDefender : la pénalité s’applique en parade, pas en esquive', () => {
     const d = fighter();
     const rng = makeRNG(7);
-    const parade = rollMeleeDefender(d, 'parade', rng, [], w([]), w(['Rapide']));
+    const parade = rollMeleeDefender(d, 'parade', rng, [], w([]), w(['rapide']), undefined, cat);
     expect(parade.target).toBe(30); // CC 40 − 10 (Rapide)
-    const esq = rollMeleeDefender(d, 'esquive', makeRNG(7), [], w([]), w(['Rapide']));
+    const esq = rollMeleeDefender(d, 'esquive', makeRNG(7), [], w([]), w(['rapide']), undefined, cat);
     expect(esq.target).toBe(30); // Agilité 30, aucune pénalité Rapide
   });
   it('canStrikeFirst avec une arme Rapide', () => {
-    expect(canStrikeFirst([w(['Rapide'])])).toBe(true);
-    expect(canStrikeFirst([w([])])).toBe(false);
+    expect(canStrikeFirst([w(['rapide'])], cat)).toBe(true);
+    expect(canStrikeFirst([w([])], cat)).toBe(false);
   });
 });
 
 describe('Dangereuse — Maladresse sur tout Test raté incluant un 9 (LDB 62 l.315)', () => {
-  const arme = w(['Dangereuse']);
+  const arme = w(['dangereuse']);
   it('9 aux unités ou aux dizaines, Test RATÉ → Maladresse', () => {
-    expect(dangerousNine(arme, 49, false)).toBe(true); // unités
-    expect(dangerousNine(arme, 95, false)).toBe(true); // dizaines
-    expect(dangerousNine(arme, 99, false)).toBe(true);
+    expect(dangerousNine(arme, 49, false, cat)).toBe(true); // unités
+    expect(dangerousNine(arme, 95, false, cat)).toBe(true); // dizaines
+    expect(dangerousNine(arme, 99, false, cat)).toBe(true);
   });
   it('Test réussi ou pas de 9 ou arme sans le Défaut → rien', () => {
-    expect(dangerousNine(arme, 49, true)).toBe(false);
-    expect(dangerousNine(arme, 45, false)).toBe(false);
-    expect(dangerousNine(w([]), 49, false)).toBe(false);
+    expect(dangerousNine(arme, 49, true, cat)).toBe(false);
+    expect(dangerousNine(arme, 45, false, cat)).toBe(false);
+    expect(dangerousNine(w([]), 49, false, cat)).toBe(false);
   });
 });
 
 describe('Épuisante — Percutante/Dévastatrice seulement en Charge (LDB 62 l.319)', () => {
   it('hors Charge : les Atouts de Dégâts de l’arme sont inertes', () => {
-    const arme = w(['Épuisante', 'Percutante', 'Dévastatrice']);
-    const step = qualityDamageStep(arme, { effDR: 1, units: 6, charged: false });
+    const arme = w(['epuisante', 'percutante', 'devastatrice']);
+    const step = qualityDamageStep(arme, { effDR: 1, units: 6, charged: false }, [], cat);
     expect(step).toEqual({ dmgDR: 1, bonus: 0 });
   });
   it('en Charge : ils s’appliquent (Dévastatrice max + Percutante +unités)', () => {
-    const arme = w(['Épuisante', 'Percutante', 'Dévastatrice']);
-    const step = qualityDamageStep(arme, { effDR: 1, units: 6, charged: true });
+    const arme = w(['epuisante', 'percutante', 'devastatrice']);
+    const step = qualityDamageStep(arme, { effDR: 1, units: 6, charged: true }, [], cat);
     expect(step).toEqual({ dmgDR: 6, bonus: 6 });
   });
 });
 
 describe('À répétition — chargeur (LDB 62 l.229/231)', () => {
   it('magazineSize lit l’Indice', () => {
-    expect(magazineSize(w(['À Répétition 4', 'Recharge 5'], { type: 'distance' }))).toBe(4);
-    expect(magazineSize(w(['Recharge 2'], { type: 'distance' }))).toBeUndefined();
+    expect(magazineSize(w([['a-repetition', 4], ['recharge', 5]], { type: 'distance' }), cat)).toBe(4);
+    expect(magazineSize(w([['recharge', 2]], { type: 'distance' }), cat)).toBeUndefined();
   });
 });
 
 describe('Protectrice — Indice PA partout en opposant (LDB 62 l.294-296)', () => {
   it('protectriceAP lit l’Indice du bouclier de parade', () => {
-    expect(protectriceAP(w(['Protectrice 2', 'Défensive']))).toBe(2);
-    expect(protectriceAP(w(['Défensive'])))?.valueOf();
-    expect(protectriceAP(w([])))?.valueOf();
+    expect(protectriceAP(w([['protectrice', 2], 'defensive']), undefined, cat)).toBe(2);
+    expect(protectriceAP(w(['defensive']), undefined, cat)).toBe(0);
+    expect(protectriceAP(w([]), undefined, cat)).toBe(0);
   });
   it('woundsFromHit : les PA conférés réduisent les Blessures', () => {
     const cible = fighter();
-    const sans = woundsFromHit(w([]), cible, 'corps', 10, 0, 1, undefined);
-    const avec = woundsFromHit(w([]), cible, 'corps', 10, 2, 1, undefined);
+    const sans = woundsFromHit(w([]), cible, 'corps', 10, 0, 1, undefined, cat);
+    const avec = woundsFromHit(w([]), cible, 'corps', 10, 2, 1, undefined, cat);
     expect(sans - avec).toBe(2);
   });
   it('Indice ≥ 2 → peut opposer les projectiles (rangedOpposeWeapon)', () => {
-    expect(rangedOpposeWeapon([w(['Protectrice 2'])])?.qualities.some((q) => q.id === 'protectrice' && q.value === 2)).toBe(true);
-    expect(rangedOpposeWeapon([w(['Protectrice 1'])])).toBeUndefined();
+    expect(rangedOpposeWeapon([w([['protectrice', 2]])], cat)?.qualities.some((q) => q.id === 'protectrice' && q.value === 2)).toBe(true);
+    expect(rangedOpposeWeapon([w([['protectrice', 1]])], cat)).toBeUndefined();
   });
 });
 
 describe('Perturbante / Piège-lame — prédicats', () => {
   it('canPushback / hasBladeTrap', () => {
-    expect(canPushback(w(['Perturbante']))).toBe(true);
-    expect(hasBladeTrap(w(['Piège-lame']))).toBe(true);
-    expect(canPushback(w([]))).toBe(false);
-    expect(hasBladeTrap(w([]))).toBe(false);
+    expect(canPushback(w(['perturbante']), cat)).toBe(true);
+    expect(hasBladeTrap(w(['piege-lame']), cat)).toBe(true);
+    expect(canPushback(w([]), cat)).toBe(false);
+    expect(hasBladeTrap(w([]), cat)).toBe(false);
   });
 });
 
@@ -158,12 +168,12 @@ describe('finishMelee — parryWeapon exposé pour les Critiques opposés (LDB 1
   it('le résultat porte l’arme de parade en mode parade', () => {
     const a = fighter({ id: 'a' });
     const d = fighter({ id: 'd' });
-    const parry = w(['Piège-lame']);
-    const atk = rollTest(JET_DE_TEST, 40, 'intermediaire', makeRNG(1));
-    const def = rollTest(JET_DE_TEST, 40, 'intermediaire', makeRNG(2));
-    const res = finishMelee(a, d, w([]), atk, def, 'parade', { rng: makeRNG(1595) }, undefined, [], [], undefined, parry);
+    const parry = w(['piege-lame']);
+    const atk = rollTest(JET_DE_TEST, 40, 'intermediaire', makeRNG(1), 0, getTestPolicy(cat));
+    const def = rollTest(JET_DE_TEST, 40, 'intermediaire', makeRNG(2), 0, getTestPolicy(cat));
+    const res = finishMelee(a, d, w([]), atk, def, 'parade', { rng: makeRNG(1595), catalogue: cat }, undefined, [], [], undefined, parry, false, undefined, undefined, undefined, cat);
     expect(res.parryWeapon).toBe(parry);
-    const resEsq = finishMelee(a, d, w([]), atk, def, 'esquive', { rng: makeRNG(1595) }, undefined, [], [], undefined, parry);
+    const resEsq = finishMelee(a, d, w([]), atk, def, 'esquive', { rng: makeRNG(1595), catalogue: cat }, undefined, [], [], undefined, parry, false, undefined, undefined, undefined, cat);
     expect(resEsq.parryWeapon).toBeUndefined();
   });
 });

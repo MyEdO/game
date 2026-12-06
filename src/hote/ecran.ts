@@ -114,9 +114,20 @@ import {
 } from '../noyau/index';
 import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { combattantDeLEcran, etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
+import {
+  combattantDeLEcran,
+  etiquetteAuNiveau,
+  factionDuTenant,
+  LARGEUR_DU_PION,
+  marqueAuNiveau,
+  ordreEnVue,
+  piedsDesPions,
+  pointDuLieuDuPlan,
+  teintesDesFactions,
+  type Projection,
+} from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
-import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
+import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, libelleDuStupefiant, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import type { ContenuDUnJeu } from './contenu';
@@ -143,6 +154,7 @@ import {
   type PanneauDeLHote,
   type Paysage,
   type Plan,
+  type PionDuPlan,
   type PointDuPlan,
   type Puce,
   type Saisie,
@@ -476,6 +488,7 @@ function jetDeLaLigne(etat: Jeu, id: string, l: LigneDeJet): Jet {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),
           ...verdictDuTest(l.jet.verdict === 'reussite'),
+          ...(l.jet.stupefiant ? { verdict: libelleDuStupefiant(l.jet.verdict) } : {}),
           ...(l.seuil ? { verdict: l.jet.verdict === 'reussite' ? l.seuil.reussite : l.seuil.echec } : {}),
         } : {}),
       });
@@ -563,26 +576,41 @@ const departDuTrajet = (tr: TrajetEnVue): Choix => ({
 });
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :
- *  sa position, son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, son symbole à son
- *  échelle au premier niveau (`marqueAuNiveau`) et son nom posé à ce niveau (`etiquetteAuNiveau`) quand il porte un nom,
- *  aucun sinon. */
-const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => {
-  const marque = 'echelleSansNom' in plan && 'apparition' in l ? marqueAuNiveau(plan, l, 0) : l.symbole ? { symbole: l.symbole, echelle: 1 } : null;
-  return {
-    type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
-    ...(marque && { symbole: marque.symbole }),
-    ...(marque && marque.echelle !== 1 && { echelle: marque.echelle }),
-    ...(l.bandeau && nom && { bandeau: l.bandeau }),
-    ...('etiquette' in l && { etiquette: nom ? etiquetteAuNiveau(l, 0) : null }),
-  };
+ *  sa position, son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, à chaque niveau, son
+ *  symbole à son échelle (`marqueAuNiveau`) et son nom posé (`etiquetteAuNiveau`, quand il porte un nom), son emblème et
+ *  la teinte de la faction de son tenant (`teintesDesFactions`, `factionDuTenant`). */
+const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
+  type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
+  ...(l.symbole && { symbole: l.symbole }),
+  ...(l.bandeau && nom && { bandeau: l.bandeau }),
+  ...(l.embleme && { embleme: l.embleme }),
+  ...('echelleSansNom' in plan && 'apparition' in l && {
+    auNiveau: plan.niveaux.map((_, n) => ({ echelle: marqueAuNiveau(plan, l, n)?.echelle ?? 1, etiquette: nom ? etiquetteAuNiveau(l, n) : null })),
+    ...(l.tenant && { tenant: teintesDesFactions(plan)(factionDuTenant(plan, l)) }),
+  }),
+});
+
+/** Le pion de chaque compagnie du plan mis en page `plan` (`piedsDesPions`, les noms au corps que le plan leur donne) :
+ *  sa teinte, son effectif, son emblème, sa pointe à chaque niveau et le lieu qu'elle vise en marche. */
+const pionsDuPlan = (plan: PlanMisEnPage): PionDuPlan[] => {
+  const teinte = teintesDesFactions(plan);
+  const pieds = plan.niveaux.map((_, n) => piedsDesPions(plan, n, 1));
+  const auPlan = (p: { x: number; y: number }) => ({ x: p.x / plan.cadre.w, y: p.y / plan.cadre.h });
+  return plan.compagnies.map((c) => ({
+    id: c.id, nom: c.nom, teinte: teinte(c.faction), effectif: c.membres.length,
+    ...(c.faction?.embleme && { embleme: c.faction.embleme }),
+    largeur: plan.symbole * LARGEUR_DU_PION,
+    auNiveau: pieds.map((p) => auPlan(garanti(p.get(c.id), c.id, 'pion de compagnie'))),
+    vers: 'marche' in c.ou ? pointDuLieuDuPlan(plan, c.ou.marche.vers) : null,
+  }));
 };
 
-/** Le cadre d'un plan de la carte du monde (`CADRE`), ce qu'il en montre, la typographie de ses noms et la boîte où
- *  il se montre : ceux que le noyau met en page (`PlanMisEnPage`), sinon le cadre entier, chaque nom sous son point,
- *  sans boîte. */
-const miseEnPageDeLaCarte = (plan: PlanDeLaCarte | PlanMisEnPage): Pick<Plan, 'cadre' | 'emprise' | 'noms' | 'ecran'> => ('emprise' in plan
-  ? { cadre: plan.cadre, emprise: plan.emprise, noms: { corps: plan.corps, interligne: plan.interligne, halo: plan.halo }, ecran: plan.ecran }
-  : { cadre: { w: CADRE.w, h: CADRE.h }, emprise: EMPRISE_ENTIERE, noms: null, ecran: null });
+/** Le cadre d'un plan de la carte du monde (`CADRE`), ce qu'il en montre, la typographie de ses noms, la boîte où
+ *  il se montre, ses niveaux de zoom et ses pions : ceux que le noyau met en page (`PlanMisEnPage`), sinon le cadre
+ *  entier, chaque nom sous son point, sans boîte, un seul niveau, aucun pion. */
+const miseEnPageDeLaCarte = (plan: PlanDeLaCarte | PlanMisEnPage): Pick<Plan, 'cadre' | 'emprise' | 'noms' | 'ecran' | 'niveaux' | 'pions'> => ('emprise' in plan
+  ? { cadre: plan.cadre, emprise: plan.emprise, noms: { corps: plan.corps, interligne: plan.interligne, halo: plan.halo }, ecran: plan.ecran, niveaux: plan.niveaux, pions: pionsDuPlan(plan) }
+  : { cadre: { w: CADRE.w, h: CADRE.h }, emprise: EMPRISE_ENTIERE, noms: null, ecran: null, niveaux: [1], pions: [] });
 
 /** Le plan de la carte en élément : chaque lieu à sa place (`pointDuLieu`), celui du groupe en `alerte`, chaque route
  *  qui part d'ici en `reussite`, et son décor, à sa mise en page (`miseEnPageDeLaCarte`). */
@@ -947,7 +975,7 @@ function friseDuVoyage(v: Voyage): Plan {
   const nuit: Icone = { type: 'icone', id: 'nuit', icone: 'voyage/nuit-passee' };
   const faits = [point('depart', v.de, 0, 'neutre'), ...v.journees.map((j, i) => point(`nuit/${i}`, '', j.jusqua, 'neutre', [nuit])), point('ici', '', v.fait, 'reussite')];
   const points = [...faits, point('arrivee', v.vers, v.km, 'neutre')];
-  return { type: 'plan', id: 'voyage/frise', cadre: null, emprise: EMPRISE_ENTIERE, noms: null, ecran: null, symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null, points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
+  return { type: 'plan', id: 'voyage/frise', cadre: null, emprise: EMPRISE_ENTIERE, noms: null, ecran: null, niveaux: [1], pions: [], symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null, points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
 }
 
 /** La carte du trajet, en plan mis en page sur ses deux bouts : chaque lieu que la carte montre, nommé s'il est le

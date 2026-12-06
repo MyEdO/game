@@ -76,6 +76,12 @@ function groupsForAvant(src: {
   return out;
 }
 
+/** Groupes que la donnée retire VOLONTAIREMENT à ce que le mot-clé de dossier dérivait : les peuples doués de raison du
+ *  chapitre « Les bêtes de Lustrie » du BNO ne sont pas des bêtes (#6147). */
+const RETRAITS_CURES: Record<string, readonly string[]> = {
+  saurus: ['bete'], skinks: ['bete'], cameleons: ['bete'], slann: ['bete'], kroxigor: ['bete'],
+};
+
 describe('#1357 — portage des Groupes vers la donnée : parité avec les tables mortes', () => {
   it('aucune entrée du bestiaire ne perd un Groupe que les tables produisaient', () => {
     const ecarts: string[] = [];
@@ -86,7 +92,7 @@ describe('#1357 — portage des Groupes vers la donnée : parité avec les table
       const extrasAvant = (c.grantGroups ?? []).filter((g) => g !== categorie);
       const avant = groupsForAvant({ folder: c.folder, extras: extrasAvant, traits: c.traits, talents });
       const apres = groupesDe({ groups: c.grantGroups, traits: c.traits, talents }, cat);
-      if (avant.some((g) => !apres.includes(g))) {
+      if (avant.some((g) => !apres.includes(g) && !RETRAITS_CURES[c.id]?.includes(g))) {
         ecarts.push(`${c.id} [${c.folder}] : tables [${avant}] ≠ donnée [${apres}]`);
       }
     }

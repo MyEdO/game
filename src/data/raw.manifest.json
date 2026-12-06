@@ -178,7 +178,7 @@
     "type": "raw.manifest",
     "label": "Rencontres d'Étape",
     "ticket": "#4005",
-    "bloque": "Seule la rangée Voyage tranquille (EDOC 08 l.198) est jouée. Rangées à effet de règle non jouées : EDOC 08 l.194, l.195, l.197, l.213, l.215, l.225, l.227, l.228, l.230, l.231, l.232, l.233. Issues déclarées sans lecteur : `rencontres-edoc.json` `extraActivity` (l.195), `skipStage` (l.197), `worsenWeather` (l.230). Rangées renvoyées au MJ sans arbitrage : EDOC 08 l.192, l.193, l.196, l.207-212, l.214, l.216, l.226, l.229."
+    "bloque": "Seule la rangée Voyage tranquille (EDOC 08 l.198) est jouée. Rangées à effet de règle non jouées : EDOC 08 l.194, l.195, l.197, l.213, l.215, l.225, l.227, l.228, l.230, l.231, l.232, l.233. Les rangées l.195 et l.230 relèvent d'un lot de règles, la rangée l.197 d'un arbitrage. Rangées renvoyées au MJ sans arbitrage : EDOC 08 l.192, l.193, l.196, l.207-212, l.214, l.216, l.226, l.229."
   },
   {
     "id": "4e/deplacement#phase-d-arrivee",
@@ -222,6 +222,7 @@
     "id": "5e/bestiaire#gabarits-de-troll",
     "type": "raw.manifest",
     "label": "Gabarits de Troll",
-    "bloque": "Reste : MyEdO/game#6109. Implémenté : gabarits de type (`exclusif`) et de personnage (`creatureTemplates.json`, `seulement` troll, `requiert` pour la Sorcière), bonus négatifs et Mouvement, Traits ajoutés, sorts connus (TT 10 l.99-227). Sans op : Bénédiction des Dieux sombres et Vomi corrupteur (TT 10 l.153), Régénération pourrie (TT 10 l.167), Vomi bileux (TT 10 l.169), « That’s No Mound » (TT 10 l.181), Rassasié et Affamé à mort (TT 10 l.195), Sage des eaux (TT 10 l.227) : aucune op de Trait conditionnel à l’immobilité ou au milieu, ni de gabarit qui cesse."
+    "ticket": "#6109",
+    "bloque": "Non joués : Vomi bileux (TT 10 l.169), MyEdO/game#6109 ; Rassasié et Affamé à mort (TT 10 l.195), MyEdO/game#6170."
   }
 ]

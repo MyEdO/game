@@ -31,10 +31,10 @@ const opOf = <O extends GameOp['op']>(id: string, op: O) =>
   spellEffectOps(findSpellById(id)!.effects).find((o): o is Extract<GameOp, { op: O }> => o.op === op);
 
 describe('effets « lourds » présents dans le Flow éditable (données app-owned)', () => {
-  it('les 8 invocations portent une op `summon` dont `creature.id` résout une fiche du bestiaire', () => {
+  it('les 7 invocations portent une op `summon` dont `creature.id` résout une fiche du bestiaire', () => {
     const summons: [string, string][] = [
       ['reanimation', 'zombie'], ['relever-les-morts', 'squelette'], ['manifestation-de-demon-mineur', 'sanguinaire-de-khorne'],
-      ['dechirer-l-aethyr', 'sanguinaire-de-khorne'], ['destrier-d-ombre', 'cheval'], ['menace-rampante', 'rat-geant'],
+      ['destrier-d-ombre', 'cheval'], ['menace-rampante', 'rat-geant'],
       ['hurlement-du-loup', 'loup'], ['roi-de-la-nature', 'loup'],
     ];
     for (const [id, creature] of summons) {

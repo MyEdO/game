@@ -42,7 +42,7 @@ import { faitsDesPoses, loseWounds, poserEtatAAuteur } from './conditions';
 import { campOf } from './relations';
 import { suspendSource } from './suspension';
 import { diseasePassiveOps, maladieDeclaree, severiteEffective, srcSymptome, symptomSuppressed } from './passifsDeMaladie';
-import type { DiseaseSymptom, DiseaseTime } from '../data/schemas/defs/maladies';
+import type { DiseaseSymptom, DiseaseTime, DureeDeMaladie } from '../data/schemas/defs/maladies';
 import type { SymptomCapabilities } from '../data/schemas/defs/symptoms';
 import type { SujetContextualise } from './skills';
 import { nomDe } from './nom';
@@ -81,8 +81,9 @@ export function rollDiseaseTime(time: DiseaseTime, rng: RNG, cat: Catalogue = ca
   const minutes = time.unit === 'weeks' ? minutesParSemaine(cat) : UNITES_DE_DUREE[time.unit].minutes;
   return resultat * minutes;
 }
-/** Écriture d'affichage : « 1d10 heures », « 3d10+10 jours », « 2 heures » (valeur fixe). */
-export function formatDiseaseTime(time: DiseaseTime): string {
+/** Écriture d'affichage : « 1d10 heures », « 3d10+10 jours », « 2 heures » (valeur fixe), « jusqu’au traitement ». */
+export function formatDiseaseTime(time: DureeDeMaladie): string {
+  if (time === 'jusquAuTraitement') return t('dz.jusquAuTraitement');
   const label = t(UNITES_DE_DUREE[time.unit].label);
   const fixed = time.dice.n === 0 || time.dice.sides === 0; // pas de dé → valeur fixe (le seul `plus`)
   return `${fixed ? String(time.dice.plus ?? 0) : formatDice(time.dice)} ${label}`;
@@ -145,6 +146,10 @@ const indexDesMaladies = memoParIdentite((cat: Catalogue): Record<string, Entree
   collectionDuCatalogue('maladies', cat).map((m) => [m.id, m]),
 ));
 
+/** Une maladie dont la Durée ne s'écoule pas : elle dure jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
+export const sansEcheance = (id: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  entreeDe('maladies', id, cat)?.duration === 'jusquAuTraitement';
+
 export function diseaseDefs(cat: Catalogue = catalogueDuProcessus()): Record<string, EntreeDuDataset<'maladies'>> {
   return indexDesMaladies(cat);
 }
@@ -166,7 +171,8 @@ export function contractDisease(
   const def = entreeDe('maladies', id, cat);
   if (!def) return null;
   const incub = Math.max(0, opts?.incubation != null ? opts.incubation * MINUTES_PER_DAY : rollDiseaseTime(def.incubation, rng, cat));
-  const dur = opts?.duration != null ? opts.duration * MINUTES_PER_DAY : rollDiseaseTime(def.duration, rng, cat);
+  const dur = opts?.duration != null ? opts.duration * MINUTES_PER_DAY
+    : def.duration === 'jusquAuTraitement' ? 0 : rollDiseaseTime(def.duration, rng, cat);
   const persist = def.symptoms.find((s) => symptomHasCapability(s.symptomId, 'endTest', cat))?.difficulty;
   return {
     id,
@@ -620,7 +626,7 @@ export function avancerLesMaladies(
           continue;
         }
       }
-      const ecoule = entreeDe('maladies', dz.id, cat)?.dureeAuFrais ? auFrais : stepMin;
+      const ecoule = sansEcheance(dz.id, cat) ? 0 : entreeDe('maladies', dz.id, cat)?.dureeAuFrais ? auFrais : stepMin;
       if (ecoule === 0) {
         survivors.push(dz);
         continue;

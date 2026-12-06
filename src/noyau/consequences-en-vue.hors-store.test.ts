@@ -98,9 +98,13 @@ describe('une bande de nuit publie la perte de Blessures sur sa rangée', () => 
     get().jetLancer('cascade');
     const rangee = get().pendingCascade!.participants.find((s) => s.kind === 'faim')!.participants![0];
     const mitigation = { pa: 'ignores', be: 'deduit' } as const;
-    expect(rangee.faits?.filter((f) => f.genre === 'blessures')).toEqual([expect.objectContaining({ genre: 'blessures', cible: 'h-artur', mitigation })]);
+    const baisseDuMaximum = expect.not.objectContaining({ mitigation: expect.anything() });
+    expect(rangee.faits?.filter((f) => f.genre === 'blessures')).toEqual([
+      expect.objectContaining({ genre: 'blessures', cible: 'h-artur' }), expect.objectContaining({ genre: 'blessures', cible: 'h-artur', mitigation }),
+    ]);
+    expect(rangee.faits?.filter((f) => f.genre === 'blessures')[0]).toEqual(baisseDuMaximum);
     const consequences = jetsEnVue(get()).flatMap((j) => j.lignes).flatMap((l) => l.consequences ?? []);
-    expect(consequences.map((c) => c.genre)).toEqual(['privation', 'blessures']);
-    expect(consequences[1]).toEqual(expect.objectContaining({ qui: 'h-artur', detail: { mitigation } }));
+    expect(consequences.map((c) => c.genre)).toEqual(['privation', 'blessures', 'blessures']);
+    expect(consequences[2]).toEqual(expect.objectContaining({ qui: 'h-artur', detail: { mitigation } }));
   });
 });

@@ -15,7 +15,7 @@ import { t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
-import { redigerLEntree } from '../../src/hote/journal';
+import { libelleDuStupefiant, redigerLEntree } from '../../src/hote/journal';
 import {
   apercuDe,
   combattantsTries,
@@ -210,7 +210,7 @@ function texteDeLigneDeJet(l: LigneDeJet): string {
   return `${texteDuDeDeLigne(l)}${l.consequences ? ` ⇒ ${l.consequences.map(texteDeConsequence).join(', ')}` : ''}`;
 }
 
-/** Une ligne de jet : qui jette, quoi, puis le dé tombé (un Test : d100 sur la cible, DR, verdict ; une table : d100, la
+/** Une ligne de jet : qui jette, quoi, puis le dé tombé (un Test : d100 sur la cible, DR, verdict à son palier ; une table : d100, la
  *  valeur lue et sa ligne ; un dé : naturel, total et lecture), ou ce qu'il reste à jeter. */
 function texteDuDeDeLigne(l: LigneDeJet): string {
   const qui = l.qui ? `${l.qui} ` : '';
@@ -221,7 +221,8 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       const aide = l.aide ? ` ${t('ecran.jet.aide')} : ${t('ecran.jet.avantage')}` : '';
       if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${aide}`;
       const dr = l.jet.dr === null ? '' : ` DR ${signe(l.jet.dr)}`;
-      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${l.jet.verdict === 'reussite' ? 'réussi' : 'raté'}${aide}`;
+      const verdict = l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
+      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${aide}`;
     }
     case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${l.jet.ligne}` : 'à tirer'}`;
     case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;

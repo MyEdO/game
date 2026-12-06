@@ -1352,6 +1352,9 @@ export interface Combatant {
    *  Niveau dit si un Niveau s'atteint pour la première fois (`niveauNeuf`). Écrit par `changeCareer` et
    *  la création ; absent = `{ [career]: careerLevel }`. AA 12 l.5 ; EDOC 13 l.143 */
   careerHistory?: Record<string, number>;
+  /** L'offrande que le niveau courant d'une carrière d'ascension (`CareerData.ascension`) exige pour monter : posée par
+   *  `poserLOffrande` (`noyau/partyFlow.ts`), effacée par `changeCareer`. MSRC 17 l.303 */
+  offrandeAuNiveau?: true;
   /** Drapeau POSITIONNEL dérivé « hors de son terrain d'élection » (op passive `offTerrainMod` — Créature
    *  marine/Aquatique : la case occupée n'est pas `eau`) : posé par `placeCombatant` à CHAQUE placement,
    *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDR` (trauma.ts). Re-dérivé au
@@ -1823,8 +1826,9 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
   return coeur === '5e' ? DIFFICULTES[id].dr : DIFFICULTES[id].seuil;
 }
 
-/** VOCABULAIRE FERMÉ des étapes de la cascade de NUIT (#1117) — les 18 `kind` réellement
- *  émis : 7 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`), 8 construits par le flux de nuit,
+/** VOCABULAIRE FERMÉ des étapes de la cascade de NUIT (#1117) — les 20 `kind` réellement
+ *  émis : 9 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont l'entretien des bêtes `animal-neglige` et
+ *  `soin-des-animaux`, `upkeep.ts`), 8 construits par le flux de nuit,
  *  2 par le camp d'une compagnie au monde (`campement`, `campement-resistance`, `upkeep.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
  *  les ORDRES d'une traversée ne commandent que le sien, cf. `voyageCadence.KINDS_SOUS_ORDRES`).
  *  Union au TYPE = premier rideau : un kind inventé ne compile pas ; le résolveur d'enjeu jette en
@@ -1832,7 +1836,7 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
 export const NIGHT_TEST_KINDS = [
   'faim', 'soif', 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
   'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene', 'maladie-persistance',
-  'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance',
+  'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
 ] as const;
 /** `kind` d'une étape de la cascade de nuit — union FERMÉE dérivée de `NIGHT_TEST_KINDS`. */
 export type NightTestKind = (typeof NIGHT_TEST_KINDS)[number];

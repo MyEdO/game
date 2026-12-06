@@ -74,7 +74,7 @@ import { chebyshev, porteeEnCases } from '../engine/grid';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { smokeZone } from './monde/lineOfSight';
 import { clampZoneTiles, discTiles } from './monde/zones';
-import { applyTriggeredEffects, maneuverEffects } from './triggeredEffects';
+import { applyTriggeredEffects, effetsDesTraits, maneuverEffects } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
 import { refusActionDepensee, refusCoque, refusHorsDEtatDAgir } from './refusDuTour';
 import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
@@ -133,13 +133,15 @@ export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, de
  * par l'applier de cascade `defenseDeManoeuvre` (héros influençable). Renvoie les lignes de journal.
  */
 export function applyManeuverEffects(
-  get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, indice: number, margin: number | undefined, rng: RNG,
+  get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, margin: number | undefined, rng: RNG,
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const lines: EntreeDuJournal[] = [];
   const hadEmpetre = stacks(tgt, COND.empetre, cat);
   const before = tgt.wounds.current;
-  lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def), 'onHit', { victim: tgt, margin, indice, rng, set }));
+  // ZI 03 l.75, l.77
+  const effets = [...maneuverEffects(def), ...effetsDesTraits(def.confere ?? [], cat).flatMap((s) => s.effects)];
+  lines.push(...applyTriggeredEffects(get, attacker, effets, 'onHit', { victim: tgt, margin, indice, rng, set, attackKind: def.kind }));
   const wl = before - tgt.wounds.current;
   // Une manœuvre de mêlée touche du corps de la créature, sans arme. LRCC 23 l.245
   if (def.ciblage === 'melee') emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt: wl, margin, contactDuCorps: true, attackKind: def.kind, attackType: 'melee', rng } });

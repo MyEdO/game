@@ -35,7 +35,7 @@ import { arriverAuLieu } from './lieuFlow';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { bandesDeContagion } from './contagion';
 import { calculerLesTestsDExposition } from './expositionAMaladie';
-import { porteursABord } from './shipCrew';
+import { porteursABord, porteursDesBetes } from './shipCrew';
 import {
   damageVesselHull,
   healVesselHull,
@@ -95,7 +95,7 @@ import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 
 /** SPÉCIALISATIONS de Métier lues par la réparation de bateau (l.107-117) — ids STABLES de
@@ -686,7 +686,7 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
     const res = rollTest({ porteur: repair.actor.id, teste: repair.teste }, repair.value, difficulty, rng, 0, undefined, repair.ligne.soutien?.avantage);
     tell([
       ligneDeTexte(t('fleuve.coquePercee', { min: minutes })),
-      { sorte: 'jet', camp: { nom: nomDe(repair.actor), sujet: { teste: repair.teste, difficulte: difficulty }, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success, contexte: { id: 'calfatage' }, rattache: true },
+      { sorte: 'jet', camp: campDuJet(nomDe(repair.actor), { teste: repair.teste, difficulte: difficulty }, res), reussi: res.success, contexte: { id: 'calfatage' }, rattache: true },
     ]);
     if (res.success) {
       // Réparation temporaire (l.116) : restaure 1d10 Blessures de coque.
@@ -752,7 +752,7 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, 
       const difficulte: Difficulty = 'intermediaire';
       const detect = pilot ? rollTest({ porteur: pilot.id, teste: AGILITE }, testValue(pilot, AGILITE, undefined, catalogue), difficulte, rng) : null;
       j.push(pilot && detect
-        ? { sorte: 'jet', camp: { nom: nomDe(pilot), sujet: { teste: AGILITE, difficulte, precision: { libelle: dataLabel(peril.label) } }, roll: detect.roll, cible: detect.target, dr: detect.sl }, reussi: detect.success, contexte: { id: 'detection' } }
+        ? { sorte: 'jet', camp: campDuJet(nomDe(pilot), { teste: AGILITE, difficulte, precision: { libelle: dataLabel(peril.label) } }, detect), reussi: detect.success, contexte: { id: 'detection' } }
         : ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label })));
       if (!detect?.success) {
         const impact = resolveRiverImpact(peril.onHit, rng);
@@ -781,7 +781,7 @@ export function applyEchouage(get: Get, set: Set, tell: (l: EntreeDuJournal[]) =
   tell([
     ligneDeTexte(t('fleuve.echouage', { dmg: degats })),
     ...(force && res ? [{
-      sorte: 'jet' as const, camp: { nom: nomDe(force.actor), sujet: { teste: FORCE_DE_RENFLOUAGE, difficulte: ECHOUAGE_DIFFICULTY }, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success,
+      sorte: 'jet' as const, camp: campDuJet(nomDe(force.actor), { teste: FORCE_DE_RENFLOUAGE, difficulte: ECHOUAGE_DIFFICULTY }, res), reussi: res.success,
       contexte: { id: 'renflouage' as const, ...(penalite ? { encombrement } : {}) }, rattache: true as const,
     }] : []),
   ]);
@@ -853,7 +853,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   // cascade de nuit (`buildNightCascade`), APRÈS `feedFromMeal`.
   const minutes = arrived ? MINUTES_PER_DAY : minutesUntilNext(get().gameTime, duskMinute(get().catalogue));
   const navireDeCampagne = estLeNavireDeCampagne(plan.vehicle, get().vessel);
-  const voyageurs = porteursABord(get, set).filter(({ id }) => navireDeCampagne || id !== WORLD_STEP_OWNER);
+  const voyageurs = [...porteursABord(get, set).filter(({ id }) => navireDeCampagne || id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
   const dus = calculerLesTestsDExposition(get, set, minutes, [voyageurs]);
   get().avancerLHorloge(minutes);
   set({

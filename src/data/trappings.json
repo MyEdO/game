@@ -6362,7 +6362,8 @@
         "kind": "sequence",
         "etapes": []
       }
-    }
+    },
+    "reutilisable": true
   },
   {
     "id": "necessaire-d-ecriture",
@@ -6468,7 +6469,22 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "cureDisease",
+            "disease": {
+              "id": "poux"
+            }
+          }
+        ]
+      }
+    },
+    "reutilisable": true
   },
   {
     "id": "pelle",
@@ -16976,7 +16992,7 @@
         "ops": [
           {
             "op": "narrative",
-            "text": "Sel sacré (50 % de chances de fonctionner) : calme les eaux agitées / réduit l'intensité du brouillard d'un cran (Purée de pois→Brouillard→Brume→Dégagé) / +1 DR aux Tests de Navigation pendant 1d10 heures (mains d'un suivant de Manann) / créature aquatique d'Int ≤ 15 : Test de Calme Complexe (–10) ou État Brisé / rend la nourriture gâtée comestible en haute mer — choisir UN usage, arbitrage MJ."
+            "text": "Manann n'est jamais prévisible. Le sel sacré a 50 % de chances de fonctionner quand il est utilisé pour produire les effets suivants :"
           }
         ]
       }

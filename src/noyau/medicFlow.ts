@@ -44,10 +44,12 @@ import {
   HEAL_STAKE,
   passeDeLOperation,
   patientDe,
+  patientsDeLInfirmerie,
   plaiesDeLOperation,
   refusDeLActeALInfirmerie,
   refusDuPatient,
   type ActeOperatoire,
+  type EtatDesPatients,
   type MedicNpc,
   type MedicState,
 } from './acteDeSoin';
@@ -61,29 +63,28 @@ import type { FragmentDeTables } from './tablesPosees';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
-import { membresDeLaCompagnieDuGroupe, type EtatDesCompagnies } from './compagnies';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un
  *  patient qui s'offre, et le refus dit pourquoi le premier blessé ne s'offre pas. Verdict UNIQUE du geste
  *  `ouvrirLeMedecin` et de son offre (`gesteDeSoins`). */
-export function refusDeSoins(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, heroId?: string, npc?: MedicNpc): string | null {
+export function refusDeSoins(s: EtatDesPatients, patientId?: string, npc?: MedicNpc): string | null {
   const enCombat = refusEnCombat('medic.inCombat')(s);
   if (enCombat) return enCombat;
-  if (heroId != null) return refusDuPatient(s, heroId, { npc });
+  if (patientId != null) return refusDuPatient(s, patientId, { npc });
   if (patientParDefaut(s, npc)) return null;
-  const blesse = membresDeLaCompagnieDuGroupe(s).find(isHealable);
+  const blesse = patientsDeLInfirmerie(s).find(isHealable);
   return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
 }
 
 /** L'offre de soigner le patient `patientId` (`ouvrirLeMedecin`) : son refus, `refusDeSoins`. PUR. */
-export function gesteDeSoins(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, patientId: string): GesteFermable {
+export function gesteDeSoins(s: EtatDesPatients, patientId: string): GesteFermable {
   return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDeSoins(s, patientId) };
 }
 
-/** Le premier membre de la compagnie du groupe que l'infirmerie soigne (`refusDuPatient`, MyEdO/game#5251). */
-const patientParDefaut = (s: EtatDesCompagnies, npc?: MedicNpc): string | undefined =>
-  membresDeLaCompagnieDuGroupe(s).find((h) => refusDuPatient(s, h.id, { npc }) === null)?.id;
+/** Le premier patient que l'infirmerie soigne (`patientsDeLInfirmerie`, `refusDuPatient`, MyEdO/game#5251). */
+const patientParDefaut = (s: EtatDesPatients, npc?: MedicNpc): string | undefined =>
+  patientsDeLInfirmerie(s).find((h) => refusDuPatient(s, h.id, { npc }) === null)?.id;
 
 /** Ouvre l'infirmerie (hors combat), tenue par le PNJ soigneur `npc` s'il y en a un (effet `medicalAid`), ou dit son
  *  refus (`refusDeSoins`). Patient : celui demandé, sinon le premier qui s'offre. */
@@ -213,7 +214,7 @@ function abandonnerLOperation(get: Get, set: Set): void {
 }
 
 /** L'opération que le brouillon `p` arme. */
-function operationArmee(s: Pick<JeuDuNoyau, 'party' | 'compagnies' | 'catalogue'>, p: PendingHeal, kind: ActeOperatoire): NonNullable<MedicState['surgery']> {
+function operationArmee(s: EtatDesPatients & Pick<JeuDuNoyau, 'catalogue'>, p: PendingHeal, kind: ActeOperatoire): NonNullable<MedicState['surgery']> {
   const drCible = cibleDeLOperation(s, p, kind, s.catalogue);
   return {
     kind, difficulty: p.difficulty, healerId: p.healerId, healerName: p.healerName, skill: p.skillValue, support: p.support,

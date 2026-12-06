@@ -1,11 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { evalCondition } from './flowCore';
 import type { TemporalCondition } from './flowCore';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const source = { book: 'livre-du-banc', page: 1 } as const;
+const calendrier = catalogueDeTest({
+  'calendarMonths.json': [{ id: 'mois-de-test', type: 'calendarMonths', label: 'Mois de test', days: 30, source }],
+  'calendarWeekdays.json': [{ id: 'jour-de-test', type: 'calendarWeekdays', label: 'Jour de test', source }],
+});
 
 /** gameTime au jour 0 (minute-de-jour = gameTime % 1440). */
 const at = (h: number, m = 0) => h * 60 + m;
 /** Condition `time` évaluée par la source unique `evalCondition`. */
-const within = (window: TemporalCondition, gameTime: number) => evalCondition({ kind: 'time', window }, { flags: {}, gameTime });
+const within = (window: TemporalCondition, gameTime: number) => evalCondition({ kind: 'time', window }, { flags: {}, gameTime }, calendrier);
 
 describe('evalCondition time — fenêtre horaire d’un trigger (proximité + temps)', () => {
   it('afterHour seul : faux avant, vrai à partir de l’heure', () => {

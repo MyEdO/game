@@ -1,8 +1,8 @@
 /**
  * Pratiquer une Activité d'interlude comme un siège (LDB 23 l.5) : la composer par `fenetreChoisir('interlude', axe,
  * valeur, héros)` — l'Activité, puis ses cibles, son option d'Entraînement, son ouvrage et ses qualités —, puis la
- * pratiquer. Le premier choix refusé se dit, et rien ne se joue après lui. Puis le banc d'un interlude ouvert
- * (`bancDeLInterlude`).
+ * pratiquer. Le premier choix refusé se dit, et rien ne se joue après lui ; le dé du prix d'un tuteur se pose
+ * (`Composee.tuteur`). Puis le banc d'un interlude ouvert (`bancDeLInterlude`).
  */
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -17,14 +17,14 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
 import type { GameOp } from '../engine/ops';
-import { draineCascade, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, type PoseDe } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { tableDIntermede } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
- *  Atouts et Défauts. */
-export type Composee = Omit<CiblesChoisies, 'depotId'> & { entrainement?: string; ouvrage?: string; qualites?: readonly string[] };
+ *  Atouts et Défauts ; `tuteur`, la valeur posée sur chaque dé du prix de son tuteur qui s'ouvre à la porte. */
+export type Composee = Omit<CiblesChoisies, 'depotId'> & { entrainement?: string; ouvrage?: string; qualites?: readonly string[]; tuteur?: number };
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
   const choix: ArgumentsDuChoix[] = [
@@ -46,6 +46,12 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     get().fenetreChoisir(...args);
     if (refuse) return;
   }
+  const { tuteur } = c;
+  if (tuteur === undefined) return;
+  sousDesFixes(() => {
+    const enAttente = () => { const p = get().pendingCascade; return p?.participants[p.cursor]?.kind === 'valeurLieeDe'; };
+    while (enAttente()) avanceEtapeCascade(get, poseSurDeNonTombe(tuteur));
+  });
 }
 
 /** L'interlude sans le brouillon des compositions : ce que pratiquer une Activité refusée laisse intact. */
@@ -82,10 +88,15 @@ export const poseSansEffet: PoseDe = (e) => (e.table && !e.table.result ? jetSan
 /** Draine le tirage de l'interlude ouvert, chaque dé de table posé sur la rangée sans effet de sa table (`poseSansEffet`),
  *  l'option « Dés fixés » allumée le temps du tirage puis rendue à son état. */
 export function tirerSansEffet(get: () => Jeu): void {
+  sousDesFixes(() => draineCascade(get, 200, poseSansEffet));
+}
+
+/** Joue `geste` l'option « Dés fixés » allumée, puis la rend à son état. */
+function sousDesFixes(geste: () => void): void {
   const avant = desFixes();
   setDesFixes(true);
   try {
-    draineCascade(get, 200, poseSansEffet);
+    geste();
   } finally {
     setDesFixes(avant);
   }

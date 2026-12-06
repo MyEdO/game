@@ -256,7 +256,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
-    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux' }); // id STABLE du Talent
+    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 }); // id STABLE du Talent
     const pa = banc.getState().pendingActivity!;
     expect(pa.kind).toBe('catalog');
     expect(pa.activityId).toBe('learn');
@@ -268,11 +268,11 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } });
     banc.getState().jetValider('activite');
     expect(hero().xp).toBe(200);
-    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - (pa.tutorBrass ?? 0)); // tuteur payé MÊME sur échec
+    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - 5 * 12); // tuteur payé MÊME sur échec
     expect(st().learnFails?.['chanceux']).toBe(1); // clé = id stable
     expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(false);
     // Seconde tentative : succès → Talent acquis ; l'acharnement est un modificateur du Test (LDB 23 l.72).
-    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux' });
+    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     const reprise = banc.getState().pendingActivity!;
     expect([reprise.skillValue, reprise.mod, reprise.modLabel]).toEqual([pa.skillValue, 10, 'Acharnement']);
     banc.getState().jetLancer('activite');
@@ -289,11 +289,11 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
-    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux' });
+    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     const sansEtat = banc.getState().pendingActivity!.skillValue;
     banc.setState({ pendingActivity: null });
     hero().conditions = [{ id: 'sonne', value: 3 }];
-    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux' });
+    pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     expect(banc.getState().pendingActivity!.skillValue, 'Sonné ×3 : −30').toBe(sansEtat - 30);
   });
 

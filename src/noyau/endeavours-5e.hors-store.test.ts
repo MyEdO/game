@@ -232,13 +232,13 @@ describe('Training d’une Compétence avancée : l’expert, sauf Teacher, Teac
   it('sans expert : refusé', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc);
-    expect(refusDEntrainement(banc.getState(), lui(banc).id, avancee(lui(banc)))).toMatch(/connaître un expert/);
+    expect(refusDEntrainement(banc.getState(), lui(banc).id, 'entrainement-5e', avancee(lui(banc)))).toMatch(/connaître un expert/);
   });
 
   it('Teacher, Teacher! : la période lève l’expert', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc, (t) => (t === 'evenements-regionaux' ? rangeeDe(t, (o) => o.op === 'modificateurDActivite' && !!o.sansExpert) : undefined));
-    expect(refusDEntrainement(banc.getState(), lui(banc).id, avancee(lui(banc)))).toBeNull();
+    expect(refusDEntrainement(banc.getState(), lui(banc).id, 'entrainement-5e', avancee(lui(banc)))).toBeNull();
   });
 });
 

@@ -12,14 +12,19 @@
  * l'attribut git `merge` n'est pas `stocks` (le pilote de fusion, `.gitattributes`). `--tous` joue
  * chaque module qui mesure (`modulesQuiMesurent`, sur l'arbre syntaxique) et rend le plus grand code :
  * c'est la régénération au point fixe du train après une fusion du tronc (`etapesDuTrain.mjs`, #2525).
+ *
+ * MESURE INCOMPLÈTE (`manque`, une source absente de l'environnement : les PDF, qu'aucun arbre ne suit) :
+ * rien n'est écrit. Elle refuse, sauf si le stock en place est celui du TRONC (`TRONC.suivi`, à sa base
+ * commune avec HEAD) : aucune de ses entrées n'est alors de cet arbre, et le poste qui a les sources en
+ * répond. Un train lancé dans un conteneur sans PDF absorbe ainsi le tronc sans écrire ni refuser (#5965).
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RACINE } from './bindingsVivants.mjs';
 import { analyserCorpus, typescript } from './dialecte.mjs';
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs';
-import { attributDe, depotDe, listerImage, refusDeGit, SUIVI } from './gitPorte.mjs';
+import { attributDe, baseCommune, depotDe, lireEnLot, listerImage, refusDeGit, SUIVI, TRONC } from './gitPorte.mjs';
 import { estModule } from './importGraph.mjs';
 import type { CorpusFile } from './sourceCorpus.mjs';
 import type { Echeance, EcheanceNullable } from './stock.mjs';
@@ -36,12 +41,14 @@ export function lotDeLaLigne(args: readonly string[]): string | null {
  * Régénère (ou juge, sous `--check`) chaque déclaration de la liste, dans son ordre, et rend le PLUS
  * GRAND des codes de sortie (0 = rien à dire, 1 = refus ou stock périmé). AMORÇAGE (`--amorce`) : la
  * politique de chaque déclaration dit ce qu'il lui fait ; il est légal au seul commit qui CRÉE le stock,
- * et tout usage ultérieur est visible au diff, que la porte de plage compte.
+ * et tout usage ultérieur est visible au diff, que la porte de plage compte. `auTronc(chemin)` = le texte
+ * du stock au tronc, `null` s'il n'y est pas : juge d'une mesure incomplète (en tête de module).
  */
 export function regenererStock(
   regenerations: readonly RegenerationDeStock[],
-  { outil, args = process.argv.slice(2), date = new Date().toISOString().slice(0, 10) }: {
+  { outil, auTronc, args = process.argv.slice(2), date = new Date().toISOString().slice(0, 10) }: {
     outil: string;
+    auTronc: (chemin: string) => string | null;
     args?: readonly string[];
     date?: string;
   },
@@ -55,15 +62,22 @@ export function regenererStock(
     }
   }
   let code = 0;
-  for (const r of regenerations) code = Math.max(code, regenererUn(r, { check, amorce, lot, date, outil }));
+  for (const r of regenerations) code = Math.max(code, regenererUn(r, { check, amorce, lot, date, outil, auTronc }));
   return code;
 }
 
 function regenererUn(
   r: RegenerationDeStock,
-  p: Pick<EcheanceNullable, 'lot'> & Pick<Echeance, 'date'> & { check: boolean; amorce: boolean; outil: string },
+  p: Pick<EcheanceNullable, 'lot'> & Pick<Echeance, 'date'> & { check: boolean; amorce: boolean; outil: string; auTronc: (chemin: string) => string | null },
 ): number {
   const enPlace = texteEnPlace(r.chemin);
+  if (!p.check && r.manque?.length) {
+    const auTronc = p.auTronc(r.chemin);
+    if (auTronc !== null && enPlace === auTronc) {
+      console.log(`${r.chemin} : mesure incomplète ici (${r.manque.join(' ; ')}), stock identique au tronc : rien n'est écrit, le poste qui a les sources en répond`);
+      return 0;
+    }
+  }
   if (p.check) {
     const ecart = ecartDeRegeneration(r, enPlace);
     if (ecart !== null) {
@@ -176,14 +190,21 @@ async function jouerModule(module: string, args: readonly string[]): Promise<num
   }
   const pannes: string[] = [];
   const depot = depotDe(RACINE, { enPanne: (_raison, vu) => pannes.push(refusDeGit(vu)) });
+  /** Le chemin de `chemin` dans le dépôt, en `/` comme git le nomme, sur tout poste. */
+  const cheminGit = (chemin: string) => relative(RACINE, resolve(chemin)).split(sep).join('/');
   for (const r of liste as RegenerationDeStock[]) {
-    const attribut = attributDe(depot, relative(RACINE, resolve(r.chemin)), 'merge');
+    const attribut = attributDe(depot, cheminGit(r.chemin), 'merge');
     if (attribut !== 'stocks') {
       console.error(`${r.chemin} : l'attribut git merge vaut ${attribut ?? `(git check-attr en échec : ${pannes[pannes.length - 1] ?? 'sans réponse'})`}, pas \`stocks\` (.gitattributes) : rien n'est écrit.`);
       return 2;
     }
   }
-  return regenererStock(liste, { outil: `npx tsx scripts/guards/lib/regenStock.mts ${module}`, args });
+  const tronc = baseCommune(depot, TRONC.suivi, 'HEAD');
+  const auTronc = (chemin: string) => {
+    const rel = cheminGit(chemin);
+    return tronc ? lireEnLot(depot, tronc, [rel]).get(rel) ?? null : null;
+  };
+  return regenererStock(liste, { outil: `npx tsx scripts/guards/lib/regenStock.mts ${module}`, args, auTronc });
 }
 
 if (import.meta.main) process.exitCode = await main();

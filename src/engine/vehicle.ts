@@ -23,7 +23,7 @@ import { ligneDeRegle } from './reglesChiffrees';
 import { RNG, d10 } from './dice';
 import { applyOps } from './ops';
 import { inanimateCombatant } from './inanimate';
-import { rollVehicleProblem, type TravelTableEntry } from './travelTables';
+import { rollVehicleProblem, type ProblemeDeVehicule } from './travelTables';
 import { rollTest, isImpressiveFailure, isAstoundingFailure, type JetDeTest, type TestResult } from './tests';
 import { COND } from './conditions';
 import { getTestPolicy } from './testPolicy';
@@ -38,7 +38,9 @@ export type CombatantAvecMilieuNaval = Combatant & {
 /** Adaptateur de `inanimateCombatant` (builder UNIQUE des objets inanimés) pour une coque de véhicule
  *  depuis sa facette `hull` (Endurance + Blessures). `undefined` si le véhicule n'a pas de profil de coque
  *  (transports sans entité à PV). */
-export function vehicleCombatant(v: VehicleData, id = `vehicle-${v.id}`, milieuNaval?: MilieuDeNavigation): CombatantAvecMilieuNaval | undefined {
+export function vehicleCombatant(
+  v: VehicleData, id = `vehicle-${v.id}`, milieuNaval: MilieuDeNavigation | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): CombatantAvecMilieuNaval | undefined {
   if (!v.hull) return undefined;
   const coque = inanimateCombatant({
     id,
@@ -47,12 +49,12 @@ export function vehicleCombatant(v: VehicleData, id = `vehicle-${v.id}`, milieuN
     bodyShape: v.hull.bodyShape, // 'vehicule' — Tableau de Localisation de coque (data-driven, dalle 2-3)
     hull: { e: v.hull.char.endurance, woundsB: v.hull.char.B },
     footprint: v.hull.footprint, // EMPREINTE de grille (côté N×N) autorée — découplée de la Taille créature
-  });
+  }, cat);
   return v.ship && milieuNaval ? { ...coque, milieuNaval } : coque;
 }
 
 export interface VehicleProblemResult {
-  entry: TravelTableEntry;
+  entry: ProblemeDeVehicule;
   lines: EntreeDuJournal[];
 }
 
@@ -147,8 +149,8 @@ export interface ForcedPaceResult {
  * `null` au premier kilomètre — EDOC 07 l.229. SOURCE UNIQUE : toute surface qui annonce ou qui roule ce
  * Test passe par ici.
  */
-export function ligneAllureForcee(kmDejaCourus = 0): ModLine | null {
-  return kmDejaCourus === 0 ? null : ligneDeRegle('allure-forcee-attelage', 'par-km', { ajuste: (parKm) => parKm * kmDejaCourus });
+export function ligneAllureForcee(kmDejaCourus: number | undefined = 0, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+  return kmDejaCourus === 0 ? null : ligneDeRegle('allure-forcee-attelage', 'par-km', { ajuste: (parKm) => parKm * kmDejaCourus }, cat);
 }
 
 /** Le jet de Résistance d'une bête de trait, sans fiche de combattant. EDOC 07 l.229 */
@@ -201,9 +203,9 @@ export function forcedPaceCheck(p: {
   kmDejaCourus?: number;
   animaux: ForcedPaceAnimal[];
   rng: RNG;
-}): ForcedPaceResult {
+}, cat: Catalogue = catalogueDuProcessus()): ForcedPaceResult {
   const rng = p.rng;
-  const ligne = ligneAllureForcee(p.kmDejaCourus);
+  const ligne = ligneAllureForcee(p.kmDejaCourus, cat);
   const conduite = rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, ligne?.value ?? 0, undefined, p.soutienConduite?.avantage);
   if (conduite.success) return { conduite, ligne, retourAuPas: false, animaux: [] };
   return { conduite, ligne, retourAuPas: true, animaux: p.animaux.map((a) => forcedPaceBeastCheck(a, rng)) };

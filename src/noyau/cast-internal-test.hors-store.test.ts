@@ -7,7 +7,6 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -64,7 +63,7 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     if (step.kind !== 'test') throw new Error('attendu : nœud Flow `test`');
     expect(step.test.characteristic).toBe('dexterite');
     expect(step.reussite.kind).toBe('sequence'); // réussite = rien (l'objet tient)
-    expect(step.echec.kind).toBe('effet');     // échec = la branche narrative (« l'objet tombe »)
+    expect(step.echec.kind).toBe('effet');     // échec = la branche `disarm` (« l'objet tombe »)
   });
 
   it('VICTIME héros manuel → étape `testDeclenche` APPENDUE à la cascade `cast` (une seule cascade, influençable)', () => {
@@ -92,7 +91,7 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
   it('VICTIME ennemi → jet INLINE + branche honorée + ligne de parité au journal (aucune cascade)', () => {
     seedBattleRng(5);
     const { W, E } = setup();
-    E.characteristics.dexterite = 1; // Dextérité ~imbattable à RATER → la branche échec (narration « l'objet tombe ») s'applique
+    E.characteristics.dexterite = 1; // Dextérité ~imbattable à RATER → la branche échec (« l'objet tombe ») s'applique
     frozenCast(W, E);
 
     banc.getState().jetValider('incantation');
@@ -101,6 +100,6 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     const entrees = banc.getState().battle!.log.map((e) => e.entree);
     // l'entrée du Test — aucun jet silencieux
     expect(entrees).toContainEqual(expect.objectContaining({ sorte: 'jet', camp: expect.objectContaining({ sujet: expect.objectContaining({ teste: { characteristic: 'dexterite' } }) }) }));
-    expect(entrees.map((e) => texteDe(e)).join('\n')).toMatch(/l’objet tenu tombe/); // la branche ÉCHEC (narration) a bien été jouée inline
+    expect(entrees).toContainEqual(expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'objet', issue: 'lachee' }) })); // la branche ÉCHEC (`disarm`) a bien été jouée inline
   });
 });

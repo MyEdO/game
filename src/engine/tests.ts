@@ -4,6 +4,8 @@ import { DIFFICULTE_PAR_DEFAUT, Difficulty, modificateurDeDifficulte } from './t
 import { type TestPolicy, getTestPolicy } from './testPolicy';
 import { rule } from './policy';
 import type { Coeur } from './modeleDeProgression';
+import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
 
@@ -692,10 +694,15 @@ export function slTier(sl: number, coeur: Coeur): SLTier {
   return 'minime';
 }
 
-/** Le palier d'un jet de DR `sl` et de d100 `roll` (`null` : une résolution sans dé). LDB 12 l.127 ; CRB 024 l.43-46 */
-export function palierDuJet(sl: number, roll: number | null, coeur: Coeur): SLTier {
-  return coeur === '4e' && roll !== null && rule('test-critiques-doubles') && isDoubleRoll(roll) ? 'stupefiant' : slTier(sl, coeur);
+/** Le palier d'un jet de DR `sl` et de d100 `roll` (`null` : une résolution sans dé), sous le catalogue reçu.
+ *  LDB 12 l.127 ; CRB 024 l.43-46 */
+export function palierDuJet(sl: number, roll: number | null, cat: Catalogue = catalogueDuProcessus()): SLTier {
+  const coeur = coeurDeLaPartie(cat);
+  return coeur === '4e' && roll !== null && regle('test-critiques-doubles', cat) && isDoubleRoll(roll) ? 'stupefiant' : slTier(sl, coeur);
 }
+
+/** Le verdict d'un Test tombé. */
+export type VerdictDuJet = 'reussite' | 'echec';
 
 /** « Succès Impressionnant ou mieux ». */
 export const isImpressiveSuccess = (success: boolean, sl: number, coeur: Coeur): boolean => success && sl >= seuilsDesPaliers(coeur).impressionnant;

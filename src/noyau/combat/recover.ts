@@ -7,7 +7,7 @@ import { nomDe } from '../../engine/nom';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../../engine/types';
 import { testValue, skillBaseValue, type TestDesigne } from '../../engine/skills';
 import type { JetDeTest, TestResult, VainqueurOppose } from '../../engine/tests';
-import type { EntreeDuJournal } from '../../engine/journal';
+import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { designeGaranti } from '../ligneDeJet';
 import { isOutOfAction, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
 import { applyOps, type GameOp } from '../../engine/ops';
@@ -114,12 +114,12 @@ export function entreeDeLaRecuperation(
   porteur: Combatant, test: Pick<RecoverResolution, 'teste' | 'difficulty' | 'opposition'>, jet: TestResult, reussi: boolean,
   entrave?: { jet: TestResult; vainqueur: VainqueurOppose },
 ): EntreeDuJournal {
-  const attaquant = { nom: nomDe(porteur), sujet: { teste: test.teste, difficulte: test.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl };
+  const attaquant = campDuJet(nomDe(porteur), { teste: test.teste, difficulte: test.difficulty }, jet);
   if (!test.opposition || !entrave) return { sorte: 'jet', camp: attaquant, reussi };
   return {
     sorte: 'opposition',
     attaquant,
-    defenseur: { nom: test.opposition.label, sujet: { teste: test.opposition.jet.teste, difficulte: test.opposition.difficulty }, roll: entrave.jet.roll, cible: entrave.jet.target, dr: entrave.jet.sl },
+    defenseur: campDuJet(test.opposition.label, { teste: test.opposition.jet.teste, difficulte: test.opposition.difficulty }, entrave.jet),
     vainqueur: entrave.vainqueur,
   };
 }

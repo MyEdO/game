@@ -20,7 +20,7 @@ import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit, type AttackModOpts } from '../../engine/combat';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { missileDamage } from '../../engine/magic';
-import { formulaExpectation, applyOps, type GameOp } from '../../engine/ops';
+import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
 import { probabiliteDeReussite, cibleDuTest } from '../../engine/tests';
@@ -280,6 +280,8 @@ export function opIsHostileControl(op: GameOp): boolean {
  * classification ; aucun défaut faux silencieux (longue traîne → `opIsBeneficial`/`opIsHostileControl`).
  */
 export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: OpEvalCtx): number {
+  // Une op sans objet sur le sujet (rien à soigner, à retirer, à guérir) ne change pas sa fiche : elle ne vaut rien.
+  if (opSansObjet(subject, op, { catalogue: ctx.catalogue })) return 0;
   switch (op.op) {
     // DÉGÂTS — sur un ennemi.
     case 'wounds': case 'reduceToZero': case 'banish':

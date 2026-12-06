@@ -258,7 +258,7 @@ import { APPRAISE_SKILL } from './merchantFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { armeDuJetDeRecharge, cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { IssueDuDe } from '../engine/reverseToken';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
@@ -1050,7 +1050,7 @@ export function entreeDuJetDeFrenesie(actor: Combatant, r: NonNullable<PendingFr
   const ligne = ligneDeFrenesie(actor, cat);
   return {
     sorte: 'jet',
-    camp: { nom: nomDe(actor), sujet: { teste: TEST_DE_FRENESIE, difficulte: ligne.difficulty }, roll: r.roll, cible: r.target ?? cibleDe(ligne).valeur, ...(r.sl != null ? { dr: r.sl } : {}) },
+    camp: campDuJet(nomDe(actor), { teste: TEST_DE_FRENESIE, difficulte: ligne.difficulty }, { ...r, target: r.target ?? cibleDe(ligne).valeur }),
     reussi: r.success,
   };
 }

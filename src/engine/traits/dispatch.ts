@@ -17,6 +17,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/traits';
 import type { PassiveMod } from '../ops';
+import type { ChaosAlign } from '../corruption';
 import { t, type MsgKey } from '../../i18n';
 import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage';
 
@@ -173,12 +174,13 @@ export function traitCapability(traits: TraitsDesignes | undefined, cap: keyof T
 /** Mutation / Corruption mentale (LDB 85 l.92/245) : une entrée par INSTANCE à attacher au spawn. L'indice
  *  du trait en est le NOMBRE (absent = 1, ZI 04 l.118 « Mutation 3 ») ; `mutationId` = mutation EXPLICITE
  *  de la PREMIÈRE instance (son `arg`, un id de `mutations.json` garanti par le schéma d'instance) ; absent =
- *  tirage sur le Tableau `kind`. */
-export function mutationsAtSpawn(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): { kind: 'physique' | 'mentale'; mutationId?: string }[] {
+ *  tirage sur le Tableau `kind`, à la colonne de l'`alignement` de l'instance (EDOC 12 l.58). */
+export function mutationsAtSpawn(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): { kind: 'physique' | 'mentale'; mutationId?: string; alignement?: ChaosAlign }[] {
   return (traits ?? []).flatMap((t) => {
     const kind = entreeDe('traits', t.id, cat)?.capabilities?.mutationAtSpawn;
     if (!kind) return [];
-    return Array.from({ length: t.value ?? 1 }, (_, i) => (i === 0 && t.arg ? { kind, mutationId: t.arg } : { kind }));
+    const tirage = t.alignement ? { kind, alignement: t.alignement } : { kind };
+    return Array.from({ length: t.value ?? 1 }, (_, i) => (i === 0 && t.arg ? { kind, mutationId: t.arg } : tirage));
   });
 }
 

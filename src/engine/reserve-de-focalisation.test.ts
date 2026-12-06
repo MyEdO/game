@@ -1,6 +1,6 @@
 /**
  * Réserve de Focalisation : LDB 46 l.128-132 (option désactivée) ; VDM 02 l.48, l.131-137 sous
- * `magie-vdm-incantation`. Couture unique `castingNumberOf(…, caster)` → `reserveDeFocalisation`.
+ * `magie-vdm-incantation`, l.139-141 pour l'Interruption volontaire. Couture unique `castingNumberOf(…, caster)` → `reserveDeFocalisation`.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import type { Combatant } from './types';
@@ -8,10 +8,13 @@ import { resetRule, setRule } from './policy';
 import {
   castingNumberOf, niSansFocalisation, reserveDeFocalisation, focalisationAboutie, evaluateCasting,
   castOvercastBudget, incantationFocaliseeEchouee, rederiveCastSL, castLandProbability, type CastResult,
-  critiqueEtMaladresseDeFocalisation, tableDeMaladresseDeFocalisation,
+  critiqueEtMaladresseDeFocalisation, tableDeMaladresseDeFocalisation, reserveDUnAutreVent, reserveAEvacuer,
+  focalisationRompueParLeTour,
 } from './magic';
 import { overcastBudget, overcastSourceOf } from './overcast';
 import { findSpellById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import type { TestResult } from './tests';
 import type { CastingNumberMod } from './castingNumber';
@@ -157,5 +160,38 @@ describe('Maladresse de Focalisation : LDB 46 l.140 ; VDM 02 l.149 sous option',
   it('un double réussi est un Critique, jamais une Maladresse', () => {
     setRule(RULE, true);
     expect(critiqueEtMaladresseDeFocalisation({ roll: 22, success: verdictFixe(true), isDouble: true }, CAUTERISER, false)).toEqual({ isCritical: true, isFumble: false });
+  });
+});
+
+describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.139, l.141)', () => {
+  const sous = (option: boolean) => catalogueDesVents(catalogueDuProcessus(), { [RULE]: option });
+  const lanceur = (dr: number) => wiz({ spell: SORT_A.id, dr }, { spec: DOMAINE_A.id });
+
+  it('option désactivée : ni Vent refusé, ni réserve à évacuer, ni rupture', () => {
+    const cat = sous(false);
+    const c = lanceur(2);
+    expect(reserveDUnAutreVent(c, SORT_B, cat)).toBeNull();
+    expect(reserveAEvacuer(c, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(c, true, undefined, cat)).toBe(false);
+  });
+
+  it('option VDM : un Sort d’un autre Vent nomme le Vent de la réserve ; même Vent ou Arcane commun : aucun refus', () => {
+    const cat = sous(true);
+    const c = lanceur(2);
+    expect(reserveDUnAutreVent(c, SORT_B, cat)).toBe(DOMAINE_A.wind);
+    expect(reserveDUnAutreVent(c, SORT_A_BIS, cat)).toBeNull();
+    expect(reserveDUnAutreVent(c, SORT_COMMUN, cat)).toBeNull();
+    expect(reserveDUnAutreVent(lanceur(0), SORT_B, cat)).toBeNull();
+  });
+
+  it('option VDM : l’Action dépensée rompt la réserve sauf tenue ; sans Action ni réserve, rien', () => {
+    const cat = sous(true);
+    const c = lanceur(2);
+    expect(reserveAEvacuer(c, cat)).toBe(true);
+    expect(focalisationRompueParLeTour(c, true, undefined, cat)).toBe(true);
+    expect(focalisationRompueParLeTour(c, true, true, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(c, false, undefined, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(lanceur(0), true, undefined, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(wiz(), true, undefined, cat)).toBe(false);
   });
 });

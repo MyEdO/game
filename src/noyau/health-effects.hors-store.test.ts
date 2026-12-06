@@ -60,7 +60,9 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     const id = party[0].id;
     expect(faitsDe(banc.getState().journal).filter((f) => f.cible === id && (f.genre === 'privation' || f.genre === 'blessures'))).toEqual([
       { genre: 'privation', cible: id, camp: 'groupe', besoin: 'faim', valeur: 1 },
+      { genre: 'blessures', cible: id, camp: 'groupe', valeur: -3 }, // #6093
       { genre: 'privation', cible: id, camp: 'groupe', besoin: 'faim', valeur: 1, aggrave: true },
+      { genre: 'blessures', cible: id, camp: 'groupe', valeur: -1 }, // #6093
       { genre: 'blessures', cible: id, camp: 'groupe', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }, // graine 7 du banc
     ]);
   });

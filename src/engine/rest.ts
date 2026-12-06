@@ -43,7 +43,16 @@ import {
   TEST_DES_CAUCHEMARS,
 } from './conditions';
 import { type Applique, entreeDeFait } from './faits';
-import { tickDisease, diseaseBlesseCount, applyDiseasePersist, entreeDeDureeDeMaladie, maladieDeclaree, type CycleDeFiche, type Disease } from './disease';
+import {
+  tickDisease,
+  diseaseBlesseCount,
+  applyDiseasePersist,
+  entreeDeDureeDeMaladie,
+  maladieDeclaree,
+  sansEcheance,
+  type CycleDeFiche,
+  type Disease,
+} from './disease';
 import { MINUTES_PER_DAY } from './clock';
 import { isStarving, isThirsty, isDeprived } from './provisions';
 import { applyHealWounds, cappedHealAmount } from './healing';
@@ -140,12 +149,17 @@ export function applyDiseaseEnd(
   return log;
 }
 
-/** Retire jusqu'à `n` maladies de `c`, actives d'abord, l'immunité après guérison et les États que portaient leurs
- *  symptômes compris. Mute `c`, renvoie le journal. LDB 43 l.54-60 ; LDB 20 l.127-129 */
-export function cureDiseases(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+/** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée. */
+export const maladiesAGuerir = (c: Combatant, disease: string | undefined): Disease[] =>
+  (c.diseases ?? []).filter((d) => !disease || d.id === disease);
+
+/** Retire jusqu'à `n` maladies de `c`, la seule `disease` quand elle est nommée, actives d'abord, l'immunité après
+ *  guérison et les États que portaient leurs symptômes compris. Mute `c`, renvoie le journal. LDB 43 l.54-60 ;
+ *  LDB 20 l.127-129 ; MSR 08 l.70 */
+export function cureDiseases(c: Combatant, n: number, disease: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   if (!c.diseases?.length || n <= 0) return [];
   const log: EntreeDuJournal[] = [];
-  const order = [...c.diseases].sort((a, b) => (maladieDeclaree(a) ? 0 : 1) - (maladieDeclaree(b) ? 0 : 1));
+  const order = maladiesAGuerir(c, disease).sort((a, b) => (maladieDeclaree(a) ? 0 : 1) - (maladieDeclaree(b) ? 0 : 1));
   const removed = new Set(order.slice(0, n));
   c.diseases = c.diseases.filter((d) => !removed.has(d));
   for (const d of removed) {
@@ -159,9 +173,9 @@ export function cureDiseases(c: Combatant, n: number, cat: Catalogue = catalogue
 /** Le filtre d'un raccourcissement de maladie : `disease` en scope l'id, `once` exclut une maladie déjà bénie. */
 export interface OptionsDeBenediction { disease?: string; once?: boolean }
 
-/** La maladie ACTIVE que raccourcirait `blessDiseaseDuration`, ou `undefined`. */
-export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}): Disease | undefined {
-  return (c.diseases ?? []).find((d) => maladieDeclaree(d)
+/** La maladie ACTIVE à Durée décomptée que raccourcirait `blessDiseaseDuration`, ou `undefined`. LDB 41 l.84 ; MSR 08 l.74 */
+export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}, cat: Catalogue = catalogueDuProcessus()): Disease | undefined {
+  return (c.diseases ?? []).find((d) => maladieDeclaree(d) && !sansEcheance(d.id, cat)
     && (!opts.disease || d.id === opts.disease)
     && (!opts.once || !d.convalescenceBlessed));
 }
