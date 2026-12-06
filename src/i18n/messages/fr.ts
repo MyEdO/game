@@ -2223,7 +2223,7 @@ export const fr = {
   'cf.jambeGauche': 'jambe gauche',
   'cf.jambeDroite': 'jambe droite',
   'cf.maladresseToucheUnAllie': 'Touche {name} ({loc}).',
-  'cf.maladresseSeSonne': 'Personne à portée : se frappe seul → Sonné.',
+  'cf.maladresseSeSonne': 'Personne à portée : se frappe seul.',
   'cf.maladresseRateLeTir': 'Incident de Tir au Bras principal.',
   'cf.maladresseRateLeTirEquipage': 'L’Incident frappe tout l’équipage de la pièce : {name}.',
   'cf.salveDArtillerieIncident': 'Incident de Tir par Salve : {entry}.',

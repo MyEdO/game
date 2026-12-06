@@ -1956,12 +1956,9 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
  * du fuyard APRÈS le coup (une Blessure critique à la jambe le ralentit).
  */
 export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: string, broken: number): FaitDEtat | null {
-  const battle = get().battle;
-  const scene = get().scene;
-  if (!battle || !scene) return null;
-  const mover = inBattleId(battle, moverId);
-  const foe = inBattleId(battle, foeId);
-  if (!mover || !foe) return null;
+  const fuite = laFuite(get(), moverId, foeId);
+  if (!fuite) return null;
+  const { battle, scene, mover, foe } = fuite;
   const log = [...battle.log];
   const brise = poserLeBrise(mover, broken, get().catalogue);
   if (broken > 0) log.push(ev('peur', ligneDeTexte(tr('cs.panic', { name: nomDe(mover), broken })), mover.id));
@@ -1978,19 +1975,21 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   return brise;
 }
 
-/** Les États Brisés d'une Fuite ratée sur le fuyard (LDB 15 l.66), et leur fait. Partagé par `completeFlee` et la
- *  prévision de son étape de reprise (`faitsPrevusDeLaFuite`), qui le joue sur une copie. */
+/** La Fuite de `moverId` devant `foeId` sur l'état `s`, que `completeFlee` complète : sa bataille, sa scène, le fuyard et
+ *  son adversaire ; aucune s'il en manque un. Lue par `completeFlee` et par l'annonce de l'étape de reprise
+ *  (`mouvementDeFuite`). */
+function laFuite(s: Pick<Jeu, 'battle' | 'scene'>, moverId: string, foeId: string) {
+  const { battle, scene } = s;
+  const mover = battle && inBattleId(battle, moverId);
+  const foe = battle && inBattleId(battle, foeId);
+  return battle && scene && mover && foe ? { battle, scene, mover, foe } : null;
+}
+
+/** Les États Brisés d'une Fuite ratée sur le fuyard (LDB 15 l.66), et leur fait. Partagé par `completeFlee` et
+ *  l'annonce de son étape de reprise (`mouvementDeFuite`), qui le joue sur une copie. */
 function poserLeBrise(fuyard: Combatant, broken: number, cat: Catalogue): FaitDEtat | null {
   if (broken <= 0) return null;
   return faitsDesPoses(fuyard, [COND.brise], () => addCondition(fuyard, COND.brise, broken, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat))[0] ?? null;
-}
-
-/** LA PRÉVISION de l'étape de reprise d'une Fuite (`mouvementDeFuite`, #4574) : le fait des États Brisés que
- *  `completeFlee` posera, sur une copie du fuyard. */
-export function faitsPrevusDeLaFuite(s: JeuAvecCatalogue, fuite: { moverId: string; broken: number }): FaitApplique[] {
-  const fuyard = inBattleId(s.battle, fuite.moverId);
-  const brise = fuyard && sansReactionAuxEtats(() => poserLeBrise(structuredClone(fuyard), fuite.broken, catalogueDu(s)));
-  return brise ? [brise] : [];
 }
 
 /** Lance l'action « Au Contact » d'un héros Engagé en mêlée (LDB 62 l.176, Option « Longueur d'arme »,
@@ -4161,13 +4160,53 @@ function usureDeLOups(c: Combatant, weapon: Weapon, r: OupsResolved, des: Map<st
   return { ...(casse ? { casse } : {}), faits: [casse, usure].filter((f): f is FaitDObjet => !!f) };
 }
 
-/** LA PRÉVISION de la Maladresse tirée (#4574) : les faits d'objet que son application posera (`usureDeLOups`), sur une
- *  copie du porteur et de l'arme ; aucun tant qu'un dé de sa grappe reste à jeter (`desDOups`). */
-export function faitsPrevusDeLOups(s: Jeu, porteurId: string | undefined, weapon: Weapon, r: OupsResolved, cat: Catalogue): FaitDObjet[] {
+/** Les combattants que l'Oups `r` de `c` expose : les alliés à portée d'un `hitAlly` (LDB 14 l.30), l'équipage d'une
+ *  arme d'équipe hors porteur pour un Incident de tir (MDG 12 l.464) ; aucun pour un autre Oups. Lu par l'application
+ *  (`applyOups`) et la prévision (`faitsPrevusDeLOups`). */
+function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catalogue): Combatant[] {
+  if (r.kind === 'hitAlly') return alliesAtRange(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, c, weapon, cat);
+  if (r.kind !== 'misfire' || !hasQuality(weapon, 'arme-d-equipe', cat) || !c.mannedPoste) return [];
+  return exposedCrew((c.mannedPoste.crewIds ?? []).filter((id) => id !== c.id).map((id) => porteurParId(s, id)).filter((x): x is Combatant => !!x));
+}
+
+/** Ce que l'Oups `r` de `c` fait sans dé, à lui et à ses `exposes` (`exposesDeLOups`) : la Blessure qu'il s'inflige
+ *  (LDB 14 l.24) ; Sonné faute d'allié à portée (LDB 14 l.30) ; les Blessures de son Incident de tir au Bras principal
+ *  (LDB 14 l.34 ; LDB 13 l.159), puis celles de chaque servant exposé (MDG 12 l.464). Partagé par l'application
+ *  (`applyOups`) et la prévision (`faitsPrevusDeLOups`). */
+function oupsSansDe(c: Combatant, weapon: Weapon, r: OupsResolved, exposes: readonly Combatant[], cat: Catalogue): Applique {
+  const a: Applique = [];
+  const blessuresDuTir = (cible: Combatant) => woundsFromHit(weapon, cible, brasDeLaMain('main'), effectiveWeaponDamage(weapon, forceDuPorteur(c, cat), cat) + (r.roll % 10), 0, 1, c.size, cat);
+  switch (r.kind) {
+    case 'selfWound':
+      loseWounds(c, 1, c.id, a, 'sans', cat);
+      break;
+    case 'hitAlly':
+      if (exposes.length) break;
+      a.push(ligneDeTexte(tr('cf.maladresseSeSonne'), { rattache: true }));
+      for (const f of faitsDesPoses(c, [COND.sonne], () => addCondition(c, COND.sonne, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat))) a.push(entreeDeFait(c, f));
+      break;
+    case 'misfire':
+      a.push(ligneDeTexte(tr('cf.maladresseRateLeTir'), { rattache: true }));
+      loseWounds(c, blessuresDuTir(c), c.id, a, null, cat);
+      for (const servant of exposes) {
+        a.push(ligneDeTexte(tr('cf.maladresseRateLeTirEquipage', { name: nomDe(servant) }), { rattache: true }));
+        loseWounds(servant, blessuresDuTir(servant), c.id, a, null, cat);
+      }
+      break;
+  }
+  return a;
+}
+
+/** LA PRÉVISION de la Maladresse tirée (#4574) : les faits que son application pose sans dé, l'usure de l'arme
+ *  (`usureDeLOups`) puis ce que l'Oups fait au porteur et à ses exposés (`oupsSansDe`), sur une copie du porteur, de
+ *  l'arme et des exposés ; aucun tant qu'un dé de sa grappe reste à jeter (`desDOups`). Les faits qu'un dé décide à
+ *  l'application (`trauma`, un allié touché, la Salve d'un Incident de tir) n'en sont pas. */
+export function faitsPrevusDeLOups(s: Jeu, porteurId: string | undefined, weapon: Weapon, r: OupsResolved, cat: Catalogue): FaitApplique[] {
   const c = porteurId ? porteurParId(s, porteurId) : undefined;
   if (!c || desDOups(c, weapon, r, cat).length) return [];
-  const copie = structuredClone({ c, weapon });
-  return usureDeLOups(copie.c, copie.weapon, r, new Map(), cat).faits;
+  const copie = structuredClone({ c, weapon, exposes: exposesDeLOups(s, c, weapon, r, cat) });
+  const { faits } = usureDeLOups(copie.c, copie.weapon, r, new Map(), cat);
+  return [...faits, ...faitsDe(sansReactionAuxEtats(() => oupsSansDe(copie.c, copie.weapon, r, copie.exposes, cat)))];
 }
 
 /** La règle d'une Maladresse, cause du Mouvement ou de l'Action qu'elle fait perdre. LDB 14 l.27-28 */
@@ -4184,7 +4223,7 @@ const OUPS = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
  * emportée par la charge pour être jouée à la reprise (le site appelant l'a rendue suspendue).
  */
 export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r: OupsResolved, des: Map<string, number> = new Map(), coup?: QueueDuCoup): typeof MAIN_RENDUE | { faits: FaitDObjet[] } {
-  const { catalogue, battle } = get();
+  const { catalogue } = get();
   const reste = desDOups(c, weapon, r, catalogue).filter((d) => !des.has(d.cle));
   if (reste.length) {
     ouvrirDeDeCasse(set, c, reste[0], { des: [...des], reprise: { mode: 'oups', actorId: c.id, weapon, r, ...(coup ? { coup } : {}) } }, catalogue);
@@ -4199,13 +4238,9 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
   const casse = faitDeCasse?.issue;
   const force = forceDuPorteur(c, catalogue);
   const units = r.roll % 10;
+  const exposes = exposesDeLOups(get(), c, weapon, r, catalogue);
+  log.push(...oupsSansDe(c, weapon, r, exposes, catalogue));
   switch (r.kind) {
-    case 'selfWound': {
-      const consequences: Applique = [];
-      loseWounds(c, 1, c.id, consequences, 'sans', catalogue); // LDB 14 l.24
-      log.push(...consequences);
-      break;
-    }
     case 'weaponDamageActLast':
       c.actLastNextRound = true;
       break;
@@ -4226,38 +4261,17 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       break;
     }
     case 'hitAlly': {
-      const allies = alliesAtRange(objetDuNarratif(get().campaignNarratif, catalogue), get().scene, battle, c, weapon, catalogue);
-      if (allies.length) {
-        const ally = allies[battleRng().int(0, allies.length - 1)];
+      if (exposes.length) {
+        const ally = exposes[battleRng().int(0, exposes.length - 1)];
         const loc = hitLocationByShape(reverseRoll(r.roll), ally.bodyShape, catalogue);
         const lost = woundsFromHit(weapon, ally, loc, effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size, catalogue); // LDB 13 l.159
         const consequences: Applique = [];
         loseWounds(ally, lost, c.id, consequences, null, catalogue);
         log.push(ligneDeTexte(tr('cf.maladresseToucheUnAllie', { name: nomDe(ally), loc: locationLabel(loc, ally.bodyShape) }), { rattache: true }), ...consequences);
-      } else {
-        addCondition(c, COND.sonne, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, catalogue); // LDB 14 l.30
-        log.push(ligneDeTexte(tr('cf.maladresseSeSonne'), { rattache: true }));
       }
       break;
     }
     case 'misfire': {
-      const lost = woundsFromHit(weapon, c, brasDeLaMain('main'), effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size, catalogue); // LDB 14 l.34 ; LDB 13 l.159
-      const consequences: Applique = [];
-      loseWounds(c, lost, c.id, consequences, null, catalogue);
-      log.push(ligneDeTexte(tr('cf.maladresseRateLeTir'), { rattache: true }), ...consequences);
-      // MDG 12 l.464
-      if (hasQuality(weapon, 'arme-d-equipe', catalogue) && c.mannedPoste) {
-        const servants = exposedCrew((c.mannedPoste.crewIds ?? [])
-          .filter((id) => id !== c.id)
-          .map((id) => porteurParId(get(), id))
-          .filter((x): x is Combatant => !!x));
-        for (const s of servants) {
-          const sLost = woundsFromHit(weapon, s, brasDeLaMain('main'), effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size, catalogue);
-          const deLEquipage: Applique = [];
-          loseWounds(s, sLost, c.id, deLEquipage, null, catalogue);
-          log.push(ligneDeTexte(tr('cf.maladresseRateLeTirEquipage', { name: nomDe(s) }), { rattache: true }), ...deLEquipage);
-        }
-      }
       // AA 10 l.264, l.270-277
       if (hasQuality(weapon, 'salve', catalogue)) {
         const salve = lireSalveMisfire(des.get('salve-table')!, loadRegister(c, weapon).chambered ?? 0, catalogue);
@@ -4265,12 +4279,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
         // « La pièce d'artillerie est détruite » (AA 10 l.274-276) : la Sauvegarde Solide de la Maladresse
         // qui a tenu la couvre (#1508, 2026-09-26 ; #1764, 2026-09-27).
         if (salve.destroyed && (casse === 'sauvee' || casse === 'imperdable')) log.push(ligneDeTexte(tr('cf.salveDArtillerieCouverte', { weapon: weapon.label }), { rattache: true }));
-        const salveCrew = [c, ...(hasQuality(weapon, 'arme-d-equipe', catalogue) && c.mannedPoste
-          ? exposedCrew((c.mannedPoste.crewIds ?? [])
-              .filter((id) => id !== c.id)
-              .map((id) => porteurParId(get(), id))
-              .filter((x): x is Combatant => !!x))
-          : [])];
+        const salveCrew = [c, ...exposedCrew(exposes)];
         for (let i = 0; i < salve.hits; i++) {
           for (const s of salveCrew) {
             const loc: HitLocation = salve.entry.location === 'brasPrincipal' ? brasDeLaMain('main') : hitLocationByShape(reverseRoll(battleRng().int(1, 100)), s.bodyShape, catalogue);
@@ -8029,8 +8038,9 @@ function gainDeLaRangeeDExposition(band: CascadeStep, row: BatchParticipant): nu
   return level && row.result ? corruptionGain(level, row.result.success, Math.max(0, row.result.sl)) : 0;
 }
 
-/** Les faits que prévoit la rangée `row` de la bande `band`, jetée et non validée (#4574) : ceux que son applier
- *  appliquera ; l'Exposition à la Corruption, le fait de son gain (`faitDuGainDeCorruption`). */
+/** Les faits que prévoit la rangée `row` de la bande `band`, jetée et non validée (#4574) : l'Exposition à la Corruption,
+ *  le fait de son gain (`faitDuGainDeCorruption`). Ce que le Test du seuil d'un porteur qu'aucun siège ne tient décide
+ *  à la validation (`corruptionFlow.gainCorruption`, LDB 19 l.70) n'en est pas : un dé le tire. */
 export function faitsPrevusDeLaRangee(s: JeuAvecCatalogue, band: CascadeStep, row: BatchParticipant): FaitApplique[] {
   const hero = porteurParId(s, row.id);
   if (band.kind !== 'corruptionDeFinDeCombat' || !hero || !row.result) return [];
@@ -10438,6 +10448,15 @@ export const TABLES = {
       return { ...step, deviation: dev, ...(step.options ? { reveal } : {}) };
     },
   } satisfies PartDeTable<'plis', typeof PLIS>,
+  annonces: {
+    /** Les États Brisés que la reprise de la Fuite pose (`completeFlee`), joués sur une copie du fuyard. */
+    mouvementDeFuite: (s, step, cat) => {
+      const f = step.fuite;
+      const fuite = f && laFuite(s, f.moverId, f.foeId);
+      const brise = fuite && sansReactionAuxEtats(() => poserLeBrise(structuredClone(fuite.mover), f.broken, cat));
+      return brise ? entreesDesFaits(s, [brise]) : [];
+    },
+  } satisfies PartDeTable<'annonces', readonly ['mouvementDeFuite']>,
   tablesTirables: {},
   famillesTirables: [
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
