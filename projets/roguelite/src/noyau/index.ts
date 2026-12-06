@@ -38,7 +38,6 @@ export {
   refusEmplacementDeMain,
   cleDuNoeud,
   entreeDe,
-  niveauDe,
   OFFRE_QUI_DEVELOPPE,
   placeById,
   placeServices,
