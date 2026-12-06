@@ -194,6 +194,8 @@ const doc = document(
     specsOpen: z.boolean().optional(),
     /** LDB 48 l.23 */
     nonTransferable: z.boolean().optional(),
+    /** LDB 85 l.9, l.33, l.39 ; #6003 */
+    horsDeLaCreation: z.boolean().optional(),
     /** `allieAuContact` (Stupide, LDB 85 l.335) n'y est admise qu'au début du Round (`affinerEntree`). */
     effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     grantsManeuvers: z.array(ref('maneuver')).optional(),
@@ -248,6 +250,7 @@ const doc = document(
       hint: 'La liste de spécialisations accepte de nouvelles entrées à l’authoring (fermé sinon)',
     },
     nonTransferable: { label: 'Non transférable', hint: 'Exclu d’un octroi en masse de Traits de créature' },
+    horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offert en variante d’espèce à la création d’un héros (règle `facultatifs-a-la-creation`)' },
     effects: { label: 'Effets déclenchés' },
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
     passive: { label: 'Effets passifs' },
