@@ -47,10 +47,15 @@ describe('Cauchemar dans le repos en résolution directe', () => {
         type: 'skills', id: 'calme', label: 'Calme', characteristic: 'force-mentale', acces: 'base',
         source: { book: 'livre-de-base', page: 119 },
       }],
-      'etats.json': [{
-        type: 'etats', id: 'extenue', label: 'Exténué', nonCumulable, marqueCouleur: '#6a6a90',
-        source: { book: 'livre-de-base', page: 168 }, passive: [{ op: 'testMod', amount: -10 }],
-      }],
+      'etats.json': [
+        {
+          type: 'etats', id: 'extenue', label: 'Exténué', nonCumulable, marqueCouleur: '#6a6a90',
+          source: { book: 'livre-de-base', page: 168 }, passive: [{ op: 'testMod', amount: -10 }],
+        },
+        ...['hemorragique', 'empoisonne', 'a-terre', 'munition-logee'].map((id) => ({
+          type: 'etats' as const, id, label: id, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 },
+        })),
+      ],
     });
     const dormeur = combattantDeTest({
       kind: 'heros', nightmares: true, characteristics: { 'force-mentale': 35 },

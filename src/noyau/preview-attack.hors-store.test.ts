@@ -8,14 +8,13 @@ import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
 import type { PendingAttack } from './pendings';
 import type { RollBreakdown } from '../engine/combat';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { previewAttack, previewDefense, firedWeapon, resolveAttack, outOfSightTargetIds, attackPlan, resolveDualSecond } from './combatFlow';
 import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { clampTarget, evaluateTest, reverseRoll } from '../engine/tests';
 import { applyOps } from '../engine/ops';
 import { desDuTest } from '../engine/dice.testkit';
-import { setRule } from '../engine/policy';
 import { volatileCharLines } from '../engine/characteristics';
 import { traumaById, dechirureFractureFicheId } from '../engine/trauma';
 import { inexplique } from './cascade.testkit';
@@ -352,7 +351,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
     // cible entière, et le DR gagne ses tranches au-delà de 100 (LDB 12 l.77).
     const a = combatant({ id: 'A', advantage: 6 });
     const b = foe();
-    setRule('test-plus-de-100', true);
+    banc.recomposer(catalogueDuBanc({ 'test-plus-de-100': true }));
     const p = previewAttack(mkGet([a, b]), a, b);
     expect(p.target).toBe(110);
     expect(p.clamped).toBeUndefined();
