@@ -18,8 +18,10 @@ describe('tables.json — chaque table couvre son dé depuis 1', () => {
     const doc = clone();
     const ouverte = doc.find((t) => t.entries.some((r) => r.max === null));
     expect(ouverte, 'aucune table ouverte — la fixture ne mesure rien').toBeDefined();
-    ouverte!.entries[2].max = null;
-    expect(validateDataset('tables.json', doc, catalogueDuProcessus())).toMatch(new RegExp(`${ouverte!.id} : .*la rangée n° 3 n'a pas de borne haute`));
+    const rangee = ouverte!.entries[2];
+    rangee.max = null;
+    const nom = 'id' in rangee ? `« ${rangee.id} »` : 'n° 3';
+    expect(validateDataset('tables.json', doc, catalogueDuProcessus())).toMatch(new RegExp(`${ouverte!.id} : .*la rangée ${nom} n'a pas de borne haute`));
   });
 
   it('REFUSE une table fermée qui ne couvre pas son dé', () => {

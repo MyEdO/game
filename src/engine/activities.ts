@@ -9,9 +9,7 @@ import { RNG, roll, rollDice } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type { CharKey, Combatant, Difficulty, SkillInstance, Availability } from './types';
 import type { GameOp } from './ops';
-import { valeurSansTirage } from './formule';
-import { evalCondition, walkFlow, type ConditionCtx } from './flowCore';
-import { buildActorView } from './actorView';
+import { walkFlow } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestDesigne } from './skills';
@@ -149,8 +147,8 @@ export type OutcomeBand = NonNullable<ActivityDef['outcomes']>[number];
 export type BattleCond =
   | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
 
-/** Bandes d'issue applicables à un jet résolu. Maladresse : les bandes `on:'maladresse'` REMPLACENT toute
- *  autre issue (ACE 12 l.15) ; sans bande de Maladresse déclarée, la Maladresse reste un échec ordinaire. Une bande sans `on`
+/** Bandes d'issue applicables à un jet résolu : sur Maladresse, les seules bandes `on:'maladresse'` quand l'Activité en
+ *  déclare, sinon celles de l'échec. ACE 12 l.15. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une résolution sans dé (Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
 export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }): OutcomeBand[] {
@@ -210,38 +208,6 @@ export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): numb
  *  de combat). PURE — le résolveur applique ensuite `battle`/`chains` des bandes retenues. */
 export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution): OutcomeBand[] {
   return matchOutcomes(def, r).filter((b) => battleCondMet(b.when, r));
-}
-
-/**
- * CONTEXTE d'évaluation des `Condition` d'une Activité (gates `testMods.when`, `worldRolls.unless`) :
- * l'acteur du Test, vu DEUX fois par la MÊME projection — comme acteur de Flow (`buildActorView`, pour
- * `compare`/`has`/`visiblePassive`) ET comme groupe d'UN pour les Conditions party-level
- * (`status`/`career`/`species`/`skill`).
- *
- * Le membre de groupe est présenté au NIVEAU 1 de sa carrière (LDB 09 l.99). PURE.
- */
-export function activityConditionCtx(actor: Combatant): ConditionCtx {
-  const vue = buildActorView(actor);
-  return {
-    flags: {}, gameTime: 0, target: vue, caster: vue,
-    party: [{ career: actor.career, species: actor.species, careerLevel: 1, skills: actor.skills }],
-  };
-}
-
-/** TOTAL des `testMods` d'une Activité pour un acteur donné, et le LIBELLÉ de la ligne : les termes
- *  gatés sont évalués contre la vue d'acteur (`buildActorView`, la MÊME que les Flows et les verrous
- *  d'État — aucune 2ᵉ projection). PURE. Sans `testMods`, ou tous les gates faux : `mod` 0. */
-export function activityTestMod(def: Pick<ActivityDef, 'testMods'>, actor: Combatant, cat: Catalogue = catalogueDuProcessus()): { mod: number; label?: string } {
-  const ctx = activityConditionCtx(actor);
-  let mod = 0;
-  const labels: string[] = [];
-  for (const m of def.testMods ?? []) {
-    if (m.when != null && !evalCondition(m.when, ctx)) continue;
-    const valeur = valeurSansTirage(m.mod, actor, cat);
-    mod += valeur;
-    if (m.label && valeur !== 0) labels.push(m.label);
-  }
-  return { mod, ...(labels.length ? { label: labels.join(' + ') } : {}) };
 }
 
 /** Gate GÉOGRAPHIQUE : l'Activité est-elle proposable au lieu courant (`MapPlace.id`, null = hors carte) ?
@@ -370,8 +336,8 @@ export interface VoieDActivite { readonly test: TestDesigne; readonly difficulty
 
 /** SPEC influençable d'une Activité tenue par un acteur, SANS lancer le dé — PRÉ-JET UNIQUE des
  *  contextes (voyage, mer, interlude) : la voie retenue (meilleure CIBLE parmi les voies TENTABLES,
- *  first-max), sa valeur, sa Difficulté effective (`classGatedDifficulty`), ses modificateurs nommés
- *  (`testMods` de la donnée, puis ceux de l'appelant) et la CIBLE effective (Difficulté + `skillMod` +
+ *  first-max), sa valeur, sa Difficulté effective (`classGatedDifficulty`), les modificateurs nommés
+ *  de l'appelant et la CIBLE effective (Difficulté + `skillMod` +
  *  modificateurs, bornée — comme `rollTest`). Sert à bâtir une ÉTAPE de cascade influençable ou le
  *  pending d'une Activité ; l'issue s'obtient ensuite par `applyTravelActivityResult`. Une Activité
  *  SANS Test (Récupérer) renvoie `target: null`, sans compétence. Une Activité à compétence LIBRE sans
@@ -389,7 +355,7 @@ export type TravelActivitySpec = {
     test: TestDesigne;
     /** Difficulté effective de la voie (gate de Classe appliqué). */
     difficulty: Difficulty;
-    /** Modificateurs NOMMÉS sur la cible : `testMods` de la donnée, puis ceux de l'appelant. */
+    /** Modificateurs NOMMÉS sur la cible, ceux de l'appelant. */
     mods: ModLine[];
     /** Cible effective (Difficulté + `skillMod` + `mods`, bornée). */
     target: number;
@@ -412,8 +378,7 @@ export function travelActivitySpec(
     ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
   // Activité SANS Test (Récupérer) : pas d'étape-jet.
   if (!voies.length) return { activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget };
-  const situation = activityTestMod(def, actor, cat);
-  const mods = [...activityModLines(situation.mod, situation.label), ...(opts.mods ?? [])];
+  const mods = [...(opts.mods ?? [])];
   const surLaCible = skillMod + mods.reduce((s, m) => s + m.value, 0);
   const lues = voies.map((voie) => {
     const value = voie.valeur ?? testValue(actor, voie.test, undefined, cat);

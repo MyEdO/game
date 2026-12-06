@@ -39,11 +39,11 @@ import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
 import type { TestDesigne } from './skills';
-import { dropExpiredGrantedPsych, dropExpiredGrantedTraits } from './grantedTraits';
+import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy } from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
-import { rapprocherDesMutations, type TrappingResolver } from './items';
+import { rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
 import { isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
@@ -718,7 +718,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe } from './talentEffects';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table
@@ -1042,6 +1042,20 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   return removed;
 }
 
+/** Pose sur `c` les effets actifs `effets` d'un état sauvegardé, avec l'état qu'ils accordent et que seul l'effet
+ *  reconstruit : Traits (`grantedTrait`, uid gardé), Traits psy accordés et suspendus, armes naturelles, Blessures
+ *  réconciliées. Réciproque de `removeActiveEffects`. LDB 46 l.93 ; CRB 070 l.27 ; #6159 */
+export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffect[], cat: Catalogue = catalogueDuProcessus()): void {
+  c.activeEffects = structuredClone([...effets]);
+  for (const e of c.activeEffects) {
+    if (e.grantedTrait) grantTrait(c, e.grantedTrait);
+    if (e.grantedPsychTrait) grantPsychTrait(c, e.grantedPsychTrait.type, e.grantedPsychTrait.cible, e.grantedPsychTrait.src);
+    for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
+  }
+  if (effets.some((e) => e.naturalWeapon)) recomputeLoadout(c, cat);
+  c.wounds = blessuresReconciliees(c, cat);
+}
+
 /** LDB 17 l.60 */
 export function poseDeterminationCanceller(c: Combatant, duration: Duration, label: string, cat: Catalogue = catalogueDuProcessus()): void {
   removeActiveEffects(c, annulateurDeSequelles.designe, undefined, cat);
@@ -1310,13 +1324,14 @@ export function faitsDesPoses(c: Combatant, ids: readonly ConditionId[], poser: 
   });
 }
 
-/** Reprendre connaissance (LDB 18 l.15) : retire l'Inconscient, sauf verrou (LDB 16 l.105). Vrai si le porteur
- *  s'est réveillé. SOURCE UNIQUE du réveil par les PB (soin `applyHealWounds`, repos `restDay`). */
-export function reprendreConnaissance(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** Reprendre connaissance (LDB 18 l.15), sauf verrou (LDB 16 l.105) : émet dans `a` le fait `inconscient` retiré, puis
+ *  ses suites. SOURCE UNIQUE du réveil par les PB (soin `applyHealWounds`, repos `applyRecoveryDay`). */
+export function reprendreConnaissance(c: Combatant, a: Applique, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
-  if (!inc || isConditionLocked(inc, c, cat)) return false;
-  removeCondition(c, COND.inconscient, inc.value, a, cat);
-  return true;
+  if (!inc || isConditionLocked(inc, c, cat)) return;
+  const suites: Applique = [];
+  for (const f of faitsDesPoses(c, [COND.inconscient], () => removeCondition(c, COND.inconscient, inc.value, suites, cat))) a.push(entreeDeFait(c, f, source));
+  a.push(...suites);
 }
 
 /** Verrou de l'Inconscient d'un porteur d'Hémorragique : LDB 16 l.105 ; AA 07 l.7. */

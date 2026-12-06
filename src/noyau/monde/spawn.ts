@@ -76,6 +76,7 @@ import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
 import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { parsePsychTraits } from '../../engine/psychology';
+import { reposerLesEffetsActifs } from '../../engine/conditions';
 import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
 import { rollMutation, mutationById } from '../../data/schemas/catalogue/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
@@ -765,13 +766,17 @@ export function spawnEnemy(
 }
 
 /** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé, ses Traits
- *  appris, ses Blessures courantes bornées au maximum du profil. Source unique de la rencontre et du repos. #4804 */
+ *  appris, ses Blessures courantes bornées au maximum du profil, son état de corps (`corps`). Source unique de la
+ *  rencontre et du repos. #4804 #6143 */
 export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
   const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, learnedTraits, valeursDesTraitsAppris }, cat);
   c.kind = 'heros';
-  if (p.blessures !== undefined) c.wounds.current = Math.min(p.blessures, c.wounds.max);
-  return c;
+  const { activeEffects, ...corps } = structuredClone(p.corps ?? {});
+  const b: Combatant = { ...c, ...corps };
+  if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
+  if (p.blessures !== undefined) b.wounds = { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) };
+  return b;
 }
 
 const projectionHorsRencontre = memoParIdentite((cat: Catalogue) =>

@@ -8,6 +8,7 @@ import { resetRule, setRule } from './policy';
 import {
   castingNumberOf, niSansFocalisation, reserveDeFocalisation, focalisationAboutie, evaluateCasting,
   castOvercastBudget, incantationFocaliseeEchouee, rederiveCastSL, castLandProbability, type CastResult,
+  critiqueEtMaladresseDeFocalisation, tableDeMaladresseDeFocalisation,
 } from './magic';
 import { overcastBudget, overcastSourceOf } from './overcast';
 import { findSpellById } from '../data';
@@ -93,6 +94,13 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
     expect(castOvercastBudget(COEURS, res, undefined)).toBe(overcastBudget(overcastSourceOf(COEURS), 7, 5));
   });
 
+  it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (l.133, l.137)', () => {
+    setRule(RULE, true);
+    const res = evaluateCasting(wiz({ spell: 'cauteriser', dr: 12 }), COEURS, jet(7));
+    expect(res.niRequired).toBe(0);
+    expect(castOvercastBudget(COEURS, res, undefined)).toBe(7);
+  });
+
   it('échec du jet, puis réussite au DR sous le NI réduit : perte et Imparfaite Mineure (l.48, l.135)', () => {
     setRule(RULE, true);
     const c = wiz({ spell: 'cauteriser', dr: 3 });
@@ -117,5 +125,36 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
     expect(niSansFocalisation(COEURS, c)).toBe(8);
     expect(focalisationAboutie(c, COEURS)).toBe(true);
     expect(castingNumberOf(COEURS, {}, [], c)).toBe(0);
+  });
+});
+
+describe('Maladresse de Focalisation : LDB 46 l.140 ; VDM 02 l.149 sous option', () => {
+  const rate = (roll: number, isDouble: boolean) => ({ roll, success: false, isDouble });
+
+  it('option désactivée : tout double ou tout résultat finissant par 0 raté, table Majeure', () => {
+    expect(critiqueEtMaladresseDeFocalisation(rate(88, true), CAUTERISER, false).isFumble).toBe(true);
+    expect(critiqueEtMaladresseDeFocalisation(rate(90, false), CAUTERISER, false).isFumble).toBe(true);
+    expect(critiqueEtMaladresseDeFocalisation(rate(87, false), CAUTERISER, false).isFumble).toBe(false);
+    expect(tableDeMaladresseDeFocalisation()).toBe('majeure');
+  });
+
+  it('option VDM : seul le double raté, table Mineure', () => {
+    setRule(RULE, true);
+    expect(critiqueEtMaladresseDeFocalisation(rate(88, true), CAUTERISER, false).isFumble).toBe(true);
+    expect(critiqueEtMaladresseDeFocalisation(rate(90, false), CAUTERISER, false).isFumble).toBe(false);
+    expect(tableDeMaladresseDeFocalisation()).toBe('mineure');
+  });
+
+  it('Bête en mer : la Maladresse s’élargit aussi aux résultats finissant par 0, sous l’option (MDG 02 l.180)', () => {
+    setRule(RULE, true);
+    const bete = { label: 'Test Bête', ecole: 'Magie des Arcanes', domainId: { id: 'bete' }, cn: 4 };
+    expect(critiqueEtMaladresseDeFocalisation(rate(90, false), bete, true).isFumble).toBe(true);
+    expect(critiqueEtMaladresseDeFocalisation(rate(90, false), bete, false).isFumble).toBe(false);
+    expect(critiqueEtMaladresseDeFocalisation({ roll: 30, success: true, isDouble: false }, bete, true).isCritical).toBe(true);
+  });
+
+  it('un double réussi est un Critique, jamais une Maladresse', () => {
+    setRule(RULE, true);
+    expect(critiqueEtMaladresseDeFocalisation({ roll: 22, success: true, isDouble: true }, CAUTERISER, false)).toEqual({ isCritical: true, isFumble: false });
   });
 });

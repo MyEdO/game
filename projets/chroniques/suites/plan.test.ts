@@ -16,7 +16,7 @@ describe('la carte du monde de chroniques, de la page au pont', () => {
     const monde = projeterLaPartie(o).monde!;
     const plan = planDeLaCarte('carte/plan', monde);
     expect(plan.symbole).toBe(monde.symbole);
-    expect(plan.points.map(({ id, x, y, symbole, echelle, bandeau }) => ({ id, x, y, marque: symbole && { symbole, echelle: echelle ?? 1 }, bandeau })))
+    expect(plan.points.map(({ id, x, y, symbole, auNiveau, bandeau }) => ({ id, x, y, marque: symbole && { symbole, echelle: auNiveau![0].echelle }, bandeau })))
       .toEqual(monde.lieux.map((l) => ({ id: l.id, x: l.x, y: l.y, marque: marqueAuNiveau(monde, l, 0) ?? undefined, bandeau: l.bandeau })));
     expect(plan.points.find((pt) => pt.id === 'altdorf')).toMatchObject({ symbole: 'lieu/capitale/1', bandeau: 'capitale' });
   });
