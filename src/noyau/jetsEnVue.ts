@@ -45,7 +45,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import { HORS_MODAL, MODAL_DEFS, type HorsModalDef, type ModalDef } from './modalArbiter';
-import { attackWeaponOf, faitsPrevusDeLaFuite, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
+import { attackWeaponOf, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, stepOpposedFreeze, tableStepDef } from './cascade';
@@ -964,13 +964,13 @@ function etapeCourante(s: Jeu): CascadeStep | undefined {
 }
 
 /** Les faits d'une étape : ceux qu'elle a appliqués (`step.faits`), sinon, tant qu'elle attend sa validation, ceux que
- *  son application prévoit — la Blessure critique de sa fenêtre de Déviation (`faitsPrevusDuCritique`), les États
- *  Brisés de sa Fuite (`faitsPrevusDeLaFuite`), l'arme de sa Maladresse tirée (`faitsPrevusDeLOups`), son annonce
- *  (`faitsAnnonces`). Un fait stocké est un fait appliqué. */
+ *  son annonce prévoit (`faitsAnnonces`). Deux prévisions n'en sont pas, faute d'être ce que « Continuer » applique sans
+ *  dé : la fenêtre de Déviation prévoit la Blessure critique de l'option « Subir » quel que soit le choix posé
+ *  (`faitsPrevusDuCritique`) ; la Maladresse tirée, ce que son application pose sans dé (`faitsPrevusDeLOups`), quand
+ *  d'autres Oups en tirent un. Un fait stocké est un fait appliqué. */
 export function faitsDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): FaitApplique[] {
   if (step.faits || step.committed) return step.faits ?? [];
   if (step.deviation && step.options) return faitsPrevusDuCritique(s, step.deviation);
-  if (step.fuite) return faitsPrevusDeLaFuite(s, step.fuite);
   if (step.maladresse?.result) return faitsPrevusDeLOups(s, step.actorId, step.maladresse.weapon, step.maladresse.result, catalogueDu(s));
   return faitsAnnonces(s, step, catalogueDu(s));
 }
