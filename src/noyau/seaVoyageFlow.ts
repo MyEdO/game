@@ -1331,7 +1331,8 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   else {
     // Aucun membre apte (LDB 16, État Inconscient) au rôle du Test (`shipCrew`, rôles épinglés compris) :
     // Progression au plancher de Manque de bras (MDG 14 l.55).
-    tell(get, set, applySeaProgress(get, set, capToSuccesMinime(UNDERCREW_DR)));
+    const plancher = capToSuccesMinime(UNDERCREW_DR);
+    tell(get, set, [ligneDeTexte(t('sv.progressPlancher', { dr: plancher })), ...applySeaProgress(get, set, plancher)]);
     steps.push(...buildPostProgressionSteps(get));
   }
   return steps;
@@ -1799,7 +1800,7 @@ function applySeaProgress(get: Get, set: Set, progressionDR: number): EntreeDuJo
   // `effMToday` PERSISTE le M effectif qui a servi à CETTE Progression, pour que le Test de survitesse (#443)
   // le lise sans le recalculer après coup.
   patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.mode ?? undefined });
-  return [ligneDeTexte(t('sv.progressOfDay', { miles, dr: `${progressionDR >= 0 ? '+' : ''}${progressionDR}` }))];
+  return [ligneDeTexte(t('sv.progressOfDay', { miles }))];
 }
 
 /** Tonneau d'eau contaminé (MDG 14 l.209) — DEUX volets INDÉPENDANTS, chacun UNE bande dont les porteurs à bord

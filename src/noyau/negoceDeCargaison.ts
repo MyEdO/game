@@ -12,12 +12,12 @@ import type { StakeRef } from '../data';
 import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { formatMoney, type Money } from '../engine/money';
-import { estJete, hydrateTR, type TestResult, type VainqueurOppose } from '../engine/tests';
+import { estJete, type TestResult, type VainqueurOppose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { resoudreOppositionDeCascade, stepOpposedFreeze } from './cascade';
+import { oppositionDeLEtape } from './cascade';
 import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';
 import type { CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
@@ -88,9 +88,8 @@ export function issueDuNegoce(
   s: Jeu, step: CascadeStep, sens: SensDuPrix, marchandNegociateur: boolean, cat: Catalogue = catalogueDuProcessus(),
 ): IssueDuNegoce {
   const jet = garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet du Marchandage');
-  const fige = garanti(stepOpposedFreeze(step), step.id, 'opposition figée du Marchandage');
+  const opp = garanti(oppositionDeLEtape(step, jet), step.id, 'opposition figée du Marchandage');
   const acteur = garanti(step.actorId ? porteurParId(s, step.actorId) : undefined, step.actorId, 'marchandeur du groupe');
-  const opp = resoudreOppositionDeCascade(hydrateTR({ ...jet, base: step.base }), fige, step.base);
   const pct = variationDuNegoce({ winner: VAINQUEUR_DU_GROUPE[opp.winner], netSL: opp.netSL }, sens, {
     joueur: hasBargainBonus(acteur, cat), marchand: marchandNegociateur,
   });

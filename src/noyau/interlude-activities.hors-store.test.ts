@@ -9,7 +9,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { makeRNG, roll } from '../engine/dice';
-import { toBrass, fromBrass, priceToMoney, PA_PER_CO } from '../engine/money';
+import { toBrass, fromBrass, formatMoney, priceToMoney, PA_PER_CO } from '../engine/money';
+import { nomDe } from '../engine/nom';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { findTrappingById, findEffectTableById } from '../data';
 import { findTableEntry, findTableEntryIndex } from '../engine/tables';
@@ -367,6 +368,10 @@ describe('Activités d’interlude (LDB 23)', () => {
       expect(banc.getState().bank).toHaveLength(0);
       expect(toBrass(partyMoneyTotal(banc.getState)), 'la bourse ne bouge pas pendant l’interlude').toBe(before);
       expect(st().retraitsBrass, `d100 = ${de}`).toBe(rendu);
+      const consequence = rendu
+        ? t('if.bankWithdraw', { name: nomDe(hero()), money: formatMoney(fromBrass(rendu)), extra: '' })
+        : t('if.bankLost', { name: nomDe(hero()), what: t('if.bankFailStash'), money: formatMoney(fromBrass(240)) });
+      expect(banc.getState().journal.map((e) => texteDe(e)), `d100 = ${de} : la ligne dit la conséquence, la rangée dit le dé`).toContain(consequence);
     }
   });
 

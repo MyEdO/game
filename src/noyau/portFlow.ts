@@ -17,7 +17,6 @@
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { MARCHANDAGE } from '../engine/bargain';
-import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import type { RNG } from '../engine/dice';
 import { ouvrirEtal } from './etalLotFlow';
@@ -499,8 +498,12 @@ function openPortSellBuyerStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc
 const PORT_SELL_BUYER_KIND = 'acheteurAuPort';
 
 /** 1. Test de Ragot PRÉALABLE éventuel (port qui produit / Surplus, l.366-372, jet de héros). Aucun
- *  candidat au Ragot → même message qu'avant, aucun jet à ouvrir. */
+ *  candidat au Ragot : aucun acheteur (`port.noCamelot`), aucun jet à ouvrir. */
 const PORT_SELL_GOSSIP_KIND = 'port-vente-ragot';
+
+/** Ce que le port fait du bien qu'on veut lui vendre : il en regorge, ou il en produit. MDG 15 l.366-372 */
+const relationDuPort = (port: PortProfile, cargoId: string, cat: Catalogue): string =>
+  t(sellRelation(port, cargoId, cat) === 'surplus' ? 'port.hasSurplus' : 'port.produces');
 
 export function refusDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): string | null {
   return s.port ? prixDeCargaisonLocale(s, s.port.placeId, cargoId, catalogueDu(s)).refus?.raison ?? null : null;
@@ -526,7 +529,7 @@ export function vendreAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (chance.ragot) {
     const best = partyAssisted(s.party, { skill: { id: 'ragot' } }, undefined, undefined, s.catalogue);
     if (!best) {
-      log(get, set, [ligneDeTexte(t('port.noCamelot', { label, relation: sellRelation(st.port, lot.cargoId, get().catalogue) === 'surplus' ? t('port.hasSurplus') : t('port.produces') }))]);
+      log(get, set, [ligneDeTexte(t('port.noCamelot', { label, relation: relationDuPort(st.port, lot.cargoId, get().catalogue) }))]);
       return;
     }
     openPartyTest(get, set, {
@@ -766,28 +769,20 @@ export const TABLES = {
         chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(get(), PORT_SELL_HALF_KIND, lotId, half), t('port.buyerSearch')));
         return {};
       }
-      return { applique: [ligneDeTexte(t('port.noBuyer', { label, port: st.label, target: step.result.target }))] };
+      return { applique: [ligneDeTexte(t('port.noBuyer', { label, port: st.label }))] };
     },
-    [PORT_SELL_GOSSIP_KIND]: (get, set, step, porteur) => {
-      const jet = step.result;
-      if (!jet) return {};
+    [PORT_SELL_GOSSIP_KIND]: (get, set, step) => {
+      if (!step.result) return {};
       const lotId = String(step.meta?.lotId ?? '');
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
       const { st, lot } = cale;
-      const actor = garanti(porteur, step.actorId, 'ragot au port');
-      const relation = sellRelation(st.port, lot.cargoId, get().catalogue) === 'surplus' ? 'surplus' : 'produit';
-      // Le Test de Ragot n'a pas de rangée propre : le journal est sa seule surface.
-      // Né sans jet (LDB 09 l.30 ; #2588 Q1), il n'a ni dé ni cible à tracer : l'échec se dit sans eux.
-      const gossip: Applique = [estJete(jet) && step.target != null && step.evaluation !== 'seuil' ? {
-        sorte: 'jet',
-        camp: { nom: nomDe(actor), sujet: { teste: step.teste, difficulte: step.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },
-        reussi: jet.success,
-        contexte: { id: 'ragot', cargaison: lot.cargoId, ...(jet.success ? {} : { relation }) },
-      } : ligneDeTexte(t('port.gossipSansJet', { name: nomDe(actor), issue: t('port.gossipFail', { relation: t(relation === 'surplus' ? 'port.hasSurplus' : 'port.produces') }) }))];
-      if (!jet.success) return { applique: gossip };
-      chainStep(get, () => openPortSellBuyerStep(get, set, lotId, lot.enc, false, 1));
-      return { applique: gossip };
+      if (step.result.success) {
+        chainStep(get, () => openPortSellBuyerStep(get, set, lotId, lot.enc, false, 1));
+        return {};
+      }
+      const cat = get().catalogue;
+      return { applique: [ligneDeTexte(t('port.gossipFail', { label: findCargoById(lot.cargoId, cat)?.label ?? lot.cargoId, relation: relationDuPort(st.port, lot.cargoId, cat) }))] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
