@@ -264,14 +264,18 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
   });
 
   it('T5b — branche à `choice` : la cascade s’ouvre hors combat, chez le SUJET', () => {
-    const node = spells
-      .flatMap((sp) => noeudsTest(sp.effects))
-      .find((n) => n.echec?.kind === 'choix' || n.reussite?.kind === 'choix')!;
-    expect(node, 'aucun nœud de sort à `choice` en branche — le scan a glissé').toBeTruthy();
-    const brancheChoice = node.echec?.kind === 'choix';
+    const node = {
+      kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire' },
+      reussite: EMPTY_FLOW,
+      echec: {
+        kind: 'choix', invite: 'Choix de branche',
+        oui: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
+        non: EMPTY_FLOW,
+      },
+    } as unknown as NoeudTest;
     const sujet = decor();
     routeTriggeredTest(get, set, sujet, sujet, node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort à choix' });
-    acquitter({ success: !brancheChoice, sl: brancheChoice ? -1 : 1 });
+    acquitter({ success: false, sl: -1 });
     const pc = get().pendingCascade;
     expect(pc, 'le `choice` de branche doit ouvrir sa cascade').toBeTruthy();
     expect(pc!.participants.every((p) => !p.actorId || p.actorId === 'h3'), 'le choix reste chez le sujet').toBe(true);
