@@ -169,11 +169,18 @@
 #barre .place>.plaque{width:100%}
 #ecran #barre .outil{width:100%;flex-direction:column;gap:3px}
 #ecran #barre .outil .bouton-rond{width:34px;height:34px}
-#gestes .rapides{display:flex;justify-content:space-between}
+/* avec les emplacements rapides (#6296) : l'Action, l'Avantage et la Détermination, puis le Mouvement et les États, sur
+   deux lignes ; les six emplacements au pied, sur toute la largeur de la partie gauche */
+#ecran #barre #etat.avec-rapides{display:flex;flex-direction:column;row-gap:4px;width:310px}
+#etat.avec-rapides .tiers{height:auto;gap:12px}
+#etat.avec-rapides .libelle-valeur{flex:none;gap:8px}
+#etat.avec-rapides .pas{margin-top:0}
+#ecran #barre #rapides{position:absolute;left:12px;top:76px;width:306px;display:flex}
+#rapides .case-r{width:51px}
 #actif-portrait{left:calc(50% - 480px + 343px);top:auto;bottom:82px}
 #actif-nom{left:calc(50% - 480px + 311px);top:auto;bottom:34px;width:160px}
 #liste{left:calc(50% - 480px + 460px);bottom:160px;width:300px}
-#apercu-sort.rapide .apercu{left:calc(50% - 480px + 460px);bottom:166px;--pointe:41px}
+#apercu-sort.rapide .apercu{left:calc(50% - 480px + 13px);bottom:204px;--pointe:23px}
 #apercu-sort.liste .apercu{left:calc(50% - 480px + 148px);bottom:212px;--pointe:150px}
 #apercu-sort td:last-child,#billet-du-bord td:last-child,#apercu-scene td:last-child{white-space:normal}
 #apercu-cible .apercu{left:62.5%;top:190px;--pointe:136px}

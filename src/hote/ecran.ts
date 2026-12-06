@@ -229,7 +229,8 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Parti
    */
   'combat.ordre': (Entite | Ligne)[];
   /**
-   * l'actif en entité : son portrait, ses Blessures en jauge, son Avantage en puce, son Action en puce, en `reussite`
+   * l'actif en entité : son portrait, ses Blessures en jauge quand `combat.rapides` est vide (sinon l'ordre du tour
+   * les dit sous son portrait), son Avantage en puce, son Action en puce, en `reussite`
    * tant qu'elle reste à jouer, chacun de ses États en puce.
    * son Mouvement en entité `mouvement` : un jeton par case (`jeton/<n>`), en `reussite` tant qu'il reste, puis ce qui
    * reste sur le total en ligne `reste`.
@@ -1238,13 +1239,14 @@ const mouvementEnJetons = ([restant, total]: readonly [number, number]): Entite 
   ],
 });
 
-/** L'actif du combat : son nom, son portrait, ses Blessures en jauge, son Mouvement en jetons (`mouvementEnJetons`),
- *  puis son Avantage, son Action et chacun de ses États en puces. */
-const actifDuCombat = (actif: NonNullable<Combat['actif']>): Entite => ({
+/** L'actif du combat : son nom, son portrait, ses Blessures en jauge tant qu'il n'a pas ses emplacements rapides
+ *  (`avecRapides` : ses Blessures se lisent alors sous son portrait dans l'ordre du tour, #6296), son Mouvement en
+ *  jetons (`mouvementEnJetons`), puis son Avantage, son Action et chacun de ses États en puces. */
+const actifDuCombat = (actif: NonNullable<Combat['actif']>, avecRapides: boolean): Entite => ({
   type: 'entite', id: actif.id, ton: 'neutre', nom: actif.nom,
   elements: [
     { type: 'portrait', id: 'portrait', combattant: actif.id },
-    jauge('blessures', t('ecran.jauge.blessures'), actif.pb),
+    ...(avecRapides ? [] : [jauge('blessures', t('ecran.jauge.blessures'), actif.pb)]),
     mouvementEnJetons(actif.mouvement),
     puce('avantage', t('ecran.avantage'), String(actif.avantage)),
     puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
@@ -1709,6 +1711,7 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
 function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const fiche = panneau && 'fiche' in panneau ? panneau.fiche : null;
   const c = p.combat;
+  const rapides = c ? rapidesDuCombat(etat) : [];
   const clesDesGestes = new Set(p.fenetre?.gestes.map(cleDuGeste));
   const gestesDeLaFenetre = fenetre?.gestes.filter((g) => clesDesGestes.has(g.cle)) ?? [];
   const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre));
@@ -1727,11 +1730,11 @@ function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | 
     'fenetre.gestes': gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)),
     'combat.tour': c ? [ligne('tour', c.tour === null ? t('ecran.round', { round: c.round }) : t('ecran.tour', { round: c.round, tour: c.tour, tours: c.tours }))] : [],
     'combat.ordre': c ? ordreDuTour(etat, c, fiche) : [],
-    'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(c.actif)] : [],
+    'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(c.actif, rapides.length > 0)] : [],
     'combat.avis': c ? avisDuCombat(c, fenetre !== null) : [],
     'combat.apercu': c ? [apercuDe(etat, c)].flatMap((a) => (a === null ? [] : [ligne('apercu', a)])) : [],
     'combat.offres': c ? offresDuCombat(c) : [],
-    'combat.rapides': c ? rapidesDuCombat(etat) : [],
+    'combat.rapides': rapides,
     'exploration.gestes': (fenetre ? [] : p.gestes?.liste ?? []).map((g, i): Bouton => ({
       type: 'bouton', id: `exploration/${i}`, libelle: g.libelle, jeu: { suite: g.gestes.map((x) => ({ type: x.verbe, args: x.args })) }, presse: false, focus: false, detail: null, touche: null, refus: g.refus ?? null,
     })),
