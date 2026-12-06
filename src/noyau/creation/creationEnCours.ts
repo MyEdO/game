@@ -241,10 +241,11 @@ function etapeDuSecondLancer(d: CreatorDraft, porteur: string, cat: Catalogue, i
 const tableDuSousTirage = (signes: string, rangee: string): string => `${signes}/${rangee}`;
 
 /** Le Tableau des Signes astrologiques, une ligne par rangée imprimée, et la table du sous-tirage de chaque rangée à
- *  variantes. ADE II 03 l.42-63 */
-const tablesDesSignes = memoParIdentite((cat: Catalogue) => {
+ *  variantes ; aucune pour un catalogue sans signes. ADE II 03 l.42-63 */
+const tablesDesSignes = memoParIdentite((cat: Catalogue): ReadonlyMap<string, TableStepDef> => {
+  const rangees = collectionDuCatalogue('stars', cat).filter((s) => !s.sub);
+  if (!rangees.length) return new Map();
   const doc = cat['stars.json'];
-  const rangees = doc.entries.filter((s) => !s.sub);
   const principale: [string, TableStepDef] = [doc.id, {
     label: dataLabel(doc.label),
     die: deDeLaTableTiree(doc),
