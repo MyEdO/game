@@ -1,7 +1,7 @@
 /**
  * L'interface de Grisefosse : l'état de l'interface (l'écran ouvert, le héros servi, le carton), le routage des gestes
  * par délégation des clics (`data-a`), et un rendu complet par geste. Un carton ouvert ne laisse passer que ses gestes. Les écrans vivent sous `./ui` : les lieux
- * (hameau, expédition), les services du hameau, la fiche du héros, le rejeu du combat, tous au gabarit d'écran du kit
+ * (hameau, expédition), les services du hameau, la fiche du héros, l'écran du combat d'une salle, tous au gabarit d'écran du kit
  * (`hotes/kit/ecran`, habillé par `./ui/ecran`) et montés sur les pièces du kit (`./ui/pieces`).
  */
 import * as J from './jeu';
@@ -29,8 +29,8 @@ import {
 } from './ui/lieux';
 import { ecranDuHeros, type Onglet } from './ui/fiche';
 import { texteDuLivre } from './ui/bulles';
-import { ouvrirLeRejeu } from './ui/rejeu';
-import { cliquerDansLeRejeu, fermerLeRejeu, mettreALEchelle, rejeuOuvert } from '../../../hotes/pions/rejeu';
+import { ouvrirLeCombatDeSalle, revoirLeCombat } from './ui/combat';
+import { combatOuvert, fermerLeCombat, mettreALEchelle } from '../../../hotes/pions/ecranDeCombat';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 type Panneau = { type: 'batiment'; id: J.IdBatiment } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
@@ -94,6 +94,18 @@ function raconterLAction(action: J.ActionDeSalle, herosId?: string) {
   rendre();
 }
 
+/** Sauve la partie et raconte en carton le `recit` de la `salle`, lue avant qu'elle se joue. */
+function raconterLaSalle(recit: J.RecitDeSalle, salle: ReturnType<typeof salleCourante>) {
+  sauver(etat);
+  derniereSalle = recitDeLaSalle(recit, salle);
+  ouvert = derniereSalle;
+  rendre();
+}
+
+/** Ouvre l'écran du `combat` de la `salle` courante, entré ou repris (`J.combatRepris`), qui raconte la salle soldée. */
+const combattreDansLaSalle = (combat: Parameters<typeof ouvrirLeCombatDeSalle>[1], salle: ReturnType<typeof salleCourante>) =>
+  ouvrirLeCombatDeSalle(etat, combat, salle.destination, (recit) => raconterLaSalle(recit, salle));
+
 /** La fiche ouverte, plein écran ; ou le panneau du service ouvert, posé sur le lieu (hameau, ou salle de l'expédition). */
 const ficheOuverte = (): string => (panneau?.type === 'heros' ? ecranDuHeros({ e: etat, congediement }, panneau.id, panneau.onglet) : '');
 function serviceOuvert() {
@@ -134,13 +146,12 @@ const basculer = (p: Panneau) => {
   rendre();
 };
 
-/** Rouvre la partie sauvegardée ou ouvre une partie neuve, puis branche les gestes de l’hôte. */
+/** Rouvre la partie sauvegardée ou ouvre une partie neuve, puis branche les gestes de l’hôte ; une partie rouverte en
+ *  plein combat rouvre l'écran de ce combat (`J.combatRepris`). */
 function demarrer(): void {
   etat = charger() ?? J.nouvellePartie(Date.now() % 100000);
   document.addEventListener('click', (ev) => {
-    const cible = ev.target as Element;
-    if (cliquerDansLeRejeu(cible)) return;
-    const el = cible.closest<HTMLElement>('[data-a]');
+    const el = (ev.target as Element).closest<HTMLElement>('[data-a]');
     if (!el || (el as HTMLButtonElement).disabled || (ouvert && !el.closest('.carton'))) return;
     const { a, id = '', i, k } = el.dataset;
     switch (a) {
@@ -213,17 +224,11 @@ function demarrer(): void {
         ouvert = null;
         choixDAction = null;
         const salle = salleCourante();
-        const recit = J.avancer(etat);
-        sauver(etat);
-        if (!recit) return rendre();
-        derniereSalle = recitDeLaSalle(recit, salle);
-        const montrer = () => { ouvert = derniereSalle; rendre(); };
-        if (!recit.combat) return montrer();
+        const r = J.avancer(etat);
+        if (!r) { sauver(etat); return rendre(); }
+        if (!('solder' in r)) return raconterLaSalle(r, salle);
         rendre();
-        // Une victoire se clôt à son issue, qui dit le butin ; une mort, une déroute, une retraite ou le maître vaincu se
-        // racontent ensuite au carton.
-        const raconter = !!recit.fin || recit.lignes.length > 1;
-        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, salle.destination);
+        return combattreDansLaSalle(r, salle);
       }
       case 'action': {
         const action = k as J.ActionDeSalle;
@@ -248,8 +253,9 @@ function demarrer(): void {
       case 'revoir': {
         if (ouvert?.type !== 'recit' || !ouvert.recit.combat) return;
         const m = ouvert;
+        const { combat } = ouvert.recit;
         ouvert = null; rendre();
-        return ouvrirLeRejeu(m.recit.combat!, '', () => { ouvert = m; rendre(); }, m.destination);
+        return revoirLeCombat(combat, m.destination, () => { ouvert = m; rendre(); });
       }
       case 'rentrer': {
         if (!etat.expedition) return;
@@ -275,7 +281,7 @@ function demarrer(): void {
 
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
-    if (rejeuOuvert()) return fermerLeRejeu();
+    if (combatOuvert()) return fermerLeCombat();
     if (ouvert?.type === 'reset' || ouvert?.type === 'reglages') { ouvert = null; return rendre(); }
     if (panneau) { panneau = null; rendre(); }
   });
@@ -292,6 +298,11 @@ function demarrer(): void {
   brancherLeSon($('#jeu'), STOCKAGE_DE_LA_PAGE, rendre);
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   poserLesTextures();
+  const repris = J.combatRepris(etat);
+  if (repris) {
+    rendre();
+    return combattreDansLaSalle(repris, salleCourante());
+  }
   sauver(etat);
   rendre();
 }

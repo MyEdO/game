@@ -29,10 +29,12 @@ import {
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { conditionCtxDe } from './bourseFlow';
 import { refuserGeste } from './refusVisible';
+import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
-import { reecrireFlow } from '../engine/flowCore';
+import { reecrireFlow, walkFlow } from '../engine/flowCore';
+import type { Offre } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { prendreUneOffre, refusDeLOffre } from './interactionsDExploration';
 import { libelleDAction } from './monde/usable';
@@ -105,8 +107,8 @@ export function echoppesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPart
   return servicesDuLieu(s, compagnie).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
 }
 
-/** Les établissements d'hébergement du lieu où se tient le groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` se
- *  jouent. */
+/** Les établissements d'hébergement du lieu où se tient le groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` (l'offre
+ *  `informations`) se jouent. */
 export function hebergementsDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): ServiceDHebergement[] {
   return servicesDuLieu(s).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
 }
@@ -145,26 +147,63 @@ export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): string | null {
   return refusHorsDeLEcran(s) ?? (sceneDuRegistre(poi.sceneId.id) ? null : t('lieu.pointSansScene', { poi: poi.label }));
 }
 
-/** Le Flow `flow` de l'offre d'un établissement, chaque effet `ouvrirLEtablissement` tourné vers l'établissement
- *  `etablissement` qui la porte. Immuable. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
-export function avecLEtablissement(flow: Flow, etablissement: string): Flow {
-  return reecrireFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ouvrirLEtablissement' ? { ...n, effet: { ...n.effet, etablissement: { id: idDEtablissementSchema.parse(etablissement) } } } : n));
+/** L'offre `offre` ouvre-t-elle l'écran `boutique` de son établissement : un effet `ouvrirLEtablissement` à l'écran
+ *  `boutique`, en un nœud quelconque de son Flow (`walkFlow`). PUR. #5477 */
+const ouvreLaBoutique = (offre: Offre): boolean =>
+  !walkFlow(offre.flow, (n) => (n.kind === 'effet' && n.effet.type === 'ouvrirLEtablissement' && n.effet.ecran === 'boutique' ? 'stop' : undefined));
+
+/** Une échoppe du lieu et son offre d'achat : la première de ses offres qui ouvre sa boutique (`ouvreLaBoutique`). */
+export interface EchoppeAchetable { echoppe: Echoppe; offre: Offre }
+
+/** Les échoppes du lieu où se tient la compagnie `compagnie` (`echoppesDuLieu`) qui ont une offre d'achat, et cette
+ *  offre : les seules où l'on achète hors de l'écran du lieu (achats d'interlude, délégation). #5477 */
+export function echoppesAchetables(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): EchoppeAchetable[] {
+  return echoppesDuLieu(s, compagnie).flatMap((echoppe) => {
+    const offre = echoppe.offres.find(ouvreLaBoutique);
+    return offre ? [{ echoppe, offre }] : [];
+  });
 }
 
-/** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu ne se prend pas (`prendreLOffre`), dans l'ordre :
- *  une autre fenêtre que l'écran du lieu tient la main, le combat, l'établissement absent du lieu (`servicesDuLieu`) ou
- *  fermé (`refusDuService`), l'offre absente de ses offres, puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se
- *  prend. Verdict UNIQUE du verbe et de son geste (`lieuEnVue`). PUR. */
-export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string): string | null {
-  const fenetre = fenetreDuJeu(s);
-  if (fenetre && fenetre.cle !== 'ecranDuLieu') return t('jouerAction.refus.mainTenue');
-  if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
-  const svc = servicesDuLieu(s).find((x) => x.id === etablissement);
+/** Le Flow `flow` de l'offre d'un établissement, chaque effet `ouvrirLEtablissement` tourné vers l'établissement
+ *  `etablissement` qui la porte, et vers la compagnie `compagnie` qui la prend quand elle est donnée. Immuable.
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
+export function avecLEtablissement(flow: Flow, etablissement: string, compagnie?: IdDeCompagnie): Flow {
+  return reecrireFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ouvrirLEtablissement'
+    ? { ...n, effet: { ...n.effet, etablissement: { id: idDEtablissementSchema.parse(etablissement) }, ...(compagnie === undefined ? {} : { compagnie: { id: compagnie } }) } }
+    : n));
+}
+
+/** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
+ *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, dans l'ordre : l'établissement absent du lieu
+ *  (`servicesDuLieu`) ou fermé (`refusDuService`), l'offre absente de ses offres, puis le refus de l'offre
+ *  (`refusDeLOffre`) ; `null` : elle se prend. Le refus de l'offre que le verbe (`refusDePrendreLOffre`), les achats
+ *  d'interlude et la délégation lisent, chacun sous sa fenêtre. PUR. #5477 */
+export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): string | null {
+  const svc = servicesDuLieu(s, compagnie).find((x) => x.id === etablissement);
   if (!svc) return t('lieu.serviceInconnu', { service: etablissement });
-  const ferme = refusDuService(s, svc);
+  const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  return offre ? refusDeLOffre(s, offre, avecLEtablissement(offre.flow, svc.id)) : t('jouerAction.refus.offreAbsente', { action: offreId });
+  return offre ? refusDeLOffre(s, offre, avecLEtablissement(offre.flow, svc.id, compagnie)) : t('jouerAction.refus.offreAbsente', { action: offreId });
+}
+
+/** L'offre `offreId` de l'établissement `etablissement` est-elle un achat d'interlude : la phase des achats tient la main
+ *  et l'offre est celle d'achat d'une échoppe du lieu (`echoppesAchetables`). PUR. #5477 */
+const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): boolean =>
+  fenetreDuJeu(s)?.cle === 'interlude' && s.interlude?.phase === 'achats'
+  && echoppesAchetables(s).some((e) => e.echoppe.id === etablissement && e.offre.id === offreId);
+
+/** Pourquoi le verbe `prendreLOffre` ne prend pas l'offre `offreId` de l'établissement `etablissement` pour la compagnie
+ *  `compagnie`, dans l'ordre : une autre fenêtre que l'écran du lieu tient la main, hors achat d'interlude
+ *  (`estUnAchatDInterlude`), le combat, la décision de groupe d'un achat d'interlude (`refusDeDecisionDeGroupe`), puis le
+ *  refus de l'offre (`refusDeLOffreDuService`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
+ *  (`lieuEnVue`). PUR. */
+export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): string | null {
+  const fenetre = fenetreDuJeu(s);
+  const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
+  if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return t('jouerAction.refus.mainTenue');
+  if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
+  return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
 }
 
 /** Rouvre l'écran du lieu où se tient le groupe, hors trajet ; prend l'offre d'un établissement du lieu
@@ -172,12 +211,12 @@ export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: str
 export function creerActionsDuLieu(get: Get, set: Set) {
   return {
     ouvrirLeLieu: () => { if (lieuDuGroupe(get()) && !get().travelPlan) set({ lieuOuvert: true }); },
-    prendreLOffre: (etablissement, offreId) => {
-      const refus = refusDePrendreLOffre(get(), etablissement, offreId);
+    prendreLOffre: (etablissement, offreId, compagnie) => {
+      const refus = refusDePrendreLOffre(get(), etablissement, offreId, compagnie);
       if (refus) return void refuserGeste(get, set, refus);
-      const svc = garanti(servicesDuLieu(get()).find((x) => x.id === etablissement), etablissement, 'établissement du lieu');
+      const svc = garanti(servicesDuLieu(get(), compagnie).find((x) => x.id === etablissement), etablissement, 'établissement du lieu');
       const offre = garanti(svc.offres.find((o) => o.id === offreId), offreId, 'offre de l’établissement');
-      prendreUneOffre(get, set, { offre, flow: avecLEtablissement(offre.flow, svc.id), nom: svc.label, libelle: libelleDAction(offre), clotures: [] });
+      prendreUneOffre(get, set, { offre, flow: avecLEtablissement(offre.flow, svc.id, compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [], compagnie });
     },
   } satisfies Partial<ActionsDuNoyau>;
 }

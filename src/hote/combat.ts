@@ -4,7 +4,7 @@
  * sa partie ; `jouerLeCombat` joue la rencontre de bout en bout en cadence automatique par la couture de la rencontre
  * (`jouerLaRencontre`). L'hôte ne résout aucune règle : il relève à chaque résultat le plateau projeté
  * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups, ce qu'ils donnent à voir (`effetsDeLAppel`) et le
- * journal, pour le rejeu ; et l'état de chaque combattant de la bataille à son dernier relevé, hors de la vue du groupe
+ * journal, pour l'écran de combat ; et l'état de chaque combattant de la bataille à son dernier relevé, hors de la vue du groupe
  * (MyEdO/game#5794).
  */
 import {
@@ -28,7 +28,7 @@ import {
 } from '../noyau/index';
 import type { PartieAuGroupe } from './partie';
 import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
-import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type RencontreClose } from './rencontre';
+import { jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `coup`, l'entrée d'un coup d'arme appliqué (`coupApplique`), dont les incidents disent ce qui a porté le coup sur sa
@@ -36,7 +36,7 @@ import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type Rencont
 export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (la `marqueGagnee` d'un État, de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
-/** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, par id de chacun de ses combattants les
+/** Un pas de l'écran de combat : les entrées du journal du combat, le plateau projeté, par id de chacun de ses combattants les
  *  marques durables (`marquesEnVue`, comme `vue.marques` de Godot), le terrain connu (`terrainEnVue`, l'objet du
  *  pas précédent tant qu'il ne change pas), les coups portés, ce qu'ils donnent à voir tel que le groupe le voit
  *  (`effetsDeLAppel`, le contrat des effets de tout hôte), l'actif et l'ordre du round tels que le groupe les voit
@@ -132,6 +132,8 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
   let coups: Coup[] = [];
   let etats: EtatGagne[] = [];
   let effets: Effet[] = [];
+  /** Les empreintes du terrain, du plateau et des marques du dernier pas relevé, comparées à celles de chaque résultat. */
+  let empreintes: { terrain: string; plateau: string; marques: string } | null = null;
   const relever = (res: ResultatDeLAppel): void => {
     effets.push(...effetsDeLAppel(o.partie.etat(), res.evenements));
     for (const e of res.evenements) {
@@ -149,16 +151,20 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
     const actif = tour !== undefined && porteurEnVue(e, tour) ? tour : null;
     const precedent = pas[pas.length - 1];
     const vu = terrainEnVue(e);
-    const terrain = precedent && JSON.stringify(precedent.terrain) === JSON.stringify(vu) ? precedent.terrain : vu;
     const marques = marquesEnVue(e, plateau, e.catalogue);
-    const memePlateau = precedent && precedent.actif === actif && precedent.terrain === terrain && JSON.stringify(precedent.plateau) === JSON.stringify(plateau) && JSON.stringify(precedent.marques) === JSON.stringify(marques);
+    const ici = { terrain: JSON.stringify(vu), plateau: JSON.stringify(plateau), marques: JSON.stringify(marques) };
+    const terrain = precedent && empreintes?.terrain === ici.terrain ? precedent.terrain : vu;
+    const memePlateau = precedent && precedent.actif === actif && precedent.terrain === terrain && empreintes?.plateau === ici.plateau && empreintes.marques === ici.marques;
     if (memePlateau && journal.length === 0 && coups.length === 0 && etats.length === 0 && effets.length === 0) return;
     if (memePlateau && precedent.journal.length === 0 && precedent.coups.length === 0 && precedent.effets.length === 0) {
       precedent.journal.push(...journal);
       precedent.coups.push(...coups);
       precedent.etats.push(...etats);
       precedent.effets.push(...effets);
-    } else pas.push({ journal, plateau, marques, terrain, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
+    } else {
+      pas.push({ journal, plateau, marques, terrain, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
+      empreintes = ici;
+    }
     coups = [];
     etats = [];
     effets = [];
@@ -166,25 +172,41 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
   return { relever, pas };
 }
 
-/**
- * Joue jusqu'à son issue la rencontre ouverte de `o`, dont les résultats reçus `recus` ne sont pas repris
- * (`jouerLaRencontre`), relève chaque pas qu'un résultat laisse (`releveDesPas`) et, à côté, l'état de chaque
- * combattant de la bataille (`IssueDuCombat.combattants`). `ecoute` répond aux choix sans défaut (`choisir`) et
- * reçoit les reprises de chaque vidage de l'horloge (`surVidage`), comme l'écoute de la rencontre
- * (`EcouteDeLaRencontre`).
- */
-export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
+/** Le relevé d'un combat sur `o` : `relever` verse chaque résultat reçu au relevé des pas (`releveDesPas`) et retient
+ *  l'état de chaque combattant de la bataille à ce relevé ; `issue` rend l'`IssueDuCombat` de la rencontre arrêtée
+ *  `rencontre`, ses pas relevés jusque-là, le groupe tel qu'il est parti en impasse. */
+export function releveDuCombat(o: PartieAuGroupe): {
+  relever: (resultat: ResultatDeLAppel) => void;
+  pas: Pas[];
+  issue: { (rencontre: RencontreClose): IssueDuCombat & RencontreClose; (rencontre: IssueDeRencontre): IssueDuCombat };
+} {
   const groupe = structuredClone(o.partie.etat().party);
   const { relever, pas } = releveDesPas(o);
   let combattants: Combatant[] = [];
-  const r = jouerLaRencontre(o, recus, {
-    ...ecoute,
-    ecouter: (res) => {
+  function issue(r: RencontreClose): IssueDuCombat & RencontreClose;
+  function issue(r: IssueDeRencontre): IssueDuCombat;
+  function issue(r: IssueDeRencontre): IssueDuCombat {
+    if (r.issue === 'impasse') return { issue: r.issue, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants };
+    return { ...r, pas, combattants };
+  }
+  return {
+    relever: (res) => {
       relever(res);
       const b = o.partie.etat().battle;
       if (b) combattants = structuredClone(b.combatants);
     },
-  });
-  if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants };
-  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.morts, destinDepense: r.destinDepense, sorties: r.sorties, combattants };
+    pas,
+    issue,
+  };
+}
+
+/**
+ * Joue jusqu'à son issue la rencontre ouverte de `o`, dont les résultats reçus `recus` ne sont pas repris
+ * (`jouerLaRencontre`), relevée par le relevé du combat (`releveDuCombat`). `ecoute` répond aux choix sans défaut
+ * (`choisir`) et reçoit les reprises de chaque vidage de l'horloge (`surVidage`), comme l'écoute de la rencontre
+ * (`EcouteDeLaRencontre`).
+ */
+export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
+  const releve = releveDuCombat(o);
+  return releve.issue(jouerLaRencontre(o, recus, { ...ecoute, ecouter: releve.relever }));
 }

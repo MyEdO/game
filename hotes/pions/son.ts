@@ -2,7 +2,7 @@
  * LES RÉGLAGES DU SON DES PAGES 2D (#6000) : la coupure (`son-coupe`) et le volume de chaque canal (`volume-<canal>`),
  * seuls parmi les préférences des réglages (`zonesDesReglages`), chacun à la forme, aux bornes et au pas de sa
  * préférence, dessinés par les éléments communs (`dessinerLesElements`) et joués par le geste des réglages
- * (`jouerUnReglage`), qui les persiste dans le stockage de la page. Un seul code pour le rejeu (`rejeu.ts`) et les
+ * (`jouerUnReglage`), qui les persiste dans le stockage de la page. Un seul code pour l'écran de combat (`ecranDeCombat.ts`) et les
  * réglages d'une page. Aucune règle n'y entre.
  */
 import type { Choix } from '../../src/hote/elements';
@@ -40,13 +40,15 @@ export function basculeDuSon(): string {
 
 /**
  * Branche sur `racine` le clic et le curseur de chaque réglage du son posé dans une place `data-son` sous elle : le
- * réglage se joue et se persiste dans `stockage`, puis `apres` redessine ce qui le montre. Une saisie hors des bornes
+ * réglage se joue et se persiste dans `stockage`, sans remonter aux éléments qui entourent `racine`, puis `apres`
+ * redessine ce qui le montre. Une saisie hors des bornes
  * de sa préférence n'est pas jouée, et `apres` remontre la valeur réglée.
  */
 export function brancherLeSon(racine: HTMLElement, stockage: Stockage | null, apres: () => void): void {
   const regler = (ev: Event, jeu: ReturnType<typeof jeuDuClic>) => {
     if (!jeu || !('type' in jeu) || !(ev.target as Element).closest('[data-son]')) return;
     ev.preventDefault();
+    ev.stopPropagation();
     try {
       jouerUnReglage(stockage, {}, jeu, null);
     } catch (e) {

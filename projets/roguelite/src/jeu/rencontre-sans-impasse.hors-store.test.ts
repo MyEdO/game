@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { poserLesReglesDuRoguelite } from '../noyau';
-import { avancer, DESTINATIONS, nouvellePartie, partir } from './index';
+import { avancerEnAuto, DESTINATIONS, nouvellePartie, partir } from './index';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -20,7 +20,7 @@ describe('une rencontre se joue jusqu’à son issue (#5590)', () => {
   it('graine 127, le Loup funeste : victoire ou défaite, jamais l’impasse ; aucune fenêtre ne tient la main ensuite', () => {
     const e = devantLeCombat(127, LOUP_FUNESTE);
     try {
-      const recit = avancer(e)!;
+      const recit = avancerEnAuto(e)!;
       expect(['victoire', 'defaite'], recit.titre).toContain(recit.combat?.issue);
       expect(recit.franchie, 'la salle franchie par la seule victoire').toBe(recit.combat?.issue === 'victoire' ? true : undefined);
       expect([e.etat.pendingCascade, e.etat.suspendedCascades], 'aucune séquence ne survit au combat').toEqual([null, []]);
@@ -30,7 +30,7 @@ describe('une rencontre se joue jusqu’à son issue (#5590)', () => {
   it('la victoire franchit la salle, et son récit le dit', () => {
     const e = devantLeCombat(1, ['snotling']);
     try {
-      const recit = avancer(e)!;
+      const recit = avancerEnAuto(e)!;
       expect([recit.combat?.issue, recit.franchie]).toEqual(['victoire', true]);
     } finally { e.session.partie.fermer(); }
   });

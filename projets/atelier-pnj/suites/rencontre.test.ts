@@ -3,7 +3,7 @@
  *  issue, chaque pas posé dans les pions ; composée et lancée depuis la page, rejouée, puis la main rendue à l'atelier
  *  avec ses camps, gardés au rechargement (MyEdO/game#5817). MyEdO/game#5706 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { gisant, pionsDu, poserLePas, rejeuOuvert } from '../../../hotes/pions/rejeu';
+import { combatOuvert, gisant, pionsDu, poserLePas } from '../../../hotes/pions/ecranDeCombat';
 import {
   auProfil,
   auStatblocDuProfil,
@@ -114,7 +114,7 @@ describe('la rencontre composée et lancée depuis la page', () => {
     expect(gardes()[2].dansLeCamp).toEqual({ camp: 'ennemis', fois: 2 });
   });
 
-  it('lancée : le rejeu s’ouvre, sa suite dit l’issue pour le camp allié ; sa fin rend l’atelier avec ses camps', () => {
+  it('lancée : l’écran de combat s’ouvre, sa suite dit l’issue pour le camp allié ; sa fin rend l’atelier avec ses camps', () => {
     const racine = pageAvec([CARRIERE, STATBLOC, PROFIL]);
     auCamp(racine, 'allies', 0);
     auCamp(racine, 'allies', 1);
@@ -122,7 +122,7 @@ describe('la rencontre composée et lancée depuis la page', () => {
     auCamp(racine, 'ennemis', 2);
     lancer(racine).click();
     const combat = racine.querySelector<HTMLElement>('.combat')!;
-    expect([rejeuOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden]).toEqual([true, false, true]);
+    expect([combatOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden]).toEqual([true, false, true]);
     combat.querySelector<HTMLElement>('[data-v="0"]')!.click();
     const debout = jouerLaRencontre(CAMPS, GRAINE).combattants.filter((c) => c.kind === 'ennemi' && !isOutOfAction(c, cat));
     expect(debout.length, 'aucun ennemi debout à cette graine').toBeGreaterThan(0);
@@ -130,6 +130,6 @@ describe('la rencontre composée et lancée depuis la page', () => {
     expect(suite.startsWith('Le camp allié est vaincu. Survivants alliés : aucun. Survivants ennemis : '), suite).toBe(true);
     for (const c of debout) expect(suite, c.label).toContain(`${c.label} (${Math.max(0, c.wounds.current)}/${c.wounds.max} Blessures`);
     combat.querySelector<HTMLElement>('#combat-fin')!.click();
-    expect([rejeuOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden, engages(racine, 'allies'), engages(racine, 'ennemis')]).toEqual([false, true, false, 2, 2]);
+    expect([combatOuvert(), combat.hidden, racine.querySelector<HTMLElement>('.vue')!.hidden, engages(racine, 'allies'), engages(racine, 'ennemis')]).toEqual([false, true, false, 2, 2]);
   }, 60_000);
 });

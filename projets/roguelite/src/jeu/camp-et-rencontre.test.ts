@@ -4,6 +4,7 @@ import { poserLesReglesDuRoguelite } from '../noyau';
 import {
   agirDansLaSalle,
   avancer,
+  avancerEnAuto,
   CAMP,
   DESTINATIONS,
   EPREUVES,
@@ -99,12 +100,11 @@ describe('la rencontre, salle à choix', () => {
       issues.add(r.epreuve!.reussite);
       expect([r.epreuve!.testeur, r.epreuve!.competence]).toEqual([choisi, 'Intimidation']);
       expect(r.epreuve!.or > 0).toBe(r.epreuve!.reussite);
-      expect(r.combat).toBeUndefined();
       expect(!!r.combatAVenir).toBe(!r.epreuve!.reussite);
       if (r.epreuve!.reussite) { expect(e.expedition!.index).toBe(1); continue; }
       expect([e.expedition!.index, salleAChoisir(e)]).toEqual([0, false]);
       expect(agirDansLaSalle(e, 'intimider', choisi)).toBe('Aucune action en attente.');
-      const combat = recit(avancer(relireLaPartie(e))!).combat!;
+      const combat = recit(avancerEnAuto(relireLaPartie(e))!).combat!;
       expect(combat.pas[0].plateau.filter((c) => c.camp === 'ennemi').map((c) => c.creature).sort()).toEqual(declares);
     }
     expect(issues).toEqual(new Set([true, false]));

@@ -2,7 +2,7 @@
 // d'un service, bande des Caractéristiques) ne rogne son contenu, et aucun
 // bouton ni son libellé ne sort de l'écran. Les cadres de liste de la fiche défilent, c'est voulu.
 // Usage : node projets/roguelite/recette/debords.mjs <dossier-des-captures> <partie-fixe.json> [taille]
-import { CAPTURES, erreurs, geste, lancer, page, recharger, surLaPartieFixe, membres } from './commun.mjs';
+import { CAPTURES, erreurs, fenetreDuCombat, geste, jouerLeCombat, lancer, page, recharger, surLaPartieFixe, membres } from './commun.mjs';
 
 /** La taille de l'interface éprouvée (`petite`, `moyenne`, `grande`), troisième argument ; `moyenne` par défaut. */
 const TAILLE = process.argv[4] ?? 'moyenne';
@@ -52,7 +52,12 @@ const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise
     p = await recharger(p, (e) => { for (const h of membres(e)) h.wounds.current = h.wounds.max; });
     await geste(p, 'ouvrir-depart'); await p.click('[data-a="preparer"]'); await p.click('[data-a="partir"]'); await relever('expédition');
     await p.click('[data-a="avancer"]');
-    if (await p.isVisible('#combat')) { await p.waitForTimeout(800); await relever('rejeu'); await p.click('[data-v="0"]'); await relever('issue'); await p.click('#combat-fin'); }
+    if (await p.isVisible('#combat')) {
+      await p.waitForTimeout(800); await relever('combat');
+      await p.click('#combat .combat-tete .cadence [data-id="preference/combat-cadence/auto"]');
+      for (let t = 0; t < 600 && !(await fenetreDuCombat(p)); t++) { if (await p.isVisible('#combat [data-v="0"]')) await p.click('#combat [data-v="0"]'); await p.waitForTimeout(100); }
+      await relever('fenêtre du combat'); await jouerLeCombat(p);
+    }
     if (await p.$('.carton')) await relever('carton');
     await p.screenshot({ path: `${CAPTURES}/debords-${taille.join('x')}.png` });
     await p.context().close();

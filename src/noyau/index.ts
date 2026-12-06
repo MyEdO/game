@@ -377,6 +377,9 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
+export { facesDuDecor } from './monde/volume/propVolumes';
+export { displayHeightAt } from './monde/volume/pente';
+export { memoByRef } from './monde/sceneMemo';
 export { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type EchantillonDessine, type FamilleDEchantillons } from './monde/echantillons';
 export { PLAN_DEFECT_FAMILIES } from './planDefects';
 export {
@@ -729,6 +732,7 @@ export {
   gesteDeResoudreLeTour,
   ouDeLaRencontre,
   partieDeLaRencontre,
+  plateauDeLaRencontre,
   premierTour,
   rapportDeLaRencontre,
   refusDesCompagniesDeDepart,

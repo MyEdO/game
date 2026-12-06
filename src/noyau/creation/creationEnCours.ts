@@ -5,9 +5,13 @@
  * (`SURFACES_HORS_PENDING.creation`) que seul ce siège joue : un geste offert du brouillon (`fenetreChoisir('creation',
  * 'jouer', cle)`, `gestesOfferts`), l'engagement (`fenetreValider('creation')`), l'abandon (`fenetreFermer('creation')`).
  * La page qu'un hôte montre reste à l'hôte (`CreationOuverte`, `src/hote/elements.ts`).
+ *
+ * Un tirage de la création est une étape de la porte des jets (`ETAPES_DES_GESTES`), que le geste joué ouvre au porteur
+ * du brouillon (`openSequence`) ; l'applier de son genre (`GENRES_D_ETAPE`, `TABLES`) écrit le résultat tombé au brouillon
+ * de la création en cours. #6048
  */
-import type { CreatorDraft } from './brouillon';
-import { apresLeGeste, brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon } from './vueDeLaCreation';
+import { variantesOffertes, withVariante, type CreatorDraft } from './brouillon';
+import { apresLeGeste, brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon, type GesteDuBrouillon } from './vueDeLaCreation';
 import { intentionDEngagement, refusDeLEntreeDeLEngagement, type EntreeAJuger, type EntreeDeLEngagement } from './engagement';
 import type { Jeu } from '../etat';
 import type { Get, Set, SetDesClesReservees } from '../flowTypes';
@@ -20,8 +24,16 @@ import { decidingSeat } from '../netOwnership';
 import { nomDuSiege, siegeDe } from '../sieges';
 import { recruterLeHeros, remplacerLeHeros } from '../partyFlow';
 import { refuserGeste } from '../refusVisible';
+import { dieStep, openSequence } from '../rollSeam';
+import type { BuiltCascadeStep } from '../stepBrand';
+import { mutationTableStep } from '../corruptionFlow';
+import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
+import { cleDuTrait } from '../../engine/statEntry';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 
 /** La création en cours : son brouillon, son porteur (l'id stable du brouillon dans la suite de la partie,
  *  `porteurDuBrouillon`, que `net.ownership` attribue au siège qui crée) et l'entrée où l'engagement le fait entrer
@@ -92,7 +104,10 @@ export function choixDeLaCreation(get: Get, set: Set) {
       jouer: (cle) => {
         const c = enCours(get);
         const { geste } = garanti(gestesOfferts(c.brouillon, get().catalogue).find((g) => g.cle === cle), cle, 'geste offert');
-        set({ creation: { ...c, brouillon: apresLeGeste(c.brouillon, geste, get().catalogue) } });
+        const brouillon = apresLeGeste(c.brouillon, geste, get().catalogue);
+        set({ creation: { ...c, brouillon } });
+        const etape = ETAPES_DES_GESTES[geste.geste]?.(brouillon, c.porteur, get().catalogue);
+        if (etape) openSequence(get, set, { title: t('crea.page.variante'), purpose: 'test', steps: [etape] });
       },
     },
   } satisfies Partial<CorpsDesChoix>;
@@ -113,3 +128,74 @@ export function validationsDeLaCreation(get: Get, set: Set) {
 export function sortiesDeLaCreation(get: Get, set: Set) {
   return { creation: () => poserLaCreation(get, set, null) } satisfies Partial<SortiesDeFenetre>;
 }
+
+/** Les genres d'étape de la création (table `appliers`) : la variante d'espèce, aucune ou tirée (1d2), la variante tirée
+ *  parmi les offertes (1dN), la mutation de sa variante sur son Tableau. LDB 76 l.45 ; LDB 85 l.245 ; #6048 */
+export const GENRES_D_ETAPE = ['facultatifsALaCreation', 'tirageDeFacultatifs', 'mutationDeCreation'] as const;
+type GenreDeLaCreation = (typeof GENRES_D_ETAPE)[number];
+
+/** Le dé de genre `kind` à `faces` faces du porteur du brouillon `porteur`. */
+const deDeLaCreation = (kind: GenreDeLaCreation, porteur: string, faces: number, label: PlayerText): BuiltCascadeStep | undefined =>
+  dieStep({ id: `${kind}-${porteur}`, kind, label, actorId: porteur, spec: { n: 1, sides: faces } });
+
+/** L'étape de la mutation de la variante de `d` : son Tableau (`mutationAtSpawn`) quand son Facultatif en porte un et que
+ *  sa mutation n'est pas tombée ; aucune sinon. LDB 85 l.245 */
+function etapeDeLaMutation(d: CreatorDraft, porteur: string, cat: Catalogue): BuiltCascadeStep | undefined {
+  const v = d.variante;
+  const pose = v && variantesOffertes(d, cat).find((o) => cleDuTrait(o) === v.facultatif);
+  const table = pose && !v.mutation ? entreeDe('traits', pose.id, cat)?.capabilities?.mutationAtSpawn : undefined;
+  return table ? mutationTableStep('mutationDeCreation', porteur, table, undefined, cat) : undefined;
+}
+
+/** L'étape qu'un geste du brouillon ouvre au porteur, sur le brouillon qu'il laisse : le tirage de la variante, la
+ *  mutation d'une variante choisie. */
+const ETAPES_DES_GESTES: { readonly [N in GesteDuBrouillon['geste']]?: (d: CreatorDraft, porteur: string, cat: Catalogue) => BuiltCascadeStep | undefined } = {
+  tirerUneVariante: (_d, porteur) => deDeLaCreation('facultatifsALaCreation', porteur, 2, t('crea.etape.varianteOuAucune')),
+  variante: etapeDeLaMutation,
+};
+
+/** Le brouillon `brouillon` écrit à la création en cours `c`. */
+const ecrire = (set: Set, c: CreationEnCours, brouillon: CreatorDraft) => set({ creation: { ...c, brouillon } });
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** 1 : aucune variante ; 2 : la variante se tire parmi les offertes (`tirageDeFacultatifs`). */
+    facultatifsALaCreation: (get, set, step) => {
+      const c = enCours(get);
+      if (garanti(step.de?.result, step.id, 'dé tombé').total === 1) {
+        ecrire(set, c, withVariante(c.brouillon, null, get().catalogue));
+        return;
+      }
+      const suivante = deDeLaCreation('tirageDeFacultatifs', c.porteur, variantesOffertes(c.brouillon, get().catalogue).length, t('crea.etape.varianteTiree'));
+      return suivante ? { insert: [suivante] } : undefined;
+    },
+    /** La variante offerte de rang tombé, posée ; sa mutation s'ouvre s'il en porte une (`etapeDeLaMutation`). */
+    tirageDeFacultatifs: (get, set, step) => {
+      const c = enCours(get);
+      const cat = get().catalogue;
+      const pose = variantesOffertes(c.brouillon, cat)[garanti(step.de?.result, step.id, 'dé tombé').total - 1];
+      const brouillon = withVariante(c.brouillon, garanti(pose && cleDuTrait(pose), step.id, 'variante tombée'), cat);
+      ecrire(set, c, brouillon);
+      const suivante = etapeDeLaMutation(brouillon, c.porteur, cat);
+      return suivante ? { insert: [suivante] } : undefined;
+    },
+    /** La ligne tirée (`mutationOfRow`) : sa sous-table s'insère (`mutationSubTableFor`), sinon elle est la mutation de la
+     *  variante. */
+    mutationDeCreation: (get, set, step) => {
+      const c = enCours(get);
+      const v = garanti(c.brouillon.variante, step.id, 'variante à mutation');
+      const cat = get().catalogue;
+      const { tableId, result } = garanti(step.table, step.id, 'table de la mutation');
+      const rolled = garanti(result, step.id, 'ligne tirée');
+      const m = mutationOfRow(rolled.id, rolled.roll, cat);
+      const sub = mutationSubTableFor(tableId, m, cat);
+      if (!sub) {
+        ecrire(set, c, { ...c.brouillon, variante: { ...v, mutation: m.id } });
+        return;
+      }
+      const suivante = mutationTableStep('mutationDeCreation', c.porteur, sub, undefined, cat);
+      return suivante ? { insert: [suivante] } : undefined;
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;

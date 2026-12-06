@@ -25,7 +25,8 @@ import {
   type GrilleDesPlanchers,
 } from './opacite';
 import { oeilDeLaCase } from './iso';
-import { METRES_PER_LEVEL } from './relief';
+import { hauteursVisees, regardCache } from './lineOfSight';
+import { etendueDeLArete } from './aretes';
 import { sceneIsDark } from './sceneRules';
 import { ancreDuDecor } from './footprint';
 import { piedDuDecor } from './poseDuDecor';
@@ -92,20 +93,26 @@ export interface LightField {
 /** Seuil d'éclairement (MAISON) au-dessus duquel une case est « éclairée » pour la vue. */
 export const LIT_THRESHOLD = 0.18;
 
+/** `walls` : arêtes occultantes cardinales du sol. `aretes` : par arête cardinale (`edgeOf`), les hauteurs (m)
+ *  `[pied, pied + hauteurM]` (`etendueDeLArete`) de ses arêtes occultantes de toute couche. */
 export interface Occ extends GrilleDesMasses {
   walls: Set<string>;
+  aretes: Map<string, (readonly [number, number])[]>;
   planchers: GrilleDesPlanchers;
 }
 
 function compilerLOpacite(scene: Scene, cat: Catalogue): Occ {
-  // Arêtes occultantes cardinales du sol, selon le même verdict que wallOnSight.
+  // Arêtes occultantes, selon le même verdict que wallOnSight.
   const walls = new Set<string>();
+  const aretes = new Map<string, (readonly [number, number])[]>();
   for (const seg of scene.walls ?? []) {
-    if ((seg.z ?? 0) !== 0 || (seg.side !== 'N' && seg.side !== 'E')) continue;
-    if (!areteOcculte(scene, seg, cat)) continue;
-    walls.add(`${seg.x},${seg.y},${seg.side}`);
+    if ((seg.side !== 'N' && seg.side !== 'E') || !areteOcculte(scene, seg, cat)) continue;
+    const cle = `${seg.x},${seg.y},${seg.side}`;
+    const { pied, hauteurM } = etendueDeLArete(scene, seg, cat);
+    aretes.set(cle, [...aretes.get(cle) ?? [], [pied, pied + hauteurM]]);
+    if ((seg.z ?? 0) === 0) walls.add(cle);
   }
-  return { ...grilleDesMasses(scene, cat), walls, planchers: grilleDesPlanchers(scene, cat) };
+  return { ...grilleDesMasses(scene, cat), walls, aretes, planchers: grilleDesPlanchers(scene, cat) };
 }
 
 const opaciteRetenue = memoByRefDeps<Scene, Occ>();
@@ -121,24 +128,46 @@ const edgeBlockerOf = memoByRef((occ: Occ) => (ax: number, ay: number, bx: numbe
   return e ? occ.walls.has(`${e.x},${e.y},${e.side}`) : false;
 });
 
+/** Une arête occultante de `occ` entre les cases adjacentes `a` et `b` se dresse-t-elle à la hauteur `h` (m) ? */
+function areteA(occ: Occ, ax: number, ay: number, bx: number, by: number, h: number): boolean {
+  const e = edgeOf(ax, ay, bx, by);
+  return !!e && !!occ.aretes.get(`${e.x},${e.y},${e.side}`)?.some(([pied, sommet]) => pied < h && h < sommet);
+}
+
+/** Le rayon passe-t-il de la case `p` à la case `c` à la hauteur `h` (m) à travers une arête occultante ? Au coin
+ *  franchi en diagonale, comme `wallOnSight` : seulement si ses deux contournements sont murés. */
+function areteFranchie(occ: Occ, px: number, py: number, x: number, y: number, h: number): boolean {
+  if (px === x || py === y) return areteA(occ, px, py, x, y, h);
+  return (areteA(occ, px, py, x, py, h) || areteA(occ, x, py, x, y, h)) && (areteA(occ, px, py, px, y, h) || areteA(occ, px, y, x, y, h));
+}
+
 /** La vue `from`→`to` est-elle OCCULTÉE (vision) ? RAPIDE : grille d'opacité O(1) + murs d'arête + fumée.
  *  Plus strict que le combat : TOUTE case opaque sur la ligne (même collée à la cible) cache — on ne
  *  voit pas à travers un mur. Les couverts PARTIELS (haie, tonneau…) ne sont pas opaques → laissent voir.
- *  `ignoreEdges` : vue VERS LE BAS (viewer au-dessus, cf. `computeVisible`) — on regarde par-dessus les
- *  arêtes fines (parapet/créneaux, comme la LdV de combat cross-z), donc seules les TUILES opaques coupent.
- *  `regard` : hauteurs (m) de l'œil du spectateur et de la surface de la case visée ; un plancher que ce segment franchit
- *  (`plancherFranchi`) cache la case, comme au tir. */
+ *  `autreEtage` : vue vers un AUTRE étage (cf. `computeVisible`) — une arête n'y coupe le segment que là où elle se
+ *  dresse à sa hauteur (`areteFranchie`).
+ *  `regard` : hauteur (m) de l'œil du spectateur et hauteurs visées sur la case (`hauteursVisees`) ; les planchers
+ *  (`plancherFranchi`) et, d'un étage à l'autre, les arêtes qui coupent les segments vers l'œil et vers les pieds
+ *  cachent la case (`regardCache`), comme au tir. */
 function rayBlocked(
-  scene: Scene, cat: Catalogue, occ: Occ, smoke: Set<string>, from: Pt, to: Pt, ignoreEdges = false, viewerH = 0,
-  regard?: { oeil: number; cible: number },
+  scene: Scene, cat: Catalogue, occ: Occ, smoke: Set<string>, from: Pt, to: Pt, autreEtage = false, viewerH = 0,
+  regard?: { oeil: number; cible: { oeil: number; pieds: number } },
 ): boolean {
   if (smoke.size && (smoke.has(`${from.x},${from.y}`) || smoke.has(`${to.x},${to.y}`))) return true;
-  if (!ignoreEdges && occ.walls.size) {
+  if (!autreEtage && occ.walls.size) {
     if (wallOnSight(scene, from, to, 0, edgeBlockerOf(occ), cat)) return true;
   }
-  return colonnesDuRayon(occ, from, to, (_x, _y, index, tIn, tOut, extremite) =>
-    (!extremite && masseOcculte(occ, index, viewerH)) || (!!regard && plancherFranchi(occ.planchers, index, tIn, tOut, regard.oeil, regard.cible)))
-    || fumeeSurLeRayon(occ, smoke, from, to);
+  const cache = regard && regardCache(regard.cible);
+  let px = NaN, py = NaN;
+  return colonnesDuRayon(occ, from, to, (x, y, index, tIn, tOut, extremite) => {
+    const ax = px, ay = py;
+    px = x; py = y;
+    if (!extremite && masseOcculte(occ, index, viewerH)) return true;
+    if (!regard || !cache) return false;
+    const { oeil } = regard;
+    return cache((vise) => plancherFranchi(occ.planchers, index, tIn, tOut, oeil, vise)
+      || (autreEtage && !Number.isNaN(ax) && areteFranchie(occ, ax, ay, x, y, oeil + tIn * (vise - oeil))));
+  }) || fumeeSurLeRayon(occ, smoke, from, to);
 }
 
 const ECHANTILLONS_PAR_CASE = 4;
@@ -346,8 +375,9 @@ export function computeLightField(
 /**
  * Ensemble des cases (`"x,y,z"`) visibles par AU MOINS UN viewer. Une case est visible si la Ligne
  * de Vue est dégagée ET (dans la portée de vision nocturne du viewer, OU dans son rayon de vue ET
- * éclairée ≥ `LIT_THRESHOLD`). L'AIR au-dessus d'une case vue l'est aussi, par sa colonne, jusqu'au
- * premier sol (`airDeLaColonne`). PUR.
+ * éclairée ≥ `LIT_THRESHOLD`), à tout étage, au-dessus comme au-dessous du viewer : un plancher ne cache que ce que
+ * `rayBlocked` lui fait couvrir. Une case d'AIR (`estAbsent`) n'a pas de surface à viser : elle se voit par sa colonne,
+ * au-dessus d'une case vue, jusqu'au premier sol (`airDeLaColonne`). PUR.
  */
 export function computeVisible(
   scene: Scene, viewers: Viewer[], light: LightField, smoke: Pt[] = [],
@@ -362,10 +392,6 @@ export function computeVisible(
     const z = v.z ?? 0;
     const viewerH = hauteurDe(scene, { ...v.pos, z });
     const oeil = viewerH + oeilDeLaCase(scene, { ...v.pos, z }, cat);
-    // Étage le plus HAUT révélé = celui que la HAUTEUR du viewer atteint (pas seulement son index d'étage) :
-    // au SOMMET d'une rampe (case z0 élevée à 4 m), on voit le chemin de ronde z1 d'à côté, à la même
-    // hauteur — sinon on reste aveugle à l'étage du dessus alors qu'on est physiquement à son niveau.
-    const zTop = Math.max(z, Math.min(maxZ, Math.floor(viewerH / METRES_PER_LEVEL + 0.01)));
     const R = Math.max(v.radiusTiles, v.darkTiles);
     const [x0, x1] = bornes(v.pos.x, R, w - 1);
     const [y0, y1] = bornes(v.pos.y, R, h - 1);
@@ -374,17 +400,13 @@ export function computeVisible(
         const d = chebyshev(v.pos, { x, y });
         if (d > R) continue;
         const inDark = d <= v.darkTiles;
-        // Visibilité VERS LE BAS : le viewer révèle SON étage `z` ET tous les étages INFÉRIEURS (on voit
-        // en contrebas depuis une hauteur, jamais à travers un plancher vers le haut). Mono-étage (z=0)
-        // → boucle réduite à zr=0 : byte-identique à l'ancien marquage du seul étage du viewer.
-        for (let zr = zTop; zr >= 0; zr--) {
+        for (let zr = Math.max(z, maxZ); zr >= 0; zr--) {
           const k = `${x},${y},${zr}`;
-          if (vis.has(k)) continue;
+          if (vis.has(k) || estAbsent(tileAt(scene, x, y, zr, cat), cat)) continue;
           const lit = d <= v.radiusTiles && light.at(x, y, zr) >= LIT_THRESHOLD;
           if (!inDark && !lit) continue;
-          // Même étage : LdV 2D pleine (murs d'arête compris). Étage inférieur (cross-z) : on regarde
-          // par-dessus les arêtes fines (cf. LdV de combat) → seules les tuiles opaques coupent (`ignoreEdges`).
-          if ((d > 0 || zr !== z) && rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, zr !== z, viewerH, { oeil, cible: heightAt(scene, x, y, zr) })) continue;
+          // Même étage : LdV 2D pleine (murs d'arête compris). Autre étage : une arête ne coupe qu'à sa hauteur (`autreEtage`).
+          if ((d > 0 || zr !== z) && rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, zr !== z, viewerH, { oeil, cible: hauteursVisees(scene, { x, y, z: zr }, cat) })) continue;
           vis.add(k);
         }
       }
@@ -398,9 +420,8 @@ export function computeVisible(
       const x = +c[0], y = +c[1], z = +c[2];
       for (const v of viewers) {
         const vz = v.z ?? 0;
-        if (vz < z) continue; // pas de vision vers le haut : le viewer doit être au niveau de la source OU au-dessus
         const viewerH = hauteurDe(scene, { ...v.pos, z: vz });
-        const regard = { oeil: viewerH + oeilDeLaCase(scene, { ...v.pos, z: vz }, cat), cible: heightAt(scene, x, y, z) };
+        const regard = { oeil: viewerH + oeilDeLaCase(scene, { ...v.pos, z: vz }, cat), cible: hauteursVisees(scene, { x, y, z }, cat) };
         if ((chebyshev(v.pos, { x, y }) === 0 && vz === z) || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, vz !== z, viewerH, regard)) {
           vis.add(k);
           break;

@@ -521,7 +521,7 @@ export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
 
 /** La compagnie de la partie qu'une op du monde désigne : son id, forgé en partie (`forgerUnId('compagnie')`), hors de
  *  tout catalogue ; l'op la refuse si la partie ne l'a pas. #5753 */
-const compagnieDeLaPartieSchema = ref(z.string());
+export const compagnieDeLaPartieSchema = ref(z.string());
 
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF

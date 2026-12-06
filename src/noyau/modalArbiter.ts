@@ -429,8 +429,9 @@ export const SURFACES_HORS_PENDING = [
     ouverte: (s) => !!s.massBattle && (s.screen === 'massBattle' || s.massBattle.phase === 'prep'),
     validation: 'monde', sortie: 'monde', sortieFermee: (s) => (s.screen === 'massBattle' ? null : 'preparationDeBataille'),
   },
-  // La création en cours (#6048) : elle ne tient pas la main ; le siège de son porteur y joue, l'engage ou l'abandonne.
-  { key: 'creation', tientLaMain: () => false, ouverte: (s) => !!s.creation, owner: (s) => s.creation?.porteur, validation: 'proprietaire', sortie: 'proprietaire' },
+  // La création en cours (#6048) : elle ne tient pas la main ; le siège de son porteur y joue, l'engage ou l'abandonne. Elle
+  // CÈDE à une cascade en cours (`!s.pendingCascade`, patron de l'infirmerie) : ses tirages y sont des étapes.
+  { key: 'creation', tientLaMain: () => false, ouverte: (s) => !!s.creation && !s.pendingCascade, owner: (s) => s.creation?.porteur, validation: 'proprietaire', sortie: 'proprietaire' },
   // L'interlude (LDB 22-23) : le siège du monde le clôt.
   { key: 'interlude', tientLaMain: (s) => !!s.interlude, validation: 'monde' },
   // Un ÉCRAN plein autre que celui du jeu (groupe, interlude, `compendium`…) : la scène n'est pas à l'écran.

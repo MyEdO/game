@@ -105,7 +105,7 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       let auMaitre: number | null = null, vaincu = false, soins = 0;
       while (e.expedition) {
         if (e.expedition.salles[e.expedition.index].type === 'boss' && auMaitre === null) auMaitre = etatDu(J.herosDuGroupe(e));
-        const r = J.avancer(e) ?? (() => {
+        const r: NonNullable<ReturnType<typeof J.avancerEnAuto>> = J.avancerEnAuto(e) ?? (() => {
           const g = J.herosDuGroupe(e);
           const x = e.expedition!;
           if (x.salles[x.index].type === 'camp') return J.agirDansLaSalle(e, 'reposer') as J.RecitDeSalle;

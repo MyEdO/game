@@ -62,7 +62,7 @@ const CATALOGUE = catalogueAvec({
     id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE, PAIN],
     licencesDeGuilde: [{ id: LICENCE }],
   }],
-  'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE } }],
+  'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE }, offres: [{ id: 'entrer', label: 'Entrer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } } }] }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const X = lieuDeTest('bourg');
 const Y = lieuDeTest('hameau');
