@@ -25,7 +25,7 @@ import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { bandesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, incubationPendantLeVoyage } from './expositionAMaladie';
-import { porteursABord } from './shipCrew';
+import { porteursABord, porteursDesBetes } from './shipCrew';
 
 /** Id du protocole de reprise TERRESTRE (effets DIFFÉRÉS dans `travelPlan.land.interrupt`). */
 const LAND_PERIL_INTERRUPT = 'travel-land';
@@ -1296,7 +1296,7 @@ function buildForcedPaceStep(driver: { actor: Combatant; value: number; support?
 
 /** LDB 20 l.206 ; EDOC 09 l.21 */
 function avancerLeTrajetTerrestre(get: Get, set: Set, minutes: number): BuiltCascadeStep[] {
-  const voyageurs = porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER);
+  const voyageurs = [...porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
   const dus = calculerLesTestsDExposition(get, set, minutes, [voyageurs], incubationPendantLeVoyage(get));
   get().avancerLHorloge(minutes);
   return bandesDeContagion(get, set, dus);

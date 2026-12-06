@@ -30,7 +30,7 @@ import { nomDe } from '../engine/nom';
 import type { RollBreakdown } from '../engine/combat';
 import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { battleRng } from './battleRng';
-import { betesHorsRencontre, porteurParId } from './monde/combatants';
+import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
@@ -68,7 +68,7 @@ import { startCascade, runCascadeImmediate } from './cascade';
 import { nightBands, bandeDeNuit, nightRowId, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { monoStep, choiceStep, displayStep, pousseSi } from './rollSeam';
-import { porteursABord, type PorteurABord } from './shipCrew';
+import { porteursABord, porteursDesBetes, type PorteurABord } from './shipCrew';
 import { appliquerContagion, bandesDeContagion, type ContagionSpec } from './contagion';
 import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -257,7 +257,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
     if (phase.genre === 'aube') {
       const { gameTime: from, catalogue } = get();
       const minutes = rang === 0 ? aubeApresNuits(from, 1, catalogue) - from : MINUTES_PER_DAY;
-      const dormeurs = porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER);
+      const dormeurs = [...porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
       const contagion = calculerLesTestsDExposition(get, set, minutes, [dormeurs]);
       const avant = comptePorteursDeSuite(get());
       get().avancerLHorloge(minutes);
@@ -340,11 +340,11 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
   return entries;
 }
 
-/** LDB 20 l.206 ; LDB 66 l.28 ; MDG 14 l.208 */
+/** Une bête couche avec son propriétaire (`avec-son-proprietaire`). LDB 20 l.206 ; LDB 66 l.28 ; MDG 14 l.208 ; #6306 */
 function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): PorteurABord[][] {
   const parCouchage = new Map<RestLodging, PorteurABord[]>();
-  for (const porteur of porteursABord(get, set)) {
-    const couchage = porteur.id === WORLD_STEP_OWNER ? 'bord' : p.perHero[porteur.id]?.lodging;
+  for (const porteur of [...porteursABord(get, set), ...porteursDesBetes(get, set)]) {
+    const couchage = porteur.id === WORLD_STEP_OWNER ? 'bord' : p.perHero[possessionEnJeu(get(), porteur.id)?.ownerId ?? porteur.id]?.lodging;
     if (!couchage) continue;
     const groupe = parCouchage.get(couchage) ?? [];
     groupe.push(porteur);
