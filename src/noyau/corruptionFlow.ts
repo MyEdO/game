@@ -75,7 +75,7 @@ import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
  *  `difficulty` quand la source en imprime une (ZI 13 l.197). SEULE construction du Test, pour tout producteur
@@ -131,7 +131,7 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
       const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
       const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
       return [
-        { sorte: 'jet', camp: { nom: nomDe(cible), sujet: { teste: { skill: test.skill }, difficulte: test.difficulty }, roll: tst.roll, cible: tst.target, dr: tst.sl }, reussi: tst.success },
+        { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
         ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl)),
       ];
     },

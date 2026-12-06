@@ -76,6 +76,7 @@ import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
 import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { parsePsychTraits } from '../../engine/psychology';
+import { reposerLesEffetsActifs } from '../../engine/conditions';
 import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
 import { rollMutation, mutationById } from '../../data/schemas/catalogue/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
@@ -771,8 +772,11 @@ export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: num
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
   const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, learnedTraits, valeursDesTraitsAppris }, cat);
   c.kind = 'heros';
-  if (p.blessures !== undefined) c.wounds.current = Math.min(p.blessures, c.wounds.max);
-  return p.corps ? { ...c, ...structuredClone(p.corps) } : c;
+  const { activeEffects, ...corps } = structuredClone(p.corps ?? {});
+  const b: Combatant = { ...c, ...corps };
+  if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
+  if (p.blessures !== undefined) b.wounds = { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) };
+  return b;
 }
 
 const projectionHorsRencontre = memoParIdentite((cat: Catalogue) =>

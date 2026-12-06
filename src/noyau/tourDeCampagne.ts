@@ -44,7 +44,7 @@ import { garanti } from '../lib/garanti';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { comptePorteursDeSuite, confierLaSuite } from './combatEffects';
 import { jouerPourLIA } from './cascade';
-import { creerLaCompagnie } from './partyFlow';
+import { creerLaCompagnie, poserLOffrande } from './partyFlow';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
@@ -921,13 +921,15 @@ function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): string |
   return rapport.possessions.every((p) => membres.has(p.ownerId)) ? null : t('tour.refus.autrePossession');
 }
 
-/** Le lieu `ref` passe à la faction `faction` (op `changerDeTenant`), fait `prise` au journal : la prise après une
- *  rencontre (`prendreLeLieu`) et sans combat (`prendreLesLieuxSansCombat`). */
-function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>): void {
+/** Le lieu `ref`, pris par les compagnies `preneuses`, passe à la faction `faction` (op `changerDeTenant`), fait `prise`
+ *  au journal, et leur vaut l'offrande (`poserLOffrande`) : la prise après une rencontre (`prendreLeLieu`) et sans combat
+ *  (`prendreLesLieuxSansCombat`). MSRC 17 l.303 */
+function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
   const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
   jouerAuMonde(get, set, [{ op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } }]);
   const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
   journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get(), ref), tenant: { id: faction, nom } });
+  poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
 }
 
 /** La prise sans combat, valeur maison du tour, plan § 3.12 : chaque lieu, dans l'ordre de `worldMap.places`, où ne se
@@ -936,9 +938,10 @@ function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'facti
 function prendreLesLieuxSansCombat(get: Get, set: Set): void {
   for (const p of get().worldMap?.places ?? []) {
     const s = get();
-    const factions = new Set(s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c)).map((c) => c.faction));
+    const presentes = s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c));
+    const factions = new Set(presentes.map((c) => c.faction));
     const [faction] = factions;
-    if (factions.size === 1 && faction !== undefined && aPrendre(s, faction, p.id)) passerALaFaction(get, set, { lieu: p.id }, faction);
+    if (factions.size === 1 && faction !== undefined && aPrendre(s, faction, p.id)) passerALaFaction(get, set, { lieu: p.id }, faction, presentes.map((c) => c.id));
   }
 }
 
@@ -957,7 +960,7 @@ function prendreLeLieu(get: Get, set: Set, vainqueur: readonly IdDeCompagnie[], 
     const f = compagnieParId(s, id)?.faction;
     return f !== undefined && memeTenant(tenant, { faction: { id: f } });
   });
-  if (faction !== undefined && tenuParLeVaincu) passerALaFaction(get, set, lieu, faction);
+  if (faction !== undefined && tenuParLeVaincu) passerALaFaction(get, set, lieu, faction, vainqueur);
 }
 
 /** L'après de la rencontre de lieu `r` à l'issue `issue` : la prise du lieu (`prendreLeLieu`) ; chaque compagnie du camp

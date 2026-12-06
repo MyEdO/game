@@ -29,7 +29,7 @@ import { accepteUnCavalier } from './traits/dispatch';
 import { rollDice, type RNG } from './dice';
 import { rollTest, testDetail, type JetDeTest } from './tests';
 import { testValue } from './skills';
-import { rollMountIncident, mountIncidentEffects, mountIncidentDie, type TravelTableEntry } from './travelTables';
+import { rollMountIncident, mountIncidentEffects, mountIncidentDie, type IncidentDeMonte } from './travelTables';
 import { t, type MsgKey } from '../i18n';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -178,7 +178,7 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
 export type MountTestLine = ReturnType<typeof testDetail>;
 
 export interface MountIncidentResolved {
-  entry: TravelTableEntry;
+  entry: IncidentDeMonte;
   /** État persistant posé sur la Possession (`mountInjury`). */
   injury?: MountInjury;
   /** Test de Chevaucher du cavalier (Sangle cassée / Perte d'un fer, l.165-174). */
@@ -193,7 +193,7 @@ export interface MountIncidentResolved {
  * la Possession : l'appelant pose `injury` et applique la chute). Le -20 d'une Sangle cassée antérieure
  * s'applique aux Tests de Chevaucher suivants (l.174) — lu sur `possession.mountInjury`.
  */
-export function resolveMountIncident(entry: TravelTableEntry, mount: PartyMount, rng: RNG, cat: Catalogue = catalogueDuProcessus()): MountIncidentResolved {
+export function resolveMountIncident(entry: IncidentDeMonte, mount: PartyMount, rng: RNG, cat: Catalogue = catalogueDuProcessus()): MountIncidentResolved {
   const mountLabel = possessionLabel(mount.possession, cat);
   const out: MountIncidentResolved = { entry, lines: [t('mt.incident', { mount: mountLabel, label: entry.label })] };
   const eff = entry.mount;

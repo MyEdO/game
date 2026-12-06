@@ -63,6 +63,15 @@
     "verrou": "sea-voyage-flow.hors-store.test.ts, ship-maneuver.hors-store.test.ts, peut-tenter.test.ts"
   },
   {
+    "id": "campDuJet",
+    "type": "primitives.manifest",
+    "label": "campDuJet",
+    "fichier": "src/engine/journal.ts",
+    "concept": "le camp d'un jet au journal (`CampDuJet`) : son porteur nommé, son sujet, son d100 et sa cible ; d'un Test à DR, son DR et son palier Stupéfiant (`palierDuJet`, LDB 12 l.127), son verdict exigé par le type ; un dé sans DR (seuil pur, Disponibilité) ne porte ni l'un ni l'autre",
+    "perimetre": "toute entrée `jet` ou `opposition` du journal : traces de cascade, Tests déclenchés, récupération, contre-sort, voyages, ports, poursuite, naufrage",
+    "verrou": "src/noyau/palier-stupefiant.hors-store.test.ts"
+  },
+  {
     "id": "findTableEntry",
     "type": "primitives.manifest",
     "label": "findTableEntry",

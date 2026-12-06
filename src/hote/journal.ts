@@ -53,9 +53,11 @@ import {
   type CritiqueDeStructure,
   type FaitDEtat,
   type FaitDuTour,
+  type CampDuJet,
   type RecapTone,
   type SujetDuCamp,
   type TirageDeFiasco,
+  type VerdictDuJet,
   type EffectSource,
   type MarqueDEtat,
   type SourceDuFait,
@@ -174,8 +176,16 @@ function texteDuTour(f: FaitDuTour): string {
   }
 }
 
-/** DR affiché : signé, suivi du DR accordé quand il y en a un. */
-const drSigne = (dr: number, accorde?: number): string => `${dr >= 0 ? '+' : ''}${dr}${accorde ? `+${accorde}` : ''}`;
+const STUPEFIANT = { reussite: 'jet.succesStupefiant', echec: 'jet.echecStupefiant' } as const satisfies Record<VerdictDuJet, MsgKey>;
+
+/** Le palier Stupéfiant d'un Test tombé, à son verdict. LDB 12 l.104-114, l.127 */
+export const libelleDuStupefiant = (verdict: VerdictDuJet): string => t(STUPEFIANT[verdict]);
+
+/** Le DR `dr` d'un camp : signé, suivi du DR accordé quand il y en a un, puis de son palier Stupéfiant. */
+function drDuCamp(c: CampDuJet, dr: number): string {
+  const signe = `${dr >= 0 ? '+' : ''}${dr}${c.drAccorde ? `+${c.drAccorde}` : ''}`;
+  return c.stupefiant ? t('casc.drStupefiant', { dr: signe, palier: libelleDuStupefiant(c.stupefiant) }) : signe;
+}
 
 /** Ce que nomme un sujet : sa Compétence ou sa Caractéristique, ou le libellé de sa donnée. */
 const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : testSkillLabel(s.teste));
@@ -295,7 +305,7 @@ function gabaritDuJet(e: Jet): GabaritDuJet {
 function texteDuJet(e: Jet): string {
   const g = gabaritDuJet(e);
   const nom = g.nomme ? e.camp.nom : null;
-  const dr = g.dr && e.camp.dr != null ? drSigne(e.camp.dr, e.camp.drAccorde) : null;
+  const dr = g.dr && e.camp.dr != null ? drDuCamp(e.camp, e.camp.dr) : null;
   const key = nom
     ? (dr != null ? 'casc.autoRowTrace' : 'casc.rowTraceNoDr')
     : (dr != null ? 'casc.rowTraceAnon' : 'casc.rowTraceAnonNoDr');
@@ -324,8 +334,8 @@ const libelleDuCampOppose = (s: SujetDuCamp): string =>
 function texteDeLOpposition(e: Extract<EntreeDuJournal, { sorte: 'opposition' }>): string {
   const { attaquant: a, defenseur: d } = e;
   return t('casc.opposedTrace', {
-    who: a.nom, label: libelleDuCampOppose(a.sujet), roll: a.roll, target: a.cible, dr: drSigne(a.dr, a.drAccorde),
-    who2: d.nom, label2: libelleDuCampOppose(d.sujet), roll2: d.roll, target2: d.cible, dr2: drSigne(d.dr, d.drAccorde),
+    who: a.nom, label: libelleDuCampOppose(a.sujet), roll: a.roll, target: a.cible, dr: drDuCamp(a, a.dr),
+    who2: d.nom, label2: libelleDuCampOppose(d.sujet), roll2: d.roll, target2: d.cible, dr2: drDuCamp(d, d.dr),
     issue: t(ISSUE_DE_L_OPPOSITION[e.vainqueur]),
   });
 }
