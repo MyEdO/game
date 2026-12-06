@@ -603,6 +603,8 @@ export { remettreEtPorter } from './remiseDObjets';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {
+  ARMES_DU_LIEU,
+  ECU,
   EMPRISE_ENTIERE,
   boitesAuNiveau,
   carteEnVue,
@@ -614,6 +616,7 @@ export {
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
+  type CompagnieDuPlan,
   type Etiquette,
   type LieuDuPlan,
   type LieuMisEnPage,

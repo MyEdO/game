@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
-import { readFileSync } from 'node:fs';
-import { bornerLaVue, dessinerLaCarte, dessinerLeSol, teintesDesFactions, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
+import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
 import { dessinerLesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
@@ -84,8 +83,8 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect(ecus.map((g) => [g.closest<SVGGElement>('.lieu')!.dataset.lieu, g.dataset.tenant])).toEqual([['bourg', MONDE.lieux[0].tenant!.id], ['tour', MONDE.lieux[2].tenant!.id], ['cite', 'garde']]);
     const pions = document.createElement('div');
     pions.innerHTML = `<svg>${dessinerLesCompagnies(MONDE, 1, 1, { apercu: (c) => ({ nom: c.nom }), emblemes: MOTIFS.emblemes, choisie: null, rencontres: [] })}</svg>`;
-    const teinteDuPion = (id: string) => [...pions.querySelector(`.pion-de-compagnie[data-compagnie="${id}"]`)!.classList].find((c) => c.startsWith('teinte-'));
-    const teinteDeLEcu = (id: string) => [...lieuDe(racine, id).querySelector('.tenant-du-lieu')!.classList].find((c) => c.startsWith('teinte-'));
+    const teinteDuPion = (id: string) => [...pions.querySelector(`.pion-de-compagnie[data-compagnie="${id}"]`)!.classList].find((c) => c.startsWith('carte-teinte-'));
+    const teinteDeLEcu = (id: string) => [...lieuDe(racine, id).querySelector('.tenant-du-lieu')!.classList].find((c) => c.startsWith('carte-teinte-'));
     expect([teinteDeLEcu('bourg'), teinteDeLEcu('cite')], 'la guilde des Lanciers, la ligue de la Garde').toEqual([teinteDuPion('lanciers'), teinteDuPion('garde')]);
     expect(teinteDeLEcu('tour'), 'l’ordre, sans compagnie, a sa propre teinte').not.toBe(teinteDeLEcu('bourg'));
     const cote = (LARGEUR_DU_SYMBOLE * 100) / 2;
@@ -170,29 +169,6 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     const z = MONDE.niveaux[niveau];
     const [px, py] = [70, 0.6 * 64 - (0.03 * 64) / z];
     expect(nomDe(racine, 'fort').firstElementChild!.getAttribute('transform')).toBe(`matrix(0.5 0 0 0.5 ${px * 0.5} ${py * 0.5})`);
-  });
-});
-
-describe('la teinte de chaque faction (`teintesDesFactions`), la même pour ses compagnies et ses lieux (#5858, #5989)', () => {
-  const [LANCIERS, GARDE] = MONDE.compagnies;
-  const ORDRE = MONDE.lieux[2].tenant!.id;
-
-  it('le rang de la faction parmi celles des compagnies et des tenants des lieux, triées par id ; sans faction, la sienne', () => {
-    const teinte = teintesDesFactions(MONDE);
-    const rang = [LANCIERS.faction!.id, GARDE.faction!.id, ORDRE].sort();
-    expect([LANCIERS.faction, GARDE.faction, { id: ORDRE }, null].map(teinte)).toEqual([...[LANCIERS.faction!.id, GARDE.faction!.id, ORDRE].map((id) => `teinte-${rang.indexOf(id)}`), 'sans-faction']);
-  });
-
-  it('douze factions, douze teintes que `pions.css` peint chacune d’une couleur propre ; la treizième revient à la première (MyEdO/game#5958)', () => {
-    const factions = Array.from({ length: 13 }, (_, i) => ({ id: `f${String(i).padStart(2, '0')}` }));
-    const compagnies = factions.slice(0, 7).map((f, i) => ({ ...LANCIERS, id: `c${i}` as never, faction: { ...LANCIERS.faction!, id: f.id as never } }));
-    const lieux = factions.slice(7).map((f, i) => ({ ...MONDE.lieux[0], id: `l${i}`, tenant: { genre: 'faction' as const, id: f.id, nom: null } }));
-    const teintes = factions.map(teintesDesFactions({ compagnies, lieux }));
-    expect(teintes).toEqual([...Array.from({ length: 12 }, (_, i) => `teinte-${i}`), 'teinte-0']);
-    const css = readFileSync('hotes/pions/pions.css', 'utf8');
-    const couleurs = teintes.slice(0, 12).map((t) => new RegExp(`\\.${t} \\{ --teinte: (#[0-9a-f]{6}); \\}`).exec(css)?.[1]);
-    expect(new Set(couleurs).size, `couleurs : ${couleurs.join(', ')}`).toBe(12);
-    expect(couleurs.every((c) => c !== undefined)).toBe(true);
   });
 });
 
