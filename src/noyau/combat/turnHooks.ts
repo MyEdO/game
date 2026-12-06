@@ -32,7 +32,7 @@ import { t } from '../../i18n';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combatFlow). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -169,7 +169,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     const base = rawCombatTestBase(c, teste, undefined, cat);
     const res = rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), combatTestPenalty(c, {}, cat), getTestPolicy(cat));
     const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: { entite: src } } : {}) } as const;
-    out.lines.push({ sorte: 'jet', camp: { nom: nomDe(c), sujet, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success });
+    out.lines.push({ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success });
     if (!res.success) { out.loseMovement = true; out.lines.push(ligneDeTexte(t('turn.testDAgirGardeLAction', { name: nomDe(c) }))); }
   }
   return out;

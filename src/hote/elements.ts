@@ -74,7 +74,7 @@ export interface Jet {
   resultat: string | null;
   /** les Degrés de Réussite. */
   dr: string | null;
-  /** la réussite ou l'échec, ou ce que la table ou le dé lit. */
+  /** la réussite ou l'échec, Succès ou Échec Stupéfiant à son palier, ou ce que la table ou le dé lit. */
   verdict: string | null;
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
