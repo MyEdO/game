@@ -26,6 +26,8 @@ import { readFileSync } from 'node:fs'
 import { depotDe, parentsDe } from '../guards/lib/gitPorte.mjs'
 
 const NUL = /^0+$/
+/** Une ref qui porte une tête : `HEAD` ou une branche locale. */
+const TETE = /^(?:HEAD|refs\/heads\/.+)$/
 
 /**
  * Les commits FRÈRES que la transaction `stdin` (`<ancien> <nouveau> <ref>` par ligne, githooks(5)) pose
@@ -37,7 +39,7 @@ export function commitsFreres(stdin, parents) {
   const freres = new Map()
   for (const ligne of stdin.split('\n')) {
     const [ancien, nouveau, ref] = ligne.trim().split(' ')
-    if (!ref || (ref !== 'HEAD' && !ref.startsWith('refs/heads/')) || ancien === nouveau
+    if (!TETE.test(ref ?? '') || ancien === nouveau
       || NUL.test(ancien) || NUL.test(nouveau) || freres.has(nouveau)) continue
     const [deLAncien, duNouveau] = [parents(ancien), parents(nouveau)]
     if (deLAncien?.length === 1 && duNouveau?.length === 1 && deLAncien[0] === duNouveau[0]) {
