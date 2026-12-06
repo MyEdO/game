@@ -827,6 +827,7 @@
     "group": "Création",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Le créateur suit la procédure du livre de base 5e : espèces et listes du CRB, Augmentations de +5, cases de carrière. Le héros créé progresse selon le barème 5e, même si la règle est désactivée ensuite. Désactivé par défaut."
   },
   {
@@ -1168,6 +1169,17 @@
     "hint": "Lorsque cette option est activée, un mentor doit être disponible pour acheter une Augmentation de Caractéristique ou de Compétence hors Carrière (LDB 07 l.89). Le prix reste doublé. L’option est désactivée par défaut."
   },
   {
+    "id": "ascension-vers-le-pouvoir",
+    "type": "reglesOptionnelles",
+    "label": "Ascension vers le pouvoir",
+    "ref": "MSRC 17 l.301-303",
+    "maison": "« Les détails sont du ressort de votre MJ » (MSRC 17 l.303). Le jeu reconnaît pour offrande les deux actes que cite le livre : recruter, quand une recrue, loyale ou non, entre dans la compagnie du porteur, et faire se détacher un lieu, quand sa compagnie prend un lieu. Une offrande vaut pour le niveau courant du porteur ; la création d’un personnage au-delà du premier niveau en est dispensée (#6002).",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée, le porteur d’une carrière d’ascension, comme le Guerrier de Tzeentch, ne monte à un niveau supérieur de sa carrière qu’après une offrande à son niveau courant : une recrue entrée dans sa compagnie, ou un lieu que sa compagnie prend (MSRC 17 l.303). Désactivée, le MJ le dispense d’offrande."
+  },
+  {
     "id": "vents-tourbillonnants",
     "type": "reglesOptionnelles",
     "label": "Vents Tourbillonnants",
@@ -1272,7 +1284,7 @@
     "group": "Magie",
     "kind": "flag",
     "default": false,
-    "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133). Désactivé par défaut (règles du Livre de base)."
+    "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133) ; dépenser son Action à autre chose avec une réserve en cours est une Interruption (l.139), qu’une Action en début de tour évite en évacuant l’énergie (l.141). Désactivé par défaut (règles du Livre de base)."
   },
   {
     "id": "magie-vdm-environnementale",

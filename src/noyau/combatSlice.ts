@@ -184,6 +184,8 @@ import { avantageDiffere, campGain, startAdvantagePools } from './combat/advanta
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
   isArcaneSpell,
+  reserveDUnAutreVent,
+  reserveAEvacuer,
   isMagicMissile,
   castBlockedBy,
   spellTargetCount,
@@ -345,6 +347,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
 import {
   advanceCascade,
+  parqueeHorsDeSaScene,
   maladresseCourante,
   finalizeCascade,
   setCascadeChoice,
@@ -364,7 +367,7 @@ import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testDuCavalier } from '../engine/movement';
 import { varierLaReserve } from '../engine/talentEffects';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -623,13 +626,13 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
   journaliser(get, set, [
     ...(d ? [{
       sorte: 'jet' as const,
-      camp: { nom: nomDe(foe), sujet: { teste: { skill: { id: 'corps-a-corps' } }, difficulte: d.difficulty }, roll: d.roll, cible: d.target, dr: d.sl },
+      camp: campDuJet(nomDe(foe), { teste: { skill: { id: 'corps-a-corps' } }, difficulte: d.difficulty }, d),
       reussi: d.success,
       contexte: { id: 'dansLeDos' as const },
     }] : []),
     ...(slot && jet?.target != null ? [{
       sorte: 'jet' as const,
-      camp: { nom: nomDe(mover), sujet: { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+      camp: campDuJet(nomDe(mover), { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, { ...jet, target: jet.target }),
       reussi: jet.success,
     }] : []),
   ], 'information', { actorId: mover.id });
@@ -778,6 +781,8 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   if (done?.purpose === 'night' && done.restNights && done.restNights.nightsLeft > 0) { continueRestNights(get, set, done.restNights); handled = true; }
   else if (done?.purpose === 'travelDay') {
     handled = true;
+    // Une journée que l'effet d'un péril a menée hors de sa scène est un voyage interrompu, dans tout milieu. #4115
+    if (parqueeHorsDeSaScene(get(), done)) set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
     if (get().travelPlan?.river) continueRiverDayAfterCascade(get, set, done);
     else if (get().travelPlan?.sea) continueSeaDayAfterCascade(get, set);
     else travelFlow.continueTravelDayAfterCascade(get, set, done);
@@ -2228,10 +2233,30 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!isArcaneSpell(spell)) return void refuserGeste(get, set, t('cs.cannotFocus'));
         const fblocked = castBlockedBy(lanceur, 'focalisation', get().catalogue);
         if (fblocked) return void refuserGeste(get, set, t('cs.focusBlocked', { name: nomDe(lanceur), reason: fblocked }));
+        const vent = reserveDUnAutreVent(lanceur, spell, get().catalogue);
+        if (vent) return void refuserGeste(get, set, t('agate.reserveDUnAutreVent', { wind: vent }));
       }
       const refus = refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       set({ pendingFocus: { casterId: lanceur.id, spellId: spell.id, result: null } });
+    },
+
+    /** Évacue la réserve de Focalisation de `lanceurId` (VDM 02 l.141), pour son Action : en combat, l'actif à sa barre, au
+     *  verdict de l'entrée `evacuation-de-l-energie` ; hors combat, un lanceur du groupe. */
+    quitterLaFocalisation: (lanceurId: string) => {
+      const s = get();
+      const battle = s.battle;
+      const lanceur = actorIn(s, lanceurId);
+      if (!lanceur) return;
+      if (battle) {
+        const refus = refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) }));
+        if (refus) return void refuserGesteDuSiege(get, set, refus);
+        if (refuseParSonEntree(get, set, 'evacuation-de-l-energie', lanceur, battle)) return;
+      } else if (!reserveAEvacuer(lanceur, s.catalogue)) return void refuserGeste(get, set, t('agate.noReserveToVent'));
+      const { spell, dr } = garanti(lanceur.focus, lanceur.id, 'réserve de Focalisation');
+      lanceur.focus = undefined;
+      const ligne: EntreeDuJournal = { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: spell }, issue: { id: 'evacuee', dr } };
+      finishPlayerAction(get, set, { auteur: lanceur.id, action: 'evacuation-de-l-energie' }, [ligne], 'focalisation');
     },
 
     /** ÉLIT (ou oublie) le PORTEUR dont on va dissiper un Sort — porte UNIQUE de `dispelCarrierId` :
@@ -3465,6 +3490,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       logLines.push(ligneDeTexte(caster.focus.dr >= ni ? t('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : t('cs.focusProgress', { dr: caster.focus.dr, ni })));
       // LDB 46 l.140 ; VDM 02 l.149
       if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(get().catalogue), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+      const enCombat = get().battle;
+      if (enCombat) set({ battle: { ...enCombat, reserveTenue: true } }); // VDM 02 l.139
       finishPlayerAction(get, set, { auteur: caster.id, action: 'focalisation' }, logLines, 'focalisation'); // sortie commune combat / hors combat (pose `acted:true`)
       // Lanceur ENNEMI (modale auto-pilotée) : le tour de l'IA était suspendu → reprise (calqué sur
       // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle

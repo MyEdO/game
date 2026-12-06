@@ -45,7 +45,7 @@ import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { modesDeVoyageReservesSchema, type travelModeSchema } from '../data/schemas/grammaire/route';
 import type { z } from 'zod';
 import { t } from '../i18n';
-import type { EntreeDuJournal } from './journal';
+import { campDuJet, type EntreeDuJournal } from './journal';
 
 /** Transports payants RAW (LDB 51 l.180-189) = véhicules dotés d'une facette `travel` (passage payant). */
 const transportsPayants = memoParIdentite((cat: Catalogue): VehicleData[] =>
@@ -257,7 +257,7 @@ export function forcedMarchTest(c: Combatant, rng: RNG, cat: Catalogue = catalog
   const r = applyForcedMarch(c, tr.success, cat);
   // Test résolu SANS fenêtre (jour de marche) : le journal est sa seule surface.
   const entree: EntreeDuJournal = {
-    sorte: 'jet', camp: { nom: nomDe(c), sujet, roll: tr.roll, cible: tr.target, dr: tr.sl }, reussi: tr.success,
+    sorte: 'jet', camp: campDuJet(nomDe(c), sujet, tr), reussi: tr.success,
     contexte: { id: 'marcheForcee', extenue: r.gained },
   };
   return { entree, gained: r.gained, d };

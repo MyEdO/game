@@ -7,23 +7,18 @@
  * passés par l'appelant via `extraDR`, jamais codés ici.
  */
 import { findTableEntry, tableOuverte } from './tables';
-import { memoParVersion } from '../data/versionDataset';
-import navalProgressionJson from '../data/naval-progression.json';
-import { rangeesDe, type RangeeDe } from '../data/schemas/rangees';
-import type * as progressionDeNavire from '../data/schemas/defs/naval-progression';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 
-/** La table de Progression VIVANTE — la collection que le Codex édite (`navalProgression`,
- *  `data/overrides.ts`). */
-type PalierDeProgressionNavale = RangeeDe<typeof progressionDeNavire>;
-export const NAVAL_PROGRESSION: PalierDeProgressionNavale[] = rangeesDe<typeof progressionDeNavire>(navalProgressionJson);
-/** La table telle que `findTableEntry` la lit (`tableOuverte`) : « 4 ou plus » et « –5 ou moins »
- *  (MDG 13 l.71, l.75) sont ouvertes. Mémoïsée sur le dataset, que le Codex édite. */
-const progression = memoParVersion('navalProgression', () => tableOuverte(NAVAL_PROGRESSION));
+/** La table de Progression du catalogue (`navalProgression`) telle que `findTableEntry` la lit (`tableOuverte`) :
+ *  « 4 ou plus » et « –5 ou moins » (MDG 13 l.71, l.75) sont ouvertes. */
+const progression = memoParIdentite((cat: Catalogue) => tableOuverte(collectionDuCatalogue('navalProgression', cat)));
 
 /** Déplacement effectif d'un navire de Mouvement `baseM` selon le DR du Test de Navigation
  *  (MDG 13 l.68-75). PUR. */
-export function progressionMovement(baseM: number, dr: number): number {
-  switch (findTableEntry(progression(), dr).mode) {
+export function progressionMovement(baseM: number, dr: number, cat: Catalogue = catalogueDuProcessus()): number {
+  switch (findTableEntry(progression(cat), dr).mode) {
     case 'plus2': return baseM + 2;
     case 'plus1': return baseM + 1;
     case 'minus1': return baseM - 1;
@@ -47,7 +42,9 @@ export interface ShipManeuverOutcome {
  * amont) + Man du bateau + `extraDR` (Salissures, météo, Détroit…) ; le déplacement suit la table de
  * Progression (MDG 13 l.68-75). PUR.
  */
-export function resolveShipManeuver(navTestDR: number, baseM: number, manoeuvre: number, extraDR = 0): ShipManeuverOutcome {
+export function resolveShipManeuver(
+  navTestDR: number, baseM: number, manoeuvre: number, extraDR: number | undefined = 0, cat: Catalogue = catalogueDuProcessus(),
+): ShipManeuverOutcome {
   const dr = navTestDR + manoeuvre + extraDR;
-  return { dr, movement: progressionMovement(baseM, dr), label: findTableEntry(progression(), dr).desc };
+  return { dr, movement: progressionMovement(baseM, dr, cat), label: findTableEntry(progression(cat), dr).desc };
 }
