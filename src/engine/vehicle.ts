@@ -23,7 +23,7 @@ import { ligneDeRegle } from './reglesChiffrees';
 import { RNG, d10 } from './dice';
 import { applyOps } from './ops';
 import { inanimateCombatant } from './inanimate';
-import { rollVehicleProblem, type TravelTableEntry } from './travelTables';
+import { rollVehicleProblem, type ProblemeDeVehicule } from './travelTables';
 import { rollTest, isImpressiveFailure, isAstoundingFailure, type JetDeTest, type TestResult } from './tests';
 import { COND } from './conditions';
 import type { MilieuDeNavigation } from './shipBuild';
@@ -51,7 +51,7 @@ export function vehicleCombatant(v: VehicleData, id = `vehicle-${v.id}`, milieuN
 }
 
 export interface VehicleProblemResult {
-  entry: TravelTableEntry;
+  entry: ProblemeDeVehicule;
   lines: EntreeDuJournal[];
 }
 
