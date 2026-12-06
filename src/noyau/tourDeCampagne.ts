@@ -759,7 +759,8 @@ function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'facti
 /** Les levées, à la clôture du tour : la levée de chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
  *  échue quand la fenêtre du tour, de son début à `gameTime`, franchit un multiple de son rythme, lève sous son plafond
  *  (les compagnies de la faction) une compagnie à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), fait `levee` au
- *  journal ; sans lieu, aucune. Aucun dé. MyEdO/game#5959 */
+ *  journal ; sans lieu, aucune. Ses seuls dés sont les tirages de création de ses recrues, par la porte
+ *  (`engagerLEffectifDeDepart`). MyEdO/game#5959 ; #6118 */
 function leverLesCompagnies(get: Get, set: Set): void {
   for (const [faction, { profil, label, rythme, plafond }] of leveesDu(get().reglageDuTour!)) {
     const s = get();

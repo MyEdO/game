@@ -420,6 +420,8 @@ const STAKE_ENTRY_POOLS = {
   qualities: (id) => qualities.some((q) => q.id === id),
   etats: (id) => etats.some((e) => e.id === id),
   creatures: (id) => creatures.some((c) => c.id === id),
+  // L'espèce de la rangée tirée du Tableau des Races aléatoires (`especesAleatoires`). LDB 04 l.91
+  especes: (id) => !!findSpeciesById(id),
   regles: (id) => regles.some((r) => r.id === id),
   actions: (id) => findActionById(id) !== undefined,
   activities: (id) => ACTIVITIES.some((a) => a.id === id),

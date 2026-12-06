@@ -22,7 +22,7 @@ import { t } from '../i18n';
 import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
-import { fillDraftDefaults } from './creation/defauts';
+import { brouillonAuxJets } from './creation/remplir.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
@@ -78,7 +78,7 @@ function creeEn5e(seed: number, id: string): Combatant {
   setRule('creation-5e', true);
   const d = newDraft(seed);
   resetRule('creation-5e');
-  return withBourseMoney(buildHero(fillDraftDefaults(withCareer(withSpecies(d, 'humains-reiklander'), 'garde'), 'presentation'), idsDeTest, id), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
+  return withBourseMoney(buildHero(brouillonAuxJets(withCareer(withSpecies(d, 'humains-reiklander'), 'garde'), 'presentation'), idsDeTest, id), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
 }
 /** Un héros de carrière `careerId` au modèle `progression`, `gold` CO en bourse. */
 const heros = (id: string, progression: '4e' | '5e', careerId = 'soldat', gold = 10): Combatant =>

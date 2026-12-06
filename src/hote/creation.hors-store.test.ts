@@ -14,7 +14,7 @@ import {
   pettySpellQuota,
   rollDraftCareer,
   rollDraftChars,
-  rollDraftSpecies,
+  avecLeJetDEspece,
   rollDraftWealth,
   speciesSkillRefs,
   speciesTalentRandomTables,
@@ -76,7 +76,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('un tirage dit son dé et ses PX, son jet tombé le résultat, et la page son gain signé', () => {
     const d = newDraft(1);
     expect(de<Bouton>(d, 'species', 'tirage').libelle).toBe(`Race au ${deDEspece(d)} (+${XP_SPECIES_ACCEPTED} PX)`);
-    const tire = rollDraftSpecies(d);
+    const tire = avecLeJetDEspece(d, 42);
     const jet = de<Jet>(tire, 'species', 'tirage');
     expect([jet.libelle, jet.resultat]).toEqual([`Race au ${deDEspece(d)}`, String(tire.speciesRoll!.roll)]);
     expect(de<Puce>(tire, 'species', 'px')).toMatchObject({ libelle: 'PX de création', valeur: `+${XP_SPECIES_ACCEPTED} PX` });
@@ -150,7 +150,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     setRule('creation-5e', true);
     const neuf = newDraft(7);
     resetRule('creation-5e');
-    const garde = rollDraftCareer(rollDraftSpecies(neuf));
+    const garde = rollDraftCareer(avecLeJetDEspece(neuf, 1));
     const chars = rollDraftChars(garde);
     const puce = (d: CreatorDraft, page: PageDeCreation, id: string) => {
       const p = de<Puce>(d, page, id);

@@ -11,7 +11,7 @@ import {
   gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
-  rerollDraftChars, rerollDraftTalent, rollDraftCareer, rollDraftChars, rollDraftDetails, rollDraftName, rollDraftSpecies, rollDraftStar,
+  rerollDraftChars, rerollDraftTalent, rollDraftCareer, rollDraftChars, rollDraftDetails, rollDraftName, rollDraftStar,
   rollDraftTalents, rollDraftWealth, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
   speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, tirerLaVariante,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
@@ -73,7 +73,7 @@ type SpeciesData = EntreeDuDataset<'species'>;
 /** Les gestes du brouillon, par nom : chacun une transition pure de `brouillon.ts`, ses arguments en JSON ; l'étape de la
  *  porte des jets qu'un geste ouvre vit au module de la création (`creationEnCours.ts`, #6048). */
 const GESTES_DU_BROUILLON = {
-  tirerLEspece: (d: CreatorDraft, cat: Catalogue) => rollDraftSpecies(d, cat),
+  tirerLEspece: (d: CreatorDraft, _cat: Catalogue) => d,
   espece: (d: CreatorDraft, _cat: Catalogue, id: string) => withSpecies(d, id),
   tirerUneVariante: (d: CreatorDraft, _cat: Catalogue) => varianteATirer(d),
   variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),

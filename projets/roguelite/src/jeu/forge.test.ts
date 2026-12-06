@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   acheter, acheterUneArme, acheterUneArmure, acheterUneProvision, ameliorer, armesEnVente, armuresEnVente, nouvellePartie,
   panoplie, partir, provisionsEnVente, provisionsPortees, recrue, utiliserUneProvision, voieDe,
-  ARMES_DE_LA_FORGE, ECHELLE_DES_PRIX, MUNITIONS, PROFILS, type PartieDuRoguelite,
+  ARMES_DE_LA_FORGE, ECHELLE_DES_PRIX, MUNITIONS, PROFILS, type Heros, type PartieDuRoguelite,
 } from './index';
 import {
   articleDuCatalogue,
@@ -72,10 +72,11 @@ describe('la forge filtre par les Compétences du héros', () => {
     expect(acheterUneArme(e, h.c.id, 'arquebuse')).toBe('La forge ne la lui vend pas.');
   });
 
-  it('un Duelliste voit la Parade de sa carrière, et à distance la Poudre noire et l’arbalète de sa carrière avec l’arc de ses Compétences d’espèce', () => {
+  it('un Duelliste voit la Parade de sa carrière, et à distance, humain, la Poudre noire et l’arbalète de sa carrière avec l’arc de ses Compétences d’espèce', () => {
     const e = auHameau(1, 3);
     expect(groupesVendus(e, 'duelliste')).toEqual(expect.arrayContaining(['base', 'parade']));
-    const aDistance = armesEnVente(e, recrue(e, profilDe('duelliste'))).filter((a) => a.categorie === 'distance');
+    const humain = (n = 0): Heros => { const h = recrue(e, profilDe('duelliste')); return h.c.species === 'humains-reiklander' || n > 40 ? h : humain(n + 1); };
+    const aDistance = armesEnVente(e, humain()).filter((a) => a.categorie === 'distance');
     expect([...new Set(aDistance.map((a) => a.groupe))].sort()).toEqual(['arbalete', 'arc', 'poudre-noire']);
   });
 

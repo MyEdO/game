@@ -41,7 +41,7 @@ import {
 import { creerActionsDesFaveurs } from './favorFlow';
 import { choixDeLaFinDeSeance, creerActionsDuGroupe, sortiesDuGroupe, validationsDuGroupe } from './partyFlow';
 import {
-  choixDeLaCreation, creerActionsDeLaCreation, creerSuiteDesBrouillons, sortiesDeLaCreation, validationsDeLaCreation,
+  choixDeLaCreation, creerActionsDeLaCreation, creerLaLevee, creerSuiteDesBrouillons, sortiesDeLaCreation, validationsDeLaCreation,
 } from './creation/creationEnCours';
 import { creerActionsDesPossessions } from './possessionsFlow';
 import { creerActionsDeMarche } from './marcheDuGroupe';
@@ -219,7 +219,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'egalite' | 'eligible' | 'eloigne' | 'embuscade' | 'empetrer' | 'emplacement' | 'empoignade' | 'empoigne' | 'empoigner' | 'en' | 'encaisse'
   | 'encombrement' | 'endommage' | 'endommagee' | 'engage' | 'engages' | 'ennemi' | 'ennemis' | 'ensanglantee' | 'entite' | 'entrainement' | 'entree'
   | 'entretien' | 'epargne' | 'epuise' | 'epuisement' | 'equipage' | 'equipe' | 'equipement' | 'escale' | 'escalier' | 'espace'
-  | 'esquive' | 'et' | 'etal' | 'etape' | 'etapes' | 'etat' | 'etendu' | 'etendue' | 'etreinte' | 'evaluation' | 'evenement'
+  | 'espece' | 'esquive' | 'et' | 'etal' | 'etape' | 'etapes' | 'etat' | 'etendu' | 'etendue' | 'etreinte' | 'evaluation' | 'evenement'
   | 'eviter' | 'exact' | 'exclusion' | 'expert' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
   | 'faillite' | 'faim' | 'fatigue' | 'faveur' | 'fer' | 'feu' | 'file' | 'fin' | 'fini' | 'fixe' | 'fleches' | 'fleuve' | 'flux' | 'focalisation' | 'force'
   | 'forcee' | 'forcer' | 'forme' | 'fortune' | 'fouille' | 'foule' | 'fracture' | 'frappe' | 'frenesie' | 'fuir'
@@ -478,6 +478,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuGroupe(get, set),
     ...creerActionsDeLaCreation(get, set),
     ...creerSuiteDesBrouillons(get, set),
+    ...creerLaLevee(get, set),
     ...creerActionsDesPossessions(get, set),
     ...creerActionsDeMarche(get, set),
     ...creerActionsDeFranchissement(get, set),

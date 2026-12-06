@@ -22,7 +22,7 @@ import {
   withCharMode,
   withSpecies,
 } from './brouillon';
-import { fillDraftDefaults } from './defauts';
+import { brouillonAuxJets } from './remplir.testkit';
 import { rubriquesDeLaPage } from './vueDeLaCreation';
 
 const SOC: CharKey = 'sociabilite';
@@ -70,7 +70,7 @@ describe('sous la création 4e, la Caractéristique à base −5 ne lance qu’u
 
   it('le héros bâti la porte telle que le brouillon la tire', () => {
     const socs = GRAINES.map((g) => {
-      const d = fillDraftDefaults(tire(g, cat4e), 'presentation', cat4e);
+      const d = brouillonAuxJets(tire(g, cat4e), 'presentation', cat4e);
       const h = buildHero(d, idsDeTest, undefined, cat4e);
       expect(h.characteristics[SOC] - (h.charAdvances?.[SOC] ?? 0)).toBe(draftChars(d, cat4e)[SOC]);
       return draftChars(d, cat4e)[SOC];

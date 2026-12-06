@@ -19,19 +19,22 @@ import {
   rollDraftCareer,
   rollDraftChars,
   rollDraftName,
-  rollDraftSpecies,
+  avecLeJetDEspece,
   rollDraftTalents,
   rollDraftWealth,
   speciesSkillRefs,
   speciesTalentFixedEntries,
   speciesTalentRandomDrawn,
-  tirerUneEspeceOfferte,
+  especesQuiOffrent,
+  rangeesDuTirageDEspece,
+  recrueDeLaCarriere,
   withCareer,
   withCareerTalent,
   withCoastalSwap,
   withSpecies,
   type CreatorDraft,
 } from './brouillon';
+import { remplirJusquAuTirage } from './defauts';
 import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage, type RubriqueDeCreation } from './vueDeLaCreation';
 import { advancementLabel, careerLabelFor, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -51,7 +54,7 @@ import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { codexLookupById } from '../codex/registry';
 import { randomSpeciesTable, rollCareer, XP_CAREER_TOP3, XP_CHARS_KEPT, XP_CHARS_REASSIGNED, XP_SPECIES_ACCEPTED } from '../../engine/creation';
-import { aucunDe, deFixe, deMin } from '../../engine/dice.testkit';
+import { deFixe, deMin } from '../../engine/dice.testkit';
 
 const livre = livreDe(catalogueDuBanc());
 const catDeBase = catalogueDeTest(livre);
@@ -412,7 +415,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     const d = newDraft(1, cat);
     const de = randomSpeciesTable(especesOffertes(d, cat), cat).die;
     expect(du(rubriquesDeLaPage(d, 'species', undefined, cat), 'tirage', 'geste')).toMatchObject({ geste: { geste: 'tirerLEspece' }, donnees: { genre: 'tirage', de, gain: { px: XP_SPECIES_ACCEPTED } } });
-    const tire = rollDraftSpecies(d, cat);
+    const tire = avecLeJetDEspece(d, 42, cat);
     const page = rubriquesDeLaPage(tire, 'species', undefined, cat);
     expect(du(page, 'tirage', 'jet').jet).toEqual({
       tirage: 'espece', de, jet: tire.speciesRoll!.roll,
@@ -519,7 +522,7 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
   const cat = catalogueDeTest({ ...livre, regles: { 'creation-5e': true } });
   const neuf = (): CreatorDraft => newDraft(7, cat);
   /** Le brouillon 5e, l'espèce puis la carrière tirées. */
-  const garde = (): CreatorDraft => rollDraftCareer(rollDraftSpecies(neuf(), cat), cat);
+  const garde = (): CreatorDraft => rollDraftCareer(avecLeJetDEspece(neuf(), 1, cat), cat);
 
   it('l’espèce gardée vaut +1 Fortune, au geste puis en valeur', () => {
     const d = neuf();
@@ -527,14 +530,15 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
     expect(donnee(rubriquesDeLaPage(garde(), 'species', undefined, cat), 'fortune')).toEqual({ genre: 'gain', part: 'fortune', n: 1 });
   });
 
-  it('le tirage parmi les espèces et carrières offertes ne pose aucun jet sur le brouillon', () => {
-    const d = neuf();
-    const especes = ['humains-reiklander', 'nains'];
-    expect(tirerUneEspeceOfferte(d, deMin, { especes, carriere: 'ratier' }, cat)).toBe('humains-reiklander');
-    expect(tirerUneEspeceOfferte(d, aucunDe, { especes, carriere: 'carriere-inexistante' }, cat)).toMatchObject({ refus: expect.any(String) });
-    expect(tirerUneEspeceOfferte(d, aucunDe, { especes: ['humains-nordland'], carriere: 'ratier' }, cat)).toMatchObject({ refus: expect.any(String) });
-    expect(d.speciesRoll).toBeUndefined();
-    expect(d.speciesId).toBe('');
+  it('la recrue d’une carrière : son espèce se tire parmi les admises qui l’offrent ; aucune ne l’offre : refus (CRB 006 l.5-17)', () => {
+    const recrue = (carriere: string): CreatorDraft => recrueDeLaCarriere(neuf(), carriere);
+    const ratier = recrue('ratier');
+    expect(remplirJusquAuTirage(ratier, 'species', cat)).toMatchObject({ brouillon: ratier, tirage: { geste: 'tirerLEspece' } });
+    const offrent = especesQuiOffrent(ratier, 'ratier', cat).map((s) => s.id);
+    const rangees = rangeesDuTirageDEspece(ratier, cat);
+    const total = rangees[rangees.length - 1].max;
+    for (const jet of [1, total]) expect(offrent).toContain(avecLeJetDEspece(ratier, jet, cat).speciesId);
+    expect(remplirJusquAuTirage(recrue('carriere-inexistante'), 'species', cat)).toMatchObject({ refus: expect.any(String) });
   });
 
   it('la carrière : la relance pour une dotation, le choix des dotations du niveau 2 et son quota, le gain en dotations', () => {

@@ -4,10 +4,11 @@
 import {
   apresLeGeste,
   brouillonDeLaPartie,
+  recrueDeLaCarriere,
+  type Partie,
   pagesDeCreation,
   refusDeLaPage,
   rubriquesDeLaPage,
-  tirerUneEspeceOfferte,
   type GesteDuBrouillon,
   type CreatorDraft,
   type PageDeCreation,
@@ -30,7 +31,6 @@ import {
   rangDansLePlan,
   remettreEtPorter,
   type DotationResolue,
-  type RNG,
   type Combatant,
   type CharKey,
   type ConditionInstance,
@@ -152,11 +152,12 @@ export function remiseDuPlanALaRecrue(apercu: Combatant, dotations: readonly Dot
   return equiperDuPlan(remettreEtPorter(apercu, dotations, ids), ids).remise;
 }
 
-/** CRB 006 l.9-17 ; CRB 013 l.7-9 */
-export function tirerUneEspece(rng: RNG, carriere: string, especes: readonly string[]): string {
-  const espece = tirerUneEspeceOfferte(brouillonDeLaPartie(0, 0), rng, { especes, carriere });
-  if (typeof espece !== 'string') throw new Error(`Espèce de la recrue ${carriere} : ${espece.refus}`);
-  return espece;
+/** L'espèce de la recrue de carrière `carriere` sur la graine `graine` : levée dans la partie `partie` par la porte des
+ *  jets, parmi les espèces qui offrent sa carrière (`recrueDeLaCarriere`). CRB 006 l.9-17 ; CRB 013 l.7-9 ; #6119 */
+export function especeDeLaRecrue(partie: Pick<Partie, 'leverLeBrouillon'>, graine: number, carriere: string): string {
+  const leve = partie.leverLeBrouillon(recrueDeLaCarriere(brouillonDeLaPartie(graine, 0), carriere), 'species');
+  if ('refus' in leve) throw new Error(`Espèce de la recrue ${carriere} : ${leve.refus}`);
+  return leve.speciesId;
 }
 
 /** Valeur courante d'une Caractéristique, Augmentations et effets compris. */

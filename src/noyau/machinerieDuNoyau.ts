@@ -24,6 +24,7 @@ import type { BattleClickOpts, OptionsDuClic } from './targetingModes';
 import type { Jeu, NetState, PaquetALancer, PendingInteract } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BrouillonTire } from './creation/creationEnCours';
+import type { CreatorDraft, StepId } from './creation/brouillon';
 
 export interface MachinerieDuNoyau {
   // ── Ids du monde ──
@@ -38,6 +39,10 @@ export interface MachinerieDuNoyau {
   /** Le prochain brouillon de la suite de la partie et son porteur (`creationEnCours.ts`), dont il avance le rang : écrivain
    *  unique de `suiteDesBrouillons`. #5717, #6048 */
   tirerUnBrouillon: () => BrouillonTire;
+  /** Le brouillon `depart` mené par les défauts de la création jusqu'à l'étape `jusqua` (`remplirJusquAuTirage`), chaque
+   *  tirage par la porte des jets au porteur de la levée, qu'aucun siège ne tient (`Jeu.levee`) ; ou le refus d'une étape.
+   *  #6118 */
+  leverLeBrouillon: (depart: CreatorDraft, jusqua: StepId) => CreatorDraft | { refus: string };
   // ── Horloge ──
   /** Écrivain UNIQUE de l'avance de `gameTime` : pose l'horloge, tire les effets programmés échus
    *  (`fireScheduledEffects`, #668) puis dissipe les effets à durée d'horloge échus (`purgeSurAvanceDHorloge`, #1599). */

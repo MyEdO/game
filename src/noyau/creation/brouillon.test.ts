@@ -6,7 +6,7 @@ import {
   skillsSubMessage,
   withSpecies,
   withCareer,
-  rollDraftSpecies,
+  avecLeJetDEspece,
   rollDraftCareer,
   tirerLaVariante,
   rollDraftChars,
@@ -139,10 +139,10 @@ describe('aléatoire FIGÉ (anti-savescum)', () => {
     expect(charRolls(rerolled)).not.toEqual(charRolls(d));
     expect(charRolls(rerolled)).toEqual(charRolls(rerolled));
   });
-  it('le tirage d\'espèce est unique et ne se relance pas', () => {
-    const d1 = rollDraftSpecies(draft(), cat);
-    expect(d1.speciesRoll).toBeTruthy();
-    expect(rollDraftSpecies(d1, cat)).toBe(d1); // déjà tiré → no-op
+  it('le jet d\'espèce pose la rangée qu\'il atteint et son espèce nominale', () => {
+    const d1 = avecLeJetDEspece(draft(), 92, cat);
+    expect(d1.speciesRoll).toEqual({ roll: 92, ids: [d1.speciesId, ...d1.speciesRoll!.ids.slice(1)] });
+    expect(d1.speciesId).toBe('halflings'); // LDB 04 l.93-101
   });
   it('les talents d\'espèce aléatoires sont identiques à chaque résolution (seed fixe)', () => {
     const d = rollDraftTalents(draft()); // geste 5c posé — Reiklander : « 3 Talent aléatoire »
@@ -363,7 +363,7 @@ describe('Riverains ⇄ Côtiers (MDG 09 l.9, #393 P2 correctif utilisateur)', (
 
 describe('bonus de PX (LDB 04/05)', () => {
   it('espèce : +20 tant qu\'on choisit une espèce de la borne tirée, 0 sinon', () => {
-    const d1 = rollDraftSpecies(draft(), cat);
+    const d1 = avecLeJetDEspece(draft(), 42, cat);
     expect(speciesXp(d1)).toBe(20);
     // Une espèce HORS de la borne tirée perd le bonus (la borne d100 ne contient pas tout).
     const outside = ['nains', 'halflings', 'hauts-elfes'].find((id) => !d1.speciesRoll!.ids.includes(id))!;

@@ -7,7 +7,6 @@ import { findTableEntry } from './tables';
 import { CHAR_KEYS, CharKey } from './types';
 import {
   randomSpeciesTable,
-  rollSpecies,
   rollCareer,
   validatePointBuy,
   POINT_BUY_TOTAL,
@@ -182,12 +181,6 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
       expect(new Set(races), regles.filter((_, i) => masque & (2 ** i)).join('+') || 'aucune').toEqual(ouvertes);
       expect(races).toHaveLength(ouvertes.size);
     }
-  });
-
-  it('rollSpecies : au dé de la table, la rangée atteinte', () => {
-    const a = rollSpecies(makeRNG(7), undefined, undefined, cat);
-    expect(a).toEqual(rollSpecies(makeRNG(7), undefined, undefined, cat));
-    expect(a.ids).toEqual(auJet(a.roll));
   });
 
   it('le gate porte sur l’ESPÈCE (`gatedByRule`), pas sur son livre : une espèce NADJ sans le champ est ouverte dans sa race', () => {

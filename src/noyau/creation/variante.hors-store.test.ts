@@ -24,7 +24,7 @@ import {
   AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, MUTATION, MUTATION_DE_LA_SOUS_TABLE, MUTATION_PHYSIQUE, ORDINAIRE, SOUS_TABLE,
 } from '../../hote/varianteDEspece.testkit';
 import { buildHero, validateStep, withCareer, type CreatorDraft } from './brouillon';
-import { fillDraftDefaults } from './defauts';
+import { brouillonAuxJets } from './remplir.testkit';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { apresLeGeste, gestesOfferts, type GesteDuBrouillon } from './vueDeLaCreation';
 
@@ -176,7 +176,7 @@ describe('la variante d’espèce par la porte des jets (#6048)', () => {
     jouer(banc, HOTE, (g) => g.geste === 'variante' && g.args[0] === cle({ id: MUTATION }));
     poser(banc, HOTE, 60);
     const cat = banc.getState().catalogue;
-    const d = fillDraftDefaults(withCareer(banc.getState().creation!.brouillon, CARRIERE_DE_LA_RECRUE), 'presentation', cat);
+    const d = brouillonAuxJets(withCareer(banc.getState().creation!.brouillon, CARRIERE_DE_LA_RECRUE), 'presentation', cat);
     expect(buildHero(d, fabriqueLocale('h'), undefined, cat).mutations!.map((m) => m.id)).toEqual([AUTRE_MUTATION_PHYSIQUE]);
     const fiche = partDeLaFiche(ficheDeHerosDuBrouillon(d, undefined, cat));
     expect(refusDeLaFiche(fiche, cat)).toBeUndefined();

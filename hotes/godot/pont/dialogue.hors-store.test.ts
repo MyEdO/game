@@ -5,7 +5,7 @@
  * en nœud, puis la dernière réponse qui la clôt et rend les gestes d'exploration.
  */
 import { describe, it, expect } from 'vitest';
-import { drainer, table, enFocus } from './pont.testkit';
+import { drainer, fenetresVidees, table } from './pont.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 
 const { appel } = table();
@@ -13,7 +13,7 @@ const { appel } = table();
 describe('la conversation par le pont', () => {
   it('parler à Gustav, répondre de nœud en nœud, la conversation close', () => {
     let { suite } = drainer(appel, appel('demarrer', { scenario: 'dialogue-multi', graine: 7 }));
-    while (suite.vue.projection.fenetre) ({ suite } = drainer(appel, appel('jouer', enFocus(suite.vue)!.jeu)));
+    suite = fenetresVidees(appel, suite);
     expect(suite.vue.zones['exploration.gestes'].map((b) => b.libelle), 'Gustav hors de portée : rien à lui dire').not.toContain('Gustav : Parler');
     ({ suite } = drainer(appel, appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 5, y: 4 }] })));
     const parler = suite.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Gustav : Parler');

@@ -4797,6 +4797,8 @@ export const fr = {
   'crea.choisirRace': 'Choisissez votre race.',
   'crea.trancherLaVariante': 'Tirez la variante de votre espèce, ou choisissez-la.',
   'crea.tirerLaMutation': 'Tirez la mutation de votre variante.',
+  'crea.etape.espece': 'Race',
+  'crea.journal.especeTiree': 'Race tirée ({jet}) : {espece}',
   'crea.etape.varianteOuAucune': 'Variante d’espèce, ou aucune',
   'crea.etape.varianteTiree': 'Variante d’espèce tirée',
   'crea.choisirCarriere': 'Choisissez votre carrière.',

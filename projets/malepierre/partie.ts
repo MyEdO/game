@@ -12,9 +12,9 @@ import type { Stockage } from '../../src/lib/stockage';
 import { t } from '../../src/i18n';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
-  apresLeGeste, effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
-  intentionDeCreationDeCompagnie, pagesDeCreation, refusDEngager, refusDeLaPage, rubriquesDeLaPage, snapshotSave,
-  type AdversaireDuCombat, type Catalogue, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type GesteDuBrouillon, type PageDeCreation, type ResultatDeLAppel, type SaveGame,
+  effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
+  intentionDeCreationDeCompagnie, refusDEngager, snapshotSave,
+  type AdversaireDuCombat, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type ResultatDeLAppel, type SaveGame,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -102,31 +102,12 @@ const INTERLUDE = flowFromEffects([{ type: 'interlude', weeks: 1 }]);
 /** Ouvre l'interlude de la bande de `o` ; ses fenêtres le mènent jusqu'à sa clôture. */
 export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel => o.partie.jouerLeFlowDeScene({ flow: INTERLUDE, label: t('malepierre.interlude') });
 
-/** Les gestes que la page `p` du brouillon `d` offre sous le catalogue `cat` : ses boutons non refusés et non pressés,
- *  puis les options non refusées et non choisies de ses choix. */
-function gestesOfferts(d: CreatorDraft, p: PageDeCreation, cat: Catalogue): GesteDuBrouillon[] {
-  const rubriques = rubriquesDeLaPage(d, p, {}, cat);
-  return [
-    ...rubriques.flatMap((r) => (r.genre === 'geste' && !r.refus && !r.presse ? [r.geste] : [])),
-    ...rubriques.flatMap((r) => (r.genre === 'choix' ? r.options.filter((o) => !o.refus && !o.choisie).map((o) => o.geste) : [])),
-  ];
-}
-
-/** Le brouillon `d` mené sous le catalogue `cat` de sa partie page après page, chacune par le premier geste offert
- *  qu'elle n'a pas encore joué, jusqu'à ce qu'elle se quitte ; les pages se relisent après chacune, celle qu'un choix
- *  fait naître comprise. MyEdO/game#5218 ; #6003 */
-export function brouillonMene(d: CreatorDraft, cat: Catalogue): CreatorDraft {
-  let mene = d;
-  for (let i = 0, p = pagesDeCreation(mene, cat)[i]; p; p = pagesDeCreation(mene, cat)[++i]) {
-    const joues = new Set<string>();
-    while (refusDeLaPage(mene, p, cat) !== null) {
-      const geste = gestesOfferts(mene, p, cat).find((g) => !joues.has(JSON.stringify(g)));
-      if (!geste) throw new Error(`page ${p} : ${refusDeLaPage(mene, p, cat)}`);
-      joues.add(JSON.stringify(geste));
-      mene = apresLeGeste(mene, geste, cat);
-    }
-  }
-  return mene;
+/** Le brouillon `d` levé dans la partie de `o` jusqu'à sa présentation, chaque tirage par la porte des jets
+ *  (`Partie.leverLeBrouillon`). #6118 */
+export function brouillonLeve(o: PartieDeLHote, d: CreatorDraft): CreatorDraft {
+  const leve = o.partie.leverLeBrouillon(d, 'presentation');
+  if ('refus' in leve) throw new Error(leve.refus);
+  return leve;
 }
 
 /** Lie au chef de la compagnie `compagnie` de `o`, celle du groupe par défaut, son premier membre vivant sans patron,
@@ -168,22 +149,22 @@ function leverUneCompagnie(
 }
 
 /** Lève `n` candidats hommes de main dans une compagnie neuve de `o`, sans richesse de départ, au lieu du groupe, chacun
- *  créé par le brouillon suivant de la partie mené (`brouillonMene`), ni à gages ni lié : la bande les engage
+ *  créé par le brouillon suivant de la partie levé (`brouillonLeve`), ni à gages ni lié : la bande les engage
  *  (`candidatsOfferts`). Rend les lignes que le journal écrit. MyEdO/game#5201 § 7 */
 export function leverLesCandidats(o: PartieDeLHote, n: number): Ligne[] {
   const journal: Ligne[] = [];
   const compagnie = leverUneCompagnie(o, 'malepierre.candidats', journal, { sansRichesseDeDepart: true });
   for (let i = 0; i < n; i++) {
-    journal.push(...jouerLeJeu(o, intentionDEngagement(brouillonMene(o.partie.tirerUnBrouillon(), o.partie.etat().catalogue), { compagnie, options: {} }), null).journal);
+    journal.push(...jouerLeJeu(o, intentionDEngagement(brouillonLeve(o, o.partie.tirerUnBrouillon()), { compagnie, options: {} }), null).journal);
   }
   return journal;
 }
 
 /** Lève `taille` membres dans la compagnie `compagnie` de `o`, celle du groupe par défaut (`leverLeMembre`), chacun
- *  créé par le brouillon suivant de la partie mené (`brouillonMene`) ; rend les lignes que le journal écrit. */
+ *  créé par le brouillon suivant de la partie levé (`brouillonLeve`) ; rend les lignes que le journal écrit. */
 export function leverLaBande(o: PartieDeLHote, taille: number, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
   const journal: Ligne[] = [];
-  for (let i = 0; i < taille; i++) journal.push(...leverLeMembre(o, brouillonMene(o.partie.tirerUnBrouillon(), o.partie.etat().catalogue), compagnie));
+  for (let i = 0; i < taille; i++) journal.push(...leverLeMembre(o, brouillonLeve(o, o.partie.tirerUnBrouillon()), compagnie));
   return journal;
 }
 

@@ -14,7 +14,7 @@ import {
   buildHero, careerCharKeys, carrieresOffertes, charRolls, draftChars, draftLevel, newDraft, pointsARepartir, rollDraftChars, validateStep,
   withAssignment, withCareer, withCharMode, withCompteur, withSpecies, withStar, type CreatorDraft,
 } from './brouillon';
-import { fillDraftDefaults } from './defauts';
+import { brouillonAuxJets } from './remplir.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 
 const CT: CharKey = 'capacite-de-tir';
@@ -60,7 +60,7 @@ describe('aucune Augmentation ne la monte', () => {
     const d = brouillon();
     expect(careerCharKeys(d, cat).includes(CT)).toBe(false);
     expect(withCompteur(rollDraftChars(d), { genre: 'augmentation', k: CT }, 1, cat).charAdvancesAlloc[CT]).toBeUndefined();
-    const hero = buildHero(fillDraftDefaults(rollDraftChars(d), 'presentation', cat), idsDeTest, undefined, cat);
+    const hero = buildHero(brouillonAuxJets(rollDraftChars(d), 'presentation', cat), idsDeTest, undefined, cat);
     hero.xp = 10_000;
     expect([hero.characteristics[CT], hero.charAdvances?.[CT]]).toEqual([0, undefined]);
     expect(coutDeLAugmentation(hero, { kind: 'caracteristique', char: CT }, true, 0, cat).ok).toBe(false);
@@ -78,7 +78,7 @@ describe('aucun signe astral ne la modifie (ADE II 03 l.38)', () => {
     const cle = op.characteristic;
     const c = composerLeJeu({ regles, livre: livreDUneEspece({ ...CARACTERISTIQUES_DU_LIVRE, [cle]: null }) });
     const d = withSpecies(newDraft(1, c), ESPECE_DU_LIVRE);
-    const f = fillDraftDefaults(withStar(rollDraftChars(withCareer(d, carrieresOffertes(d, c)[0].id)), signe.id), 'presentation', c);
+    const f = brouillonAuxJets(withStar(rollDraftChars(withCareer(d, carrieresOffertes(d, c)[0].id)), signe.id), 'presentation', c);
     expect([draftChars(f, c)[cle], buildHero(f, idsDeTest, undefined, c).characteristics[cle]]).toEqual([0, 0]);
   });
 });

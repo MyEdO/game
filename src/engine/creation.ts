@@ -53,33 +53,20 @@ export function randomSpeciesTable(
   };
 }
 
-type TirageDEspece = { roll: number; ids: string[] };
-
-/** LDB 04 l.91 ; CRB 006 l.7-17 */
-export function rollSpecies(rng: RNG, ouvertes?: readonly EntreeDuDataset<'species'>[], admissibles?: undefined, cat?: Catalogue): TirageDEspece;
-export function rollSpecies(rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: ReadonlySet<string> | undefined, cat?: Catalogue): TirageDEspece | null;
-export function rollSpecies(
-  rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined = undefined,
-  admissibles: ReadonlySet<string> | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): TirageDEspece | null {
-  const table = randomSpeciesTable(ouvertes, cat);
-  if (!admissibles) {
-    const r = rollDice(table.die, rng);
-    return { roll: r, ids: findTableEntry(table.entries, r).ids };
-  }
-
+/** Les rangées du Tableau des Races aléatoires des espèces `ouvertes` (`randomSpeciesTable`) restreintes aux espèces
+ *  `admissibles`, renumérotées de 1 à leur total : la table d'un tirage d'espèce filtré, `1d(total)` ; vide si aucune
+ *  n'est admise. CRB 006 l.9-17 ; CRB 013 l.7-9 */
+export function rangeesAdmissibles(
+  ouvertes: readonly EntreeDuDataset<'species'>[], admissibles: ReadonlySet<string>, cat: Catalogue = catalogueDuProcessus(),
+): RangeeDeRaces[] {
   let total = 0;
-  const rangees = table.entries.flatMap(({ min, max, ids }) => {
+  return randomSpeciesTable(ouvertes, cat).entries.flatMap(({ min, max, ids }) => {
     const retenus = ids.filter((id) => admissibles.has(id));
     if (!retenus.length) return [];
     const debut = total + 1;
     total += max - min + 1;
     return [{ min: debut, max: total, ids: retenus }];
   });
-  if (!total) return null;
-  const r = rng.int(1, total);
-  return { roll: r, ids: findTableEntry(rangees, r).ids };
 }
 
 /**

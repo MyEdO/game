@@ -20,7 +20,7 @@ import {
 } from '../../../src/noyau';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import { brouillonMene, leverLeMembre, ouvrir } from '../partie';
+import { brouillonLeve, leverLeMembre, ouvrir } from '../partie';
 
 /** Les PX crédités au héros bâti, donnée de la sonde. */
 const PX = 1000;
@@ -65,7 +65,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
     const o = ouvrir(5216);
     try {
       const cat = o.partie.etat().catalogue;
-      const brouillon = ['nom', 'physique'].reduce((d, id) => presser(d, id, cat), brouillonMene(withSpecies(newDraft(5216, cat), espece), cat));
+      const brouillon = ['nom', 'physique'].reduce((d, id) => presser(d, id, cat), brouillonLeve(o, withSpecies(newDraft(5216, cat), espece)));
       expect(brouillon.procedure).toBe('5e');
       expect(brouillon.speciesId).toBe(espece);
       leverLeMembre(o, brouillon);
@@ -103,7 +103,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
         const races = entreeDe('careers', carriere, cat)?.races;
         expect(races === undefined || races.includes(race), `${carriere} fermée à la race ${race}`).toBe(true);
       }
-      for (let i = 0; i < 3; i++) leverLeMembre(o, brouillonMene(withSpecies(o.partie.tirerUnBrouillon(), espece), cat));
+      for (let i = 0; i < 3; i++) leverLeMembre(o, brouillonLeve(o, withSpecies(o.partie.tirerUnBrouillon(), espece)));
       const [chef, ...hommesDeMain] = o.partie.etat().party;
       expect(hommesDeMain.length, 'la bande n’a levé aucun homme de main').toBeGreaterThan(0);
       for (const membre of [chef!, ...hommesDeMain]) {

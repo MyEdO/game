@@ -32,6 +32,7 @@ import {
   ACTIVITIES,
   ACTIONS,
   domains,
+  species,
 } from './index';
 import { CATEGORY_BY_SOURCE_KIND } from '../engine/types';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
@@ -186,6 +187,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
   it('chaque `entryCategory` déclarée fait DESCENDRE le renvoi à l’entrée jouée', () => {
     const POOLS: Record<string, { id: string }[]> = {
       symptoms, seaShanties, crewTestTypes, maladies, psychologies, maneuvers, spells, skills,
+      especes: species,
       // Familles à TABLE (vague 4b) : la ligne tirée est l'entrée jouée — les pools sont lus sur les
       // MÊMES fichiers que le Codex édite, jamais sur une copie du résolveur.
       mutations, mutationTables,

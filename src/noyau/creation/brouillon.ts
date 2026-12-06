@@ -1,10 +1,13 @@
 /**
  * Brouillon de création de personnage (état + dérivations PURES de l'assistant) — LDB 04/05.
  *
- * Tout l'aléatoire est FIGÉ par des flux RNG seedés dérivés d'un seed unique tiré à l'ouverture
+ * L'espèce se tire par la porte des jets (`creationEnCours.ts`) : le jet tombé est STOCKÉ au brouillon
+ * (`speciesRoll`, `avecLeJetDEspece`), jamais re-tiré ; +20 PX si on garde une espèce de sa rangée, pas de relance
+ * (LDB 04 l.91). #6048
+ *
+ * Le reste de l'aléatoire est FIGÉ par des flux RNG seedés dérivés d'un seed unique tiré à l'ouverture
  * de l'assistant : re-calculer une dérivation redonne le MÊME résultat (anti-savescum), et les
  * bonus de PX des tirages acceptés sont perdus dès qu'on dévie du chemin RAW :
- *  - Espèce (LDB 04 l.91) : d100 figé ; +20 PX si on le garde tel quel ; pas de relance.
  *  - Carrière (LDB 05 l.208-212) : 1er jet accepté = +50 PX ; sinon 2 jets de plus, choix parmi
  *    les 3 = +25 PX ; sinon choix libre / « continuez à relancer » = 0 PX (relances RAW l.212).
  *  - Caractéristiques (LDB 05 l.337-341) : tirage gardé = +50 ; réassignation des dix jets = +25 ;
@@ -24,7 +27,9 @@ import { CharKey, CHAR_KEYS, Characteristics, Combatant, type HeroDetails, type 
 import { garanti } from '../../lib/garanti';
 import type { Status } from '../../engine/money';
 import {
-  rollSpecies,
+  rangeesAdmissibles,
+  randomSpeciesTable,
+  type RangeeDeRaces,
   rollCareer,
   rollVariante,
   validatePointBuy,
@@ -99,7 +104,8 @@ import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { generateName } from '../../engine/names';
-import { makeRNG, type RNG } from '../../engine/dice';
+import { makeRNG } from '../../engine/dice';
+import { findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -125,6 +131,9 @@ export interface CreatorDraft
    *  de cette borne, parmi lesquelles le joueur choisit librement (bonus de PX conservé). Absent
    *  tant que le d100 n'a pas été lancé. */
   speciesRoll?: { roll: number; ids: string[] };
+  /** La recrue d'une carrière (`recrueDeLaCarriere`) : son générateur pose la carrière d'abord, et son espèce se tire parmi
+   *  celles qui l'offrent ; absent, le Tableau entier. CRB 006 l.9-17 ; CRB 013 l.7-9 */
+  especeParLaCarriere?: true;
   // 2) Carrière
   /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
   careerId: string;
@@ -326,16 +335,6 @@ export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProc
 };
 
 // ── 1) Espèce ──
-type FiltreDEspece = { especes: readonly string[]; carriere: string };
-type TirageDEspece = NonNullable<CreatorDraft['speciesRoll']>;
-
-function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: undefined, cat: Catalogue): TirageDEspece;
-function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece, cat: Catalogue): TirageDEspece | null;
-function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece | undefined, cat: Catalogue): TirageDEspece | null {
-  const offertes = especesOffertes(d, cat);
-  const admissibles = filtre && new Set(especesQuiOffrent(d, filtre.carriere, cat).map((s) => s.id).filter((id) => filtre.especes.includes(id)));
-  return rollSpecies(rng, offertes, admissibles, cat);
-}
 
 /** Les espèces offertes au brouillon `d` (`especesOffertes`) qui offrent la carrière `carriere` (`carrieresOffertes`).
  *  CRB 006 l.5-17 ; CRB 013 l.7-9 */
@@ -343,17 +342,24 @@ export function especesQuiOffrent(d: CreatorDraft, carriere: string, cat: Catalo
   return especesOffertes(d, cat).filter((s) => carrieresOffertes(withSpecies(d, s.id), cat).some((c) => c.id === carriere));
 }
 
-export function rollDraftSpecies(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  if (d.speciesRoll) return d; // FIGÉ : pas de relance (LDB 04 — aucune n'est offerte)
-  const r = tirageDEspece(d, fluxDeCreation(d.seed, 'espece'), undefined, cat);
-  // La rangée tirée offre `ids`, sa première choisie par défaut. LDB 04 l.91 ; ADE I 02 l.257
-  return withSpecies({ ...d, speciesRoll: r }, r.ids[0]);
+/** `d`, la recrue de la carrière `carriere` : sa carrière posée d'abord, son espèce tirée parmi celles qui l'offrent
+ *  (`rangeesDuTirageDEspece`). Le siège qui crée son héros tire le Tableau entier. LDB 04 l.91 ; CRB 013 l.7-9 */
+export const recrueDeLaCarriere = (d: CreatorDraft, carriere: string): CreatorDraft => ({ ...withCareer(d, carriere), especeParLaCarriere: true });
+
+/** Les rangées que tire l'espèce de `d` : le Tableau des Races aléatoires de ses espèces offertes ; la recrue d'une carrière
+ *  (`especeParLaCarriere`), restreint aux espèces qui l'offrent (`rangeesAdmissibles`), vide si aucune.
+ *  LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
+export function rangeesDuTirageDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RangeeDeRaces[] {
+  const offertes = especesOffertes(d, cat);
+  if (!d.especeParLaCarriere) return randomSpeciesTable(offertes, cat).entries;
+  return rangeesAdmissibles(offertes, new Set(especesQuiOffrent(d, d.careerId, cat).map((s) => s.id)), cat);
 }
 
-/** CRB 006 l.5-17 ; CRB 013 l.7-9 */
-export function tirerUneEspeceOfferte(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece, cat: Catalogue = catalogueDuProcessus()): string | { refus: string } {
-  const tirage = tirageDEspece(d, rng, filtre, cat);
-  return tirage ? tirage.ids[0] : { refus: 'Aucune espèce offerte pour cette carrière.' };
+/** `d` au jet `jet` du tirage de son espèce (`rangeesDuTirageDEspece`) : la rangée atteinte, figée (`speciesRoll`), et
+ *  son espèce nominale choisie, que le joueur peut changer pour une autre de la rangée. LDB 04 l.91 ; ADE I 02 l.257 */
+export function avecLeJetDEspece(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const { ids } = findTableEntry(rangeesDuTirageDEspece(d, cat), jet);
+  return withSpecies({ ...d, speciesRoll: { roll: jet, ids } }, ids[0]);
 }
 
 /** L'espèce choisie est-elle de la rangée tirée ? LDB 04 l.91 ; CRB 006 l.7 */
