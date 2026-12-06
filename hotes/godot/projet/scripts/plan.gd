@@ -115,7 +115,7 @@ var ecran: Variant = null:
 var niveaux: Array = [1.0]:
 	set(valeur):
 		niveaux = valeur
-		niveau = mini(niveau, niveaux.size() - 1)
+		niveau = int(MiseEnPage.niveau_au_pas(niveau, 0, niveaux.size()))
 		_vue_changee()
 ## Le pion de chaque compagnie (champ `pions` du `Plan`, `PionDuPlan`).
 var pions: Array = []:
@@ -128,8 +128,6 @@ var niveau := 0
 const FAMILLE_DES_SYMBOLES := "motif"
 const FAMILLE_DU_DECOR := "decor"
 const NOMS := preload("res://art/noms_de_carte.tres")
-## Les points de chaque courbe du contour d'un écu (`_ecu`).
-const PAS_DE_L_ECU := 8
 ## La part de la largeur d'un nom où le noyau l'ancre (`Etiquette.ancre`).
 const PART_DE_L_ANCRE := {debut = 0.0, milieu = 0.5, fin = 1.0}
 ## Le rang de dessin du calque passé dessus, après celui de tout composant du plan.
@@ -204,7 +202,7 @@ func _draw() -> void:
 ## `MiseEnPage.taille_du_symbole`), sinon le carré de son rond.
 func _marque(p: Dictionary) -> Rect2:
 	var echelle: float = _au_niveau(p).echelle if p.has("auNiveau") else 1.0
-	var cote := MiseEnPage.cote_du_rond(float(_rayon(p.ton))) if not p.has("symbole") else MiseEnPage.taille_du_symbole(MiseEnPage.cote_du_symbole(_echelle().x / _zoom(), symbole, _famille().largeur, _famille().hauteur), echelle)
+	var cote := MiseEnPage.cote_du_rond(float(_rayon(p.ton))) if not p.has("symbole") else MiseEnPage.taille_du_symbole(MiseEnPage.cote_du_symbole(_echelle_au_niveau().x, symbole, _famille().largeur, _famille().hauteur), echelle)
 	return Rect2(MiseEnPage.coin_du_centre(_place(p), cote.x, cote.y), cote)
 
 
@@ -255,7 +253,7 @@ func _noms_poses() -> Array:
 	var poses := []
 	if noms == null:
 		return poses
-	var echelle := _echelle() / _zoom()
+	var echelle := _echelle_au_niveau()
 	for p in points:
 		var e: Variant = _au_niveau(p).etiquette if p.has("auNiveau") else null
 		if e == null:
@@ -302,8 +300,8 @@ func _dessiner_les_armes(p: Dictionary) -> void:
 	var armes := _armes(p)
 	if armes.has("embleme"):
 		var disque: Rect2 = armes.embleme
-		var rayon := disque.size.x / 2.0
-		var cote := rayon / float(_famille().heraldique.armes.disque)
+		var rayon := MiseEnPage.rayon_de_la_marque(disque.size.y)
+		var cote := MiseEnPage.cote_d_une_piece(_marque(p).size.x, float(_famille().heraldique.armes.pastille))
 		draw_circle(disque.get_center(), rayon, get_theme_color(&"ivoire", Dessin.TYPE), true, -1.0, true)
 		draw_arc(disque.get_center(), rayon, 0.0, TAU, 32, get_theme_color(&"or_eclat", Dessin.TYPE), 1.5, true)
 		var embleme := Dessin.embleme(p.embleme, cote)
@@ -321,16 +319,16 @@ func _dessiner_les_armes(p: Dictionary) -> void:
 func _armes(p: Dictionary) -> Dictionary:
 	var armes: Dictionary = _famille().heraldique.armes
 	var marque := _marque(p)
-	var large := marque.size.x
 	var rects := {}
 	if p.has("embleme"):
-		var rayon := large * float(armes.pastille) * float(armes.disque)
-		rects.embleme = Rect2(Vector2(marque.end.x - rayon, marque.position.y - rayon), Vector2(rayon, rayon) * 2.0)
+		var cote := MiseEnPage.cote_d_une_piece(marque.size.x, float(armes.pastille))
+		var disque := MiseEnPage.cote_du_rond(MiseEnPage.rayon_de_la_pastille(cote, float(armes.disque)))
+		rects.embleme = Rect2(MiseEnPage.coin_du_centre(Vector2(marque.end.x, marque.position.y), disque.x, disque.y), disque)
 	if p.has("tenant"):
-		var l := large * float(armes.ecu)
-		var h := l * float(_famille().heraldique.ecu.hauteur)
-		var pointe := marque.position.y + l * float(armes.pointe)
-		rects.tenant = Rect2(Vector2(marque.position.x - l / 2.0, pointe - h), Vector2(l, h))
+		var l := MiseEnPage.cote_d_une_piece(marque.size.x, float(armes.ecu))
+		var hauteur := float(_famille().heraldique.ecu.hauteur)
+		var pointe := MiseEnPage.pointe_de_l_ecu_du_tenant(marque.position, l, float(armes.pointe))
+		rects.tenant = Rect2(MiseEnPage.coin_de_l_ecu(pointe, l, hauteur), MiseEnPage.taille_de_l_ecu(l, hauteur))
 	return rects
 
 
@@ -349,10 +347,8 @@ func _dessiner_les_pions() -> void:
 		var vers := _au_plan(float(pion.vers.x), float(pion.vers.y))
 		var teinte := _teinte(pion.teinte)
 		draw_line(pied, vers, Color(_teinte("carte-parchemin"), 0.75), 6.0, true)
-		draw_dashed_line(pied, vers, teinte, 3.0, l * 0.2, true, true)
-		var sens := (vers - pied).normalized()
-		var f := l * 0.26
-		var pointe := PackedVector2Array([vers, vers - sens * f * 1.6 + sens.orthogonal() * f, vers - sens * f * 1.6 - sens.orthogonal() * f])
+		draw_dashed_line(pied, vers, teinte, 3.0, MiseEnPage.tiret_du_trajet(l), true, true)
+		var pointe := PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, pied.x, pied.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, pied.x, pied.y, l, -1.0)])
 		draw_colored_polygon(pointe, teinte)
 	for pion in pions:
 		var l := _largeur_du_pion(pion)
@@ -361,24 +357,23 @@ func _dessiner_les_pions() -> void:
 		var effectif := str(int(pion.effectif))
 		var texte: Dictionary = forme.effectif
 		if pion.has("embleme"):
-			var disque := pied + Vector2(0.0, -l * float(forme.disque.haut))
-			var cote := l * float(forme.disque.embleme)
-			draw_circle(disque, l * float(forme.disque.rayon), get_theme_color(&"ivoire", Dessin.TYPE), true, -1.0, true)
+			var disque := MiseEnPage.au_dessus_du_pied(pied, l, float(forme.disque.haut))
+			var cote := MiseEnPage.cote_d_une_piece(l, float(forme.disque.embleme))
+			draw_circle(disque, MiseEnPage.cote_d_une_piece(l, float(forme.disque.rayon)), get_theme_color(&"ivoire", Dessin.TYPE), true, -1.0, true)
 			var embleme := Dessin.embleme(pion.embleme, cote)
 			if embleme != null:
 				draw_texture_rect(embleme, Rect2(MiseEnPage.coin_du_centre(disque, cote, cote), Vector2(cote, cote)), false)
 			texte = forme.sousLEmbleme
-		var corps := l * float(texte.corps)
-		var milieu := pied + Vector2(0.0, -l * float(texte.haut))
-		var taille := int(maxf(1.0, corps))
+		var milieu := MiseEnPage.au_dessus_du_pied(pied, l, float(texte.haut))
+		var taille := int(MiseEnPage.corps_au_plan(float(texte.corps), l))
 		var largeur := police.get_string_size(effectif, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
-		var origine := Vector2(milieu.x - largeur / 2.0, milieu.y + (police.get_ascent(taille) - police.get_descent(taille)) / 2.0)
+		var origine := MiseEnPage.origine_du_texte_centre(milieu, largeur, police.get_ascent(taille), police.get_descent(taille))
 		draw_string(police, origine, effectif, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, NOMS.get_color(&"font_color", &"Pion"))
 
 
 ## La largeur à l'écran de l'écu du pion `pion` au niveau montré : la sienne au premier niveau, divisée par le zoom.
 func _largeur_du_pion(pion: Dictionary) -> float:
-	return float(pion.largeur) * _echelle().x / _zoom()
+	return MiseEnPage.cote_d_une_piece(_echelle_au_niveau().x, float(pion.largeur))
 
 
 ## Le point du contrôle où se plante la pointe de l'écu du pion `pion` au niveau montré.
@@ -390,8 +385,8 @@ func _pied(pion: Dictionary) -> Vector2:
 ## Le rectangle qui tient l'écu du pion `pion` au niveau montré.
 func _ecu_du_pion(pion: Dictionary) -> Rect2:
 	var l := _largeur_du_pion(pion)
-	var h := l * float(_famille().heraldique.ecu.hauteur)
-	return Rect2(_pied(pion) - Vector2(l / 2.0, h), Vector2(l, h))
+	var hauteur := float(_famille().heraldique.ecu.hauteur)
+	return Rect2(MiseEnPage.coin_de_l_ecu(_pied(pion), l, hauteur), MiseEnPage.taille_de_l_ecu(l, hauteur))
 
 
 ## Un écu large de `l` à la `teinte`, cerclé d'or, sa pointe en `pointe` (`_ecu`).
@@ -404,26 +399,13 @@ func _dessiner_l_ecu(pointe: Vector2, l: float, teinte: Color) -> void:
 
 
 ## Le contour d'un écu large de `l`, sa pointe en `pointe`, au contour d'un écu du catalogue (`heraldique.ecu` : sa
-## hauteur, ses flancs droits jusqu'à `flanc` de sa hauteur, puis deux courbes jusqu'à la pointe).
+## hauteur, ses flancs et ses courbes, `MiseEnPage.point_de_l_ecu`).
 func _ecu(pointe: Vector2, l: float) -> PackedVector2Array:
 	var ecu: Dictionary = _famille().heraldique.ecu
-	var a := l / 2.0
-	var h := l * float(ecu.hauteur)
-	var flanc := -h * float(ecu.flanc)
-	var courbe := -h * float(ecu.courbe)
-	var contour := PackedVector2Array([Vector2(-a, -h), Vector2(a, -h), Vector2(a, flanc)])
-	for i in range(1, PAS_DE_L_ECU + 1):
-		contour.append(_quadratique(Vector2(a, flanc), Vector2(a, courbe), Vector2.ZERO, float(i) / PAS_DE_L_ECU))
-	for i in range(1, PAS_DE_L_ECU + 1):
-		contour.append(_quadratique(Vector2.ZERO, Vector2(-a, courbe), Vector2(-a, flanc), float(i) / PAS_DE_L_ECU))
-	for i in contour.size():
-		contour[i] += pointe
+	var contour := PackedVector2Array()
+	for i in MiseEnPage.POINTS_DE_L_ECU:
+		contour.append(MiseEnPage.point_de_l_ecu(pointe, i, l, float(ecu.hauteur), float(ecu.flanc), float(ecu.courbe)))
 	return contour
-
-
-## Le point de la courbe de Bézier quadratique de `debut` à `fin`, de point de contrôle `controle`, au paramètre `t`.
-static func _quadratique(debut: Vector2, controle: Vector2, fin: Vector2, t: float) -> Vector2:
-	return debut.lerp(controle, t).lerp(controle.lerp(fin, t), t)
 
 
 ## La couleur du jeton `jeton` des teintes de la famille des symboles (les `--carte-*` du kit).
@@ -480,13 +462,11 @@ func _marge() -> float:
 ## La part du cadre montrée : l'emprise réduite du facteur du niveau montré (`_zoom`), centrée sur `_centre` (celui de
 ## l'emprise sans lui) et bornée à l'emprise ; l'emprise entière au premier niveau.
 func _fenetre() -> Dictionary:
-	var z := _zoom()
-	var l := float(emprise.largeur) / z
-	var h := float(emprise.hauteur) / z
-	var c: Vector2 = _centre if _centre != null else Vector2(float(emprise.x) + float(emprise.largeur) / 2.0, float(emprise.y) + float(emprise.hauteur) / 2.0)
-	var x := clampf(c.x, float(emprise.x) + l / 2.0, float(emprise.x) + float(emprise.largeur) - l / 2.0)
-	var y := clampf(c.y, float(emprise.y) + h / 2.0, float(emprise.y) + float(emprise.hauteur) - h / 2.0)
-	return {x = x - l / 2.0, y = y - h / 2.0, largeur = l, hauteur = h}
+	var e := [float(emprise.x), float(emprise.y), float(emprise.largeur), float(emprise.hauteur)]
+	var taille := MiseEnPage.taille_de_la_fenetre(_zoom(), e[2], e[3])
+	var c: Vector2 = _centre if _centre != null else MiseEnPage.centre_de_l_emprise(e[0], e[1], e[2], e[3])
+	var coin := MiseEnPage.coin_de_la_fenetre(c, _zoom(), e[0], e[1], e[2], e[3])
+	return {x = coin.x, y = coin.y, largeur = taille.x, hauteur = taille.y}
 
 
 ## Le point du contrôle où se pose le point (`x`, `y`) du cadre 0..1 (`MiseEnPage.point_du_plan`), dans la fenêtre
@@ -505,6 +485,12 @@ func _place(p: Dictionary) -> Vector2:
 func _echelle() -> Vector2:
 	var f := _fenetre()
 	return MiseEnPage.echelle_du_plan(size, _rapport(), _marge(), f.largeur, f.hauteur)
+
+
+## Les pixels d'une fraction du cadre à la taille que gardent les marques quand le plan se rapproche
+## (`MiseEnPage.echelle_au_zoom`) : celle de l'emprise entière.
+func _echelle_au_niveau() -> Vector2:
+	return MiseEnPage.echelle_au_zoom(_echelle(), _zoom())
 
 
 ## Le cadre 0..1 du plan dans le contrôle, qui déborde l'emprise montrée.
@@ -585,7 +571,7 @@ func _sous(ou: Vector2, par_cote: float) -> Vector2:
 ## La vue d'un plan qui se zoome (plus d'un niveau) jouée au pointeur : la molette rapproche ou éloigne d'un niveau, le
 ## double clic rapproche, chacun autour du point pointé ; le glissé du bouton gauche déplace la fenêtre.
 func _jouer_la_vue(event: InputEvent) -> void:
-	if niveaux.size() < 2:
+	if niveaux.size() == 1:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		zoomer(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1, event.position)
@@ -594,8 +580,8 @@ func _jouer_la_vue(event: InputEvent) -> void:
 		if event.double_click:
 			zoomer(1, event.position)
 	elif event is InputEventMouseMotion and _glisse != null:
-		var f := _fenetre()
-		_poser_le_centre(Vector2(f.x + f.largeur / 2.0, f.y + f.hauteur / 2.0) - (event.position - _glisse) / _echelle())
+		var echelle := _echelle()
+		_poser_le_centre(MiseEnPage.centre_au_glisse(_centre_de_la_fenetre(), _glisse.x, _glisse.y, event.position.x, event.position.y, echelle.x, echelle.y))
 		_glisse = event.position
 	else:
 		return
@@ -605,22 +591,27 @@ func _jouer_la_vue(event: InputEvent) -> void:
 ## Le niveau de zoom `pas` niveaux plus fort (négatif : plus faible), borné aux `niveaux`, le point du cadre sous le point
 ## `ou` du contrôle gardé sous lui.
 func zoomer(pas: int, ou: Vector2) -> void:
-	var cible := clampi(niveau + pas, 0, niveaux.size() - 1)
+	var cible := int(MiseEnPage.niveau_au_pas(niveau, pas, niveaux.size()))
 	if cible == niveau:
 		return
-	var f := _fenetre()
+	var centre := _centre_de_la_fenetre()
 	var sous := _sous(ou, 1.0)
-	var rapport := float(niveaux[niveau]) / float(niveaux[cible])
+	var de := _zoom()
 	niveau = cible
-	_poser_le_centre(sous + (Vector2(f.x + f.largeur / 2.0, f.y + f.hauteur / 2.0) - sous) * rapport)
+	_poser_le_centre(MiseEnPage.centre_au_zoom(sous, centre.x, centre.y, de, _zoom()))
 
 
 ## Le centre de la fenêtre posé en `centre`, borné comme la fenêtre (`_fenetre`).
 func _poser_le_centre(centre: Vector2) -> void:
 	_centre = centre
-	var f := _fenetre()
-	_centre = Vector2(f.x + f.largeur / 2.0, f.y + f.hauteur / 2.0)
+	_centre = _centre_de_la_fenetre()
 	_vue_changee()
+
+
+## Le centre de la fenêtre montrée (`_fenetre`).
+func _centre_de_la_fenetre() -> Vector2:
+	var f := _fenetre()
+	return MiseEnPage.centre_de_l_emprise(f.x, f.y, f.largeur, f.hauteur)
 
 
 func _vue_changee() -> void:

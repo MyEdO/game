@@ -51,12 +51,13 @@ static func trace(type: String, couches: Array, echelle: float) -> ImageTexture:
 
 
 ## L'emblème `id` de la famille `embleme` du catalogue (un document SVG complet, couleurs comprises, à `viewBox`
-## carré), rastérisé `cote` pixels de large (`image_du_document`), une fois par taille ; `null` s'il ne se lit pas.
+## carré), rastérisé sur les pixels entiers qui couvrent `cote` (`MiseEnPage.pixels_du_trace`, `image_du_document`), une fois par taille ; `null` s'il ne se lit pas.
 static func embleme(id: String, cote: float) -> ImageTexture:
-	var cle := "embleme/%s@%d" % [id, ceili(cote)]
+	var pixels := MiseEnPage.pixels_du_trace(cote)
+	var cle := "embleme/%s@%d" % [id, int(pixels)]
 	if not _traces.has(cle):
 		var image := Image.new()
-		var lu := image_du_document(image, str(famille_du_catalogue("embleme").dessins[id]), float(ceili(cote))) == OK
+		var lu := image_du_document(image, str(famille_du_catalogue("embleme").dessins[id]), pixels) == OK
 		_traces[cle] = ImageTexture.create_from_image(image) if lu else null
 	return _traces[cle]
 
