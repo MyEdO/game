@@ -153,6 +153,7 @@ import {
   type PlaceDuHeros,
 } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
+import { poserLesBiensDuHeros } from './tenueFlow';
 import {
   aRecuLeDestinDeLaSuccession,
   etatDuHerosRetire,
@@ -1087,7 +1088,8 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  le brouillon incomplet. Les possessions aux dés d'un pré-tiré se tirent d'abord, puis sa Richesse de départ (`richesseDeLEngagement`, LDB 05 l.578-583), tirée ICI seul au RNG du
  *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531), comme la richesse de départ de sa compagnie
  *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202) ; sa compagnie en reçoit
- *  l'offrande (`poserLOffrande`). Rend `true` s'il est recruté. */
+ *  l'offrande (`poserLOffrande`), et ses biens tiennent les établissements que la carte leur réserve
+ *  (`poserLesBiensDuHeros`, MyEdO/game#5484). Rend `true` s'il est recruté. */
 export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): boolean {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
@@ -1118,6 +1120,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
       net: { ...s.net, ownership },
     });
   }
+  poserLesBiensDuHeros(get, set, recrute);
   creditBourse(get, set, recrute.id, wealth);
   get().ecrireAuJournal(ligneDeTexte(t('pf.startingWealth', { name: nomDe(recrute), money: formatMoney(wealth) })));
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
@@ -1450,7 +1453,8 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
  *  Source UNIQUE du remplacement, réutilisée par le créateur (édition en place) et le bouton
  *  « Remplacer » du slot. Le remplaçant porte la Bourse du remplacé, sans Richesse de départ ; l'argent que porte le héros bâti ne s'y
  *  ajoute que quand le remplaçant est un autre héros, une édition en place garde la Bourse du héros telle quelle. Un id
- *  déjà placé est refusé et dit (`refusDejaPlace`). Rend `true` s'il est remplacé. */
+ *  déjà placé est refusé et dit (`refusDejaPlace`). Les biens du remplaçant tiennent les établissements que la carte leur
+ *  réserve (`poserLesBiensDuHeros`, MyEdO/game#5484). Rend `true` s'il est remplacé. */
 export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): boolean {
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
   const verdict = verdictDEngagement(get(), heros);
@@ -1489,6 +1493,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
     party: s.party.map((h, i) => i === idx ? premierJeu?.heros ?? remplace : h),
     net: { ...(premierJeu?.etat.net ?? s.net), ownership, rangs },
   });
+  poserLesBiensDuHeros(get, set, remplace);
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, remplace.id);
   return true;
 }

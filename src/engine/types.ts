@@ -16,6 +16,7 @@ import type { WallSide as WallSideCanon } from '../data/schemas/defs-scenes/comm
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { CibleEtendue, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
@@ -1247,10 +1248,11 @@ export interface TerreurSubie {
   groupes: string[];
 }
 
-/** Une mention portée : sa nature, son libellé imprimé et son nombre. */
+/** Une mention portée : sa nature, son libellé imprimé, la sorte d'établissement d'un immeuble et son nombre. */
 export interface MentionDuPorteur {
   nature: NatureDeMention;
   label: string;
+  sorte?: DotationDeMention['sorte'];
   nombre: number;
 }
 
