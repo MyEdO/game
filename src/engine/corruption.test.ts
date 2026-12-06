@@ -269,9 +269,9 @@ describe('Groupe des Mutants lu en direct sur les mutations portées (EDOC 12 l.
     const crete = mutationById('crete-du-test', cat)!;
     const c = hero({ groups: ['humain'] });
     attachMutation(c, crete, desDuTest, cat);
-    expect(groupesDe(c)).toContain('mutants');
+    expect(groupesDe(c, cat)).toContain('mutants');
     detachMutation(c, crete);
-    expect(groupesDe(c)).not.toContain('mutants');
+    expect(groupesDe(c, cat)).not.toContain('mutants');
   });
 });
 
