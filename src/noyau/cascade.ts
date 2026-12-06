@@ -80,7 +80,7 @@ import {
   type TestResult,
 } from '../engine/tests';
 import { battleRng } from './battleRng';
-import { clotureHorsCombat } from './partyWipe';
+import { piloteInterrompu } from './partyWipe';
 import { journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
 import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
@@ -1075,6 +1075,29 @@ function collecterSousFenetre(f: NonNullable<typeof fenetreInsertion>, steps: re
   if (bornes) f.bornes = fusionnerLesBornes(f.bornes ?? {}, bornes);
 }
 
+/**
+ * LA HALTE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167) : la halte de voyage (`travelHalt`) d'une nuit close hors de
+ * sa propre séquence rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et la
+ * route reprend à sa clôture (`dispatchCascadeDone`). Rend `false` quand aucune séquence ne tient la main : l'appelant
+ * reprend la route sur place.
+ */
+export function confierLaHalte(get: Get, set: Set): boolean {
+  if (fenetreInsertion) {
+    fenetreInsertion.bornes = fusionnerLesBornes(fenetreInsertion.bornes ?? {}, { travelHalt: true });
+    return true;
+  }
+  return bornerLaSequenceOuverte(get, set, 'travelHalt');
+}
+
+/** La BORNE de dénouement porte sur la séquence RÉELLEMENT ouverte, quels que soient son `purpose` et le site
+ *  qui l'a ouverte (`startCascade` renonce sur `steps` vide, une révélation a pu l'ouvrir seule). Rend `false` quand
+ *  aucune séquence n'est ouverte. */
+export function bornerLaSequenceOuverte(get: Get, set: Set, borne: 'combatEndBoundary' | 'roundBoundary' | 'travelHalt'): boolean {
+  const ouverte = get().pendingCascade;
+  if (ouverte && !ouverte[borne]) set({ pendingCascade: { ...ouverte, [borne]: true } });
+  return !!ouverte;
+}
+
 /** Les étapes COLLECTÉES par la fenêtre en cours — la couture de continuation doit pouvoir les COMPTER
  *  et les ANNOTER avant qu'elles n'entrent dans le tableau du pilote (#1508). */
 export function etapesDeLaFenetre(): readonly CascadeStep[] {
@@ -1632,7 +1655,7 @@ function rendreLHoteAuCurseur(set: Set, libere: PatchDeFlux): void {
  * CONSÉQUENCE, dans la fenêtre d'insertion de son commit (`commitStep`) : ce qu'elle pousse est la suite immédiate de
  * l'hôte ; seulement ensuite le curseur passe à l'étape suivante, et la séquence allée au bout se dénoue
  * (`clotureDeCascade`). La clôture se joue comme celle d'une étape validée (`combatSlice.validerLEtape`), sans
- * dénouement quand la séquence continue ou que son pilote immédiat l'a close en combat (#5636). L'hôte est l'étape
+ * dénouement quand la séquence continue (#5636). L'hôte est l'étape
  * non validée dont le slot (`PENDING_BY_JET`) est l'un de ceux que `libere` vide ; hors du curseur, aucune étape
  * n'est validée à sa place : il sort de la séquence (curseur gardé sur la même étape, et retiré du tableau d'une
  * application en cours : `retires`) et sa suite se joue, une fois. Seule la sortie la plus externe reprend la pile
@@ -1945,7 +1968,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLHote: (() => void) | undefined)
  * (séquence) et le combat (`resumeSuspendedCascade`). Jamais de
  * fenêtre : l'appelant l'avait lancée sans. Le pilote repart des bornes de la séquence ; ce qu'il
  * collecte, la séquence finalisée le porte au dénouement (`dispatchCascadeDone`) — c'est le porteur
- * qu'un pilote LANCÉ n'a pas. `null` : reparquée, ou interrompue par la clôture hors combat.
+ * qu'un pilote LANCÉ n'a pas, en combat comme hors combat. `null` : reparquée, ou interrompue (`piloteInterrompu`).
  */
 function piloterDepuisLeCurseur(get: Get, set: Set, p: PendingCascade, reprise: ReprisePilote): PendingCascade | null {
   const ctx = reprise.sansContexte ? undefined : { title: p.title, purpose: p.purpose, rowSurface: reprise.rowSurface, arret: reprise.arret };
@@ -2068,7 +2091,7 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * recette. Renvoie les étapes RÉSOLUES (pour un éventuel bilan en lecture seule), ou `undefined` quand
  * le pilote est INTERROMPU — combat ouvert en plein vol, séquence ouverte ou étendue par un applier,
  * choix sans défaut authoré, slot de cascade que CE pilote a écrit (un slot déjà vivant à l'entrée n'en est
- * pas un), groupe anéanti : sa sortie est la clôture hors combat (`clotureHorsCombat`), qui constate la
+ * pas un), groupe anéanti : sa sortie est `piloteInterrompu`, qui constate la
  * non-viabilité du groupe AVANT tout dénouement. `undefined` : l'appelant n'enchaîne rien ; le dénouement
  * de la séquence parquée passe par la clôture de cascade (`dispatchCascadeDone`). Allé au bout, il rend au registre
  * les PNJ hébergés que plus rien ne porte (`libererLesPnjsHeberges`). #5350
@@ -2151,7 +2174,7 @@ export function jouerLaJournee(get: Get, set: Set, steps: CascadeStep[], ctx: Co
 }
 
 /** Le pilote immédiat ALLÉ AU BOUT de son tableau : ses étapes, son compteur, les bornes que SES appliers
- *  ont collectées, et `clos` — faux quand la clôture hors combat l'a interrompu (`clotureHorsCombat`). */
+ *  ont collectées, et `clos` — faux quand il a été interrompu (`piloteInterrompu`). */
 interface PiloteFini { steps: CascadeStep[]; seq: number; collectees: BornesDuFragment; clos: boolean }
 
 /** Le pilote immédiat, à partir de l'étape `depuis` — `0` à son lancement, l'étape qui suit la décision
@@ -2251,7 +2274,7 @@ function piloteImmediat(
       return undefined;
     }
   }
-  return { steps: cur, seq, collectees, clos: !clotureHorsCombat(get, set, slotALEntree) };
+  return { steps: cur, seq, collectees, clos: !piloteInterrompu(get, set, slotALEntree) };
 }
 
 /**
