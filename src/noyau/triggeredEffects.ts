@@ -17,6 +17,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { type Combatant, type Weapon, type HitLocation, type EffectSource, type Main } from '../engine/types';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
+import type { BattleState } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { auteurDeLEffet, type OpsCtx, type GameOp } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
@@ -56,6 +57,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
+import type { TraitInstance } from '../engine/statEntry';
 import { difficulteDeLArg, rollTest } from '../engine/tests';
 import { rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
@@ -150,7 +152,7 @@ export function effectSourcesOf(
   }
   // Traits du porteur, puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
-  for (const tr of [...(actor.traits ?? []), ...(weapon?.traitsConferes ?? [])]) { const d = entreeDe('traits', tr.id, cat); if (d?.effects?.length) out.push({ effects: withSource(withArg(d.effects, tr.arg, tr.value), { kind: 'trait', id: tr.id }), cap: 1, key: `trait:${tr.id}`, label: d.label ?? tr.id }); }
+  out.push(...effetsDesTraits([...(actor.traits ?? []), ...(weapon?.traitsConferes ?? [])], cat));
   // L'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRE les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètre les siens — MÊME `withArg`, même convention `$indice`, aucune voie parallèle.
   if (weapon) for (const { id, indice, data } of resolveQualities(weapon, cat)) {
@@ -171,6 +173,17 @@ export function effectSourcesOf(
   for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label });
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
+}
+
+/** Les sources d'effet déclenché des Traits `traits`, portés ou conférés par une attaque : les effets de chaque
+ *  Trait paramétrés par son instance (`withArg`) et tamponnés de leur provenance (`withSource`). SOURCE UNIQUE de
+ *  la composition « Trait → effets », lue par `effectSourcesOf` et par les effets d'une manœuvre
+ *  (`applyManeuverEffects`). ZI 03 l.75, l.77 */
+export function effetsDesTraits(traits: readonly TraitInstance[], cat: Catalogue): TriggerSource[] {
+  return traits.flatMap((tr) => {
+    const d = entreeDe('traits', tr.id, cat);
+    return d?.effects?.length ? [{ effects: withSource(withArg(d.effects, tr.arg, tr.value), { kind: 'trait', id: tr.id }), cap: 1, key: `trait:${tr.id}`, label: d.label ?? tr.id }] : [];
+  });
 }
 
 /** Un tag de STATUT (État ou état psy) — il porte `stacks` et son dispatch (`fireConditionEffects`/
@@ -500,6 +513,11 @@ export function flowOffert(eff: TriggeredEffect): Flow {
     : eff.flow;
 }
 
+/** `actor` est-il le combattant actif de `battle`, et a-t-il bougé ou agi pendant ce tour ? */
+function aBougeOuAgiCeTour(battle: BattleState | null, actor: Combatant): boolean {
+  return !!battle && battle.order[battle.turn] === actor.id && (battle.movementUsed > 0 || battle.movedPreAction || battle.acted);
+}
+
 /** CŒUR d'application : applique une LISTE d'effets `TriggeredEffect` de `actor` correspondant à
  *  `trigger`, chacun via `runPureFlowLines` aux cibles résolues (`on`) — via `runCombatFlow` s'il porte une op
  *  IMPURE (`flowHasImpureOp`) et que le contexte porte `set`. Source UNIQUE : utilisé par
@@ -525,6 +543,8 @@ export function applyTriggeredEffects(
   // porteur, et SEULEMENT aux déclencheurs de Round, les seuls qui le consomment (LDB 16 l.54-56 ; LDB 85 l.335 : la
   // grammaire y borne `allieAuContact`), pour ne pas peser sur les déclencheurs d'attaque.
   const geom = DECLENCHEURS_DU_RELEVE_DE_ROUND.includes(trigger) ? releveDeRound(get, actor) : undefined;
+  // Budget du tour qui s'achève, lu à sa fin seulement : le tour suivant le remet à zéro. TT 10 l.181
+  const aBougeOuAgi = trigger === 'onTurnEnd' ? aBougeOuAgiCeTour(etat.battle, actor) : undefined;
   // Verdict de l'instance sur sa Cible en vue (Condition `cibleEnVue`), mesuré au premier effet qui joue.
   let verdict: { v: CibleEnVue | undefined } | undefined;
   const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: mesurerCibleEnVue(get, actor, ctx.affliction) }).v;
@@ -538,7 +558,7 @@ export function applyTriggeredEffects(
       // fournit `set`. Un Flow `test` non routé (pas de `set`) atteindrait
       // `runPureFlowLines`, qui LÈVE (jamais de branche succès muette). Le contexte de la touche
       // (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
-      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId: auteurDeLEffet(actor, eff.source), round: get().battle?.round, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, mainAdverse: ctx.mainAdverse, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId: auteurDeLEffet(actor, eff.source), round: get().battle?.round, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, mainAdverse: ctx.mainAdverse, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         ...(ctx.set ? crochetsDeCorruption(get, ctx.set) : {}),
         // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
         // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).
