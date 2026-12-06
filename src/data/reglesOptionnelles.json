@@ -827,6 +827,7 @@
     "group": "Création",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Le créateur suit la procédure du livre de base 5e : espèces et listes du CRB, Augmentations de +5, cases de carrière. Le héros créé progresse selon le barème 5e, même si la règle est désactivée ensuite. Désactivé par défaut."
   },
   {

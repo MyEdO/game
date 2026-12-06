@@ -6,14 +6,17 @@
  */
 import {
   avecSigne,
+  coeurDeLaPartie,
   DIFFICULTY_LABELS,
   initialNet,
   OPTIONAL_RULES,
   PREFERENCES,
   preferenceDef,
+  regleOffertePour,
   reglesMaisonMutables,
   valeurConforme,
   nommerLesRetraits,
+  type Coeur,
   type JeuDuNoyau,
   type Difficulty,
   type OptionalRule,
@@ -144,9 +147,12 @@ function regleEnEntite(r: OptionalRule, cote: 'gauche' | 'droite', surcharges: R
   };
 }
 
-/** Le domaine `groupe` en entité : son nombre de règles, sa cire, ses feuillets. */
-function domaineEnEntite(groupe: string, surcharges: Readonly<Record<string, RuleValue>>, refus: string | null, horsPartie: boolean): Entite {
-  const regles = OPTIONAL_RULES.filter((r) => r.group === groupe);
+/** Les règles optionnelles offertes sous le cœur `coeur` (`regleOffertePour`). */
+const reglesOffertes = (coeur: Coeur): OptionalRule[] => OPTIONAL_RULES.filter((r) => regleOffertePour(r, coeur));
+
+/** Le domaine `groupe` des règles `offertes` en entité : son nombre de règles, sa cire, ses feuillets. */
+function domaineEnEntite(groupe: string, offertes: readonly OptionalRule[], surcharges: Readonly<Record<string, RuleValue>>, refus: string | null, horsPartie: boolean): Entite {
+  const regles = offertes.filter((r) => r.group === groupe);
   const modifiees = regles.filter((r) => r.id in surcharges).length;
   const parFeuillet = 2 * REGLES_PAR_PAGE;
   const total = Math.ceil(regles.length / parFeuillet);
@@ -172,17 +178,18 @@ function domaineEnEntite(groupe: string, surcharges: Readonly<Record<string, Rul
   };
 }
 
-/** Les zones des réglages sur `stockage` ; `etat` : la partie ouverte, dont le catalogue porte les règles maison,
- *  `null` sans partie, où valent les règles `regles` de l'hôte. */
+/** Les zones des réglages sur `stockage` ; `etat` : la partie ouverte, dont le catalogue porte les règles maison et le
+ *  cœur, qui n'offre que ses règles (`regleOffertePour`), `null` sans partie, où valent les règles `regles` de l'hôte. */
 export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null): ZonesDesReglages {
   const verrou = reglesMaisonMutables(etat ?? { battle: null, net: initialNet() });
   const refus = verrou.mutable ? null : verrou.reason;
   const surcharges = etat?.catalogue.composition.regles ?? regles;
-  const groupes = [...new Set(OPTIONAL_RULES.map((r) => r.group))];
+  const offertes = reglesOffertes(coeurDeLaPartie(etat?.catalogue ?? null));
+  const groupes = [...new Set(offertes.map((r) => r.group))];
   const retraits = prendreLeTemoinDesReglesMaison(stockage);
   return {
     'reglages.preferences': PREFERENCES.flatMap((p) => [controle('preference', p, p.get(), null), ...(p.hint ? [ligne(`preference/${p.id}/aide`, p.hint)] : [])]),
-    'reglages.regles': groupes.map((groupe) => domaineEnEntite(groupe, surcharges, refus, etat === null)),
+    'reglages.regles': groupes.map((groupe) => domaineEnEntite(groupe, offertes, surcharges, refus, etat === null)),
     'reglages.avis': retraits ? [ligne('retraits', t('houseRules.retirees', { liste: nommerLesRetraits(retraits) }), 'alerte')] : [],
     'reglages.gestes': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.reglages.fermer'), jeu: { reglages: false }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: 'interface/fermer' }],
   };
@@ -193,8 +200,9 @@ export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Rec
  *  aussi dans le catalogue de `partie` (`hote/reglesMaison.ts`), et `reprise`, le résultat de la reprise de la cadence
  *  de `partie` quand le geste change la cadence de combat (`reprendreLaCadence`), que l'hôte remet à son
  *  `apresLAppel` comme celui de tout appel, `null` sinon. Lève l'erreur de validation d'un geste, d'un id ou
- *  d'une valeur que la table ou le registre refuse, et l'erreur de règle du verrou du noyau (`reglesMaisonMutables` :
- *  un combat en cours, un invité). */
+ *  d'une valeur que la table ou le registre refuse, d'une règle que le cœur de `partie` n'offre pas
+ *  (`regleOffertePour`), et l'erreur de règle du verrou du noyau (`reglesMaisonMutables` : un combat en cours, un
+ *  invité). */
 export function jouerUnReglage<R>(
   stockage: Stockage | null,
   regles: Readonly<Record<string, RuleValue>>,
@@ -219,6 +227,8 @@ export function jouerUnReglage<R>(
   if (geste.type !== 'regle' && geste.type !== 'retablir') return refuser('validation', 'type, `preference`, `pourcent`, `regle` ou `retablir`');
   const regle = OPTIONAL_RULES.find((r) => r.id === id);
   if (!regle || args.length !== (geste.type === 'regle' ? 2 : 1)) return refuser('validation', t('houseRules.refus.inconnue', { id }));
+  const coeur = coeurDeLaPartie(partie?.etat().catalogue ?? null);
+  if (!regleOffertePour(regle, coeur)) return refuser('validation', t('houseRules.refus.horsCoeur', { id: regle.id, coeur }));
   const conforme = valeurConforme(regle, valeur);
   if (geste.type === 'regle' && !conforme) return refuser('validation', t('houseRules.refus.valeur', { valeur: JSON.stringify(valeur), id: regle.id }));
   const reglees = geste.type === 'retablir'
