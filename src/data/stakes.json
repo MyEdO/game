@@ -946,6 +946,23 @@
     }
   },
   {
+    "id": "etape-rencontre-voyage-fatigant",
+    "type": "stakes",
+    "label": "Voyage fatigant ! — itinéraire alternatif",
+    "cascade": "voyage",
+    "template": "Réussi : un bon itinéraire alternatif est trouvé. Échec : tout le monde continue à avancer et reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 08 l.225 (table des Rencontres dangereuses, 1-10)"
+    }
+  },
+  {
     "id": "route-peripetie-survie",
     "type": "stakes",
     "label": "Voyage éreintant — itinéraire de substitution",
@@ -953,8 +970,8 @@
     "template": "Réussi : un bon itinéraire de substitution est trouvé. Échec : tout le monde arrive un jour plus tard avec un État Exténué.",
     "form": "descripteur",
     "rule": {
-      "id": "extenue",
-      "type": "etat"
+      "id": "peripeties-de-voyage",
+      "type": "regle"
     },
     "source": {
       "book": "livre-de-base",

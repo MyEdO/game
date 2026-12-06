@@ -74,7 +74,7 @@ import * as miscastDef from '../../data/schemas/defs/miscast';
 import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
 import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
 import * as rencontres from '../../data/schemas/defs/rencontres-edoc';
-import type { ProblemeDeVehicule, RangeeDeVoyage } from '../../engine/travelTables';
+import type { ProblemeDeVehicule, RangeeDeVoyage, RencontreDEtape } from '../../engine/travelTables';
 import { obsessionsDie } from '../../data/schemas/catalogue/obsessions';
 import { isNamed, levelsForCareer, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies, porteurDuDeDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -812,11 +812,19 @@ function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catal
   };
 }
 
+/** Item Codex d'une Rencontre d'étape : la rangée de voyage et sa conséquence jouée. EDOC 08 l.182-233 */
+function rencontreItem(e: RencontreDEtape, de: DeDeTable, cat: Catalogue): CodexItem {
+  return {
+    ...travelEntryItem(e, de, cat),
+    sections: sections(spellFlowSection(e.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
+  };
+}
+
 function fichesDeRencontres(cle: 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses', cat: Catalogue): CodexItem[] {
   const tableau = cat[rencontres.file];
   if (!tableau) return [];
   const de = deDeLaTableTiree(tableau);
-  return collectionDuCatalogue(cle, cat).map((e) => travelEntryItem(e, de, cat));
+  return collectionDuCatalogue(cle, cat).map((e) => rencontreItem(e, de, cat));
 }
 
 type CritiqueDeNavire = EntreeDuDataset<'shipCriticalsCoque'>;

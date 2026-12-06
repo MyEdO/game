@@ -33,7 +33,9 @@ import { documentDeProjet, parseProject, type MapRouteTrace, type RoutePeril, ty
 import { emptyNarratif } from './monde/campaignNarratif';
 import { campaignStart, dayIndex } from '../engine/clock';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { applierQuiOuvre } from './noyau.testkit';
+import { applierQuiOuvre, avecLesTables } from './noyau.testkit';
+import { tablesDuJeu } from './tablesDuJeu';
+import { stacks } from '../engine/conditions';
 import { runFlow } from './combatEffects';
 import { setCadence } from '../engine/cadence';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
@@ -1263,6 +1265,139 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
     expect(brancheJouee(ouvreur), `l’effet du nœud est joué (${ouvreur})`).toBe(true);
     expect(passages.n, `la Rencontre n’est pas rejouée (${ouvreur})`).toBe(1);
     expect(arrivee(), `le même dénouement que le témoin (${ouvreur})`).toEqual(ARRIVEE);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+// #4005 — la rangée de Rencontre porte sa `consequence` (Flow de scène), jouée par `etapeRencontre` après
+// l'événement du jour. EDOC 08 l.225, l.232
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la journée (#4005)', () => {
+  type Consequence = NonNullable<RencontreDEtape['consequence']>;
+  const MALADIE = 'fievre-du-gue';
+  const survie: Consequence = {
+    kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'accessible' },
+    reussite: { kind: 'sequence', etapes: [] },
+    echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
+  };
+  const exposition: Consequence = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: MALADIE } }] } };
+  /** Les trois tables de Rencontre, au d6, ne portent qu'une rangée : celle de la conséquence `consequence`. */
+  function livreAConsequence(consequence: Consequence): Catalogue {
+    const fond = get().catalogue;
+    const source = { book: 'livre-des-rencontres', page: 1 };
+    const rangee = (id: string): RencontreDEtape => ({ min: 1, max: 6, id, label: 'Le gué', desc: 'Le gué est emporté.', consequence });
+    return catalogueDeTest({
+      ...bibliothequeDe(fond), regles: fond.composition.regles,
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au gué', abbr: 'TEST', language: 'VF', folder: null }],
+      'maladies.json': [...fond['maladies.json'] ?? [], {
+        id: MALADIE, type: 'maladies', label: 'Fièvre du gué', desc: 'Une fièvre.', source, contractDifficulty: 'intermediaire',
+        incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [],
+      }],
+      'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },
+        tables: { positives: [rangee('gue-positif')], fortuites: [rangee('gue-fortuit')], dangereuses: [rangee('gue-dangereux')] } },
+    });
+  }
+  /** Les États Exténué de chaque héros juste avant la Rencontre, relevés au seam des tables ; `n` : passages de l'applier. */
+  const releve = { n: 0, extenue: {} as Record<string, number> };
+  const releverAvantLaRencontre = () => {
+    releve.n = 0; releve.extenue = {};
+    const jeu = garanti(tablesDuJeu().appliers.etapeRencontre, 'etapeRencontre', 'applier');
+    avecLesTables({ appliers: { ...tablesDuJeu().appliers, etapeRencontre: (g, s, step, h, sctx) => {
+      releve.n++;
+      for (const m of g().party) releve.extenue[m.id] = stacks(m, 'extenue');
+      return jeu(g, s, step, h, sctx);
+    } } });
+  };
+  const groupe = (): Combatant[] => [
+    hero({ id: 'a', label: 'Anna', travelRole: { activityId: 'approvisionnement' }, items: [ration('ra')], skills: [{ id: 'survie-en-exterieur', advances: 5 } as any] }),
+    hero({ id: 'b', label: 'Bert', items: [ration('rb')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] }),
+    hero({ id: 'c', label: 'Cora', items: [ration('rc')] }),
+  ];
+  const jours = () => get().travelPlan?.log?.length ?? 0;
+  const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}:${p.participants[p.cursor]?.kind}` : '-'} test=${s.pendingTest?.actorId ?? '-'} pile=[${s.suspendedCascades.map((c) => c.purpose)}] jours=${jours()} halte=${!!s.pendingRest}`; };
+  const partir = (consequence: Consequence, orders?: { cadence: 'commande' }) => {
+    banc.recomposer(livreAConsequence(consequence));
+    releverAvantLaRencontre();
+    seedBattleRng(7);
+    setup(map({ km: 30, perilDie: 0 }), groupe());
+    get().partirEnVoyage('r1', 'pied', orders);
+    for (let i = 0; i < 40 && releve.n === 0; i++) avanceEtapeCascade(get);
+    expect(releve.n, `prémisse : la Rencontre est tirée (${etat()})`).toBe(1);
+  };
+  /** Le Test de Survie de la conséquence tient le jour : posé, Accessible, le jour fini en pile, ni halte ni journée. */
+  const leTestTientLeJour = () => {
+    const pt = garanti(get().pendingTest, 'r1', `Test de la conséquence (${etat()})`);
+    expect([pt.difficulty, pt.skill], `le Test de la conséquence (${etat()})`).toEqual(['accessible', testSkillLabel({ skill: { id: 'survie-en-exterieur' } }, get().catalogue)]);
+    expect(get().suspendedCascades.map((c) => c.purpose), `le jour attend en pile (${etat()})`).toEqual(['travelDay']);
+    expect([jours(), get().pendingRest], `ni journée ni halte sous le Test (${etat()})`).toEqual([0, null]);
+  };
+  const resoudreLeTest = (d100: number) => {
+    const des = vi.spyOn(battleRng(), 'int').mockImplementation(() => d100);
+    try { get().jetLancer('test'); } finally { des.mockRestore(); }
+    get().jetValider('test');
+    for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(get);
+    banc.reprendreTout();
+  };
+  const extenues = () => Object.fromEntries(get().party.map((m) => [m.id, stacks(m, 'extenue')]));
+  const plus = (n: number) => Object.fromEntries(Object.entries(releve.extenue).map(([id, v]) => [id, v + n]));
+  const laHalteSOuvre = () => {
+    expect([get().pendingCascade, get().suspendedCascades], `le slot est libre, la pile vide (${etat()})`).toEqual([null, []]);
+    expect(jours(), `une journée comptée (${etat()})`).toBe(1);
+    expect(get().pendingRest, `la halte s’ouvre une fois la conséquence résolue (${etat()})`).toBeTruthy();
+  };
+
+  describe('cadence rapide', () => {
+    beforeEach(() => { setCadence('rapide'); reglerLaPartie('voyage-etapes', true); });
+    afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); });
+    for (const [issue, d100, n] of [['échec', 96, 1], ['réussite', 5, 0]] as const) it(`Test de Survie, ${issue} : ${n} Exténué à chaque héros du groupe, puis la halte`, () => {
+      partir(survie);
+      leTestTientLeJour();
+      resoudreLeTest(d100);
+      expect(extenues(), `Exténué de chaque héros (${issue})`).toEqual(plus(n));
+      laHalteSOuvre();
+    });
+    it('exposition à une maladie : chaque héros a son Test de contraction', () => {
+      partir(exposition);
+      const p = garanti(get().pendingCascade, 'r1', `contagion (${etat()})`);
+      const contagion = p.participants[p.cursor];
+      expect(contagion.kind, `la contagion tient le slot (${etat()})`).toBe('maladieDeFinDeCombat');
+      expect((contagion.participants ?? []).map((r) => r.id), 'une rangée de contraction par héros').toEqual(['a', 'b', 'c']);
+      let rangees: readonly BatchParticipant[] = [];
+      for (let i = 0; i < 40 && (get().pendingTest || get().pendingCascade); i++) {
+        const noeud = get().pendingCascade?.participants.find((st) => st.kind === 'maladieDeFinDeCombat');
+        if (noeud) rangees = noeud.participants ?? [];
+        if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
+      }
+      banc.reprendreTout();
+      for (const m of get().party) {
+        const r = garanti(rangees.find((x) => x.id === m.id)?.result, m.id, 'contraction');
+        expect((m.diseases ?? []).some((d) => d.id === MALADIE), `${m.label} contracte la maladie ssi son Test échoue`).toBe(!r.success);
+      }
+      laHalteSOuvre();
+    });
+  });
+
+  it('cadence manuelle, Test de Survie échoué : le jour parqué puis repris jusqu’à la halte', () => {
+    setCadence('manuel');
+    reglerLaPartie('voyage-etapes', true);
+    try {
+      partir(survie);
+      leTestTientLeJour();
+      resoudreLeTest(96);
+      expect(extenues()).toEqual(plus(1));
+      laHalteSOuvre();
+    } finally { retablirLaPartie('voyage-etapes'); }
+  });
+
+  it('sous ordres (cadence commande), Test de Survie échoué : le Test arrête le jour, la halte s’ouvre une fois résolu', () => {
+    reglerLaPartie('voyage-etapes', true);
+    try {
+      partir(survie, { cadence: 'commande' });
+      leTestTientLeJour();
+      resoudreLeTest(96);
+      expect(extenues()).toEqual(plus(1));
+      laHalteSOuvre();
+    } finally { retablirLaPartie('voyage-etapes'); }
   });
 });
 

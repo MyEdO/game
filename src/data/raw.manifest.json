@@ -178,7 +178,7 @@
     "type": "raw.manifest",
     "label": "Rencontres d'Étape",
     "ticket": "#4005",
-    "bloque": "Seule la rangée Voyage tranquille (EDOC 08 l.198) est jouée. Rangées à effet de règle non jouées : EDOC 08 l.194, l.195, l.197, l.213, l.215, l.225, l.227, l.228, l.230, l.231, l.232, l.233. Les rangées l.195 et l.230 relèvent d'un lot de règles, la rangée l.197 d'un arbitrage. Rangées renvoyées au MJ sans arbitrage : EDOC 08 l.192, l.193, l.196, l.207-212, l.214, l.216, l.226, l.229."
+    "bloque": "Rangées jouées : EDOC 08 l.198, l.225, l.232. Rangées à effet de règle non jouées : EDOC 08 l.194, l.195, l.197, l.213, l.215, l.227, l.228, l.230, l.231, l.233. Les rangées l.195 et l.230 relèvent d'un lot de règles, la rangée l.197 d'un arbitrage. Rangées renvoyées au MJ sans arbitrage : EDOC 08 l.192, l.193, l.196, l.207-212, l.214, l.216, l.226, l.229."
   },
   {
     "id": "4e/deplacement#phase-d-arrivee",

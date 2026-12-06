@@ -37,6 +37,7 @@ import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { noteEvent } from './evenementDuJour';
+import { jouerFlowEntier, runFlow } from './combatEffects';
 import { t, type MsgKey } from '../i18n';
 import {
   stageCount, forageYield, stageExposureDifficulty, weatherResistanceTest,
@@ -508,6 +509,7 @@ export const TABLES = {
       const entree = tiree && categorie && encounterTable(categorie, get().catalogue).find((e) => e.id === tiree.id);
       if (!tiree || !categorie || !entree) return;
       const j: EntreeDuJournal[] = [ligneDeTexte(noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] }))];
+      if (entree.consequence) jouerFlowEntier(runFlow(get, set, entree.consequence, entree.label));
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
           // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
