@@ -6,7 +6,9 @@
  * pilotée ; la sauvegarde du tour révélé se rouvre à l'identique ; la même graine rejoue les mêmes ordres. Une partie neuve
  * pose les compagnies de départ de sa carte ; le temps ne passe qu'au tour (plan § 3.12). Deux compagnies hostiles qui se
  * croisent sur une route s'y rencontrent au tour du croisement selon la marche réelle, en une rencontre par route ; le
- * vaincu rebrousse chemin, sans prise ; une compagnie sans route à pied marche par la barge (plan § 3.13, § 3.14).
+ * vaincu rebrousse chemin, sans prise ; une compagnie sans route à pied marche par la barge (plan § 3.13, § 3.14). Le
+ * groupe en scène attend l'écran de son lieu pour résoudre le tour, part par son ordre et arrive à l'écran de son lieu
+ * (MyEdO/game#5221, plan du lot B).
  *
  * Carte et scènes CONSTRUITES ; factions de fixture posées par la bibliothèque de l'hôte (`factionsDeTest.testkit.ts`), la
  * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2), ou
@@ -264,7 +266,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
-  it('`resoudreLeTour` est refusé sans tour déclaré, et tant que la compagnie du groupe est sur la carte avec un membre vivant ; `partirEnVoyage` est refusé sous tour', () => {
+  it('`resoudreLeTour` est refusé sans tour déclaré ; `partirEnVoyage` est refusé sous tour', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
     const sansTour = ouvrirLeLancement(ENTREES, jeu(null), () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
     try {
@@ -275,8 +277,30 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
     const { o } = partieDuTour(ENTREES.graine, [heros('meneur', 40, [])]);
     try {
-      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.groupeSurLaCarte'));
       expect(refusAuSiege(o, 'partirEnVoyage', ['route-0', 'pied'])).toBe(t('tour.refus.voyage'));
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le groupe en scène : l’ordre se donne, `resoudreLeTour` est refusé ; à l’écran de son lieu, le tour se résout ; le groupe part par son ordre, l’écran du lieu fermé et hors scène, et arrive, l’écran du lieu ouvert (MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) », test 7)', () => {
+    const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+    const longue: WorldMap = { ...carte(), routes: carte().routes.map((r) => (r.id === 'route-0' ? { ...r, km: 80 } : r)) };
+    const o = ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: longue, narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[0].id, null), () => {});
+    try {
+      const groupe = o.partie.etat().compagnieDuGroupe;
+      expect([ou(o, groupe), o.partie.etat().scene?.id, o.partie.etat().lieuOuvert], 'en scène à A').toEqual([A, `scene-${A}`, false]);
+      expect(ordonnerAuSiege(o, groupe, marche(0, B)).issue, 'l’ordre se donne en scène').toBe('appliquee');
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.groupeEnScene'));
+      o.partie.etat().ouvrirLeLieu();
+      expect(refusAuSiege(o, 'resoudreLeTour'), 'à l’écran du lieu').toBeNull();
+      const parti = o.partie.etat();
+      expect([parti.tourDeCampagne!.numero, ou(o, groupe), parti.lieuOuvert, parti.enSceneDepuis], 'parti : en route, l’écran du lieu fermé, hors scène').toEqual([2, null, false, null]);
+      for (let tour = 0; tour < 10 && ou(o, groupe) === null; tour++) {
+        draineCascade(() => o.partie.etat());
+        expect(refusAuSiege(o, 'resoudreLeTour'), 'en route, le tour se résout').toBeNull();
+      }
+      expect([ou(o, groupe), o.partie.etat().lieuOuvert], 'arrivé en B, l’écran du lieu ouvert').toEqual([B, true]);
     } finally {
       o.partie.fermer();
     }

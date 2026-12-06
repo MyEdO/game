@@ -19,6 +19,7 @@ import {
   runSeaDay,
   vesselManann,
 } from './seaVoyageFlow';
+import { quitterLeLieu } from './lieuFlow';
 import { rollPortRepair } from '../engine/shipBuild';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { rollShipCritical } from '../engine/shipCritical';
@@ -1481,10 +1482,11 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   };
   const deBord = (id: string) => seaEvents.boardEvents.entries.find((e) => e.id === id)!;
   const dEscale = (id: string) => seaEvents.portEvents.entries.find((e) => e.id === id)!;
-  /** Accoste à Erengrad avec la seule rangée `id` à l'escale. */
+  /** Accoste à Erengrad, le groupe parti de son lieu (`quitterLeLieu`), avec la seule rangée `id` à l'escale. */
   const escale = (id: string | null) => {
     const c = id ? dEscale(id).consequence : undefined;
     poserLesEvenements('portEvents', seaEvents.portEvents.entries.map(({ min, max, id: rangee, label, desc, source }) => ({ min, max, id: rangee, label, desc, source, ...(c ? { consequence: c } : {}) })));
+    set(quitterLeLieu(get()));
     finalizePortArrivalTo(get, set, deuxPorts.places[1], true);
   };
   function jour(evenement: string): void {

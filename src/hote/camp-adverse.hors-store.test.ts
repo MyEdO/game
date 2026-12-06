@@ -167,7 +167,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.bande, membres: ['b1'] }] } }, t('combat.refus.compagnieTenueParUnSiege', { nom: t('compagnie.duGroupe') }));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [] }] } }, t('combat.refus.compagnieSansMembre', { nom: 'Candidats' }));
       refuse({ rencontre: 'bataille', camps: { adverses: [] } }, t('combat.refus.campSansCompagnie'));
-      refuse({ rencontre: 'bataille', camps: { groupe: [{ compagnie: o.bande, membres: ['b1'] }], adverses: [{ compagnie: o.candidats, membres: ['c1'] }] } }, t('combat.refus.groupeEngage'));
+      refuse({ rencontre: 'bataille', camps: { groupe: [{ compagnie: o.candidats, membres: ['c1'] }], adverses: [{ compagnie: o.candidats, membres: ['c2'] }] } }, t('combat.refus.groupeEngage'));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1'] }, { compagnie: o.candidats, membres: ['c2'] }] } }, t('combat.refus.compagnieEnDouble', { nom: 'Candidats' }));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: [...ids(TAILLE, 'c'), 'b1'] }] } }, t('combat.refus.adversaireTropNombreux', { n: TAILLE + 1, max: TAILLE }));
       refuse({ rencontre: 'bataille', camps: { adverses: [{ compagnie: o.candidats, membres: ['b1'] }] } }, t('combat.refus.membreHorsReserve', { id: 'b1', compagnie: o.candidats }));
