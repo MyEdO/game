@@ -679,7 +679,9 @@ function revelerEtPartir(get: Get, set: Set): void {
   }
 }
 
-/** Étape 3, le pas du temps du tour : la fatigue de marche de chaque trajet (`jugerLaMarche`) et les arrivées échues
+/** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
+ *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
+ *  ni clore (MyEdO/game#5904) ; sinon, la fatigue de marche de chaque trajet (`jugerLaMarche`) et les arrivées échues
  *  (`arriverALaMinute`) ; un croisement en chemin échu (`rencontresEnChemin`) suspend le pas : les morts de son temps
  *  depuis `morts` (`journaliserLesMorts`), puis ses rencontres révélées (`poserLesRencontres`), dont le rendu de la
  *  dernière reprend le pas (`rendreLaRencontre`) ; avant la fin du tour, le temps avance au prochain pas
@@ -687,7 +689,9 @@ function revelerEtPartir(get: Get, set: Set): void {
  *  `reprendreLeTour`, avec les morts d'avant son pas) ; à la fin du tour, les morts de son temps depuis `morts`, puis sa
  *  clôture (`cloreLeTempsDuTour`). plan § 3.13, § 3.17 */
 function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsDesCompagnies(get())): void {
+  const suite = (): void => confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
   for (;;) {
+    if (get().pendingCascade || get().suspendedCascades.length) return suite();
     for (const { id } of get().compagnies) jugerLaMarche(get, set, id);
     arriverALaMinute(get, set);
     const enChemin = rencontresEnChemin(get());
@@ -702,7 +706,7 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
     }
     const avant = comptePorteursDeSuite(get());
     get().avancerLeTemps(pas - get().gameTime);
-    if (comptePorteursDeSuite(get()) > avant) return void confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
+    if (comptePorteursDeSuite(get()) > avant) return suite();
   }
 }
 

@@ -2520,6 +2520,10 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  N+1 ne peut PAS être pré-construite avant que la nuit N soit validée (l'entretien du jour N+1 lit
    *  l'état MUTÉ par la nuit N — compteurs de faim/soif, jours de maladie…). */
   restNights?: { p: import('./restFlow').PendingRest; nightsLeft: number };
+  /** SUITE confiée à la séquence quand aucune de ses étapes ne la fait attendre (#5904, `combatEffects.confierLaSuite`) :
+   *  jouée à sa clôture (`dispatchCascadeDone`), slot libre, avant la reprise de la pile ; elle voyage avec ses bornes
+   *  (`cascade.fusionnerLesBornes`). */
+  apresSequence?: Suite;
 }
 
 /** Soin de Guérison en attente (LDB 09-Compétences) : flux modale — « Lancer » (jetLancer('soins')) → Chance
