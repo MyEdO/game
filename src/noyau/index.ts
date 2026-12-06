@@ -133,7 +133,7 @@ export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
-export type { Prix } from '../data/schemas/grammaire/mecanique';
+export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
