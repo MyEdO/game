@@ -707,6 +707,8 @@ import {
   applyEffects,
   gearFromEffects,
   butinDesVaincus,
+  avantLesPertes,
+  pertesDuCombat,
   drainPendingLog,
   enfilerAuJournal,
   ouvrirChute,
@@ -8387,11 +8389,13 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
 export function finishVictory(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
+  const avant = avantLesPertes(herosPlaces(get()));
   finalizeBattle(get, set);
+  const pertes = pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue);
   set({ battle: { ...get().battle!, over: 'victoire', log: [...get().battle!.log, ev('information', ligneDeTexte(tr('cf.victoire')))] } });
   bus.emit(EVT.BATTLE_OVER, { victory: true }); // gong audio + hooks futurs
   // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
-  // par diff avant/après sur les héros placés (`herosPlaces`), + la liste des vaincus (groupée par nom). L'écran (VictoryScreen) lit `pendingVictory`.
+  // par diff avant/après sur les héros placés (`herosPlaces`), + la liste des vaincus (groupée par nom), que l'écran de victoire lit dans `pendingVictory`.
   const xpBefore = Object.fromEntries(herosPlaces(get()).map((h) => [h.id, h.xp ?? 0]));
   const brassBefore = toBrass(partyMoneyTotal(get));
   // #9 : on sépare les effets onVictory. Récompenses/flags/journal s'appliquent MAINTENANT (pour peupler
@@ -8430,6 +8434,7 @@ export function finishVictory(get: Get, set: SetFn): void {
       defeated: [...counts.values()],
       messages: messages.length ? messages : undefined,
       onContinue: deferred.length ? deferred : undefined,
+      pertes,
     },
   }]);
 }

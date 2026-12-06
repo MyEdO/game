@@ -125,7 +125,19 @@ export interface PendingVictory {
   onContinue?: Effect[];
   /** COOP (spec §4bis) : ✓ de chaque siège — l'écran est synchronisé, l'hôte ferme à l'unanimité. */
   readyBySeat?: Record<number, boolean>;
+  /** Les pertes du combat, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
+  pertes: PertesDuMembre[];
 }
+/** Une perte d'un membre au combat : sa mort, sa sortie (`exitReason`), sa mise hors de combat (`inconscient`), un
+ *  critique subi (`critEntriesSuffered`), une séquelle (`traumas`). #5742 */
+export type Perte =
+  | { genre: 'mort' }
+  | { genre: 'sortie'; raison: NonNullable<Combatant['exitReason']> }
+  | { genre: 'horsDeCombat' }
+  | { genre: 'critique'; critId: string }
+  | { genre: 'sequelle'; traumaUid: string };
+/** Les pertes d'un membre, dans l'ordre : mort, sortie, hors de combat, critiques, séquelles. #5742 */
+export interface PertesDuMembre { heroId: string; pertes: Perte[] }
 /** CONVERSATION EN COURS : le dialogue ouvert, le nœud courant, l'interlocuteur de session, et la
  *  `session` — id MONOTONE posé à l'ouverture par l'unique fabrique `ouvrirDialogue`
  *  (`noyau/dialogue.ts`). La session REGROUPE les tours d'une même conversation à la relecture : deux

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
 import type { Combatant } from '../engine/types';
+import type { LootGear } from './pendings';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -16,7 +17,7 @@ const hero = (): Combatant =>
 
 describe('sortie de la victoire — fermeture de l’écran de victoire', () => {
   it('ferme l’écran et revient à l’exploration', () => {
-    banc.setState({ party: [hero()], battle: { ...batailleDeTest([]), over: 'victoire' }, pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [] } as never });
+    banc.setState({ party: [hero()], battle: { ...batailleDeTest([]), over: 'victoire' }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], pertes: [] } });
     banc.getState().fenetreFermer('victoire');
     const st = banc.getState();
     expect(st.pendingVictory).toBeNull();
@@ -30,14 +31,14 @@ describe('sortie de la victoire — fermeture de l’écran de victoire', () => 
  * non attribué → 1er héros à la fermeture (rien de perdu).
  */
 describe('le butin de victoire (`victoire.ligne`) — équipement attribuable, qualités conservées', () => {
-  const gearEntry = () => ({
+  const gearEntry = (): LootGear => ({
     uid: 'L1', label: 'Dague', magic: true,
     effect: { type: 'giveTrapping', objet: { id: 'dague' }, qualities: ['devastatrice'], identified: false },
   });
   beforeEach(() => {
     banc.setState({
       party: [hero()],
-      pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [gearEntry()], defeated: [] } as never,
+      pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear: [gearEntry()], defeated: [], pertes: [] },
     });
   });
 
