@@ -70,10 +70,10 @@ const doc = document(
     edit: { none: 'plan d’art, édité au fichier `src/data/planDeBestiaire.json` — aucun écran ne l’écrit', dataset: 'planDeBestiaire' },
   },
   {
+    provenanceExclusive: true,
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.superRefine((v, ctx) => {
-        const { id, race, corps, famille: generateur, omis, echelle, source, maison } = v as { id: string; race?: unknown; corps?: unknown; famille?: unknown; omis?: unknown; echelle?: unknown; source?: unknown; maison?: unknown };
-        if (source === undefined && maison === undefined) ctx.addIssue({ code: 'custom', path: ['maison'], message: `plan de bestiaire : ${id} déclare sa table de Localisation sans provenance — \`source\` (le folio) ou \`maison\` (la raison de son classement).` });
+        const { race, corps, famille: generateur, omis, echelle } = v as { race?: unknown; corps?: unknown; famille?: unknown; omis?: unknown; echelle?: unknown };
         if ((corps === undefined) !== (generateur === undefined)) ctx.addIssue({ code: 'custom', path: ['famille'], message: 'plan de bestiaire : un `corps` nomme sa `famille` de générateur, et seul un corps en a une.' });
         if ([race, corps, omis].filter((x) => x !== undefined).length !== 1) ctx.addIssue({ code: 'custom', message: 'plan de bestiaire : une espèce porte exactement un de `race`, `corps` ou `omis`.' });
         const porte = omis === undefined;

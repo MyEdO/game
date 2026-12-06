@@ -95,6 +95,8 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
     char: { M: 4, ...CHAR, B: 12 }, traits: [{ id: ARME, value: 7 }], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE },
   }]);
   poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
+  poserLeDataset('planDeBestiaire', (livre) => [...livre,
+    { id: CLE_DE_RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
   poserLeDataset('species', (livre) => [...livre, {
     id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
@@ -241,6 +243,8 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
   poserLeDataset('traits', (livre) => [...livre,
     { id: ARME, type: 'traits', label: 'Arme de la fixture', desc: '', source, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', attaque: true, bfInclus: true }]);
   poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
+  poserLeDataset('planDeBestiaire', (livre) => [...livre,
+    { id: CLE_DE_RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
   poserLeDataset('species', (livre) => [...livre, {
     id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
