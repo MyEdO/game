@@ -1,16 +1,17 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice, enCouronnes,
+  agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice, enCouronnes, etablissementResolu,
   nouvellePartie, palierSuivant, partir, prierLesLarmes, PRIX_DES_LARMES, recruter, refusDeLHospice, refusDesLarmes, rentrer, SEMAINE_DE_REPOS,
   TAILLE_DU_GROUPE, TARIFS_DE_L_HOSPICE, type PartieDuRoguelite,
 } from './index';
 import {
-  aubeApresNuits, dayIndex, formatMoney, gesteDeLaisserPasserLeTemps, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
-  poserLesReglesDuRoguelite, saitSoigner, toBrass,
+  articleDuCatalogue, aubeApresNuits, dayIndex, formatMoney, gesteDeLaisserPasserLeTemps, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
+  poserLesReglesDuRoguelite, saitSoigner, SORTES_DU_HAMEAU, toBrass, TROPHEE,
 } from '../noyau';
 import { relireLaPartie } from './partie.testkit';
 import { jouerDesGestes } from './outils';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
+import { poserLeNiveau } from './hameau.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
 import { t } from '../../../../src/i18n';
@@ -28,9 +29,8 @@ function avecUnBlesse(graine: number): { e: PartieDuRoguelite; id: string } {
 }
 
 const lieu = (e: PartieDuRoguelite, id: string) => reserveDuHeros(e.etat, id)?.membre.lieu;
-/** Le repos du relais, lu sur son établissement dans la carte de la partie. */
-const reposDuRelais = (e: PartieDuRoguelite) => e.etat.worldMap?.places
-  .flatMap((p) => p.services ?? []).find((sv) => sv.id === LOGEMENT_DU_RELAIS.etablissement)?.rest;
+/** Le repos du relais, lu sur son établissement résolu dans la carte de la partie (`placeServices`). */
+const reposDuRelais = (e: PartieDuRoguelite) => etablissementResolu(e, 'relais').rest;
 const sansVivres = (e: PartieDuRoguelite) => {
   for (const { c } of e.roster) c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
 };
@@ -44,7 +44,7 @@ function opereALaVeilleDeSaSortie(e: PartieDuRoguelite, id: string): void {
   expect(confierALHospice(e, id, 'chirurgie')).toBeNull();
   const depuis = lieu(e, id)!.depuis;
   jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, aubeApresNuits(depuis, SEMAINE_DE_REPOS - 1) - s.gameTime)]);
-  expect(e.heros(id)!.sejour).toEqual({ ou: 'temple', reste: 1, total: SEMAINE_DE_REPOS });
+  expect(e.heros(id)!.sejour).toEqual({ ou: 'hospice', reste: 1, total: SEMAINE_DE_REPOS });
 }
 
 describe('l’Auberge relais', () => {
@@ -86,7 +86,7 @@ describe('l’Auberge relais', () => {
       const bourse = bourseDe(e.roster);
       expect(ameliorer(e, 'relais')).toBe(t('jet.ferme.etapesDues'));
       expect(bourseDe(e.roster)).toEqual(bourse);
-      expect(e.batiments.relais).toBe(0);
+      expect(e.niveaux.relais).toBe(0);
 
       jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, MINUTES_PER_DAY / 2)]);
       expect(e.etat.gameTime).toBe(minuit + MINUTES_PER_DAY / 2);
@@ -200,7 +200,7 @@ describe('l’Auberge relais', () => {
   it('l’épreuve qui finit à l’aube rend le patient à l’auberge à la fin de son séjour', () => {
     const { e, id } = avecUnBlesse(7);
     try {
-      e.batiments.temple = 2;
+      poserLeNiveau(e, 'hospice', 2);
       opereALaVeilleDeSaSortie(e, id);
       const heure = e.etat.gameTime;
       const aube = aubeApresNuits(heure, 1);
@@ -223,7 +223,7 @@ describe('l’Auberge relais', () => {
 
   it('reprise à l’hospice : le patient rejoint l’auberge du palier exactement après sa dernière aube payée', () => {
     const { e, id } = avecUnBlesse(7);
-    e.batiments.temple = 2;
+    poserLeNiveau(e, 'hospice', 2);
     opereALaVeilleDeSaSortie(e, id);
     const p = relireLaPartie(e);
     try {
@@ -298,7 +298,7 @@ describe('le soin de l’hospice', () => {
   function aLHospice(palier: number, pb: number, graine = 4): { e: PartieDuRoguelite; id: string } {
     const { e, id } = avecUnBlesse(graine);
     poserLesTrophees(e, 10);
-    for (let p = 0; p < palier; p++) expect(ameliorer(e, 'temple')).toBeNull();
+    for (let p = 0; p < palier; p++) expect(ameliorer(e, 'hospice')).toBeNull();
     poserLaBourse(e, 1000);
     e.roster[3].c.wounds.current = pb;
     return { e, id };
@@ -373,7 +373,7 @@ describe('le soin de l’hospice', () => {
       expect(e.journal.join(' '), 'le chirurgien opère, pas la sœur').toMatch(/Chirurgien opère /);
       expect(opere.traumas?.some((x) => x.needsSurgery), 'la plaie réparée').toBe(false);
       expect(hasCondition(opere, COND.hemorragique), 'aucune Hémorragie laissée au séjour').toBe(false);
-      expect(e.heros(id)!.sejour?.ou).toBe('temple');
+      expect(e.heros(id)!.sejour?.ou).toBe('hospice');
     } finally { e.session.partie.fermer(); }
   });
 
@@ -390,7 +390,7 @@ describe('le soin de l’hospice', () => {
       const soinsEntreLesPasses = (1000 - couronnes(e.roster) - TARIFS_DE_L_HOSPICE.chirurgie[2]!) / TARIFS_DE_L_HOSPICE.hemorragie[2]!;
       expect(Number.isInteger(soinsEntreLesPasses) && soinsEntreLesPasses > 0, 'l’opération, puis chaque soin entre deux passes à son tarif').toBe(true);
       expect(lieu(e, id)?.noeud).toEqual(LOGEMENT_DE_L_HOSPICE);
-      expect(e.heros(id)!.sejour).toEqual({ ou: 'temple', reste: SEMAINE_DE_REPOS, total: SEMAINE_DE_REPOS });
+      expect(e.heros(id)!.sejour).toEqual({ ou: 'hospice', reste: SEMAINE_DE_REPOS, total: SEMAINE_DE_REPOS });
       expect(refusDeLHospice(e, e.heros(id)!, 'chirurgie'), 'le héros en séjour se fait réopérer').toBeNull();
     } finally { e.session.partie.fermer(); }
   });
@@ -426,14 +426,33 @@ describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
     const e = nouvellePartie(4);
     try {
       poserLesTrophees(e, 10);
-      const cout = palierSuivant(e, 'temple')!.cout;
+      const cout = palierSuivant(e, 'hospice')!.cout;
       poserLaBourse(e, cout - 1);
-      expect(ameliorer(e, 'temple')).toBe(t('bourse.montantRefuse', { cost: formatMoney(enCouronnes(cout)) }));
-      expect([couronnes(e.roster), e.batiments.temple]).toEqual([cout - 1, 0]);
+      expect(ameliorer(e, 'hospice')).toBe(t('bourse.montantRefuse', { cost: formatMoney(enCouronnes(cout)) }));
+      expect([couronnes(e.roster), e.niveaux.hospice]).toEqual([cout - 1, 0]);
       expect(e.etat.party, 'au hameau, personne n’est engagé : la compagnie paie seule').toEqual([]);
       poserLaBourse(e, cout + 1);
-      expect(ameliorer(e, 'temple')).toBeNull();
-      expect([couronnes(e.roster), e.batiments.temple]).toEqual([1, 1]);
+      expect(ameliorer(e, 'hospice')).toBeNull();
+      expect([couronnes(e.roster), e.niveaux.hospice]).toEqual([1, 1]);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('l’offre qui développe le relais prend l’or et les trophées du palier tout ou rien ; le niveau monté, la chambre se lit à l’établissement (MyEdO/game#5479)', () => {
+    const e = nouvellePartie(4);
+    try {
+      poserLesTrophees(e, 10);
+      poserLaBourse(e, 1000);
+      expect(ameliorer(e, 'relais')).toBeNull();
+      const { cout, trophees } = palierSuivant(e, 'relais')!;
+      expect(trophees).toBeGreaterThan(0);
+      poserLesTrophees(e, trophees - 1);
+      poserLaBourse(e, cout);
+      expect(ameliorer(e, 'relais')).toBe(t('eff.paiementEnObjetsRefuse', { item: articleDuCatalogue(TROPHEE).label, n: trophees, stock: trophees - 1 }));
+      expect([couronnes(e.roster), e.trophees, e.niveaux.relais, reposDuRelais(e)?.quality]).toEqual([cout, trophees - 1, 1, 'normale']);
+      poserLesTrophees(e, trophees);
+      expect(ameliorer(e, 'relais')).toBeNull();
+      expect([couronnes(e.roster), e.trophees, e.niveaux.relais, reposDuRelais(e)?.quality]).toEqual([0, 0, 2, 'grande']);
+      expect(ameliorer(e, 'relais')).toBe(t('eff.developper.acheve', { etablissement: SORTES_DU_HAMEAU.relais.label }));
     } finally { e.session.partie.fermer(); }
   });
 });

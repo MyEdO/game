@@ -48,6 +48,7 @@ import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
 import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 import type { Catalogue } from './data/schemas/catalogue/catalogue';
 import { catalogueAVariantes, ESPECE } from './hote/varianteDEspece.testkit';
+import { catalogueAvec } from './data/catalogueAvec.testkit';
 
 /** Le `Source/` que sert l'hôte au banc : le corpus forgé (`corpusForge`), jamais le `Source/` réel. */
 const CORPUS = corpusForge();
@@ -650,6 +651,22 @@ function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string):
   return out;
 }
 
+/** Une sorte d'établissement à deux niveaux, déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
+const SORTE_A_NIVEAUX = 'relais-a-niveaux-de-test';
+
+/** Le niveau d'un établissement, que l'inspecteur n'offre que si sa sorte déclare ses niveaux : le projet de test ouvert
+ *  sous un catalogue qui déclare une sorte à deux niveaux (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au
+ *  premier lieu de la carte, son niveau joué à l'inspecteur. MyEdO/game#5479 */
+function ecrituresDuNiveau(out: EcritureJouee[]): void {
+  const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, source: { book: 'livre-de-base', page: 302 } };
+  const catalogue = catalogueAvec({ 'lieux-services.json': [{ id: SORTE_A_NIVEAUX, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau] }] } as never);
+  const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogue), 'document/carte');
+  const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`), 'lieu/plan');
+  const avecRelais = consigner(lieu, premierBouton(lieu, `lieu/etablissement/ajouter/${SORTE_A_NIVEAUX}`), ['services'], out);
+  const rang = (porteurDu(avecRelais, porteurChoisi(avecRelais)!)!.donnee as { services: unknown[] }).services.length - 1;
+  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`]);
+}
+
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
  *  la carte renommée (`identifierChaque`) ; l'inspecteur de la carte ; un lieu posé à l'outil Lieu et un ajouté à la zone Logique, un point d'intérêt épinglé à
  *  son plan, deux auberges ajoutées au lieu, le point tourné vers la première, la seconde retirée, leur nom et leur repos joués à l'inspecteur ; une
@@ -665,6 +682,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   identifierChaque(carte, out);
   let s = jouerLInspecteur(carte, out);
   ecrituresDuDecor(s, out);
+  ecrituresDuNiveau(out);
   const depart = projetEdite(s).worldMap!.places[0];
   const lieuNeuf = cree(s, cliquer(presser(s, 'outil/lieu'), 85, 15), 'lieu', out);
   ecrire(lieuNeuf, gesteDuChoix(lieuNeuf, 'valeur/port/ajouter', (v) => estObjet(v) && typeof v.ref === 'string'), 'saisieChoix', out, 'ref');

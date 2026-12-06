@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { determinationDe, varierLaReserve } from '../../../../src/engine/talentEffects';
 import * as J from '../jeu';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
+import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import { poserLesReglesDuRoguelite } from '../noyau';
 import type { Apercu } from '../../../../hotes/kit/kit';
@@ -15,20 +16,20 @@ import { panneauDeService, type Emplacement, type Service } from './services';
 poserLesReglesDuRoguelite();
 beforeAll(() => installerLesSurvols(texteDuLivre));
 
-/** Une partie où presque tout se ferme : la bourse vide, les bâtiments au premier palier, le Cartographe et l'hospice
+/** Une partie où presque tout se ferme : la bourse vide, les établissements au premier palier, le Cartographe et l'hospice
  *  en ruine selon `ruines`, un héros à l'hospice, un autre hors de combat, sans PX. */
 function partieFermee(ruines: boolean): J.PartieDuRoguelite {
   const e = J.nouvellePartie(3);
   poserLaBourse(e, 0);
   poserLesTrophees(e, 0);
-  for (const k of Object.keys(e.batiments) as J.IdBatiment[]) e.batiments[k] = ruines ? 0 : 1;
-  e.roster[1].sejour = { ou: 'temple', reste: 3, total: 7 };
+  if (!ruines) for (const { id } of J.ETABLISSEMENTS) poserLeNiveau(e, id, 1);
+  e.roster[1].sejour = { ou: 'hospice', reste: 3, total: 7 };
   tombeDeTest(e.roster[2].c);
   for (const h of e.roster) h.c.xp = 0;
   return e;
 }
 
-const SERVICES: Service[] = ['relais', 'temple', 'salle', 'forge', 'cartographe', 'chronique'];
+const SERVICES: Service[] = ['relais', 'hospice', 'salle', 'forge', 'cartographe', 'chronique'];
 const EMPLACEMENTS: Emplacement[] = ['main', 'secondaire', 'tir', 'armure'];
 const ONGLETS: Onglet[] = ['progression', 'talents', 'sorts', 'equipement'];
 
@@ -56,7 +57,7 @@ function ficheDuDernier(): [string, string] {
 function ecransDeLExpedition(type: J.TypeDeSalle | null): [string, string][] {
   const e = J.nouvellePartie(3);
   poserLaBourse(e, 1000);
-  e.batiments.temple = 1;
+  poserLeNiveau(e, 'hospice', 1);
   for (const h of e.roster) for (const a of J.provisionsEnVente(e)) expect(J.acheterUneProvision(e, h.c.id, a.id)).toBeNull();
   expect(J.partir(e, J.DESTINATIONS[0].id, e.roster.map((h) => h.c.id))).toBeNull();
   const x = e.expedition!;

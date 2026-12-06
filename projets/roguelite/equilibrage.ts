@@ -1,11 +1,11 @@
 // Équilibrage : joue des expéditions entières sous node, sans interface, avec une stratégie simple : recruter jusqu'à
 // quatre héros en état de partir (l'engagement est gratuit), soigner, bâtir
-// dans `ORDRE_DES_BATIMENTS` sans entamer `RESERVE`, suivre le plan conseillé de carrière à chaque retour, son
+// dans `ORDRE_DES_ETABLISSEMENTS` sans entamer `RESERVE`, suivre le plan conseillé de carrière à chaque retour, son
 // équipement compris, apprendre sa voie (`apprendreLaVoie`), partir avec les plus avancés vers la destination la plus lointaine dont
 // chacun a le niveau attendu (`attendu`), la première tant que le groupe n'est pas complet, avec des potions ; entre les
 // salles, soigner chaque blessé par la Guérison du premier soigneur (`soignerLeGroupe`), prier et boire ; rentrer sous
 // 2 héros valides ou après `rentrerApres` salles. L'état passe par JSON entre deux expéditions, comme une sauvegarde
-// relue. Finit par l'économie des sorties (or gagné, or dépensé par poste), le jour où chaque bâtiment atteint chaque
+// relue. Finit par l'économie des sorties (or gagné, or dépensé par poste), le jour où chaque établissement atteint chaque
 // palier, le jour du premier départ vers chaque destination avec le niveau de carrière du groupe et le palier de la
 // forge, face au groupe attendu (`attendu`), puis par destination les départs, les morts par sortie, le maître atteint
 // et vaincu, la part des Blessures du groupe à l'entrée du maître et au retour et les soins de Guérison par sortie, enfin
@@ -19,10 +19,10 @@ import { poserLesReglesDuRoguelite, sauvegarderLaPartieDuRoguelite, suivreLePlan
 import { apprendreLaVoie, attendu } from './balayage';
 
 /** L'ordre où la stratégie bâtit, et l'or qu'elle garde pour les soins. */
-const ORDRE_DES_BATIMENTS = ['salle', 'temple', 'forge', 'relais', 'cartographe'] as const;
+const ORDRE_DES_ETABLISSEMENTS = ['salle', 'hospice', 'forge', 'relais', 'cartographe'] as const;
 const RESERVE = 60;
 /** Les postes de dépense d'une sortie, dans l'ordre où la stratégie les paie. */
-const POSTES = ['soins', 'batiments', 'equipement'] as const;
+const POSTES = ['soins', 'etablissements', 'equipement'] as const;
 type Poste = (typeof POSTES)[number];
 /** Une sortie mesurée : son rang, son jour de retour, sa destination, l'or gagné au retour, l'or dépensé avant le
  *  départ par poste, la bourse au retour, les jours qu'elle a pris, les Blessures que l'hospice a rendues avant le
@@ -56,7 +56,7 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
   const paliers = new Map<string, number[]>(), departs = new Map<string, { jour: number; niveau: number; forge: number }[]>();
   /** En état de partir : valide et à 60 % de ses Blessures au moins. */
   const partant = (h: J.Heros) => J.valide(h) && h.c.wounds.current >= h.c.wounds.max * 0.6;
-  const voir = (e: J.PartieDuRoguelite) => { for (const c of e.candidats) if (!vus.has(c.c.id)) { vus.add(c.c.id); compter(proposes, `${e.batiments.relais}|${c.c.career}`); } };
+  const voir = (e: J.PartieDuRoguelite) => { for (const c of e.candidats) if (!vus.has(c.c.id)) { vus.add(c.c.id); compter(proposes, `${e.niveaux.relais}|${c.c.career}`); } };
   for (let partie = 0; partie < parties; partie++) {
     let e = J.nouvellePartie(graine0 + partie);
     const atteints = new Set<string>(), partiesVers = new Set<string>();
@@ -69,7 +69,7 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       /** Paie `geste` au poste `poste` : ce qu'il ôte à la bourse. */
       const payer = (poste: Poste, geste: () => void) => { const avant = couronnes(e.roster); geste(); depense[poste] += avant - couronnes(e.roster); };
       voir(e);
-      while (e.candidats.length && e.roster.filter(partant).length < J.TAILLE_DU_GROUPE) { const c = e.candidats[0]; if (J.recruter(e, 0)) break; compter(engages, `${e.batiments.relais}|${c.c.career}`); }
+      while (e.candidats.length && e.roster.filter(partant).length < J.TAILLE_DU_GROUPE) { const c = e.candidats[0]; if (J.recruter(e, 0)) break; compter(engages, `${e.niveaux.relais}|${c.c.career}`); }
       let blessures = 0;
       payer('soins', () => {
         for (const { c: { id, wounds } } of e.roster) {
@@ -77,8 +77,8 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
           blessures += e.heros(id)!.c.wounds.current - wounds.current;
         }
       });
-      payer('batiments', () => { for (const b of ORDRE_DES_BATIMENTS) if ((J.palierSuivant(e, b)?.cout ?? Infinity) + RESERVE <= couronnes(e.roster)) J.ameliorer(e, b); });
-      for (const [b, palier] of Object.entries(e.batiments)) {
+      payer('etablissements', () => { for (const b of ORDRE_DES_ETABLISSEMENTS) if ((J.palierSuivant(e, b)?.cout ?? Infinity) + RESERVE <= couronnes(e.roster)) J.ameliorer(e, b); });
+      for (const [b, palier] of Object.entries(e.niveaux)) {
         const cle = `${b}|${palier}`;
         if (palier && !atteints.has(cle)) { atteints.add(cle); paliers.set(cle, [...(paliers.get(cle) ?? []), e.jour]); }
       }
@@ -99,7 +99,7 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       if (err) { log('départ refusé', err, e.roster.length, couronnes(e.roster), J.attendreUneSemaine(e) ?? 'la compagnie attend une semaine'); continue; }
       if (!partiesVers.has(dest.id)) {
         partiesVers.add(dest.id);
-        departs.set(dest.id, [...(departs.get(dest.id) ?? []), { jour: e.jour, niveau: groupe.reduce((n, h) => n + (h.c.careerLevel ?? 1), 0) / groupe.length, forge: e.batiments.forge }]);
+        departs.set(dest.id, [...(departs.get(dest.id) ?? []), { jour: e.jour, niveau: groupe.reduce((n, h) => n + (h.c.careerLevel ?? 1), 0) / groupe.length, forge: e.niveaux.forge }]);
       }
       const orAuDepart = couronnes(e.roster), jourAuDepart = e.jour;
       let auMaitre: number | null = null, vaincu = false, soins = 0;
@@ -134,9 +134,9 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       }
       const idsDuGroupe = new Set(groupe.map((h) => h.c.id));
       const survivants = e.roster.filter((h) => idsDuGroupe.has(h.c.id));
-      sorties.push({ rang: exp, jour: e.jour, destination: dest.id, gagne: couronnes(e.roster) - orAuDepart, depense, or: couronnes(e.roster), jours: e.jour - jourAuDepart, blessures, hospice: e.batiments.temple,
+      sorties.push({ rang: exp, jour: e.jour, destination: dest.id, gagne: couronnes(e.roster) - orAuDepart, depense, or: couronnes(e.roster), jours: e.jour - jourAuDepart, blessures, hospice: e.niveaux.hospice,
         morts: groupe.length - survivants.length, auMaitre, auRetour: etatDu(survivants), vaincu, soins });
-      log(`J${e.jour} ${dest.nom}: +${couronnes(e.roster) - orAuDepart} CO, dépensé ${JSON.stringify(depense)}, or ${couronnes(e.roster)}, trophées ${e.trophees}, roster ${e.roster.length}, niveaux ${e.roster.map((h) => `${h.c.careerLevel ?? 1}:${h.c.xp ?? 0}`).join(" ")}, bât ${JSON.stringify(e.batiments)}`);
+      log(`J${e.jour} ${dest.nom}: +${couronnes(e.roster) - orAuDepart} CO, dépensé ${JSON.stringify(depense)}, or ${couronnes(e.roster)}, trophées ${e.trophees}, roster ${e.roster.length}, niveaux ${e.roster.map((h) => `${h.c.careerLevel ?? 1}:${h.c.xp ?? 0}`).join(" ")}, établissements ${JSON.stringify(e.niveaux)}`);
     }
     e.session.partie.fermer();
   }
@@ -152,8 +152,8 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
   }
   const hautes = sorties.filter((x) => x.hospice >= 2);
   console.log(`Hospice au palier 2 ou plus : ${hautes.length} sorties, ${moyenne(hautes.map((x) => x.blessures)).toFixed(0)} Blessures soignées et ${moyenne(hautes.map((x) => x.gagne)).toFixed(0)} CO gagnés par sortie ; le soin gratuit du palier 3 en offre ${J.TARIFS_DE_L_HOSPICE.blessures[2]} CO l’acte.`);
-  console.log('\n| Bâtiment | ' + [1, 2, 3].map((p) => `Palier ${p} (jour moyen, parties)`).join(' | ') + ' |\n|---|---|---|---|');
-  for (const b of ['relais', 'temple', 'salle', 'forge', 'cartographe']) {
+  console.log('\n| Établissement | ' + [1, 2, 3].map((p) => `Palier ${p} (jour moyen, parties)`).join(' | ') + ' |\n|---|---|---|---|');
+  for (const { id: b } of J.ETABLISSEMENTS) {
     console.log(`| ${b} | ${[1, 2, 3].map((p) => { const j = paliers.get(`${b}|${p}`) ?? []; return j.length ? `${moyenne(j).toFixed(0)} (${j.length})` : '—'; }).join(' | ')} |`);
   }
   console.log('\n| Destination | Premier départ (jour moyen) | Niveau moyen du groupe (attendu) | Forge (attendue) | Parties |\n|---|---|---|---|---|');
