@@ -310,14 +310,14 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
     const deBoutEnBout = (de: string, a: string) => t?.depuis.lieu === de && t.vers.lieu === a;
     return t && (t.depart > debut || (route && !deBoutEnBout(route.a.id, route.b.id) && !deBoutEnBout(route.b.id, route.a.id)));
   });
-  const routesNommees = [
-    ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.route] : [])),
-    ...Object.values(trajets).flatMap((t) => (t ? [t.route] : [])),
-    ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route])),
+  const voyages = [
+    ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o] : [])),
+    ...Object.values(trajets).flatMap((t) => (t ? [t] : [])),
   ];
-  const modeNonDesservi = [...Object.values(ordres), ...Object.values(trajets)].some((x) => {
-    const route = x && 'route' in x ? routes.get(x.route) : undefined;
-    return route !== undefined && x !== undefined && 'mode' in x && !modeDesservi(route, x.mode);
+  const routesNommees = [...voyages.map((v) => v.route), ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route]))];
+  const modeNonDesservi = voyages.some((v) => {
+    const route = routes.get(v.route);
+    return route !== undefined && !modeDesservi(route, v.mode);
   });
   const allureRefuseeParLaCarte = Object.values(ordres)
     .some((o) => o?.verbe === 'deplacer' && o.heuresParJour !== undefined && allureRefusee(o.heuresParJour, data.worldMap ?? null));
