@@ -472,18 +472,23 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   surfacés (`estReservisteHorsGroupe` faux), si bien que leur Test ne peut se jouer dans l'itération de l'aube ; ils
   gardent leur sac, et leur camp va à #5859 avec celui du groupe. C'est la règle de base de Survie en extérieur à chaque camp (LDB 09
   l.554), et non l'option « Trouver de la nourriture » (l.558-564) que cite le ticket : le rendement est le même, mais
-  la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Son meilleur membre, avec le
-  Soutien des autres (`partyAssisted`, LDB 12), fait le Test : une étape d'un genre propre au camp, dont l'applicateur
-  donne le rendement et insère, à l'échec, le Test de Résistance Intermédiaire du testeur, sinon l'État Exténué (enjeu
-  `abri-de-fortune`). Un succès procure la nourriture d'un personnage, plus un par DR : autant de rations, données une
-  par une aux membres qui en ont le moins, sans plafond par membre ; la primitive de distribution est extraite du bilan
-  d'Étape (`bilanDeLEtape`, `src/noyau/travelPostes.ts`), que les deux appellent. Le camp de l'aube d nourrit le repas
+  la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Chaque campeur qui peut tenter
+  et que le DR d'un autre n'a pas pourvu fait son propre Test (MyEdO/game#6112) : une étape d'un genre propre au camp,
+  dont l'applicateur pourvoit, au succès, son testeur et un campeur non pourvu de plus par DR (une ration chacun), et
+  insère, à l'échec, le Test de Résistance Intermédiaire du testeur, sinon l'État Exténué (enjeu `abri-de-fortune`) ;
+  puis l'étape du suivant. La chaîne vit dans le `meta` des étapes (`day`, `campeurs`, `pourvus`, `testes`), comme la
+  vague d'Exposition. La primitive de distribution (`donnerLesRations`) est extraite du bilan d'Étape (`bilanDeLEtape`,
+  `src/noyau/travelPostes.ts`), que les deux appellent. Le camp de l'aube d nourrit le repas
   du minuit d+1 : l'étape se joue d'office dans l'itération de son aube (surface `'I'`, `runCascadeImmediate`), pas après
   la boucle de `runDailyUpkeep`.
-- **Deux valeurs maison du camp**, que le RAW laisse au MJ (« modifié par la rudesse des conditions », « déterminé par le
-  MJ »), dans une règle optionnelle taguée `maison` : sans météo au lieu d'une compagnie, la difficulté est Accessible
-  (+20), plus douce que la pluie qu'illustre l'Intermédiaire de LDB 09 l.554 ; l'Échec Stupéfiant n'a pas d'autre effet
-  que l'échec.
+- **Les valeurs maison du camp**. Deux que le RAW laisse au MJ (« modifié par la rudesse des conditions », « déterminé
+  par le MJ »), dans une règle optionnelle taguée `maison` : sans météo au lieu d'une compagnie, la difficulté est
+  Accessible (+20), plus douce que la pluie qu'illustre l'Intermédiaire de LDB 09 l.554 ; l'Échec Stupéfiant n'a pas
+  d'autre effet que l'échec. Quatre lacunes du RAW, tranchées au plus juste et révisables (MyEdO/game#6112) : V1, pas de
+  Soutien au camp (LDB 12 l.189), chaque campeur ayant déjà son Test ; V2, le campeur pourvu par le DR d'un autre ne
+  teste pas ; V3, le surplus de DR au-delà des campeurs non pourvus se perd ; V4, le suivant à tester est le meilleur
+  des non pourvus non testés (`partyBest`), et le DR pourvoit d'abord les campeurs qui ne peuvent pas tenter (hors de
+  combat), puis les plus faibles valeurs de Survie en extérieur, l'ordre de l'effectif à égalité.
 - **La règle maison `compagnies-vivent-sur-le-pays` tombe** avec son lecteur (`vitSurLePays`) : la compagnie tenue par
   l'IA, comme celle du groupe, vit de son sac et de son camp.
 - **Hors de ce lot** : la nuit du groupe ne fait le Test du campement que sous une météo rude et sans tente

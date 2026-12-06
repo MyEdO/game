@@ -48,6 +48,7 @@ import {
   nomDuLieu,
   placeById,
   type CaleSecheFluviale,
+  merChaudeSurLaRoute,
   type WorldMap,
   type MapPlace,
   type MapRoute,
@@ -67,6 +68,7 @@ import {
   shipboardSouls,
   shipUndercrew,
   porteursABord,
+  porteursDesBetes,
   contracterABord,
 } from './shipCrew';
 import { buildAuthorPerilSteps, applyPerilEffectsNow } from './authorPerils';
@@ -1372,11 +1374,12 @@ function seaDayAllRoutine(get: Get): boolean {
   return !sea.crisis && !get().vessel?.infestation;
 }
 
-/** MDG 13 l.164/250-272 ; MDG 15 l.189/196-197/199/219/226-227/248/257 */
-function meteoDuJour(get: Get, coque: Combatant, ventDeLaVeille: SeaWeather['vent'] | undefined, rng: RNG): { weather: SeaWeather; windFrom: WindDirection } {
-  const { vessel, gameTime, catalogue } = get();
+/** La météo du jour sur la route maritime `routeId`, plus chaude sur une mer chaude (`merChaudeSurLaRoute`).
+ *  MDG 13 l.164/l.166/250-272 ; MDG 15 l.189/196-197/199/219/226-227/248/257 */
+function meteoDuJour(get: Get, routeId: string, coque: Combatant, ventDeLaVeille: SeaWeather['vent'] | undefined, rng: RNG): { weather: SeaWeather; windFrom: WindDirection } {
+  const { vessel, gameTime, catalogue, worldMap } = get();
   const verrous = meteosActives(vessel?.meteosImposees, gameTime);
-  let weather = rollSeaWeather(currentSeason(gameTime, catalogue), rng, false, catalogue);
+  let weather = rollSeaWeather(currentSeason(gameTime, catalogue), rng, merChaudeSurLaRoute(worldMap, routeId), catalogue);
   if (ventDeLaVeille) weather = { ...weather, vent: tickWindForceDay(ventDeLaVeille, rng, catalogue) };
   const windFrom = rollWindDirection(rng, verrous.some((v) => v.ventInverse) ? directionOpposee(VENT_DOMINANT) : VENT_DOMINANT, catalogue);
   for (const v of verrous) {
@@ -1407,7 +1410,7 @@ export function buildSeaPlan(
     vehicle: ship.hull,
     sea: {
       heading,
-      ...meteoDuJour(get, ship.hull, undefined, rng), // graine du 1ᵉʳ jour (le cran de vent quotidien s'y accroche)
+      ...meteoDuJour(get, routeId, ship.hull, undefined, rng), // graine du 1ᵉʳ jour (le cran de vent quotidien s'y accroche)
       daysAtSea: 0, lines: [], milesToday: 0, hullAtDayStart: ship.hull.wounds.current,
       ...(opts.pace ? { forcePace: opts.pace } : {}), // Forcer le rythme (MDG 13 l.95-107)
     },
@@ -1649,12 +1652,13 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
     if (fin === undefined) {
       const { catalogue, vessel } = get();
       const porteurs = porteursABord(get, set);
+      const exposes = [...porteurs, ...porteursDesBetes(get, set)];
       const restantes = temps.fin - debut;
-      const avantEntretien = sea.fast && (contagionPossibleABord(porteurs, catalogue) || vessel?.provisions != null) ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
+      const avantEntretien = sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null) ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
       const avantEcheance = prochaineEcheance(get(), restantes);
       const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut) : restantes;
       const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut), catalogue);
-      const pas = calculerLePasDExposition(get, set, maximum, [porteurs]);
+      const pas = calculerLePasDExposition(get, set, maximum, [exposes]);
       fin = debut + pas.minutes;
       const steps = bandesDeContagion(get, set, pas.tests);
       if (steps.length) {
@@ -2128,7 +2132,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), get().catalogue), get().catalogue),
   };
   // Météo du LENDEMAIN, sous les météos imposées au navire.
-  const { weather, windFrom } = meteoDuJour(get, hull, sea.weather.vent, rng);
+  const { weather, windFrom } = meteoDuJour(get, plan.routeId, hull, sea.weather.vent, rng);
   patchSea(get, set, {
     daysAtSea, lines: [],
     weather, windFrom,

@@ -79,7 +79,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/actions';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { isArcaneSpell, castBlockedBy, castInfoIsPrayer, focusSkillFor, focusWindLabel } from '../engine/magic';
+import { isArcaneSpell, castBlockedBy, castInfoIsPrayer, focusSkillFor, focusWindLabel, reserveDUnAutreVent, reserveAEvacuer } from '../engine/magic';
 import { t } from '../i18n';
 import { aPorteeDe } from './monde/exploreNav';
 import { postesPretsAFaireFeu } from './monde/shipBattery';
@@ -301,7 +301,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
         : t('agate.noFocusSkill', { name: nomDe(active) }));
     }
     const bloque = castBlockedBy(active, 'focalisation', cat);
-    return bloque ? no(t('agate.focusBlocked', { reason: bloque })) : ok;
+    if (bloque) return no(t('agate.focusBlocked', { reason: bloque }));
+    const vent = reserveDUnAutreVent(active, spell, cat);
+    return vent ? no(t('agate.reserveDUnAutreVent', { wind: vent })) : ok;
   },
   coop: ({ netMode }) => (netMode && netMode !== 'local' ? ok : no(t('agate.localGame'))),
   /** ÉQUIPAGE de poussée SUFFISANT — verdict de la source unique (`pushSlot.undercrew`, seuil
@@ -350,13 +352,17 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   vehicule: ({ active }) => (isVehicle(active) ? ok : no(t('agate.notAVehicle'))),
   /** La pause de début de Round (`LDB 17 l.25`) : personne n'agit encore (`turn: -1`, `enterRoundStartPause`). */
   'pause-de-round': ({ battle }) => (battle.turn < 0 ? ok : no(t('agate.notRoundStart'))),
+  /** Une réserve de Focalisation à évacuer (`reserveAEvacuer`), prédicat de `quitterLaFocalisation`. VDM 02 l.141 */
+  'reserve-a-evacuer': (ctx) => (reserveAEvacuer(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noReserveToVent'))),
+  /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
+  'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no(t('agate.movementStarted')) : ok),
 };
 
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu',
-  'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', GATE_ETAT_PORTE,
+  'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE,
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -830,6 +836,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
    *  comme toute case à mode armé — annulation gratuite, rien n'est engagé avant le clic-cible. */
   incanterLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('incanterLeSort', idDeLActif(o), sort))),
   focaliserLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort))),
+  quitterLaFocalisation: duTour((o) => geste('quitterLaFocalisation', idDeLActif(o))),
   dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
   prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
   immuniserALaPsychologie: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'immuniserALaPsychologie')),

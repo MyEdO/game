@@ -24,7 +24,7 @@ import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { FORMAT_SAVE } from './formats.generated';
-import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
+import { exigerUnRefus, parseSceneDeProjet, type Region } from '../worldMap';
 import { allureRefusee } from '../tourDeCampagne';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
@@ -34,7 +34,8 @@ import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schem
 import { refs } from '../../data/schemas/grammaire/ref';
 import { noeudDe } from '../../engine/factions';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
-import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
+import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
+import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -325,13 +326,14 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  (`reposDAubergeSchema`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
  *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), sa
  *  défaite (`Compagnie.vaincue`) autre que `true` ou hors de toute position, une faction d'une compagnie, d'un
- *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu ou d'un établissement
- *  de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), le tour de campagne
+ *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu, d'un établissement ou
+ *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
+ *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
+ *  décalage de météo d'une région par sa porte (`decalageMeteoSchema`), un lieu de départ que la carte ne porte pas, le tour de campagne
  *  (`tourRefuse`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
-  if (paquet?.regions !== undefined && !parserSousCatalogue(regionsDuPaquetSchema, paquet, cat).success) return true;
   const lieux = data.worldMap?.places ?? [];
   const services = lieux.flatMap((p) => p.services ?? []);
   const repos = services.flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest]));
@@ -345,6 +347,14 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
     || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;
+  const regions = data.worldMap?.regions ?? [];
+  const regionResolue = (region: { id: string } | undefined) => region === undefined || regions.some((r) => r.id === region.id);
+  const regionRefusee = (r: Region) => !parserSousCatalogue(tenueDuNoeudSchema, r, cat).success || !regionResolue(r.parent)
+    || !decalageMeteoSchema.optional().safeParse(r.decalageMeteo).success;
+  const depart = data.worldMap?.depart;
+  if (regions.some(regionRefusee) || fautesDImbrication(regions).length > 0
+    || ![...lieux, ...(data.worldMap?.routes ?? [])].every((noeud) => regionResolue(noeud.region))
+    || (depart && !lieux.some((p) => p.id === depart.id))) return true;
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success) return true;
     if (compagnie.vaincue !== undefined && (compagnie.vaincue !== true || !compagnie.position)) return true;

@@ -93,7 +93,7 @@ You cause an area to become blighted or desolate. For example you may target eit
 - All food and drink in a blighted tavern immediately spoils.
 - A blighted well becomes instantly brackish and stagnant.
 - Any crops currently planted in a blighted field rot overnight.
-- A blighted animal sickens. The afflicted beast no longer produces anything (cows produce no milk, coats and hides grow mangy and unusable) and will die in 10 - SL days.
+- A blighted animal sickens. The afflicted beast no longer produces anything (cows produce no milk, coats and hides grow mangy and unusable) and will die in 24 - SL days.
 
 # <span id="page-256-0" data-folio="257"></span>**Creeping Menace**
 
@@ -101,7 +101,7 @@ You cause an area to become blighted or desolate. For example you may target eit
 
 **Target:** 1 **Duration:** Willpower Bonus Rounds
 
-You summon a swarm of creeping, slithering creatures to harass your foes. Each target affected is immediately Engaged by a swarm of Giant Rats, Giant Spiders, or Snakes (your choice of one creature type). Use the standard profiles for the relevant creature type, adding the *Swarm* Trait. For your Action, you may make a **Challenging (+0 SL) Charm Animal** Test to direct one or more swarms to attack a different target. When the Spell ends, any remaining swarms disappear into the shadows.
+You summon a swarm of creeping, slithering creatures to harass your foes. Each target affected is immediately Engaged by a swarm of Giant Rats, Giant Spiders, or similar (your choice of one creature type). Use the standard profiles for the relevant creature type, adding the *Swarm* Trait. For your Action, you may make a **Challenging (+0 SL) Charm Animal** Test to direct one or more swarms to attack a different target. When the Spell ends, any remaining swarms disappear into the shadows.
 
 # **Curse of Crippling Pain**
 
@@ -111,9 +111,9 @@ You summon a swarm of creeping, slithering creatures to harass your foes. Each t
 
 Stabbing a crude representation of your target — a doll or puppet — you inflict crippling pain. When successfully cast, choose which Hit Location to stab:
 
-- **Body**  Target doubles up in agony, gaining +1 *Fatigued*, and must pass a **Hard (-2 SL) Endurance** Test or fall *Prone*.
-- **Head**  Target gains a *Stunned* Condition, and must pass an **Average (+2 SL) Endurance** Test or gain -SL additional *Stunned*.
-- **Limb**  Limb becomes useless, as if amputated (see page 177).
+- **Body** — Target doubles up in agony, gaining +1 *Fatigued*, and must pass a **Hard (-2 SL) Endurance** Test or fall *Prone*.
+- **Head** — Target gains a *Stunned* Condition, and must pass an **Average (+2 SL) Endurance** Test or gain -SL additional *Stunned*.
+- **Limb** — Limb becomes useless, as if amputated (see page 177).
 
 *Fatigued* and *Stunned* last for the duration. You may stab the doll again to affect an additional, unaffected Location by using an Action to take an **Average (+2 SL) Channelling** Test.
 

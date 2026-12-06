@@ -41,9 +41,8 @@ export const tireSesMunitions = (c: Pick<Combatant, 'kind' | 'porteurDeFiche' | 
 
 /** Ce combattant suit-il les règles de PERSONNAGE (#143) ? — prédicat UNIQUE, DISTINCT du camp
  *  (`campOf`, ci-dessus) et du contrôle (`pilotedByHuman`/`controlsCombatant`, netOwnership.ts).
- *  Gouverne des mécaniques écrites au Personnage dans la source, jamais étendues aux créatures
- *  génériques : Corruption (LDB 19), composant d'incantation (LDB 46 l.107-111), Tests de fin de
- *  combat Maladie/Corruption (LDB 18 l.5, LDB 20 l.14/206). Un héros l'est TOUJOURS ; tout autre
- *  combattant seulement si explicitement flagué en donnée (cf. `Combatant.followsCharacterRules`). */
+ *  Un héros l'est TOUJOURS ; tout autre combattant seulement si explicitement flagué en donnée
+ *  (cf. `Combatant.followsCharacterRules`). LDB 19 ; LDB 46 l.107-111 ; LDB 18 l.5 ; LDB 20 l.14, l.206 ;
+ *  #6306 (`ouvrirLaFinDeRencontre`) */
 export const followsCharacterRules = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | 'inert' | 'followsCharacterRules'>): boolean =>
   estUnHeros(c) || c.followsCharacterRules === true;

@@ -1419,6 +1419,26 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
     }
   });
 
+  it('conquérir et chasser pèsent le rapport de forces : leurs membres debout sur la force hostile du lieu, borné à 1, multiplie l’utilité ; la cible forte cède à la faible plus lointaine', () => {
+    const PROFILS = { conquiert: auxButs({ conquerir: 1 }), chasse: auxButs({ chasser: 1 }) };
+    const eALaLigue: WorldMap = { ...carte(), places: carte().places.map((p) => (p.id === E ? { ...p, tenant: { faction: { id: LIGUE as never } } } : p)) };
+    const o = lancerSur(eALaLigue, jeuAuxProfils(PROFILS));
+    try {
+      const conquerant = poserSous(o, 'Conquérant', ['lc'], E, LIGUE, 'conquiert');
+      const garnison = poserSous(o, 'Garnison', ['g1', 'g2', 'g3'], D, GUILDE, undefined);
+      expect(choixDeLIA(o, conquerant), 'D à 4 km sous trois gardes (1/3 ÷ 2 = 1/6) cède à C à 8 km, sans garde (1/3)').toEqual({ ordre: marche(3, D), motif: vise('conquerir', C) });
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: garnison }, vers: { lieu: { id: A } } } as GameOp);
+      const sentinelle = poserSous(o, 'Sentinelle', ['g4'], D, GUILDE, undefined);
+      expect(choixDeLIA(o, conquerant), 'à forces égales en D, le rapport vaut 1 : D à 4 km (1/2)').toEqual({ ordre: marche(3, D), motif: vise('conquerir', D) });
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: sentinelle }, vers: { lieu: { id: A } } } as GameOp);
+      poserSous(o, 'Ligue forte', ['l1', 'l2', 'l3'], B, LIGUE, undefined);
+      const chasseur = poserSous(o, 'Chasseur', ['gh'], C, GUILDE, 'chasse');
+      expect(choixDeLIA(o, chasseur), 'B à 4 km sous trois ligueurs (1/6) cède à E à 8 km sous le seul conquérant (1/3)').toEqual({ ordre: marche(2, D), motif: vise('chasser', E) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('à utilité égale, l’ordre des buts départage, puis l’id du lieu', () => {
     const PROFILS = { egaux: auxButs({ chasser: 1, conquerir: 1 }), chasse: auxButs({ chasser: 1 }) };
     const o = lancerSur(carte(), jeuAuxProfils(PROFILS));
@@ -1483,6 +1503,32 @@ const RECRUTEURS_D_UN_JOUR: JeuOuvert = (() => {
 /** Les membres `morts` de la partie `o` tués, par sa sauvegarde rouverte sous le jeu `jeuOuvert`. */
 const tues = (o: PartieAuGroupe, morts: readonly string[], jeuOuvert: JeuOuvert) => rouvertAvec(o, (h) => (morts.includes(h.id) ? { ...h, dead: true } : h), jeuOuvert);
 
+const [S, H, N, N2, I] = ['s', 'h', 'n', 'n2', 'i'].map((id) => lieuDeTest(`vivres-${id}`));
+/** La carte des vivres : S, sans Taille ni établissement ; H, agglomération que tient la guilde, à 4 km de S ; N,
+ *  agglomération libre, à 8 km de S ; N2, agglomération libre, à 6 km de N ; I, l'auberge payante sans Taille, à 4 km de N. */
+const carteDesVivres = (): WorldMap => {
+  const auberge = { id: AUBERGE_PAYANTE, kind: { id: 'auberge' as never }, rest: { couchages: [couchageAPrix('commune', 8), couchageAPrix('repas', 3)] } };
+  const lieu = (id: string, x: number, champs: object = {}) => ({ id, label: id, pos: { x, y: 0 }, scene: { id: `scene-${id}` }, ...champs });
+  const route = (id: string, a: string, b: string, km: number) => ({ id, a: { id: a }, b: { id: b }, km, modes: ['pied'], ambush: COMBAT_DE_ROUTE });
+  return {
+    id: 'carte-des-vivres', label: 'Carte des vivres',
+    places: [lieu(S, 0), lieu(H, 10, { taille: 2, tenant: { faction: { id: GUILDE } } }), lieu(N, 20, { taille: 2 }), lieu(N2, 30, { taille: 2 }), lieu(I, 40, { services: [auberge] })],
+    routes: [route('s-h', S, H, 4), route('s-n', S, N, 8), route('n-n2', N, N2, 6), route('i-n', I, N, 4)],
+  } as WorldMap;
+};
+/** Le membre affamé d'un jour. LDB 18 l.338 */
+const affame = (h: Combatant): Combatant => ({ ...h, hunger: { days: 1, tests: 0, failures: 0 } });
+/** Le membre Inconscient à 0 Blessure. LDB 18 l.15 */
+const aTerre = (h: Combatant): Combatant => ({ ...h, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] as never });
+/** La ligue des conquérants, `debout` et `tombe`, posée à `lieu` sur la carte des vivres, rouverte, `tombe` changé par
+ *  `changer` et chaque membre à `brass` sous de cuivre (`aSous`). */
+function ligueAuxVivres(lieu: string, changer: (h: Combatant) => Combatant, brass = 0): { r: PartieAuGroupe; ligue: string } {
+  const o = lancerSur(carteDesVivres());
+  const ligue = poserSous(o, 'Ligue', ['debout', 'tombe'], lieu, LIGUE, 'conquerants');
+  return { r: rouvertAvec(o, (h) => aSous(brass)(h.id === 'tombe' ? changer(h) : h)), ligue };
+}
+const versParRoute = (route: string, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route, vers: { lieu: vers as never } });
+
 describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEdO/game#5959)', () => {
   it('sous son seuil, la compagnie se replie vers le plus proche lieu de sa faction, au même calcul d’utilité ; sans refuge, elle garde ses buts', () => {
     const jeuOuvert = jeuAuxProfils({ replieurs: REPLIEURS });
@@ -1538,6 +1584,67 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
       expect(r.partie.etat().tourDeCampagne?.numero, 'le tour est clos').toBe(2);
     } finally {
       r.partie.fermer();
+    }
+  });
+
+  it('au-dessus de son seuil, la compagnie dont un membre hors de combat est privé tient sur l’agglomération où elle se tient, motif replier (MyEdO/game#6112)', () => {
+    const { r, ligue } = ligueAuxVivres(N, (h) => affame(aTerre(h)));
+    try {
+      expect(choixDeLIA(r, ligue)).toEqual({ ordre: { verbe: 'tenir' }, motif: vise('replier', N) });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('sur un lieu qui ne la nourrit pas, elle marche vers le plus proche lieu à l’abri qui la nourrit, et passe le lieu plus proche que tient un hostile (MyEdO/game#6112)', () => {
+    const { r, ligue } = ligueAuxVivres(S, (h) => affame(aTerre(h)));
+    try {
+      expect(choixDeLIA(r, ligue), 'H, à 4 km, tenu par la guilde : N, à 8 km').toEqual({ ordre: versParRoute('s-n', N), motif: vise('replier', N) });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('nourri, le membre hors de combat ne la retient pas : elle reprend ses buts (MyEdO/game#6112)', () => {
+    const { r, ligue } = ligueAuxVivres(N, aTerre);
+    try {
+      expect(choixDeLIA(r, ligue), 'elle conquiert N, libre, où elle se tient').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', N) });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('vaincue, elle quitte son lieu même s’il la nourrit (MyEdO/game#6112)', () => {
+    const { r: posee, ligue } = ligueAuxVivres(N, (h) => affame(aTerre(h)));
+    let lue: ReturnType<typeof lireSave>;
+    try {
+      const save = snapshotSave(posee.partie.etat(), '2026-12-06T00:00:00.000Z');
+      const compagnies = save.data.compagnies!.map((c) => (c.id === ligue ? { ...c, vaincue: true as const } : c));
+      lue = lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null);
+    } finally {
+      posee.partie.fermer();
+    }
+    if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+    const r = rouvrirLaSauvegarde(lue, JEU, () => {});
+    try {
+      expect(choixDeLIA(r, ligue), 'N exclu : N2, à 6 km').toEqual({ ordre: versParRoute('n-n2', N2), motif: vise('replier', N2) });
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('sur un lieu à auberge sans Taille, la compagnie sans le sou n’y tient pas : elle gagne le lieu habité le plus proche ; sa bourse couvrant la note, elle y tient (MyEdO/game#6112)', () => {
+    const sansLeSou = ligueAuxVivres(I, (h) => affame(aTerre(h)), 0);
+    try {
+      expect(choixDeLIA(sansLeSou.r, sansLeSou.ligue)).toEqual({ ordre: versParRoute('i-n', N), motif: vise('replier', N) });
+    } finally {
+      sansLeSou.r.partie.fermer();
+    }
+    const couverte = ligueAuxVivres(I, (h) => affame(aTerre(h)), 100);
+    try {
+      expect(choixDeLIA(couverte.r, couverte.ligue)).toEqual({ ordre: { verbe: 'tenir' }, motif: vise('replier', I) });
+    } finally {
+      couverte.r.partie.fermer();
     }
   });
 });

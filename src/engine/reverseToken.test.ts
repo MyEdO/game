@@ -48,8 +48,8 @@ describe('consumeReverseToken (LDB 23 l.209/218)', () => {
   });
 });
 
-/** L'Avantage et le Désavantage de Test, sources posées par `grantReverseToken` à `sens` (CRB 024 l.46-50). */
-describe('avantageDuTest (CRB 024 l.46-50)', () => {
+/** L'Avantage et le Désavantage de Test, sources posées par `grantReverseToken` à `sens` (CRB 024 l.50-54). */
+describe('avantageDuTest (CRB 024 l.50-54)', () => {
   const RAGOT = { skill: { id: 'ragot' } } as const;
   const avec = (...sens: ('avantage' | 'desavantage')[]): Combatant => {
     const c = mk();

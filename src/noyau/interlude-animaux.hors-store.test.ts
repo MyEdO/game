@@ -32,7 +32,7 @@ function bancAnimal(speciesId = 'humains-reiklander') {
       (e) => choisi ?? e.options![0].key,
     );
     expect(banc.getState().interlude?.phase).toBe('activities');
-    return etapes.filter((e) => e.kind === 'choixDeBeteDInterlude' || e.kind === 'testDeBeteDInterlude');
+    return etapes.filter((e) => e.kind === 'choixDeBete' || e.kind === 'testDeBete');
   };
   return { banc, ratier, chien: chien!.uid, ajouter, possession, evenement };
 }
@@ -64,7 +64,7 @@ describe('Les bêtes possédées aux événements 4e (LDB 22 l.24, l.103)', () =
     const h = banc.getState().party[0];
     banc.setState({ party: [{ ...h, skills: h.skills.map((s) => s.id === 'dressage' ? { ...s, spec: 'cheval' } : s) }] });
     expect(evenement(IMPREVU, de)).toMatchObject([{
-      kind: 'testDeBeteDInterlude', actorId: ratier.id, teste: DRESSAGE_CHEVAL, difficulty: 'accessible',
+      kind: 'testDeBete', actorId: ratier.id, teste: DRESSAGE_CHEVAL, difficulty: 'accessible',
     }]);
     expect(possession(cheval)?.destroyed ?? false).toBe(perdue);
     expect(possession(chien)?.destroyed ?? false).toBe(false);
@@ -82,9 +82,9 @@ describe('Les bêtes possédées aux événements 4e (LDB 22 l.24, l.103)', () =
     banc.setState({ party: [soigne] });
     const [choix, test] = evenement(MALADE, de, chien);
     expect(choix).toMatchObject({
-      kind: 'choixDeBeteDInterlude', actorId: ratier.id, options: [{ key: chien }, { key: cheval }],
+      kind: 'choixDeBete', actorId: ratier.id, options: [{ key: chien }, { key: cheval }],
     });
-    expect(test).toMatchObject({ kind: 'testDeBeteDInterlude', actorId: ratier.id, teste: SOIN, difficulty: 'intermediaire' });
+    expect(test).toMatchObject({ kind: 'testDeBete', actorId: ratier.id, teste: SOIN, difficulty: 'intermediaire' });
     expect(possession(chien)?.destroyed ?? false).toBe(mort);
     expect(possession(cheval)?.destroyed ?? false).toBe(false);
   });
@@ -95,7 +95,7 @@ describe('Les bêtes possédées aux événements 4e (LDB 22 l.24, l.103)', () =
     banc.setState({ party: [{ ...h, skills: h.skills.filter((s) => s.id !== SOIN.skill.id) }] });
     expect(peutTenter(banc.getState().party[0], SOIN)).toBe(false);
     expect(evenement(MALADE)).toMatchObject([{
-      kind: 'testDeBeteDInterlude', teste: SOIN, difficulty: 'intermediaire', result: ECHEC_SANS_JET,
+      kind: 'testDeBete', teste: SOIN, difficulty: 'intermediaire', result: ECHEC_SANS_JET,
     }]);
     expect(possession(chien)?.destroyed).toBe(true);
   });

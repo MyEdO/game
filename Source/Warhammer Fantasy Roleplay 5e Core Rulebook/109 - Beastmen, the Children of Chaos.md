@@ -32,7 +32,7 @@ Ungors bear only vestigial or stunted horns, and so are not considered true gors
 
 **Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -66,7 +66,7 @@ Melee (Basic) 45, Perception 35
 
 **Optional Light Armour:** +1 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -104,7 +104,7 @@ Massive and hulking, bull-like minotaurs tower above even the largest bestigors.
 
 **Optional Light Armour:** +1 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 

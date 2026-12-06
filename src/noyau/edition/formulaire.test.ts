@@ -96,7 +96,7 @@ import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditio
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -826,6 +826,7 @@ const CARTE_DES_PORTEURS: WorldMap = {
     zones: [{ id: 'zone-0', motif: motifDeNature('seme'), contour: [{ x: 10, y: 10 }, { x: 20, y: 10 }, { x: 15, y: 20 }], graine: 1 }],
     traces: [{ id: 'trace-0', motif: motifDeNature('trace'), points: [{ x: 10, y: 50 }, { x: 40, y: 60 }] }],
   },
+  regions: [{ id: regionDeTest('fief'), label: 'Fief', contour: [{ x: 10, y: 10 }, { x: 50, y: 10 }, { x: 30, y: 40 }] }],
 };
 
 /** Les données de chaque sorte de porteur que descend `saisiesDesFormulaires` : la table est totale. */
@@ -844,6 +845,7 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   pose: CARTE_DES_PORTEURS.decor!.poses,
   etendue: CARTE_DES_PORTEURS.decor!.zones,
   trace: CARTE_DES_PORTEURS.decor!.traces,
+  region: CARTE_DES_PORTEURS.regions!,
   carte: [CARTE_DES_PORTEURS],
   projet: [{ id: 'projet' }],
   affaires: [{ id: 'aff', titre: 'La route' }],
@@ -964,9 +966,6 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
 
   it('chaque champ du formulaire a une saisie structurée', () => {
     expect([...saisies].filter(([, s]) => s === 'json').map(([c]) => c)).toEqual([]);
-    const regions = 'projet/regions';
-    expect([saisies.get(`${regions}/{cle}`), saisies.get(`${regions}/nouvelle/0`), saisies.get(`${regions}/nouvelle/1/0`)])
-      .toEqual(['texte', 'texte', 'choix']);
   });
 });
 
@@ -1013,6 +1012,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     ...emptyWorldMap('monde'),
     places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'salle' }, poi: [POI] }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'salle' } }],
     routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied'] }],
+    regions: [{ id: regionDeTest('reikland'), label: 'Reikland' }],
   };
   const projet = { scenes: [SALLE], narratif: NARRATIF_VIDE, worldMap: CARTE } as ProjetDEdition;
   const cadre: CadreDuPorteur = { ...CADRE_VIDE, scene: SALLE, projet, source: { manifeste: null, chapitres: {} } };
@@ -1027,7 +1027,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'region', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecCale = champsDuLieu({ ...lieuDeLaCarte, amarrage: 'cale-seche' });
     expect(avecCale.filter((cle) => !champsDeBase.includes(cle))).toEqual(['constructeurDeBateaux', 'materiauxCaleSeche']);
@@ -1046,17 +1046,17 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     expect(avecLaValeurDuPorteur('lieu', lieuACale, ['label'], 'Y', cadre)).toEqual({ ok: true, valeur: { ...lieuACale, label: 'Y' } });
   });
 
-  it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens ; la carte, son libellé et ses réglages', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'ancreRegionaleDesHaltes', 'sea', 'seaHeading', 'river', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
-    expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params']);
+  it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages et son lieu de départ', () => {
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'sea', 'seaHeading', 'river', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'depart']);
 
     const route = CARTE.routes[0];
-    const ancre = ['ancreRegionaleDesHaltes'];
-    const reference = { id: SALLE.id };
-    expect(choixDuChamp('route', route, ancre, cadre)?.map(({ valeur }) => valeur)).toEqual([reference]);
-    expect(avecLaValeurDuPorteur('route', route, ancre, reference, cadre))
-      .toEqual({ ok: true, valeur: { ...route, ancreRegionaleDesHaltes: reference } });
-    expect(avecLaValeurDuPorteur('route', route, ancre, { id: 'hors-projet' }, cadre).ok).toBe(false);
+    const region = ['region'];
+    const reference = { id: 'reikland' };
+    expect(choixDuChamp('route', route, region, cadre)?.map(({ valeur }) => valeur), 'les régions de la carte').toEqual([reference]);
+    expect(avecLaValeurDuPorteur('route', route, region, reference, cadre))
+      .toEqual({ ok: true, valeur: { ...route, region: reference } });
+    expect(avecLaValeurDuPorteur('route', route, region, { id: 'hors-carte' }, cadre).ok).toBe(false);
   });
 
   it('les choix d’un porteur restreignent ceux d’une référence locale : le départ d’un billet d’une route à sens unique, son seul lieu de départ, parmi les lieux de la carte', () => {

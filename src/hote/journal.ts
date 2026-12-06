@@ -381,6 +381,7 @@ function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisatio
     case 'echec': return t('focalisation.echec', nom);
     case 'nonMaitrisee': return t('focalisation.nonMaitrisee', { name: e.lanceur, competence: testSkillLabel(i.competence) });
     case 'perdue': return t('focalisation.perdue', { ...nom, dr: i.dr });
+    case 'evacuee': return t('focalisation.evacuee', { ...nom, dr: i.dr });
   }
 }
 
@@ -475,6 +476,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   }
   if (detail?.nature === 'disciplineApprise') return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle });
   if (detail?.nature === 'betePerdue') return t(detail.issue === 'perdue' ? 'if.monturePerdue' : 'if.animalMort', { animal: detail.animal });
+  if (detail?.nature === 'sequelleDeMonte') return t('mt.incident', { mount: detail.animal, label: libelle });
   if (detail?.nature === 'diviniteTiree') return detail.devots.length
     ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })
     : t('op.tirageDeDivinite.sansDevot', { dieu: libelle });

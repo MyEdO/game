@@ -5,7 +5,6 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
-import { emptyNarratif } from './monde/campaignNarratif';
 import type { WorldMap } from './worldMap';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import {
@@ -62,7 +61,7 @@ import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from '../engine/journal.testkit';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
@@ -1670,15 +1669,16 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it.each([
     ['ostland', 2],
     ['nordland', 1],
-  ] as const)('avitaille à Erengrad avec une mauvaise récolte en %s', (region, facteur) => {
+  ] as const)('avitaille à Erengrad, en Ostland, avec une mauvaise récolte en %s', (region, facteur) => {
     aQuai('bonne-peche');
-    const scenes = deuxPorts.places.map(({ scene }) => emptyScene(scene.id, 2, 2));
+    const [salzenmund, erengrad] = get().worldMap!.places;
     set({
-      campaignDoc: {
-        scenes, regions: { nordland: ['Nordland', [scenes[0].id]], ostland: ['Ostland', [scenes[1].id]] },
-        startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: null, worldMap: deuxPorts,
+      worldMap: {
+        ...get().worldMap!,
+        regions: [{ id: regionDeTest('nordland'), label: 'Nordland' }, { id: regionDeTest('ostland'), label: 'Ostland' }],
+        places: [{ ...salzenmund, region: { id: regionDeTest('nordland') } }, { ...erengrad, region: { id: regionDeTest('ostland') } }],
       },
-      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region, prixDesAlimentsPct: 100 }],
+      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: regionDeTest(region), prixDesAlimentsPct: 100 }],
     });
     const quantites = commande({ [FRAIS]: 4, [PRESERVEE]: 1, [BISCUITS]: 2 });
     const devis = devisDAvitaillement(get(), quantites, 1);
@@ -1701,8 +1701,8 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
 
   it('à quai en région inconnue les vivres payants sont refusés, les vivres gratuits et l’eau restent accessibles', () => {
     aQuai(null);
-    set({ campaignDoc: null, journal: [], modificateursDuMarcheDIntermede: [
-      { source: 'mauvaise-recolte', region: 'ostland', prixDesAlimentsPct: 100 },
+    set({ journal: [], modificateursDuMarcheDIntermede: [
+      { source: 'mauvaise-recolte', region: regionDeTest('ostland'), prixDesAlimentsPct: 100 },
     ] });
     const avant = cale();
     const raison = t('if.prixDesAlimentsRegionInconnue');

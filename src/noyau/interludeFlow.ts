@@ -15,10 +15,15 @@ import { battleRng } from './battleRng';
 import { d10, roll, rollDice } from '../engine/dice';
 import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure } from '../engine/tests';
 import { pushStep, startCascade } from './cascade';
-import { applyEffects, drainPendingLog, entreesDesOpsDuMonde, jouerFlowEntier, jouerLesClotures, lierLaSuite, MAIN_RENDUE, runFlow } from './combatEffects';
-import { jouerLesOpsDuMonde } from './opsDuMonde';
+import {
+  drainPendingLog,
+  jouerLesClotures,
+  lierLaSuite,
+  MAIN_RENDUE,
+} from './combatEffects';
 import { appliquerLeBonusDeDressage, resoudreLeDressage } from './dressageDInterlude';
-import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetesDInterlude';
+import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetes';
+import { jouerLaRangee } from './rangeesDeTable';
 import { depenserDesActivites, type ModificateurDIntermede } from './opsDIntermede';
 import { type RollLineParts } from './ligneDeJet';
 import type { CascadeStep, Cloture } from './pendings';
@@ -49,8 +54,45 @@ import { sansRabaisDIntermede } from './merchantFlow';
 import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
 import {
-  activiteDuVerbe, inventionPlanifiee, prixDeLaCommande, recetteDe, brouillonDe, ciblesDActivite, devisDeDepot, poserDansLeBrouillon, optionDEntrainement, refusDActivite,
-  refusDeCommande, refusDeConfirmerLActivite, testDeGain, refusDeRetrait, flowDeLActivite, opsDeReussite, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, periodeDeLInterlude, prixDuTuteurALaPeriode, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite,
+  activiteDuVerbe,
+  inventionPlanifiee,
+  prixDeLaCommande,
+  recetteDe,
+  brouillonDe,
+  ciblesDActivite,
+  devisDeDepot,
+  poserDansLeBrouillon,
+  optionDEntrainement,
+  refusDActivite,
+  refusDeCommande,
+  refusDeConfirmerLActivite,
+  testDeGain,
+  refusDeRetrait,
+  flowDeLActivite,
+  opsDeReussite,
+  viseDuTrait,
+  preJetDActivite,
+  devisDeCloture,
+  pertesDArgentDuTirage,
+  depotsDeLaPeriode,
+  revenusDeLaPeriode,
+  activitesDeLaPeriode,
+  activitesNettes,
+  verificationDeFaillite,
+  modificateursDeLActivite,
+  periodeDeLInterlude,
+  prixDuTuteurALaPeriode,
+  standingDesRevenus,
+  evenementDuJet,
+  enjeuDuTirage,
+  tableDIntermede,
+  tableDuHeros,
+  libelleDuModificateur,
+  TABLES_D_INTERMEDE,
+  type AxeDuBrouillon,
+  type CibleDeDressage,
+  type CiblesChoisies,
+  type CompositionDActivite,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { confirmBattleActivity, engagerLaBataille, battlePrepEntries } from './massBattleFlow';
@@ -301,21 +343,6 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const steps: CascadeStep[] = [...(regional ? [regionalStep(regional.tableId, cat)] : []), ...party.map((h) => eventStep(h, cat))];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   set({ party: [...get().party] });
-}
-
-/** Joue la rangée `ev` de la table d'intermède pour les héros `heros` : ses ops du MONDE une fois (`jouerLesOpsDuMonde`,
- *  l'intermède compris) sous la rangée source, le reste par la feuille de scène `ops` sur chacun, puis sa conséquence
- *  (`consequence`, Test et choix compris) portée par chacun (`runFlow`). Rend les lignes de journal des ops du monde.
- *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-function jouerLaRangee(get: Get, set: Set, ev: ReturnType<typeof evenementDuJet>, heros: readonly Combatant[]): Applique {
-  if (!heros.length) return [];
-  const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, { label: ev.label, rng: battleRng(), referent: () => heros[0], heros: () => heros.map((h) => h.id), ...(ev.id ? { source: ev.id } : {}) });
-  for (const h of heros) {
-    if (reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: reste, ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ev.id ? { source: ev.id } : {}) }));
-    const consequence = consequenceDeLaRangee(ev, get().catalogue);
-    if (consequence) jouerFlowEntier(runFlow(get, set, consequence, ev.label, undefined, { heroId: h.id, ...(ev.id ? { source: ev.id } : {}) }));
-  }
-  return entreesDesOpsDuMonde(lignes);
 }
 
 /** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé est l'autorité : il est persisté
@@ -1607,7 +1634,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBeteDInterlude', 'testDeBeteDInterlude', 'bonusDeDressage'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression
@@ -1648,8 +1675,8 @@ export const TABLES = {
       const applique = finishInterludeDraw(get, set);
       return { applique: applique.length ? applique : [ligneDeTexte(msg('if.noPurseEvent'))] };
     },
-    choixDeBeteDInterlude: appliquerLeChoixDeBete,
-    testDeBeteDInterlude: appliquerLeTestDeBete,
+    choixDeBete: appliquerLeChoixDeBete,
+    testDeBete: appliquerLeTestDeBete,
     bonusDeDressage: appliquerLeBonusDeDressage,
     deBancaire: (get, set, step) => ({ applique: appliquerLeDeBancaire(get, set, step) }),
     chargesDuPouvoir: (get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) }),
