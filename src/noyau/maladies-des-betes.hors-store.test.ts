@@ -3,6 +3,7 @@
  * d'un héros (#6279). LDB 20 l.10-14 ; LDB 09 l.254, l.265, l.521, l.523 ; EDOC 09 l.21
  */
 import { describe, it, expect } from 'vitest';
+import { tableTotale } from '../lib/tableTotale';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
@@ -78,7 +79,7 @@ const maladies = (b: Banc, uid: string): Disease[] => possession(b, uid).corps?.
 
 const pendingDe = (ids: string[]) => ({
   places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup',
-  perHero: Object.fromEntries(ids.map((id) => [id, { lodging: 'chambre-1', food: 'repas' }])),
+  perHero: tableTotale(ids, () => ({ lodging: 'chambre-1', food: 'repas' })),
 }) as never;
 
 const ECHEC = 96;
