@@ -674,10 +674,10 @@ export const TABLES = {
       const categorie = CATEGORIES_DE_RENCONTRE.find((c) => tableDeRencontre(c) === step.table?.tableId);
       const entree = tiree && categorie && encounterTable(categorie, get().catalogue).find((e) => e.id === tiree.id);
       if (!tiree || !categorie || !entree) return;
-      const j: EntreeDuJournal[] = [ligneDeTexte(noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] }))];
-      const refus = entree.consequence && refusDOuvrirLeFlow(get(), entree.consequence);
-      if (refus) j.push(ligneDeTexte(refus));
-      else if (entree.consequence) jouerFlowEntier(runFlow(get, set, entree.consequence, entree.label));
+      const evenement = noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] });
+      const refus = entree.consequence ? refusDOuvrirLeFlow(get(), entree.consequence) : null;
+      const j: EntreeDuJournal[] = (refus ? [evenement, refus] : [evenement]).map((texte) => ligneDeTexte(texte));
+      if (!refus && entree.consequence) jouerFlowEntier(runFlow(get, set, entree.consequence, entree.label));
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
           const sortie: Applique = [];
