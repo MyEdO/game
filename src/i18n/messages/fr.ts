@@ -4038,6 +4038,7 @@ export const fr = {
   'medic.rienASoigner': '{name} n’a rien à soigner.',
   'medic.personneASoigner': 'Personne n’a rien à soigner.',
   'medic.aucunSoigneur': 'Aucun membre du groupe ne peut tenter un Test de Guérison.',
+  'medic.aucunSoigneurDAnimal': 'Aucun membre du groupe ne peut tenter un Test de Guérison ou de Soin aux animaux.',
   'medic.soigneurSansActe': '{name} ne peut pas tenter ce soin.',
   'medic.soigneurPnj': '{pnj} tient l’infirmerie.',
   'heal.soigneurEnCombat': 'En combat, le soigneur est celui qui agit.',

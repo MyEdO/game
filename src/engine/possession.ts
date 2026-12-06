@@ -160,9 +160,9 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
 
 /** Les champs de l'état de corps que garde une bête possédée d'une rencontre à l'autre, comme le héros du groupe
  *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, et les gardes de sa mise hors de
- *  combat (`slainNotified`, `mortNotifiee`, #5347). Les Blessures courantes vivent à part (`blessures`). LDB 16 ;
- *  LDB 18 l.25, l.34 ; #6143 */
-const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'traumas', 'handGates', 'diseases', 'slainNotified', 'mortNotifiee'] as const satisfies readonly (keyof Combatant)[];
+ *  combat (`slainNotified`, `mortNotifiee`, #5347), et le soin de Blessures reçu depuis la rencontre (`soinRencontreUtilise`).
+ *  Les Blessures courantes vivent à part (`blessures`). LDB 16 ; LDB 18 l.25, l.34 ; LDB 09 l.527 ; #6143 ; #6145 */
+const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'traumas', 'handGates', 'diseases', 'slainNotified', 'mortNotifiee', 'soinRencontreUtilise'] as const satisfies readonly (keyof Combatant)[];
 type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number]>>;
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
