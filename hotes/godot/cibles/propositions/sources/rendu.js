@@ -871,7 +871,7 @@
     ${Kit.ligne({ libelle: 'Eau douce', valeur: `${milliers(n.eau)} L`, format: 'nombre' })}${Kit.ligne({ libelle: 'Vivres', valeur: pluriel(n.vivres, 'ration'), format: 'nombre' })}</div>`;
   /* les écrans posés que la journée ouvre, sous le panneau du navire */
   const PICTO_A_OUVRIR = { dossier: 'coque', postes: 'cordage' };
-  /* la cadence du voyage tenue, là où elle a un effet (`src/noyau/voyageCadence.ts:78`), une plaque par cadence */
+  /* la cadence du voyage tenue, là où elle a un effet (`cadenceAUnEffet`, `src/noyau/voyageCadence.ts`), une plaque par cadence */
   const CADENCES = [['jourParJour', 'Jour par jour'], ['commande', 'Sous vos ordres']];
   const cadenceDu = (cadence) => `<div class="cadence"><span class="rubrique">Cadence du voyage</span><div>${CADENCES.map(([id, l]) => Kit.plaque(l, '', { armee: id === cadence, taille: 'petite' })).join('')}</div></div>`;
   /* sous la carte du trajet : l'état du navire, qui défile, et la cadence tenue au pied ; sans navire, la cadence seule */

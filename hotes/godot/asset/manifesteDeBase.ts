@@ -15,6 +15,39 @@ import { FACTEURS_NEUTRES } from './facteursDuGabarit.ts';
 import { ecartsAuGlb, lireSurfaces, type CodeDEcartDeSurface, type Surface } from './surfaces.ts';
 import type { TableDeClips, TablesDeuxMains } from './clips.ts';
 
+/**
+ * @contrat Gabarit d'une base
+ * - `clips` du manifeste de base (#3253) : le clip du GLB de chaque rôle d'animation que la base joue, rôles de
+ *   `ROLES_D_ANIMATION` (`src/noyau/animation.ts`), copié de la déclaration du corps
+ *   (`scripts/personnage-3d/base/humanoide.json`) par `manifeste.mjs` ; le rôle `marche` est exigé
+ *   (`validerManifesteDeBase`, `forme`), un rôle hors du vocabulaire est refusé par `role-inconnu` et un clip absent
+ *   du GLB par `clip-absent` (`ecartsDeClips`, `asset/clips.ts`, appliqué à la base par `validerModele`,
+ *   `asset/modeles.ts`). Le clip du rôle `marche` est la marche que la construction plante et que l'évaluateur mesure ;
+ *   `appuis.vitesseAuSol` est sa vitesse au sol, en m/s, mesurée sur le corps neutre ; au gabarit, la foulée des
+ *   clips plantés suit `sl` seul (`poserLeGabarit`), et cette vitesse multipliée par `echelleDeVitesse` garde les
+ *   pieds plantés.
+ * - `clipsDeuxMains` du manifeste de base (#3319), optionnel : par maniement (`MANIEMENTS`, `src/noyau/animation.ts`
+ *   ; un autre donne `forme` en `clipsDeuxMains.<maniement>`), le clip de chaque rôle que la base joue en tenant des
+ *   deux mains un objet de ce maniement, mêmes rôles et mêmes écarts que `clips` (`ou` en
+ *   `clipsDeuxMains.<maniement>.<rôle>`), copié de la déclaration du corps. La construction de la base dérive ces
+ *   clips de clips à une main (`scripts/personnage-3d/base/deux_mains.py`) : corps et jambes du clip source, dos
+ *   fléchi, deux bras posés par IK sur une arme tenue à la seconde prise de son maniement (`SECONDES`) ; la marche à
+ *   deux mains est plantée comme celle de `marche`, aux mêmes jambes. La réponse de `modeles` le sert vide pour une
+ *   base sans table.
+ * - `bornesArticulaires` du manifeste de base (#2992), requis : pour chaque os de `os`, par axe `x`, `y`, `z`,
+ *   `[min, max]` en degrés de la composante du vecteur de rotation (axe × angle) de l'os depuis sa rotation locale de
+ *   repos, dans le repère de l'os au repos, avec `-180 <= min <= 0 <= max <= 180` ; un os libre se déclare
+ *   `[-180, 180]` sur chaque axe. Il est copié de la déclaration du corps (`scripts/personnage-3d/base/humanoide.json`)
+ *   par `manifeste.mjs`, jamais mesuré à la construction. La garde `amplitude` de l'évaluateur
+ *   (`asset/evaluateur/gardes/amplitude.ts`) rapporte `amplitude-hors-bornes`, le pire dépassement par clip, os et
+ *   axe, sur les échantillons joués.
+ * - `prisesOccupees` du manifeste de base (#3806), optionnel : par clip, les prises (`main`, `secondaire`) que son geste occupe,
+ *   la main qui saisit ou manipule autre chose que l'objet tenu (coffre, torche, bouclier, siège, outil), copié de la
+ *   déclaration du corps ; une liste vide ou une prise inconnue donne `forme` en `prisesOccupees.<clip>`, une table
+ *   sur une base sans prises `forme` en `prisesOccupees`, un clip absent du GLB `clip-absent`. Un clip qui n'y figure
+ *   pas n'en occupe aucune. Godot range l'objet tenu sous les clips qui occupent sa prise, et l'objet tenu des deux
+ *   mains sous tout clip qui n'est pas dérivé à deux mains (`MontageDeComposition.poser_le_clip`).
+ */
 export const VERSION_DU_SCHEMA_DE_BASE = 7;
 
 export const CLES_DU_GABARIT = ['legs', 'arms', 'head'] as const;
@@ -131,40 +164,6 @@ export interface EcartDeBase {
 export type VerdictDeBase = { readonly ok: true; readonly manifeste: ManifesteDeBase } | { readonly ok: false; readonly ecarts: readonly EcartDeBase[] };
 
 type Brut = Record<string, unknown>;
-
-/**
- * @contrat Gabarit d'une base
- * - `clips` du manifeste de base (#3253) : le clip du GLB de chaque rôle d'animation que la base joue, rôles de
- *   `ROLES_D_ANIMATION` (`src/noyau/animation.ts`), copié de la déclaration du corps
- *   (`scripts/personnage-3d/base/humanoide.json`) par `manifeste.mjs` ; le rôle `marche` est exigé
- *   (`validerManifesteDeBase`, `forme`), un rôle hors du vocabulaire est refusé par `role-inconnu` et un clip absent
- *   du GLB par `clip-absent` (`ecartsDeClips`, `asset/clips.ts`, appliqué à la base par `validerModele`,
- *   `asset/modeles.ts`). Le clip du rôle `marche` est la marche que la construction plante et que l'évaluateur mesure ;
- *   `appuis.vitesseAuSol` est sa vitesse au sol, en m/s, mesurée sur le corps neutre ; au gabarit, la foulée des
- *   clips plantés suit `sl` seul (`poserLeGabarit`), et cette vitesse multipliée par `echelleDeVitesse` garde les
- *   pieds plantés.
- * - `clipsDeuxMains` du manifeste de base (#3319), optionnel : par maniement (`MANIEMENTS`, `src/noyau/animation.ts`
- *   ; un autre donne `forme` en `clipsDeuxMains.<maniement>`), le clip de chaque rôle que la base joue en tenant des
- *   deux mains un objet de ce maniement, mêmes rôles et mêmes écarts que `clips` (`ou` en
- *   `clipsDeuxMains.<maniement>.<rôle>`), copié de la déclaration du corps. La construction de la base dérive ces
- *   clips de clips à une main (`scripts/personnage-3d/base/deux_mains.py`) : corps et jambes du clip source, dos
- *   fléchi, deux bras posés par IK sur une arme tenue à la seconde prise de son maniement (`SECONDES`) ; la marche à
- *   deux mains est plantée comme celle de `marche`, aux mêmes jambes. La réponse de `modeles` le sert vide pour une
- *   base sans table.
- * - `bornesArticulaires` du manifeste de base (#2992), requis : pour chaque os de `os`, par axe `x`, `y`, `z`,
- *   `[min, max]` en degrés de la composante du vecteur de rotation (axe × angle) de l'os depuis sa rotation locale de
- *   repos, dans le repère de l'os au repos, avec `-180 <= min <= 0 <= max <= 180` ; un os libre se déclare
- *   `[-180, 180]` sur chaque axe. Il est copié de la déclaration du corps (`scripts/personnage-3d/base/humanoide.json`)
- *   par `manifeste.mjs`, jamais mesuré à la construction. La garde `amplitude` de l'évaluateur
- *   (`asset/evaluateur/gardes/amplitude.ts`) rapporte `amplitude-hors-bornes`, le pire dépassement par clip, os et
- *   axe, sur les échantillons joués.
- * - `prisesOccupees` du manifeste de base (#3806), optionnel : par clip, les prises (`main`, `secondaire`) que son geste occupe,
- *   la main qui saisit ou manipule autre chose que l'objet tenu (coffre, torche, bouclier, siège, outil), copié de la
- *   déclaration du corps ; une liste vide ou une prise inconnue donne `forme` en `prisesOccupees.<clip>`, une table
- *   sur une base sans prises `forme` en `prisesOccupees`, un clip absent du GLB `clip-absent`. Un clip qui n'y figure
- *   pas n'en occupe aucune. Godot range l'objet tenu sous les clips qui occupent sa prise, et l'objet tenu des deux
- *   mains sous tout clip qui n'est pas dérivé à deux mains (`MontageDeComposition.poser_le_clip`).
- */
 
 /** La réduction de `brut` au schéma `VERSION_DU_SCHEMA_DE_BASE`, ou ses écarts de forme. */
 function reduire(brut: unknown): { manifeste?: ManifesteDeBase; ecarts: EcartDeBase[] } {

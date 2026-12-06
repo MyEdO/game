@@ -928,8 +928,8 @@ export interface EtatDeJeu {
    *  et ses cases cochées ; `null` : fermée. */
   finDeSeance: FinDeSeance | null;
   /** Combat monté (AA 9 l.36) : clic sur un couple cavalier+monture (deux ennemis) → choisir lequel
-   *  frapper (le cavalier −10 si l'on est plus petit que la monture ; abattre la monture désarçonne). */
-  /** `intentionId` = l'intention du clic qui a ouvert ce choix (cf. `PendingApproach`). */
+   *  frapper (le cavalier −10 si l'on est plus petit que la monture ; abattre la monture désarçonne).
+   *  `intentionId` = l'intention du clic qui a ouvert ce choix (cf. `PendingApproach`). */
   pendingMountTarget: { riderId: string; mountId: string; intentionId?: IdDIntention } | null;
   /** Temps de jeu : minutes depuis l'époque (Hexenstag 2512 00:00, cf. clock.ts). « Tout est horodaté ». */
   gameTime: number;

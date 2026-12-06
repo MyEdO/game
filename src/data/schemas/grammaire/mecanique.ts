@@ -121,7 +121,7 @@ import {
   type RegimeDePorteur,
   type TypeEntite,
 } from './ref';
-import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, RACINE_D_APPARENCE } from './sousListes';
+import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, RACINE_D_APPARENCE, SANS_CONVALESCENCE } from './sousListes';
 import { customStatblockSchema, PERSONNAGES_DE_LA_SCENE } from '../defs-scenes/communs';
 
 /** Régime d'une liste d'ops, posé par sa fabrique (`passifsDe`, `executeesDe`) et lu par IDENTITÉ : une
@@ -235,7 +235,7 @@ const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heure
 /** Forme d'une `zone`. */
 export const zoneShapeSchema = enumNomme({ disc: 'disque', wall: 'mur' });
 
-/** `PerSL` (`src/engine/ops.ts:146`) — échelle « par +N DR » d'un payload d'op. */
+/** `PerSL` (`src/engine/ops.ts`) — échelle « par +N DR » d'un payload d'op. */
 export const perSLSchema = nommerChamps(z.strictObject({ every: z.number(), amount: z.number(), onFailure: z.boolean().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" } });
 /** Les mètres ajoutés à une distance tous les `every` DR (Poussée, Téléportation). LDB 47 l.479, l.519 */
 const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
@@ -684,7 +684,7 @@ const DECLARATIONS_D_OPS = {
   /** LDB 18 l.233-286. */
   amputer: nommerChamps(z.strictObject({
     op: z.literal('amputer'),
-    sequels: refs('trauma'),
+    sequels: refs('trauma', { sousListe: SANS_CONVALESCENCE }),
     loc: hitLocationSchema.optional(),
     unites: formulaSchema.optional(),
     unitesPerSL: perSLSchema.optional(),
@@ -819,8 +819,8 @@ const DECLARATIONS_D_OPS = {
   /** Op du MONDE du déplacement (`estOpDeDeplacement`, `engine/faitsDOp.ts`) : la position de la compagnie `compagnie`
    *  (absente : la compagnie du groupe), `null` hors des lieux (`noyau/lieuFlow.ts`). #5474 ; #5753 */
   deplacerCompagnie: nommerChamps(z.strictObject({ op: z.literal('deplacerCompagnie'), compagnie: compagnieDeLaPartieSchema.optional(), vers: refDeLieuSchema.nullable() }), { op: { label: "opération" }, compagnie: { label: "compagnie" }, vers: { label: "vers" } }),
-  /** Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/faitsDOp.ts`) : jouées sur l'état de l'intermède en cours
-   *  (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22 */
+  // Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/faitsDOp.ts`) : jouées sur l'état de l'intermède en cours
+  // (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22
   /** CRB 046 l.57, l.85, l.89 ; LDB 22 l.56, l.64 */
   modificateurDuMarche: nommerChamps(z.strictObject({
     op: z.literal('modificateurDuMarche'),
@@ -2433,7 +2433,7 @@ export const effectTriggerSchema = enumNomme({
 });
 
 
-/** `StageOutcome` (`src/engine/activities.ts:82-84`) — effet de portée Étape (Activités + Rencontres
+/** `StageOutcome` (`src/engine/activities.ts`) — effet de portée Étape (Activités + Rencontres
  *  de voyage). Dupliqué à l'identique dans `activities`/`incidents-monture`/`problemes-vehicule`/
  *  `rencontres-edoc`. */
 export const stageOutcomeSchema = z.enum([
@@ -2441,6 +2441,14 @@ export const stageOutcomeSchema = z.enum([
   'extraActivity', 'skipStage', 'fullRecovery', 'worsenWeather',
 ]);
 
+
+/** Le marin ÉPINGLÉ à un rôle d'équipage (`Combatant.shipRole`) : cible d'un coup d'équipage, et d'une
+ *  feuille `ops` de scène (`EffectOp.on`, `CibleDeRole`). MSRC 07 l.86 ; MDG 15 l.233 */
+export const cibleDeRoleSchema = nommerChamps(z.strictObject({ role: ref('crewRole') }), { role: { label: "rôle" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } });
+
+/** Les héros qui CHOISISSENT d'être visés, chacun à son siège (`prompt`) : cible d'une feuille `ops` de scène
+ *  (`EffectOp.on`, `CibleDeVolontaires`). MDG 15 l.196 */
+export const cibleDeVolontairesSchema = nommerChamps(z.strictObject({ volontaires: z.string().min(1) }), { volontaires: { label: "volontaires" , texte: { regime: "designation"} } });
 
 /**
  * QUI encaisse un coup à l'ÉQUIPAGE — les trois désignations que les livres impriment, et rien
@@ -2453,14 +2461,6 @@ export const stageOutcomeSchema = z.enum([
  * Résolution : `applyCrewHit` (`src/engine/shipCritical.ts`) compare l'ÉPINGLAGE du joueur
  * (`Combatant.shipStation` / `Combatant.shipRole`) — jamais une inférence par Compétence.
  */
-/** Le marin ÉPINGLÉ à un rôle d'équipage (`Combatant.shipRole`) : cible d'un coup d'équipage, et d'une
- *  feuille `ops` de scène (`EffectOp.on`, `CibleDeRole`). MSRC 07 l.86 ; MDG 15 l.233 */
-export const cibleDeRoleSchema = nommerChamps(z.strictObject({ role: ref('crewRole') }), { role: { label: "rôle" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } });
-
-/** Les héros qui CHOISISSENT d'être visés, chacun à son siège (`prompt`) : cible d'une feuille `ops` de scène
- *  (`EffectOp.on`, `CibleDeVolontaires`). MDG 15 l.196 */
-export const cibleDeVolontairesSchema = nommerChamps(z.strictObject({ volontaires: z.string().min(1) }), { volontaires: { label: "volontaires" , texte: { regime: "designation"} } });
-
 export const crewTargetSchema = z.union([
   nommerChamps(z.strictObject({ poste: z.literal(true) }), { poste: { label: "poste" } }),
   nommerChamps(z.strictObject({ stations: refs('shipStation', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }),

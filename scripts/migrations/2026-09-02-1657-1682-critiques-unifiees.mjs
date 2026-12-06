@@ -6,10 +6,10 @@
  *  1. ENVELOPPE — `criticals.json` (config, 4 champs-tableaux) + `aa-criticals.json` (idem) → UNE
  *     LISTE de 8 documents `{id, type:'criticals', label, jeu, localisation, entries[]}` dans
  *     `criticals.json` ; `aa-criticals.json` disparaît. Le discriminant est `jeu` ('ldb' | 'aa') —
- *     jamais `type`, qui est le type de DOCUMENT (`grammaire/document.ts:266`). Aucun id de RANGÉE
+ *     jamais `type`, qui est le type de DOCUMENT (`enveloppe`, `grammaire/document.ts`). Aucun id de RANGÉE
  *     n'est renommé (collisions LDB ∩ AA mesurées : 0).
  *  2. RANGÉE — `resist {difficulty, skill?, onFail}` → nœud `noeudTest(flowSchema)`
- *     (`grammaire/mecanique.ts:325`) sous la clé `test` : `{kind:'test', test:{skill?, difficulty},
+ *     (`grammaire/mecanique.ts`) sous la clé `test` : `{kind:'test', test:{skill?, difficulty},
  *     success:{kind:'seq',steps:[]}, fail:{kind:'do', effect:{type:'ops', ops:<onFail>, on:'target'}}}`.
  *     `escalation.onNextCritWhileCondition.resist` prend la MÊME forme (jumeau runtime persisté,
  *     `engine/types.ts::Trauma.critTrigger`).

@@ -13,7 +13,7 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { creditBourse } from './bourseFlow';
 import { currentTargetingMode } from './targetingModes';
-import { traumaById, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
@@ -187,7 +187,7 @@ describe('ouvrirLaGuerison et `soins.mode` lisent le filtre de combat', () => {
   it('ciblage : un allié déjà soigné cette rencontre, ou à la seule déchirure, n’est pas candidat ; son clic dit le refus', () => {
     poserLeCombat('local');
     const dejaSoigne = hero({ id: 'a', label: 'Soigné', skills: [], wounds: blessuresDeBase(12, 5), soinRencontreUtilise: true, pos: { x: 5, y: 6 } });
-    const dechire = hero({ id: 'b', label: 'Déchiré', skills: [], traumas: avecSequelles([], [traumaById(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 4, d10: 5 }, 'brasG')]), pos: { x: 4, y: 5 } });
+    const dechire = hero({ id: 'b', label: 'Déchiré', skills: [], traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 4, d10: 5 }, 'brasG')]), pos: { x: 4, y: 5 } });
     const b0 = banc.getState().battle!;
     const order = [...b0.order, 'a', 'b'];
     banc.setState({ battle: { ...b0, combatants: [...b0.combatants, dejaSoigne, dechire], order, baseOrder: order } } as never);

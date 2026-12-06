@@ -37,7 +37,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
   })) as unknown as Combatant;
 
 describe('« +5 à votre Caractéristique de départ » (LDB 10 — ne compte pas comme Augmentation)', () => {
-  it('mapping addCharacteristic → clé courte pour les 10 talents', () => {
+  it('le `charMod` du passif → clé courte pour les 10 talents', () => {
     expect(talentCharBonusById('guerrier-ne', cat)).toBe('capacite-de-combat');
     expect(talentCharBonusById('tireur-de-precision', cat)).toBe('capacite-de-tir');
     expect(talentCharBonusById('tres-fort', cat)).toBe('force');
@@ -49,7 +49,7 @@ describe('« +5 à votre Caractéristique de départ » (LDB 10 — ne compte pa
     expect(talentCharBonusById('imperturbable', cat)).toBe('force-mentale');
     expect(talentCharBonusById('affable', cat)).toBe('sociabilite');
     expect(talentCharBonusById('baratiner', cat)).toBe(null);
-    // addCharacteristic non-Caractéristique (Blessure, Chance…) → pas de +5.
+    // Talent sans `charMod` (Blessure, Chance…) → pas de +5.
     expect(talentCharBonusById('dur-a-cuire', cat)).toBe(null);
     expect(talentCharBonusById('chanceux', cat)).toBe(null);
   });

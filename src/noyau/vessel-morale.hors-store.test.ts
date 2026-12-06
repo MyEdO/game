@@ -174,8 +174,8 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
 });
 
 describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture à l’entretien, CADENCE AUTO', () => {
-  // En cadence auto (Rapide/Auto), la paie se résout SEULE (régulière par défaut) — comportement #216
-  // inchangé ; en cadence manuelle un équipage salarié convoque désormais le Conseil de bord (#229, ci-dessous).
+  // En cadence auto (Rapide/Auto), la paie se résout SEULE (régulière par défaut, #216) ;
+  // en cadence manuelle un équipage salarié convoque le Conseil de bord (#229, ci-dessous).
   beforeEach(() => setCadence('rapide'));
 
   it('bourse suffisante → solde prélevée + facteur paie-reguliere (+1d10), aucune dette', () => {

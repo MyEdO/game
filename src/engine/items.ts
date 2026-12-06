@@ -788,16 +788,16 @@ export function emptyArmour(ap = 0): ArmourPoints {
   return { tete: ap, brasG: ap, brasD: ap, corps: ap, jambeG: ap, jambeD: ap };
 }
 
+/** Contexte de MANIEMENT d'une arme : son porteur est-il monté (LDB 62 l.143), et le maniement alternatif
+ *  retenu (`maniementRetenu`), qui peut la tenir à une main (AA 08 l.343) — lus par `weaponHands`. */
+export interface ContexteDeManiement { mounted?: boolean; maniement?: ManiementRetenu }
+
 /** Latéralité d'une arme. La donnée canonique marque le 2-mains par le préfixe `(2M)` — UNIFORME mêlée ET
  *  distance (Arc/Arbalète/Arquebuse/Tromblon = (2M) ; Arbalète de poing/Pistolet/Fronde = 1 main).
  *  La donnée canonique porte la latéralité TYPÉE : `TrappingData.hands` (LDB 62), propagée par
  *  `itemFromTrapping` sur l'ItemInstance. Repli pour les armes BRUTES sans `hands` typé (statblocs
  *  d'ennemis, armes synthétiques) : Groupe « Deux-mains » typé (`subType==='deux-mains'`). Aucun parse
  *  de chaîne d'affichage. */
-/** Contexte de MANIEMENT d'une arme : son porteur est-il monté (LDB 62 l.143), et le maniement alternatif
- *  retenu (`maniementRetenu`), qui peut la tenir à une main (AA 08 l.343) — lus par `weaponHands`. */
-export interface ContexteDeManiement { mounted?: boolean; maniement?: ManiementRetenu }
-
 export function weaponHands(it: { hands?: 1 | 2; subType?: string }, ctx?: ContexteDeManiement): 1 | 2 {
   // LDB 62 l.143 « Quand elles ne sont pas utilisées ainsi, toutes les armes à deux mains issues du Groupe
   // d'armes de Cavalerie sont aussi considérées comme des armes à Deux Mains. » La donnée porte `hands:2`.
@@ -1307,7 +1307,7 @@ function projeterLArmeDeLObjet(
     ...copierIntrinseques(it, true),
     label: itemLabel(it, cat), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
     // Possession de catalogue SANS profil de Dégâts (munitions de trait) : Dégâts « – ».
-    // Convention UNIQUE du profil d'arme — elle vit ICI, plus aucun appelant ne la redéclare.
+    // Convention UNIQUE du profil d'arme — elle vit ICI, aucun appelant ne la redéclare.
     damage: it.damage ?? { aucun: true },
     qualities: it.qualities, subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo,
     reload: qualityIndice(it, 'recharge', cat) ?? 0, damageTaken: it.damageTaken,

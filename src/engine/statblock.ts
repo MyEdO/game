@@ -1,6 +1,6 @@
 /**
  * Statbloc PERSONNALISÉ (PNJ/bête custom d'éditeur) — foyer MOTEUR : `LivingRef` (`engine/possession.ts`)
- * porte la dualité bestiaire|custom du spawn (`spawnEnemy`, spawn.ts:347). Son type est la sortie de son schéma
+ * porte la dualité bestiaire|custom du spawn (`spawnEnemy`, `noyau/monde/spawn.ts`). Son type est la sortie de son schéma
  * (`customStatblockSchema`) ; `noyau/monde/scene.ts` le RE-EXPORTE pour ses consommateurs.
  */
 import { CHAR_KEYS, type Characteristics } from './types';

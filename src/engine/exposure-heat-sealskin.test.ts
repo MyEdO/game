@@ -7,7 +7,7 @@ import { texteDe } from './journal.testkit';
 
 /**
  * Exposition CHALEUR (LDB 18 l.330) + peau de phoque au FROID (MDG 14 l.277-279) — le système unique
- * d'`engine/exposure` sert désormais les deux volets (Température en mer, MDG 13 l.203-225).
+ * d'`engine/exposure` sert les deux volets (Température en mer, MDG 13 l.203-225).
  */
 const dummy = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({

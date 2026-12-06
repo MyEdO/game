@@ -5,8 +5,8 @@
 // problème qu'il a consiédéré comme hors périmetre et que tu n'as pas mis dans un nouveau ticket ».
 // La FERMETURE d'un ticket au commit devient mécaniquement impossible sans un SOLDE écrit
 // (`.claude/soldes/<N>.md`) : preuve de vérification orchestrateur + disposition de chaque reste.
-// Le solde est exigé dans l'INDEX du commit de fermeture (pas seulement sur le disque) et n'est plus
-// jamais supprimé après coup : les messages de commit le citent par chemin, git est son archive.
+// Le solde est exigé dans l'INDEX du commit de fermeture (pas seulement sur le disque) et ne se
+// supprime jamais après coup : les messages de commit le citent par chemin, git est son archive.
 //
 // Extension même jour (verbatim) — « De la même maniere, apres un certain nombre de ticket fermé,
 // il faudrait lancer une review adversarial. Ou a chaque ticket ... c'est peut etre la même régle

@@ -1,7 +1,7 @@
 // STOCKS NOMINATIFS SUR UNE PLAGE de commits — la porte a posteriori du PUSH.
 //
 // La plage d'un PUSH est ce qu'il APPORTE au tronc : l'appelant passe la ref poussée (`vers`), et un
-// commit déjà sur le tronc n'y est pas rejugé (stocks-nominatifs.test.mjs:33-36). Une FENÊTRE mesurée
+// commit déjà sur le tronc n'y est pas rejugé (`bornesDeLaPlage`, `stocks-nominatifs.test.mjs`). Une FENÊTRE mesurée
 // ne passe pas de `vers`. Le tronc est lu tel que le dépôt qui juge le connaît : un
 // `origin/main` local périmé retranche moins au cumul (le pre-push), la CI refetche le sien.
 //

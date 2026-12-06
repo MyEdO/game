@@ -508,7 +508,7 @@ import {
 } from '../engine/oups';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
 import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
-import { avecSequelles, traumaById, dechirureFractureFicheId, poserLesSequelles, maxFingersLostForWeapon, reinjuryBleed } from '../engine/trauma';
+import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId, poserLesSequelles, maxFingersLostForWeapon, reinjuryBleed } from '../engine/trauma';
 import {
   effectiveWeaponDamage,
   solideSaveThreshold,
@@ -1881,8 +1881,6 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
   return ids;
 }
 
-/** Applique un résultat d'attaque déjà résolu : Blessures, États, Assommante,
- *  Avantage, animation, journal, fin de combat. */
 /** Issue du Test opposé d'Esquive du Désengagement : le mover est l'« attaquant » du test ;
  *  une égalité parfaite (`egalite`) = statu quo (ni fuite, ni avantage à l'adversaire — LDB Tests). */
 export function disengageOutcome(winner: VainqueurOppose): IssueOpposee {
@@ -2002,13 +2000,13 @@ export function startAuContact(get: Get, set: SetFn, mover: Combatant, foe: Comb
   set({ pendingAuContact: { moverId: mover.id, foeId: foe.id, phase: 'jet', atk, def: null, result: null } });
 }
 
+/** Ancrage de regle des effets d'Empoignade (LDB 14 l.159-161) — entree `empoignade` de `regles.json`. */
+const GRAPPLE_SOURCE = { kind: 'regle', id: 'empoignade' } as const;
+
 /** Ouvre l'action d'Empoignade d'un combattant à son tour (LDB 14 l.161). Test opposé de FORCE `actor`
  *  vs `foe` ; le jet du foe est tiré et FIGÉ d'avance (pattern Désengagement/Au Contact). `canBreak` =
  *  l'acteur a un Avantage STRICTEMENT supérieur → il peut BRISER l'Empoignade gratuitement, ou tenter le
  *  Test opposé pour son Action (Dégâts / Empêtré). Le VAINQUEUR du Test choisit. */
-/** Ancrage de regle des effets d'Empoignade (LDB 14 l.159-161) — entree `empoignade` de `regles.json`. */
-const GRAPPLE_SOURCE = { kind: 'regle', id: 'empoignade' } as const;
-
 export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combatant): void {
   const atk = rollGrappleForce(foe, battleRng(), get().catalogue); // Force du foe, figée (jamais relancée)
   const canBreak = actor.advantage > foe.advantage;
@@ -4221,7 +4219,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
     case 'trauma': {
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
       const leg: HitLocation = battleRng().int(0, 1) === 0 ? 'jambeG' : 'jambeD'; // LDB 14 l.29
-      c.traumas = avecSequelles(c.traumas, [traumaById(dechirureFractureFicheId('dechirure', 'mineur', leg), { be: bonus(effectiveChar(c, 'endurance', catalogue)) }, leg, catalogue)]);
+      c.traumas = avecSequelles(c.traumas, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), { be: bonus(effectiveChar(c, 'endurance', catalogue)), d10: undefined }, leg, catalogue)]);
       log.push(ligneDeTexte(tr('cf.maladresseDechirure', { leg: leg === 'jambeG' ? tr('cf.jambeGauche') : tr('cf.jambeDroite') }), { rattache: true }));
       break;
     }
@@ -4739,8 +4737,8 @@ export function doAttack(get: Get, set: SetFn, attacker: Combatant, target: Comb
   const armeDesignee = weaponUid ? attacker.weapons.find((w) => w.uid === weaponUid) : undefined;
   if (weaponUid && isStructure(target) && !armeDesignee) return undefined;
   if (armeDesignee?.type === 'melee' && !effectifDeLArmeSuffisant(attacker, armeDesignee, get().battle?.combatants ?? [], get().catalogue)) return undefined;
-  // Bénédiction de Protection (LDB 41 — L13) : Test de FM Accessible (+20) pour oser attaquer le
-  // béni ; échec → l'IA renonce à CE coup (simplification : pas de re-ciblage, documentée).
+  // LDB 41 l.142. Refusé, le coup rend `undefined` sans après-coup ; la série d'attaques subies, à cible unique, le
+  // décompte (`attaqueDeLaSerie`).
   const ward = attackWardGate(attacker, target, battleRng(), get().catalogue);
   const b0 = get().battle;
   if (ward.lines.length && b0) set({ battle: { ...b0, log: [...b0.log, ...evLines(ward.lines, 'information', attacker.id)] } });
@@ -4801,7 +4799,7 @@ export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { 
  *  (`spawnEnemy`, sans case) ; un héros entre dans la rencontre (`entreeEnRencontre`) et le groupe l'héberge, un membre
  *  de l'équipage naît au profil de son rôle (`membreDuBord`) et la série l'héberge. `restantes` est le dé tombé
  *  à la porte, `apresSuite` la suite que ce dé faisait attendre (#1508), gardée par la série jusqu'à sa fermeture ;
- *  puis la première attaque part par `doAttack`, sa suite déclarée `subie` (`poursuivreLaSerie`).
+ *  puis la première attaque part par `attaqueDeLaSerie`.
  *  MDG 15 l.161-164, l.176-178 */
 export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, op: Extract<GameOp, { op: 'attaquesSubies' }>, restantes: number, apresSuite: Suite | undefined): SignalDeSuite {
   const assaillant = spawnEnemy({ statblock: op.assaillant.statblock }, get().forgerUnId('assaillant'), undefined, undefined, get().catalogue);
@@ -4814,16 +4812,23 @@ export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, 
   }));
   if (sortieALEntree.length) get().ecrireAuJournal(sortieALEntree);
   if ('membre' in hote) get().ecrireAuJournal(ligneDeTexte(tr('eff.membreDuBordAttaque', { assaillant: nomDe(assaillant), role: nomDe(enJeu) })));
-  return doAttack(get, set, assaillant, enJeu, { mode: 'subie' });
+  return attaqueDeLaSerie(get, set, assaillant, enJeu);
+}
+
+/** Une attaque de la série d'attaques subies : `doAttack`, sa suite déclarée `subie`. Sans fenêtre ouverte et la série
+ *  toujours ouverte, aucun après-coup n'a joué : l'assaillant a renoncé au coup, achevé et décompté par
+ *  `poursuivreLaSerie`. LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.163-164, l.177-178 */
+function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Combatant): SignalDeSuite {
+  if (doAttack(get, set, assaillant, cible, { mode: 'subie' }) === MAIN_RENDUE) return MAIN_RENDUE;
+  return get().serieSubie ? poursuivreLaSerie(get, set) : undefined;
 }
 
 /** Le temps `suite` d'un coup de la série d'attaques subies (`enchainement: 'subie'`). `restantes` compte les attaques
  *  NON ACHEVÉES, le coup qui s'achève compris : il se décompte ICI, seule écriture. Tant que le Destin du héros est
  *  ouvert (`pendingFateSave`), le coup n'est pas achevé : la série attend. La dernière attaque achevée ou la cible hors
  *  d'action, la série se ferme (`fermerLaSerieSubie`) ; sinon l'assaillant qui perd son Action (`loseNextAction`) la
- *  voit décomptée sans être jouée (LDB 14 l.28), et l'attaque suivante part par `doAttack`. Une attaque à laquelle
- *  l'assaillant renonce (`doAttack` sans après-coup) est achevée de même. Rend un `SignalDeSuite` : `MAIN_RENDUE` quand une
- *  fenêtre ou le Destin tient la main, `undefined` quand la série s'est fermée.
+ *  voit décomptée sans être jouée (LDB 14 l.28), et l'attaque suivante part par `attaqueDeLaSerie`. Rend un
+ *  `SignalDeSuite` : `MAIN_RENDUE` quand une fenêtre ou le Destin tient la main, `undefined` quand la série s'est fermée.
  *  MDG 15 l.163-164, l.177-178 */
 export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
   if (get().pendingFateSave) return MAIN_RENDUE;
@@ -4841,8 +4846,7 @@ export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
     return poursuivreLaSerie(get, set);
   }
   set({ serieSubie: { ...serie, restantes } });
-  if (doAttack(get, set, assaillant, cible, { mode: 'subie' }) === MAIN_RENDUE) return MAIN_RENDUE;
-  return get().serieSubie ? poursuivreLaSerie(get, set) : undefined;
+  return attaqueDeLaSerie(get, set, assaillant, cible);
 }
 
 /** Ferme la série d'attaques subies, sa sortie unique : les mises hors de combat constatées (`constaterLesMisesHorsDeCombat`)
@@ -6467,10 +6471,10 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
     return;
   }
   const radius = pc.zone.radius;
-  // `excludesCaster` (SpellTarget kind:'area', src/engine/spellRange.ts:34) : le lanceur n'est pas
+  // `excludesCaster` (`SpellTarget` kind:'area', `src/engine/spellRange.ts`) : le lanceur n'est pas
   // compté parmi les combattants touchés par sa propre Zone d'Effet.
   const excludesCaster = spell.target?.kind === 'area' && spell.target.excludesCaster === true;
-  // `affects` (src/engine/spellRange.ts:34) : Condition évaluée PAR CANDIDAT (`target` = le candidat,
+  // `affects` (`SpellTarget`, `src/engine/spellRange.ts`) : Condition évaluée PAR CANDIDAT (`target` = le candidat,
   // `caster` = le lanceur). Absente → LDB 47 l.28.
   const affects = filtreDeCiblesDuSort(spell.target, pc.choixDeCibles);
   // Le DR confronté par la Condition est celui que SUBIT le candidat (Résistance à la Magie,
@@ -8001,8 +8005,8 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
 /**
  * La conséquence d'un `kind` de fin de combat SOUS FORME DE BANDE (#1117 L4) : la boucle PAR RANGÉE
  * (verdict sur SA rangée, conséquence attribuée à SON porteur) est écrite ICI une fois pour toutes —
- * calque de `bandeDeNuit`. Une étape sans rangées RENONCE (fail-closed) : plus
- * aucun jet de bilan de combat ne s'applique en MONO depuis L4.
+ * calque de `bandeDeNuit`. Une étape sans rangées RENONCE (fail-closed) : un jet de bilan de combat
+ * ne s'applique qu'en bande.
  *
  * Aucune `applique` d'étape : les lignes partent au journal PAR RANGÉE (`denouerLaRangee`, `row.outcome` les rend
  * dans la fenêtre), jamais en bloc d'étape — deux porteurs ne partagent pas une issue.
@@ -10252,14 +10256,6 @@ export const TABLES = {
       if (issue !== MAIN_RENDUE && casse.reprise.coup) jouerFlowEntier(jouerLApresCoup(get, set, casse.reprise.coup) ? MAIN_RENDUE : undefined);
       return dit([], issue === MAIN_RENDUE ? [] : issue.faits);
     },
-    /** Applier UNIQUE de l'étape « Blessure critique » (#1426) : le Critique est celui que le PLI post-dé a
-     *  posé (ou celui du mint quand aucune table n'est déclarée). L'étape offrait-elle ses voies ?
-     *   · OUI — « Subir » applique le Critique montré, « Dévier » l'ignore (−1 PA) : `resolveDeviation` ;
-     *   · NON — le Critique est subi, et sa RÉVÉLATION reste DUE (aucune fenêtre ne l'a montrée) : la
-     *     reprise part sans `deviation` tranchée, ce qui laisse le chemin normal la produire.
-     *  `resume:false` → la reprise de l'IA part de la FERMETURE de séquence (`jetValider('cascade')`, la sortie du bilan
-     *  → `resumeSuspendedAI`). Le reste de l'attaque re-déclenché APPEND ses conséquences à la séquence
-     *  (préservées par le liveMerge de commitStep). */
     /** Le dé `nombre` de l'op `attaquesSubies` est tombé (lancé ou POSÉ) : la série s'ouvre sur le héros de l'étape ou
      *  le membre de l'équipage de son `meta` (`ouvrirLaSerieSubie`) et garde la suite de l'étape (`suiteGardee`). Héros
      *  introuvable = conséquence PERDUE : elle se DIT (patron `chuteDe`). */
@@ -10272,6 +10268,14 @@ export const TABLES = {
       jouerFlowEntier(ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite));
       return { applique: [], suiteGardee: true };
     },
+    /** Applier UNIQUE de l'étape « Blessure critique » (#1426) : le Critique est celui que le PLI post-dé a
+     *  posé (ou celui du mint quand aucune table n'est déclarée). L'étape offrait-elle ses voies ?
+     *   · OUI — « Subir » applique le Critique montré, « Dévier » l'ignore (−1 PA) : `resolveDeviation` ;
+     *   · NON — le Critique est subi, et sa RÉVÉLATION reste DUE (aucune fenêtre ne l'a montrée) : la
+     *     reprise part sans `deviation` tranchée, ce qui laisse le chemin normal la produire.
+     *  `resume:false` → la reprise de l'IA part de la FERMETURE de séquence (`jetValider('cascade')`, la sortie du bilan
+     *  → `resumeSuspendedAI`). Le reste de l'attaque re-déclenché APPEND ses conséquences à la séquence
+     *  (préservées par le liveMerge de commitStep). */
     deviation: (get, set, step) => {
       const dev = step.deviation;
       // Le pli n'a pas posé le Critique : sa cible est introuvable, la conséquence se DIT (patron `sauvegarde`).

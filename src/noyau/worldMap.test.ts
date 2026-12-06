@@ -159,7 +159,7 @@ describe('parseProject — validation du format projet', () => {
   });
 
   it('scène SANS ses collections optionnelles → normalisée, ne crashe pas validateScene', () => {
-    // Reproduit le crash « Ouvrir → L'Embuscade » (TypeError sur s.encounters.map, validateScene.ts:59) :
+    // Reproduit le crash « Ouvrir → L'Embuscade » (TypeError sur s.encounters.map, dans `validateScene`) :
     // une scène qui n'écrit pas `encounters`/`dialogues`/… les reçoit de `normalizeScene`.
     const { layers: _l, entities: _e, dialogues: _d, triggers: _t, encounters: _n, flags: _f, ...nue } = scene('nue');
     const { scenes } = parseProject(projet([nue]), CAT);
@@ -357,8 +357,8 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
 /**
  * La PORTE de schéma du seam (#1466 T3-a) : `parseProject` fait traverser un document par
  * `projetSchema` (`validateDocument`), seul contrôle de forme (#2404). Le refus de
- * `encounters[].enemies` est le DURCISSEMENT acté par la purge `f20f16e65` (2026-06-13) : ce champ
- * n'est plus produit par l'app.
+ * `encounters[].enemies` est le DURCISSEMENT acté par la purge `f20f16e65` (2026-06-13) : l'app
+ * ne produit pas ce champ.
  */
 describe('parseProject — porte de schéma', () => {
   it('`encounters[].enemies` (forme ANTÉRIEURE) est refusé PAR SON NOM, jamais absorbé en silence', () => {

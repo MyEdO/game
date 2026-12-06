@@ -8,10 +8,10 @@
  * QUATRE gestes, tous dictés par LDB 20 :
  *  1. `convulsions.severePassive` (6 ops à −20) → `passiveBySeverity.moderee`, magnitude INCHANGÉE —
  *     l.157 : « Subissez une pénalité de -10 à tous vos Tests Physiques … Si le symptôme est indiqué
- *     (Modéré), cette pénalité passe à -20. » Le palier S'AJOUTE désormais à `passive` au lieu de le
+ *     (Modéré), cette pénalité passe à -20. » Le palier S'AJOUTE à `passive` sans le
  *     remplacer, et le pool de `effectiveChar` (pire pénalité) retient −20 : la magnitude d'un palier
  *     reste donc ABSOLUE. Le champ `severePassive` s'appliquait dès `severity: 'moderee'` ET s'annonçait
- *     « Grave » : la clé DIT désormais son palier. `convulsions.maison` est posé dans le même geste —
+ *     « Grave » : la clé `passiveBySeverity.moderee` DIT son palier. `convulsions.maison` est posé dans le même geste —
  *     l.157 ne rechiffre pas (Grave), l'instance Grave porte donc les paliers ATTEINTS, soit −20.
  *  2. `fievre` gagne `passiveBySeverity.grave` = le SEUL État *Inconscient*, porteur de sa FENÊTRE de
  *     résolution (`resolveWindow` d'horloge, durée réglée par `maladie-conscience-determination-minutes`)

@@ -152,6 +152,6 @@ describe('Destin — états dérivés', () => {
   it('tickDeath ne finalise plus la mort (seulement 0 PB→Inconscient)', () => {
     const h = mk({ wounds: blessuresDeBase(12, 0), conditions: [{ id: 'inconscient', value: 1 }], criticalWounds: 4 });
     tickDeath(h);
-    expect(h.dead ?? false).toBe(false); // la finalisation est désormais portée par le store
+    expect(h.dead ?? false).toBe(false); // la finalisation est portée par le store
   });
 });

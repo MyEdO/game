@@ -876,7 +876,7 @@ test('définition — une entrée MULTILIGNE vit à la ligne de son PREMIER cara
     '  },',
     ']',
   ].join('\n')
-  assert.deepEqual(lignesDe(`${corps}\n`, 'scripts/guards/lib/legacyVocabStock.mjs'), [2])
+  assert.deepEqual(lignesDe(`${corps}\n`, 'scripts/guards/lib/xStock.mjs'), [2])
   assert.equal(estEntreeNominative('  {'), false, 'le REPLI de ligne ne voit pas une accolade ouvrante')
 })
 
@@ -904,7 +904,7 @@ test('définition — un porteur JSON se lit comme les autres', () => {
 })
 
 test('repli — sur une image `null`, une entrée à ACCOLADE n’est pas vue, et l’en-tête le dit', () => {
-  const f = 'scripts/guards/lib/legacyVocabStock.mjs'
+  const f = 'scripts/guards/lib/xStock.mjs'
   const post = ['export const STOCK = [', '  {', "    fichier: 'src/hote/Tabs.tsx',", '  },', ']'].join('\n')
   const diff = [
     `diff --git a/${f} b/${f}`, `--- a/${f}`, `+++ b/${f}`, '@@ -2,0 +2,3 @@',
@@ -1019,7 +1019,7 @@ test('image — une extension hors de `DIALECTE` n’a pas d’image : `entreesN
 
 test('porteurs réels — l’image lit des entrées, et jamais moins que le repli de ligne', (t) => {
   const porteurs = [
-    'scripts/guards/lib/legacyVocabStock.mjs',
+    'scripts/guards/lib/piloteCascadeStock.mjs',
     'scripts/guards/balayages-non-resolus-stock.json',
   ]
   for (const rel of porteurs) {

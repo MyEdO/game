@@ -237,12 +237,6 @@ export interface UndercrewPenalty {
   capSuccesMinime: boolean;
 }
 
-/**
- * Manque de bras GLOBAL d'un grand vaisseau (MDG 14 l.55) : « le modificateur ne s'applique que pour chaque
- * tranche de 10 % de l'équipage manquante » → −2 DR par tranche de 10 % manquant (`nominal` = équipage nominal du
- * type ; `present` = membres encore en état). Dès qu'au moins une tranche manque, le Test « ne peut jamais être
- * meilleur qu'un Succès Minime » (plafond du DR total, cf. `capToSuccesMinime`). Aucune pénalité si l'effectif est
- * complet ou si moins de 10 % manque. PUR. */
 /** DR d'un Test d'équipage joué SOUS l'effectif minimal (MDG 14 l.55) : −2 DR. */
 export const UNDERCREW_DR = -2;
 /** Plafonne un total de DR d'équipage au Succès Minime — MDG 14 l.55, bande LDB 12 l.110 (« 0 ou 1 |
@@ -260,6 +254,12 @@ export function crewTestSuccess(total: number, cat: Catalogue = catalogueDuProce
   return total >= (regle('equipage-zero-dr-succes', cat) ? 0 : 1);
 }
 
+/**
+ * Manque de bras GLOBAL d'un grand vaisseau (MDG 14 l.55) : « le modificateur ne s'applique que pour chaque
+ * tranche de 10 % de l'équipage manquante » → −2 DR par tranche de 10 % manquant (`nominal` = équipage nominal du
+ * type ; `present` = membres encore en état). Dès qu'au moins une tranche manque, le Test « ne peut jamais être
+ * meilleur qu'un Succès Minime » (plafond du DR total, cf. `capToSuccesMinime`). Aucune pénalité si l'effectif est
+ * complet ou si moins de 10 % manque. PUR. */
 export function undercrewPenalty(nominal: number, present: number): UndercrewPenalty {
   if (nominal <= 0 || present >= nominal) return { tranches: 0, dr: 0, capSuccesMinime: false };
   const tranches = Math.floor(((nominal - present) * 10) / nominal); // tranches de 10 % manquantes (arith. entière, <10 % → 0)

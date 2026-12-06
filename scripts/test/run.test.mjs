@@ -41,7 +41,7 @@ import {
 test('docblock : présent, absent, au-delà de 4 000 caractères, dans une chaîne', () => {
   assert.equal(environnementDe('/** @vitest-environment jsdom */\nexport {}'), 'jsdom')
   assert.equal(environnementDe('export {}'), 'node')
-  // Vitest lit le fichier ENTIER (resolveConfig.rBxzbVsl.js:6559 — `code.match`, sans borne) :
+  // Vitest lit le fichier ENTIER (`detectCodeBlock`, `content.match`, sans borne) :
   // un docblock au-delà de 4 000 caractères classe quand même le fichier en jsdom.
   assert.equal(environnementDe('x'.repeat(9000) + '\n// @vitest-environment jsdom\n'), 'jsdom')
   // Même regex, même angle mort : une occurrence DANS UNE CHAÎNE compte pour Vitest.

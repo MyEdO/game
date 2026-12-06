@@ -28,12 +28,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * Attaque, Maladresse, Incantation. Ce que ces tests verrouillent, site par site :
  *  - l'étape hôte NAÎT du mint (`hostStep`), qui exige le `pending*` porteur de sa donnée : le site
  *    pose donc son pending AVANT d'ouvrir, et une fenêtre fantôme (étape sans donnée, validée à vide
- *    par la cadence auto) n'est plus atteignable depuis ces chemins ;
+ *    par la cadence auto) n'est pas atteignable depuis ces chemins ;
  *  - la POSSESSION de la fenêtre est celle du porteur, mesurée EN COOP (#1262 B7 : en solo tous les
  *    prédicats de siège coïncident — un test local ne prouve rien) ;
  *  - `groupOwner` du CAST (moment PARTAGÉ d'incantation) ne se pose que par le mint, à l'ouverture
- *    comme à la bascule `shareCastStep` — les autres bascules de possession restent des mutations
- *    d'étape (`combatSlice.ts:639`, désengagement) : elles passent la porte au lot 5b ;
+ *    comme à la bascule `shareCastStep` ;
  *  - les AFFICHAGES adossés à ces situations (Imparfaite/Colère, Critique de Structure) passent par
  *    leur mint sans rien perdre de leur en-tête ni de leur enjeu.
  */

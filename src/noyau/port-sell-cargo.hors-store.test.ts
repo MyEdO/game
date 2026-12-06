@@ -20,7 +20,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 /**
  * VENTE au port (le choix `vendre`, dernier reliquat #275/#274) — la chaîne Ragot → acheteur →
- * Marchandage est désormais une CASCADE (`openRoll` par étape, enchaînée via `chainStep`,
+ * Marchandage est une CASCADE (`openRoll` par étape, enchaînée via `chainStep`,
  * `noyau/portFlow.ts`). Chaque test isole une branche via un `PortProfile`/parti CONTRÔLÉ (jamais un
  * `ouvrirLePort` aléatoire) pour un déterminisme lisible.
  */

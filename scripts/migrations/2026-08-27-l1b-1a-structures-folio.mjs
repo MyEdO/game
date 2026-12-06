@@ -4,8 +4,8 @@
  *
  * MOTIF MESURÉ : `src/data/schemas/defs/structures.ts` déclarait un `z.strictObject({book, chapter})`
  * PROPRE au dataset — seule survivance de cette granularité dans les deux racines de documents
- * (`scripts/guards/lib/structuresStock.mjs:696`, 24 occurrences « historique » ;
- * `:894`, la forme du def). Un `chapter` ne se confronte à AUCUN instrument : ni `auditFolio`
+ * (stock de `scripts/guards/lib/structuresStock.mjs` : 24 occurrences « historique »,
+ * et la forme du def). Un `chapter` ne se confronte à AUCUN instrument : ni `auditFolio`
  * (`scripts/guards/lib/folioIntegrity.mjs`, voie desc-verbatim → `data-folio`), ni
  * `auditAlignment` (`scripts/guards/lib/folioLineAlign.mjs`) ne mordent sans `page`.
  *

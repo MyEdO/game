@@ -3897,7 +3897,7 @@ export const fr = {
 
   // ── #1318 V8c₄ — LOCALISATIONS DE BATEAU (`engine/shipCritical.ts`, `shipLoc.*`, MDG 13 l.575-582
   // pour les six navales, MSRC 7 pour gouvernail/superstructure). FOYER UNIQUE des huit : la
-  // navigation fluviale s'y branche (`riverLocLabel`), elle n'a plus sa propre table. Minuscule :
+  // navigation fluviale s'y branche (`riverLocLabel`), sans table propre. Minuscule :
   // ces libellés se lisent DANS la phrase (« Critique au gréement »), jamais en tête de colonne.
   'shipLoc.equipage': 'équipage',
   'shipLoc.avirons': 'avirons',

@@ -90,8 +90,8 @@ type Neutraliseur = { nom: string; applique: (code: string) => string };
 
 /**
  * UNE entrée de neutraliseur PAR CHAMP, produite depuis le VOCABULAIRE de chaque champ : le contrat
- * de vie se juge alors au grain du champ, et un homonyme que plus aucun site n'exerce rougit SEUL.
- * Groupés, quatre champs partageaient un verdict — trois morts passaient sous le vivant.
+ * de vie se juge alors au grain du champ, et un homonyme qu'aucun site n'exerce rougit SEUL : un
+ * verdict partagé par plusieurs champs laisserait un champ mort passer sous un vivant.
  */
 const neutraliseursDeChamp = (vocabulaires: Record<string, string>): Neutraliseur[] =>
   Object.entries(vocabulaires).map(([champ, vocabulaire]) => ({

@@ -161,7 +161,7 @@ describe('Détermination et État porté par un passif (LDB 20 l.170)', () => {
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
     const pendant = banc.getState().battle!.combatants[0];
     // PENDANT la fenêtre : la Fièvre est toujours un symptôme ACTIF (donc son Test de cycle quotidien
-    // et ses `onTick` tombent comme d'habitude — `engine/disease.ts:712/741` les gatent sur
+    // et ses `onTick` tombent comme d'habitude — `tickDisease` (`engine/disease.ts`) les gate sur
     // `symptomSuppressed`), et elle émet exactement les mêmes passifs qu'avant la dépense.
     expect(symptomSuppressed(pendant, 'fievre')).toBe(false);
     expect(diseasePassiveOps(pendant).length, 'la dépense a rogné les passifs de la maladie').toBe(avant);

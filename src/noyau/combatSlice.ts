@@ -369,16 +369,15 @@ import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
-/** Un flux DIFFÉRÉ tient la main (modale de jet/révélation, ciblage par carte : Frappe Mortelle,
- *  2ᵉ frappe, Surincantation +Cible, pose de zone) :
- *  toutes les actions d'INTENTION de la hotbar sont inertes — on ne change pas d'action au milieu
- *  d'un jet. La console masque ses cases, mais ce garde-fou couvre AUSSI le clavier, les
- *  intents coop et la recette. (La PAUSE de début de Round, elle, est gatée à l'entrée UI —
- *  performClick d'IsoStage — pour rester neutre vis-à-vis des harnais de test sans UI.) */
 /** La ligne du jet de Dissipation, figée à son ouverture sur sa valeur, Soutien « même Domaine » compris. LDB 46 l.158-162 */
 const ligneDeDissipation = (lanceur: Combatant, value: number, soutien: SupportDetail, cat: Catalogue): RollLineParts =>
   rollLine({ actor: lanceur, test: { skill: { id: 'langue', spec: 'magick' } }, difficulty: 'intermediaire', valeur: value, ...(soutien.bonus > 0 ? { soutien } : {}) }, cat);
 
+/** Un flux DIFFÉRÉ tient la main (modale de jet/révélation, ciblage par carte : Frappe Mortelle,
+ *  2ᵉ frappe, Surincantation +Cible, pose de zone) :
+ *  toutes les actions d'INTENTION de la hotbar sont inertes — on ne change pas d'action au milieu
+ *  d'un jet. La console masque ses cases, mais ce garde-fou couvre AUSSI le clavier, les
+ *  intents coop et la recette. */
 const combatBusy = (s: Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingCast'>): boolean =>
   !!(pickActiveModalKey(s) || s.pendingCleave || s.pendingDualStrike || s.pendingCast);
 
@@ -420,8 +419,6 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   return cible ? refusDuLancer(s, lanceur, cible, spell, fromGrimoire) : t('cs.cibleHorsDuGroupe', { spell: spell.label, id: cibleId! });
 }
 
-/** L'offre d'incanter le sort `spellId` de `lanceurId` sur `cibleId` (`incanterLeSort`), `null` sans le lanceur ou sans
- *  le sort : son refus, `refusDIncantation`. PUR. */
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
  *  `depenserLaDetermination` et de son offre `gesteDeDetermination`. LDB 17 l.59-61 */
 function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): string | null {
@@ -437,6 +434,8 @@ export function gesteDeDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, comb
   return porteur ? { geste: { verbe: 'depenserLaDetermination', args: etat === undefined ? [combattantId, option] : [combattantId, option, etat] }, refus: refusDeDepenserLaDetermination(s, porteur, option, etat) } : null;
 }
 
+/** L'offre d'incanter le sort `spellId` de `lanceurId` sur `cibleId` (`incanterLeSort`), `null` sans le lanceur ou sans
+ *  le sort : son refus, `refusDIncantation`. PUR. */
 export function gesteDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceurId: string, spellId: string, cibleId?: string): GesteFermable | null {
   const lanceur = actorIn(s, lanceurId);
   const spell = entreeDe('spells', spellId, catalogueDu(s));
@@ -813,7 +812,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // PRÉCÉDENCE déclarée `maneuverResume` > `roundBoundary` (le défaut que corrige #942 L1 était l'inverse :
   // la borne de Round, première dans la chaîne, AFFAMAIT la reprise de tour d'une séquence FUSIONNÉE).
   // Les deux bornes ne sont PAS équivalentes : au franchissement, `advanceTurn` a DÉJÀ posé `{turn: 0, round}` et
-  // joué les décomptes une-fois-par-Round (combatFlow.ts:5242-5243 → `resolveRoundBoundary` →
+  // joué les décomptes une-fois-par-Round (`advanceTurn` → `resolveRoundBoundary` →
   // `openRoundEndCascade`) ; le `roundBoundary` de la séquence porte seulement `enterRoundStartPause`.
   // Lui céder la place SACRIFIE donc, pour le Round COURANT, la pause de début de Round et son reset
   // per-Round (`shotsThisTurn`/`acted`/`movementUsed`…) — au profit du tour EN COURS. Moindre mal :
@@ -983,7 +982,6 @@ function validerLEtape(get: Get, set: Set): void {
   dispatchCascadeDone(get, set, advanceCascade(get, set));
 }
 
-/** Actions de combat inline du store — déplacées VERBATIM. Spreadées EN TÊTE du `create`. */
 /** La 2ᵉ frappe du Maniement de deux armes sur `targetId` (LDB 10 l.767-773) ; `testPasse` : le Test de main de
  *  l'Action est déjà passé (reprise de `jetValider('mainEnsanglantee')`). */
 function frapperDeLaSeconde(get: Get, set: Set, targetId: string, testPasse: boolean): void {
@@ -1006,6 +1004,7 @@ function frapperDeLaSeconde(get: Get, set: Set, targetId: string, testPasse: boo
   set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, victimId: victim?.id, dualSecond: true, weaponUid: off.uid } });
 }
 
+/** Actions de combat du store, spreadées EN TÊTE du `create`. */
 export function createCombatSlice(get: Get, set: Set) {
   /** Dissout l'INTENTION LOCALE armée et dit s'il y en avait une (spec zone 4) : le clic du champ qui
    *  la consomme reste, lui, le geste par défaut. */

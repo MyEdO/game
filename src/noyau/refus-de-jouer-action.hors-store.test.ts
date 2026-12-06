@@ -19,7 +19,7 @@ import { partyMoneyTotal } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { traumaById, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import type { Combatant } from '../engine/types';
@@ -67,7 +67,7 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 const PATIENTS: Record<HealMode, () => Combatant> = {
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragie: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
-  traumatisme: () => heros({ traumas: avecSequelles([], [traumaById(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
+  traumatisme: () => heros({ traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
   chirurgie: () => heros({ conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] }),
   munition: () => heros({ conditions: [{ id: 'munition-logee', value: 1 }] }),
   reeducation: () => heros({ traumas: [{ uid: 'luxation', id: 'epaule-luxee', label: 'Épaule luxée', location: 'brasG', drCible: 6 } as never] }),

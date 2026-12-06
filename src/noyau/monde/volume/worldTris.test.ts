@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { trianglesDuPolygone, type Vec3, type WorldPoly } from './worldTris';
 
-/**
- * Triangulation d'une face du pivot (#4471) : une face est plane et simple, pas toujours convexe — un pan de toit
- * fusionné en L en est une. Ses triangles couvrent exactement le polygone : aucune aire hors de lui, aucun recouvrement.
- */
+// Triangulation d'une face du pivot (#4471) : une face est plane et simple, pas toujours convexe — un pan de toit
+// fusionné en L en est une. Ses triangles couvrent exactement le polygone : aucune aire hors de lui, aucun recouvrement.
 
 /** Le point `(x, z)` du plan de toit qui monte de `pente` vers +x, en repère three (Y = haut). */
 const surLePan = (pente: number) => ([x, z]: [number, number]): Vec3 => ({ x, y: 4 + pente * x, z });

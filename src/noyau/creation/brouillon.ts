@@ -943,8 +943,6 @@ export function rollDraftWealth(d: CreatorDraft): CreatorDraft {
   return d.wealthRoll ? d : { ...d, wealthRoll: true };
 }
 
-/** Libellés des emplacements de dotation du Niveau 1 que le joueur n'a pas tranchés
- *  (`emplacementTranche`) — gate de `validateStep('trappings')`. */
 /** Les dotations du brouillon : celles de sa classe et de son Niveau 1, puis celles du Niveau 2 retenues
  *  (`dotationsDuNiveauSuivant`) — la liste que `createHero` dote. LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
 export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
@@ -952,6 +950,8 @@ export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogue
   return [...dotationsDuHeros(d.careerId, 1, cat), ...d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])];
 }
 
+/** Libellés des emplacements de dotation du Niveau 1 que le joueur n'a pas tranchés
+ *  (`emplacementTranche`) — gate de `validateStep('trappings')`. */
 export function unresolvedTrappingSlots(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): string[] {
   if (!draftLevel(d, 1, cat)) return [];
   return emplacementsDeDotation(dotationsDuBrouillon(d, cat))

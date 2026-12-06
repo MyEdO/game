@@ -322,7 +322,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
   it('marquer EXACTEMENT 501 remporte la partie — le gain libre se SAISIT (l.97)', () => {
     aDeuxDoigts(500);
     poseLancer(11, 2); // Critique : le gain est libre (1..100)
-    // Le gain libre n'est plus 100 boutons : c'est la 6ᵉ interaction de la coquille (saisie bornée).
+    // Le gain libre est la 6ᵉ interaction de la coquille (saisie bornée), pas 100 boutons.
     const gain = courant()!;
     expect(gain.kind).toBe('taverneLancerGain');
     expect(gain.quantity, '« entre 1 et 100 points »').toEqual({ min: 1, max: 100, unit: 'points' });

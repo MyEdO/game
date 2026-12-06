@@ -1,9 +1,9 @@
 /**
  * Migration #1342 — `spec` de Compétence : LIBELLÉ d'affichage → **id STABLE** du catalogue de
  * spécialisations de la Compétence (`skills.json#specs[]`, ou pool `specsSource` via `weaponGroups`/
- * `domains`). Motif : `testValue`/`actorHasSkill` (`src/engine/skills.ts:57,76,169`) comparent
+ * `domains`). Motif : `testValue`/`actorHasSkill` (`src/engine/skills.ts`) comparent
  * `s.spec === spec` et les consommateurs interrogent par id (`savoirVoiesFluvialesBonus`,
- * `src/engine/riverNavigation.ts:130` ; `savoirOceansBonus`, `src/engine/seaNavigation.ts:79`).
+ * `src/engine/riverNavigation.ts` ; `savoirOceansBonus`, `src/engine/seaNavigation.ts`).
  *
  * REJOUABLE et FAIL-FAST : la résolution est une correspondance de LIBELLÉ EXACTE (insensible à la
  * casse, aux accents, aux apostrophes typographiques et aux espaces multiples) contre le catalogue.

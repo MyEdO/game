@@ -913,16 +913,14 @@ function zoneDeGarde(ctx: OpsCtx, cible: Combatant, op: string): { rayonM: numbe
   return { ...zde, porteur: ctx.caster?.id === cible.id };
 }
 
-/**
- * PARTITION TOTALE des champs d'`OpsCtx` pour le canal op → applier (#1508) — quatre seaux, et un
- * champ d'`OpsCtx` appartient à EXACTEMENT un.
- *
- * Elle existe parce qu'une feuille d'ops DIFFÉRÉE (ses dés ouverts à la porte) se reprend PLUS TARD,
- * depuis une étape SÉRIALISÉE : son contexte doit traverser une sauvegarde et le réseau. Reconstruire
- * « les quelques champs dont on se souvient » perdait mesurablement le reste (`{woundsDealt}` d'EDO 11
- * tombait à 0). La totalité est tenue AU TYPE (`_OpsCtxPartitionTotale` ci-dessous) : ajouter un champ
- * à `OpsCtx` sans le classer ici ne compile plus — aucune liste à la main ne peut dériver en silence.
- */
+// PARTITION TOTALE des champs d'`OpsCtx` pour le canal op → applier (#1508) — quatre seaux, et un
+// champ d'`OpsCtx` appartient à EXACTEMENT un.
+//
+// Une feuille d'ops DIFFÉRÉE (ses dés ouverts à la porte) se reprend PLUS TARD, depuis une étape
+// SÉRIALISÉE : son contexte traverse une sauvegarde et le réseau. Reconstruire « les quelques champs
+// dont on se souvient » en perdrait le reste (`{woundsDealt}` d'EDO 11 tomberait à 0). La totalité est
+// tenue AU TYPE (`_OpsCtxPartitionTotale` ci-dessous) : ajouter un champ à `OpsCtx` sans le classer ici
+// ne compile pas — aucune liste à la main ne peut dériver en silence.
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
   'sourceSpell', 'sourceSpellId', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',

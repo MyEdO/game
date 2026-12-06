@@ -275,13 +275,12 @@ describe('#4574 — la rangée d’Exposition prévoit le fait que son gain appl
 });
 
 describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zéro jet silencieux)', () => {
-  /** Ligne de trace du socle : « porteur — libellé : dé/cible, issue (DR ±n). » */
-
   /** CE QUE LE JOUEUR LIT : la bande de fin de combat se joue COMBAT OUVERT — ses lignes vont donc au
    *  journal de COMBAT (`combatLog.journaliser`), la seule surface ouverte alors ; `state.journal`
    *  reste lu pour le cas où le combat serait déjà refermé. */
   const entrees = () => [...(g().battle?.log ?? []).map((e) => e.entree), ...g().journal];
   const lu = (): string[] => entrees().map((e) => texteDe(e));
+  /** Lignes de trace du socle : « porteur — libellé : dé/cible, issue (DR ±n). » */
   const traces = () => entrees().flatMap((e) => (e.sorte === 'jet' ? [e] : []));
 
   it('cadence RAPIDE, fin de combat : chaque rangée auto-résolue porte SA ligne de dé au journal', () => {

@@ -8,10 +8,9 @@
  *
  * 3 scènes : le quai de départ (le navire du groupe et l'objectif courant sont posés à l'entrée), une
  * embuscade de pirates ancrée à MI-ROUTE (coque type cogue, trait naval « Renforcé » du catalogue,
- * reddition à 40 % de Blessures), et l'îlot d'arrivée. Patron des entités-coque (`hull()`) et des rangées
- * ASCII de mer (`seaRows()`) repris À L'IDENTIQUE de `projets/jeu-de-role/campagnes/loup-et-saumure/generate.mjs` : ces deux
- * fabriques sont LOCALES à chaque générateur naval (`lib.mjs` ne les exporte pas), donc dupliquées ici À
- * L'IDENTIQUE plutôt que réinventées.
+ * reddition à 40 % de Blessures), et l'îlot d'arrivée. Les entités-coque (`hull()`) et les rangées ASCII
+ * de mer (`seaRows()`) sont les jumelles de celles de `projets/jeu-de-role/campagnes/loup-et-saumure/generate.mjs` :
+ * ces deux fabriques sont LOCALES à chaque générateur naval (`lib.mjs` ne les exporte pas).
  */
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

@@ -6,7 +6,7 @@
  * RELOCALISE chaque adresse cassée PAR SON TEXTE D'ORIGINE — celui que la même adresse rendait sur
  * la version `--depuis` du chapitre, lue par `git show` — et propose l'adresse corrigée. Aucune IA,
  * aucune devinette : absent, multiple ou non re-prouvé → SKIP nommé, jamais une pose au jugé
- * (discipline d'`anchor-fill.mjs` l.32-33).
+ * (discipline du repli `localiserTete` d'`anchor-fill.mjs`).
  *
  * Usage :
  *   node scripts/source/reparer-adresses.mjs [--dataset <nom>] [--depuis <ref-git>] [--racine <dossier>] [--cle <nom>] [--apply]

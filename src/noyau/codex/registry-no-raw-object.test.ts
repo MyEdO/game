@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 /**
  * Garde-fou anti-régression de la classe de bug « [object Object] » au Codex.
  *
- * `fact(label, value)` fait `String(value)` (registry.ts:269) : un champ STRUCTURÉ (SpellRange,
+ * `fact(label, value)` fait `String(value)` (`fact`, `registry.ts`) : un champ STRUCTURÉ (SpellRange,
  * ManeuverMeasure, WeaponDamageSpec, WeaponRangeSpec…) passé BRUT à `fact()` est stringifié en
  * « [object Object] » à l'écran. Ce test matérialise TOUT le Codex (CODEX est construit au chargement)
  * et échoue si un meta contient cette chaîne. Il a attrapé les sorts (Portée/Cible/Durée) et les

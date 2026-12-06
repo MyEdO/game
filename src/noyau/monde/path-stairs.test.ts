@@ -7,12 +7,10 @@ import { sceneDeScenarioPosee } from '../../scenes/fixtures/scenesPosees.testkit
 import { buildScene } from '../mapSpec';
 import { STEP_MAX_M } from './relief';
 
-/**
- * Pathfinding VERTICAL auto-dérivé du RELIEF (plus d'escaliers explicites) : la traversée d'une couche
- * à l'autre passe par `surfaceLink` — une RAMPE (marches ≤ STEP_MAX) relie le sol au tablier z1 ; une
- * FALAISE (Δhauteur > STEP_MAX) le coupe. Et le comportement à z=0 reste byte-identique (clés « x,y »
- * sans suffixe z).
- */
+// Pathfinding VERTICAL auto-dérivé du RELIEF (aucun escalier explicite) : la traversée d'une couche
+// à l'autre passe par `surfaceLink` — une RAMPE (marches ≤ STEP_MAX) relie le sol au tablier z1 ; une
+// FALAISE (Δhauteur > STEP_MAX) le coupe. Et le comportement à z=0 reste byte-identique (clés « x,y »
+// sans suffixe z).
 
 /**
  * Scène 4×4 : sol z0 plat (herbe, 0 m). Couche z1 = tablier (plancher) sur la moitié droite, à 4 m.

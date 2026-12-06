@@ -62,10 +62,10 @@ const CHEMINS = new Set(['join', 'resolve'])
 /** Les receveurs d'un `join`/`resolve` de chemin : le module `node:path` et ses variantes. */
 const MODULES_DE_CHEMIN = new Set(['path', 'posix', 'win32'])
 const ITERATEURS = new Set(['map', 'flatMap', 'forEach', 'filter', 'some', 'every', 'find'])
-/** Ce qui rend une PARTIE de son receveur : la valeur du receveur la couvre. */
 /** La raison d'une VALEUR NULLE (`null`, l'identifiant global `undefined`) : elle ne désigne aucun chemin. */
 export const VALEUR_NULLE = 'valeur nulle'
 const VALEUR_INDEFINIE = 'valeur indéfinie'
+/** Ce qui rend une PARTIE de son receveur : la valeur du receveur la couvre. */
 const SOUS_ENSEMBLES = new Set(['filter', 'sort', 'toSorted', 'slice', 'find'])
 /** Ce qui rend les valeurs rendues par son rappel, élément du receveur lié à son premier paramètre. */
 const PROJECTIONS = new Set(['map', 'flatMap'])
@@ -264,11 +264,11 @@ export function lecteurDExpressions(rel, arbre) {
     return index
   }
 
-  /** Le nœud qui LIE l'identifiant `id` : la fonction dont il est paramètre (`parametre`), la boucle qui le
-   *  déclare (`boucle`), ou la liste d'instructions qui le déclare (`decl`) ; `null` s'il est introuvable. */
   /** Le nom d'un identifiant appelé : celui que son module EXPORTE s'il est importé sous un autre nom
    *  (`join as joinPath`), sinon le sien. */
   const nomExporte = (id) => liaisonDe(id)?.decl?.nom ?? id.text
+  /** Le nœud qui LIE l'identifiant `id` : la fonction dont il est paramètre (`parametre`), la boucle qui le
+   *  déclare (`boucle`), ou la liste d'instructions qui le déclare (`decl`) ; `null` s'il est introuvable. */
   const liaisonDe = (id) => {
     const texte = id.text
     for (let n = parents.get(id), enfant = id; n; enfant = n, n = parents.get(n)) {

@@ -6,11 +6,10 @@
  * lit par `seasonLabel(id)` (`src/data/index.ts`), au même patron que `specLabel`/`refLabel`. Une
  * carte id→libellé en code fait ÉCRAN à la donnée : renommer au Codex ne changerait rien à l'écran.
  *
- * Ce que ce volet garde : plus aucun libellé de saison écrit EN DUR dans le code de production.
+ * Ce que ce volet garde : aucun libellé de saison écrit EN DUR dans le code de production.
  *
  * COUVERTURE, et ses deux bords : (1) la marche ignore les lignes de COMMENTAIRE — une table du RAW
- * recopiée en JSDoc (`src/engine/travelStages.ts:74`, tableau de Météo EDOC 8) est une citation, pas
- * un libellé d'écran ; (2) elle ignore les fichiers de TEST, qui doivent pouvoir asserter le texte
+ * recopiée en JSDoc est une citation, pas un libellé d'écran ; (2) elle ignore les fichiers de TEST, qui doivent pouvoir asserter le texte
  * RENDU — c'est là que les libellés attendus se vérifient.
  */
 import { describe, it, expect } from 'vitest';

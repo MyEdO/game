@@ -520,14 +520,13 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
   return { title: tr('codex.fiche.issuesParDegresDeReussite'), layout: 'list', rows };
 }
 
-/**
- * SOURCE UNIQUE du contenu structuré d'une fiche de race — onglets Profil / Carrières / Détails.
- * Consommée par le Codex (`registry.especes`) ET l'étape Race du créateur (`SpeciesRaceScreen`) : ses
- * sections Compétences/Talents, et ses Caractéristiques par `caracteristiqueDEspece` — Carrières/Détails
- * restent au Codex —, pour qu'elles ne puissent plus diverger. Données tirées des MÊMES tables que le
- * créateur (`careersForSpecies`, le document de la race). Les faits-clés (M/Destin/Résilience)
- * restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
- */
+// SOURCE UNIQUE du contenu structuré d'une fiche de race — onglets Profil / Carrières / Détails.
+// Consommée par le Codex (`registry.especes`) ET l'étape Race du créateur (`SpeciesRaceScreen`) : ses
+// sections Compétences/Talents, et ses Caractéristiques par `caracteristiqueDEspece` — Carrières/Détails
+// restent au Codex —, pour qu'elles ne puissent pas diverger. Données tirées des MÊMES tables que le
+// créateur (`careersForSpecies`, le document de la race). Les faits-clés (M/Destin/Résilience)
+// restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
+
 /** Base d'espèce d'une Caractéristique (`null` : inexistante) et son écart à la colonne Humain, signé (`undefined` sans
  *  écart). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.108 */
 export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number | null; ecart: string | undefined } {

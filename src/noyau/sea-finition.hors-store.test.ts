@@ -73,7 +73,7 @@ function freshState() {
 }
 
 /** Déroule la journée maritime jusqu'à une SUSPENSION (halte, Activités en mer) — la journée est
- *  désormais UNE cascade `purpose:'travelDay'` (#275 Ronde 2 cran 3) : chaque étape est soit MONO
+ *  UNE cascade `purpose:'travelDay'` (#275 Ronde 2 cran 3) : chaque étape est soit MONO
  *  (Forcer le rythme/Prière) soit À PARTICIPANTS (batch, Tests d'équipage MDG
  *  ch.14 — `jetLancer('cascadeEnBande')` par contributeur). Garde-fou 40 pas (crises/événements possibles).
  *  `await tick()` reprend le jeton de reprise (`programmer`, 0 ms) d'un applier surfacé isolément
@@ -193,7 +193,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     (heroes[0] as Combatant).skills = [{ id: 'metier', spec: 'cartographe', advances: 60 } as never];
     (heroes[0] as Combatant).characteristics = { ...heroes[0].characteristics, dexterite: 40 };
     set({ party: [...heroes], pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } });
-    // Seam de jet (#273 Étape 2) : Cartographie est désormais une étape de CASCADE influençable —
+    // Seam de jet (#273 Étape 2) : Cartographie est une étape de CASCADE influençable —
     // La validation de la semaine ouvre `pendingCascade`, à dérouler (`runSeaActivities`).
     jouerLaSemaine(get, { [heroes[0].id]: { activityId: 'cartographie' } });
     await runSeaActivities();
@@ -250,7 +250,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     fund(heroes[0].id, { gold: 100, silver: 0, brass: 0 }); // investissement de GROUPE (payFromGroup)
     const before = toBrass(partyMoneyTotal(get));
     jouerLaSemaine(get, { [heroes[0].id]: { activityId: 'commerce-opportunite', investGold: 10 } });
-    // La mise est débitée D'OFFICE (avant tout jet) — comme l'ancien bulk synchrone.
+    // La mise est débitée D'OFFICE (avant tout jet).
     expect(toBrass(partyMoneyTotal(get))).toBe(before - 10 * PA_PER_CO);
     expect(get().pendingExtendedTest).toBeTruthy(); // Test étendu ouvert (primitive #273 Étape 1)
     expect(get().pendingExtendedTest!.tentativesMax).toBe(3);

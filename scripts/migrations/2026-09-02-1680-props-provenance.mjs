@@ -5,7 +5,7 @@
  * Trois de ses champs ne le sont pas — `light` (éclairage, LDB 74 l.43/56/58), `cover` et `opaque`
  * (couvert, LDB 14 l.72/81/86) : ce sont des concepts que le canon chiffre. L'exemption du dataset les
  * rendait muets ; ce script écrit la provenance de CHAQUE entrée qui en porte un, et le refine
- * `affinerEntree` (`src/data/schemas/defs/props.ts`) l'exige désormais à l'entrée.
+ * `affinerEntree` (`src/data/schemas/defs/props.ts`) l'exige à l'entrée.
  *
  * QUATRE VOLETS, tous sur `src/data/props.json` — un seul fichier écrit, donc un seul script (deux
  * migrations sur le même tableau obligeraient à raisonner l'ordre lexical, cf. `replay.mjs`).

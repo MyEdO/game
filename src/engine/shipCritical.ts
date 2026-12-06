@@ -225,7 +225,7 @@ export function rollShipCritical(
   const roll = set.die ? forcedRoll ?? rollDice(set.die, rng) : null;
   if (set.die === null && table.length !== 1) throw new Error(`${set.id}.${location} : un effet certain exige une seule rangée`);
   const entry = structuredClone(roll === null ? table[0] : findTableEntry(table, roll)); // #2097
-  // Effets « État » : AUTHORÉS en donnée (`entry.ops`, GameOp) — le résolveur n'a plus aucun couplage nom-d'État.
+  // Effets « État » : AUTHORÉS en donnée (`entry.ops`, GameOp) — le résolveur n'a aucun couplage nom-d'État.
   const ops: GameOp[] = entry.ops ?? [];
   const extraHullCrits = entry.hullCrits ? tirer(entry.hullCrits, rng) : 0;
   const rangee: CodexTarget = { category: shipCritEntryCodexCategory(set, location), id: entry.id };

@@ -17,18 +17,15 @@
 //     a fait 51 → 39 par la voie (b) sur 12 sites (roundHooks 4→1, turnHooks 1→0, combatFlow 10→5,
 //     shipwreck 2→0, travelFlow 7→6).
 //
-// Les formes (S) « position de spec » et (M) « dé de monde » ne sont PLUS des entrées de liste : elles
+// Les formes (S) « position de spec » et (M) « dé de monde » ne sont pas des entrées de liste : elles
 // sont reconnues STRUCTURELLEMENT par le scanner (cf. en-tête de `rollSeamExclusivity.mjs`).
-// `rollFlowFactory.ts` a rejoint le noyau, et `encounterPsychFlow.ts`/`restFlow.ts` n'avaient plus
-// AUCUN site (leurs occurrences vivaient dans des commentaires).
 //
-// (M) N'EST PLUS UN TROU MUET (#1426) : une exemption STRUCTURELLE ne laisse par construction aucune
-// liste visible, et celle-ci a absorbé jusqu'à 11 sites hors moteur sans qu'un seul chiffre bouge.
-// `WORLD_DIE_SUBTRACTED_STOCK` (plus bas) PUBLIE désormais ce qu'elle soustrait, fichier par fichier ;
-// il est une DETTE À CIBLE ZÉRO (patron `ROLL_SEAM_PHASE2_STOCK`), jamais un registre d'équilibre :
+// (M) n'est pas un trou muet (#1426) : une exemption STRUCTURELLE ne laisse par construction aucune
+// liste visible, donc `WORLD_DIE_SUBTRACTED_STOCK` (plus bas) PUBLIE ce qu'elle soustrait, fichier par
+// fichier ; il est une DETTE À CIBLE ZÉRO (patron `ROLL_SEAM_PHASE2_STOCK`), jamais un registre d'équilibre :
 // chaque entrée porte sa raison et MEURT par migration vers l'une des trois portes du canal
 // (`rollSeam.openWorldTest` surfacé, `cascade.rollTableStep` en table, `engine/dice.deMonde`
-// silencieux). Une fois la liste vide, le compteur reste comme garde ANTI-RÉCIDIVE : tout nouveau
+// silencieux). Liste vide, le compteur est une garde ANTI-RÉCIDIVE : tout nouveau
 // `d100(` blanchi par (M) hors `src/engine/**` est rouge NOMINATIVEMENT.
 
 /** Le seam lui-même — exclusion de principe, sans compte. @type {Set<string>} */
@@ -53,9 +50,6 @@ export const ROLL_SEAM_PHASE2_STOCK = new Map([
   ['src/noyau/shipManeuver.ts', 2],
   ['src/noyau/travelFlow.ts', 1], // 6→3 au câblage allure forcée (#673 L3) : les 3 rollTest inline (conducteur + 2 Résistance des bêtes) ont MIGRÉ vers les résolveurs purs de vehicle.ts (forcedPaceCheck/forcedPaceBeastCheck), comptés au stock (D) ; 3→1 (#1683) : les 2 `d100` du Problème de véhicule tirent le dé AUTHORÉ de sa table (`rollDice(vehicleProblemDie())`), comptés à `DES_HORS_PORTE_STOCK`
   ['src/noyau/triggeredEffects.ts', 1],
-  // `src/noyau/upkeep.ts` : 2 → 0 (#1657 B3-3) — les 2 `rollTest` du Dessoûlage (LDB 09 l.485) meurent
-  // avec le chemin eager de l'entretien : `runDailyUpkeep` EXIGE désormais sa porte (`onDeferTest`
-  // requis au type), et les deux Tests partent en étapes influençables comme leurs voisins.
 ]);
 
 /**
@@ -74,8 +68,8 @@ export const ROLL_SEAM_PHASE2_STOCK = new Map([
  * @type {Map<string, { n: number, why: string }>}
  */
 export const WORLD_DIE_SUBTRACTED_STOCK = new Map([
-  // VIDE — la forme (M) ne soustrait plus RIEN hors `src/engine/**` (#1426 soldé). Le compteur RESTE :
-  // il est désormais une garde ANTI-RÉCIDIVE, et c'est le test qui le rend mordant (tout fichier
+  // VIDE — la forme (M) ne soustrait RIEN hors `src/engine/**` (#1426). Le compteur est une garde
+  // ANTI-RÉCIDIVE, et c'est le test qui le rend mordant (tout fichier
   // mesuré et absent d'ici est rouge NOMINATIVEMENT). Une entrée ne se rajoute pas pour « faire
   // passer » un site : elle se rajoute avec le ticket qui l'emporte, ou le site se route par une des
   // trois portes du canal.
@@ -93,6 +87,19 @@ export function rollSeamExcluded(rel) {
   return !rel.startsWith(`${RACINE_DU_SEAM}/`) || rel.startsWith('src/engine/') || ROLL_SEAM_FILE_WHITELIST.has(rel);
 }
 
+/**
+ * Entrée de stock : nombre de sites MESURÉ + `kind` + justification ÉCRITE. Le `kind` porte
+ * l'INVARIANT de l'entrée — sans lui, « cette liste décroît » (en-tête de `ROLL_SEAM_PHASE2_STOCK`)
+ * ne vaut que pour une partie des entrées, et un lot futur ne sait pas laquelle doit tomber à zéro.
+ * TROIS états, chacun VÉRIFIÉ par le test (#1070) : chaque entrée est qualifiée site par site
+ * (contrat POSITIF du garde).
+ *  - `'dette'`     — TOUS les sites doivent disparaître ; `why` cite le ticket (`#N`) qui les emporte.
+ *  - `'canonique'` — aucun site ne bouge ; `why` COMMENCE par « canonique » et dit la raison mesurée.
+ *  - `'mixte'`     — l'entrée porte les deux natures (l'entrée ne tombera pas à 0) ; `why` cite un
+ *                    ticket ET le mot « canonique ».
+ * @typedef {{ n: number, kind: 'dette'|'canonique'|'mixte', why: string }} StockEntry
+ */
+
 // ===========================================================================================
 // REGISTRE DES CHEMINS DE JET (#1066) — la POLICY des deux familles neuves scannées par
 // `rollSeamExclusivity.mjs` (`scanPendingJetFabrication`, `engineRollerExports` +
@@ -100,19 +107,6 @@ export function rollSeamExcluded(rel) {
 // SOURCE UNIQUE : le test Vitest la VÉRIFIE (compte mesuré = compte déclaré, aucune entrée sans
 // justification, aucune entrée périmée) et la doc `docs/registre-jets.md` en est DÉRIVÉE.
 // ===========================================================================================
-
-/**
- * Entrée de stock : nombre de sites MESURÉ + `kind` + justification ÉCRITE. Le `kind` porte
- * l'INVARIANT de l'entrée — sans lui, « cette liste décroît » (en-tête de `ROLL_SEAM_PHASE2_STOCK`)
- * ne vaut que pour une partie des entrées, et un lot futur ne sait pas laquelle doit tomber à zéro.
- * TROIS états, chacun VÉRIFIÉ par le test — le tri de population est SOLDÉ (#1070) : chaque entrée est
- * qualifiée site par site, et `'tri'` n'est plus une valeur acceptée (contrat POSITIF du garde).
- *  - `'dette'`     — TOUS les sites doivent disparaître ; `why` cite le ticket (`#N`) qui les emporte.
- *  - `'canonique'` — aucun site ne bouge ; `why` COMMENCE par « canonique » et dit la raison mesurée.
- *  - `'mixte'`     — l'entrée porte les deux natures (l'entrée ne tombera pas à 0) ; `why` cite un
- *                    ticket ET le mot « canonique ».
- * @typedef {{ n: number, kind: 'dette'|'canonique'|'mixte', why: string }} StockEntry
- */
 
 /**
  * (F) FABRICATION D'UN PENDING DE JET — fichier → { sites mesurés, kind, justification }.

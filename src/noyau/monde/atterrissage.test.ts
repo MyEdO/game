@@ -2,10 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { emptyScene, setTileCollapsed, surfaceDAtterrissage, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 
-/**
- * `surfaceDAtterrissage` (LDB 15 l.82) : la surface du premier plancher présent, toutes couches, dont la hauteur ne
- * dépasse pas le départ d'un pas, si on peut s'y tenir — l'unique réponse à « où atterrit-on ? ».
- */
+// `surfaceDAtterrissage` (LDB 15 l.82) : la surface du premier plancher présent, toutes couches, dont la hauteur ne
+// dépasse pas le départ d'un pas, si on peut s'y tenir — l'unique réponse à « où atterrit-on ? ».
 
 /** 3×3 ; couche 0 au sol (0 m) ; couche 1 = un tablier de pont à 3 m sur la seule case (1,1). */
 function pontScene(): Scene {

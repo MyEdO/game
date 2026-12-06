@@ -4,7 +4,7 @@
  * `rollFlowFactory.ts`) + `cascade.ts` (séquenceur) — RIEN de parallèle.
  *
  * `openRoll` DÉCRIT un jet (`RollRequest`) et une CONTINUATION enregistrée par `kind`
- * (`applierDe`, `cascade.ts:94`) ; la porte DÉRIVE la surface des PORTEURS RÉELS du jet
+ * (`applierDe`, `cascade.ts`) ; la porte DÉRIVE la surface des PORTEURS RÉELS du jet
  * (#1479) via les prédicats EXISTANTS (`surfaceOf`/`cadenceAuto`/`resoluSousOrdres`) :
  *   M = modale influençable (`startCascade`, propriétaire = l'acteur humain) ;
  *   V = étape visible-lançable MJ (`startCascade`, propriétaire = le siège `gmSeat` — un `actorId`
@@ -102,15 +102,15 @@ export interface RollRequest {
     | { partyBest: { assisted?: boolean } }
     | { participants: BatchParticipant[] };
   /** Le NOM DE L'ACTION SEUL (« Forcer le rythme », « Prière », « Désertion »…) — CHAMP STRUCTURÉ
-   *  DISTINCT de `test` (fix de classe #352 : l'ancien `test.label` texte-libre pouvait se confondre
-   *  avec la compétence). Rendu UNIQUEMENT en position de TITRE (`rollTitle`) — jamais recomposé avec
+   *  DISTINCT de `test` (#352 : un libellé texte-libre dans `test` se confondrait avec la
+   *  compétence). Rendu UNIQUEMENT en position de TITRE (`rollTitle`) — jamais recomposé avec
    *  le nom de l'acteur/la compétence/la difficulté au call-site. */
   actionLabel: string;
   /** Le TEST déclaré — SEULE source des ids compétence/carac (réf structurée, passe telle quelle à
    *  `testValue`). AUCUN champ de texte ici : le libellé de compétence affiché est TOUJOURS DÉRIVÉ de
    *  `skill`/`spec`/`characteristic` par `testSkillLabel` (`data`) — insurchargeable,
-   *  un call-site ne peut plus injecter de texte en position de compétence. */
-  /** `noSupport` : Test de résistance (maladie/poison/peur/danger…) — coupe le Soutien du côté
+   *  un call-site n'injecte aucun texte en position de compétence.
+   *  `noSupport` : Test de résistance (maladie/poison/peur/danger…) — coupe le Soutien du côté
    *  `partyBest` (LDB 12 l.197), pour éviter qu'un futur appelant câble un Soutien interdit. */
   test: SujetDuJet & { sense?: PairedSense; menace?: MenaceId; noSupport?: boolean };
   difficulty: Difficulty;
@@ -610,7 +610,7 @@ function refusSansSujet(ou: string): undefined {
 }
 
 /** Résout un test skill/characteristic SIMPLE (mono, côté `actorId`) en `CascadeStep`
- *  prêt pour `startCascade`/`runCascadeImmediate` — calque `openSkillTest` (`combatEffects.ts:308-392`)
+ *  prêt pour `startCascade`/`runCascadeImmediate` — calque `openSkillTest` (`combatEffects.ts`)
  *  réduit au cas générique (pas de candidats/mod social : hors périmètre du seam Ronde 0). */
 function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: CascadeStepMeta): CascadeStep | undefined {
   const state = get();
@@ -1089,8 +1089,8 @@ interface MonoBase {
   menace?: MenaceId;
   /** Contexte du Test (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
-  /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ n'est plus optionnel, une
-   *  étape mono ne peut PLUS se déclarer sans parler de son enjeu. La valeur peut être `undefined`
+  /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ est requis, une
+   *  étape mono ne se déclare pas sans parler de son enjeu. La valeur peut être `undefined`
    *  (résiduel : un porteur non résoluble, cf. `monoStep`, qui le REFUSE bruyamment) — ce que le type
    *  supprime, c'est l'omission SILENCIEUSE, celle qui ne se voyait qu'au scan textuel.
    *
