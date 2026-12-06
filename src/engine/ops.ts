@@ -11,7 +11,7 @@
  *
  * Fidélité (règle 1) : une op n'existe que si la règle source la décrit — la
  * citation est portée par la spec/table qui l'emploie ; ce qui n'est pas
- * modélisable reste une op `narrative` (journalisée, arbitrage MJ, rien d'inventé).
+ * modélisable reste une op `narrative`, sa phrase recopiée VERBATIM de la prose (règle 5 d'`AGENTS.md`).
  */
 import type { z } from 'zod';
 import type { RegleOptionnelleId } from './policy';

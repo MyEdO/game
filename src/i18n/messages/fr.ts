@@ -4510,7 +4510,7 @@ export const fr = {
   'summon.summons': '{name} invoque {n} × {label}{tag}.',
   'summon.fragHostile': ' — hostile, hors de son contrôle !',
   'summon.fragAllies': ' (alliés)',
-  'summon.horsCombat': '{name} invoque {n} × {label}{tag} — hors combat, effet narratif (arbitrage MJ).',
+  'summon.horsCombat': '{name} invoque {n} × {label}{tag} — hors combat, sans combat où les placer.',
   'summon.fragHostileHorsCombat': ' (hostile)',
   'summon.dispels': '{name} se dissipe ({label}).',
 
@@ -5926,7 +5926,6 @@ export const fr = {
   'codex.fiche.groupesCible': 'Groupes (Cible)',
   'codex.fiche.etatsPsychologiques': 'États psychologiques',
   'codex.fiche.chantsDeMarins': 'Chants de marins',
-  'codex.fiche.note': 'Note',
   'codex.fiche.effetEquipage': 'Effet (équipage)',
   'codex.fiche.effetCapitaine': 'Effet (capitaine)',
   'codex.fiche.stationsABord': 'Stations à bord',
