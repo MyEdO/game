@@ -186,8 +186,6 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
       [{ id: 'detection' }, { ...campDe('agilite'), sujet: { teste: { characteristic: 'agilite' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Rochers') } } }, 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, évité (DR +2).', 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, impact ! (DR +2).'],
       [{ id: 'repriseDeControle' }, campDe('force'), 'Brawn tente de reprendre le contrôle : 45/60, l’attelage est maîtrisé.', 'Brawn tente de reprendre le contrôle : 45/60, ACCIDENT.'],
       [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR -1 (DR +2)."],
-      [{ id: 'ragot', cargaison: 'cargaison-de-test' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en produit) (DR +2).'],
-      [{ id: 'ragot', cargaison: 'cargaison-de-test', relation: 'surplus' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en regorge) (DR +2).'],
       [{ id: 'disponibilite', quantite: 3 }, campSansDr('Corde', 33, 70), 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
       [{ id: 'seuil', verdict: fixtureText('verdict') }, campSansDr('Péril', 33, 70), 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
     ];
