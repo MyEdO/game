@@ -72,7 +72,11 @@ Familiarise yourself with **Chapter 10: Glorious Reikland**, to get a feel for t
 
 **Warhammer Fantasy Roleplay** is a venerable game, and this is its fifth edition. Books and supplements for fourth edition, also published by Cubicle 7 Games, are compatible with this rulebook. A few rules have changed, and you might notice a few peculiarities with how information was presented in older books. To make the best use of this large library of supplements, region guides, adventures, and campaigns, use the appendix on page 364.
 
-<span id="page-7-0" data-folio="8"></span><span id="page-8-0" data-folio="9"></span><span id="page-9-0" data-folio="10"></span>Being the thoughts of Frederich 'Olde' Weirde of Altdorf, Noted Scholar, Professor of Esoteric Studies, Historian, Antiquarian, Fellow of the Altdorf Men's Historical Society and Connoisseur of Finest Estalian Port, upon the current state of affairs of our great nation.
+<span id="page-7-0" data-folio="8"></span><span id="page-8-0" data-folio="9"></span>**THE EMPIRE**
+
+The nation here described with her foremost landmarks and greatest cities aside their proud symbols as apparent 2511 years after her unification under the righteous rule of Sigmar Heldenhammer chief of the Unberogen people preminent now of all gods may he inspire and keep in good health our noble prince Karl Franz the First Emperor and son of Emperors
+
+<span id="page-9-0" data-folio="10"></span>Being the thoughts of Frederich 'Olde' Weirde of Altdorf, Noted Scholar, Professor of Esoteric Studies, Historian, Antiquarian, Fellow of the Altdorf Men's Historical Society and Connoisseur of Finest Estalian Port, upon the current state of affairs of our great nation.
 
 The return of young Stefan from his trip to Sylvania ought to have proved cause for significant celebration in the Weirde household but, unfortunately, it coincided with a fresh outbreak of Frau Weirde's chronic weevil cough. Given the great sum I have wasted on visits to the physician and donations to the temple-hospice of merciful Shallya, I am at the end of my patience with it, and so, rather than hark at her hacking splutter through the walls of our home, I decided to repair to the Hanging Crow to impart upon the boy a few of the habits proper to a learned scholar. Specifically, how a draught of Owd Badger's assists academic lore to trickle through the brain and better form new insights.
 
@@ -106,7 +110,31 @@ Even those who have little may take pride in the greatness of the society that s
 
 And then there are the inns. Glorious institutions! They represent society and its best and can be found in every city, town, fly-blown village, and even along the roads of the Empire. Here the day's work may be put aside in favour of a warm hearth, a good drink, and agreeable company. Where else might a rat catcher share a bench with a roadwarden, a Tilean merchant debate the works of Hieronymous of Nuln with an Imperial student, or a fisherwoman best an engineer at a game of Whist? For a few hours, at least, we are all subjects of the Empire together and may enjoy one another's company, provided everyone remembers who is paying for the next round.
 
-# <span id="page-11-0" data-folio="12"></span><span id="page-12-0" data-folio="13"></span><span id="page-13-0" data-folio="14"></span>Our Friends and Allies
+<span id="page-11-0" data-folio="12"></span>Five hundred years before the coronation of Sigmar, the expanse of forest, mountain, and marsh that was to become his Empire provided a home for several tribes, the Unberogens, Teutogens, Thuringians, and Jutones among them. No scholar says for certain where they came from, what drove them here, or how long they had been settled, but these tribes made war, and goblins, beastmen, and a multitude of other vile creatures preyed upon them.
+
+Sigmar was born to a great Unberogen chieftain, Bjorn, and even at his birth, the appearance of a portentous twin-tailed comet marked him out for greatness. Sigmar grew to be the utmost warrior the Old World would ever see. He rescued Kurgan Ironbeard, the high king of the dwarfs, from a band of orcs. In gratitude, Kurgan gave Sigmar the magical warhammer Ghal Maraz, the skull splitter. With this weapon in hand, Sigmar slew many monsters and won renown. Through conquest and diplomacy, brutality and subtlety, he united the tribes between the mountains and the ocean and thus forged the Empire. Our calendar marks his coronation as the year 1 IC. In 50 IC, after a long and benevolent rule, Sigmar faced his doom. His followers say he travelled east into the mountains, and through sacrifice, he saved the Empire.
+
+Every citizen of the Empire understands the legend of Sigmar, and even those who doubt certain details of his saga concede that his was undoubtedly an achievement of greatness, unequalled in the nation's long history.
+
+Soon after his final journey, the system of elector counts was established, whereby the provincial leaders elect one of their number to be Emperor. It became widely believed that Sigmar had joined the ranks of the gods, and in 73 IC the rapidly spreading Cult of Sigmar received its first Grand Theogonist, Johann Helstrum.
+
+<span id="page-12-0" data-folio="13"></span>Greatness and unity were not to last, and the emperors grew decadent. In 1010 IC Ludwig the Fat tore the fertile farmlands of the halflings away from Stirland and Averland to create the Mootland. So, Ludwig has his revenge against the rulers of those provinces, whose daughters had spurned his attentions. The cult of Sigmar gifted the Emperor with a Palace in Altdorf, rumoured to be fitted out with extensive kitchens, dining halls, and well-appointed privies. In gratitude, the emperor signed a charter granting the cult an electoral vote.
+
+Ludwig's descendant, Boris the Incompetent, was more ruinous. His reign ended in 1115 IC when he died of the black plague. The population of the Empire was a fraction of what it had been when he began his reign, reduced through war, privation, and pestilence.
+
+In 1124 IC the Empire enjoyed a brief restoration under the reign of a heroic warrior, Mandred von Zelt, but after his death, the electoral council chose a weakling as Emperor, Otto of Solland. His rule was not widely respected, many elector counts ignored his edicts, and the Empire was divided into several self-governing provinces.
+
+In 1359 IC, Wilhelm II, the Grand Duke of Stirland was elected Emperor in Nuln, but Grand Duchess Ottilia of Talabecland declared the throne was hers by right. In 1360 IC, she declared herself Empress without election and banned the cult of Sigmar from Talabecland, in retaliation for Wilhelm's extortionate levies on the cult of Ulric.
+
+Gradual decline in trust in imperial institutions continued until 1979 IC when the central authority broke down entirely and the Empire descended into anarchy. This became known as the Dark Ages. Riven with illness, strife and worn down by schisms, the Empire's populace suffered greatly.
+
+At her lowest ebb, the Empire faced a struggle for survival. In 2303 IC a massive horde marched from the northern wastes. In the face of such a force, the Empire was united once more, this time by the great general and statesman Magnus Bildhofen, who became Emperor Magnus the Pious. Magnus is our greatest hero, after Sigmar himself, and under his wise rule, many reforms were enacted. With the help of the elves, he established the Colleges of Magic in the capital city of Altdorf.
+
+Since then, the Empire has enjoyed mostly stable, peaceful times. Marienburg's secession was a stain upon her history, but the Empire's people have never been better fed, its merchants richer, or its armies stronger. In 2429 IC, Wilhelm III, Grand Prince of the Reikland, was elected emperor, providing the Empire with a dynasty of outstanding rulers that continues in the reign of His Imperial Highness Karl Franz I.
+
+Whatever hardships the people of the Empire have faced, however their noble rulers squabble, they are of a single mind regarding their place in the world. Whether they venerate Ulric above Sigmar, till the soil of Stirland, or trade in the squares of Nuln, are born to the green velvet or seek a hard won fortune to pass down to their children, the people of the Empire have more in common than that which divides them.
+
+# <span id="page-13-0" data-folio="14"></span>Our Friends and Allies
 
 Our enlightened Empire extends a hand of friendship to all of good intent, and within its cities can be found halflings, dwarfs, and even elves, all living under the protection of Imperial law and contributing, in their various ways, to the prosperity of our great nation.
 

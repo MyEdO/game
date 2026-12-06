@@ -12,7 +12,7 @@ NPC stat blocks remain largely unchanged between versions. Use the Creature Trai
 
 # **Advantage and Momentum**
 
-In this edition, Advantage refers to swapping the results of a die role when doing so would benefit you. When older materials refer to Advantage, it means Momentum. If an ability or effect would cause a creature to gain any amount of Advantage, they gain Momentum instead. If it would cause them to lose any amount of Advantage, they lose Momentum instead. If an expenditure of Advantage is required, that creature loses Momentum instead.
+In this edition, Advantage refers to swapping the results of a die roll when doing so would benefit you. When older materials refer to Advantage, it means Momentum. If an ability or effect would cause a creature to gain any amount of Advantage, they gain Momentum instead. If it would cause them to lose any amount of Advantage, they lose Momentum instead. If an expenditure of Advantage is required, that creature loses Momentum instead.
 
 # **Test Difficulty**
 
@@ -25,7 +25,7 @@ The Difficulty of a Test is now expressed differently, applying an SL modifier r
 | Very Easy (+60)  | Very Easy (+6 SL)  |
 | Easy (+40)       | Easy (+4 SL)       |
 | Average (+20)    | Average (+2 SL)    |
-| Challenging (+0) | Challenging (+ SL) |
+| Challenging (+0) | Challenging (+ 0 SL) |
 | Difficult (-10)  | Difficult (-1 SL)  |
 | Hard (-20)       | Hard (-2 SL)       |
 | Very Hard (-30)  | Very Hard (-3 SL)  |

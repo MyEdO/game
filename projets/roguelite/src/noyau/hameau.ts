@@ -5,7 +5,7 @@
 import {
   arena, gestesDExploration, gestesDeLObjet, gesteDeLaPanoplie, gesteDIncantation, gesteDuRepos,
   fenetreDuJeu, fermeturesDeLaFenetre, cleDuGeste, libelleDeLaFermeture, marchandEnVue, VERBE_DE_CHOIX, VERBE_DE_SORTIE,
-  type GesteDuJeu, type GesteFermable, type Jeu, type Combatant, type FlowDeScene, type Main, type Prix, type QualiteDeRepos, type Scene,
+  type GesteDuJeu, type GesteFermable, type Jeu, type Combatant, type FlowDeScene, type Main, type Prix, type PrixSansTirage, type QualiteDeRepos, type Scene,
   idDeLieuSchema, idDEtablissementSchema, type RefDeLieu, type ReposDAuberge, type WorldMap,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
@@ -47,7 +47,7 @@ export const argentAuGroupe = (brass: number, portee?: 'compagnie'): FlowDeScene
   ({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass }, groupe: portee ?? true }] } });
 
 /** Le prix en sous de cuivre que les bourses de la compagnie paient au comptoir. MyEdO/game#5468 */
-export const prixALaCompagnie = (brass: number): Prix => ({ montant: { brass }, payeur: 'compagnie' });
+export const prixALaCompagnie = (brass: number): PrixSansTirage => ({ montant: { brass }, payeur: 'compagnie' });
 
 /** Le comptoir qui octroie `px` PX au groupe présent (op `px`). MyEdO/game#5200 */
 export const gainDePX = (px: number): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: px }] } });

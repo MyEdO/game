@@ -7,7 +7,7 @@ import { nommerChamps, nommerNoeud, metaDesChamps, type MetaDesChamps, type NomD
  */
 import { tableTotale } from '../../../lib/tableTotale';
 import type { Dir8 } from '../../../geometry/dir8';
-import type { Formula, FormuleSansTirage } from '../../../engine/ops';
+import type { Formula, FormuleLiee, FormuleSansTirage } from '../../../engine/ops';
 import type { Equipe } from '../../../engine/relations';
 import { refusDuTermeDeBareme, type PosteDeRecompense } from '../../../engine/modeleDeProgression';
 import { z } from 'zod';
@@ -1404,13 +1404,17 @@ const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSch
   if (refus) ctx.addIssue({ code: 'custom', path: ['valeur'], message: refus });
 }), { bareme: { label: 'poste du barème' }, valeur: { label: 'valeur choisie' } });
 
+/** Le dialecte d'une quantité : sans aucun terme de jet (`sansTirage`), sans tirage hormis la valeur liée qui le
+ *  porte (`lie`), ou la grammaire entière (`tirage`). */
+type DialecteDeFormule = 'sansTirage' | 'lie' | 'tirage';
+
 /** Les options de la grammaire d'une quantité, dans l'ordre du sélecteur ; `soi` est le schéma
- *  récursif, `avecJet` admet les termes de jet. */
-const optionsDeFormule = (soi: z.ZodType<unknown>, avecJet: boolean): z.ZodType<unknown>[] => [
+ *  récursif, `dialecte` dit les termes de jet admis. */
+const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule): z.ZodType<unknown>[] => [
   nommerNoeud(z.number(), { label: 'nombre' }),
   termeBonusDe,
   marquerProduit(nommerChamps(z.strictObject({ charOf: charKeySchema }), { charOf: { label: "valeur de caractéristique" } }), 'optionsDeFormule', 'charOf'),
-  ...(avecJet ? [
+  ...(dialecte === 'tirage' ? [
     marquerProduit(nommerChamps(z.strictObject({ dice: diceSpecSchema }), { dice: { label: "dés" } }), 'optionsDeFormule', 'dice'),
     marquerProduit(nommerChamps(z.strictObject({ rolled: z.literal(true) }), { rolled: { label: "résultat du jet" } }), 'optionsDeFormule', 'rolled'),
   ] : []),
@@ -1429,9 +1433,9 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, avecJet: boolean): z.ZodType<
   // LDB 51 l.232-249 ; CRB 076 l.127-138.
   marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
   // LDB 09 l.97.
-  ...(avecJet ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.literal(true) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+  ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.literal(true) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
   // MDG 15 l.245.
-  ...(avecJet ? [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')] : []),
+  ...(dialecte === 'sansTirage' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
   marquerProduit(nommerChamps(z.strictObject({ rule: refRegleOptionnelle }), { rule: { label: "règle" } }), 'optionsDeFormule', 'rule'),
   marquerProduit(nommerChamps(z.strictObject({ sum: z.array(soi) }), { sum: { label: "somme" } }), 'optionsDeFormule', 'sum'),
   // VDM 05.
@@ -1446,7 +1450,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, avecJet: boolean): z.ZodType<
  *  jet-associé/pions/écart d'Avantage/Blessures infligées/Blessures maximales/mis hors de combat/Taille du navire/valeur de la
  *  cargaison/valeur liée/somme/facteur/borne basse/tranches). Resserré ici sur `CharKey`
  *  (fidèle à `src/engine/ops.ts`), sans risque pour les datasets (vérifié au parse). */
-export const formulaSchema: z.ZodType<Formula> = z.lazy(() => z.union(optionsDeFormule(formulaSchema, true) as [z.ZodType<Formula>, ...z.ZodType<Formula>[]]));
+export const formulaSchema: z.ZodType<Formula> = z.lazy(() => z.union(optionsDeFormule(formulaSchema, 'tirage') as [z.ZodType<Formula>, ...z.ZodType<Formula>[]]));
 
 /** MDG 12 l.230, l.293 ; MSRC 16 l.88, l.142 */
 export const dureeEnJoursSchema = z.union([
@@ -1473,9 +1477,22 @@ export const periodeDeDoseSchema = enumNomme({
  *  d'un Sort, bonus de DR, modificateur de Test affiché) : la grammaire de `formulaSchema` sans ses
  *  termes de jet, refusés nominativement. */
 export const formuleSansTirageSchema: z.ZodType<FormuleSansTirage> = z.lazy(() => z.union(
-  optionsDeFormule(formuleSansTirageSchema, false) as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
+  optionsDeFormule(formuleSansTirageSchema, 'sansTirage') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
   { error: (iss) => messageDeTermeDeJet(iss.input) },
 )) as z.ZodType<FormuleSansTirage>;
+
+/** Le refus d'un prix lié : une valeur liée sans son tirage `de`, sinon un terme de jet hors d'elle. */
+const messageDuPrixLie = (f: unknown): string | undefined =>
+  f && typeof f === 'object' && 'tire' in f && !('de' in f)
+    ? `la valeur liée \`{tire: "${String((f as { tire: unknown }).tire)}"}\` d'un prix se définit ici : donne-lui son tirage \`de\`.`
+    : messageDeTermeDeJet(f);
+
+/** `FormuleLiee` (`src/engine/ops.ts`) — le prix d'un nœud `choix` : la grammaire sans tirage, plus la valeur liée
+ *  qu'il DÉFINIT (`{tire, de}`), tirée à la porte au départ du Flow (`lierLesTirages`). MDG 15 l.245-247 */
+export const formuleLieeSchema: z.ZodType<FormuleLiee> = z.lazy(() => z.union(
+  optionsDeFormule(formuleLieeSchema, 'lie') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
+  { error: (iss) => messageDuPrixLie(iss.input) },
+)) as z.ZodType<FormuleLiee>;
 
 /** La grammaire d'une quantité (`formulaSchema`), nommée « formule » en variante d'une union qui l'admet à côté
  *  d'autres formes ; `formulaSchema` garde son nom. */
@@ -1495,21 +1512,6 @@ export const formulaSinSchema = z.union([
   sinPointsSchema,
 ]);
 export type FormuleAuPeche = z.output<typeof formulaSinSchema>;
-
-/** Le nœud est-il, sous ses seules enveloppes (`optional`, `lazy`…), la grammaire SANS TIRAGE
- *  (`formuleSansTirageSchema`) ? C'est le DIALECTE d'un champ de `Formula` lu sur son schéma, comme
- *  `admetLePeche`. Descente unique `descendre` (`grammaire/descente.ts`). */
-export function estSansTirage(noeud: unknown): boolean {
-  if (!noeud || typeof noeud !== 'object') return false;
-  let sansTirage = false;
-  descendre([noeud], ({ noeud: n, path }) => {
-    if (path !== '') return 'elaguer';
-    if (n !== formuleSansTirageSchema) return;
-    sansTirage = true;
-    return 'arreter';
-  });
-  return sansTirage;
-}
 
 const PORTE_LE_PECHE = new WeakMap<object, boolean>();
 

@@ -748,7 +748,7 @@ describe('applyActiveEffect — pose réelle (applyOps charMod) puis effectiveCh
     const c = hero();
     c.wounds = blessuresPosees(c, undefined, undefined, cat);
     expect(c.wounds.max).toBe(14); // 3 + 2×4 + 3
-    applyActiveEffect(c, { label: 'Vigueur', characteristic: 'endurance', bonus: 10, duration: { scale: 'rounds', left: 6 } }, cat);
+    applyActiveEffect(c, { label: 'Vigueur', characteristic: 'endurance', bonus: 10, duration: { scale: 'rounds', left: 6 } }, [], cat);
     expect(c.wounds.max).toBe(16); // E 45→55 : BE 4→5 → +2 PB (2×BE)
   });
 });

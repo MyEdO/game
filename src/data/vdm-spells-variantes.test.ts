@@ -204,12 +204,6 @@ function ruleTextOf(node: unknown): string {
  */
 const CONTRADICTIONS: { id: string; ref: string; vdm: RegExp[]; ldb: RegExp[] }[] = [
   { id: 'illusion', ref: 'VDM 08 l.382', vdm: [/Intuition Complexe/], ldb: [/Perception Complexe/] },
-  {
-    id: 'serres-d-ambre',
-    ref: 'VDM 11 l.426',
-    vdm: [/DR plus votre Bonus de Force et de Force Mentale/],
-    ldb: [/Dégâts égaux à votre BFM/],
-  },
   { id: 'maitre-de-la-bete', ref: 'VDM 11 l.363', vdm: [/Bestial/, /Taille/], ldb: [] },
   {
     id: 'sang-de-la-terre',

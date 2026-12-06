@@ -23,7 +23,6 @@ import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import type { RegionsDeProjet } from '../data/schemas/defs-scenes/projet';
 import type { MoveSnapshot } from './monde/combatGeometry';
 import type { BattleZone } from './monde/zones';
 import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
@@ -225,6 +224,8 @@ export interface BattleState {
   /** Les attaquants dont une chaîne de Frappe Mortelle s'est ouverte ce Tour : il ne leur en naît pas d'autre avant
    *  le Tour suivant. LDB 14 l.9 ; LDB 85 l.362 ; arbitrage #5031 du 2026-11-25. */
   balayagesDuTour?: string[];
+  /** L'Action de ce Tour ne rompt pas la Focalisation de l'actif : un Test de Focalisation, ou l'Action perdue. VDM 02 l.139 */
+  reserveTenue?: true;
   /** Le TOUR EN COURS de la clé `round:turn:id` (#1852, #3058, #3059) : la décision de l'IA s'il l'a décidé
    *  (`decide`, posé par `runEnemyAI` seul) et le geste différé de ce tour, de l'IA ou du joueur. Une clé différente de
    *  celle du tour courant = un enregistrement périmé. `armerLaSuite` est le seul armeur de sa suite, `jouerLaSuite`
@@ -333,7 +334,6 @@ export interface Objective {
 export interface CampaignDoc {
   scenes: Scene[];
   worldMap?: import('./worldMap').WorldMap | null;
-  regions?: RegionsDeProjet;
   narratif: NarratifBlock;
   startSceneId: string;
   /** Identité du document de projet chargé : l'`id` du `ProjectDoc` PARSÉ, jamais la clé d'une entrée
@@ -347,7 +347,6 @@ export interface PaquetALancer {
   scenes: Scene[];
   entryId: string;
   worldMap?: import('./worldMap').WorldMap | null;
-  regions?: RegionsDeProjet;
   narratif?: NarratifBlock;
   projet: CampaignDoc['projet'];
 }
@@ -390,7 +389,7 @@ export interface CampaignVessel {
    *  recopié sur la coque de trajet (`voyageShip`) comme `upgrades`/`wounds`. */
   saboteurDR?: number;
   /** Cargaison en cale (commerce maritime, MDG 15) — perdue avec le navire (abandon/capture). */
-  cargo?: import('../engine/seaVoyage').CargoLot[];
+  cargo?: import('../engine/cargo').CargoLot[];
   /** MDG 13 l.692, l.710-718 */
   criticals?: string[];
   /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.184-185, l.187-188 */
@@ -907,7 +906,7 @@ export interface EtatDeJeu {
    *  null = « Nouvelle partie » standard (campagne par défaut). `id` (#608) : plombé à la sélection
    *  (builtin/publié) pour que `PartyScreen` surligne par id, jamais par `label`. `projet` : l'id du
    *  DOCUMENT lancé (`CampaignDoc.projet`), distinct de `id` pour une entrée de bibliothèque (#2206). */
-  pendingCampaign: (Pick<CampaignDoc, 'scenes' | 'startSceneId' | 'worldMap' | 'regions'> & {
+  pendingCampaign: (Pick<CampaignDoc, 'scenes' | 'startSceneId' | 'worldMap'> & {
     id: string; label: string; activeAxes?: string[]; narratif?: NarratifBlock; projet: { id: string };
   }) | null;
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */

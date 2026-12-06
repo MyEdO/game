@@ -41,13 +41,14 @@ import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
+import { reconcilierLesBlessures } from './conditions';
 import { dayIndex, MINUTES_PER_DAY } from './clock';
 import { RULE_REF, type CodexTarget } from './ruleRefs';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ModFamille } from './types';
 import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
-import type { ContexteDuJet, EntreeDuJournal, SourceDuFait, SujetDuCamp } from './journal';
+import { campDuJet, type ContexteDuJet, type EntreeDuJournal, type SourceDuFait, type SujetDuCamp } from './journal';
 import { effectiveTalents } from './talentEffects';
 import { contexteDeNaissanceDObjet, itemFromGive, recevoirLObjet } from './items';
 import type { FabriqueDId } from './fabriqueDId';
@@ -70,7 +71,7 @@ const TEST_D_ENTRETIEN = { teste: { skill: RESISTANCE_TEST.skill }, difficulte: 
 
 /** L'entrée du Test d'entretien de `c` dans sa situation `contexte`. */
 const jetDEntretien = (c: Combatant, jet: TestResult, contexte: Extract<ContexteDuJet, { id: 'faim' | 'soif' }>): EntreeDuJournal => ({
-  sorte: 'jet', camp: { nom: nomDe(c), sujet: TEST_D_ENTRETIEN, roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success, contexte,
+  sorte: 'jet', camp: campDuJet(nomDe(c), TEST_D_ENTRETIEN, jet), reussi: jet.success, contexte,
 });
 
 /** État de faim d'un personnage (absent = nourri normalement). */
@@ -152,6 +153,12 @@ export function feedFromMeal(c: Combatant): void {
   c.hunger = { days: 0, tests: 0, failures: 0, coveredDay: true };
 }
 
+/** Un jour dont les soins sont négligés : la bête n'est pas nourrie ce jour-là, sans Test de Faim. Mute `c`. AA 09 l.13 ;
+ *  LDB 18 l.338 ; valeur maison `animal-neglige` (`stakes.json`) */
+export function jourSansSoins(c: Combatant): void {
+  c.hunger = { days: (c.hunger?.days ?? 0) + 1, tests: 0, failures: 0 };
+}
+
 export interface FoodUpkeepResult {
   /** A mangé aujourd'hui (ration consommée, ou jour « gratuit » de Brouet). */
   ate: boolean;
@@ -180,6 +187,7 @@ export function applyFaimTest(c: Combatant, success: boolean, be: number, rng: R
     log.push(entreeDeFait(c, faitDePrivation(c, 'faim', damage ? { valeur: 1, aggrave: true } : { valeur: 1 })));
   } // réussite : aucune conséquence (le jet a déjà été montré dans l'étape — pas de bruit de journal)
   c.hunger = h;
+  reconcilierLesBlessures(c, log);
   return { log, damage };
 }
 
@@ -294,6 +302,7 @@ export function applySoifTest(c: Combatant, success: boolean, be: number, rng: R
     log.push(entreeDeFait(c, faitDePrivation(c, 'soif', damage ? { valeur: 1, aggrave: true } : { valeur: 1 })));
   }
   c.thirst = s;
+  reconcilierLesBlessures(c, log);
   return { log, damage };
 }
 

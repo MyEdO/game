@@ -1115,6 +1115,13 @@
     "color": "#7a55a8"
   },
   {
+    "id": "yeux-laiteux",
+    "type": "materials",
+    "label": "Yeux laiteux",
+    "domain": "couleur",
+    "color": "#d6d6cc"
+  },
+  {
     "id": "cheveux-blond-pale",
     "type": "materials",
     "label": "Cheveux blond pâle",

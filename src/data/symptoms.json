@@ -926,5 +926,30 @@
       "page": 188,
       "note": "Lustria 79 l.161"
     }
+  },
+  {
+    "id": "honte",
+    "type": "symptoms",
+    "label": "Honte",
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ravi-de-poux-rencontrer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "acbc3af041b149f5"
+        }
+      ]
+    },
+    "maison": "Absente des symptômes de LDB 20 (l.137-217), la Honte de MSR 08 l.76 reste textuelle, sans effet chiffré : le malus de Sociabilité des Démangeaisons (LDB 20 l.163), symptôme des mêmes Poux, porte déjà la gêne. Lecture de #6280, révisable.",
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 69,
+      "note": "MSR 08 l.68"
+    }
   }
 ]

@@ -9,6 +9,8 @@ import { d100, RNG } from './dice';
 import { DIFFICULTE_PAR_DEFAUT, Difficulty, DIFFICULTY_MODIFIERS } from './types';
 import { type TestPolicy, getTestPolicy } from './testPolicy';
 import { rule } from './policy';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
 
@@ -139,7 +141,7 @@ function observer(jet: JetDeTest, r: TestResult, forcee: boolean): TestResult {
   return r;
 }
 
-/** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.46-50) : le dé retenu et les
+/** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.50-54) : le dé retenu et les
  *  DR ajoutés, `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
  *  (`brancherLeJeu`). Absent ⇒ aucune modulation. */
 export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: number) => { roll: number; dr: number } | undefined;
@@ -155,7 +157,7 @@ export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): Mod
 
 /** Le dé `roll` jeté pour `jet` contre `cible` (avant bornage) : l'issue d'un jet NEUF, modulée par l'Avantage et le
  *  Désavantage du porteur (`ModulateurDesJets`), que l'observateur reçoit. Un dé déjà posé se relit par `evaluateTest`,
- *  qui n'observe rien. CRB 024 l.46-50 */
+ *  qui n'observe rien. CRB 024 l.50-54 */
 export function jeterLeDe(jet: JetDeTest, roll: number, cible: number, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
   const m = modulateur?.(jet, roll, cible);
   const r = evaluateTest(m?.roll ?? roll, cible, base, policy);
@@ -301,7 +303,7 @@ export function evaluateCombinedTest(roll: number, target1: number, target2: num
 }
 
 /** Le Test combiné NEUF : le d100 `roll` jeté pour chacun de ses deux Tests (`jeterLeDe`, chacun modulé par l'Avantage
- *  et le Désavantage de son porteur), puis lus ensemble sur le dé retenu du premier. LDB 12 l.206 ; CRB 024 l.46-50 */
+ *  et le Désavantage de son porteur), puis lus ensemble sur le dé retenu du premier. LDB 12 l.206 ; CRB 024 l.50-54 */
 export function jeterLeCombine(jet1: JetDeTest, jet2: JetDeTest, roll: number, target1: number, target2: number, policy: TestPolicy = getTestPolicy()): CombinedTestResult {
   const a = jeterLeDe(jet1, roll, target1, undefined, policy);
   return combinerLesTests(a.roll, a, jeterLeDe(jet2, roll, target2, undefined, policy));
@@ -543,10 +545,14 @@ export function slTier(sl: number): SLTier {
   return 'minime';
 }
 
-/** Le palier d'un jet de DR `sl` et de d100 `roll` (`null` : une résolution sans dé). LDB 12 l.127 */
-export function palierDuJet(sl: number, roll: number | null): SLTier {
-  return roll !== null && rule('test-critiques-doubles') && isDoubleRoll(roll) ? 'stupefiant' : slTier(sl);
+/** Le palier d'un jet de DR `sl` et de d100 `roll` (`null` : une résolution sans dé), sous le catalogue reçu.
+ *  LDB 12 l.127 */
+export function palierDuJet(sl: number, roll: number | null, cat: Catalogue = catalogueDuProcessus()): SLTier {
+  return roll !== null && regle('test-critiques-doubles', cat) && isDoubleRoll(roll) ? 'stupefiant' : slTier(sl);
 }
+
+/** Le verdict d'un Test tombé. */
+export type VerdictDuJet = 'reussite' | 'echec';
 
 /** « Succès Impressionnant ou mieux » (DR ≥ +4 sur une réussite, LDB 12 l.108/107). */
 export const isImpressiveSuccess = (success: boolean, sl: number): boolean => success && sl >= SL_IMPRESSIVE;

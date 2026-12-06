@@ -36,7 +36,7 @@ import { pratiquer } from './interlude.testkit';
 import { faitsDeLEtape } from './jetsEnVue';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
-import { regionDuGroupe } from './worldMap';
+import { ouSeTient, regionDe } from './worldMap';
 
 
 /** Dés d'événements CHOISIS dans la donnée (fourchettes du Tableau des Événements, `tables.json`). */
@@ -107,7 +107,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
       const suivant = d100(refRng); // dé SUIVANT → mesure la consommation exacte du flux
 
       seedBattleRng(seed);
-      const sansRegion = regionDuGroupe(banc.getState()) === undefined;
+      const sansRegion = regionDe(banc.getState().worldMap, ouSeTient(banc.getState())) === undefined;
       banc.getState().ouvrirLInterlude(2);
       // La séquence s'ouvre même sans l'option : elle se JOUE, dé par dé, au rang de chaque étape ; une ligne qui
       // expose à une maladie y insère son Test de Contraction, par la porte des jets (LDB 22 l.68).

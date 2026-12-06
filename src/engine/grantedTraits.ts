@@ -21,6 +21,7 @@ import type { TraitInstance } from './statEntry';
 import type { FabriqueDId } from './fabriqueDId';
 import { armureDuTrait } from './armourBypass';
 import { armesDUnTrait, synchroniserArmesDuProfil } from './creatureEquip';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Re-dérive les scalaires psy depuis les traits courants (Peur/Terreur/Immunité). */
 function resyncPsychScalars(c: Combatant): void {
@@ -57,7 +58,7 @@ const contributionPsy = (t: TraitInstance): PsychTrait[] =>
  *  posé en COPIE, psychologie re-synchronisée. Mute `c`. */
 export function grantTrait(c: Combatant, accorde: TraitInstance, idNeuf?: FabriqueDId): TraitInstance {
   const t = structuredClone(accorde); // #2097, #379
-  const arme = armesDUnTrait(t).length > 0;
+  const arme = armesDUnTrait(t, undefined, catalogueDuProcessus()).length > 0;
   if (idNeuf && (arme || armureDuTrait([t]))) t.uid = idNeuf('trait');
   c.traits = [...(c.traits ?? []), t];
   if (arme) synchroniserArmesDuProfil(c);
@@ -84,7 +85,7 @@ export const memeTraitPsy = (pt: PsychTrait) => (x: PsychTrait): boolean =>
 
 /** Retire UNE instance du Trait psy accordé `pt` (la dernière occurrence) de `list`, ou `undefined` si
  *  elle n'y est pas. */
-function sansLeTraitPsy(list: readonly PsychTrait[], pt: PsychTrait): PsychTrait[] | undefined {
+export function sansLeTraitPsy(list: readonly PsychTrait[], pt: PsychTrait): PsychTrait[] | undefined {
   const j = dernierIndex(list, memeTraitPsy(pt));
   return j < 0 ? undefined : [...list.slice(0, j), ...list.slice(j + 1)];
 }
@@ -123,7 +124,7 @@ export function removeGrantedTrait(c: Combatant, t: TraitInstance): void {
   const i = dernierIndex(traitsAvant, (x) => sameInstance(x, t));
   if (i < 0) return;
   c.traits = [...traitsAvant.slice(0, i), ...traitsAvant.slice(i + 1)];
-  if (armesDUnTrait(traitsAvant[i]).length) synchroniserArmesDuProfil(c, traitsAvant);
+  if (armesDUnTrait(traitsAvant[i], undefined, catalogueDuProcessus()).length) synchroniserArmesDuProfil(c, traitsAvant);
   const li = dernierIndex(c.liveTraits ?? [], (x) => sameInstance(x, t)); // retire l'occurrence accordée des modificateurs de profil en direct
   if (li >= 0) c.liveTraits = [...c.liveTraits!.slice(0, li), ...c.liveTraits!.slice(li + 1)];
   resyncPsychScalars(c);

@@ -96,6 +96,7 @@ import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } fro
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie } from '../../engine/policy';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { documentDeRace } from '../../data/schemas/catalogue/creation';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
@@ -120,7 +121,8 @@ export interface CreatorDraft
   extends Required<Pick<ChoixDeCreation, 'seed' | 'specChoices' | 'speciesTalentChoices' | 'randomSpecPicks' | 'talentRerolls' | 'skillAdvances' | 'pettySpells'>>,
     Pick<ChoixDeCreation, 'careerTalent' | 'trappingChoices' | 'talentsRolled'>,
     Pick<HeroDetails, 'age' | 'height' | 'eyes' | 'hair'> {
-  /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture depuis la règle `creation-5e`. */
+  /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle du cœur 5e de la partie
+   *  (`coeurDeLaPartie`), sinon celle de la règle `creation-5e`. */
   procedure: CleDeProgression;
   // 1) Espèce
   /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
@@ -198,7 +200,7 @@ export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()):
   // Page blanche cérémonielle (arbitrage 2026-07-13) : aucune race/carrière pré-tirée — l'id vide
   // signifie « non choisi », la fiche vivante démarre grisée et se remplit choix par choix.
   return {
-    procedure: regle('creation-5e', cat) ? '5e' : '4e',
+    procedure: coeurDeLaPartie(cat) === '5e' || regle('creation-5e', cat) ? '5e' : '4e',
     seed,
     speciesId: '',
     careerId: '',
