@@ -20,7 +20,7 @@ Each morning, mist rolls in from the Flats to shroud the city before gradually l
 
 There is a noticeable elf population in Altdorf — founded by high elf merchant princes trading up the Reik from Marienburg over a century ago. The asur were active in the city before this, as it was Teclis of Saphery who established the Colleges of Magic and there have been high elves present since that time. Saphery has established a permanent embassy and there are ambassadors from Ulthuan's other kingdoms — including the Chief Diplomat from Lothern, Daendra Stillwater, who is one of the emperor's privy councillors.
 
-Asur in the Reikland gravitate to Altdorf, where they feel more comfortable around their peers. The streets of Turmgarten are asur merchants deal with the elf clans in Marienburg.
+Asur in the Reikland gravitate to Altdorf, where they feel more comfortable around their peers. The streets of Turmgarten are close to the Colleges of Magic and the University of Altdorf, and there are signs of elven influence in the white stone houses which stand amongst the less impressive human architecture. high elves in the city serve many functions, from scholar to diplomat, spy to merchant. Traders often originate from Cothique — most other asur merchants deal with the elf clans in Marienburg.
 
 <span id="page-288-0" data-folio="289"></span>Altdorf is also a renowned centre of learning. The sons and daughters of the wealthy matriculate at the University of Altdorf, regardless of academic ability. The famed Imperial Engineers School, founded by Tilean genius Leonardo da Miragliano, also lies within Altdorf 's walls. The most mysterious places of learning in Altdorf are the Colleges of Magic. Founded over two centuries ago, they train magically-gifted citizens to channel their dangerous talents in the defence of the Empire.
 
@@ -78,7 +78,7 @@ Given the excellent quality of its alcoholic beverages, Eilhart has become a pop
 
 #### **BITTER BREW**
 
-Stopping off in Eilhart for their Brauzeit festival, the Characters become aware of a spate of poisonings. Suspects abound, from grudgeful dwarf traders from the Grey Mountains, to inept brewers whose guild licenses were revoked. Fingers soon start to point to Renauld Turpin, a Bretonnian wine merchant jealous of Eilhart's success. He was last seen headed to Axe Bite Pass in great haste, and the Characters will have to move fast if they
+Stopping off in Eilhart for their Brauzeit festival, the Characters become aware of a spate of poisonings. Suspects abound, from grudgeful dwarf traders from the Grey Mountains, to inept brewers whose guild licenses were revoked. Fingers soon start to point to Renauld Turpin, a Bretonnian wine merchant jealous of Eilhart's success. He was last seen headed to Axe Bite Pass in great haste, and the Characters will have to move fast if they wish to apprehend him.
 
 #### <span id="page-290-0" data-folio="291"></span>**Grünburg**
 

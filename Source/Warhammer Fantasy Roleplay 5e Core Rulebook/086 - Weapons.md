@@ -71,7 +71,7 @@ Swords are a special hand weapon, being slightly deadlier than the other hand we
 | (2H)Cavalry Hammer   | 4 GC     | 3      | Rare         | Long       | +SB + 5 | Pummel                                        |
 | Lance*               | 1 GC     | 3      | Rare         | Very Long  | +SB + 6 | Damaging, Impale                              |
 | FENCING              |          |        |              |            |         |                                               |
-| Buckler              | 1 GC     | 1      | Common       | Personal   | +SB + 1 | Defensive, Parry, Undamaging                  |
+| Buckler              | 1 GC     | 1      | Common       | Personal   | +SB + 1 | Parry, Undamaging                             |
 | Foil                 | 5 GC     | 1      | Scarce       | Average    | +SB + 3 | Fast, Impale, Precise, Undamaging             |
 | Main Gauche          | 1 GC     | 0      | Scarce       | Short      | +SB + 2 | Defensive, Impale, Parry                      |
 | Rapier               | 5 GC     | 1      | Scarce       | Long       | +SB + 4 | Fast, Impale                                  |
@@ -84,7 +84,7 @@ Swords are a special hand weapon, being slightly deadlier than the other hand we
 | POLEARM              |          |        |              |            |         |                                               |
 | (2H)Halberd          | 2 GC     | 3      | Common       | Long       | +SB + 5 | Defensive, Hack, Impale                       |
 | (2H)Pike             | 18/–     | 4      | Rare         | Massive    | +SB + 4 | Impale                                        |
-| (2H)Quarterstaff     | 3/–      | 2      | Common       | Long       | +SB + 3 | Defensive, Pummel                             |
+| (2H)Quarterstaff     | 3/–      | 2      | Common       | Long       | +SB + 3 | Defensive, Pummel, Undamaging                 |
 | (2H)Spear**          | 15/–     | 2      | Common       | Very Long  | +SB + 4 | Fast, Impale                                  |
 | TWO-HANDED           |          |        |              |            |         |                                               |
 | (2H)Bastard Sword*** | 10 GC    | 2      | Scarce       | Long       | +SB + 5 | Damaging, Defensive                           |
@@ -154,7 +154,7 @@ Blunderbusses are the only weapons listed that use the Small Shot or Improvised 
 | CROSSBOW                    |       |     |              |             |        |                     |
 | Bolt (12)                   | 5/–   | 0   | Common       | As weapon   | –      | Impale              |
 | SLING                       |       |     |              |             |        |                     |
-| Lead Bullet (12)            | 4d    | 0   | Common       | –           | +1     | Pummel              |
+| Lead Bullet (12)            | 4d    | 0   | Common       | -10         | +1     | Pummel              |
 | Stone Bullet (12)           | 1d    | 0   | Common       | As weapon   | –      | Pummel              |
 
 <span id="page-302-0" data-folio="303"></span>**RANGED WEAPONS**
@@ -167,7 +167,7 @@ Blunderbusses are the only weapons listed that use the Small Shot or Improvised 
 | Pistol                  | 20 GC  | 0   | Rare         | 20     | +9      | Pistol, Reload 2                                          |
 | BOW                     |        |     |              |        |         |                                                           |
 | (2H)Bow                 | 4 GC   | 2   | Common       | 50     | +SB + 4 | –                                                         |
-| (2H)Longbow             | 8 GC   | 3   | Scarce       | 60     | +SB + 4 | –                                                         |
+| (2H)Longbow             | 8 GC   | 3   | Scarce       | 60     | +SB + 4 | Damaging                                                  |
 | (2H)Shortbow            | 3 GC   | 1   | Common       | 40     | +SB + 3 | –                                                         |
 | CROSSBOW                |        |     |              |        |         |                                                           |
 | (2H)Crossbow            | 5 GC   | 2   | Common       | 50     | +9      | Reload 1                                                  |
@@ -189,7 +189,7 @@ Blunderbusses are the only weapons listed that use the Small Shot or Improvised 
 | (2H)Staff Sling         | 4/–    | 2   | Common       | 50     | +7      | –                                                         |
 | THROWING                |        |     |              |        |         |                                                           |
 | Javelin                 | 10/6   | 1   | Scarce       | SB × 3 | +SB + 3 | Impale                                                    |
-| Rock                    | –      | 0   | –            | SB × 3 | +SB     | Undamaging                                                |
+| Rock                    | –      | 0   | –            | SB × 3 | +SB + 1 | Undamaging                                                |
 | Throwing Axe            | 1 GC   | 1   | Scarce       | SB × 2 | +SB + 3 | Hack                                                      |
 | Throwing Knife          | 18/–   | 0   | Scarce       | SB × 2 | +SB + 2 | –                                                         |
 
@@ -197,7 +197,7 @@ Blunderbusses are the only weapons listed that use the Small Shot or Improvised 
 
 \*\* Lassos have no range bands, just the listed range.
 
-\*\*\* Bolas only inflict *Entangled* and *Prone* when hitting the Legs Hit Location.
+\*\*\* Bolas only inflict *Entangled* and *Prone* when hitting a Leg Hit Location.
 
 # <span id="page-303-0" data-folio="304"></span>**Weapon Qualities**
 
@@ -205,7 +205,7 @@ Some weapons have specific advantages over others, which are described with Weap
 
 #### **Blackpowder**
 
-The crack of gunfire followed by gouts of smoke and confusion can be terrifying. If you are targeted by a *Blackpowder* weapon, you must pass an **Average (+20) Psychology** Test or take a *Broken* Condition, even if the shot misses.
+The crack of gunfire followed by gouts of smoke and confusion can be terrifying. If you are targeted by a *Blackpowder* weapon, you must pass an **Average (+2 SL) Psychology** Test or take a *Broken* Condition, even if the shot misses.
 
 # **Blast (Rating)**
 
@@ -221,7 +221,7 @@ A *Damaging* weapon can use the higher score from either the units die or the SL
 
 #### **Fast**
 
-*Fast* weapons are designed to strike out with such speed that parrying is not an option, leaving an opponent skewered before they can react. Characters armed with a weapon with the Fast Quality may add 20 to their combat initiative when making attacks with (and only with) that weapon. If a weapon is used in two-weapon fighting it loses the Fast Quality.
+*Fast* weapons are designed to strike out with such speed that parrying is not an option, leaving an opponent skewered before they can react. Characters armed with a weapon with the Fast Quality may add 2 to their Combat Initiative when making attacks with (and only with) that weapon. If a weapon is used in two-weapon fighting it loses the Fast Quality.
 
 #### **Hack**
 
@@ -259,7 +259,7 @@ The weapon is easy to get on target. Gain a bonus of +1 SL to any successful Tes
 
 #### **Pummel**
 
-*Pummel* weapons are especially good at battering foes into submission. If you score a head hit with a *Pummel* weapon and deal Wounds equal to your opponent's Toughness Bonus, they gain a *Stunned* Condition.
+*Pummel* weapons are especially good at battering foes into submission. If you score a head hit with a *Pummel* weapon and deal Wounds equal to or greater than your opponent's Toughness Bonus, they gain a *Stunned* Condition.
 
 #### **Repeater (Rating)**
 
@@ -269,7 +269,7 @@ Your weapon holds Rating shots, automatically reloading after each time you fire
 
 Some weapons are designed to trap other weapons, and sometimes even break them. If you score a Critical when using a *Trap Blade* weapon to defend against a bladed weapon, you can choose to trap it instead of causing a Critical Hit. You must be the same Size as, or larger than, your opponent to do this.
 
-If you choose to do this, your opponent drops the blade as it is yanked free; if you have the *Disarm* Talent, you can lose Advantage to catch it in a free hand. If you wish, you can attempt a **Very Hard (–30) Strength** Test, adding your SL from your Melee Test. If you pass, the force of your manoeuvre breaks the blade unless it has the *Unbreakable* Quality.
+If you choose to do this, your opponent drops the blade as it is yanked free; if you have the *Disarm* Talent, you can lose Momentum, to catch it in a free hand. If you wish, you can attempt a **Very Hard (-3 SL) Strength** Test, adding your SL from your Melee Test. If you pass, the force of your manoeuvre breaks the blade unless it has the *Unbreakable* Quality.
 
 #### **Unbreakable**
 

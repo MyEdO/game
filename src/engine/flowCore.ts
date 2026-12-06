@@ -54,6 +54,8 @@ import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
 import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenantDesigne, type MondeEnLecture } from './factions';
 import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -167,6 +169,8 @@ export interface ActorView {
   visiblePassive?: boolean;
   /** L'acteur est-il un NAVIRE (`estNavire`) ? Lu par la Condition `navire`. */
   navire?: boolean;
+  /** L'acteur est-il hors de son terrain d'élection (`Combatant.offTerrain`) ? Lu par la Condition `horsDeSonTerrain`. */
+  horsDeSonTerrain?: boolean;
 }
 
 /** SÉLECTEUR de héros d'une Condition de groupe : un héros au moins (`any`), tout le groupe (`all`), ou
@@ -242,6 +246,8 @@ export interface ConditionCtx {
   hiddenFromFoes?: boolean;
   /** L'acteur est-il Engagé avec un adversaire — lu par `engaged` (gate de récupération du Brisé). */
   engaged?: boolean;
+  /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
+  aBougeOuAgi?: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
   nearestFoeDist?: number;
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
@@ -286,13 +292,13 @@ export function flagTerms(expr: string): { flag: string; negated: boolean }[] {
     .map((c) => (c.startsWith('!') ? { flag: c.slice(1), negated: true } : { flag: c, negated: false }));
 }
 
-export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
+export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
     case 'always': return true;
     case 'flag':
       return flagTerms(cond.expr).every((t) => (t.negated ? !ctx.flags[t.flag] : !!ctx.flags[t.flag]));
     case 'time': {
-      const d = toDate(ctx.gameTime);
+      const d = toDate(ctx.gameTime, cat);
       const now = d.hour * 60 + d.minute;
       const w = cond.window;
       if (w.afterHour != null && now < w.afterHour * 60 + (w.afterMinute ?? 0)) return false;
@@ -366,9 +372,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
     case 'cibleEnVue': return !!(cond.hostiles ? ctx.cibleEnVue?.hostile : ctx.cibleEnVue?.present);
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
     case 'engaged': return !!ctx.engaged;
+    case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
+    case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'allieAuContact': {
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
-      return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }));
+      return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
     }
     case 'crewTest': return !!ctx.crewTest;
     case 'roundDeCombat': return !!ctx.roundDeCombat;
@@ -387,7 +395,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
     case 'has': {
       const a = cond.who === 'caster' ? ctx.caster : ctx.target;
       if (!a) return false;
-      if (cond.what === 'group') return groupMatch(cond.ref.id, a.groups);
+      if (cond.what === 'group') return groupMatch(cond.ref.id, a.groups, cat);
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
@@ -401,17 +409,17 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
         refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));
     case 'career': return matchParty(ctx, cond.who ?? 'any', (m) => m.career === cond.id);
     case 'classeDeCarriere': return matchParty(ctx, 'any', (m) => {
-      const siennes = classesDeCarriere(m, cond.depuis, ctx.monde?.cat);
+      const siennes = classesDeCarriere(m, cond.depuis, cat);
       return cond.classes.some((c) => siennes.has(c));
     });
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
     case 'effetDurable': return matchParty(ctx, 'any', (m) => (m.activeEffects ?? []).some((e) => e.effectId === cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
-    case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(cond.carriere === 'entree' ? { career: m.career, careerLevel: 1 } : m), cond.atLeast));
-    case 'all': return cond.of.every((c) => evalCondition(c, ctx));
-    case 'any': return cond.of.some((c) => evalCondition(c, ctx));
-    case 'not': return !evalCondition(cond.of, ctx);
+    case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(cond.carriere === 'entree' ? { career: m.career, careerLevel: 1 } : m, cat), cond.atLeast));
+    case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));
+    case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
+    case 'not': return !evalCondition(cond.of, ctx, cat);
   }
 }
 
@@ -514,13 +522,13 @@ export function flowFromEffects<E = EffectOp, T = FlowTest, C = number | IndiceT
  * Aplatit un Flow SANS Test ni `si` non résolu en une liste d'effets-feuilles (les `si` sont évalués
  * contre `ctx`). Couvre `sequence`/`effet`/`si`. Un nœud `test`/`choix` lève — son exécution est interactive
  * (store). Utile pour les consommateurs purement séquentiels et pour tester la résolution des branches `si`. */
-export function flattenFlow<E = EffectOp>(flow: Flow<E>, ctx: ConditionCtx): E[] {
+export function flattenFlow<E = EffectOp>(flow: Flow<E>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): E[] {
   switch (flow.kind) {
     case 'effet': return [flow.effet];
-    case 'sequence': return flow.etapes.flatMap((s) => flattenFlow(s, ctx));
+    case 'sequence': return flow.etapes.flatMap((s) => flattenFlow(s, ctx, cat));
     case 'si': {
-      const branch = evalCondition(flow.condition, ctx) ? flow.alors : flow.sinon;
-      return branch ? flattenFlow(branch, ctx) : [];
+      const branch = evalCondition(flow.condition, ctx, cat) ? flow.alors : flow.sinon;
+      return branch ? flattenFlow(branch, ctx, cat) : [];
     }
     case 'test':
       throw new Error('flattenFlow: un nœud `test` est interactif — utiliser runFlow (store).');
@@ -700,7 +708,7 @@ export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPor
  * (`runPureFlowLines` → `applyOps`), qui tirerait ses dés en silence — elle passe par le walker de
  * combat, dont le point d'application ANNONCE ses dés (`applyLeafOps`).
  */
-export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, opDemandeUnDe);
+export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>, cat: Catalogue = catalogueDuProcessus()): boolean => flowPorteUneOp(flow, (o) => opDemandeUnDe(o, cat));
 
 /** Le Flow accorde-t-il une ATTAQUE GRATUITE (op `grantFreeAttack`, à quelque profondeur) ? Un tel Flow
  *  cible un TIERS (le chargeur/la victime) et exige le contexte `freeAttack` → il est joué par le
@@ -948,7 +956,7 @@ export interface HoteDeFlow<E, R> {
 }
 
 /** EXÉCUTION d'un Flow, à PILE : `sequence` empile ses étapes, `si` sa branche ; le reste va à l'hôte. */
-export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>): R {
+export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: Catalogue = catalogueDuProcessus()): R {
   const pile: Flow<E>[] = [flow];
   const reste: ResteDuFlow<E> = () => ({ kind: 'sequence', etapes: pile.splice(0) });
   for (let noeud = pile.shift(); noeud; noeud = pile.shift()) {
@@ -956,7 +964,7 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>): R {
     switch (noeud.kind) {
       case 'sequence': pile.unshift(...noeud.etapes); continue;
       case 'effet': pas = hote.feuille(noeud, reste); break;
-      case 'si': pas = hote.avantDecision?.(noeud, reste) ?? (evalCondition(noeud.condition, hote.conditions()) ? noeud.alors : noeud.sinon); break;
+      case 'si': pas = hote.avantDecision?.(noeud, reste) ?? (evalCondition(noeud.condition, hote.conditions(), cat) ? noeud.alors : noeud.sinon); break;
       case 'test': pas = hote.avantDecision?.(noeud, reste) ?? hote.test(noeud, reste); break;
       case 'choix': pas = hote.avantDecision?.(noeud, reste) ?? hote.choix(noeud, reste); break;
       default: return noeud satisfies never;

@@ -52,7 +52,7 @@ Human civilisations have existed in distant lands for thousands of years, but th
 
 #### **Fluent Languages**
 
-Take six Advances (+30) in the Language (Reikspiel) Skill
+Take six Advances (+30) in the Language (Reikspiel) Skill.
 
 #### **Starting Skills**
 

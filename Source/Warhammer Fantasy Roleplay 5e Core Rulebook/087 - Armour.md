@@ -37,7 +37,7 @@ If it lists 2 or more AP, you may Oppose ranged attacks with *Dodge* at any rang
 
 Shields are often carried in the off hand, gripped behind the boss at the centre. However, some shields are strapped to a warrior's arm or slung over their shoulders on straps. A shield used this way only confers AP to the head, body, and off arm, but you can wield a two-handed polearm such as a Spear or Halberd at the same time. If the shield is a buckler, you may use any 0 Encumbrance weapon in the off hand.
 
-You may use any shield as a weapon, albeit a somewhat unwieldy one. Shields used in this way count as Improvised Weapons with a reach of Personal and the *Defensive* Quality. After attacking with it, you cannot use it as a shield again until the beginning of your next turn.
+You may use any shield as a weapon, albeit a somewhat unwieldy one. Shields used in this way count as Improvised Weapons with a reach of Personal. After attacking with it, you cannot use it as a shield again until the beginning of your next turn.
 
 # **Armour Flaws**
 

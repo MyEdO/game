@@ -2320,7 +2320,6 @@ const CODEX_SPECS = {
   seaShanties: {
     label: 'codex.fiche.chantsDeMarins', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('seaShanties', cat).map((s) => depuisEnveloppe(s, {
-      meta: facts(fact(tr('codex.fiche.note'), s.note ?? null)),
       sections: sections(passiveSection(s.crewOps, tr('codex.fiche.effetEquipage'), cat), passiveSection(s.captainOps, tr('codex.fiche.effetCapitaine'), cat)),
     }, cat)),
   },
