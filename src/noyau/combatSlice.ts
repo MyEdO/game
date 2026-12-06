@@ -3,6 +3,7 @@
  * combat (`cliquerLeCombattant`, `cliquerLaCaseDuCombat`), attaque, défense et cascade, désengagement, monture, fin de tour, pause de
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
+import { avecSigne } from '../lib/avecSigne';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
@@ -568,7 +569,7 @@ function applyBatteryVolley(get: Get, set: Set, ship: Combatant, target: Combata
     if (poste) unloadWeapon(undefined, undefined, poste);
   }
   const n = shots.length;
-  const drTxt = dr >= 0 ? `+${dr}` : `${dr}`;
+  const drTxt = avecSigne(dr);
   journaliser(get, set, [
     ligneDeTexte(bordeeGunnersLine(get, ship, side)), // MDG 14 l.39
     ligneDeTexte(success

@@ -188,6 +188,14 @@ describe('balayage — un `/` de CODE ne fait jamais disparaître le commentaire
     expect(vu('const s = "a/b"; // ' + TEMOIN)).toBe(true);
     expect(vu('const t = `a/${b}/c`; // ' + TEMOIN)).toBe(true);
   });
+
+  it('un `//` de fin de ligne de CODE ouvre son propre bloc : le commentaire ne couvre jamais de code (#2940)', () => {
+    const source = '// un\n// deux\nconst x = 1; // trois\n// quatre\n';
+    expect(extractComments(source).map(({ text, line }) => ({ text, line }))).toEqual([
+      { text: '// un\n   deux', line: 1 },
+      { text: '// trois\n   quatre', line: 3 },
+    ]);
+  });
 });
 
 describe('garde-fou commentaires — pierres tombales (#136, AGENTS.md règle 6)', () => {

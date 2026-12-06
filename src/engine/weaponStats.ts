@@ -1,4 +1,5 @@
 import type { ItemInstance, Weapon, WeaponRangeSpec, AmmoRangeMod, WeaponDamageSpec, Combatant, ReachValue } from './types';
+import { avecSigne } from '../lib/avecSigne';
 import type { TriggeredEffect } from './flowCore';
 import { damageString } from './items';
 import { effectiveWeaponDamage, effectiveRange, improvisedProfile } from './weaponDamage';
@@ -91,5 +92,5 @@ export function ammoRangeModLabel(mod: AmmoRangeMod | null | undefined): string 
     const frac: Record<number, string> = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
     return `×${frac[mod.mult] ?? mod.mult}`;
   }
-  return `${mod.add >= 0 ? '+' : ''}${mod.add} m`;
+  return `${avecSigne(mod.add)} m`;
 }

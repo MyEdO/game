@@ -46,6 +46,7 @@ import { verrouGestesLourds } from './verrouGestesLourds.mjs'
 import { CODE_DIFFERE } from '../guards/lib/codesDeSortie.mjs'
 import { ecrireJsonAtomique, lireTextePublie } from '../guards/lib/ecritureJsonAtomique.mjs'
 import { dossierDesMesures, mesuresDe } from './mesures.mjs'
+import { avecSigne } from '../../src/lib/avecSigne.ts'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { GATES_D_AUDIT, estTestNode, gateDe } from '../gates/testsParGate.mjs'
 import { ECRIT_LU } from '../gates/toutes.mjs'
@@ -499,7 +500,7 @@ export const texteDeLEstimation = ({ ms, source, run, facteur, population }) => 
  *  l'estimation est un MINORANT (`≥`) et l'écart un MAJORANT (`≤`). PURE. */
 export const texteDuReel = (reelMs, estimeMs, sansDuree = 0) => {
   const pourcent = Math.round(((reelMs - estimeMs) / estimeMs) * 100)
-  const ecart = estimeMs <= 0 ? 'écart non défini' : `écart ${sansDuree ? '≤ ' : ''}${pourcent > 0 ? '+' : ''}${pourcent} %`
+  const ecart = estimeMs <= 0 ? 'écart non défini' : `écart ${sansDuree ? '≤ ' : ''}${avecSigne(pourcent)} %`
   return `mur réel ${secondes(reelMs)} pour ${sansDuree ? '≥ ' : ''}${secondes(estimeMs)} estimés (${ecart}${sansDuree ? `, estimation minorante : ${sansDuree} test(s) sans durée` : ''})`
 }
 

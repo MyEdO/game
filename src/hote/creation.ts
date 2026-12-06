@@ -7,7 +7,6 @@
  * un état de l'hôte (`CreationOuverte`).
  */
 import {
-  avecSigne,
   creationDuSiege,
   CHAR_LABELS,
   charAbr,
@@ -23,6 +22,7 @@ import {
   type GesteDuBrouillon,
   type RubriqueDeCreation,
 } from '../noyau/index';
+import { avecSigne } from '../lib/avecSigne';
 import { listeEt, t, type MsgKey } from '../i18n';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import {

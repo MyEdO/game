@@ -5,6 +5,7 @@
  * armures des cases (`caseObjet`), toutes avec leur aperçu. Ce qui s'achète en PX est un bloc unique (`progressionDuHeros`), que la
  * salle d'armes (`./services`) et l'onglet Progression de la fiche posent tels quels.
  */
+import { avecSigne } from '../../../../src/lib/avecSigne';
 import * as J from '../jeu';
 import {
   carac,
@@ -66,7 +67,7 @@ function lignesDeLEffet(h: J.Heros, a: J.Avancement): string[] | null {
   const effet = J.effetDeLAvancement(h, a);
   if (!effet) return null;
   const bouge = (x: { avant: number; apres: number }) => x.avant !== x.apres;
-  const ecart = (x: { avant: number; apres: number }) => `${x.apres > x.avant ? '+' : '−'}${Math.abs(x.apres - x.avant)}`;
+  const ecart = (x: { avant: number; apres: number }) => avecSigne(x.apres - x.avant);
   return [
     ...effet.tests.filter(bouge).map((t) => `${t.label} de ${t.avant} à ${t.apres}${bouge(t.chances) ? ` : ${ecart(t.chances)} % de chances${t.attaque ? ' de toucher' : ''}` : ''}`),
     ...effet.bonus.filter((b) => CARACS_A_BONUS.has(b.id) && bouge(b)).map((b) => `Bonus de ${libelleDeCarac(b.id).label} de ${b.avant} à ${b.apres}`),

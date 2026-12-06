@@ -21,6 +21,7 @@
  * Test d'Exposition par la couture de l'Effet de scène (`combatEffects.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
+import { avecSigne } from '../lib/avecSigne';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { positionDuGroupe } from './compagnies';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -482,7 +483,7 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
     : riverDayKm(baseKm, ctx?.pourcentageDuVent ?? 0, river.dayAgilityFactor ?? 1);
   if (!sunk) {
     const note = ctx?.forceDrift ? t('fleuve.fragmentDeDerive', { pct: driftPctOfSpeed(catalogue) })
-      : ctx?.pourcentageDuVent ? t('fleuve.fragmentDeVent', { pct: `${ctx.pourcentageDuVent >= 0 ? '+' : ''}${ctx.pourcentageDuVent}` })
+      : ctx?.pourcentageDuVent ? t('fleuve.fragmentDeVent', { pct: avecSigne(ctx.pourcentageDuVent) })
       : t('fleuve.fragmentDePoint');
     log(get, set, [ligneDeTexte(t('fleuve.progression', { km: Math.round(kmDay), note }))]);
   }

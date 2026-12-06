@@ -632,7 +632,7 @@ const V8C5: Site[] = [
   {
     site: 'social.ts — modificateur de Statut en mendicité (LDB 08 l.63)',
     avant: `Statut (${'mendicité '}${'Bronze<Argent'}) ${'+'}${10}`,
-    apres: t('social.statusMod', { beg: t('social.fragBegging'), side: 'Bronze<Argent', sign: '+', mod: 10 }),
+    apres: t('social.statusMod', { beg: t('social.fragBegging'), side: 'Bronze<Argent', mod: '+10' }),
   },
   {
     site: 'traits/dispatch.ts — squelette d’argument d’un Trait (fonction de PRODUCTION)',

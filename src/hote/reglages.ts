@@ -5,7 +5,6 @@
  * compose aussi dans le catalogue de la partie ouverte.
  */
 import {
-  avecSigne,
   DIFFICULTY_LABELS,
   initialNet,
   OPTIONAL_RULES,
@@ -21,6 +20,7 @@ import {
   type PrefValue,
   type RuleValue,
 } from '../noyau/index';
+import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
 import type { Stockage } from '../lib/stockage';
 import { ligne, type Bouton, type Element, type Entite, type Ligne, type Ton } from './elements';

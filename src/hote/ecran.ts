@@ -21,7 +21,6 @@ import {
   formatSpellDuration,
   formatSpellRange,
   formatSpellTarget,
-  avecSigne,
   emplacementsRapides,
   etatDeLaBarre,
   batailleEnVue,
@@ -112,6 +111,7 @@ import {
   opRow,
   type Renvoyable,
 } from '../noyau/index';
+import { avecSigne } from '../lib/avecSigne';
 import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { combattantDeLEcran, etiquetteAuNiveau, marqueAuNiveau, ordreEnVue, type Projection } from './projection';
@@ -1135,7 +1135,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'aideMedicale': return puce(`${cle}/aideMedicale/${i}`, t('ecran.aideMedicale'), null, null, ton);
     case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), avecSigne(penaliteDIvresse(f.total)), null, ton);
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
-    case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), `${f.valeur < 0 ? '−' : '+'}${formatMoney(fromBrass(Math.abs(f.valeur)))}`, null, ton);
+    case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), avecSigne(f.valeur, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
     case 'trainDeVie': return puce(`${cle}/trainDeVie/${i}`, t('ecran.trainDeVie'), `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'gages': return puce(`${cle}/gages/${i}`, t('ecran.gages'), f.depart ? t('ecran.gages.depart') : formatMoney(fromBrass(f.valeur)), null, ton);

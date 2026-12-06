@@ -47,7 +47,7 @@ import { resolveCritique } from '../engine/critical';
 import { rollShipCritical } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
-import { recomputeLoadout, parseDamage } from '../engine/items';
+import { recomputeLoadout } from '../engine/items';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
@@ -298,7 +298,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
  *    pour qu'une « correction » ne le casse pas au passage.
  */
 describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais l’arme qui la porte', () => {
-  const arme = (): ItemInstance => ({ uid: 'w', label: 'Épée', kind: 'melee', damage: parseDamage('+BF+4'), reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true } as unknown as ItemInstance);
+  const arme = (): ItemInstance => ({ uid: 'w', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true } as unknown as ItemInstance);
 
   const porteur = (): Combatant => {
     const c = hero();

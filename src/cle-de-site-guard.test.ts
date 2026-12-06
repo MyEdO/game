@@ -24,7 +24,7 @@ import {
   cleEnLigne, COMPARATEUR_D_ANCRE_EN_LIGNE, constructionsReserveesDuCorpus, EXEMPTION_PAR_LIGNE,
   recopieDeCanon, scanConstructionsReservees,
 } from '../scripts/guards/lib/canonUnique.mjs';
-import { corpusTypeScriptDesGardes } from '../scripts/guards/lib/commentPoison.mjs';
+import { corpusDesGardes } from '../scripts/guards/lib/commentPoison.mjs';
 import {
   CHAMPS_D_ECHEANCE, CHAMPS_DE_GROUPE, CHAMPS_DE_SITE_OBSERVE, CHAMPS_REQUIS,
   CHAMP_D_OCCURRENCE, SEPARATEUR_DE_CLE, SEPARATEUR_DE_REMEDE,
@@ -80,7 +80,7 @@ const EN_LIGNE = ['clé de site en ligne'];
 
 describe('clé de site (#1903)', () => {
   it('les constructions de stock sont déclarées dans leur foyer', () => {
-    expect(constructionsReserveesDuCorpus(corpusTypeScriptDesGardes(), CONSTRUCTIONS_DE_STOCK)).toEqual([]);
+    expect(constructionsReserveesDuCorpus(corpusDesGardes(), CONSTRUCTIONS_DE_STOCK)).toEqual([]);
   });
 
   it('une liste d’exemptions ne désigne jamais un site par la position du citant', () => {

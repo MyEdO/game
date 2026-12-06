@@ -4,6 +4,7 @@
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 15 l.83-125, l.132-263
  */
+import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
@@ -138,11 +139,11 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
         const { mood: next, delta, label } = applyManannFactor(mood, facteur, ctx.rng, catalogue);
         if (deja) return [ligneDeTexte(t('eff.manannDejaApplique', { factor: label ?? facteur }))];
         set({ vessel: { ...vessel, manann: next } });
-        return [ligneDeTexte(t('eff.facteurDeManann', { delta: `${delta >= 0 ? '+' : ''}${delta}`, factor: label ?? facteur }))];
+        return [ligneDeTexte(t('eff.facteurDeManann', { delta: avecSigne(delta), factor: label ?? facteur }))];
       }
       const delta = tirerSigne(o.delta, ctx.rng);
       set({ vessel: { ...vessel, manann: addManann(mood, delta) } });
-      return [ligneDeTexte(t('sv.manannMood', { delta: `${delta >= 0 ? '+' : ''}${delta}`, score: vesselManann(get().vessel, catalogue).score }))];
+      return [ligneDeTexte(t('sv.manannMood', { delta: avecSigne(delta), score: vesselManann(get().vessel, catalogue).score }))];
     }
     case 'shipCritical': {
       const n = Math.max(0, Math.round(quantite(o.count)));
@@ -162,8 +163,8 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       };
       set({ vessel: { ...vessel, modificateurs: [...modificateursActifs(vessel.modificateurs, now), mod] } });
       const axes = [
-        ...(o.m !== undefined ? [t('eff.modificateurDuNavireM', { m: signe(o.m) })] : []),
-        ...(o.manDR !== undefined ? [t('eff.modificateurDuNavireManoeuvre', { dr: signe(o.manDR) })] : []),
+        ...(o.m !== undefined ? [t('eff.modificateurDuNavireM', { m: avecSigne(o.m) })] : []),
+        ...(o.manDR !== undefined ? [t('eff.modificateurDuNavireManoeuvre', { dr: avecSigne(o.manDR) })] : []),
         ...(o.evite ? [t('eff.modificateurDuNavireEvite', { perils: o.evite.map((id) => libelleDuPeril(id, cat)).join(', ') })] : []),
       ];
       const duree = typeof jusqua === 'number' ? t('eff.pendantNJours', { n: (jusqua - now) / MINUTES_PER_DAY }) : jusqua === 'carenage' ? t('eff.jusquAuCarenage') : t('eff.jusquAuProchainEvenement');
@@ -394,8 +395,6 @@ export function ajouterDeLEau(get: Get, set: Set, n: number): EntreeDuJournal[] 
   set({ vessel: { ...vessel, waterLitres: vessel.waterLitres + litres } });
   return [ligneDeTexte(t('eff.eauTonneaux', { n, litres, total: vessel.waterLitres + litres }))];
 }
-
-const signe = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`;
 
 /**
  * Ouvre le TEST D'ÉQUIPAGE d'un nœud `test` de Flow (`crewTestType`) : l'étape à participants du voyage

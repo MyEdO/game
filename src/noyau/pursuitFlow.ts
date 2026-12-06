@@ -25,6 +25,7 @@
  * Un camp tenu par un joueur y ouvre une étape de CHOIX ; un camp PNJ tranche par sa POLITIQUE
  * (`PursuitPolicy`, valeur maison éditable à l'Effet `startPursuit` — règle 7, jamais un MJ implicite).
  */
+import { avecSigne } from '../lib/avecSigne';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
@@ -142,9 +143,6 @@ const PURSUIT_CHOICE_KIND = 'choixDePoursuite';
 
 /** Difficulté du Test de Mouvement d'une manche : LDB 15 l.92 n'en pose aucune — le Test est nu. */
 const PURSUIT_DIFFICULTY: Difficulty = 'intermediaire';
-
-/** DR SIGNÉ — la forme sous laquelle la poursuite chiffre un Degré de Réussite (rangée, issue de jet). */
-const drSigne = (sl: number): string => `${sl >= 0 ? '+' : ''}${sl}`;
 
 /** La DISTANCE en cours, telle que les TITRES DE MANCHE la précisent (`SequenceRound.title`). */
 const distanceDite = (p: PursuitPayload): PlayerText => t('pursuit.titreDistance', { distance: p.distance, evasion: p.escapeAt });
@@ -390,7 +388,7 @@ function pursuitClose(ctx: { get: Get; seq: PursuitSequence; mancheClose: Manche
   const distance = p.distance + delta;
   log.push(ligneDeTexte(t('pursuit.round', {
     round: p.manche, mouvement: t(delta >= 0 ? 'pursuit.roundGain' : 'pursuit.roundLoss'),
-    delta: `${delta >= 0 ? '+' : ''}${delta}`, distance, evasion: p.escapeAt,
+    delta: avecSigne(delta), distance, evasion: p.escapeAt,
   })));
   const outcome = pursuitOutcome(distance, p.escapeAt);
   if (outcome === 'ongoing') return { suite: 'poursuivre', chargeUtile: { ...p, distance, phase: 'course' }, log };
@@ -475,7 +473,7 @@ function recalcul(seq: PursuitSequence, p: PursuitPayload, arreteId: string | un
   const distance = pris.distanceAvant + delta;
   // LDB 15 l.100-102
   log.push(ligneDeTexte(t('pursuit.recompute', {
-    who: pris.laggard.label, delta: `${delta >= 0 ? '+' : ''}${delta}`, distance, evasion: p.escapeAt,
+    who: pris.laggard.label, delta: avecSigne(delta), distance, evasion: p.escapeAt,
   })));
   // Sorties de course : le sacrifié, et le poursuivant qui s'est arrêté.
   const sortis = [pris.laggard, ...(arreteId ? pris.pursuers.filter((r) => r.id === arreteId) : [])];
@@ -529,7 +527,7 @@ export const TABLES = {
       for (const row of step.participants) {
         const dr = row.result?.sl ?? 0;
         const who = nomOuAbsence(porteurParId(get(), row.id), 'combattant', row.id);
-        lines.push(t('pursuit.row', { who, label: row.label ?? t('step.pursuitMouvement'), dr: drSigne(dr) }));
+        lines.push(t('pursuit.row', { who, label: row.label ?? t('step.pursuitMouvement'), dr: avecSigne(dr) }));
       }
       return { applique: lines.map((x) => ligneDeTexte(x)) };
     },

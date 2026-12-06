@@ -14,3 +14,4 @@ export * from '../../../../kit/saisies';
 export * from '../../../../kit/survols';
 export * from '../../../../kit/textes';
 export { ICON_DEFS } from '../../../../../src/noyau';
+export { avecSigne } from '../../../../../src/lib/avecSigne';

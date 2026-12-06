@@ -10,6 +10,7 @@
  * `rollTest` inline). Décision requise = modale/cascade ; routine = sa ligne, au journal (au PV pour les bandes d'un
  * jour de mer).
  */
+import { avecSigne } from '../lib/avecSigne';
 import type { IconId } from '../data/schemas/icons';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { NightEntry } from './restFlow';
@@ -153,7 +154,7 @@ export function noterAuProcesVerbal(get: Get, set: Set, step: CascadeStep): void
   const entrees = dayEntriesFromStep(get, step);
   const dr = step.participants ? step.result?.sl : undefined;
   // MDG 14 l.13
-  const resume = dr === undefined ? [] : [ligneDeTexte(t('sv.crewTestSummary', { label: String(step.label), dr: dr >= 0 ? `+${dr}` : dr, issue: crewTestSuccess(dr, catalogue) ? t('sv.success') : t('sv.failure') }))];
+  const resume = dr === undefined ? [] : [ligneDeTexte(t('sv.crewTestSummary', { label: String(step.label), dr: avecSigne(dr), issue: crewTestSuccess(dr, catalogue) ? t('sv.success') : t('sv.failure') }))];
   if (!entrees.length && !resume.length) return;
   if (resume.length) get().ecrireAuJournal(resume);
   set({ travelPlan: {
