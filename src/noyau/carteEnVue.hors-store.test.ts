@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
-import { boitesAuNiveau, carteEnVue, coupe, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
+import { boiteDeLaMarque, boitesAuNiveau, carteEnVue, coupe, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet } from './etat';
 import { placeById, type MapPlace, type WorldMap } from './worldMap';
@@ -15,7 +15,7 @@ import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDe
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
-import { fautesDuPlan } from './carteEnVue.testkit';
+import { fautesDuPlan, nomsSurLesRoutes } from './carteEnVue.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -256,17 +256,21 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(fluvial, idsDeTest, banc.getState().catalogue));
     return mondeEnVue(banc.getState())!;
   }
-  /** Le plan du monde de la carte de lieux `places`, de Taille `taille`, de symbole `motif` et tenus par la faction
-   *  `tenant`, le groupe nulle part. */
-  const planDe = (places: readonly { nom: string; x: number; y: number; taille: number; motif?: 'lieu/capitale'; tenant?: typeof GUILDE }[]) => {
+  /** L'id d'un emblème de lieu ; le placement ne lit que sa présence, l'id d'essai ne nomme aucune entrée. */
+  type IdDEmbleme = NonNullable<MapPlace['embleme']>['id'];
+  const EMBLEME_D_ESSAI = 'embleme-d-essai' as IdDEmbleme;
+  /** Le plan du monde de la carte de lieux `places`, de Taille `taille`, de symbole `motif`, tenus par la faction
+   *  `tenant` et portant l'emblème `embleme`, le groupe nulle part. */
+  const planDe = (places: readonly { nom: string; x: number; y: number; taille: number; motif?: 'lieu/capitale'; tenant?: typeof GUILDE; embleme?: IdDEmbleme }[]) => {
     const banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
-    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: [], places: places.map(({ nom, x, y, taille, motif, tenant }, n) => ({ id: lieuDeTest(`l${n}`), label: nom, pos: { x, y }, scene: { id: `s${n}` }, taille, ...(motif && { motif }), ...(tenant && { tenant: { faction: { id: tenant } } }) })) } });
+    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: [], places: places.map(({ nom, x, y, taille, motif, tenant, embleme }, n) => ({ id: lieuDeTest(`l${n}`), label: nom, pos: { x, y }, scene: { id: `s${n}` }, taille, ...(motif && { motif }), ...(tenant && { tenant: { faction: { id: tenant } } }), ...(embleme && { embleme: { id: embleme } }) })) } });
     return mondeEnVue(banc.getState())!;
   };
-  /** Une capitale au centre, huit hameaux serrés autour d'elle, chacun tenu par `tenant` (absent : par personne). */
-  const capitaleCernee = (tenant?: (n: number) => typeof GUILDE) => planDe([
-    { nom: 'Grande-Cité', x: 50, y: 50, taille: 4, motif: 'lieu/capitale', ...(tenant && { tenant: tenant(8) }) },
-    ...[[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].map(([dx, dy], n) => ({ nom: `Hameau ${n}`, x: 50 + 5 * dx, y: 50 + 7.8 * dy, taille: 1, ...(tenant && { tenant: tenant(n) }) })),
+  /** Une capitale au centre, huit hameaux serrés autour d'elle, chacun tenu par `tenant` (absent : par personne) et
+   *  portant l'emblème `embleme` (absent : aucun). */
+  const capitaleCernee = (tenant?: (n: number) => typeof GUILDE, embleme?: IdDEmbleme) => planDe([
+    { nom: 'Grande-Cité', x: 50, y: 50, taille: 4, motif: 'lieu/capitale', ...(tenant && { tenant: tenant(8) }), ...(embleme && { embleme }) },
+    ...[[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].map(([dx, dy], n) => ({ nom: `Hameau ${n}`, x: 50 + 5 * dx, y: 50 + 7.8 * dy, taille: 1, ...(tenant && { tenant: tenant(n) }), ...(embleme && { embleme }) })),
   ]);
 
   it('à chaque niveau, aucun nom ni ruban ne coupe un autre nom, un autre ruban ni un symbole, chaque nom en cartouche tient dans son ruban, tout reste dans le cadre et dans l’emprise ; au niveau le plus fort, chaque lieu est nommé', () => {
@@ -276,15 +280,24 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
     expect(fautesDuPlan(p)).toEqual([]);
   });
 
+  it('à aucun niveau un nom ne coupe le trait d’une route : les routes arrêtent les noms (#5708)', () => {
+    const p = plan();
+    expect(p.routes.length, 'les routes du Reik').toBeGreaterThan(10);
+    expect(p.niveaux.flatMap((_, n) => nomsSurLesRoutes(p, n))).toEqual([]);
+  });
+
   it('un lieu de rang fort cerné de lieux serrés qui ne sont pas encore nommés est nommé dès le premier niveau : leurs symboles ne l’arrêtent pas (#5728)', () => {
     const p = capitaleCernee();
     expect(p.lieux[0].apparition).toBe(0);
     expect(fautesDuPlan(p)).toEqual([]);
   });
 
-  it('sur une carte serrée dont chaque lieu est tenu, aucune faute à aucun niveau, chaque lieu nommé au plus fort : le tenant ne prend aucune place au plan (#5989)', () => {
-    const p = capitaleCernee((n) => (n % 2 ? LIGUE : GUILDE));
+  it('sur une carte serrée dont chaque lieu est tenu et porte un emblème, aucun nom ne coupe les armes d’un lieu à aucun niveau, et chaque lieu reste nommé au plus fort (#5989, #5638)', () => {
+    const p = capitaleCernee((n) => (n % 2 ? LIGUE : GUILDE), EMBLEME_D_ESSAI);
     expect(p.lieux.map((l) => l.tenant?.nom), 'chaque lieu tenu par une faction nommée').toEqual(['La guilde', ...Array.from({ length: 8 }, (_, n) => (n % 2 ? 'La ligue' : 'La guilde'))]);
+    expect(p.lieux.every((l) => l.embleme === EMBLEME_D_ESSAI), 'chaque lieu porte son emblème').toBe(true);
+    const cote = p.symbole * p.cadre.w;
+    expect(boiteDeLaMarque(cote, { embleme: true, tenant: true }).l, 'les armes débordent du symbole').toBeGreaterThan(cote);
     expect(fautesDuPlan(p)).toEqual([]);
   });
 

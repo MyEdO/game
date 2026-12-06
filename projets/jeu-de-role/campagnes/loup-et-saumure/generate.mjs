@@ -679,9 +679,11 @@ scenes.push(scene({
 const worldMap = {
   id: 'carte-loup-et-saumure',
   label: 'La Mer des Griffes — Salzenmund ⇄ Erengrad',
+  // MDG 15 l.452, l.461
+  regions: [{ id: 'nordland', label: 'Nordland' }, { id: 'kislev', label: 'Kislev' }],
   places: [
     {
-      id: 'salzenmund', label: 'Salzenmund', pos: { x: 25, y: 60 }, scene: { id: 'ls-quai-salzenmund' }, motif: 'lieu/port',
+      id: 'salzenmund', region: { id: 'nordland' }, label: 'Salzenmund', pos: { x: 25, y: 60 }, scene: { id: 'ls-quai-salzenmund' }, motif: 'lieu/port',
       backdrop: { id: 'port' }, // #371
       port: { ref: 'salzenmund' }, // #217 — Taille/Richesse/Production/Surplus/Demande RAW coulent du catalogue
       // `temple` : `naval-ports.json#salzenmund.desc` (MDG 15 l.452) — Frère Aldo (NPC de la scène) l'incarne (bénédiction du départ, #360).
@@ -700,7 +702,7 @@ const worldMap = {
       ],
     },
     {
-      id: 'erengrad', label: 'Erengrad', pos: { x: 78, y: 20 }, scene: { id: 'ls-quai-erengrad' }, motif: 'lieu/port',
+      id: 'erengrad', region: { id: 'kislev' }, label: 'Erengrad', pos: { x: 78, y: 20 }, scene: { id: 'ls-quai-erengrad' }, motif: 'lieu/port',
       backdrop: { id: 'port' },
       port: { ref: 'erengrad' }, // #217
       // `guilde` : la guilde marchande d'Erengrad (dlg-rumeur-olg, prime sur Olg Blóðsalt) ; `chantier` :
@@ -750,11 +752,6 @@ return projectDoc({
   identite: { id: 'loup-et-saumure', label: 'Le Loup et la Saumure', icon: 'scenario/naval', versionContenu: 1, maison: "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer" },
   scenes,
   worldMap,
-  // MDG 15 l.452, l.461
-  regions: {
-    nordland: ['Nordland', ['ls-quai-salzenmund', 'ls-epilogue-salzenmund']],
-    kislev: ['Kislev', ['ls-quai-erengrad']],
-  },
   narratif: { ...emptyNarratif(), documents: Object.values(DOCUMENTS) },
 });
 }

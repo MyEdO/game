@@ -98,7 +98,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#localisation', ref: '.personnage', occurrence: 1 },
   { fichier: 'src/data#localisation', ref: '.personnage.shapes{}[]', occurrence: 1 },
   { fichier: 'src/data#maladies', ref: '[].dailyTest', occurrence: 1 },
-  { fichier: 'src/data#maladies', ref: '[].duration', occurrence: 1 },
   { fichier: 'src/data#maladies', ref: '[].mutation', occurrence: 1 },
   { fichier: 'src/data#maladies', ref: '[].reExposition', occurrence: 1 },
   { fichier: 'src/data#maladies', ref: '[].symptoms[]', occurrence: 1 },

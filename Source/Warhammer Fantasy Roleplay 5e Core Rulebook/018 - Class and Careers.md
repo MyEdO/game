@@ -70,7 +70,7 @@ You can purchase Advances for Characteristics and Basic Skills that are not in y
 
 ## **4. Talents**
 
-You may purchase Talents listed in your current Career level, plus any Talents listed in your Career's lower levels. So a Sergeant (Soldier level 3) could purchase Talents available to: Recruits (level 1), Soldiers (level 2), and Sergeants.
+You may purchase Talents listed in your current Career level, plus any Talents listed in your Career's lower levels. So a Sergeant (Soldier level 3) could purchase Talents available to: Recruits (level 1), Soldiers (level 2), and Sergeants (level 3).
 
 ## **5. Trappings**
 
@@ -580,9 +580,7 @@ Bounty Hunters track down fugitives and outlaws for coin. Some are appointed by 
 
 Many Bounty Hunters start as Thief-takers, hired by victims to retrieve stolen goods. As they establish their reputation, they may find permanent work as an agent for a merchant or noble house, guild, or cult. The most successful (or burnt out) may build a company of Bounty Hunters, working as a group to pursue the largest rewards. Most, however, prefer to work alone and keep the bounty for themselves.
 
-work carries them across the Empire, pursuing fugitives wherever they flee. Many join bands of adventurers, hiring out their skills or negotiating a share of the spoils while following the trail of their quarry.
-
-The life of a Bounty Hunter is one of constant adventure. Their
+The life of a Bounty Hunter is one of constant adventure. Their work carries them across the Empire, pursuing fugitives wherever they flee. Many join bands of adventurers, hiring out their skills or negotiating a share of the spoils while following the trail of their quarry.
 
 Playing a Bounty Hunter lets you track dangerous foes, pursue leads across the Old World, and bring a capable mix of social and combat skills to any party.
 
@@ -666,7 +664,7 @@ Playing a Cavalryman gives you exceptional riding skills, a horse, and formidabl
 
 **Talents:** Etiquette (Soldiers), Gunner, Seasoned Traveller, Trick Rider
 
-#### **Trappings:** Breastplate, Open Helm
+**Trappings:** Breastplate, Open Helm
 
 #### ③ **Cavalry Sergeant — Gold 1**
 
@@ -697,6 +695,8 @@ Playing a Cavalryman gives you exceptional riding skills, a horse, and formidabl
 — 'Herr Doktor' Steinmeyer, Charlatan
 
 A Charlatan builds trust with their victims before selling them something too good to be true. It could be a religious relic, a get-rich-quick scheme, a medicinal remedy, a claim to a gold mine, or anything the mark wants badly enough to suspend their suspicions. Charlatans use charm and clever sales patter to exploit emotions and psychological weaknesses.
+
+#### **CHARLATAN ADVANCE SCHEME**
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
@@ -780,7 +780,7 @@ Playing a Coachman gives you expertise with horses, transport, and blackpowder w
 
 #### ② **Coachman — Silver 2**
 
-**Skills:** Consume Alcohol, Intuition, Lore (Local), Navigation, Ranged (Blackpowder), Ranged (Entangling)
+**Skills:** Consume Alcohol, Intuition, Lore (Local), Melee (Flail), Navigation, Ranged (Blackpowder)
 
 **Talents:** Crack the Whip, Criminal, Gunner, Strong-minded
 
@@ -842,9 +842,7 @@ Playing a Duellist means you can face almost any foe in single combat, sure in y
 
 **Skills:** Entertain (Storytelling), Endurance, Intimidate, Melee (Any One), Ranged (Blackpowder), Trade (Gunsmith)
 
-**Talents:** Combat Reflexes, Dual Wielder, Etiquette
-
-(Any One), Fast Shot
+**Talents:** Combat Reflexes, Dual Wielder, Etiquette (Any One), Fast Shot
 
 **Trappings:** Main Gauche *or* Sword-breaker, Pistol with 10 Shots
 
@@ -1636,7 +1634,7 @@ Even the strictest order grants its Knights a degree of independence. Some adven
 
 *'Lawyers can wrangle and find precedent however they fancy. I am concerned with what is right. Reason and justice must be the basis of new laws.'*
 
-— Folderich Käufer, Legal Advisor to the Sigmarite Council
+— Folderich Käufer, Legal Adviser to the Sigmarite Council
 
 *'Lawyers are crafty, they make piles of gold arguing what laws mean and if yer man's guilty or not. But who makes the laws so damned complicated? Lawyers what drafted 'em in the first place! They've got it all sewn up.'*
 
@@ -1654,9 +1652,7 @@ Lawyers navigate the tangled web of the Empire's laws, where feudal, ecclesiasti
 
 #### h **Student Lawyer — Brass 4**
 
-**Skills:** Bribery, Charm, Consume Alcohol, Entertain (Storytelling), Gossip, Intuition, Language (Classical),
-
-***Lore (Law)***, Lore (Theology), Research
+**Skills:** Bribery, Charm, Consume Alcohol, Entertain (Storytelling), Gossip, Intuition, Language (Classical), ***Lore (Law)***, Lore (Theology), Research
 
 **Talents:** Blather, Etiquette (Scholars), Read/Write, Speedreader
 
@@ -1770,6 +1766,8 @@ The messages they carry can contain secrets worth killing for, and a stolen or i
 
 Playing a Messenger will make you one of the swiftest characters in the game, able to pick up jobs easily to earn coin. Whether navigating the wilderness, dashing with ease through crowded city streets, or outrunning danger on any terrain, you are always on the move.
 
+#### **MESSENGER ADVANCE SCHEME**
+
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
 | ④  |    | ③ | h | h | h  |     |     | ②  |     |
@@ -1880,7 +1878,7 @@ Playing a Miner lets you tackle dangers that would stop others in their tracks. 
 
 — Wend Meyer, Sardonic Townsman
 
-Searching for meaning in a dangerous world, people turn to Mystics for a glimpse of the future. They can be found throughout the Empire, from wandering Fortune Tellers travelling with carnivals and Strigany caravans to religious Augers dwelling in remote hermitages. Many cults have their own seers and sages, each interpreting the future through the lens of their faith.
+Searching for meaning in a dangerous world, people turn to Mystics for a glimpse of the future. They can be found throughout the Empire, from wandering Fortune Tellers travelling with carnivals and Strigany caravans to religious Augurs dwelling in remote hermitages. Many cults have their own seers and sages, each interpreting the future through the lens of their faith.
 
 Most Mystics are perceptive and intuitive, able to read their audience's hopes and fears before giving predictions just vague enough to seem uncanny, yet just specific enough to be believed. They walk a fine line between accusations of trickery and heretical witchcraft. Some read palms or cards, while others divine meaning from far grislier signs, such as the entrails of a slaughtered animal. Elven Mystics are more likely to interpret omens in the natural world or draw inspiration from dreams and visions.
 
@@ -1912,7 +1910,7 @@ Playing a Mystic lets you peer beyond the veil of the present. Whether reading o
 
 **Trappings:** Selection of Amulets
 
-#### ③ **Auger — Silver 1**
+#### ③ **Augur — Silver 1**
 
 **Skills:** Art (Writing), Channelling (*Azyr*), Language (Magick), Lore (Magic)
 
@@ -1966,7 +1964,7 @@ Playing a Noble grants you privilege and power. Your title protects you from the
 
 #### ② **Noble — Gold 2**
 
-**Skills:** Bribery, Charm, Language (Any One), Lore (Politics), Melee (Parry) *or* Ranged (Blackpowder), Play (Any One)
+**Skills:** Bribery, Charm, Language (Any One), Lore (Politics), Melee (Cavalry) *or* Ranged (Blackpowder), Play (Any One)
 
 **Talents:** Briber, Carouser, Menacing, Suave
 
@@ -2200,7 +2198,7 @@ Playing a Physician means understanding the body better than almost anyone else.
 
 **Talents:** Bookish, Craftsman (Barber), Field Dressing, Read/Write
 
-**Trappings:** Bandages, Healing Draught
+**Trappings:** Bandages, Vitality Draught
 
 #### ② **Physician — Silver 3**
 
@@ -2247,6 +2245,8 @@ Some Pilots specialise in a single notorious stretch of water, while others can 
 The seasonal nature of the work means many Pilots are free to travel wherever their skills are needed. Adventure broadens their knowledge of the waterways and brings them into contact with new rivers, ports, and people.
 
 As a Pilot, you are canny and perceptive, with a keen eye and deep local knowledge. You can guide vessels through dangerous waters, find your way where others would become lost, and know the people, places, and hidden hazards that lie along the Empire's waterways.
+
+#### **PILOT ADVANCE SCHEME**
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
@@ -2374,13 +2374,9 @@ Priests tend to the faithful throughout the Old World. While many serve a single
 
 #### h **Initiate — Brass 2**
 
-**Skills:** Charm, Cool, Endurance, Entertain (Storytelling), Heal, Intuition, Language (Classical), Lore (Theology),
+**Skills:** Charm, Cool, Endurance, Entertain (Storytelling), Heal, Intuition, Language (Classical), Lore (Theology), ***Pray***, Research
 
-***Pray***, Research
-
-Suave
-
-**Talents:** Bless (Any One), Holy Visions, Read/Write,
+**Talents:** Bless (Any One), Holy Visions, Read/Write, Suave
 
 **Trappings:** Religious Symbol, Robes
 
@@ -2494,7 +2490,9 @@ Powerful gangs bribe or intimidate the authorities into looking the other way, a
 
 Life in organised crime is dangerous, and few Racketeers escape it unscathed. Some flee powerful rivals, while others abandon their old lives after one betrayal too many. Adventure offers a chance to disappear, settle old scores, or begin again.
 
-Playing a Racketeer lets you command respect through fear. You understand how the criminal underworld operates, know how to deal with dangerous people, and are never afraid to use intimidation
+Playing a Racketeer lets you command respect through fear. You understand how the criminal underworld operates, know how to deal with dangerous people, and are never afraid to use intimidation — or violence — when diplomacy fails.
+
+#### **RACKETEER ADVANCE SCHEME**
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
@@ -2564,9 +2562,7 @@ Playing a Rat Catcher lets you go where few others dare. You are at home in sewe
 
 #### h **Rat Hunter — Brass 3**
 
-**Skills:** Animal Care, Animal Training (Dog), Charm Animal, Endurance, Haggle, Melee (Basic), Perception,
-
-***Set Trap***, Stealth (Underground), Stealth (Urban)
+**Skills:** Animal Care, Animal Training (Dog), Charm Animal, Endurance, Haggle, Melee (Basic), Perception, ***Set Trap***, Stealth (Underground), Stealth (Urban)
 
 **Talents:** Enclosed Fighter, Night Vision, Resistant (Disease), Trapper
 
@@ -2766,17 +2762,15 @@ Playing a Roadwarden lets you bring law and order to the wilderness between sett
 
 **Skills:** Dodge, Endurance, Leadership, Track
 
-**Talents:** Etiquette (Soldiers), Fearless (Outlaws), Hatred
+**Talents:** Etiquette (Soldiers), Fearless (Outlaws), Hatred (Any One), Nose for Trouble
 
 **Trappings:** Squad of Roadwardens, Symbol of Rank
-
-(Any One), Nose for Trouble
 
 #### ④ **Road Captain — Gold 1**
 
 **Skills:** Lore (The Empire), Navigation
 
-**Talents:** Combat Aware, Commanding Presence, Kingpin, Roughrider
+**Talents:** Combat Aware, Commanding Presence, Kingpin, War Leader
 
 **Trappings:** Quality Hat and Cloak, Unit of Roadwardens
 
@@ -2834,15 +2828,13 @@ Playing a Sailor makes you a hardy and dependable companion. Used to hard work, 
 
 **Trappings:** Trade Tools (Carpenter), Trade Tools (Physician)
 
-Charts, Spyglass
-
 #### ④ **Ship's Master — Gold 2**
 
 **Skills:** Charm, Navigation
 
 **Talents:** Orientation, Pilot, Public Speaker, Savvy
 
-**Trappings:** Sailing Ship and Crew, Sextant, Shipping
+**Trappings:** Sailing Ship and Crew, Sextant, Shipping Charts, Spyglass
 
 ## <span id="page-90-0" data-folio="91"></span>**SCHOLAR**
 
@@ -2958,15 +2950,13 @@ Playing a Scout makes you the eyes of the party, able to lead your companions sa
 
 **Talents:** Combat Aware, Hardy, Shadow, Sharp
 
-**Trappings:** Map, Riding Horse, Saddlebags with 2 weeks'
+**Trappings:** Map, Riding Horse, Saddlebags with 2 weeks' Rations, Tent
 
 #### ④ **Explorer — Silver 5**
 
 **Skills:** Language (Any One), Trade (Cartographer)
 
 **Talents:** Craftsman (Cartographer), Linguistics, Read/Write, Well-prepared
-
-Rations, Tent
 
 **Trappings:** Selection of Maps, Trade Tools (Cartographer)
 
@@ -3054,7 +3044,7 @@ Slayers wander the Old World hunting the mightiest foes they can find: trolls, g
 
 Shunned by their fellow dwarfs, shame weighs heavily on every Slayer. Some grow brooding or belligerent, others drown their sorrows in drink, while a few face fate with grim humour. Each had a life before the oath, and is more than a warrior with a death wish. Slayers readily join expeditions and adventuring parties heading into danger, facing down horrors that would send others fleeing.
 
-Playing a Slayer is unlike any other Career. You seek power or riches, but a worthy doom that will restore your honour. Every victory is bittersweet, for it means you must search for an even greater challenge. Embrace your fate, seek mighty foes, and die well.
+Playing a Slayer is unlike any other Career. You do not seek power or riches, but a worthy doom that will restore your honour. Every victory is bittersweet, for it means you must search for an even greater challenge. Embrace your fate, seek mighty foes, and die well.
 
 **Note:** The Slayer Oath is only satisfied by honourable death. Once a dwarf becomes a Slayer, they may never have any other Career.
 
@@ -3130,9 +3120,7 @@ Playing a Smuggler lets you stay one step ahead of the law. You are resourceful,
 
 #### h **River Runner — Brass 4**
 
-**Skills:** Athletics, Consume Alcohol, Cool, Endurance, Lore (Local), Perception, Row, Sail, ***Stealth (Rural*** **or**
-
-***Urban)***, Swim
+**Skills:** Athletics, Consume Alcohol, Cool, Endurance, Lore (Local), Perception, Row, Sail, ***Stealth (Rural*** **or** ***Urban)***, Swim
 
 **Talents:** Criminal, Fisherman, Striding Gait (Wetland), Strong Back
 
@@ -3194,7 +3182,7 @@ Playing a Soldier makes you a disciplined and dependable warrior. Used to fighti
 
 **Talents:** Drilled, Etiquette (Soldiers), Strong Back, Warrior Born
 
-**Trappings:** Leather Breastplate, Uniform, Weapon (Any One)
+**Trappings:** Leather Jack, Uniform, Weapon (Crossbow, Handgun, Halberd, Spear, *or* Sword)
 
 #### ② **Soldier — Silver 2**
 
@@ -3314,9 +3302,7 @@ Playing a Stevedore makes you a tough and dependable companion. You can handle y
 
 #### h **Dockhand — Brass 3**
 
-**Skills:** Athletics, Climb, Consume Alcohol, Dodge,
-
-***Endurance***, Gossip, Intimidate, Melee (Basic), Melee (Brawling), Swim
+**Skills:** Athletics, Climb, Consume Alcohol, Dodge, ***Endurance***, Gossip, Intimidate, Melee (Basic), Melee (Brawling), Swim
 
 **Talents:** Dirty Fighting, Strong Back, Sturdy, Tenacious
 
@@ -3362,9 +3348,7 @@ Playing a Stevedore makes you a tough and dependable companion. You can handle y
 
 Thieves steal all manner of wealth and goods from their fellow citizens. From the lowliest Prowler to the wiliest Cat Burglar, they would rather live by their wits and dexterity than waste time on an honest day's work.
 
-altogether, slipping into homes and businesses to carry off portable valuables. The best spend days or weeks studying their target before striking, infiltrating buildings to learn their layout and planning elaborate heists that can make them legends of the underworld.
-
-Most begin by picking pockets or waylaying victims in rat-infested alleyways. More accomplished Thieves avoid confrontation
+Most begin by picking pockets or waylaying victims in rat-infested alleyways. More accomplished Thieves avoid confrontation altogether, slipping into homes and businesses to carry off portable valuables. The best spend days or weeks studying their target before striking, infiltrating buildings to learn their layout and planning elaborate heists that can make them legends of the underworld.
 
 A Thief 's career is a risky one, and sooner or later thir luck runs out. Some flee the authorities after a robbery goes wrong, while others steal something that proves far more valuable — or dangerous — than they ever imagined. Adventure often offers the safest place to disappear for a while.
 
@@ -3626,15 +3610,13 @@ Playing a Warrior Priest lets you stand at the forefront of battle, inspiring yo
 
 **Talents:** Bless (Any One), Etiquette (Cultists), Holy Visions, Read/Write
 
-Sturdy
-
 **Trappings:** Book (Religion), Melee Weapon (Any), Leather Jerkin, Religious Symbol, Robes
 
 #### ② **Warrior Priest — Silver 3**
 
 **Skills:** Charm, Entertain (Speeches), Intimidate, Language (Battle), Melee (Any One), Ranged (Any One)
 
-**Talents:** Dual Wielder, Inspiring, Invoke (Any One),
+**Talents:** Dual Wielder, Inspiring, Invoke (Any One), Sturdy
 
 **Trappings:** Breastplate, Weapon (Any)
 
@@ -3686,7 +3668,7 @@ Playing a Watchman lets you uphold the law on your own terms. You are observant,
 
 #### h **Watch Recruit — Brass 3**
 
-**Skills:** Athletics, Consume Alcohol, Cool, Dodge, Endurance, Gamble, Gossip, Intimidate, Melee (Basic), *Perception*
+**Skills:** Athletics, Consume Alcohol, Cool, Dodge, Endurance, Gamble, Gossip, Intimidate, Melee (Basic), ***Perception***
 
 **Talents:** Criminal, Drilled, Sprinter, Strike to Stun
 
@@ -3746,29 +3728,29 @@ Playing a Witch lets you wield magic beyond the strictures of the Colleges. Free
 
 #### h **Dabbler — Brass 3**
 
-**Skills:** Bribery, Channelling (Magick), Charm, Cool, Gossip, Heal, ***Language (Magick)***, Perception, Research, Stealth (Rural *or* Urban)
+**Skills:** Channelling (Magick), Charm, Cool, Gossip, Heal, ***Language (Magick)***, Perception, Research, Stealth (Rural *or* Urban), Trade (Herbalist)
 
 **Talents:** Instinctive Diction, Petty Magic, Read/Write, Second Sight
 
 **Trappings:** Notes Stuffed in Locked Drawer, Writing Kit
 
-#### ② **Witch — Silver 2**
+#### ② **Witch — Silver 1**
 
 **Skills:** Channelling (*Dhar*), Endurance, Evaluate, Intimidate, Melee (Basic *or* Polearm), Secret Signs (Any One)
 
-**Talents:** Arcane Magic (Witchcraft), Attractive, Criminal, Witch!
+**Talents:** Arcane Magic (Witchcraft), Criminal, Secret Identy, Witch!
 
 **Trappings:** Grimoire, Hand Weapon *or* Quarterstaff
 
-#### ③ **Enchanter — Silver 5**
+#### ③ **Enchanter — Silver 4**
 
 **Skills:** Leadership, Lore (Any One), Lore (Magic), Ride (Horse)
 
-**Talents:** Aethyric Attunement, Magical Sense, Menacing
+**Talents:** Aethyric Attunement, Concoct, Magical Sense, Menacing
 
 **Trappings:** Assistant, Enchanted Staff, Tomes of Forbidden Knowledge
 
-#### ④ **Warlock — Gold 2**
+#### ④ **Warlock — Gold 1**
 
 **Skills:** Dodge, Entertain (Speeches)
 
@@ -3816,7 +3798,7 @@ Playing a Witch Hunter lets you combine keen investigative skills with martial p
 
 **Talents:** Combat Reflexes, Dual Wielder, Nose for Trouble, Shadow
 
-**Trappings:** Pistol with 10 Shots, Hat, Leather Jack, Riding Horse, Rapier *or* Silvered Sword, Rope
+**Trappings:** Crossbow with 10 Bolts *or* Pistol with 10 Shots, Hat, Leather Jack, Riding Horse, Rope, Sword
 
 #### ③ **Witch Hunter Captain — Gold 1**
 
@@ -3840,7 +3822,7 @@ Playing a Witch Hunter lets you combine keen investigative skills with martial p
 
 *Feared and distrusted by ordinary citizens, you are permitted to wield powerful and dangerous magic for the Empire.*
 
-*'Fate decrees that once you see the Winds, it dictates the course of your life. We discern their flurries and whorls, learn to bend them to our will and, whether we choose it or not, must then serve the Empire or burn on the pyre.'* — Frederick von Tarnus, War Wizard of the Celestial College
+*'Fate decrees that once you see the Winds, it dictates the course of your life. We discern their flurries and whorls, learn to bend them to our will and, whether we choose it or not, must then serve the Empire or burn on the pyre.'* — Frederick von Tarnus, War Wizard of the Bright College
 
 *'Who cares what promises they make or what colleges they belong to, they are abominations. I continue to petition for their destruction in Sigmar's name.'*
 

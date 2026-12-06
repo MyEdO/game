@@ -1,15 +1,24 @@
-/**
- * Schéma de `problemes-vehicule.json` — Problèmes de véhicule EDOC 7 (d100) : des `TravelTableEntry`
- * (`src/engine/travelTables.ts`), schéma PROMU dans `grammaire/mecanique.ts` (`travelTableEntrySchema`/`stageOutcomeSchema`
- * — partagé avec `rencontres-edoc.ts`/`incidents-monture.ts`).
- */
+/** Problèmes de véhicule : EDOC 07 l.259-264 */
+import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { travelTableEntrySchema } from '../grammaire/mecanique';
+import { nommerChamps } from '../grammaire/meta';
+import { executeesDe } from '../grammaire/mecanique';
+import { champsDeRangeeDeVoyage, metaDeRangeeDeVoyage } from '../grammaire/tablesDeVoyage';
+import { tirageSchema } from '../grammaire/valeurs';
 
 export const file = 'problemes-vehicule.json';
 export const famille = 'config';
 
-export const rangee = travelTableEntrySchema;
+export const rangee = nommerChamps(z.strictObject({
+  ...champsDeRangeeDeVoyage,
+  vehicleWounds: tirageSchema.nullable().optional(),
+  occupantOps: executeesDe().optional(),
+}), {
+  ...metaDeRangeeDeVoyage,
+  desc: { label: 'texte', texte: { regime: 'narration', horsContrat: { motif: 'catalogue', preuve: 'src/data/schemas/defs/problemes-vehicule.ts:schema' } } },
+  vehicleWounds: { label: 'Blessures du véhicule', texte: { regime: 'technique' } },
+  occupantOps: { label: 'opérations des occupants' },
+});
 
 const doc = document(
   'problemes-vehicule',

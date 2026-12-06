@@ -27595,9 +27595,21 @@
  "worldMap": {
   "id": "arene-carte",
   "label": "Les Terres de l’Arène",
+  "regions": [
+   {
+    "id": "terres-de-l-arene",
+    "label": "Les Terres de l’Arène"
+   }
+  ],
+  "depart": {
+   "id": "bourg"
+  },
   "places": [
    {
     "id": "bourg",
+    "region": {
+     "id": "terres-de-l-arene"
+    },
     "label": "Le Bourg de l’Arène",
     "pos": {
      "x": 22,
@@ -27611,6 +27623,9 @@
    },
    {
     "id": "foret",
+    "region": {
+     "id": "terres-de-l-arene"
+    },
     "label": "La Vieille Futaie",
     "pos": {
      "x": 55,
@@ -27623,6 +27638,9 @@
    },
    {
     "id": "marais",
+    "region": {
+     "id": "terres-de-l-arene"
+    },
     "label": "La Tourbière Noire",
     "pos": {
      "x": 72,
@@ -27635,6 +27653,9 @@
    },
    {
     "id": "village",
+    "region": {
+     "id": "terres-de-l-arene"
+    },
     "label": "Felsbach",
     "pos": {
      "x": 48,
@@ -27692,8 +27713,8 @@
      "diligence"
     ],
     "inns": true,
-    "ancreRegionaleDesHaltes": {
-     "id": "arene-hub"
+    "region": {
+     "id": "terres-de-l-arene"
     },
     "perils": [
      {
@@ -27770,30 +27791,6 @@
      "encounter": "enc-embuscade"
     }
    }
-  ]
- },
- "regions": {
-  "terres-de-l-arene": [
-   "Les Terres de l’Arène",
-   [
-    "arene-hub",
-    "arene-exp-foret",
-    "arene-exp-marais",
-    "arene-exp-village",
-    "arene-zone1",
-    "arene-zone2",
-    "arene-zone3",
-    "arene-zone4",
-    "arene-zone5",
-    "arene-zone6",
-    "arene-zone7",
-    "arene-zone8",
-    "arene-zone9",
-    "arene-zone10",
-    "arene-zone11",
-    "arene-zone12",
-    "arene-zone13"
-   ]
   ]
  }
 }

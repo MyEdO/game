@@ -770,6 +770,8 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       const h = hero();
       setup(map({ km: 80 }), [h], [chienDeTraitDresse('m1', h.id)]);
       banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
+      // Les dés de la journée (Dégâts de chute de selle, #1508) se jouent avant la nuit, comme au joueur.
+      draineCascade(banc.getState);
       // La bascule à pied se joue en tête de la journée suivante (#4804).
       if (banc.getState().pendingRest) banc.getState().fenetreValider('repos');
       const st = banc.getState();

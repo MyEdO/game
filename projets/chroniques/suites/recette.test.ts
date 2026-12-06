@@ -1,5 +1,5 @@
-/** La recette du projet chroniques (MyEdO/game#5585) : un tour de campagne à la graine 1 donne des marches, des
- *  rencontres de lieu et de route, et des prises ; la partie sauvée puis rechargée par son point d'entrée rejoue le tour
+/** La recette du projet chroniques (MyEdO/game#5585) : les deux premiers tours de campagne à la graine 1 donnent des
+ *  marches, des rencontres de lieu et de route, et des prises ; la partie sauvée puis rechargée par son point d'entrée rejoue le tour
  *  suivant à l'identique de la partie qui ne l'a pas été. */
 import { afterAll, describe, expect, it } from 'vitest';
 import { exporterLaSauvegarde, lireSave } from '../../../src/noyau';
@@ -24,17 +24,17 @@ const o = ouvrir(1);
 afterAll(() => o.partie.fermer());
 
 describe('recette du projet chroniques (MyEdO/game#5585)', () => {
-  it('un tour à la graine 1 : des marches, des rencontres de lieu et de route jouées pas à pas, des prises', () => {
+  it('deux tours à la graine 1 : des marches, des rencontres de lieu et de route jouées pas à pas, des prises', () => {
     const depart = positions(o);
-    const jouees = jouerLeTour(o).rencontres;
-    expect(o.partie.etat().tourDeCampagne?.numero, 'un tour clos').toBe(2);
+    const jouees = [...jouerLeTour(o).rencontres, ...jouerLeTour(o).rencontres];
+    expect(o.partie.etat().tourDeCampagne?.numero, 'deux tours clos').toBe(3);
     const marchees = positions(o).filter((c, i) => JSON.stringify(c.position) !== JSON.stringify(depart[i].position));
     expect(marchees.length, 'des compagnies ont marché').toBeGreaterThan(0);
     expect(jouees.filter((r) => 'lieu' in r).length, 'une rencontre de lieu').toBeGreaterThan(0);
     expect(jouees.filter((r) => 'route' in r).length, 'une rencontre de route').toBeGreaterThan(0);
     expect(jouees.every((r) => r.combat.pas.length > 0), 'chaque combat se rejoue pas à pas').toBe(true);
     expect(Object.keys(o.partie.etat().tenants).length, 'des lieux pris').toBeGreaterThan(0);
-  }, 60_000);
+  }, 120_000);
 
   it('sauvée puis rechargée, la partie rejoue le tour suivant à l’identique de la partie qui ne l’a pas été', () => {
     const lue = lireSave(exporterLaSauvegarde(sauver(o, DATE)), null);

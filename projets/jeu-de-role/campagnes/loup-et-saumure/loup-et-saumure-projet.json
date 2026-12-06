@@ -3601,9 +3601,22 @@
  "worldMap": {
   "id": "carte-loup-et-saumure",
   "label": "La Mer des Griffes — Salzenmund ⇄ Erengrad",
+  "regions": [
+   {
+    "id": "nordland",
+    "label": "Nordland"
+   },
+   {
+    "id": "kislev",
+    "label": "Kislev"
+   }
+  ],
   "places": [
    {
     "id": "salzenmund",
+    "region": {
+     "id": "nordland"
+    },
     "label": "Salzenmund",
     "pos": {
      "x": 25,
@@ -3687,6 +3700,9 @@
    },
    {
     "id": "erengrad",
+    "region": {
+     "id": "kislev"
+    },
     "label": "Erengrad",
     "pos": {
      "x": 78,
@@ -3817,21 +3833,6 @@
      "encounter": "enc-olg"
     }
    }
-  ]
- },
- "regions": {
-  "nordland": [
-   "Nordland",
-   [
-    "ls-quai-salzenmund",
-    "ls-epilogue-salzenmund"
-   ]
-  ],
-  "kislev": [
-   "Kislev",
-   [
-    "ls-quai-erengrad"
-   ]
   ]
  }
 }

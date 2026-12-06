@@ -134,7 +134,7 @@ Your passionate prayers instil your allies with a furious disdain for their foes
 
 **Target:** AoE (Fellowship Bonus yards) **Duration:** Fellowship Bonus Rounds
 
-Your rousing prayers inspire discipline and coordination within the ranks. Allied characters gain +1 *Drilled* Talent.
+Your rousing prayers inspire discipline and coordination within the ranks. Allied characters within the area of effect gain the *Drilled* Talent.
 
 # **Shield of Myrmidia**
 
@@ -148,7 +148,7 @@ Your stalwart prayers incite Myrmidia to shield your allies in glittering, gossa
 
 **Range:** You **Target:** You **Duration:** Fellowship Bonus Rounds
 
-If wielding a spear, it gains the *Impact* Quality and counts as *Magical*.
+If wielding a spear, it gains the *Damaging* Quality and counts as *Magical*.
 
 # **Miracles of Ranald**
 
@@ -301,7 +301,7 @@ You passionately appeal to Shallya to spare a poor, wounded soul as tears flow f
 
 **Duration:** Instant
 
-Laying hands on the afflicted, you beg Shallya to rid them of recently acquired corruption. The target loses 1 Corruption Point gained within the last hour, and can lose another per +2 SL scored. However, the Chaos Gods do not like to be so directly opposed. Should an attempt to invoke the Miracle Fumble, you and the target both gain 1d10 Corruption Points on top of any other effects.
+Laying hands on the afflicted, you beg Shallya to rid them of recently acquired corruption. The target loses 1 Corruption Point gained within the last game session, and can lose another per +2 SL scored. However, the Chaos Gods do not like to be so directly opposed. Should an attempt to invoke the Miracle Fumble, you and the target both gain 1d10 Corruption Points on top of any other effects.
 
 # **Miracles of Sigmar**
 
