@@ -74,7 +74,8 @@
    coin haut-droit, jusqu'à la ligne basse puis elle défile ; la carte du port et ses départs en colonne de 360 */
 /* en coop, qui tient la main prend la place de la rumeur, sous le rail */
 #scene-du-commerce{position:absolute}
-#scene-du-commerce>.defile{height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+/* les hôtes gardent leur largeur : la barre fine (10 px) défile à droite de la place, hors d'elle */
+#scene-du-commerce>.defile{width:calc(100% + 10px);height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 #scene-du-commerce.en-deux>.defile{flex-direction:row;flex-wrap:wrap;align-content:flex-start;column-gap:16px}
 #scene-du-commerce .hote{position:relative;left:auto !important;top:auto !important}
 /* chaque hôte à la case de son genre, en colonne comme en deux colonnes : l'enseigne (son nom seul), le porteur et ce

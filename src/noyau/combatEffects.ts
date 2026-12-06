@@ -26,6 +26,8 @@ import type {
   ScheduledEffect,
   Suite,
   RevealEntry,
+  Perte,
+  PertesDuMembre,
 } from './pendings';
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
@@ -190,7 +192,7 @@ import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCasca
 import { premierOffert } from '../data/schemas/catalogue/semences';
 import { designeGaranti } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
-import { loseWounds, inDeathCondition, isOutOfAction } from '../engine/conditions';
+import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { avecLeLot, ecrireLesPorteurs, lotDeLObjet, sansLeLot } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -420,6 +422,32 @@ export function butinDesVaincus(
       uid: idNeuf('it'), label: objet.label, magic: porteUneAura(objet),
       transfert: { porteur: c.id, lot: lotDeLObjet(items, objet.uid) },
     }));
+  });
+}
+
+/** Ce que portaient les héros avant la réécriture de fin de combat (`finalizeBattle`), par id : le nombre de leurs
+ *  critiques subis, les `uid` de leurs séquelles. */
+export type AvantLesPertes = ReadonlyMap<string, { critiques: number; sequelles: ReadonlySet<string> }>;
+
+/** L'instantané `AvantLesPertes` des héros `heros`. */
+export const avantLesPertes = (heros: readonly Combatant[]): AvantLesPertes =>
+  new Map(heros.map((h) => [h.id, { critiques: h.critEntriesSuffered?.length ?? 0, sequelles: new Set((h.traumas ?? []).map((t) => t.uid)) }]));
+
+/** Les pertes du combat des héros réécrits `heros` (`PertesDuMembre`), depuis leur instantané `avant` et leurs
+ *  combattants de la bataille `combattants` : la tranche neuve de `critEntriesSuffered`, répétitions comprises, et les
+ *  séquelles dont l'`uid` est neuf. Un héros sans perte n'a pas d'entrée. #5742 */
+export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[], combattants: readonly Combatant[], cat: Catalogue): PertesDuMembre[] {
+  return heros.flatMap((h) => {
+    const c = combattants.find((x) => x.id === h.id);
+    const deja = avant.get(h.id);
+    const pertes: Perte[] = [
+      ...(h.dead ? [{ genre: 'mort' } as const] : []),
+      ...(c?.exitReason ? [{ genre: 'sortie', raison: c.exitReason } as const] : []),
+      ...(c && !h.dead && !c.exitReason && hasCondition(c, COND.inconscient, cat) ? [{ genre: 'horsDeCombat' } as const] : []),
+      ...(h.critEntriesSuffered ?? []).slice(deja?.critiques ?? 0).map((critId) => ({ genre: 'critique', critId }) as const),
+      ...(h.traumas ?? []).filter((t) => !deja?.sequelles.has(t.uid)).map((t) => ({ genre: 'sequelle', traumaUid: t.uid }) as const),
+    ];
+    return pertes.length ? [{ heroId: h.id, pertes }] : [];
   });
 }
 

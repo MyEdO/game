@@ -1,6 +1,6 @@
 /**
  * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir et la case
- * à cocher (MyEdO/game#5805). Chaînes HTML que dessinent `kit.css` et, pour les deux dernières, `page.css`.
+ * à cocher (MyEdO/game#5805). Chaînes HTML que dessinent `kit.css` et, pour la dernière, `page.css`.
  */
 import { esc, picto } from './kit';
 import { ligneDeListe, puce } from './listes';

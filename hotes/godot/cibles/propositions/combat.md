@@ -149,18 +149,24 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - À valider (#4585) : sous la bannière d'issue d'un combat, la sortie a une largeur (254) pour toutes les issues.
 
 ## fin-victoire (F1)
-- Le cartouche « Victoire » remonte ; le bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory`
-  (`src/noyau/pendings.ts:84-99`) : « Expérience » de chaque héros et « Argent » (`ecran.victoire.*`), les vaincus groupés, le butin
-  ligne par ligne.
-- Verbes : un portrait d'une ligne, `fenetreChoisir('victoire', 'ligne', …)` (« Attribuer », la ligne quitte la liste ;
-  non attribuée, elle va au premier héros à la fermeture, `src/noyau/issueDeCombat.ts:47`) ; « Dépecer »,
-  `fenetreChoisir('victoire', 'depecer', creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
+- Validée sur pièce par l'utilisateur le 2026-12-06 (https://github.com/MyEdO/game/issues/5742#issuecomment-7457195974) :
+  sous la bannière « Victoire », l'Expérience de chaque membre et l'argent réparti entre les bourses en une phrase ; le
+  bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory` (`src/noyau/pendings.ts:111-127`) en trois places :
+  les pertes (un membre touché par ligne : mort, hors de combat, séquelle), les vaincus groupés, le butin ligne par
+  ligne avec son destinataire (`listeAChoisir`, chaque membre et sa charge) ; pertes et butin défilent, de 4 à 15
+  membres.
+- Revue et validée le même jour (https://github.com/MyEdO/game/issues/5742#issuecomment-7457873976) : les trois
+  colonnes prennent toute la hauteur de la fenêtre, leur barre de défilement visible ; « Reprendre » est le rond
+  maître de la fin du tour, à sa place. Cas limites : `fin-victoire-compagnie` (quinze membres, les pertes d'un membre
+  l'une sous l'autre, les PX regroupés par montant), `fin-victoire-sans-butin` (« Aucune perte. », « Aucun objet. »,
+  l'argent omis quand il est nul), `fin-impasse` (« Le combat s'enlise », « Reprendre » sous la bannière).
+- Verbes : le destinataire d'une ligne, `fenetreChoisir('victoire', 'ligne', …)` (non attribuée, elle va au premier
+  héros à la fermeture, `src/noyau/issueDeCombat.ts:50`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
+  creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
 - Réfs : dépeçage ZI 13 l.304-316, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
-  `src/noyau/combatEffects.ts:359`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
-- À valider : le cartouche reste centré au-dessus du bandeau (tension F1 inchangée) ; 20 PX, 14/6 et les trois objets
-  sont des valeurs d'exemple (donnée de scène) ; « Reprendre » (charte) là où le jeu dit « Continuer »
-  (`verbe.victoire.fermer`, `src/i18n/messages/fr.ts:352`) ; deux portraits par ligne plutôt que les colonnes de
-  `exploration-et-recit/butin`.
+  `src/noyau/combatEffects.ts:506`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
+- Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
+  (charte) là où le jeu dit « Continuer » (`verbe.victoire.fermer`).
 
 ## fin-defaite, fin-repli, fin-aneantissement (F2)
 - Un cartouche par fenêtre du noyau, titre et bouton au libellé du jeu (`fenetre.*`, `verbe.*.fermer`,

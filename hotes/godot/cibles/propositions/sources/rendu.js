@@ -67,6 +67,7 @@
     'fenetre/gauche': [16, 14, 272, 124], 'fenetre/centre': [300, 14, 342, 112], 'fenetre/droite': [654, 14, 272, 124],
     ...Object.fromEntries(Object.entries(PLACES_DU_CAMP).flatMap(([nom, [x, y, l, h]]) => [[`fenetre/gauche-${nom}`, [16 + x, 14 + y, l, h]], [`fenetre/droite-${nom}`, [654 + 272 - x - l, 14 + y, l, h]]])),
     'fenetre/large': [300, 14, 626, 124],
+    'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172],
     'fenetre/rubrique-1': [300, 14, 200, 16], 'fenetre/rubrique-2': [513, 14, 200, 16], 'fenetre/rubrique-3': [726, 14, 200, 16],
     'fenetre/carte-1': [300, 32, 200, 92], 'fenetre/carte-2': [513, 32, 200, 92], 'fenetre/carte-3': [726, 32, 200, 92],
     'fenetre/cible': [726, 14, 200, 112],
@@ -385,11 +386,14 @@
   /* `fin` : la fin du tour se presse ; `lu` : le combattant dont la fiche est lue ; `journal` : le journal entier est ouvert ;
      `cede` : un mobile (l'aperçu d'une cible, la fiche d'un combattant) prend le rect du journal, qui revient quand il
      se ferme */
+  /* le geste qui fait avancer le combat et sa fin, au rond maître sous son nom, à la place de la fin du tour ; `ferme` :
+     le rond éteint, qu'on ne peut presser */
+  const rondDeFin = (icone, texte, { ferme = false } = {}) => `<div id="fin" class="${ferme ? 'ferme' : ''}" data-piece="fin-du-tour">${Kit.rond(dessin(icone), texte, '', 'maitre', { ferme })}<span class="rubrique ombre">${texte}</span></div>`;
   const combat = (c, { fin = false, lu = null, journal = false, cede = false } = {}) => [
     Kit.cadre(`${Kit.titre({ texte: `Round ${c.round}` })}${Kit.rubrique({ texte: c.tour ? `tour ${c.tour.rang}<br>sur ${c.tour.sur}` : 'le round<br>débute' })}`, { fond: 'bois', attrs: pose('round') }),
     `<div id="ordre" data-piece="ordre">${[...c.ordre.slice(c.tour ? 1 : 0).map((id) => rangDe(id, id === lu ? 'lu' : '')), borne(c.round + 1), ...c.suivant.map((id, k) => rangDe(id, k ? 'fantome loin' : 'fantome'))].reverse().join('')}${places('ordre', { actif: c.tour && rangDe(c.ordre[0], 'actif') })}</div>`,
     ...(cede ? [] : [`<div id="journal" data-piece="journal">${Kit.rubrique({ texte: 'Journal', fin: Kit.rond(dessin('journal'), 'Journal', '', 'petit', { arme: journal }) })}${Kit.defile(c.journal.map(entree).join(''), { classe: 'au-pied', liste: true })}</div>`]),
-    `<div id="fin" class="${fin ? '' : 'ferme'}" data-piece="fin-du-tour">${Kit.rond(dessin('fin'), 'Fin du tour', '', 'maitre', { ferme: !fin })}<span class="rubrique ombre">Fin du tour</span></div>`,
+    rondDeFin('fin', 'Fin du tour', { ferme: !fin }),
   ];
 
   /* 5. Combat, le tour : la barre de l'actif (valeurs à gauche, portrait au centre, actions à droite, rangées par
@@ -492,13 +496,20 @@
     ...(e.offres ?? []).map(offre),
   ];
 
-  /* 7. Ce que rend une victoire, dans une fenêtre du bas sous la bannière : l'Expérience et l'argent, les vaincus, le
-     butin, à qui va chaque objet ; l'action unique de l'issue en pied */
-  const butin = (b, action) => bandeauDuJet('Butin', 'butin', places('fenetre', {
-    gauche: `<div class="gains">${Kit.reserves([jetonDe({ id: 'experience', nom: 'Expérience', valeur: b.experience })], 'grand')}<div class="argent"><b class="gothique">${b.argent.shillings}/${b.argent.pence}</b><span class="rubrique">Argent</span></div></div>`,
-    centre: `<div class="vaincus">${Kit.rubrique({ texte: 'Vaincus' })}${b.vaincus.map((v) => Kit.ligneDeListe({ nom: `${echapper(v.nom)} ×${v.nombre}`, fin: v.depecer ? options([['Dépecer']]) : '' })).join('')}</div>`,
-    droite: `<div class="lignes-b">${Kit.rubrique({ texte: 'Butin, à qui va chaque objet' })}${b.objets.map((o) => `<div class="ligne-b"><span data-texte="butin ${echapper(o.nom)}">${echapper(o.nom)}</span><i class="rubrique">Attribuer</i>${o.pour.map((h) => portraitDuBuste(h, { taille: 'menu' })).join('')}</div>`).join('')}</div>` }),
-  [Kit.plaque(echapper(action), '', { armee: true, taille: 'geste' })]);
+  /* 7. Ce que rend une victoire, dans une fenêtre du bas sous la bannière : les pertes, les vaincus, le butin et le
+     destinataire de chaque objet, choisi parmi les membres ; les trois sur toute la hauteur ; l'action unique de l'issue au rond de la fin du tour. L'Expérience et
+     l'argent se disent sous la bannière */
+  /* ce que la victoire rapporte, en une phrase sous la bannière : l'Expérience, d'un montant pour chaque membre ou par
+     montant le nombre de membres qui l'ont gagné, puis l'argent réparti entre les bourses, s'il y en a */
+  const gainsDe = (b) => [
+    b.experience.length === 1 && b.experience[0].membres === b.effectif ? `${b.experience[0].px} PX pour chaque membre`
+      : b.experience.map((x) => `${x.px} PX pour ${x.membres} membre${x.membres > 1 ? 's' : ''}`).join(Kit.separateur()),
+    ...(b.argent ? [`${b.argent.shillings}/${b.argent.pence} répartis entre les bourses`] : []),
+  ].join(Kit.separateur());
+  const butin = (b) => bandeauDuJet('Butin', 'butin', places('fenetre', {
+    'pleine-gauche': `<div class="lignes-b pertes">${Kit.rubrique({ texte: 'Pertes' })}${b.pertes.length ? Kit.defile(b.pertes.map((x) => `<div class="ligne-b${x.pertes.length > 1 ? ' plusieurs' : ''}"><span data-texte="perte ${echapper(x.nom)}">${echapper(x.nom)}</span><i>${x.pertes.map(echapper).join('<br>')}</i></div>`).join(''), { liste: true }) : Kit.glose({ texte: 'Aucune perte.' })}</div>`,
+    'pleine-centre': `<div class="vaincus">${Kit.rubrique({ texte: 'Vaincus' })}${b.vaincus.map((v) => Kit.ligneDeListe({ nom: `${echapper(v.nom)} ×${v.nombre}`, fin: v.depecer ? options([['Dépecer']]) : '' })).join('')}</div>`,
+    'pleine-droite': `<div class="lignes-b objets">${Kit.rubrique({ texte: 'Butin, à qui va chaque objet' })}${b.objets.length ? Kit.defile(b.objets.map((o) => `<div class="ligne-b"><span data-texte="butin ${echapper(o.nom)}">${echapper(o.nom)}</span>${Kit.listeAChoisir({ entrees: b.compagnie.map((c) => ({ cle: c.cle, nom: c.nom, precision: c.charge })) }, o.a, '', { coche: dessin('coche'), attente: 'À qui ?' })}</div>`).join(''), { liste: true }) : Kit.glose({ texte: 'Aucun objet.' })}</div>` }), []);
 
   /* ───────── les options ───────── */
   const curseur = (v, min, max, texte = v, l = 118) => `<span class="curseur">${Kit.reglette((v - min) / (max - min), l)}<span class="val gothique">${texte}</span></span>`;
@@ -1658,7 +1669,7 @@
     /* 5. Combat : le tour de l'actif */
     combat: { ...COUR, poser: tourDeCombat },
     /* 7. Issue d'un combat : la bannière, l'action unique dessous, le système */
-    recit: { ...COUR, poser: (e) => [SYSTEME, issueAuxPlaces(echapper(e.titre), { suite: e.suite ? echapper(e.suite) : '', geste: e.butin ? '' : Kit.plaque(echapper(e.action), '', { armee: true, taille: 'appel' }) }), ...(e.butin ? [butin(e.butin, e.action)] : [])] },
+    recit: { ...COUR, poser: (e) => [SYSTEME, issueAuxPlaces(echapper(e.titre), { suite: e.butin ? gainsDe(e.butin) : e.suite ? echapper(e.suite) : '', geste: e.butin ? '' : Kit.plaque(echapper(e.action), '', { armee: true, taille: 'appel' }) }), ...(e.butin ? [butin(e.butin), rondDeFin('jouer', echapper(e.action))] : [])] },
   };
   /* 3. Fiche : le dossier d'une possession sur la mer, ou le héros sur le mur */
   GABARITS.fiche = 'possession' in etat
