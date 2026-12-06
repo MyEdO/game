@@ -94,6 +94,8 @@ const NOMMES = [
   'accuse-de-sorcellerie',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
+  // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
+  'perdue|morte',
   // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.
   'destinee',
   // `idDIconeSchema` : les ids du registre d'icônes (`ICON_DEFS`), libellés par leur propre `label`.
@@ -265,6 +267,8 @@ const NOMMES = [
   'plusPrecieux|auHasard',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
   'investir|planque|mecenat',
+  // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
+  'jusquAuTraitement',
   'held|mainHand',
   'magic',
   'maxUnits',

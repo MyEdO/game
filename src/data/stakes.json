@@ -273,6 +273,23 @@
     }
   },
   {
+    "id": "animal-neglige-suite",
+    "type": "stakes",
+    "label": "Suites de la négligence",
+    "cascade": "nuit",
+    "template": "mais avec le temps, il va connaître des problèmes plus importants. Il risque par exemple de tomber malade, de perdre un fer ou d'attraper des parasites, sachant que le premier et le dernier cas sont potentiellement transmissibles au cavalier. Évidemment, la bête peut aussi décider de s'enfuir pour échapper aux mauvais traitements.",
+    "form": "verbatim",
+    "source": {
+      "book": "aux-armes",
+      "page": 105,
+      "note": "AA 09 l.15"
+    },
+    "rule": {
+      "id": "soin-aux-animaux",
+      "type": "skill"
+    }
+  },
+  {
     "id": "soin-des-animaux",
     "type": "stakes",
     "label": "Soin des animaux",

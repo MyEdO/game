@@ -631,6 +631,22 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 ---
 
+## Poux — MSR 6
+
+**Sources RAW** : `MSR 08 l.68-76`, folio 69 (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik/08 - CHAPITRE 6 - Wittgendorf.md`), encadré « Ravi de « poux » rencontrer ».
+
+> « Parmi les traitements efficaces, on trouve l'utilisation d'un peigne très fin pour enlever les poux et leurs lentes, le rasage de la tête ou encore l'utilisation d'un savon de soude caustique très rugueux. » (`MSR 08 l.70`)
+
+**Contraction :** sur un échec à un Test de Résistance Accessible (+20) après un contact rapproché avec une personne infectée (`MSR 08 l.72-74`).
+
+**Incubation :** 1d10+5 heures. **Durée :** jusqu'au traitement (`MSR 08 l.74`).
+
+**Symptômes :** démangeaisons fréquentes, honte (`MSR 08 l.76`).
+
+**Implémentation** (#6280) : entrée `poux` de `src/data/maladies.json`, Durée `jusquAuTraitement` (`sansEcheance`, `src/engine/disease.ts`) ; la Honte est un symptôme textuel ; le peigne (`LDB 67 l.46`) la guérit par `cureDisease { disease: 'poux' }` sans être consommé. Rasage, savon et soin d'autrui : #6325 ; contagion au contact rapproché : #6326.
+
+---
+
 ## Remèdes à base de plantes — MSRC 2 (volet maladies)
 
 **Sources RAW** : `MSRC 04 l.184-245` (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/04 - CHAPITRE 2 - Les herbes et leurs usages.md`)
