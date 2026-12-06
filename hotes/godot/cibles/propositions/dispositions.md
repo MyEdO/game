@@ -330,9 +330,9 @@ signets.
     la pièce » passe du bloc de gauche au groupe des actions, à droite, en dernier). Salon en ligne : inchangé.
     *Raison :* ce sont des actions du jeu ; la croix et le retour ferment des écrans.
 
-## S'écarte d'une maquette jugée
+## S'écarte des images de `../maquettes/`
 
-Les maquettes jugées sont dessinées sur la toile d'origine : toutes se recomposent en 1280 × 720 par la table des
+Les images de `../maquettes/`, proposées (désavouées comme cibles le 2026-11-19, #4411), sont dessinées sur la toile d'origine : toutes se recomposent en 1280 × 720 par la table des
 cadres (cadres du bas à 960, décor plus étroit). Les écarts ci-dessous sont ceux qui restent, mesurés depuis le bord
 ou le coin d'ancrage de chaque pièce.
 
@@ -422,7 +422,7 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Coop` :1974 | `'coop'` | **forme** : `'sieges' in etat` (`R:1785`) |
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |
 | `Carnet` :1355 | `'carnet'` | `decor` `salle` de `gestion` |
-| `Compagnie` | `'nouvelle-partie'` | `decor` `compagnie` |
+| `NouvellePartie` :1897 | `'nouvelle-partie'` | `decor` `compagnie` |
 | `FinDeSeance` :1849 | `'fin-de-seance'` | `decor` `jeu` de `gestion` |
 | `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |

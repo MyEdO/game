@@ -4,7 +4,8 @@
  * `<sortie>/planches/communes/`. Chaque planche désigne les réponses de son état par leur empreinte. `etalonsSansPlanche` rend les étalons qu'aucune planche ne porte. `coteACote` pose la maquette
  * déclarée, ramenée à la taille de la capture, au-dessus de la capture et de leur fondu, ou dit pourquoi il ne le peut.
  * La vue de base du projet est la vue de référence ramenée à 720 de haut : l'interface s'y dessine comme sur sa maquette
- * à toute fenêtre, plus large en ratio que la maquette ou non.
+ * à toute fenêtre, plus large en ratio que la maquette ou non. `ecartsAuxValidees` rend les états validés dont le rendu
+ * manque ou a changé ; chaque entrée de `cibles/validees.json` porte sa date, son empreinte et le lien de l'accord (#6286).
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { decodePng } from '../../scripts/qc/lib/pngDecode.mjs';
 import VUES_RECETTE from '../../scripts/recette/vues-recette.json';
 import { encoderPng } from '../../scripts/qc/lib/pngEncode.mjs';
-import { coteACote, deposerLesPlanches, etalonsSansPlanche, MAQUETTES, VUE_DE_BASE } from './planches.mjs';
+import { coteACote, deposerLesPlanches, ecartsAuxValidees, etalonsSansPlanche, MAQUETTES, MAQUETTES_VALIDEES, VUE_DE_BASE } from './planches.mjs';
 
 const racine = mkdtempSync(join(tmpdir(), 'planches-3935-'));
 afterAll(() => rmSync(racine, { recursive: true, force: true }));
@@ -92,5 +93,23 @@ describe('la vue de base du projet', () => {
     const hauteur = 720;
     const reference = VUES_RECETTE.find((v) => v.nom === 'bureau')!;
     expect(VUE_DE_BASE).toEqual({ largeur: Math.floor((reference.largeur * hauteur) / reference.hauteur), hauteur });
+  });
+});
+
+describe('maquettes validées (#6286)', () => {
+  const validees = { 'a-x': { empreinte: 'e1' }, 'a-y': { empreinte: 'e2' }, 'b-z': { empreinte: 'e3' } };
+  it('rend les états dont le rendu manque ou diffère, seulement eux', () => {
+    const rendus: Record<string, string> = { 'a-x': 'e1', 'a-y': 'autre' };
+    expect(ecartsAuxValidees(validees, (nom: string) => rendus[nom])).toEqual(['a-y', 'b-z']);
+    expect(ecartsAuxValidees(validees, (nom: string) => validees[nom as keyof typeof validees].empreinte)).toEqual([]);
+  });
+  it('chaque état validé porte sa date, son empreinte et le lien daté de l’accord de Clément', () => {
+    const registre = JSON.parse(readFileSync(MAQUETTES_VALIDEES, 'utf8')) as Record<string, Record<string, string>>;
+    for (const [nom, v] of Object.entries(registre)) {
+      expect(Object.keys(v).sort(), nom).toEqual(['accord', 'date', 'empreinte']);
+      expect(v.date, nom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(v.empreinte, nom).toMatch(/^[0-9a-f]{64}$/);
+      expect(v.accord, nom).toMatch(/^https:\/\/github\.com\/MyEdO\/game\/(issues|pull)\/\d+#issuecomment-\d+$/);
+    }
   });
 });

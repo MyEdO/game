@@ -24,7 +24,7 @@ import { brancherLaCadence, dessinerLaCadence } from './cadence';
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
 import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
-import { cadre, esc, picto, plaque, portrait, ruban } from '../kit/kit';
+import { cadre, esc, picto, plaque, portrait, ruban, type DessinDIcone } from '../kit/kit';
 import {
   calqueDEffets,
   mouvementReduit,
@@ -42,7 +42,7 @@ import { cartouche, rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Habillage, type Plateau } from './plateau';
 import { buste, figurine, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
-import { traceDeLIcone } from '../../src/hote/elements';
+import { dessinDeLIcone } from '../../src/hote/icones';
 import { gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { gainDuSon } from '../../src/hote/preferences';
 import { lecteurDeSons, type Son } from '../kit/sons';
@@ -157,7 +157,7 @@ export interface SourceVivante {
  *  ligne du journal, le `stockage` où persistent les préférences que l'écran règle (le son, la cadence ; `null` sans). */
 export type CombatDuProjet = (SourceFigee | SourceVivante) & {
   habillage?: Habillage;
-  icones?: { combat: string; journal: string };
+  icones?: { combat: DessinDIcone; journal: DessinDIcone };
   gloser?: (el: HTMLElement) => void;
   stockage?: Stockage | null;
 };
@@ -166,7 +166,7 @@ export type CombatDuProjet = (SourceFigee | SourceVivante) & {
  *  livre (`gloserLeLivre`), le stockage de la page. */
 const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser' | 'stockage'>> = {
   habillage: {},
-  icones: { combat: traceDeLIcone('action/attaquer'), journal: traceDeLIcone('navigation/compendium') },
+  icones: { combat: dessinDeLIcone('action/attaquer'), journal: dessinDeLIcone('navigation/journal') },
   gloser: gloserLeLivre,
   stockage: STOCKAGE_DE_LA_PAGE,
 };
@@ -295,11 +295,11 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
       <ol class="ordre" aria-label="Ordre du round"></ol>
       ${vivante ? '<div class="cadence"></div>' : ''}
       <div class="vitesse" role="group" aria-label="Vitesse">${[1, 2, 4].map((v) => `<button type="button" class="plaque petite laiton${v === 1 ? ' armee' : ''}" data-v="${v}"><div>×${v}</div></button>`).join('')}<button type="button" class="plaque petite laiton" data-v="0"><div>Passer</div></button></div>
-      <div class="son-du-combat" role="group" aria-label="Son" data-son><span class="coupure">${basculeDuSon()}</span>${plaque(esc(t('ecran.partie.reglages')), 'data-options-du-son aria-expanded="false"', { taille: 'petite', icone: traceDeLIcone('interface/reglages') })}</div>
+      <div class="son-du-combat" role="group" aria-label="Son" data-son><span class="coupure">${basculeDuSon()}</span>${plaque(esc(t('ecran.partie.reglages')), 'data-options-du-son aria-expanded="false"', { taille: 'petite', icone: dessinDeLIcone('interface/reglages') })}</div>
     </header>
     <div class="options-du-son" hidden></div>
     <div class="tour" id="tour" aria-live="polite"></div>
-    <div class="champ"><div class="plateau-cadre"><div class="plateau"></div></div></div>
+    <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     ${vivante ? '<div class="main"></div>' : ''}
     <div class="combat-pied">
       ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', classe: 'panneau-journal' })}
@@ -751,7 +751,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   plateau = poserLePas($('.plateau'), p, r.habillage);
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
   const actif = pions.find((q) => q.id === p.actif);
-  const champ = $('.champ');
+  const champ = $('.champ-de-bataille');
   if (actif && champ && champ.scrollWidth > champ.clientWidth) {
     const k = Number($('.plateau-cadre')?.style.getPropertyValue('--k')) || 1;
     champ.scrollTo({ left: (Number(figureDe(actif.id)!.dataset.px) - plateau.cadrage.x) * k - champ.clientWidth / 2, behavior: anime ? 'smooth' : 'auto' });

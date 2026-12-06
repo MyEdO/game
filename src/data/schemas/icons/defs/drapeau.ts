@@ -24,10 +24,7 @@ export const icons: IconFamily = [
   {
     id: 'drapeau/focalisation',
     label: 'Focalisation',
-    svg:
-      `<circle ${K} cx="12" cy="12" r="5.3"/>` +
-      `<circle ${F} cx="12" cy="12" r="2"/>` +
-      `<path ${KF} d="M4.7 4.7 L7.5 7.5 M19.3 4.7 L16.5 7.5 M4.7 19.3 L7.5 16.5 M19.3 19.3 L16.5 16.5"/>`,
+    trace: '<circle cx="12" cy="12" r="2.200"/><path d="M12 4.500a7.500 7.500 0 1 0 7.500 7.500M12 8a4 4 0 1 1-4 4M19.500 12a7.500 7.500 0 0 0-3-6"/>',
   },
   {
     id: 'drapeau/affame',
@@ -51,10 +48,7 @@ export const icons: IconFamily = [
   {
     id: 'drapeau/posture-defensive',
     label: 'Posture défensive',
-    svg:
-      `<path ${F} d="M12 3.2 C14.7 4.6 17.2 5.3 19.7 5.5 C19.6 12.4 17.1 17.5 12 20.7 C6.9 17.5 4.4 12.4 4.3 5.5 C6.8 5.3 9.3 4.6 12 3.2 Z"/>` +
-      `<circle fill="var(--gold)" stroke="none" cx="12" cy="10.4" r="1.6"/>` +
-      `<path ${KF} d="M2.4 9.9 L4.9 11 M2.9 14.4 L5.2 14"/>`,
+    trace: '<path d="M12 3l7.500 2.500v5.500c0 4.800-3.200 8-7.500 9.500-4.300-1.500-7.500-4.700-7.500-9.500V5.500zM12 3v17.500M4.500 10.500h15"/>',
   },
   {
     id: 'drapeau/embusque',
