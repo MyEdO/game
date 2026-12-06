@@ -179,8 +179,11 @@
 .pertes .defile{flex:1;min-height:0}
 #jet .pertes .ligne-b{height:26px}
 .pertes .ligne-b i{font-size:14px}
+#jet .pertes .ligne-b.plusieurs{height:auto;align-items:flex-start;padding:4px 0;line-height:20px}
+.pertes .ligne-b i{text-align:right}
 .vaincus,.lignes-b{padding-left:22px;border-left:1px solid rgba(60,40,20,.4);height:108px}
 .vaincus .rub,.lignes-b .rub{margin-bottom:3px}
+.butin :is(.vaincus,.lignes-b){height:172px}
 #jet .vaincus .options .plaque{min-width:0}
 .ligne-b{display:flex;align-items:center;gap:9px;height:28px;font-size:14.5px;color:#2a1d12;border-bottom:1px solid rgba(60,40,20,.25)}
 .ligne-b span{flex:1}

@@ -155,6 +155,11 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   les pertes (un membre touché par ligne : mort, hors de combat, séquelle), les vaincus groupés, le butin ligne par
   ligne avec son destinataire (`listeAChoisir`, chaque membre et sa charge) ; pertes et butin défilent, de 4 à 15
   membres.
+- Revue et validée le même jour (https://github.com/MyEdO/game/issues/5742#issuecomment-7457873976) : les trois
+  colonnes prennent toute la hauteur de la fenêtre, leur barre de défilement visible ; « Reprendre » est le rond
+  maître de la fin du tour, à sa place. Cas limites : `fin-victoire-compagnie` (quinze membres, les pertes d'un membre
+  l'une sous l'autre, les PX regroupés par montant), `fin-victoire-sans-butin` (« Aucune perte. », « Aucun objet. »,
+  l'argent omis quand il est nul), `fin-impasse` (« Le combat s'enlise », « Reprendre » sous la bannière).
 - Verbes : le destinataire d'une ligne, `fenetreChoisir('victoire', 'ligne', …)` (non attribuée, elle va au premier
   héros à la fermeture, `src/noyau/issueDeCombat.ts:50`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
   creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.

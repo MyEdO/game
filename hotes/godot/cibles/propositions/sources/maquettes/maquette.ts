@@ -496,13 +496,14 @@ export interface TourDeCombat {
   offres?: OffreDuChamp[];
 }
 
-/** Ce que rend une victoire : ce que le combat a coûté à chaque membre touché (`pertes`), l'Expérience de chaque
+/** Ce que rend une victoire : ce que le combat a coûté à chaque membre touché (`pertes`, une ligne par membre, ses pertes l'une sous l'autre), l'Expérience de chaque
  *  membre, l'argent réparti entre les bourses, les vaincus (leur nombre ; `depecer`, ceux qu'on peut dépecer), le
  *  butin, chaque objet avec le membre qui le reçoit (`a`), choisi parmi la `compagnie` (sa charge). */
 export interface Butin {
-  pertes: { nom: string; perte: string }[];
-  experience: number;
-  argent: { shillings: number; pence: number };
+  pertes: { nom: string; pertes: string[] }[];
+  experience: { px: number; membres: number }[];
+  effectif: number;
+  argent?: { shillings: number; pence: number };
   vaincus: { nom: string; nombre: number; depecer?: true }[];
   objets: { nom: string; a: string }[];
   compagnie: { cle: string; nom: string; charge: string }[];

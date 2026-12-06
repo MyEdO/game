@@ -1,6 +1,8 @@
 /* Les pièces de page du kit (`pages.ts`) : le défilé, la colonne d'un panneau et la bannière d'issue. */
-/* ce qui défile dans sa place, sa barre fine dit la suite */
-.defile{min-height:0;overflow-y:auto;scrollbar-width:thin}
+/* ce qui défile dans sa place, en hauteur seule, à la molette ou par sa barre fine qui dit la suite : laiton sur le bois,
+   encre sur le parchemin */
+.defile{min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--filet-or-vif) transparent}
+.parchemin .defile{scrollbar-color:var(--trait-encre) transparent}
 /* la colonne d'un panneau (`colonne`) : sa tête, son corps qui défile et prend la hauteur laissée, son pied, son geste
    et sa note ; chaque part au haut de sa place, les entrées du corps à 6 px l'une de l'autre, le geste sur toute la
    largeur */
