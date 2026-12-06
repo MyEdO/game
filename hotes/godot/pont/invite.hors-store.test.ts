@@ -5,7 +5,7 @@
  * contexte. Le pair joué par `FakeSocket`, les minuteurs factices.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { drainer, erreurDe, suiteDe, table, type Reponse } from './pont.testkit';
+import { drainer, erreurDe, gestesDessines, suiteDe, table, type Reponse } from './pont.testkit';
 import type { ReseauDuPont } from './pont';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import { COULEUR_A_MODIFIER, poserLaCouleurAModifier, remettreLaBibliotheque, renommerLaCouleur } from '../../../src/hote/catalogue.testkit';
@@ -632,8 +632,15 @@ describe('la création d’un héros chez un invité (#6048)', () => {
     const boutonDe = (zone: 'creation.corps' | 'creation.gestes', id: string) => (vue.zones[zone] as Element[]).find((e): e is Bouton => e.type === 'bouton' && e.id === id);
     // Chaque page tranchée comme au pont seul (`creation.hors-store.test.ts`) : un choix ouvert par sa première option
     // libre, chaque geste du corps une fois, les Augmentations et le Destin à leur dernière option ; puis la suivante.
+    // Une fenêtre de dés ouverte par un tirage se vide d'abord, à son geste focalisé (`fenetresVidees`).
     const joues = new Set<string>();
     for (let n = 0; !boutonDe('creation.gestes', 'engager') && n < 200; n++) {
+      if (vue.projection.fenetre) {
+        const lancer = gestesDessines(vue).find((x): x is Bouton => x.type === 'bouton' && x.focus)!;
+        suiteDe(appel('jouer', lancer.jeu));
+        vue = await relayer();
+        continue;
+      }
       const suivante = boutonDe('creation.gestes', 'suivante')!;
       const choix = vue.zones['creation.corps'].filter((e): e is Choix => e.type === 'choix' || e.type === 'liste');
       const ouvert = choix.find((e) => !e.valeurs.some((v) => v.presse) && e.valeurs.some((v) => !v.refus));

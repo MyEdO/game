@@ -79,7 +79,7 @@ const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
 /** Les graines où chaque cas de l'après-bataille se cherche. */
-const GRAINES_DE_L_APRES_BATAILLE = Array.from({ length: 30 }, (_, i) => i + 1);
+const GRAINES_DE_L_APRES_BATAILLE = Array.from({ length: 60 }, (_, i) => i + 1);
 /** Le cas de chaque graine déjà jouée de l'après-bataille ; `null` : pas une victoire. */
 const casDesGraines = new Map<number, Omit<ApresLaBataille, 'pxDuSolde'> | null>();
 const memeCas = (a: Omit<ApresLaBataille, 'pxDuSolde'> | null | undefined, b: ApresLaBataille) =>
@@ -161,7 +161,7 @@ describe('recette du projet malepierre', () => {
   });
 
   it('deux bandes se recrutent par les gestes du noyau, chaque membre après le chef à gages payés d’avance par sa compagnie, la bande du joueur au groupe jusqu’à 15, la bande adverse dans sa compagnie, et reviennent de la sauvegarde', () => {
-    const { o, adversaire } = deuxBandes(11, [15, 5]);
+    const { o, adversaire, faits } = deuxBandes(11, [15, 5]);
     const s = o.partie.etat();
     const bandeAdverse = s.compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
     expect([s.party.length, bandeAdverse.length]).toEqual([15, 5]);
@@ -174,9 +174,7 @@ describe('recette du projet malepierre', () => {
       expect(chef!.gages, `${chef!.label}, le chef, n’est pas à gages`).toBeUndefined();
       for (const h of membres) expect(h.gages, `${h.label} n’a pas sa première semaine payée`).toEqual({ payeeJusqua: semaineCourante(s) });
     }
-    const faits = s.journal.flatMap((e) => (e.sorte === 'fait' ? [e.fait] : []));
     const payes = faits.filter((f) => f.genre === 'gages');
-    // Le journal ne garde que ses dernières lignes (`ecrireAuJournal`) : la bande adverse, levée la dernière, y est entière.
     expect(payes.map((f) => f.cible).slice(1 - bandeAdverse.length)).toEqual(bandeAdverse.slice(1).map((h) => h.id));
     const richesse = toBrass({ gold: 100, silver: 0, brass: 0 });
     expect(faits.filter((f) => f.genre === 'argent' && f.valeur === richesse).map((f) => f.cible).slice(-1), 'la richesse de départ va au chef de la bande').toEqual([bandeAdverse[0]!.id]);

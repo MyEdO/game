@@ -17,7 +17,7 @@ const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
  *  partis au Reikwald, leur première salle remplacée par `salle`. */
 /** La graine dont la déroute met un héros hors de la rencontre par son Destin, cas émergent de la bataille : mesurée, la
  *  première de 1 à 120. */
-const GRAINE_DU_DESTIN = 42;
+const GRAINE_DU_DESTIN = 7;
 
 function enRoute(salle: Salle, graine = 1) {
   const e = nouvellePartie(graine);

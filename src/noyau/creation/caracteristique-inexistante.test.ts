@@ -11,10 +11,10 @@ import { buyCharAdvance, coutDeLAugmentation } from '../../engine/advancement';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { RegleOptionnelleId } from '../../engine/policy';
 import {
-  buildHero, careerCharKeys, carrieresOffertes, charRolls, draftChars, draftLevel, newDraft, pointsARepartir, rollDraftChars, validateStep,
+  buildHero, careerCharKeys, carrieresOffertes, draftChars, draftLevel, newDraft, pointsARepartir, validateStep,
   withAssignment, withCareer, withCharMode, withCompteur, withSpecies, withStar, type CreatorDraft,
 } from './brouillon';
-import { brouillonAuxJets } from './remplir.testkit';
+import { avecLesFaces, avecLesJets, brouillonAuxJets } from './remplir.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 
 const CT: CharKey = 'capacite-de-tir';
@@ -29,18 +29,21 @@ function brouillon(seed = 1): CreatorDraft {
   return withCareer(d, carriere.id);
 }
 
+/** Les dix 2d10, tous différents. */
+const JETS = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+
 describe('une Caractéristique inexistante sous les trois méthodes (CRB 014 l.5, l.15, l.17)', () => {
   it('tirée : 0 sans jet, les autres à la base plus leur jet', () => {
-    const d = rollDraftChars(brouillon());
-    const jets = charRolls(d);
+    const d = avecLesJets(brouillon(), JETS);
+    const jets = JETS;
     const chars = draftChars(d, cat);
     expect(CHAR_KEYS.map((k, i) => chars[k] - (k === CT ? 0 : 20 + jets[i]))).toEqual(CHAR_KEYS.map(() => 0));
   });
 
   it('réassignée : le jet qu’elle tient est écarté, les neuf autres en portent chacune un', () => {
-    const tiree = rollDraftChars(withCharMode(brouillon(), 'reassigne'));
+    const tiree = avecLesJets(withCharMode(brouillon(), 'reassigne'), JETS);
     const d = withAssignment(tiree, CT, tiree.assignment.force);
-    const jets = charRolls(d);
+    const jets = JETS;
     const chars = draftChars(d, cat);
     expect(CHAR_KEYS.map((k) => (k === CT ? chars[k] : chars[k] - 20 - jets[d.assignment[k]]))).toEqual(CHAR_KEYS.map(() => 0));
     expect(validateStep(d, 'chars', cat)).toBeNull();
@@ -59,8 +62,8 @@ describe('aucune Augmentation ne la monte', () => {
   it('ni à la création, ni par les PX : le héros garde sa CT à 0', () => {
     const d = brouillon();
     expect(careerCharKeys(d, cat).includes(CT)).toBe(false);
-    expect(withCompteur(rollDraftChars(d), { genre: 'augmentation', k: CT }, 1, cat).charAdvancesAlloc[CT]).toBeUndefined();
-    const hero = buildHero(brouillonAuxJets(rollDraftChars(d), 'presentation', cat), idsDeTest, undefined, cat);
+    expect(withCompteur(avecLesFaces(d), { genre: 'augmentation', k: CT }, 1, cat).charAdvancesAlloc[CT]).toBeUndefined();
+    const hero = buildHero(brouillonAuxJets(d, 'presentation', cat), idsDeTest, undefined, cat);
     hero.xp = 10_000;
     expect([hero.characteristics[CT], hero.charAdvances?.[CT]]).toEqual([0, undefined]);
     expect(coutDeLAugmentation(hero, { kind: 'caracteristique', char: CT }, true, 0, cat).ok).toBe(false);
@@ -78,7 +81,7 @@ describe('aucun signe astral ne la modifie (ADE II 03 l.38)', () => {
     const cle = op.characteristic;
     const c = composerLeJeu({ regles, livre: livreDUneEspece({ ...CARACTERISTIQUES_DU_LIVRE, [cle]: null }) });
     const d = withSpecies(newDraft(1, c), ESPECE_DU_LIVRE);
-    const f = brouillonAuxJets(withStar(rollDraftChars(withCareer(d, carrieresOffertes(d, c)[0].id)), signe.id), 'presentation', c);
+    const f = brouillonAuxJets(withStar(withCareer(d, carrieresOffertes(d, c)[0].id), signe.id), 'presentation', c);
     expect([draftChars(f, c)[cle], buildHero(f, idsDeTest, undefined, c).characteristics[cle]]).toEqual([0, 0]);
   });
 });

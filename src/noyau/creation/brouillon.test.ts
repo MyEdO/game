@@ -9,13 +9,14 @@ import {
   avecLeJetDEspece,
   avecLeJetDeCarriere,
   avecLeSecondLancer,
-  rollDraftChars,
+  rerollDraftChars,
+  avecLaFaceDeCaracteristique,
   rollDraftTalents,
   speciesXp,
   careerXp,
   charsXp,
   xpTotal,
-  charRolls,
+  charRollPairs,
   draftChars,
   speciesTalentRandomCount,
   speciesTalentRandomDrawn,
@@ -45,6 +46,7 @@ import {
   withCareerTalent,
 } from './brouillon';
 import { CHAR_KEYS } from '../../engine/types';
+import { avecLesFaces, avecLesJets } from './remplir.testkit';
 import { trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -95,7 +97,7 @@ function readyDraft() {
   // de la carrière par défaut.
   return {
     ...d,
-    charsRolled: true, // gestes « Tirer aux dés » posés (#393 agentivité : exigés par la validation)
+    charFaces: avecLesFaces(d).charFaces,
     talentsRolled: true,
     charAdvancesAlloc: { [level.characteristics[0]]: 5 }, // une Caractéristique du Niveau 1 de la carrière
     fateSplit: { fate: Math.ceil(sp.fate.extra / 2), resilience: Math.floor(sp.fate.extra / 2) },
@@ -132,12 +134,11 @@ describe('B3 — Répartition simple des Compétences de carrière (étape 5)', 
 });
 
 describe('aléatoire FIGÉ (anti-savescum)', () => {
-  it('les dix jets 2d10 sont identiques à chaque lecture ; une relance change le lot', () => {
-    const d = draft();
-    expect(charRolls(d)).toEqual(charRolls(d));
-    const rerolled = { ...d, charRerolls: 1 };
-    expect(charRolls(rerolled)).not.toEqual(charRolls(d));
-    expect(charRolls(rerolled)).toEqual(charRolls(rerolled));
+  it('les dix 2d10 tombés se relisent identiques ; la relance les efface, que la porte fait retomber (LDB 05 l.341)', () => {
+    const d = avecLesJets(draft(), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(charRollPairs(d)).toEqual(charRollPairs(d));
+    const relance = rerollDraftChars(d);
+    expect([relance.charRerolls, charRollPairs(relance)]).toEqual([1, []]);
   });
   it('le jet d\'espèce pose la rangée qu\'il atteint et son espèce nominale', () => {
     const d1 = avecLeJetDEspece(draft(), 92, cat);
@@ -297,11 +298,10 @@ describe('agentivité (#393, amendement « ossature enforcée ») — aucun rés
     const d = draft();
     const sp = draftSpecies(d, cat)!;
     for (const k of CHAR_KEYS) expect(draftChars(d, cat)[k]).toBe(sp.baseChar[k] ?? 20); // aucun 2d10 pré-affiché
-    const rolled = rollDraftChars(d);
-    expect(rolled.charsRolled).toBe(true);
-    expect(rollDraftChars(rolled)).toBe(rolled); // déjà tiré → no-op (les valeurs restent figées par le seed)
-    const rolls = charRolls(rolled);
-    CHAR_KEYS.forEach((k, i) => expect(draftChars(rolled, cat)[k]).toBe((sp.baseChar[k] ?? 20) + rolls[i]));
+    const jets = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    const rolled = avecLesJets(d, jets);
+    expect(avecLaFaceDeCaracteristique(rolled, 9)).toBe(rolled); // les vingt faces tombées, la suivante ne s'écrit pas
+    CHAR_KEYS.forEach((k, i) => expect(draftChars(rolled, cat)[k]).toBe((sp.baseChar[k] ?? 20) + jets[i]!));
   });
   it('validation étape 3 : le geste est EXIGÉ pour les voies aux dés, pas pour les 100 Points', () => {
     expect(validateStep(draft(), 'chars', cat)).toBe('Tirez vos Caractéristiques aux dés.');
@@ -415,7 +415,7 @@ describe('second lancer sur la variante de la carrière tirée (AA 02 l.109-113 
   });
   it('caractéristiques : +50 gardées, +25 réassignées, 0 après relance ou 100 Points — et 0 sans le GESTE', () => {
     expect(charsXp(draft(), cat)).toBe(0); // pas de bonus pour un tirage jamais lancé (#393 agentivité)
-    const d = rollDraftChars(draft());
+    const d = avecLesFaces(draft());
     expect(charsXp(d, cat)).toBe(50);
     expect(charsXp({ ...d, charMode: 'reassigne' }, cat)).toBe(25);
     expect(charsXp({ ...d, charRerolls: 1 }, cat)).toBe(0);
@@ -470,7 +470,7 @@ describe('careerCharKeys (Augmentations de carrière)', () => {
 
 describe('validation des étapes', () => {
   it('Caractéristiques : 5 Augmentations et split Destin/Résilience exigés', () => {
-    const d = rollDraftChars(draft());
+    const d = avecLesFaces(draft());
     expect(validateStep(d, 'chars', cat)).toMatch(/5 Augmentations/);
     const ok = readyDraft();
     expect(validateStep(ok, 'chars', cat)).toBeNull();
@@ -640,7 +640,6 @@ describe('Magie mineure à la création (LDB 10 l.714) — BFM sorts inclus au T
         ...base,
         charMode: 'repartition' as const,
         pointBuy: { ...base.pointBuy, 'force-mentale': 7 }, // base 20 + 7 = 27 (bonus 2), à la frontière de décade
-        charsRolled: true,
         talentsRolled: true,
         speciesPlus5: speciesSkillDefaults(sp, undefined, undefined, cat).plus5,
         speciesPlus3: speciesSkillDefaults(sp, undefined, undefined, cat).plus3,

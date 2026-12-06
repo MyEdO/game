@@ -21,7 +21,7 @@ describe('la cache piégée, salle à choix', () => {
 
   it('fouiller : le héros choisi jette et lui seul reçoit la lame ; réussi, la bourse est prise', () => {
     const issues = new Set<boolean>();
-    for (let g = 1; g <= 30 && issues.size < 2; g++) {
+    for (let g = 1; g <= 60 && issues.size < 2; g++) {
       const e = devant('tresor', g);
       const choisi = e.roster[NONNE].c.id;
       const avant = blessures(e);

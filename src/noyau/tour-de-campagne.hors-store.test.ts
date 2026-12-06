@@ -1480,8 +1480,12 @@ describe('les levées (MyEdO/game#5959)', () => {
     const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 3));
     try {
       poserSous(o, 'Ligue', ['l1'], C, LIGUE, 'sedentaires');
-      for (let i = 0; i < 3; i++) auSiege(o, 'resoudreLeTour');
-      expect([1, 2, 3].map((n) => leveesDuTour(o, n).length), 'une compagnie posée, plafond 3 : deux levées, puis rien').toEqual([1, 1, 0]);
+      // Lues au journal tour par tour : les dés de chaque levée y entrent aussi, et il ne garde que ses dernières lignes.
+      const parTour = [1, 2, 3].map((n) => {
+        auSiege(o, 'resoudreLeTour');
+        return leveesDuTour(o, n).length;
+      });
+      expect(parTour, 'une compagnie posée, plafond 3 : deux levées, puis rien').toEqual([1, 1, 0]);
       const levees = o.partie.etat().compagnies.filter((c) => c.label === 'Levée de la ligue');
       expect(new Set(levees.map((c) => c.id)).size).toBe(2);
       expect(o.partie.etat().compagnies.filter((c) => c.faction === LIGUE)).toHaveLength(3);

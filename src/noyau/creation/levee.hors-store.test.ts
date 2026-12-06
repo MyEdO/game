@@ -12,8 +12,8 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { tenuParUnHumain } from '../sieges';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
-import { especesQuiOffrent, recrueDeLaCarriere, validateStep, type CreatorDraft } from './brouillon';
-import { brouillonDeLaPartie } from './vueDeLaCreation';
+import { caracteristiquesTirees, especesQuiOffrent, recrueDeLaCarriere, validateStep, type CreatorDraft } from './brouillon';
+import { brouillonDeLaPartie, rubriquesDeLaPage } from './vueDeLaCreation';
 
 const leve = (d: CreatorDraft | { refus: string }): CreatorDraft => {
   if ('refus' in d) throw new Error(d.refus);
@@ -61,6 +61,16 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     expect(especesQuiOffrent(ratier, 'ratier', cat).map((s) => s.id)).toContain(d.speciesId);
     expect(banc.getState().leverLeBrouillon(recrue(4, 'carriere-inexistante'), 'species')).toMatchObject({ refus: expect.any(String) });
     expect(banc.getState().levee).toBeNull();
+  });
+
+  it('un seul tirage levé (#6121) : la relance des Caractéristiques retombe d’office, vingt faces neuves, rien d’autre ne bouge, la levée est retirée', () => {
+    const banc = ouvrirLeBanc();
+    const d = leve(banc.getState().leverLeBrouillon(brouillonDeLaPartie(5, 0, banc.getState().catalogue), 'presentation'));
+    const offert = rubriquesDeLaPage(d, 'chars', undefined, banc.getState().catalogue).flatMap((r) => (r.genre === 'geste' && r.geste.geste === 'relancerLesCaracteristiques' ? [r.geste] : []));
+    const relance = banc.getState().leverLeTirage(d, garanti(offert[0], 'relance', 'offerte'));
+    expect([caracteristiquesTirees(relance), relance.charRerolls]).toEqual([true, d.charRerolls + 1]);
+    expect({ ...relance, charFaces: d.charFaces, charRerolls: d.charRerolls }).toEqual(d);
+    expect([banc.getState().pendingCascade, banc.getState().levee]).toEqual([null, null]);
   });
 
 });

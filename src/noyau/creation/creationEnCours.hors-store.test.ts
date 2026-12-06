@@ -27,7 +27,7 @@ import { draineCascade } from '../cascade.testkit';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { findTableEntry } from '../../engine/tables';
 import { randomSpeciesTable } from '../../engine/creation';
-import { especesOffertes } from './brouillon';
+import { charRollPairs, especesOffertes } from './brouillon';
 
 /** La table de deux sièges : l'hôte (0), qui ouvre, et l'invité (1). */
 const aDeux = (banc: Banc) => banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
@@ -142,6 +142,44 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       jouer((g) => g.geste === 'tirerLaVariante' && g.args[0] === 0);
       poser(47);
       expect([brouillon().careerRolls[0].second, brouillon().careerId]).toEqual([{ roll: 47, id: 'archer' }, 'archer']);
+    } finally {
+      resetDesFixes();
+    }
+  });
+
+  it('sous « Dés fixés », le siège qui crée pose les vingt d10 des dix 2d10, puis la relance les fait retomber (LDB 05 l.337, l.341)', () => {
+    setDesFixes(true);
+    try {
+      const banc = ouvrirLeBanc();
+      banc.setState({ net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'ouvrirLaCreation', [{ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe }])).toBe('appliquee');
+      const jouer = (voulu: (g: GesteDuBrouillon) => boolean) => {
+        const g = gestesOfferts(banc.getState().creation!.brouillon, banc.getState().catalogue).find((x) => x.refus === null && voulu(x.geste))!;
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', g.cle])).toBe('appliquee');
+      };
+      const poser = (faces: readonly number[]) => {
+        for (const face of faces) {
+          const cascade = banc.getState().pendingCascade!;
+          const etape = cascade.participants[cascade.cursor];
+          expect(etape.actorId, 'le porteur du brouillon').toBe(banc.getState().creation!.porteur);
+          expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetImposerLeResultat', ['cascadeTirage', face, etape.id])).toBe('appliquee');
+          expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetValider', ['cascade'])).toBe('appliquee');
+        }
+        expect(banc.getState().pendingCascade).toBeNull();
+      };
+      const brouillon = () => banc.getState().creation!.brouillon;
+      const faces = Array.from({ length: 20 }, (_, i) => (i % 10) + 1);
+      jouer((g) => g.geste === 'espece' && g.args[0] === 'humains-reiklander');
+      jouer((g) => g.geste === 'tirerLaCarriere');
+      poser([31]);
+      jouer((g) => g.geste === 'tirerLesCaracteristiques');
+      poser(faces);
+      expect(brouillon().charFaces).toEqual(faces);
+      expect(charRollPairs(brouillon())[0]).toEqual([1, 2]);
+      jouer((g) => g.geste === 'relancerLesCaracteristiques');
+      expect([brouillon().charRerolls, brouillon().charFaces]).toEqual([1, []]);
+      poser([...faces].reverse());
+      expect(brouillon().charFaces).toEqual([...faces].reverse());
     } finally {
       resetDesFixes();
     }

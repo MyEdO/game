@@ -19,6 +19,7 @@ import {
   avecLeJetDeCarriere,
   avecLeJetDEspece,
   avecLeSecondLancer,
+  avecLaFaceDeCaracteristique,
   draftSpecies,
   especesOffertes,
   rangeesDuTirageDEspece,
@@ -58,6 +59,7 @@ import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue
 import { cleDuTrait } from '../../engine/statEntry';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
+import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
 import type { PlayerText } from '../../i18n/playerText';
 
 /** La création en cours : son brouillon, son porteur (l'id stable du brouillon dans la suite de la partie,
@@ -163,8 +165,17 @@ export const GENRES_D_ETAPE = [
   'mutationDeCreation',
   'tirageDeCarriere',
   'secondLancerDeCarriere',
+  'jetDeCaracteristique',
 ] as const;
 type GenreDeLaCreation = (typeof GENRES_D_ETAPE)[number];
+
+/** Les d10 des dix 2d10 du brouillon `d`, deux par Caractéristique dans l'ordre de `CHAR_KEYS`, au rang de sa relance.
+ *  LDB 05 l.337, l.341 */
+const etapesDesCaracteristiques = (d: CreatorDraft, porteur: string): (BuiltCascadeStep | undefined)[] =>
+  CHAR_KEYS.flatMap((k) => [k, k]).map((k, i) => dieStep({
+    id: `jetDeCaracteristique-${porteur}-${d.charRerolls}-${i}`, kind: 'jetDeCaracteristique', actorId: porteur, spec: { n: 1, sides: 10 },
+    label: t('crea.etape.caracteristique', { carac: CHAR_LABELS[k], rang: (i % 2) + 1 }),
+  }));
 
 /** Le dé de genre `kind` à `faces` faces du porteur du brouillon `porteur`. */
 const deDeLaCreation = (kind: GenreDeLaCreation, porteur: string, faces: number, label: PlayerText): BuiltCascadeStep | undefined =>
@@ -246,13 +257,15 @@ function etapeDeLaMutation(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
  *  carrière et son second lancer. */
 function etapeDuGeste(
   d: CreatorDraft, porteur: string, cat: Catalogue, g: GesteDuBrouillon,
-): { page: 'species' | 'variante' | 'career'; etape: BuiltCascadeStep | undefined } | undefined {
+): { page: 'species' | 'variante' | 'career' | 'chars'; etapes: readonly (BuiltCascadeStep | undefined)[] } | undefined {
   switch (g.geste) {
-    case 'tirerLEspece': return { page: 'species', etape: etapeDeLEspece(d, porteur, cat) };
-    case 'tirerUneVariante': return { page: 'variante', etape: deDeLaCreation('facultatifsALaCreation', porteur, 2, t('crea.etape.varianteOuAucune')) };
-    case 'variante': return { page: 'variante', etape: etapeDeLaMutation(d, porteur, cat) };
-    case 'tirerLaCarriere': return { page: 'career', etape: etapeDeLaCarriere(d, porteur, cat) };
-    case 'tirerLaVariante': return { page: 'career', etape: etapeDuSecondLancer(d, porteur, cat, g.args[0]) };
+    case 'tirerLEspece': return { page: 'species', etapes: [etapeDeLEspece(d, porteur, cat)] };
+    case 'tirerUneVariante': return { page: 'variante', etapes: [deDeLaCreation('facultatifsALaCreation', porteur, 2, t('crea.etape.varianteOuAucune'))] };
+    case 'variante': return { page: 'variante', etapes: [etapeDeLaMutation(d, porteur, cat)] };
+    case 'tirerLaCarriere': return { page: 'career', etapes: [etapeDeLaCarriere(d, porteur, cat)] };
+    case 'tirerLaVariante': return { page: 'career', etapes: [etapeDuSecondLancer(d, porteur, cat, g.args[0])] };
+    case 'tirerLesCaracteristiques':
+    case 'relancerLesCaracteristiques': return { page: 'chars', etapes: etapesDesCaracteristiques(d, porteur) };
     default: return undefined;
   }
 }
@@ -280,34 +293,48 @@ function jouerLeGeste(get: Get, set: Set, ou: Menee, geste: GesteDuBrouillon): v
   const brouillon = apresLeGeste(menee(get, ou).brouillon, geste, cat);
   ecrire(get, set, ou, brouillon);
   const ouverte = etapeDuGeste(brouillon, porteur, cat, geste);
-  if (ouverte?.etape) openSequence(get, set, { title: t(`crea.page.${ouverte.page}`), purpose: 'test', steps: [ouverte.etape] });
+  const etapes = ouverte?.etapes.filter((e): e is BuiltCascadeStep => !!e) ?? [];
+  if (ouverte && etapes.length) openSequence(get, set, { title: t(`crea.page.${ouverte.page}`), purpose: 'test', steps: etapes });
 }
 
 /** Le porteur de la levée du brouillon `d` : un id stable dérivé de sa graine, qui ne désigne ni un combattant ni une
  *  création de siège (`porteurDuBrouillon`). */
 const porteurDeLaLevee = (d: CreatorDraft): string => `levee/${d.seed}`;
 
-/** La levée d'un brouillon (`MachinerieDuNoyau.leverLeBrouillon`) : posée au slot `levee`, menée étape par étape par les
- *  défauts de la création, chaque tirage joué par son geste (`jouerLeGeste`), puis retirée. #6118 */
+/** Le brouillon `depart` posé au slot `levee` le temps de `mener`, puis retiré quoi qu'il arrive. #6118 */
+function sousLaLevee<T>(set: Set, depart: CreatorDraft, mener: () => T): T {
+  set({ levee: { brouillon: depart, porteur: porteurDeLaLevee(depart) } });
+  try {
+    return mener();
+  } finally {
+    set({ levee: null });
+  }
+}
+
+/** Le tirage `tirage` joué au brouillon de la levée (`jouerLeGeste`), qui exige que ses dés soient tombés d'office. */
+function leverUnTirage(get: Get, set: Set, tirage: GesteDuBrouillon): CreatorDraft {
+  const avant = menee(get, 'levee').brouillon;
+  jouerLeGeste(get, set, 'levee', tirage);
+  const apres = menee(get, 'levee').brouillon;
+  garanti(apres !== avant ? true : undefined, tirage.geste, 'tirage tombé d’office');
+  return apres;
+}
+
+/** La levée d'un brouillon (`MachinerieDuNoyau.leverLeBrouillon`, `leverLeTirage`) : posée au slot `levee`, menée par les
+ *  défauts de la création, ou au seul tirage d'un générateur, chaque tirage joué par son geste, puis retirée. #6118 */
 export function creerLaLevee(get: Get, set: Set) {
   return {
-    leverLeBrouillon: (depart, jusqua) => {
-      const porteur = porteurDeLaLevee(depart);
-      set({ levee: { brouillon: depart, porteur } });
-      try {
-        for (;;) {
-          const pas = remplirJusquAuTirage(menee(get, 'levee').brouillon, jusqua, get().catalogue);
-          if ('refus' in pas) return pas;
-          ecrire(get, set, 'levee', pas.brouillon);
-          if (!pas.tirage) return pas.brouillon;
-          jouerLeGeste(get, set, 'levee', pas.tirage);
-          garanti(menee(get, 'levee').brouillon !== pas.brouillon ? true : undefined, pas.tirage.geste, 'tirage tombé d’office');
-        }
-      } finally {
-        set({ levee: null });
+    leverLeBrouillon: (depart, jusqua) => sousLaLevee(set, depart, () => {
+      for (;;) {
+        const pas = remplirJusquAuTirage(menee(get, 'levee').brouillon, jusqua, get().catalogue);
+        if ('refus' in pas) return pas;
+        ecrire(get, set, 'levee', pas.brouillon);
+        if (!pas.tirage) return pas.brouillon;
+        leverUnTirage(get, set, pas.tirage);
       }
-    },
-  } satisfies Pick<MachinerieDuNoyau, 'leverLeBrouillon'>;
+    }),
+    leverLeTirage: (depart, tirage) => sousLaLevee(set, depart, () => leverUnTirage(get, set, tirage)),
+  } satisfies Pick<MachinerieDuNoyau, 'leverLeBrouillon' | 'leverLeTirage'>;
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -385,6 +412,11 @@ export const TABLES = {
       const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
       ecrire(get, set, ou, avecLeSecondLancer(menee(get, ou).brouillon, i, roll, get().catalogue));
       return { applique: [entreeDeDonnee({ category: 'careers', id }, { nature: 'carriereTiree', jet: roll })] };
+    },
+    /** La face du d10 suivant des dix 2d10 (`avecLaFaceDeCaracteristique`). LDB 05 l.337 */
+    jetDeCaracteristique: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      ecrire(get, set, ou, avecLaFaceDeCaracteristique(menee(get, ou).brouillon, garanti(step.de?.result, step.id, 'dé tombé').roll));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDesRaces, tablesDesCarrieres],

@@ -5,7 +5,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildHero,
-  charRolls,
   draftFromHero,
   rollDraftDetails,
   carrieresOffertes,
@@ -18,7 +17,6 @@ import {
   pettySpellQuota,
   avecLeJetDeCarriere,
   avecLeSecondLancer,
-  rollDraftChars,
   rollDraftName,
   avecLeJetDEspece,
   rollDraftTalents,
@@ -35,6 +33,7 @@ import {
   withSpecies,
   type CreatorDraft,
 } from './brouillon';
+import { avecLesFaces } from './remplir.testkit';
 import { remplirJusquAuTirage } from './defauts';
 import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage, type RubriqueDeCreation } from './vueDeLaCreation';
 import { advancementLabel, careerLabelFor, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
@@ -136,7 +135,8 @@ describe('la création en pages', () => {
     for (const p of pagesDeCreation(d, cat)) expect(rubriquesDeLaPage(d, p, undefined, cat).filter((r) => r.genre === 'jet'), p).toEqual([]);
     const tirage = rubrique(rubriquesDeLaPage(d, 'chars', undefined, cat), 'tirage');
     expect(rubriquesDeLaPage(d, 'chars', undefined, cat).filter((r) => r.id.startsWith('carac/')).map((r) => r.genre === 'valeur' && r.donnee.genre === 'carac' && r.donnee.valeur), 'les Caractéristiques se taisent avant les dés').toEqual(Array(10).fill(null));
-    const tiree = apresLeGeste(d, (tirage as Extract<RubriqueDeCreation, { genre: 'geste' }>).geste, cat);
+    expect(apresLeGeste(d, (tirage as Extract<RubriqueDeCreation, { genre: 'geste' }>).geste, cat), 'le geste n’écrit rien : ses dés tombent à la porte').toBe(d);
+    const tiree = avecLesFaces(d);
     expect(rubriquesDeLaPage(tiree, 'chars', undefined, cat).filter((r) => r.id.startsWith('carac/')).every((r) => r.genre === 'valeur' && r.donnee.genre === 'carac' && Number.isInteger(r.donnee.valeur)), 'puis se disent').toBe(true);
   });
 
@@ -168,11 +168,10 @@ describe('la création en pages', () => {
     expect(donnee(rubriquesDeLaPage(rouvert, 'details', undefined, cat), 'yeux')).toEqual({ genre: 'yeux', couleurs: attendu.map((ref, i) => ({ ref, nom: noms[i] })) });
 
     const autresTirages = (d: CreatorDraft) => ({
-      caracteristiques: charRolls(rollDraftChars(d)),
       bourse: rollDraftWealth(d).wealthRoll,
     });
     expect(autresTirages(tire)).toEqual(autresTirages(initial));
-    expect(apresLeGeste(rollDraftChars(initial), physique.geste, cat).eyes).toEqual(attendu);
+    expect(apresLeGeste(avecLesFaces(initial), physique.geste, cat).eyes).toEqual(attendu);
   });
 
   it('choisit manuellement des rangées par leur id et peut laisser une seule couleur aux elfes', () => {
@@ -503,7 +502,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
   });
 
   it('la présentation : le total des PX et les Caractéristiques en nombres', () => {
-    const d = rollDraftChars(soldat());
+    const d = avecLesFaces(soldat());
     const page = rubriquesDeLaPage(d, 'presentation', undefined, cat);
     expect(donnee(page, 'px')).toMatchObject({ genre: 'pxTotal' });
     expect(donnee(page, 'carriere')).toEqual({ genre: 'entite', id: d.careerId, nom: careerLabelFor({ career: d.careerId, appearance: { sex: d.apparence.sex } }, cat) });
@@ -550,7 +549,7 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
   });
 
   it('les méthodes et le bonus de carrière qu’elles valent', () => {
-    const page = rubriquesDeLaPage(rollDraftChars(garde()), 'chars', undefined, cat);
+    const page = rubriquesDeLaPage(avecLesFaces(garde()), 'chars', undefined, cat);
     expect(du(page, 'methode', 'choix').options.map((o) => o.genre === 'methode' && o.gain)).toEqual([{ bonusDeCarriere: 6 }, { bonusDeCarriere: 3 }, {}]);
     expect(donnee(page, 'bonusDeCarriere')).toEqual({ genre: 'gain', part: 'bonusDeCarriere', n: 6 });
   });
@@ -568,6 +567,6 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
   });
 
   it('la présentation : le Destin des premiers tirages gardés', () => {
-    expect(donnee(rubriquesDeLaPage(rollDraftChars(garde()), 'presentation', undefined, cat), 'ohFickleFate')).toEqual({ genre: 'ohFickleFate', destin: 1 });
+    expect(donnee(rubriquesDeLaPage(avecLesFaces(garde()), 'presentation', undefined, cat), 'ohFickleFate')).toEqual({ genre: 'ohFickleFate', destin: 1 });
   });
 });

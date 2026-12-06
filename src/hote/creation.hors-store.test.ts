@@ -3,6 +3,7 @@
  * en compose les libellés, les résultats et les valeurs (`zonesDeLaCreation`).
  */
 import { describe, expect, it } from 'vitest';
+import { avecLesFaces } from '../noyau/creation/remplir.testkit';
 import { zonesDeLaCreation } from './creation';
 import { etatInitialDuJeu, type PageDeCreation } from '../noyau/index';
 import {
@@ -13,7 +14,6 @@ import {
   newDraft,
   pettySpellQuota,
   avecLeJetDeCarriere,
-  rollDraftChars,
   avecLeJetDEspece,
   rollDraftWealth,
   speciesSkillRefs,
@@ -135,7 +135,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('le gain de PX d’une page est signé, le total de la présentation un nombre nu', () => {
-    const d = rollDraftChars(soldat());
+    const d = avecLesFaces(soldat());
     expect(de<Puce>(d, 'chars', 'px').valeur).toMatch(/^\+\d+ PX$/);
     expect(de<Puce>(d, 'presentation', 'px')).toMatchObject({ libelle: 'PX de création', valeur: String(xpTotal(d)) });
     expect(de<Puce>(d, 'presentation', 'carac/force')).toMatchObject({ libelle: charAbr('force'), detail: CHAR_LABELS.force });
@@ -146,7 +146,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const neuf = newDraft(7);
     resetRule('creation-5e');
     const garde = avecLeJetDeCarriere(avecLeJetDEspece(neuf, 1), 28);
-    const chars = rollDraftChars(garde);
+    const chars = avecLesFaces(garde);
     const puce = (d: CreatorDraft, page: PageDeCreation, id: string) => {
       const p = de<Puce>(d, page, id);
       return [p.libelle, p.valeur];

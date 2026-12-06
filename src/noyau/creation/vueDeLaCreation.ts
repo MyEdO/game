@@ -11,7 +11,7 @@ import {
   gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
-  rerollDraftChars, rerollDraftTalent, rollDraftChars, rollDraftDetails, rollDraftName, rollDraftStar,
+  rerollDraftChars, rerollDraftTalent, rollDraftDetails, rollDraftName, rollDraftStar,
   rollDraftTalents, rollDraftWealth, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
   speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, varianteDuJet,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
@@ -84,7 +84,7 @@ const GESTES_DU_BROUILLON = {
   restrictions: (d: CreatorDraft, _cat: Catalogue, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
   cotiers: (d: CreatorDraft, _cat: Catalogue, cotiers: boolean) => withCoastalSwap(d, cotiers),
   methode: (d: CreatorDraft, _cat: Catalogue, mode: CharMode) => withCharMode(d, mode),
-  tirerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => rollDraftChars(d),
+  tirerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => d,
   relancerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => rerollDraftChars(d),
   assigner: (d: CreatorDraft, _cat: Catalogue, k: CharKey, jet: number) => withAssignment(d, k, jet),
   compteur: (d: CreatorDraft, cat: Catalogue, c: Compteur, v: number) => withCompteur(d, c, v, cat),
@@ -349,15 +349,15 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
     const existe = cles.includes(cle);
     const base = sp ? baseDEspece(sp, cle) : null;
     const lu = (paire: [number, number]) => (base === null ? paire[0] + paire[1] : jetLu(d, base, paire).jet);
-    if (d.charMode === 'reassigne' && d.charsRolled) return choix(`carac/${cle}`, existe ? { genre: 'carac', cle } : { genre: 'jetEcarte' }, paires.map((p, i) => nombre(lu(p), geste('assigner', cle, i), d.assignment[cle] === i)));
+    if (d.charMode === 'reassigne' && paires.length) return choix(`carac/${cle}`, existe ? { genre: 'carac', cle } : { genre: 'jetEcarte' }, paires.map((p, i) => nombre(lu(p), geste('assigner', cle, i), d.assignment[cle] === i)));
     if (!existe) return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: valeurs[cle] });
     if (d.charMode === 'repartition') return compteur(d, { genre: 'points', k: cle }, `carac/${cle}`, { genre: 'carac', cle }, cat);
-    return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: d.charsRolled ? valeurs[cle] : null });
+    return valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: paires.length ? valeurs[cle] : null });
   };
   return [
     choix('methode', null, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
     ...(d.charMode === 'repartition' ? []
-      : [gesteDe('tirage', d.charsRolled ? geste('relancerLesCaracteristiques') : geste('tirerLesCaracteristiques'))]),
+      : [gesteDe('tirage', paires.length ? geste('relancerLesCaracteristiques') : geste('tirerLesCaracteristiques'))]),
     ...CHAR_KEYS.map(carac),
     ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`, { genre: 'augmentation', cle }, cat)),
     ...(repartition(d, 'destin', cat).quota

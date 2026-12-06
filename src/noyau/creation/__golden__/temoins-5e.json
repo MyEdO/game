@@ -5,14 +5,14 @@
   "progression": "5e",
   "characteristics": {
    "capacite-de-combat": 32,
-   "capacite-de-tir": 35,
-   "force": 29,
-   "endurance": 31,
-   "initiative": 28,
-   "agilite": 28,
-   "dexterite": 37,
-   "intelligence": 38,
-   "force-mentale": 32,
+   "capacite-de-tir": 30,
+   "force": 30,
+   "endurance": 32,
+   "initiative": 30,
+   "agilite": 32,
+   "dexterite": 30,
+   "intelligence": 30,
+   "force-mentale": 30,
    "sociabilite": 30
   },
   "charAdvances": {},
@@ -125,8 +125,8 @@
    "bouclier"
   ],
   "wounds": {
-   "current": 11,
-   "max": 11,
+   "current": 12,
+   "max": 12,
    "ecart": 0
   },
   "fate": 5,
@@ -156,16 +156,16 @@
   "career": "intendant",
   "progression": "5e",
   "characteristics": {
-   "capacite-de-combat": 16,
-   "capacite-de-tir": 43,
-   "force": 22,
-   "endurance": 16,
-   "initiative": 52,
-   "agilite": 38,
-   "dexterite": 39,
-   "intelligence": 26,
-   "force-mentale": 44,
-   "sociabilite": 41
+   "capacite-de-combat": 22,
+   "capacite-de-tir": 37,
+   "force": 26,
+   "endurance": 20,
+   "initiative": 58,
+   "agilite": 24,
+   "dexterite": 41,
+   "intelligence": 36,
+   "force-mentale": 37,
+   "sociabilite": 43
   },
   "charAdvances": {},
   "talents": [
@@ -286,8 +286,8 @@
    "livree"
   ],
   "wounds": {
-   "current": 8,
-   "max": 8,
+   "current": 9,
+   "max": 9,
    "ecart": 0
   },
   "fate": 2,

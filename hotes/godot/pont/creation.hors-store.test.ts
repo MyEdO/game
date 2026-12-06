@@ -69,7 +69,7 @@ describe('la création d’un héros par le pont', () => {
     // Caractéristiques : les dix 2d10, les 5 Augmentations de carrière, Destin et Résilience.
     expect(titre(s)).toBe('Caractéristiques · 3/10');
     expect((elementDe(s, 'carac/capacite-de-combat') as Puce).valeur, 'avant les dés, aucune Caractéristique n’est tirée').toBeNull();
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
     const augmentations = s.vue.zones['creation.corps'].filter((e): e is Choix => e.type === 'choix' && e.id.startsWith('augmentation/'));
     expect(augmentations.length, 'les trois Caractéristiques de carrière').toBe(3);
     s = jouer(augmentations[0].valeurs.find((v) => v.libelle === '5')!);

@@ -146,7 +146,7 @@ export function drainer(appel: ReturnType<typeof table>['appel'], r: Reponse): {
 export function fenetresVidees(appel: ReturnType<typeof table>['appel'], suite: Suite): Suite {
   let s = suite;
   for (let pas = 0; s.vue.projection.fenetre; pas++) {
-    expect(pas, 'les fenêtres se vident').toBeLessThan(20);
+    expect(pas, 'les fenêtres se vident').toBeLessThan(40);
     const g = gestesDessines(s.vue);
     const b = g.find((x): x is Bouton => x.type === 'bouton' && x.focus) ?? g.flatMap((x) => (x.type === 'choix' ? x.valeurs : [])).find((v) => !v.refus)!;
     s = drainer(appel, appel('jouer', b.jeu)).suite;

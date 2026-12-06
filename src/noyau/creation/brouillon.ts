@@ -1,23 +1,22 @@
 /**
  * Brouillon de création de personnage (état + dérivations PURES de l'assistant) — LDB 04/05.
  *
- * L'espèce et la carrière se tirent par la porte des jets (`creationEnCours.ts`) : le jet tombé est STOCKÉ au
- * brouillon (`speciesRoll`, `avecLeJetDEspece` ; `careerRolls`, `avecLeJetDeCarriere`, `avecLeSecondLancer`), jamais
- * re-tiré. LDB 04 l.91 ; LDB 05 l.208-212 ; AA 02 l.109-113 ; #6048
+ * L'espèce, la carrière et les Caractéristiques se tirent par la porte des jets (`creationEnCours.ts`) : le jet tombé
+ * est STOCKÉ au brouillon (`speciesRoll`, `avecLeJetDEspece` ; `careerRolls`, `avecLeJetDeCarriere`,
+ * `avecLeSecondLancer` ; `charFaces`, `avecLaFaceDeCaracteristique`), jamais re-tiré. LDB 04 l.91 ; LDB 05 l.208-212,
+ * l.337-341 ; AA 02 l.109-113 ; #6048
  *
  * Le reste de l'aléatoire est FIGÉ par des flux RNG seedés dérivés d'un seed unique tiré à l'ouverture
  * de l'assistant : re-calculer une dérivation redonne le MÊME résultat (anti-savescum), et les
  * bonus de PX des tirages acceptés sont perdus dès qu'on dévie du chemin RAW :
- *  - Caractéristiques (LDB 05 l.337-341) : tirage gardé = +50 ; réassignation des dix jets = +25 ;
- *    relance (RAW, 0 PX) ou répartition de 100 Points = 0.
  *  - Talents d'espèce aléatoires (LDB 05 l.484, table l.514) : un flux par tirage et par rang de relance
  *    (`talentRerolls`) → re-résoudre avec d'autres choix « A ou B » ne re-tire pas les dés.
  *
  * AGENTIVITÉ (#393, amendement « ossature enforcée » 2026-07-15) : figé par le seed ≠ pré-affiché.
  * AUCUN résultat aléatoire n'existe à l'écran avant le GESTE du joueur — chaque famille de tirage
- * porte son drapeau de geste (`speciesRoll` absent, `careerRolls` vide, `charsRolled`,
- * `talentsRolled`, `wealthRoll`) ; le geste ne fait que DÉCOUVRIR un résultat déjà déterminé
- * (zéro savescum), et la validation d'étape EXIGE le geste.
+ * porte son drapeau de geste (`speciesRoll` absent, `careerRolls` vide, `charFaces` incomplet,
+ * `talentsRolled`, `wealthRoll`) ; le geste découvre un résultat déjà déterminé (zéro savescum), ou
+ * le siège le pose sous « Dés fixés », et la validation d'étape EXIGE le geste.
  */
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
@@ -147,10 +146,9 @@ export interface CreatorDraft
   dotationsDuNiveauSuivant: number[];
   // 3) Caractéristiques
   charMode: CharMode;
-  /** Les dix 2d10 TIRÉS (geste « Tirer aux dés » requis, #393 agentivité) : avant le geste, aucune
-   *  valeur de dé n'existe à l'écran (caracs à « — ») — les jets eux-mêmes restent figés par le
-   *  seed (`charRollPairs`), le geste n'en découvre que l'affichage. */
-  charsRolled?: boolean;
+  /** Les faces des d10 tombés des dix 2d10, deux par Caractéristique dans l'ordre de `CHAR_KEYS`
+   *  (`avecLaFaceDeCaracteristique`) : vide avant le geste « Tirer aux dés », vidé par la relance. LDB 05 l.337 */
+  charFaces: readonly number[];
   /** Nombre de relances des dix 2d10 (0 = tirage initial ; >0 → bonus perdus, RAW l.341). */
   charRerolls: number;
   /** Réassignation : pour chaque Caractéristique, l'INDEX du jet (permutation de 0..9). */
@@ -207,7 +205,7 @@ export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()):
     careerRolls: [],
     dotationsDuNiveauSuivant: [],
     charMode: 'tire',
-    charsRolled: false,
+    charFaces: [],
     charRerolls: 0,
     assignment: tableTotale(CHAR_KEYS, (_k, indice) => indice),
     pointBuy: tableTotale(CHAR_KEYS, () => 10),
@@ -535,16 +533,17 @@ export function withCareer(d: CreatorDraft, id: string): CreatorDraft {
 }
 
 // ── 3) Caractéristiques ──
-/** Les dix jets 2d10 figés (paire RÉELLE [d10, d10], l'ordre suit CHAR_KEYS) — relancés en bloc par
- *  `charRerolls`. Tirée dé par dé (au lieu de `roll(2, 10, rng)`) pour EXPOSER chaque face physique
- *  à l'animation (`CreatorDice`/`DiceRoll`) — même séquence RNG que `roll(2, 10, rng)` (deux tirages
- *  `rng.int(1, 10)` consécutifs par Caractéristique), donc `charRolls` reste bit-à-bit identique. */
+/** Les d10 des dix 2d10, deux par Caractéristique. LDB 05 l.337 */
+const FACES_DES_CARACTERISTIQUES = 2 * CHAR_KEYS.length;
+/** Les dix 2d10 sont tombés (`charFaces` complet). LDB 05 l.337 */
+export const caracteristiquesTirees = (d: CreatorDraft): boolean => d.charFaces.length === FACES_DES_CARACTERISTIQUES;
+/** Le brouillon `d` à la face `face` du d10 suivant des dix 2d10 ; inchangé une fois les vingt tombées. LDB 05 l.337 */
+export const avecLaFaceDeCaracteristique = (d: CreatorDraft, face: number): CreatorDraft =>
+  caracteristiquesTirees(d) ? d : { ...d, charFaces: [...d.charFaces, face] };
+/** Les dix 2d10 tombés, en paires [d10, d10] dans l'ordre de `CHAR_KEYS` ; aucune avant la vingtième face. */
 export function charRollPairs(d: CreatorDraft): [number, number][] {
-  const rng = fluxDeCreation(d.seed, 'caracteristiques', d.charRerolls);
-  return CHAR_KEYS.map(() => [rng.int(1, 10), rng.int(1, 10)] as [number, number]);
-}
-export function charRolls(d: CreatorDraft): number[] {
-  return charRollPairs(d).map(([a, b]) => a + b);
+  if (!caracteristiquesTirees(d)) return [];
+  return CHAR_KEYS.map((_k, i) => [d.charFaces[2 * i]!, d.charFaces[2 * i + 1]!]);
 }
 /** Le jet `paire` lu par la Caractéristique de base d'espèce `base` sous la procédure du brouillon (`variationDEspece`,
  *  ses d10 dans l'ordre de la paire) : le résultat de dé qu'elle en lit et la part fixe qui s'y ajoute. LDB 77 l.108 ;
@@ -567,11 +566,9 @@ export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessu
     const k = CHAR_KEYS[i];
     const base = baseDEspece(sp, k);
     if (base === null) { out[k] = 0; continue; }
-    const lu = jetLu(d, base, paires[d.charMode === 'reassigne' ? d.assignment[k] : i]);
-    const total = d.charMode === 'repartition'
-      ? base + d.pointBuy[k]
-      // Agentivité (#393) : avant le geste « Tirer aux dés », aucun jet n'existe — base d'espèce seule.
-      : d.charsRolled ? lu.jet + lu.fixe : base;
+    const paire = paires[d.charMode === 'reassigne' ? d.assignment[k] : i];
+    const lu = paire && jetLu(d, base, paire);
+    const total = d.charMode === 'repartition' ? base + d.pointBuy[k] : lu ? lu.jet + lu.fixe : base;
     out[k] = plancher ? Math.max(0, total) : total;
   }
   return out;
@@ -583,36 +580,33 @@ export function pointsARepartir(d: CreatorDraft, cat: Catalogue = catalogueDuPro
   const cles = sp ? caracteristiquesDeLEspece(sp) : CHAR_KEYS;
   return { cles, total: POINT_BUY_TOTAL - regle('creation-points-caracteristique-inexistante', cat) * (CHAR_KEYS.length - cles.length) };
 }
-/** Pose le geste « Tirer aux dés » des dix 2d10 (LDB 05 l.337) — FIGÉ côté valeurs (`charRollPairs`
- *  dérive du seed), ce geste n'en découvre que l'affichage (#393 agentivité : jamais un résultat
- *  pré-rempli au montage). La relance RAW (l.341, bonus perdus) passe par `charRerolls`. */
-export function rollDraftChars(d: CreatorDraft): CreatorDraft {
-  return d.charsRolled ? d : { ...d, charsRolled: true };
-}
 /** La méthode des Caractéristiques tenue au regard de ses gains : les jets gardés ou réassignés tant qu'ils sont tirés
  *  sans relance, sinon `autre` ; `null` sur une page blanche. LDB 05 l.337-341 ; CRB 014 l.5-17 */
-function methodeTenue(d: CreatorDraft, cat: Catalogue): MethodeTenue | null {
+function methodeTenue(d: CreatorDraft, cat: Catalogue, tirees: boolean): MethodeTenue | null {
   if (!draftSpecies(d, cat)) return null;
   if (d.charMode === 'repartition' || d.charRerolls > 0) return 'autre';
-  return d.charsRolled ? d.charMode : null;
+  return tirees ? d.charMode : null;
 }
 /** Le gain de la méthode des Caractéristiques tenue. LDB 05 l.337-341 ; CRB 014 l.11, l.15, l.17 */
 export function gainDesCaracteristiques(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Gain {
-  const m = methodeTenue(d, cat);
+  const m = methodeTenue(d, cat, caracteristiquesTirees(d));
   return m ? procedureDe(d).caracteristiques.methodes[m] : {};
 }
 export const charsXp = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => gainDesCaracteristiques(d, cat).px ?? 0;
 /** Le gain qu'offre la méthode `mode` une fois les dix jets tirés. LDB 05 l.337-341 ; CRB 014 l.5-17 */
-export const gainDeLaMethode = (d: CreatorDraft, mode: CharMode, cat: Catalogue = catalogueDuProcessus()): Gain => gainDesCaracteristiques({ ...d, charMode: mode, charsRolled: true }, cat);
+export function gainDeLaMethode(d: CreatorDraft, mode: CharMode, cat: Catalogue = catalogueDuProcessus()): Gain {
+  const m = methodeTenue({ ...d, charMode: mode }, cat, true);
+  return m ? procedureDe(d).caracteristiques.methodes[m] : {};
+}
 
 /** Le Destin d'Oh Fickle Fate : l'espèce, la carrière et les Caractéristiques ont gardé leur premier tirage. CRB 016 l.69 */
 export function ohFickleFate(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number {
   const { destin, methodes } = procedureDe(d).ohFickleFate;
-  const m = methodeTenue(d, cat);
+  const m = methodeTenue(d, cat, caracteristiquesTirees(d));
   return especeTireeGardee(d) && tirageDeCarriereGarde(d, cat) === 'premier' && m !== null && methodes.includes(m) ? destin : 0;
 }
-/** Relance les dix 2d10 (LDB 05 l.341). */
-export const rerollDraftChars = (d: CreatorDraft): CreatorDraft => ({ ...d, charRerolls: d.charRerolls + 1 });
+/** Relance les dix 2d10 : leurs faces s'effacent, que la porte fait retomber. LDB 05 l.341 */
+export const rerollDraftChars = (d: CreatorDraft): CreatorDraft => ({ ...d, charRerolls: d.charRerolls + 1, charFaces: [] });
 /** Méthode des Caractéristiques (LDB 05 l.337-341). */
 export function withCharMode(d: CreatorDraft, charMode: CharMode): CreatorDraft {
   return charMode === d.charMode ? d : { ...d, charMode };
@@ -1071,7 +1065,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
   },
   chars: ({ d, sp, cat }) => {
     if (!sp) return t('crea.choisirRace');
-    if (d.charMode !== 'repartition' && !d.charsRolled) return t('crea.tirerCaracteristiques');
+    if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) return t('crea.tirerCaracteristiques');
     if (d.charMode === 'repartition') {
       const v = validatePointBuy(d.pointBuy as Record<CharKey, number>, procedureDe(d).caracteristiques.points, pointsARepartir(d, cat));
       if (!v.ok) return t('crea.repartitionDesPoints', { raison: v.reason });

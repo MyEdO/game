@@ -13,6 +13,7 @@ import {
   withCoastalSwap,
   withPettySpellToggled,
   withSpecies,
+  caracteristiquesTirees,
 } from './brouillon';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -60,7 +61,7 @@ describe('remplirJusquAuTirage (#518 — recette DEV)', () => {
 
   it('ne pré-tire rien au-delà de `upto` (étape "career" laisse chars non tiré)', () => {
     const d = brouillonAuxJets(newDraft(55, cat), 'career', cat);
-    expect(d.charsRolled).toBeFalsy();
+    expect(caracteristiquesTirees(d)).toBe(false);
   });
 });
 

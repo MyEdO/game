@@ -14,12 +14,12 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import type { CharKey, Combatant } from '../../engine/types';
 import {
-  newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, rollDraftChars, rerollDraftChars, withSpecies, withCareer,
+  newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, rerollDraftChars, withSpecies, withCareer,
   withCharMode, withCompteur, withDotationDuNiveauSuivant, withSpeciesSkillTier, gainDEspece, gainDeCarriere, gainDeLaMethode, ohFickleFate,
   bornesDuCompteur, repartition, careerSkillEntries, careerCharKeys, validateStep, buildHero, draftWealth, draftChars, speciesSkillRefs,
   type CreatorDraft,
 } from './brouillon';
-import { brouillonAuxJets } from './remplir.testkit';
+import { avecLesFaces, avecLesJets, brouillonAuxJets } from './remplir.testkit';
 
 const livre = livreDe(catalogueDuBanc());
 const catDeBase = catalogueDeTest(livre);
@@ -82,12 +82,12 @@ describe('premiers tirages gardés', () => {
     const cat = catalogueDeTest({ ...livre, regles: { 'creation-5e': true, 'carrieres-crb': true } });
     const d = withCareer(tire(7, GARDE, 1, cat), 'garde-5e');
     expect(gainDeCarriere(d, cat)).toEqual({ dotations: 2 });
-    expect(ohFickleFate(rollDraftChars(d), cat)).toBe(1);
+    expect(ohFickleFate(avecLesFaces(d), cat)).toBe(1);
     expect(gainDeCarriere(withCareer(d, 'soldat-5e'), cat)).toEqual({});
   });
 
   it('Oh Fickle Fate : +1 Destin quand espèce, carrière et caractéristiques gardent leur premier tirage, méthode A seule (CRB 016 l.69 ; CRB 014 l.5)', () => {
-    const d = rollDraftChars(tire(7, GARDE));
+    const d = avecLesFaces(tire(7, GARDE));
     expect(ohFickleFate(d, cat)).toBe(1);
     expect(ohFickleFate(withCharMode(d, 'reassigne'), cat)).toBe(0);
     expect(ohFickleFate(rerollDraftChars(d), cat)).toBe(0);
@@ -101,7 +101,7 @@ describe('premiers tirages gardés', () => {
 
 describe('caractéristiques (CRB 014 l.5-21)', () => {
   it('A : +6, B : +3, C : rien, ajoutés à la base et jamais aux Augmentations', () => {
-    const d = rollDraftChars(humainGarde());
+    const d = avecLesFaces(humainGarde());
     expect(gainDeLaMethode(d, 'tire', cat)).toEqual({ bonusDeCarriere: 6 });
     expect(gainDeLaMethode(d, 'reassigne', cat)).toEqual({ bonusDeCarriere: 3 });
     expect(gainDeLaMethode(d, 'repartition', cat)).toEqual({});
@@ -198,8 +198,8 @@ function empreinte(h: Combatant) {
 /** Témoins de la procédure 5e : tous les premiers tirages gardés et deux dotations du niveau 2 ; un Halfling tiré aux
  *  Talents aléatoires du CRB, jets réassignés ; un Nain choisi, 100 points répartis. */
 const TEMOINS: Record<string, () => CreatorDraft> = {
-  'premiers tirages gardés, deux dotations du niveau 2': () => withDotationDuNiveauSuivant(withDotationDuNiveauSuivant(rollDraftChars(tire(7, GARDE)), 0, cat), 3, cat),
-  'Halfling, jets réassignés': () => withCharMode(rollDraftChars(tire(5, 32 /* Soldat */, JET_HALFLING)), 'reassigne'),
+  'premiers tirages gardés, deux dotations du niveau 2': () => withDotationDuNiveauSuivant(withDotationDuNiveauSuivant(avecLesFaces(tire(7, GARDE)), 0, cat), 3, cat),
+  'Halfling, jets réassignés': () => withCharMode(avecLesJets(tire(5, 32 /* Soldat */, JET_HALFLING), [12, 7, 15, 9, 18, 4, 11, 16, 6, 13]), 'reassigne'),
   'Nain choisi, 100 points': () => withCharMode(withCareer(withSpecies(brouillon5e(9), 'nains'), 'mineur'), 'repartition'),
 };
 

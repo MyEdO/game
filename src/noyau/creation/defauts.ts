@@ -13,7 +13,7 @@ import {
   carrieresOffertes,
   careerCharKeys,
   withCareer,
-  rollDraftChars,
+  caracteristiquesTirees,
   rollDraftStar,
   rollDraftTalents,
   rollDraftWealth,
@@ -71,7 +71,7 @@ export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouill
 type Remplisseur = (d: CreatorDraft, cat: Catalogue) => CreatorDraft | PasDuRemplissage;
 
 /** Le geste de tirage `nom` que la page `page` du brouillon `d` offre. */
-function tirageOffert(d: CreatorDraft, page: 'species' | 'career', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
+function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
   for (const r of rubriquesDeLaPage(d, page, undefined, cat)) if (r.genre === 'geste' && r.geste.geste === nom && r.refus === null) return r.geste;
   return undefined;
 }
@@ -93,10 +93,14 @@ function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
   return withLevel ? withCareer(d, withLevel.id) : d;
 }
 
-function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+/** Les Caractéristiques : les dix 2d10 tirés (LDB 05 l.337), les Augmentations de carrière réparties, le Destin. */
+function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   const sp = draftSpecies(d, cat);
   if (!sp) return d;
-  let cur = d.charsRolled ? d : rollDraftChars(d);
+  if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) {
+    return { brouillon: d, tirage: garanti(tirageOffert(d, 'chars', 'tirerLesCaracteristiques', cat), d.seed, 'tirage des Caractéristiques offert') };
+  }
+  let cur = d;
   const keys = careerCharKeys(cur, cat);
   const { total, quota } = repartition(cur, 'augmentation', cat);
   if (keys.length && total !== quota) {

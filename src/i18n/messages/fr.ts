@@ -4800,6 +4800,7 @@ export const fr = {
   'crea.etape.espece': 'Race',
   'crea.etape.carriere': 'Carrière',
   'crea.etape.secondLancer': 'Second lancer de la carrière',
+  'crea.etape.caracteristique': '{carac}, d10 {rang} sur 2',
   'crea.journal.especeTiree': 'Race tirée ({jet}) : {espece}',
   'crea.journal.carriereTiree': 'Carrière tirée ({jet}) : {carriere}',
   'crea.etape.varianteOuAucune': 'Variante d’espèce, ou aucune',

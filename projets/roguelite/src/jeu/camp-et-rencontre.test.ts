@@ -93,7 +93,7 @@ describe('la rencontre, salle à choix', () => {
     if (intimider.consequence.type !== 'combat') throw new Error('intimider : une conséquence de combat');
     const declares = [...intimider.consequence.adversaires].sort();
     const issues = new Set<boolean>();
-    for (let g = 1; g <= 30 && issues.size < 2; g++) {
+    for (let g = 1; g <= 60 && issues.size < 2; g++) {
       const e = devant('rencontre', g);
       const choisi = e.engages[0].c.id;
       const r = recit(agirDansLaSalle(e, 'intimider', choisi));

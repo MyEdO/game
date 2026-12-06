@@ -5,12 +5,12 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  newDraft, withSpecies, withCareer, avecLeJetDeCarriere, rollDraftChars, rerollDraftChars, gainDuProchainJet, gainDeLaMethode,
+  newDraft, withSpecies, withCareer, avecLeJetDeCarriere, rerollDraftChars, gainDuProchainJet, gainDeLaMethode,
   repartition, bornesDuCompteur, withCompteur, valeurDuCompteur, etapeDeRang, stepIds, skillsSubDone, speciesSkillTier,
   speciesSkillRefs, withSpeciesSkillTier, careerSkillEntries, careerCharKeys, validateStep,
 } from './brouillon';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
-import { brouillonAuxJets } from './remplir.testkit';
+import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 
@@ -54,7 +54,7 @@ describe('compteurs d’allocation de l’assistant', () => {
   });
 
   it('la validation de l’étape Caractéristiques lit les mêmes répartitions', () => {
-    const d = rollDraftChars(pret());
+    const d = avecLesFaces(pret());
     expect(validateStep(d, 'chars', cat)).toBe('Répartissez 5 Augmentations sur les Caractéristiques de carrière (actuel : 0).');
   });
 });
