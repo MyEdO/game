@@ -1478,6 +1478,7 @@ interface WorldStepBase {
   rollLabel?: string;
   stake?: StakeRef;
   meta?: CascadeStepMeta;
+  sceneDeLEtape?: CascadeStep['sceneDeLEtape'];
 }
 
 /** Possession EXCLUSIVE, patron de `DisplaySpec` : `actorId` le CONCERNÉ, routé et tranché d'office comme toute étape de
@@ -1512,6 +1513,7 @@ export function worldStep(spec: WorldStepSpec): BuiltCascadeStep {
     result: null,
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
+    ...(spec.sceneDeLEtape ? { sceneDeLEtape: spec.sceneDeLEtape } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `worldStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
