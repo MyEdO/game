@@ -27,15 +27,13 @@ import type { Combatant } from '../engine/types';
 import { caracDuCombattant, type Referent } from '../engine/formule';
 import { profilNavalDe } from '../engine/coque';
 import { humanizeFormula } from './codex/humanize';
-import { spoilCargoByEnc, valeurDeLaCargaison } from '../engine/cargo';
+import { cargoBasePrice, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison } from '../engine/cargo';
 import {
   addManann,
   applyManannFactor,
-  cargoBasePrice,
   meteosActives,
   modificateursActifs,
   rollRandomCargo,
-  spoilCargoByPct,
   type ModificateurDuNavire,
 } from '../engine/seaVoyage';
 import { currentSeason } from '../engine/travelStages';
