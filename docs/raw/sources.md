@@ -50,6 +50,7 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **ADE3** | *Archives of the Empire, Volume III* — **VO** (système manquant, #5064) | `Archives of the Empire - Volume III/` | Entreprises : fondation, créanciers, Expansion, Événements, gangs criminels et guerres de territoire |
 | **DSLF** | *Deft Steps, Light Fingers* — **VO** (système manquant, #5064) | `Deft Steps Light Fingers/` | Crime organisé : diriger un gang, guerre des gangs |
 | **Lustria** | *Lustria* — **VO** (système manquant, #5064) | `Lustria/` | Campagne en Lustrie : exploration et pillage des cités-temples, colonies |
+| **TT** | *Tribes and Tribulations* — **VO** (système manquant, #6005) | `Tribes and Tribulations/` | Orcs, Gobelins, Ogres et Trolls : gabarits de créature (Soldat, Tirailleur, Élite, Chef, Seigneur de guerre, Chaman), montures, tribus, magie Waaagh!, Némésis |
 
 > **Règle 1 du projet** : toute règle vient de ces livres ; en cas de doute, **lire le `.md` et citer**.
 > Les tomes/suppléments sont des **sources de règles** (leur donnée mécanique = RAW) ; seule leur prose

@@ -310,14 +310,14 @@ export interface SpawnExtras {
   /** Gabarits de créature appliqués, dépliés dans les canaux ci-dessus (`auteurAvecLesGabarits`). CRB 113 ; MyEdO/game#6005 */
   gabarits?: GabaritApplique[];
   /** Traits que posent les gabarits : chacun remplace son homonyme imprimé, et la Taille qu'il pose ne change pas le
-   *  profil. TT p.88-89 ; MyEdO/game#6016 */
+   *  profil. TT 10 l.117-227 ; MyEdO/game#6016 */
   traitsDesGabarits?: TraitPose[];
-  /** Mouvement ajouté par les gabarits. TT p.88-89 ; MyEdO/game#6016 */
+  /** Mouvement ajouté par les gabarits. TT 10 l.179, l.193, l.205 ; MyEdO/game#6016 */
   mouvement?: number;
 }
 
 /** Les Traits imprimés `imprimes` que gardent les Traits des gabarits de `extras`, et ceux-ci : un Trait de gabarit
- *  remplace son homonyme imprimé. TT p.88-89 ; MyEdO/game#6016 */
+ *  remplace son homonyme imprimé. TT 10 l.117-227 ; MyEdO/game#6016 */
 function traitsSousLesGabarits<T extends { id: string }>(imprimes: readonly T[], extras: SpawnExtras | undefined): { gardes: T[]; poses: (T | TraitPose)[] } {
   const desGabarits = extras?.traitsDesGabarits ?? [];
   const gardes = imprimes.filter((t) => !desGabarits.some((x) => x.id === t.id));
@@ -479,7 +479,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   const swarm = isSwarm(traits, cat);
   const imprimes = traits.filter((t) => !ajoutes.has(t));
   if (swarm && !isSwarm(imprimes, cat)) chars = applySwarmBuild(chars);
-  const movement = (typeof creature.char.M === 'number' ? creature.char.M : 4) + (avecGabarits?.mouvement ?? 0); // facultatifs → liveTraits (effectiveMovement) ; TT p.88-89
+  const movement = (typeof creature.char.M === 'number' ? creature.char.M : 4) + (avecGabarits?.mouvement ?? 0); // facultatifs → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
     label: creature.label,
@@ -569,7 +569,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   const ajoutes = new Set(individu.slice(sousLesGabarits.gardes.length));
   const swarm = isSwarm(traits, cat);
   if (swarm) chars = applySwarmBuild(chars);
-  const movement = (typeof sb.char.M === 'number' ? (sb.char.M as number) : 4) + (avecGabarits?.mouvement ?? 0); // traits → liveTraits (effectiveMovement) ; TT p.88-89
+  const movement = (typeof sb.char.M === 'number' ? (sb.char.M as number) : 4) + (avecGabarits?.mouvement ?? 0); // traits → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
     label: sb.label,
@@ -728,7 +728,7 @@ export function spawnEnemy(
     : ficheDuCorps(porteur, cat, id, pos, opts);
   c.porteurDeFiche = porteur;
   if (opts?.mutations?.length) porterLesMutationsChoisies(c, opts.mutations, cat);
-  const desGabarits = sortsConnusDesGabarits(opts?.gabarits, cat); // TT p.89 ; MyEdO/game#6016
+  const desGabarits = sortsConnusDesGabarits(opts?.gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
   const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], cat, quotasDesGabarits(opts?.gabarits, cat));
   if (sorts.length) c.spells = sorts;
   if (opts?.crewIds) c.crewIds = opts.crewIds;
@@ -751,7 +751,7 @@ export function spawnEnemy(
   const resolveTrapping: TrappingResolver = opts?.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
   const profil = porteur.presetCreature ?? porteur.statblock ?? entreeDe('creatures', porteur.ref, cat);
   const trappings = porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
-  const dotations = deplierLesDotations(opts?.gabarits ?? [], opts?.inventaire ?? {}, cat); // TT p.16 ; MyEdO/game#6005
+  const dotations = deplierLesDotations(opts?.gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
   if (trappings?.length || c.items?.length || Object.keys(dotations.inventaire).length) {
     equiperDeLInventaire(c, dotations.inventaire, resolveTrapping, trappings, profil?.traits ?? [], cat);
   }

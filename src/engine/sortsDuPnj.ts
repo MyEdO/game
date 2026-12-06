@@ -155,7 +155,7 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
 }
 
 /** Le refus des sorts `choisis` par l'auteur pour `c`, qui applique les gabarits `gabarits`, `undefined` s'il les
- *  admet : un profil qui imprime ses sorts, un gabarit qui les donne (`sortsConnusDesGabarits`, TT p.89), un sort
+ *  admet : un profil qui imprime ses sorts, un gabarit qui les donne (`sortsConnusDesGabarits`, TT 10 l.227), un sort
  *  d'aucune liste que `c` ouvre (`listesDeSorts`), un sort au-delà du quota de chaque liste qui l'admet
  *  (`quotasDesGabarits`). Un id absent du catalogue n'est pas le sien : le schéma de la scène le refuse déjà
  *  (`refs('spell')`). MyEdO/game#6016 */
