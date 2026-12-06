@@ -691,6 +691,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   designerLeMeneur: PAR_ARG0.sujets,
   fixerLaDestinee: PAR_ARG0.sujets,
   entrerAuSite: null,
+  quitterLeSite: null,
   creerLaCompagnie: null,
   changerDeCompagnie: (_s, args) => [idArg(args[0]), idArg(args[1])],
   installerLeMembre: PAR_ARG0.sujets,

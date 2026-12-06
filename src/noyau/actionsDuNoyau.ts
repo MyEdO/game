@@ -306,8 +306,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   fouillerLaPiece: () => void;
   /** Entre sur un site : la rangée désignée de la table des sites (destination connue, Lustria 84 l.9), sinon celle que
    *  tire son dé plus `modificateur` (Lustria 84 l.11) ; `surPiste`, le groupe suit la piste d'une autre expédition
-   *  (Lustria 84 l.44). Refusé et dit par `refusDEntrerAuSite` (`noyau/sites.ts`). */
+   *  (Lustria 84 l.44). Refusé et dit par `refusDeChangerDeSite` et `refusDEntrerAuSite` (`noyau/sites.ts`). */
   entrerAuSite: (rangee?: IdDeRangeeDeSite, modificateur?: number, surPiste?: boolean) => void;
+  /** Le groupe quitte le site où il se tient (#5274) ; refusé et dit hors de tout site et par
+   *  `refusDeChangerDeSite` (`noyau/sites.ts`). */
+  quitterLeSite: () => void;
   /** Le héros `heros` mène la fouille `fouille` du site où se tient le groupe (Lustria 84 l.44-51) ; refusé et dit par
    *  `refusDeFouillerLeSite` (`noyau/sites.ts`). */
   fouillerLeSite: (heros: IdDeHeros, fouille: IdDeFouille) => void;

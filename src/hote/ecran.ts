@@ -138,6 +138,7 @@ import {
   type Formulaire,
   type Icone,
   type Jet,
+  boutonDeGeste,
   type Jeu as JeuDeLHote,
   type Ligne,
   type PanneauDeLHote,
@@ -1599,11 +1600,6 @@ function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee']): Element[] {
     )) : []),
   ];
 }
-
-/** Un geste du noyau (`GesteDuNoyau`) en bouton, pressé quand il dit l'état courant, refusé avec sa raison. */
-const boutonDeGeste = (id: string, libelle: string, g: GesteDuNoyau, refus: string | null, presse = false): Bouton => ({
-  type: 'bouton', id, libelle, jeu: { type: g.verbe, args: g.args }, presse, focus: false, detail: null, touche: null, refus,
-});
 
 /** Un geste du noyau nommé en bouton (`boutonDeGeste`). */
 const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }): Bouton => boutonDeGeste(id, g.libelle, g.geste, g.refus);

@@ -76,6 +76,13 @@ export function refusDEntrerAuSite(rangee?: string, modificateur = 0): string | 
   return Number.isInteger(modificateur) && modificateur >= 0 ? null : t('site.refus.modificateur');
 }
 
+/** Refus de changer le site où se tient le groupe (y entrer, le quitter) : une fouille du site en cours de jet dans la
+ *  cascade (`ETAPE_DE_FOUILLE` au curseur ou après) ; `null` : il change. PUR. */
+function refusDeChangerDeSite(s: Pick<Jeu, 'pendingCascade'>): string | null {
+  const c = s.pendingCascade;
+  return c?.participants.slice(c.cursor).some((p) => p.kind === ETAPE_DE_FOUILLE) ? t('site.refus.fouilleEnCours') : null;
+}
+
 /** Le site où se tient le groupe et sa rangée ; `null` hors de tout site. */
 function rangeeEnCours(s: Pick<Jeu, 'site'>): { etat: EtatDuSite; rangee: RangeeDeSite } | null {
   const etat = s.site;
@@ -152,7 +159,7 @@ function fouiller(get: Get, set: Set, hero: Combatant, fouille: string): void {
 export function creerActionsDesSites(get: Get, set: Set) {
   return {
     entrerAuSite: (rangee, modificateur = 0, surPiste = false) => {
-      const refus = refusDEntrerAuSite(rangee, modificateur);
+      const refus = refusDeChangerDeSite(get()) ?? refusDEntrerAuSite(rangee, modificateur);
       if (refus) return void refuserGeste(get, set, refus);
       if (rangee !== undefined) {
         for (const entree of poserLeSite(set, rangee, surPiste)) get().ecrireAuJournal(entree);
@@ -165,6 +172,11 @@ export function creerActionsDesSites(get: Get, set: Set) {
         meta: { surPiste },
       });
       if (etape) openSequence(get, set, { title: tableDesSites.label, icon: 'navigation/des', purpose: 'test', steps: [etape] });
+    },
+    quitterLeSite: () => {
+      const refus = refusDeChangerDeSite(get()) ?? (get().site ? null : t('site.refus.horsSite'));
+      if (refus) return void refuserGeste(get, set, refus);
+      set({ site: null });
     },
     fouillerLeSite: (heros, fouille) => {
       const refus = refusDeFouillerLeSite(get(), heros, fouille);
