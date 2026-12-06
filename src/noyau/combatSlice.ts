@@ -187,6 +187,7 @@ import {
   spellTargetCount,
   castAfterCrit,
   focusCriticalDR,
+  tableDeMaladresseDeFocalisation,
   roundsDeReserveAboutie,
   consumeMalepierre,
   malepierreItemOf,
@@ -3437,8 +3438,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const borne = caster.focus.dr >= ni ? roundsDeReserveAboutie() : undefined;
       if (borne) caster.focus = { ...caster.focus, roundsLeft: borne }; // LDB 46 l.130, l.136
       logLines.push(ligneDeTexte(caster.focus.dr >= ni ? t('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : t('cs.focusProgress', { dr: caster.focus.dr, ni })));
-      // Maladresse en Focalisation → Incantation Imparfaite Majeure (LDB 46 l.140).
-      if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, 'majeure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+      // LDB 46 l.140 ; VDM 02 l.149
+      if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(get().catalogue), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
       finishPlayerAction(get, set, { auteur: caster.id, action: 'focalisation' }, logLines, 'focalisation'); // sortie commune combat / hors combat (pose `acted:true`)
       // Lanceur ENNEMI (modale auto-pilotée) : le tour de l'IA était suspendu → reprise (calqué sur
       // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle
