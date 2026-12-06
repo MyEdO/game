@@ -10,7 +10,7 @@ import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { fenetreSansTemoin, tickCombatAuto } from './combatAuto';
-import type { Jeu, BattleState, ShootingStanceKey } from './etat';
+import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
 import {
   ACTION_GATES,
   actionGate,
@@ -119,7 +119,6 @@ import {
 import {
   auContactEligible,
   grappleActionEligible,
-  hasFreeWeaponAttack,
   resolveManeuver,
   avantageDebite,
   availableAttacks,
@@ -144,7 +143,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
 import { pickActiveModalKey } from './modalArbiter';
 import { champAttendSaFenetre } from './targetingHolder';
-import { refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
+import { hasFreeWeaponAttack, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import { mountMovement, budgetDuTourDeCourse, mountUp, harnacher, dismount, mountOf, mountablesNear, isControlledMount, insertByInitiative } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
@@ -1040,7 +1039,7 @@ export function createCombatSlice(get: Get, set: Set) {
         const mIdx = battle.order.indexOf(mount.id);
         orderPatch.order = battle.order.filter((id) => id !== mount.id);
         orderPatch.baseOrder = (battle.baseOrder ?? battle.order).filter((id) => id !== mount.id);
-        if (mIdx >= 0 && mIdx < battle.turn) orderPatch.turn = battle.turn - 1;
+        if (mIdx >= 0 && mIdx < battle.turn) Object.assign(orderPatch, pointeurDeplace(battle, active.id, battle.turn - 1));
       }
       set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'mise-en-selle', ligneDeTexte(t('cs.mount', { name: nomDe(active), mount: nomDe(mount) })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -1059,7 +1058,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (wasControlled && mount) {
         orderPatch.order = insertByInitiative(battle.order, battle.combatants, mount.id);
         orderPatch.baseOrder = insertByInitiative(battle.baseOrder ?? battle.order, battle.combatants, mount.id);
-        orderPatch.turn = orderPatch.order.indexOf(active.id); // garder le pointeur sur le cavalier qui descend
+        Object.assign(orderPatch, pointeurDeplace(battle, active.id, orderPatch.order.indexOf(active.id))); // garder le pointeur sur le cavalier qui descend
       }
       set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'pied-a-terre', ligneDeTexte(t('cs.dismount', { name: nomDe(active), mount: mountName })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);

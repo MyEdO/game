@@ -10,7 +10,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { aiAvailableFreeAttack } from './combatFlow';
-import { hasFreeWeaponAttack } from './combatManeuvers';
+import { hasFreeWeaponAttack } from './refusDuTour';
 import { setCadence } from '../engine/cadence';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 

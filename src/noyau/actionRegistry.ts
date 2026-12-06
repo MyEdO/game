@@ -43,7 +43,7 @@ import { hasBattement, hasDistraire } from '../engine/combatFeatures/dispatch';
 import { actorHasSkill } from '../engine/skills';
 import { isConsumable } from '../engine/consumables';
 import {
-  hasFreeWeaponAttack, battementFoes, distraireFoes, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
+  battementFoes, distraireFoes, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { healableTargets, modesDOuverture } from '../engine/healing';
@@ -58,6 +58,7 @@ import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
 import { canMove, mountablesNear } from './mount';
 import {
+  hasFreeWeaponAttack,
   refusActionDepensee,
   refusCoque,
   refusDeCharge,

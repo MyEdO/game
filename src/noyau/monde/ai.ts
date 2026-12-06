@@ -158,9 +158,9 @@ export interface EnemyTurnInput {
   /** Le tir de l'arme `w` sur `cible` que la porte du tir du joueur refuse (`firedAttackBlock` : munition, portée
    *  minimale, arc, effectif). Posé par l'appelant ; ABSENT = aucun refus. */
   tirRefuse?: (w: Weapon, cible: Combatant) => boolean;
-  /** L'Action de ce tour est déjà prise (`battle.acted`) : seuls les gestes qui ne la coûtent pas restent candidats
-   *  (`SANS_L_ACTION`). LDB 13 l.14. ABSENT = libre. */
-  actionPrise?: boolean;
+  /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
+   *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
+  sansAction?: boolean;
   /** La cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33), posée par l'appelant ; `null` ou ABSENT :
    *  aucune contrainte. */
   cibleDeFrenesie?: Combatant | null;
@@ -672,7 +672,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const armes = (meleeDeStructure?.profils(cible) ?? enemy.weapons)
       .filter((arme) => arme.type === 'melee' && !structureImmune(arme, cible));
     const combattants = meleeDeStructure?.combattants ?? [];
-    const attaque = !priereImposee && canTakeAction(enemy) && !input.actionPrise
+    const attaque = !priereImposee && !input.sansAction
       ? meleeWeaponInRangeList(scene, combattants, enemy, cible, armes) : undefined;
     const armeServie = posteUid ? armes.find((arme) => arme.uid === posteUid) : undefined;
     const poussee = meleeDeStructure?.poussee;
@@ -1259,12 +1259,12 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // TRACE (DEV gated) : classement des candidats (top 8 par utilité décroissante) = l'« intention » du tour.
   if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
-    && (!input.actionPrise || SANS_L_ACTION.has(c.kind)));
+    && (!input.sansAction || SANS_L_ACTION.has(c.kind)));
   const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells)) : jouables);
   if (chosen) return chosen.action;
 
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
   // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
-  if (hasCondition(enemy, 'empetre') && !priereImposee && !input.actionPrise) return { kind: 'liberation', state: 'empetre' };
+  if (hasCondition(enemy, 'empetre') && !priereImposee && !input.sansAction) return { kind: 'liberation', state: 'empetre' };
   return { kind: 'fin' };
 }
