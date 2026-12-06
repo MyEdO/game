@@ -185,6 +185,8 @@ import { avantageDiffere, campGain, startAdvantagePools } from './combat/advanta
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
   isArcaneSpell,
+  reserveDUnAutreVent,
+  reserveAEvacuer,
   isMagicMissile,
   castBlockedBy,
   spellTargetCount,
@@ -2237,10 +2239,30 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!isArcaneSpell(spell)) return void refuserGeste(get, set, t('cs.cannotFocus'));
         const fblocked = castBlockedBy(lanceur, 'focalisation', get().catalogue);
         if (fblocked) return void refuserGeste(get, set, t('cs.focusBlocked', { name: nomDe(lanceur), reason: fblocked }));
+        const vent = reserveDUnAutreVent(lanceur, spell, get().catalogue);
+        if (vent) return void refuserGeste(get, set, t('agate.reserveDUnAutreVent', { wind: vent }));
       }
       const refus = refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       set({ pendingFocus: { casterId: lanceur.id, spellId: spell.id, result: null } });
+    },
+
+    /** Évacue la réserve de Focalisation de `lanceurId` (VDM 02 l.141), pour son Action : en combat, l'actif à sa barre, au
+     *  verdict de l'entrée `evacuation-de-l-energie` ; hors combat, un lanceur du groupe. */
+    quitterLaFocalisation: (lanceurId: string) => {
+      const s = get();
+      const battle = s.battle;
+      const lanceur = actorIn(s, lanceurId);
+      if (!lanceur) return;
+      if (battle) {
+        const refus = refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) }));
+        if (refus) return void refuserGesteDuSiege(get, set, refus);
+        if (refuseParSonEntree(get, set, 'evacuation-de-l-energie', lanceur, battle)) return;
+      } else if (!reserveAEvacuer(lanceur, s.catalogue)) return void refuserGeste(get, set, t('agate.noReserveToVent'));
+      const { spell, dr } = garanti(lanceur.focus, lanceur.id, 'réserve de Focalisation');
+      lanceur.focus = undefined;
+      const ligne: EntreeDuJournal = { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: spell }, issue: { id: 'evacuee', dr } };
+      finishPlayerAction(get, set, { auteur: lanceur.id, action: 'evacuation-de-l-energie' }, [ligne], 'focalisation');
     },
 
     /** ÉLIT (ou oublie) le PORTEUR dont on va dissiper un Sort — porte UNIQUE de `dispelCarrierId` :
@@ -3474,6 +3496,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       logLines.push(ligneDeTexte(caster.focus.dr >= ni ? t('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : t('cs.focusProgress', { dr: caster.focus.dr, ni })));
       // LDB 46 l.140 ; VDM 02 l.149
       if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(get().catalogue), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+      const enCombat = get().battle;
+      if (enCombat) set({ battle: { ...enCombat, reserveTenue: true } }); // VDM 02 l.139
       finishPlayerAction(get, set, { auteur: caster.id, action: 'focalisation' }, logLines, 'focalisation'); // sortie commune combat / hors combat (pose `acted:true`)
       // Lanceur ENNEMI (modale auto-pilotée) : le tour de l'IA était suspendu → reprise (calqué sur
       // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle
