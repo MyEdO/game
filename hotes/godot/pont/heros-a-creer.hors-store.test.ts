@@ -5,7 +5,7 @@
  * refuse (`refusDOuvrirLaCreation`, #6048) : aucune création montrée, le refus dit au journal, la partie intacte.
  */
 import { describe, it, expect } from 'vitest';
-import { drainer, table, enFocus } from './pont.testkit';
+import { drainer, fenetresVidees, table } from './pont.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
 import { t } from '../../../src/i18n';
 
@@ -13,9 +13,8 @@ const { appel } = table();
 
 describe('l’Effet de scène « nouveau héros » par le pont', () => {
   it('signer l’avis d’enrôlement, le groupe plein, ne montre aucune création et dit le refus d’ouvrir', () => {
-    let { suite } = drainer(appel, appel('demarrer', { scenario: 'effets-scriptes', graine: 7 }));
-    while (suite.vue.projection.fenetre) ({ suite } = drainer(appel, appel('jouer', enFocus(suite.vue)!.jeu)));
-    ({ suite } = drainer(appel, appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 2, y: 6 }] })));
+    fenetresVidees(appel, drainer(appel, appel('demarrer', { scenario: 'effets-scriptes', graine: 7 })).suite);
+    let { suite } = drainer(appel, appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 2, y: 6 }] }));
     const signer = suite.vue.zones['exploration.gestes'].find((b) => b.libelle.startsWith('Avis d’enrôlement'));
     expect(signer, 'à portée, l’avis offre son geste d’exploration').toBeDefined();
     expect(suite.vue.zones['creation.titre'], 'aucune création avant le geste').toEqual([]);

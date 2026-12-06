@@ -18,7 +18,7 @@ import {
 import {
   buildHero, newDraft, stepIds, validateStep, variantesOffertes, withCareer, withSpecies, withVariante, type CreatorDraft,
 } from './brouillon';
-import { fillDraftDefaults } from './defauts';
+import { brouillonAuxJets } from './remplir.testkit';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { pagesDeCreation } from './vueDeLaCreation';
 
@@ -29,7 +29,7 @@ const cle = (pose: object) => cleDuTrait(pose)!;
 /** Le brouillon de l'espèce à variantes à la graine `graine`, à la carrière de la recrue. */
 const brouillon = (graine: number, c = cat): CreatorDraft => withCareer(withSpecies(newDraft(graine, c), ESPECE), CARRIERE_DE_LA_RECRUE);
 /** Le brouillon complet à la variante `facultatif`. */
-const complet = (facultatif: string): CreatorDraft => fillDraftDefaults(withVariante(brouillon(4242), facultatif, cat), 'presentation', cat);
+const complet = (facultatif: string): CreatorDraft => brouillonAuxJets(withVariante(brouillon(4242), facultatif, cat), 'presentation', cat);
 const mecanique = (c: Combatant) => ({
   talents: c.talents.map((t) => [refKey(t.talentId, t.spec), t.times]).sort(),
   traits: (c.traits ?? []).map((t) => cle(t)).sort(),
@@ -59,9 +59,9 @@ describe('la variante d’espèce à la création (#6003)', () => {
     expect(withSpecies(withVariante(d, cle({ id: ORDINAIRE }), cat), ESPECE_DE_LA_RECRUE).variante).toBeUndefined();
   });
 
-  it('les défauts tranchent la variante à aucune, sans rien tirer, et valident chaque étape (invariant de `fillDraftDefaults`)', () => {
+  it('les défauts tranchent la variante à aucune, sans rien tirer, et valident chaque étape (invariant de `remplirJusquAuTirage`)', () => {
     for (const d of [brouillon(7), withVariante(brouillon(7), cle({ id: MUTATION }), cat)]) {
-      const rempli = fillDraftDefaults(d, 'presentation', cat);
+      const rempli = brouillonAuxJets(d, 'presentation', cat);
       expect(rempli.variante, 'LDB 76 l.45 : un Facultatif s’ajoute, il ne se pose pas d’office').toBeNull();
       for (const id of stepIds(rempli, cat)) expect(validateStep(rempli, id, cat)).toBeNull();
     }
@@ -91,7 +91,7 @@ describe('la variante d’espèce à la création (#6003)', () => {
   it('règle désactivée : aucune étape `variante`, et la création ne la tranche pas', () => {
     const d = brouillon(7, sansLaRegle);
     expect(stepIds(d, sansLaRegle)).not.toContain('variante');
-    expect(fillDraftDefaults(d, 'presentation', sansLaRegle).variante).toBeUndefined();
+    expect(brouillonAuxJets(d, 'presentation', sansLaRegle).variante).toBeUndefined();
   });
 
   it('la fiche d’une variante est refusée sous une espèce à profil qui n’offre pas ses variantes', () => {

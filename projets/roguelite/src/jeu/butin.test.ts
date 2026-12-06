@@ -15,8 +15,12 @@ const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 
 /** Une partie à la graine 1 : deux recrues du relais restées au hameau avec 10 CO chacune, les quatre héros de départ
  *  partis au Reikwald, leur première salle remplacée par `salle`. */
-function enRoute(salle: Salle) {
-  const e = nouvellePartie(1);
+/** La graine dont la déroute met un héros hors de la rencontre par son Destin, cas émergent de la bataille : mesurée, la
+ *  première de 1 à 40. */
+const GRAINE_DU_DESTIN = 12;
+
+function enRoute(salle: Salle, graine = 1) {
+  const e = nouvellePartie(graine);
   const idsDuGroupe = idsDesHeros(e.roster);
   expect([recruter(e, 0), recruter(e, 0)]).toEqual([null, null]);
   const idsDesRestes = idsDesHeros(e.roster).filter((id) => !idsDuGroupe.includes(id));
@@ -122,7 +126,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
     const cas = new Set<string>();
     for (const sansDestin of [true, false]) {
-      const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE);
+      const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, GRAINE_DU_DESTIN);
       const [premier, ...autres] = idsDuGroupe;
       if (sansDestin) e.heros(premier)!.c.fate = 0;
       const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
@@ -130,7 +134,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
       expect(r.fin).toBe('defaite');
       const { destinDepense, sorties } = r.combat!;
       const survivants = groupe();
-      expect(idsDesHeros(survivants)).toEqual(sansDestin ? autres : idsDuGroupe);
+      expect(idsDesHeros(survivants).sort()).toEqual([...(sansDestin ? autres : idsDuGroupe)].sort());
       for (const h of survivants) {
         const sorti = sorties[h.c.id] === 'destin';
         cas.add(sorti ? 'hors de la rencontre' : 'mort certaine');

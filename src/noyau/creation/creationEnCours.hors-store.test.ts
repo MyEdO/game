@@ -23,6 +23,11 @@ import { creationDuSiege } from './creationEnCours';
 import { fermerLeSiege } from '../sieges';
 import { brouillonComplet } from './engagement.testkit';
 import { t } from '../../i18n';
+import { draineCascade } from '../cascade.testkit';
+import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
+import { findTableEntry } from '../../engine/tables';
+import { randomSpeciesTable } from '../../engine/creation';
+import { especesOffertes } from './brouillon';
 
 /** La table de deux sièges : l'hôte (0), qui ouvre, et l'invité (1). */
 const aDeux = (banc: Banc) => banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
@@ -36,8 +41,8 @@ function ouverteAuSiege(siege: number): Banc {
   return banc;
 }
 
-/** Le premier geste ouvert de la création en cours de `banc`. */
-const premierOuvert = (banc: Banc) => gestesOfferts(banc.getState().creation!.brouillon, banc.getState().catalogue).find((g) => g.refus === null)!;
+/** Le premier choix ouvert de la création en cours de `banc` : un geste qui n'ouvre aucune étape de la porte. */
+const premierOuvert = (banc: Banc) => gestesOfferts(banc.getState().creation!.brouillon, banc.getState().catalogue).find((g) => g.refus === null && g.geste.geste === 'espece')!;
 
 describe('la création en cours, slot de la partie (#6048)', () => {
   it('ouverte, elle porte le brouillon de la suite de la partie, son porteur attribué au siège qui ouvre ; une seconde ouverture est refusée', () => {
@@ -59,6 +64,51 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     expect(banc.getState().creation!.brouillon, 'le geste offert change le brouillon').not.toEqual(avant);
     const horsOffre = cleDuGesteDeCreation({ geste: 'espece', args: ['inconnue'] } as never);
     expect(refusDuChoix(banc.getState(), 'creation', 'jouer', horsOffre), 'hors des gestes offerts').not.toBeNull();
+  });
+
+  it('le tirage de l’espèce ouvre au siège qui crée l’étape du Tableau des Races aléatoires ; son dé tombé pose l’espèce de sa rangée (LDB 04 l.91)', () => {
+    const banc = ouverteAuSiege(0);
+    const tirage = gestesOfferts(banc.getState().creation!.brouillon, banc.getState().catalogue).find((g) => g.geste.geste === 'tirerLEspece')!;
+    expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', tirage.cle])).toBe('appliquee');
+    const cascade = banc.getState().pendingCascade!;
+    const etape = cascade.participants[cascade.cursor];
+    expect([etape.kind, etape.actorId, banc.getState().creation!.brouillon.speciesId]).toEqual(['tirageDEspece', banc.getState().creation!.porteur, '']);
+    expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetLancer', ['cascadeTirage', etape.id])).toBe('appliquee');
+    draineCascade(banc.getState);
+    const d = banc.getState().creation!.brouillon;
+    expect([d.speciesRoll?.ids[0], banc.getState().pendingCascade]).toEqual([d.speciesId, null]);
+  });
+
+  it('sa race et sa carrière choisies, le siège qui retire sa race tire encore le Tableau entier (LDB 04 l.91)', () => {
+    const banc = ouverteAuSiege(0);
+    const jouer = (quel: GesteDuBrouillon['geste']) => {
+      const g = gestesOfferts(banc.getState().creation!.brouillon, banc.getState().catalogue).find((x) => x.refus === null && x.geste.geste === quel)!;
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', g.cle]), quel).toBe('appliquee');
+    };
+    jouer('espece');
+    jouer('carriere');
+    expect(banc.getState().creation!.brouillon.careerId, 'une carrière choisie').not.toBe('');
+    jouer('tirerLEspece');
+    const cascade = banc.getState().pendingCascade!;
+    expect(cascade.participants[cascade.cursor].kind).toBe('tirageDEspece');
+  });
+
+  it('sous « Dés fixés », le siège qui crée pose le dé du Tableau des Races aléatoires : sa rangée pose l’espèce (LDB 04 l.91)', () => {
+    setDesFixes(true);
+    try {
+      const banc = ouvrirLeBanc();
+      banc.setState({ net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'ouvrirLaCreation', [{ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe }])).toBe('appliquee');
+      const tirage = gestesOfferts(banc.getState().creation!.brouillon, banc.getState().catalogue).find((g) => g.geste.geste === 'tirerLEspece')!;
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', tirage.cle])).toBe('appliquee');
+      const cascade = banc.getState().pendingCascade!;
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetImposerLeResultat', ['cascadeTirage', 92, cascade.participants[cascade.cursor].id])).toBe('appliquee');
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetValider', ['cascade'])).toBe('appliquee');
+      const d = banc.getState().creation!.brouillon;
+      expect([d.speciesRoll?.roll, d.speciesId]).toEqual([92, findTableEntry(randomSpeciesTable(especesOffertes(d, banc.getState().catalogue), banc.getState().catalogue).entries, 92).ids[0]]);
+    } finally {
+      resetDesFixes();
+    }
   });
 
   it('l’entrée refusée, groupe plein, l’ouverture est refusée et dite, sans brouillon tiré', () => {

@@ -1,0 +1,66 @@
+/**
+ * La levée d'un brouillon qu'aucun siège ne crée (#6118) : les défauts de la création le mènent dans la partie, chaque
+ * tirage par la porte des jets au porteur de la levée, qu'aucun siège ne tient ; la porte le résout d'office, « Dés
+ * fixés » compris, et son jet va au journal. La levée ne touche pas la création d'un siège ; la recrue d'une carrière
+ * tire son espèce parmi celles qui l'offrent. LDB 04 l.91 ; CRB 006 l.5-17
+ */
+import { describe, it, expect } from 'vitest';
+import { capterLeJournal, ouvrirLeBanc } from '../banc.testkit';
+import { initialNet } from '../etat';
+import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
+import { tenuParUnHumain } from '../sieges';
+import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { t } from '../../i18n';
+import { especesQuiOffrent, recrueDeLaCarriere, validateStep, type CreatorDraft } from './brouillon';
+import { brouillonDeLaPartie } from './vueDeLaCreation';
+
+const leve = (d: CreatorDraft | { refus: string }): CreatorDraft => {
+  if ('refus' in d) throw new Error(d.refus);
+  return d;
+};
+
+describe('la levée d’un brouillon sans siège (#6118)', () => {
+  it('sous « Dés fixés », l’espèce tombe d’office : aucune étape ne reste ouverte, son jet est au journal, la levée est retirée', () => {
+    const banc = ouvrirLeBanc();
+    setDesFixes(true);
+    try {
+      const journal = capterLeJournal(banc);
+      const d = leve(banc.getState().leverLeBrouillon(brouillonDeLaPartie(1, 0, banc.getState().catalogue), 'presentation'));
+      const cat = banc.getState().catalogue;
+      expect(d.speciesRoll?.ids[0]).toBe(d.speciesId);
+      expect(validateStep(d, 'presentation', cat)).toBeNull();
+      expect([banc.getState().pendingCascade, banc.getState().levee]).toEqual([null, null]);
+      const espece = dataLabel(entreeDe('species', d.speciesId, cat)!.label);
+      expect(journal).toContain(t('crea.journal.especeTiree', { jet: d.speciesRoll!.roll, espece }));
+    } finally {
+      resetDesFixes();
+    }
+  });
+
+  it('le porteur de la levée n’est tenu par aucun siège, pendant qu’une création d’un siège reste la sienne', () => {
+    const banc = ouvrirLeBanc();
+    banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'ouvrirLaCreation', [{ compagnie: banc.getState().compagnieDuGroupe, options: {} }])).toBe('appliquee');
+    const creation = banc.getState().creation;
+    let tenue: boolean | undefined;
+    const puits = banc.getState().ecrireAuJournal;
+    banc.setState({ ecrireAuJournal: (msg) => { const s = banc.getState(); tenue ??= s.levee ? tenuParUnHumain(s, s.levee.porteur) : undefined; puits(msg); } });
+    leve(banc.getState().leverLeBrouillon(brouillonDeLaPartie(2, 0, banc.getState().catalogue), 'species'));
+    expect(tenue).toBe(false);
+    expect(banc.getState().creation).toBe(creation);
+  });
+
+  it('la recrue d’une carrière : son espèce tombe parmi les admises qui l’offrent ; aucune ne l’offre : la levée la refuse et se retire', () => {
+    const banc = ouvrirLeBanc();
+    const cat = banc.getState().catalogue;
+    const recrue = (graine: number, carriere: string): CreatorDraft => recrueDeLaCarriere(brouillonDeLaPartie(graine, 0, cat), carriere);
+    const ratier = recrue(3, 'ratier');
+    const d = leve(banc.getState().leverLeBrouillon(ratier, 'species'));
+    expect(especesQuiOffrent(ratier, 'ratier', cat).map((s) => s.id)).toContain(d.speciesId);
+    expect(banc.getState().leverLeBrouillon(recrue(4, 'carriere-inexistante'), 'species')).toMatchObject({ refus: expect.any(String) });
+    expect(banc.getState().levee).toBeNull();
+  });
+
+});

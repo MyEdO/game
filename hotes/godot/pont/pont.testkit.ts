@@ -141,6 +141,19 @@ export function drainer(appel: ReturnType<typeof table>['appel'], r: Reponse): {
   return { suite, journal, lignes, effets };
 }
 
+/** La suite `suite` jouée, tant qu'une fenêtre tient la main, au geste que l'Entrée jouerait, ou à la première valeur
+ *  ouverte d'un choix de la fenêtre (le choix d'une étape de cascade), chaque geste drainé (`drainer`). */
+export function fenetresVidees(appel: ReturnType<typeof table>['appel'], suite: Suite): Suite {
+  let s = suite;
+  for (let pas = 0; s.vue.projection.fenetre; pas++) {
+    expect(pas, 'les fenêtres se vident').toBeLessThan(20);
+    const g = gestesDessines(s.vue);
+    const b = g.find((x): x is Bouton => x.type === 'bouton' && x.focus) ?? g.flatMap((x) => (x.type === 'choix' ? x.valeurs : [])).find((v) => !v.refus)!;
+    s = drainer(appel, appel('jouer', b.jeu)).suite;
+  }
+  return s;
+}
+
 /** Ce qu'il manque à une saisie pour se dessiner : son libellé (jamais son nom), chaque valeur d'un choix nommée,
  *  chaque champ d'un objet. */
 function fautesDeLaSaisie(ou: string, s: Saisie): string[] {

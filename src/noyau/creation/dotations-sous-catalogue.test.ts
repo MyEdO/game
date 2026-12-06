@@ -14,7 +14,7 @@ import { enjeuDuTirage, evenementDuJet, voiesDeGain } from '../verdictsDInterlud
 import { buildAdvancementView } from '../monde/advancement';
 import { equiperDuPlan, HORS_COMBAT, simulerUnPas } from '../monde/planDuNiveau';
 import { remettreEtPorter } from '../remiseDObjets';
-import { dotationsDuBrouillon, newDraft } from './brouillon';
+import { avecLeJetDEspece, dotationsDuBrouillon, newDraft } from './brouillon';
 import { herosDeLEngagement, verdictDEngagement } from './engagement';
 import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
 
@@ -308,7 +308,7 @@ it('rend et joue les tirages de création sous le catalogue de la même partie',
     const tirage = rubriquesDeLaPage(d, 'species', undefined, cat).find((r) => r.genre === 'geste' && r.geste.geste === 'tirerLEspece');
     expect(tirage).toMatchObject({ donnees: { de: { n: 1, sides: faces } } });
     if (tirage?.genre !== 'geste') throw new Error('Tirage d’espèce absent');
-    const tire = apresLeGeste(d, tirage.geste, cat);
+    const tire = avecLeJetDEspece(d, 1, cat);
     expect(tire.speciesRoll?.ids).toEqual([espece]);
     const nom = rubriquesDeLaPage(tire, 'details', undefined, cat).find((r) => r.genre === 'geste' && r.geste.geste === 'tirerUnNom');
     if (nom?.genre !== 'geste') throw new Error('Tirage de nom absent');

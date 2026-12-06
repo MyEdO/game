@@ -5,7 +5,7 @@
  * son entrée écrite au roster de l'hôte.
  */
 import { afterEach, describe, it, expect } from 'vitest';
-import { drainer, erreurDe, ficheDuHeros, sectionDeLaFiche, suiteDe, table, enFocus } from './pont.testkit';
+import { drainer, fenetresVidees, erreurDe, ficheDuHeros, sectionDeLaFiche, suiteDe, table } from './pont.testkit';
 import { chargerLeRoster } from '../../../src/hote/roster';
 import { zonesDeLaCreation } from '../../../src/hote/creation';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
@@ -34,7 +34,7 @@ describe('la création d’un héros par le pont', () => {
     const { pont, appel, roster, catalogue, stockage } = table();
     ouvert = pont;
     let s = drainer(appel, appel('demarrer', { scenario: 'marche-equipement', graine: 7 })).suite;
-    while (s.vue.projection.fenetre) s = drainer(appel, appel('jouer', (enFocus(s.vue) as Bouton).jeu)).suite;
+    s = fenetresVidees(appel, s);
     const avant = s.vue.zones['groupe.heros'].map((c) => c.nom);
     expect(s.vue.zones['creation.corps'], 'sans création, ses zones sont vides').toEqual([]);
     const creer = boutonDe(s, 'groupe.gestes', 'creation');
@@ -48,7 +48,7 @@ describe('la création d’un héros par le pont', () => {
     expect(s.vue.zones['creation.corps'].some((e) => e.type === 'jet'), 'avant le d100, aucun jet n’est dit').toBe(false);
     expect(boutonDe(s, 'creation.gestes', 'suivante').refus, 'la page ne se quitte pas sans race').toBe('Choisissez votre race.');
     expect(erreurDe(appel('creation', boutonDe(s, 'creation.gestes', 'suivante').jeu)), 'la suivante refusée se refuse en règle').toEqual({ categorie: 'regle', message: 'Choisissez votre race.' });
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
     const d100 = elementDe(s, 'tirage') as Jet;
     expect(d100.type === 'jet' && /^\d+$/.test(d100.resultat!), 'le d100 tombé se dit').toBe(true);
     const espece = (elementDe(s, 'espece') as Puce).libelle;
@@ -151,10 +151,10 @@ describe('la création d’un héros par le pont', () => {
     const { pont, appel } = table();
     ouvert = pont;
     let s = drainer(appel, appel('demarrer', { scenario: 'marche-equipement', graine: 3 })).suite;
-    while (s.vue.projection.fenetre) s = drainer(appel, appel('jouer', (enFocus(s.vue) as Bouton).jeu)).suite;
+    s = fenetresVidees(appel, s);
     const jouer = (b: Bouton): Suite => suiteDe(appel('creation', b.jeu));
     s = jouer(boutonDe(s, 'groupe.gestes', 'creation'));
-    s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'tirage')));
     s = jouer(boutonDe(s, 'creation.gestes', 'suivante'));
     s = jouer(boutonDe(s, 'creation.corps', 'tirage'));
     const second = boutonDe(s, 'creation.corps', 'variante/0');

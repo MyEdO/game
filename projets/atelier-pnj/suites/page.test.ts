@@ -13,15 +13,12 @@ import {
   fautesDeLEntite,
   ficheDeHerosDuBrouillon,
   ficheEditee,
-  fillDraftDefaults,
   listesDeSorts,
   newDraft,
   sortsImprimes,
-  withCareer,
-  withSpecies,
   type SceneEntity,
 } from '../../../src/noyau';
-import { ficheDIndividuNomme, profilsDuBestiaire } from '../atelier';
+import { brouillonDuPJ, ficheDIndividuNomme, profilsDuBestiaire } from '../atelier';
 import { t } from '../../../src/i18n';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
 import {
@@ -94,7 +91,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     presser(racine, 'mode', 'heros');
     choisir(racine, 'espece', especeDuProfil.id);
     choisir(racine, 'carriere', premiere.id);
-    const heros = (graine: number) => ficheDeHerosDuBrouillon(fillDraftDefaults(withCareer(withSpecies(newDraft(graine), especeDuProfil.id), premiere.id), 'presentation'), { [premiere.id]: 1 }, cat);
+    const heros = (graine: number) => ficheDeHerosDuBrouillon(brouillonDuPJ(especeDuProfil.id, premiere.id, graine), { [premiere.id]: 1 }, cat);
     const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, heros: heros(0) };
     montreLaFiche(racine, ent);
     const garde = ecrite(racine);

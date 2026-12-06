@@ -836,6 +836,7 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   etat: partie.etat,
   reprojeterLEquipement: partie.reprojeterLEquipement,
   tirerUnBrouillon: partie.tirerUnBrouillon,
+  leverLeBrouillon: partie.leverLeBrouillon,
   recomposer: partie.recomposer,
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),

@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { buildHero, draftLevel, draftStatus, draftWealth, newDraft, withCareer, withSpecies, type CreatorDraft } from './brouillon';
-import { fillDraftDefaults } from './defauts';
+import { brouillonAuxJets } from './remplir.testkit';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT, planDe } from '../monde/planDuNiveau';
 import { carriereDeLEngagement, herosDeLEngagement, intentionDEngagement, niveauDeLEngagement, type HerosEngage } from './engagement';
@@ -33,7 +33,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livre) }); }
 
 /** Un brouillon complet de la carrière `carriere`, humain du Reikland, selon la procédure `procedure`. */
 const brouillon = (procedure: CleDeProgression, carriere: string): CreatorDraft =>
-  fillDraftDefaults(withCareer(withSpecies({ ...newDraft(4242, catalogue()), procedure }, 'humains-reiklander'), carriere), 'presentation', catalogue());
+  brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242, catalogue()), procedure }, 'humains-reiklander'), carriere), 'presentation', catalogue());
 
 /** Le héros recruté au niveau `niveau` du brouillon `d`, sous l'id `n3`. */
 function recruter(d: CreatorDraft, niveau: number): Combatant {

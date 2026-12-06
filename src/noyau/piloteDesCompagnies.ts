@@ -16,7 +16,6 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { HerosEngage } from './creation/engagement';
 import type { Combatant } from '../engine/types';
 import { hashSeed } from '../engine/dice';
-import { fluxDeCreation } from '../engine/character';
 import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membreParId, videeParLaMort } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
@@ -26,11 +25,9 @@ import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
 import {
   careerTalentOptions,
-  especesOffertes,
   newDraft,
   probeHero,
-  rollDraftName,
-  tirerUneEspeceOfferte,
+  recrueDeLaCarriere,
   withCareer,
   withCareerTalent,
   withPettySpellToggled,
@@ -41,7 +38,6 @@ import { magieMineureOuverte } from '../engine/grimoire';
 import { talentMaxReached } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { fillDraftDefaults } from './creation/defauts';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
@@ -91,21 +87,22 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue
 }
 
 /** L'engagement de la recrue `r` sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
- *  création, un brouillon de création de cette graine, son espèce (celle que la recrue fixe, sinon tirée au flux de l'espèce parmi celles qui offrent sa carrière) et son nom tirés aux flux de la
- *  création (`fluxDeCreation`), complété par les défauts de la création jusqu'à l'étape des Compétences, qui tire ses Talents
- *  d'espèce, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de Magie mineure ceux qu'il vise
- *  sous son quota (`sortsDuPlan`), complété par les défauts de la création (`fillDraftDefaults`), sous le plan et le budget
- *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des
- *  règles maison changées depuis (`Partie.recomposer`). MyEdO/game#5958 */
-function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Catalogue): HerosEngage | undefined {
+ *  création, un brouillon de création de cette graine à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
+ *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
+ *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
+ *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
+ *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que
+ *  l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
+ *  MyEdO/game#5958 ; #6118 */
+function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: number): HerosEngage | undefined {
   if ('fiche' in r) return { fiche: r.fiche };
+  const cat = lire().catalogue;
   const vierge = newDraft(graine, cat);
-  const espece = r.espece ?? tirerUneEspeceOfferte(vierge, fluxDeCreation(graine, 'espece'), { especes: especesOffertes(vierge, cat).map((e) => e.id), carriere: r.carriere }, cat);
-  if (typeof espece !== 'string') return undefined;
-  const choisi = withCareer(withSpecies(vierge, espece), r.carriere);
-  const doue = fillDraftDefaults(rollDraftName(choisi, hashSeed(`${graine}/nom`), false, cat), 'skills', cat);
+  const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece), r.carriere) : recrueDeLaCarriere(vierge, r.carriere), 'skills');
+  if ('refus' in doue) return undefined;
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
-  const brouillon = fillDraftDefaults(sortsDuPlan(vise, r, cat), 'presentation', cat);
+  const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
+  if ('refus' in brouillon) return undefined;
   return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
 }
 
@@ -114,7 +111,7 @@ function engagementDeLaRecrue(r: RecrueDuProfil<Livre>, graine: number, cat: Cat
  *  celui que la save garde), la compagnie, le marqueur `marque` et le rang de la recrue dérivent (`hashSeed`) ; rend si le
  *  recrutement l'admet. Un refus se tait, il se lit à l'état inchangé, comme celui du pilote IA en combat. */
 function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, r: RecrueDuProfil<Livre>, graine: number, marque: string): boolean {
-  const engagement = engagementDeLaRecrue(r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`), lire().catalogue);
+  const engagement = engagementDeLaRecrue(lire, r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`));
   return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
 }
 

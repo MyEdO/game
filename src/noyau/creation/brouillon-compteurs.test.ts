@@ -10,7 +10,7 @@ import {
   speciesSkillRefs, withSpeciesSkillTier, careerSkillEntries, careerCharKeys, validateStep,
 } from './brouillon';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
-import { fillDraftDefaults } from './defauts';
+import { brouillonAuxJets } from './remplir.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 
@@ -87,7 +87,7 @@ describe('état de l’assistant', () => {
   });
 
   it('sous-écran de l’étape 5 soldé', () => {
-    const d = { ...fillDraftDefaults(newDraft(4242, cat), 'skills', cat), skillAdvances: {} };
+    const d = { ...brouillonAuxJets(newDraft(4242, cat), 'skills', cat), skillAdvances: {} };
     expect(skillsSubDone(d, 'race', cat)).toBe(true);
     expect(skillsSubDone(d, 'career', cat)).toBe(false);
     expect(skillsSubDone(pret(), 'race', cat)).toBe(false);

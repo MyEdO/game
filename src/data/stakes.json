@@ -2658,5 +2658,19 @@
       "page": 207,
       "note": "Lustria 84 l.11"
     }
+  },
+  {
+    "id": "race-aleatoire",
+    "type": "stakes",
+    "label": "Tableau des Races aléatoires",
+    "cascade": "flux",
+    "template": "Un d100 sur le Tableau des Races aléatoires : la rangée atteinte est la race du personnage, et la garder telle quelle rapporte le gain du tirage accepté.",
+    "form": "descripteur",
+    "entryCategory": "especes",
+    "source": {
+      "book": "livre-de-base",
+      "page": 24,
+      "note": "LDB 04 l.91"
+    }
   }
 ]
