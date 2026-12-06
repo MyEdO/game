@@ -936,7 +936,8 @@ export interface EtatDeJeu {
   // ── Voyage & nourriture (#T2) ──
   /** Carte du monde du projet courant (graphe de lieux/routes, éditable) — null si le projet n'en a pas. */
   worldMap: import('./worldMap').WorldMap | null;
-  /** Les tenants des nœuds de la carte que les ops `changerDeTenant` ont posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
+  /** Les tenants des nœuds de la carte que les ops `changerDeTenant` et les biens des héros (`poserLesBiensDuHeros`) ont
+   *  posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
    *  le reste se lit à la carte (`tenantDe`). #5473 */
   tenants: import('../engine/factions').TenantsPoses;
   /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au

@@ -120,6 +120,16 @@ persistance — chaque combat spawn une coque fraîche.
 `resolvePortRef()` (`src/noyau/worldMap.ts`, appelé par `parseProject()`) fait couler Taille/Richesse/
 surplus depuis le catalogue. Des champs locaux surchargent le catalogue port par port.
 
+### 5bis. Biens des héros (`place.services[].bienDeHeros`, MyEdO/game#5484)
+
+Une mention de carrière de nature `immeuble` désigne la sorte d'établissement dont elle remplit la fonction
+(`sorte`, `ref('serviceDeLieu')`, `src/data/schemas/grammaire/reference.ts`). Le lieu où ce bien existe est une valeur
+d'adaptation de la campagne : l'auteur réserve, dans `place.services`, un établissement de cette sorte au bien d'un
+héros par `bienDeHeros: true` (inspecteur du lieu, sans `tenant` d'auteur, refusé sinon). À l'ouverture du projet, à
+chaque recrutement et à chaque remplacement, chaque mention à `sorte` d'un héros tient, par bien qu'elle compte, le premier établissement réservé de sa
+sorte encore sans tenant, dans l'ordre des lieux (`poserLesBiensDuHeros`, `src/noyau/tenueFlow.ts`) ; sans lui, elle reste une
+mention de la fiche. Démonstration : scénario de test `tenue-d-une-maison`.
+
 ## 6. Postes d'artillerie par référence (`poste`, #222)
 
 `poste(trappingId, side, crewIds?)` de la lib émet la forme de RÉFÉRENCE `{ trappingId, side,

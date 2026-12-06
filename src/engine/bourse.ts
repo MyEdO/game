@@ -55,8 +55,8 @@ function garantirLaBourse(
 }
 
 /** Les possessions des dotations RÉSOLUES `refs` (`resolveTrappingChoices`), tirées sur `rng` dans cet ordre : les objets
- *  (`buildInventory`), la somme des dotations d'argent créditée à la Bourse, le nombre de chaque mention (`mentions`,
- *  absent si aucune). Le geste de `createHero` et de `porterAuParcours`. LDB 05 l.572 ; EDO 11 l.19 ; EDO 11 l.44 */
+ *  (`buildInventory`), la somme des dotations d'argent créditée à la Bourse, chaque mention avec sa sorte d'établissement
+ *  et son nombre (`mentions`, absent si aucune). Le geste de `createHero` et de `porterAuParcours`. LDB 05 l.572 ; EDO 11 l.19 ; EDO 11 l.44 */
 export function doterLePorteur(
   refs: TrappingRef[],
   rng: RNG,
@@ -67,7 +67,7 @@ export function doterLePorteur(
 ): { items: ItemInstance[]; mentions?: MentionDuPorteur[] } {
   const porteur = { items: buildInventory(refs, rng, idNeuf, contexte, resolveTrapping, cat) };
   const argent = refs.filter(estDotationDArgent).map((s) => sommeTiree(s, rng));
-  const mentions: MentionDuPorteur[] = refs.filter(estMention).map((m) => ({ nature: m.nature, label: m.label, nombre: compteDeLaDotation(m, (de) => rollDice(de, rng)) }));
+  const mentions: MentionDuPorteur[] = refs.filter(estMention).map((m) => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), nombre: compteDeLaDotation(m, (de) => rollDice(de, rng)) }));
   if (argent.length) {
     const bourse = garanti(garantirLaBourse(porteur, idNeuf, contexte, cat), BOURSE_TRAPPING_ID, 'Bourse du catalogue');
     bourse.money = argent.reduce(add, bourse.money ?? ZERO_MONEY);
