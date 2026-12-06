@@ -112,8 +112,11 @@ const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'activiteDeVoyageSuppleme
 /** Les ops du TRAJET terrestre en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
  *  déclare le refus et le geste de chacune. */
 const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
+/** Le nom d'une op du trajet (`OPS_DU_TRAJET`). */
 export type NomDOpDuTrajet = (typeof OPS_DU_TRAJET)[number];
+/** Une op du trajet, à son payload (`GESTES_DU_TRAJET`, `noyau/opsDuMonde.ts`). */
 export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
+/** L'op `o` est-elle une op du trajet terrestre en cours ? Seul prédicat de la famille. */
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);
 /** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
  *  le déplacement, le marché, le paiement en objets, le dieu tiré, la dépense d'Activités du groupe et celles du trajet ;
@@ -207,6 +210,7 @@ interface ChampsDOp {
   zone: 'duree';
   scheduleRespawn: 'delai' | 'nombre';
   rollTable: `tirage${number}`;
+  rollThreshold: 'jet';
 }
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
@@ -294,6 +298,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     ...(typeof o.delayDays === 'object' && 'dice' in o.delayDays ? [{ champ: 'delai' as const, spec: o.delayDays.dice, libelle: t('op.reconstitution.deDelai'), unite: 'jours' }] : []),
     ...(typeof o.count === 'object' && 'dice' in o.count ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre') }] : []),
   ],
+  rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
   rollTable: (o, _target, ctx) => {
     const cat = ctx.catalogue ?? catalogueDuProcessus();
     const table = tableAvecIssue(o, cat);

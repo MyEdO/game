@@ -185,6 +185,8 @@ const NOMMES = [
   'visage_inverse|nez_fort|arcades_marquees|joues_creuses|visage_long',
   // La clé d'indice de Taille de lieu de `disponibilite.json` › `colonneParTaille` (MSRC 13 l.44-50, #4277).
   '1|2|3|4',
+  // Le cœur de `reglesOptionnelles.json` › `coeur` (#6161).
+  '4e|5e',
   'complet|sans-disponibilite|sans-marchandage|simplifie',
   // `natureDInfluenceSchema` (#2779) : la nature d'une Influence corruptrice, portée par `corruptionExposure`.
   'physique|spirituelle',
@@ -274,7 +276,7 @@ const NOMMES = [
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties',
   'woundsCurrent|woundsMax|size|advantage',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onAttackResolved|onCastResolved|onMiscast|onOwnTestFailed',
+  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onAttackResolved|onCastResolved|onMiscast|onOwnTestFailed',
   'soi|victime|engages|empoigne',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -320,6 +322,8 @@ const NOMMES = [
   'simple|cale-seche',
   // `relatifSchema` (`defs/groups.ts`, #3045) : le Groupe relatif, lu par rapport au porteur du Trait psy.
   'engagesAvecPorteur|etrangersAuPorteur|autresRacesQueLePorteur',
+  // `status.carriere` (`grammaire/mecanique.ts`, #5477) : le Statut lu à l'entrée de la carrière. LDB 09 l.99
+  'entree',
   // `marcheDuPort` (`grammaire/mecanique.ts`, #1652 lot 9) : les colonnes de l'Index qu'une escale bascule.
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.

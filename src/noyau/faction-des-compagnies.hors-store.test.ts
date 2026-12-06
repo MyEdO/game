@@ -16,7 +16,7 @@ import { deuxCompagnies } from './compagnies.testkit';
 import { avecLaPosition, compagnieParId, factionDuMembre, placeDuHeros } from './compagnies';
 import { jouerLaCompagnie } from './partyFlow';
 import { tenueDuLieu } from './carteEnVue';
-import { lireSave } from './persistance/save';
+import { chargerLaSave, lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -191,6 +191,44 @@ describe('#5474 — la save garde la faction d’une compagnie', () => {
     expect(lue(forgee((d) => { d.tenants = tenant(INCONNUE); }))).toBe('sceneInvalide');
     expect(lue(forgee((d) => { d.attitudes = { [INCONNUE]: { [GUILDE]: 'allie' } }; }))).toBe('sceneInvalide');
     expect(lue(forgee((d) => { d.attitudes = { [GUILDE]: { [INCONNUE]: 'allie' } }; }))).toBe('sceneInvalide');
+  });
+
+  /** Le premier lieu de la carte de la save forgée `d`. */
+  const lieuSauve = (d: Record<string, unknown>) => (d.worldMap as WorldMap).places[0];
+
+  it('#5587 — refuse une save dont un nœud de la carte (tenant, présences, compagnie de départ) désigne une faction inconnue', () => {
+    const auberge = (presences: string[]) => [{ id: 'auberge', kind: { id: 'auberge' }, presences, tenant: { faction: { id: GUILDE } } }];
+    const depart = (faction: string) => [{ label: 'Les rôdeurs', profil: 'bande', faction: { id: faction } }];
+    expect(typeof lue(forgee((d) => {
+      Object.assign(lieuSauve(d), { tenant: { faction: { id: LIGUE } }, presences: [GUILDE, LIGUE], services: auberge([LIGUE]), compagnies: depart(LIGUE) });
+    }))).toBe('object');
+    expect(lue(forgee((d) => { lieuSauve(d).presences = [GUILDE, INCONNUE]; }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { Object.assign(lieuSauve(d), { tenant: { faction: { id: INCONNUE } } }); }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { Object.assign(lieuSauve(d), { services: auberge([INCONNUE]) }); }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { Object.assign(lieuSauve(d), { services: [{ ...auberge([])[0], tenant: { faction: { id: INCONNUE } } }] }); }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { Object.assign(lieuSauve(d), { compagnies: depart(INCONNUE) }); }))).toBe('sceneInvalide');
+  });
+
+  it('#5587 — refuse, sans lever, une save dont la tenue d’un nœud de la carte n’a pas sa forme', () => {
+    expect(lue(forgee((d) => { Object.assign(lieuSauve(d), { tenant: {} }); }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { Object.assign(lieuSauve(d), { compagnies: [{ label: 'Les rôdeurs', profil: 'bande' }] }); }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { Object.assign(lieuSauve(d), { services: [{ id: 'auberge', kind: { id: 'auberge' }, presences: GUILDE }] }); }))).toBe('sceneInvalide');
+  });
+
+  it('#5587 — élague la faction inconnue d’un combattant de l’état, à tout chemin, et la nomme au joueur', () => {
+    const pnj = (id: string, faction: string) => combattantDeTest({ id, kind: 'ennemi', faction: faction as Id<'faction'> });
+    const texte = forgee((d) => {
+      d.fichesDesPnj = [{ sceneId: 'place', fiche: pnj('garde', INCONNUE) }];
+      d.travelPlan = { vehicle: pnj('coche', INCONNUE) };
+      d.pnjsHeberges = [{ sceneId: 'place', fiche: pnj('sbire', GUILDE) }];
+    });
+    const lu = lue(texte);
+    if (typeof lu !== 'object') throw new Error(`save refusée : ${lu}`);
+    const { etat, retraits } = chargerLaSave(lu, catalogueDu(g()));
+    expect(etat.fichesDesPnj[0].fiche.faction).toBeUndefined();
+    expect(etat.travelPlan?.vehicle?.faction).toBeUndefined();
+    expect(etat.pnjsHeberges[0].fiche.faction).toBe(GUILDE);
+    expect(retraits?.entrees).toEqual({ factions: [INCONNUE] });
   });
 });
 

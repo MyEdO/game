@@ -5,6 +5,8 @@
  * sous SA scène. LDB 18 l.296 ; LDB 20 l.200 ; LDB 18 l.15 ; LDB 16 l.92. La sœur, la Fièvre et la Plaie sont celles que
  * ce fichier déclare (`pnjPriant.testkit.ts`).
  */
+import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -29,11 +31,8 @@ import { TIME_COST } from '../engine/timeCost';
 import { DIFFICULTY_MODIFIERS, type Combatant } from '../engine/types';
 import { initialNet, type NetState } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
-import { t } from '../i18n';
-import { nomDe } from '../engine/nom';
 import type { Disease } from '../engine/disease';
 import type { Scene } from './monde/scene';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -81,7 +80,6 @@ function garder(changer: (c: Combatant) => void): void {
 const blesser = (n: number) => (c: Combatant): void => { applyOps(c, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() }); };
 /** La Fièvre en fin de Durée dans l'heure. */
 const fievreFinissante = (c: Combatant): void => { c.diseases = [{ id: FIEVRE.id, symptoms: [], phase: 'active', minutesLeft: 60, durationMinutes: MINUTES_PER_DAY, persistDifficulty: 'facile' } satisfies Disease]; };
-const journal = (): string => s().journal.map((l) => texteDe(l)).join('\n');
 /** La cible du Test de récupération de `c` : Résistance Accessible (+20). LDB 18 l.296 */
 const cibleDeRecuperation = (c: Combatant): number => clampTarget(testValue(c, { skill: { id: 'resistance' } }) + DIFFICULTY_MODIFIERS.accessible).target;
 const be = (c: Combatant): number => bonus(effectiveChar(c, 'endurance'));
@@ -94,7 +92,7 @@ describe('la nuit de la sœur gardée blessée : son Test de récupération, une
     imposerLesD100(cibleDeRecuperation(avant));
     sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
     expect(soeur().wounds.current).toBe(avant.wounds.current + 2 * be(avant));
-    expect(journal()).toContain(t('rf.recovered', { name: nomDe(avant), n: 2 * be(avant) }));
+    expect(faitsDe(s().journal)).toContainEqual({ genre: 'blessures', cible: avant.id, camp: campOf(avant), valeur: 2 * be(avant) });
     expect(s().pnjsHeberges).toEqual([]);
   });
 

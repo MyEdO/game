@@ -20,6 +20,8 @@ import type { Combatant } from './types';
 import type { ModLine } from './combat';
 import { ligneDeRegle } from './reglesChiffrees';
 import { isInanimate } from './structures';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** LDB 14 l.159 ; AA 10 l.96 ; MDG 13 l.612 ; EDOC 07 l.314 ; #1595 c.6230022636. */
 export function peutEtreEmpoigne(target: Pick<Combatant, 'bodyShape' | 'inert'>): boolean {
@@ -56,15 +58,18 @@ export function clearGrapple(a: Combatant, b: Combatant): void {
  * `famille: 'circonstance'` : c'est l'immobilisation de l'ADVERSAIRE qui l'ouvre, pas une ressource
  * du tiers (l'Avantage n'y CHOISIT que la valeur) — critère de `combineMods`, donc plafonné.
  */
-export function grappleTierMod(attacker: Combatant, target: Combatant, partner: Combatant | undefined): ModLine | null {
+export function grappleTierMod(
+  attacker: Combatant, target: Combatant, partner: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
+): ModLine | null {
   if (!target.grapplingWith?.length || areGrappling(attacker, target) || !partner) return null;
-  return ligneDeRegle('empoignade', target.advantage <= partner.advantage ? 'avantage-le-plus-faible' : 'avantage-le-plus-fort');
+  const rangee = target.advantage <= partner.advantage ? 'avantage-le-plus-faible' : 'avantage-le-plus-fort';
+  return ligneDeRegle('empoignade', rangee, {}, cat);
 }
 
 /** Résout le partenaire d'Empoignade de `target` dans la liste de combat puis applique `grappleTierMod`
  *  (LDB 14 l.169). Source du modificateur injecté en `env` par `attackEnv` (mêlée ET tir). */
-export function grappleEnvMod(attacker: Combatant, target: Combatant, all: Combatant[]): ModLine | null {
+export function grappleEnvMod(attacker: Combatant, target: Combatant, all: Combatant[], cat: Catalogue = catalogueDuProcessus()): ModLine | null {
   if (!target.grapplingWith?.length || areGrappling(attacker, target)) return null;
   const partner = all.find((c) => target.grapplingWith!.includes(c.id));
-  return grappleTierMod(attacker, target, partner);
+  return grappleTierMod(attacker, target, partner, cat);
 }
