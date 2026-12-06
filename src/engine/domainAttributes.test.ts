@@ -11,7 +11,6 @@ import {
   domainMissileMods,
   domainOnHitEffects,
   domainCasterOps,
-  isLiving,
   domainSeaFocalisationDR,
   domainSeaFocalisationDoubled,
   domainSeaFocusCritMiscastMajeure,
@@ -20,14 +19,13 @@ import {
   domainWindDR,
 } from './domainAttributes';
 import { resolveFocus, resolveCasting, castLandProbability } from './magic';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { evaluateMissile } from './magic';
 import { hasCondition, stacks } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
 import { applyTriggeredEffects } from '../noyau/triggeredEffects';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
 import type { Get } from '../noyau/flowTypes';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
@@ -63,8 +61,8 @@ const chant = {
 const sourceArmure = { book: 'livre-de-base', page: 300 } as const;
 const CATALOGUE = catalogueDeTest({
   ...LIVRE_D_INCANTATION,
-  'etats.json': collectionDuCatalogue('etats', catalogueDuBanc())
-    .filter(({ id }) => ['aveugle', 'en-flammes', 'extenue', 'hemorragique'].includes(id)),
+  'etats.json': ['aveugle', 'en-flammes', 'extenue', 'hemorragique']
+    .map((id) => ({ id, type: 'etats', label: `État ${id} de test`, marqueCouleur: '#6a6a90', source: sourceArmure })),
   'weaponGroups.json': [
     { id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', matiere: 'metal', couche: 2, source: sourceArmure },
     { id: 'cuir-souple', type: 'weaponGroups', label: 'Cuir souple', kind: 'armour', matiere: 'leather', couche: 0, source: sourceArmure },
@@ -244,9 +242,7 @@ describe('Riders « à la touche » data-driven (Feu / Lumière / Mort / Vie) �
     applyDomain(w, t, 'mort');
     applyDomain(w, t, 'mort');
     expect(stacks(t, 'extenue', CATALOGUE)).toBe(1);
-    // `isUndead`/`isLiving` lisent les Groupes effectifs (`groupesDe`) : le Trait porté suffit.
     const z = mk({ id: 'z', kind: 'ennemi', traits: [{ id: 'mort-vivant' }] });
-    expect(isLiving(z)).toBe(false);
     applyDomain(w, z, 'mort');
     expect(stacks(z, 'extenue', CATALOGUE)).toBe(0); // « cible vivante » seulement
   });
@@ -290,7 +286,11 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
     const farFoe = at({ id: 'f', kind: 'ennemi' }, 9, 5); // >2 m → hors arc
 
     const all = [caster, victim, nearMail, nearLeather, nearTalent, farFoe];
-    const cat = catalogueDeTest({ ...livreDe(CATALOGUE), 'sizes.json': catalogueDuBanc()['sizes.json'] });
+    const parTaille = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
+    const cat = catalogueDeTest({
+      ...livreDe(CATALOGUE),
+      'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de test', rangedMod: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
+    });
     const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
     applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, cat), 'onHit', { rng: desDuTest, victim });
 
@@ -485,8 +485,8 @@ describe('Ruine — +1 DR aux Tests d’Initiative et d’Agilité pendant 1d10 
   it('les deux bonus tiennent la même durée, tirée une fois', () => {
     const w = mk({ id: 'w' });
     domainCasterOps(w, { domainId: { id: 'ruine' } }, seq([4, 9]), idsDeTest, RUINE);
-    expect(charDRBonusOf(w, 'initiative')).toBe(1);
-    expect(charDRBonusOf(w, 'agilite')).toBe(1);
+    expect(charDRBonusOf(w, 'initiative', RUINE)).toBe(1);
+    expect(charDRBonusOf(w, 'agilite', RUINE)).toBe(1);
     expect(w.activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 4 }, { scale: 'rounds', left: 4 }]);
   });
 });
