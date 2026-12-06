@@ -714,7 +714,9 @@ const DECLARATIONS_D_OPS = {
     amount: formulaSchema,
     noDeviation: z.boolean().optional(),
     atHitLocation: z.boolean().optional(),
-  }), { op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" } }),
+    /** PA qui ne valent que contre ce type d'attaque (« contre les Attaques de Corps à corps », LDB 48 l.134). */
+    attackType: genreDArmeSchema.optional(),
+  }), { op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" }, attackType: { label: "contre les attaques" } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)" } }),
   gainResource: nommerChamps(z.strictObject({
     op: z.literal('gainResource'),
@@ -1457,7 +1459,7 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
   rollThreshold: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('rollThreshold'),
     sides: z.number(),
-    thresholds: z.array(marquerProduit(nommerChamps(z.strictObject({ atLeast: z.number(), ops: executeesDe(liens.op()) }), { atLeast: { label: "minimum" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'rollThreshold.thresholds[]')),
+    thresholds: z.array(marquerProduit(nommerChamps(z.strictObject({ atLeast: formuleSansTirageSchema, ops: executeesDe(liens.op()) }), { atLeast: { label: "minimum", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'rollThreshold.thresholds[]')),
   }), { op: { label: "opération"  }, sides: { label: "faces" }, thresholds: { label: "seuils" } }), 'declarationsDOpsRecursives', 'rollThreshold'),
 });
 
@@ -1905,9 +1907,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Classe de carrière', conditionDeClasseSchema),
     variante('Expert connu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('expertConnu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.expertConnu')),
     variante('Sous un effet durable', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('effetDurable'), id: effetDurableSchema }), { kind: { label: "type"  }, id: { label: "effet durable" } }), 'conditionDe', 'condition.effetDurable')),
-    variante('Statut du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('status'), atLeast: statutSchema, who: partySelectorSchema.optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  } }), 'conditionDe', 'condition.status')),
+    variante('Statut du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('status'), atLeast: statutSchema, who: partySelectorSchema.optional(), carriere: enumNomme({ entree: 'au Statut d’entrée de sa carrière' }).optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  }, carriere: { label: "Statut lu" } }), 'conditionDe', 'condition.status')),
     variante('État du porteur (comparaison)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('compare'), subject: compareSubjectSchema, op: compareOpSchema, value: compareValueSchema }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.slThreshold')),
+    variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
     variante('Localisation touchée', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('location'), is: hitLocationSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.location')),
     variante('Type d’attaque', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attackKind'), is: attackKindSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.attackKind')),
     variante('Arme adverse', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('armeAdverse'), is: armeAdverseSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.armeAdverse')),
@@ -2144,12 +2147,25 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape>(enjeu: E,
   ), 'testDeDonnee', 'test');
 }
 
-/** Le Test de flux : il porte sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit seule, et le
- *  marqueur `argDifficulty` (LDB 85 l.423-425) que `withArg` (`noyau/triggeredEffects.ts`) remplace AVANT elle. */
+/** MODIFICATEUR DE SITUATION d'un Test de flux : une quantité AFFICHÉE avant le jet, donc sans terme de jet
+ *  (`formuleSansTirageSchema`), éventuellement gatée par une `Condition` jugée sur le jeteur. Lu par `testValue`. LDB 12 l.137 */
+export const modificateurDuTestSchema = nommerChamps(z.strictObject({
+  when: conditionSchema.optional(),
+  mod: formuleSansTirageSchema,
+  label: z.string().min(1),
+}), { when: { label: "condition" }, mod: { label: "modificateur", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, label: { label: "nom", texte: { regime: "designation" } } });
+
+/** Les modificateurs de situation que portent le Test de flux et le Test de scène. */
+const champsDeSituation = { modificateurs: z.array(modificateurDuTestSchema).min(1).optional() };
+const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" } };
+
+/** Le Test de flux : il porte sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit seule, ses
+ *  modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `withArg`
+ *  (`noyau/triggeredEffects.ts`) remplace AVANT elle. */
 export const flowTestSchema = testDeDonnee(
   stakeRefSchema,
-  { ...decisionDuTestSchema.shape, argDifficulty: z.boolean().optional() },
-  { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), argDifficulty: { label: "difficulté de l’argument" } },
+  { ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional() },
+  { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" } },
 );
 
 /** Le Test FIXE : sans aucun champ de décision, sa Difficulté est celle qu'il déclare. La forme du Test d'un
@@ -2171,8 +2187,8 @@ export const testFixeDEquipageSchema = nommerChamps(z.strictObject({
  *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur. */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
-  { ...decisionDuTestSchema.shape, testeur: z.string().min(1).optional() },
-  { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), testeur: { label: 'Héros choisi', texte: { regime: 'technique' } } },
+  { ...decisionDuTestSchema.shape, ...champsDeSituation, testeur: z.string().min(1).optional() },
+  { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, testeur: { label: 'Héros choisi', texte: { regime: 'technique' } } },
 );
 
 
@@ -2360,7 +2376,8 @@ export const effectTargetingSchema = z.union([
 /** DÉCLENCHEUR d'un effet « sur événement » — le pendant du « au lancement » des sorts. Partagé par
  *  TOUT porteur d'effets déclenchés (Trait de créature, Atout d'arme, Talent…). `onHit` : après une
  *  touche réussie (du porteur ou de l'arme) ; `onHitTaken` : le porteur vient d'être touché, l'attaquant en `victime`,
- *  sa matière d'arme et son contact du corps lus par la Condition `armeAdverse` (LRCC 23 l.245) ;
+ *  sa matière d'arme et son contact du corps lus par la Condition `armeAdverse` (LRCC 23 l.245) ; `onAttacked` : le
+ *  porteur vient d'être la cible d'une attaque d'arme résolue, touché ou non, avec les mêmes faits (LDB 48 l.134) ;
  *  `onWoundLoss` : quand le porteur PERD des PB ;
  *  `onRoundStart` : au début de son Round ; `onStartled` : magie / bruit fort ; `onKill` : adversaire
  *  mis hors de combat ; `onGainCondition` : le porteur vient de GAGNER un État (filtré par `condition` —
@@ -2397,6 +2414,7 @@ export const effectTriggerSchema = enumNomme({
   onCorpseFound: 'En tombant sur un cadavre récent',
   onCharged: 'Quand Chargé',
   onHitTaken: 'Quand touché',
+  onAttacked: 'Quand attaqué',
   onGainCondition: 'En gagnant un État',
   onCombatStart: 'Au début du combat',
   onCombatEnd: 'À la fin du combat',
@@ -2934,7 +2952,7 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
      *  d'acier : `condition:'sonne'`). Absent = réagit à n'importe quel État gagné. Inerte pour les
      *  autres triggers. */
     condition: idDe('etat').optional(),
-    /** Filtre par TYPE d'attaque (`onHit`/`onHitTaken`/`onWoundLoss`) : ne réagit que si la touche/perte provient d'une
+    /** Filtre par TYPE d'attaque (`onHit`/`onHitTaken`/`onAttacked`/`onWoundLoss`) : ne réagit que si la touche/perte provient d'une
      *  attaque de ce type (`melee`/`distance`). Absent = tout type (LDB 85 l.310). Lu via `ctx.attackType`. */
     attackType: genreDArmeSchema.optional(),
     /** Filtre `onCrit` : le seul Coup Critique (`estUnCoupCritique(ctx.origine)`). LDB 62 l.248-250 ; VDM 12 l.910. */

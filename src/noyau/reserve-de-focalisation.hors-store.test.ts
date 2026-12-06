@@ -136,6 +136,42 @@ describe('Dissipation d’un lancement focalisé (VDM 02 l.133, l.135, l.178)', 
   });
 });
 
+describe('Maladresse de Focalisation au journal du noyau (LDB 46 l.140 ; VDM 02 l.149)', () => {
+  function maladresse(option: boolean): string[] {
+    reglerLaPartie('magie-vdm-incantation', option);
+    const w = sorciere();
+    banc.setState({ party: [w] });
+    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'cauteriser', result: { dr: 0, success: false, isCritical: false, isFumble: true, roll: 88, target: 40, sl: -4 } } });
+    banc.getState().jetValider('focalisation');
+    return (banc.getState().pendingCascade?.participants ?? []).flatMap((p) => p.incantationImparfaite ? [p.incantationImparfaite.severity] : []);
+  }
+
+  it('option désactivée : Imparfaite Majeure', () => {
+    expect(maladresse(false)).toEqual(['majeure']);
+  });
+
+  it('option VDM : Imparfaite Mineure', () => {
+    expect(maladresse(true)).toEqual(['mineure']);
+  });
+
+  function deSaisi(option: boolean, de: number): boolean | undefined {
+    const b = ouvrirLeBanc({ desFixes: true });
+    reglerLaPartie('magie-vdm-incantation', option);
+    const w = sorciere();
+    b.setState({ battle: null, party: [w] });
+    b.getState().focaliserLeSort(w.id, 'cauteriser');
+    b.setState({ pendingFocus: { ...b.getState().pendingFocus!, result: { dr: 0, success: false, isCritical: false, isFumble: false, roll: 87, target: 40, sl: -4 } } });
+    b.getState().jetImposerLeResultat('focalisation', de);
+    return b.getState().pendingFocus?.result?.isFumble;
+  }
+
+  it('un dé saisi lit la même Maladresse que le jet tiré', () => {
+    expect(deSaisi(false, 90)).toBe(true);
+    expect(deSaisi(true, 90)).toBe(false);
+    expect(deSaisi(true, 88)).toBe(true);
+  });
+});
+
 describe('Projectile magique sur soi avec une réserve (LDB 46 l.132 ; VDM 02 l.133)', () => {
   it('la réserve est dépensée avant la touche : aucun Test de Focalisation interrompue', () => {
     const { lanceur } = auCombat({ spellId: 'cauteriser', dr: 2 });

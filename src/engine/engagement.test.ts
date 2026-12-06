@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
 import { engagesDe, isEngaged, isEngagedWith, engage, disengageFrom, decayEngagement, chargeAdvantage } from './engagement';
 import { chargeReach } from './movement';
+import { FICHE_DE_TEST } from './combattantDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+/** Les règles de la sortie du combat (`isOutOfAction`). LDB 18 l.46 ; AA 07 l.65 */
+const cat = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
 
 const mk = (id: string, wounds = 10): Combatant =>
   ({ id, name: id, kind: 'ennemi', wounds: { current: wounds, max: 10 }, conditions: [] }) as unknown as Combatant;
@@ -11,10 +16,10 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
     const a = mk('a');
     const b = mk('b');
     engage(a, b);
-    expect(isEngaged(a, [a, b])).toBe(true);
-    expect(isEngaged(b, [a, b])).toBe(true);
-    expect(isEngagedWith(a, b)).toBe(true);
-    expect(isEngagedWith(b, a)).toBe(true);
+    expect(isEngaged(a, [a, b], cat)).toBe(true);
+    expect(isEngaged(b, [a, b], cat)).toBe(true);
+    expect(isEngagedWith(a, b, cat)).toBe(true);
+    expect(isEngagedWith(b, a, cat)).toBe(true);
     engage(a, b); // idempotent
     expect(a.engagedWith).toEqual(['b']);
     expect(a.meleeThisRound).toEqual(['b']);
@@ -24,8 +29,8 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
     const b = mk('b');
     engage(a, b);
     disengageFrom(a, b);
-    expect(isEngaged(a, [a, b])).toBe(false);
-    expect(isEngaged(b, [a, b])).toBe(false);
+    expect(isEngaged(a, [a, b], cat)).toBe(false);
+    expect(isEngaged(b, [a, b], cat)).toBe(false);
   });
   it('un lien vers un adversaire hors de combat ne se lit pas, quel que soit le chemin qui l\'y a mis (LDB 13 l.169-171)', () => {
     const a = mk('a');
@@ -34,10 +39,23 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
     engage(a, b);
     engage(a, c);
     c.conditions = [{ id: 'inconscient', value: 1 }];
-    expect(engagesDe(a, [a, b, c]).map((x) => x.id)).toEqual(['b']);
-    expect([isEngagedWith(a, b), isEngagedWith(a, c)]).toEqual([true, false]);
+    expect(engagesDe(a, [a, b, c], cat).map((x) => x.id)).toEqual(['b']);
+    expect([isEngagedWith(a, b, cat), isEngagedWith(a, c, cat)]).toEqual([true, false]);
     b.dead = true;
-    expect(isEngaged(a, [a, b, c])).toBe(false);
+    expect(isEngaged(a, [a, b, c], cat)).toBe(false);
+  });
+  it('la sortie du combat se lit sous le catalogue reçu : un figurant à 0 Blessure sous la Mort Subite d’Aux Armes (AA 07 l.65)', () => {
+    const mortSubite = catalogueDeTest({
+      'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' },
+    });
+    const a = mk('a');
+    const b = mk('b');
+    const c = { ...mk('c', 0), porteurDeFiche: FICHE_DE_TEST };
+    engage(a, b);
+    engage(a, c);
+    expect(engagesDe(a, [a, b, c], mortSubite).map((x) => x.id)).toEqual(['b']);
+    expect(isEngagedWith(a, c, mortSubite)).toBe(false);
+    expect(engagesDe(a, [a, b, c], cat).map((x) => x.id), 'LDB 18 l.46 : 0 Blessure ne met pas hors de combat').toEqual(['b', 'c']);
   });
   it('decayEngagement : un lien rafraîchi ce Round SURVIT, un lien non rafraîchi TOMBE', () => {
     const a = mk('a');

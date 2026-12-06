@@ -89,8 +89,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // authoré nomme ; `etapeRencontre` (`travelPostes.ts`) la passe telle quelle à `runFlow`.
   'rencontres-edoc.json': () => (['positives', 'fortuites', 'dangereuses'] as const satisfies readonly EncounterCategory[]).flatMap((c) => encounterTable(c, catalogueNaval)).flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
-  // l'Activité, dont la fiche est le foyer ; `pratiquer` le passe tel quel à `prendreUneOffre`.
-  'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.id, stake: n.test.stake })) : [])),
+  // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
+  // passe tel quel à `prendreUneOffre`.
+  'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
 };
 
 /** Les nœuds `test` d'un Flow, dans l'ordre. */

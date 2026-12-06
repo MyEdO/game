@@ -195,6 +195,7 @@ interface ChampsDOp {
   zone: 'duree';
   scheduleRespawn: 'delai' | 'nombre';
   rollTable: `tirage${number}`;
+  rollThreshold: 'jet';
 }
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
@@ -282,6 +283,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     ...(typeof o.delayDays === 'object' && 'dice' in o.delayDays ? [{ champ: 'delai' as const, spec: o.delayDays.dice, libelle: t('op.reconstitution.deDelai'), unite: 'jours' }] : []),
     ...(typeof o.count === 'object' && 'dice' in o.count ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre') }] : []),
   ],
+  rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
   rollTable: (o, _target, ctx) => {
     const cat = ctx.catalogue ?? catalogueDuProcessus();
     const table = tableAvecIssue(o, cat);
