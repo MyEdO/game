@@ -121,6 +121,29 @@ describe('la désignation au clic du champ (#5209)', () => {
       banc.abandonner();
     }
   });
+  it('sur la case d’un corps hors d’action, qui s’y tient debout est l’occupant que le clic désigne, quel que soit leur ordre', () => {
+    const banc = ouvrirLeBanc({ etat: { party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 1 })] } });
+    try {
+      banc.getState().lancerLaScene(testScene());
+      banc.getState().lancerLeCombat('enc-mutants');
+      const [debout, aTerre] = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+      for (const ordre of [[debout!.id, aTerre!.id], [aTerre!.id, debout!.id]]) {
+        banc.setState((s) => {
+          const parId = new Map(s.battle!.combatants.map((c) => [c.id, c]));
+          const couche = { ...parId.get(aTerre!.id)!, pos: { ...debout!.pos! } };
+          poserInconscient(couche, null);
+          parId.set(aTerre!.id, couche);
+          const autres = s.battle!.combatants.filter((c) => !ordre.includes(c.id));
+          return { battle: { ...s.battle!, combatants: [...autres, ...ordre.map((id) => parId.get(id)!)] } };
+        });
+        const etat = banc.getState();
+        const { x, y, z } = debout!.pos!;
+        expect(occupantsEnVue(etat, projeter(etat, 0, 0, PROJECTION_SANS_BORNE))[`${x},${y},${z ?? 0}`], `ordre ${ordre.join(', ')}`).toBe(debout!.id);
+      }
+    } finally {
+      banc.abandonner();
+    }
+  });
 });
 
 describe('projection d’une bête-compagnon (#4804)', () => {
