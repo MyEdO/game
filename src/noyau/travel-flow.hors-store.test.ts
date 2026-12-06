@@ -38,7 +38,7 @@ import { runFlow } from './combatEffects';
 import { setCadence } from '../engine/cadence';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { t } from '../i18n';
-import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { buildWeatherResistanceSteps, buildStageSteps } from './travelPostes';
 import { currentSeason, weatherFromRoll, type Season } from '../engine/travelStages';
 import { creditBourse } from './bourseFlow';
@@ -299,7 +299,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     const st = get();
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.party[0].wounds.current).toBe(12); // soin total (non-régression sans munition logée)
-    expect(st.journal.map((e) => texteDe(e)).join('\n')).toContain('Hilda récupère toutes ses Blessures.');
+    expect(faitsDe(st.journal).filter((f) => f.genre === 'blessures')).toEqual([expect.objectContaining({ cible: h.id, valeur: 7 })]);
   });
 
   it('Péripétie seed 3 : « Voyage reposant », munition logée plafonne le soin (LDB 62 l.250)', () => {
@@ -310,7 +310,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     drainCascade();
     const st = get();
     expect(st.party[0].wounds.current).toBe(11); // plafonné à max−1
-    expect(st.journal.map((e) => texteDe(e)).join('\n')).toContain('Hilda récupère des Blessures (munition logée bloque le reste).');
+    expect(faitsDe(st.journal).filter((f) => f.genre === 'blessures')).toEqual([expect.objectContaining({ cible: h.id, valeur: 6 })]);
   });
 
   it('Rencontre seed 7 : Succès Impressionnant → « fullRecovery », soigne toutes les Blessures (routé par applyHealWounds, #473)', () => {
@@ -1012,6 +1012,60 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     expect(exaucee(), `son effet n’est pas rejoué (${noeud})`).toBe(1);
     expect(jours(), `une journée comptée (${noeud})`).toBe(1);
     expect(get().pendingRest, `la halte de nuit s’ouvre après la clôture (${noeud})`).toBeTruthy();
+  });
+
+  /** Les deux branches du nœud quittent la scène du départ ; un second péril, qui survient toujours, suit. */
+  const quitteLaRoute: FlowDeScene = { kind: 'sequence', etapes: [drapeau('branche'), { kind: 'effet', effet: { type: 'transition', scene: { id: 'lieu-b-scene' } } }] };
+  const NOEUDS_QUI_QUITTENT: { noeud: string; reward: FlowDeScene }[] = [
+    { noeud: 'test', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: quitteLaRoute, echec: quitteLaRoute } },
+    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', oui: quitteLaRoute, non: quitteLaRoute } },
+    { noeud: 'si', reward: { kind: 'si', condition: { kind: 'always' }, alors: quitteLaRoute } },
+  ];
+  for (const cadence of ['rapide', 'manuel'] as const) for (const { noeud, reward } of NOEUDS_QUI_QUITTENT) it(`cadence ${cadence}, nœud \`${noeud}\` dont la branche change de scène : le voyage s’interrompt, sans journée comptée, sans halte, sans péril restant (#4115)`, () => {
+    setCadence(cadence);
+    seedBattleRng(1);
+    const h = hero({ items: [ration('r1')], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 200 } as any] });
+    setup(map({ km: 30, perils: [
+      { label: 'Sanctuaire', chancePct: 100, effects: [{ type: 'petitePriere', heroId: h.id, reward }] },
+      { label: 'Encore', chancePct: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
+    ] }), [h]);
+    get().partirEnVoyage('r1', 'pied');
+    for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
+      if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
+    }
+    expect(get().flags.branche, `prémisse (${noeud}) : la branche du nœud est jouée`).toBe(true);
+    expect(get().scene?.id, `la branche a changé de scène (${noeud})`).toBe('lieu-b-scene');
+    expect(get().travelPlan?.interrupted, `le voyage est interrompu (${noeud})`).toBe(true);
+    expect(get().travelRecap?.status, `le récit du segment dit l’interruption (${noeud})`).toBe('interrupted');
+    expect(jours(), `aucune journée comptée (${noeud})`).toBe(0);
+    expect(get().pendingRest, `aucune halte dans la scène d’arrivée (${noeud})`).toBeNull();
+    expect(get().flags.encore, `le péril restant n’est pas joué (${noeud})`).toBeUndefined();
+    expect([get().pendingCascade, get().suspendedCascades], `rien ne reste en vol (${noeud})`).toEqual([null, []]);
+  });
+
+  /** Une transition vers la scène du départ ne la quitte pas : au premier niveau comme dans une branche. */
+  const resteIci: FlowDeScene = { kind: 'effet', effet: { type: 'transition', scene: { id: 'lieu-a-scene' } } };
+  const RESTENT: { niveau: string; effects: (heroId: string) => Effect[] }[] = [
+    { niveau: 'premier niveau', effects: () => [{ type: 'transition', scene: { id: 'lieu-a-scene' } }] },
+    { niveau: 'branche `si`', effects: (heroId) => [{ type: 'petitePriere', heroId, reward: { kind: 'si', condition: { kind: 'always' }, alors: resteIci } }] },
+  ];
+  for (const cadence of ['rapide', 'manuel'] as const) for (const { niveau, effects } of RESTENT) it(`cadence ${cadence}, transition vers la scène du départ (${niveau}) : le voyage continue, une journée comptée, le péril suivant joué (#4115)`, () => {
+    setCadence(cadence);
+    seedBattleRng(1);
+    const h = hero({ items: [ration('r1')], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 200 } as any] });
+    setup(map({ km: 30, perils: [
+      { label: 'Sanctuaire', chancePct: 100, effects: effects(h.id) },
+      { label: 'Encore', chancePct: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
+    ] }), [h]);
+    get().partirEnVoyage('r1', 'pied');
+    for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
+      if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
+    }
+    expect(get().scene?.id, `prémisse (${niveau}) : le groupe est dans la scène du départ`).toBe('lieu-a-scene');
+    expect(get().travelPlan?.interrupted, `le voyage n’est pas interrompu (${niveau})`).toBe(false);
+    expect(get().flags.encore, `le péril suivant est joué (${niveau})`).toBe(true);
+    expect(jours(), `une journée comptée (${niveau})`).toBe(1);
+    expect(get().pendingRest, `la halte de nuit s’ouvre (${niveau})`).toBeTruthy();
   });
 });
 

@@ -259,7 +259,10 @@
       "page": 338
     },
     "capabilities": {
-      "bestial": true
+      "bestial": true,
+      "grantGroups": [
+        "sans-raison"
+      ]
     },
     "effects": [
       {

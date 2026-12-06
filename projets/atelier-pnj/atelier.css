@@ -123,7 +123,8 @@ body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(-
 #atelier-pnj > .impression.a-mesurer { display: block; position: absolute; left: -10000px; top: 0; width: 680px; }
 @media (max-width: 900px) {
   .atelier .atelier-corps { grid-template-columns: minmax(0, 1fr); }
-  .atelier .atelier-corps:not([data-onglet="encadre"]) > .encadre { display: none; }
+  .atelier .atelier-corps:not([data-onglet="encadre"]) > .encadre { order: -1; }
+  .atelier .atelier-corps:not([data-onglet="encadre"]) > .encadre > :not(.gestes) { display: none; }
   .atelier .atelier-corps[data-onglet="encadre"] > .saisie > .fond { display: none; }
   .atelier .encadre { position: static; }
   .atelier .encadre { max-height: none; overflow: visible; }
