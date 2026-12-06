@@ -4828,6 +4828,46 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     }
   });
 
+  /** Ce que l'équipage de PJ devient au Test de l'événement du jour, avant sa Progression. */
+  const CHUTES = {
+    'tous à 0 Blessure, À terre': (h: Combatant) => ({ ...h, wounds: { ...h.wounds, current: 0 } }),
+    'un seul à 0 Blessure, les autres debout': (h: Combatant, i: number) => (i === 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
+  } as const;
+  it('Ouragan NATUREL où l’équipage de PJ tombe à 0 Blessure, À terre, sans être hors de combat : il tient ses rôles, joue la Progression du jour, et l’Orientation suit (MDG 14 l.39, MDG 13 l.66, LDB 18 l.15)', () => {
+    for (const cadence of CADENCES) for (const [chute, tomber] of Object.entries(CHUTES)) {
+      const cas = `${cadence}, ${chute}`;
+      jourDuMontage(6, cadence);
+      expect(evenementRaconte('ouragan'), `prémisse (${cas}) : la table du jour tire l’Ouragan`).toBe(true);
+      let tombe = false;
+      const chuteAuTest: PoseDe = (etape) => {
+        if (etape.kind !== 'testDEquipage') return undefined;
+        if (!tombe) { set({ party: get().party.map(tomber) } as never); tombe = true; }
+        return 99;
+      };
+      const rng = battleRng();
+      const tirer = rng.int.bind(rng);
+      const deDuGreement = vi.spyOn(rng, 'int').mockImplementation((min, max) => {
+        if (min === 1 && max === 10) return 2; // Gréement 2 : le navire reste mobile
+        if (min === 1 && max === 100) return 1;
+        return tirer(min, max);
+      });
+      try {
+        jouerLEvenement(cas, chuteAuTest);
+      } finally {
+        deDuGreement.mockRestore();
+      }
+      expect(tombe, `prémisse (${cas}) : l’équipage tombe au Test de l’événement`).toBe(true);
+      const { etapes } = jusquAuSlotLibre((etape) => etape.kind === 'equipage-progression' ? 1 : undefined);
+      uneJourneeComptee(cas);
+      const recap = get().travelPlan!.log![0];
+      const testDeProgression = String(entreeDe('crewTestTypes', 'progression', get().catalogue)!.label);
+      expect(etapes.includes('equipage-progression') || recap.lines.some((l) => texteDe(l.entree).startsWith(testDeProgression)), `l’équipage joue son Test de Progression (${cas})`).toBe(true);
+      expect(recap.lines.filter((l) => texteDe(l.entree).startsWith('Progression du jour')), `Progression appliquée (${cas})`).toHaveLength(1);
+      expect(recap.kmTo, `milles parcourus (${cas})`).toBeGreaterThan(recap.kmFrom);
+      expect(etapes.includes('equipage-orientation') || recap.lines.some((l) => texteDe(l.entree).startsWith('Orientation')), `l’Orientation suit (${cas})`).toBe(true);
+    }
+  });
+
   it('événement de bord NATUREL à nœud `choix` (Vaisseau fantôme, graine 17) puis à nœud `test` (Ouragan, graine 6) : la halte s’ouvre après sa clôture, une journée comptée', () => {
     const montages = [{ graine: 17, evenement: 'vaisseau-fantome-litteralement', noeud: 'choixDeFlux' }, { graine: 6, evenement: 'ouragan', noeud: 'testDEquipage' }];
     for (const cadence of CADENCES) for (const { graine, evenement, noeud } of montages) {
