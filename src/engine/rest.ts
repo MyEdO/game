@@ -206,7 +206,7 @@ export function needsRecoveryRoll(c: Combatant): boolean {
 
 /**
  * Applique UNE journée de récupération à `c` étant donné le JET de Résistance — ou `null` si aucun jet n'était requis
- * (PB plein, affamé). Sépare le jet (différable/influençable en cascade) de sa CONSÉQUENCE (LDB 16 l.91 ; LDB 18 l.296,
+ * (PB plein, affamé). Sépare le jet (différable/influençable en cascade) de sa CONSÉQUENCE (LDB 16 l.92 ; LDB 18 l.296,
  * l.28 ; LDB 20 l.145). Mute `c` et émet dans `a` les faits du jour : Exténué dissipé, Blessures regagnées, réveil, À
  * Terre relevé.
  * Partagé par `restRecovery` (eager) et l'applicateur de cascade « recuperation » — zéro duplication.
