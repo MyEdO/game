@@ -9,6 +9,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { sleepParty, buildNightCascade } from './restFlow';
 import { runCascadeImmediate } from './cascade';
+import { tableTotale } from '../lib/tableTotale';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
@@ -42,7 +43,7 @@ const extenue = (b: Banc, uid: string): number => possession(b, uid).corps?.cond
 
 const pendingDe = (ids: string[]) => ({
   places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup',
-  perHero: Object.fromEntries(ids.map((id) => [id, { lodging: 'chambre-1', food: 'repas' }])),
+  perHero: tableTotale(ids, () => ({ lodging: 'chambre-1', food: 'repas' })),
 }) as never;
 
 /** Les porteurs appelés par les bandes `kind` de la nuit réglée. */
