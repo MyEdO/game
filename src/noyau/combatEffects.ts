@@ -1139,10 +1139,10 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `consommable` : `bakeConsumableFlow` réécrit toute feuille sur le buveur (`engine/consumables.ts`) ;
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
  *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
- *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`) et `tables.json`
- *    (`jouerLaRangee`, `interludeFlow.ts`) — le marcheur de scène, donc sa table, sans le testeur : sa grammaire
- *    (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le
- *    placement ;
+ *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`), `rencontres-edoc.json`
+ *    (`etapeRencontre`, `travelPostes.ts`) et `tables.json` (`jouerLaRangee`, `interludeFlow.ts`) — le marcheur de
+ *    scène, donc sa table, sans le testeur : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer et en voyage,
+ *    `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le placement ;
  *  - `offre` : `prendreUneOffre` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
  *    (`pratiquer`, `interludeFlow.ts`) — le marcheur de scène sous son porteur (`makeEffectEnv`), dont la grammaire
  *    (`sceneFlowSchema`) prouve le placement du testeur.

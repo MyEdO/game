@@ -503,6 +503,11 @@ Jet au début de chaque Étape (d100) :
 
 Ajustements : régions plus au nord → +10 à +30 ; plus au sud → −10 à −30. EDOC 08 l.62.
 
+Au-delà de 100 (le +40 de « Très mauvais temps », EDOC 08 l.230) : le tableau s'arrête à 00 et le texte ne dit pas
+la lecture d'un résultat plus haut. **Déduction** des tables à dernière bande ouverte (LDB 40 l.89 ; MDG 15 l.235) :
+la dernière rangée de chaque saison s'ouvre en haut (`max: null` dans `weather.json`, lue par `tableOuverte`), un
+résultat au-delà de 100 donne la météo la plus rude de la saison.
+
 **Effets météo :**
 
 | Météo | Effets |
@@ -596,7 +601,7 @@ l.205-216, l.223-233) ; EDOC 09 l.3-5 (usage facultatif, nombre par Étape).
 | 21–30 | **Territoire hostile** | EDOC 08 l.227 | Traverser : chaque Personnage réussit un Test de **Discrétion (Rural) Intermédiaire (+0)** ou tombe dans une embuscade ; contourner : État *Exténué*. Ligne Source défectueuse (« en sans quoi »). |
 | 31–40 | **Terre empoisonnée** | EDOC 08 l.228 | Approvisionnement, achats ou séjour prolongé exposent à poisons, maladies, peut-être Corruption — non chiffré, au MJ. |
 | 41–50 | **Même la nature vous déteste !** | EDOC 08 l.229 | Danger naturel : affrontement, État ou confrontation mineure, au choix ; créatures des Bêtes du Reikland (LDB 78) suggérées — au MJ. |
-| 51–70 | **Très mauvais temps** | EDOC 08 l.230 | +40 au prochain jet de Météo ; à la dernière Étape, les intempéries frappent la destination. |
+| 51–70 | **Très mauvais temps** | EDOC 08 l.230 | +40 au prochain jet de Météo (op du groupe `meteoDuProchainJet`, servie une fois à la Météo de l'Étape suivante, perdue avec le trajet) ; à la dernière Étape, les intempéries frappent la destination (narratif, aucun effet chiffré). |
 | 71–80 | **Équipement essentiel endommagé** | EDOC 08 l.231 | Un équipement de voyage crucial perdu ou détruit (exemples : ciré, tente, roue) ; réparations, ou Test d'Exposition (WFJDR p.181). Objet non désigné — au MJ. |
 | 81–90 | **Conditions répugnantes !** | EDOC 08 l.232 | Tous les Personnages exposés à la Vérole du Tanneur (contraction : LDB 20 l.107-112). |
 | 91–00 | **Monture en fuite** | EDOC 08 l.233 | Une monture s'enfuit ; la récupérer coûte un État *Exténué* à un Personnage, plus un Test d'Exposition de nuit sous pluie, neige ou blizzard. |

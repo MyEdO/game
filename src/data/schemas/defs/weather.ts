@@ -2,7 +2,8 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 /** EDOC 8 */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
-import { charKeySchema, difficultySchema, ecartsDuDeDeLaTable, plageSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { charKeySchema, difficultySchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { ecartsDeCouvertureDeclaree } from '../grammaire/couverture-table';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
 import { listeCle } from '../grammaire/collection-cle';
 
@@ -19,9 +20,9 @@ const doc = document(
   seasons: listeCle(
     tableTiree(
       nommerChamps(z.strictObject({
-        ...plageSchema.shape,
+        ...plageOuverteSchema.shape,
         weather: weatherIdSchema,
-      }), { ...metaDesChamps(plageSchema, { exigees: true }), weather: { label: 'Météo' } }),
+      }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), weather: { label: 'Météo' } }),
       {
         champs: { id: z.string(), label: z.string().min(1), source: sourceRefSchema.optional() },
         meta: { id: { label: 'Identifiant' }, label: { label: 'Libellé' }, source: { label: 'Source' } },
@@ -93,8 +94,9 @@ const doc = document(
     // BIJECTION alphabet ⇄ conditions — le z.enum ferme l'id INCONNU, `listeCle` l'id EN DOUBLE ; reste :
     //  - COMPLÉTUDE : une condition SUPPRIMÉE au Codex éteindrait le libellé et les effets d'une météo
     //    que la table saisonnière tire encore (`weatherCondition`, engine, ne lit que ce tableau).
-    // COUVERTURE du dé de chaque saison (`ecartsDeCouverture`, grammaire) : les deux bornes étant
-    //    éditables au Codex, le schéma vérifie qu'à chaque jet correspond une seule météo.
+    // COUVERTURE du dé de chaque saison, sa borne haute DÉCLARÉE ouverte (`ecartsDeCouvertureDeclaree`) : les bornes
+    //    étant éditables au Codex, le schéma vérifie qu'à chaque jet correspond une seule météo, la dernière
+    //    au-delà de la dernière face. EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.235
     // Refus NOMINATIF dans les deux cas, aux deux portes (CI `schema-contract`, `validerMutation` du Compendium).
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
@@ -108,9 +110,9 @@ const doc = document(
           });
         }
 
-        const saisons = (v as { seasons: { id: string; die: DiceSpec; entries: { min: number; max: number; weather: string }[] }[] }).seasons;
+        const saisons = (v as { seasons: { id: string; die: DiceSpec; entries: { min: number | null; max: number | null; weather: string }[] }[] }).seasons;
         for (const [i, s] of saisons.entries()) {
-          const ecarts = ecartsDuDeDeLaTable(s, s.entries, (r) => `« ${r.weather} » (${r.min}-${r.max})`);
+          const ecarts = ecartsDeCouvertureDeclaree(s, 'ouverte', (r) => `« ${r.weather} » (${r.min}-${r.max})`);
           if (ecarts.length) {
             ctx.addIssue({
               code: 'custom',

@@ -9,6 +9,7 @@ import * as valeurs from '../../../src/data/schemas/grammaire/valeurs'
 import * as reference from '../../../src/data/schemas/grammaire/reference'
 import { talentDEspece } from '../../../src/data/schemas/grammaire/avancement'
 import * as mecanique from '../../../src/data/schemas/grammaire/mecanique'
+import { rangeeDeRencontreSchema, sequelleDeMonteSchema } from '../../../src/data/schemas/grammaire/tablesDeVoyage'
 import { critEscalationSchema } from '../../../src/data/schemas/defs/criticals'
 import {
   propVolumeRecipeSchema, propPrimitiveSchema, propSeatSlotSchema, propPoint3Schema, propSize3Schema,
@@ -41,7 +42,8 @@ export const CIBLES_DE_GRAMMAIRE = [
   { schema: valeurs.entityAppearanceSchema, type: 'EntityAppearance', home: 'src/engine/authoringAppearance.ts' },
   { schema: mecanique.flowTestSchema, type: 'FlowTest', home: 'src/engine/flowCore.ts' },
   ...formesMecaniquesNommees.values(),
-  { schema: mecanique.travelTableEntrySchema, type: 'TravelTableEntry', home: 'src/engine/travelTables.ts' },
+  { schema: rangeeDeRencontreSchema, type: 'RencontreDEtape', home: 'src/engine/travelTables.ts' },
+  { schema: sequelleDeMonteSchema, type: 'MountIncidentEffects', home: 'src/engine/travelTables.ts' },
   { schema: mecanique.shipCrewHitSchema, type: 'ShipCrewHit', home: 'src/data/schemas/catalogue/shipCriticals.ts' },
   { schema: mecanique.shipCritEntrySchema, type: 'ShipCritEntry', home: 'src/data/schemas/catalogue/shipCriticals.ts' },
   { schema: propVolumeRecipeSchema, type: 'PropVolumeRecipe', home: 'src/data/schemas/props.types.ts' },
