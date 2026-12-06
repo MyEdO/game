@@ -28,7 +28,7 @@ import { allureRefusee } from '../tourDeCampagne';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
-import { fauteDuNiveau } from '../../data/schemas/defs-scenes/worldmap';
+import { fauteDuNiveau, niveauAtteintSchema } from '../../data/schemas/defs-scenes/worldmap';
 import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { noeudDe } from '../../engine/factions';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
@@ -324,7 +324,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const repos = (data.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest])));
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
   const services = (data.worldMap?.places ?? []).flatMap((p) => p.services ?? []);
-  if (services.some((sv) => sv.niveau !== undefined && (!Number.isInteger(sv.niveau) || sv.niveau < 1 || fauteDuNiveau(sv, cat) !== null))) return true;
+  if (services.some((sv) => sv.niveau !== undefined && (!niveauAtteintSchema.safeParse(sv.niveau).success || fauteDuNiveau(sv, cat) !== null))) return true;
   const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
   const factions = [
     ...(data.compagnies ?? []).flatMap((c) => (c.faction === undefined ? [] : [c.faction])),

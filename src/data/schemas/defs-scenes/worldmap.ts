@@ -94,6 +94,9 @@ export const landMarketProfileSchema = nommerChamps(z.strictObject({
  *  (`PlacePoi.service`) ; le lieu l'ouvre (`mapPlaceSchema`). #4277 */
 export const SERVICES_DU_LIEU: PorteeLocale<IdDEtablissement> = { collection: 'services', catalogue: 'établissements du lieu' };
 
+/** Le niveau atteint d'un établissement, quand il en a un. */
+export const niveauAtteintSchema = z.number().int().min(1);
+
 /** `PlaceService` — établissement d'un lieu (`id` stable, unique dans le lieu ; `kind` = id de `lieux-services.json`),
  *  hors port/marché qui portent leur schéma riche. `rest` = qualité et couchages d'auberge d'un établissement
  *  d'hébergement ; `couchages` absent : ceux du livre ; `scene` : la scène de l'établissement, l'unique lien
@@ -105,7 +108,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   id: idDEtablissementSchema,
   kind: ref('serviceDeLieu'),
   label: z.string().optional(),
-  niveau: z.number().int().min(1).optional(),
+  niveau: niveauAtteintSchema.optional(),
   rest: reposDAubergeSchema.optional(),
   scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),

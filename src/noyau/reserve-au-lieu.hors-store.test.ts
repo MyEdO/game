@@ -31,7 +31,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { installerLeReserviste, serviceDuLieu } from './lieuDeLaReserve';
-import { developper, refusDeDevelopper } from './developpement';
+import { niveauDe } from './developpement';
+import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
 import { creerPartie } from './partie';
 import type { Jeu } from './etat';
@@ -620,13 +621,13 @@ describe('les candidats du logement désignés par la carte de l’état', () =>
 describe('le niveau qui change le repos d’un établissement de la carte de l’état', () => {
   const GRAND_RELAIS = etablissement('grand-relais', { quality: 'normale', couchages: [couchage('chambre'), couchage('repas')] }, undefined, HEBERGEMENT_A_NIVEAUX);
   const carte = () => carteDeTest([...ETABLISSEMENTS, GRAND_RELAIS]);
+  const developper = { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: LIEU }, etablissement: { id: GRAND_RELAIS.id } } } } as const;
 
   it('sert la qualité du niveau atteint au membre qui y loge, et la carte rechargée la garde', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')], carte());
     banc.getState().installerLeMembre('membre', a('grand-relais'));
     expect(qualiteServie(banc.getState(), 'membre')).toBe('normale');
-    expect(refusDeDevelopper(banc.getState(), a('grand-relais'))).toBeNull();
-    developper(banc.getState, banc.setState, a('grand-relais'));
+    runFlow(banc.getState, banc.setState, developper);
     expect(qualiteServie(banc.getState(), 'membre')).toBe('grande');
     recharger(banc);
     expect(qualiteServie(banc.getState(), 'membre')).toBe('grande');
@@ -638,7 +639,9 @@ describe('le niveau qui change le repos d’un établissement de la carte de l�
     banc.getState().avancerLHorloge(aubeApresNuits(0, 1));
     banc.getState().installerLeMembre('blesse', a('village'));
     expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.noeud)).toEqual([a('grand-relais')]);
-    expect(refusDeDevelopper(banc.getState(), a('grand-relais'))).toBe(t('jet.ferme.etapesDues'));
+    expect(refusDOuvrirLeFlow(banc.getState(), developper)).toBe(t('jet.ferme.etapesDues'));
+    runFlow(banc.getState, banc.setState, developper);
+    expect(niveauDe(banc.getState(), a('grand-relais'))).toBe(0);
   });
 });
 

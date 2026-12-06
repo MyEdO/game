@@ -445,8 +445,6 @@ interface ServiceResolu {
   acces?: Acces;
   /** La scène de l'établissement déclaré (`PlaceService.scene`). */
   scene?: PlaceService['scene'];
-  /** Le niveau atteint de l'établissement déclaré dont la sorte se développe (`PlaceService.niveau`), 0 à son départ. */
-  niveau?: number;
 }
 
 /** Un couchage d'auberge de la nuit : celui d'un établissement, ou celui de son type au catalogue (`couchagesDuType`). */
@@ -515,12 +513,17 @@ function offresDuService(duType: readonly Offre[] = [], siennes: readonly Offre[
 
 /** L'offre qui développe l'établissement `service` du lieu `place` : son prix est le coût du niveau suivant de sa sorte
  *  (`niveaux`), payé avant l'Effet `developper` ; aucune au plus haut niveau. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
-function offreQuiDeveloppe(place: MapPlace, service: PlaceService, niveaux: readonly NiveauDEtablissement[] = []): Offre[] {
-  const suivant = niveaux[service.niveau ?? 0];
+function offreQuiDeveloppe(place: MapPlace, service: PlaceService, niveaux?: readonly NiveauDEtablissement[]): Offre[] {
+  const suivant = niveauQuiSuit(service, niveaux);
   return suivant
     ? [{ id: OFFRE_QUI_DEVELOPPE, flow: { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: place.id }, etablissement: { id: service.id } } } }, prix: suivant.cout }]
     : [];
 }
+
+/** Le niveau suivant de l'établissement `service` parmi les `niveaux` de sa sorte ; `undefined` : il est au plus haut, ou
+ *  sa sorte ne se développe pas. */
+export const niveauQuiSuit = (service: Pick<PlaceService, 'niveau'>, niveaux: readonly NiveauDEtablissement[] | undefined): NiveauDEtablissement | undefined =>
+  niveaux?.[service.niveau ?? 0];
 
 /** L'offre qui développe un établissement (`offreQuiDeveloppe`). */
 export const OFFRE_QUI_DEVELOPPE = 'developper';
@@ -561,7 +564,6 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def?.niveaux)],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
-      ...(def?.niveaux ? { niveau } : {}),
     };
     const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest.quality ?? q, s.rest?.quality);
     out.push(def?.hebergement

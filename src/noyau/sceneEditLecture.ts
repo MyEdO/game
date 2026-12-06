@@ -1119,12 +1119,17 @@ function choixDesOffres(sv: PlaceService | undefined, chemin: readonly Segment[]
   return auRangNeuf(chemin, OFFRES, offres.length) ? poseNeuf(neuve) : undefined;
 }
 
-/** Les choix que le contexte du lieu `lieu` pose au chemin `chemin` de sa donnée : à son point d'entrée, ceux de sa
- *  scène (`entreesDeLaScene`) ; à son port ou à son marché absent, son profil neuf (`PROFILS_NEUFS_DU_LIEU`), et, au
- *  port, chaque port du catalogue (`portsDuCatalogue`). #3606 */
+/** Les choix que le contexte du lieu `lieu` pose au chemin `chemin` de sa donnée : au niveau d'un établissement, chaque
+ *  niveau que sa sorte déclare (`niveauxDeLaSorte`) ; à son point d'entrée, ceux de sa scène (`entreesDeLaScene`) ; à
+ *  son port ou à son marché absent, son profil neuf (`PROFILS_NEUFS_DU_LIEU`), et, au port, chaque port du catalogue
+ *  (`portsDuCatalogue`). #3606 ; MyEdO/game#5479 */
 function choixDuLieu(lieu: MapPlace, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...reste] = chemin;
-  if (cle === 'services' && typeof reste[0] === 'number') return choixDesOffres(lieu.services?.[reste[0]], reste.slice(1));
+  const service = cle === 'services' && typeof reste[0] === 'number' ? lieu.services?.[reste[0]] : undefined;
+  if (service && reste.length === 2 && reste[1] === 'niveau') {
+    return niveauxDeLaSorte(service, cadre.catalogue).map((_, k) => ({ valeur: k + 1, libelle: t('codex.fiche.niveauN', { n: k + 1 }), refus: null }));
+  }
+  if (cle === 'services' && typeof reste[0] === 'number') return choixDesOffres(service, reste.slice(1));
   if (reste.length) return undefined;
   if (cle === 'entry') return entreesDeLaScene(lieu.scene.id, cadre);
   if ((cle !== 'port' && cle !== 'market') || lieu[cle] !== undefined) return undefined;

@@ -15,10 +15,13 @@ import { emptyScene } from './monde/scene';
 import { OFFRE_QUI_DEVELOPPE, placeServices, type WorldMap } from './worldMap';
 import { niveauDe } from './developpement';
 import { refusDePrendreLOffre } from './lieuFlow';
+import { runFlow } from './combatEffects';
+import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { avecObjet, itemFromTrappingById, unitesDuTrapping } from '../engine/items';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -82,7 +85,7 @@ const developper = (banc: Banc) => banc.getState().prendreLOffre(RELAIS, OFFRE_Q
 describe('le niveau d’un établissement, monté par l’offre qui le développe', () => {
   it('au niveau 0, l’établissement offre de développer au coût du niveau 1 ; pris, il y monte et le niveau apporte sa qualité de repos', () => {
     const banc = monter(0);
-    expect([niveauDe(banc.getState(), REF), relais(banc).niveau, relais(banc).rest?.quality]).toEqual([0, 0, 'normale']);
+    expect([niveauDe(banc.getState(), REF), relais(banc).rest?.quality]).toEqual([0, 'normale']);
     expect(relais(banc).offres.find((o) => o.id === OFFRE_QUI_DEVELOPPE)?.prix).toEqual({ montant: { brass: 100 }, payeur: 'groupe' });
     developper(banc);
     expect([niveauDe(banc.getState(), REF), relais(banc).rest?.quality, bourse(banc)]).toEqual([1, 'grande', 380]);
@@ -107,6 +110,25 @@ describe('le niveau d’un établissement, monté par l’offre qui le développ
     developper(banc);
     expect([niveauDe(banc.getState(), REF), relais(banc).rest?.quality, bourse(banc), bois(banc)]).toEqual([2, 'grande', 180, 0]);
     expect(relais(banc).offres.map((o) => o.id)).not.toContain(OFFRE_QUI_DEVELOPPE);
+  });
+
+  it('joué dans une séquence, l’Effet relit son refus : un prérequis faux ou le plus haut niveau laisse le niveau où il est', () => {
+    const banc = monter(0);
+    const etape = { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: BOURG }, etablissement: { id: RELAIS } } } } as const;
+    const sequence: FlowDeScene = { kind: 'sequence', etapes: [etape, { kind: 'effet', effet: { type: 'setFlag', flag: 'temoin', value: true } }] };
+    runFlow(banc.getState, banc.setState, sequence);
+    runFlow(banc.getState, banc.setState, sequence);
+    expect([niveauDe(banc.getState(), REF), banc.getState().flags.temoin]).toEqual([1, true]);
+    banc.setState((s) => ({ flags: { ...s.flags, [CHARTE]: true } }));
+    runFlow(banc.getState, banc.setState, sequence);
+    runFlow(banc.getState, banc.setState, sequence);
+    expect(niveauDe(banc.getState(), REF)).toBe(2);
+  });
+
+  it('un prix qui nomme deux fois le même objet en exige la somme, tout ou rien', () => {
+    const banc = monter(1);
+    const prix = { montant: { brass: 100 }, objets: [{ objet: { id: BOIS }, count: 1 }, { objet: { id: BOIS }, count: 1 }], payeur: 'groupe' as const };
+    expect(refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), prix))).toBe(t('eff.paiementEnObjetsRefuse', { item: 'Bois de test', n: 2, stock: 1 }));
   });
 
   it('le niveau se sauve ; la porte de sauvegarde refuse un niveau que la sorte ne déclare pas', () => {
