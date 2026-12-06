@@ -18,7 +18,7 @@ import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualityRefLabel, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
-import { RNG, roll, type DiceSpec, rollDice, totalDuDe } from './dice';
+import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt, blessuresReconciliees } from './characteristics';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
@@ -84,7 +84,7 @@ import {
   setGrapple,
 } from './grapple';
 import type { CodexTarget } from './ruleRefs'; // module FEUILLE (aucun import) : type de l'identité de source portée par PassiveMod
-import { cureDiseases, blessDiseaseDuration, maladieABenir, aucuneMaladieABenir } from './rest';
+import { cureDiseases, blessDiseaseDuration, maladieABenir, aucuneMaladieABenir, maladiesAGuerir } from './rest';
 import { applyAlcoholTest, EFFET_D_IVRESSE } from './drunkenness';
 import {
   cureCriticalWounds,
@@ -707,11 +707,11 @@ export interface OpsCtx {
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — lu par la Condition Flow
    *  `attackKind` (Vampirique : Vol de vie sur Morsure seulement). */
   attackKind?: string;
-  /** Matière de l'arme qui touche le porteur (`onHitTaken`) — lue par la Condition Flow `armeAdverse`. */
+  /** Matière de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
   matiereAdverse?: MatiereDArmure;
-  /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`) — lue par la Condition Flow `armeAdverse`. */
+  /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
   contactDuCorps?: boolean;
-  /** Main de l'arme qui touche le porteur (`onHitTaken`) — lue par `wounds { apFrom: 'membreAttaquant' }`. LRCC 23 l.245 */
+  /** Main de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par `wounds { apFrom: 'membreAttaquant' }`. LRCC 23 l.245 */
   mainAdverse?: Main;
   /** CAUSE de l'effarouchement courant ('noise'/'magic', LDB 85 l.197) — lue par la Condition Flow
    *  `startleCause` (exemption Dressé : Guerre ignore les bruits, Magie ignore la magie). */
@@ -1072,12 +1072,12 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait = {}
     case 'removePsychTrait': return rangDuTraitARetirer(c, o) < 0 ? t('op.sansPsychologieARetirer', { name: nomDe(c) }) : null;
     case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? t('op.sansPecheARetirer', { name: nomDe(c) }) : null;
     case 'cureDisease':
-      return c.diseases?.length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansMaladieAGuerir', { name: nomDe(c) });
+      return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansMaladieAGuerir', { name: nomDe(c) });
     case 'cureCriticalWound':
       return (c.traumas ?? []).some((tr) => tr.kind != null) && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansCritiqueAGuerir', { name: nomDe(c) });
     case 'reduceDiseaseDays': {
       const opts = { disease: o.disease?.id, once: o.oncePerDisease };
-      const dz = maladieABenir(c, opts);
+      const dz = maladieABenir(c, opts, cat);
       if (!dz) return aucuneMaladieABenir(c, opts);
       const raccourcit = dz.minutesLeft > MINUTES_PER_DAY && (!!o.dice || comptePositif(o.days ?? 1, o.daysPerSL, ctx));
       return o.oncePerDisease || raccourcit ? null : t('rest.diseaseUnchanged', { name: nomDe(c), disease: libelleDeRef('maladies', { id: dz.id }, undefined, cat) });
@@ -1470,7 +1470,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: dur, ...(loc ? { apAt: { [loc]: n } } : { apAll: n }),
-          ...(o.noDeviation ? { noDeviation: true } : {}),
+          ...(o.noDeviation ? { noDeviation: true } : {}), ...(o.attackType ? { apContre: o.attackType } : {}),
         });
         const { atHitLocation: _aLaTouche, loc: _loc, ...charge } = o;
         appliquer({ ...charge, amount: n, ...(loc ? { loc } : {}) }, dur);
@@ -1661,13 +1661,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'cureDisease': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx.sl, o.countPerSL));
-        lines.push(...cureDiseases(target, n, cat));
+        lines.push(...cureDiseases(target, n, o.disease?.id, cat));
         break;
       }
       case 'reduceDiseaseDays': {
         // LDB 41 l.84 ; MSRC 04 l.186, l.241
         const days = (o.dice ? rollDice(o.dice, rng) : (o.days ?? 1)) + slBonus(ctx.sl, o.daysPerSL);
-        absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease })!, days, o.oncePerDisease));
+        absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease }, cat)!, days, o.oncePerDisease));
         break;
       }
       case 'preventInfection': {
@@ -2025,9 +2025,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'rollThreshold': {
-        const rolled = roll(1, o.sides, rng);
+        const rolled = lecteurDe(iOp, desDeclaresDe(o, target, ctx))('jet');
         for (const th of o.thresholds) {
-          if (rolled >= th.atLeast) absorber(applyOps(target, th.ops, imbrique({ rolled })));
+          if (rolled >= valeurSansTirage(th.atLeast, target, cat)) absorber(applyOps(target, th.ops, imbrique({ rolled })));
         }
         break;
       }

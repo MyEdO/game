@@ -22,7 +22,7 @@ import { ecrireLeCorpsDeLaBete } from '../../engine/possession';
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
-import { membreSoumisALEntretien, reserveDuHeros } from '../compagnies';
+import { membreSoumisALEntretien, possessionLaOuEstLeGroupe, reserveDuHeros } from '../compagnies';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -136,17 +136,18 @@ export function estReservisteHorsGroupe(s: Jeu, id: string): boolean {
 export const entreesDesFaits = (s: Jeu, faits: readonly FaitApplique[]): EntreeDuJournal[] =>
   faits.map((f) => entreeDeFait(garanti(porteurParId(s, f.cible), f.cible, 'cible d’un fait appliqué'), f));
 
-/** Hors combat, les bêtes possédées qui suivent un propriétaire engagé au groupe (`avec-son-proprietaire`, non détruites), chacune par sa projection
- *  (`laBeteHorsRencontre`) : le repos les compte avec les héros. LDB 18 l.296 ; #4804 */
-export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possessions'> & Partial<CatalogueDeLaPartie>): Combatant[] {
+/** Hors combat, les bêtes possédées d'un propriétaire engagé au groupe, là où est le groupe (`possessionLaOuEstLeGroupe` :
+ *  avec lui, au lieu où il se tient, ou à bord d'un hôte qui l'est), chacune par sa projection (`laBeteHorsRencontre`) :
+ *  le repos les compte avec les héros. LDB 18 l.296 ; #4804 ; #6144 */
+export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>): Combatant[] {
   if (s.battle) return [];
-  const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && s.party.some((h) => h.id === p.ownerId));
+  const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && s.party.some((h) => h.id === p.ownerId) && possessionLaOuEstLeGroupe(s, p));
   return betes.length ? betes.map((p) => tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue)) : [];
 }
 
 /** Le registre des possessions où chaque bête hors rencontre (`betesHorsRencontre`) a repris l'état de corps de sa
  *  projection (`ecrireLeCorpsDeLaBete`) ; le même tableau si aucune n'a bougé. Écrit par `touchActors`. #4804 #6143 */
-export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions'> & Partial<CatalogueDeLaPartie>): Possession[] {
+export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>): Possession[] {
   const projections = new Map(betesHorsRencontre(s).map((c) => [c.id, c]));
   if (!projections.size) return s.possessions;
   const suivantes = s.possessions.map((p) => {
