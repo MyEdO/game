@@ -30,7 +30,7 @@ export const rangeeDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictO
 
 const DE_LA_MONTE = { raison: 'la séquelle d’un Incident de monte, que seul `incidents-monture` compose', ticket: 4005 } as const;
 
-/** Test du cavalier d'un Incident de monte, sous peine de chute de `fallM` mètres. EDOC 07 l.166, l.171 */
+/** Test du cavalier d'un Incident de monte, sous peine de chute de `fallM` mètres. EDOC 07 l.167, l.174 */
 const testDuCavalierSchema = structureDuDomaine(porteurDeTestFixe(nommerChamps(z.strictObject({
   test: testFixeSchema,
   fallM: z.number(),
