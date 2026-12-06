@@ -1,6 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from 'vitest';
+import { creatures, type CreatureData } from '../data';
+import { setDataset } from '../data/overrides';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { windForces } from '../engine/seaWeather';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -33,9 +35,11 @@ import type { Combatant } from '../engine/types';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
+import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { formatDice, type RNG } from '../engine/dice';
 import type { CascadeStep } from './pendings';
-import { reprendreLeVoyage } from './travelFlow';
+import { reprendreLeVoyage, type TravelRecapDay } from './travelFlow';
 import { noteEvent } from './evenementDuJour';
 import { voyageEnVue } from './voyageEnVue';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
@@ -71,6 +75,7 @@ import { checkBattleOver } from './combatFlow';
 import { seaBoardEventById } from '../engine/seaVoyage';
 import { tonDuFait, type RecapEvent } from './recapLine';
 import { findSeaHazard } from '../engine/seaPerils';
+import { shipSizeOfLength } from '../engine/coque';
 import { overspeedRow, foulingEffects } from '../engine/seaNavigation';
 import { setRule, resetRule } from '../engine/policy';
 import { isOutOfAction, stacks } from '../engine/conditions';
@@ -1999,6 +2004,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(entretien.some((step) => step.kind === 'equipage-voyage-rapide')).toBe(false);
     expect(get().travelPlan).toBeNull();
     expect(get().pendingShoreLeave).toBeTruthy();
+    expect(get().travelRecap, 'le récit de l’arrivée s’ouvre, sans journée déroulée (#5168)').toMatchObject({ status: 'arrived', arrivee: lieuDeTest('B'), days: [] });
     expect(get().vessel!.lastVoyageMilles).toBe(550);
     expect(get().gameTime - t0).toBe(7 * MINUTES_PER_DAY);
     expect(get().lastUpkeepDay).toBe(7);
@@ -2622,32 +2628,31 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     expect(get().travelPlan!.sea!.crisis?.kind).toBe('poursuite');
   });
 
-  it('après « fuir », la pile rend le jour en vol, qui compose la manche de Poursuite le jour même (#383)', () => {
+  // MDG 13 l.354 ; MDG 14 l.55 ; #383 ; #4148
+  it.each([
+    { equipage: 'compétent', sansCompetence: false },
+    { equipage: 'SANS compétence navale (étape du monde, plancher de Manque de bras)', sansCompetence: true },
+  ])('après « fuir », équipage $equipage : la manche de Poursuite se joue le jour de la sommation, après elle', ({ sansCompetence }) => {
+    if (sansCompetence) set({ party: get().party.map((h) => ({ ...h, skills: [] })) });
     forceHail();
     expect(get().suspendedCascades.map((c) => c.purpose), 'la sommation s’ouvre sous le jour en vol').toEqual(['travelDay']);
     const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetRegler('cascade', 'choix', 'fuir', cur.id);
     get().jetValider('cascade'); // ferme la sommation → `reprendreLaPile` rend le jour, sans `setTimeout`
-    expect(get().travelPlan!.sea!.crisis?.kind).toBe('poursuite');
     draineCascade(get);
+    const crise = get().travelPlan!.sea!.crisis;
+    if (crise?.kind !== 'poursuite') throw new Error('la fuite pose la Poursuite');
+    const lignes = get().journal.map((l) => texteDe(l));
     const prefixeManche = t('sv.chase', { label: '§', issue: '', gain: '', distance: '', escapeAt: '' }).split('§')[0];
-    expect(get().journal.filter((l) => texteDe(l).startsWith(prefixeManche)), 'la manche de Poursuite se joue dans le jour de la sommation').toHaveLength(1);
-    expect(get().journal.filter((l) => texteDe(l).startsWith(t('sv.weatherOfDay', { weather: '§', from: '', heading: '' }).split('§')[0])), 'le jour n’est bâti qu’une fois').toHaveLength(1);
+    const sommation = lignes.indexOf(t('sv.fleeChase', { start: 25, escapeAt: crise.escapeAt }));
+    const manches = lignes.flatMap((l, k) => (l.startsWith(prefixeManche) ? [k] : []));
+    expect(sommation, 'la sommation est au journal du jour').toBeGreaterThanOrEqual(0);
+    expect(manches, 'une manche de Poursuite, dans le jour de la sommation').toHaveLength(1);
+    expect(manches[0], 'la manche suit la sommation').toBeGreaterThan(sommation);
+    expect(lignes[manches[0]], 'la manche pose la Distance de la crise').toContain(`→ Distance ${crise.distance}/${crise.escapeAt})`);
+    expect(lignes.filter((l) => l.startsWith(t('sv.weatherOfDay', { weather: '§', from: '', heading: '' }).split('§')[0])), 'le jour n’est bâti qu’une fois').toHaveLength(1);
     expect(get().travelPlan!.sea!.daysAtSea).toBe(1);
     expect(get().pendingRest, 'le jour se dénoue sur la halte').toBeTruthy();
-  });
-
-  it('équipage SANS compétence navale : la manche de Poursuite se JOUE quand même (plancher de Manque de bras, MDG 14 l.55), jamais droppée en silence (#383)', () => {
-    set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h) => ({ ...h, skills: [] })) } as never);
-    forceHail();
-    const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor];
-    get().jetRegler('cascade', 'choix', 'fuir', cur.id);
-    get().jetValider('cascade'); // → runSeaDay : sans compétence, aucun rôle n'est affecté (`crewTestContributors` vide)
-    const sea = get().travelPlan?.sea;
-    const journaled = (sea?.lines ?? []).some((l) => texteDe(l).includes('Poursuite'))
-      || (get().travelPlan?.log ?? []).some((d) => d.lines?.some((l) => texteDe(l.entree).includes('Poursuite')));
-    const played = sea?.crisis?.kind !== 'poursuite' || journaled;
-    expect(played).toBe(true);
   });
 
   it('branche PRÉSENTÉE « soumettre » → pillage (100 %) puis choix du tribut (étape insérée)', () => {
@@ -3608,6 +3613,28 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     } finally {
       debris.entangleChancePct = originalPct;
     }
+  });
+  // MDG 13 l.485-491 ; MDG 12 l.122-129 ; #5338
+  it.each([
+    { longueur: 40, taille: 'grande', manDR: -1 },
+    { longueur: 60, taille: 'enorme', manDR: 0 },
+    { longueur: 100, taille: 'monstrueuse', manDR: 0 },
+  ] as const)('Débris marins, navire de Taille $taille : empêtré (Man $manDR DR), son Test étendu de dégagement entre au jour', ({ longueur, taille, manDR }) => {
+    const cat = get().catalogue;
+    const perils = cat['sea-perils.json'];
+    banc.recomposer(catalogueDeTest({
+      ...livreDe(cat),
+      'vehicles.json': cat['vehicles.json'].map((v) => (v.id === get().vessel!.vehicleId ? { ...v, ship: { ...v.ship!, lengthM: longueur } } : v)),
+      'sea-perils.json': { ...perils, hazards: perils.hazards.map((h) => (h.id === 'debris-marins' ? { ...h, entangleChancePct: 100 } : h)) },
+    }));
+    expect(shipSizeOfLength(longueur, get().catalogue)).toBe(taille);
+    forceHazard('debris-marins');
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
+    runSeaDay(get, set);
+    const etapes = draineCascade(get);
+    expect(get().travelPlan!.sea!.entangled).toMatchObject({ hazardId: 'debris-marins', manDR, mMod: 0, progress: expect.any(Number) });
+    expect(etapes, 'le Test étendu de dégagement se joue le jour de la collision').toContain('mer-degagement-debris');
   });
 });
 
@@ -4828,6 +4855,46 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     }
   });
 
+  /** Ce que l'équipage de PJ devient au Test de l'événement du jour, avant sa Progression. */
+  const CHUTES = {
+    'tous à 0 Blessure, À terre': (h: Combatant) => ({ ...h, wounds: { ...h.wounds, current: 0 } }),
+    'un seul à 0 Blessure, les autres debout': (h: Combatant, i: number) => (i === 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
+  } as const;
+  it('Ouragan NATUREL où l’équipage de PJ tombe à 0 Blessure, À terre, sans être hors de combat : il tient ses rôles, joue la Progression du jour, et l’Orientation suit (MDG 14 l.39, MDG 13 l.66, LDB 18 l.15)', () => {
+    for (const cadence of CADENCES) for (const [chute, tomber] of Object.entries(CHUTES)) {
+      const cas = `${cadence}, ${chute}`;
+      jourDuMontage(6, cadence);
+      expect(evenementRaconte('ouragan'), `prémisse (${cas}) : la table du jour tire l’Ouragan`).toBe(true);
+      let tombe = false;
+      const chuteAuTest: PoseDe = (etape) => {
+        if (etape.kind !== 'testDEquipage') return undefined;
+        if (!tombe) { set({ party: get().party.map(tomber) } as never); tombe = true; }
+        return 99;
+      };
+      const rng = battleRng();
+      const tirer = rng.int.bind(rng);
+      const deDuGreement = vi.spyOn(rng, 'int').mockImplementation((min, max) => {
+        if (min === 1 && max === 10) return 2; // Gréement 2 : le navire reste mobile
+        if (min === 1 && max === 100) return 1;
+        return tirer(min, max);
+      });
+      try {
+        jouerLEvenement(cas, chuteAuTest);
+      } finally {
+        deDuGreement.mockRestore();
+      }
+      expect(tombe, `prémisse (${cas}) : l’équipage tombe au Test de l’événement`).toBe(true);
+      const { etapes } = jusquAuSlotLibre((etape) => etape.kind === 'equipage-progression' ? 1 : undefined);
+      uneJourneeComptee(cas);
+      const recap = get().travelPlan!.log![0];
+      const testDeProgression = String(entreeDe('crewTestTypes', 'progression', get().catalogue)!.label);
+      expect(etapes.includes('equipage-progression') || recap.lines.some((l) => texteDe(l.entree).startsWith(testDeProgression)), `l’équipage joue son Test de Progression (${cas})`).toBe(true);
+      expect(recap.lines.filter((l) => texteDe(l.entree).startsWith('Progression du jour')), `Progression appliquée (${cas})`).toHaveLength(1);
+      expect(recap.kmTo, `milles parcourus (${cas})`).toBeGreaterThan(recap.kmFrom);
+      expect(etapes.includes('equipage-orientation') || recap.lines.some((l) => texteDe(l.entree).startsWith('Orientation')), `l’Orientation suit (${cas})`).toBe(true);
+    }
+  });
+
   it('événement de bord NATUREL à nœud `choix` (Vaisseau fantôme, graine 17) puis à nœud `test` (Ouragan, graine 6) : la halte s’ouvre après sa clôture, une journée comptée', () => {
     const montages = [{ graine: 17, evenement: 'vaisseau-fantome-litteralement', noeud: 'choixDeFlux' }, { graine: 6, evenement: 'ouragan', noeud: 'testDEquipage' }];
     for (const cadence of CADENCES) for (const { graine, evenement, noeud } of montages) {
@@ -5132,6 +5199,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     for (const cadence of CADENCES) {
       jourDuMontage(12, cadence);
       expect(get().battle, `prémisse (${cadence}) : le Puissant monstre marin ouvre le combat`).toBeTruthy();
+      for (let i = 0; i < 50 && get().pendingCascade; i++) unPas();
+      expect(get().pendingCascade, `prémisse (${cadence}) : les dés du début de round sont joués`).toBeNull();
       const avant = { meteo: lignesDeMeteo(), jours: get().travelPlan!.sea!.daysAtSea, pile: pile() };
       const b = get().battle!;
       set({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'heros' ? c : { ...c, dead: true })) } } as never);
@@ -5209,6 +5278,96 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     jusquAuSlotLibre();
     uneJourneeComptee('jourParJour');
     expect(get().travelPlan!.interrupted, 'le voyage reste interrompu').toBe(true);
+  });
+
+  /** Le jour de mer dont le premier péril joue `effects(priant)` (le priant a Prière à 200 avances, sa Petite Prière
+   *  exaucée d'office) et dont le second, qui survient toujours, pose `encore` ; joué jusqu'au slot libre, chaque combat
+   *  gagné sur-le-champ. */
+  const jourAuxPerils = (cadence: (typeof CADENCES)[number], effects: (priant: string) => Effect[]) => {
+    const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
+    const vessel = get().vessel;
+    const priant = get().party[0]!;
+    get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: { ...seaMap, routes: [{ ...seaMap.routes[0], perils: [
+      { label: 'Sanctuaire', chancePct: 100, effects: effects(priant.id) },
+      { label: 'Encore', chancePct: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
+    ] }] }, projet: null });
+    set({ vessel, party: get().party.map((h) => (h.id === priant.id ? { ...h, skills: [...(h.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 200 } as never] } : h)) } as never); // lancerLaScene remet le vessel de campagne — repose-le
+    reglerLaPartie('priere-petites', true);
+    seedBattleRng(1);
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence })!;
+    set({ vessel: { ...get().vessel!, daysToEvent: 5 }, travelPlan: plan });
+    runSeaDay(get, set);
+    let combats = 0;
+    for (let i = 0; i < 5 && (get().battle || get().pendingCascade); i++) {
+      if (get().battle) {
+        combats += 1;
+        const battle = get().battle!;
+        for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
+        set({ battle: { ...battle } });
+        checkBattleOver(get, set);
+        get().fenetreFermer('victoire');
+        banc.reprendreTout();
+      } else jusquAuSlotLibre();
+    }
+    return { combats };
+  };
+  const priere = (priant: string, reward: FlowDeScene): Effect => ({ type: 'petitePriere', heroId: priant, reward });
+
+  /** Les deux branches du nœud quittent la mer pour l'îlot. */
+  const quitteLaMer: FlowDeScene = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'branche' } }, { kind: 'effet', effet: { type: 'transition', scene: { id: 'ilot' } } }] };
+  const NOEUDS_QUI_QUITTENT: { noeud: string; reward: FlowDeScene }[] = [
+    { noeud: 'test', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: quitteLaMer, echec: quitteLaMer } },
+    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', oui: quitteLaMer, non: quitteLaMer } },
+    { noeud: 'si', reward: { kind: 'si', condition: { kind: 'always' }, alors: quitteLaMer } },
+  ];
+  for (const cadence of CADENCES) for (const { noeud, reward } of NOEUDS_QUI_QUITTENT) it(`cadence ${cadence}, péril d’auteur dont le nœud \`${noeud}\` change de scène dans sa branche : comme la transition au premier niveau, le voyage s’interrompt, le péril restant tombe, le jour se dénoue une fois (#4115)`, () => {
+    jourAuxPerils(cadence, (priant) => [priere(priant, reward)]);
+    expect(get().flags.branche, `prémisse (${noeud}) : la branche du nœud est jouée`).toBe(true);
+    expect(get().scene!.id, `la branche a changé de scène (${noeud})`).toBe('ilot');
+    expect(get().travelPlan!.interrupted, `le voyage est interrompu (${noeud})`).toBe(true);
+    expect(get().flags.encore, `le péril restant n’est pas joué (${noeud})`).toBeUndefined();
+    expect(pile(), `rien ne reste en pile (${noeud})`).toEqual([]);
+    uneJourneeComptee(`${cadence}, ${noeud}`);
+  });
+
+  /** Un combat sur le pont (`combatEnMer`) : une créature de fixture, posée au registre le temps du test. */
+  const combatSurLePont: Effect = { type: 'ops', on: 'navire', ops: [{ op: 'combatEnMer', adversaire: { id: 'monstre-de-fixture', nombre: 1 } }] } as never;
+  const monstreDeFixture: CreatureData = {
+    id: 'monstre-de-fixture', type: 'creatures', label: 'Monstre de fixture', title: null, folder: null,
+    char: { 'capacite-de-combat': 30, force: 30, endurance: 30, agilite: 30, initiative: 30 }, traits: [],
+    skills: [], talents: [], optionals: [], trappings: [], spells: [],
+    appearance: { species: 'humain' }, followsCharacterRules: false,
+    source: { book: 'livre-de-base', page: 1 },
+  } as unknown as CreatureData;
+  const COMBATS: { niveau: string; effects: (priant: string) => Effect[] }[] = [
+    { niveau: 'premier niveau', effects: () => [combatSurLePont] },
+    { niveau: 'branche `si`', effects: (priant) => [priere(priant, { kind: 'si', condition: { kind: 'always' }, alors: { kind: 'effet', effet: combatSurLePont } })] },
+    { niveau: 'branche `test`', effects: (priant) => [priere(priant, { kind: 'test', test: { characteristic: 'force' }, reussite: { kind: 'effet', effet: combatSurLePont }, echec: { kind: 'effet', effet: combatSurLePont } })] },
+  ];
+  for (const cadence of CADENCES) for (const { niveau, effects } of COMBATS) it(`cadence ${cadence}, péril d’auteur qui ouvre un combat sur le pont (${niveau}) : après la victoire, le voyage est interrompu, le péril restant tombe, le jour se dénoue une fois (#4115)`, () => {
+    const originales = [...creatures];
+    setDataset('creatures', [...originales, monstreDeFixture]);
+    onTestFinished(() => setDataset('creatures', originales));
+    const { combats } = jourAuxPerils(cadence, effects);
+    expect(combats, `prémisse (${niveau}) : le combat s’est ouvert, une fois`).toBe(1);
+    expect(get().travelPlan!.interrupted, `le voyage est interrompu (${niveau})`).toBe(true);
+    expect(get().flags.encore, `le péril restant n’est pas joué (${niveau})`).toBeUndefined();
+    expect([get().pendingCascade, pile()], `rien ne reste en vol (${niveau})`).toEqual([null, []]);
+    uneJourneeComptee(`${cadence}, ${niveau}`);
+  });
+
+  /** Une transition vers la scène du départ ne la quitte pas : au premier niveau comme dans une branche. */
+  const resteAuPort: Effect = { type: 'transition', scene: { id: 'port-a' } };
+  const RESTENT: { niveau: string; effects: (priant: string) => Effect[] }[] = [
+    { niveau: 'premier niveau', effects: () => [resteAuPort] },
+    { niveau: 'branche `si`', effects: (priant) => [priere(priant, { kind: 'si', condition: { kind: 'always' }, alors: { kind: 'effet', effet: resteAuPort } })] },
+  ];
+  for (const cadence of CADENCES) for (const { niveau, effects } of RESTENT) it(`cadence ${cadence}, transition vers la scène du départ (${niveau}) : le voyage continue, le péril suivant joué, le jour se dénoue une fois (#4115)`, () => {
+    jourAuxPerils(cadence, effects);
+    expect(get().scene!.id, `prémisse (${niveau}) : le groupe est dans la scène du départ`).toBe('port-a');
+    expect(get().travelPlan!.interrupted, `le voyage n’est pas interrompu (${niveau})`).toBe(false);
+    expect(get().flags.encore, `le péril suivant est joué (${niveau})`).toBe(true);
+    uneJourneeComptee(`${cadence}, ${niveau}`);
   });
 
   for (const geste of ['Suivant', 'Tout résoudre'] as const) it(`péril d’auteur suivi d’un combat en tête du jour tenu au slot, par « ${geste} » : le jour attend sous le combat ; après la victoire, il reprend chez son pilote et se dénoue une fois (#4075)`, () => {
@@ -5696,5 +5855,40 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     const { etat } = chargerLaSave(lue);
     expect(stacks(etat.travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);
     expect(etat.vessel!.criticals).toEqual([critique]);
+  });
+});
+
+describe('#5168 — la chronique du trajet en mer porte chaque journée, celle de l’accostage comprise', () => {
+  beforeEach(freshState);
+
+  it('jour par jour : une journée par jour de mer, la dernière au récit de l’arrivée, jusqu’au port', () => {
+    set({ vessel: { ...get().vessel!, manann: { score: 1000, applied: [] }, daysToEvent: 99 } });
+    const journees: TravelRecapDay[] = [];
+    banc.subscribe((s, p) => {
+      const avant = p.travelPlan?.log ?? [];
+      const apres = s.travelPlan?.log ?? [];
+      if (apres.length > avant.length) journees.push(...apres.slice(avant.length));
+      else if (s.travelRecap && s.travelRecap !== p.travelRecap) journees.push(...s.travelRecap.days);
+    });
+    get().partirEnVoyage('r1', 'mer', { cadence: 'commande' });
+    for (let i = 0; i < 3000 && get().travelPlan; i++) {
+      if (get().pendingCascade) avanceEtapeCascade(get);
+      else if (get().pendingSeaActivities) get().fenetreValider('activitesEnMer');
+      else if (get().pendingRest) get().fenetreValider('repos');
+      else break;
+      banc.reprendreTout();
+    }
+    expect(get().travelPlan, 'la traversée a accosté').toBeNull();
+    expect(get().pendingShoreLeave?.to.id).toBe(lieuDeTest('B'));
+    expect(get().travelRecap).toMatchObject({ status: 'arrived', depart: lieuDeTest('A'), arrivee: lieuDeTest('B'), route: 'r1' });
+    expect(get().travelRecap!.days, 'le récit de l’arrivée porte la journée de l’accostage').toHaveLength(1);
+    expect(journees.length).toBeGreaterThanOrEqual(3);
+    journees.forEach((jour, k) => {
+      expect(jour.kmFrom, `jour ${k + 1}`).toBe(k === 0 ? 0 : journees[k - 1].kmTo);
+      expect(jour.lines.length, `jour ${k + 1}`).toBeGreaterThan(0);
+      expect(jour.sea, `jour ${k + 1}`).toBeTruthy();
+    });
+    expect(journees[journees.length - 1]).toBe(get().travelRecap!.days[0]);
+    expect(journees[journees.length - 1].kmTo, 'la dernière journée finit à l’accostage').toBe(get().travelRecap!.km);
   });
 });

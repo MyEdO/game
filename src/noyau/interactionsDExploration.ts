@@ -145,8 +145,9 @@ type OffrePrise = Pick<Offre, 'when' | 'refus' | 'prix'> & { temps?: Offre['temp
  *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
 export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): string | null {
   const cc = conditionCtxDe(s);
-  return refusDAcces(offre, preneur ? ccDuTesteur(cc, preneur) : cc)
-    ?? (preneur ? refusDuPreneur(preneur, flow, catalogueDu(s)) : null)
+  const cat = catalogueDu(s);
+  return refusDAcces(offre, preneur ? ccDuTesteur(cc, preneur, cat) : cc)
+    ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
     ?? refusDOuvrirLeFlow(s, flow) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix)) : null);
 }
 

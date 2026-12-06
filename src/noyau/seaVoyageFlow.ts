@@ -53,6 +53,7 @@ import {
   type MapRoute,
 } from './worldMap';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
+import { finishRecap, segmentDuVoyage } from './travelFlow';
 import { noteEvent, rangerLesEvenements } from './evenementDuJour';
 import { WORLD_STEP_OWNER, type BatchParticipant } from './pendings';
 import {
@@ -1228,7 +1229,7 @@ function buildSeaDayCascade(get: Get, set: Set): BuiltCascadeStep[] {
   // remplacent. Un péril qui interrompt TRONQUE la séquence (`stopSequence`) : les suivants ne tirent pas.
   const routeDuJour = (get().worldMap as WorldMap | undefined)?.routes.find((r) => r.id === get().travelPlan!.routeId);
   const toLabel = nomDuLieu(get().worldMap, get().travelPlan!.toPlaceId);
-  if (routeDuJour) steps.push(...buildAuthorPerilSteps(routeDuJour, toLabel, SEA_PERIL_INTERRUPT));
+  if (routeDuJour) steps.push(...buildAuthorPerilSteps(routeDuJour, toLabel, SEA_PERIL_INTERRUPT, get().scene?.id));
   // Événement de bord (l.89) : APRÈS les périls d'auteur — les dés d'auteur du jour tombent devant lui.
   pousseSi(steps, buildSeaBoardEventStep(get));
   if (!steps.length) return construireLaProgressionDuJour(get, set);
@@ -1531,8 +1532,15 @@ function finalizeFastVoyage(get: Get, set: Set): void {
 
 function accosterApresLeVoyageRapide(get: Get, set: Set, plan: TravelPlan, jours: number): void {
   const to = get().worldMap ? placeById(get().worldMap!, plan.toPlaceId) : undefined;
+  accosterAuPort(get, set, plan, to, [], ligneDeTexte(t('sv.arriveFast', { to: libelleOuAbsence(to, 'lieu', plan.toPlaceId), days: jours })));
+}
+
+/** L'accostage de la traversée `plan` à `to` : le récit du segment (`finishRecap`) porte ses journées `jours`, comme
+ *  une arrivée à terre ou au fleuve, puis le port s'ouvre (`openPortAt`). */
+function accosterAuPort(get: Get, set: Set, plan: TravelPlan, to: MapPlace | undefined, jours: TravelRecapDay[], ligne: EntreeDuJournal): void {
   set({ travelPlan: null });
-  log(get, set, [ligneDeTexte(t('sv.arriveFast', { to: libelleOuAbsence(to, 'lieu', plan.toPlaceId), days: jours }))]);
+  log(get, set, [ligne]);
+  finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   if (to) openPortAt(get, set, to);
 }
 
@@ -2140,9 +2148,8 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     // ARRIVÉE : la distance de la traversée est NOTÉE sur le navire (vente à un port producteur :
     // « plus de 100 milles », l.366). Le CHOIX « relâche à terre » (MDG 15 l.245) se tranche AVANT
     // le tirage de l'événement de port (`trancherLaRelache` enchaîne `resolvePortArrival`).
-    set({ travelPlan: null, ...(get().vessel ? { vessel: { ...get().vessel!, lastVoyageMilles: plan.km } } : {}) });
-    log(get, set, [ligneDeTexte(t('sv.arrive', { to: to.label }))]);
-    openPortAt(get, set, to);
+    if (get().vessel) set({ vessel: { ...get().vessel!, lastVoyageMilles: plan.km } });
+    accosterAuPort(get, set, plan, to, [recapDay], ligneDeTexte(t('sv.arrive', { to: to.label })));
     return;
   }
   // MDG 15 l.266-272

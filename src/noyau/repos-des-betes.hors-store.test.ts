@@ -16,6 +16,8 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
+import { avecLaPosition } from './compagnies';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 
@@ -88,6 +90,29 @@ it('projette une même possession séparément sous chaque catalogue de la parti
 
   expect([auNord.label, auSud.label, lire().label]).toEqual(['Mule du Nord', 'Mule du Sud', 'Mule du Nord']);
   expect(lire()).toBe(auNord);
+});
+
+describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.296)', () => {
+  const barge = (ownerId: string, location: Possession['location']): Possession =>
+    ({ uid: 'pos-barge', ownerId, nature: 'vehicule', vehicleId: 'diligence', location, items: [] }) as Possession;
+  const recupere = (hote: Possession['location'], ici: RefDeLieu | null = null) => {
+    const h = heros();
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [barge(h.id, hote), mule(h.id, { location: { kind: 'embarquee', hostUid: 'pos-barge' } })] } });
+    banc.setState(avecLaPosition(banc.getState(), ici));
+    return sleepParty(banc.getState, banc.setState as never, 1, { fedDaily: true }).filter((e) => e.actorId === 'pos-mule' && e.reKind === 'recuperation').length;
+  };
+
+  it('à bord d’un hôte qui suit le groupe, la bête se repose', () => {
+    expect(recupere({ kind: 'avec-son-proprietaire' })).toBe(1);
+  });
+
+  it('à bord d’un hôte amarré au lieu où se tient le groupe, elle se repose', () => {
+    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, { lieu: lieuDeTest('ubersreik') })).toBe(1);
+  });
+
+  it('à bord d’un hôte laissé ailleurs, elle ne se repose pas avec le groupe', () => {
+    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } })).toBe(0);
+  });
 });
 
 describe('état de corps d’une bête hors combat (#6143)', () => {
