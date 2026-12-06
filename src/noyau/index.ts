@@ -114,7 +114,7 @@ export { dailyWaterLitres } from '../engine/seaWeather';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { COND, hasCondition, isConditionLocked, isOutOfAction, limiteDeCritiques, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
-export { modeleDe } from '../engine/modeleDeProgression';
+export { modeleDe, type Coeur } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
@@ -241,9 +241,11 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export type { Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
+  coeurDeLaPartie,
   effacerLesSurcharges,
   memesRegles,
   refusDesSurcharges,
+  regleOffertePour,
   surchargerUneSaisie,
   surchargesHorsPartie,
   type OptionalRule,
