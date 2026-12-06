@@ -7,7 +7,7 @@
 // l'étalon de la planche, et `valides.json`, par nom de planche la date et l'empreinte SHA-256 de l'étalon que l'utilisateur a validé. Un étalon ne vaut que pour le
 // Chromium épinglé (`EPINGLE`, `refusDuNavigateur`, scripts/recette/navigateur.mjs) : le canari le compare par `ecart`
 // (scripts/recette/ecart.mjs ; mesure `godot-etalons` de `.github/workflows/canari.yml`), qui installe ce Chromium.
-// La maquette validée d'une planche, `cibles/maquettes/<nom>.png`, se déclare dans `cibles/maquettes.json` (`MAQUETTES`) ; `coteACote`
+// L'image de référence d'une planche, `cibles/maquettes/<nom>.png`, se déclare dans `cibles/maquettes.json` (`MAQUETTES`) ; `coteACote`
 // la pose au-dessus de la capture de la planche.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

@@ -525,11 +525,11 @@ pictogramme tant que la classe n'est pas renommée `.compteur`.
 1. **Police des chiffres : tranché.** Open Sans SemiBold, classe `.chiffres`, pour toute valeur ; Grenze pour le
    chiffre d'un disque ou d'un sceau. Inter (`.lineale`) et le nom `.lin` sortent des 162 pages. *Raison :* c'est la
    police du jeu Godot (`police.tres`), et la planche doit ressembler au jeu.
-2. **Chiffre des compteurs de la fiche.** La fiche validée (`../maquettes/fiche-du-heros.jpg`) les porte en linéale
-   18 px (Inter) ; je les passe en Grenze pour n'avoir qu'un disque. C'est le seul arbitrage qui s'écarte d'une page jugée.
-3. **Haut d'écran du combat.** Le bleu nuit `#080a14` .78 figure sur les maquettes de combat validées. Je le sors du
+2. **Chiffre des compteurs de la fiche.** L'image proposée de la fiche (`../maquettes/fiche-du-heros.jpg`) les porte en linéale
+   18 px (Inter) ; je les passe en Grenze pour n'avoir qu'un disque. C'est le seul arbitrage qui s'écarte d'une page proposée.
+3. **Haut d'écran du combat.** Le bleu nuit `#080a14` .78 figure sur les images proposées du combat. Je le sors du
    kit comme une lumière de scène ; s'il doit rester sur tous les combats, il revient à `cour.js`, pas au kit.
-4. **Hauteur de plaque.** 40 l'emporte au nombre ; le meuble de combat validé est à 44. Le kit Godot est à 42 / 46 :
+4. **Hauteur de plaque.** 40 l'emporte au nombre ; le meuble de combat des images proposées est à 44. Le kit Godot est à 42 / 46 :
    aucune des trois valeurs ne coïncide, et le choix de 40 fixe aussi la cote à construire dans Godot.
 5. **Survol.** Aucune maquette ne dessine l'état de survol d'une plaque ou d'un rond : celui du § 2 est une
    proposition, à juger sur la planche.

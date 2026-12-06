@@ -330,9 +330,9 @@ signets.
     la pièce » passe du bloc de gauche au groupe des actions, à droite, en dernier). Salon en ligne : inchangé.
     *Raison :* ce sont des actions du jeu ; la croix et le retour ferment des écrans.
 
-## S'écarte d'une maquette jugée
+## S'écarte des images de `../maquettes/`
 
-Les maquettes jugées sont dessinées sur la toile d'origine : toutes se recomposent en 1280 × 720 par la table des
+Les images de `../maquettes/`, proposées (désavouées comme cibles le 2026-11-19, #4411), sont dessinées sur la toile d'origine : toutes se recomposent en 1280 × 720 par la table des
 cadres (cadres du bas à 960, décor plus étroit). Les écarts ci-dessous sont ceux qui restent, mesurés depuis le bord
 ou le coin d'ancrage de chaque pièce.
 
