@@ -15,6 +15,7 @@ import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
 import { encounterTable } from '../../../src/engine/travelTables';
 import { noteEvent } from '../../../src/noyau/evenementDuJour';
 import type { TravelRecapDay } from '../../../src/noyau/travelFlow';
+import type { SeaVoyageState } from '../../../src/noyau/seaVoyageFlow';
 import { DEFAULT_VOYAGE_ORDERS } from '../../../src/noyau/voyageCadence';
 
 let ouvert: Pont | null = null;
@@ -99,7 +100,7 @@ describe('la journée de route par le pont', () => {
   });
 
   /** Le trajet en route rechargé avec ses distances remplacées par `plan`. */
-  const rechargeEnRoute = (plan: { km: number; kmDone: number; sea?: true; log?: TravelRecapDay[] }): Suite => {
+  const rechargeEnRoute = (plan: { km: number; kmDone: number; sea?: Pick<SeaVoyageState, 'weather'>; log?: TravelRecapDay[] }): Suite => {
     const r = enRoute();
     expect(r.appel('sauvegarder', { sauvegarder: 1 }).ok).toBe(true);
     const save = JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame;
@@ -123,7 +124,7 @@ describe('la journée de route par le pont', () => {
   });
 
   it('le reste d’une traversée se dit en milles', () => {
-    const s = rechargeEnRoute({ km: 480.4, kmDone: 100.2, sea: true });
+    const s = rechargeEnRoute({ km: 480.4, kmDone: 100.2, sea: { weather: { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'brise-fraiche' } } });
     expect(s.vue.projection.voyage, 'l’unité du trajet').toMatchObject({ unite: 'milles' });
     expect(corps(s)['voyage/reste'], 'le reste, en milles').toMatchObject({ type: 'puce', valeur: '380', libelle: 'milles' });
   });
