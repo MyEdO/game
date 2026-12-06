@@ -3662,7 +3662,7 @@ export const fr = {
   'sv.exhaustionGot': '{name} — Épuisement (Résistance {diff}) : +1 Exténué.',
   'sv.progressOfDay': 'Progression du jour : {miles} milles.',
   // MDG 14 l.55
-  'sv.progressPlancher': "Aucun membre d'équipage apte : la Progression se lit au plancher de Manque de bras (DR {dr}).",
+  'sv.progressOfDayPlancher': "Progression du jour, au plancher de Manque de bras (aucun membre d'équipage apte) : {miles} milles.",
   'sv.waterBarrelTainted': 'Tonneau d’eau contaminé',
   'sv.waterBarrel': 'Tonneau d’eau',
   'sv.seasickFirst': 'Mal de mer du premier voyage',
