@@ -2,10 +2,21 @@ import { describe, it, expect } from 'vitest';
 import { testValue } from './skills';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 
-const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const source = { book: 'livre-de-base', page: 168 } as const;
+type Etat = NonNullable<LivreDeTest['etats.json']>[number];
+const etat = (id: string, passif: NonNullable<Etat['passive']>[number]): Etat =>
+  ({ id, type: 'etats', label: `État ${id}`, source, marqueCouleur: '#808080', severity: 1, perStack: true, passive: [passif] });
+const cat = catalogueDeTest({
+  ...LIVRE_DES_COMPETENCES,
+  'etats.json': [
+    etat('empoisonne', { op: 'testMod', amount: -10 }),
+    etat('extenue', { op: 'testMod', amount: -10 }),
+    etat('brise', { op: 'testMod', amount: -10, exceptSkills: [{ id: 'athletisme' }, { id: 'discretion' }] }),
+  ],
+});
 
 function mk(opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
