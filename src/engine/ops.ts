@@ -56,7 +56,7 @@ import type {
 } from '../data/schemas/grammaire/mecanique';
 import { bypassedAP } from './armourBypass';
 import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedTrait, sameInstance, traitsAccordesPar } from './grantedTraits';
-import { caracDuCombattant, evaluer, resolveFormula, slBonus, valeurSansTirage } from './formule';
+import { caracDuCombattant, evaluer, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
 import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
 import { rollMutation } from '../data/schemas/catalogue/mutations';
@@ -297,7 +297,17 @@ export type FormuleDe<J> =
   /** NOMBRE DE TRANCHES ENTIÈRES de `parTranche` dans `of` (`⌊of / parTranche⌋`) — « l'État Sonné pour
    *  chaque tranche de 5 Blessures subies » (`LDB 85 l.324`) s'écrit
    *  `{minimum:1, of:{parTranche:5, of:{woundsDealt:true}}}`. Récursif. */
-  | { parTranche: number; of: FormuleDe<J> };
+  | { parTranche: number; of: FormuleDe<J> }
+  /** CORRUPTION du référent, ses points (`Combatant.corruption`). ISS 09 l.49 ; AU2 05 l.205 */
+  | { corruption: true }
+  /** PA PORTÉS par le référent, sommés sur ses Localisations (`paPortes`, `engine/armourBypass`). Lustria 53 l.73 */
+  | { paPortes: true }
+  | SurLaCible<J>;
+
+/** Le contenu lu sur la CIBLE de l'op, et non sur le lanceur : un terme d'application, admis dans la seule grammaire
+ *  avec jet (la cible n'est connue qu'à l'application). Évalué sans cible, il lève (`cibleNonLiee`). #6215 ;
+ *  ISS 09 l.49 ; VDM 09 l.338 ; LDB 48 l.353 */
+export type SurLaCible<J> = [J] extends [never] ? never : { surLaCible: FormuleDe<J> };
 
 /** Quantité résolue à l'application : littéral, « (Bonus de X) », « (X) », dés, terme de jet. */
 export type Formula = FormuleDe<TermeDeJet>;
@@ -323,7 +333,7 @@ export function avantageDeCampSansFiche(avant: number, ops: readonly GameOp[], p
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'surLaCible'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -336,6 +346,7 @@ export function isValidFormula(f: unknown): f is Formula {
   if ('parTranche' in o) return Number.isInteger(o.parTranche) && (o.parTranche as number) > 0 && isValidFormula(o.of);
   if ('sum' in o) return Array.isArray(o.sum) && o.sum.every(isValidFormula);
   if ('tire' in o) return typeof o.tire === 'string' && (o.de === undefined || isValidFormula(o.de));
+  if ('surLaCible' in o) return isValidFormula(o.surLaCible);
   if ('times' in o) {
     const t = o.times as Record<string, unknown> | null;
     return !!t && typeof t === 'object' && isValidFormula(t.of) && isValidFormula(t.factor);
@@ -374,9 +385,10 @@ export type PerSL = z.output<typeof perSLSchema>;
  *  `{rolled}` une valeur de référence neutre (le dé moyen d'un d10 ≈ 5,5) ; `{rule}` la valeur de la règle,
  *  comme `resolveFormula` (terme PUR et déterministe : il se score comme il se résout) ; les axes
  *  relationnels (Indice/stacks/écart d'Avantage/PB infligés) absents au planning → 0. `{minimum}` borne
- *  l'espérance de `of` — approximation : E[max(n,X)] ≥ max(n,E[X]). PUR, sans RNG. */
-export function formulaExpectation(f: Formula, ref: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return evaluer<TermeDeJet>(f, caracDuCombattant(ref, cat), jetEspere, undefined, undefined, undefined, undefined, cat);
+ *  l'espérance de `of` — approximation : E[max(n,X)] ≥ max(n,E[X]). `cible` : la cible candidate que lit
+ *  `surLaCible` (#5927). PUR, sans RNG. */
+export function formulaExpectation(f: Formula, ref: Combatant, cat: Catalogue = catalogueDuProcessus(), cible: Combatant | undefined = undefined): number {
+  return evaluer<TermeDeJet>(f, cible ? referentDuLancer(ref, cible, cat) : caracDuCombattant(ref, cat), jetEspere, undefined, undefined, undefined, undefined, cat);
 }
 
 /** Le terme de jet à son espérance (`formulaExpectation`) : dé moyen, `{rolled}` 5,5, `{sl}`, une valeur liée et
@@ -803,33 +815,37 @@ function aUneHorloge(o: OpDuree): boolean {
 
 /** Minutes d'HORLOGE intrinsèques de l'op, résolues UNE fois dans `ctx` ; `undefined` sans champ
  *  d'horloge. */
-function minutesDHorloge(o: OpDuree, ref: Combatant, ctx: OpsCtx): number | undefined {
+function minutesDHorloge(o: OpDuree, sujets: SujetsDeFormule, ctx: OpsCtx): number | undefined {
   if (!aUneHorloge(o)) return undefined;
-  return formuleDuCtx(o.durationMinutes ?? 0, ref, ctx) + formuleDuCtx(o.durationHours ?? 0, ref, ctx) * 60
-    + formuleDuCtx(o.durationDays ?? 0, ref, ctx) * MINUTES_PER_DAY
-    + formuleDuCtx(o.durationWeeks ?? 0, ref, ctx) * minutesParSemaine(catalogueDu(ctx));
+  return formuleDuCtx(o.durationMinutes ?? 0, sujets, ctx) + formuleDuCtx(o.durationHours ?? 0, sujets, ctx) * 60
+    + formuleDuCtx(o.durationDays ?? 0, sujets, ctx) * MINUTES_PER_DAY
+    + formuleDuCtx(o.durationWeeks ?? 0, sujets, ctx) * minutesParSemaine(catalogueDu(ctx));
 }
 
 /** Résout `f` dans le contexte `ctx` de l'op qui la porte : TOUS les termes de contexte (`rolled`, `indiceOf`,
  *  `stacks`, `engagedAdvantageGap`, `woundsDealt`, `sl`) y valent leur valeur courante — un terme qu'un
  *  site omettrait vaudrait 0 en silence. `ctx` est lu à l'appel : `woundsDealt` est vivant pendant la
  *  boucle d'`applyOps`. */
-function formuleDuCtx(f: Formula, ref: Combatant, ctx: OpsCtx): number {
-  return resolveFormula(f, ref, ctx.rng, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx, catalogueDu(ctx));
+function formuleDuCtx(f: Formula, sujets: SujetsDeFormule, ctx: OpsCtx): number {
+  const cat = catalogueDu(ctx);
+  return resolveFormula(f, referentDuLancer(sujets.ref, sujets.cible, cat), ctx.rng, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx, cat);
 }
 
+/** Les sujets d'une Formule d'op : son référent (`ref`, le lanceur à défaut la cible) et la cible de l'op (`surLaCible`). */
+interface SujetsDeFormule { ref: Combatant; cible: Combatant }
+
 /** La distance d'une poussée ou d'une téléportation : ses mètres, plus ceux de chaque palier de DR. LDB 47 l.479, l.519 */
-function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, ref: Combatant, ctx: OpsCtx): number {
-  const parDR = o.perSL ? Math.floor(Math.max(0, ctx.sl ?? 0) / o.perSL.every) * Math.max(0, formuleDuCtx(o.perSL.metersFormula, ref, ctx)) : 0;
-  return Math.max(0, formuleDuCtx(o.meters, ref, ctx)) + parDR;
+function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, sujets: SujetsDeFormule, ctx: OpsCtx): number {
+  const parDR = o.perSL ? Math.floor(Math.max(0, ctx.sl ?? 0) / o.perSL.every) * Math.max(0, formuleDuCtx(o.perSL.metersFormula, sujets, ctx)) : 0;
+  return Math.max(0, formuleDuCtx(o.meters, sujets, ctx)) + parDR;
 }
 
 /** Durée INTRINSÈQUE portée par l'op (Rounds, sinon horloge depuis `ctx.now`), à défaut celle du
  *  contexte — mêmes échelles exclusives que `durationFromCtx` (LDB 47). Un minimum de durée vit dans
  *  la FORMULE de l'entrée (`{minimum, of}`), jamais au site d'appel. */
-function durationFromOp(o: OpDuree, ctx: OpsCtx, ref: Combatant): Duration {
-  if (o.durationRounds != null) return { scale: 'rounds', left: formuleDuCtx(o.durationRounds, ref, ctx) };
-  const minutes = minutesDHorloge(o, ref, ctx);
+function durationFromOp(o: OpDuree, ctx: OpsCtx, sujets: SujetsDeFormule): Duration {
+  if (o.durationRounds != null) return { scale: 'rounds', left: formuleDuCtx(o.durationRounds, sujets, ctx) };
+  const minutes = minutesDHorloge(o, sujets, ctx);
   if (minutes != null) return { scale: 'clock', until: (ctx.now ?? 0) + minutes };
   return durationFromCtx(ctx);
 }
@@ -1151,6 +1167,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const source = structuredClone(ctx.source); // #2097
   const rng = ctx.rng;
   const ref = ctx.caster ?? target;
+  const sujets: SujetsDeFormule = { ref, cible: target };
   /** Nul n'est l'auteur de ce qu'il se fait : les ops de son propre effet n'en nomment aucun. #5347 */
   const auteur = ctx.auteurId === target.id ? null : ctx.auteurId;
   const cat = catalogueDu(ctx);
@@ -1224,7 +1241,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     switch (o.op) {
       case 'wounds': {
         if (!groupGate(o.onlyGroups)) break;
-        const raw = Math.max(0, formuleDuCtx(o.amount, ref, ctx) + slBonus(ctx, o.perSL));
+        const raw = Math.max(0, formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.perSL));
         // MODE COUP D'ARME (S1) : délègue au résolveur partagé `woundsFromHit` → qualités d'arme
         // (Perforante/Empaleuse), armure à la `ctx.location` et BE, sans dupliquer la mitigation.
         if (o.weaponHit && ctx.weapon) {
@@ -1253,7 +1270,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'heal': {
-        const n = soinMagiqueOperant(target) ? Math.max(0, formuleDuCtx(o.amount, ref, ctx) + slBonus(ctx, o.perSL)) : 0; // AA 10 l.134
+        const n = soinMagiqueOperant(target) ? Math.max(0, formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.perSL)) : 0; // AA 10 l.134
         // LDB 62 l.250 ; LDB 09 l.260
         soigner(target, n, ctx.sourceSpellId != null);
         absorber(receiveMedicalAid(target)); // LDB 18 l.311
@@ -1262,14 +1279,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'healCaster': {
         const who = ctx.caster ?? target;
-        const n = Math.max(0, formuleDuCtx(o.amount, ref, ctx));
+        const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
         soigner(who, n, true);
         absorber(receiveMedicalAid(who)); // LDB 18 l.311
         absorber(releaseConditionLocks(who, 'magic', cat)); // LDB 18 l.53, l.308-311
         break;
       }
       case 'gainAdvantage': {
-        const n = Math.max(0, formuleDuCtx(o.amount, ref, ctx));
+        const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
         const avant = target.advantage ?? 0;
         if (ctx.onGainAdvantage) ctx.onGainAdvantage(target, n);
         else gainAvantage(target, n);
@@ -1279,7 +1296,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'topUpAdvantage': {
         // Porte l'Avantage à AU MOINS `amount` (jamais réduit) — Redoutable complète jusqu'à l'Indice.
-        const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, ref, ctx));
+        const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
         const avant = target.advantage ?? 0;
         if (avant < want) {
           target.advantage = want;
@@ -1304,14 +1321,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           if (o.onlyIfCondition && !hasCondition(target, o.onlyIfCondition.id, cat)) break;
           if (o.unlessCondition && hasCondition(target, o.unlessCondition.id, cat)) break;
         }
-        const v = Math.max(1, formuleDuCtx(o.value ?? 1, ref, ctx) + slBonus(ctx, o.valuePerSL));
+        const v = Math.max(1, formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL));
         if (o.carried) {
           // État PORTÉ (#1695, LDB 48 l.495, LDB 16 l.117) : UN effet porteur par op — deux lancers du même
           // sort font deux effets, donc deux pions (LDB 16 l.11). L'effet porteur dure ce que l'op déclare,
           // à défaut ce que le contexte déclare. L'op passive porte la valeur RÉSOLUE ; le pion, sa durée
           // et son retrait sont l'affaire de la réconciliation (`syncDerivedConditions`, fin d'`applyOps`)
           // — qui pousse AUSSI la ligne de journal et la notification de l'État.
-          const duree = durationFromOp(o, ctx, ref);
+          const duree = durationFromOp(o, ctx, sujets);
           if (duree.scale === 'permanent') {
             // « Porté » sans source DATÉE n'a aucun sens : le pion serait PERMANENT, anonyme et hors de
             // portée de la Détermination. REFUS journalisé, aucun effet posé : une donnée fautive se VOIT au
@@ -1328,13 +1345,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Force d'évasion (Empêtré « se libérer » — LDB 16 l.66) : résolue MAINTENANT contre le
         // référent (le lanceur pour un sort) et FIGÉE sur l'entrée d'État → le flux de récupération
         // l'opposera, même si le lanceur n'est plus en jeu.
-        const escape = o.escapeStrength != null ? Math.max(0, formuleDuCtx(o.escapeStrength, ref, ctx)) : undefined;
-        const threshold = o.escapeThreshold != null ? Math.max(0, formuleDuCtx(o.escapeThreshold, ref, ctx)) : undefined;
-        const struggleDamage = o.struggleDamage != null ? Math.max(0, formuleDuCtx(o.struggleDamage, ref, ctx)) : undefined;
+        const escape = o.escapeStrength != null ? Math.max(0, formuleDuCtx(o.escapeStrength, sujets, ctx)) : undefined;
+        const threshold = o.escapeThreshold != null ? Math.max(0, formuleDuCtx(o.escapeThreshold, sujets, ctx)) : undefined;
+        const struggleDamage = o.struggleDamage != null ? Math.max(0, formuleDuCtx(o.struggleDamage, sujets, ctx)) : undefined;
         // Durée PORTÉE par l'op, résolue UNE fois ici : horloge (minutes/heures depuis `ctx.now`) ou
         // Rounds. Exclusives (cf. JSDoc du champ) — l'horloge prime, aucun dé n'est tiré pour l'autre.
-        const clockMin = minutesDHorloge(o, ref, ctx);
-        const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, ref, ctx) : undefined;
+        const clockMin = minutesDHorloge(o, sujets, ctx);
+        const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, sujets, ctx) : undefined;
         const avantageAvant = target.advantage ?? 0;
         const poseDeLOp = { escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulte: o.difficulte };
         if (o.perRound) {
@@ -1369,7 +1386,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `all` : retire TOUT l'État (Potion de vitalité « tout État Exténué ») ; sinon `value` pions (défaut 1).
         const v = o.all
           ? (target.conditions.find((x) => x.id === id)?.value ?? 1)
-          : Math.max(1, formuleDuCtx(o.value ?? 1, ref, ctx) + slBonus(ctx, o.valuePerSL));
+          : Math.max(1, formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL));
         const avant = target.conditions.find((x) => x.id === id)?.value ?? 0;
         const consequences: Applique = [];
         removeCondition(target, id, v, consequences, cat);
@@ -1403,8 +1420,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           type,
           ...(cible !== undefined ? { cible } : {}),
           ...(o.sourceId != null ? { sourceId: o.sourceId } : {}),
-          ...(o.indice != null ? { indice: Math.max(0, formuleDuCtx(o.indice, ref, ctx)) } : {}),
-          ...(o.calmeDR != null ? { calmeDR: Math.max(0, formuleDuCtx(o.calmeDR, ref, ctx)) } : {}),
+          ...(o.indice != null ? { indice: Math.max(0, formuleDuCtx(o.indice, sujets, ctx)) } : {}),
+          ...(o.calmeDR != null ? { calmeDR: Math.max(0, formuleDuCtx(o.calmeDR, sujets, ctx)) } : {}),
           ...(o.surmontee != null ? { surmontee: o.surmontee } : {}),
           ...(active != null ? { active } : {}),
           // LDB 21 l.39
@@ -1424,7 +1441,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.envers) throw new Error(`grantPsychTrait « ${o.psychType.id} » : \`envers\` non résolu — le noyau le résout en Cible d'individu avant applyOps (noyau/personneChoisie.ts).`);
         const { type, cible } = traitOctroye(o);
         const pose = grantPsychTrait(target, type, cible, source);
-        const duree = aUneHorloge(o) ? durationFromOp(o, ctx, ref) : undefined;
+        const duree = aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : undefined;
         if (duree) {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, grantedPsychTrait: pose });
@@ -1446,7 +1463,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'charMod': {
-        const dur: Duration = durationFromOp(o, ctx, ref);
+        const dur: Duration = durationFromOp(o, ctx, sujets);
         applyActiveEffect(target, {
           label: nomDeSource(ctx), characteristic: o.characteristic, bonus: o.mod, duration: dur,
           ...(blessuresAuTotal ? { blessuresAuTotal } : {}),
@@ -1460,7 +1477,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'ap': {
         // Signe PRÉSERVÉ : un `amount` négatif RETIRE des PA (VDM 05). Le plancher 0 est celui du TOTAL,
         // appliqué par `effectiveArmourAt` — jamais à la pose.
-        const n = formuleDuCtx(o.amount, ref, ctx);
+        const n = formuleDuCtx(o.amount, sujets, ctx);
         // « à la Localisation touchée » (VDM 05) : la Localisation vient du COUP courant. Hors contexte
         // de touche, rien n'est posé — jamais un repli silencieux sur « toutes les Localisations ».
         const loc = o.atHitLocation ? ctx.location : o.loc;
@@ -1479,7 +1496,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'corruption': {
-        const amount = o.amount + slBonus(ctx, o.perSL);
+        const amount = formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.perSL);
         if (amount === 0) break;
         if (amount < 0) {
           // RETRAIT de Corruption (Innocence immaculée, LDB 42 — −1 de plus par +2 DR) :
@@ -1548,11 +1565,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.blocked ? { blocked: true } : {}),
           ...(o.maxZeroDR ? { maxZeroDR: true } : {}),
         };
-        if (o.rounds != null) cp.roundsLeft = formuleDuCtx(o.rounds, ref, ctx);
-        else if (o.minutes != null) cp.untilTime = (ctx.now ?? 0) + formuleDuCtx(o.minutes, ref, ctx);
-        else if (o.hours != null) cp.untilTime = (ctx.now ?? 0) + formuleDuCtx(o.hours, ref, ctx) * 60;
+        if (o.rounds != null) cp.roundsLeft = formuleDuCtx(o.rounds, sujets, ctx);
+        else if (o.minutes != null) cp.untilTime = (ctx.now ?? 0) + formuleDuCtx(o.minutes, sujets, ctx);
+        else if (o.hours != null) cp.untilTime = (ctx.now ?? 0) + formuleDuCtx(o.hours, sujets, ctx) * 60;
         else if (o.days != null || o.weeks != null) {
-          cp.untilTime = (ctx.now ?? 0) + (formuleDuCtx(o.days ?? 0, ref, ctx) + formuleDuCtx(o.weeks ?? 0, ref, ctx) * joursParSemaine(cat)) * MINUTES_PER_DAY;
+          cp.untilTime = (ctx.now ?? 0) + (formuleDuCtx(o.days ?? 0, sujets, ctx) + formuleDuCtx(o.weeks ?? 0, sujets, ctx) * joursParSemaine(cat)) * MINUTES_PER_DAY;
         }
         target.castPenalties = [...(target.castPenalties ?? []), cp];
         const { rounds: _rounds, minutes: _minutes, hours: _hours, days: _days, weeks: _weeks, ...charge } = o;
@@ -1567,7 +1584,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'statusMod': {
-        const n = formuleDuCtx(o.amount, ref, ctx);
+        const n = formuleDuCtx(o.amount, sujets, ctx);
         if (n === 0) break;
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'adventure' }, statusMod: n });
@@ -1587,7 +1604,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'grantTrait': {
         if (!groupGate(o.onlyGroups)) break; // « les Mort-vivant/Démoniaque gagnent Instable » (Bannissement)
         if (o.choix && ctx.onChoixDeTrait?.(target, o, choixDuTrait(o.trait.id, target, cat), ctx)) break;
-        const duree = durationFromOp(o, ctx, ref);
+        const duree = durationFromOp(o, ctx, sujets);
         for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: tablesDuTirage(o).map((table) => tirerUneCible(table, rng, cat)), sl: ctx.sl, drDIncantation: ctx.drDIncantation, src: source }, cat)) {
           const accorde = grantTrait(target, inst, ctx.idNeuf);
           target.activeEffects = target.activeEffects ?? [];
@@ -1617,7 +1634,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'augmentWeapon': {
-        const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, ref, ctx)) : undefined;
+        const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, sujets, ctx)) : undefined;
         // LDB 42 l.145 ; LDB 43 l.252/281
         const lo = activeLoadout(target);
         const held = [lo?.main, lo?.secondaire]
@@ -1711,7 +1728,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const loc = o.loc ?? ctx.location ?? 'corps';
         // Quantité perdue par les séquelles CUMULATIVES : dé de la ligne (« 1d10 dents ») + échelle de DR
         // (« un orteil par DR en dessous de 0 ») — le dé est une QUANTITÉ, jamais un Test.
-        const units = Math.max(1, (o.unites != null ? formuleDuCtx(o.unites, ref, ctx) : 1) + slBonus(ctx, o.unitesPerSL));
+        const units = Math.max(1, (o.unites != null ? formuleDuCtx(o.unites, sujets, ctx) : 1) + slBonus(ctx, o.unitesPerSL));
         // Au plus UNE plaie chirurgicale par membre : l'escalade de la ligne (« Pied écrasé », LDB 18 l.180)
         // l'a déjà posée avec son échéance (`stampCriticalEscalation`) — la doubler perdrait cette échéance.
         const dejaPlaie = (target.traumas ?? []).some((t) => estPlaieAmputation(t, cat) && t.location === loc);
@@ -1742,7 +1759,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'suppressTalents': {
-        const duree = durationFromOp(o, ctx, ref);
+        const duree = durationFromOp(o, ctx, sujets);
         for (const talent of o.talents) suspendSource(target, { category: 'talents', id: talent.id }, duree, nomDeSource(ctx));
         appliquer(sansDuree(o), duree);
         break;
@@ -1753,14 +1770,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           lines.push(ligneDeTexte(t('op.interditDivin.sansDivinite', { name: nomDe(target), src: nomDeSource(ctx) })));
           break;
         }
-        const duree = durationFromOp(o, ctx, ref);
+        const duree = durationFromOp(o, ctx, sujets);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, deityBan: dieu });
         lines.push(ligneDeTexte(t('op.interditDivin', { name: nomDe(target), dieu: libelleDeRef('gods', { id: dieu }, undefined, cat), duree: libelleDHorloge(duree, ctx), src: nomDeSource(ctx) })));
         break;
       }
       case 'prayerForAction': {
-        const duree = durationFromOp(o, ctx, ref);
+        const duree = durationFromOp(o, ctx, sujets);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, prayerForAction: true });
         appliquer(sansDuree(o), duree);
@@ -1909,7 +1926,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // EXÉCUTABLE (Bonnet de fou « +4 Blessures », LDB 71 l.20) : effet actif `attrMods`, lu par le
         // calcul du max concerné (wounds → effectiveMaxWounds ; fortune → fortuneMax ;
         // resolve → resolveMax). Destin/Résilience exclus de l'union `attr` (#292, ci-dessus).
-        const n = formuleDuCtx(o.mod, ref, ctx);
+        const n = formuleDuCtx(o.mod, sujets, ctx);
         if (!n) break;
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, attrMods: { [o.attr]: n } }, cat);
@@ -1991,8 +2008,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'giveTrapping': {
-        const n = Math.max(1, (o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, ref, ctx))) + slBonus(ctx, o.perSL));
-        const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, ref, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, ref, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, ref, ctx)) };
+        const n = Math.max(1, (o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, sujets, ctx))) + slBonus(ctx, o.perSL));
+        const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, sujets, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, sujets, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, sujets, ctx)) };
         for (let i = 0; i < n; i++) {
           const objet = itemFromGive(
             { ...o, trappingId: o.objet?.id, price }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target, cat), cat,
@@ -2005,7 +2022,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'money': {
         if (o.groupe) break;
-        const n = Math.round(formuleDuCtx(o.montant.brass, ref, ctx));
+        const n = Math.round(formuleDuCtx(o.montant.brass, sujets, ctx));
         if (n === 0) break;
         const avant = bourseBrass(target);
         const apres = setBourseBrass(target, avant + n, ctx.idNeuf, cat); // plancher 0 : on ne doit jamais d'argent
@@ -2062,7 +2079,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'charDamage': {
         // Perte PERMANENTE de Caractéristique de BASE (Vers de carie, MSRC 16 l.94-103) — jamais sous 0.
-        const n = Math.max(0, formuleDuCtx(o.amount, ref, ctx));
+        const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
         if (n > 0) {
           const before = target.characteristics[o.characteristic];
           target.characteristics[o.characteristic] = Math.max(0, before - n);
@@ -2072,7 +2089,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'grantNaturalWeapon': {
         const duree = durationFromCtx(ctx);
-        const n = Math.max(0, formuleDuCtx(o.damage, ref, ctx));
+        const n = Math.max(0, formuleDuCtx(o.damage, sujets, ctx));
         const accordees = (target.activeEffects ?? []).flatMap((e) => (e.naturalWeapon ? [e.naturalWeapon] : []));
         const weapon = armeNaturelleAccordee(o, n, { uid: uidDArme(`nat-sort-${norm(o.label)}`, accordees), source }); // #2907
         target.activeEffects = target.activeEffects ?? [];
@@ -2086,9 +2103,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'grantWeapon': {
-        const flat = Math.max(0, formuleDuCtx(o.damage, ref, ctx) + (o.damagePlus ?? 0));
+        const flat = Math.max(0, formuleDuCtx(o.damage, sujets, ctx) + (o.damagePlus ?? 0));
         // #2967
-        const range = 'range' in o && o.range !== undefined ? Math.max(0, formuleDuCtx(o.range, ref, ctx)) : undefined;
+        const range = 'range' in o && o.range !== undefined ? Math.max(0, formuleDuCtx(o.range, sujets, ctx)) : undefined;
         const form = 'chooseForm' in o && o.chooseForm ? (ctx.conjureForm ?? conjureFormOptions(ref, cat)[0]) : null;
         const item = weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, range, source, form, `conjure-${ctx.idNeuf('it')}`, cat));
         // SET d'armes DÉDIÉ rendu actif (réutilise les loadouts) — le joueur peut rebasculer sur ses
@@ -2110,10 +2127,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'castWard': {
         const duree = durationFromCtx(ctx);
-        let radius = Math.max(0, formuleDuCtx(o.radius, ref, ctx));
+        let radius = Math.max(0, formuleDuCtx(o.radius, sujets, ctx));
         if (o.perSL) {
           radius += Math.floor(Math.max(0, ctx.sl ?? 0) / Math.max(1, o.perSL.every))
-            * Math.max(0, formuleDuCtx(o.perSL.radiusFormula, ref, ctx));
+            * Math.max(0, formuleDuCtx(o.perSL.radiusFormula, sujets, ctx));
         }
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
@@ -2186,7 +2203,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Hauteur ENTIÈRE (nid-de-pie) : aucun dé n'est DÉCLARÉ, la Formule donne le nombre telle quelle.
         const metres = declares.some((d) => d.champ === 'hauteur')
           ? de('hauteur')
-          : formuleDuCtx(hauteur, ref, ctx);
+          : formuleDuCtx(hauteur, sujets, ctx);
         const d10Chute = de('degats');
         // La ligne de chute, puis les faits que `applyFall` émet (LDB 15 l.80, l.84).
         const chute: Applique = [];
@@ -2199,7 +2216,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Zone d'un sort (sans `durationRounds`) : posée par `placeSpellZone`, à la durée du sort (LDB 47 l.15).
         if (o.durationRounds === undefined || !ctx.onZone) break;
         const declares = desDeclaresDe(o, target, ctx);
-        const rounds = declares.length ? lecteurDe(iOp, declares)('duree') : formuleDuCtx(o.durationRounds, ref, ctx);
+        const rounds = declares.length ? lecteurDe(iOp, declares)('duree') : formuleDuCtx(o.durationRounds, sujets, ctx);
         lines.push(...ctx.onZone(o, rounds, target, ctx));
         break;
       }
@@ -2210,23 +2227,23 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!ctx.onReconstitution) break;
         const declares = desDeclaresDe(o, target, ctx);
         const de = lecteurDe(iOp, declares);
-        const tire = (champ: 'delai' | 'nombre', f: Formula) => (declares.some((d) => d.champ === champ) ? de(champ) : formuleDuCtx(f, ref, ctx));
+        const tire = (champ: 'delai' | 'nombre', f: Formula) => (declares.some((d) => d.champ === champ) ? de(champ) : formuleDuCtx(f, sujets, ctx));
         lines.push(...ctx.onReconstitution(o, { jours: tire('delai', o.delayDays), nombre: Math.max(1, tire('nombre', o.count ?? 1)) }, target, ctx));
         break;
       }
       case 'push': {
         if (!ctx.onPoussee) break;
-        const poussee = ctx.onPoussee(o, distanceDuCtx(o, ref, ctx), target, ctx);
+        const poussee = ctx.onPoussee(o, distanceDuCtx(o, sujets, ctx), target, ctx);
         lines.push(...poussee.lignes);
         // LDB 47 l.479 ; VDM 07 l.465 ; LDB 13 l.159
         if (o.impact && (poussee.heurte === 'obstacle' || (poussee.heurte === 'occupant' && o.impact.personnages))) {
-          const degats = o.impact.degats === 'distance' ? poussee.parcourus : formuleDuCtx(o.impact.degats, ref, ctx);
+          const degats = o.impact.degats === 'distance' ? poussee.parcourus : formuleDuCtx(o.impact.degats, sujets, ctx);
           absorber(applyOps(target, [{ op: 'wounds', amount: degats, ignoreTB: false, ignoreAP: false, min: 1 }], ctx));
         }
         break;
       }
       case 'teleport':
-        if (ctx.onTeleportation) lines.push(...ctx.onTeleportation(o, distanceDuCtx(o, ref, ctx), target, ctx));
+        if (ctx.onTeleportation) lines.push(...ctx.onTeleportation(o, distanceDuCtx(o, sujets, ctx), target, ctx));
         break;
       case 'grantFreeAttack':
       case 'interruptFocus':
@@ -2345,7 +2362,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           break;
         }
         const frappees = o.pick === 'all' ? associees : [associees[rng.int(0, associees.length - 1)]];
-        const duree = durationFromOp(o, ctx, ref);
+        const duree = durationFromOp(o, ctx, sujets);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: duree,
@@ -2358,7 +2375,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       // porté par `ActiveEffect.drBonus`, lu par `skillDRBonus`/`charDRBonusOf` sur un Test RÉUSSI.
       case 'skillDRBonus': {
         const duree: Duration = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
-        const bonus = formuleDuCtx(o.bonus, ref, ctx);
+        const bonus = formuleDuCtx(o.bonus, sujets, ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: duree,
@@ -2368,8 +2385,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'charDRBonus': {
-        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, ref);
-        const bonus = formuleDuCtx(o.bonus, ref, ctx);
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
+        const bonus = formuleDuCtx(o.bonus, sujets, ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: duree,
@@ -2450,7 +2467,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'moveScale': {
-        const duree = durationFromOp(o, ctx, ref);
+        const duree = durationFromOp(o, ctx, sujets);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -2462,7 +2479,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'moveMod': {
         const duree = durationFromCtx(ctx);
-        const mod = formuleDuCtx(o.mod, ref, ctx) + slBonus(ctx, o.perSL);
+        const mod = formuleDuCtx(o.mod, sujets, ctx) + slBonus(ctx, o.perSL);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -2474,7 +2491,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'maxWeaponHands': {
-        const duree = durationFromOp(o, ctx, ref);
+        const duree = durationFromOp(o, ctx, sujets);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -2562,7 +2579,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'narrative':
-        lines.push(ligneDeTexte(o.nombre === undefined ? o.text : t('op.nombreNarratif', { text: o.text, n: Math.round(formuleDuCtx(o.nombre, ref, ctx)) })));
+        lines.push(ligneDeTexte(o.nombre === undefined ? o.text : t('op.nombreNarratif', { text: o.text, n: Math.round(formuleDuCtx(o.nombre, sujets, ctx)) })));
         break;
     }
   }

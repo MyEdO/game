@@ -20,7 +20,7 @@ import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit, type AttackModOpts } from '../../engine/combat';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { missileDamage } from '../../engine/magic';
-import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
+import { formulaExpectation, applyOps, opSansObjet, type Formula, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
 import { probabiliteDeReussite } from '../../engine/tests';
@@ -136,7 +136,7 @@ function missileComponent(caster: Combatant, target: Combatant | null, spell: Sp
 function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null): number {
   if (op.op === 'wounds') {
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target)))) return 0;
-    let dmg = finite(formulaExpectation(op.amount, caster), 0) + slBonus(DRS_MEDIANS, op.perSL);
+    let dmg = finite(formulaExpectation(op.amount, caster, undefined, target ?? GENERIC_DUMMY), 0) + slBonus(DRS_MEDIANS, op.perSL);
     // RAW (ops.ts:170-174) : `wounds` IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
     if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance')), 0) : 0) + (op.ignoreAP === false ? bodyPA(target) : 0);
     return Math.max(op.min ?? 0, dmg);
@@ -219,8 +219,10 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
   }
 }
 
-/** Montant d'une op à quantité de base et quantité par DR (`perSL`) : son signe est celui de la quantité posée. */
-const montantSigne = (op: { amount: number; perSL?: { amount: number } }): number => op.amount + (op.perSL?.amount ?? 0);
+/** Montant d'une op à quantité de base et quantité par DR (`perSL`) : son signe est celui de la quantité posée, une
+ *  Formule à son espérance sur la cible neutre. */
+const montantSigne = (op: { amount: Formula; perSL?: { amount: number } }): number =>
+  formulaExpectation(op.amount, GENERIC_DUMMY, undefined, GENERIC_DUMMY) + (op.perSL?.amount ?? 0);
 
 /** Une op est-elle de DÉGÂTS directs ? */
 export function opIsDamage(op: GameOp): boolean {
@@ -242,13 +244,13 @@ export function opIsBeneficial(op: GameOp): boolean {
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'grantCareerSkill': case 'grantCareerTalent':
       return true;
-    case 'skillDRBonus': return formulaExpectation(op.bonus, GENERIC_DUMMY) > 0;
+    case 'skillDRBonus': return formulaExpectation(op.bonus, GENERIC_DUMMY, undefined, GENERIC_DUMMY) > 0;
     case 'charMod': return op.mod > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
     case 'testMod': case 'diseaseTestMod': return op.amount > 0;
     case 'gainResource': return montantSigne(op) > 0;
     case 'corruption': return montantSigne(op) < 0;
-    case 'ap': return formulaExpectation(op.amount, GENERIC_DUMMY) > 0;
+    case 'ap': return formulaExpectation(op.amount, GENERIC_DUMMY, undefined, GENERIC_DUMMY) > 0;
     case 'castPenalty': return (op.mod ?? 0) > 0 && !op.blocked && !op.maxZeroDR;
     default: return false;
   }
@@ -264,12 +266,12 @@ export function opIsHostileControl(op: GameOp): boolean {
     case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents':
       return true;
-    case 'skillDRBonus': return formulaExpectation(op.bonus, GENERIC_DUMMY) < 0;
+    case 'skillDRBonus': return formulaExpectation(op.bonus, GENERIC_DUMMY, undefined, GENERIC_DUMMY) < 0;
     case 'charMod': return op.mod < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
     case 'testMod': case 'diseaseTestMod': return op.amount < 0;
     case 'gainResource': return montantSigne(op) < 0;
-    case 'ap': return formulaExpectation(op.amount, GENERIC_DUMMY) < 0;
+    case 'ap': return formulaExpectation(op.amount, GENERIC_DUMMY, undefined, GENERIC_DUMMY) < 0;
     case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true;
     default: return false;
   }
@@ -289,9 +291,9 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
       return damageOpOutput(op, caster, subject);
     // SOIN — sur un allié/soi (plafonné aux PB manquants) ; `perSL` estimé à `MED_DR`, comme les dégâts.
     case 'heal':
-      return Math.min(finite(formulaExpectation(op.amount, caster), 0) + slBonus(DRS_MEDIANS, op.perSL), missingWounds(subject));
+      return Math.min(finite(formulaExpectation(op.amount, caster, ctx.catalogue, subject), 0) + slBonus(DRS_MEDIANS, op.perSL), missingWounds(subject));
     case 'healCaster':
-      return Math.min(finite(formulaExpectation(op.amount, caster), 0), missingWounds(subject));
+      return Math.min(finite(formulaExpectation(op.amount, caster, ctx.catalogue, subject), 0), missingWounds(subject));
     case 'cureCriticalWound':
       return 4 * (op.count ?? 1);
     // BUFF de combat GÉNÉRIQUE — bénéfice marginal réel (delta d'EV d'attaque).
@@ -311,12 +313,12 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
     case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'corruption':
-      return op.amount !== 0 ? 2.5 : 0;
+      return formulaExpectation(op.amount, caster, ctx.catalogue, subject) !== 0 ? 2.5 : 0;
     // BÉNÉFICE allié NON-combat.
     case 'removeCondition': case 'endPsych': case 'suppressPsych': case 'ignoreStatePenalties':
       return 2;
     case 'ap':
-      return Math.abs(finite(formulaExpectation(op.amount, caster), 0));
+      return Math.abs(finite(formulaExpectation(op.amount, caster, ctx.catalogue, subject), 0));
     case 'gainResource':
       return 3 * Math.abs(op.amount);
     // INVOCATION — un démon « hors de contrôle » (allyOfCaster=false) ne vaut rien pour le lanceur.

@@ -50,21 +50,22 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
  *  (`GameOpEditor.formule-totale.test.tsx`). */
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
-  | 'blessuresInfligees' | 'blessuresMax' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche';
+  | 'blessuresInfligees' | 'blessuresMax' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
+  | 'corruption' | 'paPortes' | 'surLaCible';
 
 /** Forme d'une `Formula` objet, par la clé qui la porte. */
 export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
   bonusOf: 'bonus', charOf: 'char', dice: 'dice', times: 'times', rolled: 'rolled', indiceOf: 'indice',
   stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', blessuresMax: 'blessuresMax', misHorsDeCombat: 'misHorsDeCombat',
   tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', bareme: 'bareme', sl: 'dr', tire: 'tire',
-  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche',
+  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', paPortes: 'paPortes', surLaCible: 'surLaCible',
 };
 
 /** Termes CONSTANTS : leur forme est leur valeur, sans champ à saisir. */
 const TERME_CONSTANT: Partial<Record<FormulaShape, FormuleAuPeche>> = {
   rolled: { rolled: true }, indice: { indiceOf: true }, pions: { stacks: 'self' }, ecartAvantage: { engagedAdvantageGap: true },
   blessuresInfligees: { woundsDealt: true }, blessuresMax: { blessuresMax: true }, misHorsDeCombat: { misHorsDeCombat: true }, tailleDuNavire: { tailleDuNavire: true },
-  valeurCargaison: { valeurCargaison: true }, dr: { sl: true }, peche: { sinPoints: true },
+  valeurCargaison: { valeurCargaison: true }, dr: { sl: true }, peche: { sinPoints: true }, corruption: { corruption: true }, paPortes: { paPortes: true },
 };
 
 export const shapeOf = (f: FormuleAuPeche | undefined): FormulaShape => {
@@ -84,6 +85,7 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
   // QUITTER la borne basse rend la formule qu'elle enveloppait — symétrique de l'enveloppement
   // ci-dessous : l'aller-retour Minimum → autre forme ne jette pas la quantité éditée.
   if (current != null && typeof current === 'object' && ('minimum' in current || 'parTranche' in current)) return formulaForShape(s, current.of, cat);
+  if (current != null && typeof current === 'object' && 'surLaCible' in current) return formulaForShape(s, current.surLaCible, cat);
   const constant = TERME_CONSTANT[s];
   if (constant !== undefined) return constant;
   // Le terme de Péché n'entre dans aucune composition de `formulaSinSchema` hors de sa somme de tête :
@@ -104,6 +106,8 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'minimum': return { minimum: 1, of: enveloppe };
     // Les tranches ENVELOPPENT la formule courante (« pour chaque tranche de 5 Blessures subies », LDB 85 l.324).
     case 'tranches': return { parTranche: 5, of: enveloppe };
+    // Le sujet ENVELOPPE la formule courante, lue sur la cible (« 6 + leur Bonus de Force », VDM 09 l.338).
+    case 'surLaCible': return { surLaCible: enveloppe };
     // Une SOMME neuve part du terme courant + un second terme à éditer (« 1d10 + … », LDB 16 l.84).
     case 'somme': return { sum: [enveloppe, 0] };
     default: throw new Error(`formulaForShape : forme sans terme (${s})`);

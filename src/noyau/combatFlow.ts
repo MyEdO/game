@@ -3099,8 +3099,8 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
   const relance = relancee !== undefined;
   const loc = relancee ?? mres.location ?? 'corps';
   const aPleinesPA = (): number => evaluateMissile(caster, cible, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
-  let blessures = relance ? aPleinesPA() : (mres.woundsLost ?? 0);
-  if (n !== 0 || relance) {
+  let blessures = relance && !mres.degatsTransferes ? aPleinesPA() : (mres.woundsLost ?? 0);
+  if ((n !== 0 || relance) && !mres.degatsTransferes) {
     const devie = apresDeviations(cible, loc, n, { casse: relance }, cat);
     const recalculees = evaluateMissile(caster, devie, spell, mres, loc, overcastDamageSteps, cat).woundsLost ?? 0;
     blessures += Math.max(0, recalculees - aPleinesPA());
@@ -6885,6 +6885,8 @@ interface PasseDuLancer {
   chosenTableRolls?: number;
   sourceSpell?: OpsCtx['sourceSpell'];
   conjureForm?: ConjureForm;
+  /** Localisation de la touche d'un Projectile. ISS 15 l.39 */
+  location?: HitLocation;
 }
 
 /** Le contexte d'ops d'une passe de Flow de sort : SITE UNIQUE des passes cible, lanceur, Projectile
@@ -6897,6 +6899,7 @@ function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p
     ...p.duree,
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id,
     ...(p.conjureForm ? { conjureForm: p.conjureForm } : {}),
+    ...(p.location ? { location: p.location } : {}),
     ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
 }
@@ -7014,6 +7017,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     ...(mres.damage != null ? { damage: mres.damage } : {}),
     ...(mres.woundsLost != null ? { woundsLost: mres.woundsLost } : {}),
     ...(mres.incidents ? { incidents: mres.incidents } : {}),
+    ...(mres.degatsTransferes ? { degatsTransferes: true } : {}),
     ...(ch.critLocation ? { critLocation: ch.critLocation } : {}),
   };
   // Une RÉ-ENTRÉE de fenêtre de Critique porte la touche déjà passée par les sauvegardes.
@@ -7029,32 +7033,43 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     if (apresModifiers.suspendu) return { issue: 'suspendue-sauvegarde', lignes }; // suspendu AVANT toute mutation : cette cible reprendra par l'applier
     coup = apresModifiers.res;
     lignes.push(...apresModifiers.consequences);
-    mres = { ...mres, woundsLost: coup.woundsLost, damage: coup.damage, ...(coup.incidents ? { incidents: coup.incidents } : {}) };
+    mres = {
+      ...mres, woundsLost: coup.woundsLost, damage: coup.damage,
+      ...(coup.incidents ? { incidents: coup.incidents } : {}), ...(coup.degatsTransferes ? { degatsTransferes: true } : {}),
+    };
   }
   // LDB 18 l.53 ; LDB 63 l.32.
   const avecLaLigne = (applique: AttackResult): EntreeDuJournal[] => [coupApplique(applique), ...lignes];
-  if (!toucheAvecPrise(coup) || !mres.woundsLost) return clore(get, ch, avecLaLigne(coup), mres, 0);
-  const avantLeCoup = instantaneAvantLeCoup(cible);
+  // LDB 85 l.98 ; LDB 47 l.410.
+  if (!toucheNonIgnoree(coup)) return clore(get, ch, avecLaLigne(coup), mres, 0);
   const currentBefore = cible.wounds.current;
-  const twice = critRollTwiceFor(caster, get().catalogue);
-  const touche: ToucheDeProjectile = { ...ch, mres };
-  const suspendu: CoupSuspendu = { mode: 'projectile', touche };
-  const planifie = planifierLesCritiques(get, set, {
-    attacker: caster, target: cible, coup: suspendu, decides: ch.critiques ?? [], sousAttaque: false, twice,
-  });
-  if (!planifie) return { issue: 'suspendue-deviation', lignes };
-  const { plan, compte } = planifie;
-  const loc = compte.lieu;
-  const mReinj = preEncaisser(cible, loc, compte.compte.blessures, caster.id, get().catalogue);
-  if (mReinj > 0) lignes.push(ligneDeTexte(tr('cf.rechuteHemorragie', { name: nomDe(cible), n: mReinj, loc: locationLabel(loc, cible.bodyShape) })));
-  const { infligees } = appliquerLesCritiques({
-    get, set, target: cible, compte, plan, log: lignes, auteur: caster, avantLeCoup, roll: mres.roll ?? 0,
-    ctx: { attackerId: caster.id, attackerKind: caster.kind, weapon: spell.label, critTwice: twice, coup: suspendu },
-    apres: apresLeCritiqueDe({ get, set, auteur: caster, cible, lieu: loc, log: lignes, woundsDealt: compte.compte.blessures }),
-  });
-  const consequences: Applique = [];
-  if (cible.wounds.current <= 0 && !cible.dead) applyZeroWounds(cible, caster.id, consequences, get().catalogue); // LDB 18 l.15
-  lignes.push(...consequences);
+  let loc = mres.location ?? 'corps';
+  let blessures = 0;
+  let infligees = 0;
+  // LDB 43 l.107 ; LDB 14 l.3.
+  if (toucheAvecPrise(coup) && (mres.woundsLost || mres.degatsTransferes)) {
+    const avantLeCoup = instantaneAvantLeCoup(cible);
+    const twice = critRollTwiceFor(caster, get().catalogue);
+    const touche: ToucheDeProjectile = { ...ch, mres };
+    const suspendu: CoupSuspendu = { mode: 'projectile', touche };
+    const planifie = planifierLesCritiques(get, set, {
+      attacker: caster, target: cible, coup: suspendu, decides: ch.critiques ?? [], sousAttaque: false, twice,
+    });
+    if (!planifie) return { issue: 'suspendue-deviation', lignes };
+    const { plan, compte } = planifie;
+    loc = compte.lieu;
+    blessures = compte.compte.blessures;
+    const mReinj = preEncaisser(cible, loc, blessures, caster.id, get().catalogue);
+    if (mReinj > 0) lignes.push(ligneDeTexte(tr('cf.rechuteHemorragie', { name: nomDe(cible), n: mReinj, loc: locationLabel(loc, cible.bodyShape) })));
+    infligees = appliquerLesCritiques({
+      get, set, target: cible, compte, plan, log: lignes, auteur: caster, avantLeCoup, roll: mres.roll ?? 0,
+      ctx: { attackerId: caster.id, attackerKind: caster.kind, weapon: spell.label, critTwice: twice, coup: suspendu },
+      apres: apresLeCritiqueDe({ get, set, auteur: caster, cible, lieu: loc, log: lignes, woundsDealt: blessures }),
+    }).infligees;
+    const consequences: Applique = [];
+    if (cible.wounds.current <= 0 && !cible.dead) applyZeroWounds(cible, caster.id, consequences, get().catalogue); // LDB 18 l.15
+    lignes.push(...consequences);
+  }
   // Effets ADDITIONNELS d'un Projectile sur la cible (« Grands feux d'U'Zhul » : +2 En flammes, À
   // Terre ; « Drain » : soigne le lanceur) — lus depuis `spell.effects` (Flow éditable, feuilles
   // `on:'target'`).
@@ -7067,7 +7082,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     lignes.push(...runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
       sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod, get().catalogue), duree: dureeDuLancer(get, caster, spell, mres.sl, ocMult, ocBonus),
       overcastDurationSteps: ch.overcastDurationSteps, chosenTableRolls: ch.chosenTableRolls,
-      sourceSpell: ch.sourceSpell, conjureForm: ch.conjureForm,
+      sourceSpell: ch.sourceSpell, conjureForm: ch.conjureForm, location: loc,
     })));
   }
   // Vol de vie (LDB 48 — Mort : Caresse de Laniph, Vol de vie) : op `lifeSteal` du Flow (on:'caster')
@@ -7075,14 +7090,14 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   // plus que les PB perdus par la cible). Le missile ne joue pas le sous-Flow `caster`, on applique
   // donc la/les op(s) lifeSteal directement avec les Blessures infligées en contexte.
   {
-    const dealt = Math.min(compte.compte.blessures, currentBefore);
+    const dealt = Math.min(blessures, currentBefore);
     const lifeStealOps = spellOps(spell.effects, 'caster').filter((o) => o.op === 'lifeSteal');
     if (lifeStealOps.length) lignes.push(...applyOps(caster, lifeStealOps, { idNeuf: get().forgerUnId, rng: battleRng(), caster, auteurId: caster.id, catalogue: get().catalogue, label: spell.label, woundsDealt: dealt, source: { kind: 'sort', id: spell.id } }));
   }
   // Interruption de Focalisation : un Projectile magique blesse aussi un focaliseur (LDB 46 l.144).
   checkFocusInterruption(get, set, cible);
   if (isOutOfAction(cible, get().catalogue)) lignes.push(ligneDeTexte(tr('cf.horsDeCombat', { name: nomDe(cible) })));
-  return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: compte.compte.blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: compte.compte.blessures }, infligees);
+  return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: blessures }, infligees);
 }
 
 /** La Localisation relancée d'une touche de Projectile sur `cible`, décidée à sa naissance par

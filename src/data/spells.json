@@ -23823,7 +23823,16 @@
                 },
                 {
                   "op": "wounds",
-                  "amount": 6,
+                  "amount": {
+                    "sum": [
+                      6,
+                      {
+                        "surLaCible": {
+                          "bonusOf": "force"
+                        }
+                      }
+                    ]
+                  },
                   "ignoreTB": false,
                   "ignoreAP": true
                 }
@@ -23869,7 +23878,16 @@
                             },
                             {
                               "op": "wounds",
-                              "amount": 6,
+                              "amount": {
+                                "sum": [
+                                  6,
+                                  {
+                                    "surLaCible": {
+                                      "bonusOf": "force"
+                                    }
+                                  }
+                                ]
+                              },
                               "ignoreTB": false,
                               "ignoreAP": true
                             }
@@ -23879,19 +23897,6 @@
                     }
                   }
                 ]
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Destin de Bjuna : Lors de chaque Round, elles doivent réussir un Tests de **Calme Intermédiaire (+0)** ou recevoir un État *Sonné* et des Dégâts égaux à 6 + leur Bonus de Force, qui ignorent les Points d'Armure."
               }
             ]
           }
@@ -35577,16 +35582,47 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Par ailleurs, une créature vivante subit 1 Blessure pour chaque point de Corruption qu'elle possède."
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "demoniaque"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                }
+              ]
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "surLaCible": {
+                      "corruption": true
+                    }
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -37067,8 +37103,10 @@
                 "text": "Tous les cadavres situés dans un rayon égal à votre Bonus de Force Mentale x 100 mètres sont ressuscités sous forme de squelettes ou de zombies, selon votre préférence."
               },
               {
-                "op": "narrative",
-                "text": "Pour chaque 100 mètres de rayon, arrondis au supérieur, vous gagnez un point de Corruption."
+                "op": "corruption",
+                "amount": {
+                  "bonusOf": "force-mentale"
+                }
               }
             ]
           }
@@ -39608,12 +39646,17 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "The target suffers 1 Damage to the body for every 2 Armour Points worn."
-              },
-              {
-                "op": "narrative",
-                "text": "Toughness Bonus is subtracted as normal, but Armour Points are ignored."
+                "op": "wounds",
+                "amount": {
+                  "parTranche": 2,
+                  "of": {
+                    "surLaCible": {
+                      "paPortes": true
+                    }
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": true
               },
               {
                 "op": "narrative",

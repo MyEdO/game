@@ -1085,6 +1085,8 @@ export interface MissileResult extends CastResult {
   issue?: ToucheDuCoup;
   /** Les incidents de la touche posés par les modifiers, qui voyagent avec elle jusqu'à sa ligne appliquée. LDB 47 l.277 */
   incidents?: readonly IncidentDuCoup[];
+  /** Les Dégâts de la touche sont subis par un autre que la cible (`AttackResult.degatsTransferes`). LDB 43 l.107 */
+  degatsTransferes?: boolean;
 }
 
 /** Un Sort que le moteur nomme dans un journal : son id stable. */

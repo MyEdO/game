@@ -2,6 +2,7 @@
  * Évaluation d'une formule contre son référent et calcul de l'échelle `PerSL`.
  */
 import { bonus, bonusDe, effectiveChar } from './characteristics';
+import { paPortes } from './armourBypass';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollDice, type DiceSpec, type RNG } from './dice';
@@ -16,12 +17,13 @@ export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation'>;
 export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
- *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`) et son barème de
- *  récompense (`bareme`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et la valeur de sa cargaison
- *  (`valeurCargaison`). */
+ *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
+ *  récompense (`bareme`), sa Corruption (`corruption`) et ses PA portés (`paPortes`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  la valeur de sa cargaison (`valeurCargaison`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
-  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number;
+  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number; corruption?: () => number; paPortes?: () => number;
+  cible?: Referent;
 }
 
 /** Le nombre de combattants distincts que `auteurs` ont mis hors de combat, celui d'id `victime` seul s'il est posé. #5347 */
@@ -37,7 +39,13 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   blessuresMax: () => ref.wounds.max,
   misHorsDeCombat: (victime) => nombreDeMisHorsDeCombat([ref], victime),
   bareme: (t) => pxDuBareme(ref, t),
+  corruption: () => ref.corruption ?? 0,
+  paPortes: () => paPortes(ref, cat),
 });
+
+/** Le référent du lanceur `ref`, la cible de l'op `cible` lisible par `surLaCible`. #6215 */
+export const referentDuLancer = (ref: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): Referent =>
+  ({ ...caracDuCombattant(ref, cat), cible: caracDuCombattant(cible, cat) });
 
 /** Le référent d'un profil lu par `lire` : Bonus nus. */
 export const lectureDuProfil = (lire: LectureDeCarac): Referent => ({ carac: lire, bonusDe: (k) => bonus(lire(k)) });
@@ -69,6 +77,9 @@ export function evaluer<J>(
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
   if ('valeurCargaison' in f) return ref.valeurCargaison?.() ?? 0;
   if ('bareme' in f) return ref.bareme?.(f) ?? 0;
+  if ('corruption' in f) return ref.corruption?.() ?? 0;
+  if ('paPortes' in f) return ref.paPortes?.() ?? 0;
+  if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regle(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
   if ('parTranche' in f) return Math.floor(sous(f.of) / f.parTranche);
@@ -114,6 +125,11 @@ function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
 /** Un DR d'Incantation lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */
 export function drDIncantationNonLie(): never {
   throw new Error(`#5363 — DR du Test d'Incantation lu hors du contexte d'un lancer qui le pose (OpsCtx.drDIncantation, ctxDuLancer).`);
+}
+
+/** Un terme `surLaCible` évalué sans référent de cible : anomalie de portée, jamais un 0 muet. #6215 */
+export function cibleNonLiee(): never {
+  throw new Error(`#6215 — terme « surLaCible » évalué sans cible (Referent.cible, referentDuLancer).`);
 }
 
 /** Une valeur liée atteint l'évaluation sans avoir été tirée : anomalie de portée, jamais un 0 muet. */
