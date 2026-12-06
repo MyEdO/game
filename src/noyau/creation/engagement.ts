@@ -106,7 +106,7 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): string | nul
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
  *  `refusDeDecisionDeGroupe`).
  *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 */
-export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   const cat = catalogueDu(s);
   if ('pretire' in h) {
     const def = entreeDe('pregens', h.pretire, cat);

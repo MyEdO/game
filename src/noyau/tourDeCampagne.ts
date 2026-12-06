@@ -27,7 +27,8 @@ import type { WorldMap } from './worldMap';
 import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membresDebout, videeParLaMort } from './compagnies';
+import { compagnieParId, compagnieTenante, effectifDeLaCompagnie, estUnLieuDeSaFaction, membresDebout, videeParLaMort } from './compagnies';
+import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
@@ -278,9 +279,33 @@ function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne
   return ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre)) ? null : t('tour.refus.horsOffre');
 }
 
+/** L'offre d'ordres de la compagnie `compagnie` : chaque ordre possible (`ordresPossibles`) que `refusDOrdonner` admet ;
+ *  vide quand elle n'en reçoit aucun. PUR. MyEdO/game#5221 */
+const offreDOrdres = (s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] =>
+  ordresPossibles(s, compagnie).filter((o) => refusDOrdonner(s, compagnie, o) === null);
+
+/** Les compagnies que tient le siège `siege` (`siegeDeLaCompagnie`), hors de celles que tient l'IA (`compagnieTenante`). */
+const compagniesDuSiege = (s: Jeu, siege: number): Compagnie[] =>
+  s.compagnies.filter((c) => siegeDeLaCompagnie(s, c.id) === siege && !compagnieTenante(s, c.id));
+
+/** Les sièges, autres que le siège du monde (`worldSeat`), dont une compagnie attend son ordre : une offre d'ordres
+ *  (`offreDOrdres`) et aucun ordre donné ; dans l'ordre de leur numéro. PUR. MyEdO/game#5221 */
+export function siegesEnAttente(s: Jeu): number[] {
+  const monde = worldSeat(s);
+  const sieges = new Set(s.compagnies.map((c) => siegeDeLaCompagnie(s, c.id)).filter((siege) => siege !== monde));
+  return [...sieges].filter((siege) => compagniesDuSiege(s, siege).some((c) => !s.tourDeCampagne?.ordres[c.id] && offreDOrdres(s, c.id).length))
+    .sort((a, b) => a - b);
+}
+
+/** Pour chaque compagnie que tient le siège `siege` (`compagniesDuSiege`) : son offre d'ordres (`offreDOrdres`) et
+ *  l'ordre qu'elle a reçu. PUR. MyEdO/game#5221 */
+export const ordresDuSiege = (s: Jeu, siege: number): { compagnie: IdDeCompagnie; offre: OrdreDeCampagne[]; ordre?: OrdreDeCampagne }[] =>
+  compagniesDuSiege(s, siege).map((c) => ({ compagnie: c.id, offre: offreDOrdres(s, c.id), ordre: s.tourDeCampagne?.ordres[c.id] }));
+
 /** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, sous une fenêtre qui tient la main
  *  (`surfaceTientLaMain`), tour déjà révélé, la compagnie du groupe sur la carte avec un membre vivant (garde du lot A,
- *  plan § 3.4), ou une compagnie dont l'ordre de marche n'a plus de plan (`marcheOrdonnee`) ; `null` : le tour se résout. Verdict UNIQUE du verbe et de son offre (`gesteDeResoudreLeTour`). PUR. */
+ *  plan § 3.4), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont l'ordre de
+ *  marche n'a plus de plan (`marcheOrdonnee`) ; `null` : le tour se résout. Verdict UNIQUE du verbe et de son offre (`gesteDeResoudreLeTour`). PUR. */
 function refusDeResoudreLeTour(s: Jeu): string | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
@@ -289,6 +314,8 @@ function refusDeResoudreLeTour(s: Jeu): string | null {
   if (s.tourDeCampagne!.rencontres.length) return t('tour.refus.revele');
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   if (groupe?.position && aUnMembreVivant(s, s.compagnieDuGroupe)) return t('tour.refus.groupeSurLaCarte');
+  const enAttente = siegesEnAttente(s);
+  if (enAttente.length) return t('tour.refus.ordresAttendus', { sieges: enAttente.map((siege) => nomDuSiege(s.net, siege)).join(', ') });
   const { ordres } = s.tourDeCampagne!;
   const sansPlan = s.compagnies.find((c) => {
     const ordre = ordres[c.id];

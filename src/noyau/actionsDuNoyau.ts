@@ -216,6 +216,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Pose le rôle MJ au siège `siege` (`null` : l'IA) (`poserLeSiegeMJ`) ; refusé, et dit, par `refusDuSiegeMJ`
    *  (`noyau/sieges.ts`). */
   affecterLeSiegeMJ: (siege: number | null) => void;
+  /** Coop : attribue la compagnie `compagnie` au siège `siege`, ou la rend au siège du monde (`null`)
+   *  (`attribuerLaCompagnie`) ; refusé, et dit, par `refusDAttribuerLaCompagnie` (`noyau/sieges.ts`). MyEdO/game#5221 */
+  affecterLaCompagnieAuSiege: (compagnie: IdDeCompagnie, siege: number | null) => void;
   /** Pose l'état propre du projet (`EtatDeJeu.contenuDuProjet`) : les `donnees`, au format que le jeu déclare
    *  (`formatDuContenu`) ; refusé, et dit, dans un jeu sans contenu de projet (`noyau/contenuDuProjet.ts`). MyEdO/game#5300 */
   poserLeContenuDuProjet: (donnees: HorsDesignation<ValeurJson>) => void;
@@ -339,7 +342,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  moins une (`refusDeLaisserPasserLeTemps`). */
   laisserPasserLeTemps: (minutes: number) => void;
   /** Donne à la compagnie `compagnie` son ordre du tour de campagne (noyau/tourDeCampagne) ; il se change jusqu'à la
-   *  révélation. Refus DIT (`refusDOrdonner`). MyEdO/game#5753 */
+   *  révélation. Le siège qui la tient le donne (`siegeDeLaCompagnie`). Refus DIT (`refusDOrdonner`). MyEdO/game#5753 ;
+   *  MyEdO/game#5221 */
   ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
   /** Révèle et résout le tour de campagne (noyau/tourDeCampagne) : ordres de l'IA, départs, temps du tour, arrivées,
    *  rencontres, clôture. Refus DIT (`refusDeResoudreLeTour`) ; l'offre : `gesteDeResoudreLeTour`. MyEdO/game#5753 */

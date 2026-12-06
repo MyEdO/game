@@ -4065,6 +4065,9 @@ export const fr = {
   'coop.assign.hommeDeMain': 'Cet homme de main suit le siège de son patron.',
   'coop.assign.slotUnknown': 'Cet emplacement n’existe pas.',
   'coop.assign.slotTaken': 'Cet emplacement est déjà occupé.',
+  'coop.assign.compagnieInconnue': 'Cette compagnie n’est pas dans la partie.',
+  'coop.assign.compagnieDuGroupe': 'La compagnie du groupe se tient par les sièges de ses héros.',
+  'coop.assign.siegeDuMonde': 'Ce siège tient déjà le monde : la compagnie lui revient sans attribution.',
 
   // ── #1318 V8c₄ — POSTES D'ÉTAPE DE VOYAGE (`noyau/travelPostes.ts`, `tp.*`, EDOC 08). La protection
   // magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid` (V8c₂ — MÊME phrase que l'Exposition du moteur),
@@ -4215,6 +4218,7 @@ export const fr = {
   'plan.achatNonOffert': '{name} : cet achat du plan ne lui est pas offert.',
   'plan.achatSansEffet': '{name} : l’achat du plan ne change rien.',
   'pf.compagnieHorsDesLieux': 'La compagnie « {nom} » ne se tient à aucun lieu de la carte.',
+  'pf.compagnieDUnSiege': 'La compagnie « {nom} » est tenue par {siege}.',
   'pf.autreLieu': 'La compagnie « {nom} » ne se tient pas au même lieu.',
   'compagnie.duGroupe': 'Le groupe',
   'profil.carriereInconnue': 'carrière inconnue : {carriere}',
@@ -4310,6 +4314,7 @@ export const fr = {
   'tour.refus.mainTenue': 'Le tour attend : une fenêtre tient la main.',
   'tour.refus.ordreSansPlan': '{compagnie} ne peut plus marcher par la route ordonnée.',
   'tour.refus.groupeSurLaCarte': 'Le groupe est sur la carte : le tour ne joue pas encore sa rencontre.',
+  'tour.refus.ordresAttendus': 'Le tour attend les ordres de : {sieges}.',
   'tour.refus.sansRencontre': 'Aucune rencontre du tour n’attend son rapport.',
   'tour.refus.autreRencontre': 'Ce rapport n’est pas celui de la rencontre en attente : autre lieu, ou autre tour.',
   'tour.refus.autresCompagnies': 'Ce rapport ne nomme pas les compagnies de la rencontre.',

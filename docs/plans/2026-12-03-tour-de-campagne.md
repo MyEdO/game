@@ -94,12 +94,16 @@ tour, et l'id de la rencontre, à ancre `adversaire`, que porte la scène de cha
 d'ouverture refuse une durée non entière ou nulle, et un lieu de la carte dont la scène manque ou ne porte pas cette
 rencontre. Le noyau ne porte aucune valeur du projet : durée, rencontre, compagnies, factions et profils sont à lui.
 
-### 3.4 Qui tient une compagnie (lot A)
+### 3.4 Qui tient une compagnie
 
 Une compagnie pilotée (`Compagnie.pilotage`) est tenue par l'IA : un siège qui joue `ordonner` sur elle est refusé par
-la couture existante (`compagnieTenueDeLIntention`, `src/noyau/netOwnership.ts:837`), la route d'`ordonner` nommant
-la compagnie en sujet. Une autre compagnie que celle du groupe suit le repli universel de la route (`intentAllowedFor`,
-`:843-845`) ; la règle de route qui la donne à un siège précis est du lot B.
+la couture existante (`compagnieTenueDeLIntention`, `src/noyau/netOwnership.ts:850`), la route d'`ordonner` nommant
+la compagnie en sujet. Toute autre compagnie est tenue par un siège, `siegeDeLaCompagnie` (`src/noyau/sieges.ts:176`) :
+celui que lui attribue `net.siegesDesCompagnies` (`attribuerLaCompagnie`, verbe `affecterLaCompagnieAuSiege`), sinon
+le siège du monde (`worldSeat`). La compagnie du groupe n'est jamais attribuée : elle est au siège du monde. `ordonner`
+est un verbe de classe `invité`, dont la route (`src/noyau/netOwnership.ts:752`) n'admet que ce siège. Le tour ne se
+résout pas tant qu'un siège autre que celui du monde doit l'ordre d'une compagnie qu'il tient (`siegesEnAttente`,
+`src/noyau/tourDeCampagne.ts:293`). MyEdO/game#5221
 
 **Garde du lot** : `resoudreLeTour` est refusé tant que la compagnie du groupe est sur la carte avec un membre vivant :
 son groupe engagé vit dans `party` (`etat.ts:509-527`), et sa rencontre est le lot B. Le seul jeu à tour aujourd'hui,
@@ -108,9 +112,10 @@ Chroniques, n'a pas de groupe.
 ### 3.5 Les ordres (phase 1)
 
 - `OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: Id; vers: RefDeLieu }`.
-- Verbe `ordonner(compagnie, ordre)`, classe `monde`. Ordres possibles (`ordresPossibles`) : `tenir`, et `deplacer`
-  par chaque route du lieu ouverte au mode `pied` (`routesFrom`). Refusé : aucun tour déclaré, compagnie en route
-  (son trajet la mène), sans membre vivant, hors carte, ou tour révélé. Un ordre se change jusqu'à la révélation.
+- Verbe `ordonner(compagnie, ordre)`, classe `invité`, au siège qui tient la compagnie (§ 3.4). Ordres possibles
+  (`ordresPossibles`) : `tenir`, et `deplacer` par chaque route du lieu ouverte au mode `pied` (`routesFrom`). Refusé :
+  aucun tour déclaré, compagnie en route (son trajet la mène), sans membre vivant, hors carte, ou tour révélé. Un ordre
+  se change jusqu'à la révélation.
 - **Le voyage du groupe** (`partirEnVoyage`) est refusé dans une partie à tour : se déplacer est un ordre du tour
   (D1 de #5325). Un seul trajet de compagnie survit, celui du tour.
 - **La marche à pied** est une valeur maison du tour (aucun livre ne décrit ce tour) : une compagnie marche ; les
@@ -220,7 +225,8 @@ journal du noyau en entrée typée (`ecrireAuJournal`), que la chronique de #558
 ### 3.10 Ce qui reste à d'autres tickets, et pourquoi
 
 - **Le lot B (#5221)** : les compagnies tenues par un siège humain. Il pose la règle de route d'`ordonner` vers le siège
-  qui tient les membres (et une compagnie partagée entre deux sièges), le secret par siège de la projection, la
+  qui tient la compagnie (une seule source, `siegeDeLaCompagnie` ; plan du lot B
+  `docs/plans/2026-12-06-tour-de-campagne-lot-b.md`), le secret par siège de la projection, la
   rencontre où entre la compagnie du groupe (son `party`, toujours au camp `groupe` : un camp `kind: 'ennemi'` est
   joué par le `gmSeat`, `src/noyau/sieges.ts:253-257`), l'échéance et le rattrapage par l'IA (ordres, bataille et
   après-bataille, D2.4 de #5325), le passage de main au même écran (commentaire de #5221 du 2026-11-29), et le DoD

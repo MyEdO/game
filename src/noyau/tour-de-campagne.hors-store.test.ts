@@ -42,7 +42,10 @@ import { encumbrancePenalties } from '../engine/encumbrance';
 import { garanti } from '../lib/garanti';
 import { gesteDeLaisserPasserLeTemps } from './horloge';
 import { tenantDe } from '../engine/factions';
-import { intentAllowedFor } from './netOwnership';
+import { aiDriven, intentAllowedFor, ownsLocal } from './netOwnership';
+import { jetSurfaced, nomDuSiege, seatOwns, siegeDe } from './sieges';
+import { initialNet } from './etat';
+import { actorIn } from './monde/combatants';
 import { t } from '../i18n';
 import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
@@ -51,9 +54,11 @@ import type { CompagnieDeDepart, WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
 import {
   ordreDeLIA,
+  ordresDuSiege,
   partieDeLaRencontre,
   rapportDeLaRencontre,
   rencontresDuMonde,
+  siegesEnAttente,
   type OrdreDeCampagne,
   type RapportDeRencontre,
   type ReglageDuTour,
@@ -1666,6 +1671,94 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
       expect(typeof lire((c) => ({ ...c, vaincue: true })), 'vaincue à son lieu').toBe('object');
       expect(lire((c) => ({ ...c, vaincue: true, position: null })), 'hors de toute position').toBe('sceneInvalide');
       expect(lire((c) => ({ ...c, vaincue: false })), 'autre valeur').toBe('sceneInvalide');
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
+describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => {
+  /** La table de trois sièges de l'hôte, le siège 2 au rôle MJ si `gmSeat` est posé, par le verbe de l'hôte. */
+  function asseoir(o: PartieAuGroupe, gmSeat: 2 | null): void {
+    o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Anna', 2: 'Bruno' } });
+    if (gmSeat !== null) o.partie.etat().affecterLeSiegeMJ(gmSeat);
+  }
+  /** Le siège `siege` joue le verbe `type` par la porte des intentions d'un siège. */
+  const auSiegeN = (o: PartieAuGroupe, siege: number, type: string, args: unknown[] = []) => o.partie.envoyer({ type, args, siege } as never);
+
+  type Kind = Combatant['kind'];
+  /** La matrice de tenue : `kind` du membre au combat, compagnie attribuée au siège 1 ou non, `gmSeat` nul ou 2, porteur le
+   *  membre ou sa possession. La ligne `ennemi` × attribuée est le refus du camp adverse (lot B2). */
+  const MATRICE = (['heros', 'ennemi'] as const).flatMap((kind) => [false, true].flatMap((attribuee) => (kind === 'ennemi' && attribuee ? []
+    : ([null, 2] as const).flatMap((gmSeat) => (['membre', 'possession'] as const).map((porteur) =>
+      [`${kind}, ${attribuee ? 'au siège 1' : 'non attribuée'}, gmSeat ${gmSeat ?? 'nul'}, ${porteur}`, kind, attribuee, gmSeat, porteur] as const)))));
+
+  it.each(MATRICE)('tenue : %s', (_cas, kind: Kind, attribuee, gmSeat, porteur) => {
+    const { o, h } = partieDuTour();
+    try {
+      const rivaux = poser(o, 'Rivaux', 'r1', D, null, false);
+      asseoir(o, gmSeat);
+      if (attribuee) o.partie.etat().affecterLaCompagnieAuSiege(h, 1);
+      const monture = o.partie.etat().ajouterLaPossession({ ownerId: 'h1', nature: 'vehicule', vehicleId: 'vehicule-de-test', location: { kind: 'avec-son-proprietaire' }, items: [] });
+      const errants = { compagnie: h, membres: ['h1'] };
+      const autres = { compagnie: rivaux, membres: ['r1'] };
+      o.partie.entrer({ scene: sceneDu(D), combat: { rencontre: REGLAGE.rencontre, camps: kind === 'heros' ? { groupe: [errants], adverses: [autres] } : { groupe: [autres], adverses: [errants] } } });
+      const s = o.partie.etat();
+      const membre = garanti(actorIn(s, 'h1'), 'h1', 'membre au combat');
+      const id = porteur === 'membre' ? 'h1' : monture;
+      const attendu = attribuee ? 1 : gmSeat ?? 0;
+      expect({ kind: membre.kind, siegeDe: siegeDe(s, id), seatOwns: [0, 1, 2].filter((x) => seatOwns(s, x, id)), ownsLocal: ownsLocal(s, id), jetSurfaced: jetSurfaced(s, membre), aiDriven: aiDriven(s, membre) }).toEqual({
+        kind, siegeDe: attendu, seatOwns: [attendu], ownsLocal: attendu === s.net.mySeat,
+        jetSurfaced: kind === 'heros' || gmSeat !== null, aiDriven: kind === 'heros' || gmSeat === null,
+      });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('gmSeat posé : une compagnie non attribuée tient le siège du monde, seul le siège 2 l’ordonne, et elle ne bloque pas la résolution', () => {
+    const { o, h } = partieDuTour();
+    try {
+      asseoir(o, 2);
+      expect(siegesEnAttente(o.partie.etat())).toEqual([]);
+      expect([0, 1].map((siege) => auSiegeN(o, siege, 'ordonner', [h, { verbe: 'tenir' }]).issue)).toEqual(['refusee', 'refusee']);
+      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toBeUndefined();
+      expect(auSiegeN(o, 2, 'resoudreLeTour').issue).toBe('appliquee');
+      expect([o.partie.etat().tourDeCampagne!.numero, ou(o, h)], 'le tour clos, les Errants tiennent sans ordre').toEqual([2, D]);
+      expect(auSiegeN(o, 2, 'ordonner', [h, { verbe: 'tenir' }]).issue).toBe('appliquee');
+      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('une recrue engagée dans une compagnie du siège 1 est tenue par le siège 1, sans attribution de héros', () => {
+    const { o, h } = partieDuTour();
+    try {
+      asseoir(o, null);
+      o.partie.etat().affecterLaCompagnieAuSiege(h, 1);
+      o.partie.etat().recruterLeHeros(engage('recrue'), h);
+      expect(siegeDe(o.partie.etat(), 'recrue')).toBe(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le siège 1 ordonne sa compagnie et se voit refuser celle du siège du monde ; le tour attend le siège 1, nommé, jusqu’à son ordre', () => {
+    const { o, h } = partieDuTour();
+    try {
+      const anna = poser(o, 'Bande d’Anna', 'a1', C, null, false);
+      asseoir(o, null);
+      o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
+      expect(siegesEnAttente(o.partie.etat())).toEqual([1]);
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBe(t('tour.refus.ordresAttendus', { sieges: nomDuSiege(o.partie.etat().net, 1) }));
+      expect([auSiegeN(o, 1, 'ordonner', [h, { verbe: 'tenir' }]).issue, auSiegeN(o, 0, 'ordonner', [anna, { verbe: 'tenir' }]).issue]).toEqual(['refusee', 'refusee']);
+      expect(auSiegeN(o, 1, 'ordonner', [anna, marche(1, B)]).issue).toBe('appliquee');
+      const [{ compagnie, offre, ordre }] = ordresDuSiege(o.partie.etat(), 1);
+      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'tenir' ? null : x.vers.lieu))]).toEqual([anna, marche(1, B), [null, B, D]]);
+      expect(siegesEnAttente(o.partie.etat())).toEqual([]);
+      expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
+      expect(ou(o, anna)).toBe(B);
     } finally {
       o.partie.fermer();
     }
