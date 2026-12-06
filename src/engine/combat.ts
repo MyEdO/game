@@ -1274,7 +1274,7 @@ export function freeAttackWeapon(gratuite: CreatureAttack): Weapon {
     damage: def.damage ? { ...def.damage } : { plusBF: false, flat: gratuite.bonus, ...(gratuite.bfInclus ? { bfInclus: true as const } : {}) },
     uid: `gratuite-${gratuite.cle}`, // #2907
   });
-  return gratuite.confere?.length ? { ...w, traitsConferes: gratuite.confere } : w; // ZI 03 l.77
+  return def.confere?.length ? { ...w, traitsConferes: def.confere } : w; // ZI 03 l.77
 }
 
 /** Attaque gratuite « dans le dos » lors d'une Fuite (LDB 15 l.63/66) : Test de Corps
