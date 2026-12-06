@@ -39,9 +39,10 @@ export const HEAL_SKILL = 'guerison';
 /** Id STABLE de la Compétence Soin aux animaux (LDB 09 l.521). */
 export const SOIN_AUX_ANIMAUX = 'soin-aux-animaux';
 
-/** `patient` est-il un animal, que soigne Soin aux animaux ? Le Groupe `animaux` (`groups.json`, maison #3045). LDB 09 l.535 */
+/** `patient` est-il un animal, que soigne Soin aux animaux ? Le Groupe `animaux-a-soigner` (`groups.json`, maison #6147).
+ *  LDB 09 l.535 */
 export function estUnAnimal(patient: Combatant): boolean {
-  return groupMatch('animaux', groupesDe(patient));
+  return groupMatch('animaux-a-soigner', groupesDe(patient));
 }
 
 /** Les actes que Soin aux animaux traite. LDB 09 l.527-528 */

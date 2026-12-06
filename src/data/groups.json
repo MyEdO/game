@@ -625,7 +625,49 @@
       "page": 110,
       "note": "LDB 08 l.3518"
     },
-    "maison": "Groupe composite (Q13 A, #3045) : il vise les bêtes, animaux sauvages compris, et les animaux domestiques. Il tranche aussi LDB 09 l.535 (créatures que Soin aux animaux soigne, #4804). Lecture révisable."
+    "maison": "Groupe composite (Q13 A, #3045) : il vise les bêtes, animaux sauvages compris, et les animaux domestiques. Lecture révisable."
+  },
+  {
+    "id": "sans-raison",
+    "type": "groups",
+    "label": "Créatures sans raison",
+    "source": {
+      "book": "livre-de-base",
+      "page": 338,
+      "note": "LDB 85 l.59"
+    },
+    "maison": "Porté par tout Trait Bestial (#6147) : la créature ne possède ni pensée, ni langage rationnel. Lecture révisable."
+  },
+  {
+    "id": "sujets-de-dressage",
+    "type": "groups",
+    "label": "Sujets de Dressage",
+    "source": {
+      "book": "livre-de-base",
+      "page": 121,
+      "note": "LDB 09 l.202, l.211"
+    },
+    "maison": "Porté par la créature que nomme une Spécialisation de Dressage, type d'animal, sans Trait Bestial ni Dressé (#6147). Lecture révisable."
+  },
+  {
+    "id": "animaux-a-soigner",
+    "type": "groups",
+    "label": "Animaux que soigne Soin aux animaux",
+    "inclut": [
+      "animaux-domestiques",
+      "sans-raison",
+      "sujets-de-dressage"
+    ],
+    "exceptGroups": [
+      "demon",
+      "mort-vivant"
+    ],
+    "source": {
+      "book": "livre-de-base",
+      "page": 130,
+      "note": "LDB 09 l.535"
+    },
+    "maison": "Groupe composite (#6147) : il tranche LDB 09 l.535, les créatures que soigne Soin aux animaux. Il vise les animaux domestiques et dressés (Trait Dressé), les créatures sans raison (Trait Bestial, LDB 85 l.59) et les sujets de Dressage (LDB 09 l.211), hormis les démons et les morts-vivants. Une créature douée de raison (Dragon, Grand aigle, Géant…) n'en est pas, sauf dressée. Lecture révisable."
   },
   {
     "id": "hors-la-loi",
