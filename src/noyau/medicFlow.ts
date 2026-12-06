@@ -71,7 +71,7 @@ export function refusDeSoins(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'c
   if (enCombat) return enCombat;
   if (heroId != null) return refusDuPatient(s, heroId, { npc });
   if (patientParDefaut(s, npc)) return null;
-  const blesse = membresDeLaCompagnieDuGroupe(s).find(isHealable);
+  const blesse = membresDeLaCompagnieDuGroupe(s).find((c) => isHealable(c));
   return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
 }
 

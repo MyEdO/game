@@ -20,7 +20,7 @@ const homme = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reikland
 
 describe('Soin aux animaux (LDB 09 l.521-528)', () => {
   it('le chien, la mule et le cheval sont des animaux ; un humain n’en est pas un (Groupe `animaux`, LDB 09 l.535)', () => {
-    expect([bete('chien'), bete('mule'), bete('cheval'), homme()].map(estUnAnimal)).toEqual([true, true, true, false]);
+    expect([bete('chien'), bete('mule'), bete('cheval'), homme()].map((c) => estUnAnimal(c))).toEqual([true, true, true, false]);
   });
 
   it('un soigneur à Soin aux animaux sans Guérison ouvre le soin d’un animal par Soin aux animaux, Blessures comme Hémorragie', () => {
