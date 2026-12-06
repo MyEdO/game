@@ -939,6 +939,7 @@ export const fr = {
   'ecran.editeur.scene.environnement.urbain': 'Urbain',
   'ecran.editeur.scene.environnement.sauvage': 'Sauvage',
   'ecran.editeur.scene.meteo': 'Météo',
+  'ecran.editeur.scene.visibilite': 'Visibilité',
   'ecran.editeur.scene.relief.cliff': 'Falaise (dénivelé infranchissable)',
   'ecran.editeur.scene.relief.ramp': 'Rampe (dénivelé franchissable)',
   'ecran.editeur.scene.relief.deck': 'Dalle de tablier (bord sur le vide)',

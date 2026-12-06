@@ -21,8 +21,8 @@
  * nombre de Tests), l'annulation par une Tente (LDB 74 — silence) et la dissipation des pénalités
  * sont maison, réglées par le registre `policy.ts` (`exposition-tests-nuit-difficile` /
  * `exposition-tests-nuit-extreme` / `exposition-tente-annule` / `exposition-dissipation-heures`) — cf.
- * `exposureTestCount`/`exposureShelterFromTent`. La météo de scène donne la sévérité : pluie/neige
- * = difficile, tempête = extrême (froid). Pur : mute `c`, renvoie jets + journal.
+ * `exposureTestCount`/`exposureShelterFromTent`. La sévérité est celle du temps du lieu
+ * (`weather.json › conditions[].exposition`). Pur : mute `c`, renvoie jets + journal.
  */
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
 import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Combatant, type CharKey, type Difficulty, type ItemInstance } from './types';
@@ -39,13 +39,6 @@ import type { ModLine } from './combat';
 import { nomDe } from './nom';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
-
-/** Sévérité d'Exposition dérivée de la météo de scène (donnée d'auteur — pas de simulation). */
-export function weatherExposure(weather?: string): ExposureSeverity {
-  if (weather === 'tempete') return 'extreme';
-  if (weather === 'pluie' || weather === 'neige') return 'difficile';
-  return 'clement';
-}
 
 /** Le personnage PORTE-t-il une protection contre les intempéries (Manteau/Cape, ch.65 l.44) ? Capacité
  *  `weatherProtection` AGRÉGÉE et GATÉE sur le port (`engine/capabilities`) — une cape doit être PORTÉE

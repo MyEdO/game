@@ -1054,7 +1054,7 @@ export type ProfilDeVoile = z.output<typeof profilDeVoileSchema>;
 const AXES_DE_LA_METEO_MARINE = {
   precipitations: ref('seaPrecipitation'),
   temperature: ref('seaTemperature'),
-  visibilite: ref('seaVisibility'),
+  visibilite: ref('visibilite'),
   vent: ref('seaWind'),
 };
 const META_DE_LA_METEO_MARINE = {

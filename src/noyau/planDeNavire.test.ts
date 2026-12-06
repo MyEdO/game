@@ -249,7 +249,7 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
   });
 
   it('le plateau coupe le modèle du navire sous le pont du groupe, et retire du volume les ponts au-dessus de la coupe', () => {
-    const coupes = (z: number, regard: 'tactique' | 'plateau' | 'immersion', x = 11) => plateauDeLaScene(s, [{ x, y: 4, z }], regard).coupesDesNavires;
+    const coupes = (z: number, regard: 'tactique' | 'plateau' | 'immersion', x = 11) => plateauDeLaScene(s, {}, [{ x, y: 4, z }], regard).coupesDesNavires;
     expect([coupes(0, 'tactique'), coupes(0, 'plateau'), coupes(0, 'immersion')]).toEqual([{ c1: heightAt(s, 11, 4, 1) }, { c1: heightAt(s, 11, 4, 1) }, {}]);
     expect([coupes(1, 'tactique'), coupes(1, 'plateau'), coupes(1, 'immersion')]).toEqual([{ c1: heightAt(s, 11, 4, 2) }, { c1: heightAt(s, 11, 4, 2) }, {}]);
     expect(coupes(2, 'tactique', 18)).toEqual({ c1: heightAt(s, 18, 4, 3) });
@@ -266,10 +266,10 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
     expect(heightAt(n, hune.x, hune.y, hune.z)).toBeGreaterThan(heightAt(n, passerelle.x, passerelle.y, passerelle.z));
     const montree = (depuis: typeof hune, regard: 'plateau' | 'tactique') => casesMontrees(volumeDuMonde(n), masqueDuRegard(n, [depuis], regard)).has('11,4,2');
     expect(montree(passerelle, 'plateau')).toBe(false);
-    expect(plateauDeLaScene(n, [passerelle], 'plateau').coupesDesNavires).toEqual({ c1: heightAt(n, hune.x, hune.y, hune.z) });
+    expect(plateauDeLaScene(n, {}, [passerelle], 'plateau').coupesDesNavires).toEqual({ c1: heightAt(n, hune.x, hune.y, hune.z) });
     expect(montree(embelle, 'plateau')).toBe(true);
     expect(montree(passerelle, 'tactique')).toBe(true);
-    expect(plateauDeLaScene(n, [passerelle], 'tactique').coupesDesNavires).toEqual({});
+    expect(plateauDeLaScene(n, {}, [passerelle], 'tactique').coupesDesNavires).toEqual({});
   });
 
   it('au plateau, un allié debout dans la hune y reste montré quand un autre se tient sur la passerelle, le navire non coupé (#4040)', () => {
@@ -277,7 +277,7 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
     const allies = [{ x: 11, y: 4, z: 2 }, { x: 7, y: 2, z: 3 }];
     expect(heightAt(n, 7, 2, 3)).toBeLessThan(heightAt(n, 11, 4, 2));
     expect(casesMontrees(volumeDuMonde(n), masqueDuRegard(n, allies, 'plateau')).has('11,4,2')).toBe(true);
-    expect(plateauDeLaScene(n, allies, 'plateau').coupesDesNavires).toEqual({});
+    expect(plateauDeLaScene(n, {}, allies, 'plateau').coupesDesNavires).toEqual({});
   });
 
   it('au plateau, le groupe seul dans la hune la voit, voit sous ses pieds la passerelle et les gaillards, le navire non coupé (#4040)', () => {
@@ -289,7 +289,7 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
     const montrees = casesMontrees(volumeDuMonde(n), masqueDuRegard(n, [hune], 'plateau'));
     expect(montrees.has('11,4,2'), 'la hune où se tient le groupe').toBe(true);
     expect(marchables3.filter((cle) => !montrees.has(cle)), 'les cases marchables de la couche 3, sous le pied du groupe').toEqual([]);
-    expect(plateauDeLaScene(n, [hune], 'plateau').coupesDesNavires, 'aucune coupe sous le plancher de la hune').toEqual({});
+    expect(plateauDeLaScene(n, {}, [hune], 'plateau').coupesDesNavires, 'aucune coupe sous le plancher de la hune').toEqual({});
   });
 
   it('du haut d’une échelle de trappe, au niveau du pont du dessus, ce pont reste montré à ce niveau et coupé au-dessus de lui', () => {
@@ -304,7 +304,7 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
       for (const regard of ['tactique', 'plateau'] as const) {
         const montrees = casesMontrees(volumeDuMonde(s), masqueDuRegard(s, [haut], regard));
         expect(pont.filter((cle) => !montrees.has(cle)), `${regard} depuis ${JSON.stringify(haut)}`).toEqual([]);
-        const coupe = plateauDeLaScene(s, [haut], regard).coupesDesNavires.c1;
+        const coupe = plateauDeLaScene(s, {}, [haut], regard).coupesDesNavires.c1;
         expect(coupe === undefined || coupe > heightAt(s, haut.x, haut.y, haut.z), `${regard} depuis ${JSON.stringify(haut)} : coupe ${coupe}`).toBe(true);
       }
     }
@@ -312,7 +312,7 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
 
   it('la clé du monde change quand le navire bouge', () => {
     const deplace = (x: number) => poserLesNavires({ ...authored('O'), entities: authored('O').entities.map((e) => (e.id === 'c1' ? { ...e, pos: { x, y: 2 } } : e)) });
-    expect(plateauDeLaScene(deplace(11), [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(deplace(10), [], 'immersion').cleDuMonde);
+    expect(plateauDeLaScene(deplace(11), {}, [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(deplace(10), {}, [], 'immersion').cleDuMonde);
   });
 
   it('la clé du monde change quand le navire vaincu quitte la scène, ses décors restés sur ses ponts', () => {
@@ -322,7 +322,7 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
     removeEntities(get, set, ['c1']);
     expect(provenanceDesNavires(scene).cases.size).toBe(0);
     expect(empreinteDesDecors(scene)).toBe(empreinteDesDecors(s));
-    expect(plateauDeLaScene(scene, [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(s, [], 'immersion').cleDuMonde);
+    expect(plateauDeLaScene(scene, {}, [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(s, {}, [], 'immersion').cleDuMonde);
   });
 
   it('le plateau ne dessine aucune arête des ponts, que la marche garde', () => {
