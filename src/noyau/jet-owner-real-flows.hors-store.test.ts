@@ -155,7 +155,7 @@ describe('#1015 — sonde 5 : `activity` (hors combat) — accord avec la route 
     banc.setState({ net: NET_COOP });
     g().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
-    withActingSeat(1, () => pratiquer(g, 'b', 'mendier'));
+    withActingSeat(1, () => pratiquer(g, 'b', 'revenus'));
     expect(g().pendingActivity?.heroId, 'précondition : l’Activité du héros `b` est ouverte').toBe('b');
     // Route du choix de l'interlude (le héros de la rangée) et route par PORTEUR nomment le même siège.
     expect([0, 1, 2].map((s) => intentAllowedFor(g(), s, 'fenetreChoisir', ['interlude', 'pratiquer', true, 'b']))).toEqual([false, true, false]);
@@ -181,7 +181,7 @@ describe('#1015 — sonde 6 : SOLO bit-à-bit', () => {
     banc.setState({ net: NET_SOLO });
     g().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
-    pratiquer(g, 'a', 'mendier');
+    pratiquer(g, 'a', 'revenus');
     expect(g().pendingActivity?.heroId).toBe('a');
     for (const i of ACTIVITY_VERBS) expect(intentAllowedFor(g(), 0, ...geste(i)), i).toBe(true);
   });

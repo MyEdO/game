@@ -106,8 +106,15 @@ describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 
   });
 
   it('le contrecoup d’Incantation Critique reste lu sur le Talent Diction instinctive (`VDM 02 l.52`)', () => {
-    expect(hasInstinctiveDiction(mk({ talents: [{ talentId: 'diction-instinctive', times: 1 }] as Combatant['talents'] }))).toBe(true);
-    expect(hasInstinctiveDiction(mk())).toBe(false);
+    const diction = catalogueDeTest({
+      ...LIVRE_D_INCANTATION,
+      'talents.json': [{
+        id: 'diction-instinctive', type: 'talents', label: 'Diction de test', source: { book: 'livre-de-base', page: 1 },
+        max: null, test: null, combat: { castNoMiscastOnDouble: true },
+      }],
+    });
+    expect(hasInstinctiveDiction(mk({ talents: [{ talentId: 'diction-instinctive', times: 1 }] as Combatant['talents'] }), diction)).toBe(true);
+    expect(hasInstinctiveDiction(mk(), diction)).toBe(false);
   });
 });
 

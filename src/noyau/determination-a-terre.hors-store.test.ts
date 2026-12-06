@@ -6,6 +6,8 @@
  * verrou : elle est donc OUVERTE à 0 PB — c'est son usage prévu. Le GESTE « Se relever », lui, ne rend
  * rien : il reste refusé (`LDB 16 l.35`). Deux verdicts différents, et c'est la règle.
  */
+import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -19,7 +21,6 @@ import { t } from '../i18n';
 import type { Combatant, ConditionInstance } from '../engine/types';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema } from '../data/schemas/grammaire/valeurs';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,14 +50,14 @@ describe('Détermination — « Retirez un État » relève d’À Terre à 0 Bl
     expect(findConditionById('a-terre')!.resolveHeals, 'sans ce champ, la règle l.61 n’a plus de porteur').toBe(1);
   });
 
-  it('0 PB + 1 Détermination → `depenserLaDetermination` : État retiré, 1 PB regagné, point débité, journal « se relève »', () => {
+  it('0 PB + 1 Détermination → `depenserLaDetermination` : État retiré, 1 PB regagné, point débité, le fait du soin au journal', () => {
     const { H } = setup(0, 1);
     banc.getState().depenserLaDetermination(H.id, 'retirerUnEtat', 'a-terre');
     const apres = vivant(H.id);
     expect(hasCondition(apres, 'a-terre'), 'l’État n’a pas été retiré (LDB 17 l.61)').toBe(false);
     expect(apres.wounds.current, 'la Blessure de la mise debout n’a pas été rendue').toBe(1);
     expect(apres.resolve).toBe(0);
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toContain(t('cs.fragGettingUp'));
+    expect(faitsDe(banc.getState().battle!.log.map((e) => e.entree))).toContainEqual({ genre: 'blessures', cible: H.id, camp: campOf(apres), valeur: 1 });
   });
 
   it('0 PB + 1 Détermination → `depenserLaDetermination` (par id) : même verdict', () => {

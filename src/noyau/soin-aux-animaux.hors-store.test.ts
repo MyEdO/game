@@ -1,36 +1,58 @@
 /**
- * Soin aux animaux (#4804, lot C3) : le Test qui soigne un animal (Groupe `animaux`). LDB 09 l.521-528 ; LDB 09 l.535
+ * Soin aux animaux (#4804, lot C3) : le Test qui soigne un animal (Groupe `animaux-a-soigner`, #6147). LDB 09 l.521-528 ;
+ * LDB 09 l.535
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createHero } from '../engine/character';
-import { projeterLaBete } from './monde/spawn';
+import { projeterLaBete, spawnEnemy } from './monde/spawn';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { garanti } from '../lib/garanti';
 import { estUnAnimal, refusDuTestDeSoin, soinDOuverture, stopBleedOutcome } from '../engine/healing';
 import type { Combatant } from '../engine/types';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const soigneur = (skills: string[]): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'S', seed: 2 });
   h.skills = [...h.skills.filter((s) => s.id !== 'guerison' && s.id !== 'soin-aux-animaux'), ...skills.map((id) => ({ id, characteristic: 'intelligence' as const, advances: 10 }))];
   return h;
 };
-const bete = (id: string) => projeterLaBete({ uid: `pos-${id}`, nature: 'bete', ownerId: 'h', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id } }, undefined);
+/** Une bête dressée (Trait Dressé), donc un animal. */
+const animal = () => projeterLaBete({
+  uid: 'pos-chien', nature: 'bete', ownerId: 'h', location: { kind: 'avec-son-proprietaire' }, items: [],
+  ref: { custom: { type: 'statblock', label: 'Chien', char: { M: 6, 'capacite-de-combat': 35, force: 25, endurance: 25, initiative: 30, agilite: 35, intelligence: 15, 'force-mentale': 20, B: 10 }, traits: [{ id: 'dresse-dompte' }] } },
+}, undefined);
 const homme = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'P', seed: 4 });
 
 describe('Soin aux animaux (LDB 09 l.521-528)', () => {
-  it('le chien, la mule et le cheval sont des animaux ; un humain n’en est pas un (Groupe `animaux`, LDB 09 l.535)', () => {
-    expect([bete('chien'), bete('mule'), bete('cheval'), homme()].map((c) => estUnAnimal(c))).toEqual([true, true, true, false]);
+  it('une créature sans raison (Trait Bestial) en est un ; une créature douée de raison n’en est pas un, sauf dressée (#6147)', () => {
+    const porteur = (...traits: string[]) => estUnAnimal(combattantDeTest({ groups: ['bete'], traits: traits.map((id) => ({ id })) }));
+    expect([porteur('bestial'), porteur(), porteur('dresse-monture'), estUnAnimal(combattantDeTest())]).toEqual([true, false, true, false]);
+  });
+
+  it('toute créature que nomme une Spécialisation de Dressage en est un (LDB 09 l.202, l.211)', () => {
+    const cat = catalogueDuProcessus();
+    const horsDuSoin = collectionDuCatalogue('creatures', cat)
+      .filter((c) => c.specialisationDeDressage && !estUnAnimal(spawnEnemy({ ref: c.id }, `x-${c.id}`, undefined, undefined, cat)))
+      .map((c) => c.id);
+    expect(horsDuSoin).toEqual([]);
+  });
+
+  it('un démon ou un mort-vivant n’en est pas un, Bestial ou dressé (#6147)', () => {
+    const porteur = (...traits: string[]) => estUnAnimal(combattantDeTest({ traits: traits.map((id) => ({ id })) }));
+    expect([porteur('bestial', 'demoniaque'), porteur('dresse-monture', 'mort-vivant')]).toEqual([false, false]);
   });
 
   it('un soigneur à Soin aux animaux sans Guérison ouvre le soin d’un animal par Soin aux animaux, Blessures comme Hémorragie', () => {
     const s = soigneur(['soin-aux-animaux']);
-    expect(soinDOuverture(s, 'blessures', bete('chien'))?.test).toBe('soin-aux-animaux');
-    expect(soinDOuverture(s, 'hemorragie', bete('chien'))?.test).toBe('soin-aux-animaux');
+    expect(soinDOuverture(s, 'blessures', animal())?.test).toBe('soin-aux-animaux');
+    expect(soinDOuverture(s, 'hemorragie', animal())?.test).toBe('soin-aux-animaux');
   });
 
   it('Soin aux animaux est refusé sur un humain, hors des deux actes, et sans la Compétence', () => {
-    const chien = bete('chien');
+    const chien = animal();
     expect(refusDuTestDeSoin(soigneur(['soin-aux-animaux']), 'blessures', { test: 'soin-aux-animaux', bandages: false }, homme())).not.toBeNull();
     expect(refusDuTestDeSoin(soigneur(['soin-aux-animaux']), 'munition', { test: 'soin-aux-animaux', bandages: false }, chien)).not.toBeNull();
     expect(refusDuTestDeSoin(soigneur([]), 'blessures', { test: 'soin-aux-animaux', bandages: false }, chien)).not.toBeNull();

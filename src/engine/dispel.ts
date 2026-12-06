@@ -15,6 +15,8 @@
 import { Combatant, ActiveEffect } from './types';
 import type { Applique } from './faits';
 import { removeActiveEffects } from './conditions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Un Sort PERMANENT actif et dissipable : identité + NI (le DR à atteindre) + porteurs de ses effets. */
 export interface DispellableSpell {
@@ -60,9 +62,9 @@ export interface EffetsRetires {
  *  `removeActiveEffects`, comme l'expiration naturelle). Rend, par combattant nettoyé, les effets retirés : le Sort
  *  dissipé s'achève, sa fin (`flowAtExpiry`) se joue (LDB 46 l.160 ; VDM 08 l.518). `recueil` reçoit ce que la
  *  réconciliation dit des États PORTÉS qui partent avec le Sort (#1695) : sans lui, trois États tomberaient sans une ligne. */
-export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string, recueil?: Applique): EffetsRetires[] {
+export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string, recueil: Applique | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): EffetsRetires[] {
   return combatants.flatMap((porteur) => {
-    const echus = removeActiveEffects(porteur, (e) => isFromSpell(e, spellId, casterId), recueil);
+    const echus = removeActiveEffects(porteur, (e) => isFromSpell(e, spellId, casterId), recueil, cat);
     return echus.length ? [{ porteur, echus }] : [];
   });
 }

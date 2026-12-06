@@ -6,6 +6,7 @@
 import { Combatant, type Difficulty, type TestIds } from './types';
 import { hasSurgery } from './combatFeatures/dispatch';
 import {
+  COND,
   loseWounds,
   removeCondition,
   reprendreConnaissance,
@@ -27,8 +28,9 @@ import { possesses } from './skills';
 import { objetDuTrapping } from './items';
 import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
-import type { Applique } from './faits';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { entreeDeFait, type Applique } from './faits';
+import { campOf } from './relations';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -38,9 +40,10 @@ export const HEAL_SKILL = 'guerison';
 /** Id STABLE de la Compétence Soin aux animaux (LDB 09 l.521). */
 export const SOIN_AUX_ANIMAUX = 'soin-aux-animaux';
 
-/** `patient` est-il un animal, que soigne Soin aux animaux ? Le Groupe `animaux` (`groups.json`, maison #3045). LDB 09 l.535 */
+/** `patient` est-il un animal, que soigne Soin aux animaux ? Le Groupe `animaux-a-soigner` (`groups.json`, maison #6147).
+ *  LDB 09 l.535 */
 export function estUnAnimal(patient: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return groupMatch('animaux', groupesDe(patient, cat), cat);
+  return groupMatch('animaux-a-soigner', groupesDe(patient, cat), cat);
 }
 
 /** Les actes que Soin aux animaux traite. LDB 09 l.527-528 */
@@ -220,21 +223,20 @@ export function lodgedAmmoCount(target: Combatant, cat: Catalogue = catalogueDuP
   return stacks(target, 'munition-logee', cat);
 }
 
-/** Options de routage d'`applyHealWounds` — chaque chemin de gain de PB (Guérison, sorts/potions,
- *  drain, repos) porte ses propres à-côtés sans dupliquer le plafond de munition logée. */
+/** Options d'`applyHealWounds`. */
 export interface HealWoundsOptions {
-  /** Lève l'Inconscient et remet l'horloge de mort à zéro dès qu'on repasse > 0 PB (LDB 18 l.15).
-   *  Défaut `true` (comportement historique). Le repos gère sa PROPRE réanimation (+ À Terre, non
-   *  couvert ici) — `false` pour éviter un double traitement partiel. */
+  /** Réveil par les PB (LDB 18 l.15), défaut `true`. Le repos fait le sien, À Terre compris (`applyRecoveryDay`). */
   wake?: boolean;
-  /** Libellé de journal spécifique au chemin (reçoit le nombre de PB EFFECTIVEMENT rendus, déjà
-   *  plafonné, et la sortie de l'Inconscient au réveil, `undefined` sans réveil) — sinon le libellé par
-   *  défaut du chemin Guérison, réveil compris. */
-  log?: (healed: number, reveil: Applique | undefined) => EntreeDuJournal[];
+  /** Regagnées par drain : un drain vain ne dit rien. */
+  vol?: true;
+  /** Soin d'un Sort ou d'une Prière. LDB 16 l.107 */
+  magique?: true;
+  /** La source du lot qui soigne, portée par ses faits. */
+  source?: SourceDuFait;
 }
 
-/** Montant de PB effectivement rendus par un `delta` positif (plafond munitions Empaleuses logées,
- *  LDB 62 l.250) — calcul PUR, SOURCE UNIQUE du plafond de tout soin de PB (`applyHealWounds`, #473). */
+/** Montant de PB effectivement rendus par un `delta` positif, plafonné par les munitions logées (LDB 62 l.250) — calcul
+ *  PUR, SOURCE UNIQUE du plafond de tout soin de PB (`applyHealWounds`, #473). */
 export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (delta <= 0) return delta;
   const before = target.wounds.current;
@@ -242,37 +244,34 @@ export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogu
   return Math.min(cap, before + delta) - before;
 }
 
-/** SOURCE UNIQUE de gain de Blessures (mutation) — routée par les 4 chemins qui rendent des PB
- *  (Guérison, sorts/prières/potions `heal`/`healCaster`, drain `lifeSteal`, repos naturel). Lève
- *  l'Inconscient et remet l'horloge de mort à zéro quand on repasse > 0 PB (LDB 18 l.15, `wake`).
- *  Plafonné par les munitions Empaleuses logées, sans exception de chemin : « Chaque flèche ou
- *  balle non retirée vous empêche de guérir 1 de vos Blessures » (LDB 62 l.250 — formulation
- *  générale, aucune restriction au Test de Guérison). Renvoie un journal. */
+/** SOURCE UNIQUE de gain de Blessures (mutation), plafonné par `cappedHealAmount`. LDB 18 l.15 ; LDB 62 l.250 ;
+ *  LDB 16 l.107. Émet dans `a`, dans l'ordre, le fait de Blessures des PB réellement regagnés (0 pour un soin qui
+ *  n'apporte rien, rien d'un drain vain), ceux de l'Hémorragie retirée et de sa sortie (`magique`), ceux du réveil et
+ *  de ses suites, puis la réconciliation. Un `delta` négatif est une perte (`loseWounds`, LDB 09 l.263). Rend la
+ *  variation réelle des PB. */
 export function applyHealWounds(
-  target: Combatant, delta: number, opts: HealWoundsOptions = {},
+  target: Combatant, delta: number, a: Applique, opts: HealWoundsOptions = {},
   cat: Catalogue = catalogueDuProcessus(),
-): EntreeDuJournal[] {
-  const { wake = true, log: customLog } = opts;
-  if (delta < 0) {
-    const consequences: Applique = [];
-    loseWounds(target, -delta, null, consequences, 'sans', cat); // LDB 09 l.263
-    return consequences;
+): number {
+  const { wake = true, vol, magique, source } = opts;
+  if (delta < 0) return -loseWounds(target, -delta, null, a, 'sans', cat);
+  const healed = cappedHealAmount(target, delta, cat);
+  target.wounds.current += healed;
+  if (healed > 0 || !vol) a.push(entreeDeFait(target, { genre: 'blessures', cible: target.id, camp: campOf(target), valeur: healed, ...(vol ? { vol } : {}) }, source));
+  if (delta === 0) return 0;
+  if (magique) {
+    const sortieDuSaignement: Applique = [];
+    for (const f of faitsDesPoses(target, [COND.hemorragique], () => removeCondition(target, COND.hemorragique, healed, sortieDuSaignement, cat))) a.push(entreeDeFait(target, f, source));
+    a.push(...sortieDuSaignement);
   }
-  if (delta === 0) return customLog ? customLog(0, undefined) : [ligneDeTexte(t('heal.nothing', { name: nomDe(target) }))];
-  const before = target.wounds.current;
-  target.wounds.current = before + cappedHealAmount(target, delta, cat);
-  const healed = target.wounds.current - before;
-  const sortie: Applique = [];
-  const reveil = wake && target.wounds.current > 0 && reprendreConnaissance(target, sortie, cat) ? sortie : undefined;
-  if (wake && target.wounds.current > 0) target.roundsAtZero = 0;
-  const log = customLog ? customLog(healed, reveil) : [
-    ligneDeTexte(healed > 0 ? t('heal.gain', { name: nomDe(target), n: healed, cur: target.wounds.current, max: target.wounds.max }) : t('heal.lodgedBlocks', { name: nomDe(target) })),
-    ...(reveil ? [ligneDeTexte(t('heal.awake', { name: nomDe(target) })), ...reveil] : []),
-  ];
+  if (wake && target.wounds.current > 0) {
+    target.roundsAtZero = 0;
+    reprendreConnaissance(target, a, source, cat);
+  }
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
   // (Grave), LDB 20 l.170) revient par la réconciliation — un soin ne guérit pas la fièvre.
-  log.push(...syncDerivedConditions(target, cat));
-  return log;
+  a.push(...syncDerivedConditions(target, cat));
+  return healed;
 }
 
 /** Applique l'arrêt d'Hémorragie (mutation). `dr` = DR du Test réussi. */
@@ -301,7 +300,8 @@ export function resolveWoundsHeal(
   target.soinRencontreUtilise = true;
   const guerison = p.test === 'guerison';
   const healed = healWoundsDelta(intBonus, sl, success, p.test);
-  const log = applyHealWounds(target, healed, {}, cat);
+  const log: Applique = [];
+  applyHealWounds(target, healed, log, {}, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
   if (guerison && isAstoundingFailure(success, sl)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
