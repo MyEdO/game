@@ -54,7 +54,6 @@ import type { Jeu } from './etat';
 import type { IdDEntiteDeScene, IdDeHeros, IdDeJeuDeTaverne, IdDeProfilStandard } from './designations';
 import { bourseOf } from '../engine/bourse';
 import {
-  opposedAttackerLabel,
   monoStep,
   bandStep,
   choiceStep,
@@ -2647,38 +2646,9 @@ export const GENRES_D_ETAPE = [
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Applier de la manche : MUET côté conséquence (l'issue est GLOBALE — elle se décide à la clôture,
-     *  dans le réducteur du socle) ; ne pousse que la ligne de récit de ce qui est tombé. */
-    [TAVERN_ROUND_KIND]: (get, set, step, acteur) => {
-      const dr = (n: number) => `${n >= 0 ? '+' : ''}${n} DR`;
-      if (step.participants) {
-        const lines = step.participants.map((row): EntreeDuJournal => {
-          // Le porteur se résout par l'accesseur de la TABLE (`tavernActor`), pas par celui du combat :
-          // un adversaire à FICHE est une entité de SCÈNE, qu'`actorIn` ne trouve pas — sa rangée
-          // retombait alors sur `row.label`, qui est le libellé de son TEST. Le journal disait « Force :
-          // −4 DR. » là où l'écran disait « Négociant : 0/10 » : deux surfaces, deux noms, un joueur qui
-          // attribue le score au mauvais camp.
-          const acteur = tavernActor(get, row.id);
-          const who = acteur ? nomDe(acteur) : row.label ?? row.id;
-          return ligneDeTexte(`${who} : ${dr(row.result?.sl ?? 0)}.`);
-        });
-        lines.push(...torchonRate(get, set, step.participants));
-        return { applique: lines };
-      }
-      if (!step.result) return {};
-      // MANCHE MONO à jet adverse FIGÉ : le journal nomme les DEUX camps, comme la BANDE ci-dessus et
-      // comme la rangée de la fenêtre — même dérivation du côté adverse (`opposedAttackerLabel`, source
-      // unique). Sans elle, la manche se racontait par un libellé nu (« Force : +4 DR. ») où ni le
-      // joueur, ni son vis-à-vis, ni ce que chacun a obtenu n'étaient lisibles.
-      const opp = step.meta?.opposed;
-      const mien = acteur && nomDe(acteur);
-      const lignes = [`${mien ? `${mien} — ` : ''}${step.rollLabel ?? 'Jeu'} : ${dr(step.result.sl)}.`];
-      if (opp?.aT) {
-        const sien = opposedAttackerLabel(opp);
-        lignes.push(`${opp.attackerName}${sien ? ` — ${sien}` : ''} : ${dr(opp.aT.sl)}.`);
-      }
-      return { applique: lignes.map((x) => ligneDeTexte(x)) };
-    },
+    /** Applier de la manche : l'issue est GLOBALE, la clôture la décide (réducteur du socle) ; chaque dé est dit par
+     *  sa rangée. Il ne dit que le torchon raté d'une bande. */
+    [TAVERN_ROUND_KIND]: (get, set, step) => (step.participants ? { applique: torchonRate(get, set, step.participants) } : {}),
     /** APPLIER du CHOIX d'option : le dernier choix committé APPEND la bande du tour à la MÊME fenêtre —
      *  les rangées ne peuvent être montées qu'une fois toutes les options connues (la Difficulté et la
      *  Compétence de chaque rangée en dépendent). « Déclaration AVANT jets » : personne ne lance avant que
