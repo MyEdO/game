@@ -775,7 +775,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
   // LDB 85 l.245 ; #6003
   const mutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;
-  if (r.variante && mutation) attacherLaMutation(hero, garanti(mutationById(mutation, cat), mutation, 'mutation de la variante'), r.variante.flux, cat);
+  if (r.variante && mutation) attacherLaMutation(hero, garanti(mutationById(mutation, cat), mutation, 'mutation de la variante'), r.variante.flux, [], cat);
   return hero;
 }
 

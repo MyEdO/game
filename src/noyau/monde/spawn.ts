@@ -197,7 +197,7 @@ function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], cat: C
 
 /** `c` porte chaque mutation de `mutations` comme la mutation gagnée en jeu (`attacherLaMutation`), sur `rng`. */
 function porterLesMutations(c: Combatant, mutations: readonly Mutation[], rng: RNG, cat: Catalogue): void {
-  for (const m of mutations) attacherLaMutation(c, m, rng, cat);
+  for (const m of mutations) attacherLaMutation(c, m, rng, [], cat);
 }
 
 /** Compétences d'un statbloc au FORMAT LIVRE (« Langue (Magick) 63 », « Focalisation 65 ») : la
