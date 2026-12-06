@@ -31,6 +31,8 @@ import { fenetreDuJeu } from './combatAuto';
 import { batailleEnVue } from './batailleEnVue';
 import { cloturesDInterlude, type PendingActivity } from './interludeFlow';
 import type { Combatant } from '../engine/types';
+import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { poserEtatAAuteur } from '../engine/conditions';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { pratiquer } from './interlude.testkit';
@@ -891,10 +893,10 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
 });
 
 describe('Rassemblement (ADE II 8 l.122)', () => {
-  /** Ouvre un Round avec le premier PJ à 1 Blessure, puis déclenche le Rassemblement. */
-  function rallyBlesse() {
+  /** Ouvre un Round avec le premier PJ à `pb` Blessures (et ses `conditions`), puis déclenche le Rassemblement. */
+  function rallyBlesse(pb = 1, conditions: Combatant['conditions'] = []) {
     start({ situations: [['motivation']] });
-    const party = banc.getState().party.map((h, i) => i === 0 ? blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 1 } }) : h);
+    const party = banc.getState().party.map((h, i) => i === 0 ? blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: pb }, conditions: [...h.conditions, ...conditions] }) : h);
     banc.setState({ party });
     banc.setState({ massBattle: { ...mbState(), phase: 'round', awaitingNext: true }, screen: 'massBattle' });
     banc.getState().fenetreChoisir('batailleDeMasse', 'rallier', true);
@@ -912,6 +914,14 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     resolveBattleTest({ roll: 10, success: true, sl });
     expect(banc.getState().party.find((h) => h.id === pa.heroId)!.wounds.current).toBe(1 + sl + be);
     expect(mbState().ralliedHeroes).toContain(pa.heroId);
+  });
+
+  it('un PJ Inconscient qui regagne des Blessures reprend connaissance, dans l’état comme au journal (LDB 18 l.15)', () => {
+    const { pa } = rallyBlesse(0, [{ id: 'inconscient', value: 1 }]);
+    resolveBattleTest({ roll: 10, success: true, sl: 1 });
+    const apres = banc.getState().party.find((h) => h.id === pa.heroId)!;
+    expect(apres.conditions.some((c) => c.id === 'inconscient')).toBe(false);
+    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'etat', cible: pa.heroId, camp: campOf(apres), id: 'inconscient', valeur: -1 });
   });
 
   it('Test échoué : aucune Blessure regagnée, et le PJ a consommé son Rassemblement du Round', () => {

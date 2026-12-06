@@ -13,8 +13,15 @@
       "n": 1,
       "sides": 10
     },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "mendier-ennuis"
+      }
+    },
     "entries": [
       {
+        "id": "gardes",
         "min": 1,
         "max": 3,
         "label": "Les gardes locaux vous délogent",
@@ -35,6 +42,7 @@
         ]
       },
       {
+        "id": "autres-mendiants",
         "min": 4,
         "max": 7,
         "label": "Les autres mendiants du coin défendent leur place",
@@ -59,6 +67,7 @@
         ]
       },
       {
+        "id": "journee-perdue",
         "min": 8,
         "max": 10,
         "label": "D’importants échecs : la journée n’aura rien rapporté",
@@ -2719,7 +2728,7 @@
   {
     "id": "vdm-catastrophes-de-brassage",
     "type": "tables",
-    "label": "Catastrophes de brassage (VDM)",
+    "label": "Catastrophes de brassage",
     "borneHauteOuverte": true,
     "die": {
       "n": 1,
@@ -2729,8 +2738,15 @@
       "book": "vents-de-la-magie",
       "page": 161
     },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "vdm-catastrophe-de-brassage"
+      }
+    },
     "entries": [
       {
+        "id": "avariee",
         "min": 1,
         "max": 3,
         "label": "Avariée",
@@ -2742,6 +2758,7 @@
         ]
       },
       {
+        "id": "en-fumee-et-enfume",
         "min": 4,
         "max": 4,
         "label": "En fumée et enfumé",
@@ -2753,6 +2770,7 @@
         ]
       },
       {
+        "id": "empote",
         "min": 5,
         "max": 5,
         "label": "Empoté",
@@ -2764,6 +2782,7 @@
         ]
       },
       {
+        "id": "migraines",
         "min": 6,
         "max": 6,
         "label": "Migraines",
@@ -2775,6 +2794,7 @@
         ]
       },
       {
+        "id": "brulures-acides",
         "min": 7,
         "max": 7,
         "label": "Brûlures acides",
@@ -2797,6 +2817,7 @@
         ]
       },
       {
+        "id": "explosion-sans-importance",
         "min": 8,
         "max": 8,
         "label": "Explosion sans importance !",
@@ -2820,6 +2841,7 @@
         ]
       },
       {
+        "id": "explosion",
         "min": 9,
         "max": 9,
         "label": "Explosion !",
@@ -2843,6 +2865,7 @@
         ]
       },
       {
+        "id": "au-feu",
         "min": 10,
         "max": 10,
         "label": "Au feu !",
@@ -2854,6 +2877,7 @@
         ]
       },
       {
+        "id": "grosse-explosion",
         "min": 11,
         "max": null,
         "label": "Grosse explosion !",
@@ -2881,7 +2905,7 @@
   {
     "id": "vdm-symboles-augure",
     "type": "tables",
-    "label": "Tableau des Symboles — Augure (VDM)",
+    "label": "Tableau des Symboles — Augure",
     "die": {
       "n": 1,
       "sides": 10
@@ -2891,8 +2915,15 @@
       "page": 45,
       "note": "VDM 03 « TABLEAU DES SYMBOLES »"
     },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "vdm-symbole-augure"
+      }
+    },
     "entries": [
       {
+        "id": "morrslieb",
         "min": 1,
         "max": 1,
         "label": "Morrslieb",
@@ -2904,6 +2935,7 @@
         ]
       },
       {
+        "id": "morr",
         "min": 2,
         "max": 2,
         "label": "Morr",
@@ -2915,6 +2947,7 @@
         ]
       },
       {
+        "id": "ulric",
         "min": 3,
         "max": 3,
         "label": "Ulric",
@@ -2926,6 +2959,7 @@
         ]
       },
       {
+        "id": "la-tour",
         "min": 4,
         "max": 4,
         "label": "La Tour",
@@ -2937,6 +2971,7 @@
         ]
       },
       {
+        "id": "sigmar",
         "min": 5,
         "max": 5,
         "label": "Sigmar",
@@ -2948,6 +2983,7 @@
         ]
       },
       {
+        "id": "le-marteau-legendaire",
         "min": 6,
         "max": 6,
         "label": "Le Marteau Légendaire",
@@ -2959,6 +2995,7 @@
         ]
       },
       {
+        "id": "verena",
         "min": 7,
         "max": 7,
         "label": "Verena",
@@ -2970,6 +3007,7 @@
         ]
       },
       {
+        "id": "blitzbeil",
         "min": 8,
         "max": 8,
         "label": "Blitzbeil",
@@ -2981,6 +3019,7 @@
         ]
       },
       {
+        "id": "le-donjon",
         "min": 9,
         "max": 9,
         "label": "Le Donjon",
@@ -2992,6 +3031,7 @@
         ]
       },
       {
+        "id": "le-demon",
         "min": 10,
         "max": 10,
         "label": "Le Démon",
