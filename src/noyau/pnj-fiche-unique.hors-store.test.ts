@@ -18,12 +18,11 @@ import { applyEffects } from './combatEffects';
 import type { Combatant } from '../engine/types';
 import { EFFECT_HANDLERS } from './combatEffects';
 import { startPursuitSchema, givePossessionSchema } from '../data/schemas/defs-scenes/effets';
-import { findCreatureById, findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { validateScene } from './validateScene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
@@ -35,7 +34,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 const presetPnjById = (id: string) => presetDuNarratif(get().campaignNarratif)(id);
 
 function pose(entities: SceneEntity[]): void {
-  set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) as Combatant[], scene: { ...emptyScene('scene-test'), entities }, battle: null, sequence: null, pendingCascade: null, medic: null } as never);
+  set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) as Combatant[], scene: { ...emptyScene('scene-test', undefined, undefined, get().catalogue), entities }, battle: null, sequence: null, pendingCascade: null, medic: null } as never);
 }
 
 const GERTA: SceneEntity = { id: 'gerta', kind: 'personnage', pos: { x: 1, y: 1 }, label: 'Gerta la Rusée', creature: { id: 'humain' }, tavernGame: { id: 'dominos' } };
@@ -45,8 +44,8 @@ describe('#1882 — un PNJ, une fiche, UN nom', () => {
   
   it('le même PNJ nommé porte le même nom en combat (`ficheDEntite`) et à la taverne (`sceneNpc`)', () => {
     pose([GERTA]);
-    const combat = ficheDEntite(GERTA, presetPnjById);
-    const taverne = sceneNpc(get().scene, 'gerta', presetPnjById)!;
+    const combat = ficheDEntite(GERTA, presetPnjById, undefined, get().catalogue);
+    const taverne = sceneNpc(get().scene, 'gerta', presetPnjById, undefined, get().catalogue)!;
     expect(combat.label).toBe('Gerta la Rusée');
     expect(taverne.label).toBe(combat.label);
     jouerALaTaverne(get, set, get().party[0].id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'gerta' } });
@@ -56,39 +55,39 @@ describe('#1882 — un PNJ, une fiche, UN nom', () => {
   it('sans nom d’entité, l’individu anonyme porte le même nom tiré sur les deux chemins (#3712)', () => {
     const anonyme: SceneEntity = { ...GERTA, label: undefined };
     pose([anonyme]);
-    const combat = ficheDEntite(anonyme, presetPnjById).label;
-    expect(combat).not.toBe(findCreatureById('humain')!.label);
-    expect(sceneNpc(get().scene, 'gerta', presetPnjById)!.label).toBe(combat);
+    const combat = ficheDEntite(anonyme, presetPnjById, undefined, get().catalogue).label;
+    expect(combat).not.toBe(entreeDe('creatures', 'humain', get().catalogue)!.label);
+    expect(sceneNpc(get().scene, 'gerta', presetPnjById, undefined, get().catalogue)!.label).toBe(combat);
   });
 });
 
 describe('#1882 — la porte et la fiche disent la MÊME chose d’un porteur', () => {
   it('un `presetId` VIDE n’est pas un porteur : l’entité que le schéma et `validateScene` acceptent, `ficheDEntite` la joue', () => {
     const ent = { id: 'p', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: 'humain' }, presetId: '' } as SceneEntity;
-    expect(parserSousCatalogue(sceneEntitySchema, ent, catalogueDuProcessus()).success).toBe(true);
-    const sc = emptyScene('scene-test', 8, 8); sc.entities.push(ent);
-    expect(validateScene([sc]).filter((w) => w.level === 'error')).toEqual([]);
-    expect(ficheDEntite(ent, presetPnjById).creatureId).toBe('humain');
+    expect(parserSousCatalogue(sceneEntitySchema, ent, get().catalogue).success).toBe(true);
+    const sc = emptyScene('scene-test', 8, 8, get().catalogue); sc.entities.push(ent);
+    expect(validateScene([sc], undefined, undefined, get().catalogue).filter((w) => w.level === 'error')).toEqual([]);
+    expect(ficheDEntite(ent, presetPnjById, undefined, get().catalogue).creatureId).toBe('humain');
   });
 });
 
 describe('#1882 — réf. de personnage MORTE : aucun mannequin, nulle part', () => {
   
   it('combat : `ficheDEntite` LÈVE en nommant la réf.', () => {
-    expect(() => ficheDEntite(MORT, presetPnjById)).toThrow(FicheAbsente);
-    expect(() => ficheDEntite(MORT, presetPnjById)).toThrow('réf. « creature-fantome-xyz » irrésoluble');
+    expect(() => ficheDEntite(MORT, presetPnjById, undefined, get().catalogue)).toThrow(FicheAbsente);
+    expect(() => ficheDEntite(MORT, presetPnjById, undefined, get().catalogue)).toThrow('réf. « creature-fantome-xyz » irrésoluble');
   });
 
   it('taverne : le PNJ n’est pas offert, et la partie ne s’ouvre pas contre lui', () => {
     pose([MORT]);
-    expect(tavernNpcOffers(get().scene, presetPnjById)).toEqual([]);
+    expect(tavernNpcOffers(get().scene, presetPnjById, undefined, get().catalogue)).toEqual([]);
     jouerALaTaverne(get, set, get().party[0].id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'fantome' } });
     expect(activeSequence(get)).toBeFalsy();
   });
 
   it('marchandage : aucun marchand à fiche (`sceneNpc` rend `undefined`)', () => {
     pose([MORT]);
-    expect(sceneNpc(get().scene, 'fantome', presetPnjById)).toBeUndefined();
+    expect(sceneNpc(get().scene, 'fantome', presetPnjById, undefined, get().catalogue)).toBeUndefined();
   });
 
   it('infirmerie : aucune infirmerie ne s’ouvre, le refus est DIT au journal', () => {
@@ -103,19 +102,19 @@ describe('#1882 — adversaire de poursuite et possession : une réf. RÉSOLUE, 
   const poursuite = (creatureId: string) => ({ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: creatureId }] });
 
   it('le schéma refuse une créature vide ou morte, accepte une créature du bestiaire', () => {
-    expect(parserSousCatalogue(startPursuitSchema, poursuite(''), catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(startPursuitSchema, poursuite('creature-fantome-xyz'), catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(startPursuitSchema, poursuite('loup'), catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(givePossessionSchema, { type: 'givePossession', nature: 'vehicule', ref: { id: '', type: 'vehicle' } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(startPursuitSchema, poursuite(''), get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(startPursuitSchema, poursuite('creature-fantome-xyz'), get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(startPursuitSchema, poursuite('loup'), get().catalogue).success).toBe(true);
+    expect(parserSousCatalogue(givePossessionSchema, { type: 'givePossession', nature: 'vehicule', ref: { id: '', type: 'vehicle' } }, get().catalogue).success).toBe(false);
   });
 
   it('un effet NEUF sème le premier offert du catalogue, et passe son propre schéma', () => {
-    const p = EFFECT_HANDLERS.startPursuit.make() as ReturnType<typeof poursuite>;
-    expect(findCreatureById(p.foes[0].id)).toBeDefined();
-    expect(parserSousCatalogue(startPursuitSchema, p, catalogueDuProcessus()).success).toBe(true);
-    const g = EFFECT_HANDLERS.givePossession.make() as { ref: { id: string } };
-    expect(findCreatureById(g.ref.id)).toBeDefined();
-    expect(parserSousCatalogue(givePossessionSchema, g, catalogueDuProcessus()).success).toBe(true);
-    expect(findVehicleById('')).toBeUndefined();
+    const p = EFFECT_HANDLERS.startPursuit.make(get().catalogue) as ReturnType<typeof poursuite>;
+    expect(entreeDe('creatures', p.foes[0].id, get().catalogue)).toBeDefined();
+    expect(parserSousCatalogue(startPursuitSchema, p, get().catalogue).success).toBe(true);
+    const g = EFFECT_HANDLERS.givePossession.make(get().catalogue) as { ref: { id: string } };
+    expect(entreeDe('creatures', g.ref.id, get().catalogue)).toBeDefined();
+    expect(parserSousCatalogue(givePossessionSchema, g, get().catalogue).success).toBe(true);
+    expect(entreeDe('vehicles', '', get().catalogue)).toBeUndefined();
   });
 });
