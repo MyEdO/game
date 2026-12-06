@@ -132,7 +132,6 @@ import type { RoleDAnimation } from './animation';
 import type { GenreDeCascade } from './tablesPosees';
 import type { PursuitPayload } from './pursuitFlow';
 import type { EncounterDef } from './monde/scene';
-import type { weaponUsesHand } from '../engine/trauma';
 import type { CibleDEffetDeScene } from './combatEffects';
 import type { Carrier } from './monde/carrier';
 import type { SeatOccupant } from './monde/seating';
@@ -211,12 +210,12 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'contractee' | 'contre' | 'controle' | 'convalescence' | 'copier' | 'corde' | 'cornes' | 'corps' | 'correct'
   | 'corruption' | 'couchage' | 'coucher' | 'coup' | 'coups' | 'course' | 'courte' | 'cout' | 'creation' | 'creature' | 'crenelage' | 'critique'
   | 'critiques' | 'cumuls' | 'curseur' | 'd' | 'dans' | 'de' | 'debout' | 'debris' | 'debut' | 'decaler' | 'declaration'
-  | 'declenche' | 'decor' | 'defaite' | 'defense' | 'defenseur' | 'defensive' | 'definition' | 'degagement' | 'degats' | 'degrade' | 'dehors'
+  | 'declenche' | 'declenches' | 'decor' | 'defaite' | 'defense' | 'defenseur' | 'defensive' | 'definition' | 'degagement' | 'degats' | 'degrade' | 'dehors'
   | 'deja' | 'delestage' | 'demande' | 'depart' | 'depecer' | 'depense' | 'deplacement' | 'depot' | 'depots' | 'derive' | 'deroute' | 'des'
   | 'desarmement' | 'desavantage' | 'desengagement' | 'desertion' | 'designation' | 'dessoulage' | 'destin' | 'destinee' | 'detail' | 'detection'
   | 'determination' | 'deux' | 'deviation' | 'dexterite' | 'dialogue' | 'dieux' | 'differe' | 'direction' | 'discipline' | 'discret' | 'disponibilite'
   | 'dissipation' | 'distance' | 'distraire' | 'divin' | 'divinite' | 'document' | 'domaine' | 'dome' | 'double' | 'dr' | 'dressage' | 'droite' | 'du' | 'dupliquer' | 'durable'
-  | 'duree' | 'eau' | 'echap' | 'echec' | 'echelle' | 'echelon' | 'echouage' | 'ecran' | 'editeur' | 'effacement' | 'effet'
+  | 'duree' | 'eau' | 'echap' | 'echec' | 'echelle' | 'echelon' | 'echouage' | 'ecran' | 'editeur' | 'effacement' | 'effet' | 'effets'
   | 'egalite' | 'eligible' | 'eloigne' | 'embuscade' | 'empetrer' | 'emplacement' | 'empoignade' | 'empoigne' | 'empoigner' | 'en' | 'encaisse'
   | 'encombrement' | 'endommage' | 'endommagee' | 'engage' | 'engages' | 'ennemi' | 'ennemis' | 'ensanglantee' | 'entite' | 'entrainement' | 'entree'
   | 'entretien' | 'epargne' | 'epuise' | 'epuisement' | 'equipage' | 'equipe' | 'equipement' | 'escale' | 'escalier' | 'espace'
@@ -348,7 +347,6 @@ const verrousDuLexique: [
   Verrou<Mots<Exclude<ItemKind, 'armor' | 'ammo' | 'misc'> | Exclude<TrappingTypeId, 'ammunition' | 'armor' | 'trapping'> | Exclude<PorteeDAssaut, 'all'>>, MotDuLexique>, // #3977
   Verrou<Mots<Combatant['kind'] | Camp | Relation | SpellAffinity>, MotDuLexique>,
   Verrou<Mots<NonNullable<PursuitPayload['pris']>['laggard']['side'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
-  Verrou<Mots<Parameters<typeof weaponUsesHand>[1]>, MotDuLexique>,
   Verrou<Mots<CibleDEffetDeScene | (typeof effectTargetSchema)['options'][number] | Carrier['kind'] | EnchainementDuCoup['mode'] | SeatOccupant['kind']>, MotDuLexique>, // #3977
   Verrou<Mots<AdvantageCamp | NonNullable<NonNullable<TraitData['aura']>['affects']> | Extract<EffectTargeting, string> | Extract<EffectTargeting, { near: string }>['near']
     | Extract<EffectTargeting, { pick: string }>['pick'] | NonNullable<Extract<EffectTargeting, { pick: string }>['sizeAtMost']>>, MotDuLexique>, // #3977
@@ -360,7 +358,7 @@ const verrousDuLexique: [
   Verrou<Mots<keyof SequenceState | Exclude<ClesDeLUnion<SequenceVerdict<unknown>>, 'log'> | SequenceVerdict<unknown>['suite'] | keyof SequenceRoundActors
     | Exclude<keyof SequenceCloseCtx<unknown>, 'get' | 'seq' | 'rng'> | keyof SequenceDef | Exclude<keyof SequenceBoard, 'title' | 'unit'> | Exclude<keyof SequenceAbandon, 'label' | 'title'>
     | keyof ReturnType<typeof sequenceCumulsDeLaManche>>, MotDuLexique>, // #3977
-] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
 void verrousDuLexique;
 
 /** Le corps de la clôture de chaque flux, que seul `jetValider(flux)` appelle : un flux sans clôture ne compile pas. */

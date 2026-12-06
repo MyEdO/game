@@ -77,7 +77,7 @@ const lire = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const creatures = charger(CREATURES);
 const maneuvers = charger(MANEUVERS);
 const armures = new Set(lire(TRAITS).filter((t) => t.parLocalisation).map((t) => t.id));
-const groupes = new Map(lire(WEAPON_GROUPS).filter((g) => g.kind === 'armour').map((g) => [g.id, g.material]));
+const groupes = new Map(lire(WEAPON_GROUPS).filter((g) => g.kind === 'armour').map((g) => [g.id, g.matiere]));
 const pieces = emplacementsDesPieces(lire(TRAPPINGS), (groupe) => groupes.get(groupe));
 
 /** Chaque liste de Traits posés d'un document, à toute profondeur. */

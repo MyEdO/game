@@ -40,6 +40,7 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
+import { faitsDeLArmeAdverse } from './triggeredEffects';
 import { t as tr, type MsgKey } from '../i18n';
 import { RNG } from '../engine/dice';
 import type { Pt } from './monde/path';
@@ -130,8 +131,10 @@ function hitSecondary(
   // déclenchés dès la touche, comme pour la cible PRIMAIRE (`toucheNonIgnoree`).
   // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
   // les effets qui EXIGENT une Blessure se gardent EUX-MÊMES (Condition Flow `woundsDealt > 0` : Venin/Empoisonnement).
-  if (!isOutOfAction(victim))
+  if (!isOutOfAction(victim)) {
     emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, woundsDealt: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type, rng } });
+    emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon), rng } });
+  }
   return lines;
 }
 

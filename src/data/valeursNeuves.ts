@@ -14,7 +14,7 @@ import { classeSemee, factionSemee, objetSeme } from './schemas/catalogue/semenc
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from './schemas/grammaire/ficheDeHeros';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema } from './schemas/grammaire/mecanique';
-import { hitLocationSchema } from './schemas/grammaire/valeurs';
+import { armeAdverseSchema, hitLocationSchema } from './schemas/grammaire/valeurs';
 import { LIEU_NEUF } from './schemas/grammaire/lieu';
 import { attitudeSchema } from './schemas/grammaire/faction';
 
@@ -48,6 +48,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'slThreshold': return cond.kind === 'slThreshold' ? cond : { kind: 'slThreshold', op: '>=', value: 6 };
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
     case 'attackKind': return { kind: 'attackKind', is: cond.kind === 'attackKind' ? cond.is : 'morsure' };
+    case 'armeAdverse': return { kind: 'armeAdverse', is: cond.kind === 'armeAdverse' ? cond.is : armeAdverseSchema.options[0] };
     case 'startleCause': return { kind: 'startleCause', is: cond.kind === 'startleCause' ? cond.is : startleCauseSchema.options[0] };
     case 'woundsDealt': return cond.kind === 'woundsDealt' ? cond : { kind: 'woundsDealt', op: '>', value: 0 };
     case 'engagedAdvantageGap': return cond.kind === 'engagedAdvantageGap' ? cond : { kind: 'engagedAdvantageGap', op: '>', value: 0 };

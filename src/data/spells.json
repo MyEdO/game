@@ -27512,14 +27512,61 @@
                 "amount": 5
               },
               {
-                "op": "narrative",
-                "text": "De plus, toute créature qui vous touche (y compris si elle réussit à vous attaquer à mains nues ou avec en main une arme métallique) subit un coup dont les Dégâts sont de 5 + votre Bonus de Force Mentale. Ce coup frappe le membre qui a servi à vous attaquer et ignore les PA des armures en métal."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onHitTaken",
+                    "on": "victime",
+                    "attackType": "melee",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "armeAdverse",
+                            "is": "corps"
+                          },
+                          {
+                            "kind": "armeAdverse",
+                            "is": "metal"
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": {
+                                "sum": [
+                                  5,
+                                  {
+                                    "bonusOf": "force-mentale"
+                                  }
+                                ]
+                              },
+                              "ignoreTB": false,
+                              "ignoreAP": false,
+                              "bypassArmour": "metal",
+                              "apFrom": "membreAttaquant"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
         }
       ]
     },
+    "maison": "Lecture maison : « toute créature qui vous touche » = toute touche de corps à corps à mains nues, d’une arme naturelle ou d’une arme de métal tenue en main ; une arme de bois et un tir ne déclenchent rien (LRCC 23 l.245), #6026.",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 45,

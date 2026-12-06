@@ -26,7 +26,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps):
   return {
     flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], sl: ctx.sl,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
-    attackKind: ctx.attackKind, startleCause: ctx.startleCause,
+    attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, startleCause: ctx.startleCause,
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist,
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue,

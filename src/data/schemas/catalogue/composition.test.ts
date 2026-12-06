@@ -34,7 +34,7 @@ const BIB = bibliothequeDe(catalogueDeTest({
       id: GROUPE, type: 'weaponGroups', label: 'Groupe de la composition', kind: 'inventory', source: SOURCE,
       variants: [{ when: { rule: REGLE }, source: { book: LIVRE, page: 2 } }],
     },
-    { id: 'armure-de-la-composition', type: 'weaponGroups', label: 'Armure de la composition', kind: 'armour', material: 'leather', couche: 1, seuil: 0, source: SOURCE },
+    { id: 'armure-de-la-composition', type: 'weaponGroups', label: 'Armure de la composition', kind: 'armour', matiere: 'leather', couche: 1, seuil: 0, source: SOURCE },
   ],
   'trappings.json': [{
     id: OBJET, type: 'trappings', label: 'Objet de la composition', categorie: 'trapping', subType: null, availability: null,

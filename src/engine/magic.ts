@@ -57,6 +57,7 @@ import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
 import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { auDomaineDuLancement, casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
@@ -318,10 +319,7 @@ export function armourCastDRPenalty(
     ...(regle('magie-vdm-incantation', cat) === true && casterTalents(c, cat).some((t) => t.kind === 'chaos') ? ['chaos' as const] : []),
   ]);
   const exemptee = (m: MatiereDArmure | undefined): boolean => m !== undefined && ignorees.has(m);
-  const pieces = wornArmourPoints(items, (i) => {
-    const groupe = entreeDe('weaponGroups', i.subType, cat);
-    return groupe?.kind === 'armour' && exemptee(groupe.material);
-  }, cat);
+  const pieces = wornArmourPoints(items, (i) => exemptee(matiereDuGroupe(i.subType, cat)), cat);
   return Math.max(0, ...LOCALISATIONS_DE_COUP.map((loc) => {
     const trait = sourceDuTraitA(c, loc, cat);
     return pieces[loc] + (trait?.portee && !exemptee(trait.matiere) ? trait.pa : 0);

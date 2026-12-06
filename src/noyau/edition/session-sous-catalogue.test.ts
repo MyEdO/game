@@ -196,7 +196,7 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
   } satisfies LivreDeTest;
   const a = catalogueDeTest({
     ...commun,
-    'weaponGroups.json': [{ id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', material: 'metal', couche: 2, seuil: 2, source }],
+    'weaponGroups.json': [{ id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', matiere: 'metal', couche: 2, seuil: 2, source }],
     'trappings.json': [
       ...commun['trappings.json'],
       {

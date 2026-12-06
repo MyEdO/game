@@ -198,6 +198,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   indirect: true,
   bladed: true,
   organicProjectile: true,
+  matiere: true,
   onHitEffects: true,
   passifDArme: true,
   minRangeBand: true,

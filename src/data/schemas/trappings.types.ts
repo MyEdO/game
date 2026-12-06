@@ -6,7 +6,7 @@ import type { EntreeDe } from './datasets';
 import type * as trappingsDef from './defs/trappings';
 import type { EmplacementId } from './defs/garde-robe';
 import type { QualiteDObjetRef, QualityRef } from './grammaire/reference';
-import type { SecondaryRef, SourceRef } from './grammaire/valeurs';
+import type { MatiereDArmure, SecondaryRef, SourceRef } from './grammaire/valeurs';
 import type { Availability, PerteSansEquipe, Weapon } from '../../engine/types';
 import type { ConsumableDuration, PeriodeDeDose } from '../../engine/consumables';
 import type { TriggeredEffect } from '../../engine/flowCore';
@@ -105,6 +105,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** LDB 47 — approximation MAISON (matière du projectile, non tabulée par le RAW), éditable. Propagé
    *  Trapping → ItemInstance → Weapon (`organicProjectile`). */
   organicProjectile?: boolean;
+  /** LDB 48 l.134 ; LRCC 23 l.245 ; absent : non métallique. Propagé Trapping → ItemInstance → Weapon (`matiere`). */
+  matiere?: MatiereDArmure;
   /** Effets DÉCLENCHÉS « à la touche » portés en DONNÉE (`TriggeredEffect[]`, MÊME vocabulaire que les
    *  enchantements d'arme et les traits) : Canon à flammes nain — « 2 + DR États En flammes à chaque cible
    *  affectée » (ADE II 8 l.243). Propagé Trapping → ItemInstance → Weapon (`onHitEffects`), dispatché

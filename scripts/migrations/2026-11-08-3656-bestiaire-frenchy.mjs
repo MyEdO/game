@@ -447,7 +447,7 @@ const talents = charger('talents.json');
 const traits = lire('traits.json');
 const trappings = new Map(lire('trappings.json').map((t) => [t.id, t]));
 const trappingParLibelle = new Map([...trappings.values()].map((t) => [t.label, t.id]));
-const matiereDuGroupe = new Map(lire('weaponGroups.json').filter((g) => g.kind === 'armour').map((g) => [g.id, g.material]));
+const matiereDuGroupe = new Map(lire('weaponGroups.json').filter((g) => g.kind === 'armour').map((g) => [g.id, g.matiere]));
 const spells = new Set(lire('spells.json').map((s) => s.id));
 
 // 0. Relectures de l'entrée de conversion contre le guide.

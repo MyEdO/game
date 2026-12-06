@@ -55,6 +55,7 @@ export const KIND_PAR_FICHIER: Record<string, EffectSourceKind> = {
   'qualities.json': 'qualite',
   'symptoms.json': 'symptome',
   'maladies.json': 'maladie',
+  'mutations.json': 'mutation',
 };
 
 export interface Noeud {
