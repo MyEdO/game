@@ -9,7 +9,7 @@ import { departDeLaCarte, drainer, suiteDe, table, gestesDessines } from './pont
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { SaveGame } from '../../../src/noyau/index';
-import { etiquetteAuNiveau, marqueAuNiveau } from '../../../src/hote/projection';
+import { etiquetteAuNiveau, marqueAuNiveau, piedsDesPions } from '../../../src/hote/projection';
 import type { Bouton, Choix, Element, Entite, Ligne, Plan } from '../../../src/hote/elements';
 import type { Pont, Suite } from './pont';
 
@@ -69,16 +69,22 @@ describe('le voyage par le pont', () => {
     expect(plan.traits.map((tr) => [tr.id, tr.ton]), 'chaque route, celles qui partent d’ici distinguées').toEqual([['r-piste', 'reussite'], ['r-grandroute', 'reussite'], ['r-longue', 'neutre']]);
   });
 
-  it('la carte du monde de commerce-fluvial : pour le même état, le plan du pont et la page des pions reçoivent la même emprise, le même cadre, les mêmes corps et le même nom posé et le même symbole à la même échelle de chaque lieu au premier niveau (#5728)', () => {
+  it('la carte du monde de commerce-fluvial : pour le même état, le plan du pont et la page des pions reçoivent la même emprise, le même cadre, les mêmes corps, les mêmes niveaux, et à chaque niveau le même nom posé et le même symbole à la même échelle de chaque lieu (#5728, #5708) ; le pion de la compagnie du groupe, au pied que les pions lui donnent (#5985)', () => {
     const p = partie('commerce-fluvial');
     const suite = p.jouer(carte(p.suite), 'carteDuMonde');
     const plan = parId(suite.vue.zones['fenetre.corps'])['carte/plan'] as Plan;
     const monde = suite.vue.projection.monde!;
-    expect({ cadre: plan.cadre, emprise: plan.emprise, noms: plan.noms }).toEqual({ cadre: monde.cadre, emprise: monde.emprise, noms: { corps: monde.corps, interligne: monde.interligne, halo: monde.halo } });
-    expect(plan.points.map((pt) => [pt.id, pt.etiquette, pt.symbole && { symbole: pt.symbole, echelle: pt.echelle ?? 1 }]))
-      .toEqual(monde.lieux.map((l) => [l.id, etiquetteAuNiveau(l, 0), marqueAuNiveau(monde, l, 0) ?? undefined]));
-    expect(plan.points.filter((pt) => pt.echelle).length, 'des symboles réduits').toBeGreaterThan(0);
-    expect(plan.points.filter((pt) => pt.etiquette).length, 'des noms posés').toBeGreaterThan(0);
+    expect({ cadre: plan.cadre, emprise: plan.emprise, noms: plan.noms, niveaux: plan.niveaux }).toEqual({ cadre: monde.cadre, emprise: monde.emprise, noms: { corps: monde.corps, interligne: monde.interligne, halo: monde.halo }, niveaux: monde.niveaux });
+    expect(plan.niveaux.length, 'la carte du monde se zoome').toBeGreaterThan(1);
+    expect(plan.points.map((pt) => [pt.id, pt.symbole, pt.auNiveau]))
+      .toEqual(monde.lieux.map((l) => [l.id, l.symbole, monde.niveaux.map((_, n) => ({ echelle: marqueAuNiveau(monde, l, n)?.echelle ?? 1, etiquette: etiquetteAuNiveau(l, n) }))]));
+    expect(plan.points.filter((pt) => pt.auNiveau![0].echelle !== 1).length, 'des symboles réduits au premier niveau').toBeGreaterThan(0);
+    expect(plan.points.filter((pt) => pt.auNiveau![0].etiquette).length, 'des noms posés au premier niveau').toBeGreaterThan(0);
+    expect(plan.pions.map((pn) => [pn.id, pn.auNiveau])).toEqual(monde.compagnies.map((c) => [c.id, monde.niveaux.map((_, n) => {
+      const pied = piedsDesPions(monde, n, 1).get(c.id)!;
+      return { x: pied.x / monde.cadre.w, y: pied.y / monde.cadre.h };
+    })]));
+    expect(plan.pions.length, 'la compagnie du groupe').toBeGreaterThan(0);
   });
 
   it('la carte du voyage de commerce-fluvial, de Grünburg à Altdorf : ses seuls points sont les deux bouts du trajet et le groupe, la mise en page sur eux, chacun nommé', () => {
@@ -89,7 +95,7 @@ describe('le voyage par le pont', () => {
     const plan = (Object.values(suite.vue.zones).flat() as Element[]).find((e): e is Plan => e.id === 'voyage/carte')!;
     expect(plan.points.map((pt) => pt.id).sort()).toEqual(['ici', 'lieu/p-altdorf', 'lieu/p-grunburg']);
     const nommes = plan.points.filter((pt) => pt.nom);
-    expect(nommes.map((pt) => [pt.id, pt.nom, pt.etiquette !== null])).toEqual([['lieu/p-grunburg', 'Grünburg', true], ['lieu/p-altdorf', 'Altdorf', true]]);
+    expect(nommes.map((pt) => [pt.id, pt.nom, pt.auNiveau![0].etiquette !== null])).toEqual([['lieu/p-grunburg', 'Grünburg', true], ['lieu/p-altdorf', 'Altdorf', true]]);
     expect(plan.emprise.largeur, 'l’emprise serrée sur les deux bouts, plus proche que celle de la carte du monde').toBeLessThan(suite.vue.projection.monde!.emprise.largeur / 1.5);
   });
 

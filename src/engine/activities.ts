@@ -73,24 +73,11 @@ export type BattleTestModPool = Extract<BattleOutcomeTarget, 'allyTestMod' | 'fi
 export type BattleMeasure = 'armyMight';
 export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 
-/** Issue de PORTÉE ÉTAPE (Activité de voyage EDOC 8 OU Rencontre EDOC) — effet qui ne porte PAS sur
- *  un seul Combatant (donc pas un `GameOp`) mais sur l'Étape/le groupe : interprété par la boucle de
- *  voyage. Vocabulaire ÉTENDU (≠ codé en dur par id). Activités (l.139-180) :
- *   - `suppressExposure` (Plein air, l.141) : pas de Test d'Exposition pour le groupe cette Étape ;
- *   - `gatherInfo` (Recueillir des informations, l.153) : DR questions au MJ (récit) ;
- *   - `noSurprise` (Rester aux aguets, l.157) : le groupe ne peut être surpris cette Étape ;
- *   - `mapMade` (Établir des cartes, l.161) : carte d'itinéraire → Orientation/Savoir Accessible ;
- *   - `reverseToken` (Pratiquer une Compétence, l.172) : un jeton d'inversion d'un Test futur de la Compétence ;
- *   - `countsAsRest` (Récupérer, l.176) : l'Étape compte comme un repos (guérison) ;
- *   - `campCare` (Monter un camp, l.180) : chaque DR retire un Exténué OU guérit un Personnage.
- *  Rencontres (l.186-233) :
- *   - `extraActivity` (Temps libre) : une Activité de voyage supplémentaire ;
- *   - `skipStage` (Raccourci) : sauter l'Étape suivante ;
- *   - `fullRecovery` (Voyage tranquille) : guérir toutes les Blessures + retirer tous les Exténué ;
- *   - `worsenWeather` (Très mauvais temps) : +40 au prochain jet de Météo. */
+/** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
+ *  `suppressExposure` EDOC 08 l.141, `gatherInfo` l.153, `noSurprise` l.157, `mapMade` l.161,
+ *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180. */
 export type StageOutcome =
-  | 'suppressExposure' | 'gatherInfo' | 'noSurprise' | 'mapMade' | 'reverseToken' | 'countsAsRest' | 'campCare'
-  | 'extraActivity' | 'skipStage' | 'fullRecovery' | 'worsenWeather';
+  | 'suppressExposure' | 'gatherInfo' | 'noSurprise' | 'mapMade' | 'reverseToken' | 'countsAsRest' | 'campCare';
 
 /**
  * VOCABULAIRE FERMÉ des résolveurs BESPOKE d'Activité. Chaque membre a un PROPRIÉTAIRE déclaré
@@ -481,10 +468,8 @@ export function applyTravelActivityResult(
  *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185). */
 export type StageOutcomeAgg = 'gate' | 'spend' | 'self' | 'extended';
 
-/** Classification (DONNÉE) des issues d'ACTIVITÉ par mode d'agrégation. Les issues de RENCONTRE
- *  (`extraActivity`/`skipStage`/`fullRecovery`/`worsenWeather`) sont de portée Étape (appliquées une
- *  fois), hors de cette agrégation par héros. */
-export const STAGE_OUTCOME_AGG: Partial<Record<StageOutcome, StageOutcomeAgg>> = {
+/** Mode d'agrégation de chaque issue d'Activité. */
+export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg> = {
   suppressExposure: 'gate',
   noSurprise: 'gate',
   campCare: 'spend',

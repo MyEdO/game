@@ -2440,12 +2440,9 @@ export const effectTriggerSchema = enumNomme({
 });
 
 
-/** `StageOutcome` (`src/engine/activities.ts:82-84`) — effet de portée Étape (Activités + Rencontres
- *  de voyage). Dupliqué à l'identique dans `activities`/`incidents-monture`/`problemes-vehicule`/
- *  `rencontres-edoc`. */
+/** `StageOutcome` (`src/engine/activities.ts`) : l'issue d'étape d'une Activité de voyage. EDOC 08 l.141-180 */
 export const stageOutcomeSchema = z.enum([
   'suppressExposure', 'gatherInfo', 'noSurprise', 'mapMade', 'reverseToken', 'countsAsRest', 'campCare',
-  'extraActivity', 'skipStage', 'fullRecovery', 'worsenWeather',
 ]);
 
 
@@ -3039,44 +3036,6 @@ function construire<R extends Regimes>(regimes: R) {
 
   const triggeredEffect = effetDeclencheSur(flow);
 
-  /** Entrée d100 d'une table de voyage (`TravelTableEntry`, `src/engine/travelTables.ts`), partagée par
-   *  `rencontres-edoc`/`incidents-monture`/`problemes-vehicule`. */
-  const travelTableEntry = marquerProduit(nommerChamps(z.strictObject({
-    min: z.number(),
-    max: z.number(),
-    id: z.string(),
-    label: z.string(),
-    desc: z.string(),
-    stageOutcome: stageOutcomeSchema.optional(),
-    vehicleWounds: tirageSchema.nullable().optional(),
-    occupantOps: executeesDe(gameOp).optional(),
-    /** Suite MÉCANIQUE d'un Incident de MONTE (`incidents-monture.json`, EDOC 07 l.157-174), miroir de
-     *  `MountIncidentEffects` (`src/engine/travelTables.ts`) : elle est DÉCLARÉE par l'entrée, jamais
-     *  déduite de son id. Une entrée sans `mount` ne laisse aucune séquelle. */
-    mount: marquerProduit(nommerChamps(z.strictObject({
-      /** Test du CAVALIER, sous peine de chute de `fallM` mètres (l.166/l.171). */
-      riderTest: porteurDeTestFixe(marquerProduit(nommerChamps(z.strictObject({
-        test: testFixeSchema,
-        fallM: z.number(),
-      }), { test: { label: "Test" }, fallM: { label: "hauteur de chute" } }), 'construire', 'travelTableEntry.mount.riderTest'), 'skill', 'difficulty').optional(),
-      /** Modificateur PERSISTANT aux Tests de Chevaucher tant que la séquelle dure (l.174 : −20). */
-      ridingPenalty: z.number().optional(),
-      /** Allure MAXIMALE imposée à la bête tant que la séquelle dure (Perte d'un fer : le pas). */
-      forcedAllure: z.enum(['pas', 'trot', 'galop']).optional(),
-      /** La bête ne peut plus être montée ni attelée (Boiteux, Patte brisée). */
-      preventsMount: z.boolean().optional(),
-      /** Les soins d'une halte n'effacent PAS cette séquelle (Patte brisée). */
-      notHealedByCare: z.boolean().optional(),
-      /** CONDITION DE FIN de la séquelle, telle que le `desc` verbatim de l'entrée la pose (« jusqu'à ce
-       *  que la partie abîmée soit réparée » / « jusqu'à ce que le fer ait été remplacé par un
-       *  maréchal-ferrant ») — fragment d'AFFICHAGE joueur accolé à la ligne de séquelle, jamais une
-       *  mécanique : ce qui EFFACE la séquelle reste `notHealedByCare` + les soins d'étape. */
-      endCondition: z.string().optional(),
-      /** ISSUE de la bête, quand le `desc` verbatim en pose une (Patte brisée : « Fracture (Majeure) …
-       *  peu d'espoir qu'elle y survive ») — fragment d'AFFICHAGE joueur, ligne propre au journal. */
-      outcome: z.string().optional(),
-    }), { riderTest: { label: "Test du cavalier" }, ridingPenalty: { label: "malus de Chevaucher" }, forcedAllure: { label: "allure imposée"  }, preventsMount: { label: "monture inutilisable" }, notHealedByCare: { label: "sans récupération par soins" }, endCondition: { label: "condition de fin" , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/incidents-monture.ts:schema"}} }, outcome: { label: "issue"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/incidents-monture.ts:schema"}} } }), 'construire', 'travelTableEntry.mount').optional(),
-  }), { min: { label: "minimum" }, max: { label: "maximum" }, id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, desc: { label: "texte"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/incidents-monture.ts:schema"}} }, stageOutcome: { label: "issue d’étape"  }, vehicleWounds: { label: "Blessures du véhicule"  , texte: { regime: "technique"} }, occupantOps: { label: "opérations des occupants" }, mount: { label: "monture" } }), 'construire', 'travelTableEntry');
   /**
    * `ShipCrewHit` (`src/data/schemas/catalogue/shipCriticals.ts`) — ce qu'un Critique de coque fait à l'ÉQUIPAGE. Le
    * porteur dit QUI encaisse (`crewTarget`, REQUIS) ; l'ISSUE est SOIT une épreuve (le nœud `test` du
@@ -3129,7 +3088,7 @@ function construire<R extends Regimes>(regimes: R) {
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;
-  return { regimes, opDefs: catalogue, condition, gameOp, gameOpPassif, effectOp, flow, triggeredEffect, travelTableEntry, shipCrewHit, shipCritEntry };
+  return { regimes, opDefs: catalogue, condition, gameOp, gameOpPassif, effectOp, flow, triggeredEffect, shipCrewHit, shipCritEntry };
 }
 
 /** Une famille mécanique : ses payloads d'op et tout nœud qui compose un `GameOp`. */
@@ -3243,7 +3202,6 @@ export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = mecaniqueDe(RE
 /** L'effet déclenché d'une manœuvre ou d'un Domaine, joué par `applyTriggeredEffects` hors de `effectSourcesOf` : ni zone
  *  ni attaque gratuite. #5676 */
 export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheAuteur = FERMEE.triggeredEffect;
-export const travelTableEntrySchema = FERMEE.travelTableEntry;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;
 export const shipCritEntrySchema = FERMEE.shipCritEntry;
 

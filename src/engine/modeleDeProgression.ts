@@ -10,7 +10,10 @@ import type { Combatant } from './types';
 import type { OptionalEntry } from './statEntry';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 
-export type CleDeProgression = '4e' | '5e';
+/** Un cœur de règles : celui d'une partie (`coeurDeLaPartie`), ou l'édition d'un héros (`cleDeProgression`). #6161 */
+export type Coeur = '4e' | '5e';
+
+export type CleDeProgression = Coeur;
 
 /** Critère du passage au niveau suivant de la carrière : complétion du niveau (LDB 07 l.124), ou cases cochées depuis
  *  l'entrée au niveau, `seuils[niveau - 1]` (CRB 048 l.45). `cout` : PX du passage. */

@@ -17,9 +17,24 @@ import { toBrass } from './money';
 import { AVAILABILITIES } from './types';
 import { parseRefKey } from './careerSlots';
 import { ACTIVITIES, rangeesDesSites } from '../data';
-import { craftTarget, entrainementOptions, cleDEntrainement, libelleDEntrainement, bankWithdrawOutcome, seuilDePerteBancaire, statusIncome, activitiesFor, activityById,
-  aggregateActivityOutcomes, STAGE_OUTCOME_AGG, type TravelActivityResult,
-  defaultTravelRole, stageAssignmentFromRoles, matchOutcomes, activityAvailableAt, type ActivityDef } from './activities';
+import {
+  craftTarget,
+  entrainementOptions,
+  cleDEntrainement,
+  libelleDEntrainement,
+  bankWithdrawOutcome,
+  seuilDePerteBancaire,
+  statusIncome,
+  activitiesFor,
+  activityById,
+  aggregateActivityOutcomes,
+  type TravelActivityResult,
+  defaultTravelRole,
+  stageAssignmentFromRoles,
+  matchOutcomes,
+  activityAvailableAt,
+  type ActivityDef,
+} from './activities';
 import { byId } from '../data';
 import activitesDuCatalogue from '../data/activities.json';
 import { schema as activitesSchema } from '../data/schemas/defs/activities';
@@ -261,12 +276,6 @@ describe('catalogue d’Activités data-driven (activities.json)', () => {
 });
 
 describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
-  it('toute issue d’ACTIVITÉ de voyage a une classification d’agrégation', () => {
-    for (const a of activitiesFor('voyage')) {
-      if (a.stageOutcome) expect(STAGE_OUTCOME_AGG[a.stageOutcome], `${a.id} → ${a.stageOutcome}`).toBeDefined();
-    }
-  });
-
   it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés) / individuel (par héros)', () => {
     const mkRes = (o: Partial<TravelActivityResult>): TravelActivityResult =>
       ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, ...o });

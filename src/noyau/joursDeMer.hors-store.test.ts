@@ -12,7 +12,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { NavalTraitRef } from '../engine/types';
-import type { CargoLot } from '../engine/seaVoyage';
+import type { CargoLot } from '../engine/cargo';
 import { findVehicleById } from '../data';
 import { dureeDeTraversee, mDeCroisiere, refusDAppareiller } from './seaVoyageFlow';
 import type { RuleValue } from '../engine/policy';

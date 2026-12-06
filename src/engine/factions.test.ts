@@ -117,7 +117,7 @@ describe('`memeTenant` et `tenantDesigne`', () => {
 
 describe('Conditions de campagne — `evalCondition` sur la vue du monde (`ConditionCtx.monde`)', () => {
   const ctx: ConditionCtx = { flags: {}, gameTime: 0, etats: { elu: 'hero-1' }, monde: MONDE };
-  const vraie = (c: Condition) => evalCondition(c, ctx);
+  const vraie = (c: Condition) => evalCondition(c, ctx, MONDE.cat);
 
   it('`tenant` : le tenant du nœud désigné (`tenantDe`), d’un lieu comme d’un établissement', () => {
     expect(vraie({ kind: 'tenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: GUILDE } } })).toBe(true);
@@ -138,7 +138,7 @@ describe('Conditions de campagne — `evalCondition` sur la vue du monde (`Condi
   });
 
   it('`position` : la position du groupe (`positionDuGroupe`), au lieu seul ou au nœud de l’établissement', () => {
-    const a = (positionDuGroupe: MondeEnLecture['positionDuGroupe']) => (c: Condition) => evalCondition(c, { ...ctx, monde: { ...MONDE, positionDuGroupe } });
+    const a = (positionDuGroupe: MondeEnLecture['positionDuGroupe']) => (c: Condition) => evalCondition(c, { ...ctx, monde: { ...MONDE, positionDuGroupe } }, MONDE.cat);
     const auBourg: Condition = { kind: 'position', lieu: { lieu: { id: BOURG } } };
     const aLAuberge: Condition = { kind: 'position', lieu: { lieu: { id: BOURG }, etablissement: { id: AUBERGE } } };
     expect(a({ lieu: BOURG, etablissement: AUBERGE })(auBourg)).toBe(true);
@@ -150,8 +150,8 @@ describe('Conditions de campagne — `evalCondition` sur la vue du monde (`Condi
 
   it('sans vue du monde, elles sont fausses', () => {
     const sans: ConditionCtx = { flags: {}, gameTime: 0 };
-    expect(evalCondition({ kind: 'presente', lieu: { lieu: { id: BOURG } }, faction: { id: GUILDE } }, sans)).toBe(false);
-    expect(evalCondition({ kind: 'attitude', faction: { id: LIGUE }, relation: { faction: { id: GUILDE }, attitude: 'neutre' } }, sans)).toBe(false);
-    expect(evalCondition({ kind: 'position', lieu: { lieu: { id: BOURG } } }, sans)).toBe(false);
+    expect(evalCondition({ kind: 'presente', lieu: { lieu: { id: BOURG } }, faction: { id: GUILDE } }, sans, MONDE.cat)).toBe(false);
+    expect(evalCondition({ kind: 'attitude', faction: { id: LIGUE }, relation: { faction: { id: GUILDE }, attitude: 'neutre' } }, sans, MONDE.cat)).toBe(false);
+    expect(evalCondition({ kind: 'position', lieu: { lieu: { id: BOURG } } }, sans, MONDE.cat)).toBe(false);
   });
 });
