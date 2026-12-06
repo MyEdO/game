@@ -5,8 +5,8 @@
  * rencontre la guilde au second tour, révélé en attente ; le siège de l'hôte ordonne une compagnie non pilotée, jamais une
  * pilotée ; la sauvegarde du tour révélé se rouvre à l'identique ; la même graine rejoue les mêmes ordres. Une partie neuve
  * pose les compagnies de départ de sa carte ; le temps ne passe qu'au tour (plan § 3.12). Deux compagnies hostiles qui se
- * croisent sur une route s'y rencontrent au tour du croisement selon la marche réelle, en une rencontre par route ; le
- * vaincu rebrousse chemin, sans prise ; une compagnie sans route à pied marche par la barge (plan § 3.13, § 3.14).
+ * croisent sur une route s'y rencontrent à la minute du croisement selon la marche réelle, une rencontre par route et
+ * par croisement ; le vaincu rebrousse chemin, sans prise ; une compagnie sans route à pied marche par la barge (plan § 3.13, § 3.14).
  *
  * Carte et scènes CONSTRUITES ; factions de fixture posées par la bibliothèque de l'hôte (`factionsDeTest.testkit.ts`), la
  * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2), ou
@@ -32,7 +32,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
+import { dawnMinute, dayIndex, joursParSemaine, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
 import { semaineCourante } from '../engine/gages';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { sansLeSou } from './travailDesCompagnies';
@@ -464,7 +464,7 @@ const parXY = (vers: string, heuresParJour?: number): OrdreDeCampagne =>
   ({ verbe: 'deplacer', route: XY, vers: { lieu: vers as never }, ...(heuresParJour === undefined ? {} : { heuresParJour }) });
 
 describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', () => {
-  it('deux compagnies hostiles en sens inverse se rencontrent sur la route au tour où elles se croisent en marche réelle : 40 km à 4 et 2 km/h, 8 h par jour, tour de 480 min, croisement au tour 1 (la lecture linéaire le mettrait au tour 3)', () => {
+  it('deux compagnies hostiles en sens inverse se rencontrent sur la route à la minute où elles se croisent en marche réelle : 40 km à 4 et 2 km/h, 8 h par jour, tour de 480 min, croisement à la 400e minute du tour 1 (la lecture linéaire le mettrait au tour 3) ; le pas s’y arrête, la rencontre et son fait portent cette minute', () => {
     const o = lancerSur(carteDuChemin(40));
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
@@ -475,57 +475,60 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(ordonnerAuSiege(r, b, parXY(X)).issue).toBe('appliquee');
       auSiege(r, 'resoudreLeTour');
       const tour = r.partie.etat().tourDeCampagne!;
-      expect(tour.trajets, 'la marche lue au devis du départ').toEqual({
-        [a]: { route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 10, H: 8, arrivee: debut + 1440 + 120, aConfronterDepuis: debut, tranchesJugees: 1 },
-        [b]: { route: XY, depuis: { lieu: Y }, vers: { lieu: X }, depart: debut, heures: 20, H: 8, arrivee: debut + 2 * 1440 + 240, aConfronterDepuis: debut, tranchesJugees: 1 },
+      expect(tour.trajets, 'la marche lue au devis du départ, sa tranche de 8 h pas encore finie').toEqual({
+        [a]: { route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 10, H: 8, arrivee: debut + 1440 + 120, aConfronterDepuis: debut, tranchesJugees: 0 },
+        [b]: { route: XY, depuis: { lieu: Y }, vers: { lieu: X }, depart: debut, heures: 20, H: 8, arrivee: debut + 2 * 1440 + 240, aConfronterDepuis: debut, tranchesJugees: 0 },
       });
-      expect(tour).toMatchObject({ numero: 1, rencontres: [{ route: XY, camps: [[a], [b]] }] });
-      expect(faitsDuTour(r).find((f) => f.genre === 'rencontre'), 'la rencontre désigne la route par ses deux lieux')
-        .toEqual({ genre: 'rencontre', numero: 1, route: [{ id: X, nom: 'Lieu X' }, { id: Y, nom: 'Lieu Y' }], camps: [[{ id: a, nom: 'Guilde' }], [{ id: b, nom: 'Ligue' }]] });
+      expect(tour).toMatchObject({ numero: 1, rencontres: [{ route: XY, minute: debut + 400, camps: [[a], [b]] }] });
+      expect(r.partie.etat().gameTime, 'le temps arrêté au croisement').toBe(debut + 400);
+      expect(faitsDuTour(r).find((f) => f.genre === 'rencontre'), 'la rencontre désigne la route par ses deux lieux, à sa minute')
+        .toEqual({ genre: 'rencontre', numero: 1, route: [{ id: X, nom: 'Lieu X' }, { id: Y, nom: 'Lieu Y' }], minute: debut + 400, camps: [[{ id: a, nom: 'Guilde' }], [{ id: b, nom: 'Ligue' }]] });
     } finally {
       r.partie.fermer();
     }
   });
 
-  it('trois compagnies sur une route, deux de la guilde et une de la ligue en sens inverse : une rencontre, deux camps, le croisement plus tardif de la guilde lente compris', () => {
+  it('trois compagnies sur une route, deux de la guilde et une de la ligue en sens inverse, qui se croisent à la même minute : une rencontre, deux camps', () => {
     const o = lancerSur(carteDuChemin(8));
     const g1 = poser(o, 'Guilde 1', 'ga', X, GUILDE, false);
     const g2 = poser(o, 'Guilde 2', 'gb', X, GUILDE, false);
     const l = poser(o, 'Ligue', 'lc', Y, LIGUE, false);
-    const r = avecLesMouvements(o, { ga: 4, gb: 2, lc: 4 });
+    const r = avecLesMouvements(o, { ga: 4, gb: 4, lc: 4 });
     try {
+      const { debut } = r.partie.etat().tourDeCampagne!;
       for (const [id, vers] of [[g1, Y], [g2, Y], [l, X]] as const) expect(ordonnerAuSiege(r, id, parXY(vers)).issue).toBe('appliquee');
       auSiege(r, 'resoudreLeTour');
-      expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ route: XY, camps: [[g1, g2], [l]] }]);
-      expect([ou(r, g1), ou(r, g2), ou(r, l)], 'qui se bat en chemin n’arrive pas ce tour').toEqual([null, null, null]);
+      expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ route: XY, minute: debut + 60, camps: [[g1, g2], [l]] }]);
+      expect([ou(r, g1), ou(r, g2), ou(r, l)], 'toutes en chemin à la minute du croisement').toEqual([null, null, null]);
     } finally {
       r.partie.fermer();
     }
   });
 
-  it('le vaincu rebrousse chemin, sans prise : il arrive où ses heures marchées doublent, le vainqueur au tour suivant, et la collision de lieu le range avec sa faction postée là contre le vainqueur ; la graine de la rencontre de route lui est propre', () => {
-    const o = lancerSur(carteDuChemin(8));
+  it('le vaincu rebrousse chemin, sans prise : il arrive où ses heures marchées doublent, tous deux à confronter depuis la minute de la rencontre, et la collision de lieu le range avec sa faction postée là contre le vainqueur ; la graine de la rencontre de route lui est propre, et à sa minute', () => {
+    const jeuCourt = jeu({ ...REGLAGE, duree: 100 });
+    const o = lancerSur(carteDuChemin(8), jeuCourt);
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
     const posee = poser(o, 'Ligue postée', 'lc', Y, LIGUE, false);
-    const r = avecLesMouvements(o, { ga: 4, lb: 2 });
+    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, {}, [], jeuCourt);
     try {
       const { debut } = r.partie.etat().tourDeCampagne!;
       expect(ordonnerAuSiege(r, a, parXY(Y)).issue).toBe('appliquee');
       expect(ordonnerAuSiege(r, b, parXY(X)).issue).toBe('appliquee');
       auSiege(r, 'resoudreLeTour');
       const { graine, numero, rencontres } = r.partie.etat().tourDeCampagne!;
-      expect(rencontres).toEqual([{ route: XY, camps: [[a], [b]] }]);
+      expect(rencontres).toEqual([{ route: XY, minute: debut + 80, camps: [[a], [b]] }]);
       const derivee = partieDeLaRencontre(snapshotSave(r.partie.etat(), '2026-12-03T00:00:00.000Z'));
-      expect(derivee.tirage, 'la graine de la route').toBe(fluxDerive(graine, numero, 'en-chemin', XY).graine());
+      expect(derivee.tirage, 'la graine de la route, à la minute du croisement').toBe(fluxDerive(graine, numero, 'en-chemin', XY, debut + 80).graine());
       expect(derivee.tirage, 'distincte de celle d’un lieu de même id').not.toBe(fluxDerive(graine, numero, XY).graine());
       const tenants = [tenantDe(r.partie.etat(), { lieu: X }), tenantDe(r.partie.etat(), { lieu: Y })];
       expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
       const tour = r.partie.etat().tourDeCampagne!;
       // Croisement à la 80e minute (2 h et 4 h de marche) : la Ligue a marché 4/3 h, elle arrive quand elle en a marché 8/3.
-      expect(tour.trajets[b], 'le vaincu rebrousse chemin, à confronter depuis la rencontre').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 4, H: 8, arrivee: debut + 160, aConfronterDepuis: debut + 80, tranchesJugees: 1 });
-      expect(tour.trajets[a], 'le vainqueur poursuit sa marche, à confronter depuis la fin du tour').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 2, H: 8, arrivee: debut + 120, aConfronterDepuis: debut + REGLAGE.duree, tranchesJugees: 1 });
-      expect(tour.numero, 'le tour est clos').toBe(2);
+      expect(tour.trajets[b], 'le vaincu rebrousse chemin, à confronter depuis la rencontre').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 4, H: 8, arrivee: debut + 160, aConfronterDepuis: debut + 80, tranchesJugees: 0 });
+      expect(tour.trajets[a], 'le vainqueur poursuit sa marche, à confronter depuis la rencontre').toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 2, H: 8, arrivee: debut + 120, aConfronterDepuis: debut + 80, tranchesJugees: 0 });
+      expect(tour.numero, 'le pas repris, le tour de 100 min est clos').toBe(2);
       expect([tenantDe(r.partie.etat(), { lieu: X }), tenantDe(r.partie.etat(), { lieu: Y })], 'aucune prise sur une route').toEqual(tenants);
       expect(faitsDuTour(r).filter((f) => f.genre === 'prise')).toEqual([]);
       expect(faitsDuTour(r).find((f) => f.genre === 'issue')).toEqual({ genre: 'issue', numero: 1, route: [{ id: X, nom: 'Lieu X' }, { id: Y, nom: 'Lieu Y' }], vainqueurs: [{ id: a, nom: 'Guilde' }] });
@@ -557,7 +560,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
     }
   });
 
-  it('un croisement né d’une retraite se confronte à la clôture suivante, à sa minute : 12 km, la guilde A à 4 km/h bat la ligue B à 2 km/h à la 120e minute ; B rebrousse et croise à la 160e la guilde C, partie de Y à 1 km/h ; B et C se rencontrent au tour 2', () => {
+  it('un croisement né d’une retraite se joue à sa minute, dans le même tour : 12 km, la guilde A à 4 km/h bat la ligue B à 2 km/h à la 120e minute ; B rebrousse et croise à la 160e la guilde C, partie de Y à 1 km/h ; B et C s’y rencontrent', () => {
     const o = lancerSur(carteDuChemin(12));
     const a = poser(o, 'Guilde A', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue B', 'lb', Y, LIGUE, false);
@@ -567,13 +570,13 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       const { debut } = r.partie.etat().tourDeCampagne!;
       for (const [id, vers] of [[a, Y], [b, X], [c, X]] as const) expect(ordonnerAuSiege(r, id, parXY(vers)).issue).toBe('appliquee');
       auSiege(r, 'resoudreLeTour');
-      expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ route: XY, camps: [[a], [b]] }]);
+      expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ route: XY, minute: debut + 120, camps: [[a], [b]] }]);
       expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
       expect(r.partie.etat().tourDeCampagne!.trajets[b], 'B rebrousse, à confronter depuis la 120e minute')
-        .toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 6, H: 8, arrivee: debut + 240, aConfronterDepuis: debut + 120, tranchesJugees: 1 });
-      auSiege(r, 'resoudreLeTour');
-      expect(r.partie.etat().tourDeCampagne).toMatchObject({ numero: 2, rencontres: [{ route: XY, camps: [[b], [c]] }] });
-      expect(ou(r, b), 'B se bat en chemin au lieu d’arriver').toBeNull();
+        .toEqual({ route: XY, depuis: { lieu: X }, vers: { lieu: Y }, depart: debut, heures: 6, H: 8, arrivee: debut + 240, aConfronterDepuis: debut + 120, tranchesJugees: 0 });
+      expect(r.partie.etat().tourDeCampagne).toMatchObject({ numero: 1, rencontres: [{ route: XY, minute: debut + 160, camps: [[b], [c]] }] });
+      expect(r.partie.etat().gameTime, 'le pas repris jusqu’au croisement').toBe(debut + 160);
+      expect(ou(r, b), 'B se bat en chemin avant d’arriver').toBeNull();
     } finally {
       r.partie.fermer();
     }
@@ -597,7 +600,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
     }
   });
 
-  it('les rencontres de route précèdent celles de lieu, dans `rencontres` comme au journal', () => {
+  it('la rencontre de route se rend au pas, puis la clôture pose celle du lieu, dans `rencontres` comme au journal', () => {
     const o = lancerSur(carteDuChemin(40));
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
@@ -607,15 +610,84 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
     try {
       expect(ordonnerAuSiege(r, a, parXY(Y)).issue).toBe('appliquee');
       expect(ordonnerAuSiege(r, b, parXY(X)).issue).toBe('appliquee');
+      const { debut } = r.partie.etat().tourDeCampagne!;
       auSiege(r, 'resoudreLeTour');
-      expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ route: XY, camps: [[a], [b]] }, { lieu: { lieu: Y }, camps: [[g], [l]] }]);
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'au croisement, la seule rencontre de route').toEqual([{ route: XY, minute: debut + 400, camps: [[a], [b]] }]);
+      expect(r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'impasse'))).issue).toBe('appliquee');
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'à la clôture, celle du lieu').toEqual([{ lieu: { lieu: Y }, camps: [[g], [l]] }]);
+      expect(r.partie.etat().gameTime).toBe(debut + REGLAGE.duree);
       expect(faitsDuTour(r).flatMap((f) => (f.genre === 'rencontre' ? ['route' in f ? 'route' : 'lieu'] : []))).toEqual(['route', 'lieu']);
     } finally {
       r.partie.fermer();
     }
   });
 
-  it('la save d’une rencontre en chemin se relit et se rouvre à l’identique ; elle refuse une route inconnue, un trajet qui arrive avant son départ, parti après le début du tour, à confronter d’avant son départ, ou hors des bouts de sa route', () => {
+  it('deux croisements d’un tour à des minutes différentes font deux rencontres successives : 8 km, la guilde A à 4 km/h bat à la 60e minute la ligue B à 4 km/h, puis croise à la 80e la ligue C à 2 km/h ; vainqueur, A arrive à Y dans le tour', () => {
+    const o = lancerSur(carteDuChemin(8));
+    const a = poser(o, 'Guilde A', 'ga', X, GUILDE, false);
+    const b = poser(o, 'Ligue B', 'lb', Y, LIGUE, false);
+    const c = poser(o, 'Ligue C', 'lc', Y, LIGUE, false);
+    const r = avecLesMouvements(o, { ga: 4, lb: 4, lc: 2 });
+    try {
+      const { debut } = r.partie.etat().tourDeCampagne!;
+      for (const [id, vers] of [[a, Y], [b, X], [c, X]] as const) expect(ordonnerAuSiege(r, id, parXY(vers)).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'la première').toEqual([{ route: XY, minute: debut + 60, camps: [[a], [b]] }]);
+      expect(r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'victoire'))).issue).toBe('appliquee');
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'la seconde, au pas repris').toEqual([{ route: XY, minute: debut + 80, camps: [[a], [c]] }]);
+      expect(r.partie.etat().gameTime).toBe(debut + 80);
+      expect(ou(r, a), 'A en chemin au second croisement').toBeNull();
+      expect(r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'victoire'))).issue).toBe('appliquee');
+      expect(ou(r, a), 'A arrivé à Y dans le tour').toBe(Y);
+      expect(faitsDuTour(r).filter((f) => f.genre === 'arrivee' && f.compagnie.id === a).map((f) => f.numero), 'son arrivée, au tour 1').toEqual([1]);
+      expect(faitsDuTour(r).flatMap((f) => (f.genre === 'rencontre' && 'route' in f ? [f.minute] : [])), 'deux rencontres de route datées').toEqual([debut + 60, debut + 80]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('un vaincu tout entier hors de combat qui rebrousse chemin et croise une compagnie hostile n’entre en aucune rencontre : le tour va à sa fin', () => {
+    const o = lancerSur(carteDuChemin(12));
+    const a = poser(o, 'Guilde A', 'ga', X, GUILDE, false);
+    const b = poser(o, 'Ligue B', 'lb', Y, LIGUE, false);
+    const c = poser(o, 'Guilde C', 'gc', Y, GUILDE, false);
+    const r = avecLesMouvements(o, { ga: 4, lb: 2, gc: 1 });
+    try {
+      for (const [id, vers] of [[a, Y], [b, X], [c, X]] as const) expect(ordonnerAuSiege(r, id, parXY(vers)).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      const rapport = sansJournal(rapportDeLaRencontre(r.partie.etat(), 'victoire'));
+      const aTerre = (h: Combatant): Combatant => ({ ...h, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] as never });
+      const tombe = { ...rapport, compagnies: rapport.compagnies.map((x) => (x.id === b ? { ...x, reserve: x.reserve.map((m) => ({ ...m, heros: aTerre(m.heros) })) } : x)) };
+      expect(r.partie.rendreLaRencontre(tombe).issue).toBe('appliquee');
+      expect(r.partie.etat().tourDeCampagne, 'aucune rencontre avec C : le tour clos').toMatchObject({ numero: 2, rencontres: [] });
+      expect(faitsDuTour(r).filter((f) => f.genre === 'rencontre'), 'la seule rencontre du tour').toHaveLength(1);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('un croisement à la minute exacte de la fin du tour se pose, se rend, puis le tour se clôt : 8 km, croisement à la 80e minute d’un tour de 80', () => {
+    const jeuCourt = jeu({ ...REGLAGE, duree: 80 });
+    const o = lancerSur(carteDuChemin(8), jeuCourt);
+    const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
+    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, {}, [], jeuCourt);
+    try {
+      const { debut } = r.partie.etat().tourDeCampagne!;
+      expect(ordonnerAuSiege(r, a, parXY(Y)).issue).toBe('appliquee');
+      expect(ordonnerAuSiege(r, b, parXY(X)).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne).toMatchObject({ numero: 1, rencontres: [{ route: XY, minute: debut + 80, camps: [[a], [b]] }] });
+      expect(r.partie.etat().gameTime).toBe(debut + 80);
+      expect(r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'impasse'))).issue).toBe('appliquee');
+      expect(r.partie.etat().tourDeCampagne, 'le tour clos').toMatchObject({ numero: 2, debut: debut + 80, rencontres: [] });
+      expect(faitsDuTour(r).flatMap((f) => (f.genre === 'rencontre' || f.genre === 'issue' || f.genre === 'cloture' ? [f.genre] : []))).toEqual(['rencontre', 'issue', 'cloture']);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('la save d’une rencontre en chemin se relit et se rouvre à l’identique ; elle refuse une route inconnue, une rencontre de route sans minute, un trajet qui arrive avant son départ, parti après le début du tour, à confronter d’avant son départ, ou hors des bouts de sa route', () => {
     const o = lancerSur(carteDuChemin(8));
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
@@ -627,7 +699,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       auSiege(r, 'resoudreLeTour');
       const save = snapshotSave(r.partie.etat(), '2026-12-03T00:00:00.000Z');
       const tour = save.data.tourDeCampagne!;
-      expect(tour.rencontres).toEqual([{ route: XY, camps: [[a], [b]] }]);
+      expect(tour.rencontres).toEqual([{ route: XY, minute: tour.debut + 80, camps: [[a], [b]] }]);
       const lire = (t: unknown) => lireSave(JSON.stringify({ ...save, data: { ...save.data, tourDeCampagne: t } }), null);
       const lue = lire(tour);
       if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
@@ -635,7 +707,8 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(rouverte.partie.etat().tourDeCampagne).toEqual(r.partie.etat().tourDeCampagne);
       const trajet = tour.trajets[a]!;
       const avecLeTrajet = (change: Partial<typeof trajet>) => lire({ ...tour, trajets: { ...tour.trajets, [a]: { ...trajet, ...change } } });
-      expect(lire({ ...tour, rencontres: [{ route: 'route-fantome', camps: tour.rencontres[0].camps }] }), 'route inconnue').toBe('sceneInvalide');
+      expect(lire({ ...tour, rencontres: [{ ...tour.rencontres[0], route: 'route-fantome' }] }), 'route inconnue').toBe('sceneInvalide');
+      expect(lire({ ...tour, rencontres: [{ route: XY, camps: tour.rencontres[0].camps }] }), 'rencontre de route sans sa minute').toBe('sceneInvalide');
       expect(avecLeTrajet({ arrivee: trajet.depart }), 'arrivée au départ').toBe('sceneInvalide');
       expect(avecLeTrajet({ depart: tour.debut + 1 }), 'parti après le début du tour').toBe('sceneInvalide');
       expect(avecLeTrajet({ aConfronterDepuis: trajet.depart - 1 }), 'à confronter d’avant son départ').toBe('sceneInvalide');
@@ -809,7 +882,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     }
   });
 
-  it('le vaincu qui rebrousse chemin est jugé à la fin de sa tranche, sur ses heures ordonnées, et sa retraite ne rejuge rien : 18 km à 8 h par jour, croisement à la 3e heure, la tranche de 8 h finie au pas de la fin du tour', () => {
+  it('le vaincu qui rebrousse chemin est jugé à la fin de sa tranche, sur les heures qu’il a marchées : 18 km à 8 h par jour, croisement à la 3e heure, la retraite finie à la 6e heure, une tranche de 6 h, sans Test', () => {
     const o = lancerSur(carteDeBase(18));
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
@@ -821,21 +894,17 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       expect(ordonnerAuSiege(r, a, parXY(Y, 8)).issue).toBe('appliquee');
       expect(ordonnerAuSiege(r, b, parXY(X, 8)).issue).toBe('appliquee');
       auSiege(r, 'resoudreLeTour');
-      const lb = membre(r, 'lb');
-      const gagnes = extenueDeMarche(lb, marcheDe(r, lb));
-      const jugee = [fatigueDe(avant.fatigue), ligneDeMarche(lb, gagnes || null)];
-      expect(marcheDe(r, lb), 'retenu par la rencontre, jugé au pas sur ses 8 h ordonnées').toEqual(jugee);
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'la rencontre à la 3e heure').toMatchObject([{ route: XY, minute: debut + 180 }]);
+      expect(marcheDe(r, membre(r, 'lb')), 'sa tranche n’est pas finie au croisement').toEqual([]);
       expect(r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'victoire'))).issue).toBe('appliquee');
-      expect(r.partie.etat().tourDeCampagne!.trajets[b]).toMatchObject({ H: 8, arrivee: debut + 360, tranchesJugees: 1 });
-      expect(marcheDe(r, lb), 'la retraite ne rejuge pas la tranche jugée').toEqual(jugee);
-      auSiege(r, 'resoudreLeTour');
-      expect(marcheDe(r, lb), 'à son arrivée, rien ne se rejuge').toEqual(jugee);
+      expect(ou(r, b), 'arrivé à Y à la 6e heure, dans le tour').toBe(Y);
+      expect(marcheDe(r, membre(r, 'lb')), 'ses 6 h marchées : la base atteinte, pas passée').toEqual([fatigueDe(avant.fatigue)]);
     } finally {
       r.partie.fermer();
     }
   });
 
-  it('une tranche que seule la retraite du vaincu fait finir dans le tour se juge après la rencontre : 20 km, la ligue à 2 km/h et 10 h par jour croise la guilde à la 200e minute, rebrousse et arrive à la 400e, 6 h 40 marchées', () => {
+  it('une tranche que seule la retraite du vaincu fait finir dans le tour se juge à sa fin, au pas repris : 20 km, la ligue à 2 km/h et 10 h par jour croise la guilde à la 200e minute, rebrousse et arrive à la 400e, 6 h 40 marchées', () => {
     const o = lancerSur(carteDeBase(20));
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
@@ -846,9 +915,10 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       expect(ordonnerAuSiege(r, a, parXY(Y, 8)).issue).toBe('appliquee');
       expect(ordonnerAuSiege(r, b, parXY(X, 10)).issue).toBe('appliquee');
       auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne!.rencontres).toMatchObject([{ route: XY, minute: debut + 200 }]);
       expect(marcheDe(r, membre(r, 'lb')), 'sa tranche de 10 h finit après le tour').toEqual([]);
       expect(r.partie.rendreLaRencontre(rapportDeLaRencontre(r.partie.etat(), 'victoire')).issue).toBe('appliquee');
-      expect(r.partie.etat().tourDeCampagne!.trajets[b]).toMatchObject({ arrivee: debut + 400, tranchesJugees: 1 });
+      expect(ou(r, b), 'arrivé à Y à la 400e minute, dans le tour').toBe(Y);
       const lb = membre(r, 'lb');
       const gagnes = extenueDeMarche(lb, marcheDe(r, lb));
       expect(marcheDe(r, lb), 'la base passée : la fatigue, puis le Test').toEqual([fatigueDe(avant.fatigue), ligneDeMarche(lb, gagnes || null)]);
@@ -874,7 +944,31 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     }
   });
 
-  it('sous un tour de 24 h, le vainqueur d’une rencontre en chemin est jugé à la fin de sa tranche, avant la nuit, et une sauvegarde prise avant la rencontre, rouverte, ne rejuge rien : 30 km, croisement à la 5e heure', () => {
+  it('sous un tour de 24 h ouvert à 22 h, la tranche que la retraite du vaincu fait finir avant l’aube se juge à sa fin, avant la nuit, qui l’annule au membre nourri : 18 km, la ligue à 2 km/h et 10 h par jour croise la guilde à la 3e heure, rebrousse et arrive à la 6e, l’aube à la 7e (LDB 61 l.48)', () => {
+    const o = lancerSur(carteDeBase(18), jeu({ ...REGLAGE, duree: 14 * 60 }));
+    const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
+    auSiege(o, 'resoudreLeTour');
+    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, { lb: 10 }, ['lb'], JEU_D_UN_JOUR);
+    try {
+      const { debut } = r.partie.etat().tourDeCampagne!;
+      expect(minutesUntilNext(debut, dawnMinute()), 'l’aube à la 7e heure du tour').toBe(420);
+      const avant = avantLaMarche(membre(r, 'lb'));
+      expect([avant.fatigue > 0, avant.extenue], 'Encombré, frais').toEqual([true, 0]);
+      expect(ordonnerAuSiege(r, a, parXY(Y)).issue).toBe('appliquee');
+      expect(ordonnerAuSiege(r, b, parXY(X, 10)).issue).toBe('appliquee');
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ route: XY, minute: debut + 180, camps: [[a], [b]] }]);
+      expect(r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'victoire'))).issue).toBe('appliquee');
+      const lb = membre(r, 'lb');
+      expect(marcheDe(r, lb), 'ses 6 h marchées, jugées une fois : la base atteinte, pas passée').toEqual([fatigueDe(avant.fatigue)]);
+      expect(stacks(lb, 'extenue'), 'au matin, rien de la marche ne reste').toBe(extenueDuCamp(r, lb));
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('sous un tour de 24 h, un croisement à la minute où finit la tranche du vainqueur : la tranche se juge au pas, avant la pose de la rencontre ; une sauvegarde prise à la rencontre, rouverte, la rend sans rien rejuger, et la nuit tombe après la fatigue : 30 km, croisement à la 6e heure', () => {
     const o = lancerSur(carteDeBase(30), JEU_D_UN_JOUR);
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
@@ -885,18 +979,18 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       expect([avant.fatigue > 0, avant.extenue], 'Encombré, frais').toEqual([true, 0]);
       expect(ordonnerAuSiege(r, a, parXY(Y)).issue).toBe('appliquee');
       expect(ordonnerAuSiege(r, b, parXY(X)).issue).toBe('appliquee');
+      const { debut } = r.partie.etat().tourDeCampagne!;
       auSiege(r, 'resoudreLeTour');
-      expect(r.partie.etat().tourDeCampagne).toMatchObject({ numero: 1, rencontres: [{ route: XY, camps: [[a], [b]] }], trajets: { [a]: { tranchesJugees: 1 } } });
+      expect(r.partie.etat().tourDeCampagne).toMatchObject({ numero: 1, rencontres: [{ route: XY, minute: debut + 360, camps: [[a], [b]] }], trajets: { [a]: { tranchesJugees: 1 } } });
       const jugee = [fatigueDe(avant.fatigue)];
-      expect(marcheDe(r, membre(r, 'ga')), 'jugé au pas de sa tranche, retenu ou non').toEqual(jugee);
-      expect(stacks(membre(r, 'ga'), 'extenue'), 'la nuit tombée après la fatigue l’annule').toBe(0);
+      expect(marcheDe(r, membre(r, 'ga')), 'jugée au pas de sa fin, avant la pose').toEqual(jugee);
       const lue = lireSave(JSON.stringify(snapshotSave(r.partie.etat(), '2026-12-04T00:00:00.000Z')), null);
       if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
       rouverte = rouvrirLaSauvegarde(lue, JEU_D_UN_JOUR, () => {});
-      expect(rouverte.partie.etat().tourDeCampagne!.trajets[a]?.tranchesJugees, 'le compte des tranches jugées, sauvegardé').toBe(1);
       expect(rouverte.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(rouverte.partie.etat(), 'victoire'))).issue).toBe('appliquee');
-      expect(marcheDe(rouverte, membre(rouverte, 'ga')), 'après la rencontre, rien ne se rejuge').toEqual(jugee);
-      expect(stacks(membre(rouverte, 'ga'), 'extenue')).toBe(0);
+      expect(rouverte.partie.etat().tourDeCampagne!.numero, 'le pas repris jusqu’à la clôture').toBe(2);
+      expect(marcheDe(rouverte, membre(rouverte, 'ga')), 'la tranche, jugée une fois').toEqual(jugee);
+      expect(stacks(membre(rouverte, 'ga'), 'extenue'), 'la nuit tombée après la fatigue l’annule').toBe(0);
     } finally {
       r.partie.fermer();
       rouverte?.partie.fermer();
