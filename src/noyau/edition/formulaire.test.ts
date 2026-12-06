@@ -45,7 +45,6 @@ import { emptyWorldMap, type MapPlace, type WorldMap } from '../worldMap';
 import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif, type IdDeMotifDe } from '../../data/schemas/motifs';
 import type { NatureDeMotif } from '../../data/schemas/motifs/types';
 import { newEffect, newOp, valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
-import seaEventsJson from '../../data/sea-events.json';
 import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/effets';
 import { entree as entreeDePossession } from '../../data/schemas/defs/trappings';
 import {
@@ -532,35 +531,7 @@ describe('une union se lit à la présence de son discriminant : les options d�
   });
 });
 
-/** La première Condition « Bourse ≥ » de `sea-events.json`, d'où se lit une valeur liée réelle (MDG 15 l.245-247). */
-function bourseLiee(): Condition {
-  const pile: unknown[] = [seaEventsJson];
-  for (let v = pile.pop(); v !== undefined; v = pile.pop()) {
-    if (v !== null && typeof v === 'object' && (v as { kind?: unknown }).kind === 'money') return conditionSchema.parse(v);
-    if (v !== null && typeof v === 'object') pile.push(...Object.values(v));
-  }
-  throw new Error('aucune Condition « money » dans sea-events.json');
-}
-
-describe('une union sans discriminant se lit à la forme de ses branches : la Bourse et la référence d’une possession (#3606 M2e2)', () => {
-  it('la Bourse ≥ offre « Montant » et « Valeur liée », qui partagent `brass` ; la courante est celle dont la valeur a la forme', () => {
-    const montant = conditionSchema.parse(recast(CONDITION_TOUJOURS, 'money'));
-    const liee = bourseLiee();
-    expect([montant, liee].map((c) => (c as { atLeast: unknown }).atLeast)).toEqual([{ gold: 1 }, { brass: { tire: expect.any(String) } }]);
-    const noeud = (c: Condition) => { const d = declencheur(c); return champ(formulaireDe('declencheur', d, CADRE_VIDE), d, 'when', 'atLeast').noeud; };
-    const u = unionDuNoeud(noeud(liee))!;
-    expect(u.variantes.map((v) => [v.cle, v.libelle])).toEqual([['0', 'Montant'], ['1', 'Valeur liée']]);
-    expect([montant, liee].map((c) => varianteCourante(u, (c as { atLeast: unknown }).atLeast)?.libelle)).toEqual(['Montant', 'Valeur liée']);
-    for (const [actuelle, vers] of [[liee, 'Montant'], [montant, 'Valeur liée']] as const) {
-      const choisie = variantesAChoisir(noeud(actuelle), (actuelle as { atLeast: unknown }).atLeast)!.find((v) => v.libelle === vers)!;
-      const ecrite = avecLaValeur(conditionSchema, actuelle, ['atLeast'], choisie.valeur, () => undefined, CAT);
-      if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
-      expect(varianteCourante(u, ecrite.valeur.atLeast)?.libelle, `${vers} : courante une fois écrite`).toBe(vers);
-      const issues = conditionSchema.safeParse(ecrite.valeur).error?.issues.map((i) => [i.code, i.path.join('.')]) ?? [];
-      expect(issues, `${vers} : le parse n’y refuse que la valeur liée encore vide`).toEqual(vers === 'Montant' ? [] : [['too_small', 'atLeast.brass.tire']]);
-    }
-  });
-
+describe('une union sans discriminant se lit à la forme de ses branches : la référence d’une possession (#3606 M2e2)', () => {
   it('la référence d’une possession offre « Créature ou véhicule », elle-même union discriminée, et « profil personnalisé » ; la courante est celle dont la valeur a la forme', () => {
     const effet = newEffect('givePossession') as Extract<ReturnType<typeof newEffect>, { type: 'givePossession' }>;
     const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession') };

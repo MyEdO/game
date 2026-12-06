@@ -20,6 +20,7 @@ import type {
   CascadeStepMeta,
   CascadeTableDone,
   Cloture,
+  ClotureALier,
   OpsCtxPorte,
   PendingCascade,
   PendingTest,
@@ -808,18 +809,15 @@ export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMon
   }, groupe);
 }
 
-/** Le Flow à reprendre que lie une étape `valeurLieeDe`. */
-type FlowALier = NonNullable<CascadeStepMeta['flowALier']>[0];
-
 /**
- * LIE les valeurs d'un Flow (`lierLesTirages`) sur les dés que la porte a posés (#5488) : chaque terme `{dice}` d'une
- * définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule évaluée sur ces dés
- * (`valeurAuxDes`). Tous tombés (`des`) ou aucun demandé : le Flow lié. Sinon le premier manquant s'ouvre
- * (`pousserUnDeDuMonde`), porteur de `reprise`, et `MAIN_RENDUE`. MDG 15 l.245-247
+ * LIE les valeurs d'une suite différée (`lierLesTirages` sur la clôture entière) sur les dés que la porte a posés (#5488) :
+ * chaque terme `{dice}` d'une définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule
+ * évaluée sur ces dés (`valeurAuxDes`). Tous tombés (`des`) ou aucun demandé : la clôture liée. Sinon le premier manquant
+ * s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label`, porteur de `reprise`, et `MAIN_RENDUE`. MDG 15 l.245-247
  */
-function lierLesValeursDuFlow(get: Get, set: SetFn, flow: Flow, reprise: FlowALier, des?: ReadonlyMap<string, number>, groupe?: string): Flow | typeof MAIN_RENDUE {
+export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, reprise: C, des?: ReadonlyMap<string, number>, groupe?: string): C | typeof MAIN_RENDUE {
   let manque: DemandeDe | undefined;
-  const lie = lierLesTirages(flow, (de, nom) => Math.round(valeurAuxDes(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), (spec, rang) => {
+  const lie = lierLesTirages(reprise, (de, nom) => Math.round(valeurAuxDes(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), (spec, rang) => {
     const cle = cleDeDe(rang, nom);
     const pose = des?.get(cle);
     if (pose !== undefined) return pose;
@@ -827,7 +825,7 @@ function lierLesValeursDuFlow(get: Get, set: SetFn, flow: Flow, reprise: FlowALi
     return 0;
   }, get().catalogue)));
   if (!manque) return lie;
-  pousserUnDeDuMonde(set, 'valeurLieeDe', manque, { flowALier: [reprise] }, groupe);
+  pousserUnDeDuMonde(set, 'valeurLieeDe', manque, { valeursALier: [reprise] }, groupe);
   return MAIN_RENDUE;
 }
 
@@ -1544,9 +1542,9 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, sl, porteur, maladresse)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
-  const lie = lierLesValeursDuFlow(get, set, structuredClone(flow), { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuTest }); // #2097
+  const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuTest }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
-  return executerFlow<Effect, SignalDeSuite>(lie, {
+  return executerFlow<Effect, SignalDeSuite>(lie.flow, {
     // Le DR et la Maladresse du Test dont ce Flow est la branche se lisent aux Conditions (`slThreshold`, `maladresse`).
     // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences.
     conditions: () => {
@@ -3207,14 +3205,14 @@ export const TABLES = {
       if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupeDe(step)); return; }
       return { applique: entreesDesOpsDuMonde(jouerLesOpsDuMonde(get, set, [o], ctx).lignes) };
     },
-    /** APPLIER du dé d'une valeur liée (`lierLesValeursDuFlow`) : la grappe relue, le dé suivant ouvert s'il en reste,
-     *  sinon le Flow repris lié. MDG 15 l.245 */
+    /** APPLIER du dé d'une valeur liée (`lierLaSuite`) : la grappe relue, le dé suivant ouvert s'il en reste, sinon la
+     *  suite jouée liée. MDG 15 l.245 */
     valeurLieeDe: (get, set, step, _hero, sctx) => {
-      const reprise = step.meta?.flowALier?.[0];
+      const reprise = step.meta?.valeursALier?.[0];
       if (!reprise || !step.de?.result) return;
-      const lie = lierLesValeursDuFlow(get, set, reprise.flow, reprise, desDeLaGrappe(step, sctx), groupeDe(step));
+      const lie = lierLaSuite(get, set, reprise, desDeLaGrappe(step, sctx), groupeDe(step));
       if (lie === MAIN_RENDUE) return;
-      jouerLesClotures(get, set, [{ ...reprise, flow: lie }]);
+      jouerLesClotures(get, set, [lie]);
       return { applique: [] };
     },
     choixDeTrait: (get, set, step, cible) => {

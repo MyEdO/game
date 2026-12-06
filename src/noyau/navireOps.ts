@@ -102,7 +102,7 @@ export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referen
   return visee && referentDeLaCoque(() => s, 'enVoyage' in visee ? visee.enVoyage : visee.bati.hull, catalogueDu(s));
 }
 
-/** Référent d'une valeur de scène sans combattant (valeur liée `combatEffects.lierLesValeursDuFlow`, op de la bourse du groupe, prix d'un
+/** Référent d'une valeur de scène sans combattant (valeur liée `combatEffects.lierLaSuite`, op de la bourse du groupe, prix d'un
  *  service) payée par la cotisation `portee` : le navire de campagne (Taille, valeur de la cargaison) quand il y en a un,
  *  sinon le meneur du groupe, sinon, à la cotisation de la compagnie, son premier membre vivant ; `undefined` sans
  *  personne. MDG 15 l.246-247 ; MyEdO/game#5251 ; PUR. */

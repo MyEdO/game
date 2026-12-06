@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest, type LivreDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, documentDeRaceDeTest, type LivreDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
 import type { Id } from '../../data/schemas/grammaire/ref';
@@ -337,6 +337,26 @@ describe('porteeDuCombattant', () => {
     const personnalise = { ...c, appearanceOverride: { couleurs: { peau: { id: AUTRE_TEINTE } }, sex: 'M' as const } };
     expect(porteeDuCombattant(personnalise, autre)).toMatchObject({ palette: { peau: '#20304a', cheveux: '#20304a' }, sex: 'M' });
     expect(porteeDuCombattant({ ...personnalise, appearance: { species: especeDApparence(ESPECE_DE_RENDU), sex: 'F' } }, autre)).toMatchObject({ sex: 'F' });
+  });
+});
+
+describe('les couleurs tirées (#5415)', () => {
+  it('la couleur de la rangée tirée recouvre celle de la race ; la rangée au choix et l’ancienne fiche n’en donnent aucune', () => {
+    const RACE_DU_LIVRE = 'combattant-race-du-livre';
+    const race = documentDeRaceDeTest(RACE_DU_LIVRE, SOURCE);
+    const avecCouleurs = catalogueDeTest({
+      ...livreDe(cat),
+      'raceAppearance.json': [{ ...entreeDe('raceAppearance', RACE, cat)!, couleurs: { peau: { id: PEAU }, cheveux: { id: CHEVEUX }, yeux: { id: CHEVEUX } } }],
+      'races.json': [{
+        ...race,
+        hairs: { ...race.hairs, entries: [{ id: 'noir', label: 'Noir', couleur: { id: AUTRE_TEINTE }, min: 2, max: 20 }] },
+        eyes: { ...race.eyes, entries: [{ id: 'au-choix', label: 'Au choix', choixLibre: true, min: 2, max: 10 }, { id: 'vert', label: 'Vert', couleur: { id: PEAU }, min: 11, max: 20 }] },
+      }],
+    });
+    const tire = (hair: string, oeil: string) => heros({ details: { hair: { id: hair, colonne: RACE_DU_LIVRE }, eyes: [{ id: oeil, colonne: RACE_DU_LIVRE }] } });
+    expect(porteeDuCombattant(tire('noir', 'vert'), avecCouleurs)!.palette).toEqual({ peau: '#c8a07a', cheveux: '#20304a', yeux: '#c8a07a' });
+    expect(porteeDuCombattant(tire('noir', 'au-choix'), avecCouleurs)!.palette).toEqual({ peau: '#c8a07a', cheveux: '#20304a', yeux: '#5a3a24' });
+    expect(porteeDuCombattant(heros({ details: { hair: { label: 'Noir' } } }), avecCouleurs)!.palette).toEqual({ peau: '#c8a07a', cheveux: '#5a3a24', yeux: '#5a3a24' });
   });
 });
 
