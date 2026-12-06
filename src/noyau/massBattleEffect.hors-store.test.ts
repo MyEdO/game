@@ -38,7 +38,7 @@ describe('Effet startMassBattle — enregistrement dans le registre', () => {
     const h = EFFECT_HANDLERS.startMassBattle;
     expect(h).toBeTruthy();
     expect(h.group).toBe('Combat & social');
-    const def = h.make();
+    const def = h.make(banc.getState().catalogue);
     expect(def.type).toBe('startMassBattle');
     expect(def.battle.puissanceAlliee).toBeTypeOf('number');
     expect(def.battle.puissanceEnnemie).toBeTypeOf('number');
@@ -53,12 +53,12 @@ describe('Effet startMassBattle — sérialisation (round-trip éditeur)', () =>
   });
 
   it('la fabrique par défaut round-trippe aussi', () => {
-    const def = EFFECT_HANDLERS.startMassBattle.make();
+    const def = EFFECT_HANDLERS.startMassBattle.make(banc.getState().catalogue);
     expect(JSON.parse(JSON.stringify(def))).toEqual(def);
   });
 
   it('la fabrique ne recopie aucun nom d’armée : la bataille lancée porte ceux de `nomDArmee`', () => {
-    const def = EFFECT_HANDLERS.startMassBattle.make() as Extract<Effect, { type: 'startMassBattle' }>;
+    const def = EFFECT_HANDLERS.startMassBattle.make(banc.getState().catalogue) as Extract<Effect, { type: 'startMassBattle' }>;
     apply([def]);
     const mb = banc.getState().massBattle!;
     expect([mb.allie.label, mb.ennemi.label]).toEqual([nomDArmee(def.battle, 'allie'), nomDArmee(def.battle, 'ennemi')]);
