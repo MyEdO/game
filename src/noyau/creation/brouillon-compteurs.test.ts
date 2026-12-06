@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  newDraft, withSpecies, withCareer, rollDraftCareer, rollDraftChars, rerollDraftChars, gainDuProchainJet, gainDeLaMethode,
+  newDraft, withSpecies, withCareer, avecLeJetDeCarriere, rollDraftChars, rerollDraftChars, gainDuProchainJet, gainDeLaMethode,
   repartition, bornesDuCompteur, withCompteur, valeurDuCompteur, etapeDeRang, stepIds, skillsSubDone, speciesSkillTier,
   speciesSkillRefs, withSpeciesSkillTier, careerSkillEntries, careerCharKeys, validateStep,
 } from './brouillon';
@@ -63,9 +63,9 @@ describe('PX offerts par les gestes de l’assistant', () => {
   it('carrière : 50 au 1ᵉʳ jet, 25 aux deux de plus, puis 0 à la relance libre', () => {
     let d = withSpecies(newDraft(7, cat), 'humains-reiklander');
     expect(gainDuProchainJet(d)).toEqual({ px: 50 });
-    d = rollDraftCareer(d, cat);
+    d = avecLeJetDeCarriere(d, 1, cat);
     expect(gainDuProchainJet(d)).toEqual({ px: 25 });
-    d = rollDraftCareer(d, cat);
+    d = avecLeJetDeCarriere(avecLeJetDeCarriere(d, 2, cat), 3, cat);
     expect(gainDuProchainJet(d)).toEqual({});
   });
 

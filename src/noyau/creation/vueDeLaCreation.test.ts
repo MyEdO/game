@@ -16,7 +16,8 @@ import {
   languesDEspece,
   newDraft,
   pettySpellQuota,
-  rollDraftCareer,
+  avecLeJetDeCarriere,
+  avecLeSecondLancer,
   rollDraftChars,
   rollDraftName,
   avecLeJetDEspece,
@@ -53,8 +54,7 @@ import { MODELES_DE_PROGRESSION } from '../../engine/modeleDeProgression';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { codexLookupById } from '../codex/registry';
-import { randomSpeciesTable, rollCareer, XP_CAREER_TOP3, XP_CHARS_KEPT, XP_CHARS_REASSIGNED, XP_SPECIES_ACCEPTED } from '../../engine/creation';
-import { deFixe, deMin } from '../../engine/dice.testkit';
+import { carriereAuJet, randomSpeciesTable, XP_CAREER_TOP3, XP_CHARS_KEPT, XP_CHARS_REASSIGNED, XP_SPECIES_ACCEPTED } from '../../engine/creation';
 
 const livre = livreDe(catalogueDuBanc());
 const catDeBase = catalogueDeTest(livre);
@@ -168,7 +168,6 @@ describe('la création en pages', () => {
     expect(donnee(rubriquesDeLaPage(rouvert, 'details', undefined, cat), 'yeux')).toEqual({ genre: 'yeux', couleurs: attendu.map((ref, i) => ({ ref, nom: noms[i] })) });
 
     const autresTirages = (d: CreatorDraft) => ({
-      carriere: rollDraftCareer(d, cat).careerRolls,
       caracteristiques: charRolls(rollDraftChars(d)),
       bourse: rollDraftWealth(d).wealthRoll,
     });
@@ -286,12 +285,12 @@ describe('la race puis la lignée : les espèces se groupent par race (`refChar`
 });
 
 describe('les carrières offertes au choix : celles de la table de l’espèce et celles que leurs `races` lui ouvrent (LDB 05 l.208, l.310-312 ; MDG 09 l.9)', () => {
-  /** Ce qu'offrent les jets de `rollCareer`, d100 de 1 à 100, à l'espèce du brouillon sous son remplacement, sans ou avec
+  /** Ce qu'offrent les jets de `carriereAuJet`, d100 de 1 à 100, à l'espèce du brouillon sous son remplacement, sans ou avec
    *  chaque rangée du second lancer (`offreDuJet`, `varianteDe`). */
   const tirees = (d: CreatorDraft, cat = catDeBase) => {
     const sp = draftSpecies(d, cat)!;
     return [...new Set(Array.from({ length: 100 }, (_, i) => {
-      const { id } = rollCareer(sp, d.coastalSwap, deFixe(i + 1), cat);
+      const { id } = carriereAuJet(sp, d.coastalSwap, i + 1, cat);
       return [...offreDuJet(sp, { id }, cat), ...(varianteDe(id, sp, cat)?.entries ?? []).flatMap((second) => offreDuJet(sp, { id, second }, cat))];
     }).flat())].sort();
   };
@@ -318,7 +317,7 @@ describe('les carrières offertes au choix : celles de la table de l’espèce e
       edite.find((x) => x.id === 'humain')!.entries[0].id = imprimes.find((x) => x.id === document)!.entries.find((r) => r.id === id)!.id;
       const cat = catalogueDeTest({ ...livre, 'carrieres-aleatoires.json': edite });
       const d = brouillon('humains-reiklander', swap);
-      expect(rollCareer(draftSpecies(d, cat)!, swap, deMin, cat).id).toBe(id);
+      expect(carriereAuJet(draftSpecies(d, cat)!, swap, 1, cat).id).toBe(id);
       expect(offertes(d, cat), `swap=${swap}`).toContain(id);
       expect(offertes(d, cat), `swap=${swap}`).toEqual(expect.arrayContaining(tirees(d, cat)));
     }
@@ -326,21 +325,15 @@ describe('les carrières offertes au choix : celles de la table de l’espèce e
 });
 
 describe('le second lancer : un geste offert au jet dont la carrière a une variante (AA 02 l.109-111 ; VDM 03 l.17-19)', () => {
-  /** Le premier brouillon d'un Reiklander, graines 1.., dont le premier jet de carrière vérifie `voulu`. */
-  const premierJetOu = (voulu: (d: CreatorDraft) => boolean) => {
-    for (let graine = 1; graine < 5000; graine++) {
-      const d = rollDraftCareer(withSpecies(newDraft(graine, cat), 'humains-reiklander'), cat);
-      if (voulu(d)) return d;
-    }
-    throw new Error('aucune graine');
-  };
-  const aUneVariante = (d: CreatorDraft) => !!varianteDe(d.careerRolls[0].id, draftSpecies(d, cat)!, cat);
+  /** Le brouillon d'un Reiklander au premier jet de carrière `jet`. */
+  const premierJet = (jet: number) => avecLeJetDeCarriere(withSpecies(newDraft(1, cat), 'humains-reiklander'), jet, cat);
 
-  it('offert sur un jet à variante, il tire le second d100, que le tirage dit, puis ne s’offre plus', () => {
-    const soldat = premierJetOu((d) => d.careerRolls[0].id === 'soldat');
+  it('offert sur un jet à variante, son second d100 tombé, le tirage le dit et il ne s’offre plus', () => {
+    const soldat = premierJet(31);
     const offert = du(rubriquesDeLaPage(soldat, 'career', undefined, cat), 'variante/0', 'geste');
     expect(offert.donnees).toEqual({ genre: 'variante', carriere: { id: 'soldat', nom: 'Soldat' } });
-    const engage = apresLeGeste(soldat, offert.geste, cat);
+    expect(offert.geste).toEqual({ geste: 'tirerLaVariante', args: [0] });
+    const engage = avecLeSecondLancer(soldat, 0, 47, cat);
     const [jet] = engage.careerRolls;
     const page = rubriquesDeLaPage(engage, 'career', undefined, cat);
     expect(page.filter((r) => r.id.startsWith('variante/')), 'fait, le second lancer ne s’offre plus').toEqual([]);
@@ -348,7 +341,8 @@ describe('le second lancer : un geste offert au jet dont la carrière a une vari
   });
 
   it('absent sur un jet dont la carrière n’a pas de variante', () => {
-    const sans = premierJetOu((d) => !aUneVariante(d));
+    const sans = premierJet(1);
+    expect(varianteDe(sans.careerRolls[0].id, draftSpecies(sans, cat)!, cat), 'Agitateur n’a pas de variante').toBeUndefined();
     expect(rubriquesDeLaPage(sans, 'career', undefined, cat).filter((r) => r.id.startsWith('variante/'))).toEqual([]);
   });
 });
@@ -366,7 +360,7 @@ describe('les tirages disent le dé de leur table, jamais un littéral (#3578)',
   it('sans surcharge, le dé imprimé', () => {
     expect(tirage(newDraft(1, cat), 'species')).toEqual({ genre: 'tirage', de: d100, gain: { px: 20 } });
     expect(tirage(humain(), 'career')).toEqual({ genre: 'tirage', de: d100, gain: { px: 50 } });
-    expect(tirage(rollDraftCareer(humain(), cat), 'career')).toEqual(d100);
+    expect(tirage(avecLeJetDeCarriere(humain(), 1, cat), 'career')).toEqual(d100);
     expect(tirage(humain(), 'skills.talents')).toEqual({ genre: 'talents', n: 3, des: [d100] });
   });
 
@@ -381,7 +375,7 @@ describe('les tirages disent le dé de leur table, jamais un littéral (#3578)',
     });
     expect(tirage(newDraft(1, cat), 'species', cat)).toEqual({ genre: 'tirage', de: d10, gain: { px: 20 } });
     expect(tirage(humain(), 'career', cat)).toEqual({ genre: 'tirage', de: d10, gain: { px: 50 } });
-    expect(tirage(rollDraftCareer(humain(), cat), 'career', cat)).toEqual(d10);
+    expect(tirage(avecLeJetDeCarriere(humain(), 1, cat), 'career', cat)).toEqual(d10);
     expect(tirage(humain(), 'skills.talents', cat)).toEqual({ genre: 'talents', n: 3, des: [d10] });
   });
 });
@@ -426,10 +420,10 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
   });
 
   it('les jets de carrière : deux de plus pour leurs PX, puis la relance sans gain', () => {
-    const un = rollDraftCareer(withSpecies(newDraft(1, cat), 'humains-reiklander'), cat);
+    const un = avecLeJetDeCarriere(withSpecies(newDraft(1, cat), 'humains-reiklander'), 1, cat);
     const relance = (d: CreatorDraft) => du(rubriquesDeLaPage(d, 'career', undefined, cat), 'relance', 'geste').donnees;
     expect(relance(un)).toEqual({ genre: 'relance', de: deDeCarriere(un), gain: { px: XP_CAREER_TOP3 } });
-    const trois = rollDraftCareer(un, cat);
+    const trois = avecLeJetDeCarriere(avecLeJetDeCarriere(un, 2, cat), 3, cat);
     expect(du(rubriquesDeLaPage(trois, 'career', undefined, cat), 'tirage', 'jet').jet).toMatchObject({ tirage: 'carriere', jets: trois.careerRolls.map((r) => ({ jet: r.roll, second: r.second?.roll ?? null })) });
     expect(trois.careerRolls).toHaveLength(3);
     expect(relance(trois)).toEqual({ genre: 'relance', de: deDeCarriere(trois), gain: {} });
@@ -522,7 +516,7 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
   const cat = catalogueDeTest({ ...livre, regles: { 'creation-5e': true } });
   const neuf = (): CreatorDraft => newDraft(7, cat);
   /** Le brouillon 5e, l'espèce puis la carrière tirées. */
-  const garde = (): CreatorDraft => rollDraftCareer(avecLeJetDEspece(neuf(), 1, cat), cat);
+  const garde = (): CreatorDraft => avecLeJetDeCarriere(avecLeJetDEspece(neuf(), 1, cat), 28, cat);
 
   it('l’espèce gardée vaut +1 Fortune, au geste puis en valeur', () => {
     const d = neuf();

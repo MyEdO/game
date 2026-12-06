@@ -7,8 +7,8 @@ import {
   withSpecies,
   withCareer,
   avecLeJetDEspece,
-  rollDraftCareer,
-  tirerLaVariante,
+  avecLeJetDeCarriere,
+  avecLeSecondLancer,
   rollDraftChars,
   rollDraftTalents,
   speciesXp,
@@ -345,7 +345,7 @@ describe('Riverains ⇄ Côtiers (MDG 09 l.9, #393 P2 correctif utilisateur)', (
   });
 
   it('anti-exploit : la bascule refuse de changer d\'état une fois un jet posé (relance gratuite bloquée)', () => {
-    const rolled = rollDraftCareer(swappable(), cat);
+    const rolled = avecLeJetDeCarriere(swappable(), 1, cat);
     expect(rolled.careerRolls.length).toBeGreaterThan(0);
     const before = rolled.careerRolls;
     const attempted = withCoastalSwap(rolled, !rolled.coastalSwap);
@@ -370,52 +370,47 @@ describe('bonus de PX (LDB 04/05)', () => {
     expect(speciesXp(withSpecies(d1, outside))).toBe(0);
   });
   it('carrière : +50 (1er jet), +25 (parmi 3), 0 (libre / relances)', () => {
-    const d1 = rollDraftCareer(draft(), cat);
+    const d1 = avecLeJetDeCarriere(draft(), 31, cat);
     expect(careerXp(d1, cat)).toBe(50);
     // Une carrière hors des bornes tirées (refusée sans relancer) → choix libre, 0 PX.
     const rolledIds = new Set(d1.careerRolls.flatMap((r) => offreDuJet(draftSpecies(d1, cat)!, r, cat)));
     const other = ['soldat', 'artisan', 'apothicaire'].find((id) => !rolledIds.has(id))!;
     expect(careerXp(withCareer(d1, other), cat)).toBe(0);
-    const d3 = rollDraftCareer(d1, cat);
+    const d3 = avecLeJetDeCarriere(avecLeJetDeCarriere(d1, 2, cat), 96, cat);
     expect(d3.careerRolls).toHaveLength(3);
+    expect(d3.careerId, 'les deux de plus s’offrent au choix sans engager').toBe(d1.careerId);
     expect(careerXp(withCareer(d3, d3.careerRolls[2].id), cat)).toBe(25);
-    const dFree = rollDraftCareer(d3, cat); // « continuez à relancer » (LDB 05 l.212)
+    const dFree = avecLeJetDeCarriere(d3, 60, cat); // « continuez à relancer » (LDB 05 l.212)
     expect(careerXp(dFree, cat)).toBe(0);
     expect(dFree.careerRolls).toHaveLength(4);
     expect(dFree.careerId, 'la relance libre est la carrière du brouillon').toBe(dFree.careerRolls[3].id);
-    expect(rollDraftCareer(dFree, cat).careerRolls.slice(0, 4), 'chaque relance libre reste lisible').toEqual(dFree.careerRolls);
+    expect(avecLeJetDeCarriere(dFree, 85, cat).careerRolls.slice(0, 4), 'chaque relance libre reste lisible').toEqual(dFree.careerRolls);
   });
 });
 
 describe('second lancer sur la variante de la carrière tirée (AA 02 l.109-113 ; VDM 03 l.17-19 ; LDB 05 l.208-212)', () => {
-  /** Le premier jet du brouillon d'un Middenheimer de graine `graine`. */
-  const premierJet = (graine: number) => rollDraftCareer(withSpecies(newDraft(graine, cat), 'humains-middenheim'), cat);
-  /** Le premier brouillon, graines 1.., dont le premier jet vérifie `voulu`. */
-  const brouillonOu = (voulu: (d: CreatorDraft) => boolean) => {
-    for (let graine = 1; graine < 5000; graine++) { const d = premierJet(graine); if (voulu(d)) return d; }
-    throw new Error('aucune graine');
-  };
-  const soldat = brouillonOu((d) => d.careerRolls[0].id === 'soldat' && tirerLaVariante(d, 0, cat).careerId !== 'soldat');
+  /** Le brouillon d'un Middenheimer au premier jet de carrière `jet`. */
+  const premierJet = (jet: number) => avecLeJetDeCarriere(withSpecies(newDraft(1, cat), 'humains-middenheim'), jet, cat);
+  const soldat = premierJet(98);
+  const frereLoup = premierJet(66);
 
   it('une carrière de variante choisie sans second lancer ne rapporte rien ; le résultat du second lancer garde le bonus du premier jet', () => {
     expect(careerXp(soldat, cat)).toBe(50);
     expect(careerXp(withCareer(soldat, 'archer'), cat)).toBe(0);
-    const engage = tirerLaVariante(soldat, 0, cat);
-    expect(engage.careerRolls[0].second, 'le second lancer est lisible sur son jet').toBeDefined();
+    const engage = avecLeSecondLancer(soldat, 0, 47, cat);
+    expect(engage.careerRolls[0].second, 'le second lancer est lisible sur son jet (AA 02 l.113)').toEqual({ roll: 47, id: 'archer' });
     expect(engage.careerId).toBe(engage.careerRolls[0].second!.id);
     expect(careerXp(engage, cat)).toBe(50);
     expect(careerXp(withCareer(engage, 'soldat'), cat), 'le second lancer engage : Soldat n’est plus offert').toBe(0);
   });
 
   it('se refuse sur un jet qui l’a déjà fait, et sur une carrière sans variante', () => {
-    const engage = tirerLaVariante(soldat, 0, cat);
-    expect(tirerLaVariante(engage, 0, cat)).toBe(engage);
-    const frereLoup = brouillonOu((d) => d.careerRolls[0].id === 'frere-loup');
-    expect(tirerLaVariante(frereLoup, 0, cat)).toBe(frereLoup);
+    const engage = avecLeSecondLancer(soldat, 0, 47, cat);
+    expect(avecLeSecondLancer(engage, 0, 1, cat)).toBe(engage);
+    expect(avecLeSecondLancer(frereLoup, 0, 1, cat)).toBe(frereLoup);
   });
 
   it('une substitution prise garde le bonus de son jet (Middenheim 09 l.57)', () => {
-    const frereLoup = brouillonOu((d) => d.careerRolls[0].id === 'frere-loup');
     expect(careerXp(withCareer(frereLoup, 'flagellant'), cat)).toBe(50);
   });
   it('caractéristiques : +50 gardées, +25 réassignées, 0 après relance ou 100 Points — et 0 sans le GESTE', () => {

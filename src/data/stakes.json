@@ -2672,5 +2672,33 @@
       "page": 24,
       "note": "LDB 04 l.91"
     }
+  },
+  {
+    "id": "carriere-aleatoire",
+    "type": "stakes",
+    "label": "Tableau des Classes et Carrières aléatoires",
+    "cascade": "flux",
+    "template": "Un jet sur la colonne de sa race du Tableau des Classes et Carrières aléatoires : la rangée atteinte est sa carrière ; garder le premier jet, ou l’un des trois, rapporte le gain du tirage accepté.",
+    "form": "descripteur",
+    "entryCategory": "careers",
+    "source": {
+      "book": "livre-de-base",
+      "page": 30,
+      "note": "LDB 05 l.208-214"
+    }
+  },
+  {
+    "id": "variante-de-carriere",
+    "type": "stakes",
+    "label": "Jet optionnel de la carrière",
+    "cascade": "flux",
+    "template": "Le second lancer d’une carrière tirée, sur la table de sa variante : la rangée atteinte est la carrière qui la remplace.",
+    "form": "descripteur",
+    "entryCategory": "careers",
+    "source": {
+      "book": "aux-armes",
+      "page": 9,
+      "note": "AA 02 l.109-113"
+    }
   }
 ]

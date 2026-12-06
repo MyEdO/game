@@ -10,27 +10,23 @@
  *    première Carrière » → aucune colonne de tirage, inaccessible à la création.
  */
 import { describe, it, expect } from 'vitest';
-import { rollCareer } from './creation';
+import { carriereAuJet } from './creation';
 import { careersForSpecies, colonneDeCarrieres, offreDuJet, tableDeCarrieres } from '../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { newDraft, withSpecies, withCoastalSwap, coastalSwapAvailable, type CreatorDraft } from '../noyau/creation/brouillon';
-import { deFixe } from './dice.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const species = collectionDuCatalogue('species', cat);
 const findCareerById = (id: string) => entreeDe('careers', id, cat);
 
-/** RNG figé : le d100 tombe toujours sur `v`. */
-const fixed = deFixe;
-
 /** Brouillon du créateur pour (espèce, swap) — la table effective est celle du VRAI créateur. */
 const draft = (speciesId: string, coastalSwap: boolean): CreatorDraft =>
   withCoastalSwap(withSpecies(newDraft(1, cat), speciesId), coastalSwap);
 /** Le jet `r` d'une espèce, avec ou sans le remplacement. */
-const tire = (speciesId: string, swap: boolean, r: number) => offreDuJet(sp(speciesId), rollCareer(sp(speciesId), swap, fixed(r), cat), cat);
+const tire = (speciesId: string, swap: boolean, r: number) => offreDuJet(sp(speciesId), carriereAuJet(sp(speciesId), swap, r, cat), cat);
 
 const sp = (id: string) => entreeDe('species', id, cat)!;
 

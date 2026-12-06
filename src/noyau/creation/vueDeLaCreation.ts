@@ -11,9 +11,9 @@ import {
   gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuBrouillon, dotationsDuNiveauSuivantOffertes, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
-  rerollDraftChars, rerollDraftTalent, rollDraftCareer, rollDraftChars, rollDraftDetails, rollDraftName, rollDraftStar,
+  rerollDraftChars, rerollDraftTalent, rollDraftChars, rollDraftDetails, rollDraftName, rollDraftStar,
   rollDraftTalents, rollDraftWealth, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
-  speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, tirerLaVariante,
+  speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, varianteDuJet,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
@@ -31,7 +31,7 @@ import {
   type AdvancementRef,
 } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
+import { offreDuJet, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { documentDeRace, libelleDeCouleur, starDie, tableDeTalents, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type ReferenceDeCouleur } from '../../engine/types';
@@ -77,8 +77,8 @@ const GESTES_DU_BROUILLON = {
   espece: (d: CreatorDraft, _cat: Catalogue, id: string) => withSpecies(d, id),
   tirerUneVariante: (d: CreatorDraft, _cat: Catalogue) => varianteATirer(d),
   variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),
-  tirerLaCarriere: (d: CreatorDraft, cat: Catalogue) => rollDraftCareer(d, cat),
-  tirerLaVariante: (d: CreatorDraft, cat: Catalogue, jet: number) => tirerLaVariante(d, jet, cat),
+  tirerLaCarriere: (d: CreatorDraft, _cat: Catalogue) => d,
+  tirerLaVariante: (d: CreatorDraft, _cat: Catalogue, _jetDeCarriere: number) => d,
   carriere: (d: CreatorDraft, _cat: Catalogue, id: string) => withCareer(d, id),
   dotationDuNiveauSuivant: (d: CreatorDraft, cat: Catalogue, rang: number) => withDotationDuNiveauSuivant(d, rang, cat),
   restrictions: (d: CreatorDraft, _cat: Catalogue, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
@@ -301,7 +301,7 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
       ? [
           jet('tirage', { tirage: 'carriere', de, jets: d.careerRolls.map((r) => ({ jet: r.roll, second: r.second?.roll ?? null })) }),
           gesteDe('relance', geste('tirerLaCarriere'), { genre: 'relance', de, gain: gainDuProchainJet(d) }),
-          ...d.careerRolls.flatMap((r, i) => (sp && !r.second && varianteDe(r.id, sp, cat)
+          ...d.careerRolls.flatMap((r, i) => (varianteDuJet(d, i, cat)
             ? [gesteDe(`variante/${i}`, geste('tirerLaVariante', i), { genre: 'variante', carriere: { id: r.id, nom: libelleDeCarriere(d, r.id, cat) } })]
             : [])),
           choix('tirees', null, tirees.map((id) => nomme(libelleDeCarriere(d, id, cat), geste('carriere', id), id === d.careerId))),

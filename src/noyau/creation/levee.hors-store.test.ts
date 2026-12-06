@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from '../banc.testkit';
 import { entreeDeDonnee } from '../../engine/journal';
+import { garanti } from '../../lib/garanti';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { tenuParUnHumain } from '../sieges';
@@ -20,7 +21,7 @@ const leve = (d: CreatorDraft | { refus: string }): CreatorDraft => {
 };
 
 describe('la levée d’un brouillon sans siège (#6118)', () => {
-  it('sous « Dés fixés », l’espèce tombe d’office : aucune étape ne reste ouverte, son jet est au journal, la levée est retirée', () => {
+  it('sous « Dés fixés », l’espèce et la carrière tombent d’office : aucune étape ne reste ouverte, leurs jets sont au journal, la levée est retirée', () => {
     const banc = ouvrirLeBanc();
     setDesFixes(true);
     try {
@@ -31,6 +32,8 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
       expect(validateStep(d, 'presentation', cat)).toBeNull();
       expect([banc.getState().pendingCascade, banc.getState().levee]).toEqual([null, null]);
       expect(journal).toContainEqual(entreeDeDonnee({ category: 'especes', id: d.speciesId }, { nature: 'especeTiree', jet: d.speciesRoll!.roll }));
+      const jet = garanti(d.careerRolls[0], 'levée', 'jet de carrière');
+      expect(journal).toContainEqual(entreeDeDonnee({ category: 'careers', id: jet.id }, { nature: 'carriereTiree', jet: jet.roll }));
     } finally {
       resetDesFixes();
     }

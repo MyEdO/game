@@ -20,7 +20,7 @@ const etendue = (portion: readonly Fourchette[]): Fourchette => ({
 });
 
 /** La TABLE EFFECTIVE d'une colonne (MDG 09 l.9) : sans portion, la base ; avec, les rangées de la base
- *  hors de l'étendue de la portion, puis celles de la portion, triées. Lue par `rollCareer` et par la
+ *  hors de l'étendue de la portion, puis celles de la portion, triées. Lue par `carriereAuJet` et par la
  *  validation de ce fichier. */
 export function tableDeCarrieres<R extends Fourchette>(base: readonly R[], portion?: readonly R[]): R[] {
   if (!portion?.length) return [...base];

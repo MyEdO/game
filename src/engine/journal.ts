@@ -21,7 +21,7 @@ type HabitCommun = { deFixe?: true; rattache?: true };
 
 type DetailDeDonnee =
   | { nature: 'evenementRegional'; jet: number; libelle: PlayerText }
-  | { nature: 'especeTiree'; jet: number }
+  | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
   | { nature: 'geste'; nom: PlayerText }

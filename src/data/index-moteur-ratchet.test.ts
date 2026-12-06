@@ -8,10 +8,10 @@
  * `MANUAL_DOCS_MAX` de `scripts/corpus/docs/manual-docs-ratchet.test.mjs` : le plafond vit ICI, dans le test, pas dans la
  * lib de mesure — sinon « ne peut que décroître » ne serait qu'un commentaire).
  *
- * Volet 2 — contrat POSITIF : l'incident fondateur de #903bis. `rollCareer` (src/engine/creation.ts)
- * porte un JSDoc qui documente que plusieurs Carrières peuvent partager une borne de tirage ; deux
+ * Volet 2 — contrat POSITIF : l'incident fondateur de #903bis. Le tirage de carrière (src/engine/creation.ts)
+ * portait un JSDoc qui documente que plusieurs Carrières peuvent partager une borne de tirage ; deux
  * agents de grounding successifs ont conclu à tort que ce mécanisme n'existait pas. Ce test verrouille
- * que chercher « carrière aléatoire » dans l'index GÉNÉRÉ fait remonter `rollCareer` — si ce cas précis
+ * que chercher « carrière aléatoire » dans l'index GÉNÉRÉ fait remonter `carriereAuJet` — si ce cas précis
  * casse, l'index ne répond plus à la question qui a motivé sa création, quelle que soit sa taille.
  */
 import { describe, it, expect } from 'vitest';
@@ -41,13 +41,13 @@ describe('cliquet de la dette de JSDoc de src/engine (#903bis)', () => {
   });
 });
 
-describe('index par concept — contrat positif rollCareer (#903bis, incident fondateur)', () => {
-  it('chercher « carrière aléatoire » dans docs/index-moteur.md fait remonter rollCareer (creation.ts)', () => {
+describe('index par concept — contrat positif carriereAuJet (#903bis, incident fondateur)', () => {
+  it('chercher « carrière aléatoire » dans docs/index-moteur.md fait remonter carriereAuJet (creation.ts)', () => {
     const text = INDEX_MOTEUR;
     const lines = text.split('\n');
-    const conceptLine = lines.find((l) => l.startsWith('| ') && /carri[eè]re al[eé]atoire/i.test(l) && l.includes('`rollCareer`'));
-    expect(conceptLine, 'aucune ligne de concept ne contient « carrière aléatoire » ET `rollCareer`').toBeDefined();
+    const conceptLine = lines.find((l) => l.startsWith('| ') && /carri[eè]re al[eé]atoire/i.test(l) && l.includes('`carriereAuJet`'));
+    expect(conceptLine, 'aucune ligne de concept ne contient « carrière aléatoire » ET `carriereAuJet`').toBeDefined();
     // Le SITE est porté par l'index (fichier:ligne) — la ligne suit le source, elle ne se fige pas.
-    expect(conceptLine).toMatch(/`rollCareer` \(creation\.ts:\d+\)/);
+    expect(conceptLine).toMatch(/`carriereAuJet` \(creation\.ts:\d+\)/);
   });
 });

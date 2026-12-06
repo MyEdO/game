@@ -111,6 +111,42 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     }
   });
 
+  it('sous « Dés fixés », le siège qui crée pose le jet de carrière, les deux de plus, puis le second lancer : chaque rangée s’inscrit au brouillon (LDB 05 l.210-212 ; AA 02 l.109-113)', () => {
+    setDesFixes(true);
+    try {
+      const banc = ouvrirLeBanc();
+      banc.setState({ net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'ouvrirLaCreation', [{ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe }])).toBe('appliquee');
+      const jouer = (voulu: (g: GesteDuBrouillon) => boolean) => {
+        const g = gestesOfferts(banc.getState().creation!.brouillon, banc.getState().catalogue).find((x) => x.refus === null && voulu(x.geste))!;
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', g.cle])).toBe('appliquee');
+      };
+      const poser = (...jets: number[]) => {
+        for (const jet of jets) {
+          const cascade = banc.getState().pendingCascade!;
+          const etape = cascade.participants[cascade.cursor];
+          expect(etape.actorId, 'le porteur du brouillon').toBe(banc.getState().creation!.porteur);
+          expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetImposerLeResultat', ['cascadeTirage', jet, etape.id])).toBe('appliquee');
+          expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetValider', ['cascade'])).toBe('appliquee');
+        }
+        expect(banc.getState().pendingCascade).toBeNull();
+      };
+      const brouillon = () => banc.getState().creation!.brouillon;
+      jouer((g) => g.geste === 'espece' && g.args[0] === 'humains-reiklander');
+      jouer((g) => g.geste === 'tirerLaCarriere');
+      poser(31);
+      expect([brouillon().careerRolls, brouillon().careerId]).toEqual([[{ roll: 31, id: 'soldat' }], 'soldat']);
+      jouer((g) => g.geste === 'tirerLaCarriere');
+      poser(1, 96);
+      expect([brouillon().careerRolls.map((r) => r.id), brouillon().careerId], 'les deux de plus s’offrent sans engager').toEqual([['soldat', 'agitateur', 'villageois'], 'soldat']);
+      jouer((g) => g.geste === 'tirerLaVariante' && g.args[0] === 0);
+      poser(47);
+      expect([brouillon().careerRolls[0].second, brouillon().careerId]).toEqual([{ roll: 47, id: 'archer' }, 'archer']);
+    } finally {
+      resetDesFixes();
+    }
+  });
+
   it('l’entrée refusée, groupe plein, l’ouverture est refusée et dite, sans brouillon tiré', () => {
     const banc = ouvrirLeBanc();
     banc.setState({ tailleDuGroupe: banc.getState().party.length });

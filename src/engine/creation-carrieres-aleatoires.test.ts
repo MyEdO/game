@@ -2,19 +2,17 @@
  * #3578 L2a — le Tableau des Classes et Carrières aléatoires lu sur ses documents (`carrieres-aleatoires.json`,
  * LDB 05 l.214-299 ; portions MDG 09 l.9, l.21-30 ; variantes AA 02 l.109-128 ; substitutions ADE I 07 l.9-23,
  * Middenheim 09 l.57, VDM 03 l.11) :
- * le tirage suit le dé de la colonne et rend au jet près la carrière tirée d'avant les documents ; ce que le jet offre
- * (`offreDuJet`) est la carrière tirée et ses substitutions, le second lancer (`rollVariante`, AA 02 l.109-113) en ajoute
+ * la table se tire au dé de sa colonne et rend au jet près la carrière tirée d'avant les documents (`carriereAuJet`) ; ce que
+ * le jet offre (`offreDuJet`) est la carrière tirée et ses substitutions, le second lancer (`varianteAuJet`, AA 02 l.109-113) en ajoute
  * les rangées de sa variante.
  */
 import { describe, expect, it } from 'vitest';
-import { rollCareer, rollVariante } from './creation';
-import { deFixe, deMax, deMin } from './dice.testkit';
-import { makeRNG } from './dice';
+import { carriereAuJet, varianteAuJet } from './creation';
 import { carrieresTirables, offreDuJet, tableDeCarrieres, varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { findTableEntry } from './tables';
+import { deDeLaTableTiree } from './tables';
 
 const livre = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(livre);
@@ -65,7 +63,7 @@ const TEMOIN: Record<string, string> = {
 const especeDe = (colonne: string): EntreeDuDataset<'species'> => species.find((s) => s.refCareer === colonne)!;
 const trie = (ids: readonly string[]) => [...ids].sort().join(',');
 
-describe('rollCareer — documents du Tableau des Classes et Carrières aléatoires', () => {
+describe('carriereAuJet — documents du Tableau des Classes et Carrières aléatoires', () => {
   it('tire, jet par jet, la carrière de 62ec12bfc, et son offre atteint sans ou avec le second lancer les carrières du témoin : 11 colonnes × remplacement oui/non × d100 1..100', () => {
     for (const [cle, bandes] of Object.entries(TEMOIN)) {
       const avecPortion = cle.endsWith('+');
@@ -74,7 +72,7 @@ describe('rollCareer — documents du Tableau des Classes et Carrières aléatoi
         const [plage, ids] = bande.split(':');
         const [de, a] = plage.split('-').map(Number);
         for (let r = de; r <= a; r++) {
-          const { id } = rollCareer(sp, avecPortion, deFixe(r), cat);
+          const { id } = carriereAuJet(sp, avecPortion, r, cat);
           expect(id, `${cle} d100=${r}, carrière tirée`).toBe(ids.split(',')[0]);
           const seconds = (varianteDe(id, sp, cat)?.entries ?? []).flatMap((second) => offreDuJet(sp, { id, second }, cat));
           expect(trie([...new Set([...offreDuJet(sp, { id }, cat), ...seconds])]), `${cle} d100=${r}`).toBe(trie(ids.split(',')));
@@ -86,7 +84,7 @@ describe('rollCareer — documents du Tableau des Classes et Carrières aléatoi
 
   it('un halfling qui tire 43 reçoit Soldat, et sa substitution sous sa règle optionnelle ; les variantes admises à sa race ne viennent que du second lancer (ADE I 07 l.9-11 ; AA 02 l.109-128)', () => {
     const halfling = findSpeciesById('halflings')!;
-    const jet = rollCareer(halfling, false, deFixe(43), cat);
+    const jet = carriereAuJet(halfling, false, 43, cat);
     expect(jet).toEqual({ roll: 43, id: 'soldat' });
     expect(offreDuJet(halfling, jet, cat)).toEqual(['soldat']);
     const sous = catalogueDeTest({ ...livre, regles: { 'creation-chevaucheur-de-blaireau': true } });
@@ -97,20 +95,19 @@ describe('rollCareer — documents du Tableau des Classes et Carrières aléatoi
 
   it('Gerd : 98 sur une colonne humaine, Soldat ; son second lancer de 47 en fait un archer (AA 02 l.113)', () => {
     const gerd = findSpeciesById('humains-middenheim')!;
-    const jet = rollCareer(gerd, false, deFixe(98), cat);
+    const jet = carriereAuJet(gerd, false, 98, cat);
     expect(jet).toEqual({ roll: 98, id: 'soldat' });
-    const second = rollVariante(varianteDe(jet.id, gerd, cat)!, deFixe(47));
+    const second = varianteAuJet(varianteDe(jet.id, gerd, cat)!, 47);
     expect(second).toEqual({ roll: 47, id: 'archer' });
     expect(offreDuJet(gerd, { ...jet, second }, cat)[0]).toBe('archer');
   });
 
-  it('le second lancer suit le `die` de sa variante, jamais celui de la colonne (AA 02 l.109)', () => {
+  it('le second lancer se tire au `die` de sa variante, jamais à celui de la colonne (AA 02 l.109)', () => {
     const imprimes = [...carrieresAleatoires];
     const cat = catalogueDeTest({ ...livre, 'carrieres-aleatoires.json': imprimes.map((d) => (d.id === 'variantes-soldat' ? { ...d, die: { n: 1, sides: 10 } } : d)) });
     const variante = varianteDe('soldat', findSpeciesById('humains-reiklander')!, cat)!;
-    expect(rollVariante(variante, deMax)).toEqual({ roll: 10, id: 'soldat' });
-    const jets = Array.from({ length: 300 }, (_, i) => rollVariante(variante, makeRNG(i + 1)).roll);
-    expect(Math.max(...jets), 'un 1d10 ne dépasse pas 10').toBe(10);
+    expect(deDeLaTableTiree(variante)).toMatchObject({ n: 1, sides: 10 });
+    expect(varianteAuJet(variante, 10)).toEqual({ roll: 10, id: 'soldat' });
   });
 
   it('la portée des seconds jets est celle de la colonne : un Reiklander atteint les carrières du VDM admises aux humains, un Norse ni celles d’AA ni celles du VDM (AA 02 l.109 ; VDM 03 l.17 ; MDG 07 l.271)', () => {
@@ -128,15 +125,11 @@ describe('rollCareer — documents du Tableau des Classes et Carrières aléatoi
     }
   });
 
-  it('le tirage suit le `die` de la colonne, jamais un d100 recopié (LDB 05 l.214 ; #3578)', () => {
+  it('la table se tire au `die` de sa colonne, jamais à un d100 recopié (LDB 05 l.214 ; #3578)', () => {
     const imprimes = [...carrieresAleatoires];
     const humain = findSpeciesById('humains-reiklander')!;
     const cat = catalogueDeTest({ ...livre, 'carrieres-aleatoires.json': imprimes.map((d) => (d.id === humain.refCareer && d.kind === 'colonne' ? { ...d, die: { n: 1, sides: 10 } } : d)) });
-    const base = imprimes.find((d) => d.id === humain.refCareer)!.entries;
-    const atteignables = new Set(Array.from({ length: 10 }, (_, i) => findTableEntry(base, i + 1).id));
-    const tires = new Set(Array.from({ length: 300 }, (_, i) => rollCareer(humain, false, makeRNG(i + 1), cat).id));
-    expect(tires, 'un 1d10 n’atteint que les rangées de 1 à 10').toEqual(atteignables);
-    expect(rollCareer(humain, false, deMin, cat).roll).toBe(1);
+    expect(tableDeCarrieres(humain.refCareer, false, cat).die).toMatchObject({ n: 1, sides: 10 });
   });
 
   it('avec la portion, la table se tire au dé de sa colonne, et suit sa surcharge (MDG 09 l.9)', () => {

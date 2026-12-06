@@ -7,7 +7,7 @@ import { findTableEntry } from './tables';
 import { CHAR_KEYS, CharKey } from './types';
 import {
   randomSpeciesTable,
-  rollCareer,
+  carriereAuJet,
   validatePointBuy,
   POINT_BUY_TOTAL,
   rollInitialWealth,
@@ -194,11 +194,11 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
 });
 
 describe('Tableau des Classes et Carrières aléatoires (LDB 05 l.214+)', () => {
-  it('rollCareer : la borne renvoie des carrières TOUTES accessibles à l\'espèce', () => {
+  it('carriereAuJet : chaque borne renvoie des carrières TOUTES accessibles à l\'espèce', () => {
     const sylvain = findSpeciesById('elfes-sylvains')!;
     const accessibles = new Set(careersForSpecies(sylvain, false, cat).map((c) => c.id));
-    for (let seed = 1; seed <= 20; seed++) {
-      const r = rollCareer(sylvain, false, makeRNG(seed), cat);
+    for (let jet = 1; jet <= 100; jet++) {
+      const r = carriereAuJet(sylvain, false, jet, cat);
       for (const id of offreDuJet(sylvain, r, cat)) expect(accessibles, id).toContain(id);
     }
   });

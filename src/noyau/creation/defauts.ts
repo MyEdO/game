@@ -42,7 +42,6 @@ import {
   quotasDEspece,
   validateStep,
   rangeesDuTirageDEspece,
-  rollDraftCareer,
   rollDraftName,
 } from './brouillon';
 import { hashSeed } from '../../engine/dice';
@@ -72,7 +71,7 @@ export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouill
 type Remplisseur = (d: CreatorDraft, cat: Catalogue) => CreatorDraft | PasDuRemplissage;
 
 /** Le geste de tirage `nom` que la page `page` du brouillon `d` offre. */
-function tirageOffert(d: CreatorDraft, page: 'species', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
+function tirageOffert(d: CreatorDraft, page: 'species' | 'career', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
   for (const r of rubriquesDeLaPage(d, page, undefined, cat)) if (r.genre === 'geste' && r.geste.geste === nom && r.refus === null) return r.geste;
   return undefined;
 }
@@ -85,11 +84,10 @@ function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempl
 }
 
 /** La carrière : le tirage accepté (LDB 05 l.210), sinon la première offerte qui a un niveau 1. */
-function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   const sp = draftSpecies(d, cat);
   if (!sp || draftLevel(d, 1, cat)) return d;
-  const tiree = rollDraftCareer(d, cat);
-  if (draftLevel(tiree, 1, cat)) return tiree;
+  if (!d.careerRolls.length) return { brouillon: d, tirage: garanti(tirageOffert(d, 'career', 'tirerLaCarriere', cat), d.seed, 'tirage de la carrière offert') };
   const pool = carrieresOffertes(d, cat);
   const withLevel = pool.find((c) => levelsForCareer(c.id, cat).some((l) => l.level === 1)) ?? pool[0];
   return withLevel ? withCareer(d, withLevel.id) : d;
