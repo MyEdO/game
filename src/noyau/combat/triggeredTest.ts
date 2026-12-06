@@ -91,7 +91,7 @@ import { metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } fr
 import { avecLeMontant } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
-import { ligneDeTexte, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
 
 const ancreDuDeclencheur = (s: Jeu) => ancreDeLaCascade(s) ?? (rencontreEngagee(s) ? 'combat' : 'sequence');
 
@@ -221,7 +221,7 @@ function sujetDuTestDeclenche(teste: TestDesigne, ft: FlowTest, difficulte: Diff
 
 /** L'entrée du Test de donnée de `c` résolu sans fenêtre : le journal est sa seule surface. */
 export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult, source: EffectSource | undefined): EntreeDuJournal {
-  return { sorte: 'jet', camp: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulte, source), roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
+  return { sorte: 'jet', camp: campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulte, source), jet), reussi: jet.success };
 }
 
 /** SOURCE UNIQUE du squelette d'étape `testDeclenche` d'un Test SIMPLE (non opposé) : ligne montée par
@@ -652,8 +652,8 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
       : testSkillLabel(gel.test, cat);
     enfilerAuJournal(ctx.get, ctx.set, [{
       sorte: 'opposition',
-      attaquant: { nom: nomDe(attacker), sujet: { libelle }, roll: aT.roll, cible: aT.target, dr: aT.sl },
-      defenseur: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulty, oc.source), roll: t.roll, cible: t.target, dr: t.sl, ...(bonusSL ? { drAccorde: bonusSL } : {}) },
+      attaquant: campDuJet(nomDe(attacker), { libelle }, aT),
+      defenseur: { ...campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t), ...(bonusSL ? { drAccorde: bonusSL } : {}) },
       vainqueur: o.winner,
     }], c.id);
     const lines = applyTriggeredTestBranch(c, { success: branchSuccess, sl: t.sl }, { onSuccess: node.reussite, onFail: node.echec }, exec);

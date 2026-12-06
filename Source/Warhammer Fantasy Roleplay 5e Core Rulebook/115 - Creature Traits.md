@@ -41,7 +41,7 @@ The creature can bounce high, perhaps with powerful limbs, magic, or stubby wing
 The creature's breath is a powerful weapon. As a ranged attack, they can activate their *Breath* as a Free Attack, targeting 1 creature they can see within 20 + Toughness Bonus yards and all creatures within SB yards of that target. The attacker makes an Opposed Ballistic Skill/Dodge Test against all targets (the attacker's single roll Opposed by each individual target). If a creature without a BS makes a Breath Attack, count it as having a BS of 30. Losing targets take Rating Damage. Further, if the Trait has any of the following Types in parentheses, apply the associated rules.
 
 - **Acid:** Inflicts Damage of TB +4. All weapons and armour carried by the targets suffer 1 Damage.
-- **Cold:** Inflicts Damage of SB +2. Targets gain a *Fatigued* Condition; until they lose the Condition, their weapons gain the *Slow* Flaw.
+- **Cold:** Inflicts Damage of SB +2. Targets gain a *Fatigued* Condition. Until it is removed, Targets strike last in a Round, regardless of Combat Initiative and their opponents gain +1 SL to defend against their attacks.
 - **Electricity:** Inflicts Damage of SB +2. Damage ignores metal armour. Targets gain a *Stunned* Condition.
 - **Fire:** Inflicts Damage of SB +3. Targets gain an *Ablaze* Condition.
 - **Poison:** Inflicts Damage of TB +2. Targets gain a *Poisoned* Condition.
@@ -107,7 +107,7 @@ The creature causes supernatural *Fear* in other creatures. Opponents must make 
 
 As the creature's Move, they can fly up to Rating yards. When flying, they ignore all intervening terrain, obstacles, or creatures. At the end of the move, they decide whether they have landed or are still flying. They can use this move to Charge. If they start their turn flying, they must choose to Fly for their Move. If they cannot do this, the GM decides how far the creature falls (see page 169).
 
-When targeting them, measure horizontal distance as normal, then increase range by 1 step. So, a Long Range shot would become Extreme Range, and if they were at Extreme Range, they could not be shot at all. When flying, they suffer a -20 penalty to Ranged Attacks as they swoop and wheel in the sky.
+When targeting them, measure horizontal distance as normal, then increase range by 1 step. So, a Long Range shot would become Extreme Range, and if they were at Extreme Range, they could not be shot at all. When flying, they suffer a -2 SL penalty to Ranged Attacks as they swoop and wheel in the sky.
 
 ### **Frenzy**
 
@@ -115,7 +115,7 @@ The creature may make a Willpower Test to enter a *Frenzy*  (page 184). While *F
 
 ### **Ghostly Howl**
 
-The creature can emit a hideous scream, capable of killing those who hear it. Once per turn, this creature can lose their Momentum to unleash a howl as a Free Attack. All living targets within a number of yards equal to the creature's Strength who can hear it immediately gain 3 *Deafened* Conditions and suffer 1d10 Wounds ignoring Toughness Bonus and Armour Points. Those affected must also pass an **Average (+2 SL) Cool** Test or gain a *Broken* Condition. This attack is *Magical*.
+The creature can emit a hideous scream, capable of killing those who hear it. Once per turn, this creature can lose their Momentum to unleash a howl as a Free Attack. All living targets within a number of yards equal to the creature's Strength who can hear it immediately gain 3 *Deafened* Conditions and suffer 1d10 Wounds ignoring Toughness Bonus and Armour Points; any Critical Wound is dealt to the Head Location. Those affected must also pass an **Average (+2 SL) Cool** Test or gain a *Broken* Condition. This attack is *Magical*.
 
 ### **Grim**
 
@@ -203,11 +203,11 @@ The creature can heal at an extraordinary rate, even regrowing severed parts. At
 
 ### **Size (Various)**
 
-This Trait represents creatures whose size differs from the game standard (i.e. roughly human-sized). There are five steps of Size, ranging from Tiny to Monstrous.
+This Trait represents creatures whose size differs from the game standard (roughly human-sized). There are five steps of Size, ranging from Small to Monstrous.
 
 | Size      | Examples                             |
 |-----------|--------------------------------------|
-| Tiny      | Butterfly, Mouse, Pigeon, Cat, Hawk, |
+| Small     | Butterfly, Mouse, Pigeon, Cat, Hawk, |
 |           | Human Infant                         |
 | Average   | Giant Rat, Halfling, Human Child,    |
 |           | Dwarf, Elf, Human                    |
@@ -217,7 +217,7 @@ This Trait represents creatures whose size differs from the game standard (i.e. 
 
 #### **Size Combat Modifiers**
 
-Large creatures do more Damage when they land a hit. These modifiers don't apply to Ranged Attacks or extra attacks. NPC profiles already include these modifiers.
+Large creatures do more Damage when they land a hit. These modifiers don't apply to Ranged Attacks, Free Attacks, or extra attacks. NPC profiles already include these modifiers where appropriate.
 
 - **Small:** Damage as normal
 - **Average:** Damage as normal
@@ -231,7 +231,7 @@ When fighting a creature of larger size, you suffer a penalty of -2 SL when usin
 
 #### **Fear**
 
-Agressive creatures cause *Fear* in those smaller than them.
+Aggressive creatures cause *Fear* in those smaller than them.
 
 #### **Moving in Combat**
 
@@ -251,9 +251,9 @@ Larger creatures count as several creatures for the sake of working out if they 
 - **Enormous:** Counts as 3 creatures
 - **Monstrous:** Counts as 4 creatures
 
-So, you would need 4 *Size (Average)* creatures to outnumber a *Size (Large)* creature by 2 to 1, or 3 *Size (Large)* creatures to outnumber a *Size (Monstrous)* creature by 2 to 1.
+So, you would need 4 *Size (Average)* creatures to outnumber a *Size (Large)* creature by 2 to 1, or 4 *Size (Large)* creatures to outnumber a *Size (Monstrous)* creature by 2 to 1.
 
-Conversely, for the sake of larger opponents being daunting enough, they do not themselves count as multiple opponents when working out if they receive a bonus for outnumbering themselves. 2 *Size (Large)* Ogres outnumber 1 *Size (Average)* Human 2 to 1, not 4 to 1.
+Conversely, since larger opponents are daunting enough, they do not count as multiple opponents when working out if they receive a bonus for outnumbering smaller creatures. Thus, 2 *Size (Large)* Ogres outnumber 1 *Size (Average)* Human 2 to 1, not 4 to 1.
 
 ### <span id="page-360-0" data-folio="361"></span>**Stomp**
 
@@ -305,7 +305,7 @@ While not devoid of self-awareness (and so lacking the *Bestial* Trait), the cre
 
 ### **Swarm**
 
-Swarms are large numbers of the same creature acting as one. The swarm counts as a single creature that ignores the Psychology rules (see page 183), and can ignore the Engaged rules when using its Move. All opponents Engaged with a Swarm automatically lose 1 Wound at the end of every Round as the Swarm overwhelms anything close. The Swarm has five times the Wounds of a normal example of the creature and gains +10 Weapon Skill. Any attempts to shoot the Swarm gain a +40 bonus to hit. Swarms ignore all the *Size*  Creature Trait rules.
+Swarms are large numbers of the same creature acting as one. The swarm counts as a single creature that ignores the Psychology rules (see page 183), and can ignore the Engaged rules when using its Move. All opponents Engaged with a Swarm automatically lose 1 Wound at the end of every Round as the Swarm overwhelms anything close. The Swarm has five times the Wounds of a normal example of the creature and gains +10 Weapon Skill. Any attempts to shoot the Swarm gain a +4 SL bonus to hit. Swarms ignore all the *Size*  Creature Trait rules.
 
 ### **Tail**
 
@@ -351,7 +351,7 @@ This Trait represents animals that have been trained through the *Animal Trainin
 
 **Mount:** The animal accepts a rider. Some creatures are especially belligerent, and will not accept a rider without the correct skill. For example, to ride a griffon, you need the *Ride (Griffon)* Skill.
 
-**War:** The animal is trained for war, gaining +10 *Weapon Skill*. It can also ignore *Skittish* for loud noises.
+**War:** The animal is trained for war, it gains +10 *Weapon Skill* and may ignore *Skittish* for loud noises. Only mounts with this Trait may be used in combat without suffering Disadvantage to all Tests.
 
 ### **Undead**
 

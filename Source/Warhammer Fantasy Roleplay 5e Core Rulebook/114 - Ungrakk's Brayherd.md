@@ -40,9 +40,9 @@ Cool 60, Dodge 50, Intimidate 60, Leadership 15, Melee (Basic 65, Two-Handed 65)
 
 **Combat Aware:** Take a Challenging (+0 SL) Perception Test to ignore the *Surprised* Condition from an ambush
 
-**Combat Reflexes:** Combat Initiative counts as 65
+**Combat Reflexes:** Roll twice for Combat Initiative
 
-**Resolute:** On gaining a Condition, retain Advantage on a **Challenging (+0 SL) Cool** Test
+**Resolute:** On gaining a Condition, retain Momentum on a **Challenging (+0 SL) Cool** Test
 
 #### **Trappings**
 
@@ -82,17 +82,17 @@ Cool 70, Dodge 65, Intimidate 75, Leadership 50, Lore (Warfare) 40, Melee (Basic
 
 #### **Talents**
 
-**Combat Aware:** Take a Challenging (+0 SL) Perception Test to ignore the Surprised Condition from an ambush
+**Combat Aware:** Make a Challenging (+0 SL) Perception Test to ignore the Surprised Condition from an ambush
 
-**Combat Reflexes:** Combat Initiative counts as 70
+**Combat Reflexes:** Roll twice for Combat Initiative
 
-**Furious Assault:** Once per Round, if creature hits opponent in melee, they may lose Advantage to make an extra attack
+**Furious Assault:** Once per Round, if creature hits opponent in melee, they may lose Momentum to make an extra attack
 
 **Inspiring:** Advantage on Leadership Tests in Combat
 
 **Luck:** May make 1 reroll per session
 
-**Resolute:** On gaining a Condition, retain Advantage on a Challenging (+0 SL) Cool Test
+**Resolute:** On gaining a Condition, retain Momentum on a Challenging (+0 SL) Cool Test
 
 **Unshakeable:** No need to test to avoid Broken Conditions when shot at by Blackpowder weapons
 

@@ -10,7 +10,7 @@ Reikland is arguably the most powerful of the Empire's provinces; it is the seat
 
 In 2512 IC, the Reikland is the heart of the Empire, so to understand its politics, one must start with the emperor, His Imperial Majesty Karl Franz Holswig-Schliestein. In theory he commands absolute control over the Empire, through issuing edicts, setting taxes, and raising armies. In practice, his power is checked (or frustrated, depending on your view) by other political bodies, numerous exceptions, and special privileges.
 
-The emperor is also the grand prince of the Reikland and prince of Altdorf. Around Karl Franz are his privy council, composed of confidantes, companions, ambassadors, and advisors. While they have no formal role, they help him govern by providing counsel and helping him hone his arguments in private.
+The emperor is also the grand prince of the Reikland and prince of Altdorf. Around Karl Franz are his privy council, composed of confidantes, companions, ambassadors, and advisers. While they have no formal role, they help him govern by providing counsel and helping him hone his arguments in private.
 
 The emperor employs imperial plenipotentiaries as special representatives to courts and freistadts across the Empire. Each is chosen by Karl Franz himself, although their competence varies greatly. For example, Herr Gustav Leutze in Salzenmund is a canny diplomat, building allegiance with the ambitious Theoderic Gausser of Nordland and his allies in the coastal towns. In contrast, Lord Mattias von Emden, who is flagrantly ambitious and half-witted, was posted to Liecheburg in Stirland to keep him as far away from the emperor's court as possible.
 

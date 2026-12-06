@@ -18,7 +18,6 @@ import type { CampaignVessel, EtatDeJeu } from './etat';
 import { milieuDeLaCoque } from '../engine/coque';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
-import type { RegionsDeProjet } from '../data/schemas/defs-scenes/projet';
 import type { z } from 'zod';
 import type {
   landMarketProfileSchema,
@@ -35,13 +34,14 @@ import type { Offre } from '../data/schemas/grammaire/offre';
 import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
+import type { regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { noeudDe } from '../engine/factions';
 import { compagnieParId } from './compagnies';
 import type { IdDeCompagnie } from './designations';
-import type { IdDeLieu, IdDEtablissement } from '../lib/idDeLieu';
-import { idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
+import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
 import { normalizeScene, reposDeLaScene } from './monde/scene';
 import type { PortProfile } from '../engine/seaVoyage';
@@ -74,7 +74,7 @@ type PortDuDocument = PortSansReference | (Omit<z.input<typeof portProfileSchema
 export interface MapPlace extends ChampsDAmarrage {
   id: IdDeLieu;
   label: string;
-  /** Position sur la carte en % du canvas (0-100). */
+  /** Position sur la carte, en unités du plan (`pointDuPlanSchema`). */
   pos: { x: number; y: number };
   /** Scène liée, une scène du projet. */
   scene: { id: string };
@@ -128,7 +128,12 @@ export interface MapPlace extends ChampsDAmarrage {
   presences?: Id<'faction'>[];
   /** Les compagnies qu'une partie neuve pose au lieu (`poserLesCompagniesDeDepart`). MyEdO/game#5585 */
   compagnies?: CompagnieDeDepart[];
+  /** La région la plus interne où se tient le lieu (`regionDe`). MyEdO/game#5490 */
+  region?: { id: IdDeRegion };
 }
+
+/** Une région de la carte (`regionSchema`). MyEdO/game#5490 */
+export type Region = z.output<typeof regionSchema>;
 
 /** Une compagnie de départ d'un lieu (`compagnieDeDepartSchema`). */
 export type CompagnieDeDepart = z.output<typeof compagnieDeDepartSchema>;
@@ -202,29 +207,46 @@ export interface WorldMap {
   params?: WorldMapParams;
   places: MapPlace[];
   routes: MapRoute[];
+  regions?: Region[];
+  /** Le lieu où se tient le groupe au lancement quand la scène d'entrée n'est la scène d'aucun lieu. MyEdO/game#5490 */
+  depart?: { id: IdDeLieu };
   decor?: DecorDeCarte;
 }
 
 /** Un porteur `T` dont l'`id` s'écrit en texte, avant le parse qui le marque. */
 type IdEcrit<T> = T extends unknown ? Omit<T, 'id'> & { id: string } : never;
 /** Une route dont les extrémités s'écrivent en texte. */
-type RouteEcrite = MapRoute extends infer R ? (R extends unknown ? Omit<R, 'a' | 'b' | 'from'> & { a: { id: string }; b: { id: string }; from?: { id: string } } : never) : never;
-/** Un lieu écrit en TypeScript (scénario de test) : son id et ceux de ses établissements en texte. */
-type LieuEcrit = Omit<MapPlace, 'id' | 'services'> & { id: string; services?: IdEcrit<PlaceService>[] };
-/** Une carte écrite en TypeScript (scénario de test), ses ids de lieu en texte. */
-export type CarteEcrite = Omit<WorldMap, 'places' | 'routes'> & { places: LieuEcrit[]; routes: RouteEcrite[] };
+type RouteEcrite = MapRoute extends infer R ? (R extends unknown ? Omit<R, 'a' | 'b' | 'from' | 'region'> & { a: { id: string }; b: { id: string }; from?: { id: string }; region?: { id: string } } : never) : never;
+/** Un lieu écrit en TypeScript (scénario de test) : son id, ceux de ses établissements et de sa région en texte. */
+type LieuEcrit = Omit<MapPlace, 'id' | 'services' | 'region'> & { id: string; services?: IdEcrit<PlaceService>[]; region?: { id: string } };
+/** Une région écrite en TypeScript (scénario de test), son id et celui de son parent en texte. */
+type RegionEcrite = Omit<Region, 'id' | 'parent'> & { id: string; parent?: { id: string } };
+/** Une carte écrite en TypeScript (scénario de test), ses ids de lieu et de région en texte. */
+export type CarteEcrite = Omit<WorldMap, 'places' | 'routes' | 'regions' | 'depart'> & { places: LieuEcrit[]; routes: RouteEcrite[]; regions?: RegionEcrite[]; depart?: { id: string } };
 
 /** Le lieu écrit `l`, ses ids parsés par les feuilles qui les déclarent (`idDeLieuSchema`, `idDEtablissementSchema`). */
 function lieuEcrit(l: LieuEcrit): MapPlace {
-  const { services, ...lieu } = l;
-  return { ...lieu, id: idDeLieuSchema.parse(l.id), ...(services ? { services: services.map((sv) => ({ ...sv, id: idDEtablissementSchema.parse(sv.id) })) } : {}) };
+  const { services, region, ...lieu } = l;
+  return {
+    ...lieu, id: idDeLieuSchema.parse(l.id), ...(services ? { services: services.map((sv) => ({ ...sv, id: idDEtablissementSchema.parse(sv.id) })) } : {}),
+    ...regionEcrite(region),
+  };
 }
+
+/** La région écrite `region`, son id parsé par la feuille qui le déclare (`idDeRegionSchema`). */
+const regionEcrite = (region: { id: string } | undefined) => (region ? { region: { id: idDeRegionSchema.parse(region.id) } } : {});
 
 /** La carte écrite `c`, ses lieux (`lieuEcrit`) et les extrémités de ses routes parsés ; la validation du projet
  *  (`exigerUnProjetJouable`) refuse une extrémité qui ne désigne aucun de ses lieux. */
 export function carteEcrite(c: CarteEcrite): WorldMap {
   const lieu = (ref: { id: string }) => ({ id: idDeLieuSchema.parse(ref.id) });
-  return { ...c, places: c.places.map(lieuEcrit), routes: c.routes.map(({ a, b, from, ...r }) => ({ ...r, a: lieu(a), b: lieu(b), ...(from ? { from: lieu(from) } : {}) })) };
+  const { regions, depart, ...carte } = c;
+  return {
+    ...carte, places: c.places.map(lieuEcrit),
+    routes: c.routes.map(({ a, b, from, region, ...r }) => ({ ...r, a: lieu(a), b: lieu(b), ...(from ? { from: lieu(from) } : {}), ...regionEcrite(region) })),
+    ...(regions ? { regions: regions.map(({ parent, ...r }) => ({ ...r, id: idDeRegionSchema.parse(r.id), ...(parent ? { parent: { id: idDeRegionSchema.parse(parent.id) } } : {}) })) } : {}),
+    ...(depart ? { depart: lieu(depart) } : {}),
+  };
 }
 
 /** Carte neuve, au libellé de la semence (`semences-de-scene.json`, `carte`) ; l'`id` vient de l'appelant, que l'hôte forge unique (`idDEntropie`, #2817). */
@@ -361,38 +383,51 @@ export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s
   return lieu && s.worldMap ? placeById(s.worldMap, lieu) : undefined;
 }
 
-function regionDeLaScene(regions: RegionsDeProjet | undefined, id: string | undefined): string | undefined {
-  return id === undefined ? undefined : Object.entries(regions ?? {}).find(([, [, scenes]]) => scenes.includes(id))?.[0];
+/** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
+type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
+
+/** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon, pour le
+ *  groupe en route, la route de son trajet (`travelPlan`). MyEdO/game#5490 */
+export function ouSeTient(
+  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan'>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+): OuSurLaCarte | undefined {
+  const lieu = compagnieParId(s, compagnie)?.position?.lieu;
+  if (lieu) return { lieu };
+  const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined;
+  return route === undefined ? undefined : { route };
 }
 
-/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
-export function regionDuLieu(s: Pick<EtatDeJeu, 'campaignDoc' | 'worldMap'>, lieuId: IdDeLieu | undefined): string | undefined {
-  const lieu = lieuId && s.worldMap ? placeById(s.worldMap, lieuId) : undefined;
-  return regionDeLaScene(s.campaignDoc?.regions, lieu?.scene.id);
+/** La région la plus interne où se tient `ou` sur la carte `carte` : celle de son lieu ou de sa route. CRB 046 l.5,
+ *  l.89 ; LDB 22 l.64 ; MyEdO/game#5490 */
+export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined): Region | undefined {
+  if (!carte || !ou) return undefined;
+  const noeud = 'lieu' in ou ? placeById(carte, ou.lieu) : carte.routes.find((r) => r.id === ou.route);
+  const id = noeud?.region?.id;
+  return id === undefined ? undefined : carte.regions?.find((r) => r.id === id);
 }
 
-/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
-export function regionDeLaHalte(s: Pick<EtatDeJeu, 'campaignDoc' | 'travelPlan' | 'worldMap'>): string | undefined {
-  const routeId = s.travelPlan?.routeId;
-  const route = s.worldMap?.routes.find((r) => r.id === routeId);
-  return regionDeLaScene(s.campaignDoc?.regions, route?.ancreRegionaleDesHaltes?.id);
+/** La région `region` puis ses régions parentes, de la plus interne à la plus large. */
+export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {
+  const parentDe = (r: Region) => (r.parent === undefined ? undefined : carte?.regions?.find((p) => p.id === r.parent?.id));
+  const parents = (r: Region | undefined): Region[] => (r ? [r, ...parents(parentDe(r))] : []);
+  return parents(region);
 }
 
-/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
-export function regionDuGroupe(s: Pick<EtatDeJeu, 'campaignDoc' | 'enSceneDepuis' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert' | 'scene' | 'travelPlan' | 'worldMap'>): string | undefined {
-  const regions = s.campaignDoc?.regions;
-  if (!regions) return undefined;
-  const lieu = s.lieuOuvert ? lieuDuGroupe(s) : undefined;
-  if (lieu) return regionDeLaScene(regions, lieu.scene.id);
-  if (s.travelPlan && s.enSceneDepuis === null) return undefined;
-  const sceneId = s.scene?.id;
-  return regionDeLaScene(regions, sceneId) ?? regionDeLaScene(regions, lieuDeLaScene(s.worldMap, sceneId)?.scene.id);
+/** Une portée régionale tirée dans la région `portee` touche-t-elle la région `ici` : `ici` est `portee` ou l'une de ses
+ *  sous-régions. LDB 22 l.64 ; MyEdO/game#5490 */
+export function dansLaRegion(carte: Pick<WorldMap, 'regions'> | null | undefined, portee: IdDeRegion, ici: Region | undefined): boolean {
+  return lignee(carte, ici).some((r) => r.id === portee);
 }
 
-/** La région où se tient la compagnie `compagnie` : celle du groupe (`regionDuGroupe`), toute autre celle de son lieu
- *  (`regionDuLieu`). CRB 046 l.5, l.89 ; MyEdO/game#5214 */
-export function regionDeLaCompagnie(s: Parameters<typeof regionDuGroupe>[0], compagnie: IdDeCompagnie): string | undefined {
-  return compagnie === s.compagnieDuGroupe ? regionDuGroupe(s) : regionDuLieu(s, compagnieParId(s, compagnie)?.position?.lieu);
+/** Le décalage du jet de météo d'étape sur la route `route` : celui de sa région la plus interne qui en déclare un, 0
+ *  sans. EDOC 08 l.62-66 */
+export function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route: string): number {
+  return lignee(carte, regionDe(carte, { route })).find((r) => r.decalageMeteo !== undefined)?.decalageMeteo ?? 0;
+}
+
+/** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */
+export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: string): boolean {
+  return lignee(carte, regionDe(carte, { route })).some((r) => r.merChaude);
 }
 
 /** MSRC 7 l.109-111 */
@@ -657,7 +692,7 @@ export const RAYON_DU_LIEU = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
 // auto-suffisant, #765 ; enveloppe PLATE depuis #1467 L1b, posée par la fabrique `document()` depuis
 // #1552). Aucun numéro de forme : `projetSchema` est le contrôle de format (#2404).
 import { validerFormeVivante, rapportDeFautes, lieuDe, cheminLisible, type Faute, type RefusDeFormeVivante } from '../data/schemas/validate';
-import { projetSchema, regionsDuPaquetSchema } from '../data/schemas/defs-scenes/projet';
+import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
@@ -687,7 +722,6 @@ export interface ProjectIdentite {
 export interface ProjectDoc extends ProjectIdentite {
   scenes: Scene[];
   worldMap?: WorldMap;
-  regions?: RegionsDeProjet;
   /** Axes de forces et faiblesses déclarés par le projet (#409, ids de `src/data/axes.json`).
    *  La lecture de projets existants garde le champ facultatif. */
   activeAxes?: string[];
@@ -714,7 +748,7 @@ export interface ProjectDoc extends ProjectIdentite {
 export function documentDeProjet(
   identite: ProjectIdentite,
   scenes: Scene[],
-  { worldMap, regions, activeAxes, narratif }: { worldMap?: WorldMap | null } & Pick<ProjectDoc, 'regions' | 'activeAxes' | 'narratif'>,
+  { worldMap, activeAxes, narratif }: { worldMap?: WorldMap | null } & Pick<ProjectDoc, 'activeAxes' | 'narratif'>,
 ): ProjectDoc {
   const { id, type, label, ...resteDeLIdentite } = identite;
   return {
@@ -726,7 +760,6 @@ export function documentDeProjet(
     scenes,
     ...(worldMap ? { worldMap } : {}),
     ...(activeAxes ? { activeAxes } : {}),
-    ...(regions ? { regions } : {}),
   };
 }
 
@@ -812,7 +845,7 @@ export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessu
   const doc = data as ProjetProuve;
 
   // Carte et lieux NEUFS : les ports se résolvent sur la copie, jamais sur le document reçu.
-  const { scenes, worldMap: carteRecue, regions, activeAxes, narratif, ...identite } = doc;
+  const { scenes, worldMap: carteRecue, activeAxes, narratif, ...identite } = doc;
   const worldMap = carteRecue && {
     ...carteRecue,
     places: carteRecue.places.map((p) => {
@@ -820,13 +853,7 @@ export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessu
       return port ? { ...p, port: resolvePortRef(port, cat) } : lieu;
     }),
   };
-  return { ...identite, scenes: scenes.map((scene) => normalizeScene(scene, cat)), worldMap, activeAxes, narratif, ...(regions ? { regions } : {}) };
-}
-
-export function exigerLesRegionsDuPaquet(scenes: readonly Scene[], regions: RegionsDeProjet | undefined, cat: Catalogue): void {
-  if (regions === undefined) return;
-  const refus = validerFormeVivante(regionsDuPaquetSchema, { scenes, regions }, cat);
-  if (refus) throw refusDeFormeVivante('Projet', refus);
+  return { ...identite, scenes: scenes.map((scene) => normalizeScene(scene, cat)), worldMap, activeAxes, narratif };
 }
 
 /**

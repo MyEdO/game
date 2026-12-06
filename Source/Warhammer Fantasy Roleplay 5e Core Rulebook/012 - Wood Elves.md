@@ -42,9 +42,9 @@ Marrisith's envoys reveal little of their purpose, and strike the Reikland's hum
 
 Elves use their forename and an epithet translated into Reikspiel when travelling, as they usually consider it a futile task to explain the deeper meanings of their names to non-elves.
 
-**Forenames:** Aeslornoc, Athmarddu, Dornilstra, Farsorhan, Gynferth, Imilanhu, Linerianryn, Malmarstra, Morandrilwyth, Ullifinarha
+**Forenames:** Aesilanan, Aesinal, Dornilstra, Farsorhan, Gynferth, Imilanhu, Linthin, Malmarstra, Malriel, Ullifinarha
 
-**Epithets:** Barkdweller, Boughshaker, Birdcaller, Fleetriver, Larkcaller, Stagsinger, Spitetamer, Weavecaller, Willowlimb, Waspwend
+**Epithets:** Barkdweller, Boughshaker, Birdcaller, Greenwood, Larksong, Stagsinger, Spiteflight, Weavedancer, Willowlimb, Waspwend
 
 ### **Wood Elf Physical Characteristics**
 
@@ -58,7 +58,7 @@ Elves use their forename and an epithet translated into Reikspiel when travellin
 
 #### **Fluent Languages**
 
-Take six Advances (+30) in both the Language (Elthárin) and Language (Reikspiel) Skills
+Take six Advances (+30) in both the Language (Elthárin) and Language (Reikspiel) Skills.
 
 #### **Starting Skills**
 

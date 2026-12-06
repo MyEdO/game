@@ -597,15 +597,14 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const carte = presser(boutonDe(e, 'document/carte'));
     const ids = (x: Edition) => x.vue.zones['editeur.inspecteur'].map((el) => el.id);
     expect([boutonDe(carte, 'document/carte').presse, boutonDe(carte, 'annuler').refus !== null]).toEqual([true, true]);
-    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/params/ajouter', 'valeur/activeAxes/ajouter', 'valeur/regions/ajouter']);
+    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/params/ajouter', 'valeur/depart/ajouter', 'valeur/activeAxes/ajouter']);
     const scene = presser(boutonDe(carte, 'document/scene'));
     expect([boutonDe(scene, 'document/scene').presse, ids(scene)]).toEqual([true, ids(e)]);
   });
 
-  it('le menu Fichier ouvre les réglages et leurs régions sur un projet sans carte du monde', () => {
+  it('le menu Fichier ouvre les réglages sur un projet sans carte du monde', () => {
     const { appel } = table(undefined, null, contenuDeLEditeur);
-    const { worldMap: _carte, ...paquet } = paquetDeTest;
-    const projet = { ...paquet, regions: { ouest: ['Ouest', [paquet.scenes[0].id]] } };
+    const { worldMap: _carte, ...projet } = paquetDeTest;
     const scene = editionDe(appel('editer', { ouvrir: projet.id, projet: JSON.stringify(projet) }));
     const bouton = scene.vue.zones['editeur.fichier'].find(({ id }) => id === 'document/projet');
     expect(bouton).toMatchObject({ libelle: 'Réglages du projet', presse: false });
@@ -613,14 +612,7 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     expect(boutonDe(reglages, 'document/projet').presse).toBe(true);
     expect(boutonDe(reglages, 'annuler').refus).not.toBeNull();
     expect(reglages.vue.zones['editeur.carte']).toEqual([]);
-    expect(reglages.vue.zones['editeur.inspecteur'].find(({ id }) => id === 'valeur/regions/ouest/0')).toMatchObject({
-      type: 'formulaire',
-      champs: [
-        { type: 'fixe', nom: 'porteur' },
-        { type: 'fixe', nom: 'chemin' },
-        { type: 'saisieTexte', libelle: 'Nom', valeur: 'Ouest' },
-      ],
-    });
+    expect(reglages.vue.zones['editeur.inspecteur'].map(({ id }) => id).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/activeAxes/ajouter']);
   });
 
   /** Le geste du pointeur au point `(u, v)` du cadre du plan de la carte (`UNITES_DU_PLAN_DE_CARTE`). */
@@ -638,8 +630,8 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const carte = presser(boutonDe(e, 'document/carte'));
     const z = carte.vue.zones;
     expect([z['editeur.scenes'], z['editeur.options'], z['editeur.couches'], z['editeur.presse'], z['editeur.pointee']]).toEqual([[], [], [], [], []]);
-    expect((z['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/lieu', false], ['outil/chemin', false], ['outil/motif', false], ['outil/etendue', false], ['outil/trace', false]]);
-    expect(logique(carte).filter((id) => !/^logique\/(lieu|route|pose|etendue|trace)/.test(id)), 'la logique de la scène ne s’y liste pas').toEqual([]);
+    expect((z['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/lieu', false], ['outil/chemin', false], ['outil/motif', false], ['outil/etendue', false], ['outil/trace', false], ['outil/region', false]]);
+    expect(logique(carte).filter((id) => !/^logique\/(lieu|route|pose|etendue|trace|region)/.test(id)), 'la logique de la scène ne s’y liste pas').toEqual([]);
     const lieux = (z['editeur.logique'].find((el) => el.id === 'logique/lieu/liste') as Choix).valeurs.map((b) => b.libelle);
     const plan = planDe(carte);
     expect([plan.id, plan.unites], 'le plan publie les unités de son pointeur').toEqual(['carte/plan', UNITES_DU_PLAN_DE_CARTE]);
@@ -741,6 +733,19 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const deselectionnee = cliquer(0.97, 0.05);
     expect([planDe(deselectionnee).surligne, planDe(deselectionnee).points.some((p) => p.ton !== 'neutre')]).toEqual([null, false]);
     expect(planDe(cliquer(0.35, 0.7)).surligne).toBe(planDe(fermee).surligne);
+  });
+
+  it('la région sélectionnée se surligne au plan, sur sa zone (MyEdO/game#5490)', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
+    const cliquer = (u: number, v: number) => { editionDe(appel('editer', surLePlan('appui', u, v))); return editionDe(appel('editer', surLePlan('relache', u, v))); };
+    const carte = presser(boutonDe(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'document/carte'));
+    presser(boutonDe(carte, 'outil/region'));
+    for (const [u, v] of [[0.2, 0.6], [0.5, 0.6], [0.35, 0.9]]) cliquer(u, v);
+    const tracee = cliquer(0.2, 0.6);
+    const zone = /^<path d="([^"]+)"/.exec(planDe(tracee).decor.fragments.find((f) => f.includes('var(--carte-encre)') && f.includes('fill="none"'))!)![1];
+    expect(planDe(tracee).surligne).toMatch(/^<path d="[^"]+" fill="none" stroke="var\(--or-eclat\)"/);
+    expect(planDe(tracee).surligne).toContain(`d="${zone}"`);
   });
 
   it('une pose qu’un lieu glissé recouvre, que l’appui au plan ne désigne plus, se choisit à la zone Logique, s’inspecte et se supprime (#5630)', () => {

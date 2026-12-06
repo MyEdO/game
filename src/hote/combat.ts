@@ -132,8 +132,9 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
   let coups: Coup[] = [];
   let etats: EtatGagne[] = [];
   let effets: Effet[] = [];
-  /** Les empreintes du terrain, du plateau et des marques du dernier pas relevé, comparées à celles de chaque résultat. */
-  let empreintes: { terrain: string; plateau: string; marques: string } | null = null;
+  /** Les empreintes du plateau et des marques du dernier pas relevé, comparées à celles de chaque résultat ; le terrain,
+   *  retenu tant que le groupe n'en connaît rien de neuf (`terrainEnVue`), se compare par identité. */
+  let empreintes: { plateau: string; marques: string } | null = null;
   const relever = (res: ResultatDeLAppel): void => {
     effets.push(...effetsDeLAppel(o.partie.etat(), res.evenements));
     for (const e of res.evenements) {
@@ -152,9 +153,8 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
     const precedent = pas[pas.length - 1];
     const vu = terrainEnVue(e);
     const marques = marquesEnVue(e, plateau, e.catalogue);
-    const ici = { terrain: JSON.stringify(vu), plateau: JSON.stringify(plateau), marques: JSON.stringify(marques) };
-    const terrain = precedent && empreintes?.terrain === ici.terrain ? precedent.terrain : vu;
-    const memePlateau = precedent && precedent.actif === actif && precedent.terrain === terrain && empreintes?.plateau === ici.plateau && empreintes.marques === ici.marques;
+    const ici = { plateau: JSON.stringify(plateau), marques: JSON.stringify(marques) };
+    const memePlateau = precedent && precedent.actif === actif && precedent.terrain === vu && empreintes?.plateau === ici.plateau && empreintes.marques === ici.marques;
     if (memePlateau && journal.length === 0 && coups.length === 0 && etats.length === 0 && effets.length === 0) return;
     if (memePlateau && precedent.journal.length === 0 && precedent.coups.length === 0 && precedent.effets.length === 0) {
       precedent.journal.push(...journal);
@@ -162,7 +162,7 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
       precedent.etats.push(...etats);
       precedent.effets.push(...effets);
     } else {
-      pas.push({ journal, plateau, marques, terrain, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
+      pas.push({ journal, plateau, marques, terrain: vu, round: b.round, coups, etats, effets, actif, ordre: ordreEnVue(e) });
       empreintes = ici;
     }
     coups = [];

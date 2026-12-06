@@ -33031,7 +33031,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 53,
-      "note": "CRB 018 l.597"
+      "note": "CRB 018 l.595"
     }
   },
   {
@@ -33133,7 +33133,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 53,
-      "note": "CRB 018 l.605"
+      "note": "CRB 018 l.603"
     }
   },
   {
@@ -33193,7 +33193,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 53,
-      "note": "CRB 018 l.613"
+      "note": "CRB 018 l.611"
     }
   },
   {
@@ -33255,7 +33255,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 53,
-      "note": "CRB 018 l.621"
+      "note": "CRB 018 l.619"
     }
   },
   {
@@ -33376,7 +33376,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 54,
-      "note": "CRB 018 l.655"
+      "note": "CRB 018 l.653"
     }
   },
   {
@@ -33443,7 +33443,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 54,
-      "note": "CRB 018 l.663"
+      "note": "CRB 018 l.661"
     }
   },
   {
@@ -33501,7 +33501,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 54,
-      "note": "CRB 018 l.671"
+      "note": "CRB 018 l.669"
     }
   },
   {
@@ -33555,7 +33555,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 54,
-      "note": "CRB 018 l.679"
+      "note": "CRB 018 l.677"
     }
   },
   {
@@ -33953,15 +33953,15 @@
         "spec": "region"
       },
       {
+        "id": "corps-a-corps",
+        "spec": "fleau"
+      },
+      {
         "id": "orientation"
       },
       {
         "id": "projectiles",
         "spec": "poudre-noire"
-      },
-      {
-        "id": "projectiles",
-        "spec": "entraves"
       }
     ],
     "talents": [
@@ -34375,7 +34375,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 57,
-      "note": "CRB 018 l.851"
+      "note": "CRB 018 l.849"
     }
   },
   {
@@ -34431,7 +34431,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 57,
-      "note": "CRB 018 l.859"
+      "note": "CRB 018 l.857"
     }
   },
   {
@@ -34523,7 +34523,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 58,
-      "note": "CRB 018 l.893"
+      "note": "CRB 018 l.891"
     }
   },
   {
@@ -34593,7 +34593,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 58,
-      "note": "CRB 018 l.901"
+      "note": "CRB 018 l.899"
     }
   },
   {
@@ -34651,7 +34651,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 58,
-      "note": "CRB 018 l.909"
+      "note": "CRB 018 l.907"
     }
   },
   {
@@ -34711,7 +34711,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 58,
-      "note": "CRB 018 l.917"
+      "note": "CRB 018 l.915"
     }
   },
   {
@@ -34796,7 +34796,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 59,
-      "note": "CRB 018 l.949"
+      "note": "CRB 018 l.947"
     }
   },
   {
@@ -34871,7 +34871,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 59,
-      "note": "CRB 018 l.957"
+      "note": "CRB 018 l.955"
     }
   },
   {
@@ -34932,7 +34932,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 59,
-      "note": "CRB 018 l.965"
+      "note": "CRB 018 l.963"
     }
   },
   {
@@ -34995,7 +34995,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 59,
-      "note": "CRB 018 l.973"
+      "note": "CRB 018 l.971"
     }
   },
   {
@@ -35083,7 +35083,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 60,
-      "note": "CRB 018 l.1011"
+      "note": "CRB 018 l.1009"
     }
   },
   {
@@ -35152,7 +35152,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 60,
-      "note": "CRB 018 l.1019"
+      "note": "CRB 018 l.1017"
     }
   },
   {
@@ -35215,7 +35215,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 60,
-      "note": "CRB 018 l.1027"
+      "note": "CRB 018 l.1025"
     }
   },
   {
@@ -35276,7 +35276,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 60,
-      "note": "CRB 018 l.1035"
+      "note": "CRB 018 l.1033"
     }
   },
   {
@@ -35370,7 +35370,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 61,
-      "note": "CRB 018 l.1073"
+      "note": "CRB 018 l.1071"
     }
   },
   {
@@ -35442,7 +35442,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 61,
-      "note": "CRB 018 l.1081"
+      "note": "CRB 018 l.1079"
     }
   },
   {
@@ -35509,7 +35509,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 61,
-      "note": "CRB 018 l.1089"
+      "note": "CRB 018 l.1087"
     }
   },
   {
@@ -35567,7 +35567,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 61,
-      "note": "CRB 018 l.1097"
+      "note": "CRB 018 l.1095"
     }
   },
   {
@@ -35651,7 +35651,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 62,
-      "note": "CRB 018 l.1129"
+      "note": "CRB 018 l.1127"
     }
   },
   {
@@ -35723,7 +35723,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 62,
-      "note": "CRB 018 l.1137"
+      "note": "CRB 018 l.1135"
     }
   },
   {
@@ -35780,7 +35780,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 62,
-      "note": "CRB 018 l.1145"
+      "note": "CRB 018 l.1143"
     }
   },
   {
@@ -35834,7 +35834,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 62,
-      "note": "CRB 018 l.1153"
+      "note": "CRB 018 l.1151"
     }
   },
   {
@@ -35925,7 +35925,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 63,
-      "note": "CRB 018 l.1191"
+      "note": "CRB 018 l.1189"
     }
   },
   {
@@ -36008,7 +36008,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 63,
-      "note": "CRB 018 l.1199"
+      "note": "CRB 018 l.1197"
     }
   },
   {
@@ -36078,7 +36078,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 63,
-      "note": "CRB 018 l.1207"
+      "note": "CRB 018 l.1205"
     }
   },
   {
@@ -36141,7 +36141,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 63,
-      "note": "CRB 018 l.1215"
+      "note": "CRB 018 l.1213"
     }
   },
   {
@@ -36231,7 +36231,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 64,
-      "note": "CRB 018 l.1249"
+      "note": "CRB 018 l.1247"
     }
   },
   {
@@ -36308,7 +36308,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 64,
-      "note": "CRB 018 l.1257"
+      "note": "CRB 018 l.1255"
     }
   },
   {
@@ -36385,7 +36385,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 64,
-      "note": "CRB 018 l.1265"
+      "note": "CRB 018 l.1263"
     }
   },
   {
@@ -36439,7 +36439,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 64,
-      "note": "CRB 018 l.1273"
+      "note": "CRB 018 l.1271"
     }
   },
   {
@@ -36531,7 +36531,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 65,
-      "note": "CRB 018 l.1303"
+      "note": "CRB 018 l.1301"
     }
   },
   {
@@ -36601,7 +36601,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 65,
-      "note": "CRB 018 l.1311"
+      "note": "CRB 018 l.1309"
     }
   },
   {
@@ -36663,7 +36663,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 65,
-      "note": "CRB 018 l.1319"
+      "note": "CRB 018 l.1317"
     }
   },
   {
@@ -36722,7 +36722,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 65,
-      "note": "CRB 018 l.1327"
+      "note": "CRB 018 l.1325"
     }
   },
   {
@@ -36819,7 +36819,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 66,
-      "note": "CRB 018 l.1365"
+      "note": "CRB 018 l.1363"
     }
   },
   {
@@ -36881,7 +36881,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 66,
-      "note": "CRB 018 l.1373"
+      "note": "CRB 018 l.1371"
     }
   },
   {
@@ -36948,7 +36948,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 66,
-      "note": "CRB 018 l.1381"
+      "note": "CRB 018 l.1379"
     }
   },
   {
@@ -37008,7 +37008,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 66,
-      "note": "CRB 018 l.1389"
+      "note": "CRB 018 l.1387"
     }
   },
   {
@@ -37104,7 +37104,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 67,
-      "note": "CRB 018 l.1421"
+      "note": "CRB 018 l.1419"
     }
   },
   {
@@ -37183,7 +37183,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 67,
-      "note": "CRB 018 l.1429"
+      "note": "CRB 018 l.1427"
     }
   },
   {
@@ -37247,7 +37247,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 67,
-      "note": "CRB 018 l.1437"
+      "note": "CRB 018 l.1435"
     }
   },
   {
@@ -37313,7 +37313,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 67,
-      "note": "CRB 018 l.1445"
+      "note": "CRB 018 l.1443"
     }
   },
   {
@@ -37401,7 +37401,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 68,
-      "note": "CRB 018 l.1483"
+      "note": "CRB 018 l.1481"
     }
   },
   {
@@ -37472,7 +37472,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 68,
-      "note": "CRB 018 l.1491"
+      "note": "CRB 018 l.1489"
     }
   },
   {
@@ -37534,7 +37534,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 68,
-      "note": "CRB 018 l.1499"
+      "note": "CRB 018 l.1497"
     }
   },
   {
@@ -37590,7 +37590,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 68,
-      "note": "CRB 018 l.1507"
+      "note": "CRB 018 l.1505"
     }
   },
   {
@@ -37672,7 +37672,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 69,
-      "note": "CRB 018 l.1543"
+      "note": "CRB 018 l.1541"
     }
   },
   {
@@ -37746,7 +37746,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 69,
-      "note": "CRB 018 l.1551"
+      "note": "CRB 018 l.1549"
     }
   },
   {
@@ -37802,7 +37802,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 69,
-      "note": "CRB 018 l.1559"
+      "note": "CRB 018 l.1557"
     }
   },
   {
@@ -37858,7 +37858,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 69,
-      "note": "CRB 018 l.1567"
+      "note": "CRB 018 l.1565"
     }
   },
   {
@@ -37960,7 +37960,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 70,
-      "note": "CRB 018 l.1599"
+      "note": "CRB 018 l.1597"
     }
   },
   {
@@ -38047,7 +38047,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 70,
-      "note": "CRB 018 l.1607"
+      "note": "CRB 018 l.1605"
     }
   },
   {
@@ -38109,7 +38109,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 70,
-      "note": "CRB 018 l.1615"
+      "note": "CRB 018 l.1613"
     }
   },
   {
@@ -38169,7 +38169,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 70,
-      "note": "CRB 018 l.1623"
+      "note": "CRB 018 l.1621"
     }
   },
   {
@@ -38256,7 +38256,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 71,
-      "note": "CRB 018 l.1655"
+      "note": "CRB 018 l.1653"
     }
   },
   {
@@ -38328,7 +38328,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 71,
-      "note": "CRB 018 l.1665"
+      "note": "CRB 018 l.1661"
     }
   },
   {
@@ -38392,7 +38392,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 71,
-      "note": "CRB 018 l.1673"
+      "note": "CRB 018 l.1669"
     }
   },
   {
@@ -38445,7 +38445,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 71,
-      "note": "CRB 018 l.1681"
+      "note": "CRB 018 l.1677"
     }
   },
   {
@@ -38543,7 +38543,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 72,
-      "note": "CRB 018 l.1723"
+      "note": "CRB 018 l.1719"
     }
   },
   {
@@ -38631,7 +38631,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 72,
-      "note": "CRB 018 l.1731"
+      "note": "CRB 018 l.1727"
     }
   },
   {
@@ -38704,7 +38704,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 72,
-      "note": "CRB 018 l.1739"
+      "note": "CRB 018 l.1735"
     }
   },
   {
@@ -38786,7 +38786,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 72,
-      "note": "CRB 018 l.1747"
+      "note": "CRB 018 l.1743"
     }
   },
   {
@@ -38869,7 +38869,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 73,
-      "note": "CRB 018 l.1779"
+      "note": "CRB 018 l.1777"
     }
   },
   {
@@ -38940,7 +38940,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 73,
-      "note": "CRB 018 l.1787"
+      "note": "CRB 018 l.1785"
     }
   },
   {
@@ -39001,7 +39001,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 73,
-      "note": "CRB 018 l.1795"
+      "note": "CRB 018 l.1793"
     }
   },
   {
@@ -39058,7 +39058,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 73,
-      "note": "CRB 018 l.1803"
+      "note": "CRB 018 l.1801"
     }
   },
   {
@@ -39158,7 +39158,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 74,
-      "note": "CRB 018 l.1837"
+      "note": "CRB 018 l.1835"
     }
   },
   {
@@ -39232,7 +39232,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 74,
-      "note": "CRB 018 l.1845"
+      "note": "CRB 018 l.1843"
     }
   },
   {
@@ -39290,7 +39290,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 74,
-      "note": "CRB 018 l.1853"
+      "note": "CRB 018 l.1851"
     }
   },
   {
@@ -39343,7 +39343,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 74,
-      "note": "CRB 018 l.1861"
+      "note": "CRB 018 l.1859"
     }
   },
   {
@@ -39436,7 +39436,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 75,
-      "note": "CRB 018 l.1899"
+      "note": "CRB 018 l.1897"
     }
   },
   {
@@ -39499,7 +39499,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 75,
-      "note": "CRB 018 l.1907"
+      "note": "CRB 018 l.1905"
     }
   },
   {
@@ -39557,7 +39557,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 75,
-      "note": "CRB 018 l.1915"
+      "note": "CRB 018 l.1913"
     }
   },
   {
@@ -39609,7 +39609,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 75,
-      "note": "CRB 018 l.1923"
+      "note": "CRB 018 l.1921"
     }
   },
   {
@@ -39724,7 +39724,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 76,
-      "note": "CRB 018 l.1959"
+      "note": "CRB 018 l.1957"
     }
   },
   {
@@ -39755,7 +39755,7 @@
         "of": [
           {
             "id": "corps-a-corps",
-            "spec": "parade"
+            "spec": "cavalerie"
           },
           {
             "id": "projectiles",
@@ -39848,7 +39848,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 76,
-      "note": "CRB 018 l.1967"
+      "note": "CRB 018 l.1965"
     }
   },
   {
@@ -39933,7 +39933,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 76,
-      "note": "CRB 018 l.1975"
+      "note": "CRB 018 l.1973"
     }
   },
   {
@@ -39998,7 +39998,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 76,
-      "note": "CRB 018 l.1983"
+      "note": "CRB 018 l.1981"
     }
   },
   {
@@ -40084,7 +40084,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 77,
-      "note": "CRB 018 l.2019"
+      "note": "CRB 018 l.2017"
     }
   },
   {
@@ -40153,7 +40153,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 77,
-      "note": "CRB 018 l.2027"
+      "note": "CRB 018 l.2025"
     }
   },
   {
@@ -40215,7 +40215,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 77,
-      "note": "CRB 018 l.2035"
+      "note": "CRB 018 l.2033"
     }
   },
   {
@@ -40265,7 +40265,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 77,
-      "note": "CRB 018 l.2043"
+      "note": "CRB 018 l.2041"
     }
   },
   {
@@ -40353,7 +40353,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 78,
-      "note": "CRB 018 l.2081"
+      "note": "CRB 018 l.2079"
     }
   },
   {
@@ -40454,7 +40454,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 78,
-      "note": "CRB 018 l.2089"
+      "note": "CRB 018 l.2087"
     }
   },
   {
@@ -40518,7 +40518,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 78,
-      "note": "CRB 018 l.2097"
+      "note": "CRB 018 l.2095"
     }
   },
   {
@@ -40573,7 +40573,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 78,
-      "note": "CRB 018 l.2105"
+      "note": "CRB 018 l.2103"
     }
   },
   {
@@ -40675,7 +40675,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 79,
-      "note": "CRB 018 l.2141"
+      "note": "CRB 018 l.2139"
     }
   },
   {
@@ -40773,7 +40773,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 79,
-      "note": "CRB 018 l.2149"
+      "note": "CRB 018 l.2147"
     }
   },
   {
@@ -40856,7 +40856,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 79,
-      "note": "CRB 018 l.2157"
+      "note": "CRB 018 l.2155"
     }
   },
   {
@@ -40935,7 +40935,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 79,
-      "note": "CRB 018 l.2165"
+      "note": "CRB 018 l.2163"
     }
   },
   {
@@ -41005,7 +41005,7 @@
         "id": "bandages"
       },
       {
-        "id": "potion-de-guerison"
+        "id": "potion-de-vitalite"
       }
     ],
     "characteristics": [
@@ -41020,7 +41020,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 80,
-      "note": "CRB 018 l.2197"
+      "note": "CRB 018 l.2195"
     }
   },
   {
@@ -41091,7 +41091,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 80,
-      "note": "CRB 018 l.2205"
+      "note": "CRB 018 l.2203"
     }
   },
   {
@@ -41152,7 +41152,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 80,
-      "note": "CRB 018 l.2213"
+      "note": "CRB 018 l.2211"
     }
   },
   {
@@ -41207,7 +41207,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 80,
-      "note": "CRB 018 l.2221"
+      "note": "CRB 018 l.2219"
     }
   },
   {
@@ -41921,7 +41921,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 83,
-      "note": "CRB 018 l.2387"
+      "note": "CRB 018 l.2383"
     }
   },
   {
@@ -41993,7 +41993,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 83,
-      "note": "CRB 018 l.2395"
+      "note": "CRB 018 l.2391"
     }
   },
   {
@@ -42051,7 +42051,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 83,
-      "note": "CRB 018 l.2403"
+      "note": "CRB 018 l.2399"
     }
   },
   {
@@ -42146,7 +42146,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 84,
-      "note": "CRB 018 l.2447"
+      "note": "CRB 018 l.2443"
     }
   },
   {
@@ -42217,7 +42217,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 84,
-      "note": "CRB 018 l.2455"
+      "note": "CRB 018 l.2451"
     }
   },
   {
@@ -42342,7 +42342,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 84,
-      "note": "CRB 018 l.2463"
+      "note": "CRB 018 l.2459"
     }
   },
   {
@@ -42391,7 +42391,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 84,
-      "note": "CRB 018 l.2471"
+      "note": "CRB 018 l.2467"
     }
   },
   {
@@ -42478,7 +42478,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 85,
-      "note": "CRB 018 l.2505"
+      "note": "CRB 018 l.2503"
     }
   },
   {
@@ -42545,7 +42545,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 85,
-      "note": "CRB 018 l.2513"
+      "note": "CRB 018 l.2511"
     }
   },
   {
@@ -42616,7 +42616,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 85,
-      "note": "CRB 018 l.2521"
+      "note": "CRB 018 l.2519"
     }
   },
   {
@@ -42680,7 +42680,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 85,
-      "note": "CRB 018 l.2529"
+      "note": "CRB 018 l.2527"
     }
   },
   {
@@ -42774,7 +42774,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 86,
-      "note": "CRB 018 l.2565"
+      "note": "CRB 018 l.2563"
     }
   },
   {
@@ -42845,7 +42845,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 86,
-      "note": "CRB 018 l.2575"
+      "note": "CRB 018 l.2571"
     }
   },
   {
@@ -42925,7 +42925,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 86,
-      "note": "CRB 018 l.2583"
+      "note": "CRB 018 l.2579"
     }
   },
   {
@@ -42980,7 +42980,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 86,
-      "note": "CRB 018 l.2591"
+      "note": "CRB 018 l.2587"
     }
   },
   {
@@ -43066,7 +43066,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 87,
-      "note": "CRB 018 l.2627"
+      "note": "CRB 018 l.2623"
     }
   },
   {
@@ -43143,7 +43143,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 87,
-      "note": "CRB 018 l.2635"
+      "note": "CRB 018 l.2631"
     }
   },
   {
@@ -43208,7 +43208,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 87,
-      "note": "CRB 018 l.2643"
+      "note": "CRB 018 l.2639"
     }
   },
   {
@@ -43266,7 +43266,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 87,
-      "note": "CRB 018 l.2651"
+      "note": "CRB 018 l.2647"
     }
   },
   {
@@ -43355,7 +43355,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 88,
-      "note": "CRB 018 l.2689"
+      "note": "CRB 018 l.2685"
     }
   },
   {
@@ -43430,7 +43430,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 88,
-      "note": "CRB 018 l.2697"
+      "note": "CRB 018 l.2693"
     }
   },
   {
@@ -43491,7 +43491,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 88,
-      "note": "CRB 018 l.2705"
+      "note": "CRB 018 l.2701"
     }
   },
   {
@@ -43553,7 +43553,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 88,
-      "note": "CRB 018 l.2713"
+      "note": "CRB 018 l.2709"
     }
   },
   {
@@ -43645,7 +43645,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 89,
-      "note": "CRB 018 l.2749"
+      "note": "CRB 018 l.2745"
     }
   },
   {
@@ -43725,7 +43725,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 89,
-      "note": "CRB 018 l.2757"
+      "note": "CRB 018 l.2753"
     }
   },
   {
@@ -43787,7 +43787,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 89,
-      "note": "CRB 018 l.2765"
+      "note": "CRB 018 l.2761"
     }
   },
   {
@@ -43819,7 +43819,7 @@
         "id": "caid"
       },
       {
-        "id": "cavalier-emerite"
+        "id": "seigneur-de-guerre"
       }
     ],
     "trappings": [
@@ -43846,7 +43846,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 89,
-      "note": "CRB 018 l.2775"
+      "note": "CRB 018 l.2769"
     }
   },
   {
@@ -43933,7 +43933,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 90,
-      "note": "CRB 018 l.2813"
+      "note": "CRB 018 l.2807"
     }
   },
   {
@@ -44000,7 +44000,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 90,
-      "note": "CRB 018 l.2821"
+      "note": "CRB 018 l.2815"
     }
   },
   {
@@ -44067,7 +44067,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 90,
-      "note": "CRB 018 l.2829"
+      "note": "CRB 018 l.2823"
     }
   },
   {
@@ -44128,7 +44128,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 90,
-      "note": "CRB 018 l.2839"
+      "note": "CRB 018 l.2831"
     }
   },
   {
@@ -44215,7 +44215,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 91,
-      "note": "CRB 018 l.2877"
+      "note": "CRB 018 l.2869"
     }
   },
   {
@@ -44283,7 +44283,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 91,
-      "note": "CRB 018 l.2885"
+      "note": "CRB 018 l.2877"
     }
   },
   {
@@ -44345,7 +44345,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 91,
-      "note": "CRB 018 l.2893"
+      "note": "CRB 018 l.2885"
     }
   },
   {
@@ -44407,7 +44407,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 91,
-      "note": "CRB 018 l.2901"
+      "note": "CRB 018 l.2893"
     }
   },
   {
@@ -44503,7 +44503,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 92,
-      "note": "CRB 018 l.2939"
+      "note": "CRB 018 l.2931"
     }
   },
   {
@@ -44619,7 +44619,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 92,
-      "note": "CRB 018 l.2947"
+      "note": "CRB 018 l.2939"
     }
   },
   {
@@ -44691,7 +44691,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 92,
-      "note": "CRB 018 l.2955"
+      "note": "CRB 018 l.2947"
     }
   },
   {
@@ -44748,7 +44748,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 92,
-      "note": "CRB 018 l.2963"
+      "note": "CRB 018 l.2955"
     }
   },
   {
@@ -44827,7 +44827,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 93,
-      "note": "CRB 018 l.3005"
+      "note": "CRB 018 l.2995"
     }
   },
   {
@@ -44894,7 +44894,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 93,
-      "note": "CRB 018 l.3013"
+      "note": "CRB 018 l.3003"
     }
   },
   {
@@ -44960,7 +44960,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 93,
-      "note": "CRB 018 l.3021"
+      "note": "CRB 018 l.3011"
     }
   },
   {
@@ -45022,7 +45022,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 93,
-      "note": "CRB 018 l.3029"
+      "note": "CRB 018 l.3019"
     }
   },
   {
@@ -45117,7 +45117,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 94,
-      "note": "CRB 018 l.3069"
+      "note": "CRB 018 l.3059"
     }
   },
   {
@@ -45181,7 +45181,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 94,
-      "note": "CRB 018 l.3077"
+      "note": "CRB 018 l.3067"
     }
   },
   {
@@ -45242,7 +45242,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 94,
-      "note": "CRB 018 l.3085"
+      "note": "CRB 018 l.3075"
     }
   },
   {
@@ -45292,7 +45292,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 94,
-      "note": "CRB 018 l.3093"
+      "note": "CRB 018 l.3083"
     }
   },
   {
@@ -45401,7 +45401,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 95,
-      "note": "CRB 018 l.3131"
+      "note": "CRB 018 l.3121"
     }
   },
   {
@@ -45475,7 +45475,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 95,
-      "note": "CRB 018 l.3141"
+      "note": "CRB 018 l.3129"
     }
   },
   {
@@ -45546,7 +45546,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 95,
-      "note": "CRB 018 l.3149"
+      "note": "CRB 018 l.3137"
     }
   },
   {
@@ -45601,7 +45601,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 95,
-      "note": "CRB 018 l.3157"
+      "note": "CRB 018 l.3145"
     }
   },
   {
@@ -45669,13 +45669,31 @@
     ],
     "trappings": [
       {
-        "id": "plastron-de-cuir"
+        "id": "veste-de-cuir"
       },
       {
         "id": "uniforme"
       },
       {
-        "wildcard": "arme"
+        "pick": 1,
+        "of": [
+          {
+            "id": "arbalete"
+          },
+          {
+            "id": "arquebuse"
+          },
+          {
+            "id": "hallebarde"
+          },
+          {
+            "id": "lance"
+          },
+          {
+            "id": "arme-simple",
+            "spec": "Épée"
+          }
+        ]
       }
     ],
     "characteristics": [
@@ -45690,7 +45708,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 96,
-      "note": "CRB 018 l.3191"
+      "note": "CRB 018 l.3179"
     }
   },
   {
@@ -45763,7 +45781,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 96,
-      "note": "CRB 018 l.3199"
+      "note": "CRB 018 l.3187"
     }
   },
   {
@@ -45823,7 +45841,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 96,
-      "note": "CRB 018 l.3207"
+      "note": "CRB 018 l.3195"
     }
   },
   {
@@ -45895,7 +45913,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 96,
-      "note": "CRB 018 l.3215"
+      "note": "CRB 018 l.3203"
     }
   },
   {
@@ -45990,7 +46008,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 97,
-      "note": "CRB 018 l.3247"
+      "note": "CRB 018 l.3235"
     }
   },
   {
@@ -46061,7 +46079,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 97,
-      "note": "CRB 018 l.3255"
+      "note": "CRB 018 l.3243"
     }
   },
   {
@@ -46128,7 +46146,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 97,
-      "note": "CRB 018 l.3263"
+      "note": "CRB 018 l.3251"
     }
   },
   {
@@ -46183,7 +46201,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 97,
-      "note": "CRB 018 l.3271"
+      "note": "CRB 018 l.3259"
     }
   },
   {
@@ -46266,7 +46284,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 98,
-      "note": "CRB 018 l.3315"
+      "note": "CRB 018 l.3303"
     }
   },
   {
@@ -46340,7 +46358,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 98,
-      "note": "CRB 018 l.3325"
+      "note": "CRB 018 l.3311"
     }
   },
   {
@@ -46399,7 +46417,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 98,
-      "note": "CRB 018 l.3333"
+      "note": "CRB 018 l.3319"
     }
   },
   {
@@ -46458,7 +46476,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 98,
-      "note": "CRB 018 l.3341"
+      "note": "CRB 018 l.3327"
     }
   },
   {
@@ -46545,7 +46563,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 99,
-      "note": "CRB 018 l.3381"
+      "note": "CRB 018 l.3365"
     }
   },
   {
@@ -46618,7 +46636,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 99,
-      "note": "CRB 018 l.3389"
+      "note": "CRB 018 l.3373"
     }
   },
   {
@@ -46688,7 +46706,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 99,
-      "note": "CRB 018 l.3397"
+      "note": "CRB 018 l.3381"
     }
   },
   {
@@ -46741,7 +46759,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 99,
-      "note": "CRB 018 l.3405"
+      "note": "CRB 018 l.3389"
     }
   },
   {
@@ -46822,7 +46840,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 100,
-      "note": "CRB 018 l.3441"
+      "note": "CRB 018 l.3425"
     }
   },
   {
@@ -46889,7 +46907,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 100,
-      "note": "CRB 018 l.3449"
+      "note": "CRB 018 l.3433"
     }
   },
   {
@@ -46968,7 +46986,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 100,
-      "note": "CRB 018 l.3457"
+      "note": "CRB 018 l.3441"
     }
   },
   {
@@ -47039,7 +47057,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 100,
-      "note": "CRB 018 l.3465"
+      "note": "CRB 018 l.3449"
     }
   },
   {
@@ -47115,7 +47133,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 101,
-      "note": "CRB 018 l.3499"
+      "note": "CRB 018 l.3483"
     }
   },
   {
@@ -47221,7 +47239,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 101,
-      "note": "CRB 018 l.3507"
+      "note": "CRB 018 l.3491"
     }
   },
   {
@@ -47288,7 +47306,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 101,
-      "note": "CRB 018 l.3515"
+      "note": "CRB 018 l.3499"
     }
   },
   {
@@ -47341,7 +47359,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 101,
-      "note": "CRB 018 l.3523"
+      "note": "CRB 018 l.3507"
     }
   },
   {
@@ -47430,7 +47448,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 102,
-      "note": "CRB 018 l.3565"
+      "note": "CRB 018 l.3549"
     }
   },
   {
@@ -47521,7 +47539,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 102,
-      "note": "CRB 018 l.3573"
+      "note": "CRB 018 l.3557"
     }
   },
   {
@@ -47584,7 +47602,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 102,
-      "note": "CRB 018 l.3581"
+      "note": "CRB 018 l.3565"
     }
   },
   {
@@ -47645,7 +47663,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 102,
-      "note": "CRB 018 l.3589"
+      "note": "CRB 018 l.3573"
     }
   },
   {
@@ -47739,7 +47757,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 103,
-      "note": "CRB 018 l.3623"
+      "note": "CRB 018 l.3607"
     }
   },
   {
@@ -47808,7 +47826,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 103,
-      "note": "CRB 018 l.3633"
+      "note": "CRB 018 l.3615"
     }
   },
   {
@@ -47865,7 +47883,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 103,
-      "note": "CRB 018 l.3641"
+      "note": "CRB 018 l.3623"
     }
   },
   {
@@ -47916,7 +47934,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 103,
-      "note": "CRB 018 l.3649"
+      "note": "CRB 018 l.3631"
     }
   },
   {
@@ -48000,7 +48018,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 104,
-      "note": "CRB 018 l.3687"
+      "note": "CRB 018 l.3669"
     }
   },
   {
@@ -48073,7 +48091,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 104,
-      "note": "CRB 018 l.3695"
+      "note": "CRB 018 l.3677"
     }
   },
   {
@@ -48138,7 +48156,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 104,
-      "note": "CRB 018 l.3703"
+      "note": "CRB 018 l.3685"
     }
   },
   {
@@ -48201,7 +48219,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 104,
-      "note": "CRB 018 l.3711"
+      "note": "CRB 018 l.3693"
     }
   },
   {
@@ -48214,9 +48232,6 @@
     },
     "level": 1,
     "skills": [
-      {
-        "id": "subornation"
-      },
       {
         "id": "focalisation"
       },
@@ -48248,6 +48263,10 @@
           "rurale",
           "urbaine"
         ]
+      },
+      {
+        "id": "metier",
+        "spec": "herboriste"
       }
     ],
     "gain": {
@@ -48289,7 +48308,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 105,
-      "note": "CRB 018 l.3747"
+      "note": "CRB 018 l.3729"
     }
   },
   {
@@ -48333,10 +48352,10 @@
         "spec": "sorcellerie"
       },
       {
-        "id": "attirant"
+        "id": "criminel"
       },
       {
-        "id": "criminel"
+        "id": "identite-secrete"
       },
       {
         "id": "sorcier"
@@ -48363,12 +48382,12 @@
     ],
     "status": {
       "tier": "argent",
-      "standing": 2
+      "standing": 1
     },
     "source": {
       "book": "core-rulebook-5e",
       "page": 105,
-      "note": "CRB 018 l.3755"
+      "note": "CRB 018 l.3737"
     }
   },
   {
@@ -48402,6 +48421,9 @@
         "id": "harmonisation-aethyrique"
       },
       {
+        "id": "concocter"
+      },
+      {
         "id": "perception-de-la-magie"
       },
       {
@@ -48426,12 +48448,12 @@
     ],
     "status": {
       "tier": "argent",
-      "standing": 5
+      "standing": 4
     },
     "source": {
       "book": "core-rulebook-5e",
       "page": 105,
-      "note": "CRB 018 l.3763"
+      "note": "CRB 018 l.3745"
     }
   },
   {
@@ -48484,12 +48506,12 @@
     ],
     "status": {
       "tier": "or",
-      "standing": 2
+      "standing": 1
     },
     "source": {
       "book": "core-rulebook-5e",
       "page": 105,
-      "note": "CRB 018 l.3771"
+      "note": "CRB 018 l.3753"
     }
   },
   {
@@ -48572,7 +48594,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 106,
-      "note": "CRB 018 l.3805"
+      "note": "CRB 018 l.3787"
     }
   },
   {
@@ -48632,13 +48654,35 @@
     ],
     "trappings": [
       {
-        "id": "pistolet"
-      },
-      {
-        "id": "balle-et-poudre",
-        "count": {
-          "fixed": 10
-        }
+        "pick": 1,
+        "of": [
+          {
+            "lot": [
+              {
+                "id": "arbalete"
+              },
+              {
+                "id": "carreau",
+                "count": {
+                  "fixed": 10
+                }
+              }
+            ]
+          },
+          {
+            "lot": [
+              {
+                "id": "pistolet"
+              },
+              {
+                "id": "balle-et-poudre",
+                "count": {
+                  "fixed": 10
+                }
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "chapeau"
@@ -48651,19 +48695,11 @@
         "type": "creature"
       },
       {
-        "pick": 1,
-        "of": [
-          {
-            "id": "rapiere"
-          },
-          {
-            "id": "arme-simple",
-            "spec": "Épée argentée"
-          }
-        ]
+        "id": "corde"
       },
       {
-        "id": "corde"
+        "id": "arme-simple",
+        "spec": "Épée"
       }
     ],
     "characteristics": [
@@ -48676,7 +48712,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 106,
-      "note": "CRB 018 l.3813"
+      "note": "CRB 018 l.3795"
     }
   },
   {
@@ -48738,7 +48774,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 106,
-      "note": "CRB 018 l.3821"
+      "note": "CRB 018 l.3803"
     }
   },
   {
@@ -48794,7 +48830,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 106,
-      "note": "CRB 018 l.3829"
+      "note": "CRB 018 l.3811"
     }
   },
   {
@@ -48891,7 +48927,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 107,
-      "note": "CRB 018 l.3865"
+      "note": "CRB 018 l.3847"
     }
   },
   {
@@ -48970,7 +49006,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 107,
-      "note": "CRB 018 l.3873"
+      "note": "CRB 018 l.3855"
     }
   },
   {
@@ -49044,7 +49080,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 107,
-      "note": "CRB 018 l.3881"
+      "note": "CRB 018 l.3863"
     }
   },
   {
@@ -49100,7 +49136,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 107,
-      "note": "CRB 018 l.3889"
+      "note": "CRB 018 l.3871"
     }
   },
   {
@@ -49187,7 +49223,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 108,
-      "note": "CRB 018 l.3923"
+      "note": "CRB 018 l.3905"
     }
   },
   {
@@ -49258,7 +49294,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 108,
-      "note": "CRB 018 l.3931"
+      "note": "CRB 018 l.3913"
     }
   },
   {
@@ -49341,7 +49377,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 108,
-      "note": "CRB 018 l.3939"
+      "note": "CRB 018 l.3921"
     }
   },
   {
@@ -49402,7 +49438,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 108,
-      "note": "CRB 018 l.3947"
+      "note": "CRB 018 l.3929"
     }
   },
   {

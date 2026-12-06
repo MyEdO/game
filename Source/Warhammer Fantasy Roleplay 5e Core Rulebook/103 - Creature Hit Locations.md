@@ -14,9 +14,9 @@ Ranged weapons are listed with the weapon and ammunition it uses, followed by pa
 
 Many creatures are armed with teeth, claws, horns, or other natural weaponry as their primary weapon. Unless otherwise mentioned, the Reach of such weapons is Personal and they possess no Qualities or Flaws.
 
-Where an *Armour* value is provided, the total Toughness Bonus + Armour Points is shown in parentheses.
+The Armour section provides a reminder of the Creature's Toughness Bonus, as well as any armour it is likely to wear as default, and other armour it may take as options.
 
-*Armour* and *Weapons* given to bipedal creatures with hands are just suggestions. If the GM wishes, such creatures could be armed and armoured with anything from the Consumer Guide, and can be assumed to have any Skills they need to use the items without penalty.
+*Armour* and *weapons* given to bipedal creatures with hands are just suggestions. If the GM wishes, such creatures could be armed and armoured with anything from the Consumer Guide, and can be assumed to have any Skills they need to use the items without penalty.
 
 ### <span id="page-318-0" data-folio="319"></span>**BESTIARY FORMAT**
 
