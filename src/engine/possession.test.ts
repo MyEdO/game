@@ -15,7 +15,8 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { randomizeChars } from './statblock';
 import { CHAR_KEYS, type Characteristics } from './types';
 import { ruleDef } from './policy';
-import { SIZE_SHIPBOARD_ENC } from './size';
+import { sizeShipboardEnc } from './size';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { CustomStatblock } from './statblock';
 import { lieuDeTest } from './lieuDeTest.testkit';
 
@@ -166,19 +167,19 @@ describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l
   };
 
   it('Trait Taille (Grande) → Enc d’une Grande créature', () => {
-    expect(enc({ traits: [{ id: 'taille', arg: 'Grande' }] } as Partial<CustomStatblock>)).toBe(SIZE_SHIPBOARD_ENC.grande);
+    expect(enc({ traits: [{ id: 'taille', arg: 'Grande' }] } as Partial<CustomStatblock>)).toBe(sizeShipboardEnc(catalogueDuProcessus()).grande);
   });
 
   it('Talent Petit → Enc d’une Petite créature', () => {
-    expect(enc({ talents: [{ id: 'petit' }] } as Partial<CustomStatblock>)).toBe(SIZE_SHIPBOARD_ENC.petite);
+    expect(enc({ talents: [{ id: 'petit' }] } as Partial<CustomStatblock>)).toBe(sizeShipboardEnc(catalogueDuProcessus()).petite);
   });
 
   it('ni Trait ni Talent de Taille → Moyenne', () => {
-    expect(enc({})).toBe(SIZE_SHIPBOARD_ENC.moyenne);
+    expect(enc({})).toBe(sizeShipboardEnc(catalogueDuProcessus()).moyenne);
   });
 
   it('un `size` explicite l’emporte sur le Trait', () => {
-    expect(enc({ size: 'enorme', traits: [{ id: 'taille', arg: 'Petite' }] } as Partial<CustomStatblock>)).toBe(SIZE_SHIPBOARD_ENC.enorme);
+    expect(enc({ size: 'enorme', traits: [{ id: 'taille', arg: 'Petite' }] } as Partial<CustomStatblock>)).toBe(sizeShipboardEnc(catalogueDuProcessus()).enorme);
   });
 });
 

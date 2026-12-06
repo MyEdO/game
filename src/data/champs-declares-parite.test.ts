@@ -2,7 +2,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { skills, traits, talents, trappings, crewTestTypes, lieuxServices, categorieDeLaNiche } from './index';
 import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
-import { MOUNT_INCIDENTS } from '../engine/travelTables';
 import { activityById } from '../engine/activities';
 import { isUnarmed, itemFromTrappingById, customTrapping } from '../engine/items';
 import { CHAR_KEYS } from '../engine/types';
@@ -156,8 +155,9 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
   });
 
   it('INCIDENTS DE MONTE — chaque suite mécanique porte exactement les entrées que le moteur nommait (EDOC 07)', () => {
-    const porteuses = (pred: (m: NonNullable<(typeof MOUNT_INCIDENTS)[number]['mount']>) => unknown): string[] =>
-      MOUNT_INCIDENTS.filter((e) => e.mount && pred(e.mount)).map((e) => e.id);
+    const incidents = collectionDuCatalogue('incidentsMonture', catalogueDuProcessus());
+    const porteuses = (pred: (m: NonNullable<(typeof incidents)[number]['mount']>) => unknown): string[] =>
+      incidents.filter((e) => e.mount && pred(e.mount)).map((e) => e.id);
     expect(porteuses((m) => m.riderTest)).toEqual(['sangle-cassee', 'perte-d-un-fer']);   // l.166/l.171
     expect(porteuses((m) => m.ridingPenalty)).toEqual(['sangle-cassee']);                 // l.174 (−20)
     expect(porteuses((m) => m.forcedAllure)).toEqual(['perte-d-un-fer']);                 // « doit se déplacer au pas »
@@ -168,11 +168,11 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     // de la bête n'est portée que là où le RAW en pose une.
     expect(porteuses((m) => m.endCondition)).toEqual(['sangle-cassee', 'perte-d-un-fer']);
     expect(porteuses((m) => m.outcome)).toEqual(['patte-brisee']);
-    const bornees = MOUNT_INCIDENTS.filter((e) => e.mount && (e.mount.ridingPenalty || e.mount.forcedAllure) && !e.mount.notHealedByCare);
+    const bornees = incidents.filter((e) => e.mount && (e.mount.ridingPenalty || e.mount.forcedAllure) && !e.mount.notHealedByCare);
     expect(bornees.filter((e) => !e.mount!.endCondition).map((e) => e.id), 'séquelle bornée sans condition de fin affichée').toEqual([]);
     // Toute entrée de la table porte une suite (aucun incident muet), et les valeurs sont celles du RAW.
-    expect(MOUNT_INCIDENTS.filter((e) => !e.mount)).toEqual([]);
-    const sangle = MOUNT_INCIDENTS.find((e) => e.id === 'sangle-cassee')!.mount!;
+    expect(incidents.filter((e) => !e.mount)).toEqual([]);
+    const sangle = incidents.find((e) => e.id === 'sangle-cassee')!.mount!;
     expect(sangle.ridingPenalty).toBe(-20);
     expect(sangle.riderTest).toEqual({ test: { skill: { id: 'chevaucher' }, characteristic: 'agilite', difficulty: 'complexe' }, fallM: 2 });
   });

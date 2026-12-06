@@ -17,7 +17,7 @@ import type { CrewHire, ShipMoraleState } from './crewMorale';
 import type { LotDeVivres } from './provisions';
 import type { ManannMood, MeteoImposeeDuNavire, ModificateurDuNavire } from './seaVoyage';
 import { findVehicleById, findCreatureById, findSiegeEngineById, tailleDuProfil } from '../data';
-import { SIZE_SHIPBOARD_ENC, type SizeCategory } from './size';
+import { sizeShipboardEnc, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tailleDuProfil as tailleSousCatalogue } from '../data/schemas/catalogue/porteurs';
@@ -205,7 +205,7 @@ function livingSize(ref: LivingRef): SizeCategory {
 
 /** Poids PROPRE d'une possession (hors items/cargo/embarquées) — véhicule/navire : `enc` du catalogue
  *  (`vehicles.json`, LDB 70/MDG 12) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
- *  (`SIZE_SHIPBOARD_ENC`, MDG 12 l.25-33) ; engin : `enc` numérique de `siege-engines.json` (AA 10 l.175-193),
+ *  (`sizeShipboardEnc`, MDG 12 l.25-33) ; engin : `enc` numérique de `siege-engines.json` (AA 10 l.175-193),
  *  0 sans lui. */
 function ownEnc(p: Possession): number {
   switch (p.nature) {
@@ -214,7 +214,7 @@ function ownEnc(p: Possession): number {
       return findVehicleById(p.vehicleId)?.enc ?? 0;
     case 'bete':
     case 'serviteur':
-      return SIZE_SHIPBOARD_ENC[livingSize(p.ref)];
+      return sizeShipboardEnc(catalogueDuProcessus())[livingSize(p.ref)];
     case 'engin': {
       const enc = findSiegeEngineById(p.trappingId)?.enc;
       return typeof enc === 'number' ? enc : 0;

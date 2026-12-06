@@ -5,11 +5,10 @@
  * = standard implicite des espèces jouables (l.128), sans Trait. Cf. analyse :
  * docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
  *
- * Données règles (rangedMod, shipboardEnc) dans `src/data/sizes.json`.
+ * Données règles (rangedMod, shipboardEnc) : document `sizes.json` du catalogue.
  */
-import sizesJson from '../data/sizes.json';
-import type * as sizesDef from '../data/schemas/defs/sizes';
-import { datasetDe } from '../data/schemas/datasets';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';
 import type { TraitsDesignes } from './statEntry';
 import type { ActiveEffect } from './types';
@@ -34,12 +33,13 @@ export const SIZE_ORDER: Record<SizeCategory, number> = {
   monstrueuse: 6,
 };
 
-const TAILLES = datasetDe<typeof sizesDef>(sizesJson);
+const taillesDe = (cat: Catalogue) => garanti(cat['sizes.json'], 'sizes.json', 'document sizes.json');
 
-export const SIZE_RANGED_MOD: Record<SizeCategory, number> = TAILLES.rangedMod;
+/** Modificateur au Tir selon la Taille de la cible, au catalogue `cat`. LDB 14 l.118-131 */
+export const sizeRangedMod = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).rangedMod;
 
-/** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), MDG 12 l.25-33. */
-export const SIZE_SHIPBOARD_ENC: Record<SizeCategory, number> = TAILLES.shipboardEnc;
+/** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 12 l.25-33 */
+export const sizeShipboardEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).shipboardEnc;
 
 /** Libellés des 7 catégories — graphies de la table du LDB 85 l.348-354. */
 export const SIZE_LABEL: Record<SizeCategory, string> = {

@@ -2552,7 +2552,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'intoxicate': {
         // LDB 09 l.475
-        const drunkOps = applyAlcoholTest(target, bonus(effectiveChar(target, 'endurance', cat)), rng, sortie);
+        const drunkOps = applyAlcoholTest(target, bonus(effectiveChar(target, 'endurance', cat)), rng, sortie, cat);
         // Les ops de la rangée tirée et `tantQuIvre`, sous le ctx imbriqué : `EFFET_D_IVRESSE` marque les ActiveEffect que
         // `soberUpDissipate` retire.
         const sousIvresse = [...drunkOps, ...(o.tantQuIvre ?? [])];

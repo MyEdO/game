@@ -7,7 +7,6 @@ import {
   addClockCondition,
   removeActiveEffects,
 } from './conditions';
-import drunkennessJson from '../data/drunkenness.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import type * as ivresse from '../data/schemas/defs/drunkenness';
 import { t } from '../i18n';
@@ -32,8 +31,8 @@ export interface DrunkState {
 
 /** Entrée du Tableau d'Ivresse. */
 type DrunkEntry = RangeeDe<typeof ivresse>;
-/** Le Tableau d'Ivresse VIVANT — la collection que le Codex édite (`drunkenness`, `data/overrides.ts`). */
-export const DRUNK_TABLE = rangeesDe<typeof ivresse>(drunkennessJson);
+/** Le document du Tableau d'Ivresse au catalogue `cat`. */
+const tableauDIvresse = (cat: Catalogue) => garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json');
 
 /** La rangée `id` du Tableau d'Ivresse au catalogue `cat`. */
 export function rangeeDIvresse(id: string, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {
@@ -48,7 +47,7 @@ export function isDrunk(c: Combatant): boolean {
 /** Un Test de Résistance à l'alcool raté par `c`, de Bonus d'Endurance `be` : un échec de plus, et au seuil la rangée du
  *  Tableau d'Ivresse tirée (`applyDrunkResult`). Mute `c`, verse le fait à `a`, rend les ops de la rangée tirée, que
  *  l'appelant joue. LDB 09 l.475 */
-export function applyAlcoholTest(c: Combatant, be: number, rng: RNG, a: Applique): GameOp[] {
+export function applyAlcoholTest(c: Combatant, be: number, rng: RNG, a: Applique, cat: Catalogue = catalogueDuProcessus()): GameOp[] {
   const s: DrunkState = c.drunk ?? { failedTests: 0 };
   s.failedTests += 1;
   c.drunk = s;
@@ -57,7 +56,7 @@ export function applyAlcoholTest(c: Combatant, be: number, rng: RNG, a: Applique
     a.push(entreeDeFait(c, fait));
     return [];
   }
-  const entry = applyDrunkResult(c, rng);
+  const entry = applyDrunkResult(c, rng, cat);
   a.push(entreeDeFait(c, { ...fait, ivre: entry.id }));
   return entry.ops ?? [];
 }
@@ -67,19 +66,19 @@ export function applyAlcoholTest(c: Combatant, be: number, rng: RNG, a: Applique
  *  Animosité (Tout le monde)) est `entry.ops` (`GameOp[]` de `drunkenness.json`) — RENDUE, pas exécutée
  *  ici (cf. en-tête) ; c'est `applyAlcoholTest`/l'appelant qui la joue via `applyOps`. La gueule de bois
  *  et le risque d'Empoisonné du résultat « blackout » restent résolus au dessoûlage (`soberUpDissipate`, `soberUpHangover`). Mute `c`. */
-export function applyDrunkResult(c: Combatant, rng: RNG): DrunkEntry {
-  const roll = rollDice(deDeTirageDe<typeof ivresse>(drunkennessJson), rng);
-  const entry = findTableEntry(DRUNK_TABLE, roll);
+export function applyDrunkResult(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {
+  const tableau = tableauDIvresse(cat);
+  const entry = findTableEntry(rangeesDe<typeof ivresse>(tableau), rollDice(deDeTirageDe<typeof ivresse>(tableau), rng));
   const s = c.drunk ?? { failedTests: 0 };
   s.drunk = true;
   s.result = entry.id;
   c.drunk = s;
-  // 'staggering' (Mvt OU Action) : lu par le tour de combat via `drunkStaggers` ; 'blackout' résolu au dessoûlage.
+  // 'staggering' : `drunkStaggers`, #6181 ; 'blackout' résolu au dessoûlage.
   return entry;
 }
 
 /** Résultat d'Ivresse « la pièce tourne » (l.481) : le tour n'autorise QUE Mouvement OU Action, pas les
- *  deux. Prédicat lu par la couche de tour de combat. */
+ *  deux. #6181 */
 export function drunkStaggers(c: Combatant): boolean {
   return c.drunk?.result === 'piece-tourne';
 }
@@ -90,18 +89,18 @@ export const EFFET_D_IVRESSE = 'ivresse';
 /** 1ᵉʳ Test du dessoûlage (l.485) : le DR fixe la dissipation (10 − DR h). Lève l'état d'Ivresse et retire
  *  les ActiveEffect d'ivresse (marqués `effectId:'ivresse'` — identité, jamais le libellé). `{ log: [] }`
  *  si le combattant n'était pas ivre (no-op). Mute `c`. */
-export function soberUpDissipate(c: Combatant, drDissipation: number): { log: string[] } {
+export function soberUpDissipate(c: Combatant, drDissipation: number, cat: Catalogue = catalogueDuProcessus()): { log: string[] } {
   if (!c.drunk) return { log: [] };
   const dissipH = Math.max(0, 10 - drDissipation);
-  removeActiveEffects(c, (e) => e.effectId === EFFET_D_IVRESSE);
+  removeActiveEffects(c, (e) => e.effectId === EFFET_D_IVRESSE, undefined, cat);
   c.drunk = undefined;
   return { log: [t('drunk.soberUp', { name: nomDe(c), h: dissipH })] };
 }
 
 /** 2ᵉ Test du dessoûlage (l.485) : le DR fixe la gueule de bois, posée ici : Exténué à durée d'horloge
  *  (`addClockCondition`, purgée à l'entretien) pendant 5 − DR h. `now` = minute `gameTime`. Mute `c`. */
-export function soberUpHangover(c: Combatant, now: number, drHangover: number): { log: string[] } {
+export function soberUpHangover(c: Combatant, now: number, drHangover: number, cat: Catalogue = catalogueDuProcessus()): { log: string[] } {
   const hangoverH = Math.max(1, 5 - drHangover);
-  addClockCondition(c, 'extenue', 1, now + hangoverH * 60);
+  addClockCondition(c, 'extenue', 1, now + hangoverH * 60, cat);
   return { log: [t('drunk.hangover', { name: nomDe(c), h: hangoverH })] };
 }

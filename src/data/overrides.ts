@@ -123,7 +123,6 @@ import {
 // même que celle lue par le moteur → l'édition Codex (splice en place) reste visible en jeu.
 import type { DiceSpec } from '../engine/dice';
 import { versDisque } from './schemas/grammaire/prose';
-import { MOUNT_INCIDENTS, VEHICLE_PROBLEMS } from '../engine/travelTables';
 import { OBSESSIONS } from './obsessions';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, DATASETS_EDITABLES_DERIVE } from './schemas/exposition-derivee';
@@ -144,21 +143,21 @@ import { critiqueEntries } from './criticals';
 // Conduite d'attelage (09) et Ivresse (09), Surchargé par palier (61).
 import advancementCostsRawJson from './advancementCosts.json';
 import encumbranceTiersRawJson from './encumbranceTiers.json';
-import { MISHAP_TABLE } from '../engine/drivingMishap';
-import { TABLE_DE_DISPERSION } from '../engine/scatter';
+import type * as accidentsDeConduite from './schemas/defs/driving-mishap';
+import type * as dispersion from './schemas/defs/dispersion';
 import capricieuxJson from './tableau-capricieux.json';
 import reactionAuStatutJson from './reaction-au-statut.json';
 import type * as capricieux from './schemas/defs/tableau-capricieux';
 import type * as reactionAuStatut from './schemas/defs/reaction-au-statut';
-import { DRUNK_TABLE } from '../engine/drunkenness';
+import type * as ivresse from './schemas/defs/drunkenness';
 // #422 (FINAL) : dernières 3 exemptions AUDIT — Empoignade (LDB 14, fiche de règle UNIQUE, même
 // patron que `disponibilite`/`riverNavigation`), Incantations Imparfaites/Colère des dieux (LDB 46/40,
 // 3 tables NICHÉES dans `miscast.json`, même patron que `criticalsTete`/`aaCriticalsTete`).
 import miscastRawJson from './miscast.json';
 import { rangeesDe, type RangeeDe } from './schemas/rangees';
 import type * as imparfaites from './schemas/defs/miscast';
-// Tailles (`sizes.json`) : ses 3 tables sont lues par `engine/size.ts` (dont deux via une référence
-// capturée sur la table NICHÉE) — d'où la fusion EN PLACE récursive de `setObjectDataset`.
+// Tailles (`sizes.json`) : ses 3 tables NICHÉES sont lues dans le document que le catalogue composé garde
+// par référence (`engine/size.ts`, `noyau/monde/footprint.ts`) — d'où la fusion EN PLACE récursive de `setObjectDataset`.
 import sizesRawJson from './sizes.json';
 // #851 : Magie environnementale (VDM 14, `arcane-phenomena.json`) — fiche de règle UNIQUE portant 4
 // tableaux frères NICHÉS (`saturationLevels`/`windSaturationEffects`/`phenomena`/`tables`, même patron
@@ -193,7 +192,7 @@ const aaCriticalsJambe = critiqueEntries('criticals-aa-jambe');
 
 type CleDeCollectionDeVoyage =
   | 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses'
-  | 'cargoes' | 'montures' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
+  | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
   | 'seaManannFactors' | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
   | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
   | 'riverCriticalsGreement' | 'riverCriticalsAvirons' | 'riverCriticalsGouvernail' | 'riverCriticalsCoque' | 'riverCriticalsSuperstructure';
@@ -255,7 +254,7 @@ const ARRAYS = {
   activities: ACTIVITIES,
   // #157 : catalogues de CONTENU app-owned (façade `index.ts` ou module dédié), exposés au Codex.
   vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, navalTraits: NAVAL_TRAITS,
-  montures: MOUNT_PROFILES, incidentsMonture: MOUNT_INCIDENTS, problemesVehicule: VEHICLE_PROBLEMS,
+  montures: MOUNT_PROFILES, incidentsMonture: collectionVivanteDeVoyage('incidentsMonture'), problemesVehicule: collectionVivanteDeVoyage('problemesVehicule'),
   tavernGames: TAVERN_GAMES, obsessions: OBSESSIONS, merchants: MERCHANT_ARCHETYPES,
   structureCriticals: STRUCTURE_CRITICALS, traumas: datasetDe<typeof traumasDef>(RACINES_VIVANTES['traumas.json'] as object),
   // Catalogue des cargaisons (#1684) : le dataset éditable est le tableau BRUT du JSON (marchandises ET
@@ -291,12 +290,12 @@ const ARRAYS = {
   shipSpeedTraits: shipConstruction.speedTraits,
   shipConstructionTraits: shipConstruction.constructionTraits,
   // #422 : famille RÈGLES LDB — Coût des Augmentations (tableau RACINE) ; Accidents de Conduite
-  // d'attelage / Ivresse (tableaux NICHÉS sous `entries`, le binding VIVANT du moteur, jamais une
+  // d'attelage / Dispersion / Ivresse (tableaux NICHÉS sous `entries` de leur racine vivante, jamais une
   // copie) ; Surchargé par palier (tableau RACINE).
   advancementCosts: advancementCostsRawJson,
-  drivingMishap: MISHAP_TABLE,
-  dispersion: TABLE_DE_DISPERSION,
-  drunkenness: DRUNK_TABLE,
+  drivingMishap: rangeesDe<typeof accidentsDeConduite>(RACINES_VIVANTES['driving-mishap.json'] as object),
+  dispersion: rangeesDe<typeof dispersion>(RACINES_VIVANTES['dispersion.json'] as object),
+  drunkenness: rangeesDe<typeof ivresse>(RACINES_VIVANTES['drunkenness.json'] as object),
   reactionAuStatut: rangeesDe<typeof reactionAuStatut>(reactionAuStatutJson),
   tableauCapricieux: rangeesDe<typeof capricieux>(capricieuxJson),
   encumbranceTiers: encumbranceTiersRawJson,
