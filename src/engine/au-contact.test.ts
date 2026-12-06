@@ -4,6 +4,10 @@ import { areInContact, setContact, clearContact, disengageFrom, decayEngagement,
 import { hasQuality } from './qualities/dispatch';
 import type { Weapon, Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { ARME_IMPROVISEE, QUALITES_D_ARME } from './armesDeTest.testkit';
+
+const cat = catalogueDeTest({ 'qualities.json': QUALITES_D_ARME, 'trappings.json': [ARME_IMPROVISEE] });
 
 // Au Contact (Issue #42.5, LDB 62 l.176) :
 // « Pendant un combat au contact, n'importe quelle arme plus longue que Courte est considérée comme
@@ -16,54 +20,54 @@ const w = (reach: string, name = 'Arme'): Weapon => ({
 
 describe('effectiveWeapon — combat au contact (LDB 62 l.176)', () => {
   it('arme Longue (> Courte) au contact → Arme improvisée (+BF+1, Inoffensive, Atouts perdus)', () => {
-    const r = effectiveWeapon(w('Longue'), { auContact: true });
+    const r = effectiveWeapon(w('Longue'), { auContact: true }, cat);
     expect(r.damage).toEqual({ plusBF: true, flat: 1 });
     expect(r.qualities).toEqual([{ id: 'inoffensive' }]);
-    expect(hasQuality(r, 'empaleuse')).toBe(false);
-    expect(effectiveWeaponDamage(r, { bf: 4, passif: 0 })).toBe(5); // BF4 + 1
+    expect(hasQuality(r, 'empaleuse', cat)).toBe(false);
+    expect(effectiveWeaponDamage(r, { bf: 4, passif: 0 }, cat)).toBe(5); // BF4 + 1
   });
   it('Très longue / Moyenne (> Courte) au contact → improvisée', () => {
-    expect(effectiveWeapon(w('Très longue'), { auContact: true }).damage).toEqual({ plusBF: true, flat: 1 });
-    expect(effectiveWeapon(w('Moyenne'), { auContact: true }).damage).toEqual({ plusBF: true, flat: 1 });
+    expect(effectiveWeapon(w('Très longue'), { auContact: true }, cat).damage).toEqual({ plusBF: true, flat: 1 });
+    expect(effectiveWeapon(w('Moyenne'), { auContact: true }, cat).damage).toEqual({ plusBF: true, flat: 1 });
   });
   it('arme Courte (dague) au contact → INCHANGÉE (même référence)', () => {
     const d = w('Courte', 'Dague');
-    expect(effectiveWeapon(d, { auContact: true })).toBe(d);
+    expect(effectiveWeapon(d, { auContact: true }, cat)).toBe(d);
   });
   it('Très courte / Personnelle (mains nues) au contact → inchangée', () => {
     const tc = w('Très courte');
     const perso = w('Personnelle');
-    expect(effectiveWeapon(tc, { auContact: true })).toBe(tc);
-    expect(effectiveWeapon(perso, { auContact: true })).toBe(perso);
+    expect(effectiveWeapon(tc, { auContact: true }, cat)).toBe(tc);
+    expect(effectiveWeapon(perso, { auContact: true }, cat)).toBe(perso);
   });
   it('SANS auContact → arme Longue INCHANGÉE (même référence)', () => {
     const l = w('Longue');
-    expect(effectiveWeapon(l)).toBe(l);
-    expect(effectiveWeapon(l, {})).toBe(l);
-    expect(effectiveWeapon(l, { auContact: false })).toBe(l);
+    expect(effectiveWeapon(l, undefined, cat)).toBe(l);
+    expect(effectiveWeapon(l, {}, cat)).toBe(l);
+    expect(effectiveWeapon(l, { auContact: false }, cat)).toBe(l);
   });
   // « plus longue que Courte » (l.176) suppose une LONGUEUR ordonnable ; l'Arme improvisée est d'Allonge
   // « Variable » (l.31) et EST déjà le profil improvisé — il n'y a rien à reclasser.
   it('Allonge « Variable » (Arme improvisée, LDB 62 l.31) au contact → inchangée', () => {
     const v = w('Variable', 'Arme improvisée');
-    expect(effectiveWeapon(v, { auContact: true })).toBe(v);
+    expect(effectiveWeapon(v, { auContact: true }, cat)).toBe(v);
   });
   it('le profil improvisé porte l’Allonge « Variable » du RAW (LDB 62 l.31), jamais un rang inventé', () => {
-    expect(effectiveWeapon(w('Longue'), { auContact: true }).reach).toBe('Variable');
-    expect(effectiveWeapon(w('Moyenne'), { improvised: true }).reach).toBe('Variable');
+    expect(effectiveWeapon(w('Longue'), { auContact: true }, cat).reach).toBe('Variable');
+    expect(effectiveWeapon(w('Moyenne'), { improvised: true }, cat).reach).toBe('Variable');
   });
 });
 
 describe('effectiveWeapon — improvisation par CONTEXTE générique (funnel)', () => {
   it('ctx.improvised (ex. Bélier hors-porte, ADE II 8 l.249) → profil improvisé (+BF+1, Inoffensive, Atouts perdus)', () => {
     const belier = { name: 'Bélier', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 10 }, qualities: [{ id: 'siege' }, { id: 'belier' }] } as unknown as Weapon;
-    const r = effectiveWeapon(belier, { improvised: true });
+    const r = effectiveWeapon(belier, { improvised: true }, cat);
     expect(r.damage).toEqual({ plusBF: true, flat: 1 });
     expect(r.qualities).toEqual([{ id: 'inoffensive' }]); // Siège + Bélier tombés
   });
   it('ctx.improvised absent/false → arme INCHANGÉE (même référence)', () => {
     const l = w('Longue');
-    expect(effectiveWeapon(l, { improvised: false })).toBe(l);
+    expect(effectiveWeapon(l, { improvised: false }, cat)).toBe(l);
   });
 });
 

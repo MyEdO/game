@@ -3,6 +3,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { applyActiveEffect, applyOps, type OpPassive } from './ops';
 import { endOfRound, removeActiveEffects } from './conditions';
 import type { ActiveEffect, Combatant } from './types';
+import type { Applique } from './faits';
 import { resetData } from '../data/overrides';
 import { blesseDeTest, combattantDeTest, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { PORTEURS } from './porteursDePassifs.testkit';
@@ -11,7 +12,7 @@ import { blessuresPosees, blessuresReconciliees } from './characteristics';
 
 /**
  * Le maximum des Blessures suit ses porteurs (LDB 05 l.1001, LDB 48 l.23) aux coutures du moteur : fin
- * d'`applyOps`, `applyActiveEffect`, `removeActiveEffects`, toutes par `blessuresReconciliees` ; les
+ * d'`applyOps`, `applyActiveEffect`, `removeActiveEffects`, toutes par `reconcilierLesBlessures` ; les
  * Points perdus demeurent, plancher 0 (LDB 48 l.27).
  */
 
@@ -53,7 +54,7 @@ describe('`applyActiveEffect` et `removeActiveEffects`', () => {
     ['passif porté', effet({ passive: PLUS_3 }), 3],
   ] as const)('%s : la pose déplace le maximum et le courant, le retrait les rend', (_, e, n) => {
     const c = blesse();
-    applyActiveEffect(c, { ...e });
+    applyActiveEffect(c, { ...e }, []);
     expect(c.wounds).toMatchObject({ max: 12 + n, current: 10 + n });
     removeActiveEffects(c, () => true);
     expect(c.wounds).toMatchObject({ max: 12, current: 10 });
@@ -61,18 +62,18 @@ describe('`applyActiveEffect` et `removeActiveEffects`', () => {
 
   it('le courant suit le delta, plancher 0', () => {
     const c = blesse();
-    applyActiveEffect(c, effet({ attrMods: { wounds: -3 } }));
+    applyActiveEffect(c, effet({ attrMods: { wounds: -3 } }), []);
     expect(c.wounds).toMatchObject({ max: 9, current: 7 });
     c.wounds = { ...c.wounds, current: 2 };
     removeActiveEffects(c, () => true);
     expect(c.wounds).toMatchObject({ max: 12, current: 5 });
-    applyActiveEffect(c, effet({ attrMods: { wounds: -6 } }));
+    applyActiveEffect(c, effet({ attrMods: { wounds: -6 } }), []);
     expect(c.wounds).toMatchObject({ max: 6, current: 0 });
   });
 
   it('l’expiration d’une durée en Rounds (`endOfRound`) rend le maximum à la frontière de Round', () => {
     const c = blesse();
-    applyActiveEffect(c, effet({ attrMods: { wounds: 3 }, duration: { scale: 'rounds', left: 1 } }));
+    applyActiveEffect(c, effet({ attrMods: { wounds: 3 }, duration: { scale: 'rounds', left: 1 } }), []);
     expect(c.wounds.max).toBe(15);
     endOfRound(c, desDuTest, idsDeTest);
     expect(c.wounds).toMatchObject({ max: 12, current: 10 });
@@ -121,16 +122,27 @@ describe('la part perdue sous 0 s’éteint dès que le courant remonte au-dessu
 
   it('transformation −6 : 0/6, soigné à 2, frappé à 0, sa fin rend 6/12 et non 1/12', () => {
     const c = blesseDeTest(1, { kind: 'heros' });
-    applyActiveEffect(c, effet({ attrMods: { wounds: -6 } }));
+    applyActiveEffect(c, effet({ attrMods: { wounds: -6 } }), []);
     expect(c.wounds).toEqual({ current: 0, max: 6, ecart: 0, perduesSousZero: 5 });
     soigneEtFrappe(c);
     removeActiveEffects(c, () => true);
     expect(c.wounds).toEqual({ current: 6, max: 12, ecart: 0 });
   });
 
+  it('effet E −20 (BE 1) sur 3/12 : la baisse du courant est une perte dite, et 0 PB couche le porteur (#6093, LDB 18 l.15)', () => {
+    const c = blesseDeTest(3, { kind: 'heros' });
+    const a: Applique = [];
+    applyActiveEffect(c, effet({ characteristic: 'endurance', bonus: -20 }), a);
+    expect(c.wounds).toEqual({ current: 0, max: 8, ecart: 0, perduesSousZero: 1 });
+    expect(a.map((e) => (e.sorte === 'fait' ? e.fait : e.sorte))).toEqual([
+      expect.objectContaining({ genre: 'blessures', cible: c.id, valeur: -3 }),
+      expect.objectContaining({ genre: 'etat', cible: c.id, id: 'a-terre', valeur: 1 }),
+    ]);
+  });
+
   it('effet E −20 (BE 1) : 0/8, soigné à 2, frappé à 0, son expiration en fin de Round rend 4/12', () => {
     const c = blesseDeTest(1, { kind: 'heros' });
-    applyActiveEffect(c, effet({ characteristic: 'endurance', bonus: -20, duration: { scale: 'rounds', left: 1 } }));
+    applyActiveEffect(c, effet({ characteristic: 'endurance', bonus: -20, duration: { scale: 'rounds', left: 1 } }), []);
     expect(c.wounds).toEqual({ current: 0, max: 8, ecart: 0, perduesSousZero: 3 });
     soigneEtFrappe(c);
     endOfRound(c, desDuTest, idsDeTest);
@@ -160,7 +172,7 @@ describe('le maximum ne s’écrit que par ses fabriques (#1463)', () => {
     const sansBlessures = combattantDeTest();
     const c = blessuresSurLeProfil({ ...sansBlessures, wounds: blessuresPosees(sansBlessures, 99, 90) });
     expect(c.wounds).toEqual({ current: 90, max: 99, ecart: 87 });
-    applyActiveEffect(c, effet({ attrMods: { wounds: 3 } }));
+    applyActiveEffect(c, effet({ attrMods: { wounds: 3 } }), []);
     expect(c.wounds).toEqual({ current: 93, max: 102, ecart: 87 });
   });
 });

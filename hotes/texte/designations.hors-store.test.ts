@@ -86,7 +86,7 @@ describe('un id inconnu se refuse en `validation`, un id valide passe', () => {
   });
   it('un id facultatif : `ouvrirLeMedecin`, le patient', { timeout: 120_000 }, () => {
     const t = partie('revisit');
-    refuseLId(t, verbe('ouvrirLeMedecin', 'nobody'), /membreId : "nobody" n’est pas un id de membre/);
+    refuseLId(t, verbe('ouvrirLeMedecin', 'nobody'), /patientId : "nobody" n’est pas un id de patient/);
   });
   it('la signature dit ce que le paramètre désigne', () => {
     const r = table().lire('verbes', { id: 'cliquerLaCase' });

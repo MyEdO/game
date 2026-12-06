@@ -16,7 +16,7 @@ import type * as tavernFlow from './tavernFlow';
 import type { ModeDEvaluation } from './merchantFlow';
 import type { Pt } from './monde/path';
 import type {
-  IdDeCombattant, IdDeHeros, IdDeMembre, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
+  IdDeCombattant, IdDeHeros, IdDeMembre, IdDePatient, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
   IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDIntention, IdDeLigneDeButin,
   IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
   IdDActivite, IdDObjetDuCatalogue, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
@@ -133,6 +133,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant, fromGrimoire?: boolean) => void;
   /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` : ouvre la modale du Test étendu (LDB 46). */
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
+  /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
+  quitterLaFocalisation: (lanceurId: IdDeCombattant) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.158-162). */
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
   /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, Action gratuite (LDB 13 l.106). */
@@ -328,7 +330,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** INFIRMERIE (hors combat, noyau/medicFlow) : modale de soins persistante — patients (`fenetreChoisir('infirmerie', …)`),
    *  actes (`jetRegler('soins', 'mode', …)` sur le brouillon du soin, joué par `jetLancer('soins')`) ; le PNJ payant
    *  s'ouvre par l'effet `medicalAid`. */
-  ouvrirLeMedecin: (membreId?: IdDeMembre) => void;
+  ouvrirLeMedecin: (patientId?: IdDePatient) => void;
   /** REPOS (noyau/restFlow) : modale de nuit — réglages PAR HÉROS (couchage + pitance, `fenetreChoisir('repos', …)`,
    *  orthogonaux : on peut manger à l'auberge et dormir dehors), puis bilan globalisé ; le lieu de la nuit est celui où
    *  se tient le groupe (`reposDuLieu`) : à un lieu de la carte, son établissement d'hébergement `hebergementId`. */

@@ -233,7 +233,7 @@ test('baseline de compte — une CLÉ neuve est une croissance déclarable', () 
   assert.deepEqual(r.map((x) => x.fichier), [BASELINE], `${BASELINE} n'est plus vue comme porteuse : la clé neuve passe muette`)
   const [c] = r
   assert.deepEqual([c.ajoutees, c.retirees, c.net], [1, 0, 1])
-  assert.deepEqual(c.exemples, ['"src/x.ts": 3,'])
+  assert.deepEqual(c.exemples, ['"src/x.ts": 3'])
 })
 
 test('baseline de compte — LIMITE dite : un NOMBRE relevé est invisible', () => {
@@ -291,8 +291,8 @@ test('stock NOMINATIF de l Atlas RAW — une entrée ajoutée est une croissance
   assert.equal(c.fichier, f)
   assert.equal(c.net, 1, 'une entrée MULTILIGNE compte pour UNE : la porte voit l’ajout, jamais ses lignes internes')
   assert.equal(
-    c.exemples[0], '"fichier": "src/engine/ops.ts",',
-    'l’exemple cité est la ligne qui NOMME le fichier — une accolade ouvrante n’apprend rien au lecteur du refus',
+    c.exemples[0], entree('LDB 13 l.184').map((l) => l.trim()).join(' '),
+    'l’exemple cité est l’entrée ENTIÈRE — une accolade ouvrante n’apprend rien au lecteur du refus, la seule ligne `fichier` ne dit pas laquelle',
   )
 })
 
@@ -327,8 +327,8 @@ test('CAS B — reclasser une entrée d’un stock vers un AUTRE est une croissa
   })
   assert.deepEqual(r.map((c) => [c.fichier, c.net]), [[receveur, 1]],
     'le receveur croît de 1 — le fichier source, lui, décroît et ne se déclare pas')
-  assert.equal(r[0].exemples[0], '"fichier": "Source/WH - V4 - Le zoo imperial/05 - Amibe.md",',
-    'l’exemple cité nomme le chapitre reclassé')
+  assert.equal(r[0].exemples[0], entree(62).map((l) => l.trim()).join(' '),
+    'l’exemple cité est l’entrée reclassée')
 
   // Le MÊME geste sous UN seul toit : net 0, invisible — la raison d'être des DEUX fichiers.
   const seul = 'scripts/raw/empty-folios-stock.json'
@@ -369,8 +369,8 @@ test('stock NOMINATIF de l Atlas RAW — une entrée qui nomme une FICHE (docs/r
   assert.equal(c.fichier, f)
   assert.equal(c.net, 1, 'une fiche de l’Atlas est un chemin de dépôt : la porte de plage compte l’entrée ajoutée')
   assert.equal(
-    c.exemples[0], '"fichier": "docs/raw/4e/bestiaire.md",',
-    'l’exemple cité est la ligne qui NOMME la fiche',
+    c.exemples[0], ajoutee.map((l) => l.trim()).join(' '),
+    'l’exemple cité est l’entrée qui NOMME la fiche',
   )
 })
 
@@ -413,8 +413,8 @@ const casDuChapitre = (chapitre) => {
     assert.equal(c.fichier, f)
     assert.equal(c.net, 1, 'une ancre sans contenu déclarée est une entrée de plus, visible à la porte de plage')
     assert.equal(
-      c.exemples[0], ajoutee[1].trim(),
-      'l’exemple cité est la ligne qui NOMME le chapitre',
+      c.exemples[0], ajoutee.map((l) => l.trim()).join(' '),
+      'l’exemple cité est l’entrée qui NOMME le chapitre',
     )
   })
 }
@@ -1014,7 +1014,7 @@ test('naissance — un `*-stock.json` qui naît compte ses entrées sur l’imag
 test('image — une extension hors de `DIALECTE` n’a pas d’image : `entreesNominatives` rend `null`', () => {
   const stock = "export const STOCK = [{ fichier: 'src/a.ts', ref: 'r', occurrence: 1 }]\n"
   assert.equal(entreesNominatives(stock, 'scripts/x.yaml'), null)
-  assert.deepEqual(entreesNominatives(stock, 'scripts/x.mjs'), [{ ligne: 1, nomme: 1, cle: 'src/a.ts' }])
+  assert.deepEqual(entreesNominatives(stock, 'scripts/x.mjs'), [{ ligne: 1, nomme: 1, fin: 1, cle: 'src/a.ts' }])
 })
 
 test('porteurs réels — l’image lit des entrées, et jamais moins que le repli de ligne', (t) => {
@@ -1139,7 +1139,7 @@ test('stock `.mjs` nominatif — une entrée AJOUTÉE est vue par la porte de pl
   const diff = [`diff --git a/${f} b/${f}`, `--- a/${f}`, `+++ b/${f}`, '@@ -4,0 +4,1 @@', `+${entree(2)}`].join('\n')
   assert.deepEqual(
     croissanceDesStocks(diff, { lirePostImage: () => apres, lirePreImage: () => avant }),
-    [{ fichier: f, ajoutees: 1, retirees: 0, net: 1, exemples: [entree(2).trim()] }],
+    [{ fichier: f, ajoutees: 1, retirees: 0, net: 1, exemples: [entree(2).trim().replace(/,$/, '')] }],
     "l'entrée nomme son def : la porte la compte, et l'exemple qu'elle cite EST l'entrée ajoutée",
   )
   // Le témoin NEGATIF : la même dette écrite en clé aveugle (ni chemin, ni extension) n'est vue par

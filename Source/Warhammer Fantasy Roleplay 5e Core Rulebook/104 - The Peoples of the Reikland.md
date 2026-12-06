@@ -24,7 +24,7 @@ While predominantly peopled by men and women of the Empire, the Reikland is also
 
 **Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -34,7 +34,7 @@ Animal Care 35, Gossip 35, Haggle 35, Melee (Basic) 35, Ranged (Bow) 35
 
 | M | WS       | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----------|----|----|----|----|----|-----|-----|----|-----|----|
-| 4 | 20       | 40 | 20 | 20 | 50 | 30 | 40  | 30  | 40 | 40  | 10 |
+| 3 | 20       | 40 | 20 | 20 | 50 | 30 | 40  | 30  | 40 | 40  | 10 |
 
 #### **Attacks**
 
@@ -48,7 +48,7 @@ Animal Care 35, Gossip 35, Haggle 35, Melee (Basic) 35, Ranged (Bow) 35
 
 **Optional Light Armour:** +1 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -68,17 +68,17 @@ Charm 45, Dodge 35, Perception 55, Sleight of Hand 45, Stealth (Urban) 35
 
 **Hand Weapon:** (45/+7)
 
-**Optional Crossbow and Bolts:** (30/+9) 50 yards, *Impale*, *Reload 3*
+**Optional Crossbow and Bolts:** (30/+9) 50 yards, *Impale*, *Reload 1*
 
 #### **Armour**
 
-**Toughness Bonus:** 3
+**Toughness Bonus:** 4
 
 **Optional Light Armour:** +1 AP
 
 **Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -110,7 +110,7 @@ Consume Alcohol 45, Endurance 45, Evaluate 35, Lore (Dwarfs) 35, Melee (Basic) 4
 
 **Optional Light Armour:** +1 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Shield:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -156,7 +156,7 @@ Athletics 40, Cool 40, Dodge 40, Gossip 40, Haggle 35, Intimidate 45, Melee (Bas
 
 **Warrior Born:** +5 WS already added to profile
 
-#### **Talents**
+#### **Trappings**
 
 Cloak, Clothing, Copper Badge, Dagger, Hand Weapon, Lamp Oil, Lantern and Pole, Leather Jack, Hat, Pouch containing 1d10 Silver Shillings, Sling Bag containing Lunch, Uniform
 
@@ -216,7 +216,7 @@ Belligerent and mercenary, these NPCs represent the sort of petty criminals who 
 
 #### **Armour**
 
-**Toughness Bonus:** 3
+**Toughness Bonus:** 4
 
 **Leather Jack:** +1 AP to Arms and Body
 
@@ -246,7 +246,7 @@ Many folk of the Empire believe halflings are natural thieves. This is partly a 
 
 | M | WS             | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
 |---|----------------|----|---|---|---|----|-----|-----|----|-----|---|
-| 4 | 20             | 40 | 30 | 20 | 55 | 40 | 50 | 30 | 40 | 40 | 10 |
+| 3 | 20             | 40 | 30 | 20 | 55 | 40 | 50 | 30 | 40 | 40 | 10 |
 
 #### **Attacks**
 
@@ -328,13 +328,13 @@ Big, loud, violent, and perpetually hungry, ogres hail from the distant east and
 
 #### **Armour**
 
-**Toughness Bonus:** 3
+**Toughness Bonus:** 4
 
 **Optional Gut Plate:** +2 AP to Body
 
 **Optional Helmet:** +2 AP to Head
 
-**Optional Ironfist:** +2 AP when Opposing an attack with *Dodge* or *Melee*
+**Optional Ironfist:** +2 AP and +1 SL when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -348,7 +348,7 @@ Consume Alcohol 55, Endurance 55, Melee 40
 
 **Size (Large):** See page 360 for implications of size
 
-#### **Trappings**
+#### **Optional Traits**
 
 *Belligerent, Infected, Tracker*
 

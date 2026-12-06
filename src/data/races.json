@@ -3644,54 +3644,81 @@
         {
           "id": "vert",
           "label": "Vert",
+          "couleur": {
+            "id": "yeux-verts"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "bleu-pale",
           "label": "Bleu pâle",
+          "couleur": {
+            "id": "yeux-bleu-pale"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "bleu",
           "label": "Bleu",
+          "couleur": {
+            "id": "yeux-bleus"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "gris-pale",
           "label": "Gris pâle",
+          "couleur": {
+            "id": "yeux-gris-pale"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "gris",
           "label": "Gris",
+          "couleur": {
+            "id": "yeux-gris"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "marron",
           "label": "Marron",
+          "couleur": {
+            "id": "yeux-marron"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "noisette",
           "label": "Noisette",
+          "couleur": {
+            "id": "yeux-noisette"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "marron-fonce",
           "label": "Marron foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
           "min": 20,
           "max": 20
         }
@@ -3707,60 +3734,90 @@
         {
           "id": "blond-blanc",
           "label": "Blond blanc",
+          "couleur": {
+            "id": "cheveux-blond-pale"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "blond-dore",
           "label": "Blond doré",
+          "couleur": {
+            "id": "cheveux-blonds"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "blond-roux",
           "label": "Blond roux",
+          "couleur": {
+            "id": "cheveux-blond-roux"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "brun-dore",
           "label": "Brun doré",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "brun-clair",
           "label": "Brun clair",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "brun-fonce",
           "label": "Brun foncé",
+          "couleur": {
+            "id": "cheveux-bruns"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "auburn",
           "label": "Auburn",
+          "couleur": {
+            "id": "cheveux-auburn"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "roux",
           "label": "Roux",
+          "couleur": {
+            "id": "cheveux-roux"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "gris",
           "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          },
           "min": 20,
           "max": 20
         }
@@ -4795,60 +4852,90 @@
         {
           "id": "au-choix",
           "label": "Gris clair",
+          "couleur": {
+            "id": "yeux-gris-pale"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "vert",
           "label": "Gris",
+          "couleur": {
+            "id": "yeux-gris"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "bleu-pale",
           "label": "Bleu pâle",
+          "couleur": {
+            "id": "yeux-bleu-pale"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "bleu",
           "label": "Bleu",
+          "couleur": {
+            "id": "yeux-bleus"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "gris-pale",
           "label": "Vert",
+          "couleur": {
+            "id": "yeux-verts"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "gris",
           "label": "Noisette",
+          "couleur": {
+            "id": "yeux-noisette"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "marron",
           "label": "Marron",
+          "couleur": {
+            "id": "yeux-marron"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "noisette",
           "label": "Cuivre",
+          "couleur": {
+            "id": "yeux-cuivre"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "marron-fonce",
           "label": "Marron foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "noir",
           "label": "Marron foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          },
           "min": 20,
           "max": 20
         }
@@ -4864,60 +4951,90 @@
         {
           "id": "blond-blanc",
           "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "blond-dore",
           "label": "Paille",
+          "couleur": {
+            "id": "cheveux-paille"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "blond-roux",
           "label": "Roussâtre",
+          "couleur": {
+            "id": "cheveux-roux"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "brun-dore",
           "label": "Miel",
+          "couleur": {
+            "id": "cheveux-miel"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "brun-clair",
           "label": "Châtaigne",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "brun-fonce",
           "label": "Gingembre",
+          "couleur": {
+            "id": "cheveux-roux"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "noir",
           "label": "Moutarde",
+          "couleur": {
+            "id": "cheveux-paille"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "auburn",
           "label": "Amande",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "roux",
           "label": "Chocolat",
+          "couleur": {
+            "id": "cheveux-bruns"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "gris",
           "label": "Réglisse",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 20,
           "max": 20
         }
@@ -6392,60 +6509,90 @@
         {
           "id": "au-choix",
           "label": "Jais",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "vert",
           "label": "Améthyste",
+          "couleur": {
+            "id": "yeux-violets"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "bleu-pale",
           "label": "Aigue-marine",
+          "couleur": {
+            "id": "yeux-turquoise"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "bleu",
           "label": "Saphir",
+          "couleur": {
+            "id": "yeux-bleu-profond"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "gris-pale",
           "label": "Turquoise",
+          "couleur": {
+            "id": "yeux-turquoise"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "gris",
           "label": "Émeraude",
+          "couleur": {
+            "id": "yeux-verts"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "marron",
           "label": "Ambre",
+          "couleur": {
+            "id": "yeux-ambre"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "noisette",
           "label": "Cuivre",
+          "couleur": {
+            "id": "yeux-cuivre"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "marron-fonce",
           "label": "Citrine",
+          "couleur": {
+            "id": "yeux-ambre"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "noir",
           "label": "Or",
+          "couleur": {
+            "id": "yeux-or"
+          },
           "min": 20,
           "max": 20
         }
@@ -6461,60 +6608,90 @@
         {
           "id": "blond-blanc",
           "label": "Argent",
+          "couleur": {
+            "id": "cheveux-argent"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "blond-dore",
           "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "blond-roux",
           "label": "Blond pâle",
+          "couleur": {
+            "id": "cheveux-blond-pale"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "brun-dore",
           "label": "Blond",
+          "couleur": {
+            "id": "cheveux-blonds"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "brun-clair",
           "label": "Blond intense",
+          "couleur": {
+            "id": "cheveux-blonds"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "brun-fonce",
           "label": "Blond cuivré",
+          "couleur": {
+            "id": "cheveux-cuivre"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "noir",
           "label": "Blond ambré",
+          "couleur": {
+            "id": "cheveux-miel"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "auburn",
           "label": "Auburn",
+          "couleur": {
+            "id": "cheveux-auburn"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "roux",
           "label": "Roux",
+          "couleur": {
+            "id": "cheveux-roux"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "gris",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 20,
           "max": 20
         }
@@ -7989,60 +8166,90 @@
         {
           "id": "au-choix",
           "label": "Ivoire",
+          "couleur": {
+            "id": "yeux-laiteux"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "vert",
           "label": "Anthracite",
+          "couleur": {
+            "id": "yeux-gris-sombre"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "bleu-pale",
           "label": "Vert lierre",
+          "couleur": {
+            "id": "yeux-verts"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "bleu",
           "label": "Vert mousse",
+          "couleur": {
+            "id": "yeux-vert-mousse"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "gris-pale",
           "label": "Châtaigne",
+          "couleur": {
+            "id": "yeux-marron"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "gris",
           "label": "Châtaigne",
+          "couleur": {
+            "id": "yeux-marron"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "marron",
           "label": "Marron foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "noisette",
           "label": "Ocre",
+          "couleur": {
+            "id": "yeux-noisette"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "marron-fonce",
           "label": "Châtain clair",
+          "couleur": {
+            "id": "yeux-noisette"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "noir",
           "label": "Violet",
+          "couleur": {
+            "id": "yeux-violets"
+          },
           "min": 20,
           "max": 20
         }
@@ -8058,60 +8265,90 @@
         {
           "id": "blond-blanc",
           "label": "Bouleau argenté",
+          "couleur": {
+            "id": "cheveux-argent"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "blond-dore",
           "label": "Blond cendré",
+          "couleur": {
+            "id": "cheveux-blond-cendre"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "blond-roux",
           "label": "Or rose",
+          "couleur": {
+            "id": "cheveux-blond-roux"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "brun-dore",
           "label": "Blond miel",
+          "couleur": {
+            "id": "cheveux-miel"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "brun-clair",
           "label": "Brun",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "brun-fonce",
           "label": "Brun acajou",
+          "couleur": {
+            "id": "cheveux-auburn"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "noir",
           "label": "Brun foncé",
+          "couleur": {
+            "id": "cheveux-bruns"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "auburn",
           "label": "Brun clair",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "roux",
           "label": "Ébène",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "gris",
           "label": "Noir bleuté",
+          "couleur": {
+            "id": "cheveux-noir-bleute"
+          },
           "min": 20,
           "max": 20
         }
@@ -10967,60 +11204,90 @@
         {
           "id": "au-choix",
           "label": "Houille",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "vert",
           "label": "Plomb",
+          "couleur": {
+            "id": "yeux-gris"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "bleu-pale",
           "label": "Acier",
+          "couleur": {
+            "id": "yeux-gris"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "bleu",
           "label": "Bleu",
+          "couleur": {
+            "id": "yeux-bleus"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "gris-pale",
           "label": "Brun terre",
+          "couleur": {
+            "id": "yeux-marron"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "gris",
           "label": "Marron foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "marron",
           "label": "Noisette",
+          "couleur": {
+            "id": "yeux-noisette"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "noisette",
           "label": "Vert",
+          "couleur": {
+            "id": "yeux-verts"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "marron-fonce",
           "label": "Cuivre",
+          "couleur": {
+            "id": "yeux-cuivre"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "noir",
           "label": "Or",
+          "couleur": {
+            "id": "yeux-or"
+          },
           "min": 20,
           "max": 20
         }
@@ -11036,60 +11303,90 @@
         {
           "id": "blond-blanc",
           "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "blond-dore",
           "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "blond-roux",
           "label": "Blond pâle",
+          "couleur": {
+            "id": "cheveux-blond-pale"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "brun-dore",
           "label": "Doré",
+          "couleur": {
+            "id": "cheveux-blonds"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "brun-clair",
           "label": "Cuivre",
+          "couleur": {
+            "id": "cheveux-cuivre"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "brun-fonce",
           "label": "Bronze",
+          "couleur": {
+            "id": "cheveux-cuivre"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "noir",
           "label": "Brun",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "auburn",
           "label": "Brun foncé",
+          "couleur": {
+            "id": "cheveux-bruns"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "roux",
           "label": "Brun roux",
+          "couleur": {
+            "id": "cheveux-auburn"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "gris",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 20,
           "max": 20
         }
@@ -11177,60 +11474,90 @@
         {
           "id": "au-choix",
           "label": "Bleu pâle",
+          "couleur": {
+            "id": "yeux-bleu-pale"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "vert",
           "label": "Bleu",
+          "couleur": {
+            "id": "yeux-bleus"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "bleu-pale",
           "label": "Bleu profond",
+          "couleur": {
+            "id": "yeux-bleu-profond"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "bleu",
           "label": "Turquoise",
+          "couleur": {
+            "id": "yeux-turquoise"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "gris-pale",
           "label": "Vert pâle",
+          "couleur": {
+            "id": "yeux-vert-pale"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "gris",
           "label": "Noisette",
+          "couleur": {
+            "id": "yeux-noisette"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "marron",
           "label": "Brun pâle",
+          "couleur": {
+            "id": "yeux-noisette"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "noisette",
           "label": "Brun",
+          "couleur": {
+            "id": "yeux-marron"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "marron-fonce",
           "label": "Brun foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "noir",
           "label": "Violet",
+          "couleur": {
+            "id": "yeux-violets"
+          },
           "min": 20,
           "max": 20
         }
@@ -11246,60 +11573,90 @@
         {
           "id": "blond-blanc",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "blond-dore",
           "label": "Brun foncé",
+          "couleur": {
+            "id": "cheveux-bruns"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "blond-roux",
           "label": "Brun",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 4,
           "max": 6
         },
         {
           "id": "brun-dore",
           "label": "Brun pâle",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 7,
           "max": 10
         },
         {
           "id": "brun-clair",
           "label": "Auburn",
+          "couleur": {
+            "id": "cheveux-auburn"
+          },
           "min": 11,
           "max": 11
         },
         {
           "id": "brun-fonce",
           "label": "Roux",
+          "couleur": {
+            "id": "cheveux-roux"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "noir",
           "label": "Blond roux",
+          "couleur": {
+            "id": "cheveux-blond-roux"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "auburn",
           "label": "Bond doré",
+          "couleur": {
+            "id": "cheveux-blonds"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "roux",
           "label": "Blond platine",
+          "couleur": {
+            "id": "cheveux-blond-pale"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "gris",
           "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          },
           "min": 20,
           "max": 20
         }
@@ -11562,60 +11919,90 @@
         {
           "id": "au-choix",
           "label": "Gris",
+          "couleur": {
+            "id": "yeux-gris"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "vert",
           "label": "Vert",
+          "couleur": {
+            "id": "yeux-verts"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "bleu-pale",
           "label": "Ambre",
+          "couleur": {
+            "id": "yeux-ambre"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "bleu",
           "label": "Noisette",
+          "couleur": {
+            "id": "yeux-noisette"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "gris-pale",
           "label": "Marron",
+          "couleur": {
+            "id": "yeux-marron"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "gris",
           "label": "Marron foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "marron",
           "label": "Ocre",
+          "couleur": {
+            "id": "yeux-noisette"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "noisette",
           "label": "Noir",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "marron-fonce",
           "label": "Mauve",
+          "couleur": {
+            "id": "yeux-violets"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "noir",
           "label": "Bleu nuit",
+          "couleur": {
+            "id": "yeux-bleu-profond"
+          },
           "min": 20,
           "max": 20
         }
@@ -11631,60 +12018,90 @@
         {
           "id": "blond-blanc",
           "label": "Marron",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 2,
           "max": 2
         },
         {
           "id": "blond-dore",
           "label": "Acajou",
+          "couleur": {
+            "id": "cheveux-auburn"
+          },
           "min": 3,
           "max": 3
         },
         {
           "id": "blond-roux",
           "label": "Blond cendré",
+          "couleur": {
+            "id": "cheveux-blond-cendre"
+          },
           "min": 4,
           "max": 4
         },
         {
           "id": "brun-dore",
           "label": "Marron clair",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 5,
           "max": 7
         },
         {
           "id": "brun-clair",
           "label": "Lie de vin",
+          "couleur": {
+            "id": "cheveux-lie-de-vin"
+          },
           "min": 8,
           "max": 11
         },
         {
           "id": "brun-fonce",
           "label": "Marron foncé",
+          "couleur": {
+            "id": "cheveux-bruns"
+          },
           "min": 12,
           "max": 14
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 15,
           "max": 17
         },
         {
           "id": "auburn",
           "label": "Charbon",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 18,
           "max": 18
         },
         {
           "id": "roux",
           "label": "Noir de jais",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 19,
           "max": 19
         },
         {
           "id": "gris",
           "label": "Bleu nuit",
+          "couleur": {
+            "id": "cheveux-noir-bleute"
+          },
           "min": 20,
           "max": 20
         }
@@ -11747,18 +12164,27 @@
         {
           "id": "jaune",
           "label": "Jaune",
+          "couleur": {
+            "id": "yeux-or"
+          },
           "min": 2,
           "max": 7
         },
         {
           "id": "rouge",
           "label": "Rouge",
+          "couleur": {
+            "id": "yeux-rouges"
+          },
           "min": 8,
           "max": 14
         },
         {
           "id": "orange",
           "label": "Orange",
+          "couleur": {
+            "id": "yeux-cuivre"
+          },
           "min": 15,
           "max": 20
         }
@@ -11770,24 +12196,36 @@
         {
           "id": "chauve",
           "label": "Chauve",
+          "couleur": {
+            "id": "peau-vert-jaune"
+          },
           "min": 2,
           "max": 5
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 6,
           "max": 11
         },
         {
           "id": "brun",
           "label": "Brun",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 12,
           "max": 17
         },
         {
           "id": "gris",
           "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          },
           "min": 18,
           "max": 20
         }
@@ -11850,18 +12288,27 @@
         {
           "id": "rouge",
           "label": "Rouge",
+          "couleur": {
+            "id": "yeux-rouges"
+          },
           "min": 2,
           "max": 7
         },
         {
           "id": "jaune",
           "label": "Jaune",
+          "couleur": {
+            "id": "yeux-or"
+          },
           "min": 8,
           "max": 14
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
           "min": 15,
           "max": 20
         }
@@ -11873,24 +12320,36 @@
         {
           "id": "chauve",
           "label": "Chauve",
+          "couleur": {
+            "id": "peau-verte-sombre"
+          },
           "min": 2,
           "max": 5
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 6,
           "max": 11
         },
         {
           "id": "brun",
           "label": "Brun",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 12,
           "max": 17
         },
         {
           "id": "gris",
           "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          },
           "min": 18,
           "max": 20
         }
@@ -11953,24 +12412,36 @@
         {
           "id": "jaune",
           "label": "Jaune",
+          "couleur": {
+            "id": "yeux-or"
+          },
           "min": 2,
           "max": 5
         },
         {
           "id": "marron",
           "label": "Marron",
+          "couleur": {
+            "id": "yeux-marron"
+          },
           "min": 6,
           "max": 11
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
           "min": 12,
           "max": 17
         },
         {
           "id": "rouge",
           "label": "Rouge",
+          "couleur": {
+            "id": "yeux-rouges"
+          },
           "min": 18,
           "max": 20
         }
@@ -11982,30 +12453,45 @@
         {
           "id": "fauve",
           "label": "Fauve",
+          "couleur": {
+            "id": "cheveux-roux"
+          },
           "min": 2,
           "max": 4
         },
         {
           "id": "brun",
           "label": "Brun",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 5,
           "max": 8
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 9,
           "max": 13
         },
         {
           "id": "gris",
           "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          },
           "min": 14,
           "max": 17
         },
         {
           "id": "blanc",
           "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          },
           "min": 18,
           "max": 20
         }
@@ -12068,18 +12554,27 @@
         {
           "id": "laiteux",
           "label": "Laiteux",
+          "couleur": {
+            "id": "yeux-laiteux"
+          },
           "min": 2,
           "max": 7
         },
         {
           "id": "jaune",
           "label": "Jaune",
+          "couleur": {
+            "id": "yeux-or"
+          },
           "min": 8,
           "max": 14
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
           "min": 15,
           "max": 20
         }
@@ -12091,24 +12586,36 @@
         {
           "id": "chauve",
           "label": "Chauve",
+          "couleur": {
+            "id": "peau-pale"
+          },
           "min": 2,
           "max": 5
         },
         {
           "id": "gris",
           "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          },
           "min": 6,
           "max": 11
         },
         {
           "id": "blanc",
           "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          },
           "min": 12,
           "max": 17
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 18,
           "max": 20
         }
@@ -12171,18 +12678,27 @@
         {
           "id": "rouge",
           "label": "Rouge",
+          "couleur": {
+            "id": "yeux-rouges"
+          },
           "min": 2,
           "max": 7
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "yeux-noirs"
+          },
           "min": 8,
           "max": 14
         },
         {
           "id": "jaune",
           "label": "Jaune",
+          "couleur": {
+            "id": "yeux-or"
+          },
           "min": 15,
           "max": 20
         }
@@ -12194,24 +12710,36 @@
         {
           "id": "brun",
           "label": "Brun",
+          "couleur": {
+            "id": "cheveux-chatains"
+          },
           "min": 2,
           "max": 5
         },
         {
           "id": "noir",
           "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          },
           "min": 6,
           "max": 11
         },
         {
           "id": "gris",
           "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          },
           "min": 12,
           "max": 17
         },
         {
           "id": "blanc",
           "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          },
           "min": 18,
           "max": 20
         }

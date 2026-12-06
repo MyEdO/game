@@ -31,6 +31,14 @@ export const LIVRE_DES_FACTIONS = {
 /** Le catalogue des seules factions de la fixture. */
 export const catalogueDesFactions = (): Catalogue => catalogueDeTest(LIVRE_DES_FACTIONS);
 
+/** La couleur d'affichage de la guilde et de la ligue dans `catalogueDesFactionsEnCouleur`. */
+export const COULEURS_DES_FACTIONS = { [GUILDE]: '#a01010', [LIGUE]: '#1030a0' } as const;
+
+/** Le catalogue des seules factions de la fixture, chacune à sa couleur d'affichage (`COULEURS_DES_FACTIONS`, MyEdO/game#5490). */
+export const catalogueDesFactionsEnCouleur = (): Catalogue => catalogueDeTest({
+  'factions.json': LIVRE_DES_FACTIONS['factions.json'].map((f) => ({ ...f, couleur: COULEURS_DES_FACTIONS[f.id] })),
+});
+
 /** Le catalogue de la bibliothèque, ses factions remplacées par celles de la fixture : celui d'une partie de banc. */
 export const bibliothequeAvecLesFactions = (): Catalogue => composer({ ...BIBLIOTHEQUE, ...LIVRE_DES_FACTIONS }, { regles: {} });
 

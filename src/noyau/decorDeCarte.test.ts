@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { DESSINS_DES_MOTIFS, SEMIS_DES_MOTIFS } from '../data/schemas/motifs';
 import { DECOR_DU_PLAN_VIDE, decorDuPlan, semerLaZone, type ZoneSemee } from './decorDeCarte';
 import { CADRE } from './worldMap';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+/** Le catalogue d'une carte sans région tenue. */
+const CAT = catalogueDeTest({});
 
 /** Le sol d'une carte, premier fragment de son décor : le cadre entier à la teinte de la terre. */
 const SOL = `<rect x="0" y="0" width="${CADRE.w}" height="${CADRE.h}" fill="var(--carte-terre)"/>`;
@@ -46,12 +50,13 @@ describe('le semis d’une zone du décor (`semerLaZone`)', () => {
 describe('le décor sur le plan (`decorDuPlan`)', () => {
   it('compose un aplat par zone d’aplat, un tracé par tracé, aux attributs de leur motif, au cadre de la carte ; une pose posée au centre de sa position', () => {
     const decor = decorDuPlan({
+      places: [],
       decor: {
         poses: [{ id: 'chene', motif: 'vegetation/feuillu', pos: { x: 50, y: 50 } }],
         zones: [{ id: 'lac', motif: 'eau/lac', contour: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }], graine: 1 }],
         traces: [{ id: 'riviere', motif: 'eau/riviere', points: [{ x: 0, y: 0 }, { x: 100, y: 100 }], largeur: 1.2 }],
       },
-    });
+    }, CAT);
     expect(decor.fragments).toEqual([
       SOL,
       `<path d="M5 3.2Q0 0 5 0Q10 0 10 3.2Q10 6.4 5 3.2Z" fill="var(--carte-eau-clair)" stroke="var(--carte-encre)" stroke-width="0.3" stroke-linejoin="round"/>`,
@@ -62,23 +67,23 @@ describe('le décor sur le plan (`decorDuPlan`)', () => {
 
   it('peint d’abord le sol, puis le fond de chaque zone semée, son contour lissé aux attributs de son motif, sous les aplats et les tracés ; ses poses sont celles de son semis', () => {
     const lac = { id: 'lac', motif: 'eau/lac' as const, contour: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }], graine: 1 };
-    const decor = decorDuPlan({ decor: { poses: [], zones: [lac, { ...lac, id: 'marais', motif: 'eau/marais' }], traces: [] } });
+    const decor = decorDuPlan({ places: [], decor: { poses: [], zones: [lac, { ...lac, id: 'marais', motif: 'eau/marais' }], traces: [] } }, CAT);
     expect(decor.fragments).toEqual([
       SOL,
       `<path d="M5 3.2Q0 0 5 0Q10 0 10 3.2Q10 6.4 5 3.2Z" ${SEMIS_DES_MOTIFS['eau/marais'].fond}/>`,
       `<path d="M5 3.2Q0 0 5 0Q10 0 10 3.2Q10 6.4 5 3.2Z" fill="var(--carte-eau-clair)" stroke="var(--carte-encre)" stroke-width="0.3" stroke-linejoin="round"/>`,
     ]);
-    expect(decorDuPlan({ decor: { poses: [], zones: [FORET], traces: [] } }).poses).toEqual([...semerLaZone(FORET)].sort((a, b) => a.y - b.y || a.x - b.x));
+    expect(decorDuPlan({ places: [], decor: { poses: [], zones: [FORET], traces: [] } }, CAT).poses).toEqual([...semerLaZone(FORET)].sort((a, b) => a.y - b.y || a.x - b.x));
   });
 
   it('range ses poses du haut vers le bas du plan, posées et semées ensemble', () => {
-    const { poses } = decorDuPlan({ decor: { poses: [{ id: 'p', motif: 'relief/colline', pos: { x: 30, y: 40 } }], zones: [FORET], traces: [] } });
+    const { poses } = decorDuPlan({ places: [], decor: { poses: [{ id: 'p', motif: 'relief/colline', pos: { x: 30, y: 40 } }], zones: [FORET], traces: [] } }, CAT);
     expect(poses.map((p) => p.y)).toEqual(poses.map((p) => p.y).sort((a, b) => a - b));
     expect(poses.filter((p) => p.symbole.startsWith('relief/colline/'))).toHaveLength(1);
   });
 
   it('une carte sans décor a son sol seul ; un plan qui n’est pas une carte, ni sol ni rien', () => {
-    expect(decorDuPlan({})).toEqual({ fragments: [SOL], poses: [] });
+    expect(decorDuPlan({ places: [] }, CAT)).toEqual({ fragments: [SOL], poses: [] });
     expect(DECOR_DU_PLAN_VIDE).toEqual({ fragments: [], poses: [] });
   });
 });

@@ -11,10 +11,11 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
-import { emptyNarratif } from './monde/campaignNarratif';
+import { carteEcrite } from './worldMap';
+import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import { emptyScene } from './monde/scene';
 import { reposEnVue } from './reposEnVue';
-import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 
@@ -45,6 +46,10 @@ function sousLeLivreDuRepos(livre: LivreDeTest = {}): ReturnType<typeof catalogu
     'trappings.json': [...(fond['trappings.json'] ?? []).filter(({ id }) => !ids.has(id)), ...objetsDuRepos],
   });
 }
+
+/** Les régions des cartes de la suite, et la mauvaise récolte au Reikland. */
+const REGIONS = [{ id: 'reikland', label: 'Reikland' }, { id: 'ostland', label: 'Ostland' }];
+const RECOLTE_AU_REIKLAND: ModificateurDuMarcheDIntermede = { source: 'mauvaise-recolte', region: regionDeTest('reikland'), prixDesAlimentsPct: 100 };
 
 const basePending = (perHero: PendingRest['perHero']): PendingRest => ({
   places: { auberge: true }, couchages: [couchageCommun, couchagePrive, couchageRepas],
@@ -85,16 +90,17 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     ['bourg', 7.25, 2],
     ['bourg', 0, 2],
   ] as const)('tarife et débite la même note de repos depuis %s pour le prix de repas %s', (lieu, prixAuteur, facteur) => {
-    const bourg = emptyScene('bourg', 2, 2);
-    const hors = emptyScene('hors-region', 2, 2);
     const h = withBourseMoney(combattantDeTest({ id: 'mara', kind: 'heros' }), fromBrass(240), idsDeTest);
     const banc = ouvrirLeBanc({ catalogue: sousLeLivreDuRepos(), etat: {
-      party: [h], scene: lieu === bourg.id ? bourg : hors,
-      campaignDoc: {
-        scenes: [bourg, hors], regions: { reikland: ['Reikland', [bourg.id]], ostland: ['Ostland', [hors.id]] },
-        startSceneId: bourg.id, narratif: emptyNarratif(), projet: null,
-      },
-      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: 'reikland', prixDesAlimentsPct: 100 }],
+      party: [h], scene: emptyScene(lieu, 2, 2), ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest(lieu) }),
+      worldMap: carteEcrite({
+        id: 'carte', label: 'Carte', routes: [], regions: REGIONS,
+        places: [
+          { id: 'bourg', label: 'Bourg', scene: { id: 'bourg' }, pos: { x: 0, y: 0 }, region: { id: 'reikland' } },
+          { id: 'hors-region', label: 'Hors région', scene: { id: 'hors-region' }, pos: { x: 1, y: 1 }, region: { id: 'ostland' } },
+        ],
+      }),
+      modificateursDuMarcheDIntermede: [RECOLTE_AU_REIKLAND],
     } });
     const couchages = [
       { id: 'commune' as const },
@@ -115,36 +121,31 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
   });
 
   it.each([
-    ['bourg', 6, 12],
-    ['autre-bourg', 6, 6],
+    ['reikland', 6, 12],
+    ['ostland', 6, 6],
     [undefined, 6, undefined],
     [undefined, 0, 0],
-  ] as const)('tarife le repas à %s (prix de départ %s, prix de halte %s)', (ancre, prix, prixRepas) => {
+  ] as const)('tarife le repas sur une route de %s (prix de départ %s, prix de halte %s)', (region, prix, prixRepas) => {
     const bourg = emptyScene('bourg', 2, 2);
-    const autre = emptyScene('autre-bourg', 2, 2);
     const h = withBourseMoney(combattantDeTest({ id: 'mara', kind: 'heros' }), fromBrass(240), idsDeTest);
     const route = {
       id: 'route', a: { id: lieuDeTest('depart') }, b: { id: lieuDeTest('arrivee') }, km: 24, modes: ['pied' as const],
-      inns: true, ...(ancre === undefined ? {} : { ancreRegionaleDesHaltes: { id: ancre } }),
+      inns: true, ...(region === undefined ? {} : { region: { id: region } }),
     };
     const banc = ouvrirLeBanc({ catalogue: sousLeLivreDuRepos(), etat: {
       party: [h], scene: bourg,
-      worldMap: {
-        id: 'carte', label: 'Carte', routes: [route],
+      worldMap: carteEcrite({
+        id: 'carte', label: 'Carte', routes: [route], regions: REGIONS,
         places: [
-          { id: lieuDeTest(route.a.id), label: 'Départ', scene: { id: bourg.id }, pos: { x: 0, y: 0 } },
-          { id: lieuDeTest(route.b.id), label: 'Arrivée', scene: { id: bourg.id }, pos: { x: 1, y: 1 } },
+          { id: route.a.id, label: 'Départ', scene: { id: bourg.id }, pos: { x: 0, y: 0 } },
+          { id: route.b.id, label: 'Arrivée', scene: { id: bourg.id }, pos: { x: 1, y: 1 } },
         ],
-      },
+      }),
       travelPlan: {
         routeId: route.id, fromPlaceId: lieuDeTest(route.a.id), toPlaceId: lieuDeTest(route.b.id), mode: 'pied',
         hoursPerDay: 1, km: route.km, kmDone: 6, interrupted: false,
       },
-      campaignDoc: {
-        scenes: [bourg, autre], regions: { reikland: ['Reikland', [bourg.id]], ostland: ['Ostland', [autre.id]] },
-        startSceneId: bourg.id, narratif: emptyNarratif(), projet: null,
-      },
-      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: 'reikland', prixDesAlimentsPct: 100 }],
+      modificateursDuMarcheDIntermede: [RECOLTE_AU_REIKLAND],
     } });
 
     banc.getState().offrirLeRepos({
@@ -169,7 +170,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     const h = withBourseMoney(combattantDeTest({ id: 'mara', kind: 'heros', items: [ration] }), fromBrass(240), idsDeTest);
     const banc = ouvrirLeBanc({ catalogue: sousLeLivreDuRepos(), etat: {
       party: [h], scene: emptyScene('sans-region', 2, 2),
-      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: 'reikland', prixDesAlimentsPct: 100 }],
+      modificateursDuMarcheDIntermede: [RECOLTE_AU_REIKLAND],
     } });
     banc.getState().offrirLeRepos({
       lieu: { nom: fixtureText('Auberge') }, places: { auberge: true, maison: true },
