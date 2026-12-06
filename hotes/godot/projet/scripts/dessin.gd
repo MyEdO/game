@@ -60,7 +60,7 @@ static func fragment(famille: Dictionary, id: Variant, epaisseur: float) -> Stri
 	var traces: Dictionary = famille.get("traces", {})
 	if not traces.has(id):
 		return str(famille.dessins[id])
-	return '<g %s stroke-width="%s">%s</g>' % [famille.peinture, epaisseur if epaisseur > 0.0 else float(famille.trait), traces[id]]
+	return '<g %s stroke-width="%s">%s</g>' % [famille.peinture, epaisseur if epaisseur else float(famille.trait), traces[id]]
 
 
 ## La famille `type` du catalogue des dessins (`icone`, `fond`, `paysage`, `cadre`, `motif`), lu une fois.
