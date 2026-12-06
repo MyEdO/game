@@ -2408,7 +2408,7 @@ export function critSeverityDecl(
   }
   return {
     tableId: CRIT_TABLE_IDS[critTableKeyFor(location)],
-    mod: REGIMES_DE_CRITIQUE.ldb.severite(target, overkill, cat), clamp: true,
+    mod: REGIMES_DE_CRITIQUE.ldb.severite(target, overkill, cat), clamp: 'plancher',
     ...(twice ? { keepHighest: 2 } : {}),
   };
 }
@@ -2732,7 +2732,7 @@ export function applyStructureCriticalToTarget(
   // AA 10 l.114 ; AA 07 l.36 ; LDB 18 l.17.
   const table: CascadeTableDecl = {
     tableId: STRUCTURE_CRIT_TABLE, forcedRoll,
-    mod: REGIMES_DE_CRITIQUE[regle('combat-aa-blessures', catalogue)].severite(target, overkill, catalogue), clamp: true,
+    mod: REGIMES_DE_CRITIQUE[regle('combat-aa-blessures', catalogue)].severite(target, overkill, catalogue), clamp: 'plancher',
   };
   const rolled = rollTableStep(table, battleRng(), { get });
   const outcome = lireCritiqueDeStructure(rolled.die, catalogue);

@@ -19,7 +19,8 @@ import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
 import { pushReveal } from './combatEffects';
 import { ecrireActeur } from './monde/combatants';
-import { regionDuGroupe } from './worldMap';
+import { dansLaRegion, ouSeTient, regionDe, type Region } from './worldMap';
+import type { IdDeRegion } from '../lib/idDeLieu';
 import { t } from '../i18n';
 import { ouvrirLIncidentDeBete } from './incidentsDeBetesDInterlude';
 
@@ -32,8 +33,14 @@ type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */
 export type ModificateurDuMarcheDIntermede = Pick<OpDuMarcheDIntermede, 'prixDesAlimentsPct' | 'disponibiliteNonExotique'> & {
   source: string;
-  region?: string;
+  region?: IdDeRegion;
 };
+
+/** Où se lit un prix du marché : la région où il se tient, `undefined` hors de toute région. */
+type PositionDuMarche = { region: Region | undefined };
+
+/** La région où se tient le groupe (`ouSeTient`, `regionDe`). MyEdO/game#5490 */
+const regionOuSeTientLeGroupe = (s: Jeu): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
 
 /** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), et la
  *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable). */
@@ -79,7 +86,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */
 function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede, source: string): EntreeDuJournal[] {
   const s = get();
-  const region = o.aLaRegionDuTirage ? regionDuGroupe(s) : undefined;
+  const region = o.aLaRegionDuTirage ? regionOuSeTientLeGroupe(s)?.id : undefined;
   if (o.aLaRegionDuTirage && region === undefined) {
     const entree = entreeDeDonnee({ category: 'effectTableRows', id: source }, { nature: 'recolteSansRegion' });
     pushReveal(set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
@@ -96,13 +103,15 @@ function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede
   return [];
 }
 
-export function modificateursDuMarche(s: Jeu, position?: { region: string | undefined }): ModificateurDuMarcheDIntermede[] {
-  const region = position ? position.region : regionDuGroupe(s);
-  return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || effet.region === region);
+/** Les modificateurs du marché qui touchent `position`, par défaut la région du groupe : sans région, ou tirés dans sa
+ *  région ou l'une de ses régions parentes (`dansLaRegion`). LDB 22 l.64 ; MyEdO/game#5490 */
+export function modificateursDuMarche(s: Jeu, position?: PositionDuMarche): ModificateurDuMarcheDIntermede[] {
+  const region = position ? position.region : regionOuSeTientLeGroupe(s);
+  return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || dansLaRegion(s.worldMap, effet.region, region));
 }
 
-export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): { raison: string; entree: EntreeDuJournal } | null {
-  const region = position ? position.region : regionDuGroupe(s);
+export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): { raison: string; entree: EntreeDuJournal } | null {
+  const region = position ? position.region : regionOuSeTientLeGroupe(s);
   if (region !== undefined) return null;
   const hausseRegionale = s.modificateursDuMarcheDIntermede.find((m) => m.region !== undefined && (m.prixDesAlimentsPct ?? 0) > 0);
   return hausseRegionale ? {
@@ -111,11 +120,11 @@ export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: { region: strin
   } : null;
 }
 
-export function refusDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): string | null {
+export function refusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): string | null {
   return motifDuRefusDuPrixDesAliments(s, position)?.raison ?? null;
 }
 
-export function facteurDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): number {
+export function facteurDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): number {
   return modificateursDuMarche(s, position).reduce((facteur, effet) => facteur * (1 + (effet.prixDesAlimentsPct ?? 0) / 100), 1);
 }
 

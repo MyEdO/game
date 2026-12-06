@@ -349,7 +349,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
 }
 
 /** Les boîtes du décor de la carte `map` au cadre : chaque pose (`decor`) à la largeur d'un symbole à son échelle,
- *  chaque contour de zone et chaque tracé à son enveloppe. PUR. */
+ *  chaque contour de zone ou de région et chaque tracé à son enveloppe. PUR. */
 function boitesDuDecor(map: WorldMap, decor: DecorDuPlan): Boite[] {
   const enveloppe = (points: readonly { x: number; y: number }[]): Boite => {
     const p = points.map(auCadre);
@@ -364,6 +364,7 @@ function boitesDuDecor(map: WorldMap, decor: DecorDuPlan): Boite[] {
     }),
     ...(map.decor?.zones ?? []).map((z) => enveloppe(z.contour)),
     ...(map.decor?.traces ?? []).map((t) => enveloppe(t.points)),
+    ...(map.regions ?? []).flatMap((r) => (r.contour ? [enveloppe(r.contour)] : [])),
   ];
 }
 
@@ -404,7 +405,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
   const lieux = visibles.filter((p) => !montres || montres.includes(p.id)).map((p) => ({ p, l: lieuDuPlan(p, p.id === ici?.id), tenant: tenueDuLieu(s, p.id).tenant }));
   const existe = new Set(lieux.map(({ p }) => p.id));
-  const decor = decorDuPlan(map);
+  const decor = decorDuPlan(map, catalogueDu(s));
   const boites = montres ? [] : boitesDuDecor(map, decor);
   const niveaux = montres ? SANS_ZOOM : NIVEAUX_DE_ZOOM;
   const auCorps = (c: number) => ({ corps: c, ...placerLesEtiquettes(s, map, lieux, ctx, boites, !montres, niveaux, c) });

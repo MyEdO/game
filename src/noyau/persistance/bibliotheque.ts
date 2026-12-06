@@ -112,7 +112,7 @@ export function campagneDUneEntree(p: EntreeListee): CampagneLancee {
  *  `campagneLivree.ts`). Le `label` est celui du document, `projet` son id (#2206) ; `activeAxes` n'y figure que si le
  *  document en déclare ; une scène d'entrée absente du document lève `ProjetRefuse` de cause `'entree'`. */
 export function campagneDuDocument(doc: Omit<ProjectDoc, 'schema'>, id: string, startSceneId: string): CampagneLancee {
-  const { id: projet, label, scenes, worldMap, regions, activeAxes, narratif } = doc;
+  const { id: projet, label, scenes, worldMap, activeAxes, narratif } = doc;
   // #1627
   if (!scenes.some((s) => s.id === startSceneId)) {
     throw refusDeForme('entree', ['startSceneId'], `scène de départ « ${startSceneId} » absente du projet`);
@@ -124,7 +124,6 @@ export function campagneDuDocument(doc: Omit<ProjectDoc, 'schema'>, id: string, 
     startSceneId,
     worldMap: worldMap ?? null,
     ...(activeAxes !== undefined ? { activeAxes } : {}),
-    ...(regions !== undefined ? { regions } : {}),
     narratif,
     projet: { id: projet },
   };
