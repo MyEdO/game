@@ -258,7 +258,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     // La somme est BRUTE depuis #1153 L3a : re-combiner (`combineMods`) amputerait la ligne de plafond
     // que l'aperçu vient d'émettre. C'est `inexplique === 0` qui juge, comme partout ailleurs.
     expect(inexplique({ base: p.base, mods: p.mods, target: p.target, difficulty: p.difficulty })).toBe(0);
-    expect(p.base, 'base = valeur de combat NUE').toBe(combatBaseValue(a, 'melee', p.weapon));
+    expect(p.base, 'base = valeur de combat NUE').toBe(combatBaseValue(a, 'melee', p.weapon, { cat: banc.getState().catalogue }));
     expect(p.base).toBe(50); // CC 50, pas de Spé
   });
 
@@ -380,7 +380,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
 
     const p = previewAttack(mkGet([a, b]), a, b);
     expect(p.weapon.label, 'l’aperçu doit bien tirer l’arme à Résolution alternative').toBe('Bélier');
-    expect(p.base, 'les deux lignes sont SORTIES de la base').toBe(combatBaseValue(a, 'melee', belier) + 20);
+    expect(p.base, 'les deux lignes sont SORTIES de la base').toBe(combatBaseValue(a, 'melee', belier, { cat: banc.getState().catalogue }) + 20);
     // La ligne REBASÉE se recolle à la grandeur du moteur : valeur de combat FONDUE (les volatiles
     // dedans) + les seuls modificateurs SITUATIONNELS combinés. Les lignes du pool ne sont donc
     // comptées qu'une fois — les verser dans `combineMods` les compterait deux.

@@ -112,13 +112,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/engine/combat-breakdown.test.ts",
-    motif: "désormais",
-    ancre: "partait en chip « autres ». La Difficulté est désormais COMPOSÉE une fois par qui roule le jet, puis",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/engine/corruption.ts",
     motif: "désormais",
     ancre: "sont désormais émis par le collecteur passif unifié (`passiveSkillSum`/`passiveTestMod`, engine/trauma).",

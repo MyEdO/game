@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { armesChoisissables, findCreatureById, findTrappingById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { attackModifiers, combatBaseValue } from '../../engine/combat';
 import { meleeReachRank, reachTiles } from '../../engine/engagement';
 import { loadoutSetActive, recomputeLoadout } from '../../engine/items';
@@ -58,7 +59,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     ['moine-de-taal', 'lance', 40],
   ] as const)('%s garde son score avec la spécialisation imprimée', (id, trapping, score) => {
     const c = porteur(id);
-    expect(combatBaseValue(c, 'melee', armeDuCatalogue(c, trapping))).toBe(score);
+    expect(combatBaseValue(c, 'melee', armeDuCatalogue(c, trapping), { cat: catalogueDuProcessus() })).toBe(score);
   });
 
   // Guide de Frenchy, chap. 26, lignes 827, 832 ; Guide de Frenchy, chap. 51, lignes 350, 354
@@ -72,7 +73,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
       const arme = armeDuCatalogue(c, 'arme-simple');
       specialisations.add(c.skills.find((s) => s.id === 'corps-a-corps')?.spec);
       expect(arme.subType).toBe('base');
-      expect(combatBaseValue(c, 'melee', arme)).toBe(score);
+      expect(combatBaseValue(c, 'melee', arme, { cat: catalogueDuProcessus() })).toBe(score);
     }
     expect(specialisations.size).toBeGreaterThan(1);
   });
@@ -249,7 +250,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     const arme = armeDuCatalogue(c, 'griffes-de-poing');
     verifierProfil(arme, 6, ['defensive', 'rapide'], 'Très courte');
     expect(arme.natural).toBeUndefined();
-    expect(combatBaseValue(c, 'melee', arme)).toBe(bagarre);
+    expect(combatBaseValue(c, 'melee', arme, { cat: catalogueDuProcessus() })).toBe(bagarre);
     expect(rapideParryMod(arme, armeDuCatalogue(porteur('skaven'), 'arme-simple'))).toBe(-10);
   });
 
