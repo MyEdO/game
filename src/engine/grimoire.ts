@@ -27,6 +27,7 @@ import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
 import { groupesDe, groupMatch } from './groups';
+import { sortsDisponibles } from './sortsDuPnj';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -253,10 +254,10 @@ export function carriedGrimoire(c: Combatant): { label: string } | undefined {
   return (c.items ?? []).find((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
 }
 
-/** Sort lançable DEPUIS le grimoire porté (LDB 46 l.95-97, 47 l.19-21, `VDM 12 l.644-652`) : non
- *  mémorisé, du Domaine d'un Talent Magie des Arcanes du lanceur. Ne chiffre AUCUN NI. */
+/** Sort lançable DEPUIS le grimoire porté (LDB 46 l.95-97, 47 l.19-21, `VDM 12 l.644-652`) : hors des sorts que
+ *  `c` lance sans livre (`sortsDisponibles`), du Domaine d'un Talent Magie des Arcanes du lanceur. Ne chiffre AUCUN NI. */
 export function canCastFromGrimoire(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if ((c.spells ?? []).some((x) => x === spell.id)) return false; // mémorisé : pas besoin du livre
+  if (sortsDisponibles(c, cat).includes(spell.id)) return false;
   if (!carriedGrimoire(c)) return false;
   if (spell.family !== 'arcane') return false; // un grimoire transcrit des Sorts d'Arcane (pas des Prières)
   return !!eligibleTalent(c, spell, cat);

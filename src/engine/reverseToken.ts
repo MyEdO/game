@@ -25,11 +25,13 @@
 import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, ReverseQuery } from './types';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { evaluateTest, reverseRoll } from './tests';
-import type { TestPolicy } from './testPolicy';
+import { getTestPolicy, type TestPolicy } from './testPolicy';
 import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
 import { effectiveSkillCharKey } from './skills';
 import { removeActiveEffects } from './conditions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Issue d'un dé pour une rangée : dé, DR, réussite. */
 export interface IssueDuDe { roll: number; sl: number; success: boolean }
@@ -40,14 +42,14 @@ export type EvaluationDeRangee = (tr: IssueDuDe) => IssueDuDe | null;
 
 const TEST_NATUREL: EvaluationDeRangee = (tr) => tr;
 
-function naturel(roll: number, target: number, policy: TestPolicy | undefined): IssueDuDe {
+function naturel(roll: number, target: number, policy: TestPolicy): IssueDuDe {
   const e = evaluateTest(roll, target, undefined, policy);
   return { roll: e.roll, sl: e.sl, success: e.success };
 }
 
 /** Caractéristique du Test `q` pour `c` : celle de sa Compétence, sinon la Caractéristique testée. */
-function caracDuTest(c: Combatant, q: ReverseQuery): CharKey | undefined {
-  return q.skill ? effectiveSkillCharKey(c, { skill: q.skill }) : q.characteristic;
+function caracDuTest(c: Combatant, q: ReverseQuery, cat: Catalogue): CharKey | undefined {
+  return q.skill ? effectiveSkillCharKey(c, { skill: q.skill }, undefined, cat) : q.characteristic;
 }
 
 /** Contexte PLUS LARGE qu'un contexte inclut : un amateur de théâtre est un amateur d'art (décision de
@@ -63,11 +65,11 @@ function contexteCouvre(jeton: ContexteDeTest, test: ContexteDeTest | undefined)
  *  « pendant votre prochaine aventure »). Contexte d'abord (un jeton à contexte ne vaut que dans ce
  *  contexte, ADE II 09 l.33), puis Compétence : `skill` absent sur le jeton = tout Test (l.218) ; sinon
  *  match STRUCTURÉ par id (comme `talentReverseFailed`). */
-function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery): boolean {
+function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: Catalogue): boolean {
   if (tok.entreDeuxAventures ? !q.horsAventure : q.horsAventure) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte)) return false;
-  if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q)) return false;
+  if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
   if (tok.skill == null) return true;
   return refCouvre(tok.skill, q.skill ?? {});
 }
@@ -79,10 +81,10 @@ function specificite(tok: JetonDInversion): number {
 
 /** Le jeton de `c` qui couvre `q` — le PLUS SPÉCIFIQUE : un jeton générique (« Observer une cible ») ne
  *  se brûle pas là où un jeton taillé pour ce Test s'applique. */
-function jetonApplicable(c: Combatant, q: ReverseQuery): ActiveEffect | undefined {
+function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue): ActiveEffect | undefined {
   let best: ActiveEffect | undefined;
   for (const e of c.activeEffects ?? []) {
-    if (!e.reverseToken || e.reverseToken.sens || !tokenMatches(c, e.reverseToken, q)) continue;
+    if (!e.reverseToken || e.reverseToken.sens || !tokenMatches(c, e.reverseToken, q, cat)) continue;
     if (!best || specificite(e.reverseToken) > specificite(best.reverseToken!)) best = e;
   }
   return best;
@@ -90,23 +92,23 @@ function jetonApplicable(c: Combatant, q: ReverseQuery): ActiveEffect | undefine
 
 /** Consomme le jeton d'inversion de `c` couvrant `q` (le plus spécifique), le retire de `c.activeEffects`
  *  sauf s'il est illimité, et renvoie `true` — `false` si aucun jeton ne correspond (rien de consommé). */
-export function consumeReverseToken(c: Combatant, q: ReverseQuery): boolean {
-  const jeton = jetonApplicable(c, q);
+export function consumeReverseToken(c: Combatant, q: ReverseQuery, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const jeton = jetonApplicable(c, q, cat);
   if (!jeton) return false;
-  if (!jeton.reverseToken!.illimite) removeActiveEffects(c, (e) => e === jeton);
+  if (!jeton.reverseToken!.illimite) removeActiveEffects(c, (e) => e === jeton, undefined, cat);
   return true;
 }
 
 /** Capacité PERMANENTE d'inverser un Test RATÉ de `c` : un Talent (LDB 10), ou le Trait À sang-froid
  *  sur un Test de Force Mentale (LDB 85 l.13). Son plafond de DR éventuel, `null` si aucune. */
-function capacitePermanente(c: Combatant, q: ReverseQuery): { capDR?: number } | null {
-  return talentReverseFailed(c, q) ?? (isColdBlooded(c.traits) && caracDuTest(c, q) === 'force-mentale' ? {} : null);
+function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { capDR?: number } | null {
+  return talentReverseFailed(c, q, cat) ?? (isColdBlooded(c.traits, cat) && caracDuTest(c, q, cat) === 'force-mentale' ? {} : null);
 }
 
 /** Le Test naturel que la voie TALENT pose (dé renversé, DR plafonné), `null` si elle n'est pas offerte :
  *  gate STRICTE RAW (LDB 10 ; LDB 85 l.13) — la rangée est RATÉE et l'inversion la rend réussie. */
-function voieTalent(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee, policy?: TestPolicy): IssueDuDe | null {
-  const rf = capacitePermanente(c, q);
+function voieTalent(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee, policy: TestPolicy, cat: Catalogue): IssueDuDe | null {
+  const rf = capacitePermanente(c, q, cat);
   if (!rf) return null;
   const actuel = evaluer(naturel(roll, target, policy));
   if (!actuel || actuel.success) return null;
@@ -117,39 +119,40 @@ function voieTalent(c: Combatant, q: ReverseQuery, roll: number, target: number,
 
 /** Le Test naturel que l'inversion pose et sa voie, `null` si aucune n'est offerte. Le jeton est LIBRE
  *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition). */
-function inversion(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee, policy?: TestPolicy): { tr: IssueDuDe; viaTalent: boolean } | null {
-  const talent = voieTalent(c, q, roll, target, evaluer, policy);
+function inversion(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: IssueDuDe; viaTalent: boolean } | null {
+  const pol = policy ?? getTestPolicy(cat);
+  const talent = voieTalent(c, q, roll, target, evaluer, pol, cat);
   if (talent) return { tr: talent, viaTalent: true };
-  return jetonApplicable(c, q) ? { tr: naturel(reverseRoll(roll), target, policy), viaTalent: false } : null;
+  return jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), target, pol), viaTalent: false } : null;
 }
 
 /** Issue de la RANGÉE inversée par la seule voie TALENT, `null` si elle n'est pas offerte : la rangée
  *  qu'aucun joueur ne tient la prend d'office, gratuite et sans perte (LDB 10 ; LDB 85 l.13). */
-export function inversionDeTalent(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee = TEST_NATUREL): IssueDuDe | null {
-  const tr = voieTalent(c, q, roll, target, evaluer);
+export function inversionDeTalent(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee = TEST_NATUREL, cat: Catalogue = catalogueDuProcessus()): IssueDuDe | null {
+  const tr = voieTalent(c, q, roll, target, evaluer, getTestPolicy(cat), cat);
   return tr ? evaluer(tr) : null;
 }
 
 /** `c` dispose-t-il d'une inversion OFFERTE (Talent OU jeton) pour ce jet ? Pure (aucune consommation) —
  *  pilote l'affichage du verbe « Inverser » dans la rangée d'influence (RollRow). */
-export function reverseAvailable(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee = TEST_NATUREL, policy?: TestPolicy): boolean {
-  return inversion(c, q, roll, target, evaluer, policy) != null;
+export function reverseAvailable(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee = TEST_NATUREL, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return inversion(c, q, roll, target, evaluer, policy, cat) != null;
 }
 
 /** Issue de la RANGÉE après inversion (SANS consommer le jeton) — même sélection Talent/jeton
  *  qu'`applyReverse`. `null` si aucune voie n'est offerte. */
-export function reversePreview(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee = TEST_NATUREL, policy?: TestPolicy): IssueDuDe | null {
-  const inv = inversion(c, q, roll, target, evaluer, policy);
+export function reversePreview(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee = TEST_NATUREL, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): IssueDuDe | null {
+  const inv = inversion(c, q, roll, target, evaluer, policy, cat);
   return inv ? evaluer(inv.tr) : null;
 }
 
 /** Applique RÉELLEMENT l'inversion (Talent d'abord — gratuit, illimité — puis jeton, consommé) : rend le
  *  Test naturel que la rangée évalue, `null` si aucune voie n'est offerte (0 gaspillage). Le jeton permute
  *  TOUJOURS une fois offert (choix du joueur, #558) : l'issue peut rester ratée ou dégrader un succès. */
-export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee = TEST_NATUREL, policy?: TestPolicy): IssueDuDe | null {
-  const inv = inversion(c, q, roll, target, evaluer, policy);
+export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, target: number, evaluer: EvaluationDeRangee = TEST_NATUREL, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): IssueDuDe | null {
+  const inv = inversion(c, q, roll, target, evaluer, policy, cat);
   if (!inv) return null;
-  if (!inv.viaTalent) consumeReverseToken(c, q);
+  if (!inv.viaTalent) consumeReverseToken(c, q, cat);
   return inv.tr;
 }
 
@@ -161,14 +164,15 @@ const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success
  *  d'Avantage, −1 de Désavantage) ; et les jetons à usage unique de la polarité nette, consommés seulement s'ils ont
  *  changé l'issue. Avantage et Désavantage s'annulent source pour source ; `null` quand rien ne change. Seuls les jetons
  *  à `sens` sont des sources (`JetonDInversion`). CRB 024 l.46-50 */
-export function avantageDuTest(c: Combatant, q: ReverseQuery, roll: number, cible: number): { roll: number; dr: number; consommes: ActiveEffect[] } | null {
-  const sources = (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q));
+export function avantageDuTest(c: Combatant, q: ReverseQuery, roll: number, cible: number, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number; consommes: ActiveEffect[] } | null {
+  const sources = (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat));
   const pour = sources.filter((e) => e.reverseToken!.sens === 'avantage');
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
   const net = pour.length - contre.length;
   if (!net) return null;
-  const actuel = rangDeLIssue(evaluateTest(roll, cible));
-  const inverse = rangDeLIssue(evaluateTest(reverseRoll(roll), cible));
+  const policy = getTestPolicy(cat);
+  const actuel = rangDeLIssue(evaluateTest(roll, cible, undefined, policy));
+  const inverse = rangDeLIssue(evaluateTest(reverseRoll(roll), cible, undefined, policy));
   const inversion = net > 0 ? inverse > actuel : inverse < actuel;
   const dr = net > 0 ? net - 1 : net + 1;
   if (!inversion && !dr) return null;
