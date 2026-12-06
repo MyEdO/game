@@ -2,15 +2,20 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 /** EDOC 8 */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
-import { charKeySchema, difficultySchema, ecartsDuDeDeLaTable, plageSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { charKeySchema, difficultySchema, ecartsDuDeDeLaTable, enumNomme, plageSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
 import { listeCle } from '../grammaire/collection-cle';
+import { ref } from '../grammaire/ref';
+import { estRegleAUneRangee } from '../../../engine/ruleRefs';
 
 export const file = 'weather.json';
 export const famille = 'config';
 
 /** EDOC 8 l.50-59 */
 export const weatherIdSchema = z.enum(['sec', 'beau', 'pluie', 'pluie-diluvienne', 'neige', 'blizzard']);
+
+/** La sévérité d'Exposition d'un temps, absente sous un temps clément. EDOC 08 l.90 ; LDB 18 l.328 */
+const expositionDuTempsSchema = enumNomme({ difficile: 'Difficile', extreme: 'Extrême' });
 
 const doc = document(
   'weather',
@@ -55,6 +60,9 @@ const doc = document(
       movementWalkOnly: z.boolean().optional(),
       /** Animaux au Trait Nerveux effrayables par les éclairs (pluie diluvienne). */
       lightningNervous: z.boolean().optional(),
+      exposition: expositionDuTempsSchema.optional(),
+      /** Règle chiffrée à une rangée qui pénalise toute attaque sous ce temps. LDB 14 l.76 */
+      attaque: ref('regle').optional(),
       /** Test de Résistance de traversée (ou État) — DISTINCT de l'Exposition de fin d'Étape.
        *  `enjeu` = énoncé VERBATIM de la source (ce que l'échec coûte), rendu sous le titre d'étape. */
       resistanceTest: nommerChamps(z
@@ -72,10 +80,13 @@ const doc = document(
       physicalTestMod: { label: 'Modificateur des Tests physiques' },
       movementWalkOnly: { label: 'Marche uniquement' },
       lightningNervous: { label: 'Nervosité face à la foudre' },
+      exposition: { label: 'Exposition' },
+      attaque: { label: 'Règle d’attaque' },
       resistanceTest: { label: 'Test de résistance' },
       source: { label: 'Source' },
     }),
     'id',
+    { espace: {} },
   ),
   },
   {
@@ -95,7 +106,8 @@ const doc = document(
     //    que la table saisonnière tire encore (`weatherCondition`, engine, ne lit que ce tableau).
     // COUVERTURE du dé de chaque saison (`ecartsDeCouverture`, grammaire) : les deux bornes étant
     //    éditables au Codex, le schéma vérifie qu'à chaque jet correspond une seule météo.
-    // Refus NOMINATIF dans les deux cas, aux deux portes (CI `schema-contract`, `validerMutation` du Compendium).
+    // RÈGLE D'ATTAQUE : une règle chiffrée à une seule rangée, la ligne que `weatherAttackLine` (engine) émet.
+    // Refus NOMINATIF dans chaque cas, aux deux portes (CI `schema-contract`, `validerMutation` du Compendium).
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const ids = ((v as { conditions?: { id?: string }[] }).conditions ?? []).map((c) => c.id);
@@ -106,6 +118,17 @@ const doc = document(
             path: ['conditions'],
             message: `weather.json : condition(s) manquante(s) — ${manquants.join(', ')}. Chaque météo de l'alphabet (${weatherIdSchema.options.join(', ')}) porte sa fiche : le libellé et les effets ne vivent QUE là.`,
           });
+        }
+
+        for (const [i, c] of ((v as { conditions?: { id: string; attaque?: { id: string } }[] }).conditions ?? []).entries()) {
+          const regle = c.attaque?.id;
+          if (regle !== undefined && !estRegleAUneRangee(regle)) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['conditions', i, 'attaque'],
+              message: `weather.json › « ${c.id} » : la règle d'attaque « ${regle} » doit être une règle chiffrée à une seule rangée (RANGEES_DE_REGLE).`,
+            });
+          }
         }
 
         const saisons = (v as { seasons: { id: string; die: DiceSpec; entries: { min: number; max: number; weather: string }[] }[] }).seasons;

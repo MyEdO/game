@@ -17,6 +17,9 @@ import { bassinDeLaCaraque } from '../planDeNavire.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { paintHeight } from '../sceneEdit';
+import { meteoDuLieu } from '../meteoDuLieu';
+import { voyageSous } from '../meteoDuLieu.testkit';
+import type { Jeu } from '../etat';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 const structureAppearances = CAT['structureAppearance.json'];
@@ -50,7 +53,7 @@ describe('les arêtes sous le catalogue du plateau', () => {
     expect(teintes(premiere)).toEqual([['colombage', '#256237'], ['colombage', '#256237']]);
     expect(teintes(seconde)).toEqual([['moellons', '#9f1732'], ['moellons', '#9f1732']]);
     expect(teintes(aretesDeLaScene(s, a))).toEqual(teintes(premiere));
-    expect(plateauDeLaScene(s, [], 'immersion', a).cleDesAretes).not.toBe(plateauDeLaScene(s, [], 'immersion', b).cleDesAretes);
+    expect(plateauDeLaScene(s, {}, [], 'immersion', a).cleDesAretes).not.toBe(plateauDeLaScene(s, {}, [], 'immersion', b).cleDesAretes);
   });
 });
 
@@ -351,7 +354,7 @@ describe('areteDessinee — le bloc (#3948)', () => {
 });
 
 describe('plateauDeLaScene — les couronnes abattues (#3476)', () => {
-  const abattues = (s: Scene) => plateauDeLaScene(s, [], 'tactique', CAT).couronnesAbattues;
+  const abattues = (s: Scene) => plateauDeLaScene(s, {}, [], 'tactique', CAT).couronnesAbattues;
   it('la couronne d’un rempart tombe avec lui', () => {
     const rempart: WallSeg = { x: 0, y: 0, side: 'N', structure: 'mur-en-pierre' };
     expect(abattues(scene([rempart]))).toEqual([]);
@@ -378,7 +381,7 @@ describe('plateauDeLaScene — les arêtes que le groupe dégage (#3476)', () =>
     effectZones: [{ id: 'salle', label: 'Salle', presentation: 'interior', area: { kind: 'rect', x: 1, y: 1, w: 2, h: 2 } }],
   });
   it('un mur qui borde la pièce du groupe, sous les crans de caméra qui le voient du dehors', () => {
-    expect(plateauDeLaScene(salle(), [{ x: 1, y: 1 }], 'tactique', CAT).aretesDegagees).toEqual([
+    expect(plateauDeLaScene(salle(), {}, [{ x: 1, y: 1 }], 'tactique', CAT).aretesDegagees).toEqual([
       { cle: '1,1,N,0', abattueSous: [2, 3] },
       { cle: '2,3,N,0', abattueSous: [0, 1] },
       { cle: '0,1,E,0', abattueSous: [1, 2] },
@@ -386,20 +389,20 @@ describe('plateauDeLaScene — les arêtes que le groupe dégage (#3476)', () =>
     ]);
   });
   it('aucune hors de la pièce, ni sans groupe', () => {
-    expect(plateauDeLaScene(salle(), [{ x: 3, y: 0 }], 'tactique', CAT).aretesDegagees).toEqual([]);
-    expect(plateauDeLaScene(salle(), [], 'tactique', CAT).aretesDegagees).toEqual([]);
+    expect(plateauDeLaScene(salle(), {}, [{ x: 3, y: 0 }], 'tactique', CAT).aretesDegagees).toEqual([]);
+    expect(plateauDeLaScene(salle(), {}, [], 'tactique', CAT).aretesDegagees).toEqual([]);
   });
   it('sur une même scène, le plateau suit la case du groupe', () => {
     const s = salle();
-    const dedans = plateauDeLaScene(s, [{ x: 1, y: 1 }], 'tactique', CAT).aretesDegagees;
+    const dedans = plateauDeLaScene(s, {}, [{ x: 1, y: 1 }], 'tactique', CAT).aretesDegagees;
     expect(dedans).toHaveLength(4);
-    expect(plateauDeLaScene(s, [{ x: 3, y: 0 }], 'tactique', CAT).aretesDegagees).toEqual([]);
-    expect(plateauDeLaScene(s, [{ x: 1, y: 1 }], 'tactique', CAT).aretesDegagees).toEqual(dedans);
-    expect(plateauDeLaScene(s, [{ x: 3, y: 0 }, { x: 1, y: 1 }], 'tactique', CAT).aretesDegagees, 'un second allié dans la pièce').toEqual(dedans);
+    expect(plateauDeLaScene(s, {}, [{ x: 3, y: 0 }], 'tactique', CAT).aretesDegagees).toEqual([]);
+    expect(plateauDeLaScene(s, {}, [{ x: 1, y: 1 }], 'tactique', CAT).aretesDegagees).toEqual(dedans);
+    expect(plateauDeLaScene(s, {}, [{ x: 3, y: 0 }, { x: 1, y: 1 }], 'tactique', CAT).aretesDegagees, 'un second allié dans la pièce').toEqual(dedans);
   });
   it('relu sans que la scène ni les cases du groupe aient changé, le plateau est celui déjà rendu', () => {
     const s = salle();
-    expect(plateauDeLaScene(s, [{ x: 1, y: 1 }], 'tactique', CAT)).toBe(plateauDeLaScene(s, [{ x: 1, y: 1 }], 'tactique', CAT));
+    expect(plateauDeLaScene(s, {}, [{ x: 1, y: 1 }], 'tactique', CAT)).toBe(plateauDeLaScene(s, {}, [{ x: 1, y: 1 }], 'tactique', CAT));
   });
 });
 
@@ -423,9 +426,9 @@ describe('plateauDeLaScene — le couvercle d’une pièce sous un étage (#3476
     const etage = cases([{ x: 1, y: 1 }], 'tactique');
     expect(['1,1,1', '2,1,1', '1,2,1', '2,2,1'].filter((c) => etage.has(c))).toEqual([]);
     expect(etage.has('0,0,1') && etage.has('1,1,0')).toBe(true);
-    const plateau = plateauDeLaScene(salleSousEtage(), [{ x: 1, y: 1 }], 'tactique', CAT);
+    const plateau = plateauDeLaScene(salleSousEtage(), {}, [{ x: 1, y: 1 }], 'tactique', CAT);
     expect(plateau.aretesDegagees.filter((a) => a.cle.endsWith(',1'))).toEqual([{ cle: '2,1,E,1', abattueSous: [0, 1, 2, 3] }]);
-    expect(plateau.cleDuRetrait).not.toBe(plateauDeLaScene(salleSousEtage(), [{ x: 3, y: 3 }], 'tactique', CAT).cleDuRetrait);
+    expect(plateau.cleDuRetrait).not.toBe(plateauDeLaScene(salleSousEtage(), {}, [{ x: 3, y: 3 }], 'tactique', CAT).cleDuRetrait);
   });
   it('rien n’est retiré pour le groupe à l’étage ou dehors', () => {
     const entier = cases([], 'immersion');
@@ -446,56 +449,58 @@ describe('plateauDeLaScene — ce que chaque regard retire (#3476)', () => {
     };
   };
   it('au plateau, rien au-dessus de la couche du groupe : ni case du volume, ni arête, sous tout cran', () => {
-    const plateau = plateauDeLaScene(maison(), [{ x: 3, y: 3 }], 'plateau', CAT);
+    const plateau = plateauDeLaScene(maison(), {}, [{ x: 3, y: 3 }], 'plateau', CAT);
     expect(plateau.aretesDegagees).toEqual([{ cle: '2,1,E,1', abattueSous: [0, 1, 2, 3] }]);
     const s = maison();
     expect([...casesMontrees(volumeDuMonde(s, undefined, CAT), masqueDuRegard(s, [{ x: 3, y: 3 }], 'plateau', CAT))].every((c) => c.endsWith(',0'))).toBe(true);
-    expect(plateauDeLaScene(maison(), [{ x: 3, y: 3, z: 1 }], 'plateau', CAT).aretesDegagees).toEqual([]);
+    expect(plateauDeLaScene(maison(), {}, [{ x: 3, y: 3, z: 1 }], 'plateau', CAT).aretesDegagees).toEqual([]);
   });
   it('sur une même scène, le plateau suit la couche du groupe', () => {
     const s = maison();
-    expect(plateauDeLaScene(s, [{ x: 3, y: 3 }], 'plateau', CAT).aretesDegagees).toEqual([{ cle: '2,1,E,1', abattueSous: [0, 1, 2, 3] }]);
-    expect(plateauDeLaScene(s, [{ x: 3, y: 3, z: 1 }], 'plateau', CAT).aretesDegagees).toEqual([]);
+    expect(plateauDeLaScene(s, {}, [{ x: 3, y: 3 }], 'plateau', CAT).aretesDegagees).toEqual([{ cle: '2,1,E,1', abattueSous: [0, 1, 2, 3] }]);
+    expect(plateauDeLaScene(s, {}, [{ x: 3, y: 3, z: 1 }], 'plateau', CAT).aretesDegagees).toEqual([]);
   });
   it('en immersion, rien ne tombe ni n’est retiré, même sous un étage', () => {
-    const plateau = plateauDeLaScene(maison(), [{ x: 1, y: 1 }], 'immersion', CAT);
+    const plateau = plateauDeLaScene(maison(), {}, [{ x: 1, y: 1 }], 'immersion', CAT);
     expect([plateau.aretesDegagees, plateau.toitsLeves]).toEqual([[], []]);
     expect(depuisBase64(masqueDuRegard(maison(), [{ x: 1, y: 1 }], 'immersion', CAT).masque).every((o) => o === 0)).toBe(true);
   });
   it('la clé du monde suit les tuiles effondrées, pas la couche du groupe ; la clé du retrait suit la couche du groupe', () => {
-    const rez = plateauDeLaScene(maison(), [{ x: 3, y: 3 }], 'plateau', CAT);
-    const etage = plateauDeLaScene(maison(), [{ x: 3, y: 3, z: 1 }], 'plateau', CAT);
+    const rez = plateauDeLaScene(maison(), {}, [{ x: 3, y: 3 }], 'plateau', CAT);
+    const etage = plateauDeLaScene(maison(), {}, [{ x: 3, y: 3, z: 1 }], 'plateau', CAT);
     expect(etage.cleDuMonde).toBe(rez.cleDuMonde);
     expect(etage.cleDuRetrait).not.toBe(rez.cleDuRetrait);
-    expect(plateauDeLaScene(setTileCollapsed(maison(), 2, 2, 1), [{ x: 3, y: 3 }], 'plateau', CAT).cleDuMonde).not.toBe(rez.cleDuMonde);
+    expect(plateauDeLaScene(setTileCollapsed(maison(), 2, 2, 1), {}, [{ x: 3, y: 3 }], 'plateau', CAT).cleDuMonde).not.toBe(rez.cleDuMonde);
   });
   it('le regard publié et l’œil à hauteur d’homme', () => {
-    const plateaux = REGARDS.map((r) => plateauDeLaScene(maison(), [{ x: 1, y: 1 }], r, CAT));
+    const plateaux = REGARDS.map((r) => plateauDeLaScene(maison(), {}, [{ x: 1, y: 1 }], r, CAT));
     expect(plateaux.map((p) => p.regard)).toEqual(REGARDS);
     expect(plateaux.map((p) => p.regardSuivant)).toEqual(['plateau', 'immersion', 'tactique']);
     expect(plateaux[0].oeilM).toBe(EYE_H);
   });
-  it('la clé du monde suit la météo que le regard montre, et elle seule : ni le regard ni la météo d’un intérieur ne la changent', () => {
-    const cle = (s: Scene, r: Regard) => plateauDeLaScene(s, [{ x: 1, y: 1 }], r, CAT).cleDuMonde;
+  it('la clé du monde suit la météo du lieu que le regard montre, et elle seule : ni le regard ni la météo d’un intérieur ne la changent', () => {
+    const cle = (s: Scene, r: Regard, travelPlan: unknown = null) =>
+      plateauDeLaScene(s, meteoDuLieu({ scene: s, travelPlan } as Pick<Jeu, 'scene' | 'travelPlan'>), [{ x: 1, y: 1 }], r, CAT).cleDuMonde;
     const sec = cle(maison(), 'tactique');
     expect(REGARDS.map((r) => cle(maison(), r)), 'sans météo, le regard ne la change pas').toEqual(REGARDS.map(() => sec));
-    for (const weather of ['pluie', 'brouillard'] as const)
-      expect(REGARDS.map((r) => cle({ ...maison(), ambiance: 'interieur', weather }, r)), `${weather} en intérieur`).toEqual(REGARDS.map(() => sec));
-    const pluie: Scene = { ...maison(), weather: 'pluie' };
+    const enInterieur: Scene = { ...maison(), ambiance: 'interieur', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' } };
+    expect(REGARDS.map((r) => cle(enInterieur, r)), 'temps et visibilité en intérieur').toEqual(REGARDS.map(() => sec));
+    const pluie: Scene = { ...maison(), weather: { id: 'pluie' } };
     expect(cle(pluie, 'tactique'), 'la pluie montrée').not.toBe(sec);
     expect(cle(pluie, 'plateau'), 'au plateau, la pluie ne tombe pas').not.toBe(cle(pluie, 'tactique'));
     expect(cle(pluie, 'immersion'), 'la même pluie montrée, la même clé').toBe(cle(pluie, 'tactique'));
-    expect(cle({ ...maison(), weather: 'brouillard' }, 'tactique'), 'une autre météo montrée').not.toBe(cle(pluie, 'tactique'));
+    expect(cle({ ...maison(), visibilite: { id: 'brouillard' } }, 'tactique'), 'une visibilité montrée').not.toBe(sec);
+    expect(cle(pluie, 'tactique', voyageSous('neige')), 'la MÊME scène sous un autre jour de voyage').not.toBe(cle(pluie, 'tactique'));
   });
   it('la clé du même plateau garde la météo du catalogue de la partie', () => {
     const avec = catalogueDuBanc();
     const ambiance = avec['ambiance.json'];
     const sans = catalogueDeTest({ ...livreDe(avec), 'ambiance.json': { ...ambiance, iso: { ...ambiance.iso, weather: {} } } });
-    const pluie: Scene = { ...maison(), weather: 'pluie' };
-    const a = plateauDeLaScene(pluie, [], 'tactique', avec);
-    const b = plateauDeLaScene(pluie, [], 'tactique', sans);
+    const lieu = maison();
+    const a = plateauDeLaScene(lieu, { temps: 'pluie' }, [], 'tactique', avec);
+    const b = plateauDeLaScene(lieu, { temps: 'pluie' }, [], 'tactique', sans);
     expect(b.cleDuMonde).not.toBe(a.cleDuMonde);
-    expect(plateauDeLaScene(pluie, [], 'tactique', avec).cleDuMonde).toBe(a.cleDuMonde);
+    expect(plateauDeLaScene(lieu, { temps: 'pluie' }, [], 'tactique', avec).cleDuMonde).toBe(a.cleDuMonde);
   });
 
   it('l’immersion cède à la tactique en combat', () => {
@@ -516,7 +521,7 @@ describe('les arêtes dessinées suivent le catalogue des terrains édité (#404
       layers: [{ ...base.layers[0], tiles: base.layers[0].tiles.map((t, i) => (i === bas ? autre : t)), height: base.layers[0].tiles.map((_, i) => (i === bas ? 0 : 2)) }],
       walls: [{ x: 1, y: 2, side: 'N' }],
     };
-    const lu = (cat = CAT) => plateauDeLaScene(s, [{ x: 3, y: 3, z: 0 }], 'tactique', cat);
+    const lu = (cat = CAT) => plateauDeLaScene(s, {}, [{ x: 3, y: 3, z: 0 }], 'tactique', cat);
     expect(s.layers[0].tiles.filter((t) => t === autre), `seule la case (1, 2) porte « ${autre} »`).toHaveLength(1);
     const avant = lu(CAT);
     expect(areteDessinee(s, { x: 1, y: 2, side: 'N' }, CAT).pied, `la case (1, 2) de « ${autre} », au sol 0, porte le pied`).toBe(0);
@@ -543,7 +548,7 @@ describe('plateau de la caraque — édition des terrains', () => {
     expect(n.layers.flatMap((l) => l.tiles).filter((t) => t === sol), `seule la case (11, 4, 3) porte « ${sol} »`).toHaveLength(1);
     const passerelle = [{ x: 11, y: 4, z: 3 }];
     const lu = (cat: Catalogue) => {
-      const plateau = plateauDeLaScene(n, passerelle, 'plateau', cat);
+      const plateau = plateauDeLaScene(n, {}, passerelle, 'plateau', cat);
       const masque = masqueDuRegard(n, passerelle, 'plateau', cat);
       return { plateau, masque, hune: casesMontrees(volumeDepuis(n, null, undefined, cat).volume, masque).has('11,4,2') };
     };

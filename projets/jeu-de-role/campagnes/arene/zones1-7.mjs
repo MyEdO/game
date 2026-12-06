@@ -394,7 +394,7 @@ export function makeZone5() {
     rest: {}, // on ne bivouaque pas dans l'arène
     label: 'Arène — Les Lices',
     desc: 'Le champ de joute de l’arène, sous la pluie — duels montés et lances de cavalerie.',
-    weather: 'pluie',
+    weather: { id: 'pluie' },
     startMessage: {
       texte: 'LES LICES, sous la pluie battante. Des cavaliers vous attendent — un destrier SELLÉ broute près de la barrière : enfourchez-le ! (Et fouillez le râtelier de lances.)',
     },
@@ -469,7 +469,7 @@ export function makeZone6() {
     rest: {}, // on ne bivouaque pas dans l'arène
     label: 'Arène — Le Marais',
     desc: 'La fondrière au pied des murs — hommes-bêtes et loups y chassent dans la brume.',
-    weather: 'brouillard',
+    visibilite: { id: 'brouillard' },
     startMessage: {
       texte: 'LE MARAIS, noyé de brouillard. La harde chasse en silence et l’eau cache pire encore. Restez groupés — l’embuscade est CERTAINE.',
     },

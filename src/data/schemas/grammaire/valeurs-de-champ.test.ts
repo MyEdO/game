@@ -109,7 +109,8 @@ const NOMMES = [
   'feu|flammeche|lueur|etoiles|sommeil|effroi|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
   // `windModifiers[].tests` (#3614) : les Tests qu'un modificateur de Vent porte (VDM 04-11).
   'incantation|focalisation|seconde-vue',
-  'clair|pluie|brouillard|neige|tempete',
+  // `expositionDuTempsSchema` (#5493) : la sévérité d'Exposition d'un temps (`weather.json › conditions[].exposition`).
+  'difficile|extreme',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
   // `kitDEscalierSchema` (#4471) : la famille du kit 3D d'escalier d'un terrain bâti (`terrains.json`).
   'bois|pierre',
@@ -439,7 +440,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'resist|contact',
   'roll|wounds|extra|mv|points|compteur',
   'rural|urbain|sauvage',
-  'sec|beau|pluie|pluie-diluvienne|neige|blizzard',
   'ship-criticals|river-criticals',
   'sort|rituel',
   'source|group|any',

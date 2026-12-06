@@ -274,7 +274,7 @@ function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue },
   for (const id of stage.livingIds) {
     const h = party.find((x) => x.id === id);
     if (!h || h.dead) continue;
-    const diff = stageExposureDifficulty(stage.weather, hasCoat(h), tent);
+    const diff = stageExposureDifficulty(stage.weather, hasCoat(h), tent, cat);
     if (!diff) continue; // bien équipé sous pluie/neige normale, ou beau temps → aucun Test
     const st = monoStep({
       id: `expo-${id}`, kind: 'etapeExposition', actor: h, icon: 'repos/froid', label: t('step.exposition'),

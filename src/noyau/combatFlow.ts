@@ -581,7 +581,7 @@ import { rollInitiative, combatOrder } from './combatSetup';
 import {
   sweepDismountDeaths,
   mountedAttackMods,
-  defenseDodgeMods,
+  mountedDodgeMods,
   mountMovement,
   mouvementDeMarche,
   budgetDuTourDeCourse,
@@ -659,14 +659,13 @@ import { subirLaTerreur } from './cibleAcquise';
 import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
 import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
-import { sceneCombatModifiers } from './monde/sceneRules';
+import { sceneIsDark } from './monde/sceneRules';
+import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
 import {
   weatherCondition, weatherRangedMod, weatherRangedUseless, weatherPowderUseless,
-  weatherLightningNervous, weatherRef, stageWeatherExposure,
-  type Weather,
+  weatherLightningNervous, weatherRef, expositionDuTemps, weatherAttackLine,
 } from '../engine/travelStages';
-import { weatherExposure, type ExposureSeverity } from '../engine/exposure';
-import type { TravelRecapDay } from './travelFlow';
+import type { ExposureSeverity } from '../engine/exposure';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, weaponGroup } from '../engine/weaponGroup';
 import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, Pt } from './monde/path';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, chebyshev, porteeEnCases } from '../engine/grid';
@@ -1173,53 +1172,36 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   if (drained.length) set({ battle: { ...get().battle!, log: [...get().battle!.log, ...drained] } });
 }
 
-/** Météo du JOUR de voyage EN COURS (EDOC 8) portée par le plan de voyage — contexte de « conditions
- *  du jour » COMMUN aux Activités de l'Étape ET au combat qui s'ouvre pendant la journée (embuscade sous
- *  l'orage). `undefined` hors voyage terrestre / règle Étapes éteinte. SOURCE unique de lecture.
- *  Le jour EN COURS vit sur `plan.recap`, interruption comprise (l'embuscade se joue sous sa météo) ;
- *  clos, il est le dernier de `plan.log` — `ouvrirLeRepos` à la halte, `reprendreLeVoyage` à la reprise (#2533). */
-export function activeDayWeather(get: Get<JeuAvecCatalogue>): Weather | undefined {
-  return activeTravelDay(get)?.weather?.id;
-}
-
-/** Le jour de voyage EN COURS (`activeDayWeather`), ou le dernier jour clos à la halte de nuit. */
-function activeTravelDay(get: Get<JeuAvecCatalogue>): TravelRecapDay | undefined {
-  const plan = get().travelPlan;
-  if (!plan) return undefined;
-  return plan.recap ? plan.recap.days[plan.recap.days.length - 1] : plan.log?.[plan.log.length - 1];
-}
-
 /** « Plein air » réussi à l'Étape du jour : la nuit n'a pas d'Exposition due au mauvais temps (EDOC 08 l.141). */
 export function nuitDispenseeParPleinAir(get: Get<JeuAvecCatalogue>): boolean {
-  return activeTravelDay(get)?.pleinAir === true;
+  return jourDeVoyageActif(get().travelPlan)?.pleinAir === true;
 }
 
-/** Sévérité d'Exposition du lieu où le groupe passe la nuit : la météo du JOUR de voyage
- *  (`activeDayWeather`, convertie par `stageWeatherExposure`) quand elle existe, sinon la météo
- *  authored de la scène. SOURCE unique de l'Exposition de nuit (`buildNightCascade`). */
+/** Sévérité d'Exposition du lieu où le groupe passe la nuit : celle du temps du lieu (`meteoDuLieu`). SOURCE unique
+ *  de l'Exposition de nuit (`buildNightCascade`). #2533 c.6071899887 */
 export function activeExposureSeverity(get: Get<JeuAvecCatalogue>): ExposureSeverity {
   if (nuitDispenseeParPleinAir(get)) return 'clement';
-  const w = activeDayWeather(get);
-  return w ? stageWeatherExposure(w) : weatherExposure(get().scene?.weather); // #2533 c.6071899887
+  const { temps } = meteoDuLieu(get());
+  return temps ? expositionDuTemps(temps, get().catalogue) : 'clement';
 }
 
-/** Estampille la météo du JOUR sur CHAQUE combattant à l'ouverture du combat — SOURCE de
- *  `Combatant.envWeather` (`activeDayWeather`, canal `weatherTestMods`, #341) et de
+/** Estampille le temps du lieu (`meteoDuLieu`) sur CHAQUE combattant à l'ouverture du combat — SOURCE de
+ *  `Combatant.envWeather` (canal `weatherTestMods`, #341) et de
  *  `Combatant.envPrecipitation` (`activeSeaPrecipitation`, canal `precipitationTestMods`, MDG 13 l.185),
- *  lus par attack/defenseModifiers/baseTestMods et les Tests d'équipage. Un combat hors voyage laisse les
+ *  lus par attack/defenseModifiers/baseTestMods et les Tests d'équipage. Un lieu sans temps laisse les
  *  champs vides (aucune pénalité). No-op si pas de combat. */
 export function stampEnvWeatherAtCombatStart(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle) return;
-  const w = activeDayWeather(get);
+  const w = meteoDuLieu(get()).temps;
   const p = activeSeaPrecipitation(get);
   if (!w && !p) return;
   set({ battle: { ...battle, combatants: battle.combatants.map((c) => ({ ...c, ...(w ? { envWeather: w } : {}), ...(p ? { envPrecipitation: p } : {}) })) } });
 }
 
 /**
- * Éclairs de la pluie diluvienne (EDOC 8 l.82, #341) : à l'OUVERTURE d'un combat pendant un jour de
- * voyage sous pluie diluvienne (`lightningNervous` en donnée `weather.json`), chaque créature au Trait
+ * Éclairs de la pluie diluvienne (EDOC 8 l.82, #341) : à l'OUVERTURE d'un combat sous un temps du lieu
+ * (`meteoDuLieu`) qui porte `lightningNervous` en donnée `weather.json`, chaque créature au Trait
  * Nerveux est effrayée UNE fois (une seule ouverture de combat par embuscade). MÊME dispatcher que le coup
  * d'arme à feu (bruits forts) : le tonnerre est un bruit fort → `startleCause:'noise'`, donc une
  * monture Dressée (Guerre) est exemptée par la donnée du Trait Nerveux (aucune branche par-nom ici).
@@ -1227,8 +1209,8 @@ export function stampEnvWeatherAtCombatStart(get: Get, set: SetFn): void {
 export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle) return;
-  const dayW = activeDayWeather(get);
-  if (!dayW || !weatherLightningNervous(dayW, get().catalogue)) return;
+  const { temps } = meteoDuLieu(get());
+  if (!temps || !weatherLightningNervous(temps, get().catalogue)) return;
   for (const c of battle.combatants) {
     if (!isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => battle.log.push(ev('etat', entree, c.id)), triggerCtx: { rng: battleRng(), startleCause: 'noise' } });
   }
@@ -1292,7 +1274,7 @@ export function withAttackerAt(battle: BattleState, attacker: Combatant): Battle
 
 export function modificateursDeVisibiliteDuTir(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, distanceM: number): ModLine[] {
   const etat = get();
-  return visibilityTestDRMods(etat.travelPlan?.sea?.weather.visibilite, distanceM, catalogueDu(etat));
+  return visibilityTestDRMods(meteoDuLieu(etat).visibilite, distanceM, catalogueDu(etat));
 }
 
 function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, weapon: Weapon, distanceM: number, tirIndirect = false): ModLine[] {
@@ -1304,9 +1286,9 @@ function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, weapon: Weapon, distan
 /** Environnement d'attaque (LdV/couvert/météo/mouvement/tir-mêlée/surnombre/monture) — SOURCE UNIQUE
  *  des modificateurs positionnels/scéniques, partagée par la RÉSOLUTION (`resolveAttack`) ET l'APERÇU
  *  (`previewAttack`), pour que l'aperçu affiche EXACTEMENT ce que le jet appliquera (R4). Pur (lit l'état).
- *  `blocked` = tir sans Ligne de Vue ; `inMelee`/`crowd`/`cm`/`sc` servent à la résolution (tir dévié,
- *  « Tirer dans le tas », dodge météo) — l'aperçu n'utilise que `env`/`blocked`. */
-export interface AttackEnv { env: ModLine[]; blocked: boolean; inMelee: boolean; crowd: Combatant[]; cm: ModLine | null; sc: ReturnType<typeof sceneCombatModifiers>; flankRear?: boolean; }
+ *  `blocked` = tir sans Ligne de Vue ; `inMelee`/`crowd`/`cm` servent à la résolution (tir dévié,
+ *  « Tirer dans le tas ») — l'aperçu n'utilise que `env`/`blocked`. */
+export interface AttackEnv { env: ModLine[]; blocked: boolean; inMelee: boolean; crowd: Combatant[]; cm: ModLine | null; flankRear?: boolean; }
 export function attackEnv(
   get: Get<JeuAvecCatalogue>,
   attacker: Combatant,
@@ -1320,8 +1302,8 @@ export function attackEnv(
   // Environnement composé sur le combat où l'attaquant est DÉJÀ à sa case d'attaque (Charge/rejoindre) ; hors
   // bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
   const enBataille = s.battle && withAttackerAt(s.battle, attacker);
-  const sc = sceneCombatModifiers(scene, s.gameTime, cat);
-  const dayW = activeDayWeather(get);
+  const { temps } = meteoDuLieu(s);
+  const attaqueDuTemps = temps ? weatherAttackLine(temps, cat) : null; // LDB 14 l.76
   const env: ModLine[] = [];
   // Empoignade (LDB 14 l.169) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
   const gm = grappleEnvMod(attacker, target, enBataille?.combatants ?? []);
@@ -1344,15 +1326,13 @@ export function attackEnv(
       .map((c) => c.pos!);
     const losTo = viseeDe(attacker.pos!);
     const los = lineOfSightCover(scene, attacker.pos!, losTo, occupants, smokeOf(battle), cat);
-    if (los.blocked) return { env, blocked: true, inMelee: false, crowd: [], cm: null, sc }; // pas de LdV (LDB 13 l.114)
-    // Météo du JOUR (EDOC 8) : le tir sous l'orage encaisse la pénalité de temps (Pluie -10 l.76,
-    // Pluie diluvienne -20 l.82), la poudre EXPOSÉE meurt (l.82), le Blizzard rend le tir impossible
-    // (l.127) — MÊME contexte de « conditions du jour » que les Activités de l'Étape.
-    if (dayW) {
-      if (weatherRangedUseless(dayW, cat)) return { env, blocked: true, inMelee: false, crowd: [], cm: null, sc };
-      if (weatherPowderUseless(dayW, cat) && groupeAPoudre(weaponGroup(weapon), cat)) return { env, blocked: true, inMelee: false, crowd: [], cm: null, sc };
-      const rm = weatherRangedMod(dayW, cat);
-      if (rm) env.push({ label: tr('tp.modWeather', { weather: weatherCondition(dayW, cat).label }), value: rm, famille: 'circonstance', ref: weatherRef(dayW) });
+    if (los.blocked) return { env, blocked: true, inMelee: false, crowd: [], cm: null }; // pas de LdV (LDB 13 l.114)
+    // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
+    if (temps) {
+      if (weatherRangedUseless(temps, cat)) return { env, blocked: true, inMelee: false, crowd: [], cm: null };
+      if (weatherPowderUseless(temps, cat) && groupeAPoudre(weaponGroup(weapon), cat)) return { env, blocked: true, inMelee: false, crowd: [], cm: null };
+      const rm = weatherRangedMod(temps, cat);
+      if (rm) env.push({ label: tr('tp.modWeather', { weather: weatherCondition(temps, cat).label }), value: rm, famille: 'circonstance', ref: weatherRef(temps) });
     }
     // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
@@ -1365,9 +1345,9 @@ export function attackEnv(
     const cover = couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
     couvrir(servi ? couvertLePlusProtecteur(cover, couvertDuPoste(servi.hull, servi.poste, cat)) : cover);
     // Vision nocturne / Infravision (LDB 85) ou Talent Vision nocturne : annule la pénalité d'obscurité.
-    // Cible dissimulée (LDB 14 l.75) et météo (l.76, l.82) : sommées sous le plafond de `combineMods` (LDB 14 l.95).
-    if (sc.concealed && !seesInDark(attacker)) env.push({ label: sc.concealedLabel, value: -20, famille: 'circonstance', ref: RULE_REF['cible-dissimulee'] });
-    if (sc.attaque) env.push(sc.attaque);
+    // Cible dissimulée par l'obscurité (LDB 14 l.75) et temps (l.76) : sommés sous le plafond de `combineMods` (LDB 14 l.95).
+    if (sceneIsDark(scene, s.gameTime) && !seesInDark(attacker)) env.push(ligneDeRegle('cible-dissimulee', 'obscurite', undefined, cat));
+    if (attaqueDuTemps) env.push(attaqueDuTemps);
     // Tir en bougeant (LDB 14 l.70) : si l'on bouge ET tire au même Round. Le Mouvement étant
     // DÉCOMPOSABLE (on peut bouger APRÈS le tir), un HÉROS qui garde sa mobilité encaisse la pénalité par défaut ;
     // il ne l'évite qu'en décidant de tirer IMMOBILE (tirImmobile → consomme son Mouvement, cf. jetValider('attaque'))
@@ -1387,10 +1367,9 @@ export function attackEnv(
     const crowd = opts?.dansLeTas ? crowdEligible(scene, battle, attacker, target, cat) : [];
     const cm = opts?.dansLeTas ? crowdMod(crowd.length, cat) : null;
     if (cm) env.push(cm);
-    return { env, blocked: false, inMelee, crowd, cm, sc };
+    return { env, blocked: false, inMelee, crowd, cm };
   }
-  // Mêlée : la météo (tempête/neige) pénalise l'attaque ; la neige pénalise aussi l'esquive (dodgeMods).
-  if (sc.attaque) env.push(sc.attaque);
+  if (attaqueDuTemps) env.push(attaqueDuTemps); // LDB 14 l.76
   // Le coup par-dessus une arête : arbitrages #4105 du 2026-11-13 et #4291 du 2026-11-15 ; croisée, règle `combat-croisee-melee-difficulte`.
   if (corpsA && corpsC) {
     const croisee = couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
@@ -1410,7 +1389,7 @@ export function attackEnv(
     if (onm) env.push(onm);
     env.push(...mountedAttackMods(enBataille, attacker, target, 'melee')); // LDB 14 l.180/181
   }
-  return { env, blocked: false, inMelee: false, crowd: [], cm: null, sc, flankRear };
+  return { env, blocked: false, inMelee: false, crowd: [], cm: null, flankRear };
 }
 
 /** Distance en cases entre les corps qui portent l'attaque et sa cible (LDB 14 l.175-187). */
@@ -1479,7 +1458,7 @@ export function resolveAttack(
   // seul jet d'ATTAQUANT (`defense:'aucune'`) et l'interposition (`openSurfacedDefense`, chemin piloté) ou la
   // fenêtre réactive (`maybeOpenDefense`, chemin IA) opposera le jet de défense au jet figé.
   const surfaced = defenseSurfaced(get(), target);
-  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense: surfaced ? 'aucune' : bestDefenseMode(target, cat), location, env, dodgeMods: defenseDodgeMods(get(), target), dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon };
+  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense: surfaced ? 'aucune' : bestDefenseMode(target, cat), location, env, dodgeMods: mountedDodgeMods(target), dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon };
 }
 
 /** Le tir manqué par la seule pénalité du tir dans la mêlée dévie et frappe un allié intercalé, touche acquise
@@ -1506,7 +1485,7 @@ function tirDevieDansLaMelee(
 function defenseAutoDuTir(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon, dist: number): Parameters<typeof resolveRanged>[8] {
   if (defenseSurfaced(get(), target)) return undefined;
   const best = bestRangedDefense(objetDuNarratif(get().campaignNarratif, get().catalogue), attacker, target, weapon, dist, true, sceneMetresPerTile(get().scene), bouclierDuBinomeEnJeu(get(), target, get().catalogue), get().catalogue);
-  return best && { ...best, dodgeMods: defenseDodgeMods(get(), target) };
+  return best && { ...best, dodgeMods: mountedDodgeMods(target) };
 }
 
 /** 2ᵉ attaque du Maniement de deux armes, au jet d'attaquant IMPOSÉ `jet` (`PendingDualStrike.jet`) ; un
@@ -1549,7 +1528,7 @@ export function resolveDualSecond(
   const mode = (cannotDefend(target, cat) || isInanimate(target) || defenseSurfaced(get(), target)) ? 'aucune' : bestDefenseMode(target, cat); // OBJET INANIMÉ (structure/véhicule/affût) : jamais de défense
   const res = mode === 'aucune'
     ? resolveMeleePassive(attacker, target, arme, atk, { rng: battleRng(), catalogue: cat }, opts?.location, env, undefined, false, compo)
-    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), defenseDodgeMods(get(), target), defaultParryWeapon(target), arme, undefined, cat), mode, { rng: battleRng() }, opts?.location, env, defenseDodgeMods(get(), target), undefined, defaultParryWeapon(target), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
+    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), mountedDodgeMods(target), defaultParryWeapon(target), arme, undefined, cat), mode, { rng: battleRng() }, opts?.location, env, mountedDodgeMods(target), undefined, defaultParryWeapon(target), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
   if (res.hit && tueDOffice(target, cat)) res.autoKill = true;
   return { res, weapon: arme };
 }
@@ -5875,7 +5854,7 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   // qui reprend la mêlée dès qu'elle est à portée. `weaponUid` n'est JAMAIS réécrit : il porte le
   // choix du JOUEUR, et son absence discrimine l'attaque naturelle (`attackWeaponOf`, #1026).
   const distanceTiles = weapon.type === 'distance' ? distanceDeLAttaque(get(), attacker, target, weapon, get().catalogue) : distanceDeCombat(get().scene, attacker, target, get().catalogue);
-  set({ pendingAttack: { ...pa, result: r.res, victimId: r.victim?.id, weapon: r.weapon, distanceTiles, dodgeMods: defenseDodgeMods(get(), target) } });
+  set({ pendingAttack: { ...pa, result: r.res, victimId: r.victim?.id, weapon: r.weapon, distanceTiles, dodgeMods: mountedDodgeMods(target) } });
 }
 
 /** Test d'Incantation (verbe `lancer` du flux `incantation`, `FLOWS.incantation.onRoll`). */

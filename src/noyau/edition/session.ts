@@ -139,7 +139,7 @@ import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
 import { lancementDuProjet, type LancementDeScenario } from '../lancementDeScenario';
-import { facadeFeatureKindSchema, roofProfileSchema, sceneSchema, sceneWeatherSchema } from '../../data/schemas/defs-scenes/scene';
+import { facadeFeatureKindSchema, roofProfileSchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { choixDuNoeud, elementDuNoeud, type ValeurDuChoix } from '../codex/editFields';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
 import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs';
@@ -457,10 +457,9 @@ export interface PatchDArchitecture {
 /** Les profils de toit et leur libellé (`roofProfileSchema`). */
 export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profile']>, string][];
 
-/** Les météos d'une scène, chacune son libellé ; ses environnements ; ses ambiances. */
-export const METEOS = optionsDuNoeud(sceneWeatherSchema) as [NonNullable<Scene['weather']>, string][];
 /** Les qualités d'une offre de repos, chacune son libellé. */
 export const QUALITES_DE_REPOS = optionsDuNoeud(qualiteDeReposSchema) as [QualiteDeRepos, string][];
+/** Les environnements d'une scène ; ses ambiances. */
 export const ENVIRONNEMENTS = sceneSchema.shape.environment.unwrap().options;
 export const AMBIANCES = sceneSchema.shape.ambiance.unwrap().options;
 

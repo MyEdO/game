@@ -294,13 +294,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/player-text-ratchet.test.ts",
-    motif: "désormais",
-    ancre: "- la météo de Scène (`Scene['weather']`) : son libellé FR vit désormais SUR LE NŒUD",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/noyau/port-sell-cargo.hors-store.test.ts",
     motif: "désormais",
     ancre: "Marchandage est désormais une CASCADE (`openRoll` par étape, enchaînée via `chainStep`,",
