@@ -18,7 +18,7 @@ const DU_DECOR = { raison: 'le décor de la carte du monde, que seule la carte c
 
 /** Un contour fermé du plan : au moins trois sommets, le dernier relié au premier. Celui d'une zone du décor, et d'une
  *  région (MyEdO/game#5490). */
-const contourSchema = z.array(pointDuPlanSchema).min(3);
+export const contourSchema = z.array(pointDuPlanSchema).min(3);
 
 /** Une pose du décor : un motif posé seul à sa position. */
 export const poseDeDecorSchema = structureDuDomaine(nommerChamps(z.strictObject({

@@ -34,7 +34,17 @@ import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { estBateauFluvial, lieuDuGroupe, placeById, otherEnd, refusDAcces, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
+import {
+  decalageMeteoDeLaRoute,
+  estBateauFluvial,
+  lieuDuGroupe,
+  placeById,
+  otherEnd,
+  refusDAcces,
+  type MapPlace,
+  type MapRoute,
+  type WorldMap,
+} from './worldMap';
 import { billetApresDepart, offreDePassage, type OffreDePassage } from './billetFlow';
 import {
   TravelMode, TRAVEL_DEFAULTS, travelModeLabels, travelSpeed, transportCost, classeRetenue, forcedMarchTest, applyTravelFatigue,
@@ -802,12 +812,13 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
  * Les deux bornes viennent de la rangée : reconstruire la basse par POSITION donnerait deux vérités
  * sur un même jet — la rangée APPLIQUÉE (`step.table.result`) et la ligne AFFICHÉE (`weatherFromRoll`,
  * qui lit les `min` authorés) divergeraient dès qu'une borne est éditée au Codex.
- * La saison choisit la TABLE ; elle n'est
- * donc JAMAIS un modificateur de dé — conséquence directe : `mod` vaut 0 sur ces tables, et aucune
- * rangée n'est rendue inatteignable par un décalage (`naturalRollForTableRow` rend un naturel pour
- * chacune de ses lignes, cf. `de-monde-surface.hors-store.test.ts`).
+ * La saison choisit la TABLE, jamais un modificateur de dé ; le seul `mod` est le décalage de la région de la route
+ * (`decalageMeteoDeLaRoute`, EDOC 08 l.62-66), borné à la table (`clamp: 'plage'`, MyEdO/game#5490).
  */
 const STAGE_WEATHER_KIND = 'etape-meteo';
+
+/** Le décalage `mod` du jet de météo d'étape (EDOC 08 l.62-66), borné à la table (MyEdO/game#5490) ; rien sans décalage. */
+const decalageDeLaMeteo = (mod: number) => (mod === 0 ? {} : { mod, clamp: 'plage' as const });
 const STAGE_WEATHER_STEP_ID = 'etape-meteo';
 const stageWeatherTableId = (season: Season): string => `stage-weather-${season}`;
 
@@ -846,7 +857,7 @@ function buildTravelDayCascade(
     pousseSi(steps, tableStep({
       id: STAGE_WEATHER_STEP_ID, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
       label: t('step.stageWeather'),
-      table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, get().catalogue)) },
+      table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, get().catalogue)), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(get().worldMap, route.id)) },
       stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
     }));
   }

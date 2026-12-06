@@ -191,7 +191,7 @@ import type { Get, Set } from './flowTypes';
 import type { PendingBase } from './rollFlowFactory';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t, type MsgKey } from '../i18n';
-import { lieuDuGroupe, couchagesDeLAubergeDeScene, regionDeLaHalte, type CouchageDuRepos } from './worldMap';
+import { lieuDuGroupe, couchagesDeLAubergeDeScene, type CouchageDuRepos } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
 import { refuserGeste } from './refusVisible';
@@ -845,9 +845,8 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
   const quality = opts.quality ?? 'normale';
   const couchages = places.auberge ? structuredClone(opts.couchages ?? couchagesDeLAubergeDeScene(st.catalogue)) : [];
   const repas = couchageDuRepos({ couchages }, 'repas');
-  const position = opts.travelHalt ? { region: regionDeLaHalte(st) } : undefined;
-  const repasRefuse = repas && toBrass(prixDuCouchage(repas, quality, 1, st.catalogue)) > 0 ? motifDuRefusDuPrixDesAliments(st, position) : null;
-  const facteurAliments = repas ? facteurDuPrixDesAliments(st, position) : 1;
+  const repasRefuse = repas && toBrass(prixDuCouchage(repas, quality, 1, st.catalogue)) > 0 ? motifDuRefusDuPrixDesAliments(st) : null;
+  const facteurAliments = repas ? facteurDuPrixDesAliments(st) : 1;
   const nuit = {
     places,
     couchages: repasRefuse ? couchages.filter((couchage) => couchage !== repas)
