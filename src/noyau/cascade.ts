@@ -15,7 +15,7 @@
  *  - IMMÉDIAT (`runCascadeImmediate`) — repos de plusieurs jours, reprise auto, triche de recette :
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
@@ -786,7 +786,7 @@ function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: 
 /** L'entrée d'un Test qu'aucune surface n'a montré : ce qu'il teste à sa Difficulté, précisé de `precision`. */
 function entreeDuTest(nom: PlayerText | null, test: { teste: TestDesigne; difficulty: Difficulty }, jet: CascadeRoll, precision?: PlayerText): EntreeDuJournal {
   const sujet = { teste: test.teste, difficulte: test.difficulty, ...(precision ? { precision: { libelle: precision } } : {}) };
-  return { sorte: 'jet', camp: { nom, sujet, roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
+  return { sorte: 'jet', camp: campDuJet(nom, sujet, jet), reussi: jet.success };
 }
 
 /** L'entrée du jet d'une étape mono selon la LECTURE du dé (`LectureDuDe`, #2389) : un seuil pur nomme sa situation, ne
@@ -796,12 +796,12 @@ function entreeDuTest(nom: PlayerText | null, test: { teste: TestDesigne; diffic
 function entreeDuJetMono(step: CascadeRollStep, nom: PlayerText | null, jet: CascadeRoll, cat: Catalogue): EntreeDuJournal {
   if (step.evaluation === 'seuil') {
     const verdict = step.verdict[jet.success ? 'reussite' : 'echec'];
-    return { sorte: 'jet', camp: { nom, sujet: { libelle: step.label }, roll: jet.roll, cible: jet.target }, reussi: jet.success, contexte: { id: 'seuil', verdict } };
+    return { sorte: 'jet', camp: campDuJet(nom, { libelle: step.label }, { roll: jet.roll, target: jet.target }), reussi: jet.success, contexte: { id: 'seuil', verdict } };
   }
   const opp = step.meta?.opposed;
   const opposition = oppositionDeLEtape(step, jet);
   if (!opp || !opposition) return entreeDuTest(nom, step, jet, nom ? undefined : step.label);
-  const defenseur = { nom: garanti(nom, step.id, 'défenseur d’une étape opposée'), sujet: { teste: step.teste, difficulte: step.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl };
+  const defenseur = campDuJet(garanti(nom, step.id, 'défenseur d’une étape opposée'), { teste: step.teste, difficulte: step.difficulty }, jet);
   return entreeDOppositionFigee(opp, defenseur, opposition.winner, cat);
 }
 
@@ -1607,11 +1607,13 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   if (get().pendingCascade) return false;
   const stack = get().suspendedCascades;
   if (!stack.length) return false;
-  const top = stack[stack.length - 1];
+  const parquee = stack[stack.length - 1];
+  // Parquée derrière une étape dont le groupe a quitté la scène : ses étapes restantes tombent, elle se dénoue au curseur. #4115
+  const top = parqueeHorsDeSaScene(get(), parquee) ? { ...parquee, participants: parquee.participants.slice(0, parquee.cursor) } : parquee;
   // Parquée par le pilote IMMÉDIAT (combat ou séquence ouverts par un applier) : CE pilote la reprend
   // depuis son curseur, et son dénouement passe par la clôture de cascade (`dispatchCascadeDone`, injectée par `combatSlice`).
   if (top.piloteImmediat) {
-    reconcileSuspended(get, set, top, null);
+    reconcileSuspended(get, set, parquee, null);
     const done = piloterDepuisLeCurseur(get, set, top, top.piloteImmediat);
     if (done) clotureDeCascade(done);
     return true;
@@ -1620,6 +1622,17 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   // applier a ouvert un combat en plein vol) — elle passe par le même seam que l'ouverture.
   set({ pendingCascade: poserLeCurseur(get, top), suspendedCascades: stack.slice(0, -1) });
   return true;
+}
+
+/** Le groupe a-t-il quitté la scène de l'étape (`CascadeStep.sceneDeLEtape`) ? #4115 */
+export function horsDeSaScene(s: Pick<Jeu, 'scene'>, st: CascadeStep | undefined): boolean {
+  return st?.sceneDeLEtape !== undefined && st.sceneDeLEtape !== s.scene?.id;
+}
+
+/** La séquence est-elle parquée derrière une étape hors de sa scène (`horsDeSaScene`) ? Lu à sa reprise et à son
+ *  dénouement. #4115 */
+export function parqueeHorsDeSaScene(s: Pick<Jeu, 'scene'>, c: Pick<PendingCascade, 'participants' | 'cursor'>): boolean {
+  return horsDeSaScene(s, c.participants[c.cursor - 1]);
 }
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`

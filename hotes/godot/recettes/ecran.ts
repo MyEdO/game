@@ -11,7 +11,7 @@
  * de Surincantation alloué, la création d'un héros ouverte dans `marche-equipement` (la race avant puis après son d100,
  * la carrière tirée, les Caractéristiques en 100 points, chacune en liste), la carte du monde, celle de
  * `commerce-fluvial` (`CARTE_DE_COMMERCE_FLUVIAL`), la même carte sous un
- * décor d'essai (`VOYAGE_SOUS_DECOR` : une forêt semée, un lac, une rivière, une montagne posée, #5630), la journée de route arrêtée aux jets des héros puis ces jets tombés, et le récit d'une arrivée dans `voyage`, puis dans `bataille-de-masse` l'entre-deux-aventures
+ * décor d'essai (`VOYAGE_SOUS_DECOR` : une forêt semée, un lac, une rivière, une montagne posée, #5630, les armes d'une ville et un lieu tenu, #5638, #5985), la journée de route arrêtée aux jets des héros puis ces jets tombés, et le récit d'une arrivée dans `voyage`, puis dans `bataille-de-masse` l'entre-deux-aventures
  * (un onglet par héros), les Scènes du premier Round de la bataille et l'entre-deux-Rounds, dans
  * `entre-deux-aventures` les formulaires d'ouvrage et de dépôt du forgeron, et un formulaire de chaque saisie près d'un
  * geste refusé (`elementsDesGestes`) et d'un curseur. Chaque vue porte
@@ -31,8 +31,9 @@
  */
 import { creerPontFige, type MondeDuPont, type Suite } from '../pont/pont';
 import { clicDuCombattant } from '../../../src/hote/projection';
+import { garanti } from '../../../src/lib/garanti';
 import { enFocus, gestesDessines } from '../pont/dessines';
-import { CLIC_DU_CHAMP, VERBE_DE_REGLAGE, cleDuGeste, horlogeVirtuelle, type DecorDeCarte } from '../../../src/noyau/index';
+import { CLIC_DU_CHAMP, VERBE_DE_REGLAGE, cleDuGeste, horlogeVirtuelle, type DecorDeCarte, type WorldMap } from '../../../src/noyau/index';
 import { contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { scenario as voyageDuCommun } from '../../../src/scenes/test-scenarios/voyage';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
@@ -204,13 +205,23 @@ const DECOR_D_ESSAI: DecorDeCarte = {
   traces: [{ id: 'riviere', motif: 'eau/riviere', largeur: 0.8, points: [{ x: 20, y: 38 }, { x: 34, y: 56 }, { x: 48, y: 66 }, { x: 56, y: 88 }, { x: 60, y: 100 }] }],
 };
 
-/** Le scénario `voyage` dont la carte porte le décor d'essai (`DECOR_D_ESSAI`), remis au pont de sa planche. */
+/** Les armes d'essai de la carte du voyage (#5638, #5985), lues au catalogue `cat` : sur Steinbruck, le premier emblème
+ *  de la garde-robe ; Federholz tenu par sa première faction. */
+const armesDEssai = (cat: Parameters<TestScenario['construire']>[1]): Readonly<Record<string, Partial<Pick<WorldMap['places'][number], 'embleme' | 'tenant'>>>> => ({
+  'p-bourg': { embleme: { id: garanti(cat['garde-robe.json'].find((e) => e.kind === 'embleme'), 'garde-robe', 'emblème').id } },
+  'p-hameau': { tenant: { faction: { id: garanti(cat['factions.json'][0], 'factions', 'faction').id } } },
+});
+
+/** Le scénario `voyage` dont la carte porte le décor d'essai (`DECOR_D_ESSAI`) et les armes d'essai (`armesDEssai`),
+ *  remis au pont de sa planche. */
 const VOYAGE_SOUS_DECOR: TestScenario = {
   ...voyageDuCommun,
   id: 'voyage-sous-decor',
   construire: (idNeuf, cat) => {
     const c = voyageDuCommun.construire(idNeuf, cat);
-    return { ...c, worldMap: { ...c.worldMap!, decor: DECOR_D_ESSAI } };
+    const armes = armesDEssai(cat);
+    const places = c.worldMap!.places.map((p) => ({ ...p, ...armes[p.id] }));
+    return { ...c, worldMap: { ...c.worldMap!, places, decor: DECOR_D_ESSAI } };
   },
 };
 
@@ -392,7 +403,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   figer(voyage, 'carte-du-monde', 'carte du monde', s);
   const sousDecor = unPont([], { ...contenu, scenarios: [VOYAGE_SOUS_DECOR] });
   const carteDecoree = viderLesFenetres(sousDecor.jouer, sousDecor.jouer('demarrer', { scenario: VOYAGE_SOUS_DECOR.id, graine: 7 }));
-  figer(sousDecor, 'carte-du-monde-decor', 'carte du monde sous son décor', sousDecor.jouer('jouer', carteDecoree.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!.jeu));
+  figer(sousDecor, 'carte-du-monde-decor', 'carte du monde sous son décor et ses armes', sousDecor.jouer('jouer', carteDecoree.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!.jeu));
   sousDecor.fermer();
   const trajet = s.vue.zones['fenetre.corps'].find((e): e is Entite => e.id === 'trajet/r-grandroute')!;
   s = voyage.jouer('jouer', trajet.elements.find((e): e is Choix => e.id === 'r-grandroute')!.valeurs[0].jeu);

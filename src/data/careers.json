@@ -5570,6 +5570,7 @@
     "races": [
       "humain"
     ],
+    "ascension": true,
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
       "ch": "17",

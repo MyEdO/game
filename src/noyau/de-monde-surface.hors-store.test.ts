@@ -407,7 +407,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     const route = routeAvecPerils(0);
     planSur(route);
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'B', 'voyage-mer')])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'B', 'voyage-mer', get().scene?.id)])!;
     // UN seul dé tombé : la séquence est tronquée à l'étape courante (3 étapes construites, 1 gardée).
     expect(steps).toHaveLength(1);
     expect(steps[0].result?.roll).toBeGreaterThan(0);
@@ -424,7 +424,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     const route = routeAvecPerils(-1);
     planSur(route);
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'B', 'voyage-mer')])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'B', 'voyage-mer', get().scene?.id)])!;
     expect(steps).toHaveLength(3);
     expect(get().travelPlan!.interrupted).toBe(false);
   });
@@ -435,7 +435,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
       planSur(route);
       set({ journal: [] });
       seedBattleRng(5);
-      return runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'B', 'voyage-mer')])!
+      return runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'B', 'voyage-mer', get().scene?.id)])!
         .map((s2) => ({ qui: String(s2.label), de: s2.result!.roll }));
     };
     const base = routeAvecPerils(-1).perils!;
@@ -453,7 +453,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     planSur(route);
     set({ journal: [] });
     seedBattleRng(5);
-    runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'B', 'voyage-mer')]);
+    runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'B', 'voyage-mer', get().scene?.id)]);
     const evites = get().journal.filter((l) => texteDe(l).includes('Péripétie évitée'));
     expect(evites).toHaveLength(3);
     expect(get().journal.some((l) => texteDe(l).includes('Péripétie : '))).toBe(false);

@@ -7,46 +7,45 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { spells } from '../data';
-import { walkFlow } from '../engine/flowCore';
 import { runCombatFlow } from './combat/triggeredTest';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
+import type { SpellData } from '../data';
+import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
-/** Les Sorts dont un nœud `choix` imbriqué se rencontre sans passer par la branche d'un Test ; le `choix` racine se
+const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
+
+/** Un Sort de fixture dont le nœud `choix` suit une première étape, hors de la branche d'un Test ; le `choix` racine se
  *  règle à la fenêtre d'incantation (`effetAuChoix`). */
-const sortsAChoixDirect = spells.filter((s) => {
-  let direct = false;
-  if (s.effects) walkFlow(s.effects, (f, chemin) => { if (f.kind === 'choix' && chemin.length > 0 && !chemin.includes('reussite') && !chemin.includes('echec')) direct = true; });
-  return direct;
-});
+const SORT_A_CHOIX = {
+  id: idDeFixture('spell', 'sort-a-choix'), type: 'spells', label: 'Sort à choix', ecole: 'sort', subType: null, family: 'arcane',
+  cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
+  source: { book: 'livre-de-base', page: 1 },
+  effects: { kind: 'sequence', etapes: [poser('aveugle'), { kind: 'choix', invite: 'Assommer', oui: poser('sonne'), non: poser('a-terre') }] },
+} as EntreeVivante<SpellData>;
+poserLeDataset('spells', (livre) => [...livre, SORT_A_CHOIX]);
 
 describe('choix d’un Sort lancé hors combat', () => {
-  it('témoin : le corpus porte des Sorts à choix direct', () => {
-    expect(sortsAChoixDirect.length, sortsAChoixDirect.map((s) => s.id).join(', ')).toBeGreaterThan(0);
+  it('le lanceur tranche, chaque étape une seule fois', () => {
+    const [w, s] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
+    w.spells = [SORT_A_CHOIX.id];
+    const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s] } });
+    banc.getState().incanterLeSort(w.id, SORT_A_CHOIX.id, s.id);
+    banc.getState().jetLancer('incantation');
+    const pc = banc.getState().pendingCast!;
+    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: 10, isCritical: false, isFumble: false } } });
+    banc.getState().jetValider('incantation');
+    const vues = draineEtapes(banc.getState, 30);
+    expect(banc.getState().pendingCascade, 'la cascade se clôt').toBeNull();
+    const choix = vues.filter((v) => v.kind === 'choixDeclenche');
+    expect(choix.length, 'le choix est offert une fois').toBe(1);
+    expect(choix.every((v) => v.actorId === w.id), 'au lanceur').toBe(true);
+    expect(new Set(vues.map((v) => v.id)).size, 'aucune étape jouée deux fois').toBe(vues.length);
   });
-
-  for (const sort of sortsAChoixDirect) {
-    it(`${sort.id} : le lanceur tranche, chaque étape une seule fois`, () => {
-      const [w, s] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
-      w.spells = [sort.id];
-      const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s] } });
-      banc.getState().incanterLeSort(w.id, sort.id, s.id);
-      banc.getState().jetLancer('incantation');
-      const pc = banc.getState().pendingCast!;
-      banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: 10, isCritical: false, isFumble: false } } });
-      banc.getState().jetValider('incantation');
-      const vues = draineEtapes(banc.getState, 30);
-      expect(banc.getState().pendingCascade, 'la cascade se clôt').toBeNull();
-      const choix = vues.filter((v) => v.kind === 'choixDeclenche');
-      expect(choix.length, 'le choix est offert').toBeGreaterThan(0);
-      expect(choix.every((v) => v.actorId === w.id), 'au lanceur').toBe(true);
-      expect(new Set(vues.map((v) => v.id)).size, 'aucune étape jouée deux fois').toBe(vues.length);
-    });
-  }
 });
 
 describe('choix à coût d’Avantage hors combat (LDB 14 l.219)', () => {
-  const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
   const flux: Flow = { kind: 'sequence', etapes: [
     { kind: 'choix', invite: 'Dépenser un Avantage', coutEnAvantage: 1, oui: poser('a-terre'), non: poser('sonne') },
     poser('aveugle'),

@@ -13,6 +13,7 @@ import { easeDifficulty } from './tests';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { JetDecidable, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from './catalogueDu';
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien. */
 type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport'>;
@@ -54,31 +55,32 @@ function allegeurs(ft: TestAResoudre, ctx: ContexteDuTest): readonly Combatant[]
 }
 
 /** La cause qui allège `ft` dans ce contexte, ou rien. */
-function causeDAllegement(ft: TestAResoudre, ctx: ContexteDuTest): CauseDAllegement | undefined {
+function causeDAllegement(ft: TestAResoudre, ctx: ContexteDuTest, cat: Catalogue): CauseDAllegement | undefined {
   const e = ft.easierIf;
   if (!e) return undefined;
   const pool = allegeurs(ft, ctx);
   if (e.hasSkill && pool.some((c) => actorHasSkill(c, e.hasSkill!))) return { skill: { id: e.hasSkill.id, ...(e.hasSkill.spec ? { spec: e.hasSkill.spec } : {}) } };
-  if (e.hasTalent && pool.some((c) => hasTalent(c, e.hasTalent!))) return { talent: e.hasTalent };
+  if (e.hasTalent && pool.some((c) => hasTalent(c, e.hasTalent!, cat))) return { talent: e.hasTalent };
   return undefined;
 }
 
 /** Les Groupes du sujet ouvrent-ils le Test (`onlyGroups`/`exceptGroups`) ? Sans sujet imposé, rien à juger. */
-function groupesOuvrent(ft: TestAResoudre, sujet: Combatant | undefined): boolean {
+function groupesOuvrent(ft: TestAResoudre, sujet: Combatant | undefined, cat: Catalogue): boolean {
   if (!sujet) return true;
-  const siens = groupesDe(sujet);
-  if (ft.onlyGroups && !ft.onlyGroups.some((g) => groupMatch(g, siens))) return false;
-  return !ft.exceptGroups?.some((g) => groupMatch(g, siens));
+  const siens = groupesDe(sujet, cat);
+  if (ft.onlyGroups && !ft.onlyGroups.some((g) => groupMatch(g, siens, cat))) return false;
+  return !ft.exceptGroups?.some((g) => groupMatch(g, siens, cat));
 }
 
 /** LDB 16 l.54 · LDB 12 l.166 · LDB 12 l.197 · LDB 23 l.197 */
 export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): DecisionDuTest {
+  const cat = catalogueDu(ctx);
   const declaree = ft.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-  const ligne = ft.difficultyBy?.find((d) => evalCondition(d.cond, ctx.cc));
+  const ligne = ft.difficultyBy?.find((d) => evalCondition(d.cond, ctx.cc, cat));
   const dynamique = !ligne ? declaree : 'crans' in ligne ? easeDifficulty(declaree, ligne.crans) : ligne.difficulty;
-  const allegePar = causeDAllegement(ft, ctx);
+  const allegePar = causeDAllegement(ft, ctx, cat);
   return {
-    joue: (ft.gate == null || evalCondition(ft.gate, ctx.cc)) && groupesOuvrent(ft, ctx.sujet),
+    joue: (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat),
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),
