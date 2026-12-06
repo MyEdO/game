@@ -1,10 +1,5 @@
 /** EDOC 07 l.150-174/259-264 ; EDOC 08 l.182-233 */
 import { deDeLaTableTiree, findTableEntry, type DeDeTable, type PorteurDeDe } from './tables';
-import incidentsMonteJson from '../data/incidents-monture.json';
-import problemesVehiculeJson from '../data/problemes-vehicule.json';
-import { rangeesDe } from '../data/schemas/rangees';
-import type * as incidentsDeMonte from '../data/schemas/defs/incidents-monture';
-import type * as problemesDeVehicule from '../data/schemas/defs/problemes-vehicule';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -16,11 +11,6 @@ import type { z } from 'zod';
 export type TravelTableEntry = z.output<(typeof mecanique)['travelTableEntrySchema']>;
 /** Suite MÉCANIQUE d'un Incident de MONTE (EDOC 07 l.157-174), lue par `engine/mountTravel.ts`. */
 export type MountIncidentEffects = NonNullable<TravelTableEntry['mount']>;
-
-/** Incidents de monte (EDOC 07 l.150-155). */
-export const MOUNT_INCIDENTS: TravelTableEntry[] = rangeesDe<typeof incidentsDeMonte>(incidentsMonteJson);
-/** Problèmes de véhicule (EDOC 07 l.259-264). */
-export const VEHICLE_PROBLEMS: TravelTableEntry[] = rangeesDe<typeof problemesDeVehicule>(problemesVehiculeJson);
 
 /** Dé AUTHORÉ des Incidents de monte (`incidents-monture.json`, `die`), lu VIVANT à l'appel. */
 export const mountIncidentDie = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(incidentsDeMonteDe(cat));

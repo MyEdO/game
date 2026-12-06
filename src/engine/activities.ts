@@ -17,11 +17,7 @@ import { maxBy } from './pick';
 import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type EchecSansJet } from './tests';
-import {
-  skills,
-  specPoolOf,
-  type TrappingData,
-} from '../data';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
@@ -407,7 +403,7 @@ export function travelActivitySpec(
   return {
     activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods,
     target: clampTarget(retenue.brute).target, skillMod, drTarget,
-    ...(best ? {} : { refus: refusNePeutTenter(actor, test) }),
+    ...(best ? {} : { refus: refusNePeutTenter(actor, test, cat) }),
   };
 }
 
@@ -421,25 +417,25 @@ function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee
  *  catalogue absentes de sa fiche — une Compétence GROUPÉE par chacune de ses Spécialisations
  *  (`specPoolOf`), jamais nue (LDB 09 l.25, l.30, l.36, l.44, l.46) —, chacune FERMÉE avec son refus
  *  nommé s'il ne peut pas la tenter (`peutTenter` ; #2588). PUR. */
-export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'freeSkill'>): { ref: RefDesignee; refus?: PlayerText }[] {
+export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'freeSkill'>, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; refus?: PlayerText }[] {
   const surFiche = (id: string, spec?: string): boolean => actor.skills.some((s) => refCouvre({ id, spec }, s));
   const refs: RefDesignee[] = [
     ...actor.skills.map((s) => ({ id: s.id, ...(s.spec ? { spec: s.spec } : {}) })),
-    ...skills.filter((sd) => sd.acces === 'base').flatMap((sd): RefDesignee[] => {
-      const specs = specPoolOf(sd);
+    ...collectionDuCatalogue('skills', cat).filter((sd) => sd.acces === 'base').flatMap((sd): RefDesignee[] => {
+      const specs = poolDeSpecs(sd, cat);
       if (!specs.length) return surFiche(sd.id) ? [] : [{ id: sd.id }];
       return specs.filter((spec) => !surFiche(sd.id, spec)).map((spec) => ({ id: sd.id, spec }));
     }),
   ];
-  return refs.filter((ref) => competenceOfferte(def, ref)).map((ref) => (peutTenter(actor, { skill: ref }) ? { ref } : { ref, refus: refusNePeutTenter(actor, { skill: ref }) }));
+  return refs.filter((ref) => competenceOfferte(def, ref)).map((ref) => (peutTenter(actor, { skill: ref }, cat) ? { ref } : { ref, refus: refusNePeutTenter(actor, { skill: ref }, cat) }));
 }
 
 /** Refus d'un candidat à une Activité de voyage, au PREMIER niveau du choix : la meilleure compétence du
  *  poste qu'il ne peut pas tenter, ou — compétence LIBRE — aucune compétence à pratiquer qu'il puisse
  *  tenter (LDB 09 l.30 ; #2588). `undefined` = candidat ouvert. PUR. */
-export function refusCandidatActivite(actor: Combatant, def: ActivityDef): PlayerText | undefined {
-  if (!def.freeSkill) return travelActivitySpec(actor, def)?.refus;
-  return competencesAPratiquer(actor, def).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: def.label });
+export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
+  if (!def.freeSkill) return travelActivitySpec(actor, def, {}, cat)?.refus;
+  return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: def.label }, cat);
 }
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
@@ -541,8 +537,8 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
 /** Rôle de marche INFÉRÉ d'un héros : parmi les Activités de voyage à Test fixe (hors compétence libre
  *  / sans Test), la meilleure qu'il peut TENTER (`bestSkilledOption`, first-max). Défaut quand le joueur
  *  n'a pas épinglé de `travelRole`. `null` si aucune n'est tentable. EDOC 8 l.131 ; LDB 09 l.30. PUR. */
-export function defaultTravelRole(hero: Combatant): string | null {
-  return bestSkilledOption(hero, activitiesFor('voyage').filter((d) => !d.freeSkill && d.tests?.length), testsDeLActivite)?.option.id ?? null;
+export function defaultTravelRole(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+  return bestSkilledOption(hero, activitiesFor('voyage', cat).filter((d) => !d.freeSkill && d.tests?.length), testsDeLActivite, cat)?.option.id ?? null;
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
@@ -553,27 +549,27 @@ function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesign
 }
 
 /** Un poste est TENU s'il nomme une Activité connue, tenue (`activiteTenue`). PUR. */
-export function postingTenu(posting: StagePosting): boolean {
-  const def = activityById(posting.activityId);
+export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const def = activityById(posting.activityId, cat);
   return !!def && activiteTenue(def, posting.freeSkill);
 }
 
 /** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`) : un épinglage non tenu
  *  n'en est pas un, ni au roster ni à l'Étape. PUR. */
-export function posteEpingle(hero: Pick<Combatant, 'travelRole'>): StagePosting | undefined {
-  return hero.travelRole && postingTenu(hero.travelRole) ? hero.travelRole : undefined;
+export function posteEpingle(hero: Pick<Combatant, 'travelRole'>, cat: Catalogue = catalogueDuProcessus()): StagePosting | undefined {
+  return hero.travelRole && postingTenu(hero.travelRole, cat) ? hero.travelRole : undefined;
 }
 
 /** Assignation d'Étape initialisée depuis les RÔLES persistants : chaque héros tient son `travelRole`
  *  (ou son rôle inféré). C'est la copie de départ d'un trajet (surchargeable par poste/par Étape) —
  *  un voyage normal = 0 clic d'assignation. PUR. */
-export function stageAssignmentFromRoles(party: Combatant[]): Record<string, StagePosting> {
+export function stageAssignmentFromRoles(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, StagePosting> {
   const out: Record<string, StagePosting> = {};
   for (const hero of party) {
-    const pin = posteEpingle(hero);
-    const inferred = pin ? null : defaultTravelRole(hero);
+    const pin = posteEpingle(hero, cat);
+    const inferred = pin ? null : defaultTravelRole(hero, cat);
     const posting = pin ?? (inferred ? { activityId: inferred } : null);
-    if (posting && postingTenu(posting)) out[hero.id] = posting;
+    if (posting && postingTenu(posting, cat)) out[hero.id] = posting;
   }
   return out;
 }
