@@ -2328,7 +2328,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const sortie: Applique = [];
       if (!survivreParLeDestin(hero, auteurDeLaCause(p.cause), !!get().battle, sortie)) return; // #237
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
-      journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) })), ...sortie], 'information', { actorId: hero.id });
+      journaliser(get, set, sortie, 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
       else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'survivre');

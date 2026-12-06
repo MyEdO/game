@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps } from '../engine/ops';
 import { entreeDeDonnee } from '../engine/journal';
-import { entreeDeFait, faitDePrivation, type FaitApplique, type IssueDePrivation } from '../engine/faits';
+import { entreeDeFait, faitDePrivation, type Applique, type FaitApplique, type IssueDePrivation } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -39,7 +39,8 @@ import type {
   SujetDuCamp,
 } from '../engine/journal';
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
-import { DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty, type RaisonDuRetrait } from '../engine/types';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
 import { LIBELLE_DE_RESERVE, redigerLEntree, tonDeLEntree } from './journal';
 
@@ -575,4 +576,18 @@ describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
     expect(tombe({ entite: geste })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: '' }));
     expect(tombe({ entite: geste, libelle: fixtureText('Source de la fixture') })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: ' (Source de la fixture)' }));
   });
+});
+
+describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
+  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true } as const satisfies Record<RaisonDuRetrait, true>;
+  for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
+    it(`${raison} : \`sortirDeLaRencontre\` émet exactement le fait de retrait, que le journal dit`, () => {
+      const c = heros();
+      const a: Applique = [];
+      sortirDeLaRencontre(c, raison, null, a);
+      expect(a.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'retrait', cible: 'h', camp: 'groupe', raison, valeur: -1 }]);
+      expect(c).toMatchObject({ outOfRencontre: true, exitReason: raison });
+      expect(redigerLEntree(a[0]!)).toBe(t(`journal.retrait.${raison}`, { name: 'Cobaye' }));
+    });
+  }
 });

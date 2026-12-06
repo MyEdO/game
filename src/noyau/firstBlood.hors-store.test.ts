@@ -9,8 +9,9 @@ import { testScene } from '../scenes/test-fixture';
 import type { AttackResult } from '../engine/combat';
 import type { Scene } from './monde/scene';
 import type { Weapon } from '../engine/types';
+import type { FaitApplique } from '../engine/faits';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -64,7 +65,8 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     expect(e.outOfRencontre).toBe(true);
     expect(e.exitReason).toBe('firstBlood');
-    expect(banc.getState().battle!.log.some((ev) => texteDe(ev.entree).includes('Premier sang'))).toBe(true);
+    const coupEtFaits = banc.getState().battle!.log.flatMap((ev): ('coup' | FaitApplique)[] => (ev.entree.sorte === 'coup' ? ['coup'] : ev.entree.sorte === 'fait' ? [ev.entree.fait] : []));
+    expect(coupEtFaits, 'le coup, puis le retrait du perdant').toEqual(['coup', { genre: 'retrait', cible: E.id, camp: 'hostile', raison: 'firstBlood', valeur: -1 }]);
     const over = checkBattleOver(banc.getState, banc.setState);
     draineCascade(banc.getState);
     expect(over).toBe(true);

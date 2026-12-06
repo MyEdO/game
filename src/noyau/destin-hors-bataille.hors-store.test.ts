@@ -58,7 +58,7 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     expect(H).not.toHaveProperty('deces');
     expect(H.outOfRencontre).toBeFalsy();
     expect(H.exitReason).toBeUndefined();
-    expect(s.journal.map((e) => texteDe(e))).toContain(tr('cs.fateFlee', { name: nomDe(H) }));
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'retrait'), 'aucune rencontre à quitter').toEqual([]);
     expect(faitsDe(s.journal).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 }]);
   });
 

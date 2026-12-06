@@ -54,8 +54,8 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
 /** `survivre` : LDB 17 l.31 ; LDB 16 l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
- *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; le Point de Destin sacrifié et la sortie des États
- *  sont émis dans `a`. */
+ *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; le Point de Destin sacrifié, la sortie des États
+ *  et le retrait de la rencontre sont émis dans `a`. */
 export function survivreParLeDestin(c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique): boolean {
   if (c.dead) return false;
   const sacrifice = varierLaReserve(c, 'fate', -1);
@@ -64,7 +64,7 @@ export function survivreParLeDestin(c: Combatant, auteur: string | null, enRenco
   purgerEtats(c, (x) => x.id === COND.hemorragique, a);
   c.wounds.current = Math.max(1, c.wounds.current);
   poserInconscientSiAbsent(c, auteur);
-  if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur);
+  if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur, a);
   return true;
 }
 

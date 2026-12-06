@@ -21,6 +21,7 @@ import type {
   HitLocation,
   ItemInstance,
   EffectSource,
+  RaisonDuRetrait,
 } from './types';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
@@ -130,10 +131,11 @@ export interface FaitDeLogement extends FaitSurUneCible {
   depart?: true;
 }
 
-/** Un membre d'une bande en déroute fuit la rencontre. MSRC 14 l.163-165 ; LDB 13 l.19 ; MyEdO/game#5539 */
-export interface FaitDeFuite extends FaitSurUneCible {
-  genre: 'fuite';
-  /** Un membre de moins à la rencontre. */
+/** Une sortie vivante de la rencontre (`sortirDeLaRencontre`). LDB 17 l.31 ; #215 ; #237 */
+export interface FaitDeRetrait extends FaitSurUneCible {
+  genre: 'retrait';
+  raison: RaisonDuRetrait;
+  /** Un combattant de moins à la rencontre. */
   valeur: -1;
 }
 
@@ -330,7 +332,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeFuite | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
@@ -378,9 +380,6 @@ export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: Fai
 /** Le fait de privation `issue` de `cible` pour le besoin `besoin`. */
 export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'kind'>, besoin: FaitDePrivation['besoin'], issue: IssueDePrivation): FaitDePrivation =>
   ({ genre: 'privation', cible: cible.id, camp: campOf(cible), besoin, ...issue });
-
-/** Le fait de fuite de `cible`. */
-export const faitDeFuite = (cible: Pick<Combatant, 'id' | 'kind'>): FaitDeFuite => ({ genre: 'fuite', cible: cible.id, camp: campOf(cible), valeur: -1 });
 
 export type NatureDEffet = 'effet' | 'metamorphose' | 'mutation' | 'contrecoup' | 'lumiere' | 'sequelle';
 

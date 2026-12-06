@@ -258,7 +258,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 describe('#5347 — sans auteur, ou sur un allié : `onSlain` seul', () => {
   it('la fuite (`sortirDeLaRencontre`, sans auteur) n’émet que `onSlain`', () => {
     const { H, E } = duel('ennemi');
-    sortirDeLaRencontre(E, 'fuite', null, cat());
+    sortirDeLaRencontre(E, 'fuite', null, [], cat());
     checkBattleOver(g, banc.setState);
     expect(aMisHorsDeCombat(E)).toBe(true);
     expect(estMort(E)).toBe(false);

@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, frapper, horsBataille } from './coupHorsBataille.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { retraitsDuJournal } from './combatLog.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyCast } from './combatFlow';
@@ -93,6 +94,7 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
     expect(conditions.some((c) => c.id === COND.hemorragique)).toBe(false);
     expect(H.fate).toBe(avant.fate - 1);
     expect(H.outOfRencontre).toBe(true);
+    expect(retraitsDuJournal(banc.getState().battle!.log), 'la sortie de la rencontre, dite').toEqual([{ kind: 'information', fait: { genre: 'retrait', cible: H.id, camp: 'groupe', raison: 'destin', valeur: -1 } }]);
   });
 });
 

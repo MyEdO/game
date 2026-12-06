@@ -8239,19 +8239,16 @@ const auSeuilDeBlessures = (c: Combatant, pct: number): boolean => !!c.wounds &&
  *  navire amène son pavillon, une créature est repoussée. Idempotent (`outOfRencontre` déjà posé → no-op) ;
  *  muet sur une cible déjà hors d'action (mort/coulée) — `isOutOfAction` couvre alors seule la fin de
  *  rencontre. MDG 15 l.143, l.166-168 */
-function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | undefined, cat: Catalogue): EntreeDuJournal[] {
+function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | undefined, cat: Catalogue): Applique {
   if (vc?.type !== 'woundsThreshold') return [];
   const cibles = vc.targetId === undefined
     ? battle.combatants.filter((c) => c.kind === 'ennemi' && !c.inert)
     : [inBattleId(battle, vc.targetId.id)].filter((c): c is Combatant => !!c);
-  return cibles.filter((c) => !isOutOfAction(c, cat) && auSeuilDeBlessures(c, vc.atOrBelowPercent)).map((c) => {
-    if (estNavire(c, cat)) {
-      sortirDeLaRencontre(c, 'reddition', null, cat); // #237 : pavillon amené
-      return ligneDeTexte(tr('cf.reddition', { name: nomDe(c) }));
-    }
-    sortirDeLaRencontre(c, 'repousse', null, cat);
-    return ligneDeTexte(tr('cf.repousse', { name: nomDe(c) }));
-  });
+  const a: Applique = [];
+  for (const c of cibles.filter((x) => !isOutOfAction(x, cat) && auSeuilDeBlessures(x, vc.atOrBelowPercent))) {
+    sortirDeLaRencontre(c, estNavire(c, cat) ? 'reddition' : 'repousse', null, a, cat);
+  }
+  return a;
 }
 
 /** DUEL JUDICIAIRE — premier sang (#471, NADJ 06 l.175-177) : « le premier sang est la première
@@ -8264,8 +8261,7 @@ function resolveFirstBlood(target: Combatant, auteur: string, vc: VictoryConditi
   if (vc?.type !== 'firstBlood' || target.outOfRencontre || target.dead) return;
   const threshold = vc.threshold ?? 3;
   if (lostThisHit <= threshold) return;
-  sortirDeLaRencontre(target, 'firstBlood', auteur, cat);
-  sink.push(ligneDeTexte(tr('cf.premierSang', { name: nomDe(target) })));
+  sortirDeLaRencontre(target, 'firstBlood', auteur, sink, cat);
 }
 
 export function checkBattleOver(get: Get, set: SetFn): boolean {

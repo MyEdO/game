@@ -10,11 +10,11 @@ import { engage } from './creation/engagement.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
 import { inBattleId } from './monde/combatants';
 import { draineEtLit } from './cascade.testkit';
+import { retraitsDuJournal } from './combatLog.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { campOf } from '../engine/relations';
 import { isOutOfAction } from '../engine/conditions';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { type EntreeDuJournal } from '../engine/journal';
 import type { Combatant, Weapon } from '../engine/types';
 import type { SpellData } from '../data';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
@@ -78,9 +78,8 @@ function jouerLaDeroute(banc: Banc, de: number): CascadeStep {
   return etape;
 }
 
-const journal = (banc: Banc): EntreeDuJournal[] => banc.getState().battle!.log.map((e) => e.entree);
 const fuyards = (banc: Banc): string[] => banc.getState().battle!.combatants.filter((c) => c.exitReason === 'fuite').map((c) => c.id);
-const faitsDeFuite = (banc: Banc): string[] => journal(banc).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'fuite' ? [e.fait.cible] : []));
+const retraits = (banc: Banc) => retraitsDuJournal(banc.getState().battle!.log);
 
 describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)', () => {
   it('un quart tombé, Test raté : la bande fuit, à 0 Blessure comprise, et perd', () => {
@@ -89,7 +88,7 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     abattre(banc, ids[0]!);
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual(ids);
-    expect(faitsDeFuite(banc)).toEqual(ids);
+    expect(retraits(banc).map((r) => r.fait), 'un retrait par fuyard').toEqual(ids.map((cible) => ({ genre: 'retrait', cible, camp: 'hostile', raison: 'fuite', valeur: -1 })));
     draineEtLit(banc.getState);
     expect(banc.getState().battle!.over).toBe('victoire');
   });
@@ -111,6 +110,7 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     abattre(banc, ids[1]!);
     expect(etapeDeDeroute(banc)).toBeUndefined();
     expect(fuyards(banc)).toEqual([ids[2]]);
+    expect(retraits(banc), 'le retrait du fuyard, au kind fuite').toEqual([{ kind: 'fuite', fait: { genre: 'retrait', cible: ids[2], camp: 'hostile', raison: 'fuite', valeur: -1 } }]);
     draineEtLit(banc.getState);
     expect(banc.getState().battle!.over).toBe('victoire');
   });

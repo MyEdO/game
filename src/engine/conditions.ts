@@ -14,6 +14,7 @@ import {
   type Difficulty,
   type Main,
   type ConditionId,
+  type RaisonDuRetrait,
 } from './types';
 import { evalCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
@@ -1268,9 +1269,10 @@ export function poserInconscientSiAbsent(c: Combatant, auteur: string | null, ca
   if (!c.conditions.some((x) => x.id === COND.inconscient)) poserInconscient(c, auteur, undefined, cat);
 }
 
-/** La sortie vivante de la rencontre, pour `raison`, par `auteur` : LDB 17 l.31 ; #215 ; #237. */
-export function sortirDeLaRencontre(c: Combatant, raison: NonNullable<Combatant['exitReason']>, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): void {
+/** La sortie vivante de la rencontre, pour `raison`, par `auteur`, émise dans `a` : LDB 17 l.31 ; #215 ; #237. */
+export function sortirDeLaRencontre(c: Combatant, raison: RaisonDuRetrait, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(c, auteur, () => { c.outOfRencontre = true; c.exitReason = raison; }, cat);
+  a.push(entreeDeFait(c, { genre: 'retrait', cible: c.id, camp: campOf(c), raison, valeur: -1 }));
 }
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */
