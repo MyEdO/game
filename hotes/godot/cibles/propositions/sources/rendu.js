@@ -987,7 +987,7 @@
       ? `${Kit.sousTitre({ texte: `Après ${b.rounds.length} Rounds de bataille` })}<div class="dr">${echapper((c.allies.gagne ? allies : ennemis).nom)} l’emporte</div><p data-texte="phrase d'issue">${echapper(c.phrase)}</p>`
       : `${Kit.sousTitre({ texte: `Round de bataille ${b.round.rang} / ${b.round.sur}` })}<div class="dr">${allies.puissance} contre ${ennemis.puissance}</div><p data-texte="phrase d'issue">Les Personnages réduisent l’ennemi de ${c.allies.ote}, l’ennemi réduit les Personnages de ${c.ennemis.ote}.</p>`;
     return Kit.cadre(`${ost(c.allies, allies, b.bonus, '')}<div class="milieu">${milieu}</div>${ost(c.ennemis, ennemis, 0, 'droite')}
-      <div class="gestes">${c.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { armee: !!g.principal })).join('')}</div>`, { fond: 'parchemin', ruban: echapper(c.titre), classe: issue ? 'issue' : '', attrs: pose('epreuve', { piece: 'carton' }) });
+      <div class="gestes">${c.gestes.map((g) => Kit.plaque(echapper(g.libelle), g.libelle.length > 14 ? 'data-large' : '', { armee: !!g.principal })).join('')}</div>`, { fond: 'parchemin', ruban: echapper(c.titre), classe: issue ? 'issue' : '', attrs: pose('epreuve', { piece: 'carton' }) });
   };
   const bataille = (b) => [
     Kit.cartouche({ icone: dessin('epee'), nom: 'Bataille de masse', sous: b.round ? `Round de bataille ${b.round.rang} / ${b.round.sur}` : 'La bataille est terminée', taille: 'titre', cle: 'titre', attrs: AU_TITRE }),

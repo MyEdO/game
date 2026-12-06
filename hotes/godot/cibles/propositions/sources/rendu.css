@@ -126,7 +126,8 @@
 #epreuve .milieu .dr{font-family:"Grenze Gotisch";font-weight:600;font-size:24px;line-height:32px;color:#3a1a10;white-space:nowrap}
 #epreuve .milieu p{margin:3px 0 0;font-style:italic;font-size:12.5px;line-height:16px;color:#2a1d12}
 #epreuve .gestes{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:9px}
-#epreuve .gestes .plaque{flex:none;min-width:190px}
+#epreuve .gestes .plaque{flex:none;width:190px}
+#epreuve .gestes .plaque[data-large]{width:230px}
 
 /* 4. Lieu, l'interlude : les Activités restantes sous le cartouche, la carte de la ville au milieu, le lieu choisi au
    coin haut-droit ; ses Activités fermées en fer, deux par rang, leur raison au survol */
