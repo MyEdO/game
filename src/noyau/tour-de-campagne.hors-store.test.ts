@@ -1325,6 +1325,26 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
     }
   });
 
+  it('conquérir et chasser pèsent le rapport de forces : leurs membres debout sur la force hostile du lieu, borné à 1, multiplie l’utilité ; la cible forte cède à la faible plus lointaine', () => {
+    const PROFILS = { conquiert: auxButs({ conquerir: 1 }), chasse: auxButs({ chasser: 1 }) };
+    const eALaLigue: WorldMap = { ...carte(), places: carte().places.map((p) => (p.id === E ? { ...p, tenant: { faction: { id: LIGUE as never } } } : p)) };
+    const o = lancerSur(eALaLigue, jeuAuxProfils(PROFILS));
+    try {
+      const conquerant = poserSous(o, 'Conquérant', ['lc'], E, LIGUE, 'conquiert');
+      const garnison = poserSous(o, 'Garnison', ['g1', 'g2', 'g3'], D, GUILDE, undefined);
+      expect(choixDeLIA(o, conquerant), 'D à 4 km sous trois gardes (1/3 ÷ 2 = 1/6) cède à C à 8 km, sans garde (1/3)').toEqual({ ordre: marche(3, D), motif: vise('conquerir', C) });
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: garnison }, vers: { lieu: { id: A } } } as GameOp);
+      const sentinelle = poserSous(o, 'Sentinelle', ['g4'], D, GUILDE, undefined);
+      expect(choixDeLIA(o, conquerant), 'à forces égales en D, le rapport vaut 1 : D à 4 km (1/2)').toEqual({ ordre: marche(3, D), motif: vise('conquerir', D) });
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: sentinelle }, vers: { lieu: { id: A } } } as GameOp);
+      poserSous(o, 'Ligue forte', ['l1', 'l2', 'l3'], B, LIGUE, undefined);
+      const chasseur = poserSous(o, 'Chasseur', ['gh'], C, GUILDE, 'chasse');
+      expect(choixDeLIA(o, chasseur), 'B à 4 km sous trois ligueurs (1/6) cède à E à 8 km sous le seul conquérant (1/3)').toEqual({ ordre: marche(2, D), motif: vise('chasser', E) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('à utilité égale, l’ordre des buts départage, puis l’id du lieu', () => {
     const PROFILS = { egaux: auxButs({ chasser: 1, conquerir: 1 }), chasse: auxButs({ chasser: 1 }) };
     const o = lancerSur(carte(), jeuAuxProfils(PROFILS));
