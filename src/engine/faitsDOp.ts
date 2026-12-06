@@ -107,8 +107,11 @@ export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosV
  *  déclare le refus et le geste de chacune : la Météo du prochain jet, l'Activité de voyage supplémentaire et l'embuscade
  *  de la route. EDOC 08 l.195, l.227, l.230 */
 const OPS_DU_TRAJET = ['meteoDuProchainJet', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute'] as const satisfies readonly GameOp['op'][];
+/** Le nom d'une op du trajet (`OPS_DU_TRAJET`). */
 export type NomDOpDuTrajet = (typeof OPS_DU_TRAJET)[number];
+/** Une op du trajet, à son payload (`GESTES_DU_TRAJET`, `noyau/opsDuMonde.ts`). */
 export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
+/** L'op `o` est-elle une op du trajet terrestre en cours ? Seul prédicat de la famille. */
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);
 /** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
  *  le déplacement, le marché, le paiement en objets, le dieu tiré, la dépense d'Activités du groupe et celles du trajet ;
