@@ -1168,6 +1168,17 @@
     "hint": "Lorsque cette option est activée, un mentor doit être disponible pour acheter une Augmentation de Caractéristique ou de Compétence hors Carrière (LDB 07 l.89). Le prix reste doublé. L’option est désactivée par défaut."
   },
   {
+    "id": "ascension-vers-le-pouvoir",
+    "type": "reglesOptionnelles",
+    "label": "Ascension vers le pouvoir",
+    "ref": "MSRC 17 l.301-303",
+    "maison": "« Les détails sont du ressort de votre MJ » (MSRC 17 l.303). Le jeu reconnaît pour offrande les deux actes que cite le livre : recruter, quand une recrue, loyale ou non, entre dans la compagnie du porteur, et faire se détacher un lieu, quand sa compagnie prend un lieu. Une offrande vaut pour le niveau courant du porteur ; la création d’un personnage au-delà du premier niveau en est dispensée (#6002).",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée, le porteur d’une carrière d’ascension, comme le Guerrier de Tzeentch, ne monte à un niveau supérieur de sa carrière qu’après une offrande à son niveau courant : une recrue entrée dans sa compagnie, ou un lieu que sa compagnie prend (MSRC 17 l.303). Désactivée, le MJ le dispense d’offrande."
+  },
+  {
     "id": "vents-tourbillonnants",
     "type": "reglesOptionnelles",
     "label": "Vents Tourbillonnants",
