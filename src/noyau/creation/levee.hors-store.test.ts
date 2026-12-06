@@ -5,14 +5,12 @@
  * tire son espèce parmi celles qui l'offrent. LDB 04 l.91 ; CRB 006 l.5-17
  */
 import { describe, it, expect } from 'vitest';
-import { capterLeJournal, ouvrirLeBanc } from '../banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc } from '../banc.testkit';
+import { entreeDeDonnee } from '../../engine/journal';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { tenuParUnHumain } from '../sieges';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
-import { dataLabel } from '../../data/schemas/dataLabel';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { t } from '../../i18n';
 import { especesQuiOffrent, recrueDeLaCarriere, validateStep, type CreatorDraft } from './brouillon';
 import { brouillonDeLaPartie } from './vueDeLaCreation';
 
@@ -26,14 +24,13 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     const banc = ouvrirLeBanc();
     setDesFixes(true);
     try {
-      const journal = capterLeJournal(banc);
+      const journal = capterLesEntrees(banc);
       const d = leve(banc.getState().leverLeBrouillon(brouillonDeLaPartie(1, 0, banc.getState().catalogue), 'presentation'));
       const cat = banc.getState().catalogue;
       expect(d.speciesRoll?.ids[0]).toBe(d.speciesId);
       expect(validateStep(d, 'presentation', cat)).toBeNull();
       expect([banc.getState().pendingCascade, banc.getState().levee]).toEqual([null, null]);
-      const espece = dataLabel(entreeDe('species', d.speciesId, cat)!.label);
-      expect(journal).toContain(t('crea.journal.especeTiree', { jet: d.speciesRoll!.roll, espece }));
+      expect(journal).toContainEqual(entreeDeDonnee({ category: 'especes', id: d.speciesId }, { nature: 'especeTiree', jet: d.speciesRoll!.roll }));
     } finally {
       resetDesFixes();
     }

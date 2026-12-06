@@ -40,7 +40,7 @@ import { tableDesRacesAleatoires } from '../../data/schemas/catalogue/creation';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
-import { ligneDeTexte } from '../../engine/journal';
+import { entreeDeDonnee } from '../../engine/journal';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
 import { cleDuTrait } from '../../engine/statEntry';
@@ -254,7 +254,7 @@ export const TABLES = {
       const ou = ouMene(get, step.actorId);
       const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
       ecrire(get, set, ou, avecLeJetDEspece(menee(get, ou).brouillon, roll, get().catalogue));
-      return { applique: [ligneDeTexte(t('crea.journal.especeTiree', { jet: roll, espece: dataLabel(garanti(entreeDe('species', id, get().catalogue), id, 'espèce tirée').label) }))] };
+      return { applique: [entreeDeDonnee({ category: 'especes', id }, { nature: 'especeTiree', jet: roll })] };
     },
     /** La rangée des espèces qui offrent la carrière que le dé tombé atteint (`avecLeJetDEspece`). */
     tirageDEspeceParCarriere: (get, set, step) => {
