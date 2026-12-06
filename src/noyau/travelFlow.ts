@@ -25,7 +25,7 @@ import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { bandesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, incubationPendantLeVoyage } from './expositionAMaladie';
-import { porteursABord } from './shipCrew';
+import { porteursABord, porteursDesBetes } from './shipCrew';
 
 /** Id du protocole de reprise TERRESTRE (effets DIFFÉRÉS dans `travelPlan.land.interrupt`). */
 const LAND_PERIL_INTERRUPT = 'travel-land';
@@ -34,6 +34,8 @@ import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+import { betesHorsRencontre } from './monde/combatants';
+import { touchActors } from './combatOrParty';
 import { estBateauFluvial, lieuDuGroupe, placeById, otherEnd, refusDAcces, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { billetApresDepart, offreDePassage, type OffreDePassage } from './billetFlow';
 import {
@@ -617,7 +619,7 @@ function runTravelDays(get: Get, set: Set): void {
   const plan0 = get().travelPlan;
   // Empreinte des maladies DÉJÀ portées au départ — posée une seule fois par trajet (une reprise
   // après interruption retrouve celle du départ). Lue par la Phase d'arrivée (EDOC 09 l.21).
-  if (plan0 && !plan0.diseasesAtStart) set({ travelPlan: { ...plan0, diseasesAtStart: diseaseKeys(get().party) } });
+  if (plan0 && !plan0.diseasesAtStart) set({ travelPlan: { ...plan0, diseasesAtStart: diseaseKeys([...get().party, ...betesHorsRencontre(get())]) } });
   // SEGMENT courant seulement — les journées passées ont été lues à leur halte du soir.
   const recap: TravelRecap | null = plan0 ? segmentDuVoyage(plan0, []) : null;
   let guard = 0;
@@ -1294,7 +1296,7 @@ function buildForcedPaceStep(driver: { actor: Combatant; value: number; support?
 
 /** LDB 20 l.206 ; EDOC 09 l.21 */
 function avancerLeTrajetTerrestre(get: Get, set: Set, minutes: number): BuiltCascadeStep[] {
-  const voyageurs = porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER);
+  const voyageurs = [...porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
   const dus = calculerLesTestsDExposition(get, set, minutes, [voyageurs], incubationPendantLeVoyage(get));
   get().avancerLHorloge(minutes);
   return bandesDeContagion(get, set, dus);
@@ -1308,9 +1310,9 @@ function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayConte
   return { applique, insert: avancerLeTrajetTerrestre(get, set, Math.round(result.hours * 60)) };
 }
 
-/** Clés `<idHéros>|<idMaladie>` des maladies portées par le groupe — empreinte de départ d'un trajet. */
-const diseaseKeys = (party: Combatant[]): string[] =>
-  party.flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
+/** Clés `<idPorteur>|<idMaladie>` des maladies portées par le groupe et ses bêtes — empreinte de départ d'un trajet. */
+const diseaseKeys = (porteurs: Combatant[]): string[] =>
+  porteurs.flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
 
 /**
  * PHASE D'ARRIVÉE, volet maladies — EDOC 09 l.21. Toute maladie encore en INCUBATION qui n'était pas
@@ -1320,14 +1322,13 @@ const diseaseKeys = (party: Combatant[]): string[] =>
 function declareArrivalDiseases(get: Get, set: Set, atStart: string[]): EntreeDuJournal[] {
   const avant = new Set(atStart);
   const lines: EntreeDuJournal[] = [];
-  const party = get().party;
-  for (const h of party) {
+  for (const h of [...get().party, ...betesHorsRencontre(get())]) {
     for (const dz of h.diseases ?? []) {
       if (dz.phase !== 'incubation' || avant.has(cleDeMaladieDeVoyage(h.id, dz.id))) continue;
       lines.push(...declareDisease(h, dz, battleRng(), get().catalogue));
     }
   }
-  if (lines.length) set({ party: [...party] });
+  if (lines.length) set(touchActors(get()));
   return lines;
 }
 
