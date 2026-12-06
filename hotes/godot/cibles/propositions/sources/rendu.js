@@ -492,12 +492,13 @@
     ...(e.offres ?? []).map(offre),
   ];
 
-  /* 7. Ce que rend une victoire, dans une fenêtre du bas sous la bannière : l'Expérience et l'argent, les vaincus, le
-     butin, à qui va chaque objet ; l'action unique de l'issue en pied */
+  /* 7. Ce que rend une victoire, dans une fenêtre du bas sous la bannière : les pertes, les vaincus, le butin et le
+     destinataire de chaque objet, choisi parmi les membres ; l'action unique de l'issue en pied. L'Expérience et
+     l'argent se disent sous la bannière */
   const butin = (b, action) => bandeauDuJet('Butin', 'butin', places('fenetre', {
-    gauche: `<div class="gains">${Kit.reserves([jetonDe({ id: 'experience', nom: 'Expérience', valeur: b.experience })], 'grand')}<div class="argent"><b class="gothique">${b.argent.shillings}/${b.argent.pence}</b><span class="rubrique">Argent</span></div></div>`,
+    gauche: `<div class="lignes-b pertes">${Kit.rubrique({ texte: 'Pertes' })}${b.pertes.length ? Kit.defile(b.pertes.map((x) => `<div class="ligne-b"><span data-texte="perte ${echapper(x.nom)}">${echapper(x.nom)}</span><i>${echapper(x.perte)}</i></div>`).join(''), { liste: true }) : Kit.glose({ texte: 'Aucune perte.' })}</div>`,
     centre: `<div class="vaincus">${Kit.rubrique({ texte: 'Vaincus' })}${b.vaincus.map((v) => Kit.ligneDeListe({ nom: `${echapper(v.nom)} ×${v.nombre}`, fin: v.depecer ? options([['Dépecer']]) : '' })).join('')}</div>`,
-    droite: `<div class="lignes-b">${Kit.rubrique({ texte: 'Butin, à qui va chaque objet' })}${b.objets.map((o) => `<div class="ligne-b"><span data-texte="butin ${echapper(o.nom)}">${echapper(o.nom)}</span><i class="rubrique">Attribuer</i>${o.pour.map((h) => portraitDuBuste(h, { taille: 'menu' })).join('')}</div>`).join('')}</div>` }),
+    droite: `<div class="lignes-b objets">${Kit.rubrique({ texte: 'Butin, à qui va chaque objet' })}${Kit.defile(b.objets.map((o) => `<div class="ligne-b"><span data-texte="butin ${echapper(o.nom)}">${echapper(o.nom)}</span>${Kit.listeAChoisir({ entrees: b.compagnie.map((c) => ({ cle: c.cle, nom: c.nom, precision: c.charge })) }, o.a, '', { coche: dessin('coche'), attente: 'À qui ?' })}</div>`).join(''), { liste: true })}</div>` }),
   [Kit.plaque(echapper(action), '', { armee: true, taille: 'geste' })]);
 
   /* ───────── les options ───────── */
@@ -1658,7 +1659,7 @@
     /* 5. Combat : le tour de l'actif */
     combat: { ...COUR, poser: tourDeCombat },
     /* 7. Issue d'un combat : la bannière, l'action unique dessous, le système */
-    recit: { ...COUR, poser: (e) => [SYSTEME, issueAuxPlaces(echapper(e.titre), { suite: e.suite ? echapper(e.suite) : '', geste: e.butin ? '' : Kit.plaque(echapper(e.action), '', { armee: true, taille: 'appel' }) }), ...(e.butin ? [butin(e.butin, e.action)] : [])] },
+    recit: { ...COUR, poser: (e) => [SYSTEME, issueAuxPlaces(echapper(e.titre), { suite: e.butin ? `${e.butin.experience} PX pour chaque membre${Kit.separateur()}${e.butin.argent.shillings}/${e.butin.argent.pence} répartis entre les bourses` : e.suite ? echapper(e.suite) : '', geste: e.butin ? '' : Kit.plaque(echapper(e.action), '', { armee: true, taille: 'appel' }) }), ...(e.butin ? [butin(e.butin, e.action)] : [])] },
   };
   /* 3. Fiche : le dossier d'une possession sur la mer, ou le héros sur le mur */
   GABARITS.fiche = 'possession' in etat

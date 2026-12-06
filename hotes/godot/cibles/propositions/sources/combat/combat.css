@@ -174,11 +174,11 @@
 /* une suite de frappe : la consigne tient la place du meuble, le champ reste à cliquer */
 .glose.consigne{margin:14px 0 0;height:70px}
 
-/* la fin du combat : la conséquence sous le cartouche ; la victoire rend ses gains dans le bandeau du bas */
-.gains{display:flex;align-items:flex-start;gap:22px;padding-top:6px}
-.argent span{font-size:12px;line-height:17px;color:#2a1d12}
-.argent{display:flex;flex-direction:column;align-items:center}
-.argent b{height:46px;line-height:46px;font-size:30px;color:#3a1a10}
+/* la fin du combat : la victoire rend dans le bandeau du bas ses pertes, une ligne par membre touché, qui défilent */
+.lignes-b.pertes{padding-left:0;border-left:0;display:flex;flex-direction:column}
+.pertes .defile{flex:1;min-height:0}
+#jet .pertes .ligne-b{height:26px}
+.pertes .ligne-b i{font-size:14px}
 .vaincus,.lignes-b{padding-left:22px;border-left:1px solid rgba(60,40,20,.4);height:108px}
 .vaincus .rub,.lignes-b .rub{margin-bottom:3px}
 #jet .vaincus .options .plaque{min-width:0}
@@ -186,3 +186,11 @@
 .ligne-b span{flex:1}
 .ligne-b i{font-style:normal;font-size:13px;color:var(--rouille)}
 
+/* le butin : un objet par ligne, son destinataire choisi dans la liste des membres (`listeAChoisir`), d'une hauteur de ligne */
+.objets .defile{flex:1;min-height:0}
+.lignes-b.objets{display:flex;flex-direction:column}
+#jet .objets .ligne-b{height:29px;display:grid;grid-template-columns:minmax(0,1fr) 172px;align-items:center}
+.objets .liste-a-choisir{width:172px}
+.objets .liste-a-choisir>.tete>.champ>input{height:24px;padding-right:34px;font-size:15px}
+.objets .liste-a-choisir>.tete>.vider{display:none}
+.objets .liste-a-choisir>.tete>.voir{height:24px;line-height:24px}

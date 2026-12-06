@@ -11,9 +11,11 @@ export default {
     {
       ...issue('fin-victoire', 'Victoire', null, 'Reprendre'),
       butin: {
+        pertes: [{ nom: 'Ilyanwe la Voilée', perte: 'Nez cassé' }, { nom: 'Berta', perte: 'Hors de combat' }],
         experience: 20, argent: { shillings: 14, pence: 6 },
         vaincus: [{ nom: 'Orc', nombre: 1 }, { nom: 'Tireur gobelin', nombre: 1 }, { nom: 'Grand Loup', nombre: 1, depecer: true }],
-        objets: ['Hache', 'Arc', 'Bouclier'].map((nom) => ({ nom, pour: ['ilyanwe', 'berta'] })),
+        objets: [{ nom: 'Hache', a: 'berta' }, { nom: 'Arc', a: 'ilyanwe' }, { nom: 'Bouclier', a: 'berta' }],
+        compagnie: [{ cle: 'ilyanwe', nom: 'Ilyanwe la Voilée', charge: 'Enc 4 / 6' }, { cle: 'berta', nom: 'Berta', charge: 'Enc 5 / 8' }],
       },
     },
     issue('fin-defaite', 'Défaite', 'Le combat est perdu, la compagnie reprend pied sur les lieux.', 'Reprendre'),
