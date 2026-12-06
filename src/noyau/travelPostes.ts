@@ -101,9 +101,12 @@ export interface StageContext {
   relevesDuCamp: string[];
 }
 
+/** Les pions d'Exténué que porte le héros `h`, seul site du module qui lit cet État. */
+const pionsDExtenue = (h: Combatant): number => stacks(h, 'extenue');
+
 /** EDOC 08 l.176 */
 function aSouffertDExtenue(hero: Combatant, stage: StageContext): boolean {
-  return stacks(hero, 'extenue') > 0 || stage.relevesDuCamp.includes(hero.id);
+  return pionsDExtenue(hero) > 0 || stage.relevesDuCamp.includes(hero.id);
 }
 
 /** EDOC 08 l.157. */
@@ -643,7 +646,7 @@ export const TABLES = {
         for (const h of get().party.filter((x) => !x.dead)) {
           // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
           if (h.wounds.current < h.wounds.max) applyHealWounds(h, h.wounds.max - h.wounds.current, { wake: false, log: () => [] }, get().catalogue);
-          const ex = stacks(h, 'extenue');
+          const ex = pionsDExtenue(h);
           const sortie: Applique = [];
           if (ex > 0) removeCondition(h, 'extenue', ex, sortie, get().catalogue);
           j.push(...sortie);
