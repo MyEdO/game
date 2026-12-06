@@ -95,13 +95,15 @@ describe('strandingPenalty et strandingOccurs', () => {
 });
 
 describe('debrisEntangleFor', () => {
-  it('inclut les bornes de Taille et conserve l’état sans modificateur au-delà', () => {
+  // MDG 13 l.485-491 ; #5338
+  it('inclut les bornes de Taille ; au-delà de Grande, le navire reste empêtré sans pénalité', () => {
     const debris = findSeaHazard(DEBRIS, catA)!;
     expect(debrisEntangleFor(debris, 'minuscule', 1)).toEqual({ entangled: true, manDR: -2, mMod: -1 });
     expect(debrisEntangleFor(debris, 'petite', 1)).toEqual({ entangled: true, manDR: -2, mMod: -1 });
     expect(debrisEntangleFor(debris, 'moyenne', 1)).toEqual({ entangled: true, manDR: -1, mMod: 0 });
     expect(debrisEntangleFor(debris, 'grande', 1)).toEqual({ entangled: true, manDR: -1, mMod: 0 });
     expect(debrisEntangleFor(debris, 'enorme', 1)).toEqual({ entangled: true, manDR: 0, mMod: 0 });
+    expect(debrisEntangleFor(debris, 'monstrueuse', 1)).toEqual({ entangled: true, manDR: 0, mMod: 0 });
   });
 
   it('inclut la borne de la chance d’empêtrement', () => {

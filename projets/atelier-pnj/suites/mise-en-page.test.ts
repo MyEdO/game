@@ -62,9 +62,9 @@ describe('la mise en page de l’atelier', () => {
     expect(ecrite(racine).creature).toEqual({ id: profils[1].id });
   });
 
-  it('l’impression se pose hors de la vue, que l’impression masque', () => {
+  it('l’impression se pose hors de la vue, que l’impression masque, sur le parchemin de l’atelier qui donne ses encres à la fiche', () => {
     const racine = page();
     presser(racine, 'imprimer');
-    expect(racine.querySelectorAll(':scope > .impression > article.fiche')).toHaveLength(1);
+    expect(racine.querySelectorAll(':scope > .impression.atelier.parchemin > article.fiche')).toHaveLength(1);
   });
 });
