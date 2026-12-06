@@ -69,7 +69,7 @@ import { isFlankOrRear } from './combatGeometry';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
-import { creatureAttacks } from '../../engine/creatureAttacks';
+import { areGrappling, membreDeLaPrise } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher } from '../../engine/magic';
 import { determinationDe } from '../../engine/talentEffects';
@@ -919,28 +919,14 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     return total;
   };
 
-  /** Bonus de POSITIONNEMENT d'une case d'arrivée `to` pour attaquer `target` (Lot 3) : flanc/dos +
-   *  gain de couvert pour soi + respect de la portée préférée (tireur/lanceur reste à distance+LdV ;
-   *  mêlée au contact). Lot 4 : − danger-map (cases exposées) + cohésion (ne pas s'isoler de l'escouade). PUR. */
-  // Empoignade (LDB 14 l.161) : Empoigné au DÉBUT de son tour, son Action EST le Test opposé de Force — une
-  // créature Empoignée ne peut PAS prendre d'action normale (cast/tir/mêlée), son tour est VERROUILLÉ sur la
-  // lutte. Préempte donc le scoring (comme `isActionLocked`). « Briser » (Avantage STRICTEMENT supérieur,
-  // gratuit) n'est BÉNÉFIQUE qu'à un tireur/lanceur (il veut sa distance) : un mêleeur GAGNE à rester Empoigné
-  // (Dégâts BF+DR ignorant les PA + il fixe l'adversaire au sol). La décision break/test est PURE ; le
-  // résolveur impur (`runEnemyAI`) exécute « break » par re-décision (comme `spendResource`) ou le Test opposé.
-  // EXCEPTION Tentacules (LDB 85 l.405) UNIQUEMENT : « Si un tentacule est en Empoignade, vous pouvez utiliser
-  // une Action d'Attaque GRATUITE pour résoudre l'Empoignade AU LIEU de l'Action de la créature » — le tentacule
-  // tient pendant que le CORPS garde son Action normale (résolution gratuite dans aiCreatureFreeAttacks). La
-  // Langue préhensile (p.340) n'a PAS cette dérogation : « le démarrage d'une Empoignade (voir page 163) » → règle
-  // GÉNÉRALE → la créature est VERROUILLÉE comme tout grappleur (LOT B ; un Langue tireur à Avantage supérieur y
-  // « laisse partir la cible » via le Break). Seule la VICTIME (sans trait de tentacule) reste toujours verrouillée.
-  const holdsViaLimb = creatureAttacks(enemy.traits ?? []).some((a) => a.kind === 'tentacules');
+  // Empoigné, son Action est le Test opposé de Force, ou « Briser » s'il veut sa distance (tireur, lanceur) ; une prise
+  // que tient l'un de ses Tentacules se résout par sa gratuite (`aiCreatureFreeAttacks`) et lui laisse son Action.
+  // LDB 14 l.161 ; LDB 85 l.405
   {
-    const partner = enemy.grapplingWith?.find((id) => heroes.some((h) => h.id === id));
-    if (partner && !holdsViaLimb) {
-      const foe = heroes.find((h) => h.id === partner)!;
+    const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
+    if (foe) {
       const resolution: 'briser' | 'test' = enemy.advantage > foe.advantage && isShooterOrCaster ? 'briser' : 'test';
-      return forced({ kind: 'empoignade', targetId: partner, resolution });
+      return forced({ kind: 'empoignade', targetId: foe.id, resolution });
     }
   }
   // Meilleur cran de couvert dont la case `from` bénéficie face aux héros (échelle UNIQUE `engine/cover.ts`).
@@ -960,6 +946,9 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Couvert de la case COURANTE : référence commune à toutes les cases candidates (`pos` ne bouge pas
   // pendant la décision) — calculée une fois, jamais par candidat.
   const coverRankIci = coverRank(pos);
+  /** Bonus de POSITIONNEMENT d'une case d'arrivée `to` pour attaquer `target` (Lot 3) : flanc/dos +
+   *  gain de couvert pour soi + respect de la portée préférée (tireur/lanceur reste à distance+LdV ;
+   *  mêlée au contact). Lot 4 : − danger-map (cases exposées) + cohésion (ne pas s'isoler de l'escouade). PUR. */
   const positionValue = (to: Pt, target: Combatant): number => {
     let v = 0;
     // Flanc/dos (LDB 14 l.62) : frapper hors du champ de vision avant de la cible (gratuit). Nécessite
