@@ -28,7 +28,7 @@ import { auNoyau, heros } from './outils';
 import { acheterUnObjet, devisDeLObjet, objetDuHameau, panoplie, prendreSesArmes, refusDeLObjet } from './boutiques';
 
 /** Le plus haut niveau de carrière que la salle d'armes ouvre (0 : fermée). */
-export const niveauMaximal = (e: PartieDuRoguelite): number => (e.batiments.salle ? e.batiments.salle + 1 : 0);
+export const niveauMaximal = (e: PartieDuRoguelite): number => (e.niveaux.salle ? e.niveaux.salle + 1 : 0);
 
 
 /** Les achats de progression que la salle d'armes fait jouer au héros : les Compétences utiles (`estUtile`), le Talent

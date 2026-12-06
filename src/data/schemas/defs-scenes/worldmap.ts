@@ -94,22 +94,41 @@ export const landMarketProfileSchema = nommerChamps(z.strictObject({
  *  (`PlacePoi.service`) ; le lieu l'ouvre (`mapPlaceSchema`). #4277 */
 export const SERVICES_DU_LIEU: PorteeLocale<IdDEtablissement> = { collection: 'services', catalogue: 'établissements du lieu' };
 
+/** Le niveau atteint d'un établissement, quand il en a un. */
+export const niveauAtteintSchema = z.number().int().min(1);
+
 /** `PlaceService` — établissement d'un lieu (`id` stable, unique dans le lieu ; `kind` = id de `lieux-services.json`),
  *  hors port/marché qui portent leur schéma riche. `rest` = qualité et couchages d'auberge d'un établissement
  *  d'hébergement ; `couchages` absent : ceux du livre ; `scene` : la scène de l'établissement, l'unique lien
  *  établissement → scène ; `offres` : ce qu'il offre en plus de son type, ou à sa place sous le même id (`placeServices`) ;
+ *  `niveau` : le niveau atteint de sa sorte, absent au niveau 0, celui de sa sorte et de ce qu'il écrit
+ *  (`docs/plans/2026-12-01-lieu-unique.md` § 3.3) ;
  *  `when`/`refus` : son accès réservé (`champsDAcces`). #4277 ; MyEdO/game#5474 */
-export const placeServiceSchema = nommerChamps(z.strictObject({
+export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
   id: idDEtablissementSchema,
   kind: ref('serviceDeLieu'),
   label: z.string().optional(),
+  niveau: niveauAtteintSchema.optional(),
   rest: reposDAubergeSchema.optional(),
   scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),
   presences: refs('faction').optional(),
   offres: offresDEtablissementSchema.optional(),
   ...champsDAcces,
-}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), (lire) => {
+  const cat = lire.catalogueLu('serviceDeLieu');
+  return (service, ctx) => {
+    const faute = fauteDuNiveau(service, cat());
+    if (faute) ctx.addIssue({ code: 'custom', path: ['niveau'], message: faute });
+  };
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+
+/** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
+export function fauteDuNiveau(service: { kind: { id: string }; niveau?: number }, cat: Catalogue): string | null {
+  const declares = entreeDe('lieuxServices', service.kind.id, cat)?.niveaux?.length ?? 0;
+  return service.niveau !== undefined && service.niveau > declares ? `niveau ${service.niveau} : la sorte « ${service.kind.id} » en déclare ${declares}.` : null;
+}
 
 const libelleDuPoiSchema = z.string();
 

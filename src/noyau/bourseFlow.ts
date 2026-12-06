@@ -101,42 +101,57 @@ export function payerLesGages(get: Get, set: Set, montant: Money, cotisation?: C
 /** Ce que tout prix paie, au seul motif des prix. MyEdO/game#5468 */
 const MOTIF_DU_PRIX = 'service' satisfies MotifDeDepense;
 
-/** Un prix résolu sur qui le paie : son montant, son payeur et la cotisation qui le débite. MyEdO/game#5468 */
-export interface PrixResolu { montant: Money; payeur: Prix['payeur']; cotisation: Cotisation | undefined }
+/** Des objets d'un prix résolu : `nombre` unités du trapping `objet`. */
+export interface ObjetsDuPrix { objet: string; nombre: number }
+
+/** Un prix résolu sur qui le paie : son montant, les objets qu'il prend, son payeur et la cotisation qui le débite.
+ *  MyEdO/game#5468 */
+export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; payeur: Prix['payeur']; cotisation: Cotisation | undefined }
 
 /** Le prix `prix` payé, pour un payeur `heros`, par le héros `payeurId` : son montant, jamais négatif, évalué contre ce
- *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`). Sans héros qui le paie, son montant
- *  est nul et son refus le dit (`refusDuPrix`). MyEdO/game#5468 */
+ *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`), et ses objets, regroupés par objet.
+ *  Sans héros payeur `heros`, son montant est nul et son refus le dit (`refusDuPrix`). MyEdO/game#5468 */
 export function resoudreLePrix(s: Jeu, prix: Prix, payeurId: string | undefined): PrixResolu {
   const cotisation = cotisationDuPrix(prix.payeur, payeurId);
   const referent = typeof cotisation === 'object'
     ? porteursDeLaCotisation(s, cotisation)[0]
     : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
   const montant = referent ? fromBrass(Math.max(0, Math.round(valeurSansTirage(prix.montant.brass, referent)))) : ZERO_MONEY;
-  return { montant, payeur: prix.payeur, cotisation };
+  const objets = new Map<string, number>();
+  for (const o of prix.objets ?? []) objets.set(o.objet.id, (objets.get(o.objet.id) ?? 0) + o.count);
+  return { montant, objets: [...objets].map(([objet, nombre]) => ({ objet, nombre })), payeur: prix.payeur, cotisation };
 }
 
 /** Un prix hors d'un nœud `choix` (action, réponse, flow de scène) : le héros qui paie un prix `heros` est le meneur du
  *  monde (`meneurDuMonde`). MyEdO/game#5468 */
 export const prixHorsChoix = (s: Jeu, prix: Prix): PrixResolu => resoudreLePrix(s, prix, meneurDuMonde(s)?.id);
 
-/** Pourquoi le prix résolu ne se paie pas (`refusDuMontant`) ; `null` s'il se paie. */
-export const refusDuPrix = (s: EtatDesCompagnies, prix: PrixResolu): string | null => refusDuMontant(s, prix.montant, prix.cotisation);
+/** Pourquoi le prix résolu ne se paie pas : son montant (`refusDuMontant`), puis le premier de ses objets que les
+ *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`) ; `null` s'il se paie. */
+export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets, prix: PrixResolu): string | null {
+  const refus = refusDuMontant(s, prix.montant, prix.cotisation);
+  if (refus || !prix.objets.length) return refus;
+  const porteurs = porteursDeLaCotisation(s, prix.cotisation);
+  return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? null;
+}
 
-/** Paie le prix résolu, ou rend son refus sans rien débiter. */
+/** Paie le prix résolu, son montant puis ses objets, ou rend son refus sans rien débiter. */
 export function payerLePrix(get: Get, set: Set, prix: PrixResolu): string | null {
   const refus = refusDuPrix(get(), prix);
-  if (!refus) payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
-  return refus;
+  if (refus) return refus;
+  payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
+  for (const o of prix.objets) prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation), o.objet, o.nombre);
+  return null;
 }
 
 /** Ce que l'étape d'un nœud `choix` porte de son prix, sérialisable. */
-type MetaDuPrix = { prixDuChoix?: number; payeurDuChoix?: Prix['payeur'] };
-export const metaDuPrix = (prix: PrixResolu): MetaDuPrix => ({ prixDuChoix: toBrass(prix.montant), payeurDuChoix: prix.payeur });
+type MetaDuPrix = { prixDuChoix?: number; objetsDuChoix?: readonly ObjetsDuPrix[]; payeurDuChoix?: Prix['payeur'] };
+export const metaDuPrix = (prix: PrixResolu): MetaDuPrix =>
+  ({ prixDuChoix: toBrass(prix.montant), ...(prix.objets.length ? { objetsDuChoix: prix.objets } : {}), payeurDuChoix: prix.payeur });
 /** Le prix que l'étape d'un nœud `choix` porte, payé par son décideur `deciseurId` pour un payeur `heros`. */
 export const prixDeLEtape = (meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>
   meta?.prixDuChoix !== undefined && meta.payeurDuChoix
-    ? { montant: fromBrass(meta.prixDuChoix), payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(meta.payeurDuChoix, deciseurId) }
+    ? { montant: fromBrass(meta.prixDuChoix), objets: meta.objetsDuChoix ?? [], payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(meta.payeurDuChoix, deciseurId) }
     : undefined;
 
 /** La bourse de la compagnie `id` : la somme des bourses de son effectif (`effectifDeLaCompagnie`), une vue, jamais une
@@ -269,18 +284,36 @@ function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number): Re
  *  AUCUNE mutation. Rend la ligne que le journal en dit, le refus ou le paiement, l'objet nommé par la campagne
  *  (`objetDuNarratif`). */
 export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, portee?: PorteeDeCotisation): string {
-  const s = get();
-  const porteurs = porteursDeLaCotisation(s, portee);
-  const item = giveTrappingLabel({ objet: { id: objet } }, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue);
+  const porteurs = porteursDeLaCotisation(get(), portee);
+  const refus = refusDesObjets(get(), porteurs, objet, nombre);
+  if (refus) return refus;
+  prendreLesObjets(get, set, porteurs, objet, nombre);
+  return t('eff.paiementEnObjets', { item: nomDeLObjet(get(), objet), n: nombre });
+}
+
+/** L'objet `objet` nommé par la campagne (`objetDuNarratif`). */
+const nomDeLObjet = (s: EtatDesObjets, objet: string): string =>
+  giveTrappingLabel({ objet: { id: objet } }, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s));
+
+/** Ce qu'un paiement en objets lit de l'état : les objets de la campagne et le catalogue de la partie. */
+type EtatDesObjets = Pick<Jeu, 'campaignNarratif'> & Partial<CatalogueDeLaPartie>;
+
+/** Pourquoi les inventaires de `porteurs` ne paient pas `nombre` unités du trapping `objet` ; `null` s'ils les paient. */
+function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet: string, nombre: number): string | null {
   const stock = unitesDuTrapping(porteurs, objet);
-  if (stock < nombre) return t('eff.paiementEnObjetsRefuse', { item, n: nombre, stock });
+  return stock < nombre ? t('eff.paiementEnObjetsRefuse', { item: nomDeLObjet(s, objet), n: nombre, stock }) : null;
+}
+
+/** Prend `nombre` unités du trapping `objet` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,
+ *  que `refusDesObjets` a laissé passer. */
+function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], objet: string, nombre: number): void {
   const prises = prisesDuTrapping(porteurs, objet, nombre);
+  const cat = catalogueDu(get());
   set((etat) => ecrireActeur(etat, Object.keys(prises), (h) => {
     const porteur = structuredClone(h);
-    retirerLesUnites(porteur, prises[h.id]!, s.catalogue);
+    retirerLesUnites(porteur, prises[h.id]!, cat);
     return porteur;
   }));
-  return t('eff.paiementEnObjets', { item, n: nombre });
 }
 
 /** DRAINE le groupe pour une PERTE SCRIPTÉE (op `money` à `groupe`, négative) — GLOUTON PLAFONNÉ, miroir de

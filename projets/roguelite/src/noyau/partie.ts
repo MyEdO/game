@@ -29,7 +29,6 @@ import {
   type EntreeEnScene,
   type SaveGame,
   type Scene,
-  type WorldMap,
   snapshotSave,
   type RegleOptionnelleId,
   type RuleValue,
@@ -48,6 +47,9 @@ import {
   PREFERENCES,
   preferenceDef,
 } from '../../../../src/noyau';
+import { LIVRE_DU_ROGUELITE } from './livre';
+import { carteDuHameau } from './hameau';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
 
 export type PartieOuverte = PartieDuLancement['partie'];
 export type Resultat = PartieDuLancement['lancement'];
@@ -91,7 +93,8 @@ const MODIFICATIONS_DU_ROGUELITE = {
  *  `src/engine/magic.ts` ; `armure-regles-rapides` : LDB 63 l.95-103, MyEdO/game#4966 ; `voyage-privation-de-sommeil`
  *  écartée : un jour sans nuit de repos, une salle ou un jour au hameau, n'est pas une nuit blanche, MyEdO/game#5121 ;
  *  `interlude-avancement-par-endeavour` écartée : le roguelite n'a pas d'intermède, ses héros montent au retour.
- *  CRB 048 l.45, l.72. MyEdO/game#5277. */
+ *  CRB 048 l.45, l.72. MyEdO/game#5277. Son livre (`LIVRE_DU_ROGUELITE`) : les sortes des établissements du hameau,
+ *  MyEdO/game#5479. */
 export const JEU_DU_ROGUELITE = {
   id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: {
@@ -100,8 +103,9 @@ export const JEU_DU_ROGUELITE = {
       'interlude-avancement-par-endeavour': false,
     },
     modifications: MODIFICATIONS_DU_ROGUELITE,
+    livre: LIVRE_DU_ROGUELITE,
   },
-} satisfies JeuOuvert & JeuQuiSauvegarde;
+} satisfies JeuOuvert<typeof LIVRE_DU_ROGUELITE> & JeuQuiSauvegarde;
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 
 /** Pose les préférences du joueur que `stockage` garde, chacune à son défaut sans valeur gardée
@@ -123,13 +127,14 @@ export function reprendreLePilotage(): void {
 }
 const sansPersistance = (): void => {};
 
-/** La partie neuve, sur les scènes `scenesDeSejour` et la carte `carte`, ou rouverte, sa carte revenue de la save, avec
- *  son catalogue et ses dés. */
-export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[]; carte: WorldMap } | { save: SaveGame }): PartieAuGroupe {
+/** La partie neuve, sur les scènes `scenesDeSejour` et la carte du hameau (`carteDuHameau`), ou rouverte, sa carte
+ *  revenue de la save, avec son catalogue et ses dés. */
+export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[] } | { save: SaveGame }): PartieAuGroupe {
   if ('save' in entree) return rouvrirLaSauvegarde(entree.save, JEU_DU_ROGUELITE, sansPersistance, 0, PILOTAGE);
-  const { graine, scenesDeSejour, carte } = entree;
+  const { graine, scenesDeSejour } = entree;
   const campaignDoc = { scenes: scenesDeSejour, startSceneId: scenesDeSejour[0].id, narratif: emptyNarratif(), projet: null };
-  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: JEU_DU_ROGUELITE.composition.regles, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc, worldMap: carte });
+  const worldMap = carteDuHameau(composerLeJeu(JEU_DU_ROGUELITE.composition));
+  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: JEU_DU_ROGUELITE.composition.regles, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc, worldMap });
 }
 
 /** L'instantané de la partie et des règles de son catalogue ouvert. */

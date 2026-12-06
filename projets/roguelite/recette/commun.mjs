@@ -19,6 +19,10 @@ const cleDeLaPartieFixe = () => lireLaPartieFixe().cle;
 const contenu = (save) => save.data.contenuDuProjet.donnees;
 const reserve = (save) => save.data.compagnies.find((c) => c.id === save.data.compagnieDuGroupe).reserve;
 const membres = (save) => [...save.data.party, ...reserve(save).map((m) => m.heros)];
+/** Pose le niveau `niveau` de chaque établissement du hameau de la save (`PlaceService.niveau`, absent au niveau 0). */
+const poserLesNiveaux = (save, niveaux) => {
+  for (const sv of save.data.worldMap.places[0].services) if (sv.id in niveaux) { if (niveaux[sv.id]) sv.niveau = niveaux[sv.id]; else delete sv.niveau; }
+};
 /** Les erreurs de page de toutes les pages du script. */
 const erreurs = [];
 
@@ -133,6 +137,7 @@ export {
   page,
   polices,
   poserLaBourse,
+  poserLesNiveaux,
   poserLesTrophees,
   recharger,
   reserve,

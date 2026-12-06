@@ -59,7 +59,7 @@ const KNOWN: Record<string, number> = {
   'projets/malepierre/partie.ts': 1,
   'projets/roguelite/recette/debords.mjs': 1,
   'projets/roguelite/src/jeu/boutiques.ts': 1,
-  'projets/roguelite/src/jeu/village.ts': 3,
+  'projets/roguelite/src/jeu/village.ts': 2,
   'projets/roguelite/src/noyau/carriere.ts': 1,
   'projets/roguelite/src/noyau/heros.ts': 1,
   'projets/roguelite/src/ui/fiche.ts': 1,
@@ -155,7 +155,7 @@ const RAW_KNOWN: Record<string, number> = {
   'projets/roguelite/src/jeu/boutiques.ts': 4,
   'projets/roguelite/src/jeu/expedition.ts': 1,
   'projets/roguelite/src/jeu/valeurs.ts': 1,
-  'projets/roguelite/src/jeu/village.ts': 2,
+  'projets/roguelite/src/jeu/village.ts': 1,
   'projets/roguelite/src/noyau/heros.ts': 1,
   'projets/roguelite/src/ui/lieux.ts': 1,
 };

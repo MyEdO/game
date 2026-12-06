@@ -1,6 +1,6 @@
 /**
- * Les services du hameau : un bâtiment s'ouvre en grand sur le village, au-dessus du socle, comme dans Darkest
- * Dungeon. En tête, sur une ligne, le bâtiment (son palier, ce qu'il deviendra, le geste qui le bâtit) et la bourse ;
+ * Les services du hameau : un établissement s'ouvre en grand sur le village, au-dessus du socle, comme dans Darkest
+ * Dungeon. En tête, sur une ligne, l'établissement (son palier, ce qu'il deviendra, le geste qui le bâtit) et la bourse ;
  * puis sa page, qui remplit le cadre de grandes cartes (une recrue, un soin, une arme, une route) dont chacune porte
  * son geste, prix compris (`achat`) ; la croix du kit rend le village. Le socle dit ce qu'un clic fait : servir ce héros
  * (relais, forge, hospice, salle d'armes), l'emmener (départ), ou ouvrir sa fiche (ailleurs).
@@ -27,19 +27,18 @@ export type Emplacement = J.Tenue | 'armure';
 /** Ce que les services lisent de l'interface : l'état, le héros servi, l'emplacement ouvert à la forge, au départ
  *  la route et ceux qu'on emmène, et le héros dont le renvoi attend confirmation. */
 export interface Contexte { e: J.PartieDuRoguelite; client: string | null; emplacement: Emplacement; dest: string | null; choix: ReadonlySet<string>; congediement: string | null }
-export type Service = J.IdBatiment | 'depart' | 'chronique';
+export type Service = J.IdEtablissement | 'depart' | 'chronique';
 
-export const PICTO_DU_BATIMENT: Record<J.IdBatiment, IconId> = { relais: 'repos/chope', temple: 'journal/soin', salle: 'objet/arme', forge: 'navigation/atelier', cartographe: 'expedition/cartographie' };
-const SERVENT_UN_HEROS: ReadonlySet<Service> = new Set(['relais', 'forge', 'temple', 'salle']);
-/** Les paliers d'un bâtiment en rang de pas : `n`, l'indice du palier, sur `max`. */
+const SERVENT_UN_HEROS: ReadonlySet<Service> = new Set(['relais', 'forge', 'hospice', 'salle']);
+/** Les paliers d'un établissement en rang de pas : `n`, l'indice du palier, sur `max`. */
 const niveaux = (n: number, max: number) => rangDePas({ pleins: n + 1, total: max, taille: 'petit' });
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 /** Le maître d'une route et sa suite, chaque créature dite une fois avec son nombre. */
 const maitres = (d: J.Destination) => [...new Set(d.boss)].map((id) => { const n = d.boss.filter((x) => x === id).length; return `${n > 1 ? `${n} × ` : ''}${nomDeCreature(id)}`; }).join(', ');
 
-/** Ce qui manque pour bâtir le palier suivant d'un bâtiment (or, trophées), ou rien. */
-function manqueAuPalier(e: J.PartieDuRoguelite, b: J.Batiment): string | null {
-  const suivant = b.paliers[e.batiments[b.id] + 1];
+/** Ce qui manque pour bâtir le palier suivant d'un établissement (or, trophées), ou rien. */
+function manqueAuPalier(e: J.PartieDuRoguelite, b: J.Etablissement): string | null {
+  const suivant = J.palierSuivant(e, b.id);
   if (!suivant) return null;
   const reste = toBrass(J.enCouronnes(suivant.cout)) - toBrass(J.bourseDe(e.roster));
   const manque = [reste > 0 ? formatMoney(fromBrass(reste)) : '', e.trophees < suivant.trophees ? pluriel(suivant.trophees - e.trophees, 'trophée') : ''].filter(Boolean);
@@ -47,55 +46,57 @@ function manqueAuPalier(e: J.PartieDuRoguelite, b: J.Batiment): string | null {
 }
 
 /** Ce qu'apporte un palier : un apport par ligne, son pictogramme l'ouvre, son chiffre en marque. */
-const apports = (p: J.Batiment['paliers'][number]) => p.apports.map(({ icone: id, chiffre, texte }) => {
+const apports = (p: J.PalierDuHameau) => p.apports.map(({ icone: id, chiffre, texte }) => {
   const marque = chiffre ? esc(texte).replace(esc(chiffre), () => `<b class="chiffres">${esc(chiffre)}</b>`) : esc(texte);
   return `<span class="apport">${picto(icone(id), 20)}<span>${marque}</span></span>`;
 }).join('');
 
 /** Le prix d'un palier en deux cases du tableau, ses couronnes puis ses trophées, chacune à son pictogramme ; `e` :
  *  ce que la bourse ne couvre pas se dit en rouge. */
-const prixDuPalier = (p: J.Batiment['paliers'][number], e?: J.PartieDuRoguelite) => {
+const prixDuPalier = (p: J.PalierDuHameau, e?: J.PartieDuRoguelite) => {
   const cout = (n: number, id: IconId, dit: string, manque: boolean) => `<td class="prix${manque ? ' manque' : ''}">${n ? `<span class="cout" aria-label="${n} ${dit}">${picto(icone(id), 20)}<b class="chiffres">${n}</b></span>` : ''}</td>`;
   return cout(p.cout, 'ressource/bourse', 'CO', !!e && !!refusDuMontant(e.etat, J.enCouronnes(p.cout), 'compagnie'))
     + cout(p.trophees, 'journal/mort', p.trophees > 1 ? 'trophées' : 'trophée', !!e && e.trophees < p.trophees);
 };
 
-/** Le tableau des paliers d'un bâtiment, au survol de son palier actuel comme du geste qui l'agrandit : chaque rang
+/** Le tableau des paliers d'un établissement, au survol de son palier actuel comme du geste qui l'agrandit : chaque rang
  *  en losanges et son état (départ, bâti, ici, prochain), ses apports à leur pictogramme, puis son prix tant qu'il
  *  reste à payer, la coche une fois payé ; le prochain est encadré. */
-function apercuDesPaliers(e: J.PartieDuRoguelite, b: J.Batiment) {
-  const n = e.batiments[b.id];
-  const lignes = b.paliers.map((p, i) => {
+function apercuDesPaliers(e: J.PartieDuRoguelite, b: J.Etablissement) {
+  const n = e.niveaux[b.id];
+  const paliers = J.paliersDe(e, b);
+  const lignes = paliers.map((p, i) => {
     const etat = i < n ? 'bati' : i === n ? 'ici' : i === n + 1 ? 'prochain' : 'loin';
-    return `<tr class="${etat}"${i === n ? ' aria-current="true"' : ''}><th scope="row">${niveaux(i, b.paliers.length)}<span class="rub">${{ bati: i ? 'Bâti' : 'Départ', ici: 'Ici', prochain: 'Prochain', loin: '' }[etat]}</span></th>
+    return `<tr class="${etat}"${i === n ? ' aria-current="true"' : ''}><th scope="row">${niveaux(i, paliers.length)}<span class="rub">${{ bati: i ? 'Bâti' : 'Départ', ici: 'Ici', prochain: 'Prochain', loin: '' }[etat]}</span></th>
       <td class="offre">${apports(p)}</td>
       ${i <= n ? `<td class="prix acquis" colspan="2">${i ? picto(icone('interface/fait'), 20) : ''}</td>` : prixDuPalier(p, etat === 'prochain' ? e : undefined)}</tr>`;
   }).join('');
   return apercuDe({
-    nom: b.nom, nature: `Palier ${n + 1} sur ${b.paliers.length}${J.enRuine(e.batiments, b.id) ? ' · en ruine' : ''}`,
+    nom: b.nom, nature: `Palier ${n + 1} sur ${paliers.length}${J.enRuine(e.niveaux, b.id) ? ' · en ruine' : ''}`,
     planche: `<table class="paliers-apercu"><tbody>${lignes}</tbody></table>`,
   });
 }
 
-/** Le prix du palier suivant d'un bâtiment, en geste d'achat : ce qui manque (or, trophées) le ferme et se dit au
+/** Le prix du palier suivant d'un établissement, en geste d'achat : ce qui manque (or, trophées) le ferme et se dit au
  *  survol, au pied de tous les paliers. */
-function batir(e: J.PartieDuRoguelite, b: J.Batiment, taille: 'petite' | 'moyenne' = 'moyenne') {
-  const suivant = b.paliers[e.batiments[b.id] + 1];
+function batir(e: J.PartieDuRoguelite, b: J.Etablissement, suivant: J.PalierDuHameau, taille: 'petite' | 'moyenne' = 'moyenne') {
   return achat({
-    verbe: J.enRuine(e.batiments, b.id) ? 'Relever' : 'Bâtir', prix: J.enCouronnes(suivant.cout), partie: e, taille, icone: 'navigation/atelier', refus: manqueAuPalier(e, b),
+    verbe: J.enRuine(e.niveaux, b.id) ? 'Relever' : 'Bâtir', prix: J.enCouronnes(suivant.cout), partie: e, taille, icone: 'navigation/atelier', refus: manqueAuPalier(e, b),
     attrs: `data-a="ameliorer" data-id="${b.id}"${apercuDesPaliers(e, b)}`,
     ...(suivant.trophees ? { suite: pluriel(suivant.trophees, 'trophée') } : {}),
   });
 }
 
-/** La tête du panneau, sur une ligne : le bâtiment, son palier actuel et ce qu'il offre (tous les paliers au survol),
+/** La tête du panneau, sur une ligne : l'établissement, son palier actuel et ce qu'il offre (tous les paliers au survol),
  *  et le geste qui l'agrandit. */
-function teteDuBatiment(e: J.PartieDuRoguelite, b: J.Batiment) {
-  const n = e.batiments[b.id];
-  const paliers = apercuDesPaliers(e, b);
-  return `<div class="enseigne-service"${paliers}>${cartouche({ icone: icone(PICTO_DU_BATIMENT[b.id]), nom: `Palier ${n + 1} sur ${b.paliers.length}`, sous: niveaux(n, b.paliers.length), ferme: J.enRuine(e.batiments, b.id) })}</div>
-    <div class="paliers"><p class="effet-actuel"${paliers}>${esc(J.phraseDuPalier(b.paliers[n]))}</p></div>
-    ${b.paliers[n + 1] ? batir(e, b) : '<span class="etiquette rectangle or">Achevé</span>'}`;
+function teteDeLEtablissement(e: J.PartieDuRoguelite, b: J.Etablissement) {
+  const n = e.niveaux[b.id];
+  const paliers = J.paliersDe(e, b);
+  const apercu = apercuDesPaliers(e, b);
+  const suivant = paliers[n + 1];
+  return `<div class="enseigne-service"${apercu}>${cartouche({ icone: icone(b.icone), nom: `Palier ${n + 1} sur ${paliers.length}`, sous: niveaux(n, paliers.length), ferme: J.enRuine(e.niveaux, b.id) })}</div>
+    <div class="paliers"><p class="effet-actuel"${apercu}>${esc(J.phraseDuPalier(paliers[n].apports))}</p></div>
+    ${suivant ? batir(e, b, suivant) : '<span class="etiquette rectangle or">Achevé</span>'}`;
 }
 
 /** La vignette d'une carte : son pictogramme en grand, sur un fond sombre. */
@@ -126,7 +127,7 @@ const NOM_DE_QUALITE: Record<J.QualiteDeRepos, string> = { pietre: 'piètre', no
 
 /** MyEdO/game#5251 */
 function pageDuRelais({ e, servi, congediement }: Lecture): Page {
-  const qualite = J.qualiteDeLaChambre(e);
+  const qualite = J.etablissementResolu(e, 'relais').rest!.quality;
   const chambre = `<article class="carte-service soin">${vignette('repos/lit')}<div class="nom-propre moyen gothique">Chambre ${esc(NOM_DE_QUALITE[qualite])}</div>
     <p class="effet">Les personnes restées au hameau sont nourries et logées gratuitement.</p></article>`;
   const candidats = e.candidats.map((c, i) => {
@@ -233,7 +234,7 @@ function provisions(e: J.PartieDuRoguelite, h: J.Heros, vente: readonly J.Articl
  *  pourquoi il est fermé —, puis les potions et remèdes qu'il lui vend (`provisionsEnVente`). LDB 18 l.204-239 ; LDB 42 */
 function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
   if (!h) return { classe: 'rangee', corps: placard('journal/soin', 'Personne à soigner') };
-  const ruine = J.enRuine(e.batiments, 'temple') ? 'L’hospice est en ruine.' : null;
+  const ruine = J.enRuine(e.niveaux, 'hospice') ? 'L’hospice est en ruine.' : null;
   type Geste = { verbe: string; prix: Money | null; attrs: string; refus: string | null };
   const ferme = (g: Geste) => ruine ?? (g.prix == null ? 'L’hospice agrandi l’offrira.' : g.refus);
   const bouton = (g: Geste, taille: 'petite' | 'moyenne') => {
@@ -274,7 +275,7 @@ function pageDuCartographe({ e }: Lecture): Page {
   return {
     classe: 'rangee',
     corps: J.DESTINATIONS.map((d) => {
-      const close = d.palier > e.batiments.cartographe;
+      const close = d.palier > e.niveaux.cartographe;
       return `<article class="carte-service route${close ? ' clos' : ''}">${vignette('scenario/voyage', close)}<div class="nom-propre moyen gothique">${esc(d.nom)}</div>
         <p class="effet">${esc(d.recit)}</p><span class="sous-titre">${d.salles} salles · maître : ${esc(maitres(d))}</span>
         ${e.bossVaincus.includes(d.id) ? '<span class="etiquette rectangle or">Purgée</span>' : ''}
@@ -310,14 +311,14 @@ function pageDuDepart({ e, choix }: Lecture): Page {
 
 /** Chaque service, sa page. */
 const PAGES: Record<Service, (l: Lecture) => Page> = {
-  relais: pageDuRelais, forge: pageDeLaForge, temple: pageDeLaChapelle, salle: pageDeLaSalle, cartographe: pageDuCartographe,
+  relais: pageDuRelais, forge: pageDeLaForge, hospice: pageDeLaChapelle, salle: pageDeLaSalle, cartographe: pageDuCartographe,
   chronique: pageDeLaChronique, depart: pageDuDepart,
 };
 
 // ─── L'écran ────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Le rail des bâtiments : on passe de l'un à l'autre sans revenir au village ; l'ouvert est armé. */
-const railDesBatiments = (e: J.PartieDuRoguelite, actif: Service) => `<nav class="rail-batiments">${[...J.BATIMENTS.map((b) => plaque(esc(b.nom), `data-a="batiment" data-id="${b.id}"`, { icone: icone(PICTO_DU_BATIMENT[b.id]), armee: b.id === actif, taille: 'petite', fermee: false, titre: J.enRuine(e.batiments, b.id) ? 'En ruine' : '' })),
+/** Le rail des établissements : on passe de l'un à l'autre sans revenir au village ; l'ouvert est armé. */
+const railDesEtablissements = (e: J.PartieDuRoguelite, actif: Service) => `<nav class="rail-etablissements">${[...J.ETABLISSEMENTS.map((b) => plaque(esc(b.nom), `data-a="batiment" data-id="${b.id}"`, { icone: icone(b.icone), armee: b.id === actif, taille: 'petite', fermee: false, titre: J.enRuine(e.niveaux, b.id) ? 'En ruine' : '' })),
   plaque('Chronique', 'data-a="chronique"', { icone: icone('navigation/compendium'), armee: actif === 'chronique', taille: 'petite' })].join('')}</nav>`;
 
 /** Le panneau d'un service, et le socle qui le sert. */
@@ -325,23 +326,23 @@ export interface PanneauDeService { cadre: string; socle: Socle }
 
 export function panneauDeService(ctx: Contexte, service: Service): PanneauDeService {
   const { e } = ctx;
-  const servi = e.roster.find((h) => h.c.id === ctx.client) ?? (service === 'temple' ? e.roster.find(J.aSoigner) : undefined) ?? e.roster[0];
-  const b = J.BATIMENTS.find((x) => x.id === service);
+  const servi = e.roster.find((h) => h.c.id === ctx.client) ?? (service === 'hospice' ? e.roster.find(J.aSoigner) : undefined) ?? e.roster[0];
+  const b = J.ETABLISSEMENTS.find((x) => x.id === service);
   const destination = service === 'depart' ? J.DESTINATIONS.find((x) => x.id === ctx.dest) : undefined;
   const pourQui = SERVENT_UN_HEROS.has(service) ? servi : undefined;
   const page = PAGES[service]({ e, servi, emplacement: ctx.emplacement, choix: ctx.choix, congediement: ctx.congediement });
   const progresse = (h: J.Heros) => J.peutProgresser(e, h);
   const socle: Socle = service === 'depart'
     ? { heros: e.roster, geste: 'choisir', choisi: (h) => ctx.choix.has(h.c.id), refus: J.refusDeDepart, consigne: `Choisir le groupe · ${ctx.choix.size} / ${J.TAILLE_DU_GROUPE}` }
-    : pourQui ? { heros: e.roster, refus: (h) => (h.sejour && service !== 'temple' ? J.sejourDit(h) : null), geste: 'client', choisi: (h) => h.c.id === pourQui.c.id, progresse, consigne: 'Choisir le héros à servir' } : { heros: e.roster, geste: 'heros', choisi: () => false, progresse };
-  const tete = b ? teteDuBatiment(e, b)
+    : pourQui ? { heros: e.roster, refus: (h) => (h.sejour && service !== 'hospice' ? J.sejourDit(h) : null), geste: 'client', choisi: (h) => h.c.id === pourQui.c.id, progresse, consigne: 'Choisir le héros à servir' } : { heros: e.roster, geste: 'heros', choisi: () => false, progresse };
+  const tete = b ? teteDeLEtablissement(e, b)
     : destination ? `<div class="enseigne-service">${cartouche({ icone: icone('scenario/voyage'), nom: `${destination.salles} salles`, sous: `maître : ${esc(maitres(destination))}` })}</div>
       <div class="paliers"><p class="effet">${esc(destination.recit)}</p></div>${plaque('Autre route', 'data-a="batiment" data-id="cartographe"', { icone: icone('expedition/cartographie') })}`
     : `<div class="enseigne-service">${cartouche({ icone: icone('navigation/compendium'), nom: `Jour ${e.jour}`, sous: 'ce que la compagnie a vécu' })}</div><div class="paliers"></div>`;
   return {
     cadre: cadreA(CADRES_DE_L_HOTE.batiment, `<div class="tete-service">${tete}<div class="ressources bourse-service"><span class="etiquette compte or">${formatMoney(J.bourseDe(e.roster))}</span><span class="etiquette compte or">${pluriel(e.trophees, 'trophée')}</span></div>
       ${croix(icone('interface/fermer'), 'data-a="fermer-panneau"', 'petit')}</div>
-      ${destination || e.expedition ? '' : railDesBatiments(e, service)}<div class="corps-service ${page.classe}">${page.corps}</div>${page.pied ? `<div class="pied-service">${page.pied}</div>` : ''}`, { ruban: esc(b ? b.nom : destination ? destination.nom : 'Chronique'), classe: 'page-service', etire: true }),
+      ${destination || e.expedition ? '' : railDesEtablissements(e, service)}<div class="corps-service ${page.classe}">${page.corps}</div>${page.pied ? `<div class="pied-service">${page.pied}</div>` : ''}`, { ruban: esc(b ? b.nom : destination ? destination.nom : 'Chronique'), classe: 'page-service', etire: true }),
     socle,
   };
 }

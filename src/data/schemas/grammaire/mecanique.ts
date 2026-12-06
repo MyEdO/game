@@ -494,8 +494,12 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
 const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
-/** Le prix d'un service : son montant, et qui le paie. MyEdO/game#5468 */
-export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, payeur: payeurSchema }), { montant: { label: 'montant' }, payeur: { label: 'payeur' } });
+/** Des objets d'un prix : `count` unités du trapping `objet`. */
+const objetsDuPrixSchema = listeSansCle(z.array(nommerChamps(z.strictObject({ objet: objetDonneSchema, count: z.number().int().min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } })).min(1));
+
+/** Le prix d'un service : son montant, les objets qu'il prend s'il en prend, et qui le paie. MyEdO/game#5468 ;
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, objets: objetsDuPrixSchema.optional(), payeur: payeurSchema }), { montant: { label: 'montant' }, objets: { label: 'objets' }, payeur: { label: 'payeur' } });
 export type Prix = z.output<typeof prixSchema>;
 
 const nomDOpManann = { op: z.literal('manann') };
