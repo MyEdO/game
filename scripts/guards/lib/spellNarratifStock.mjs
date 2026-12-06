@@ -133,6 +133,7 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'la-main-pourpre', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'la-verite-eclatera', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'lame-de-fond', occurrence: 1 },
+  { fichier: 'src/data/spells.json', ref: 'lames-d-azur', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'lentille-celeste', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'les-faux-croisees', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'lever-une-malediction', occurrence: 1 },
