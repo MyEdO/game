@@ -29,12 +29,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findCargoById } from '../engine/cargo';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
-import { regionDuLieu } from './worldMap';
+import { regionDe } from './worldMap';
 
 /** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 13 l.127, l.148-160 ; MDG 15 l.335, l.383-399 */
 export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue = catalogueDuProcessus()) {
   if (!findCargoById(cargoId, cat)?.aliment) return { facteur: 1, refus: null };
-  const position = { region: regionDuLieu(s, placeId) };
+  const position = { region: regionDe(s.worldMap, placeId === undefined ? undefined : { lieu: placeId }) };
   return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };
 }
 

@@ -13,8 +13,15 @@
       "n": 1,
       "sides": 10
     },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "mendier-ennuis"
+      }
+    },
     "entries": [
       {
+        "id": "gardes",
         "min": 1,
         "max": 3,
         "label": "Les gardes locaux vous délogent",
@@ -35,6 +42,7 @@
         ]
       },
       {
+        "id": "autres-mendiants",
         "min": 4,
         "max": 7,
         "label": "Les autres mendiants du coin défendent leur place",
@@ -59,10 +67,130 @@
         ]
       },
       {
+        "id": "journee-perdue",
         "min": 8,
         "max": 10,
         "label": "D’importants échecs : la journée n’aura rien rapporté",
         "ops": []
+      }
+    ]
+  },
+  {
+    "id": "animal-neglige-suite",
+    "type": "tables",
+    "label": "Bête négligée — les suites",
+    "maison": "AA 09 l.15 annonce qu'une bête dont les soins sont négligés, après un premier Échec qui la laisse Exténuée, « va connaître des problèmes plus importants » — tomber malade, perdre un fer, attraper des parasites, les premier et dernier transmissibles au cavalier, ou s'enfuir — sans les chiffrer. Valeur maison (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281), révisable : une bête négligée qui rate son Test de Résistance alors qu'elle est déjà Exténuée (EDOC 07 l.146) tire 1d10 ; 1-3 rien de plus ; 4-5 elle contracte la Vérole du Tanneur (LDB 20 l.108) et son propriétaire s'y expose (l.110) ; 6-7 elle perd un fer (EDOC 07 l.167) ; 8-9 elle attrape des Poux (MSR 08 l.68-76) et son propriétaire s'y expose ; 10 elle s'enfuit, son propriétaire la rattrape sur un Test de Dressage Accessible (+20) (LDB 22 l.24). Incubation de la bête instantanée, une exposition du propriétaire par tirage. Règle `entretien-des-animaux-suites`.",
+    "source": {
+      "book": "aux-armes",
+      "page": 105,
+      "note": "AA 09 l.15"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "nuit",
+        "kind": "animal-neglige-suite"
+      }
+    },
+    "entries": [
+      {
+        "id": "animal-neglige-rien",
+        "min": 1,
+        "max": 3,
+        "label": "Rien de plus",
+        "ops": []
+      },
+      {
+        "id": "animal-neglige-verole",
+        "min": 4,
+        "max": 5,
+        "label": "Elle tombe malade : Vérole du Tanneur",
+        "ops": [
+          {
+            "op": "contractDisease",
+            "disease": {
+              "id": "verole-du-tanneur"
+            }
+          }
+        ],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "verole-du-tanneur"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "animal-neglige-fer",
+        "min": 6,
+        "max": 7,
+        "label": "Elle perd un fer",
+        "ops": [
+          {
+            "op": "sequelleDeMonte",
+            "incident": {
+              "id": "perte-d-un-fer"
+            }
+          }
+        ]
+      },
+      {
+        "id": "animal-neglige-poux",
+        "min": 8,
+        "max": 9,
+        "label": "Elle attrape des parasites : Poux",
+        "ops": [
+          {
+            "op": "contractDisease",
+            "disease": {
+              "id": "poux"
+            }
+          }
+        ],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "poux"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "animal-neglige-fuite",
+        "min": 10,
+        "max": 10,
+        "label": "Elle s'enfuit",
+        "ops": [
+          {
+            "op": "incidentDeBete",
+            "cible": "animal",
+            "skill": {
+              "id": "dressage"
+            },
+            "difficulty": "accessible",
+            "issue": "perdue"
+          }
+        ]
       }
     ]
   },
@@ -2719,7 +2847,7 @@
   {
     "id": "vdm-catastrophes-de-brassage",
     "type": "tables",
-    "label": "Catastrophes de brassage (VDM)",
+    "label": "Catastrophes de brassage",
     "borneHauteOuverte": true,
     "die": {
       "n": 1,
@@ -2729,8 +2857,15 @@
       "book": "vents-de-la-magie",
       "page": 161
     },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "vdm-catastrophe-de-brassage"
+      }
+    },
     "entries": [
       {
+        "id": "avariee",
         "min": 1,
         "max": 3,
         "label": "Avariée",
@@ -2742,6 +2877,7 @@
         ]
       },
       {
+        "id": "en-fumee-et-enfume",
         "min": 4,
         "max": 4,
         "label": "En fumée et enfumé",
@@ -2753,6 +2889,7 @@
         ]
       },
       {
+        "id": "empote",
         "min": 5,
         "max": 5,
         "label": "Empoté",
@@ -2764,6 +2901,7 @@
         ]
       },
       {
+        "id": "migraines",
         "min": 6,
         "max": 6,
         "label": "Migraines",
@@ -2775,6 +2913,7 @@
         ]
       },
       {
+        "id": "brulures-acides",
         "min": 7,
         "max": 7,
         "label": "Brûlures acides",
@@ -2797,6 +2936,7 @@
         ]
       },
       {
+        "id": "explosion-sans-importance",
         "min": 8,
         "max": 8,
         "label": "Explosion sans importance !",
@@ -2820,6 +2960,7 @@
         ]
       },
       {
+        "id": "explosion",
         "min": 9,
         "max": 9,
         "label": "Explosion !",
@@ -2843,6 +2984,7 @@
         ]
       },
       {
+        "id": "au-feu",
         "min": 10,
         "max": 10,
         "label": "Au feu !",
@@ -2854,6 +2996,7 @@
         ]
       },
       {
+        "id": "grosse-explosion",
         "min": 11,
         "max": null,
         "label": "Grosse explosion !",
@@ -2881,7 +3024,7 @@
   {
     "id": "vdm-symboles-augure",
     "type": "tables",
-    "label": "Tableau des Symboles — Augure (VDM)",
+    "label": "Tableau des Symboles — Augure",
     "die": {
       "n": 1,
       "sides": 10
@@ -2891,8 +3034,15 @@
       "page": 45,
       "note": "VDM 03 « TABLEAU DES SYMBOLES »"
     },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "vdm-symbole-augure"
+      }
+    },
     "entries": [
       {
+        "id": "morrslieb",
         "min": 1,
         "max": 1,
         "label": "Morrslieb",
@@ -2904,6 +3054,7 @@
         ]
       },
       {
+        "id": "morr",
         "min": 2,
         "max": 2,
         "label": "Morr",
@@ -2915,6 +3066,7 @@
         ]
       },
       {
+        "id": "ulric",
         "min": 3,
         "max": 3,
         "label": "Ulric",
@@ -2926,6 +3078,7 @@
         ]
       },
       {
+        "id": "la-tour",
         "min": 4,
         "max": 4,
         "label": "La Tour",
@@ -2937,6 +3090,7 @@
         ]
       },
       {
+        "id": "sigmar",
         "min": 5,
         "max": 5,
         "label": "Sigmar",
@@ -2948,6 +3102,7 @@
         ]
       },
       {
+        "id": "le-marteau-legendaire",
         "min": 6,
         "max": 6,
         "label": "Le Marteau Légendaire",
@@ -2959,6 +3114,7 @@
         ]
       },
       {
+        "id": "verena",
         "min": 7,
         "max": 7,
         "label": "Verena",
@@ -2970,6 +3126,7 @@
         ]
       },
       {
+        "id": "blitzbeil",
         "min": 8,
         "max": 8,
         "label": "Blitzbeil",
@@ -2981,6 +3138,7 @@
         ]
       },
       {
+        "id": "le-donjon",
         "min": 9,
         "max": 9,
         "label": "Le Donjon",
@@ -2992,6 +3150,7 @@
         ]
       },
       {
+        "id": "le-demon",
         "min": 10,
         "max": 10,
         "label": "Le Démon",
@@ -3590,7 +3749,8 @@
               "id": "dressage",
               "spec": "cheval"
             },
-            "difficulty": "accessible"
+            "difficulty": "accessible",
+            "issue": "perdue"
           }
         ]
       },
@@ -4187,7 +4347,8 @@
             "skill": {
               "id": "soin-aux-animaux"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "issue": "morte"
           }
         ]
       },
@@ -5353,7 +5514,7 @@
           "secOcc": 1,
           "b0": 1,
           "b1": 2,
-          "sum": "efe93606ada83f21"
+          "sum": "13149d321c368b61"
         }
       ]
     },
@@ -5466,7 +5627,7 @@
               "secOcc": 1,
               "row": "13–15",
               "col": "Dooming",
-              "sum": "a74265377778cf90"
+              "sum": "9584c850bff9ef59"
             }
           ]
         },
@@ -5487,7 +5648,7 @@
               "secOcc": 1,
               "row": "16–18",
               "col": "Dooming",
-              "sum": "9584c850bff9ef59"
+              "sum": "a74265377778cf90"
             }
           ]
         },
@@ -5928,7 +6089,7 @@
               "secOcc": 1,
               "row": "82–84",
               "col": "Dooming",
-              "sum": "b418b026c04205b9"
+              "sum": "b8dd7a0264b6bd29"
             }
           ]
         },

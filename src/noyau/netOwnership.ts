@@ -771,6 +771,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Les gestes d'un LANCEUR, en combat comme hors combat : le siège du lanceur (1ᵉʳ argument).
     ['incanterLeSort', PAR_ARG0],
     ['focaliserLeSort', PAR_ARG0],
+    ['quitterLaFocalisation', PAR_ARG0],
     ['dissiperLeSort', PAR_ARG0],
     // La Détermination dépense le point de son porteur (1ᵉʳ argument), à sa barre comme dans la fenêtre d'un jet :
     // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.

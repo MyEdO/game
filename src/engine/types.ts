@@ -717,6 +717,8 @@ export interface ActiveEffect {
   apAll?: number;
   /** PA temporisés à une Localisation précise (op `ap` avec `loc`) — lus par effectiveArmourAt. */
   apAt?: Partial<Record<HitLocation, number>>;
+  /** Les PA `apAll`/`apAt` de cet effet ne valent que contre ce type d'attaque (op `ap` à `attackType`). LDB 48 l.134 */
+  apContre?: Weapon['type'];
   /** Points de Standing ajoutés au Statut tenu, composés par `actorStatus` (engine/social.ts) : op `statusMod`,
    *  `{scale:'adventure'}` (LDB 23 l.228-234) ; Standing perdu à conserver les apparences, `{scale:'permanent'}`
    *  (`EFFET_DES_APPARENCES`, LDB 08 l.97-101). */
@@ -1349,6 +1351,9 @@ export interface Combatant {
    *  Niveau dit si un Niveau s'atteint pour la première fois (`niveauNeuf`). Écrit par `changeCareer` et
    *  la création ; absent = `{ [career]: careerLevel }`. AA 12 l.5 ; EDOC 13 l.143 */
   careerHistory?: Record<string, number>;
+  /** L'offrande que le niveau courant d'une carrière d'ascension (`CareerData.ascension`) exige pour monter : posée par
+   *  `poserLOffrande` (`noyau/partyFlow.ts`), effacée par `changeCareer`. MSRC 17 l.303 */
+  offrandeAuNiveau?: true;
   /** Drapeau POSITIONNEL dérivé « hors de son terrain d'élection » (op passive `offTerrainMod` — Créature
    *  marine/Aquatique : la case occupée n'est pas `eau`) : posé par `placeCombatant` à CHAQUE placement,
    *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDR` (trauma.ts). Re-dérivé au
@@ -1816,8 +1821,9 @@ export const DIFFICULTY_MODIFIERS: Record<Difficulty, number> = {
   impossible: -50,
 };
 
-/** VOCABULAIRE FERMÉ des étapes de la cascade de NUIT (#1117) — les 18 `kind` réellement
- *  émis : 7 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`), 8 construits par le flux de nuit,
+/** VOCABULAIRE FERMÉ des étapes de la cascade de NUIT (#1117) — les 20 `kind` réellement
+ *  émis : 9 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont l'entretien des bêtes `animal-neglige` et
+ *  `soin-des-animaux`, `upkeep.ts`), 8 construits par le flux de nuit,
  *  2 par le camp d'une compagnie au monde (`campement`, `campement-resistance`, `upkeep.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
  *  les ORDRES d'une traversée ne commandent que le sien, cf. `voyageCadence.KINDS_SOUS_ORDRES`).
  *  Union au TYPE = premier rideau : un kind inventé ne compile pas ; le résolveur d'enjeu jette en
@@ -1825,7 +1831,7 @@ export const DIFFICULTY_MODIFIERS: Record<Difficulty, number> = {
 export const NIGHT_TEST_KINDS = [
   'faim', 'soif', 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
   'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene', 'maladie-persistance',
-  'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance',
+  'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
 ] as const;
 /** `kind` d'une étape de la cascade de nuit — union FERMÉE dérivée de `NIGHT_TEST_KINDS`. */
 export type NightTestKind = (typeof NIGHT_TEST_KINDS)[number];
@@ -1852,13 +1858,13 @@ export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
  *  jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). */
 export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string }
 
-/** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.46-50 */
+/** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
 export type SensDuJeton = 'avantage' | 'desavantage';
 
 /** Jeton d'inversion : le Test qu'il couvre (`characteristic` : tout Test de cette Caractéristique ; `activite` : les seuls
  *  Tests de cette Activité) ; `illimite` : jamais consommé (ACE 12 l.60 « tout Test »). Sans `sens`, l'inversion est
  *  offerte au joueur (LDB 23 l.209/218) ; avec `sens`, c'est une source d'Avantage ou de Désavantage que la porte des
- *  jets applique d'office (CRB 024 l.46-50). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41). */
+ *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41). */
 export interface JetonDInversion extends SujetDuJet {
   contexte?: ContexteDeTest;
   illimite?: true;

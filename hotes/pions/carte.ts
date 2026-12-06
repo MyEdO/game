@@ -11,7 +11,7 @@
  * plan pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
  * MyEdO/game#5652, MyEdO/game#5728
  */
-import { etiquetteAuNiveau, marqueAuNiveau, type Projection } from '../../src/hote/projection';
+import { etiquetteAuNiveau, factionDuTenant, HERALDIQUE_DE_LA_CARTE, marqueAuNiveau, teintesDesFactions, type Projection } from '../../src/hote/projection';
 import { groupeDuDecor, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
@@ -37,37 +37,13 @@ export const symbolesDesEmblemes = (ref: ReadonlyMap<string, string>, emblemes: 
 export const poseDeLEmbleme = (svg: string, x: number, y: number, l: number): string =>
   `<svg class="embleme" x="${x - l / 2}" y="${y - l / 2}" width="${l}" height="${l}">${emblemeEtire(svg)}</svg>`;
 
-/** La largeur de la pastille de l'emblème d'un lieu, en largeurs de sa marque. */
-const PASTILLE_DE_L_EMBLEME = 0.5;
-/** La largeur de l'écu du tenant d'un lieu, en largeurs de sa marque. */
-const ECU_DU_TENANT = 0.36;
+const { armes: ARMES, ecu: ECU } = HERALDIQUE_DE_LA_CARTE;
 
-/** Le nombre de teintes de faction (`--teinte-<n>` de `pions.css`) ; au-delà, elles reviennent. */
-const TEINTES = 12;
-
-/** La teinte de chaque faction du plan `monde`, celles de ses compagnies et des tenants de ses lieux : son rang parmi
- *  elles triées par id, que `pions.css` peint (`teinte-<n>`) ; sans faction, `sans-faction`. MyEdO/game#5858,
- *  MyEdO/game#5989 */
-export function teintesDesFactions(monde: Pick<MondeAMontrer, 'compagnies' | 'lieux'>): (faction: { id: string } | null) => string {
-  const ids = [...new Set([
-    ...monde.compagnies.flatMap((c) => (c.faction ? [c.faction.id] : [])),
-    ...monde.lieux.flatMap((l) => (l.tenant?.genre === 'faction' ? [l.tenant.id] : [])),
-  ])].sort();
-  return (f) => (f ? `teinte-${ids.indexOf(f.id) % TEINTES}` : 'sans-faction');
-}
-
-/** La faction du tenant du lieu `l` du plan `monde` : la sienne, celle de la compagnie qui le tient ; `null` : aucune. */
-export function factionDuTenant(monde: MondeAMontrer, l: LieuAMontrer): { id: string } | null {
-  const t = l.tenant;
-  if (t?.genre === 'faction') return { id: t.id };
-  return t?.genre === 'compagnie' ? monde.compagnies.find((c) => c.id === t.id)?.faction ?? null : null;
-}
-
-/** Le tracé d'un écu large de `l`, sa pointe à l'origine. */
+/** Le tracé d'un écu large de `l`, sa pointe à l'origine (`ECU`). */
 export const ecu = (l: number) => {
   const a = l / 2;
-  const h = l * 1.2;
-  return `M${-a} ${-h}H${a}V${-h * 0.45}Q${a} ${-h * 0.12} 0 0Q${-a} ${-h * 0.12} ${-a} ${-h * 0.45}Z`;
+  const h = l * ECU.hauteur;
+  return `M${-a} ${-h}H${a}V${-h * ECU.flanc}Q${a} ${-h * ECU.courbe} 0 0Q${-a} ${-h * ECU.courbe} ${-a} ${-h * ECU.flanc}Z`;
 };
 
 /** Ce que la page montre du plan : l'indice de son niveau de zoom (`MondeAMontrer.niveaux`) et le centre de sa fenêtre,
@@ -156,14 +132,14 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
       ? poseDuSymbole(ref.get(m.symbole)!, motifs, x, y, cote * m.echelle)
       : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
     const large = m ? cote * m.echelle : cote / 2;
-    const p = large * PASTILLE_DE_L_EMBLEME;
+    const p = large * ARMES.pastille;
     const [px, py] = [x + large / 2, y - large / 2];
     const embleme = l.embleme
-      ? `<g class="embleme-du-lieu" data-embleme="${esc(l.embleme)}"><circle cx="${px}" cy="${py}" r="${p * 0.62}"/><use href="#${esc(refEmblemes.get(l.embleme)!)}" x="${px - p / 2}" y="${py - p / 2}" width="${p}" height="${p}"/></g>`
+      ? `<g class="embleme-du-lieu" data-embleme="${esc(l.embleme)}"><circle cx="${px}" cy="${py}" r="${p * ARMES.disque}"/><use href="#${esc(refEmblemes.get(l.embleme)!)}" x="${px - p / 2}" y="${py - p / 2}" width="${p}" height="${p}"/></g>`
       : '';
-    const lEcu = large * ECU_DU_TENANT;
+    const lEcu = large * ARMES.ecu;
     const tenant = l.tenant
-      ? `<g class="tenant-du-lieu ${teinte(factionDuTenant(monde, l))}" data-tenant="${esc(l.tenant.id)}" transform="translate(${x - large / 2} ${py + lEcu * 0.6})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
+      ? `<g class="tenant-du-lieu ${teinte(factionDuTenant(monde, l))}" data-tenant="${esc(l.tenant.id)}" transform="translate(${x - large / 2} ${py + lEcu * ARMES.pointe})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
       : '';
     const anneau = l.id === o.choisi ? `<circle class="anneau-du-lieu" cx="${x}" cy="${y}" r="${cote * 0.62}"/>` : '';
     return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${anneau}${marque}${embleme}${tenant}<circle class="prise" cx="${x}" cy="${y}" r="${cote / 2}"/>`);

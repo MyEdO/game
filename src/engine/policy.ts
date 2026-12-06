@@ -23,6 +23,7 @@ import { bumperLesRegles, indexParId } from '../data/versionDataset';
 import type { IdsParEspace, ValeurDeRegle } from '../data/schemas/_ids.generated';
 import { regle as regleDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
+import type { Coeur } from './modeleDeProgression';
 
 /** Id d'une règle optionnelle : l'espace `reglesOptionnelles.json` de `IdsParEspace` — un id retiré du dataset ne compile plus. */
 export type RegleOptionnelleId = IdsParEspace['reglesOptionnelles.json'];
@@ -45,6 +46,14 @@ export type RuleValue = OptionalRule['default'];
  * place) est vue en direct par le moteur.
  */
 export const OPTIONAL_RULES = datasetDe<typeof reglesOptionnellesDef>(reglesOptionnellesJson);
+
+/** Le cœur de règles de la partie de `cat` : celui de sa composition, `'4e'` sans lui ou sans partie (`null`). #6161 */
+export function coeurDeLaPartie(cat: Catalogue | null): Coeur {
+  return cat?.composition.coeur ?? '4e';
+}
+
+/** La règle optionnelle `regle` est-elle offerte sous le cœur `coeur` : sans cœur, elle l'est sous tous. #6161 */
+export const regleOffertePour = (regle: OptionalRule, coeur: Coeur): boolean => regle.coeur === undefined || regle.coeur === coeur;
 
 const regleParId = indexParId('reglesOptionnelles', OPTIONAL_RULES);
 const overrides = new Map<string, RuleValue>();

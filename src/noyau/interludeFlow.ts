@@ -15,10 +15,10 @@ import { battleRng } from './battleRng';
 import { d10, roll, rollDice } from '../engine/dice';
 import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure } from '../engine/tests';
 import { pushStep, startCascade } from './cascade';
-import { applyEffects, drainPendingLog, entreesDesOpsDuMonde, jouerFlowEntier, runFlow } from './combatEffects';
-import { jouerLesOpsDuMonde } from './opsDuMonde';
+import { drainPendingLog } from './combatEffects';
 import { appliquerLeBonusDeDressage, resoudreLeDressage } from './dressageDInterlude';
-import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetesDInterlude';
+import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetes';
+import { jouerLaRangee } from './rangeesDeTable';
 import { depenserDesActivites, type ModificateurDIntermede } from './opsDIntermede';
 import { type RollLineParts } from './ligneDeJet';
 import type { CascadeStep } from './pendings';
@@ -39,7 +39,7 @@ import { progresDActivite } from './progresEtendu';
 import { refuserGeste } from './refusVisible';
 import {
   activiteDuVerbe, inventionPlanifiee, prixDeLaCommande, recetteDe, brouillonDe, ciblesDActivite, devisDeDepot, poserDansLeBrouillon, optionDEntrainement, refusDActivite,
-  refusDeCommande, refusDeConfirmerLActivite, testDeGain, refusDeRetrait, flowDeLActivite, opsDeReussite, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, periodeDeLInterlude, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite,
+  refusDeCommande, refusDeConfirmerLActivite, testDeGain, refusDeRetrait, flowDeLActivite, opsDeReussite, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, periodeDeLInterlude, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { confirmBattleActivity, engagerLaBataille, battlePrepEntries } from './massBattleFlow';
@@ -50,7 +50,6 @@ import {
   RESOLVER_OWNER,
   type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
 } from '../engine/activities';
-import { buildActivityWorldRollSteps } from './activityWorldRolls';
 import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
 import { applyOps, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
@@ -259,7 +258,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
   purgeAdventureEffects(get, set);
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
-  for (const h of blesses) lines.push(...applyHealWounds(h, h.wounds.max - h.wounds.current, undefined, cat)); // CRB 044 l.19 ; CRB 101 l.17
+  for (const h of blesses) applyHealWounds(h, h.wounds.max - h.wounds.current, lines, {}, cat); // CRB 044 l.19 ; CRB 101 l.17
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
   // les commandes du cycle précédent sont livrées à l'ouverture de CET interlude.
   for (const o of get().pendingOrders ?? []) {
@@ -292,21 +291,6 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const steps: CascadeStep[] = [...(regional ? [regionalStep(regional.tableId, cat)] : []), ...party.map((h) => eventStep(h, cat))];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   set({ party: [...get().party] });
-}
-
-/** Joue la rangée `ev` de la table d'intermède pour les héros `heros` : ses ops du MONDE une fois (`jouerLesOpsDuMonde`,
- *  l'intermède compris) sous la rangée source, le reste par la feuille de scène `ops` sur chacun, puis sa conséquence
- *  (`consequence`, Test et choix compris) portée par chacun (`runFlow`). Rend les lignes de journal des ops du monde.
- *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-function jouerLaRangee(get: Get, set: Set, ev: ReturnType<typeof evenementDuJet>, heros: readonly Combatant[]): Applique {
-  if (!heros.length) return [];
-  const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, { label: ev.label, rng: battleRng(), referent: () => heros[0], heros: () => heros.map((h) => h.id), ...(ev.id ? { source: ev.id } : {}) });
-  for (const h of heros) {
-    if (reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: reste, ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ev.id ? { source: ev.id } : {}) }));
-    const consequence = consequenceDeLaRangee(ev, get().catalogue);
-    if (consequence) jouerFlowEntier(runFlow(get, set, consequence, ev.label, undefined, { heroId: h.id, ...(ev.id ? { source: ev.id } : {}) }));
-  }
-  return entreesDesOpsDuMonde(lignes);
 }
 
 /** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé est l'autorité : il est persisté
@@ -1218,10 +1202,10 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   return { lines, closeOps: ops.filter((o) => o.op === 'condition') };
 }
 
-/** Applique le jet d'Activité confirmé (consomme l'Activité). CHEMIN UNIQUE data-driven :
- *  l'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes`/`onSuccess` (GameOp + `resolver`
- *  de bande) OU `resolver` DIRECT (Revenus/Artisanat/Apprentissage/Identification, sans table). Les
- *  `patch` des résolveurs sont ACCUMULÉS puis fusionnés dans l'unique écriture finale. */
+/** Applique le jet d'une Activité à résolveur confirmé (consomme l'Activité) ; une entrée d'offre se joue par son Flow
+ *  (`pratiquer`). L'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes` (GameOp + `resolver` de bande) OU
+ *  `resolver` DIRECT (Revenus/Artisanat/Apprentissage/Identification, sans table). Les `patch` des résolveurs sont
+ *  ACCUMULÉS puis fusionnés dans l'unique écriture finale. */
 function appliquerLActivite(get: Get, set: Set): void {
   const pa = get().pendingActivity;
   if (!pa || !pa.activityId) return;
@@ -1256,21 +1240,19 @@ function appliquerLActivite(get: Get, set: Set): void {
   const closeOps: GameOp[] = [];
   let patch: Partial<InterludeHeroState> = {};
   const source: EffectSource = { kind: 'activite', id: def.id };
-  // Maladresse d'Activité : porte les bandes `on:'maladresse'`. LDB 12 ; ACE 12 l.15
+  // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 12 l.15
   const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
   const fumble = isFumble(roll, pa.success);
   // Résolveur DIRECT (pas de table d'issues) : Revenus/Artisanat/Apprentissage/Identification —
   // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
-  if (def.resolver && !def.outcomes?.length && !def.onSuccess?.length) {
+  if (def.resolver && !def.outcomes?.length) {
     const r = runActivityResolver(get, set, def.resolver, pa, h, st);
     lines.push(...r.lines);
     closeOps.push(...(r.closeOps ?? []));
     if (r.patch) patch = { ...patch, ...r.patch };
   } else {
-    // Défs à TABLE d'issues (bandes de DR) ou binaires (`onSuccess`, ex. Convalescence) — même chemin.
-    const bands = def.outcomes?.length
-      ? matchOutcomes(def, { success: pa.success, sl: pa.sl, roll, fumble })
-      : pa.success && def.onSuccess?.length ? [{ ops: def.onSuccess }] : [];
+    // Défs à TABLE d'issues (bandes de DR).
+    const bands = matchOutcomes(def, { success: pa.success, sl: pa.sl, roll, fumble });
     if (fumble && def.outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
       if (band.note) lines.push(ligneDeTexte(band.note)); // résultat VERBATIM de la table source
@@ -1303,11 +1285,6 @@ function appliquerLActivite(get: Get, set: Set): void {
   });
   set({ party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
-  // DÉS DE MONDE de l'Activité (`worldRolls`) — APRÈS l'écriture : ce que l'environnement roule sur
-  // l'acteur une fois son Test résolu (LDB 09 l.99). Bâtis par la
-  // PORTE (`worldStep`), donc fixables ; un acteur exempté n'a aucune étape (rien ne se tire).
-  const worldSteps = buildActivityWorldRollSteps(def, h);
-  if (worldSteps.length) startCascade(get, set, { title: def.label, icon: def.icon, purpose: 'interlude', steps: worldSteps });
 }
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.168 */
@@ -1599,7 +1576,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBeteDInterlude', 'testDeBeteDInterlude', 'bonusDeDressage'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression
@@ -1639,8 +1616,8 @@ export const TABLES = {
       const applique = finishInterludeDraw(get, set);
       return { applique: applique.length ? applique : [ligneDeTexte(msg('if.noPurseEvent'))] };
     },
-    choixDeBeteDInterlude: appliquerLeChoixDeBete,
-    testDeBeteDInterlude: appliquerLeTestDeBete,
+    choixDeBete: appliquerLeChoixDeBete,
+    testDeBete: appliquerLeTestDeBete,
     bonusDeDressage: appliquerLeBonusDeDressage,
     deBancaire: (get, set, step) => ({ applique: appliquerLeDeBancaire(get, set, step) }),
     chargesDuPouvoir: (get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) }),

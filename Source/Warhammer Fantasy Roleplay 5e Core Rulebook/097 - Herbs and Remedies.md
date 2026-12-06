@@ -12,7 +12,7 @@ Medicinal herbs can either be purchased or gathered from the wild (see **Locatin
 | Faxtoryll                                         | 15/– | 0   | Rare         |
 | Healing Poultice                                  | 12/– | 0   | Common       |
 | Nightshade                                        | 3 GC | 0   | Rare         |
-| Remedy (Malaise, Nausea, Pox, Wounded)         | 2/–  | 0   | Common       |
+| Remedy (Malaise, Nausea, Pox, Infection)       | 2/–  | 0   | Common       |
 | Remedy (Coughs and Sneezes, Fever, Flux)       | 3/–  | 0   | Common       |
 | Remedy (Blight, Buboes, Convulsions, Gangrene) | 4/–  | 0   | Common       |
 | Salwort                                           | 12/– | 0   | Common       |
@@ -25,7 +25,7 @@ Many remedies on the market will not work as advertised. If a remedy is purchase
 | Effect                                                                                                                                                   | Fine Quality | Average Quality | Poor Quality |
 |----------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------|--------------------|-----------------|
 | Mild Poison: The patient must Test for exposure to Galloping Trots.                                                                                | 01–05           | 01–15              | 01–25           |
-| Quack Cure: If the patient fails an Average (+20) Cool Test, they may benefit from a placebo effect, the medicine 'works' for 2d10 hours. | 06–20           | 16–35              | 26–50           |
+| Quack Cure: If the patient fails an Average (+2 SL) Cool Test, they may benefit from a placebo effect, the medicine 'works' for 2d10 hours. | 06–20           | 16–35              | 26–50           |
 | Medicine: The medicine works as described.                                                                                                            | 21–00           | 36–00              | 51–00           |
 
 **Digestive Tonic:** Provides +2 SL to recovery Tests from stomach ailments such as *Bloody Flux* or *Galloping Trots* (see **Disease and Infection** on page 179).

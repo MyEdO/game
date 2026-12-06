@@ -48,11 +48,13 @@ import {
   nomDuLieu,
   placeById,
   type CaleSecheFluviale,
+  merChaudeSurLaRoute,
   type WorldMap,
   type MapPlace,
   type MapRoute,
 } from './worldMap';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
+import { finishRecap, segmentDuVoyage } from './travelFlow';
 import { noteEvent, rangerLesEvenements } from './evenementDuJour';
 import { WORLD_STEP_OWNER, type BatchParticipant } from './pendings';
 import {
@@ -66,6 +68,7 @@ import {
   shipboardSouls,
   shipUndercrew,
   porteursABord,
+  porteursDesBetes,
   contracterABord,
 } from './shipCrew';
 import { buildAuthorPerilSteps, applyPerilEffectsNow } from './authorPerils';
@@ -91,7 +94,7 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 import { vehicleCombatant } from '../engine/vehicle';
 import type { StakeRef, VoyageStakeId, SteamBreakdownEntry } from '../data';
 import { profilNavalDe } from '../engine/coque';
-import { findCargoById } from '../engine/cargo';
+import { cargoTotalEnc, findCargoById, removeCargo, spoilCargoByEnc, spoilCargoByPct, type CargoLot } from '../engine/cargo';
 import {
   installAmount,
   installCost,
@@ -138,9 +141,9 @@ import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { findSeaHazard, findWhirlpool, strandingOccurs, strandingPenaltyLine, debrisEntangleFor } from '../engine/seaPerils';
 import {
   evenementsDeBord, deDesEvenementsDeBord, deDesEvenementsDePort, deDuVoyageRapide, rollPortEvent, rollDaysToNextEvent, manannBase, seaBoardEventById,
-  spoilCargoByEnc, spoilCargoByPct, cargoTotalEnc, removeCargo, cargoOverload, resolveFastVoyage,
+  cargoOverload, resolveFastVoyage,
   meteosActives, modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
-  type SeaEventDef, type ManannMood, type PortProfile, type CargoLot,
+  type SeaEventDef, type ManannMood, type PortProfile,
 } from '../engine/seaVoyage';
 import {
   navalMoveMod,
@@ -1227,7 +1230,7 @@ function buildSeaDayCascade(get: Get, set: Set): BuiltCascadeStep[] {
   // remplacent. Un péril qui interrompt TRONQUE la séquence (`stopSequence`) : les suivants ne tirent pas.
   const routeDuJour = (get().worldMap as WorldMap | undefined)?.routes.find((r) => r.id === get().travelPlan!.routeId);
   const toLabel = nomDuLieu(get().worldMap, get().travelPlan!.toPlaceId);
-  if (routeDuJour) steps.push(...buildAuthorPerilSteps(routeDuJour, toLabel, SEA_PERIL_INTERRUPT));
+  if (routeDuJour) steps.push(...buildAuthorPerilSteps(routeDuJour, toLabel, SEA_PERIL_INTERRUPT, get().scene?.id));
   // Événement de bord (l.89) : APRÈS les périls d'auteur — les dés d'auteur du jour tombent devant lui.
   pousseSi(steps, buildSeaBoardEventStep(get));
   if (!steps.length) return construireLaProgressionDuJour(get, set);
@@ -1371,11 +1374,12 @@ function seaDayAllRoutine(get: Get): boolean {
   return !sea.crisis && !get().vessel?.infestation;
 }
 
-/** MDG 13 l.164/250-272 ; MDG 15 l.189/196-197/199/219/226-227/248/257 */
-function meteoDuJour(get: Get, coque: Combatant, ventDeLaVeille: SeaWeather['vent'] | undefined, rng: RNG): { weather: SeaWeather; windFrom: WindDirection } {
-  const { vessel, gameTime, catalogue } = get();
+/** La météo du jour sur la route maritime `routeId`, plus chaude sur une mer chaude (`merChaudeSurLaRoute`).
+ *  MDG 13 l.164/l.166/250-272 ; MDG 15 l.189/196-197/199/219/226-227/248/257 */
+function meteoDuJour(get: Get, routeId: string, coque: Combatant, ventDeLaVeille: SeaWeather['vent'] | undefined, rng: RNG): { weather: SeaWeather; windFrom: WindDirection } {
+  const { vessel, gameTime, catalogue, worldMap } = get();
   const verrous = meteosActives(vessel?.meteosImposees, gameTime);
-  let weather = rollSeaWeather(currentSeason(gameTime, catalogue), rng, false, catalogue);
+  let weather = rollSeaWeather(currentSeason(gameTime, catalogue), rng, merChaudeSurLaRoute(worldMap, routeId), catalogue);
   if (ventDeLaVeille) weather = { ...weather, vent: tickWindForceDay(ventDeLaVeille, rng, catalogue) };
   const windFrom = rollWindDirection(rng, verrous.some((v) => v.ventInverse) ? directionOpposee(VENT_DOMINANT) : VENT_DOMINANT, catalogue);
   for (const v of verrous) {
@@ -1406,7 +1410,7 @@ export function buildSeaPlan(
     vehicle: ship.hull,
     sea: {
       heading,
-      ...meteoDuJour(get, ship.hull, undefined, rng), // graine du 1ᵉʳ jour (le cran de vent quotidien s'y accroche)
+      ...meteoDuJour(get, routeId, ship.hull, undefined, rng), // graine du 1ᵉʳ jour (le cran de vent quotidien s'y accroche)
       daysAtSea: 0, lines: [], milesToday: 0, hullAtDayStart: ship.hull.wounds.current,
       ...(opts.pace ? { forcePace: opts.pace } : {}), // Forcer le rythme (MDG 13 l.95-107)
     },
@@ -1530,8 +1534,15 @@ function finalizeFastVoyage(get: Get, set: Set): void {
 
 function accosterApresLeVoyageRapide(get: Get, set: Set, plan: TravelPlan, jours: number): void {
   const to = get().worldMap ? placeById(get().worldMap!, plan.toPlaceId) : undefined;
+  accosterAuPort(get, set, plan, to, [], ligneDeTexte(t('sv.arriveFast', { to: libelleOuAbsence(to, 'lieu', plan.toPlaceId), days: jours })));
+}
+
+/** L'accostage de la traversée `plan` à `to` : le récit du segment (`finishRecap`) porte ses journées `jours`, comme
+ *  une arrivée à terre ou au fleuve, puis le port s'ouvre (`openPortAt`). */
+function accosterAuPort(get: Get, set: Set, plan: TravelPlan, to: MapPlace | undefined, jours: TravelRecapDay[], ligne: EntreeDuJournal): void {
   set({ travelPlan: null });
-  log(get, set, [ligneDeTexte(t('sv.arriveFast', { to: libelleOuAbsence(to, 'lieu', plan.toPlaceId), days: jours }))]);
+  log(get, set, [ligne]);
+  finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   if (to) openPortAt(get, set, to);
 }
 
@@ -1641,12 +1652,13 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
     if (fin === undefined) {
       const { catalogue, vessel } = get();
       const porteurs = porteursABord(get, set);
+      const exposes = [...porteurs, ...porteursDesBetes(get, set)];
       const restantes = temps.fin - debut;
-      const avantEntretien = sea.fast && (contagionPossibleABord(porteurs, catalogue) || vessel?.provisions != null) ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
+      const avantEntretien = sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null) ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
       const avantEcheance = prochaineEcheance(get(), restantes);
       const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut) : restantes;
       const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut), catalogue);
-      const pas = calculerLePasDExposition(get, set, maximum, [porteurs]);
+      const pas = calculerLePasDExposition(get, set, maximum, [exposes]);
       fin = debut + pas.minutes;
       const steps = bandesDeContagion(get, set, pas.tests);
       if (steps.length) {
@@ -2120,7 +2132,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), get().catalogue), get().catalogue),
   };
   // Météo du LENDEMAIN, sous les météos imposées au navire.
-  const { weather, windFrom } = meteoDuJour(get, hull, sea.weather.vent, rng);
+  const { weather, windFrom } = meteoDuJour(get, plan.routeId, hull, sea.weather.vent, rng);
   patchSea(get, set, {
     daysAtSea, lines: [],
     weather, windFrom,
@@ -2138,9 +2150,8 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     // ARRIVÉE : la distance de la traversée est NOTÉE sur le navire (vente à un port producteur :
     // « plus de 100 milles », l.366). Le CHOIX « relâche à terre » (MDG 15 l.245) se tranche AVANT
     // le tirage de l'événement de port (`trancherLaRelache` enchaîne `resolvePortArrival`).
-    set({ travelPlan: null, ...(get().vessel ? { vessel: { ...get().vessel!, lastVoyageMilles: plan.km } } : {}) });
-    log(get, set, [ligneDeTexte(t('sv.arrive', { to: to.label }))]);
-    openPortAt(get, set, to);
+    if (get().vessel) set({ vessel: { ...get().vessel!, lastVoyageMilles: plan.km } });
+    accosterAuPort(get, set, plan, to, [recapDay], ligneDeTexte(t('sv.arrive', { to: to.label })));
     return;
   }
   // MDG 15 l.266-272

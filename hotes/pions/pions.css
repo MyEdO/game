@@ -103,8 +103,8 @@
 .carte-du-monde .lieu.capitale .nom { fill: var(--carte-parchemin); }
 .carte-du-monde .lieu[data-apercu] { cursor: pointer; }
 .carte-du-monde .lieu[data-apercu]:hover use.symbole, .carte-du-monde .lieu[data-apercu]:hover circle { filter: drop-shadow(0 0 3px var(--or-eclat)); }
-/* les compagnies et les tenants des lieux : la teinte de chaque faction, l'écu et son effectif, le trajet fléché, la marque d'une rencontre */
-.teinte-0 { --teinte: #9c2a1a; } .teinte-1 { --teinte: #5b2a6e; } .teinte-2 { --teinte: #24497a; } .teinte-3 { --teinte: #2f5e33; } .teinte-4 { --teinte: #2b2624; } .teinte-5 { --teinte: #a8801f; } .teinte-6 { --teinte: #1f6b66; } .teinte-7 { --teinte: #c0621c; } .teinte-8 { --teinte: #8e2f63; } .teinte-9 { --teinte: #3f86b0; } .teinte-10 { --teinte: #6f7a1d; } .teinte-11 { --teinte: #6e4526; } .sans-faction { --teinte: #6b6157; }
+/* les compagnies et les tenants des lieux : la teinte de chaque faction (jetons `--carte-teinte-<n>` du kit), l'écu et son effectif, le trajet fléché, la marque d'une rencontre */
+.carte-teinte-0 { --teinte: var(--carte-teinte-0); } .carte-teinte-1 { --teinte: var(--carte-teinte-1); } .carte-teinte-2 { --teinte: var(--carte-teinte-2); } .carte-teinte-3 { --teinte: var(--carte-teinte-3); } .carte-teinte-4 { --teinte: var(--carte-teinte-4); } .carte-teinte-5 { --teinte: var(--carte-teinte-5); } .carte-teinte-6 { --teinte: var(--carte-teinte-6); } .carte-teinte-7 { --teinte: var(--carte-teinte-7); } .carte-teinte-8 { --teinte: var(--carte-teinte-8); } .carte-teinte-9 { --teinte: var(--carte-teinte-9); } .carte-teinte-10 { --teinte: var(--carte-teinte-10); } .carte-teinte-11 { --teinte: var(--carte-teinte-11); } .carte-sans-faction { --teinte: var(--carte-sans-faction); }
 .pion-de-compagnie { cursor: pointer; }
 .pion-de-compagnie .ecu, .ecu-de-compagnie .ecu, .carte-du-monde .tenant-du-lieu .ecu { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pion-de-compagnie .ecu { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }

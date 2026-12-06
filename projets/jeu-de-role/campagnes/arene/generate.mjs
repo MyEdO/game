@@ -45,14 +45,18 @@ const scenes = [
 
 /** Carte du monde (#T2) : le Bourg + 3 destinations de contrat, routes paramétrées
  *  (km, modes, prix, péripéties d'auteur, embuscade « Attaqués ! »). */
+const TERRES = { id: 'terres-de-l-arene' };
 const worldMap = {
   id: 'arene-carte',
   label: 'Les Terres de l’Arène',
+  // LDB 22 l.64, CRB 046 l.5, l.89 ; le groupe se tient au Bourg dès la première zone (`depart`), MyEdO/game#5490.
+  regions: [{ id: TERRES.id, label: 'Les Terres de l’Arène' }],
+  depart: { id: 'bourg' },
   places: [
-    { id: 'bourg', label: 'Le Bourg de l’Arène', pos: { x: 22, y: 55 }, scene: { id: 'arene-hub' }, entry: 'route', taille: 3 },
-    { id: 'foret', label: 'La Vieille Futaie', pos: { x: 55, y: 30 }, scene: { id: 'arene-exp-foret' }, motif: 'vegetation/feuillu' },
-    { id: 'marais', label: 'La Tourbière Noire', pos: { x: 72, y: 62 }, scene: { id: 'arene-exp-marais' }, motif: 'eau/marais' },
-    { id: 'village', label: 'Felsbach', pos: { x: 48, y: 80 }, scene: { id: 'arene-exp-village' }, motif: 'lieu/ruine' },
+    { id: 'bourg', region: TERRES, label: 'Le Bourg de l’Arène', pos: { x: 22, y: 55 }, scene: { id: 'arene-hub' }, entry: 'route', taille: 3 },
+    { id: 'foret', region: TERRES, label: 'La Vieille Futaie', pos: { x: 55, y: 30 }, scene: { id: 'arene-exp-foret' }, motif: 'vegetation/feuillu' },
+    { id: 'marais', region: TERRES, label: 'La Tourbière Noire', pos: { x: 72, y: 62 }, scene: { id: 'arene-exp-marais' }, motif: 'eau/marais' },
+    { id: 'village', region: TERRES, label: 'Felsbach', pos: { x: 48, y: 80 }, scene: { id: 'arene-exp-village' }, motif: 'lieu/ruine' },
   ],
   routes: [
     {
@@ -77,7 +81,7 @@ const worldMap = {
       km: 24,
       modes: ['pied', 'diligence'],
       inns: true, // relais de diligence : la halte de nuit propose l'auberge (modale de Repos)
-      ancreRegionaleDesHaltes: { id: 'arene-hub' },
+      region: TERRES,
       perils: [
         {
           label: 'Charrette de réfugiés',
@@ -128,28 +132,6 @@ return projectDoc({
   identite: { id: 'arene', label: 'L’Arène', icon: 'scenario/arene', versionContenu: 1, maison: "bac à sable de combat authoré pour le jeu — aucun livre ne publie cette arène ; les créatures, armes et règles qu'elle compose portent chacune sa propre source" },
   scenes,
   worldMap,
-  // LDB 22 l.64, CRB 046 l.5, l.89
-  regions: {
-    'terres-de-l-arene': [worldMap.label, [
-      'arene-hub',
-      'arene-exp-foret',
-      'arene-exp-marais',
-      'arene-exp-village',
-      'arene-zone1',
-      'arene-zone2',
-      'arene-zone3',
-      'arene-zone4',
-      'arene-zone5',
-      'arene-zone6',
-      'arene-zone7',
-      'arene-zone8',
-      'arene-zone9',
-      'arene-zone10',
-      'arene-zone11',
-      'arene-zone12',
-      'arene-zone13',
-    ]],
-  },
   // Documents remis au joueur (#679), dans l'ordre des scènes qui les remettent.
   narratif: { ...emptyNarratif(), documents: [DOC_TITRE_DE_CHAMPION, DOC_STELE_DES_RUINES, DOC_JOURNAL_DU_PREVOT] },
 });

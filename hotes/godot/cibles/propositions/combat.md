@@ -252,7 +252,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   « Retirer un État » déjà choisie et le sceau cerné dans l'ordre.
 - Verbes : `depenserLaDetermination(id, 'immuniserALaPsychologie' | 'ignorerLesCritiques')`,
   `depenserLaDetermination(id, 'retirerUnEtat', etat)`.
-- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est `cs.fragGettingUp` (`src/i18n/messages/fr.ts:2087`).
+- Réfs : LDB 17 l.57-61 ; « +1 PB en se relevant » est le fait `blessures` que la dépense émet avant le retrait (`retireEtatParDetermination`, `src/noyau/combatSlice.ts`).
 - À valider : le noyau dépense au geste, l'hôte tient donc la carte choisie jusqu'à « Dépenser », et « Annuler »
   ferme sans rien dépenser ; un héros qui porte plusieurs États aurait une carte par État ; ruban « Détermination »
   (`verbe.depenserLaDetermination`).

@@ -505,7 +505,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             id, dont il prend le nom (`nomDuPoi`).
   worldMapEdit.ts           ÉCRIVAINS PURS de la carte du monde (WorldMap → WorldMap) que l'éditeur appelle :
                             patchs, ajout de lieu (bornes `BORNES_DE_CARTE`, décalage, libellé de la semence),
-                            liaison dédoublonnée par sens, suppressions en cascade (routes, `suite` des billets).
+                            liaison dédoublonnée par sens, suppressions en cascade (routes, `suite` des billets,
+                            départ de la carte ; région détachée de ses lieux et routes, sous-régions rattachées).
                             Ses valeurs neuves (péripétie, port, marché) : `peripetieNeuve`, `portNeuf`, `marcheNeuf`.
   valeursNeuves.ts          VALEURS NEUVES de l'atelier qui lisent le moteur ou le monde : `newOp`,
                             `formulaForShape`/`shapeOf`, `newEffect`. Celles qui ne lisent que schémas et
@@ -612,7 +613,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             lignées, carrières et spécialités accessibles et fournir la graine du nom.
   persistance/              documents PERSISTÉS, sans stockage : `elagage.ts` (`elaguerLePersiste`, seul élagage
                             des ids hors du catalogue `cat` de la partie qui reprend le document — règles, États,
-                            plans de carrière et doctrines, Cible d'un Trait psychologique hors de ses Groupes, Trait
+                            plans de carrière, doctrines et factions, Cible d'un Trait psychologique hors de ses Groupes, Trait
                             retiré entier —, #1463 LD.1), `roster.ts` (le roster `RosterStocke` et l'export
                             `ExportDeHeros` : lecture contrôlée et élaguée, écriture, mise à jour d'une entrée,
                             export/import d'un héros), `bibliotheque.ts` (l'entrée de la bibliothèque de campagnes

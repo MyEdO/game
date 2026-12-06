@@ -10,6 +10,7 @@ import {
   jouerLeCombat,
   lancer,
   page,
+  polices,
   poserLaBourse,
   recharger,
   sauvegarde,
@@ -146,6 +147,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
     await p.click(provision);
     const sac = await p.$eval(provision, (x) => x.closest('.emporte').querySelectorAll('.cases-sac .case-objet').length);
     constater(sac === 1 && (await or()) === orAvantProvision - prix && await p.isVisible('[data-a="partir"]'), `le héros emmené achète une provision au départ : son sac la montre, la bourse baisse de ${prix} sc (${orAvantProvision} → ${await or()} sc)`);
+    await polices(p);
     const deborde = await p.$eval('.corps-service', (c) => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1);
     constater(!deborde, 'les colonnes du départ tiennent sans ascenseur');
   }
@@ -156,6 +158,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   const lu = membres(await sauvegarde(p)).find((h) => h.id === place);
   constater(contenu(await sauvegarde(p)).heros[place].rang === 'derriere' && lu.aiDoctrine === 'soldats' && await p.$(`[data-a="consigne"][data-id="${place}"][data-k="soldats"].armee`),
     'le départ place un héros derrière et lui donne « Tenir la ligne » : la plaque s’arme, la sauvegarde garde son rang et sa doctrine');
+  await polices(p);
   const partirVisible = await p.$eval('[data-a="partir"]', (el) => { const r = el.getBoundingClientRect(); const f = el.closest('.fond').getBoundingClientRect(); return r.bottom <= f.bottom && r.top >= f.top; });
   constater(partirVisible, '« Partir » est visible au pied de son cadre');
   await p.click('[data-a="partir"]');
@@ -201,6 +204,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
     salles++;
     if (await p.$('.carton [data-a="action"]')) {
       const salle = await p.textContent('.carton .ruban');
+      await polices(p);
       const debords = await p.$eval('.carton [data-place="texte"]', (t) => {
         const r = t.getBoundingClientRect();
         return [t, ...t.querySelectorAll('*')].filter((el) => el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2).filter((el) => getComputedStyle(el).overflow !== 'visible')
@@ -247,6 +251,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
         aVuUnCarton = true;
         await p.click('.socle-compagnie .carte');
         constater(await p.isVisible('.carton') && !(await p.$('.ident')), 'le carton ouvert ignore un clic au socle');
+        await polices(p);
         const auPied = await p.$eval('.carton [data-a="fermer"]', (el) => { const r = el.getBoundingClientRect(); const f = el.closest('.fond').getBoundingClientRect(); return r.bottom <= f.bottom && r.top >= f.top; });
         constater(auPied, '« Continuer » est au pied du carton');
       }

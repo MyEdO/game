@@ -75,7 +75,7 @@ import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
  *  `difficulty` quand la source en imprime une (ZI 13 l.197). SEULE construction du Test, pour tout producteur
@@ -131,7 +131,7 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
       const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
       const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
       return [
-        { sorte: 'jet', camp: { nom: nomDe(cible), sujet: { teste: { skill: test.skill }, difficulte: test.difficulty }, roll: tst.roll, cible: tst.target, dr: tst.sl }, reussi: tst.success },
+        { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
         ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl)),
       ];
     },
@@ -279,9 +279,15 @@ const tablesDeCibles = memoParIdentite((cat: Catalogue) => new Map(tablesDeCible
  *  niveau) PRIME ; sinon la règle `corruption-tables-edoc` ('ldb' → Tableaux du Livre de base ;
  *  sinon table EDOC alignée par Puissance). SOURCE UNIQUE nature+alignement → id de table. */
 export function mutationTableIdFor(kind: 'physique' | 'mentale', align: ChaosAlign | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string {
-  const mode = String(regle('corruption-tables-edoc', cat));
-  const a = align ?? (mode === 'ldb' ? null : mode);
+  const a = align ?? alignementDesTablesEdoc(cat);
   return a ? `edoc-${kind === 'physique' ? 'phys' : 'mental'}-${a}` : kind;
+}
+
+/** La Puissance des tables d'EDOC que la règle `corruption-tables-edoc` met en jeu, `null` sous les Tableaux du Livre de
+ *  base (`ldb`). EDOC 12 l.63 */
+export function alignementDesTablesEdoc(cat: Catalogue): string | null {
+  const mode = String(regle('corruption-tables-edoc', cat));
+  return mode === 'ldb' ? null : mode;
 }
 
 /** La séquence des tirages s'ouvre dans la cascade de COMBAT quand un combat tourne (append à celle en

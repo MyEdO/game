@@ -18,7 +18,7 @@ import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
-import { porteurParId } from './monde/combatants';
+import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { ficheGardee, fichesGardees } from './monde/sceneNpc';
@@ -91,14 +91,15 @@ function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
 }
 
 /** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe, de la réserve soumise à l'entretien
- *  (`reserveSoumiseALEntretien`), puis des fiches gardées des PNJ de scène (`fichesGardees`), où que soit leur scène.
- *  #5350 ; MyEdO/game#5585 */
+ *  (`reserveSoumiseALEntretien`), des bêtes qui suivent le groupe (`betesHorsRencontre`), puis des fiches gardées des PNJ
+ *  de scène (`fichesGardees`), où que soit leur scène. #5350 ; MyEdO/game#5585 ; #6143 */
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
   if (get().battle || rounds <= 0) return undefined;
   const porteurs = [
     ...get().party.map((c) => ({ id: c.id })),
     ...reserveSoumiseALEntretien(get()).map(({ heros }) => ({ id: heros.id })),
+    ...betesHorsRencontre(get()).map((c) => ({ id: c.id })),
     ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId })),
   ];
   return reprendreEntretienDesRounds(get, set, { rounds, porteurs, index: 0, roundActif: false });
