@@ -23,6 +23,7 @@ import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
 import { ligneDeTexte } from './journal';
 import { faitsDe } from './faits';
+import { nomDe } from './nom';
 import { texteDe } from './journal.testkit';
 
 const cat = catalogueDuProcessus();
@@ -688,16 +689,25 @@ describe('applyOps — opérations unitaires', () => {
   });
 
   describe('kill — mort directe hors Critique (Toxine, LDB 20 l.215)', () => {
-    it('sans Destin : la cible meurt', () => {
+    it('sans Destin : la cible meurt, EXACTEMENT une mort sourcée à l’entité de l’effet', () => {
       const c = hero({ fate: 0 });
-      applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+      const sortie = applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, source: { kind: 'sort', id: 'sort-du-banc' } });
       expect(c.dead).toBe(true);
+      expect(c.deces).toEqual({ genre: 'effet', source: { kind: 'sort', id: 'sort-du-banc' } });
+      expect(sortie.filter((e) => e.sorte === 'fait')).toEqual([{
+        sorte: 'fait', nom: nomDe(c), fait: { genre: 'mort', cible: c.id, camp: 'groupe', cause: 'effet', valeur: -1 },
+        source: { entite: { kind: 'sort', id: 'sort-du-banc' } },
+      }]);
     });
 
     it('avec Destin (LDB 17 l.29-37 : « éviter une mort certaine ») : 1 Point sacrifié, la cible survit', () => {
       const c = hero({ fate: 1, wounds: blessuresDeBase(12, 0) });
       const sortie = applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-      expect(faitsDe(sortie).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: c.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 0 }]);
+      expect(faitsDe(sortie)).toEqual([
+        { genre: 'reserve', cible: c.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 0 },
+        { genre: 'blessures', cible: c.id, camp: 'groupe', valeur: 1 },
+        { genre: 'etat', cible: c.id, camp: 'groupe', id: 'inconscient', valeur: 1 },
+      ]);
       expect(c.dead).toBeFalsy();
       expect(c.fate).toBe(0);
       expect(c.wounds.current).toBe(1);

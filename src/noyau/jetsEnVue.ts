@@ -16,7 +16,7 @@ import type {
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
 import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
-import type { BodyShape, CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, Weapon } from '../engine/types';
+import type { BodyShape, CauseDuDeces, CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, RaisonDuRetrait, Weapon } from '../engine/types';
 import { CHAR_LABELS } from '../engine/types';
 import type { Status } from '../engine/money';
 import type { TestNomme } from '../engine/reglesChiffrees';
@@ -336,6 +336,25 @@ export interface DetailDIvresse {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `mort`. LDB 18 l.34 ; CRB 038 l.92
+ */
+export interface DetailDeMort {
+  /** La cause de la mort : `coup`, `agonie`, `hemorragie`, `maladie`, `effet`, `noyade`, `suffocation`, `bannissement` ou `dissolution`. */
+  cause: CauseDuDeces['genre'];
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `retrait`. LDB 17 l.31 ; #215 ; #237
+ */
+export interface DetailDuRetrait {
+  /** La raison de la sortie de rencontre : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse` ou
+   *  `fuite`. */
+  raison: RaisonDuRetrait;
+}
+
+/**
+ * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie et l'Aide Médicale
  * n'en portent aucun.
  */
@@ -379,7 +398,11 @@ export type DetailDeConsequence =
   /** Genres `maladie` et `dureeDeMaladie`. */
   | DetailDeMaladie
   /** Genre `ivresse`. */
-  | DetailDIvresse;
+  | DetailDIvresse
+  /** Genre `mort`. */
+  | DetailDeMort
+  /** Genre `retrait`. */
+  | DetailDuRetrait;
 
 /**
  * @contrat Vue
@@ -389,12 +412,12 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
-   *  `trainDeVie`, `gages`, `logement`, `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`,
+   *  `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`,
    *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
-   *  sous de cuivre, négative, −1 d'un membre qui fuit,
+   *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
    *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus, +1 d'une affliction psychologique
    *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, jours signés de la Durée d'une

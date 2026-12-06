@@ -10,6 +10,9 @@ import { stacks } from '../engine/conditions';
 import { findVehicleById } from '../data';
 import { makeRNG } from '../engine/dice';
 import { desDuTest } from '../engine/dice.testkit';
+import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
+import type { EntreeDuJournal } from '../engine/journal';
 
 // Stub `get` (hors combat), comme outOfCombatUpkeep — les États navals tickent par le pipeline data-driven.
 const GET = (() => ({ battle: undefined })) as never;
@@ -42,11 +45,14 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
     // 4) Chaque Round (endOfRound commun), l'Indice grossit le cumul d'Inondation ; aux seuils relatifs à
     //    l'Endurance (45), le navire est alourdi (≥ 22,5) puis COULE (≥ 45).
     let alourdiAt = 0, naufrageAt = 0;
+    const journal: EntreeDuJournal[] = [];
     for (let round = 1; round <= 12; round++) {
-      tick(ship);
+      journal.push(...tick(ship));
       if (!alourdiAt && stacks(ship, 'alourdi')) alourdiAt = round;
       if (!naufrageAt && stacks(ship, 'naufrage')) naufrageAt = round;
     }
+    // Le naufrage de la coque se dit par le fait de son État ; les retraits de son équipage, `resolveShipUnits`.
+    expect(faitsDe(journal).filter((f) => f.genre === 'etat' && f.id === 'naufrage')).toEqual([{ genre: 'etat', cible: ship.id, camp: campOf(ship), id: 'naufrage', valeur: 1 }]);
     expect(stacks(ship, 'inondation')).toBe(48); // 4 / Round × 12
     expect(alourdiAt).toBe(6); // 24 ≥ 22,5 (moitié de l'Endurance)
     expect(naufrageAt).toBe(12); // 48 ≥ 45 (Endurance) → naufrage

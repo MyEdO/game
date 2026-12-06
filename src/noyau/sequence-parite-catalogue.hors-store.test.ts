@@ -677,7 +677,7 @@ const V8C5: Site[] = [
   },
   {
     // La Compétence (Natation) vient de `skills.json`, la difficulté de la policy : le gabarit ne bake ni l'une ni l'autre.
-    site: 'shipwreck.ts — issue de Natation d’un naufragé (applier de cascade)',
+    site: 'hote/document.ts — issue de Natation d’un naufragé (document de naufrage)',
     avant: `${HEROS5} — Natation (${'Complexe (−10)'}) : ${'emporté par les flots (noyé)'}.`,
     apres: t('wreck.applierLine', {
       name: HEROS5,

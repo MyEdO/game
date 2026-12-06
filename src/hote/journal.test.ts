@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps } from '../engine/ops';
 import { campDuJet, entreeDeDonnee } from '../engine/journal';
-import { entreeDeFait, faitDePrivation, type FaitApplique, type IssueDePrivation } from '../engine/faits';
+import { entreeDeFait, faitDePrivation, type Applique, type FaitApplique, type IssueDePrivation } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -39,9 +39,11 @@ import type {
   SujetDuCamp,
 } from '../engine/journal';
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
-import { DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty, type RaisonDuRetrait } from '../engine/types';
+import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { LIBELLE_DE_RESERVE, redigerLEntree, tonDeLEntree } from './journal';
+import { libelleDeLEntite, LIBELLE_DE_RESERVE, redigerLEntree, tonDeLEntree } from './journal';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
 
@@ -577,5 +579,44 @@ describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
     const psych = refLabel('psychologies', { id: 'frenesie' });
     expect(tombe({ entite: geste })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: '' }));
     expect(tombe({ entite: geste, libelle: fixtureText('Source de la fixture') })).toBe(t('op.debutDePsychologie', { name: 'H', psych, src: ' (Source de la fixture)' }));
+  });
+});
+
+describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
+  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true } as const satisfies Record<RaisonDuRetrait, true>;
+  for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
+    it(`${raison} : \`sortirDeLaRencontre\` émet exactement le fait de retrait, que le journal dit`, () => {
+      const c = heros();
+      const a: Applique = [];
+      sortirDeLaRencontre(c, raison, null, a);
+      expect(a.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'retrait', cible: 'h', camp: 'groupe', raison, valeur: -1 }]);
+      expect(c).toMatchObject({ outOfRencontre: true, exitReason: raison });
+      expect(redigerLEntree(a[0]!)).toBe(t(`journal.retrait.${raison}`, { name: 'Cobaye' }));
+    });
+  }
+});
+
+describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.92)', () => {
+  const CAUSES = {
+    coup: { genre: 'coup', assaillantId: 'e' }, agonie: { genre: 'agonie' }, hemorragie: { genre: 'hemorragie' },
+    maladie: { genre: 'maladie', maladieId: 'mal-du-banc' }, effet: { genre: 'effet', source: { kind: 'sort', id: 'sort-du-banc' } },
+    noyade: { genre: 'noyade' }, suffocation: { genre: 'suffocation' }, bannissement: { genre: 'bannissement' }, dissolution: { genre: 'dissolution' },
+  } as const satisfies { [G in CauseDuDeces['genre']]: Extract<CauseDuDeces, { genre: G }> };
+  for (const [genre, cause] of Object.entries(CAUSES) as [CauseDuDeces['genre'], CauseDuDeces][]) {
+    it(`${genre} : \`constaterDeces\` émet exactement le fait de mort, sourcé à l’entité de la cause, que le journal dit`, () => {
+      const c = heros();
+      const a: Applique = [];
+      constaterDeces(c, cause, null, a);
+      const entite = entiteDeLaCause(cause);
+      expect(a).toEqual([{ sorte: 'fait', nom: 'Cobaye', fait: { genre: 'mort', cible: 'h', camp: 'groupe', cause: genre, valeur: -1 }, ...(entite ? { source: { entite } } : {}) }]);
+      expect(c).toMatchObject({ dead: true, deces: cause });
+      expect(redigerLEntree(a[0]!)).toBe(t(`journal.mort.${genre}`, { name: 'Cobaye', src: entite ? libelleDeLEntite(entite) : t('op.nature.effet') }));
+    });
+  }
+
+  it('l’entité de la cause : la maladie, la source de l’effet, rien d’autre', () => {
+    expect(Object.values(CAUSES).map((cause) => entiteDeLaCause(cause))).toEqual([
+      undefined, undefined, undefined, { kind: 'maladie', id: 'mal-du-banc' }, { kind: 'sort', id: 'sort-du-banc' }, undefined, undefined, undefined, undefined,
+    ]);
   });
 });
