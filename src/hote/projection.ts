@@ -29,6 +29,9 @@ import {
   porteeDuCombattant,
   vehiculeDuCombattant,
   gestesDExploration,
+  gestesDuMobileDuTour,
+  apercuDuPreview,
+  couvertDeLApercu,
   jetsEnVue,
   consequencesDeLEtape,
   capDuGroupe,
@@ -62,6 +65,10 @@ import {
   dayPhase,
   aretesDeLaScene,
   couleurDeMatiere,
+  displayHeightAt,
+  facesDuDecor,
+  memoByRef,
+  posesDesDecors,
   tileAt,
   visionDuMonde,
   type AreteDessinee,
@@ -89,6 +96,7 @@ import {
   type ConsequenceEnVue,
   type EtatDeLaBarre,
   type GesteDExploration,
+  type ModLine,
   type GesteDuJeu,
   type GesteDuNoyau,
   type Jeu,
@@ -165,18 +173,26 @@ export interface EntiteProjetee {
   pos: [x: number, y: number, z: number];
 }
 
+/** Une face d'un décor en volume : ses sommets, en cases continues dans le plan (la case centrée sur l'entier) et en
+ *  mètres en hauteur, et la couleur de sa matière (`couleurDeMatiere`). MyEdO/game#6082 */
+export interface FaceEnVue { sommets: [x: number, y: number, hM: number][]; couleur: string }
+
 /** Le terrain que le groupe connaît, à sa couche, tel qu'un affichage le dessine. */
 export interface TerrainEnVue {
   /** Les dimensions de la scène, comme `plateauDeLaScene` les nomme. */
   w: number;
   h: number;
+  /** Le côté d'une case, en mètres (`sceneMetresPerTile`). */
+  metresParCase: number;
   /** Chaque case, rangée par rangée, à la couche du groupe : `null` inconnue ; sinon son terrain, sa couleur
-   *  (`couleurDeMatiere`, le `swatch` du terrain), et 1 explorée ou 2 vue (`visionDuMonde`). */
-  cases: ({ terrain: string; couleur: string; vue: 1 | 2 } | null)[];
+   *  (`couleurDeMatiere`, le `swatch` du terrain), sa hauteur d'affichage en mètres (`displayHeightAt`, le bloc plein
+   *  d'un mur compris), et 1 explorée ou 2 vue (`visionDuMonde`). */
+  cases: ({ terrain: string; couleur: string; hauteurM: number; vue: 1 | 2 } | null)[];
   /** Les arêtes dessinées de la couche (`aretesDeLaScene`) dont une case est connue. */
   aretes: Pick<AreteDessinee, 'cle' | 'cases' | 'milieu' | 'sens' | 'piece' | 'famille' | 'palette'>[];
-  /** Les décors connus de la couche (`entitesConnues`, genre `prop`). */
-  decors: EntiteProjetee[];
+  /** Les décors connus de la couche (`entitesConnues`, genre `prop`), chacun avec les faces de son volume
+   *  (`posesDesDecors`, `facesDuDecor`) ; `null` : un décor sans volume. */
+  decors: (EntiteProjetee & { faces: FaceEnVue[] | null })[];
 }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
@@ -304,6 +320,8 @@ export interface Projection {
     cibles: { liste: string[]; enPlus: number };
     /** Les offres ouvertes de l'actif ; `null` : la barre n'est pas ouverte. */
     offres: { liste: OffreEnVue[]; enPlus: number } | null;
+    /** Les gestes d'arête du mobile du tour (`gestesDuMobileDuTour`), chacun prêt à jouer. */
+    gestes: { liste: GesteDExploration[]; enPlus: number };
     /** Les combattants en vue (`combattantsTries`) : l'actif, ses engagés, puis au plus `BornesDeLaProjection.autres`
      *  autres, par distance croissante. */
     voisins: { liste: CombattantProjete[]; enPlus: number };
@@ -327,12 +345,14 @@ export interface Projection {
   journal: number;
 }
 
-/** L'aperçu du premier clic : son genre, sa cible ou sa case, son coût. */
+/** L'aperçu du premier clic : son genre, sa cible ou sa case, son coût, et le couvert de sa cible que l'attaque aperçue
+ *  applique (`couvertDeLApercu`), `null` sans couvert ou sans attaque. */
 export interface Apercu {
   genre: string;
   cible: string | null;
   case: [x: number, y: number, z: number] | null;
   cout: number | null;
+  couvert: ModLine | null;
 }
 
 /** Qui tient la main d'une fenêtre : `tous` les sièges, `aucun` propriétaire (l'hôte), ou un `porteur`, nommé par
@@ -420,6 +440,24 @@ function vueDeLaCouche(etat: Jeu, scene: Scene, z: number): Uint8Array {
   return depuisBase64(visionDuMonde({ ...etat, scene }).masque).subarray(rang * w * h, (rang + 1) * w * h);
 }
 
+/** Ce que la scène montre sans la vision : par couche, chaque case, rangée par rangée, son terrain, sa couleur
+ *  (`couleurDeMatiere`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
+ *  décor posé (`posesDesDecors`, `facesDuDecor`). Mémoïsé par scène (`memoByRef`). */
+const formesDeLaScene = memoByRef((scene: Scene) => {
+  const { w, h } = scene.dimensions;
+  const couches = new Map(scene.layers.map(({ z }) => [z, Array.from({ length: w * h }, (_, i) => {
+    const [x, y] = [i % w, Math.floor(i / w)];
+    const terrain = tileAt(scene, x, y, z);
+    return { terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: terrain }), hauteurM: displayHeightAt(scene, x, y, z) };
+  })]));
+  const metresParCase = sceneMetresPerTile(scene);
+  const faces = new Map(posesDesDecors(scene).flatMap((pose) => {
+    const volume = pose.entId === undefined ? null : facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, baseHeightM: pose.piedM }, metresParCase);
+    return volume ? [[pose.entId!, volume.map((f): FaceEnVue => ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: couleurDeMatiere(f.material) }))] as const] : [];
+  }));
+  return { couches, faces };
+});
+
 /** Le terrain que le groupe connaît à sa couche (`TerrainEnVue`). */
 export function terrainEnVue(etat: Jeu): TerrainEnVue {
   const scene = garanti(etat.scene, 'scene', 'scène du terrain en vue');
@@ -427,15 +465,14 @@ export function terrainEnVue(etat: Jeu): TerrainEnVue {
   const z = etat.partyPos.z ?? 0;
   const vue = vueDeLaCouche(etat, scene, z);
   const connue = (x: number, y: number) => vue[y * w + x] > 0;
-  const cases = Array.from(vue, (octet, i) => {
-    if (octet === 0) return null;
-    const terrain = tileAt(scene, i % w, Math.floor(i / w), z);
-    return { terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: terrain }), vue: octet === 255 ? 2 as const : 1 as const };
-  });
+  const { couches, faces } = formesDeLaScene(scene);
+  const sol = couches.get(z) ?? [];
+  const cases = Array.from(vue, (octet, i) => (octet === 0 ? null : { ...sol[i], vue: octet === 255 ? 2 as const : 1 as const }));
   const aretes = aretesDeLaScene(scene)
     .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
     .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
-  return { w, h, cases, aretes, decors: entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z) };
+  const decors = entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z).map((e) => ({ ...e, faces: faces.get(e.id) ?? null }));
+  return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors };
 }
 
 /** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */
@@ -493,15 +530,16 @@ const herosMeneurDAbord = (etat: Jeu): Combatant[] => {
 const tranche = <T>(liste: readonly T[], n: number): { liste: T[]; enPlus: number } => ({ liste: liste.slice(0, n), enPlus: Math.max(0, liste.length - n) });
 
 /** L'aperçu du premier clic (`battle.preview`), `null` sans aperçu ou pour une cible hors de vue pendant
- *  `personneChoisie`. */
+ *  `personneChoisie` ; son couvert, celui de l'aperçu d'attaque (`apercuDuPreview`). */
 export function apercuDe(etat: Jeu): Apercu | null {
   const a = etat.battle?.preview;
   if (!a) return null;
   if ('targetId' in a) {
     if (fenetreDuJeu(etat)?.etape?.kind === 'personneChoisie' && !porteurEnVue(etat, a.targetId)) return null;
-    return { genre: a.kind, cible: a.targetId, case: null, cout: 'cost' in a ? a.cost : null };
+    const attaque = apercuDuPreview(() => etat);
+    return { genre: a.kind, cible: a.targetId, case: null, cout: 'cost' in a ? a.cost : null, couvert: attaque ? couvertDeLApercu(attaque) : null };
   }
-  return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], cout: 'cost' in a ? a.cost : null };
+  return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], cout: 'cost' in a ? a.cost : null, couvert: null };
 }
 
 /** Une case que le champ peint au tour de l'actif : sa zone (`porteesDuTour`), la case, son coût. */
@@ -627,6 +665,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
           finDeTourArmee: endTurnArmed(b),
           cibles: tranche(offres ? validTargets(() => etat).map((c) => c.id) : [], bornes.cibles),
           offres: offres ? tranche(offresEnVue(etat, offres), bornes.offres) : null,
+          gestes: tranche(gestesDuMobileDuTour(etat), bornes.gestes),
           voisins: { liste: [...engages, ...autres.slice(0, bornes.autres)], enPlus: Math.max(0, autres.length - bornes.autres) },
         }
       : null,

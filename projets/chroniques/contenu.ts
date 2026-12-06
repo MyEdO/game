@@ -146,9 +146,10 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'couronne-rouge': { profil: 'cercle-de-la-couronne-rouge', label: 'Levée de la Couronne rouge', rythme: RYTHME.culte, plafond: 4 },
 };
 
-/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu, la scène de route `rencontre-en-chemin` et les
- *  levées (`LEVEES`). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', sceneDeRoute: 'rencontre-en-chemin', levees: LEVEES };
+/** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de sa nature : ville, village, château,
+ *  lande) et les levées (`LEVEES`) ; une rencontre de route se joue au combat de sa route (`MapRoute.ambush` : route, campagne,
+ *  forêt, collines, fleuve). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959, MyEdO/game#6082 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison, le plan du

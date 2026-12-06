@@ -23,7 +23,7 @@ import { brancherLeCatalogue } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { texteRedige } from '../hote/journal.testkit';
-import { faitsDe } from '../engine/faits';
+import { faitsDe, type FaitApplique } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -312,6 +312,37 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     // « Après le lancer et avoir appliqué le résultat, réduisez vos Points de Péché de 1 » (LDB 40 l.46).
     expect(hero.sinPoints).toBe(0);
     expect(hero.wounds.current, '« Châtiment » : total de Blessures réduit à 0').toBe(0);
+  });
+
+  it('COLÈRE : le Péché expié est un fait `peche` −1, au journal comme à la révélation, sans ligne ; à 0 Péché, rien (LDB 40 l.46)', () => {
+    /** La Colère d'un mage à `avant` Péché, ligne 36 posée et jouée par le kit : ses faits `peche` au journal et à la
+     *  révélation, et les lignes du journal qui nomment le Péché. */
+    const colere = (avant: number) => {
+      const hero = mageSolo();
+      hero.sinPoints = avant;
+      setDesFixes(true);
+      banc.setState({ journal: [] });
+      applyMiscast(banc.getState, banc.setState, hero, 'colere');
+      poser(stepAt(0).id, 36);
+      const revelees = new Set<FaitApplique>();
+      for (let i = 0; i < 10 && banc.getState().pendingCascade; i++) {
+        for (const st of steps()) for (const f of st.faits ?? []) revelees.add(f);
+        avanceEtapeCascade(banc.getState);
+      }
+      resetDesFixes();
+      const peche = (faits: Iterable<FaitApplique>) => [...faits].filter((f) => f.genre === 'peche');
+      return {
+        hero,
+        journal: peche(faitsDe(banc.getState().journal)),
+        revelation: peche(revelees),
+        lignes: banc.getState().journal.filter((e) => e.sorte === 'ligne' && /Péché/.test(e.texte)),
+      };
+    };
+    const un = colere(1);
+    const attendu = [{ genre: 'peche', cible: un.hero.id, camp: 'groupe', valeur: -1, total: 0 }];
+    expect([un.journal, un.revelation, un.lignes]).toEqual([attendu, attendu, []]);
+    const zero = colere(0);
+    expect([zero.journal, zero.revelation, zero.lignes]).toEqual([[], [], []]);
   });
 
   it('SONDE B — un Péché GAGNÉ pendant la fenêtre de pose n’est pas écrasé : l’expiation DÉCRÉMENTE le vivant', () => {

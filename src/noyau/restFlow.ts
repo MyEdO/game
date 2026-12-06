@@ -1169,13 +1169,13 @@ export const TABLES = {
     faim: bandeDeNuit((get, _set, _band, row, hero) => {
       const r = applyFaimTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', get().catalogue)), battleRng());
       const consequences: Applique = [];
-      loseWounds(hero, r.damage, null, consequences); // LDB 18 l.342
+      loseWounds(hero, r.damage, null, consequences, { pa: 'ignores', be: 'deduit' }); // LDB 18 l.342
       return { applique: [...r.log, ...consequences] };
     }),
     soif: bandeDeNuit((get, _set, _band, row, hero) => {
       const r = applySoifTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', get().catalogue)), battleRng());
       const consequences: Applique = [];
-      loseWounds(hero, r.damage, null, consequences); // LDB 18 l.340
+      loseWounds(hero, r.damage, null, consequences, { pa: 'ignores', be: 'deduit' }); // LDB 18 l.340
       return { applique: [...r.log, ...consequences] };
     }),
     dessoulage: bandeDeNuit((get, _set, band, row, hero) => {

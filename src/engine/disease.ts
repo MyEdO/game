@@ -37,7 +37,7 @@ import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { fateSaveOrDie } from './fortune';
-import { basculerHorsDeCombat, faitsDesPoses, poserEtatAAuteur } from './conditions';
+import { faitsDesPoses, loseWounds, poserEtatAAuteur } from './conditions';
 import { campOf } from './relations';
 import { suspendSource } from './suspension';
 import { diseasePassiveOps, maladieDeclaree, severiteEffective, srcSymptome, symptomSuppressed } from './passifsDeMaladie';
@@ -311,7 +311,7 @@ function applyOnFailInline(
     }
     else if (op.op === 'wounds') {
       const n = typeof op.amount === 'number' ? op.amount : 0; // burst = 1 Blessure directe (littéral) ; formules → voie différée
-      if (n > 0) { basculerHorsDeCombat(c, null, () => { c.wounds.current = Math.max(0, c.wounds.current - n); }); sortie.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -n })); }
+      loseWounds(c, n, null, sortie, 'sans', cat); // MSRC 16 l.142
     } else if (op.op === 'condition') {
       // Pose par la SOURCE UNIQUE (LDB 16 l.115 non-cumul, l.7 perte d'Avantage, déclencheur de gain).
       const valeur = typeof op.value === 'number' ? op.value : 1;

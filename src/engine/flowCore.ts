@@ -540,13 +540,31 @@ export function isEffectOp(e: unknown): e is EffectOp {
  *  sous-Flow (target vs caster) via `runCombatFlow`, mais les badges UI (`spellSupport`) ont besoin de
  *  la liste d'ops. Visite récursive (les feuilles peuvent vivre sous si/test). `on` absent ⇒ `target`. */
 export function spellOps<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): GameOp[] {
-  if (!flow) return [];
+  return opsDuSort(flow, on, false);
+}
+
+/** OPS VISÉES d'un Flow de sort : celles de `spellOps`, sauf qu'un `test` joué dans la passe de cible
+ *  (`passeDuNoeud`, la règle de `spellFlowFor`) n'apporte que sa branche `echec`, l'effet que la cible n'a pas
+ *  résisté ; un `test` jeté par le lanceur garde ses deux branches. SOURCE UNIQUE de la POLARITÉ d'un sort
+ *  (IA, ciblage joueur). #6035 */
+export function spellOpsVisees<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): GameOp[] {
+  return opsDuSort(flow, on, true);
+}
+
+function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster', visees: boolean): GameOp[] {
   const out: GameOp[] = [];
-  walkFlow(flow, (n) => {
-    if (n.kind !== 'effet') return;
-    const e = n.effet;
-    if (isEffectOp(e) && (e.on ?? 'target') === on) out.push(...e.ops);
-  });
+  const visiter = (f: Flow<E>): void => {
+    walkFlow(f, (n) => {
+      if (visees && n.kind === 'test' && passeDuNoeud(n) === 'target') {
+        visiter(n.echec);
+        return 'ignorer';
+      }
+      if (n.kind !== 'effet') return;
+      const e = n.effet;
+      if (isEffectOp(e) && (e.on ?? 'target') === on) out.push(...e.ops);
+    });
+  };
+  if (flow) visiter(flow);
   return out;
 }
 
@@ -600,27 +618,36 @@ export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
  *  fois pour une même cible : la passe de cible se rejoue, elle, à chaque cible du lancement. */
 export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): Flow<E> {
   if (!flow) return { kind: 'sequence', etapes: [] };
-  const feuilleDe = (f: Extract<Flow<E>, { kind: 'effet' }>): 'target' | 'caster' =>
-    (isEffectOp(f.effet) ? (f.effet.on ?? 'target') : 'target') === 'caster' ? 'caster' : 'target';
-  const porte = (f: Flow<E>, cote: 'target' | 'caster'): boolean => {
-    let oui = false;
-    walkFlow(f, (n) => { if (n.kind === 'effet' && feuilleDe(n) === cote) oui = true; });
-    return oui;
-  };
   const vide: Flow<E> = { kind: 'sequence', etapes: [] };
   const keep = (f: Flow<E>): Flow<E> => {
     switch (f.kind) {
-      case 'effet': return feuilleDe(f) === on ? f : vide;
+      case 'effet': return porteurDeFeuille(f) === on ? f : vide;
       case 'sequence': return { kind: 'sequence', etapes: f.etapes.map(keep) };
       case 'si': return { kind: 'si', condition: f.condition, alors: keep(f.alors), ...(f.sinon ? { sinon: keep(f.sinon) } : {}) };
       case 'test':
-      case 'choix': {
-        const passe = porte(f, 'target') || !porte(f, 'caster') ? 'target' : 'caster';
-        return passe === on ? f : vide;
-      }
+      case 'choix':
+        return passeDuNoeud(f) === on ? f : vide;
     }
   };
   return keep(flow);
+}
+
+/** Porteur qu'une feuille de sort adresse : `on` d'un EffectOp, `target` par défaut et pour une feuille non-ops. */
+function porteurDeFeuille<E>(f: Extract<Flow<E>, { kind: 'effet' }>): 'target' | 'caster' {
+  return isEffectOp(f.effet) && f.effet.on === 'caster' ? 'caster' : 'target';
+}
+
+/** Passe où se joue un nœud INTERACTIF d'un sort : celle de la cible dès qu'il porte une feuille de cible ou
+ *  n'en porte aucune, celle du lanceur sinon (`spellFlowFor`). */
+function passeDuNoeud<E>(f: Flow<E>): 'target' | 'caster' {
+  let cible = false;
+  let lanceur = false;
+  walkFlow(f, (n) => {
+    if (n.kind !== 'effet') return;
+    if (porteurDeFeuille(n) === 'caster') lanceur = true;
+    else cible = true;
+  });
+  return cible || !lanceur ? 'target' : 'caster';
 }
 
 /** Visite toutes les fenêtres horaires d'une Condition (validation des bornes h/min). */

@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import { afterAll, describe, expect, it } from 'vitest';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../src/data/schemas/catalogue/catalogueDeTest.testkit';
+import type { PropData } from '../../src/data/schemas/props.types';
+import { terrainEnVue, type FaceEnVue, type TerrainEnVue } from '../../src/hote/projection';
+import { buildPropVolumes } from '../../src/noyau/monde/volume/propVolumes';
+import { displayHeightAt, facesDuDecor, posesDesDecors } from '../../src/noyau';
+import { partieDuScenario } from './partie.testkit';
+import { dessinerLePlateau } from './plateau';
+
+/**
+ * Le plateau des pions en volume (MyEdO/game#6082) : une case à hauteur d'affichage se dresse en bloc, à proportion de
+ * sa hauteur ; un décor à volume se dessine par les faces de ses primitives tournées vers le regard, un décor sans
+ * volume reste une caisse ; la projection donne à chaque case sa hauteur (`displayHeightAt`) et à chaque décor les
+ * faces de sa pose (`posesDesDecors`, `facesDuDecor`).
+ */
+
+/** Une caisse d'un mètre de côté, posée au sol, au centre de la case (0, 0). */
+const CAISSE: PropData = {
+  id: idDeFixtureSousCatalogue('prop', 'caisse-d-epreuve', undefined, catalogueDeTest({})),
+  type: 'props',
+  label: 'Caisse d’épreuve',
+  solid: true,
+  volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] },
+};
+const faces: FaceEnVue[] = buildPropVolumes(CAISSE, { ancre: { x: 0, y: 0 }, facing: 'S', baseHeightM: 0 }, 2)
+  .map((f) => ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: '#806040' }));
+
+/** Trois cases en rangée, à 0, 2 et 4 m, la caisse en volume sur la première, un décor sans volume sur la dernière. */
+const TERRAIN: TerrainEnVue = {
+  w: 3, h: 1, metresParCase: 2, aretes: [],
+  cases: [0, 2, 4].map((hauteurM) => ({ terrain: 'sol', couleur: '#808080', hauteurM, vue: 2 as const })),
+  decors: [
+    { id: 'caisse', genre: 'prop', pos: [0, 0, 0], faces } as TerrainEnVue['decors'][number],
+    { id: 'sans-volume', genre: 'prop', pos: [2, 0, 0], faces: null } as TerrainEnVue['decors'][number],
+  ],
+};
+const racine = document.createElement('div');
+racine.innerHTML = dessinerLePlateau(TERRAIN).svg;
+/** Les ordonnées des sommets du dernier tracé (le dessus) du bloc de la case `cle`, et celles de son losange au sol. */
+const ys = (el: Element | null) => [...(el?.getAttribute('d') ?? '').matchAll(/-?\d+(?:\.\d+)?,(-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+const levee = (cle: string) => {
+  const pans = racine.querySelectorAll(`.bloc[data-cle="${cle}"] path`);
+  const dessus = pans[pans.length - 1];
+  return Math.min(...ys(racine.querySelector(`.case[data-cle="${cle}"]`))) - Math.min(...ys(dessus));
+};
+
+describe('le plateau des pions en volume (MyEdO/game#6082)', () => {
+  it('se dresse en bloc exactement aux cases à hauteur, levé à proportion de leur hauteur', () => {
+    expect([...racine.querySelectorAll<SVGElement>('.bloc')].map((b) => b.dataset.cle)).toEqual(['1,0', '2,0']);
+    expect(levee('2,0')).toBeCloseTo(2 * levee('1,0'));
+    expect(levee('1,0')).toBeGreaterThan(0);
+  });
+
+  it('dessine la caisse par ses trois faces tournées vers le regard, le dessus et les deux flancs avant ; le décor sans volume en caisse générique', () => {
+    expect(faces).toHaveLength(6);
+    expect(racine.querySelectorAll('.decor[data-cle="caisse"] path')).toHaveLength(3);
+    const sol = ys(racine.querySelector('.case[data-cle="0,0"]'));
+    const centre = (Math.min(...sol) + Math.max(...sol)) / 2;
+    const plates = [...racine.querySelectorAll('.decor[data-cle="caisse"] path')].filter((f) => f.getAttribute('fill') === 'rgb(128,96,64)');
+    expect(plates, 'une seule face plate, non ombrée : le dessus, au-dessus du sol').toHaveLength(1);
+    expect(Math.max(...ys(plates[0]))).toBeLessThan(centre);
+    expect(racine.querySelectorAll('.decor[data-cle="sans-volume"] path').length).toBeGreaterThan(0);
+  });
+});
+
+describe('la projection du terrain en volume (MyEdO/game#6082)', () => {
+  const o = partieDuScenario('salle-et-reduit', 7, 'auto');
+  afterAll(() => o.partie.fermer());
+  const etat = o.partie.etat();
+  const scene = etat.scene!;
+  const terrain = terrainEnVue(etat);
+
+  it('donne à chaque case connue sa hauteur d’affichage', () => {
+    terrain.cases.forEach((c, i) => {
+      if (c) expect(c.hauteurM).toBe(displayHeightAt(scene, i % terrain.w, Math.floor(i / terrain.w), 0));
+    });
+  });
+
+  it('donne à chaque décor les faces du volume de sa pose, ou aucune', () => {
+    const poses = new Map(posesDesDecors(scene).map((p) => [p.entId, p]));
+    for (const d of terrain.decors) {
+      const pose = poses.get(d.id);
+      const attendu = pose ? facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, baseHeightM: pose.piedM }, terrain.metresParCase) : null;
+      expect(d.faces?.map((f) => f.sommets), d.id).toEqual(attendu?.map((f) => f.poly.map((p) => [p.x, p.y, p.h])) ?? undefined);
+    }
+  });
+});

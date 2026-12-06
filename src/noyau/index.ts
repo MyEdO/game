@@ -25,6 +25,7 @@ export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
   effectifDeLaCompagnie,
+  membresDebout,
   herosPlaces,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -63,6 +64,7 @@ export {
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
+  type ChampDeReserve,
   type FaitDEtat,
   type FaitDObjet,
   type IssueDObjet,
@@ -334,7 +336,8 @@ export { sansParticipantDuSiege } from './participantsDeCampagne';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
-export { gestesDExploration, type GesteDExploration } from './gestesDExploration';
+export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration } from './gestesDExploration';
+export { apercuDuPreview, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
 export { capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId } from './monde/combatants';
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
@@ -374,6 +377,9 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
+export { facesDuDecor } from './monde/volume/propVolumes';
+export { displayHeightAt } from './monde/volume/pente';
+export { memoByRef } from './monde/sceneMemo';
 export { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type EchantillonDessine, type FamilleDEchantillons } from './monde/echantillons';
 export { PLAN_DEFECT_FAMILIES } from './planDefects';
 export {
@@ -726,11 +732,13 @@ export {
   gesteDeResoudreLeTour,
   ouDeLaRencontre,
   partieDeLaRencontre,
+  plateauDeLaRencontre,
   premierTour,
   rapportDeLaRencontre,
   refusDesCompagniesDeDepart,
   refusDuReglageDuTour,
   type OuDeLaRencontre,
+  type RencontreDuTour,
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';

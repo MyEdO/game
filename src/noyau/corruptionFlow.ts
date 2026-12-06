@@ -66,7 +66,7 @@ import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/gram
 import { testDeRegle } from '../engine/reglesChiffrees';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
@@ -279,29 +279,34 @@ function natureStep(table: ReturnType<typeof natureDeMutationDe>, hero: Combatan
   });
 }
 
-function mutationTableStep(hero: Combatant, tableId: string, ctx: PendingMutationStep, cat: Catalogue): BuiltCascadeStep | undefined {
+/** L'étape à table du Tableau de Corruption `tableId` pour le porteur `porteurId`, de genre `kind` : celle de la mutation
+ *  d'un héros (`mutationTable`, sa charge `mutation`) comme celle de la mutation d'une variante d'espèce
+ *  (`creationEnCours.ts`, #6048), que leurs appliers lisent par la ligne tirée (`mutationOfRow`, `mutationSubTableFor`). */
+export function mutationTableStep(
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+): BuiltCascadeStep | undefined {
   return tableStep({
-    id: `mutation-table-${tableId}-${hero.id}`,
-    kind: 'mutationTable', actorId: hero.id, icon: 'navigation/mutation',
+    id: `mutation-table-${tableId}-${porteurId}`,
+    kind, actorId: porteurId, icon: 'navigation/mutation',
     label: stepDetail(t('step.mutation'), mutationTablePlayerLabel(tableId, cat)),
     table: { tableId },
-    mutation: { ...ctx, tableId },
+    ...(mutation ? { mutation: { ...mutation, tableId } } : {}),
     stake: combatStakeRef('mutation-tableau', undefined, cat),
   });
 }
 
 /** Applique la MUTATION (l.82-91) : −BFM Points, d100 corps/esprit par espèce, tirage sur le
- *  Tableau de Corruption physique/mentale, effets dérivés, puis LIMITES (l.87) → damné. */
+ *  Tableau de Corruption physique/mentale, effets dérivés, puis LIMITES (l.87) → damné. Rend le fait du débit, aucun
+ *  s'il ne retire rien. */
 export function applyMutation(get: Get, set: Set, hero: Combatant, _test?: { roll: number; target: number }, align?: ChaosAlign): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   if (!recoitLaCorruption(hero, cat)) return [];
   const table = natureDeMutationDe(hero.species, cat);
-  // LDB 19 l.76, dans CET ordre : « D'abord, vous perdez autant de Points de Corruption que la valeur
-  // de votre Bonus de Force Mentale […] Ensuite, effectuez un lancer de pourcentage ». Le débit est
-  // donc À L'ENTRÉE, avant la première étape : pendant la séquence des dés, un nouveau gain relit
-  // `corruptionThresholdExceeded` sur la Corruption DÉJÀ débitée — sinon il rouvrirait un Test de seuil
-  // (et une 2ᵉ mutation) que la séquence en cours exclut.
-  hero.corruption = Math.max(0, (hero.corruption ?? 0) - bonus(effectiveChar(hero, 'force-mentale', cat)));
+  // LDB 19 l.76. Le débit est À L'ENTRÉE, avant la première étape : pendant la séquence des dés, un nouveau gain relit
+  // `corruptionThresholdExceeded` sur la Corruption DÉJÀ débitée — sinon il rouvrirait un Test de seuil (et une 2ᵉ
+  // mutation) que la séquence en cours exclut.
+  const avant = hero.corruption ?? 0;
+  hero.corruption = Math.max(0, avant - bonus(effectiveChar(hero, 'force-mentale', cat)));
   // Les dés de la mutation sont des étapes à TABLE CHAÎNÉES, poussées NON RÉSOLUES (#1426) : chaque
   // ligne tirée insère la suivante (appliers `mutationNature`/`mutationTable`), et AUCUNE mutation
   // n'est attachée avant que le DERNIER dé ne tombe (parité avec l'offre de Déviation). Ce qu'il
@@ -309,7 +314,7 @@ export function applyMutation(get: Get, set: Set, hero: Combatant, _test?: { rol
   // qui tient la victime, résolution d'office si nul siège ne la tient — l'option « Dés fixés » n'y
   // ajoute que la POSE. Les dés tombent au RANG de leur étape, jamais tous à l'appel.
   pushStep(set, (index) => natureStep(table, hero, align, index, cat), mutationPurpose(get));
-  return [];
+  return hero.corruption === avant ? [] : [entreeDeFait(hero, { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: hero.corruption - avant, total: hero.corruption })];
 }
 
 /** DÉNOUEMENT de la dernière étape à table (applier `mutationTable`) : attache de la
@@ -352,9 +357,8 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
   const lines: EntreeDuJournal[] = [];
   if (renounce) {
     const fait = perdreUnPointDeResilience(hero);
-    const renie = ligneDeTexte(t('cor.renounced', { name: nomDe(hero) }));
-    lines.push(entreeDeFait(hero, fait), renie);
-    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [renie], subjectId: hero.id }, { faits: [fait] });
+    if (fait) lines.push(entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
+    pushReveal(set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
   } else {
     lines.push(...applyMutation(get, set, hero, { roll: pr.testRoll, target: pr.testTarget }, pr.align));
   }
@@ -456,7 +460,7 @@ export const TABLES = {
       const rolled = step.table?.result;
       if (!ctx || !rolled || !hero || !recoitLaCorruption(hero, cat)) return;
       const kind = rolled.id as 'physique' | 'mentale';
-      const suivante = mutationTableStep(hero, mutationTableIdFor(kind, ctx.align, cat), { ...ctx, kind, natureRoll: rolled.roll }, cat);
+      const suivante = mutationTableStep('mutationTable', hero.id, mutationTableIdFor(kind, ctx.align, cat), { ...ctx, kind, natureRoll: rolled.roll }, cat);
       return suivante ? { insert: [suivante] } : undefined;
     },
     /** ÉTAPES 2 et N : la LIGNE tirée (`result.id`) EST la mutation. Ligne à SOUS-TABLE → une étape de plus
@@ -469,7 +473,7 @@ export const TABLES = {
       const m = mutationOfRow(rolled.id, rolled.roll, cat);
       const sub = mutationSubTableFor(ctx.tableId, m, cat);
       if (sub) {
-        const suivante = mutationTableStep(hero, sub, ctx, cat);
+        const suivante = mutationTableStep('mutationTable', hero.id, sub, ctx, cat);
         return suivante ? { insert: [suivante] } : undefined;
       }
       const lines = finishMutation(get, set, hero, m, ctx.kind ?? 'physique', ctx.natureRoll ?? 0);

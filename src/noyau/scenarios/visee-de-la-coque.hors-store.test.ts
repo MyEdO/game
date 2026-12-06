@@ -149,9 +149,7 @@ describe('#4106 — la coque se vise au pont le plus haut de son empreinte', () 
     const voit = makeLosMemo(scene).clear;
     const pos = dehors(raw, scene).find((c) => cibleDegagee(scene, c, posee, voit) && !voit(c, posee.pos!))!;
     const { H, coque } = combatContreLaCoque(pos);
-    // `computeVisible` (vision.ts) ne révèle aucun étage au-dessus du tireur : la perception (`perceived`) écartée, seule
-    // la visée de l'IA se juge ici.
-    const action = chooseEnemyAction({ ...buildAiInput(H, g), perceived: undefined });
+    const action = chooseEnemyAction(buildAiInput(H, g));
     expect(action).toMatchObject({ kind: 'tir', targetId: coque.id });
   });
 

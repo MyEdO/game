@@ -1,5 +1,5 @@
 // L'image de chaque écran sur une partie fixe, comparée au pixel (`ecart`) à sa référence, `reference/<écran>.png`, prise
-// sur le navigateur épinglé à la vue 1366×768, les polices du kit commun servies avec la page (`commun.mjs`) et le rejeu du combat
+// sur le navigateur épinglé à la vue 1366×768, les polices du kit commun servies avec la page (`commun.mjs`) et l'écran de combat
 // sur une horloge arrêtée (`Page.clock`) : une image absente, en trop ou qui diffère de plus de `SEUIL` rend 1.
 // `--poser` remplace la référence par les images de la passe.
 // Usage : node projets/roguelite/recette/images.mjs <dossier> <partie-fixe.json> [--poser]
@@ -7,7 +7,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ecart } from '../../../scripts/recette/ecart.mjs';
-import { CAPTURES, erreurs, lancer, page, surLaPartieFixe } from './commun.mjs';
+import { CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, surLaPartieFixe } from './commun.mjs';
 
 const REFERENCE = fileURLToPath(new URL('./reference', import.meta.url));
 /** L'écart toléré par canal : la composition d'un calque filtré (un portrait hors de combat) varie d'une unité d'une
@@ -50,9 +50,20 @@ await p.click('[data-a="avancer"]');
 if (await p.isVisible('#combat')) {
   await p.clock.runFor(1500); await image('combat');
   if (await p.isVisible('[data-j]')) { await p.click('[data-j]'); await image('combat-journal'); await p.click('[data-j]'); }
-  await p.click('[data-v="0"]'); await p.waitForTimeout(600); await image('combat-issue'); await p.click('#combat-fin');
+  await p.click('#combat .combat-tete .cadence [data-id="preference/combat-cadence/auto"]');
+  for (let t = 0; t < 600 && !(await fenetreDuCombat(p)); t++) await p.clock.runFor(250);
+  await image('combat-fenetre'); await p.clock.resume(); await jouerLeCombat(p);
 }
-if (await p.$('.carton')) { await image('recit'); await p.click('.carton [data-a="fermer"]'); }
+if (await p.$('.carton')) {
+  await image('recit');
+  // Le combat revu depuis le carton de sa salle, en source figée, jusqu'à sa bannière, sur l'horloge arrêtée.
+  if (await p.$('.carton [data-a="revoir"]')) {
+    await p.clock.pauseAt(await p.evaluate(() => Date.now()) + 1000);
+    await p.click('.carton [data-a="revoir"]'); await p.click('#combat [data-v="0"]'); await image('combat-issue'); await p.click('#combat-fin');
+    await p.clock.resume();
+  }
+  await p.click('.carton [data-a="fermer"]');
+}
 await p.click('[data-a="rentrer"]'); await image('retour');
 await p.click('.carton [data-a="fermer"]'); await p.click('[data-a="reglages"]'); await image('reglages');
 await p.click('.carton [data-a="reset"]'); await image('recommencer');

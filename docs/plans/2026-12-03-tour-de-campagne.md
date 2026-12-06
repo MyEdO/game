@@ -149,12 +149,14 @@ sous la garde du lot (§ 3.4). Une compagnie non pilotée sans ordre tient. Il j
 3. Le temps avance de `duree` (`avancerLeTemps`). La suite (arrivées et collisions) est une clôture de la table
    `clotures`, `reprendreLeTour` : si l'entretien ouvre une séquence, elle se joue après sa fermeture.
 4. Les arrivées : tout trajet dont `arrivee` ≤ `gameTime` joue `deplacerCompagnie { compagnie, vers }` et s'efface.
-5. Les collisions, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes à membre vivant se
-   partagent en deux camps. Le premier camp est la première compagnie présente et toute compagnie présente qui ne lui
-   est pas hostile ; le second, les compagnies hostiles à elle (attitude `hostile` dans un sens ou l'autre,
-   `attitudeEnvers` entre leurs factions ; sans faction : neutre). Un second camp non vide fait une
-   `RencontreDuTour`. Trois factions mutuellement hostiles au même lieu font encore deux camps ; #5210 fera un camp
-   par faction (courrier « Prérequis partagé » posé sur #5210).
+5. Les collisions, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes en lice
+   (`enLice` : un membre debout, `membresDebout`, ni mort ni hors de combat, et pas vaincue à son lieu, #6081) qui en ont une hostile se partagent en deux camps cohérents
+   (attitude `hostile` dans un sens ou l'autre, `attitudeEnvers` entre leurs factions ; sans faction : neutre). Au
+   premier, la première et chaque suivante hostile à aucune du premier ; au second, chaque suivante hostile à toutes
+   celles du premier et à aucune du second. Un second camp non vide fait une `RencontreDuTour` ; une compagnie que ni
+   l'un ni l'autre n'admet (la tierce de trois factions mutuellement hostiles) attend une rencontre suivante ; #5210
+   fera un camp par faction (courrier « Prérequis partagé » posé sur #5210). Seuls les membres debout entrent au
+   plateau.
 6. Sans rencontre : clôture (§ 3.9).
 
 ### 3.8 Les rencontres, chacune dans sa partie dérivée (D1, D2 de #5325)
@@ -196,9 +198,12 @@ par un rapport. Le groupe humain ne quitte donc jamais sa propre partie, et aucu
   du monde au-delà des ids portés (`marquerLesIdsPortes`), ajoute le journal, retire la rencontre.
 - **La prise du lieu**, valeur maison du tour (lacune du système, révisable) : si le tenant du lieu est une faction
   du camp vaincu, ou personne, la faction de la première compagnie du camp vainqueur devient le tenant (op
-  `changerDeTenant`). Le vaincu qui survit reste au lieu : le tour suivant, son ordre (le sien ou celui de l'IA) le
-  fait partir ou se rebattre. Aucune retraite automatique n'est écrite pour une rencontre de lieu (celle d'une route :
-  § 3.13).
+  `changerDeTenant`). Le repli du vaincu, valeur maison du tour, § 3.13 étendu au lieu (#6081) : chaque compagnie du
+  camp vaincu qui garde un membre vivant y est vaincue (`Compagnie.vaincue`, retiré à son départ) : hors de lice, elle
+  n'y combat plus, n'y menace plus et n'y tient plus le lieu ; dès qu'elle a un membre debout, l'IA lui retire ce
+  lieu de ses candidats et la replie vers un refuge de sa faction, sinon vers l'abri le plus proche que ne tient pas
+  un hostile, sinon selon ses buts. Un repli, du vaincu comme de la compagnie sous son seuil de repli, n'entre dans
+  aucun lieu où se tient, ou vers lequel marche, une compagnie hostile en lice, ni en chemin ni au bout.
 - **L'hôte** : `jouerLeTourDeCampagne(o, ecoute)` (`src/hote/tour.ts`) envoie `resoudreLeTour`, joue les fenêtres du
   monde qui ont un geste attendu jusqu'au repos (l'entretien peut ouvrir une séquence avant la clôture
   `reprendreLeTour`), comme le fait `jouerLaRencontre`, puis, pour chaque rencontre, dérive la partie, y entre, joue `jouerLeCombat` en cadence `auto`, rend le
@@ -256,7 +261,7 @@ carte sans tenant : son lieu de départ est déjà à conquérir et l'IA y tient
   recrue par période.
 - **Prise sans combat**, valeur maison du tour (lacune du système, révisable), sœur de la prise après rencontre : à la
   clôture `reprendreLeTour`, après les arrivées et les collisions, chaque lieu (ordre de `worldMap.places`) où ne se
-  tiennent que des compagnies à membre vivant d'une seule faction, et que cette faction doit conquérir (le prédicat
+  tiennent que des compagnies en lice d'une seule faction, et que cette faction doit conquérir (le prédicat
   `aConquerir` de l'IA, § 3.6), passe à elle (op `changerDeTenant`, fait `prise` au journal). Écart assumé avec § 3.8
   sous trois factions (un lieu tenu par une faction neutre absente se prend sans combat, pas après une victoire) :
   il se tranche avec les camps par faction de #5210.
@@ -298,8 +303,9 @@ inverse échangent leurs lieux sans se voir.
   recalcule depuis les trajets : la rencontre ne la porte pas.
 - **La rencontre en chemin** : `RencontreDuTour` dit où elle a lieu, `{ lieu }` ou `{ route }`, l'id de route jugé
   contre `worldMap.routes` au chargement. Elle se joue comme une rencontre de lieu (§ 3.8), dans sa partie dérivée, sur
-  la scène de route que le jeu déclare : `ReglageDuTour.sceneDeRoute`, obligatoire, qui porte la même rencontre à
-  ancre `adversaire`, jugée par `refusDuReglageDuTour`. Graine : `fluxDerive(graine, numero, 'en-chemin', route)` (le lieu
+  le plateau de sa route : `MapRoute.ambush` (scène et rencontre à ancre `adversaire`), obligatoire sur chaque route,
+  jugé par `refusDuReglageDuTour` et lu par `plateauDeLaRencontre`, comme une rencontre de lieu lit `MapPlace.scene`
+  (MyEdO/game#6082 : le plateau dit l’endroit, rue, route, forêt, fleuve, jamais l’effectif). Graine : `fluxDerive(graine, numero, 'en-chemin', route)` (le lieu
   garde la sienne, qu'un id de route ne peut plus rejoindre). Les rencontres de route précèdent celles de lieu dans
   `rencontres`, dans l'ordre de `worldMap.routes` : c'est l'ordre de jeu de l'hôte et du journal.
 - **Après**, valeur maison révisable : aucune prise. Le camp vainqueur poursuit sa marche, son arrivée inchangée. Les
@@ -327,7 +333,8 @@ laisse la moitié de la carte hors d'atteinte.
   l'offre ; une route qui n'offre ni l'un ni l'autre (mer, monture, diligence seule) n'est pas ouverte à la compagnie.
   Les ordres possibles, le refus d'`ordonner`, le plan de marche et le Dijkstra de l'IA lisent le même prédicat ; le
   Dijkstra garde sa distance en km.
-- **Le devis** : `devisDeTrajet` au mode retenu, son seul calcul de vitesse et de plan. Une compagnie voyage en passagère
+- **Le devis** : `devisDeTrajet` au mode retenu, sur les membres debout de la compagnie (`membresDebout`), qui portent
+  ceux qui sont hors de combat (valeur maison, #6081), son seul calcul de vitesse et de plan. Une compagnie voyage en passagère
   (vitesse du véhicule, `vitesseSurLaRoute`) : la coque du groupe (`coqueDeDescente`, qui lit `vessel` et le batelier
   du groupe) ne lui sert jamais.
 - **Le passage**, valeur d'adaptation maison révisable : aucun tarif n'est prélevé sur une compagnie ; l'achat d'un
@@ -405,7 +412,7 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
 - **La fatigue de marche**, à pied seulement (`modeDeLaCompagnie` vaut `'pied'`, comme `plan.mode === 'pied'` du groupe,
   `src/noyau/travelFlow.ts:737`), se juge par tranche de 24 heures du trajet, la loi de `travelPlanCalc` que suivent
   `heuresMarchees` et `minuteDeMarche`, aux deux seuils du groupe (`travelFlow.ts:741-742`) : une tranche dont les heures
-  marchées atteignent `base` donne à chaque membre vivant la Fatigue d'Encombrement (`applyTravelFatigue`, LDB 61
+  marchées atteignent `base` donne à chaque membre debout, qui marche, la Fatigue d'Encombrement (`applyTravelFatigue`, LDB 61
   l.35-48) ; une tranche qui passe `base` lui fait aussi passer le Test de marche forcée (`forcedMarchTarget`,
   `applyForcedMarch`, LDB 51 l.195). Le Test est une étape `'marche-forcee'` (genre de `NIGHT_TEST_KINDS`, appliqué par
   `bandeDeNuit`, qui résout son porteur par `porteurParId`), jamais `forcedMarchTest`, qui roule hors de la porte.

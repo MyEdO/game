@@ -1,7 +1,7 @@
 /**
  * Schéma de `creatureTemplates.json` — les gabarits de créature (MyEdO/game#6005) : ce qu'un gabarit ajoute à une créature
  * du bestiaire au spawn (`deplierLeProfil`, `engine/gabaritsDeCreature.ts`). Un gabarit est offert à l'édition du
- * cœur de son livre (`offertASonEdition`). CRB 113 ; TT p.16-17 ; TT p.88-89, MyEdO/game#6016
+ * cœur de son livre (`offertASonEdition`). CRB 113 ; TT 03 l.365-487 ; TT 10 l.95-227, MyEdO/game#6016
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -17,7 +17,7 @@ import {
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { traitInstanceSchema, traitsRetiresSchema } from '../grammaire/reference';
 
-/** Un bonus de gabarit : un entier non nul, négatif compris. TT p.88-89 */
+/** Un bonus de gabarit : un entier non nul, négatif compris. TT 10 l.163, l.179, l.193, l.205 */
 const bonusSchema = z.number().int().refine((n) => n !== 0, 'bonus nul : omets la clé');
 
 export const file = 'creatureTemplates.json';
@@ -28,26 +28,26 @@ const doc = document(
   famille,
   {
     caracteristiques: z.partialRecord(charKeySchema, bonusSchema),
-    /** TT p.88-89 */
+    /** TT 10 l.179, l.193, l.205 */
     mouvement: bonusSchema.optional(),
     competences: competencesDeGabaritSchema.optional(),
     talents: listeSansCle(z.array(talentDeGabaritSchema)).optional(),
-    /** TT p.88-89 */
+    /** TT 10 l.117-227 */
     ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
     retireTraits: traitsRetiresSchema.min(1).optional(),
     dotations: dotationsDeGabaritSchema.optional(),
     sorts: sortsDeGabaritSchema.optional(),
-    /** TT p.89 */
+    /** TT 10 l.227 */
     sortsConnus: refs('spell', { min: 1 }).optional(),
-    /** TT p.16-17 */
+    /** TT 03 l.425, l.443 */
     options: listeSansCle(z.array(optionDeGabaritSchema)).optional(),
-    /** TT p.8-9, p.11, p.13, p.15 */
+    /** TT 03 l.110, l.220, l.276, l.324 */
     exclut: refs('creature', { min: 1 }).optional(),
-    /** TT p.88 */
+    /** TT 10 l.97 */
     seulement: refs('creature', { min: 1 }).optional(),
-    /** TT p.88 */
+    /** TT 10 l.99 */
     exclusif: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
-    /** TT p.88 */
+    /** TT 10 l.111 */
     requiert: idDe('gabaritDeCreature').optional(),
   },
   {

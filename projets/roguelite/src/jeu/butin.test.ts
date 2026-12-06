@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { opsSurUnMembre, poserLesReglesDuRoguelite, PA_PER_CO, toBrass, unitesDeLObjet, unitesDuTrapping } from '../noyau';
-import { avancer, bourseDe, DESTINATIONS, herosDuGroupe, nouvellePartie, partir, PX_PAR_SALLE, recruter, rentrer, type Heros, type Salle } from './index';
+import { avancerEnAuto, bourseDe, DESTINATIONS, herosDuGroupe, nouvellePartie, partir, PX_PAR_SALLE, recruter, rentrer, type Heros, type Salle } from './index';
 import { charger, sauver } from '../sauvegarde';
 import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
 import { auComptoir } from './outils';
@@ -60,7 +60,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   it('le butin d’une salle, octroyé par la victoire, se répartit par tête entre les combattants, le reste au premier ; le hameau n’en reçoit rien', () => {
     const { e, groupe, restes } = enRoute(SNOTLING);
     const avant = bourses(groupe()), auHameau = bourses(restes());
-    const r = avancer(e)!;
+    const r = avancerEnAuto(e)!;
     expect(r.combat?.issue).toBe('victoire');
     const butin = Number(/^Butin : (\d+) CO/.exec(r.lignes[0])![1]);
     const part = Math.floor((butin * PA_PER_CO) / 4);
@@ -74,7 +74,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   it('la salle franchie crédite ses PX et son or par les ops du noyau, et la partie sauvée puis rechargée les garde (#5223)', () => {
     const { e, idsDuGroupe, groupe } = enRoute(SNOTLING);
     const pxAvant = groupe().map((h) => h.c.xp ?? 0), sousAvant = sous(groupe());
-    const r = avancer(e)!;
+    const r = avancerEnAuto(e)!;
     expect(r.combat?.issue).toBe('victoire');
     const butin = Number(/^Butin : (\d+) CO/.exec(r.lignes[0])![1]);
     expect(butin).toBeGreaterThan(0);
@@ -95,7 +95,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     const [mort, ...vivants] = idsDuGroupe;
     e.heros(mort)!.c.dead = true;
     const total = couronnes(groupe());
-    const r = avancer(e)!;
+    const r = avancerEnAuto(e)!;
     const butin = Number(/^Butin : (\d+) CO/.exec(r.lignes[0])![1]);
     expect(idsDesHeros(e.roster)).not.toContain(mort);
     const survivants = herosDuGroupe(e);
@@ -110,7 +110,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     const [perdu, ...autres] = idsDuGroupe;
     e.heros(perdu)!.c.fate = 0;
     const depart = sous(groupe()) - 40 * PA_PER_CO, auHameau = bourses(restes());
-    expect(avancer(e)!.fin).toBe('defaite');
+    expect(avancerEnAuto(e)!.fin).toBe('defaite');
     expect(e.expedition).toBeNull();
     expect(idsDesHeros(e.roster)).not.toContain(perdu);
     const survivants = groupe();
@@ -126,7 +126,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
       const [premier, ...autres] = idsDuGroupe;
       if (sansDestin) e.heros(premier)!.c.fate = 0;
       const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
-      const r = avancer(e)!;
+      const r = avancerEnAuto(e)!;
       expect(r.fin).toBe('defaite');
       const { destinDepense, sorties } = r.combat!;
       const survivants = groupe();
@@ -147,7 +147,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     for (const h of groupe()) h.c.fate = 0;
     const depart = sous(groupe()) - 40 * PA_PER_CO;
     const auHameau = restes().map((h) => sous([h]));
-    expect(avancer(e)!.fin).toBe('defaite');
+    expect(avancerEnAuto(e)!.fin).toBe('defaite');
     expect(idsDesHeros(e.roster)).toEqual(idsDesRestes);
     const part = Math.floor(depart / 2);
     expect(restes().map((h) => sous([h]))).toEqual([auHameau[0] + depart - part, auHameau[1] + part]);

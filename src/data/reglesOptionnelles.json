@@ -805,6 +805,17 @@
     "hint": "Étape optionnelle ADE II : un signe astral (1d100, +25 PX si le tirage est gardé) qui modifie les attributs de départ ou octroie un Talent, plus l’ascendant et les demeures célestes (flavor). Désactiver retire l’étape du créateur."
   },
   {
+    "id": "facultatifs-a-la-creation",
+    "type": "reglesOptionnelles",
+    "label": "Variantes d’espèce à la création",
+    "ref": "LDB 76 l.45 ; LDB 77 l.110 ; CRB 102 l.13",
+    "maison": "LDB 76 l.45 laisse l’ajout d’un Facultatif à qui crée la créature, et LDB 77 l.110 annonce « une petite adaptation des règles » pour un PJ d’une race de PNJ. Tirage : une chance sur deux de n’avoir aucune variante ; sinon, un Facultatif offert tiré uniformément, car un ajout facultatif reste l’exception. Les Traits standard (LDB 76 l.33-35) ne sont pas ajoutés à l’offre : ce sont des bonus de profil hors PX, et un héros progresse par ses PX (LDB 05) ; un Facultatif imprimé au profil qui se trouve être standard reste offert. Les Traits marqués « Hors de la création » ne sont pas offerts : Arme, Armure et À distance (LDB 85 l.9, l.33, l.39) chiffrent l’arme et la protection du profil, naturelles ou portées ; un héros tient les siennes de ses Possessions (LDB 05 l.552), et l’adaptation d’une espèce pour un PJ (LDB 77 l.110) les écarte de ses Traits.",
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un héros dont l’espèce offre ses variantes peut naître avec un des Facultatifs du profil de bestiaire de son espèce : une étape « Variante » le fait choisir ou tirer. Une Taille devient son Talent, une Mutation est tirée sur le Tableau des Corruptions physiques."
+  },
+  {
     "id": "creation-5e",
     "type": "reglesOptionnelles",
     "label": "Création de personnage du livre de base 5e",

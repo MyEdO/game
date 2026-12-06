@@ -4,7 +4,7 @@
  * retirés (note « swap »), dotations (inventaire d'auteur), quotas de sorts (`QuotasDeSorts`). Chaque emplacement à choix
  * se désigne par `choix` ; un emplacement non désigné est une faute (`refusDesGabarits`), jamais un défaut silencieux.
  * Options prises, Traits ajoutés, Mouvement et sorts connus : MyEdO/game#6016.
- * CRB 113 ; TT p.16-17 ; TT p.88-89
+ * CRB 113 ; TT 03 l.365-487 ; TT 10 l.95-227
  */
 import type { CharKey, Characteristics } from './types';
 import { skillCharacteristicById } from './character';
@@ -59,18 +59,27 @@ function designer(e: Emplacement, retenus: readonly Designation[], ds: 'skills' 
   return r ? { designations: [{ id: r.id, spec: r.spec, ...(e.times ? { times: e.times } : {}) }] } : { faute: t('gabarits.refus.specialisation', { id: e.id, specs: admises.join(', ') }) };
 }
 
-/** Les options du gabarit `def` que l'auteur prend (`choix.options`), dans l'ordre du gabarit. TT p.17 */
+/** Les options du gabarit `def` que l'auteur prend (`choix.options`), dans l'ordre du gabarit. TT 03 l.425, l.443 */
 const optionsPrises = (gabarit: Gabarit, g: GabaritApplique) => (gabarit.options ?? []).filter((o) => g.choix?.options?.includes(o.id));
+
+/** Les montures que donnent les options prises des gabarits `gabarits`, chacune avec l'id du gabarit qui la donne.
+ *  TT 03 l.343 */
+const lesMontures = (gabarits: readonly GabaritApplique[], cat: Catalogue) => gabarits.flatMap((g) => {
+  const gabarit = entreeDe('creatureTemplates', g.id, cat);
+  return gabarit ? optionsPrises(gabarit, g).flatMap((o) => (o.monture === undefined ? [] : [{ gabarit: g.id, monture: o.monture.id }])) : [];
+});
 
 /** Les groupes de Compétences du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. */
 const competencesDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.competences ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.competences ?? [])];
 
-/** Le nom de l'option `o` d'un gabarit : ses objets, puis ses Compétences à leur bonus. TT p.17 ; MyEdO/game#6016 */
+/** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, puis ses Compétences à leur bonus. TT 03 l.425, l.443, l.537-565 ;
+ *  MyEdO/game#6016 */
 export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat: Catalogue): string {
+  const monture = o.monture === undefined ? [] : [entreeDe('creatures', o.monture.id, cat)?.label ?? o.monture.id];
   const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [entreeDe('trappings', d.id, cat)?.label ?? d.id] : []));
   const competences = (o.competences ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
     ('id' in e ? [`${entreeDe('skills', e.id, cat)?.label ?? e.id}${e.spec ? ` (${e.spec})` : ''} +${plus}`] : [])));
-  return [...objets, ...competences].join(', ');
+  return [...monture, ...objets, ...competences].join(', ');
 }
 
 /** Le gabarit `id` du catalogue ; lève s'il en est absent. */
@@ -109,7 +118,8 @@ export function choixOuvertsDuGabarit(id: string, cat: Catalogue): ChoixOuvertDe
 }
 
 /** Les choix du gabarit `id` pour le porteur `porteur`, chacun à sa première option : la k-ième d'un « n parmi » au
- *  k-ième rang, chaque emplacement de dotation à sa première valeur (`valeursDeLEmplacement`). */
+ *  k-ième rang, chaque emplacement de dotation à sa première valeur (`valeursDeLEmplacement`) qui le tranche
+ *  (`emplacementTranche`) : une branche sans arme à la taille du porteur passe. ADE II 2 l.651 ; MyEdO/game#6016 */
 export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: Catalogue): ChoixDeGabarit {
   const ouverts = choixOuvertsDuGabarit(id, cat);
   const premieres = (sorte: ChoixOuvertDeGabarit['sorte']) => {
@@ -119,17 +129,23 @@ export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: 
   const competences = premieres('competences');
   const talents = premieres('talents');
   const dotations: ChoixDeDotation = {};
-  for (const e of emplacementsDeDotation(gabaritDe(id, cat).dotations ?? [])) {
+  const emplacements = emplacementsDeDotation(gabaritDe(id, cat).dotations ?? []);
+  for (const e of emplacements) {
     const v = valeursDeLEmplacement(e, porteur, cat)[0];
+    if (v !== undefined) dotations[e.adresse] = v;
+  }
+  for (const e of emplacements.filter((x) => x.chemin.length === 1 && !emplacementTranche(x, dotations))) {
+    const v = valeursDeLEmplacement(e, porteur, cat).find((x) => emplacementTranche(e, { ...dotations, [e.adresse]: x }));
     if (v !== undefined) dotations[e.adresse] = v;
   }
   return { ...(competences.length ? { competences } : {}), ...(talents.length ? { talents } : {}), ...(Object.keys(dotations).length ? { dotations } : {}) };
 }
 
 /** Les fautes des gabarits `gabarits` appliqués à la créature `creature` (absente : un statbloc) : un emplacement de
- *  Compétence, de Talent ou de dotation sans désignation, une créature que le gabarit exclut (TT p.8-9, p.11, p.13,
- *  l.292) ou qu'il n'admet pas (TT p.88), deux gabarits d'un groupe exclusif, un gabarit sans celui qu'il requiert
- *  avant lui (TT p.88), une option inconnue, répétée ou sans celle qu'elle requiert (TT p.17). */
+ *  Compétence, de Talent ou de dotation sans désignation, une créature que le gabarit exclut (TT 03 l.110, l.220, l.276, l.324) ou
+ *  qu'il n'admet pas (TT 10 l.97), deux gabarits d'un groupe exclusif, un gabarit sans celui qu'il requiert
+ *  avant lui (TT 10 l.111), une option inconnue, répétée ou sans celle qu'elle requiert (TT 03 l.425, l.443), une option qui n'admet pas
+ *  la créature (TT 03 l.537-565), une seconde monture (TT 03 l.343). */
 export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature: string | undefined, cat: Catalogue): string[] {
   return gabarits.flatMap((g, rang) => {
     const gabarit = entreeDe('creatureTemplates', g.id, cat);
@@ -145,7 +161,10 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
       const option = gabarit.options?.find((o) => o.id === id);
       if (!option || prises.indexOf(id) !== i) fautes.push(t('gabarits.refus.option', { gabarit: g.id, option: id }));
       else if (option.requiert !== undefined && !prises.includes(option.requiert)) fautes.push(t('gabarits.refus.optionRequise', { gabarit: g.id, option: id, requise: option.requiert }));
+      if (option && creature !== undefined && option.pour && !option.pour.some((x) => x === creature)) fautes.push(t('gabarits.refus.optionPour', { gabarit: g.id, option: id, creatures: option.pour.join(', ') }));
     }
+    const montures = lesMontures(gabarits.slice(0, rang + 1), cat);
+    if (montures.length > 1 && montures[montures.length - 1].gabarit === g.id) fautes.push(t('gabarits.refus.montures', { gabarit: g.id, montures: montures.map((m) => m.monture).join(', ') }));
     for (const e of competencesDe(gabarit, g).flatMap((c) => c.emplacements)) {
       const d = designer(e as Emplacement, g.choix?.competences ?? [], 'skills', cat);
       if ('faute' in d) fautes.push(t('gabarits.refus.competence', { gabarit: g.id, faute: d.faute }));
@@ -178,7 +197,7 @@ export interface DepliageDuProfil {
  *  dont la créature imprime les Compétences `livre` (valeur de Test sur `baseDuLivre`) et les Talents `talentsDuLivre`,
  *  et l'auteur les Compétences `auteur`. Une Compétence reçoit max(ses avances, le bonus), un Talent max(son rang, celui du
  *  gabarit) ; plusieurs gabarits se cumulent. Lève sur un emplacement non désigné (`refusDesGabarits`). CRB 113 l.25 ;
- *  TT p.16 ; CRB 114 l.37 */
+ *  TT 03 l.345-359 ; CRB 114 l.37 */
 export function deplierLeProfil(
   gabarits: readonly GabaritApplique[],
   { livre, talentsDuLivre, baseDuLivre, base, auteur }: { livre: readonly SkillRef[]; talentsDuLivre: readonly TalentRef[]; baseDuLivre: Characteristics; base: Characteristics; auteur: readonly SkillRef[] },
@@ -192,7 +211,7 @@ export function deplierLeProfil(
   const optionals: OptionalSwap[] = [];
   const traits: TraitPose[] = [];
   let mouvement = 0;
-  // [maison] MyEdO/game#6005 : max(avances de la créature, bonus) — CRB 114 l.37 et TT p.16 ne départagent pas « max » de « remplace ».
+  // [maison] MyEdO/game#6005 : max(avances de la créature, bonus) — CRB 114 l.37 et TT 03 l.345-359 ne départagent pas « max » de « remplace ».
   const avances = (d: Designation): number => {
     const ch = skillCharacteristicById(d.id, cat);
     const dAuteur = skills.find((s) => meme(s, d));
@@ -240,7 +259,7 @@ export function deplierLeProfil(
 
 /** Ce que les dotations des gabarits `gabarits` et de leurs options prises ajoutent à l'inventaire d'auteur `inventaire`
  *  (chaque objet porté, à son nombre ; un objet que l'auteur tient déjà garde son entrée) et aux objets hors catalogue.
- *  TT p.16-17 */
+ *  TT 03 l.341 */
 export function deplierLesDotations(gabarits: readonly GabaritApplique[], inventaire: InventaireDAuteur, cat: Catalogue): { inventaire: InventaireDAuteur; objetsLibres: ObjetsLibres } {
   const out: Record<string, InventaireDAuteur[string]> = { ...inventaire };
   const libres: ObjetsLibres = [];
@@ -258,12 +277,12 @@ export function deplierLesDotations(gabarits: readonly GabaritApplique[], invent
   return { inventaire: out, objetsLibres: libres };
 }
 
-/** Les quotas de sorts des gabarits `gabarits` : ceux du dernier qui en fixe. CRB 113 l.119 ; TT p.16-17 */
+/** Les quotas de sorts des gabarits `gabarits` : ceux du dernier qui en fixe. CRB 113 l.119 ; TT 03 l.465, l.483 */
 export function quotasDesGabarits(gabarits: readonly GabaritApplique[] | undefined, cat: Catalogue): QuotasDeSorts | undefined {
   return (gabarits ?? []).reduce<QuotasDeSorts | undefined>((q, g) => gabaritDe(g.id, cat).sorts ?? q, undefined);
 }
 
-/** Les sorts que les gabarits `gabarits` donnent à la créature, sans doublon : sa liste de sorts imprimée. TT p.89 */
+/** Les sorts que les gabarits `gabarits` donnent à la créature, sans doublon : sa liste de sorts imprimée. TT 10 l.227 */
 export function sortsConnusDesGabarits(gabarits: readonly GabaritApplique[] | undefined, cat: Catalogue): string[] {
   return [...new Set((gabarits ?? []).flatMap((g) => gabaritDe(g.id, cat).sortsConnus ?? []))];
 }
