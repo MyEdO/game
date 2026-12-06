@@ -154,7 +154,9 @@ function texteDuTour(f: FaitDuTour): string {
     case 'arrivee': return t('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
       const camps = { camp: noms(f.camps[0]), adverse: noms(f.camps[1]) };
-      return 'lieu' in f ? t('tour.journal.rencontre', { lieu: f.lieu.nom, ...camps }) : t('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, ...camps });
+      if ('lieu' in f) return t('tour.journal.rencontre', { lieu: f.lieu.nom, ...camps });
+      const date = jourImperial(toDate(f.minute));
+      return t('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, le: elision('le', date), date, ...camps });
     }
     case 'issue': {
       const camp = f.vainqueurs && { camp: noms(f.vainqueurs) };
