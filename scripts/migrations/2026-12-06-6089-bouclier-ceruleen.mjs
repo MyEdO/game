@@ -47,7 +47,7 @@ const effets = (ignoreAP) => ({
                 effet: {
                   type: 'ops',
                   on: 'target',
-                  ops: [{ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ...(ignoreAP ? {} : { ignoreAP: false, apFrom: 'membreAttaquant' }) }],
+                  ops: [{ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ...(ignoreAP ? { ignoreAP: true } : { ignoreAP: false, apFrom: 'membreAttaquant' }) }],
                 },
               },
             },
