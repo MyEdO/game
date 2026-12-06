@@ -27,7 +27,6 @@ const RESTANT: Record<string, number> = {
   'src/engine/vehicle.ts': 1,
   'src/hote/coop/salon.ts': 5,
   'src/noyau/activityIssue.ts': 4,
-  'src/noyau/activityWorldRolls.ts': 2,
   'src/noyau/authorPerils.ts': 2,
   'src/noyau/cascade.ts': 2,
   'src/noyau/chapitreRecap.ts': 2,
