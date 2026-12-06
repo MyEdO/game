@@ -13,7 +13,7 @@ const GRAMMAIRE = resolve(__dirname, 'schemas/grammaire/mecanique.ts');
 const PROJET = 'sonde-prose-projet.json';
 const CATALOGUE = 'sonde-prose-catalogue.json';
 
-describe('le scan suit les déclarations de prose du schéma des projets', () => {
+describe('le scan suit les déclarations de prose du schéma de tout document, projet comme catalogue', () => {
   it('classe les proses déclarées avec leur provenance et conserve les autres porteurs', () => {
     const adapteDe = { book: 'ennemi-dans-l-ombre', page: 12 };
     const descRef = {
@@ -111,6 +111,11 @@ describe('le scan suit les déclarations de prose du schéma des projets', () =>
       expect(formes.filter((f) => f.concept === 'prose-nommee').map(
         (f) => [f.dataset, f.champ, f.strate, f.signature, f.statut, f.occurrences],
       )).toEqual([
+        [CATALOGUE, 'battle', 'Document', 'texte+…', 'cible', 1],
+        [CATALOGUE, 'effet', 'Document', 'texte+…', 'cible', 7],
+        [CATALOGUE, 'flow', 'Document', 'texte+…', 'cible', 1],
+        [CATALOGUE, 'ops', 'Document', 'texte+…', 'cible', 2],
+        [CATALOGUE, 'stake', 'Document', 'texte', 'cible', 1],
         [PROJET, 'battle', 'Document', 'texte+…', 'cible', 1],
         [PROJET, 'effet', 'Document', 'texte+…', 'cible', 7],
         [PROJET, 'flow', 'Document', 'texte+…', 'cible', 1],

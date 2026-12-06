@@ -1404,7 +1404,7 @@ export interface Combatant {
    *  précédentes) : ids CUMULÉS de toute Carrière un jour PORTÉE (courante comprise), sans doublon —
    *  distingue « appartenez » (LDB 23 l.197, Classe COURANTE) de « n'a jamais appartenu » (AA 12 l.5,
    *  Classe historique). Écrit par `engine/advancement.ts` `changeCareer` ; absent = `[career]`
-   *  (`everBelongedClasses`, `engine/activities.ts`). */
+   *  (`classesDeCarriere`, `engine/groups.ts`). */
   careerHistory?: string[];
   /** Drapeau POSITIONNEL dérivé « hors de son terrain d'élection » (op passive `offTerrainMod` — Créature
    *  marine/Aquatique : la case occupée n'est pas `eau`) : posé par `placeCombatant` à CHAQUE placement,
@@ -1553,8 +1553,8 @@ export interface Combatant {
    *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute,
    *  LDB 09 l.44 ; Défauts contextuels du Groupe — cf. `weaponUnmastered`). */
   masteredWeapons?: string[];
-  /** Le héros connaît un expert : le Test pour en trouver un ne se tente plus, ce qui l'exige s'ouvre (`ActivityDef.expert`).
-   *  CRB 048 l.80, l.88 */
+  /** Le héros connaît un expert : posé par l'op `expertTrouve`, lu par la Condition `expertConnu` et par ce qui l'exige
+   *  (`ActivityDef.expert`). CRB 048 l.80, l.88 */
   expertConnu?: true;
   /** Effets magiques actifs et temporisés (buffs de Bénédiction/Sort). */
   activeEffects?: ActiveEffect[];

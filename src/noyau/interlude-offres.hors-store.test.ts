@@ -15,11 +15,12 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { poseSansEffet, pratiquer } from './interlude.testkit';
+import { confirmerLeTestDuFlow, poseSansEffet, pratiquer } from './interlude.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { runFlow } from './combatEffects';
 import { activityById } from '../engine/activities';
+import { freeRerollOf } from '../engine/activeFlags';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -27,6 +28,13 @@ const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers:
 function heros(label: string, seed: number, careerId = 'soldat-5e', recherche = false): Combatant {
   const h: Combatant = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label, seed }), id: `h-${label}`, progression: '5e' };
   if (recherche) h.skills = [...h.skills, { id: 'recherche', characteristic: skillCharacteristicById('recherche'), advances: 5 } as Combatant['skills'][number]];
+  return h;
+}
+
+/** Un héros 4e de `careerId`, nommé `label` ; `arc` : il a appris Projectiles (Arc). */
+function heros4e(label: string, seed: number, careerId: string, arc = false): Combatant {
+  const h: Combatant = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label, seed }), id: `h-${label}` };
+  if (arc) h.skills = [...h.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 5 } as Combatant['skills'][number]];
   return h;
 }
 
@@ -39,19 +47,13 @@ function intermede(party: Combatant[]): Banc {
   return banc;
 }
 
-/** Lance le Test que pose le Flow, le pose (`success`, `sl`), puis le confirme. */
-function confirmerLeTest(banc: Banc, success: boolean, sl: number): void {
-  banc.actions.jetLancer('test');
-  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: success ? 10 : 95, success, sl } }));
-  banc.actions.jetValider('test');
-}
-
 const restantes = (banc: Banc, id: string) => banc.getState().interlude!.perHero[id].left;
 const journalDepuis = (banc: Banc, n: number) => banc.getState().journal.slice(n).map((e) => texteDe(e));
 /** Le texte de la note `on` de l'entrée `id` : le verbatim que porte sa feuille `journal`. */
 const noteDe = (id: string, branche: 'reussite' | 'echec'): string => {
   const flow = activityById(id)!.flow!;
-  const feuille = (f: Flow): string => (f.kind === 'effet' && f.effet.type === 'journal' ? f.effet.desc! : f.kind === 'si' ? feuille(f.alors) : '');
+  const feuille = (f: Flow): string => (f.kind === 'effet' && f.effet.type === 'journal' ? f.effet.desc! : f.kind === 'si' ? feuille(f.alors)
+    : f.kind === 'sequence' ? f.etapes.map(feuille).find(Boolean) ?? '' : '');
   return feuille(flow.kind === 'test' ? flow[branche] : flow);
 };
 
@@ -64,7 +66,7 @@ describe('Entrée d’offre — le héros qui la pratique la porte et jette son 
     expect(banc.getState().pendingTest?.actorId, 'B teste, pas le meilleur du groupe').toBe(b.id);
     expect(banc.getState().pendingTest?.sujet).toEqual({ skill: { id: 'perception' } });
     expect([restantes(banc, a.id), restantes(banc, b.id)]).toEqual([avantA, avantB - 1]);
-    confirmerLeTest(banc, true, 1);
+    confirmerLeTestDuFlow(banc, true, 1);
     const jetons = (id: string) => (banc.getState().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.reverseToken);
     expect(jetons(b.id).map((e) => e.reverseToken)).toEqual([{ sens: 'avantage' }]);
     expect(jetons(a.id)).toEqual([]);
@@ -75,7 +77,7 @@ describe('Entrée d’offre — le héros qui la pratique la porte et jette son 
     const banc = intermede([a]);
     const avant = restantes(banc, a.id);
     pratiquer(banc.getState, a.id, 'observer-une-cible-5e');
-    confirmerLeTest(banc, false, -1);
+    confirmerLeTestDuFlow(banc, false, -1);
     expect((banc.getState().party[0].activeEffects ?? []).filter((e) => e.reverseToken)).toEqual([]);
     expect(restantes(banc, a.id)).toBe(avant - 1);
   });
@@ -91,7 +93,7 @@ describe('Entrée d’offre — le héros qui la pratique la porte et jette son 
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet, banc.getState().pendingTest?.difficulty])
       .toEqual([a.id, { skill: { id: 'ragot' } }, 'intermediaire']);
     const n = banc.getState().journal.length;
-    confirmerLeTest(banc, success, sl);
+    confirmerLeTestDuFlow(banc, success, sl);
     const dit = journalDepuis(banc, n);
     expect(notes.every((x) => dit.includes(x)), `${dit.join(' / ')}`).toBe(true);
     expect(dit.filter((x) => [noteDe('dernieres-nouvelles-5e', 'reussite'), noteDe('dernieres-nouvelles-5e', 'echec')].includes(x))).toHaveLength(notes.length);
@@ -122,7 +124,7 @@ describe('Recherche de savoir — la Compétence avancée du preneur (LDB 09 l.3
     pratiquer(banc.getState, a.id, 'recherche-de-savoir-5e');
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([a.id, 'accessible']);
     const n = banc.getState().journal.length;
-    confirmerLeTest(banc, true, 1);
+    confirmerLeTestDuFlow(banc, true, 1);
     expect(journalDepuis(banc, n)).toContain(noteDe('recherche-de-savoir-5e', 'reussite'));
   });
 });
@@ -148,5 +150,91 @@ describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le te
     const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a, b], scene: SCENE, flags: {} } });
     runFlow(banc.getState, banc.setState, DURCI, 'Ragot', undefined, { heroId: b.id });
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([b.id, 'intermediaire']);
+  });
+});
+
+describe('Activités de Classe en offre : Test du preneur, plus dur d’un Niveau hors de sa Classe, issue sur lui (LDB 23 l.197-209 ; AA 12 l.5-144)', () => {
+  it.each([
+    ['Colporteur (Itinérants)', 'colporteur', 'intermediaire'],
+    ['Charlatan (Roublards)', 'charlatan', 'complexe'],
+  ] as const)('Dernières nouvelles, %s (carrière %s) : Test de Ragot du preneur', (_cas, carriere, difficulte) => {
+    const a = heros4e('A', 11, carriere);
+    const banc = intermede([a]);
+    pratiquer(banc.getState, a.id, 'dernieres-nouvelles');
+    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet, banc.getState().pendingTest?.difficulty])
+      .toEqual([a.id, { skill: { id: 'ragot' } }, difficulte]);
+  });
+
+  it.each([
+    ['réussite : la rumeur', true, 2, [noteDe('dernieres-nouvelles', 'reussite')]],
+    ['Échec Impressionnant : la nouvelle fausse', false, -4, [noteDe('dernieres-nouvelles', 'echec')]],
+    ['échec ordinaire : rien', false, -3, []],
+  ] as const)('Dernières nouvelles — %s (LDB 23 l.200-202)', (_cas, success, sl, notes) => {
+    const a = heros4e('A', 11, 'colporteur');
+    const banc = intermede([a]);
+    pratiquer(banc.getState, a.id, 'dernieres-nouvelles');
+    const n = banc.getState().journal.length;
+    confirmerLeTestDuFlow(banc, success, sl);
+    const dit = journalDepuis(banc, n);
+    expect(dit.filter((x) => [noteDe('dernieres-nouvelles', 'reussite'), noteDe('dernieres-nouvelles', 'echec')].includes(x))).toEqual(notes);
+  });
+
+  it('Observer une cible réussie par B : le jeton d’inversion tombe sur B, pas sur A, et la note se dit', () => {
+    const [a, b] = [heros4e('A', 11, 'charlatan'), heros4e('B', 12, 'charlatan')];
+    const banc = intermede([a, b]);
+    pratiquer(banc.getState, b.id, 'observer-une-cible');
+    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([b.id, 'intermediaire']);
+    const n = banc.getState().journal.length;
+    confirmerLeTestDuFlow(banc, true, 1);
+    const jetons = (id: string) => (banc.getState().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.reverseToken).length;
+    expect([jetons(b.id), jetons(a.id)]).toEqual([1, 0]);
+    expect(journalDepuis(banc, n)).toContain(noteDe('observer-une-cible', 'reussite'));
+  });
+
+  it.each([
+    ['leitdorf', false], ['alcatani', false], ['fanmaris', true],
+  ] as const)('%s : un Guerrier garde la Difficulté Complexe ; la réussite dit son bénéfice, l’échec rien', (id, arc) => {
+    for (const [success, sl, notes] of [[true, 1, [noteDe(id, 'reussite')]], [false, -1, []]] as const) {
+      const a = heros4e('A', 11, 'soldat', arc);
+      const banc = intermede([a]);
+      const avant = banc.getState().interlude!.perHero[a.id].left;
+      pratiquer(banc.getState, a.id, id);
+      expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty, banc.getState().interlude!.perHero[a.id].left]).toEqual([a.id, 'complexe', avant - 1]);
+      const n = banc.getState().journal.length;
+      confirmerLeTestDuFlow(banc, success, sl);
+      expect(journalDepuis(banc, n).filter((x) => x === noteDe(id, 'reussite')), String(success)).toEqual(notes);
+    }
+  });
+});
+
+describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le preneur, consulté librement ensuite', () => {
+  const consulter = 'consulter-un-expert';
+  const lui = (banc: Banc, id: string) => banc.getState().party.find((h) => h.id === id)!;
+
+  it('réussite au Ragot de B : B connaît l’expert et a la Relance experte de Savoir ; A rien', () => {
+    const [a, b] = [heros4e('A', 11, 'soldat'), heros4e('B', 12, 'soldat')];
+    const banc = intermede([a, b]);
+    pratiquer(banc.getState, b.id, consulter);
+    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet, banc.getState().pendingTest?.difficulty]).toEqual([b.id, { skill: { id: 'ragot' } }, 'intermediaire']);
+    confirmerLeTestDuFlow(banc, true, 1);
+    expect([lui(banc, b.id).expertConnu, freeRerollOf(lui(banc, b.id), 'savoir', true), lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir', true)])
+      .toEqual([true, true, undefined, false]);
+  });
+
+  it('échec : ni expert ni relance, l’Activité dépensée', () => {
+    const a = heros4e('A', 11, 'soldat');
+    const banc = intermede([a]);
+    const avant = restantes(banc, a.id);
+    pratiquer(banc.getState, a.id, consulter);
+    confirmerLeTestDuFlow(banc, false, -1);
+    expect([lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir', true), restantes(banc, a.id)]).toEqual([undefined, false, avant - 1]);
+  });
+
+  it('expert déjà connu : sans Test ni Activité, la relance (LDB 23 l.126)', () => {
+    const a: Combatant = { ...heros4e('A', 11, 'soldat'), expertConnu: true };
+    const banc = intermede([a]);
+    const avant = restantes(banc, a.id);
+    pratiquer(banc.getState, a.id, consulter);
+    expect([banc.getState().pendingTest, restantes(banc, a.id), freeRerollOf(lui(banc, a.id), 'savoir', true)]).toEqual([null, avant, true]);
   });
 });

@@ -216,7 +216,7 @@ export type Concept = {
   resolvables?: boolean;
   /** Concept exprimé en TABLEAU de chaînes (liste d'ids nus) : pas de signature d'objet. */
   listeIdsNus?: boolean;
-  /** Repli du scan des projets sur leur déclaration `PROSES_NOMMEES` pour les porteurs sans forme. */
+  /** Repli du scan de tout document sur la déclaration `PROSES_NOMMEES` de son schéma pour les porteurs sans forme. */
   reconnaitProseNommee?: true;
   /** Le concept est nommé par la CLÉ qui le porte — déclaré, jamais mesuré à un seuil — pour ce que sa
    *  pose ne reconnaît pas (`CONCEPT_DE_LA_POSE`) : un `{dice}` sous `price`, une `forme` d'état. */

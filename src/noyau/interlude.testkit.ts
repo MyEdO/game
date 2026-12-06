@@ -13,7 +13,10 @@ import type { InterludeState } from './interludeFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
-import { ouvrirLeBanc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { walkFlow } from '../engine/flowCore';
+import type { ActivityDef } from '../engine/activities';
+import type { GameOp } from '../engine/ops';
 import { draineCascade, type PoseDe } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { tableDIntermede } from './verdictsDInterlude';
@@ -85,4 +88,16 @@ export function tirerSansEffet(get: () => Jeu): void {
   } finally {
     setDesFixes(avant);
   }
+}
+
+/** Lance le Test que pose le Flow d'une entrée d'offre, le pose (`success`, `sl`), puis le confirme. */
+export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number): void {
+  banc.actions.jetLancer('test');
+  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: success ? 10 : 95, success, sl } }));
+  banc.actions.jetValider('test');
+}
+
+/** L'entrée d'offre `a` joue-t-elle l'op `op` dans son Flow ? Une entrée se lit par sa FORME, jamais par son id. */
+export function offreALOp(a: Pick<ActivityDef, 'flow'>, op: GameOp['op']): boolean {
+  return !!a.flow && !walkFlow(a.flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === op) ? 'stop' : undefined));
 }

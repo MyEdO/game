@@ -12,6 +12,7 @@ import type { GameOp } from './ops';
 import { valeurSansTirage } from './formule';
 import { evalCondition, walkFlow, type ConditionCtx } from './flowCore';
 import { buildActorView } from './actorView';
+import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestDesigne } from './skills';
 import { maxBy } from './pick';
@@ -318,21 +319,8 @@ export function activityModLines(mod: number | undefined, modLabel: string | und
   return mod ? [{ label: modLabel ?? 'Modificateur', value: mod, famille: 'jet' as const }] : [];
 }
 
-/** Carrières JAMAIS PERDUES d'un héros (`Combatant.careerHistory`, cumulé — absent = `[career]`) →
- *  Classes correspondantes (ids de `ClassData`, via `findCareerById`). PURE. Sert le gate `scope:'ever'`
- *  (AA 12 l.5 « n'a jamais appartenu »), distinct de la Classe COURANTE (LDB 23 l.197). */
-export function everBelongedClasses(h: Pick<Combatant, 'career' | 'careerHistory'>, cat: Catalogue = catalogueDuProcessus()): Set<string> {
-  const ids = h.careerHistory ?? (h.career ? [h.career] : []);
-  const out = new Set<string>();
-  for (const id of ids) {
-    const cls = entreeDe('careers', id, cat)?.class.id;
-    if (cls) out.add(cls);
-  }
-  return out;
-}
-
 /** Difficulté EFFECTIVE d'une Activité pour le héros — gate de Classe GÉNÉRIQUE : hors les Classes
- *  couvertes (au sens du `scope` déclaré, cf. `ActivityDef.classGate`), la Difficulté durcit de
+ *  couvertes (au sens du `scope` déclaré, `classesDeCarriere`), la Difficulté durcit de
  *  `classGate.outsidePenalty` crans (sens `easeDifficulty` : négatif = plus dur). Sans `classGate`
  *  (ou Classe couverte), la Difficulté déclarée (`base`) reste inchangée. PURE. */
 export function classGatedDifficulty(
@@ -343,10 +331,8 @@ export function classGatedDifficulty(
   const base = def.difficulty ?? DIFFICULTE_PAR_DEFAUT;
   const gate = def.classGate;
   if (!gate) return base;
-  const covered = gate.scope === 'ever'
-    ? [...gate.classes].some((c) => everBelongedClasses(hero, cat).has(c))
-    : gate.classes.includes(entreeDe('careers', hero.career, cat)?.class.id ?? '');
-  if (covered) return base;
+  const siennes = classesDeCarriere(hero, gate.scope === 'ever' ? 'toujours' : undefined, cat);
+  if (gate.classes.some((c) => siennes.has(c))) return base;
   return easeDifficulty(base, -gate.outsidePenalty);
 }
 

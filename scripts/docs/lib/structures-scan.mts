@@ -676,13 +676,14 @@ export function scannerDonnees(
   const collections = collectionsDesDocuments(defs, brutParNom);
   const poses = posesDesObjets(defs, brutParNom);
   const mecaniques = mecaniquesDesObjets(defs, brutParNom);
-  // La co-descente rapproche la déclaration PROSES_NOMMEES du même objet que parcourirDocument.
+  // La co-descente rapproche la déclaration PROSES_NOMMEES du même objet que parcourirDocument, sur tout document dont
+  // un def déclare le schéma (clé racine + fichier).
   const prosesNommees = new WeakSet<object>();
   if (CONCEPT_PROSE_NOMMEE) {
-    const schemasDeProjet = new Map(defs.filter((d) => d.root === RACINE_DES_PAQUETS).map((d) => [d.file, d.schema]));
+    const cleDuSchema = (racine: string, fichier: string) => `${racine}/${fichier}`;
+    const schemasDeclares = new Map(defs.map((d) => [cleDuSchema(d.root, d.file), d.schema]));
     for (const d of docs) {
-      if (d.racine !== RACINE_DES_PAQUETS) continue;
-      const schema = schemasDeProjet.get(d.nom);
+      const schema = schemasDeclares.get(cleDuSchema(d.racine, d.nom));
       if (!schema) continue;
       coDescendre(schema, brutParDocument.get(d.chemin), ({ noeuds, valeur }) => {
         if (!estObjet(valeur)) return;
@@ -992,6 +993,8 @@ export function scannerDonnees(
   /** clé `concept | dataset | champ | signature` → ligne de forme observée. */
   const formes = new Map<string, FormeObservee & { ciblesSet: Set<string>; posesSet: Set<IdConceptPose> }>();
   const orphelines = new Map<string, SignatureOrpheline>();
+  /** Sites `dataset › champ` dont la déclaration de schéma reconnaît la prose nommée (co-descente `PROSES_NOMMEES`). */
+  const sitesDeProseNommee = new Set<string>();
   const reservees = new Map(CLES_RESERVEES.map((k) => [k as string, new Map<string, Map<string, number>>()]));
   const clesEnveloppe = new Map<string, number>();
   const groupes = new Map<string, { groupe: GroupeEnveloppe; cles: Map<string, CleNiveau1> }>();
@@ -1011,6 +1014,8 @@ export function scannerDonnees(
   let objetsVus = 0;
   let objetsClasses = 0;
   let documentsEmbarquesAvecForme = 0;
+  /** GameOps validées à leur site qui portent aussi une forme (la prose déclarée d'une op `narrative`). */
+  let opsAvecForme = 0;
   /** Objets sans document, forme, orpheline, collection à clé ou GameOp validée à son site. */
   let objetsInvisibles = 0;
   /** Cartes de record que le schéma déclare collection à clé (`TERMES_COLLECTION_A_CLE`). */
@@ -1243,6 +1248,7 @@ export function scannerDonnees(
         classe = true;
       }
 
+      if (prosesNommees.has(o)) sitesDeProseNommee.add(`${p.nom} › ${champ}`);
       // La prose déclarée prend les porteurs sans forme après les concepts et les références.
       if (!classe && CONCEPT_PROSE_NOMMEE && prosesNommees.has(o)) {
         const forme = statutDe(CONCEPT_PROSE_NOMMEE, cles.length === 1 ? 'texte' : 'texte+…');
@@ -1253,6 +1259,7 @@ export function scannerDonnees(
       if (classe) {
         objetsClasses += 1;
         if (estEmbarque) documentsEmbarquesAvecForme += 1;
+        if (estOp) opsAvecForme += 1;
       }
 
       // ---- ORPHELINES : ce qui annonce une référence et ne résout pas
@@ -1390,6 +1397,8 @@ export function scannerDonnees(
     /** Champs porteurs de référence MESURÉS : les clés de parent dont au moins un SITE porte
      *  majoritairement des références — jamais une déclaration du lexique, jamais un seuil. */
     champsDeReference: [...champsPorteurs].sort(),
+    /** Sites `dataset › champ` dont la déclaration de schéma reconnaît la prose nommée (`PROSES_NOMMEES`). */
+    sitesDeProseNommee: [...sitesDeProseNommee].sort(parUnitesDeCode),
     orphelines: [...orphelines.values()].sort(
       (a, b) => b.occurrences - a.occurrences || parUnitesDeCode(a.dataset, b.dataset) || parUnitesDeCode(a.signature, b.signature),
     ),
@@ -1439,6 +1448,7 @@ export function scannerDonnees(
       racinesDisqualifiees: [...racinesDisqualifiees].map(([dataset, entrees]) => ({ dataset, entrees })).sort((a, b) => b.entrees - a.entrees || parUnitesDeCode(a.dataset, b.dataset)),
       documentsEmbarques: documentsEmbarques.size,
       documentsEmbarquesAvecForme,
+      opsAvecForme,
       entreesDeRacine: prepares.reduce((a, p) => a + p.entrees.length, 0),
     },
     graphiesBrutes: Object.fromEntries(graphiesBrutes),

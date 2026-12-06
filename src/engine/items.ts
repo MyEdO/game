@@ -83,6 +83,7 @@ import { removeActiveEffects } from './conditions';
 import { entreeDeFait, faitDObjet, type Applique, type FaitDObjet, type ObjetTenu } from './faits';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
+import { classesDeCarriere } from './groups';
 import { cocherLaDotation } from './casesDeCarriere';
 import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
 
@@ -107,7 +108,8 @@ export function contexteDeNaissanceDObjet(
   porteur: Pick<Combatant, 'species' | 'career'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContexteDeNaissanceDObjet {
-  return { espece: porteur.species, classe: entreeDe('careers', porteur.career, cat)?.class.id };
+  const [classe] = classesDeCarriere(porteur, undefined, cat);
+  return { espece: porteur.species, classe };
 }
 
 function deciderApparenceALaNaissance<T extends GabaritDObjet>(

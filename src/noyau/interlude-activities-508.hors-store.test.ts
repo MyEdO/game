@@ -40,13 +40,27 @@ describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin rée
   it("Observer une cible (Roublards) : un Roublard garde la Difficulté déclarée, un Guerrier la subit +1 Niveau", () => {
     const roublardId = setup('charlatan'); // classe roublards
     pratiquer(banc.getState, roublardId, 'observer-une-cible');
-    expect(banc.getState().pendingActivity?.difficulty).toBe('intermediaire');
+    expect(banc.getState().pendingTest?.difficulty).toBe('intermediaire');
   });
 
   it('hors Classe : la Difficulté durcit d’un Niveau (Intermédiaire → Complexe)', () => {
     const guerrierId = setup('soldat'); // classe guerriers, PAS roublards
     pratiquer(banc.getState, guerrierId, 'observer-une-cible');
-    expect(banc.getState().pendingActivity?.difficulty).toBe('complexe');
+    expect(banc.getState().pendingTest?.difficulty).toBe('complexe');
+  });
+
+  it.each([
+    ['Guerrier actuel', 'soldat', undefined, 'complexe'],
+    ['ex-Guerrier reconverti en Érudit', 'erudit', ['soldat', 'erudit'], 'complexe'],
+    ['Érudit qui n’a jamais été Guerrier', 'erudit', undefined, 'difficile'],
+  ] as const)('Tir parfait de Fanmaris (AA 12 l.5, « n’a jamais appartenu ») : %s (carrière %s)', (_cas, carriere, historique, difficulte) => {
+    const id = setup(carriere);
+    const h = banc.getState().party[0];
+    h.skills = [...h.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 5 } as (typeof h.skills)[number]];
+    if (historique) h.careerHistory = [...historique];
+    banc.setState({ party: [h] });
+    pratiquer(banc.getState, id, 'fanmaris');
+    expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([id, difficulte]);
   });
 
   it('Activité de Guerrier AA (Fabuleuse Vente de Punchausen) : hors Classe, la Difficulté durcit d’un Niveau', () => {

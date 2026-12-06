@@ -296,7 +296,7 @@ export function changeCareer(hero: Combatant, newCareer: string, newLevel: numbe
   if ((hero.xp ?? 0) < v.cost) return { ok: false, cost: v.cost, reason: t('adv.notEnoughXp') };
   hero.xp = (hero.xp ?? 0) - v.cost;
   // « N'a jamais appartenu » (AA 12 l.5) : la Carrière QUITTÉE (et la nouvelle) rejoignent l'historique
-  // CUMULÉ, jamais purgé — `everBelongedClasses` (`engine/activities.ts`).
+  // CUMULÉ, jamais purgé — `classesDeCarriere` (`engine/groups.ts`).
   const history = hero.careerHistory ? [...hero.careerHistory] : (hero.career ? [hero.career] : []);
   if (hero.career && !history.includes(hero.career)) history.push(hero.career);
   if (!history.includes(newCareer)) history.push(newCareer);
