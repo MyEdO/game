@@ -127,7 +127,7 @@ import {
   type Projection,
 } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
-import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
+import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, libelleDuStupefiant, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import type { ContenuDUnJeu } from './contenu';
@@ -487,6 +487,7 @@ function jetDeLaLigne(etat: Jeu, id: string, l: LigneDeJet): Jet {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),
           ...verdictDuTest(l.jet.verdict === 'reussite'),
+          ...(l.jet.stupefiant ? { verdict: libelleDuStupefiant(l.jet.verdict) } : {}),
           ...(l.seuil ? { verdict: l.jet.verdict === 'reussite' ? l.seuil.reussite : l.seuil.echec } : {}),
         } : {}),
       });

@@ -101,7 +101,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -1123,7 +1123,7 @@ function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): EntreeDuJourn
   const out: EntreeDuJournal[] = [];
   for (const a of animaux) {
     const r = a.resistance;
-    out.push({ sorte: 'jet', camp: { nom: null, sujet: { teste: RESISTANCE_DE_LA_BETE, difficulte: DIFFICULTE_DE_LA_BETE }, roll: r.roll, cible: r.target, dr: r.sl }, reussi: r.success, contexte: { id: 'beteExtenuee' } });
+    out.push({ sorte: 'jet', camp: campDuJet(null, { teste: RESISTANCE_DE_LA_BETE, difficulte: DIFFICULTE_DE_LA_BETE }, r), reussi: r.success, contexte: { id: 'beteExtenuee' } });
     if (a.etats.length > 1) out.push(ligneDeTexte(t('tf.betesEpuiseesPlus')));
     if (a.blessures) out.push(ligneDeTexte(t('tf.betesBlessees', { n: a.blessures })));
   }
@@ -1264,7 +1264,7 @@ const DIFFICULTE_DE_REPRISE: Difficulty = 'intermediaire';
 /** L'entrée de la reprise de contrôle de `conducteur`, résolue sans fenêtre : le journal est sa seule surface. */
 function entreeDeRepriseDeControle(conducteur: Combatant, jet: TestResult): EntreeDuJournal {
   return {
-    sorte: 'jet', camp: { nom: nomDe(conducteur), sujet: { teste: CONDUITE_D_ATTELAGE, difficulte: DIFFICULTE_DE_REPRISE }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+    sorte: 'jet', camp: campDuJet(nomDe(conducteur), { teste: CONDUITE_D_ATTELAGE, difficulte: DIFFICULTE_DE_REPRISE }, jet),
     reussi: jet.success, contexte: { id: 'repriseDeControle' },
   };
 }

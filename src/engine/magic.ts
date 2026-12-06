@@ -61,7 +61,7 @@ import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { auDomaineDuLancement, casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
-import { type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
+import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 
 type TestMatch = NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number];
@@ -1053,7 +1053,7 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
     // Le jet du contre-lanceur n'a AUCUNE rangée : le journal est sa seule surface.
     log: {
       sorte: 'jet',
-      camp: { nom: nomDe(counter), sujet: { teste: TEST_DU_CONTRE_SORT, difficulte: DIFFICULTE_DU_CONTRE_SORT }, roll: counterT.roll, cible: counterT.target, dr: counterT.sl },
+      camp: campDuJet(nomDe(counter), { teste: TEST_DU_CONTRE_SORT, difficulte: DIFFICULTE_DU_CONTRE_SORT }, counterT),
       reussi: dispelled,
       contexte: { id: 'contreSort', net },
     },
