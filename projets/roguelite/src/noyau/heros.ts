@@ -51,8 +51,8 @@ type ChoixDeCreation = Extract<RubriqueDeCreation, { genre: 'choix' }>;
 type OptionDeCreation = ChoixDeCreation['options'][number];
 type OffreDeCreation = Extract<RubriqueDeCreation, { genre: 'geste' }> | OptionDeCreation;
 
-/** Le brouillon de la recrue, ses tirages levés dans la partie `partie` par la porte des jets (`leverLeTirage`). CRB 006
- *  l.5 ; CRB 008 l.59 ; CRB 014 l.5-11 ; CRB 015 l.7, l.12 ; CRB 016 l.5 */
+/** Le brouillon de la recrue, ses tirages levés dans la partie `partie` par la porte des jets (`leverLeTirage`).
+ *  CRB 006 l.5 ; CRB 008 l.59 ; CRB 014 l.5-11 ; CRB 015 l.7, l.12 ; CRB 016 l.5 */
 export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage'>, graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): CreatorDraft {
   const rng = makeRNG(graine);
   let d = brouillonDeLaPartie(graine, 0);
