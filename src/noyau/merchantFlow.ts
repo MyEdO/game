@@ -1426,7 +1426,7 @@ function openAppraise(
 ): void {
   const { party, catalogue: cat } = get();
   const best = garanti(appraiseLeader(party, mode, cible, cat), itemName, 'meneur de l’évaluation (`refusDEvaluation`)');
-  const ligne = rollLine({ actor: best.actor, test: APPRAISE_SKILL[mode], difficulty: 'intermediaire', valeur: best.value, ...(best.support.bonus > 0 ? { soutien: best.support } : {}) }, cat);
+  const ligne = rollLine({ actor: best.actor, test: APPRAISE_SKILL[mode], difficulty: 'intermediaire', valeur: best.value, soutien: best.support }, cat);
   set({ pendingAppraise: {
     actorId: best.actor.id, ...target, itemName,
     // Le libellé de la Compétence vient du REGISTRE, par id stable — jamais un nom écrit au call-site.

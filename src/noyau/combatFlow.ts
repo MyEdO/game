@@ -248,7 +248,7 @@ import {
   resolveCounterspell,
   soutenuPartners,
   soutenuLeaderOf,
-  soutenuBonusOf,
+  soutienDuGroupeUni,
   castTestOf,
   counterspellValue,
   rederiveCastSL,
@@ -355,7 +355,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, forceDuPorteur } from '../engine/characteristics';
-import { testValue, soutienDetail, type TestDesigne } from '../engine/skills';
+import { testValue, soutienDetail, soutienDuMeneurEtendu, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -6071,26 +6071,25 @@ export function counterspellDeclarePhase(pcs: PendingCounterspell | null | undef
 }
 
 /** Groupe UNI d'une fenêtre : son meneur DÉRIVÉ (`soutenuLeaderOf`) et le Soutien qu'il reçoit
- *  (`soutenuBonusOf`). `null` tant qu'aucune rangée n'est unie. Re-dérivé à chaque lecture — une
+ *  (`soutienDuGroupeUni`). `null` tant qu'aucune rangée n'est unie. Re-dérivé à chaque lecture — une
  *  déclaration change le meneur tant que la phase de déclaration est ouverte. */
 export function counterspellSoutenu(
   s: Jeu & Partial<CatalogueDeLaPartie>,
   pcs: PendingCounterspell | null | undefined,
-): { leader: Combatant; bonus: number; unis: Combatant[] } | null {
+): { leader: Combatant; support: SupportDetail; unis: Combatant[] } | null {
   const ids = new Set((pcs?.participants ?? []).filter((p) => p.declared === 'soutenu').map((p) => p.id));
   const unis = counterspellActors(s, pcs).filter((c) => ids.has(c.id));
   const cat = catalogueDu(s);
   const leader = soutenuLeaderOf(unis, cat);
   if (!leader) return null;
-  return { leader, bonus: soutenuBonusOf(unis, leader, cat), unis };
+  return { leader, support: soutienDuGroupeUni(unis, leader, cat), unis };
 }
 
-/** Soutien qui s'ajoute à la VALEUR du Test de CETTE rangée : le bonus du groupe pour son meneur, 0
- *  pour toute autre rangée. SOURCE UNIQUE — lue par le jet (`FLOWS.contreSort`) et par le
- *  breakdown de la modale, jamais recalculée. */
-export function counterspellSoutienFor(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, id: string): number {
+/** Soutien du Test de CETTE rangée : celui du groupe pour son meneur, aucun pour toute autre rangée. SOURCE UNIQUE —
+ *  lue par le jet (`FLOWS.contreSort`), jamais recalculée. */
+export function counterspellSoutienFor(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, id: string): SupportDetail | undefined {
   const grp = counterspellSoutenu(s, pcs);
-  return grp && grp.leader.id === id ? grp.bonus : 0;
+  return grp && grp.leader.id === id ? grp.support : undefined;
 }
 
 /** Cette rangée LANCE-t-elle le dé de la fenêtre ? — déclarée `solo`, ou MENEUR du groupe uni (le
@@ -6841,7 +6840,7 @@ export function applyCounterspell(get: Get, set: SetFn, counter: Combatant): boo
   if (!caster || !spell || !isDispellableCast(pc, spell, catalogue)) return false;
   if (!effectivelyHostile(counter, caster) || counter.dispelledThisRound) return false;
   counter.dispelledThisRound = true; // l'essai est consommé même s'il échoue (LDB 46 l.156)
-  const out = resolveCounterspell(counter, castTestOf(pc.result, catalogue), battleRng(), {}, 0, catalogue);
+  const out = resolveCounterspell(counter, castTestOf(pc.result, catalogue), battleRng(), {}, undefined, catalogue);
   return applyCounterspellOutcome(get, set, counter, out);
 }
 
@@ -9322,7 +9321,7 @@ export function jetDeRecharge(resolveTrapping: TrappingResolver, scene: Scene | 
   const equipage = (piece?.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
   const teste = attackTestOf(porteur, w, 'distance', { cat });
   const sout = soutienDetail(equipage, porteur, teste, porteur.pos ? (c) => !!c.pos && distanceDeContact(scene, porteur, c, cat) <= 1 : undefined, cat);
-  const soutien = sout.bonus ? sout : undefined;
+  const soutien = sout.count ? soutienDuMeneurEtendu(sout) : undefined;
   const skillValue = combatValue(porteur, 'distance', w, cat) + sout.bonus;
   const ligne = rollLine({ actor: porteur, difficulty: 'intermediaire', valeur: skillValue, soutien, combat: { kind: 'distance', weapon: w } }, cat);
   return {

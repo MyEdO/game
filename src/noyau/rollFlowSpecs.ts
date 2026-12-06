@@ -221,7 +221,7 @@ import {
 import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { armeDEnfoncement, degatsDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
 import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
-import { testValue, effectiveSkillCharKey, skillBaseValue, type TestDesigne } from '../engine/skills';
+import { testValue, effectiveSkillCharKey, skillBaseValue, cibleSoutenue, type TestDesigne } from '../engine/skills';
 import { skillDRBonus, charDRBonusOf, offTerrainTestDR } from '../engine/ops';
 import {
   resolveFocus,
@@ -256,7 +256,7 @@ import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { APPRAISE_SKILL } from './merchantFlow';
 import { crewRoleValue } from '../engine/crewMorale';
-import { armeDuJetDeRecharge } from './progresEtendu';
+import { armeDuJetDeRecharge, cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { IssueDuDe } from '../engine/reverseToken';
@@ -361,6 +361,12 @@ function plancherOpposeForce(opponentSL: number, cancelled: boolean): number {
  *  joueur du flux `marchandage` (lancer, relance, dé de Résilience). */
 function bargainPlayerTR(p: PendingBargain, tr: TestResult): TestResult {
   return { ...tr, base: p.playerBase };
+}
+
+/** La cible AVANT bornage du marchandeur : `playerSkill` à la Difficulté du Marchandage, aidée par son soutien. LDB 59
+ *  l.43 ; CRB 024 l.144 */
+export function cibleDuMarchandeur(p: Pick<PendingBargain, 'playerSkill' | 'support'>): Cible {
+  return cibleSoutenue(cibleDuTest(p.playerSkill, 'intermediaire'), p.support);
 }
 
 /** Jet d'attaque figé, HONORANT « Je ne faillirai pas ! » (LDB 17 l.68 : « S'il s'agit d'un Test opposé,
@@ -1416,19 +1422,19 @@ export const FLOWS = paresseux({
       const { catalogue } = get();
       counterspellEngage(s, part, actor);
       const castT = castTestOf(pcCast, catalogue);
-      // Test SOUTENU du groupe uni (`LDB 12 l.189`) : le meneur lance, +10 par uni éligible, plafonné
-      // (`counterspellSoutienFor` — 0 pour un lanceur seul, le pipeline aval est le MÊME).
+      // Test SOUTENU du groupe uni (`LDB 12 l.189` ; `CRB 024 l.144`) : le meneur lance
+      // (`counterspellSoutienFor` — aucun soutien pour un lanceur seul, le pipeline aval est le MÊME).
       const soutien = counterspellSoutienFor(s, s.pendingCounterspell, part.id);
       if (forced) {
         // Résilience « Je ne faillirai pas ! » : le Contre-sort l'emporte (dissipe). Rien à forcer si déjà dissipé.
         const cur = part.result;
         if (cur?.dispelled) return null;
-        const value = counterspellValue(actor, catalogue) + soutien;
+        const value = counterspellValue(actor, catalogue) + (soutien?.bonus ?? 0);
         const roll = cur ? cur.counter.roll : 1; // 01 = jet propre garanti (LDB 17 l.68)
         // Le dé passé par la MÊME source de modificateurs que les deux autres voies (`castTestDRMods`),
         // puis planché : Test opposé → l'emporter d'au moins DR +1, minimum 1 (LDB 17 l.68).
         const policy = getTestPolicy(catalogue);
-        const cible = cibleDuTest(value, undefined, undefined, policy);
+        const cible = cibleSoutenue(cibleDuTest(value, undefined, undefined, policy), soutien);
         const nat = withCastTestDRMods(actor, 'dissipation', evaluateTest(roll, cible, undefined, policy), undefined, catalogue);
         const sl = Math.max(nat.sl, cur?.counter.sl ?? 1, castT.sl + 1, 1);
         // `base` non fourni : la valeur NUE du chanteur est RELUE par `counterspellOutcomeFrom` — `value`
@@ -1573,27 +1579,29 @@ export const FLOWS = paresseux({
    */
   testEtendu: () => makeRollFlow<PendingExtendedTest, ExtendedTestRound>({
     key: 'pendingExtendedTest',
-    // Le Round range son jet avec sa cible mesurée (`jetPose`) ; un dé neuf s'évalue contre celle du pending.
+    // La rangée range son jet avec sa cible mesurée (`jetPose`) ; un dé neuf s'évalue contre celle de son porteur
+    // (`cibleDeLaRangee` : l'aidant, sinon le meneur, CRB 076 l.115).
     die: {
-      read: (r, _a, p) => (r.result && p ? { roll: r.result.roll, cible: cibleDe(p), critable: false } : null),
+      read: (r, _a, p) => (r.result && p ? { roll: r.result.roll, cible: cibleDeLaRangee(p, r), critable: false } : null),
       write: (_s, _r, _a, _g, tr) => ({ result: jetPose(tr) }),
       teste: (_s, _r, _a, p) => testeDuTestEtendu(p),
     },
     multi: { slots: (p) => p.rounds, idOf: (r) => r.id, replace: (p, rounds) => ({ ...p, rounds }) },
     clotures: { annuler: 'toujours' },
     rolled: (r) => !!r.result,
-    actor: (s, _r, p) => (p ? porteurParId(s, p.actorId) : undefined),
-    resolve: (_s, _r, _actor, _get, forced, p) => {
+    actor: (s, r, p) => (p ? porteurParId(s, porteurDeLaRangee(p, r)) : undefined),
+    resolve: (_s, r, _actor, _get, forced, p) => {
       if (!p) return null;
-      const jet: JetDeTest = { porteur: p.actorId, teste: testeDuTestEtendu(p) };
+      const jet: JetDeTest = { porteur: porteurDeLaRangee(p, r), teste: testeDuTestEtendu(p) };
+      const cible = cibleDeLaRangee(p, r);
       if (forced) {
         // Résilience « Je ne faillirai pas ! » : Round garanti réussi (dé MEILLEUR → DR max), LDB 17 l.68.
-        const die = bestForcedRoll(p.target);
-        const f = forcedTR(jet, die, cibleDe(p), evaluateTest(die, cibleDe(p)).sl);
+        const die = bestForcedRoll(clampTarget(cible).target);
+        const f = forcedTR(jet, die, cible, evaluateTest(die, cible).sl);
         return { result: jetPose(f) };
       }
       // Cible déjà ajustée à la difficulté, rangée à l'ouverture.
-      return { result: jetPose(jeterLeTest(jet, cibleDe(p), battleRng())) };
+      return { result: jetPose(jeterLeTest(jet, cible, battleRng())) };
     },
     outcome: (r) => testOutcome(r.result),
     caps: { forcer: true },
@@ -1604,7 +1612,7 @@ export const FLOWS = paresseux({
     // LDB 10 l.634 sur Recherche ; jetons).
     reverse: {
       skillOf: (_s, _r, _a, _g, p) => ({ skill: p.skill, characteristic: p.characteristic }),
-      current: (r, p) => (r.result ? { roll: r.result.roll, cible: cibleDe(p) } : null),
+      current: (r, p) => (r.result ? { roll: r.result.roll, cible: cibleDeLaRangee(p, r) } : null),
       evaluate: (_s, _r, _a, _g, tr) => ({ patch: { result: jetPose(tr) }, issue: tr }),
     },
   }),
@@ -2720,14 +2728,14 @@ export const FLOWS = paresseux({
       if (forced) {
         if (p.result?.attackerWins) return null; // le joueur l'emporte déjà → rien à forcer
         if (p.merchantRoll == null) return null; // pas de jet marchand figé (avant le 1er Lancer) → rien à opposer
-        const cible = p.roll ? cibleBrute(p.roll) : cibleDuTest(p.playerSkill); // cible AVANT bornage (cf. rollTest)
+        const cible = p.roll ? cibleBrute(p.roll) : cibleDuMarchandeur(p);
         const die = bestForcedRoll(cible.valeur); // dé DR-MAX policy-aware (JAMAIS 01 en dur)
         const player = bargainPlayerTR(p, forcedTR({ porteur: p.playerId, teste: MARCHANDAGE }, die, cible, Math.max(evaluateTest(die, cible).sl, 1)));
         const result = resolveOpposed(player, p.merchantRoll); // re-oppose vs le marchand FIGÉ
         // Résilience = le joueur l'emporte d'au moins un Degré (LDB 17 l.68).
         return { roll: player, result: { ...result, winner: 'attaquant' as const, attackerWins: true, netSL: Math.max(1, result.netSL), decidedBy: 'force' as const } };
       }
-      const player = bargainPlayerTR(p, rollTest({ porteur: p.playerId, teste: MARCHANDAGE }, p.playerSkill, 'intermediaire', battleRng()));
+      const player = bargainPlayerTR(p, jeterLeTest({ porteur: p.playerId, teste: MARCHANDAGE }, cibleDuMarchandeur(p), battleRng()));
       // `opposant.valeur` = valeur NUE de l'opposant (aucun modificateur) — grandeur du départage à DR
       // égal (LDB 12 l.160), face à la nue du joueur posée par `bargainPlayerTR`. L'opposant n'a pas de fiche.
       const merchant = { ...rollTest({ porteur: null, teste: MARCHANDAGE }, p.opposant.valeur, 'intermediaire', battleRng()), base: p.opposant.valeur };
@@ -2735,7 +2743,7 @@ export const FLOWS = paresseux({
     },
     reresolve: (_s, p) => {
       if (p.merchantRoll == null) return null;
-      const player = bargainPlayerTR(p, rollTest({ porteur: p.playerId, teste: MARCHANDAGE }, p.playerSkill, 'intermediaire', battleRng()));
+      const player = bargainPlayerTR(p, jeterLeTest({ porteur: p.playerId, teste: MARCHANDAGE }, cibleDuMarchandeur(p), battleRng()));
       return { roll: player, result: resolveOpposed(player, p.merchantRoll) };
     },
     outcome: (p) => rollOutcome(p.roll),

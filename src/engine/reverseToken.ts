@@ -161,13 +161,14 @@ const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success
 /** Ce que l'Avantage et le Désavantage de `c` font du d100 `roll` de son Test `q` contre `cible` : le dé, inversé quand
  *  l'Avantage améliore l'issue ou quand le Désavantage l'empire ; le DR des sources nettes après la première (+1 chacune
  *  d'Avantage, −1 de Désavantage) ; et les jetons à usage unique de la polarité nette, consommés seulement s'ils ont
- *  changé l'issue. Avantage et Désavantage s'annulent source pour source ; `null` quand rien ne change. Seuls les jetons
- *  à `sens` sont des sources (`JetonDInversion`). CRB 024 l.50-54 */
+ *  changé l'issue. Avantage et Désavantage s'annulent source pour source ; `null` quand rien ne change. Les sources sont
+ *  les jetons à `sens` (`JetonDInversion`) et l'aide du Test (`q.aide`), une seule quel que soit le nombre d'aidants.
+ *  CRB 024 l.50-54, l.140 */
 export function avantageDuTest(c: Combatant, q: ReverseQuery, roll: number, cible: Cible): { roll: number; dr: number; consommes: ActiveEffect[] } | null {
   const sources = (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q));
   const pour = sources.filter((e) => e.reverseToken!.sens === 'avantage');
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
-  const net = pour.length - contre.length;
+  const net = pour.length + (q.aide ? 1 : 0) - contre.length;
   if (!net) return null;
   const actuel = rangDeLIssue(evaluateTest(roll, cible));
   const inverse = rangDeLIssue(evaluateTest(reverseRoll(roll), cible));

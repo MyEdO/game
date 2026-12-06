@@ -79,10 +79,10 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import {
-  rollTest,
   clampTarget,
   cibleDuTest,
   cibleMesuree,
+  rollTest,
   ligneSansJet,
   refusSansJet,
   type CeQueTeste,
@@ -1799,7 +1799,8 @@ export function pushHost(get: Get, set: Set, spec: Declaree<HostSpec>): void {
  * en `console.error` et le jet est rendu quand même — jamais casser une partie en cours.
  *
  * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`/`modifier` : la
- * forme de `rollTest` (`engine/tests.ts`), passés tels quels.
+ * forme de `rollTest` (`engine/tests.ts`), passés tels quels ; `support` : le soutien de `value`, son aide au `5e`
+ * (`SupportDetail.avantage`).
  */
 export function rollSansPilote(
   get: Get,
@@ -1810,11 +1811,12 @@ export function rollSansPilote(
   rng: RNG,
   modifier = 0,
   policy?: TestPolicy,
+  support?: SupportDetail,
 ): TestResult {
   if (actor && surfaceOf(get, actor.id)) {
     const msg = `[seam] jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`;
     console.error(msg);
     if (import.meta.env?.DEV) throw new Error(msg);
   }
-  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy ?? getTestPolicy(catalogueDu(get())));
+  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy ?? getTestPolicy(catalogueDu(get())), support?.avantage);
 }

@@ -1154,6 +1154,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
     // l'aggravation de l.253. Ce chemin et la cascade joueur lisent le MÊME résolveur.
     const res = forcedPaceCheck({
       valeurConduite: driver.value,
+      soutienConduite: driver.support,
       jetConduite: { porteur: driver.actor.id, teste: CONDUITE_D_ATTELAGE },
       kmDejaCourus: galloped,
       animaux: draftAnimals(veh.draft!.count, draft.e),
@@ -1212,7 +1213,7 @@ function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDay
     const driver = forcedPaceDriver(get);
     out.lines.push(ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label })));
     if (driver) {
-      const rt = rollTest({ porteur: driver.actor.id, teste: CONDUITE_D_ATTELAGE }, driver.value, DIFFICULTE_DE_REPRISE, battleRng());
+      const rt = rollTest({ porteur: driver.actor.id, teste: CONDUITE_D_ATTELAGE }, driver.value, DIFFICULTE_DE_REPRISE, battleRng(), 0, undefined, driver.support?.avantage);
       // Repli IA/synchrone (`forcedPaceDay`) : aucune rangée nulle part pour ce jet — le journal est
       // la SEULE surface.
       out.lines.push(entreeDeRepriseDeControle(driver.actor, rt));
@@ -1609,7 +1610,7 @@ export const TABLES = {
         // — le journal est la SEULE surface. MÊME valeur que la surface influençable : le conducteur soutenu
         // (`forcedPaceDriver`), jamais une grandeur seconde.
         if (driver) {
-          const rt = rollSansPilote(get, driver.actor, CONDUITE_D_ATTELAGE, driver.value, DIFFICULTE_DE_REPRISE, battleRng());
+          const rt = rollSansPilote(get, driver.actor, CONDUITE_D_ATTELAGE, driver.value, DIFFICULTE_DE_REPRISE, battleRng(), 0, undefined, driver.support);
           j.push(entreeDeRepriseDeControle(driver.actor, rt));
           if (rt.success) return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false, vehicleLame: false }, j);
         } else j.push(ligneDeTexte(t('tf.sansConducteur')));

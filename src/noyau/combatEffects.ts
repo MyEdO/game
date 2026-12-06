@@ -60,6 +60,7 @@ import {
   peutTenter,
   possesses,
   soutienDetail,
+  soutienDuMeneurEtendu,
   isSocialTest,
   socialPsychMod,
   socialPsychLabel,
@@ -204,6 +205,7 @@ import {
   inBattleId,
   meneurDeboutDuMonde,
   meneurDuMonde,
+  porteurParId,
   rencontreEngagee,
 } from './monde/combatants';
 import { appliquerAuNavire, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
@@ -1396,7 +1398,7 @@ function preparerLeTestDeScene(
       itemUid: tool?.uid,
       // Détail du Soutien de CE candidat (il change avec le meneur : le plafond est celui de SA
       // Caractéristique) — porté pour l'affichage, la valeur reste soutenue.
-      support: soutD && soutD.bonus > 0 ? soutD : undefined,
+      support: soutD && soutD.count > 0 ? soutD : undefined,
     };
   });
   const def = candidates.find((c) => c.id === best.actor.id) ?? candidates[0];
@@ -2994,11 +2996,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cat = env.get().catalogue;
       // Cible montée par le MONTEUR CANONIQUE : la valeur SOUTENUE de `soutenuPar` se déclare avec
       // son Soutien, l'écrêtage est celui de `rollTest` (`clampTarget`), plus une borne recopiée ici.
-      const ligne = rollStep({
-        actor: best.actor, test: { skill: e.skill, characteristic: e.characteristic },
-        difficulty, valeur: best.value, soutien: best.support,
-      }, cat);
-      env.get().ouvrirLeTestEtendu({ actorId: best.actor.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'), ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}), ...cibleMesuree(ligne), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat), ...(best.support.count > 0 ? { support: best.support } : {}) });
+      // Au `5e`, l'aide d'un Test étendu n'est pas un Avantage : chaque aidant jette son propre Test (CRB 076 l.115).
+      const test = { skill: e.skill, characteristic: e.characteristic };
+      const soutien = soutienDuMeneurEtendu(best.support);
+      const ligne = rollStep({ actor: best.actor, test, difficulty, valeur: best.value, soutien }, cat);
+      const aidants = !soutien ? best.support.ids.map((id) => ({ id, ...cibleMesuree(rollStep({ actor: garanti(porteurParId(env.get(), id), id, 'aidant du Test étendu'), test, difficulty }, cat)) })) : [];
+      env.get().ouvrirLeTestEtendu({ actorId: best.actor.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'), ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}), ...cibleMesuree(ligne), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat), ...(aidants.length ? { aidants } : best.support.count > 0 ? { support: best.support } : {}) });
     },
   },
   forceDoor: {

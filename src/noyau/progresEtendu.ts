@@ -2,9 +2,10 @@
  * PROGRÈS d'un Test ÉTENDU après son jet (LDB 12 l.170-185 ; CRB 076 l.111-113) : UNE fonction par flux, lue par le
  * geste qui l'applique ET par la fenêtre qui l'annonce. Le pas est `extendedTestStep`.
  */
-import type { PendingReload, PendingDispel, PendingFocus, BatchParticipant } from './pendings';
+import type { PendingReload, PendingDispel, PendingFocus, BatchParticipant, PendingExtendedTest, ExtendedTestRound } from './pendings';
 import type { PendingActivity } from './interludeFlow';
-import { estJete, extendedTestStep, extendedTestSteps } from '../engine/tests';
+import { cibleDe, estJete, extendedTestStep, extendedTestSteps, type Cible } from '../engine/tests';
+import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import { pasDePeur } from '../engine/psychology';
 import { dispelOwnSpellDR, focalisationPour } from '../engine/magic';
@@ -16,6 +17,37 @@ import type { Combatant, Weapon } from '../engine/types';
 /** L'arme que recharge `pr` aux mains de son `tireur` (`weaponUid` vide : l'arme sans objet, LDB 62 l.335). */
 export function armeDuJetDeRecharge(pr: PendingReload, tireur: Combatant): Weapon | undefined {
   return tireur.weapons.find((w) => (w.uid ?? '') === pr.weaponUid);
+}
+
+/** Les rangées du Round `n` d'un Test étendu : le meneur, puis chacun de ses aidants. CRB 076 l.115 */
+export function rangeesDuRound(p: Pick<PendingExtendedTest, 'aidants'>, n: number): ExtendedTestRound[] {
+  return [{ id: `round-${n}`, interactive: true, result: null },
+    ...(p.aidants ?? []).map((a) => ({ id: `round-${n}-${a.id}`, interactive: true, result: null, aidant: a.id }))];
+}
+
+/** Le nombre de Rounds ouverts d'un Test étendu (une rangée du meneur chacun). */
+export const roundsOuverts = (p: Pick<PendingExtendedTest, 'rounds'>): number => p.rounds.filter((r) => !r.aidant).length;
+
+/** Les rangées du Round courant d'un Test étendu : depuis la dernière rangée du meneur. */
+export function rangeesDuRoundCourant(p: Pick<PendingExtendedTest, 'rounds'>): ExtendedTestRound[] {
+  const debut = p.rounds.map((r) => !r.aidant).lastIndexOf(true);
+  return debut < 0 ? [] : p.rounds.slice(debut);
+}
+
+/** Le porteur de la rangée `r` : son aidant, sinon le meneur. */
+export const porteurDeLaRangee = (p: Pick<PendingExtendedTest, 'actorId'>, r: ExtendedTestRound): string => r.aidant ?? p.actorId;
+
+/** La cible de la rangée `r` : celle de son aidant, sinon celle du meneur. */
+export function cibleDeLaRangee(p: Pick<PendingExtendedTest, 'aidants' | 'actorId'> & Parameters<typeof cibleDe>[0], r: ExtendedTestRound): Cible {
+  return cibleDe(r.aidant ? garanti(p.aidants?.find((a) => a.id === r.aidant), r.aidant, 'aidant du Test étendu') : p);
+}
+
+/** Le progrès du Round courant d'un Test étendu, `null` tant qu'une de ses rangées n'est pas jetée : les DR du meneur et
+ *  de ses aidants s'ajoutent au total partagé. LDB 12 l.170-185 ; CRB 076 l.111-115 */
+export function progresDuRound(p: PendingExtendedTest, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestSteps> | null {
+  const jets = rangeesDuRoundCourant(p).map((r) => r.result);
+  if (!jets.length || jets.some((r) => !r)) return null;
+  return extendedTestSteps(p.total, jets.filter((r) => r != null), p.drCible, coeurDeLaPartie(cat));
 }
 
 /** Progrès d'un Rechargement après son jet : DR du jet + `reloadDRBonus` du tireur, vers la cible

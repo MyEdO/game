@@ -218,9 +218,10 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
     case 'test': {
       const sujet = `${qui}${l.test}`;
       if (l.etat === 'masque') return `${sujet} ${t('ecran.jet.cache')}`;
-      if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}`;
+      const aide = l.aide ? ` ${t('ecran.jet.aide')} : ${t('ecran.jet.avantage')}` : '';
+      if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${aide}`;
       const dr = l.jet.dr === null ? '' : ` DR ${signe(l.jet.dr)}`;
-      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${l.jet.verdict === 'reussite' ? 'réussi' : 'raté'}`;
+      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${l.jet.verdict === 'reussite' ? 'réussi' : 'raté'}${aide}`;
     }
     case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${l.jet.ligne}` : 'à tirer'}`;
     case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;

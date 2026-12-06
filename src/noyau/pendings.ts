@@ -1528,10 +1528,16 @@ export interface PendingCastOpposition extends MultiPending<OppositionParticipan
   test: TestDesigne;
 }
 
-/** Un Round d'un Test Étendu : le jet de CE Round (slot du flux multi SÉQUENTIEL). */
+/** Une rangée d'un Round de Test Étendu (slot du flux multi SÉQUENTIEL) : le jet du meneur, qui ouvre son Round, ou celui
+ *  d'un aidant, dont le DR s'ajoute au total partagé. CRB 076 l.115 */
 export interface ExtendedTestRound extends RollParticipant {
   result: JetPose | null;
+  /** L'aidant qui jette cette rangée ; absent : le meneur (`PendingExtendedTest.actorId`). */
+  aidant?: string;
 }
+
+/** Un aidant d'un Test Étendu et la cible de son propre Test. CRB 076 l.115 */
+export type AidantDuTestEtendu = { id: string } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 /** Un héros qui frappe la porte : participant du flux MULTI PARALLÈLE (son propre jet + dégâts). */
 export interface ForceDoorParticipant extends RollParticipant {
   /** Arme choisie avant le jet (réglage `enfoncerLaPorte.arme`, `armesDEnfoncement`) ; absente = mains nues. */
@@ -1611,6 +1617,8 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
   /** SOUTIEN (LDB 12 l.187-196) : le meneur (`actorId`) lance, +10 par soutien plafonné au Bonus de
    *  Caractéristique (`assistedTest`). Déjà FONDU dans `target` ; conservé pour l'affichage (« +20, 2 soutiens »). */
   support?: SupportDetail;
+  /** Au `5e`, les aidants : chacun jette à chaque Round et son DR s'ajoute au total partagé. CRB 076 l.115 */
+  aidants?: AidantDuTestEtendu[];
   /** Issue DISSIPATION (LDB 46 l.158-160) : à la réussite (DR cumulé ≥ NI), retire les effets du Sort
    *  (`dissipateSpell` sur les combattants) au lieu de poser un flag de scène. */
   dispel?: { spellId: string; casterId: string; label: string };

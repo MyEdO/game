@@ -192,8 +192,8 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
     const s = banc.getState();
     const grp = counterspellSoutenu(s, s.pendingCounterspell)!;
     expect(grp.leader.id, 'la plus forte valeur de Langue (Magick) mène').toBe(h1.id);
-    expect(grp.bonus, '+10 par soutien éligible').toBe(10);
-    expect(counterspellSoutienFor(s, s.pendingCounterspell, h2.id), 'le Soutien ne s’ajoute qu’au meneur').toBe(0);
+    expect(grp.support.bonus, '+10 par soutien éligible').toBe(10);
+    expect(counterspellSoutienFor(s, s.pendingCounterspell, h2.id), 'le Soutien ne s’ajoute qu’au meneur').toBeUndefined();
     const attendu = castingValue(live(h1.id), incantationArcane()) + 10;
     banc.getState().jetLancer('contreSort', h1.id);
     expect(row(h1.id).result!.counter.target, 'la cible du jet PORTE le Soutien').toBe(attendu);
@@ -250,7 +250,7 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
     const s = banc.getState();
     const grp = counterspellSoutenu(s, s.pendingCounterspell)!;
     expect(grp.leader.id, 'la valeur abaissée fait passer le meneur au suivant').toBe(h3.id);
-    expect(grp.bonus, 'deux soutiens, plafond BInt du meneur').toBe(20);
+    expect(grp.support.bonus, 'deux soutiens, plafond BInt du meneur').toBe(20);
   });
 
   it('CONSOMMATION (A4) — meneur ET soutiens brûlent leur Dissipation à l’ENGAGE, jamais à la déclaration', () => {

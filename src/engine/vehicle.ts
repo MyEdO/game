@@ -28,7 +28,7 @@ import { rollTest, isImpressiveFailure, isAstoundingFailure, type JetDeTest, typ
 import { COND } from './conditions';
 import { getTestPolicy } from './testPolicy';
 import type { MilieuDeNavigation } from './shipBuild';
-import type { TestDesigne } from './skills';
+import type { SupportDetail, TestDesigne } from './skills';
 
 export type CombatantAvecMilieuNaval = Combatant & {
   /** MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
@@ -193,6 +193,8 @@ export const DIFFICULTE_DE_L_ALLURE_FORCEE: Difficulty = 'intermediaire';
  */
 export function forcedPaceCheck(p: {
   valeurConduite: number;
+  /** Le soutien du conducteur, déjà fondu dans `valeurConduite` au `4e`, son aide au `5e`. LDB 12 ; CRB 024 l.144 */
+  soutienConduite?: SupportDetail;
   /** Le jet du conducteur. */
   jetConduite: JetDeTest;
   /** Kilomètres DÉJÀ parcourus au pas de course avant celui-ci. */
@@ -202,7 +204,7 @@ export function forcedPaceCheck(p: {
 }): ForcedPaceResult {
   const rng = p.rng;
   const ligne = ligneAllureForcee(p.kmDejaCourus);
-  const conduite = rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, ligne?.value ?? 0);
+  const conduite = rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, ligne?.value ?? 0, undefined, p.soutienConduite?.avantage);
   if (conduite.success) return { conduite, ligne, retourAuPas: false, animaux: [] };
   return { conduite, ligne, retourAuPas: true, animaux: p.animaux.map((a) => forcedPaceBeastCheck(a, rng)) };
 }

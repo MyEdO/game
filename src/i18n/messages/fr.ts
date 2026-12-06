@@ -1267,6 +1267,8 @@ export const fr = {
   'ecran.jet.dr': 'DR {dr}',
   'ecran.jet.cache': 'jet caché',
   'ecran.jet.plafond': 'plafond {cible} ({ecart})',
+  'ecran.jet.aide': 'Aide',
+  'ecran.jet.avantage': 'Avantage',
   'ecran.jet.plancher': 'plancher {cible} ({ecart})',
   'ecran.degats': 'Dégâts',
   'ecran.critique.localisation': 'Localisation',

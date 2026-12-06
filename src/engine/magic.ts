@@ -39,7 +39,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { effectiveSkillCharKey, skillBaseValue, soutienBonus, type TestDesigne } from './skills';
+import { effectiveSkillCharKey, skillBaseValue, soutienDetail, type SupportDetail, type TestDesigne } from './skills';
 import { effectivelyHostile } from './relations';
 import { hitLocationByShape, type IncidentDuCoup, type ToucheDuCoup } from './combat';
 import { nomDe } from './nom';
@@ -1039,11 +1039,11 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
 
 /** Jet de Contre-sort (LDB 46 l.156) : Test de Langue (Magick) au d100, DR passé par la source
  *  UNIQUE des modificateurs (`castTestDRMods`, `kind = 'dissipation'`). `env` = état magique du
- *  LIEU, fourni par l'appelant comme pour `resolveCasting`. `extraMod` s'ajoute à la VALEUR du Test
- *  avant le dé (Soutien du groupe uni, LDB 12 l.189 — cf. `soutenuBonusOf`). */
-export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, extraMod = 0, cat?: Catalogue): CounterspellOutcome {
-  const value = counterspellValue(counter, cat) + extraMod;
-  const t = rollTest({ porteur: counter.id, teste: TEST_DU_CONTRE_SORT }, value, DIFFICULTE_DU_CONTRE_SORT, rng, 0, getTestPolicy(cat));
+ *  LIEU, fourni par l'appelant comme pour `resolveCasting`. `soutien` : le Soutien du groupe uni (`soutienDuGroupeUni`),
+ *  son bonus à la VALEUR au `4e`, son aide au `5e`. LDB 12 l.189 ; CRB 024 l.144 */
+export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, soutien: SupportDetail | undefined = undefined, cat?: Catalogue): CounterspellOutcome {
+  const value = counterspellValue(counter, cat) + (soutien?.bonus ?? 0);
+  const t = rollTest({ porteur: counter.id, teste: TEST_DU_CONTRE_SORT }, value, DIFFICULTE_DU_CONTRE_SORT, rng, 0, getTestPolicy(cat), soutien?.avantage);
   return counterspellOutcomeFrom(counter, withCastTestDRMods(counter, 'dissipation', t, { env }, cat), castT, cat);
 }
 
@@ -1076,15 +1076,15 @@ export function soutenuLeaderOf(unis: readonly Combatant[], cat: Catalogue = cat
 }
 
 /**
- * Bonus de Soutien du groupe uni pour SON meneur (`LDB 12 l.189`, plafond `l.198` — plafond et
- * filtre « au moins une Augmentation » (`l.195`) sont ceux de `soutienBonus`, source unique).
+ * Soutien du groupe uni pour SON meneur (`LDB 12 l.189`, plafond `l.198` — plafond et filtre « au moins une
+ * Augmentation » (`l.195`) sont ceux de `soutienDetail`, source unique, qui en fait l'aide du `5e`).
  * L'exigence d'adjacence (`l.196`, « doit normalement être adjacent ») n'est PAS transmise :
  * arbitrage utilisateur du 2026-08-04 [entériné 2026-08-04] — dissipateurs dispersés dans la fenêtre
  * réactive (`LDB 46 l.156` porte à FM/2 cases), maison, verbatim au ticket #1042.
  */
-export function soutenuBonusOf(unis: readonly Combatant[], leader: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+export function soutienDuGroupeUni(unis: readonly Combatant[], leader: Combatant, cat: Catalogue = catalogueDuProcessus()): SupportDetail {
   const test = incantationArcane();
-  return soutienBonus([...unis], leader, { skill: test.skill, characteristic: castingCharKey(leader, test, cat) }, undefined, cat);
+  return soutienDetail([...unis], leader, { skill: test.skill, characteristic: castingCharKey(leader, test, cat) }, undefined, cat);
 }
 
 export interface MissileResult extends CastResult {

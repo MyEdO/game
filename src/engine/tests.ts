@@ -58,13 +58,15 @@ export type DR = number & { readonly [MARQUE_DR]: true };
 /** Verdict (réussite ou échec) d'une issue de Test, fabriqué par les mêmes portes que son `DR`. */
 export type Verdict = boolean & { readonly [MARQUE_VERDICT]: true };
 
-/** Ce contre quoi un Test se juge : la valeur avant bornage, les modificateurs de DR (`CRB 024 l.58-63`, `076 l.91`) et
- *  le drapeau d'un Test de Melee ou de Ranged fait en combat (`CRB 036 l.72-74`). Opaque : seuls `cibleDuTest`,
- *  `cibleDuJetDeCombat`, `cibleDe`, `cibleBrute` et `avecModificateur` en fabriquent. */
+/** Ce contre quoi un Test se juge : la valeur avant bornage, les modificateurs de DR (`CRB 024 l.58-63`, `076 l.91`), le
+ *  drapeau d'un Test de Melee ou de Ranged fait en combat (`CRB 036 l.72-74`) et celui d'un Test aidé (`CRB 024 l.144`),
+ *  une source d'Avantage. Opaque : seuls `cibleDuTest`, `cibleDuJetDeCombat`, `cibleDe`, `cibleBrute`, `avecModificateur`
+ *  et `avecAide` en fabriquent. */
 export interface Cible {
   readonly valeur: number;
   readonly dr: DR;
   readonly combat: boolean;
+  readonly aide: boolean;
   readonly [MARQUE_CIBLE]: true;
 }
 
@@ -73,7 +75,7 @@ const enDR = (n: number): DR => n as DR;
 // eslint-disable-next-line murs/marques -- #6162 : l'unique cast de `Verdict`, frappé par les mêmes portes.
 const enVerdict = (b: boolean): Verdict => b as Verdict;
 // eslint-disable-next-line murs/marques -- #6162 : l'unique cast de `Cible` — ses constructeurs (cf. JSDoc de `Cible`) la frappent ici.
-const fabriquerCible = (valeur: number, dr: number, combat: boolean): Cible => ({ valeur, dr: enDR(dr), combat }) as Cible;
+const fabriquerCible = (valeur: number, dr: number, combat: boolean, aide: boolean): Cible => ({ valeur, dr: enDR(dr), combat, aide }) as Cible;
 
 export interface TestResult {
   roll: number;
@@ -96,6 +98,8 @@ export interface TestResult {
   drDAvantage?: DR;
   /** Test de Melee ou de Ranged fait en combat (CRB 036 l.72-74), absent hors de lui. */
   combat?: true;
+  /** Test aidé : une source d'Avantage (CRB 024 l.144), absent sans aide. */
+  aide?: true;
   /** Issue forcée (`OrigineDuJet.forcee`), absente sur un jet jeté. */
   forcee?: true;
   /** Double réussi/raté (11,22,…,99,00) — déclenche Critique/Maladresse en combat. */
@@ -194,7 +198,7 @@ export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): Mod
 export function jeterLeDe(jet: JetDeTest, roll: number, cible: Cible, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
   const m = modulateur?.(jet, roll, cible);
   if (!m?.dr) return observer(jet, evaluateTest(m?.roll ?? roll, cible, base, policy));
-  const r = evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat), base, policy);
+  const r = evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat, cible.aide), base, policy);
   return observer(jet, { ...r, drDAvantage: enDR(m.dr) });
 }
 
@@ -209,7 +213,8 @@ export function jeterLeTest(jet: JetDeTest, cible: Cible, rng: RNG, base?: numbe
  *  atteint `resolveOpposed` pose SA nue explicitement (accesseur canon `skillBaseValue`/`combatBaseValue`/
  *  `defenseBaseValue`, ou la valeur elle-même quand elle EST nue) ; à défaut, `openValues` retombe sur
  *  les cibles des DEUX camps — jamais un départage mixte, et le repli se JOURNALISE en DEV
- *  (`REPLIS_DEUX_CIBLES`) : il tranche sur une grandeur que le RAW ne désigne pas. */
+ *  (`REPLIS_DEUX_CIBLES`) : il tranche sur une grandeur que le RAW ne désigne pas. `aide` : le Test est aidé au `5e`
+ *  (`SupportDetail.avantage`, `avecAide`). CRB 024 l.144 */
 export function rollTest(
   jet: JetDeTest,
   value: number,
@@ -217,8 +222,10 @@ export function rollTest(
   rng: RNG,
   modifier = 0,
   policy: TestPolicy = getTestPolicy(),
+  aide = false,
 ): TestResult {
-  return jeterLeTest(jet, cibleDuTest(value, difficulty, modifier, policy), rng, undefined, policy);
+  const cible = cibleDuTest(value, difficulty, modifier, policy);
+  return jeterLeTest(jet, aide ? avecAide(cible) : cible, rng, undefined, policy);
 }
 
 /** Cible d'un Test : valeur testée + modificateurs, et la Difficulté dans la colonne de son cœur, la valeur au `4e`
@@ -226,14 +233,20 @@ export function rollTest(
  *  `forcedTR`) — un dé forcé AVANT le jet en part aussi. */
 export function cibleDuTest(value: number, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, modifier = 0, policy: TestPolicy = getTestPolicy()): Cible {
   return policy.coeur === '5e'
-    ? fabriquerCible(value + modifier, modificateurDeDifficulte(difficulty, '5e'), false)
-    : fabriquerCible(value + modificateurDeDifficulte(difficulty, '4e') + modifier, 0, false);
+    ? fabriquerCible(value + modifier, modificateurDeDifficulte(difficulty, '5e'), false, false)
+    : fabriquerCible(value + modificateurDeDifficulte(difficulty, '4e') + modifier, 0, false, false);
 }
 
 /** `cibleDuTest` d'un Test de Melee ou de Ranged fait en combat : attaque, défense, riposte. CRB 036 l.72-74 */
 export function cibleDuJetDeCombat(value: number, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, modifier = 0, policy: TestPolicy = getTestPolicy()): Cible {
   const c = cibleDuTest(value, difficulty, modifier, policy);
-  return fabriquerCible(c.valeur, c.dr, true);
+  return fabriquerCible(c.valeur, c.dr, true, false);
+}
+
+/** La `cible` d'un Test aidé : l'aide y est une source d'Avantage que la porte des jets compte (`avantageDuTest`).
+ *  CRB 024 l.144 */
+export function avecAide(cible: Cible): Cible {
+  return fabriquerCible(cible.valeur, cible.dr, cible.combat, true);
 }
 
 /** Un d100 est-il un « double » (11, 22, …, 99, 00=100) ? Génère Critique (réussi) ou Maladresse (raté). */
@@ -307,20 +320,20 @@ export function probabiliteDeReussite(cible: Cible, policy: TestPolicy = getTest
 /** La `Cible` d'un jet POSÉ, telle que son constructeur l'a mesurée (`evaluateTest`, `forcedTR`), modificateurs de DR
  *  compris : son dé s'y réévalue à l'identique. Un jet EN ATTENTE se lit par `cibleDe`. CRB 024 l.58-63 */
 export function cibleBrute(t: Pick<JetPose, 'roll'> & CibleMesuree): Cible {
-  return fabriquerCible(t.target - (t.clamped ?? 0), t.drComptes ?? 0, t.combat === true);
+  return fabriquerCible(t.target - (t.clamped ?? 0), t.drComptes ?? 0, t.combat === true, t.aide === true);
 }
 
 /** La `Cible` d'un jet EN ATTENTE, rangée à son ouverture par `clampTarget` (valeur bornée, écrêtage, modificateurs de
  *  DR, combat) : le dé qui tombe s'évalue contre elle, sans l'Avantage qu'un jet déjà rangé y a compté (`drDAvantage`),
  *  que le porteur redonne au jet neuf. CRB 024 l.54 */
 export function cibleDe(p: CibleMesuree): Cible {
-  return fabriquerCible(p.target - (p.clamped ?? 0), (p.drComptes ?? 0) - (p.drDAvantage ?? 0), p.combat === true);
+  return fabriquerCible(p.target - (p.clamped ?? 0), (p.drComptes ?? 0) - (p.drDAvantage ?? 0), p.combat === true, p.aide === true);
 }
 
 /** Cible d'un jet telle que son constructeur l'a MESURÉE : la cible bornée, son écrêtage et ses composantes (DR comptés,
  *  combat, issue forcée) voyagent ENSEMBLE dans toute forme RANGÉE d'un jet — aucun stockage ne garde l'une sans
  *  l'autre. */
-export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'combat' | 'forcee'>;
+export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'combat' | 'aide' | 'forcee'>;
 /** Projection UNIQUE de la cible mesurée d'un jet vers une forme rangée ou affichée ; ses composantes absentes à 0. */
 export function cibleMesuree(t: CibleMesuree): CibleMesuree {
   return {
@@ -329,6 +342,7 @@ export function cibleMesuree(t: CibleMesuree): CibleMesuree {
     ...(t.drComptes ? { drComptes: t.drComptes } : {}),
     ...(t.drDAvantage ? { drDAvantage: t.drDAvantage } : {}),
     ...(t.combat ? { combat: true as const } : {}),
+    ...(t.aide ? { aide: true as const } : {}),
     ...(t.forcee ? { forcee: true as const } : {}),
   };
 }
@@ -355,7 +369,7 @@ export function issueAgregee(sl: number, success: boolean): Pick<TestResult, 'sl
 
 /** La `cible` décalée de `modifier` sur sa valeur : ce qu'elle aurait été sans (ou avec) un modificateur. */
 export function avecModificateur(cible: Cible, modifier: number): Cible {
-  return fabriquerCible(cible.valeur + modifier, cible.dr, cible.combat);
+  return fabriquerCible(cible.valeur + modifier, cible.dr, cible.combat, cible.aide);
 }
 
 /** Le verdict NATUREL d'un jet rangé (son dé contre sa cible ; un jet forcé est réussi), quand sa rangée en porte un
@@ -562,7 +576,7 @@ export function bumpSL<T extends Omit<JetPose, 'success'> & { success?: Verdict;
   const composantes = { ...(dr ? { drComptes: enDR(dr) } : {}) };
   const { drComptes: _ancien, ...sansDR } = t;
   const brut = cibleBrute(t);
-  const e = evaluateTest(t.roll, fabriquerCible(brut.valeur, dr, brut.combat), t.base, policy);
+  const e = evaluateTest(t.roll, fabriquerCible(brut.valeur, dr, brut.combat, brut.aide), t.base, policy);
   return { ...sansDR, ...composantes, sl: e.sl, success: t.forcee ? t.success : e.success } as T;
 }
 
@@ -580,7 +594,7 @@ export function forcedTR(jet: JetDeTest, roll: number, cible: Cible, sl: number,
  *  modificateurs de DR rangés sont l'écart entre le DR imposé et le DR naturel, qu'une ré-évaluation (`bumpSL`) garde. */
 export function reussiteForcee(roll: number, cible: Cible, sl: number, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
   const { drComptes: _dr, ...mesure } = clampTarget(cible, policy);
-  const dr = policy.coeur === '5e' ? sl - evaluateTest(roll, fabriquerCible(cible.valeur, 0, cible.combat), undefined, policy).sl : 0;
+  const dr = policy.coeur === '5e' ? sl - evaluateTest(roll, fabriquerCible(cible.valeur, 0, cible.combat, cible.aide), undefined, policy).sl : 0;
   return { roll, success: enVerdict(true), sl: enDR(sl), isDouble: isDoubleRoll(roll), ...(base != null ? { base } : {}), ...mesure, ...(dr ? { drComptes: enDR(dr) } : {}), forcee: true };
 }
 
@@ -618,6 +632,7 @@ export function clampTarget(cible: Cible, policy: TestPolicy = getTestPolicy()):
     ...(target !== cible.valeur ? { clamped: target - cible.valeur } : {}),
     ...(cible.dr ? { drComptes: cible.dr } : {}),
     ...(cible.combat ? { combat: true as const } : {}),
+    ...(cible.aide ? { aide: true as const } : {}),
   };
 }
 
