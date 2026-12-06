@@ -560,7 +560,7 @@
     "surface": "grille",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir"
+      "peut-agir-hors-empoignade"
     ],
     "run": "armerLAttaque",
     "candidates": "attaques-de-trait",

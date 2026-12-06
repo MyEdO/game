@@ -43,7 +43,7 @@ import { hasBattement, hasDistraire } from '../engine/combatFeatures/dispatch';
 import { actorHasSkill } from '../engine/skills';
 import { isConsumable } from '../engine/consumables';
 import {
-  hasFreeWeaponAttack, battementFoes, distraireFoes, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
+  battementFoes, distraireFoes, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { healableTargets, modesDOuverture } from '../engine/healing';
@@ -58,6 +58,7 @@ import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
 import { canMove, mountablesNear } from './mount';
 import {
+  hasFreeWeaponAttack,
   refusActionDepensee,
   refusCoque,
   refusDeCharge,
@@ -150,6 +151,14 @@ function peutAgir(ctx: ActionCtx): ActionGate {
   return verdict(refusHorsDEtatDAgir(ctx.active, catalogueDu(ctx)));
 }
 
+/** `peut-agir`, sauf pour une attaque d'Empoignade, qui juge l'état d'agir à son ouverture (`ouvrirLEmpoignade`) :
+ *  « Briser » n'est pas une Action. LDB 14 l.161 */
+function peutAgirHorsEmpoignade(ctx: ActionCtx): ActionGate {
+  const attaque = ctx.args?.attackId;
+  const option = attaque ? availableAttacks(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).find((o) => o.id === attaque) : undefined;
+  return option?.targeting === 'grapple' ? ok : peutAgir(ctx);
+}
+
 /** L'Action du Tour est-elle encore disponible ET utilisable ? Dépensée, impossible (`peutAgir`),
  *  verrouillée par un État (`horsVerrouDEtat`), ou due à une Prière (`prierePourLAction`). La Frénésie est
  *  un gate à part (`action-libre-hors-frenesie`). */
@@ -204,6 +213,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   toujours: () => ok,
   'hors-verrou-d-etat': horsVerrouDEtat,
   'peut-agir': peutAgir,
+  'peut-agir-hors-empoignade': peutAgirHorsEmpoignade,
   'action-libre': actionLibre,
   'action-libre-hors-frenesie': (ctx) =>
     isFrenzied(ctx.active) ? no(t('agate.frenzyOnly')) : actionLibre(ctx),
