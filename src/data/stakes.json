@@ -255,6 +255,41 @@
     }
   },
   {
+    "id": "animal-neglige",
+    "type": "stakes",
+    "label": "Bête négligée",
+    "cascade": "nuit",
+    "template": "Pour chaque jour lors duquel des soins nécessaires sont négligés, la monture doit effectuer un Test de **Résistance Intermédiaire (+0)**. En cas d'Échec, quelque chose a mal tourné : l'animal peut simplement subir un État *Exténué* pour le premier Échec",
+    "form": "verbatim",
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.15"
+    },
+    "maison": "Une bête dont les soins sont négligés un jour n'est pas nourrie ce jour-là (AA 09 l.13) : comme un héros privé (LDB 18 l.338), elle ne récupère ni Blessures ni Exténué la nuit qui suit, jusqu'au premier jour où un soigneur la reprend ; valeur maison révisable.",
+    "rule": {
+      "id": "soin-aux-animaux",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "soin-des-animaux",
+    "type": "stakes",
+    "label": "Soin des animaux",
+    "cascade": "nuit",
+    "template": "Une seule Augmentation suffit pour satisfaire les besoins de base d'une monture, mais si le MJ décide que les circonstances rendent la tâche particulièrement laborieuse, par exemple lors d'une longue campagne militaire ou sans accès à un pâturage de bonne qualité, le Personnage peut devoir effectuer un Test de **Soin aux animaux Accessible (+20)**  ou même **Intermédiaire (+0)** par jour.",
+    "form": "verbatim",
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.13"
+    },
+    "rule": {
+      "id": "soin-aux-animaux",
+      "type": "skill"
+    }
+  },
+  {
     "id": "fleuve-reparation-greement",
     "type": "stakes",
     "label": "Réparation du gréement",
