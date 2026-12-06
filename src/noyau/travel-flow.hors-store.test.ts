@@ -19,7 +19,7 @@ import { battleRng, seedBattleRng } from './battleRng';
 import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
-import { findTableEntry } from '../engine/tables';
+import { findTableEntry, tableOuverte } from '../engine/tables';
 import { stageWeatherRows } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
@@ -36,7 +36,9 @@ import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { applierQuiOuvre, avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { stacks } from '../engine/conditions';
-import { runFlow } from './combatEffects';
+import { jouerFlowEntier, runFlow } from './combatEffects';
+import { refusDOpDuMonde } from './opsDuMonde';
+import { weatherIdSchema } from '../data/schemas/defs/weather';
 import { setCadence } from '../engine/cadence';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { t } from '../i18n';
@@ -188,7 +190,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
       const desordre = [...saison.entries].reverse();
       const rows = stageWeatherRows(desordre);
       for (let jet = 1; jet <= 100; jet++) {
-        expect(findTableEntry(rows, jet).id, `saison ${saison.id}, jet ${jet}`).toBe(findTableEntry(desordre, jet).weather);
+        expect(findTableEntry(rows, jet).id, `saison ${saison.id}, jet ${jet}`).toBe(findTableEntry(tableOuverte(desordre), jet).weather);
       }
     }
   });
@@ -1398,6 +1400,115 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
       expect(extenues()).toEqual(plus(1));
       laHalteSOuvre();
     } finally { retablirLaPartie('voyage-etapes'); }
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+// #4005 — « Très mauvais temps » : la Rencontre pose le modificateur du PROCHAIN jet de Météo (op du groupe
+// `meteoDuProchainJet`), servi une fois à la Météo de l'Étape suivante, perdu avec le trajet. EDOC 08 l.230
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (#4005)', () => {
+  type Consequence = NonNullable<RencontreDEtape['consequence']>;
+  const orage: Consequence = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'meteoDuProchainJet', mod: 40 }] } };
+  const SAISONS: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
+  /** Chaque saison tire au d100 Beau temps (1-60), Pluie (61-90), puis Blizzard, ouvert en haut ; chaque table de Rencontre
+   *  au d6 : l'orage (1-3, la conséquence), le calme (4-6, sans conséquence). */
+  function livreDeLOrage(): Catalogue {
+    const fond = get().catalogue;
+    const source = { book: 'livre-de-l-orage', page: 1 };
+    const rangees = (cat: string): RencontreDEtape[] => [
+      { min: 1, max: 3, id: `orage-${cat}`, label: 'L’orage', desc: 'Le ciel s’assombrit.', consequence: orage },
+      { min: 4, max: 6, id: `calme-${cat}`, label: 'Le calme', desc: 'Rien ne bouge.' },
+    ];
+    return catalogueDeTest({
+      ...bibliothequeDe(fond), regles: fond.composition.regles,
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de l’orage', abbr: 'TEST', language: 'VF', folder: null }],
+      'weather.json': {
+        ...fond['weather.json'],
+        seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [
+          { min: 1, max: 60, weather: 'beau' }, { min: 61, max: 90, weather: 'pluie' }, { min: 91, max: null, weather: 'blizzard' },
+        ] })),
+        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}` })),
+        physicalTestChars: [],
+      },
+      'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },
+        tables: { positives: rangees('positif'), fortuites: rangees('fortuit'), dangereuses: rangees('dangereux') } },
+    });
+  }
+  /** Les Météos jouées, relevées au seam des tables : le `mod` déclaré, la rangée et le total lus ; et le modificateur
+   *  que le plan porte encore à la sortie de l'applier. Les Rencontres tirées, par rangée. */
+  const meteos: { mod: number; id: string; die: number; reste?: { mod: number } }[] = [];
+  const rencontres: string[] = [];
+  const releverLesMeteos = () => {
+    meteos.length = 0;
+    rencontres.length = 0;
+    const meteo = garanti(tablesDuJeu().appliers['etape-meteo'], 'etape-meteo', 'applier');
+    const rencontre = garanti(tablesDuJeu().appliers.etapeRencontre, 'etapeRencontre', 'applier');
+    avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'etape-meteo': (g, s, step, h, sctx) => {
+      const out = meteo(g, s, step, h, sctx);
+      meteos.push({ mod: step.table!.mod ?? 0, id: step.table!.result!.id, die: step.table!.result!.die, reste: g().travelPlan?.prochaineMeteo });
+      return out;
+    }, etapeRencontre: (g, s, step, h, sctx) => {
+      rencontres.push(step.table!.result!.id);
+      return rencontre(g, s, step, h, sctx);
+    } } });
+  };
+  /** Le geste du joueur : la Météo au naturel 70 ; chaque poste à Test échoue (100), d'où une Rencontre dangereuse, tout
+   *  autre Test réussit (1) ; la Rencontre de l'Étape `n` (1 d'abord) au dé que `rencontre(n)` dit. */
+  const poser = (rencontre: (n: number) => number): PoseDe => (etape, rangee) =>
+    etape.kind === 'etape-meteo' ? 70 : etape.kind === 'etapeRencontre' ? rencontre(meteos.length)
+      : etape.kind === 'etapePosteEnBande' || etape.kind === 'etapePoste' ? 100 : rangee || etape.target != null ? 1 : undefined;
+  const groupe = (): Combatant[] => [hero({ id: 'a', label: 'Anna', travelRole: { activityId: 'approvisionnement' }, items: [ration('ra'), ration('rb'), ration('rc')], skills: [{ id: 'survie-en-exterieur', advances: 5 } as any] })];
+  /** Joue le trajet jusqu'à `fin` : chaque étape au geste `pose`, chaque halte dormie. */
+  const jouer = (pose: PoseDe, fin: () => boolean) => {
+    for (let i = 0; i < 400 && !fin(); i++) {
+      if (get().pendingCascade) avanceEtapeCascade(get, pose);
+      else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
+      else if (get().pendingRest) get().fenetreValider('repos');
+      else banc.reprendreTout();
+    }
+  };
+  const partir = (km: number) => {
+    banc.recomposer(livreDeLOrage());
+    releverLesMeteos();
+    seedBattleRng(7);
+    setup(map({ km, perilDie: 0 }), groupe());
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+  };
+  beforeEach(() => { reglerLaPartie('voyage-etapes', true); setDesFixes(true); });
+  afterEach(() => { retablirLaPartie('voyage-etapes'); resetDesFixes(); });
+
+  it('la Météo de l’Étape suivante se tire à +40 : le naturel 70 lit la dernière rangée, ouverte (110), puis l’Étape d’après revient à +0', () => {
+    partir(200);
+    jouer(poser((n) => (n === 1 ? 1 : 4)), () => meteos.length >= 3);
+    expect(rencontres.slice(0, 2), 'prémisse : l’orage à la première Étape, le calme à la deuxième').toEqual(['orage-dangereux', 'calme-dangereux']);
+    expect(meteos.map(({ mod, id, die }) => ({ mod, id, die })), 'Météo des trois premières Étapes').toEqual([
+      { mod: 0, id: 'pluie', die: 70 },
+      { mod: 40, id: 'blizzard', die: 110 },
+      { mod: 0, id: 'pluie', die: 70 },
+    ]);
+    expect(meteos.map((m) => m.reste), 'le modificateur est servi une fois : effacé par la Météo qui le lit').toEqual([undefined, undefined, undefined]);
+  });
+
+  it('un trajet qui arrive emporte le modificateur : le trajet suivant tire sa première Météo à +0', () => {
+    partir(12);
+    jouer(poser(() => 1), () => get().travelPlan === null);
+    expect([meteos.map((m) => m.mod), rencontres], 'le trajet d’une Étape, sa Rencontre d’orage tirée').toEqual([[0], ['orage-dangereux']]);
+    expect(positionDuGroupe(get())?.lieu, 'le groupe est arrivé').toBe('pb');
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    jouer(poser(() => 4), () => meteos.length >= 2);
+    expect(meteos.map((m) => m.mod)).toEqual([0, 0]);
+  });
+
+  it('hors d’un trajet terrestre, l’op est refusée et ne pose rien (N3)', () => {
+    banc.recomposer(livreDeLOrage());
+    setup(map({ km: 200, perilDie: 0 }), groupe());
+    const op = { op: 'meteoDuProchainJet', mod: 40 } as const;
+    expect(refusDOpDuMonde(get(), op), 'au lieu, sans trajet').toBe(t('eff.meteoHorsDuTrajet'));
+    jouerFlowEntier(runFlow(get, set, orage, 'L’orage'));
+    expect(get().travelPlan, 'aucun trajet n’est créé').toBeNull();
+    get().partirEnVoyage('r1', 'pied');
+    expect(refusDOpDuMonde(get(), op), 'en route : l’op se joue').toBeNull();
   });
 });
 

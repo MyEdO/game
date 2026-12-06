@@ -211,7 +211,20 @@
         "max": 70,
         "id": "tres-mauvais-temps",
         "label": "Très mauvais temps",
-        "desc": "alors que les Personnages montent leur camp, le ciel s'assombrit, le vent se lève et le temps change de façon inattendue durant la nuit. Pour le prochain jet de Météo que vous faites, ajoutez +40 au résultat. S'il s'agit de la dernière étape du voyage, les intempéries s'abattent sur leur destination, mettant tout le monde de mauvaise humeur."
+        "desc": "alors que les Personnages montent leur camp, le ciel s'assombrit, le vent se lève et le temps change de façon inattendue durant la nuit. Pour le prochain jet de Météo que vous faites, ajoutez +40 au résultat. S'il s'agit de la dernière étape du voyage, les intempéries s'abattent sur leur destination, mettant tout le monde de mauvaise humeur.",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "meteoDuProchainJet",
+                "mod": 40
+              }
+            ]
+          }
+        }
       },
       {
         "min": 71,

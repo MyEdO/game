@@ -66,7 +66,7 @@ import { formatMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, bourseCouvre } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
-import { deDeLaTableTiree, facesDuDe, type PorteurDeDe } from '../engine/tables';
+import { deDeLaTableTiree, facesDuDe, tableOuverte, type BandeOuverte, type PorteurDeDe } from '../engine/tables';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { currentSeason, weatherDie, weatherFromRoll, weatherCondition, type Season, type Weather } from '../engine/travelStages';
 import { stageAssignmentFromRoles, type StagePosting } from '../engine/activities';
@@ -183,6 +183,10 @@ export interface TravelPlan {
   postes?: Record<string, StagePosting>;
   /** Cumul du Test ÉTENDU de cartographie (Établir des cartes, EDOC 8 l.161) — cf. `extendedTestStep`. */
   extendedProgress?: number;
+  /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuMonde.ts`),
+   *  versé au `mod` de l'étape `etape-meteo` du jour suivant (`buildTravelDayCascade`) et effacé par son applier : servi
+   *  une fois, perdu avec le trajet. EDOC 08 l.230 */
+  prochaineMeteo?: { mod: number };
   /** Coque transitoire du véhicule du trajet (`Combatant`, depuis `vehicles.json` hull) — encaisse les
    *  incidents (`vehicleWounds`). Présente seulement si le trajet utilise un véhicule à coque.
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
@@ -802,19 +806,18 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
  * Les deux bornes viennent de la rangée : reconstruire la basse par POSITION donnerait deux vérités
  * sur un même jet — la rangée APPLIQUÉE (`step.table.result`) et la ligne AFFICHÉE (`weatherFromRoll`,
  * qui lit les `min` authorés) divergeraient dès qu'une borne est éditée au Codex.
- * La saison choisit la TABLE ; elle n'est
- * donc JAMAIS un modificateur de dé — conséquence directe : `mod` vaut 0 sur ces tables, et aucune
- * rangée n'est rendue inatteignable par un décalage (`naturalRollForTableRow` rend un naturel pour
- * chacune de ses lignes, cf. `de-monde-surface.hors-store.test.ts`).
+ * La saison choisit la TABLE, jamais un modificateur de dé. Le seul `mod` de l'étape est celui d'un événement
+ * (`TravelPlan.prochaineMeteo`, EDOC 08 l.230) ; la dernière rangée de chaque saison, ouverte en haut, lit le
+ * résultat au-delà de la dernière face (EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.235).
  */
 const STAGE_WEATHER_KIND = 'etape-meteo';
 const STAGE_WEATHER_STEP_ID = 'etape-meteo';
 const stageWeatherTableId = (season: Season): string => `stage-weather-${season}`;
 
-/** Les rangées de la table d'une saison : la fourchette AUTHORÉE de `weather.json`, l'id stable étant
- *  la météo. Aucune borne n'est recalculée — c'est ce que `weatherFromRoll` lit pour la ligne montrée. */
-export const stageWeatherRows = (entries: { min: number; max: number; weather: string }[]): TableStepRow[] =>
-  entries.map((r) => ({ id: r.weather, min: r.min, max: r.max }));
+/** Les rangées de la table d'une saison : la fourchette AUTHORÉE de `weather.json`, ouverte par `tableOuverte`, l'id
+ *  stable étant la météo. Aucune borne n'est recalculée — c'est ce que `weatherFromRoll` lit pour la ligne montrée. */
+export const stageWeatherRows = (entries: readonly (BandeOuverte & { weather: string })[]): TableStepRow[] =>
+  tableOuverte(entries).map((r) => ({ id: r.weather, min: r.min, max: r.max }));
 
 /** Les tables de météo par saison — FAMILLE dérivée de `weather` du catalogue lu (#1692) : chaque catalogue a les
  *  siennes, donc une saison ajoutée au Codex a sa table et une saison retirée n'en a plus — pour TOUS les lecteurs, y
@@ -842,11 +845,12 @@ function buildTravelDayCascade(
   // Ce qui DÉPEND du résultat (contexte de jour, Test de Résistance de traversée, postes d'Étape) vit
   // dans son APPLIER, qui l'`insert` derrière elle : c'est le canal du séquenceur pour « ces étapes-là
   // n'existent qu'une fois le dé connu ». L'ordre des dés reste météo → Résistance → postes.
+  // Le `mod` du prochain jet, posé par un événement d'une Étape passée, s'y verse (EDOC 08 l.230).
   if (regle('voyage-etapes', catalogue)) {
     pousseSi(steps, tableStep({
       id: STAGE_WEATHER_STEP_ID, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
       label: t('step.stageWeather'),
-      table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, get().catalogue)) },
+      table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, get().catalogue)), ...get().travelPlan?.prochaineMeteo },
       stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
     }));
   }
@@ -1435,6 +1439,11 @@ export const TABLES = {
       if (!tiree) return {};
       const w = tiree.id as Weather;
       const season = currentSeason(get().gameTime, get().catalogue);
+      const plan = get().travelPlan;
+      if (plan?.prochaineMeteo) {
+        const { prochaineMeteo: _servie, ...reste } = plan;
+        set({ travelPlan: reste });
+      }
       // CONTEXTE DU JOUR : il vit dans l'état (`plan.recap.days[dernier]`, poussé avant le build) — une
       // fenêtre de pose peut s'intercaler entre le dé et la suite, donc la pile ne peut pas le porter.
       const jours = get().travelPlan?.recap?.days ?? [];

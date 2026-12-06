@@ -2261,6 +2261,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'modificateurDActivite':
       case 'depotsRestreints':
       case 'activitesDuGroupe':
+      case 'meteoDuProchainJet':
       case 'argentParEchelon':
       case 'faveurAcquise':
       case 'incidentDeBete':
