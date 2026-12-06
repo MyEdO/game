@@ -32325,23 +32325,31 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "removeCondition",
-                "id": {
-                  "id": "brise"
+          "kind": "si",
+          "condition": {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "removeCondition",
+                  "id": {
+                    "id": "brise"
+                  },
+                  "all": true
                 },
-                "all": true
-              },
-              {
-                "op": "narrative",
-                "text": "et ne peut pas en gagner d'autres tant que le sort fait effet"
-              }
-            ]
+                {
+                  "op": "narrative",
+                  "text": "et ne peut pas en gagner d'autres tant que le sort fait effet"
+                }
+              ]
+            }
           }
         }
       ]
@@ -32412,9 +32420,17 @@
                         "op": "grantNaturalWeapon",
                         "label": "Griffe de démonette",
                         "damage": 9,
+                        "plusBF": false,
+                        "subType": {
+                          "id": "bagarre"
+                        },
                         "qualities": [
                           "magique"
                         ]
+                      },
+                      {
+                        "op": "maxWeaponHands",
+                        "hands": 1
                       }
                     ]
                   },
@@ -34823,8 +34839,8 @@
                 "bonus": 2
               },
               {
-                "op": "narrative",
-                "text": "Chaque cible dans la zone ajoute +1 Avantage dans la Réserve des Peaux-Vertes."
+                "op": "gainAdvantage",
+                "amount": 1
               }
             ]
           }
@@ -36023,8 +36039,10 @@
       }
     },
     "duration": {
-      "kind": "special",
-      "text": "(Bonus de Force Mentale) Rounds/heures"
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
     },
     "descRef": {
       "book": "indispensables-sorts-de-sullasara",
@@ -36598,6 +36616,10 @@
               {
                 "op": "narrative",
                 "text": "Votre cible est épargnée par la mort pour la durée du Sort, tant qu'elle ne subit pas d'autres dégâts."
+              },
+              {
+                "op": "narrative",
+                "text": "Une fois ce Sort terminé, si la cible n'a pas reçu de traitement médical suffisant ou n'a pas été guérie par la Magie, le flux et le reflux de *Shyish* l'emportent dans l'étreinte de Morr et elle meurt immédiatement."
               }
             ]
           }
@@ -36671,7 +36693,7 @@
         },
         {
           "kind": "choix",
-          "invite": "La cible ne s’attend pas à être la destinataire de ce Sort",
+          "invite": "La cible ne s’attend pas à être la destinataire de ce Sort (sinon : alertée à l’avance, elle ne subit aucun effet défavorable)",
           "oui": {
             "kind": "test",
             "test": {
@@ -37547,13 +37569,6 @@
             "on": "target",
             "ops": [
               {
-                "op": "skillDRBonus",
-                "skill": {
-                  "id": "charme"
-                },
-                "bonus": 8
-              },
-              {
                 "op": "narrative",
                 "text": "You gain a one-off bonus of +8 SL to a Charm Test while you are trying to talk your way out of being caught red-handed."
               }
@@ -38341,8 +38356,16 @@
       "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "Un jour par niveau d’Or + (DR) jours"
+      "kind": "clock",
+      "unit": "days",
+      "value": {
+        "sum": [
+          1,
+          {
+            "sl": true
+          }
+        ]
+      }
     },
     "descRef": {
       "book": "deft-steps-light-fingers",
@@ -38370,6 +38393,46 @@
               {
                 "op": "testMod",
                 "amount": -10
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "capacite-de-combat"
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "capacite-de-tir"
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "force"
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "endurance"
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "initiative"
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "agilite"
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "dexterite"
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "intelligence"
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "force-mentale"
+              },
+              {
+                "op": "chanceInterdite",
+                "characteristic": "sociabilite"
               },
               {
                 "op": "narrative",
@@ -40187,6 +40250,42 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "allie"
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "peau-verte"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "gainAdvantage",
+                  "amount": {
+                    "sl": true
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -40194,7 +40293,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "For every 1+SL scored on the casting roll, the Shaman may grant a point of Advantage to an allied Orc or Goblin within range. Several points of Advantage may be granted to one target, or spread among those available to the Shaman."
+                "text": "Several points of Advantage may be granted to one target, or spread among those available to the Shaman."
               }
             ]
           }
@@ -40253,21 +40352,38 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "si",
+          "condition": {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "protection",
+                    "value": 10
+                  },
+                  "onlyGroups": [
+                    "peau-verte"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "target",
             "ops": [
-              {
-                "op": "grantTrait",
-                "trait": {
-                  "id": "protection",
-                  "value": 10
-                },
-                "onlyGroups": [
-                  "peau-verte"
-                ]
-              },
               {
                 "op": "narrative",
                 "text": "For every SL scored on the casting roll, the Shaman may imbue an allied Orc or Goblin within range with the Ward 10 Creature Trait."
@@ -42223,6 +42339,69 @@
               "type": "ops",
               "on": "target",
               "ops": [
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "domaine": {
+                    "id": "sorcellerie"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "focalisation"
+                  },
+                  "domaine": {
+                    "id": "sorcellerie"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "domaine": {
+                    "id": "necromancie"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "focalisation"
+                  },
+                  "domaine": {
+                    "id": "necromancie"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "domaine": {
+                    "id": "demonologie"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "focalisation"
+                  },
+                  "domaine": {
+                    "id": "demonologie"
+                  },
+                  "bonus": -2
+                },
                 {
                   "op": "narrative",
                   "text": "the target suffers –2 SL to any Language (Magick) or Channelling Tests made to cast spells from the Lores of Witchcraft, Necromancy, Daemonology, or any Chaos Lore for the duration."

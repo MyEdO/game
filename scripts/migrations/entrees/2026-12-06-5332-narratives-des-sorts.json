@@ -14610,6 +14610,171 @@
     }
   },
   {
+    "id": "delicieuse-torture",
+    "avant": "c2e023a02c9ba295",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "relation",
+              "who": "target",
+              "is": "allie"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "brise"
+                    },
+                    "all": true
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "et ne peut pas en gagner d'autres tant que le sort fait effet"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "don-de-slaanesh",
+    "avant": "526fd6579a7a29eb",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "rollTable",
+                  "die": {
+                    "n": 1,
+                    "sides": 10
+                  },
+                  "entries": [
+                    {
+                      "min": 1,
+                      "max": 1,
+                      "ops": [
+                        {
+                          "op": "grantNaturalWeapon",
+                          "label": "Griffe de démonette",
+                          "damage": 9,
+                          "plusBF": false,
+                          "subType": {
+                            "id": "bagarre"
+                          },
+                          "qualities": [
+                            "magique"
+                          ]
+                        },
+                        {
+                          "op": "maxWeaponHands",
+                          "hands": 1
+                        }
+                      ]
+                    },
+                    {
+                      "min": 2,
+                      "max": 2,
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "peur",
+                            "value": 2
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "min": 3,
+                      "max": 3,
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "votre volonté domine n'importe quel ennemi engagé en combat avec vous : vous pouvez le forcer à attaquer toute créature se trouvant dans un rayon égal en mètres à votre Bonus de Force Mentale."
+                        }
+                      ]
+                    },
+                    {
+                      "min": 4,
+                      "max": 4,
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "Toute personne engagée en combat contre vous doit réussir un Test de **Force Mentale Intermédiaire (+0)** par Round."
+                        }
+                      ]
+                    },
+                    {
+                      "min": 5,
+                      "max": 5,
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "vous appelez un ennemi visible présent dans votre zone de portée (qui correspond à votre Force Mentale en mètres)."
+                        }
+                      ]
+                    },
+                    {
+                      "min": 6,
+                      "max": 6,
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "perturbant"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "min": 7,
+                      "max": 7,
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "vous gagnez +10 aux Tests d'Initiative et d'Agilité par DR obtenu lors du lancement du sort."
+                        }
+                      ]
+                    },
+                    {
+                      "min": 8,
+                      "max": 10,
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "Lancer deux fois"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
     "id": "fouet-de-slaanesh",
     "avant": "0738bc6d0ff4a98a",
     "apres": {
@@ -14986,6 +15151,147 @@
     }
   },
   {
+    "id": "waaagh",
+    "avant": "efa39d7aeeb4ee8e",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "removeCondition",
+                  "id": {
+                    "id": "brise"
+                  },
+                  "all": true
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "bonus": 2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "bonus": 2
+                },
+                {
+                  "op": "gainAdvantage",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "coup-de-vent-iss",
+    "avant": "b9afcbfc3ffa5312",
+    "apres": {
+      "duration": {
+        "kind": "rounds",
+        "value": {
+          "bonusOf": "force-mentale"
+        }
+      }
+    }
+  },
+  {
+    "id": "suspendre-la-mort",
+    "avant": "7af26dd6faa6391f",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Votre cible est épargnée par la mort pour la durée du Sort, tant qu'elle ne subit pas d'autres dégâts."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Une fois ce Sort terminé, si la cible n'a pas reçu de traitement médical suffisant ou n'a pas été guérie par la Magie, le flux et le reflux de *Shyish* l'emportent dans l'étreinte de Morr et elle meurt immédiatement."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "vision-de-la-mort",
+    "avant": "a08cdc067b5f9878",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Pour la durée du Sort, la cible peut sentir *Shyish*, mais pas les autres Vents de Magie. De plus, la cible peut voir les esprits défunts normalement invisibles pour ceux qui n'ont pas de sens spéciaux."
+                }
+              ]
+            }
+          },
+          {
+            "kind": "choix",
+            "invite": "La cible ne s’attend pas à être la destinataire de ce Sort (sinon : alertée à l’avance, elle ne subit aucun effet défavorable)",
+            "oui": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "brise"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
     "id": "cuisson-instantanee",
     "avant": "a38b3dbb3ae00d21",
     "apres": {
@@ -15059,6 +15365,30 @@
                   ]
                 }
               }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "s-en-sortir-a-la-parole",
+    "avant": "dd939a64d01e79c0",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "You gain a one-off bonus of +8 SL to a Charm Test while you are trying to talk your way out of being caught red-handed."
+                }
+              ]
             }
           }
         ]
@@ -15167,6 +15497,90 @@
     }
   },
   {
+    "id": "lutte-des-classes",
+    "avant": "c35db1ba1b95e0b0",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -10
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "capacite-de-combat"
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "capacite-de-tir"
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "force"
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "endurance"
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "initiative"
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "agilite"
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "dexterite"
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "intelligence"
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "force-mentale"
+                },
+                {
+                  "op": "chanceInterdite",
+                  "characteristic": "sociabilite"
+                },
+                {
+                  "op": "narrative",
+                  "text": "This miracle requires a Gold Tier target."
+                },
+                {
+                  "op": "narrative",
+                  "text": "If the target habitually follows Ranald's strictures the curse has no effect."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "duration": {
+        "kind": "clock",
+        "unit": "days",
+        "value": {
+          "sum": [
+            1,
+            {
+              "sl": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     "id": "libere-ton-esprit",
     "avant": "b58242258ee53127",
     "apres": {
@@ -15242,6 +15656,121 @@
                 {
                   "op": "narrative",
                   "text": "In addition, one of the target's magic items (randomly determined) is destroyed if you pass a **Challenging (+0) Willpower** Test."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cognez-les-les-gars",
+    "avant": "4968020a59b84eb4",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "allie"
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "peau-verte"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "gainAdvantage",
+                    "amount": {
+                      "sl": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Several points of Advantage may be granted to one target, or spread among those available to the Shaman."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "mork-sauve-nous",
+    "avant": "80f5a89b347a4a8e",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "relation",
+              "who": "target",
+              "is": "allie"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "protection",
+                      "value": 10
+                    },
+                    "onlyGroups": [
+                      "peau-verte"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "For every SL scored on the casting roll, the Shaman may imbue an allied Orc or Goblin within range with the Ward 10 Creature Trait."
+                },
+                {
+                  "op": "narrative",
+                  "text": "If the target already has a Ward Trait, the rating of the Trait is improved by 1, so a Ward 10 Trait would become a Ward 9+ Trait. A Ward Trait may not be reduced below Ward 7+ in this manner."
                 }
               ]
             }
@@ -15399,6 +15928,106 @@
                         ]
                       }
                     }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "garde-du-wyrd",
+    "avant": "949b930d03ce1e5e",
+    "apres": {
+      "effects": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "opposed": {
+                "attacker": "force-mentale"
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "domaine": {
+                      "id": "sorcellerie"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation"
+                    },
+                    "domaine": {
+                      "id": "sorcellerie"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "domaine": {
+                      "id": "necromancie"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation"
+                    },
+                    "domaine": {
+                      "id": "necromancie"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "domaine": {
+                      "id": "demonologie"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation"
+                    },
+                    "domaine": {
+                      "id": "demonologie"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "the target suffers –2 SL to any Language (Magick) or Channelling Tests made to cast spells from the Lores of Witchcraft, Necromancy, Daemonology, or any Chaos Lore for the duration."
                   }
                 ]
               }

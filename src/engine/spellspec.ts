@@ -37,7 +37,8 @@ export function spellSupport(
   // (`applyAreaAttack`, même fichier). Une ZdE (`target.kind === 'area'`) ne fait que CHOISIR les
   // cibles (`castCommitZone`, même fichier) des effets portés par les ops.
   const mech = ops.filter((o) => o.op !== 'narrative').length > 0 || missile || spell.breathAttack != null;
-  const narr = ops.some((o) => o.op === 'narrative');
+  // Une rangée de table (`rollTable.entries[].ops`) peut garder sa clause en prose.
+  const narr = ops.some((o) => o.op === 'narrative' || (o.op === 'rollTable' && (o.entries ?? []).some((e) => e.ops.some((r) => r.op === 'narrative'))));
   if (mech && narr) return 'partiel';
   if (mech) return 'mecanique';
   return 'narratif';
