@@ -5955,7 +5955,6 @@ export const fr = {
   'codex.fiche.critiquesCorpsApprocheAlternative': 'Critiques — Corps (approche alternative)',
   'codex.fiche.critiquesJambeApprocheAlternative': 'Critiques — Jambe (approche alternative)',
   'codex.fiche.incidentsDeMonte': 'Incidents de monte',
-  'codex.fiche.effetSurLeCavalier': 'Effet sur le cavalier',
   'codex.fiche.problemesDeVehicule': 'Problèmes de véhicule',
   'codex.fiche.effetSurLesOccupants': 'Effet sur les occupants',
   'codex.fiche.rencontresPositives': 'Rencontres — Positives',

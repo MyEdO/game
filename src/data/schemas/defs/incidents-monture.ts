@@ -1,17 +1,20 @@
-/**
- * Schéma de `incidents-monture.json` — Incidents de monte EDOC 7 (d100) : des `TravelTableEntry`
- * (`src/engine/travelTables.ts`), schéma PROMU dans `grammaire/mecanique.ts` (`travelTableEntrySchema`/`stageOutcomeSchema`
- * — partagé avec `rencontres-edoc.ts`/`problemes-vehicule.ts`). Aucune entrée ne
- * porte `stageOutcome`/`vehicleWounds`/`occupantOps` (propres aux deux autres tables) — champs quand
- * même déclarés `.optional()` dans le schéma commun, sans conséquence ici.
- */
+/** Incidents de monte : EDOC 07 l.150-174 */
+import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { travelTableEntrySchema } from '../grammaire/mecanique';
+import { nommerChamps } from '../grammaire/meta';
+import { champsDeRangeeDeVoyage, metaDeRangeeDeVoyage, sequelleDeMonteSchema } from '../grammaire/tablesDeVoyage';
 
 export const file = 'incidents-monture.json';
 export const famille = 'config';
 
-export const rangee = travelTableEntrySchema;
+export const rangee = nommerChamps(z.strictObject({
+  ...champsDeRangeeDeVoyage,
+  mount: sequelleDeMonteSchema.optional(),
+}), {
+  ...metaDeRangeeDeVoyage,
+  desc: { label: 'texte', texte: { regime: 'narration', horsContrat: { motif: 'catalogue', preuve: 'src/data/schemas/defs/incidents-monture.ts:schema' } } },
+  mount: { label: 'monture' },
+});
 
 const doc = document(
   'incidents-monture',

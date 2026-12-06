@@ -3,11 +3,16 @@ import { describe, it, expect } from 'vitest';
 import {
   MOUNT_INCIDENTS, VEHICLE_PROBLEMS, encounterTable,
   rollMountIncident, rollVehicleProblem, rollEncounter,
-  encounterDie, vehicleProblemDie, type TravelTableEntry,
+  encounterDie, vehicleProblemDie, type RangeeDeVoyage,
 } from './travelTables';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { schema as incidentsMontureSchema } from '../data/schemas/defs/incidents-monture';
+import { schema as problemesVehiculeSchema } from '../data/schemas/defs/problemes-vehicule';
+import { schema as rencontresSchema } from '../data/schemas/defs/rencontres-edoc';
 
 /** Une table d100 bien formée couvre 1..100 de façon CONTIGUË (pas de trou ni de chevauchement). */
-function expectContiguous(entries: TravelTableEntry[]) {
+function expectContiguous(entries: RangeeDeVoyage[]) {
   const sorted = [...entries].sort((a, b) => a.min - b.min);
   expect(sorted[0].min).toBe(1);
   expect(sorted[sorted.length - 1].max).toBe(100);
@@ -69,4 +74,31 @@ describe('tables de voyage EDOC (data-driven, JSON)', () => {
     expect(() => encounterTable('fortuites', cat)).toThrow('rencontres-edoc.json');
     expect(() => rollEncounter('dangereuses', 1, cat)).toThrow('rencontres-edoc.json');
   });
+});
+
+describe('chaque table de voyage a sa rangée (EDOC 07 l.150-174, l.259-264 ; EDOC 08 l.182-233)', () => {
+  const SOURCE = { book: 'ennemi-dans-l-ombre-compagnon', page: 1 };
+  const DE = { n: 1, sides: 100 };
+  const rangee = (champs: object) => ({ min: 1, max: 100, id: 'rangee-fixture', label: 'Rangée fixture', desc: 'Fixture.', ...champs });
+  const incidents = (champs: object) => ({ id: 'incidents-monture', type: 'incidents-monture', label: 'Incidents fixture', die: DE, source: SOURCE, entries: [rangee(champs)] });
+  const problemes = (champs: object) => ({ id: 'problemes-vehicule', type: 'problemes-vehicule', label: 'Problèmes fixture', die: DE, source: SOURCE, entries: [rangee(champs)] });
+  const rencontres = (champs: object) => ({ id: 'rencontres-edoc', type: 'rencontres-edoc', label: 'Rencontres fixture', die: DE, source: SOURCE,
+    tables: { positives: [rangee(champs)], fortuites: [rangee({})], dangereuses: [rangee({})] } });
+  const MOUNT = { mount: { preventsMount: true } };
+  const VEHICULE = { vehicleWounds: { dice: { n: 1, sides: 10 } } };
+  const cas = [
+    { table: 'incidents-monture', schema: incidentsMontureSchema, document: incidents, propre: MOUNT, etrangers: [VEHICULE, { stageOutcome: 'fullRecovery' }] },
+    { table: 'problemes-vehicule', schema: problemesVehiculeSchema, document: problemes, propre: VEHICULE, etrangers: [MOUNT, { stageOutcome: 'fullRecovery' }] },
+    { table: 'rencontres-edoc', schema: rencontresSchema, document: rencontres, propre: { stageOutcome: 'fullRecovery' }, etrangers: [MOUNT, VEHICULE, { stageOutcome: 'skipStage' }] },
+  ];
+
+  for (const { table, schema, document, propre, etrangers } of cas) {
+    it(`${table} : sa rangée admet ses champs et refuse ceux d’une autre table`, () => {
+      const admis = parserSousCatalogue(schema, document(propre), catalogueDuProcessus());
+      expect(admis.success, JSON.stringify(admis.error?.issues)).toBe(true);
+      for (const etranger of etrangers) {
+        expect(parserSousCatalogue(schema, document(etranger), catalogueDuProcessus()).success, JSON.stringify(etranger)).toBe(false);
+      }
+    });
+  }
 });
