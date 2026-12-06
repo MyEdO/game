@@ -2924,6 +2924,11 @@ export const fr = {
   // Corruption / mutation
   'step.dissolution': 'Dissolution — corps ou esprit',
   'step.mutation': 'Mutation',
+  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 17 l.307
+  'step.deuxJets': 'deux jets, en garder un',
+  'step.jetDeGarde': '{roll} — {ligne}',
+  'step.jetGarde': 'jet gardé',
+  'step.jetEcarte': 'jet écarté',
   // Nuit, repos, Étape
   'step.exposition': 'Exposition',
   'step.froid': 'froid',
@@ -4110,6 +4115,7 @@ export const fr = {
   'cor.body': 'corps',
   'cor.mind': 'esprit',
   'cor.mutates': '{name} MUTE : {label} — Corruption {kind} ({roll} → {what}).',
+  'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
   'cor.mutationNote': '{label} : {note}',
   'cor.damned': '{name} a BASCULÉ dans le Chaos — damné, perdu pour le groupe.',
   'cor.revealTitle': 'Mutation — {label}',

@@ -18,6 +18,7 @@ import type { CombatHook } from './combatHooks';
 import type { HitModifier } from './combat/hitModifiers';
 import type { Cloture, RevealEntry } from './pendings';
 import type { ManeuverPostHitHook } from './combatManeuvers';
+import type { PolitiqueDeGarde } from './rollSeam';
 import type { SequenceDef, SequenceFamilies } from './sequenceContract';
 import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffectFn, SequenceThrowFn } from './sequenceCore';
 import type { PerilInterruptHandler } from './authorPerils';
@@ -33,6 +34,7 @@ import type * as combatFlow from './combatFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as testsDeScene from './testsDeScene';
 import type * as corruptionFlow from './corruptionFlow';
+import type * as rollSeam from './rollSeam';
 import type * as encounterPsychFlow from './encounterPsychFlow';
 import type * as innFlow from './innFlow';
 import type * as interludeFlow from './interludeFlow';
@@ -90,6 +92,7 @@ export type GenreDEtape =
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
+  | (typeof rollSeam.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
@@ -136,6 +139,7 @@ interface EntreesDesTables {
   appliers: CascadeApplier;
   annonces: AnnonceDEtape;
   plis: CascadeTableFold;
+  politiquesDeGarde: PolitiqueDeGarde;
   reglesDeSucces: (sl: number, cat: Catalogue) => boolean;
   issuesDeTestEtendu: ExtendedTestOutcomeApplier;
   tablesTirables: TableStepDef;
@@ -153,7 +157,7 @@ export type PartDeTable<T extends keyof EntreesDesTables, L extends readonly str
 /**
  * Les tables du jeu, telles que le socle les LIT. Trois sont TOTALES au type sur une union fermée :
  * `clotures` (verbes de `Cloture`), `sequences` (familles de `SequenceFamilies`) et `generateursDEtal`
- * (`CibleDEtal`). Onze sont FERMÉES à la déclaration : `appliers`, `annonces`, `plis`, `reglesDeSucces`,
+ * (`CibleDEtal`). Douze sont FERMÉES à la déclaration : `appliers`, `annonces`, `plis`, `politiquesDeGarde`, `reglesDeSucces`,
  * `issuesDeTestEtendu`, `tablesTirables`, `scoresDeSequence`, `departages`, `effetsDePot`, `lancers` et
  * `interruptionsDePeril` — chaque module y déclare une part TOTALE sur sa liste de clés (`PartDeTable`),
  * et leurs producteurs de production sont typés par l'union des listes (`GenreDEtape`…) ; leur lecteur
@@ -170,6 +174,8 @@ export interface TablesDuJeu {
   readonly annonces: Readonly<Record<string, AnnonceDEtape>>;
   /** Pli « après le dé » d'une étape à table, par `kind`. */
   readonly plis: Readonly<Record<string, CascadeTableFold>>;
+  /** Le jet qu'une garde « deux jets, en garder un » retient d'office, par `kind` de l'étape doublée. */
+  readonly politiquesDeGarde: Readonly<Record<string, PolitiqueDeGarde>>;
   /** Prédicat de succès d'une étape batch sommée, par id de règle d'agrégat. */
   readonly reglesDeSucces: Readonly<Record<string, (sl: number, cat: Catalogue) => boolean>>;
   /** Issue de domaine d'un Test étendu, par `kind`. */

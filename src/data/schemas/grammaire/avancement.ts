@@ -12,7 +12,10 @@
  *    tirage ;
  *  - `tirageSurTable(ref(…))` — `{ pick, table }`, pour les Talents d'espèce.
  */
-import type { z } from 'zod';
+import { z } from 'zod';
+import { nommerChamps } from './meta';
+import { structureDuDomaine } from './interne/domaine';
+import { chaosAlignSchema, mutationKindSchema } from './valeurs';
 import { idDe, memeSpecialisation, pick, ref, refOuSpec, tirageSurTable, unionDeFormes, type RefASpecialisation, type TypeEntite } from './ref';
 
 /** LDB 05 l.484, l.514-531 */
@@ -39,3 +42,9 @@ export function rangDeLEmplacement(emplacements: readonly object[], cible: RefAS
     return r.id === cible.id && memeSpecialisation(r.spec, cible.spec) && JSON.stringify(r.choix) === JSON.stringify(cible.choix);
   });
 }
+
+/** EDOC 13 l.143 */
+export const mutationALEntreeDeNiveauSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ chance: z.number().int().min(1).max(100), colonnes: z.partialRecord(mutationKindSchema, chaosAlignSchema).optional() }),
+  { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },
+), { raison: 'le risque de mutation d’une carrière à l’entrée de ses Niveaux, que seule la carrière déclare', ticket: 6002 });

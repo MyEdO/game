@@ -1376,7 +1376,7 @@ function etapeDuDeBancaire(get: Get, dep: BankDeposit, pour: DeBancaire): Cascad
   const h = get().party.find((x) => x.id === dep.heroId);
   return worldStep({
     id: idDansLaSequence(get, `de-bancaire-${dep.uid}`, INTERLUDE_PURPOSE),
-    kind: DE_BANCAIRE,
+    kind: DE_BANCAIRE, worldOwner: true,
     label: msg(dep.kind === 'investir' ? 'if.deBancaireInvest' : 'if.deBancairePlanque', { name: nomOuAbsence(h, 'heros', dep.heroId) }),
     icon: 'ressource/bourse',
     cible: seuilDePerteBancaire(dep.kind === 'investir' ? 'investir' : 'planque', dep.rate),

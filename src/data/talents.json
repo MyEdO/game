@@ -5926,8 +5926,12 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 100,
-      "note": "MSRC 17 l.305"
+      "note": "MSRC 17 l.307"
     },
-    "codexOnly": true
+    "combat": {
+      "deuxJets": [
+        "mutation"
+      ]
+    }
   }
 ]

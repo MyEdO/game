@@ -189,7 +189,7 @@ export interface ConditionCtx {
      *  comme `Combatant.career`/`species`/`careerLevel`. */
     career?: string; species?: string; careerLevel?: number;
     /** Carrières un jour portées (`classeDeCarriere` `depuis: 'toujours'`), comme `Combatant.careerHistory`. */
-    careerHistory?: readonly string[];
+    careerHistory?: Readonly<Record<string, number>>;
     /** Le héros connaît un expert (`expertConnu`), comme `Combatant.expertConnu`. */
     expertConnu?: true;
     /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus` ; `effectId` : l'effet durable lu par la

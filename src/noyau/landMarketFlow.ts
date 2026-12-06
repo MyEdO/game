@@ -45,7 +45,6 @@ import {
   type IssueDuNegoce,
 } from './negoceDeCargaison';
 import type { CascadeStep, CascadeStepMeta } from './pendings';
-import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { fromBrass, formatMoney, PA_PER_CO, type Money } from '../engine/money';
 import { payFromGroup, distributeCredit, bourseCouvre, refusDuMontant } from './bourseFlow';
@@ -574,7 +573,7 @@ export const TABLES = {
       generateTradeRumour(get, set, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur commerciale'), battleRng());
       return {};
     },
-    [LAND_WINE_EVAL_KIND]: (get, set, step) => {
+    [LAND_WINE_EVAL_KIND]: (get, set, step, actor) => {
       if (!step.result) return {};
       const cargoId = String(step.meta?.cargoId ?? '');
       const st = get().landMarket;
@@ -584,7 +583,6 @@ export const TABLES = {
       const qualite = garanti(offer.qualiteSecreteDuVin, cargoId, 'qualité secrète du vin');
       const rang = wineEvalReveal(qualite, success, sl);
       set({ landMarket: { ...st, offers: st.offers.map((o) => o.cargoId === cargoId ? { ...o, vinEvalue: { rang, fiable: success } } : o) } });
-      const actor = step.actorId ? actorIn(get(), step.actorId) : undefined;
       return { applique: [{ sorte: 'qualiteJugee', evaluateur: nomDe(garanti(actor, step.actorId, 'évaluation du vin')), lot: dataLabel(offer.label), qualite: dataLabel(qualite.libelles[rang]) }] };
     },
     [LAND_SELL_BUYER_KIND]: (get, set, step) => {

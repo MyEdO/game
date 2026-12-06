@@ -29,7 +29,9 @@ import { passiveCharSum } from './trauma';
 import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from './grantedTraits';
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
-import { traitsOctroyes } from './traitOctroye';
+import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
+import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
+import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 
@@ -152,23 +154,34 @@ function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[num
   return { ...fige, mod: Math.max(op.mod, Math.min(0, min - base)) };
 }
 
-/** Attache une mutation au personnage : donnée + traits dérivés (créature/psychologie). RNG seedable
- *  pour les Cibles TIRÉES (`grantTrait.cible` — Haine sporadique / Terribles phobies, EDOC 12 l.217, l.241).
+/** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 12 l.217, l.241 */
+export function tablesDeCiblesDe(m: Pick<Mutation, 'passive'>): TableDeCibles[] {
+  return (m.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? tablesDuTirage(op) : []));
+}
+
+/** Attache une mutation au personnage : donnée + traits dérivés (créature/psychologie). Les Cibles
+ *  (`grantTrait.cible`, EDOC 12 l.217, l.241), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`) ou
+ *  se tirent sur `rng`.
  *  Un `charMod` à plancher (`min`) est FIGÉ sur l'instance en son delta (`resoudrePlancher`).
  *  `grantTrait` (résolution PARTAGÉE `traitsOctroyes`, le mutant pour lanceur) et `grantPsychTrait` (noyau
  *  PARTAGÉ `grantedTraits.ts`) : MÊME chemin que l'op homonyme de `applyOps`, permanent (aucun `ActiveEffect`
  *  porteur — une mutation n'expire jamais). `grantTalent` : `acquerirTalent` (engine/acquisitionTalents.ts), les
  *  passifs d'une mutation ne passant pas par `applyOps`. Rend l'instance attachée. */
-export function attachMutation(c: Combatant, tiree: Mutation, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Mutation {
+export function attachMutation(
+  c: Combatant, tiree: Mutation, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
+  cibles: readonly string[] = tablesDeCiblesDe(tiree).map((table) => tirerUneCible(table, rng, cat)),
+): Mutation {
   const m = structuredClone(tiree); // #2097
   if (m.passive) m.passive = m.passive.map((op) => resoudrePlancher(c, op));
   const talentsAcquis: RefDesignee[] = [];
   const src: EffectSource = { kind: 'mutation', id: m.id };
+  let tirees = 0;
   for (const op of m.passive ?? []) {
     if (op.op === 'grantTrait') {
       // PROVENANCE de l'instance : la mutation elle-même (registre `TraitInstance.src`), interrogée par
       // son `removeTrait` de re-ciblage et par `detachMutation`.
-      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, rng, src }, cat)) grantTrait(c, t);
+      const n = tablesDuTirage(op).length;
+      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, cibles: cibles.slice(tirees, tirees += n), src }, cat)) grantTrait(c, t);
     } else if (op.op === 'grantPsychTrait') {
       const { type, cible } = traitOctroye(op);
       grantPsychTrait(c, type, cible, src);

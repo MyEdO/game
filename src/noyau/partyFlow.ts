@@ -53,6 +53,8 @@ import {
   buyTalent as engineBuyTalent,
   buySpell as engineBuySpell,
   changeCareer as engineChangeCareer,
+  niveauNeuf,
+  carrieresAtteintes,
   niveauValide,
   inCareerChar,
   coutDuTalent,
@@ -127,7 +129,7 @@ import type { EtatDAvancement } from './monde/advancement';
 import { activiteDuChangement, refusDuChangementDeCarriere } from './verdictsDInterlude';
 import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { gainCorruption } from './corruptionFlow';
+import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
 import { nePeutPasDifferer, applyEffects } from './combatEffects';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -494,7 +496,12 @@ export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeD
 }[V];
 
 /** Un achat résolu : le héros après lui, son coût en PX, son message et les Points de Corruption qu'il inflige. */
-type ResolutionDAchat = { heros: Combatant; cout: number; message: string; corruption?: number } | { refus: string };
+/** Un achat résolu : le héros changé, son coût, son message, la Corruption qu'il rapporte et la mutation que risque le
+ *  Niveau neuf qu'il atteint (`niveauNeuf`) ; ou son refus. EDOC 13 l.143 */
+type ResolutionDAchat = {
+  heros: Combatant; cout: number; message: string; corruption?: number;
+  mutation?: { carriere: string; niveau: number; risque: MutationDEntreeDeNiveau };
+} | { refus: string };
 
 /** La remise de PX d'un achat, appliquée au seul sort (ACE 12 l.55). */
 type OptionsDAchat = { discountXp?: number };
@@ -534,11 +541,12 @@ export function simulerAchatsDeProgression(
   return { heros: courant, couts, refus: null };
 }
 
-/** Joue l'achat `geste`, sous la remise `opts` ; seule couture qui applique la Corruption d'un achat (`gainCorruption`).
- *  Rend `true` quand il est fait. */
+/** Joue l'achat `geste`, sous la remise `opts` ; seule couture qui applique la Corruption d'un achat (`gainCorruption`)
+ *  et ouvre le dé de la mutation de son Niveau neuf (`ouvrirLaMutationDEntreeDeNiveau`). Rend `true` quand il est fait. */
 export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
   let message: string | null = null;
   let corruption = 0;
+  let mutation: Extract<ResolutionDAchat, { heros: Combatant }>['mutation'];
   let fait = false;
   if (!depenserPx(get, set, geste.args[0], (heros) => {
     const achat = resoudreAchatDeProgression(get(), heros, geste, opts);
@@ -548,15 +556,17 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
     }
     message = achat.message;
     corruption = achat.corruption ?? 0;
+    mutation = achat.mutation;
     fait = true;
     return achat.heros;
   })) return false;
   if (message !== null) get().ecrireAuJournal(ligneDeTexte(message));
-  const hero = corruption ? membreParId(get(), geste.args[0]) : undefined;
-  if (hero) {
+  const hero = corruption || mutation ? membreParId(get(), geste.args[0]) : undefined;
+  if (hero && corruption) {
     for (const l of gainCorruption(get, set, hero, corruption)) get().ecrireAuJournal(l);
     set(touchActors(get()));
   }
+  if (hero && mutation) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, mutation.carriere, mutation.niveau, mutation.risque);
   return fait;
 }
 
@@ -950,9 +960,10 @@ function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newC
   const completed = isCompleted(clone, cat);
   const refus = refusDuChangementDeCarriere(s, clone, newCareer, newLevel, completed);
   if (refus) return { refus };
+  const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
   const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat));
   if (!r.ok) return { refus: t('pf.careerRefused', { name: nomDe(clone), reason: r.reason ?? '' }) };
-  return { heros: clone, cout: r.cost, message: t('pf.careerChanged', { name: nomDe(clone), career: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat), level: newLevel, cost: r.cost }) };
+  return { heros: clone, cout: r.cost, ...(risque ? { mutation: { carriere: newCareer, niveau: newLevel, risque } } : {}), message: t('pf.careerChanged', { name: nomDe(clone), career: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat), level: newLevel, cost: r.cost }) };
 }
 
 /** Couture de la composition du groupe (ajout, retrait, remplacement, intentions coop comprises) : en
@@ -1115,7 +1126,19 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(richesse.montant))));
   }
   if (avance) payerLAvanceDesGages(get, set, recrute, avance);
+  if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, recrute.id);
   return true;
+}
+
+/** Ouvre, pour le héros `heroId` né de la création, le dé de mutation de chaque Niveau qu'il a atteint dans chaque
+ *  carrière qui la déclare (`ouvrirLaMutationDEntreeDeNiveau`). EDOC 13 l.143 ; MSRC 17 l.95 */
+function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void {
+  const hero = membreParId(get(), heroId);
+  if (!hero) return;
+  for (const [carriere, atteint] of Object.entries(carrieresAtteintes(hero))) {
+    const risque = entreeDe('careers', carriere, get().catalogue)?.mutationALEntreeDeNiveau;
+    if (risque) for (let niveau = 1; niveau <= atteint; niveau++) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, carriere, niveau, risque);
+  }
 }
 
 /** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie. MyEdO/game#5222 */
@@ -1455,6 +1478,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
     party: s.party.map((h, i) => i === idx ? premierJeu?.heros ?? remplace : h),
     net: { ...(premierJeu?.etat.net ?? s.net), ownership, rangs },
   });
+  if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, remplace.id);
   return true;
 }
 

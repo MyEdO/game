@@ -81,7 +81,7 @@ type Surface = ReturnType<typeof surfaceDeLEtape>;
 /** Le dé de MONDE tel que `openWorldTest` le monte (`worldStep`), et sa surface par la couture de ses
  *  ouvreurs (`surfaceDeLEtape`, cf. `ouvrirLEtape`). */
 const surfaceMonde = (): Surface => surfaceDeLEtape(get, worldStep({
-  id: 'x', kind: cleDeFixture('x'), label: fixtureText('Trouver un acheteur'), cible: 40,
+  id: 'x', kind: cleDeFixture('x'), worldOwner: true, label: fixtureText('Trouver un acheteur'), cible: 40,
   verdict: { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') },
 }));
 
@@ -516,7 +516,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
     seedBattleRng(3);
     set({ battle: null, party: [], pendingCascade: null, suspendedCascades: [], journal: [] } as never);
     const verdict = { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') };
-    const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-trace'), label: fixtureText('Désertion'), rollLabel: 'Désertion', cible: 50, verdict });
+    const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-trace'), worldOwner: true, label: fixtureText('Désertion'), rollLabel: 'Désertion', cible: 50, verdict });
     const [joue] = runCascadeImmediate(get, set, [st])!;
     const traces = get().journal.filter((x) => x.sorte === 'jet');
     expect(traces, 'le dé sans fenêtre a sa trace, au verdict de l’étape').toEqual([{

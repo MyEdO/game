@@ -32,7 +32,7 @@ export function buildActivityWorldRollSteps(def: ActivityDef, actor: Combatant):
     .filter((wr) => !(wr.unless && evalCondition(wr.unless, ctx)))
     .map((wr) => worldStep({
       id: `activity-world-${def.id}-${wr.id}`,
-      kind: ACTIVITY_WORLD_ROLL_KIND,
+      kind: ACTIVITY_WORLD_ROLL_KIND, worldOwner: true,
       label: dataLabel(wr.label),
       icon: 'interface/attention',
       // La CIBLE d'un dé de monde est un POURCENTAGE d'auteur : elle se LIT, elle ne se tire pas.

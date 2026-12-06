@@ -1389,8 +1389,8 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, cat: C
 
 /** `c` porte la mutation `m` (`attachMutation`) et s'y rapproche (`rapprocherDesMutations`). Rend l'instance
  *  attachée. LDB 85 l.245 */
-export function attacherLaMutation(c: Combatant, m: Mutation, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Mutation {
-  return rapprocherDesMutations(c, () => attachMutation(c, m, rng, cat), cat);
+export function attacherLaMutation(c: Combatant, m: Mutation, rng: RNG, cat: Catalogue = catalogueDuProcessus(), cibles?: readonly string[]): Mutation {
+  return rapprocherDesMutations(c, () => attachMutation(c, m, rng, cat, cibles), cat);
 }
 
 /** Traits d'arme de fiche de `c` dont l'objet est porté, par uid d'objet. PUR. */

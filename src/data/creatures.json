@@ -4677,10 +4677,6 @@
       },
       {
         "id": "mutation"
-      },
-      {
-        "id": "mutation",
-        "arg": "cornes-asymetriques"
       }
     ],
     "optionals": [

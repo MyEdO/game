@@ -5,7 +5,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import { mutationById } from './schemas/catalogue/mutations';
-import { obsessionsDie, TIRAGE_DE_CIBLE } from './schemas/catalogue/obsessions';
+import { obsessionsDie, tirerUneCible } from './schemas/catalogue/obsessions';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { gameOpSchema } from './schemas/grammaire/mecanique';
 
@@ -36,8 +36,8 @@ describe('Tableau des Obsessions (EDOC 12 l.170)', () => {
   it('le tirage du dé du catalogue désigne ses groupes aux bornes', () => {
     const de = obsessionsDie(cat);
     expect([de.n, de.sides]).toEqual([2, 6]);
-    expect(TIRAGE_DE_CIBLE.obsessions(desEnSuite([1, 1]), cat)).toBe('nain');
-    expect(TIRAGE_DE_CIBLE.obsessions(desEnSuite([6, 6]), cat)).toBe('humain');
+    expect(tirerUneCible('obsessions', desEnSuite([1, 1]), cat)).toBe('nain');
+    expect(tirerUneCible('obsessions', desEnSuite([6, 6]), cat)).toBe('humain');
   });
 });
 
