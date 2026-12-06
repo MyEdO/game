@@ -240,8 +240,8 @@ function subjectNoun(s: CompareSubject, cat: Catalogue): string {
   if ('condition' in s) return t('codex.sujet.etats', { etat: stateItal(s.condition, cat), qui: who });
   if ('characteristic' in s) return t(s.bonus ? 'codex.sujet.bonus' : 'codex.sujet.car', { car: CHAR_LABELS[s.characteristic], qui: who });
   const FIELD: Record<typeof s.field, string> = {
-    woundsCurrent: 'les PB', woundsMax: 'les PB maximum', size: 'la Taille', advantage: "l'Avantage",
-  } as Record<typeof s.field, string>;
+    woundsCurrent: 'les PB', woundsMax: 'les PB maximum', size: 'la Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche',
+  };
   return t('codex.sujet.champ', { champ: FIELD[s.field], qui: who });
 }
 
@@ -356,6 +356,8 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       : (c.hostiles ? 'codex.c.cibleEnVue.hostile' : 'codex.c.cibleEnVue'));
     case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
     case 'engaged': return t(neg ? 'codex.c.engaged.non' : 'codex.c.engaged');
+    case 'aBougeOuAgi': return t(neg ? 'codex.c.aBougeOuAgi.non' : 'codex.c.aBougeOuAgi');
+    case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat) });
     case 'crewTest': return t(neg ? 'codex.c.crewTest.non' : 'codex.c.crewTest');
     case 'roundDeCombat': return t(neg ? 'codex.c.roundDeCombat.non' : 'codex.c.roundDeCombat');
@@ -691,6 +693,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return `${t(o.mod >= 0 ? 'codex.op.modificateurDeMouvement.gagne' : 'codex.op.modificateurDeMouvement.subit', { mod: signe(o.mod) })}${echelle}`;
     }
     case 'offTerrainMod': return t('codex.op.malusHorsTerrain');
+    case 'jetDeTraitDivise': return t('codex.op.jetDeTraitReduit', { trait: refLabel('traits', o.trait, undefined, cat), n: o.parTranche });
     case 'attrMod': return t('codex.op.modificateurDAttribut', { n: humanizeFormula(o.mod, cat), attr: ATTR_LABEL[o.attr] }) + `${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
     case 'maxWeaponHands': return `${t('codex.op.mainsDArmeMax', { n: o.hands, s: pluriel(o.hands) })}${pendant(o, cat)}`;
     case 'disarm': return t('codex.op.desarmement');

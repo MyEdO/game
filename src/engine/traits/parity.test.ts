@@ -38,6 +38,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['hurlement-fantomatique', 'cri de zone (creatureAttacks.ts + combatFlow)'],
   ['regard-petrifiant', 'attaque-Action (creatureAttacks.ts + combatFlow)'],
   ['vomissement', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
+  ['vomi-bileux', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
   ['hurlement-de-la-bete-indomptable', 'cri de zone — manœuvre gratuite 1 Avantage, 3 Assourdi + Calme→3 Brisé (creatureAttacks.ts + combatFlow)'],
   ['frisson-paralysant', 'attaque-Action de mêlée magique, 1 Sonné/DR sans dégât (creatureAttacks.ts + combatFlow)'],
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
@@ -186,6 +187,8 @@ const DISPATCH = new Set<string>([
   'manifestation-de-ghur',
   'regeneration', 'resistance-a-la-magie', 'ruse', 'sang-corrosif', 'stupide', 'taille', 'territorial',
   'toile', 'vision-nocturne', 'vol',
+  // Gabarits de Troll (TT 10 l.153, l.167, l.181, l.227) : `effects` (onHit conféré, onCombatStart/onTurnEnd) et `passive` (`jetDeTraitDivise`).
+  'vomi-corrupteur', 'regeneration-pourrie', 'pas-une-butte', 'sage-des-eaux',
   // Bestiaire non officiel, formes d'`intelligent` et `toile` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
   'studieux-bno', 'enflammee',
   // Atouts de STRUCTURE de siège (ADE II 8) : capabilities `structResistant`/`structImpenetrable`

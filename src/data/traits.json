@@ -4697,5 +4697,333 @@
         }
       ]
     }
+  },
+  {
+    "id": "vomi-corrupteur",
+    "type": "traits",
+    "label": "Vomi corrupteur",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT 10 l.153"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chaos-troll",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "303bc60d1fde21da"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "regeneration-pourrie",
+    "type": "traits",
+    "label": "Régénération pourrie",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT 10 l.167"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bile-troll",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "292a11f7eee4cd8a"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "jetDeTraitDivise",
+        "trait": {
+          "id": "regeneration"
+        },
+        "parTranche": 2
+      }
+    ]
+  },
+  {
+    "id": "vomi-bileux",
+    "type": "traits",
+    "label": "Vomi bileux",
+    "specsSource": "breathTypes",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 88,
+      "note": "TT 10 l.169"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bile-troll",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "656c5f80ecec09dd"
+        }
+      ]
+    },
+    "grantsManeuvers": [
+      {
+        "id": "vomi-bileux"
+      }
+    ],
+    "attaque": true
+  },
+  {
+    "id": "pas-une-butte",
+    "type": "traits",
+    "label": "Pas une butte",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 89,
+      "note": "TT 10 l.181"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "old-troll",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "0b5da3a75f71f9a2"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "furtif"
+              }
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "furtif"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onTurnEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "aBougeOuAgi"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "removeTrait",
+                  "trait": {
+                    "id": "furtif"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "sage-des-eaux",
+    "type": "traits",
+    "label": "Sage des eaux",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 89,
+      "note": "TT 10 l.227"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "river-troll-hag",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "0fed5c516d489f40"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "horsDeSonTerrain"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "stupide"
+                }
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "stupide"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "removeTrait",
+                  "trait": {
+                    "id": "stupide"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onTurnEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "horsDeSonTerrain"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "stupide"
+                }
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "stupide"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "removeTrait",
+                  "trait": {
+                    "id": "stupide"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
   }
 ]

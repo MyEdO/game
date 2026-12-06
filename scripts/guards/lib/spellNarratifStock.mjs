@@ -408,7 +408,6 @@ export const SPELL_NARRATIF_PARAPHRASE_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'flamme-inextinguible', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'flamme-magique', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'flammes-vacillantes-du-capricieux-destin', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'flot-de-corruption', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'forge-de-chamon', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'forme-bestiale', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'fournaise-fletrissante', occurrence: 1 },
