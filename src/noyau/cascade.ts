@@ -1086,10 +1086,16 @@ export function confierLaHalte(get: Get, set: Set): boolean {
     fenetreInsertion.bornes = fusionnerLesBornes(fenetreInsertion.bornes ?? {}, { travelHalt: true });
     return true;
   }
-  const slot = get().pendingCascade;
-  if (!slot) return false;
-  set({ pendingCascade: { ...slot, travelHalt: true } });
-  return true;
+  return bornerLaSequenceOuverte(get, set, 'travelHalt');
+}
+
+/** La BORNE de dénouement porte sur la séquence RÉELLEMENT ouverte, quels que soient son `purpose` et le site
+ *  qui l'a ouverte (`startCascade` renonce sur `steps` vide, une révélation a pu l'ouvrir seule). Rend `false` quand
+ *  aucune séquence n'est ouverte. */
+export function bornerLaSequenceOuverte(get: Get, set: Set, borne: 'combatEndBoundary' | 'roundBoundary' | 'travelHalt'): boolean {
+  const ouverte = get().pendingCascade;
+  if (ouverte && !ouverte[borne]) set({ pendingCascade: { ...ouverte, [borne]: true } });
+  return !!ouverte;
 }
 
 /** Les étapes COLLECTÉES par la fenêtre en cours — la couture de continuation doit pouvoir les COMPTER

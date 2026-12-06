@@ -66,7 +66,6 @@ import {
   franchirLeTour,
   resolveRoundBoundary,
   enterRoundStartPause,
-  bornerLaSequenceOuverte,
   lancerLeRound,
   inFiringBand,
   maybeRunEnemyTurn,
@@ -353,6 +352,7 @@ import {
   reprendreLaPile,
   sortirDeLHote,
   confierLaHalte,
+  bornerLaSequenceOuverte,
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
