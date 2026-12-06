@@ -41,6 +41,7 @@ import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
+import { reconcilierLesBlessures } from './conditions';
 import { dayIndex, MINUTES_PER_DAY } from './clock';
 import { RULE_REF, type CodexTarget } from './ruleRefs';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -180,6 +181,7 @@ export function applyFaimTest(c: Combatant, success: boolean, be: number, rng: R
     log.push(entreeDeFait(c, faitDePrivation(c, 'faim', damage ? { valeur: 1, aggrave: true } : { valeur: 1 })));
   } // réussite : aucune conséquence (le jet a déjà été montré dans l'étape — pas de bruit de journal)
   c.hunger = h;
+  reconcilierLesBlessures(c, log);
   return { log, damage };
 }
 
@@ -294,6 +296,7 @@ export function applySoifTest(c: Combatant, success: boolean, be: number, rng: R
     log.push(entreeDeFait(c, faitDePrivation(c, 'soif', damage ? { valeur: 1, aggrave: true } : { valeur: 1 })));
   }
   c.thirst = s;
+  reconcilierLesBlessures(c, log);
   return { log, damage };
 }
 
