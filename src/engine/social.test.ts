@@ -155,9 +155,9 @@ describe('Statut EFFECTIF — le Standing temporaire de Réputation compte penda
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 }, sansOption);
     const cond = { kind: 'status' as const, atLeast: { tier: 'argent' as const, standing: 2 } };
     const ctx = () => conditionCtx({ flags: {}, gameTime: 0, party: [h] });
-    expect(evalCondition(cond, ctx()), 'témoin : Argent 1 de carrière').toBe(false);
+    expect(evalCondition(cond, ctx(), sansOption), 'témoin : Argent 1 de carrière').toBe(false);
     applyOps(h, [{ op: 'statusMod', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Réputation', catalogue: sansOption });
-    expect(evalCondition(cond, ctx())).toBe(true);
+    expect(evalCondition(cond, ctx(), sansOption)).toBe(true);
   });
 });
 

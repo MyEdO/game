@@ -1171,12 +1171,13 @@ export function mtimeMaxDe(fichiers, racine = process.cwd()) {
 const POINT_DES_COMPTES = 'scripts/guards/lib/corpusDesComptes.mts'
 const RACINE_DES_COMPTES = fileURLToPath(new URL('../../', import.meta.url))
 
-/** #2948 ; la borne couvre la mesure sur un conteneur de fil à 4 cœurs (#5740). */
+/** #2948 ; la borne couvre la mesure sur un conteneur de fil à 4 cœurs, sous les deux détecteurs d'un commit qui touche le
+ *  détecteur (#5740, #5245). */
 export function mesurerLesComptesDeLIndex({ dir, base, message }, lancer = execFileResilient) {
   const argv = [join(RACINE_DES_COMPTES, 'node_modules/tsx/dist/cli.mjs'),
     join(RACINE_DES_COMPTES, 'scripts/guards/comptes-plage.mts'), '--index', '--base', base]
   try {
-    const texte = lancer(process.execPath, argv, { cwd: dir, input: message, encoding: 'utf8', timeout: 600_000, maxBuffer: 1 << 26 }, { site: 'porte-du-commit/comptes' })
+    const texte = lancer(process.execPath, argv, { cwd: dir, input: message, encoding: 'utf8', timeout: 1_200_000, maxBuffer: 1 << 26 }, { site: 'porte-du-commit/comptes' })
     return texte.trim() ? { ok: true, texte: texte.trim() } : { ok: false, texte: '⛔ Comptes de l’index injugeables : la porte canonique ne publie aucun verdict.' }
   } catch (e) {
     const texte = [e.stdout, e.stderr].filter(Boolean).join('\n').trim()

@@ -8,6 +8,7 @@
  */
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
   boitesAuNiveau,
@@ -432,14 +433,6 @@ export function entitesConnues(etat: Jeu): EntiteProjetee[] {
   return scene.entities.filter((e) => !seMontreParLeMonde(scene, e.id) && entiteConnue(etat, e)).map((e) => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
 }
 
-/** L'octet de chaque case de la couche `z` de `scene`, rangée par rangée, au plan `sol` du masque de la vision
- *  (`VisionDuMonde.masque`) : 0 inconnue, 128 explorée, 255 vue. */
-function vueDeLaCouche(etat: Jeu, scene: Scene, z: number): Uint8Array {
-  const { w, h } = scene.dimensions;
-  const rang = scene.layers.findIndex((l) => l.z === z);
-  return depuisBase64(visionDuMonde({ ...etat, scene }).masque).subarray(rang * w * h, (rang + 1) * w * h);
-}
-
 /** Ce que la scène montre sans la vision : par couche, chaque case, rangée par rangée, son terrain, sa couleur
  *  (`couleurDeMatiere`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
  *  décor posé (`posesDesDecors`, `facesDuDecor`). Mémoïsé par scène (`memoByRef`). */
@@ -458,21 +451,32 @@ const formesDeLaScene = memoByRef((scene: Scene) => {
   return { couches, faces };
 });
 
-/** Le terrain que le groupe connaît à sa couche (`TerrainEnVue`). */
+/** Le terrain en vue retenu par scène (`memoByRef`), rebâti quand sa couche, le masque de la vision ou ses décors connus
+ *  changent. */
+const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
+
+/** Le terrain que le groupe connaît à sa couche (`TerrainEnVue`), le même objet tant que ce que le groupe en connaît ne
+ *  change pas : la couche, le masque de la vision (`VisionDuMonde.masque`, 0 inconnue, 128 explorée, 255 vue, au plan
+ *  `sol`) et les décors connus de la couche. */
 export function terrainEnVue(etat: Jeu): TerrainEnVue {
   const scene = garanti(etat.scene, 'scene', 'scène du terrain en vue');
-  const { w, h } = scene.dimensions;
   const z = etat.partyPos.z ?? 0;
-  const vue = vueDeLaCouche(etat, scene, z);
-  const connue = (x: number, y: number) => vue[y * w + x] > 0;
-  const { couches, faces } = formesDeLaScene(scene);
-  const sol = couches.get(z) ?? [];
-  const cases = Array.from(vue, (octet, i) => (octet === 0 ? null : { ...sol[i], vue: octet === 255 ? 2 as const : 1 as const }));
-  const aretes = aretesDeLaScene(scene)
-    .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
-    .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
-  const decors = entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z).map((e) => ({ ...e, faces: faces.get(e.id) ?? null }));
-  return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors };
+  const { masque } = visionDuMonde({ ...etat, scene });
+  const connus = entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z);
+  return terrainRetenu(scene, [z, masque, JSON.stringify(connus)], () => {
+    const { w, h } = scene.dimensions;
+    const rang = scene.layers.findIndex((l) => l.z === z);
+    const vue = depuisBase64(masque).subarray(rang * w * h, (rang + 1) * w * h);
+    const connue = (x: number, y: number) => vue[y * w + x] > 0;
+    const { couches, faces } = formesDeLaScene(scene);
+    const sol = couches.get(z) ?? [];
+    const cases = Array.from(vue, (octet, i) => (octet === 0 ? null : { ...sol[i], vue: octet === 255 ? 2 as const : 1 as const }));
+    const aretes = aretesDeLaScene(scene)
+      .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
+      .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
+    const decors = connus.map((e) => ({ ...e, faces: faces.get(e.id) ?? null }));
+    return { w, h, metresParCase: sceneMetresPerTile(scene), cases, aretes, decors };
+  });
 }
 
 /** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */
@@ -568,7 +572,7 @@ export const champDuClic = (etat: EtatPourLaProjection, projection: Pick<Project
 
 /** Par case et couche `"x,y,z"`, l'id de l'occupant que le clic du champ désigne : en combat, tout combattant posé, hors
  *  de combat exclus (`horsCombat`), seuls ceux en vue pendant la désignation d'une personne (`personneChoisie`,
- *  `combattantEnVue`) ; hors combat, le personnage connu dont le porteur en tête a la fiche (`enTeteDuPorteur`). */
+ *  `combattantEnVue`), et sur une case partagée avec un corps hors d'action, qui s'y tient debout ; hors combat, le personnage connu dont le porteur en tête a la fiche (`enTeteDuPorteur`). */
 export function occupantsEnVue(etat: EtatPourLaProjection, projection: Pick<Projection, 'fenetre' | 'exploration'>): Record<string, string> {
   if (!etat.battle) {
     return Object.fromEntries((projection.exploration?.entites.liste ?? [])
@@ -576,7 +580,8 @@ export function occupantsEnVue(etat: EtatPourLaProjection, projection: Pick<Proj
       .map((e) => [e.pos.join(','), e.id]));
   }
   const choixDunePersonne = projection.fenetre?.etape?.genre === 'personneChoisie';
-  return Object.fromEntries(etat.battle.combatants.flatMap((c) => {
+  const debout = (c: Combatant) => Number(!isOutOfAction(c, etat.catalogue));
+  return Object.fromEntries([...etat.battle.combatants].sort((a, b) => debout(a) - debout(b)).flatMap((c) => {
     if (!c.pos || horsCombat(c) || (choixDunePersonne && !combattantEnVue(etat, c))) return [];
     return [[`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`, c.id]];
   }));

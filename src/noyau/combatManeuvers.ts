@@ -52,7 +52,7 @@ import {
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
-import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -76,9 +76,17 @@ import { smokeZone } from './monde/lineOfSight';
 import { clampZoneTiles, discTiles } from './monde/zones';
 import { applyTriggeredEffects, maneuverEffects } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
-import { refusActionDepensee, refusCoque, refusHorsDEtatDAgir } from './refusDuTour';
+import {
+  hasFreeWeaponAttack,
+  refusActionDepensee,
+  refusActionIndisponible,
+  refusCoque,
+  refusHorsDEtatDAgir,
+  refusPriereImposee,
+  refusSansFrappeDArme,
+} from './refusDuTour';
 import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
-import { areGrappling } from '../engine/grapple';
+import { areGrappling, membreDeLaPrise } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
 import { campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
@@ -201,6 +209,36 @@ export const plafondParTour = (a?: Pick<CreatureAttack, 'perTentacle' | 'count'>
 export const gratuitesRestantes = (c: Combatant, kind: AttackKind, a?: Pick<CreatureAttack, 'perTentacle' | 'count'>): number =>
   Math.max(0, plafondParTour(a) - (c.freeAttacksThisTurn?.[kind] ?? 0));
 
+/** L'attaque de Tentacule par laquelle `c` tient `foe` en Empoignade, quand il lui en reste une gratuite et son prix :
+ *  elle résout l'Empoignade au lieu de l'Action. LDB 85 l.405 */
+export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined {
+  if (membreDeLaPrise(c, foe) !== 'tentacules') return undefined;
+  const a = attaquesNaturelles(c.traits ?? [], cat).find((x) => x.kind === 'tentacules');
+  return a && gratuitesRestantes(c, a.kind, a) > 0 && spendableAdvantage(battle, c) >= freeAttackCost(battle, c, a.def, cat).advantage ? a : undefined;
+}
+
+/** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : l'Action (`refusActionIndisponible`,
+ *  `refusPriereImposee`), ou la gratuite `membre` du Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ;
+ *  LDB 85 l.405 */
+export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
+  return gratuiteDeLaPrise(battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : t('offre.sansCandidatDuContexte');
+}
+
+/** Pourquoi `c` ne peut pas ouvrir l'Empoignade avec `foe` par l'offre `membre` : `foe` n'est pas son partenaire
+ *  (`grappleActionEligible`), ou ni « Briser » (Avantage supérieur, sans Action) ni le prix du Test
+ *  (`refusDuPrixDeLEmpoignade`) ne lui sont ouverts. Verdict de l'offre, du survol et du clic. LDB 14 l.161 */
+export function refusDEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (!grappleActionEligible(c, foe, cat)) return t('offre.sansCandidatDuContexte');
+  return c.advantage > foe.advantage ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
+}
+
+/** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix en Avantage, son compteur du tour. */
+export function payerLaGratuiteDeLaPrise(get: Get, c: Combatant, a: CreatureAttack): void {
+  campSpend(get, c, freeAttackCost(get().battle!, c, a.def, get().catalogue).advantage);
+  c.freeAttacksThisTurn = { ...c.freeAttacksThisTurn, [a.kind]: (c.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
+}
+
 /** `target` est-elle une cible VALIDE de l'attaque gratuite `kind` de `c` ? SOURCE UNIQUE du survol, du
  *  clic et de l'IA. LDB 85 l.387 */
 export function freeAttackTargetOk(scene: Scene | null, battle: BattleState, c: Combatant, kind: AttackKind, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -221,6 +259,9 @@ export const MANEUVER_ICON: Record<AttackKind, IconId> = {
  *  `applyAttackResult` : localisation/critique/FX/défense). Les autres (zone) passent par `pendingManeuver`
  *  (résolution propre). Classifieur partagé : `availableAttacks` (targeting melee/zone) + le survol. */
 export const MELEE_MANEUVER_KINDS: AttackKind[] = ['morsure', 'caudale', 'tentacules', 'pietinement', 'cornes'];
+
+/** L'offre d'Empoignade que paie la gratuite du Tentacule qui tient l'adversaire (`gratuiteDeLaPrise`). LDB 85 l.405 */
+export const OFFRE_D_EMPOIGNADE_PAR_TENTACULE = 'grapple-tentacules';
 
 /** ATTAQUE activable par le héros actif — descripteur UNIFIÉ (arme tenue + attaques gratuites/zone),
  *  SOURCE UNIQUE de la liste d'attaques (hotbar) ET de la résolution (`cliquerLeCombattant`). `targeting`
@@ -248,36 +289,16 @@ export interface AttackOption {
   modeDAvantage?: ManeuverDef['modeDAvantage'];
 }
 
-/** Plafonds /Round des sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`)
- *  sur SON tour : les États PSY (1), seuls passifs que la grammaire ouvre à l'attaque gratuite (`defs/psychology.ts`).
- *  L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME donnée ; le frappeur la
- *  joue par l'offre `arme`. */
-function plafondsDesGratuitesDArme(c: Combatant, cat: Catalogue): number[] {
-  const out: number[] = [];
-  for (const p of c.psychState ?? [])
-    for (const op of entreeDe('psychologies', p.type, cat)?.passive ?? [])
-      if (op.op === 'grantFreeAttack' && op.when === 'available')
-        out.push(1);
-  return out;
-}
-
-/** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? (compteur partagé `freeAttacksThisTurn
- *  ['arme']` < plafond de la source). Lue par `availableAttacks` + CombatConsole/IsoStage/turnEconomy. */
-export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => {
-  const used = c.freeAttacksThisTurn?.['arme'] ?? 0;
-  return plafondsDesGratuitesDArme(c, cat).some((cap) => used < cap);
-};
-
 /** Les attaques d'Arme que le tour donne encore à `c` : celle de l'Action du Tour si elle est disponible et utilisable
  *  (`refusDuTour.ts`), plus une attaque d'Arme gratuite qui reste. LDB 13 l.14 ; LDB 21 l.33 */
 export function frappesDArmeDuTour(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return Number(!(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(c, cat))) + Number(hasFreeWeaponAttack(c, cat));
+  return Number(!refusActionIndisponible(battle, c, cat)) + Number(hasFreeWeaponAttack(c, cat));
 }
 
-/** L'attaque d'Arme de `c` est-elle jouable (`frappesDArmeDuTour`) ? Prédicat de l'offre `arme` et du budget de la
+/** L'attaque d'Arme de `c` est-elle jouable (`refusSansFrappeDArme`) ? Prédicat de l'offre `arme` et du budget de la
  *  frappe de l'IA. */
 export function frappeDArmeJouable(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return frappesDArmeDuTour(battle, c, cat) > 0;
+  return refusSansFrappeDArme(battle, c, cat) === null;
 }
 
 /** Adversaire de mêlée VALIDE pour l'action « Au Contact » d'un héros (LDB 62 l.176, Option « Longueur
@@ -359,11 +380,13 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   //     l'« Attaque ▾ », pas une frappe.
   if (regle('combat-longueur-arme', cat) && actionDispo && battle.combatants.some((c) => auContactEligible(active, c)))
     out.push({ id: 'aucontact', label: 'Au contact', icon: 'action/attaquer', targeting: 'aucontact', cost: { action: true, advantage: 0 } });
-  // (4) Empoignade EN COURS (LDB 14 l.161) : action à son tour entre deux Empoignés — Test opposé de Force
-  //     (Dégâts / Empêtré) ou « Briser » (Avantage supérieur). Dispo si l'Action est dispo et un adversaire
-  //     est Empoigné. Choix EXPLICITE de l'« Attaque ▾ ».
-  if (actionDispo && battle.combatants.some((c) => grappleActionEligible(active, c, cat)))
+  // (4) Empoignade EN COURS : Test opposé de Force pour l'Action, ou « Briser » (Avantage supérieur, sans Action). LDB 14 l.161
+  if (battle.combatants.some((c) => !refusDEmpoignade(battle, active, c, undefined, cat)))
     out.push({ id: 'grapple', label: 'Empoignade', icon: 'creature/etreinte', targeting: 'grapple', cost: { action: true, advantage: 0 } });
+  // La même, résolue par la gratuite du Tentacule qui tient l'adversaire, au lieu de l'Action. LDB 85 l.405
+  const parTentacule = battle.combatants.map((c) => gratuiteDeLaPrise(battle, active, c, cat)).find((a, i) => !!a && !refusDEmpoignade(battle, active, battle.combatants[i]!, a.kind, cat));
+  if (parTentacule)
+    out.push({ id: OFFRE_D_EMPOIGNADE_PAR_TENTACULE, label: `Empoignade (${parTentacule.label})`, icon: 'creature/etreinte', targeting: 'grapple', kind: parTentacule.kind, cost: { action: false, advantage: freeAttackCost(battle, active, parTentacule.def, cat).advantage } });
   return out.filter((m, i) => out.findIndex((n) => n.id === m.id) === i);
 }
 

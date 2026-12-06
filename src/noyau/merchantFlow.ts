@@ -108,7 +108,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { compagnieDeLaPlace, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 
 type LigneDeStock = { id: string; qty: number };
@@ -584,7 +584,7 @@ type EtatDeLEchoppe = Jeu & CatalogueDeLaPartie;
  *  surface. Source unique du pré-tirage affiché (`openStockRevealCascade`) ET de la conséquence de l'étape. Le tirage
  *  n'est pas un Test de Compétence : c'est l'ARTICLE qui nomme la ligne. */
 function entreeDeDisponibilite(l: StockLine): EntreeDuJournal {
-  return { sorte: 'jet', camp: { nom: null, sujet: { libelle: dataLabel(l.label) }, roll: l.test!.roll, cible: l.test!.target }, reussi: true, contexte: { id: 'disponibilite', quantite: l.qty } };
+  return { sorte: 'jet', camp: campDuJet(null, { libelle: dataLabel(l.label) }, l.test!), reussi: true, contexte: { id: 'disponibilite', quantite: l.qty } };
 }
 /** Instantané de stock FRAIS d'un archétype à un instant `now`, avec un bonus de Disponibilité (Carrière
  *  cohérente + éventuelle recherche active, LDB 59 l.50). PUR (aucun `set`/`ecrireAuJournal`) — SOURCE UNIQUE de calcul,

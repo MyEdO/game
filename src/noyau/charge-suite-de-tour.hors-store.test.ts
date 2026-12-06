@@ -1,6 +1,6 @@
 /**
  * UN TOUR EN COURS PART AU PLUS UNE FOIS (#3058, #1852, #3059) : pour une clé de tour, l'IA décide une fois et chaque
- * geste différé — décidé par l'IA (frappe, avancer, sort, zone, déplacer) ou frappe pilotée du joueur — part au plus
+ * geste différé — décidé par l'IA (frappe, poursuivre, sort, zone, déplacer) ou frappe pilotée du joueur — part au plus
  * une fois ; un tour suspendu se reprend par SA suite, jamais par un rejeu ni par un second armement.
  *
  * Cas canonique : un héros en Auto-combat charge un porteur de Frappe réactive (LDB 10 l.498), dont la riposte
@@ -68,6 +68,8 @@ const g = () => banc.getState();
 const b = () => g().battle!;
 const attaques = (de: string, sur?: string) => b().log.filter((l) => l.kind === 'attaque' && l.actorId === de && (!sur || l.targetId === sur)).length;
 const decisions = (id: string, round = 1) => aiTurnLog().filter((r) => r.id === id && r.round === round).length;
+/** Les ouvertures du tour de `id` au Round `round` : ses décisions hors re-décision du tour ouvert (#5179). */
+const ouvertures = (id: string, round = 1) => aiTurnLog().filter((r) => r.id === id && r.round === round && !r.redecision).length;
 const suite = (): GesteDeSuite['kind'] | undefined => b().tourEnCours?.suite?.geste.kind;
 const parquee = () => !!b().tourEnCours?.parquee;
 
@@ -126,7 +128,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     expect(fenetre, 'chemin : la riposte ouvre SA fenêtre sur le chargeur').toBe(true);
     expect(preuve, 'preuve d’instance : à la fermeture, la frappe est la SUITE armée du tour, réticule tenu, rien frappé').toEqual({ suite: 'frappePilotee', parquee: false, reticule: 'h', attaques: 0 });
     expect(attaques('h', 'e'), 'une frappe').toBe(1);
-    expect(decisions('h'), 'une décision').toBe(1);
+    expect(ouvertures('h'), 'une ouverture du tour').toBe(1);
     expect(b().turn, 'le tour a avancé').toBe(1);
   });
 
@@ -146,7 +148,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     remettreLAutoCombat();
     tantQue(auPremierTour);
     expect(attaques('h', 'e'), 'la frappe du chargeur n’est pas perdue : une').toBe(1);
-    expect(decisions('h'), 'une décision').toBe(1);
+    expect(ouvertures('h'), 'une ouverture du tour').toBe(1);
     expect(b().turn, 'le tour a avancé').toBe(1);
   });
 
@@ -229,7 +231,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     remettreLAutoCombat();
     tantQue(auPremierTour);
     expect(attaques('h', 'e'), 'une frappe').toBe(1);
-    expect(decisions('h'), 'une décision').toBe(1);
+    expect(ouvertures('h'), 'une ouverture du tour').toBe(1);
     expect(b().turn, 'le tour a avancé').toBe(1);
   });
 
@@ -301,10 +303,10 @@ describe('#3058 — Peur à l’approche (LDB 21 l.27) : la bande tient la main 
     jouerLaSequence();
     banc.reprendreTout();
     expect(attaques('e', 'h'), 'une frappe').toBe(1);
-    expect(decisions('e'), 'une décision').toBe(1);
+    expect(ouvertures('e'), 'une ouverture du tour').toBe(1);
   });
 
-  it('B′ (graine 1) : déplacement sans contact — l’« avancer » échu sur la bande est parqué, puis le tour avance une fois', () => {
+  it('B′ (graine 1) : déplacement sans contact — le « poursuivre » échu sur la bande est parqué, puis le tour avance une fois', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
     approche(banc, { x: 7, y: 0 });
@@ -312,12 +314,12 @@ describe('#3058 — Peur à l’approche (LDB 21 l.27) : la bande tient la main 
     tantQue(() => !bandeOuverte());
     expect(bandeOuverte(), 'chemin : l’approche ouvre la bande de Peur').toBe(true);
     banc.avancer(3000);
-    expect([suite(), parquee(), b().turn], 'l’« avancer » est parqué').toEqual(['avancer', true, 0]);
+    expect([suite(), parquee(), b().turn], 'le « poursuivre » est parqué').toEqual(['poursuivre', true, 0]);
     g().jetLancer('cascadeEnBande', 'h');
     g().jetValider('cascade');
     banc.reprendreTout();
     expect(attaques('e'), 'aucune frappe').toBe(0);
-    expect(decisions('e'), 'une décision').toBe(1);
+    expect(ouvertures('e'), 'une ouverture du tour').toBe(1);
     expect([b().round, b().turn], 'le tour a avancé une fois').toEqual([1, 1]);
   });
 
@@ -334,7 +336,7 @@ describe('#3058 — Peur à l’approche (LDB 21 l.27) : la bande tient la main 
     jouerLaSequence();
     banc.reprendreTout();
     expect(attaques('e', 'h'), 'une frappe').toBe(1);
-    expect(decisions('e'), 'une décision').toBe(1);
+    expect(ouvertures('e'), 'une ouverture du tour').toBe(1);
   });
 });
 
@@ -382,29 +384,29 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
     jouerLaSequence();
     banc.reprendreTout();
     expect(attaques('e', 'h'), 'une frappe').toBe(1);
-    expect(decisions('e'), 'une décision').toBe(1);
+    expect(ouvertures('e'), 'une ouverture du tour').toBe(1);
     expect(b().turn, 'le tour a avancé').toBe(1);
   });
 
-  it('F-avancer (graine 1) : la recharge finit le tour — l’« avancer » parqué avance une fois', () => {
+  it('F-poursuivre (graine 1) : la recharge prend l’Action — le « poursuivre » parqué avance le tour une fois', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
     poser(banc, 1, [mk('e', 'ennemi', { x: 9, y: 0 }, [{ ...CROSSBOW }]), mk('h', 'heros', { x: 0, y: 0 })]);
-    expect(decider(), 'chemin : l’IA recharge, puis finit son tour').toBe('avancer');
-    expect(tenirPuisClore('e'), 'parqué sur la fenêtre').toEqual(['avancer', true]);
+    expect(decider(), 'chemin : l’IA recharge, puis poursuit son tour').toBe('poursuivre');
+    expect(tenirPuisClore('e'), 'parqué sur la fenêtre').toEqual(['poursuivre', true]);
     banc.reprendreTout();
     expect([b().round, b().turn], 'le tour a avancé une fois').toEqual([1, 1]);
-    expect(decisions('e'), 'une décision').toBe(1);
+    expect(ouvertures('e'), 'une ouverture du tour').toBe(1);
   });
 
-  it('M9 (graine 1) : un « avancer » réarmé ne part pas au minuteur qu’il remplace', () => {
+  it('M9 (graine 1) : un « poursuivre » réarmé ne part pas au minuteur qu’il remplace', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
     poser(banc, 1, [mk('e', 'ennemi', { x: 9, y: 0 }, [{ ...CROSSBOW }]), mk('h', 'heros', { x: 0, y: 0 })]);
-    expect(decider(), 'chemin : l’IA recharge, puis finit son tour').toBe('avancer');
+    expect(decider(), 'chemin : l’IA recharge, puis poursuit son tour').toBe('poursuivre');
     const premier = b().tourEnCours?.suite?.n ?? 0;
     ouvrirUneFenetreNeutre('e');
-    fermerLaFenetreNeutre(); // la clôture réarme l'« avancer » du tour
+    fermerLaFenetreNeutre(); // la clôture réarme le « poursuivre » du tour
     expect(b().tourEnCours?.suite?.n, 'chemin : la suite est réarmée').toBe(premier + 1);
     banc.jusquALaProchaine(); // le minuteur du premier armement
     expect(b().turn, 'le minuteur remplacé n’avance pas le tour').toBe(0);
@@ -421,7 +423,7 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
     expect(tenirPuisClore('e'), 'parqué sur la fenêtre').toEqual(['sort', true]);
     banc.reprendreTout();
     expect(n(), 'une incantation').toBe(1);
-    expect(decisions('e'), 'une décision').toBe(1);
+    expect(ouvertures('e'), 'une ouverture du tour').toBe(1);
   });
 
   it('F-zone (graine 5) : le Vortex d’âmes parqué s’incante une fois', () => {
@@ -434,7 +436,7 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
     expect(tenirPuisClore('e'), 'parquée sur la fenêtre').toEqual(['zone', true]);
     banc.reprendreTout();
     expect(n(), 'une incantation').toBe(1);
-    expect(decisions('e'), 'une décision').toBe(1);
+    expect(ouvertures('e'), 'une ouverture du tour').toBe(1);
   });
 
   it('F-déplacer (graine 1) : le déplacement parqué se joue une fois', () => {
@@ -451,7 +453,7 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
     } finally { off(); }
     expect(glisses, 'un déplacement').toBe(1);
     expect(g().actorMove, 'le télégraphe est effacé par son auteur').toBeNull();
-    expect(decisions('e'), 'une décision').toBe(1);
+    expect(ouvertures('e'), 'une ouverture du tour').toBe(1);
   });
 });
 
@@ -484,13 +486,13 @@ describe('#3058 — un geste décidé par l’IA ne part pas par-dessus une Acti
     remettreLAutoCombat();
     tantQue(auPremierTour);
     expect(n(), 'une incantation au total').toBe(1);
-    expect(decisions('h'), 'une décision').toBe(1);
+    expect(ouvertures('h'), 'une ouverture du tour').toBe(1);
     expect(b().turn, 'le tour a avancé').toBe(1);
   });
 });
 
 describe('#3058 — un déplacement décidé par l’IA ne part pas par-dessus un Mouvement humain', () => {
-  it('H-déplacer (graine 1) : déplacement parqué sur une fenêtre, bascule en manuel, le joueur se déplace, retour en Auto — un seul déplacement, le tour avance', () => {
+  it('H-déplacer (graine 1) : déplacement parqué sur une fenêtre, bascule en manuel, le joueur se déplace, retour en Auto — le déplacement parqué ne part pas, l’IA re-décide sur le reste, le tour avance', () => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
     clearAiTurnLog();
     poser(banc, 1, [mk('h', 'heros', { x: 12, y: 0 }), mk('e', 'ennemi', { x: 0, y: 0 })]); // hors de portée de Charge (LDB 15 l.35)
@@ -510,9 +512,9 @@ describe('#3058 — un déplacement décidé par l’IA ne part pas par-dessus u
       const apresLeJoueur = glisses;
       remettreLAutoCombat();
       tantQue(auPremierTour);
-      expect(glisses, 'aucun déplacement de l’IA par-dessus le Mouvement du joueur').toBe(apresLeJoueur);
+      expect(glisses - apresLeJoueur, 'le déplacement parqué ne part pas : au plus le pas re-décidé sur le Mouvement restant').toBeLessThanOrEqual(1);
     } finally { off(); }
-    expect(decisions('h'), 'une décision').toBe(1);
+    expect([ouvertures('h'), decisions('h')], 'une ouverture du tour, puis une re-décision sur ce que le joueur a laissé').toEqual([1, 2]);
     expect(b().turn, 'le tour a avancé').toBe(1);
   });
 });
@@ -538,7 +540,7 @@ describe('#3058 — un geste périmé ne touche pas au tour suivant', () => {
 
 describe('#3058 — saut de tour sans talent (une séquence de conséquences ouverte par la frappe)', () => {
   for (const graine of [2, 19, 25]) {
-    it(`G (graine ${graine}) : au contact, 400 PV, Auto-combat — chaque combattant décide une fois par Round`, () => {
+    it(`G (graine ${graine}) : au contact, 400 PV, Auto-combat — chaque combattant ouvre son tour une fois par Round`, () => {
       banc = ouvrirLeBanc({ cadence: 'auto' });
       clearAiTurnLog();
       poser(banc, graine, [mk('h', 'heros', { x: 1, y: 0 }, [sword], 400), mk('e', 'ennemi', { x: 0, y: 0 }, [sword], 400)]);
@@ -549,7 +551,7 @@ describe('#3058 — saut de tour sans talent (une séquence de conséquences ouv
         if (b().acted && g().pendingCascade) sequenceApresLaFrappe = true;
       }
       expect(sequenceApresLaFrappe, 'chemin : une frappe a ouvert une séquence de conséquences').toBe(true);
-      for (const r of [1, 2]) for (const id of ['h', 'e']) expect(decisions(id, r), `${id}, Round ${r}`).toBe(1);
+      for (const r of [1, 2]) for (const id of ['h', 'e']) expect(ouvertures(id, r), `${id}, Round ${r}`).toBe(1);
     });
   }
 });

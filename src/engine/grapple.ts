@@ -41,10 +41,34 @@ export function setGrapple(a: Combatant, b: Combatant): void {
   }
 }
 
+/** La prise neuve de `a` sur `b` : l'Empoignade posée (`setGrapple`), et `membre`, l'attaque naturelle de `a` dont la
+ *  touche la pose, noté chez `a` (`prisesParMembre`) ; une prise antérieure de la paire s'oublie. LDB 85 l.405 */
+export function empoigner(a: Combatant, b: Combatant, membre?: string): void {
+  oublierLaPrise(a, b.id);
+  oublierLaPrise(b, a.id);
+  setGrapple(a, b);
+  if (membre) a.prisesParMembre = { ...a.prisesParMembre, [b.id]: membre };
+}
+
 /** Retire l'Empoignade A↔B des deux côtés (Brisée, ou une partie hors d'action). Idempotent. */
 export function clearGrapple(a: Combatant, b: Combatant): void {
-  if (a.grapplingWith) a.grapplingWith = a.grapplingWith.filter((id) => id !== b.id);
-  if (b.grapplingWith) b.grapplingWith = b.grapplingWith.filter((id) => id !== a.id);
+  for (const [x, y] of [[a, b], [b, a]] as const) {
+    if (x.grapplingWith) x.grapplingWith = x.grapplingWith.filter((id) => id !== y.id);
+    oublierLaPrise(x, y.id);
+  }
+}
+
+/** Retire de `c` la prise par membre qu'il tient sur `id`. */
+export function oublierLaPrise(c: Combatant, id: string): void {
+  if (!c.prisesParMembre?.[id]) return;
+  const { [id]: _oubliee, ...reste } = c.prisesParMembre;
+  c.prisesParMembre = reste;
+}
+
+/** L'attaque naturelle par laquelle `holder` tient `foe` en Empoignade, s'ils sont Empoignés : la note suit le lien,
+ *  qu'un Destin qui évite le coup repose (`setGrapple`). LDB 85 l.405 */
+export function membreDeLaPrise(holder: Combatant, foe: Combatant): string | undefined {
+  return areGrappling(holder, foe) ? holder.prisesParMembre?.[foe.id] : undefined;
 }
 
 
