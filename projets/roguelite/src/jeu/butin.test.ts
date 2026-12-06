@@ -11,12 +11,14 @@ beforeAll(() => poserLesReglesDuRoguelite());
 const BOSS_DE_L_AUTEL = DESTINATIONS.find((d) => d.id === 'autel')!.boss;
 /** Une embuscade qui submerge le groupe. */
 const SUBMERGE: Salle = { type: 'combat', ennemis: [...BOSS_DE_L_AUTEL, ...BOSS_DE_L_AUTEL], faite: false };
+/** Les graines où la déroute cherche un héros sorti par le Destin. */
+const GRAINES_DE_LA_DEROUTE = 30;
 const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 
-/** Une partie à la graine 1 : deux recrues du relais restées au hameau avec 10 CO chacune, les quatre héros de départ
- *  partis au Reikwald, leur première salle remplacée par `salle`. */
-function enRoute(salle: Salle) {
-  const e = nouvellePartie(1);
+/** Une partie à la graine `graine` : deux recrues du relais restées au hameau avec 10 CO chacune, les quatre héros de
+ *  départ partis au Reikwald, leur première salle remplacée par `salle`. */
+function enRoute(salle: Salle, graine = 1) {
+  const e = nouvellePartie(graine);
   const idsDuGroupe = idsDesHeros(e.roster);
   expect([recruter(e, 0), recruter(e, 0)]).toEqual([null, null]);
   const idsDesRestes = idsDesHeros(e.roster).filter((id) => !idsDuGroupe.includes(id));
@@ -121,25 +123,28 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
 
   it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
     const cas = new Set<string>();
-    for (const sansDestin of [true, false]) {
-      const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE);
-      const [premier, ...autres] = idsDuGroupe;
-      if (sansDestin) e.heros(premier)!.c.fate = 0;
-      const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
-      const r = avancerEnAuto(e)!;
-      expect(r.fin).toBe('defaite');
-      const { destinDepense, sorties } = r.combat!;
-      const survivants = groupe();
-      expect(idsDesHeros(survivants)).toEqual(sansDestin ? autres : idsDuGroupe);
-      for (const h of survivants) {
-        const sorti = sorties[h.c.id] === 'destin';
-        cas.add(sorti ? 'hors de la rencontre' : 'mort certaine');
-        expect(h.c.dead).toBeFalsy();
-        expect(h.c.fate, h.c.label).toBe(avant.get(h.c.id)! - (destinDepense[h.c.id] ?? 0) - (sorti ? 0 : 1));
+    // Qu'un héros sorte par le Destin pendant le combat tient aux dés : les graines se jouent jusqu'aux deux cas.
+    for (let graine = 1; graine <= GRAINES_DE_LA_DEROUTE && cas.size < 2; graine++) {
+      for (const sansDestin of [true, false]) {
+        const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, graine);
+        const [premier, ...autres] = idsDuGroupe;
+        if (sansDestin) e.heros(premier)!.c.fate = 0;
+        const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
+        const r = avancerEnAuto(e)!;
+        expect(r.fin).toBe('defaite');
+        const { destinDepense, sorties } = r.combat!;
+        const survivants = groupe();
+        expect(idsDesHeros(survivants).sort()).toEqual([...(sansDestin ? autres : idsDuGroupe)].sort());
+        for (const h of survivants) {
+          const sorti = sorties[h.c.id] === 'destin';
+          cas.add(sorti ? 'hors de la rencontre' : 'mort certaine');
+          expect(h.c.dead).toBeFalsy();
+          expect(h.c.fate, h.c.label).toBe(avant.get(h.c.id)! - (destinDepense[h.c.id] ?? 0) - (sorti ? 0 : 1));
+        }
       }
     }
-    expect([...cas].sort()).toEqual(['hors de la rencontre', 'mort certaine']);
-  });
+    expect([...cas].sort(), `graines 1 à ${GRAINES_DE_LA_DEROUTE}`).toEqual(['hors de la rencontre', 'mort certaine']);
+  }, 180_000); // banc : jusqu'à deux déroutes par graine, cherchées jusqu'aux deux cas
 
   it('quand aucun héros du groupe ne revient de la déroute, le gain est perdu et le reste de leurs bourses va par tête à la compagnie', () => {
     const { e, idsDesRestes, groupe, restes } = enRoute(SUBMERGE);
