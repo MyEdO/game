@@ -33,6 +33,8 @@ import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { cibleDeRef, libelleDeCible } from '../../engine/psych/ciblage';
 import { traitOctroye } from '../../engine/psych/opsPsy';
 import { t } from '../../i18n';
+import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { genreDArmeSchema } from '../../data/schemas/grammaire/valeurs';
 
 /** La rangée Codex d'une op : un lien vers sa fiche, ou sa phrase. */
 type RangeeDOp = Extract<CodexRow, { t: 'ref' | 'text' }>;
@@ -84,7 +86,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     // PA (Points d'Armure) : aucune entrée Codex glossaire dédiée — repli texte SEC (jamais de lien inventé).
     case 'ap':
-      return { t: 'text', text: `${formuleSignee(o.amount, cat)} PA${o.loc ? ` (${HIT_LOCATION_LABELS[o.loc]})` : t('codex.ligne.toutesLocalisations')}` };
+      return { t: 'text', text: `${formuleSignee(o.amount, cat)} PA${o.loc ? ` (${HIT_LOCATION_LABELS[o.loc]})` : t('codex.ligne.toutesLocalisations')}${o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : ''}` };
     case 'grantTalent':
     case 'grantCareerTalent': {
       const l = refLabel('talents', o.talent, undefined, cat);

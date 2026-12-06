@@ -1,6 +1,6 @@
 /**
  * Le repos atteint les bêtes possédées avec le groupe comme les héros (#4804, arbitrage C2 du 2026-11-24, « Comme un
- * héros »). LDB 18 l.296
+ * héros »), et leur état de corps vit hors combat comme le leur (#6143). LDB 18 l.296
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -15,6 +15,11 @@ import { projeterLaBete } from './monde/spawn';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { hasCondition } from '../engine/conditions';
+import { avecLaPosition } from './compagnies';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
+import { constaterLesMisesHorsDeCombat } from './combatFlow';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
@@ -85,4 +90,62 @@ it('projette une même possession séparément sous chaque catalogue de la parti
 
   expect([auNord.label, auSud.label, lire().label]).toEqual(['Mule du Nord', 'Mule du Sud', 'Mule du Nord']);
   expect(lire()).toBe(auNord);
+});
+
+describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.296)', () => {
+  const barge = (ownerId: string, location: Possession['location']): Possession =>
+    ({ uid: 'pos-barge', ownerId, nature: 'vehicule', vehicleId: 'diligence', location, items: [] }) as Possession;
+  const recupere = (hote: Possession['location'], ici: RefDeLieu | null = null) => {
+    const h = heros();
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [barge(h.id, hote), mule(h.id, { location: { kind: 'embarquee', hostUid: 'pos-barge' } })] } });
+    banc.setState(avecLaPosition(banc.getState(), ici));
+    return sleepParty(banc.getState, banc.setState as never, 1, { fedDaily: true }).filter((e) => e.actorId === 'pos-mule' && e.reKind === 'recuperation').length;
+  };
+
+  it('à bord d’un hôte qui suit le groupe, la bête se repose', () => {
+    expect(recupere({ kind: 'avec-son-proprietaire' })).toBe(1);
+  });
+
+  it('à bord d’un hôte amarré au lieu où se tient le groupe, elle se repose', () => {
+    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, { lieu: lieuDeTest('ubersreik') })).toBe(1);
+  });
+
+  it('à bord d’un hôte laissé ailleurs, elle ne se repose pas avec le groupe', () => {
+    expect(recupere({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } })).toBe(0);
+  });
+});
+
+describe('état de corps d’une bête hors combat (#6143)', () => {
+  const corpsDe = (ps: readonly Possession[]) => {
+    const p = ps.find((x) => x.uid === 'pos-mule');
+    return p?.nature === 'bete' ? p : undefined;
+  };
+
+  it('une Hémorragie portée coule hors combat comme celle d’un héros (LDB 16 l.105)', () => {
+    const h = heros();
+    const bete = mule(h.id, { blessures: 5, corps: { conditions: [{ id: 'hemorragique', value: 1 }] } });
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 2, banc.getState().gameTime + 2);
+    expect(corpsDe(banc.getState().possessions)?.blessures).toBe(3);
+  });
+
+  it('la nuit qui retire son Exténué le retire de sa possession', () => {
+    const h = heros();
+    const bete = mule(h.id, { blessures: undefined, corps: { conditions: [{ id: 'extenue', value: 1 }] } });
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
+    expect(hasCondition(betesHorsRencontre(banc.getState())[0], 'extenue'), 'prémisse').toBe(true);
+    sleepParty(banc.getState, banc.setState as never, 1, { fedDaily: true });
+    expect(corpsDe(banc.getState().possessions)).not.toHaveProperty('corps');
+  });
+
+  it('la bête mise hors de combat hors combat est constatée une fois, comme un héros (#5347)', () => {
+    const h = heros();
+    const bete = mule(h.id, { blessures: 0, corps: { conditions: [{ id: 'inconscient', value: 1 }] } });
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(corpsDe(banc.getState().possessions)?.corps?.slainNotified).toBe(true);
+    const journal = banc.getState().journal.length;
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(banc.getState().journal.length, 'aucune seconde bascule').toBe(journal);
+  });
 });

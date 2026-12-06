@@ -1,5 +1,5 @@
 /** LDB 62 l.270 ; LDB 63 l.13 ; LDB 85 l.39 */
-import type { Combatant, HitLocation, ArmourBypass } from './types';
+import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, Weapon } from './types';
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -91,8 +91,14 @@ export const metalAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catal
 export const nonMetalTypedAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): number =>
   typedAPAt(c, loc, (m) => m !== 'metal', cat);
 
-/** PA magiques portés par les effets actifs `apAll`. */
-export const magicAPOf = (c: Combatant): number => Math.max(0, (c.activeEffects ?? []).reduce((s, e) => s + (e.apAll ?? 0), 0));
+/** Les effets actifs dont les PA valent contre `attaque` : ceux de tout type, et ceux réservés à ce type (`apContre`).
+ *  LDB 48 l.134 */
+export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque: Weapon['type'] | undefined): ActiveEffect[] =>
+  (c.activeEffects ?? []).filter((e) => e.apContre === undefined || e.apContre === attaque);
+
+/** PA magiques portés par les effets actifs `apAll` qui valent contre `attaque`. */
+const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
+  Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
 
 /** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif). */
 export function bypassedAP(
@@ -101,12 +107,13 @@ export function bypassedAP(
   bypass: ArmourBypass | undefined,
   totalAP: number,
   cat: Catalogue = catalogueDuProcessus(),
+  attaque?: Weapon['type'],
 ): number {
   if (!bypass || totalAP <= 0) return 0;
   if (bypass === 'all') return totalAP;
   if (typeof bypass === 'number') return Math.min(totalAP, Math.max(0, bypass));
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
-  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target));
+  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque));
   // LDB 62 l.270
   if (bypass === 'nonMetal') return Math.min(totalAP, nonMetalTypedAPAt(target, loc, cat));
   return 0;

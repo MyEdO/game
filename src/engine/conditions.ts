@@ -718,7 +718,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe } from './talentEffects';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table
@@ -1326,13 +1326,14 @@ export function faitsDesPoses(c: Combatant, ids: readonly ConditionId[], poser: 
   });
 }
 
-/** Reprendre connaissance (LDB 18 l.15) : retire l'Inconscient, sauf verrou (LDB 16 l.105). Vrai si le porteur
- *  s'est réveillé. SOURCE UNIQUE du réveil par les PB (soin `applyHealWounds`, repos `restDay`). */
-export function reprendreConnaissance(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** Reprendre connaissance (LDB 18 l.15), sauf verrou (LDB 16 l.105) : émet dans `a` le fait `inconscient` retiré, puis
+ *  ses suites. SOURCE UNIQUE du réveil par les PB (soin `applyHealWounds`, repos `applyRecoveryDay`). */
+export function reprendreConnaissance(c: Combatant, a: Applique, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
-  if (!inc || isConditionLocked(inc, c, cat)) return false;
-  removeCondition(c, COND.inconscient, inc.value, a, cat);
-  return true;
+  if (!inc || isConditionLocked(inc, c, cat)) return;
+  const suites: Applique = [];
+  for (const f of faitsDesPoses(c, [COND.inconscient], () => removeCondition(c, COND.inconscient, inc.value, suites, cat))) a.push(entreeDeFait(c, f, source));
+  a.push(...suites);
 }
 
 /** Verrou de l'Inconscient d'un porteur d'Hémorragique : LDB 16 l.105 ; AA 07 l.7. */

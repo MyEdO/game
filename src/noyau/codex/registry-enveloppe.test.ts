@@ -93,7 +93,7 @@ const CLES: Record<string, string> = {
   "materials": '5e54bf1063ade837',
   "mutationNature": '0efad77909a216b4',
   "mutationTables": '15b1ab79bf407e8a',
-  "effectTableRows": 'cc507bdb80691cf5',
+  "effectTableRows": '99f620f2cb3e0a5a',
   "effectTables": '5b3070e8702b2e77',
   "maneuvers": '8f583e09b7e35f6e',
   "psychologie": 'bbc92b778bdff0c9',

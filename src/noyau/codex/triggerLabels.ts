@@ -1,6 +1,7 @@
 import type { TriggeredEffect } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
+import { genreDArmeSchema } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
 
 /** Libellé de la CIBLE d'un effet déclenché — chaîne simple (nœud `effectOnSchema`), géométrie
@@ -15,6 +16,6 @@ export const onLabel = (on: TriggeredEffect['on']): string =>
         + (on.centreCompris ? t(on.near === 'soi' ? 'codex.on.soiCompris' : 'codex.on.victimeComprise') : '')
     : libelleDeValeur(effectOnSchema, on);
 
-/** L'en-tête d'un effet déclenché : son déclencheur, puis la cible de son effet. */
+/** L'en-tête d'un effet déclenché : son déclencheur et le type d'attaque qui le filtre, puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect): string =>
-  `${libelleDeValeur(effectTriggerSchema, e.trigger)} — ${onLabel(e.on)}`;
+  `${libelleDeValeur(effectTriggerSchema, e.trigger)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''} — ${onLabel(e.on)}`;

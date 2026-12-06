@@ -1,7 +1,8 @@
 /**
- * MENDIER (`LDB 09 l.97-99`) — l'Activité, et les trois pièces de vocabulaire qu'elle a demandées au
- * socle : le terme `{sl}` d'une `Formula`, l'op `money` (bourse PERSONNELLE), et le dé de MONDE
- * attaché à une Activité (`worldRolls`).
+ * MENDIER (`LDB 09 l.97-99`) — l'Activité, entrée d'offre jouée par son Flow, et les pièces de vocabulaire qu'elle
+ * demande au socle : le terme `{sl}` d'une `Formula`, l'op `money` (bourse PERSONNELLE), les modificateurs de situation
+ * d'un Test de flux (`modificateurs`), la Condition `status` au Statut d'entrée de la carrière, et l'op `rollThreshold`
+ * dont le dé passe par la porte des jets.
  *
  * RAW verbatim (`Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md:97`) :
  * « Un Test réussi vous vaudra un nombre de sous de cuivre égal à votre Bonus de Sociabilité x DR par
@@ -14,14 +15,14 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { makeRNG } from '../engine/dice';
 import { toBrass } from '../engine/money';
 import { bourseOf, bourseBrass } from '../engine/bourse';
 import { applyOps, resolveFormula, FORMULA_OBJECT_KEYS, type Formula } from '../engine/ops';
-import { activityById, activityTestMod, activityAvailableAt, matchOutcomes } from '../engine/activities';
+import { activityById, activityAvailableAt } from '../engine/activities';
 import { findEffectTableById } from '../data/effectTables';
 import { schema as activitiesSchema } from '../data/schemas/defs/activities';
 import { actorStatus, statusMeets } from '../engine/social';
@@ -29,14 +30,16 @@ import { aPassifVisible } from '../engine/trauma';
 import { buildActorView } from '../engine/actorView';
 import { ACTIVITIES, careers } from '../data';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { buildActivityWorldRollSteps } from './activityWorldRolls';
 import { interludeCatalog } from './interludeFlow';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
-import { pratiquer } from './interlude.testkit';
+import { confirmerLeTestDuFlow, poseSansEffet, pratiquer } from './interlude.testkit';
+import type { CascadeStep } from './pendings';
+import { evalCondition, type FlowTest } from '../engine/flowCore';
+import { testValue, testValueParts } from '../engine/skills';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -121,6 +124,9 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
 });
 
 describe('Exemption de Statut (LDB 09 l.99) — DÉRIVÉE du registre des carrières, jamais listée', () => {
+  /** La Condition d'exposition de Mendier : un Statut d'ENTRÉE de carrière d'au moins Bronze 1. */
+  const EXPOSE = { kind: 'status', atLeast: { tier: 'bronze', standing: 1 }, who: 'any', carriere: 'entree' } as const;
+  const juge = (h: Combatant) => evalCondition(EXPOSE, { flags: {}, gameTime: 0, party: [h] });
   /** Les carrières dont le Statut d'ENTRÉE (niveau 1) n'atteint pas Bronze 1 : « sans ressources ». */
   const sansRessources = careers
     .map((c) => c.id)
@@ -131,31 +137,36 @@ describe('Exemption de Statut (LDB 09 l.99) — DÉRIVÉE du registre des carri�
     expect(sansRessources).toContain('mendiant');
   });
 
-  it('aucune étape de monde pour une Carrière sans ressources ; UNE pour les autres', () => {
-    const def = activityById('mendier')!;
+  it('une Carrière sans ressources n’est pas exposée ; les autres le sont', () => {
     for (const id of sansRessources) {
       const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: id, label: id, seed: 1, speciesTalentChoices: PERSPICACE });
-      expect(buildActivityWorldRollSteps(def, h), `exempté : ${id}`).toEqual([]);
+      expect(juge(h), `exempté : ${id}`).toBe(false);
     }
-    const soldat = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'S', seed: 1, speciesTalentChoices: PERSPICACE });
-    expect(buildActivityWorldRollSteps(def, soldat)).toHaveLength(1);
+    expect(juge(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'S', seed: 1, speciesTalentChoices: PERSPICACE }))).toBe(true);
   });
 
+  /** MUTATION : lire `actorStatus(m)` sans `carriere: 'entree'` (`engine/flowCore.ts`, case `status`) — le Mendiant monté
+   *  au niveau 4 atteint Bronze et le `expect` tombe. */
   it('l’exemption lit le Statut d’ENTRÉE de la carrière, pas l’avancement du porteur', () => {
-    const def = activityById('mendier')!;
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'mendiant', label: 'M', seed: 1, speciesTalentChoices: PERSPICACE });
-    h.careerLevel = 4; // le Mendiant monté en grade reste d'une Carrière sans ressources
-    expect(buildActivityWorldRollSteps(def, h)).toEqual([]);
+    h.careerLevel = 4;
+    expect(statusMeets(actorStatus(h), { tier: 'bronze', standing: 1 }), 'témoin : le Mendiant monté atteint Bronze 1').toBe(true);
+    expect(juge(h)).toBe(false);
   });
 });
 
-describe('Modificateurs du Test (LDB 09 l.97 : discours + apparence)', () => {
+describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours + apparence)', () => {
+  /** Les modificateurs d'un Test de Charme : un discours toujours, une apparence sous lésion visible du jeteur. */
+  const MODS: NonNullable<FlowTest['modificateurs']> = [
+    { mod: { rule: 'mendier-discours' }, label: 'Discours' },
+    { when: { kind: 'visiblePassive', who: 'target' }, mod: { rule: 'mendier-apparence-bonus' }, label: 'Apparence' },
+  ];
+  const ecart = (h: Combatant) => testValue(h, { skill: { id: 'charme' }, modificateurs: MODS }) - testValue(h, { skill: { id: 'charme' } });
+
   it('sans atteinte visible : seul le discours entre', () => {
     reglerLaPartie('mendier-discours', -10);
     reglerLaPartie('mendier-apparence-bonus', 10);
-    const def = activityById('mendier')!;
-    const h = heros(45);
-    expect(activityTestMod(def, h).mod).toBe(-10);
+    expect(ecart(heros(45))).toBe(-10);
   });
 
   /** Vers du Reik (MSRC 16 l.140) : la cloque au VISAGE est la lésion apparente du catalogue —
@@ -169,35 +180,25 @@ describe('Modificateurs du Test (LDB 09 l.97 : discours + apparence)', () => {
     return h;
   }
 
+  /** MUTATION : retirer `modificateursDeSituation` de `testValue` (`engine/skills.ts`) — les deux écarts tombent à 0. */
   it('la lésion APPARENTE (tête) bascule le terme conditionnel ; la même lésion cachée (corps) non', () => {
     reglerLaPartie('mendier-discours', -10);
     reglerLaPartie('mendier-apparence-bonus', 10);
-    const def = activityById('mendier')!;
     expect(aPassifVisible(avecLesionVisible('tete'))).toBe(true);
     expect(aPassifVisible(avecLesionVisible('corps'))).toBe(false);
-    expect(activityTestMod(def, avecLesionVisible('tete')).mod).toBe(0); // −10 discours +10 apparence
-    expect(activityTestMod(def, avecLesionVisible('corps')).mod).toBe(-10); // témoin : rien de visible
+    expect(ecart(avecLesionVisible('tete'))).toBe(0); // −10 discours +10 apparence
+    expect(ecart(avecLesionVisible('corps'))).toBe(-10); // témoin : rien de visible
   });
 
-  it('le LIBELLÉ de la ligne nomme les termes RETENUS (une seule ligne de mod à l’écran)', () => {
+  it('chaque terme RETENU est une ligne NOMMÉE de la décomposition du Test', () => {
     reglerLaPartie('mendier-discours', -10);
-    reglerLaPartie('mendier-apparence-bonus', 10);
-    const def = activityById('mendier')!;
-    expect(activityTestMod(def, avecLesionVisible('tete')).label).toBe('Discours + Apparence');
-    expect(activityTestMod(def, avecLesionVisible('corps')).label).toBe('Discours');
+    reglerLaPartie('mendier-apparence-bonus', 20);
+    const lignes = testValueParts(avecLesionVisible('tete'), { skill: { id: 'charme' }, modificateurs: MODS });
+    expect(lignes.filter((l) => l.label === 'Discours' || l.label === 'Apparence').map((l) => [l.label, l.value])).toEqual([['Discours', -10], ['Apparence', 20]]);
   });
 });
 
 describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVOIE à la table MAISON', () => {
-  it('−6 et pire renvoient au tirage de `mendier-ennuis` ; un échec ORDINAIRE ne renvoie à rien', () => {
-    const def = activityById('mendier')!;
-    const bandes = matchOutcomes(def, { roll: 42, success: false, sl: -7 });
-    expect(bandes).toHaveLength(1);
-    expect(bandes[0].ops).toEqual([{ op: 'rollTable', table: { id: 'mendier-ennuis' } }]);
-    expect(matchOutcomes(def, { roll: 42, success: false, sl: -2 })).toEqual([]);
-    expect(matchOutcomes(def, { roll: 42, success: false, sl: -6 })).toHaveLength(1);
-  });
-
   it('les trois volets NOMMÉS par le livre sont tirables, et seuls les deux premiers marquent le héros', () => {
     const table = findEffectTableById('mendier-ennuis');
     expect(table.die).toEqual({ n: 1, sides: 10 });
@@ -277,7 +278,7 @@ describe('Lieu — Mendier se fait « dans les rues » (LDB 09 l.97), donc PARTO
   });
 });
 
-describe('Mendier de bout en bout (bandes de DR, LDB 09 l.97)', () => {
+describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', () => {
   const carte = (): WorldMap => ({
     id: 'w', label: 'Carte',
     places: [{
@@ -287,70 +288,99 @@ describe('Mendier de bout en bout (bandes de DR, LDB 09 l.97)', () => {
     routes: [],
   });
 
-  beforeEach(() => {
-    const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1, speciesTalentChoices: PERSPICACE });
-    a.characteristics.sociabilite = 45; // Bonus de Sociabilité = 4
-    banc.setState({ party: [a] });
+  /** Le groupe d'UN héros de `careerId` (Bonus de Sociabilité 4), l'intermède ouvert, « Dés fixés » allumé. */
+  function intermede(careerId = 'soldat'): void {
+    const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label: 'A', seed: 1, speciesTalentChoices: PERSPICACE });
+    a.characteristics.sociabilite = 45;
+    banc = ouvrirLeBanc({ desFixes: true, graine: 13, etat: { party: [a] } });
     banc.getState().lancerLaScene(testScene());
     banc.setState({ worldMap: carte() });
-    banc.getState().ensemencerLeTirage(13);
     seedBattleRng(13);
     reglerLaPartie('mendier-heures-par-jour', 4);
-    reglerLaPartie('mendier-surpris-pct', 0); // le dé de monde est testé à part : ici on isole les bandes
     banc.getState().ouvrirLInterlude(3);
-    draineCascade(banc.getState);
-  });
+    draineCascade(banc.getState, 200, poseSansEffet);
+  }
+
+  beforeEach(() => intermede());
 
   const heroId = () => banc.getState().party[0].id;
   const bourse = () => toBrass(bourseOf(banc.getState().party[0]));
+  const standing = () => (banc.getState().party[0].activeEffects ?? []).reduce((n, e) => n + (e.statusMod ?? 0), 0);
 
-  function joue(sl: number, success: boolean, roll = 1): void {
+  /** Pratique Mendier, pose le Test (`success`, `sl`), puis draine : le d100 d'être surpris est posé à `surpris`, toute
+   *  table tirée garde son dé. Rend les étapes jouées. */
+  function joue(success: boolean, sl: number, surpris = 1): CascadeStep[] {
     pratiquer(banc.getState, heroId(), 'mendier');
-    expect(banc.getState().pendingActivity?.activityId).toBe('mendier');
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll, success, sl } });
-    banc.getState().jetValider('activite');
-    draineCascade(banc.getState);
+    expect(banc.getState().pendingTest?.actorId).toBe(heroId());
+    confirmerLeTestDuFlow(banc, success, sl);
+    return draineEtapes(banc.getState, 200, (e) => (e.de && !e.de.result && e.de.spec.sides === 100 ? surpris : undefined));
   }
+  const tables = (etapes: CascadeStep[]) => etapes.flatMap((e) => (e.table ? [e.table.tableId] : []));
+  const desDe100 = (etapes: CascadeStep[]) => etapes.filter((e) => e.de?.spec.sides === 100);
 
   it('l’Activité est au CATALOGUE d’interlude du lieu courant', () => {
     expect(interludeCatalog(banc.getState(), banc.getState().party[0]).map((d) => d.id)).toContain('mendier');
-    expect(banc.getState().pendingActivity).toBeNull();
   });
 
-  it('les `testMods` sont FONDUS dans la ligne de mod du pending (UNE ligne à l’écran)', () => {
+  /** MUTATION : retirer `modificateurs` de la ligne montée du Test de scène (`combatEffects.preparerLeTestDeScene`) —
+   *  la ligne « Discours » quitte les modificateurs du Test ouvert. */
+  it('les modificateurs de situation du Test entrent à la ligne du Test ouvert', () => {
     reglerLaPartie('mendier-discours', -20);
     pratiquer(banc.getState, heroId(), 'mendier');
-    const pa = banc.getState().pendingActivity!;
-    expect(pa.mod).toBe(-20);
-    expect(pa.modLabel).toBe('Discours');
+    expect((banc.getState().pendingTest?.mods ?? []).filter((m) => m.label === 'Discours').map((m) => m.value)).toEqual([-20]);
     retablirLaPartie('mendier-discours');
   });
 
   it('réussite SANS DR (DR 0) : « vous ne réussissez à glaner qu’un sou »', () => {
     const avant = bourse();
-    joue(0, true);
+    joue(true, 0);
     expect(bourse() - avant).toBe(1);
   });
 
   it('réussite à +3 DR : (Bonus de Sociabilité 4 × 3) × 4 heures = 48 sous', () => {
     const avant = bourse();
-    joue(3, true);
+    joue(true, 3);
     expect(bourse() - avant).toBe(48);
   });
 
-  it('Échec Stupéfiant (−7 ≤ −6) : aucun GAIN — l’issue vient de la table des ennuis', () => {
+  it('Échec Stupéfiant (−7 ≤ −6) : aucun GAIN — la table des ennuis est tirée à la porte', () => {
     reglerLaPartie('mendier-amende-sous', 0); // l’amende est ÉDITABLE : à zéro, seule l’absence de gain se mesure ici
     const avant = bourse();
-    joue(-7, false);
+    expect(tables(joue(false, -7))).toEqual(['mendier-ennuis']);
     expect(bourse()).toBe(avant);
     retablirLaPartie('mendier-amende-sous');
   });
 
   it('échec ORDINAIRE (−2) : ni gain, ni table', () => {
     const avant = bourse();
-    joue(-2, false);
+    expect(tables(joue(false, -2))).toEqual([]);
     expect(bourse()).toBe(avant);
+  });
+
+  /** Le d100 d'être surpris par ses pairs se jette à la porte après le Test, quelle qu'en soit l'issue : il tombe
+   *  à 101 − `mendier-surpris-pct` ou plus, soit `mendier-surpris-pct` chances sur 100.
+   *  MUTATION : `rolled >= th.atLeast` évalué sur le seul littéral (`engine/ops.ts`, case `rollThreshold`) — la
+   *  formule n'est plus lue et le Standing ne baisse plus. */
+  it.each([
+    ['au seuil : surpris, −1 Standing', 66, -1],
+    ['sous le seuil : rien', 65, 0],
+  ] as const)('surpris à mendier, 35 %% — %s', (_cas, de, delta) => {
+    reglerLaPartie('mendier-surpris-pct', 35);
+    const avant = standing();
+    const etapes = joue(false, -2, de);
+    expect(desDe100(etapes)).toHaveLength(1);
+    expect(standing() - avant).toBe(delta);
+    retablirLaPartie('mendier-surpris-pct');
+  });
+
+  /** MUTATION : retirer le `si` de Statut d'entrée du Flow de Mendier — le Mendiant jette le d100. */
+  it('une Carrière sans ressources ne jette aucun d100 d’être surpris (LDB 09 l.99)', () => {
+    intermede('mendiant');
+    reglerLaPartie('mendier-surpris-pct', 100);
+    const avant = standing();
+    expect(desDe100(joue(true, 0))).toEqual([]);
+    expect(standing()).toBe(avant);
+    retablirLaPartie('mendier-surpris-pct');
   });
 
   /**
@@ -364,11 +394,11 @@ describe('Mendier de bout en bout (bandes de DR, LDB 09 l.97)', () => {
    * second.
    */
   it('le gain suit « Argent à gaspiller » : la bourse est vidée à la clôture, le dépôt bancaire SURVIT', () => {
-    joue(3, true);
+    joue(true, 3);
     expect(bourse(), '(BSoc 4 × 3 DR) × 4 heures').toBe(48);
     banc.setState({ bank: [{ uid: 'depot-1', heroId: heroId(), kind: 'planque', brass: 60, rate: 5 }] });
     banc.getState().fenetreValider('interlude');
-    draineCascade(banc.getState);
+    draineCascade(banc.getState, 200, poseSansEffet);
     expect(bourse(), 'LDB 23 l.166 : les pièces restantes sont perdues').toBe(0);
     expect(banc.getState().bank).toEqual([{ uid: 'depot-1', heroId: banc.getState().party[0].id, kind: 'planque', brass: 60, rate: 5 }]);
   });
@@ -416,18 +446,28 @@ describe('Vue d’acteur — `visiblePassive` ne balaie qu’à la LECTURE, et u
 });
 
 /**
- * Un modificateur de Test d'Activité est AFFICHÉ avant l'engagement (ligne de pré-jet du volet) : la
- * valeur montrée EST celle qui s'applique. Un terme tiré au jet (`{dice}`, `{rolled}`) rendrait
- * l'écran menteur — la grammaire du champ (`formuleSansTirageSchema`) le REFUSE, nominativement, sur
- * la donnée réelle mutée, au chemin de l'Activité.
+ * Un modificateur de situation d'un Test de flux est AFFICHÉ avant le jet : la valeur montrée EST celle qui
+ * s'applique. Un terme tiré au jet (`{dice}`, `{rolled}`) rendrait l'écran menteur — la grammaire du champ
+ * (`formuleSansTirageSchema`) le REFUSE, nominativement, sur la donnée réelle mutée, au chemin de l'Activité.
  */
-describe('`testMods.mod` est DÉTERMINISTE — garde de DONNÉE (#1612)', () => {
+describe('`modificateurs[].mod` d’un Test de flux est DÉTERMINISTE — garde de DONNÉE (#1612)', () => {
   const REELLES = versDisque(ACTIVITIES);
-  const CIBLE = REELLES.findIndex((a) => (a.testMods?.length ?? 0) > 0);
+  /** Le premier modificateur de situation d'un Test du Flow de `a`, s'il en porte. */
+  const premierModificateur = (a: { flow?: unknown }): { mod: unknown } | undefined => {
+    const descend = (n: unknown): { mod: unknown } | undefined => {
+      if (!n || typeof n !== 'object') return undefined;
+      const mods = (n as { modificateurs?: { mod: unknown }[] }).modificateurs;
+      if (mods?.length) return mods[0];
+      for (const v of Object.values(n)) { const m = descend(v); if (m) return m; }
+      return undefined;
+    };
+    return descend(a.flow);
+  };
+  const CIBLE = REELLES.findIndex((a) => premierModificateur(a) !== undefined);
   const dope = (mod: unknown) => {
     const m = structuredClone(REELLES);
-    const [premier] = m[CIBLE]?.testMods ?? [];
-    if (premier === undefined) throw new Error('aucune Activité à `testMods` : la sonde ne mesure rien.');
+    const premier = premierModificateur(m[CIBLE]);
+    if (premier === undefined) throw new Error('aucune Activité à modificateur de situation : la sonde ne mesure rien.');
     Object.assign(premier, { mod });
     return m;
   };
@@ -442,7 +482,7 @@ describe('`testMods.mod` est DÉTERMINISTE — garde de DONNÉE (#1612)', () => 
     expect(r.success).toBe(false);
     if (!r.success) {
       expect(r.error.issues.map((i) => i.message).join('\n')).toContain('{dice}');
-      expect(r.error.issues[0].path.slice(0, 2), 'le refus porte au chemin de l’Activité').toEqual([CIBLE, 'testMods']);
+      expect(r.error.issues[0].path.slice(0, 2), 'le refus porte au chemin de l’Activité').toEqual([CIBLE, 'flow']);
     }
   });
 
@@ -454,17 +494,5 @@ describe('`testMods.mod` est DÉTERMINISTE — garde de DONNÉE (#1612)', () => 
 
   it('un `mod` à `{rule}` (la forme authorée) reste ACCEPTÉ', () => {
     expect(parserSousCatalogue(activitiesSchema, dope({ rule: 'mendier-discours' }), catalogueDuProcessus()).success).toBe(true);
-  });
-});
-
-describe('Dé de MONDE « surpris à mendier » (LDB 09 l.99) — par la PORTE, avec sa cible réglable', () => {
-  it('la cible de l’étape EST la règle optionnelle (aucune constante au moteur)', () => {
-    const def = activityById('mendier')!;
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'S', seed: 1, speciesTalentChoices: PERSPICACE });
-    reglerLaPartie('mendier-surpris-pct', 35);
-    const [step] = buildActivityWorldRollSteps(def, h);
-    expect(step.target).toBe(35);
-    expect(step.evaluation).toBe('seuil'); // pas un Test : aucune Difficulté ne s'y applique
-    expect(step.worldOwner).toBe(true);
   });
 });

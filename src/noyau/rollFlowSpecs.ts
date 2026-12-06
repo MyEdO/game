@@ -234,6 +234,7 @@ import {
   castInfo,
   focalisationTestee,
   focusValueOf,
+  critiqueEtMaladresseDeFocalisation,
   type CastResult,
   type SpellLike,
 } from '../engine/magic';
@@ -2261,7 +2262,7 @@ export const FLOWS = paresseux({
         const spell = entreeDe('spells', p.spellId, catalogueDu(s));
         if (!p.result || !actor || !spell) return null;
         const adj = withCastTestDRMods(actor, 'focalisation', tr, { spell, sea: { atSea: seaMagicContext(s).atSea } }, catalogueDu(s));
-        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, success: adj.success, dr: Math.max(0, adj.sl), isCritical: adj.isDouble && adj.success, isFumble: adj.isDouble && !adj.success } };
+        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, success: adj.success, dr: Math.max(0, adj.sl), ...critiqueEtMaladresseDeFocalisation(adj, spell, seaMagicContext(s).atSea, catalogueDu(s)) } };
       },
       teste: (s, p, actor) => { const spell = entreeDe('spells', p.spellId, catalogueDu(s)); return actor && spell ? testeDeFocalisation(actor, spell) : undefined; },
     },

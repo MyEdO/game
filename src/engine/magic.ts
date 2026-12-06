@@ -1348,12 +1348,25 @@ export function resolveFocus(
   const value = focalisationValue(caster, skill, cat) + extraMod;
   const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng);
   const { dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env, cat);
-  // Bête/Ghur en mer (MDG 02 l.180) : Critique déclenché aussi sur un résultat finissant par 0.
-  const isCritical = jet.success && (jet.isDouble || (domainSeaWidensCritFumble(spell, atSea, cat) && jet.roll % 10 === 0));
-  // Maladresse ÉLARGIE en Focalisation (l.190-191) : tout double OU tout résultat
-  // terminant par un 0 au-delà de la Compétence (00, 99, 90, 88…) → Imparfaite MAJEURE.
-  const isFumble = !jet.success && (jet.isDouble || jet.roll % 10 === 0);
-  return { dr, success: jet.success, isCritical, isFumble, roll: jet.roll, target: jet.target, sl: jet.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
+  return { dr, success: jet.success, ...critiqueEtMaladresseDeFocalisation(jet, spell, atSea, cat), roll: jet.roll, target: jet.target, sl: jet.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
+}
+
+/** Critique et Maladresse d'un jet de Focalisation : LDB 46 l.136, l.140 ; MDG 02 l.180 ; sous
+ *  `magie-vdm-incantation`, VDM 02 l.149. */
+export function critiqueEtMaladresseDeFocalisation(
+  jet: Pick<TestResult, 'roll' | 'success' | 'isDouble'>, spell: SpellLike, atSea: boolean, cat: Catalogue = catalogueDuProcessus(),
+): Pick<FocusResult, 'isCritical' | 'isFumble'> {
+  const finitParZero = jet.roll % 10 === 0;
+  const enMer = domainSeaWidensCritFumble(spell, atSea, cat) && finitParZero;
+  return {
+    isCritical: jet.success && (jet.isDouble || enMer),
+    isFumble: !jet.success && (jet.isDouble || enMer || (regle('magie-vdm-incantation', cat) !== true && finitParZero)),
+  };
+}
+
+/** Table de la Maladresse de Focalisation : LDB 46 l.140 ; sous `magie-vdm-incantation`, VDM 02 l.149. */
+export function tableDeMaladresseDeFocalisation(cat: Catalogue = catalogueDuProcessus()): 'mineure' | 'majeure' {
+  return regle('magie-vdm-incantation', cat) === true ? 'mineure' : 'majeure';
 }
 
 /** L'entrée du journal de l'incantation de `sort` par `lanceur`, son issue dérivée du résultat `res` ; `puissanceTotale` :
