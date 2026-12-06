@@ -400,6 +400,23 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
       partie.fermer();
     }
   });
+
+  it('rend le même objet tant que le groupe n’en connaît rien de neuf, un autre quand sa couche change', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 1 }), () => {});
+    try {
+      const etat = partie.etat();
+      const z = etat.partyPos.z ?? 0;
+      const autre = etat.scene!.layers.map((l) => l.z).find((couche) => couche !== z)!;
+      const terrain = terrainEnVue(etat);
+      expect(terrainEnVue({ ...etat })).toBe(terrain);
+      const ailleurs = terrainEnVue({ ...etat, partyPos: { ...etat.partyPos, z: autre } });
+      expect(ailleurs).not.toBe(terrain);
+      expect(ailleurs.decors.filter((d) => d.pos[2] !== autre)).toEqual([]);
+      expect(terrainEnVue(etat)).toEqual(terrain);
+    } finally {
+      partie.fermer();
+    }
+  });
 });
 
 describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
