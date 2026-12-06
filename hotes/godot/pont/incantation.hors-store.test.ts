@@ -4,23 +4,11 @@
  * au clic : la fenêtre d'incantation s'ouvre sur ce sort.
  */
 import { afterEach, describe, it, expect } from 'vitest';
-import { corpsDe, drainer, table, type Reponse, enFocus, gestesDessines } from './pont.testkit';
+import { corpsDe, drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
 import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
-import type { Bouton, Choix } from '../../../src/hote/elements';
+import type { Choix } from '../../../src/hote/elements';
 import { type Pont, type Suite } from './pont';
 import { clicDuCombattant } from '../../../src/hote/projection';
-
-/** Joue le geste que l'Entrée jouerait, ou la première valeur ouverte d'un choix de la fenêtre, tant qu'une fenêtre tient
- *  la main. */
-function viderLesFenetres(appel: ReturnType<typeof table>['appel'], suite: Suite): Suite {
-  for (let pas = 0; suite.vue.projection.fenetre; pas++) {
-    expect(pas, 'les fenêtres se vident').toBeLessThan(20);
-    const g = gestesDessines(suite.vue);
-    const b = g.find((x): x is Bouton => x.type === 'bouton' && x.focus) ?? g.flatMap((x) => (x.type === 'choix' ? x.valeurs : [])).find((v) => !v.refus)!;
-    ({ suite } = drainer(appel, appel('jouer', b.jeu)));
-  }
-  return suite;
-}
 
 let ouvert: Pont | null = null;
 afterEach(() => {
@@ -32,8 +20,8 @@ function ouvrirLeCombatDeMagie() {
   const { appel, pont } = table();
   ouvert = pont;
   const jouer = (r: Reponse): Suite => drainer(appel, r).suite;
-  viderLesFenetres(appel, jouer(appel('demarrer', { scenario: 'magie', graine: 7 })));
-  const suite = viderLesFenetres(appel, jouer(appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] })));
+  fenetresVidees(appel, jouer(appel('demarrer', { scenario: 'magie', graine: 7 })));
+  const suite = fenetresVidees(appel, jouer(appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] })));
   return { appel, jouer, suite };
 }
 

@@ -1804,6 +1804,8 @@ export interface CascadeStepMeta {
   differeLaSuite?: boolean;
   /** CRB 021 l.203 */
   defuntId?: string;
+  /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 02 l.109-113 */
+  jetDeCarriere?: number;
   /** La colonne de la table de chaque nature que désigne le dé de la mutation à l'entrée d'un Niveau. EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 14 l.163-165 */

@@ -27,7 +27,7 @@ import { buildScene } from '../noyau/mapSpec';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { newDraft, withCareer, withSpecies } from '../noyau/creation/brouillon';
-import { fillDraftDefaults } from '../noyau/creation/defauts';
+import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
 import { compagnieParId } from '../noyau/compagnies';
@@ -256,7 +256,7 @@ describe('le tour joue d’abord les fenêtres en attente (MyEdO/game#6002)', ()
     const { o, g1 } = partieDuTour(ENTREES.graine, jeu);
     try {
       const cat = o.partie.etat().catalogue;
-      const brouillon = fillDraftDefaults(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat);
+      const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat);
       o.partie.etat().recruterLeHeros({ brouillon, id: 'mutant' }, g1);
       const enAttente = o.partie.etat().pendingCascade;
       expect(enAttente?.participants.map((e) => [e.kind, e.actorId]), 'le dé du Niveau 1 de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);

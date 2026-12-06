@@ -23,7 +23,7 @@ import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structur
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { regles, refLabel } from '../data';
+import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
@@ -61,6 +61,20 @@ describe('le journal rédige l’acquisition et la donnée désignée', () => {
       const entree = entreeDeDonnee({ category: 'regles', id: r.id });
       expect(redigerLEntree(entree), r.id).toBe(r.label);
       expect(tonDeLEntree(entree), r.id).toBe('neutre');
+    }
+  });
+
+  it('une espèce tirée se dit par son jet et le libellé de l’espèce qu’elle désigne (LDB 04 l.91)', () => {
+    for (const s of species) {
+      const entree = entreeDeDonnee({ category: 'especes', id: s.id }, { nature: 'especeTiree', jet: 92 });
+      expect(redigerLEntree(entree), s.id).toBe(t('crea.journal.especeTiree', { jet: 92, espece: refLabel('especes', { id: s.id }) }));
+    }
+  });
+
+  it('une carrière tirée se dit par son jet et le libellé de la carrière qu’elle désigne (LDB 05 l.208-212)', () => {
+    for (const c of careers) {
+      const entree = entreeDeDonnee({ category: 'careers', id: c.id }, { nature: 'carriereTiree', jet: 47 });
+      expect(redigerLEntree(entree), c.id).toBe(t('crea.journal.carriereTiree', { jet: 47, carriere: refLabel('careers', { id: c.id }) }));
     }
   });
 });

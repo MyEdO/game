@@ -53,51 +53,35 @@ export function randomSpeciesTable(
   };
 }
 
-type TirageDEspece = { roll: number; ids: string[] };
-
-/** LDB 04 l.91 ; CRB 006 l.7-17 */
-export function rollSpecies(rng: RNG, ouvertes?: readonly EntreeDuDataset<'species'>[], admissibles?: undefined, cat?: Catalogue): TirageDEspece;
-export function rollSpecies(rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined, admissibles: ReadonlySet<string> | undefined, cat?: Catalogue): TirageDEspece | null;
-export function rollSpecies(
-  rng: RNG, ouvertes: readonly EntreeDuDataset<'species'>[] | undefined = undefined,
-  admissibles: ReadonlySet<string> | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): TirageDEspece | null {
-  const table = randomSpeciesTable(ouvertes, cat);
-  if (!admissibles) {
-    const r = rollDice(table.die, rng);
-    return { roll: r, ids: findTableEntry(table.entries, r).ids };
-  }
-
+/** Les rangées du Tableau des Races aléatoires des espèces `ouvertes` (`randomSpeciesTable`) restreintes aux espèces
+ *  `admissibles`, renumérotées de 1 à leur total : la table d'un tirage d'espèce filtré, `1d(total)` ; vide si aucune
+ *  n'est admise. CRB 006 l.9-17 ; CRB 013 l.7-9 */
+export function rangeesAdmissibles(
+  ouvertes: readonly EntreeDuDataset<'species'>[], admissibles: ReadonlySet<string>, cat: Catalogue = catalogueDuProcessus(),
+): RangeeDeRaces[] {
   let total = 0;
-  const rangees = table.entries.flatMap(({ min, max, ids }) => {
+  return randomSpeciesTable(ouvertes, cat).entries.flatMap(({ min, max, ids }) => {
     const retenus = ids.filter((id) => admissibles.has(id));
     if (!retenus.length) return [];
     const debut = total + 1;
     total += max - min + 1;
     return [{ min: debut, max: total, ids: retenus }];
   });
-  if (!total) return null;
-  const r = rng.int(1, total);
-  return { roll: r, ids: findTableEntry(rangees, r).ids };
 }
 
 /**
- * Tire une Carrière sur le Tableau des Classes et Carrières aléatoires (LDB 05 l.214+), colonne de
- * l'espèce (`refCareer`), avec ou sans sa portion (MDG 09 l.9) : le dé de la colonne, puis la rangée
- * atteinte, `id` la carrière tirée. Ce que ce jet offre au joueur se lit par `offreDuJet`.
+ * La Carrière que le jet `jet` atteint sur le Tableau des Classes et Carrières aléatoires (LDB 05 l.214+), colonne de
+ * l'espèce (`refCareer`), avec ou sans sa portion (MDG 09 l.9) : `id` la carrière de la rangée atteinte. Le dé tombe à
+ * la porte des jets ; ce que ce jet offre au joueur se lit par `offreDuJet`.
  */
-export function rollCareer(sp: EntreeDuDataset<'species'>, avecPortion: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
-  const table = tableDeCarrieres(sp.refCareer, avecPortion, cat);
-  const r = rollDice(table.die, rng);
-  return { roll: r, id: findTableEntry(table.entries, r).id };
+export function carriereAuJet(sp: EntreeDuDataset<'species'>, avecPortion: boolean, jet: number, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
+  return { roll: jet, id: findTableEntry(tableDeCarrieres(sp.refCareer, avecPortion, cat).entries, jet).id };
 }
 
-/** Le second lancer d'une carrière tirée, au dé de sa table de variante (`varianteDe`), puis la rangée atteinte.
- *  AA 02 l.109-113 ; VDM 03 l.17-19 */
-export function rollVariante(variante: NonNullable<ReturnType<typeof varianteDe>>, rng: RNG): { roll: number; id: string } {
-  const r = rollDice(deDeLaTableTiree(variante), rng);
-  return { roll: r, id: findTableEntry(variante.entries, r).id };
+/** La carrière que le second lancer `jet` atteint sur la table de sa variante (`varianteDe`). AA 02 l.109-113 ;
+ *  VDM 03 l.17-19 */
+export function varianteAuJet(variante: NonNullable<ReturnType<typeof varianteDe>>, jet: number): { roll: number; id: string } {
+  return { roll: jet, id: findTableEntry(variante.entries, jet).id };
 }
 
 /** Répartition manuelle : 100 Points. LDB 05 l.341 ; CRB 014 l.17 */

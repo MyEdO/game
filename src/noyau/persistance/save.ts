@@ -74,6 +74,7 @@ const HORS_SAVE = {
   reglageDuTour: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
+  levee: 'levée d’un générateur, posée et retirée dans le même appel (`leverLeBrouillon`) : jamais en cours à la sauvegarde',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
 
 /** Le `data` d'une save : `EtatDeJeu` moins `HORS_SAVE`. */

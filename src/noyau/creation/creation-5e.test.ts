@@ -14,12 +14,12 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import type { CharKey, Combatant } from '../../engine/types';
 import {
-  newDraft, stepIds, especesOffertes, draftSpecies, rollDraftSpecies, rollDraftCareer, rollDraftChars, rerollDraftChars, withSpecies, withCareer,
+  newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, rollDraftChars, rerollDraftChars, withSpecies, withCareer,
   withCharMode, withCompteur, withDotationDuNiveauSuivant, withSpeciesSkillTier, gainDEspece, gainDeCarriere, gainDeLaMethode, ohFickleFate,
   bornesDuCompteur, repartition, careerSkillEntries, careerCharKeys, validateStep, buildHero, draftWealth, draftChars, speciesSkillRefs,
   type CreatorDraft,
 } from './brouillon';
-import { fillDraftDefaults } from './defauts';
+import { brouillonAuxJets } from './remplir.testkit';
 
 const livre = livreDe(catalogueDuBanc());
 const catDeBase = catalogueDeTest(livre);
@@ -29,11 +29,13 @@ const especesCrb = collectionDuCatalogue('especesCrb', cat);
 
 /** Un brouillon ouvert sous la règle `creation-5e`. */
 const brouillon5e = (seed: number): CreatorDraft => newDraft(seed, cat5e);
-/** Graine dont le premier tirage d'espèce donne l'Humain et le premier jet de carrière le Garde. */
-const GARDE = 7;
-/** Graine dont le premier tirage d'espèce donne le Halfling. */
-const HALFLING = 5;
-const tire = (seed: number, cat = cat5e) => rollDraftCareer(rollDraftSpecies(brouillon5e(seed), cat), cat);
+/** Le premier jet de carrière d'un Humain qui donne le Garde. LDB 05 l.214-299 */
+const GARDE = 28;
+/** Le jet du Tableau des Races aléatoires qui désigne le Halfling. LDB 04 l.93-101 */
+const JET_HALFLING = 92;
+/** Le brouillon de graine `seed`, l'espèce tirée au jet `jet` (l'Humain par défaut), puis la carrière tirée au jet
+ *  `carriere`. */
+const tire = (seed: number, carriere: number, jet = 1, cat = cat5e) => avecLeJetDeCarriere(avecLeJetDEspece(brouillon5e(seed), jet, cat), carriere, cat);
 const humainGarde = (): CreatorDraft => withCareer(withSpecies(brouillon5e(1), 'humains-reiklander'), 'garde');
 
 describe('clé de la procédure', () => {
@@ -54,43 +56,43 @@ describe('clé de la procédure', () => {
 
 describe('premiers tirages gardés', () => {
   it('espèce gardée : +1 Fortune (CRB 006 l.7)', () => {
-    const d = tire(GARDE);
+    const d = tire(7, GARDE);
     expect(d.speciesId).toBe('humains-reiklander');
     expect(gainDEspece(d)).toEqual({ fortune: 1 });
     expect(gainDEspece(withSpecies(d, 'nains'))).toEqual({});
   });
 
   it('premier jet de carrière gardé : 2 dotations du niveau 2, chacune cochée ; trois jets : 1 (CRB 013 l.11-15)', () => {
-    let d = tire(GARDE);
+    let d = tire(7, GARDE);
     expect(d.careerId).toBe('garde');
     expect(gainDeCarriere(d, cat)).toEqual({ dotations: 2 });
     d = withDotationDuNiveauSuivant(withDotationDuNiveauSuivant(d, 2, cat), 4, cat);
     expect(withDotationDuNiveauSuivant(d, 0, cat)).toBe(d);
     expect(validateStep(d, 'career', cat)).toBeNull();
-    const h = buildHero(fillDraftDefaults(d, 'presentation', cat), idsDeTest, 'garde', cat);
+    const h = buildHero(brouillonAuxJets(d, 'presentation', cat), idsDeTest, 'garde', cat);
     expect(h.casesDeCarriere?.garde?.[1]?.dotations).toEqual(['cotte-de-mailles', 'lance']);
     expect(casesDuNiveau(h, 'garde', 1)).toBe(2);
     expect((h.items ?? []).map((i) => i.trappingId)).toEqual(expect.arrayContaining(['cotte-de-mailles', 'lance']));
-    const troisJets = rollDraftCareer(d, cat);
+    const troisJets = avecLeJetDeCarriere(avecLeJetDeCarriere(d, 1, cat), 2, cat);
     expect(troisJets.careerRolls).toHaveLength(3);
     expect(validateStep(troisJets, 'career', cat)).toMatch(/au plus 1 dotation/);
   });
 
   it('règle carrieres-crb : la Carrière du CRB prise à la place de la jumelle tirée garde le gain du jet (CRB 013 l.9-11)', () => {
     const cat = catalogueDeTest({ ...livre, regles: { 'creation-5e': true, 'carrieres-crb': true } });
-    const d = withCareer(tire(GARDE, cat), 'garde-5e');
+    const d = withCareer(tire(7, GARDE, 1, cat), 'garde-5e');
     expect(gainDeCarriere(d, cat)).toEqual({ dotations: 2 });
     expect(ohFickleFate(rollDraftChars(d), cat)).toBe(1);
     expect(gainDeCarriere(withCareer(d, 'soldat-5e'), cat)).toEqual({});
   });
 
   it('Oh Fickle Fate : +1 Destin quand espèce, carrière et caractéristiques gardent leur premier tirage, méthode A seule (CRB 016 l.69 ; CRB 014 l.5)', () => {
-    const d = rollDraftChars(tire(GARDE));
+    const d = rollDraftChars(tire(7, GARDE));
     expect(ohFickleFate(d, cat)).toBe(1);
     expect(ohFickleFate(withCharMode(d, 'reassigne'), cat)).toBe(0);
     expect(ohFickleFate(rerollDraftChars(d), cat)).toBe(0);
     expect(ohFickleFate(withSpecies(d, 'nains'), cat)).toBe(0);
-    const h = buildHero(fillDraftDefaults(d, 'presentation', cat), idsDeTest, 'garde', cat);
+    const h = buildHero(brouillonAuxJets(d, 'presentation', cat), idsDeTest, 'garde', cat);
     const humain = especesCrb.find((e) => e.id === 'humains-reiklander')!;
     expect(h.fate).toBe(humain.fate + 1);
     expect(h.fortuneDeBase).toBe(humain.fortune + 1);
@@ -110,7 +112,7 @@ describe('caractéristiques (CRB 014 l.5-21)', () => {
     expect(validateStep(alloue, 'chars', cat)).toBeNull();
     expect(validateStep(d, 'chars', cat)).toBeNull(); // CRB 014 l.11 « up to »
     expect(validateStep(withCharMode(alloue, 'reassigne'), 'chars', cat)).toMatch(/au plus 3 points/);
-    const h = buildHero(fillDraftDefaults(alloue, 'presentation', cat), idsDeTest, 'x', cat);
+    const h = buildHero(brouillonAuxJets(alloue, 'presentation', cat), idsDeTest, 'x', cat);
     expect(h.charAdvances).toEqual({});
     expect(h.characteristics[k]).toBe(draftChars(alloue, cat)[k] + 6);
   });
@@ -140,11 +142,11 @@ describe('compétences (CRB 015 l.7-29 ; CRB 008 l.55-59)', () => {
     const d = humainGarde();
     const [r] = speciesSkillRefs(d, cat);
     expect(withSpeciesSkillTier(d, r, 3, cat)).toEqual(d);
-    expect(validateStep(fillDraftDefaults(d, 'skills', cat), 'skills', cat)).toBeNull();
+    expect(validateStep(brouillonAuxJets(d, 'skills', cat), 'skills', cat)).toBeNull();
   });
 
   it('un compteur de carrière hors du pas de 5 est refusé à la construction', () => {
-    const d = fillDraftDefaults(humainGarde(), 'presentation', cat);
+    const d = brouillonAuxJets(humainGarde(), 'presentation', cat);
     const [c] = careerSkillEntries(d, cat);
     expect(() => buildHero({ ...d, skillAdvances: { ...d.skillAdvances, [c.cle]: 3 } }, idsDeTest, 'x', cat)).toThrow(/pas de 5/);
   });
@@ -152,7 +154,7 @@ describe('compétences (CRB 015 l.7-29 ; CRB 008 l.55-59)', () => {
 
 describe('héros construit', () => {
   it('progression 5e, Destin et Fortune du CRB, ni Résilience ni Détermination, langue à +30, aucun PX', () => {
-    const h = buildHero(fillDraftDefaults(humainGarde(), 'presentation', cat), idsDeTest, 'x', cat);
+    const h = buildHero(brouillonAuxJets(humainGarde(), 'presentation', cat), idsDeTest, 'x', cat);
     expect(h.progression).toBe('5e');
     expect(h.fate).toBe(4); // CRB 008 l.67
     expect(h.fortuneDeBase).toBe(3); // CRB 008 l.71
@@ -196,14 +198,14 @@ function empreinte(h: Combatant) {
 /** Témoins de la procédure 5e : tous les premiers tirages gardés et deux dotations du niveau 2 ; un Halfling tiré aux
  *  Talents aléatoires du CRB, jets réassignés ; un Nain choisi, 100 points répartis. */
 const TEMOINS: Record<string, () => CreatorDraft> = {
-  'premiers tirages gardés, deux dotations du niveau 2': () => withDotationDuNiveauSuivant(withDotationDuNiveauSuivant(rollDraftChars(tire(GARDE)), 0, cat), 3, cat),
-  'Halfling, jets réassignés': () => withCharMode(rollDraftChars(tire(HALFLING)), 'reassigne'),
+  'premiers tirages gardés, deux dotations du niveau 2': () => withDotationDuNiveauSuivant(withDotationDuNiveauSuivant(rollDraftChars(tire(7, GARDE)), 0, cat), 3, cat),
+  'Halfling, jets réassignés': () => withCharMode(rollDraftChars(tire(5, 32 /* Soldat */, JET_HALFLING)), 'reassigne'),
   'Nain choisi, 100 points': () => withCharMode(withCareer(withSpecies(brouillon5e(9), 'nains'), 'mineur'), 'repartition'),
 };
 
 describe('création 5e — golden', () => {
   it('les témoins de la procédure 5e', async () => {
-    const out = Object.fromEntries(Object.entries(TEMOINS).map(([nom, d]) => [nom, empreinte(buildHero(fillDraftDefaults(d(), 'presentation', cat), idsDeTest, 'temoin', cat))]));
+    const out = Object.fromEntries(Object.entries(TEMOINS).map(([nom, d]) => [nom, empreinte(buildHero(brouillonAuxJets(d(), 'presentation', cat), idsDeTest, 'temoin', cat))]));
     await expect(JSON.stringify(out, null, 1)).toMatchFileSnapshot('./__golden__/temoins-5e.json');
   });
 });

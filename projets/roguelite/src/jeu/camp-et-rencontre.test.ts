@@ -119,15 +119,15 @@ describe('la rencontre, salle à choix', () => {
 
   it('le tirage des salles : un combat d’abord, un camp avant le maître, une rencontre (`RENCONTRES`) au plus par expédition, chacune tirée', () => {
     const vues = new Set<string>();
+    const e = nouvellePartie(1);
+    e.batiments.cartographe = 3;
     for (let g = 1; g <= 60; g++) {
-      const e = nouvellePartie(g);
-      e.batiments.cartographe = 3;
       for (const d of DESTINATIONS) {
         expect(partir(e, d.id, [e.roster[0].c.id])).toBeNull();
         const types = e.expedition!.salles.map((s) => s.type);
         const rencontres = types.filter((t) => (RENCONTRES as readonly string[]).includes(t));
         expect(rencontres.length).toBeLessThanOrEqual(1);
-        expect([types[0], types[types.length - 2], types[types.length - 1]], `graine ${g}, ${d.id}`).toEqual(['combat', 'camp', 'boss']);
+        expect([types[0], types[types.length - 2], types[types.length - 1]], `départ ${g}, ${d.id}`).toEqual(['combat', 'camp', 'boss']);
         rencontres.forEach((t) => vues.add(t));
         e.modifierContenu((contenu) => { contenu.expedition = null; });
       }

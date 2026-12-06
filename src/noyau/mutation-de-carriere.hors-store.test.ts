@@ -21,7 +21,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { skillCharacteristicById } from '../engine/character';
 import { newDraft, withCareer, withSpecies } from './creation/brouillon';
-import { fillDraftDefaults } from './creation/defauts';
+import { brouillonAuxJets } from './creation/remplir.testkit';
 import type { CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
 
@@ -126,7 +126,7 @@ describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 13 l.143)'
   it('un héros né de la création au Niveau 2 joue un dé par Niveau atteint ; d’une carrière sans elle, aucun (MSRC 17 l.95)', () => {
     const naissance = (career: string) => {
       const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
-      const brouillon = fillDraftDefaults(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), career), 'presentation', CATALOGUE);
+      const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), career), 'presentation', CATALOGUE);
       banc.getState().recruterLeHeros({ brouillon, niveau: 2 });
       return [heros(banc).careerHistory, genres(draineEtapes(banc.getState, 50, pose(100)))];
     };

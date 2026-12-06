@@ -189,9 +189,6 @@ export const deviseDe = (carriere: string | undefined): string => profil(carrier
 /** Le rôle d'une carrière, s'il est au roster (`PROFILS`). */
 export const roleDe = (carriere: string | undefined): Role | undefined => profil(carriere)?.role;
 
-/** Les espèces que le relais recrute ; leurs libellés sont ceux de la composition (`JEU_DU_ROGUELITE`). */
-export const ESPECES_RECRUTEES: readonly string[] = ['humains-reiklander', 'nains', 'halflings'];
-
 /** La prière utilitaire d'un Béni entre deux salles, une fois par expédition. */
 export const PRIERE_DE_SOIN = 'benediction-de-guerison';
 

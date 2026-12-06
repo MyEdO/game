@@ -6,11 +6,28 @@
  * 'jouer', cle)`, `gestesOfferts`), l'engagement (`fenetreValider('creation')`), l'abandon (`fenetreFermer('creation')`).
  * La page qu'un hôte montre reste à l'hôte (`CreationOuverte`, `src/hote/elements.ts`).
  *
- * Un tirage de la création est une étape de la porte des jets (`ETAPES_DES_GESTES`), que le geste joué ouvre au porteur
+ * Un tirage de la création est une étape de la porte des jets (`etapeDuGeste`), que le geste joué ouvre au porteur
  * du brouillon (`openSequence`) ; l'applier de son genre (`GENRES_D_ETAPE`, `TABLES`) écrit le résultat tombé au brouillon
- * de la création en cours. #6048
+ * que ce porteur mène. #6048
+ *
+ * LA LEVÉE (#6118) : un brouillon qu'aucun siège ne crée (recrue, candidat, PNJ de l'atelier) se mène par les défauts de
+ * la création (`remplirJusquAuTirage`) dans la partie, chaque tirage par la même porte, au porteur de la levée
+ * (`Jeu.levee`) : aucun siège ne le tient (`sieges.tenuParUnHumain`), la porte le résout d'office. Synchrone : la levée
+ * se pose et se retire dans le même appel (`leverLeBrouillon`), à côté de la création d'un siège, qu'elle ne touche pas.
  */
-import { variantesOffertes, withVariante, type CreatorDraft } from './brouillon';
+import {
+  avecLeJetDeCarriere,
+  avecLeJetDEspece,
+  avecLeSecondLancer,
+  draftSpecies,
+  especesOffertes,
+  rangeesDuTirageDEspece,
+  varianteDuJet,
+  variantesOffertes,
+  withVariante,
+  type CreatorDraft,
+} from './brouillon';
+import { remplirJusquAuTirage } from './defauts';
 import { apresLeGeste, brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon, type GesteDuBrouillon } from './vueDeLaCreation';
 import { intentionDEngagement, refusDeLEntreeDeLEngagement, type EntreeAJuger, type EntreeDeLEngagement } from './engagement';
 import type { Jeu } from '../etat';
@@ -24,11 +41,19 @@ import { decidingSeat } from '../netOwnership';
 import { nomDuSiege, siegeDe } from '../sieges';
 import { recruterLeHeros, remplacerLeHeros } from '../partyFlow';
 import { refuserGeste } from '../refusVisible';
-import { dieStep, openSequence } from '../rollSeam';
+import { dieStep, openSequence, tableStep } from '../rollSeam';
+import type { TableStepDef } from '../cascade';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { mutationTableStep } from '../corruptionFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { tableDesRacesAleatoires } from '../../data/schemas/catalogue/creation';
+import { portionDeLaColonne, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
+import { entreeDeDonnee } from '../../engine/journal';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
 import { cleDuTrait } from '../../engine/statEntry';
 import { garanti } from '../../lib/garanti';
@@ -102,12 +127,8 @@ export function choixDeLaCreation(get: Get, set: Set) {
   return {
     creation: {
       jouer: (cle) => {
-        const c = enCours(get);
-        const { geste } = garanti(gestesOfferts(c.brouillon, get().catalogue).find((g) => g.cle === cle), cle, 'geste offert');
-        const brouillon = apresLeGeste(c.brouillon, geste, get().catalogue);
-        set({ creation: { ...c, brouillon } });
-        const etape = ETAPES_DES_GESTES[geste.geste]?.(brouillon, c.porteur, get().catalogue);
-        if (etape) openSequence(get, set, { title: t('crea.page.variante'), purpose: 'test', steps: [etape] });
+        const { geste } = garanti(gestesOfferts(enCours(get).brouillon, get().catalogue).find((g) => g.cle === cle), cle, 'geste offert');
+        jouerLeGeste(get, set, 'creation', geste);
       },
     },
   } satisfies Partial<CorpsDesChoix>;
@@ -129,14 +150,87 @@ export function sortiesDeLaCreation(get: Get, set: Set) {
   return { creation: () => poserLaCreation(get, set, null) } satisfies Partial<SortiesDeFenetre>;
 }
 
-/** Les genres d'étape de la création (table `appliers`) : la variante d'espèce, aucune ou tirée (1d2), la variante tirée
- *  parmi les offertes (1dN), la mutation de sa variante sur son Tableau. LDB 76 l.45 ; LDB 85 l.245 ; #6048 */
-export const GENRES_D_ETAPE = ['facultatifsALaCreation', 'tirageDeFacultatifs', 'mutationDeCreation'] as const;
+/** Les genres d'étape de la création (table `appliers`) : l'espèce sur le Tableau des Races aléatoires, ou parmi les
+ *  espèces qui offrent la carrière déjà choisie (1d(total)) ; la variante d'espèce, aucune ou tirée (1d2), la variante
+ *  tirée parmi les offertes (1dN), la mutation de sa variante sur son Tableau ; la carrière sur le Tableau des Classes
+ *  et Carrières aléatoires, le second lancer sur la table de sa variante. LDB 04 l.91 ; CRB 006 l.5-17 ; LDB 76 l.45 ;
+ *  LDB 85 l.245 ; LDB 05 l.208-212 ; AA 02 l.109-113 ; #6048 */
+export const GENRES_D_ETAPE = [
+  'tirageDEspece',
+  'tirageDEspeceParCarriere',
+  'facultatifsALaCreation',
+  'tirageDeFacultatifs',
+  'mutationDeCreation',
+  'tirageDeCarriere',
+  'secondLancerDeCarriere',
+] as const;
 type GenreDeLaCreation = (typeof GENRES_D_ETAPE)[number];
 
 /** Le dé de genre `kind` à `faces` faces du porteur du brouillon `porteur`. */
 const deDeLaCreation = (kind: GenreDeLaCreation, porteur: string, faces: number, label: PlayerText): BuiltCascadeStep | undefined =>
   dieStep({ id: `${kind}-${porteur}`, kind, label, actorId: porteur, spec: { n: 1, sides: faces } });
+
+/** Les Tableaux des Races aléatoires (`especesAleatoires`), un par table imprimée : la ligne tirée est l'espèce
+ *  nominale de sa race. LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
+const tablesDesRaces = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('especesAleatoires', cat).map((doc): [string, TableStepDef] => [doc.id, {
+  label: dataLabel(doc.label),
+  die: deDeLaTableTiree(doc),
+  rows: doc.entries,
+  lines: (de) => [dataLabel(garanti(entreeDe('species', findTableEntry(doc.entries, de).id, cat), doc.id, 'espèce du Tableau des Races aléatoires').label)],
+  entryCategory: 'especes',
+}])));
+
+/** Le Tableau des Classes et Carrières aléatoires, une table par colonne, et par colonne avec sa portion
+ *  (`tableDeCarrieres`), et la table de chaque variante : la ligne tirée est la carrière. LDB 05 l.214-299 ; MDG 09 l.9 ;
+ *  AA 02 l.109-128 ; VDM 03 l.17-31 */
+const tablesDesCarrieres = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('carrieresAleatoires', cat).map((doc): [string, TableStepDef] => {
+  const { die, entries } = doc.kind === 'variante'
+    ? { die: deDeLaTableTiree(doc), entries: doc.entries }
+    : tableDeCarrieres(doc.kind === 'portion' ? garanti(doc.colonne, doc.id, 'colonne de la portion') : doc.id, doc.kind === 'portion', cat);
+  return [doc.id, {
+    label: dataLabel(doc.label),
+    die,
+    rows: entries,
+    lines: (de) => [dataLabel(garanti(entreeDe('careers', findTableEntry(entries, de).id, cat), doc.id, 'carrière du Tableau des Classes et Carrières aléatoires').label)],
+    entryCategory: 'careers',
+  }];
+})));
+
+/** L'étape du jet de carrière de `d` sur la table de sa colonne, avec les Côtiers s'il les a pris (`coastalSwap`) ;
+ *  aucune sans espèce. LDB 05 l.210-212 ; MDG 09 l.9 */
+function etapeDeLaCarriere(d: CreatorDraft, porteur: string, cat: Catalogue): BuiltCascadeStep | undefined {
+  const sp = draftSpecies(d, cat);
+  if (!sp) return undefined;
+  const table = (d.coastalSwap && portionDeLaColonne(sp.refCareer, cat)?.id) || sp.refCareer;
+  return tableStep({
+    id: `tirageDeCarriere-${porteur}-${d.careerRolls.length}`, kind: 'tirageDeCarriere', label: t('crea.etape.carriere'), actorId: porteur,
+    table: { tableId: table }, stake: stakeRef('flux', 'carriere-aleatoire', undefined, cat),
+  });
+}
+
+/** L'étape du second lancer du jet de carrière `i` de `d`, sur la table de sa variante (`varianteDuJet`) ; aucune
+ *  sans variante à tirer. AA 02 l.109-113 ; VDM 03 l.17-19 */
+function etapeDuSecondLancer(d: CreatorDraft, porteur: string, cat: Catalogue, i: number): BuiltCascadeStep | undefined {
+  const variante = varianteDuJet(d, i, cat);
+  return variante && tableStep({
+    id: `secondLancerDeCarriere-${porteur}-${i}`, kind: 'secondLancerDeCarriere', label: t('crea.etape.secondLancer'), actorId: porteur,
+    table: { tableId: variante.id }, stake: stakeRef('flux', 'variante-de-carriere', undefined, cat), meta: { jetDeCarriere: i },
+  });
+}
+
+/** L'étape du tirage de l'espèce de `d` (`rangeesDuTirageDEspece`) : le Tableau des Races aléatoires de ses espèces
+ *  offertes ; la recrue d'une carrière (`especeParLaCarriere`), un dé 1d(total) parmi les espèces qui l'offrent ; aucune
+ *  si aucune ne l'offre. LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
+function etapeDeLEspece(d: CreatorDraft, porteur: string, cat: Catalogue): BuiltCascadeStep | undefined {
+  const label = t('crea.etape.espece');
+  if (d.especeParLaCarriere) {
+    const rangees = rangeesDuTirageDEspece(d, cat);
+    const total = rangees[rangees.length - 1]?.max;
+    return total ? deDeLaCreation('tirageDEspeceParCarriere', porteur, total, label) : undefined;
+  }
+  const table = tableDesRacesAleatoires(new Set(especesOffertes(d, cat).map((s) => s.refChar)), cat);
+  return tableStep({ id: `tirageDEspece-${porteur}`, kind: 'tirageDEspece', label, actorId: porteur, table: { tableId: table.id }, stake: stakeRef('flux', 'race-aleatoire', undefined, cat) });
+}
 
 /** L'étape de la mutation de la variante de `d` : son Tableau (`mutationAtSpawn`) quand son Facultatif en porte un et que
  *  sa mutation n'est pas tombée ; aucune sinon. LDB 85 l.245 */
@@ -147,24 +241,96 @@ function etapeDeLaMutation(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
   return table ? mutationTableStep('mutationDeCreation', porteur, table, undefined, cat) : undefined;
 }
 
-/** L'étape qu'un geste du brouillon ouvre au porteur, sur le brouillon qu'il laisse : le tirage de la variante, la
- *  mutation d'une variante choisie. */
-const ETAPES_DES_GESTES: { readonly [N in GesteDuBrouillon['geste']]?: (d: CreatorDraft, porteur: string, cat: Catalogue) => BuiltCascadeStep | undefined } = {
-  tirerUneVariante: (_d, porteur) => deDeLaCreation('facultatifsALaCreation', porteur, 2, t('crea.etape.varianteOuAucune')),
-  variante: etapeDeLaMutation,
-};
+/** L'étape qu'un geste du brouillon ouvre au porteur, sur le brouillon qu'il laisse et avec ses arguments, et la page
+ *  qui titre sa séquence : le tirage de l'espèce, celui de la variante, la mutation d'une variante choisie, le jet de
+ *  carrière et son second lancer. */
+function etapeDuGeste(
+  d: CreatorDraft, porteur: string, cat: Catalogue, g: GesteDuBrouillon,
+): { page: 'species' | 'variante' | 'career'; etape: BuiltCascadeStep | undefined } | undefined {
+  switch (g.geste) {
+    case 'tirerLEspece': return { page: 'species', etape: etapeDeLEspece(d, porteur, cat) };
+    case 'tirerUneVariante': return { page: 'variante', etape: deDeLaCreation('facultatifsALaCreation', porteur, 2, t('crea.etape.varianteOuAucune')) };
+    case 'variante': return { page: 'variante', etape: etapeDeLaMutation(d, porteur, cat) };
+    case 'tirerLaCarriere': return { page: 'career', etape: etapeDeLaCarriere(d, porteur, cat) };
+    case 'tirerLaVariante': return { page: 'career', etape: etapeDuSecondLancer(d, porteur, cat, g.args[0]) };
+    default: return undefined;
+  }
+}
 
-/** Le brouillon `brouillon` écrit à la création en cours `c`. */
-const ecrire = (set: Set, c: CreationEnCours, brouillon: CreatorDraft) => set({ creation: { ...c, brouillon } });
+/** Où vit un brouillon mené : la création d'un siège, ou la levée d'un générateur. */
+type Menee = 'creation' | 'levee';
+
+/** Le brouillon mené `ou` et son porteur. */
+const menee = (get: Get, ou: Menee): BrouillonTire => garanti(get()[ou], ou, 'brouillon mené');
+
+/** Où vit le brouillon du porteur `porteur` : la levée en cours s'il est le sien, sinon la création d'un siège. */
+const ouMene = (get: Get, porteur: string | undefined): Menee => (porteur !== undefined && get().levee?.porteur === porteur ? 'levee' : 'creation');
+
+/** Le brouillon `brouillon` écrit au brouillon mené `ou`. */
+function ecrire(get: Get, set: Set, ou: Menee, brouillon: CreatorDraft): void {
+  if (ou === 'levee') set({ levee: { ...menee(get, 'levee'), brouillon } });
+  else set({ creation: { ...enCours(get), brouillon } });
+}
+
+/** Le geste `geste` joué sur le brouillon mené `ou`, et l'étape qu'il ouvre à son porteur (`etapeDuGeste`), par la
+ *  porte des jets, qui décide seule de sa surface (`openSequence`). */
+function jouerLeGeste(get: Get, set: Set, ou: Menee, geste: GesteDuBrouillon): void {
+  const { porteur } = menee(get, ou);
+  const cat = get().catalogue;
+  const brouillon = apresLeGeste(menee(get, ou).brouillon, geste, cat);
+  ecrire(get, set, ou, brouillon);
+  const ouverte = etapeDuGeste(brouillon, porteur, cat, geste);
+  if (ouverte?.etape) openSequence(get, set, { title: t(`crea.page.${ouverte.page}`), purpose: 'test', steps: [ouverte.etape] });
+}
+
+/** Le porteur de la levée du brouillon `d` : un id stable dérivé de sa graine, qui ne désigne ni un combattant ni une
+ *  création de siège (`porteurDuBrouillon`). */
+const porteurDeLaLevee = (d: CreatorDraft): string => `levee/${d.seed}`;
+
+/** La levée d'un brouillon (`MachinerieDuNoyau.leverLeBrouillon`) : posée au slot `levee`, menée étape par étape par les
+ *  défauts de la création, chaque tirage joué par son geste (`jouerLeGeste`), puis retirée. #6118 */
+export function creerLaLevee(get: Get, set: Set) {
+  return {
+    leverLeBrouillon: (depart, jusqua) => {
+      const porteur = porteurDeLaLevee(depart);
+      set({ levee: { brouillon: depart, porteur } });
+      try {
+        for (;;) {
+          const pas = remplirJusquAuTirage(menee(get, 'levee').brouillon, jusqua, get().catalogue);
+          if ('refus' in pas) return pas;
+          ecrire(get, set, 'levee', pas.brouillon);
+          if (!pas.tirage) return pas.brouillon;
+          jouerLeGeste(get, set, 'levee', pas.tirage);
+          garanti(menee(get, 'levee').brouillon !== pas.brouillon ? true : undefined, pas.tirage.geste, 'tirage tombé d’office');
+        }
+      } finally {
+        set({ levee: null });
+      }
+    },
+  } satisfies Pick<MachinerieDuNoyau, 'leverLeBrouillon'>;
+}
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    /** La rangée du Tableau des Races aléatoires que le d100 tombé atteint (`avecLeJetDEspece`). */
+    tirageDEspece: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
+      ecrire(get, set, ou, avecLeJetDEspece(menee(get, ou).brouillon, roll, get().catalogue));
+      return { applique: [entreeDeDonnee({ category: 'especes', id }, { nature: 'especeTiree', jet: roll })] };
+    },
+    /** La rangée des espèces qui offrent la carrière que le dé tombé atteint (`avecLeJetDEspece`). */
+    tirageDEspeceParCarriere: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      ecrire(get, set, ou, avecLeJetDEspece(menee(get, ou).brouillon, garanti(step.de?.result, step.id, 'dé tombé').total, get().catalogue));
+    },
     /** 1 : aucune variante ; 2 : la variante se tire parmi les offertes (`tirageDeFacultatifs`). */
     facultatifsALaCreation: (get, set, step) => {
-      const c = enCours(get);
+      const ou = ouMene(get, step.actorId);
+      const c = menee(get, ou);
       if (garanti(step.de?.result, step.id, 'dé tombé').total === 1) {
-        ecrire(set, c, withVariante(c.brouillon, null, get().catalogue));
+        ecrire(get, set, ou, withVariante(c.brouillon, null, get().catalogue));
         return;
       }
       const suivante = deDeLaCreation('tirageDeFacultatifs', c.porteur, variantesOffertes(c.brouillon, get().catalogue).length, t('crea.etape.varianteTiree'));
@@ -172,18 +338,20 @@ export const TABLES = {
     },
     /** La variante offerte de rang tombé, posée ; sa mutation s'ouvre s'il en porte une (`etapeDeLaMutation`). */
     tirageDeFacultatifs: (get, set, step) => {
-      const c = enCours(get);
+      const ou = ouMene(get, step.actorId);
+      const c = menee(get, ou);
       const cat = get().catalogue;
       const pose = variantesOffertes(c.brouillon, cat)[garanti(step.de?.result, step.id, 'dé tombé').total - 1];
       const brouillon = withVariante(c.brouillon, garanti(pose && cleDuTrait(pose), step.id, 'variante tombée'), cat);
-      ecrire(set, c, brouillon);
+      ecrire(get, set, ou, brouillon);
       const suivante = etapeDeLaMutation(brouillon, c.porteur, cat);
       return suivante ? { insert: [suivante] } : undefined;
     },
     /** La ligne tirée (`mutationOfRow`) : sa sous-table s'insère (`mutationSubTableFor`), sinon elle est la mutation de la
      *  variante. */
     mutationDeCreation: (get, set, step) => {
-      const c = enCours(get);
+      const ou = ouMene(get, step.actorId);
+      const c = menee(get, ou);
       const v = garanti(c.brouillon.variante, step.id, 'variante à mutation');
       const cat = get().catalogue;
       const { tableId, result } = garanti(step.table, step.id, 'table de la mutation');
@@ -191,11 +359,33 @@ export const TABLES = {
       const m = mutationOfRow(rolled.id, rolled.roll, cat);
       const sub = mutationSubTableFor(tableId, m, cat);
       if (!sub) {
-        ecrire(set, c, { ...c.brouillon, variante: { ...v, mutation: m.id } });
+        ecrire(get, set, ou, { ...c.brouillon, variante: { ...v, mutation: m.id } });
         return;
       }
       const suivante = mutationTableStep('mutationDeCreation', c.porteur, sub, undefined, cat);
       return suivante ? { insert: [suivante] } : undefined;
     },
+    /** La carrière de la rangée que le dé tombé atteint (`avecLeJetDeCarriere`) ; le premier des deux de plus appelle le
+     *  second. LDB 05 l.211 */
+    tirageDeCarriere: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const c = menee(get, ou);
+      const cat = get().catalogue;
+      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
+      const brouillon = avecLeJetDeCarriere(c.brouillon, roll, cat);
+      ecrire(get, set, ou, brouillon);
+      const suivante = brouillon.careerRolls.length === 2 ? etapeDeLaCarriere(brouillon, c.porteur, cat) : undefined;
+      return { applique: [entreeDeDonnee({ category: 'careers', id }, { nature: 'carriereTiree', jet: roll })], ...(suivante && { insert: [suivante] }) };
+    },
+    /** La carrière de la rangée de la variante que le dé tombé atteint, au jet de carrière de l'étape
+     *  (`avecLeSecondLancer`). AA 02 l.109-113 */
+    secondLancerDeCarriere: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const i = garanti(step.meta?.jetDeCarriere, step.id, 'jet de carrière du second lancer');
+      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
+      ecrire(get, set, ou, avecLeSecondLancer(menee(get, ou).brouillon, i, roll, get().catalogue));
+      return { applique: [entreeDeDonnee({ category: 'careers', id }, { nature: 'carriereTiree', jet: roll })] };
+    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  famillesTirables: [tablesDesRaces, tablesDesCarrieres],
 } satisfies FragmentDeTables;

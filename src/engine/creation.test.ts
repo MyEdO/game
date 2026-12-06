@@ -7,8 +7,7 @@ import { findTableEntry } from './tables';
 import { CHAR_KEYS, CharKey } from './types';
 import {
   randomSpeciesTable,
-  rollSpecies,
-  rollCareer,
+  carriereAuJet,
   validatePointBuy,
   POINT_BUY_TOTAL,
   rollInitialWealth,
@@ -184,12 +183,6 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
     }
   });
 
-  it('rollSpecies : au dé de la table, la rangée atteinte', () => {
-    const a = rollSpecies(makeRNG(7), undefined, undefined, cat);
-    expect(a).toEqual(rollSpecies(makeRNG(7), undefined, undefined, cat));
-    expect(a.ids).toEqual(auJet(a.roll));
-  });
-
   it('le gate porte sur l’ESPÈCE (`gatedByRule`), pas sur son livre : une espèce NADJ sans le champ est ouverte dans sa race', () => {
     const gnome = findSpeciesById('gnomes')!;
     const fictive: NonNullable<LivreDeTest['species.json']>[number] = { ...gnome, id: 'sonde-espece-nadj', label: 'Sonde NADJ', refChar: 'halfling' };
@@ -201,11 +194,11 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
 });
 
 describe('Tableau des Classes et Carrières aléatoires (LDB 05 l.214+)', () => {
-  it('rollCareer : la borne renvoie des carrières TOUTES accessibles à l\'espèce', () => {
+  it('carriereAuJet : chaque borne renvoie des carrières TOUTES accessibles à l\'espèce', () => {
     const sylvain = findSpeciesById('elfes-sylvains')!;
     const accessibles = new Set(careersForSpecies(sylvain, false, cat).map((c) => c.id));
-    for (let seed = 1; seed <= 20; seed++) {
-      const r = rollCareer(sylvain, false, makeRNG(seed), cat);
+    for (let jet = 1; jet <= 100; jet++) {
+      const r = carriereAuJet(sylvain, false, jet, cat);
       for (const id of offreDuJet(sylvain, r, cat)) expect(accessibles, id).toContain(id);
     }
   });

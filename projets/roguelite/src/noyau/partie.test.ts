@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DU_ROGUELITE, poserLesReglesDuRoguelite } from './partie';
 import { ouvrirLeBancDesRegles } from '../../recette/noyau.testkit';
-import { nouvellePartie } from '../jeu';
+import { nouvellePartie, type PartieDuRoguelite } from '../jeu';
 import { entreeDe } from '../../../../src/noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 
@@ -42,7 +42,8 @@ describe('la composition du roguelite', () => {
   });
 
   it('présente l’espèce d’un héros sous le libellé de la composition de sa partie, et la suit quand elle change', () => {
-    const e = nouvellePartie(3);
+    const avecUnHalfling = (graine: number): PartieDuRoguelite => (nouvellePartie(graine).roster.some((h) => h.c.species === 'halflings') || graine > 40 ? nouvellePartie(graine) : avecUnHalfling(graine + 1));
+    const e = avecUnHalfling(3);
     const halfling = e.roster.find((h) => h.c.species === 'halflings')!;
     expect(halfling.espece).toBe(halflings.label);
     e.session.partie.recomposer(composerLeJeu({ ...e.etat.catalogue.composition, modifications: { species: { halflings: { label: 'Halfling du Moot' } } } }));

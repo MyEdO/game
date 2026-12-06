@@ -1,12 +1,13 @@
 /**
  * Brouillon de création de personnage (état + dérivations PURES de l'assistant) — LDB 04/05.
  *
- * Tout l'aléatoire est FIGÉ par des flux RNG seedés dérivés d'un seed unique tiré à l'ouverture
+ * L'espèce et la carrière se tirent par la porte des jets (`creationEnCours.ts`) : le jet tombé est STOCKÉ au
+ * brouillon (`speciesRoll`, `avecLeJetDEspece` ; `careerRolls`, `avecLeJetDeCarriere`, `avecLeSecondLancer`), jamais
+ * re-tiré. LDB 04 l.91 ; LDB 05 l.208-212 ; AA 02 l.109-113 ; #6048
+ *
+ * Le reste de l'aléatoire est FIGÉ par des flux RNG seedés dérivés d'un seed unique tiré à l'ouverture
  * de l'assistant : re-calculer une dérivation redonne le MÊME résultat (anti-savescum), et les
  * bonus de PX des tirages acceptés sont perdus dès qu'on dévie du chemin RAW :
- *  - Espèce (LDB 04 l.91) : d100 figé ; +20 PX si on le garde tel quel ; pas de relance.
- *  - Carrière (LDB 05 l.208-212) : 1er jet accepté = +50 PX ; sinon 2 jets de plus, choix parmi
- *    les 3 = +25 PX ; sinon choix libre / « continuez à relancer » = 0 PX (relances RAW l.212).
  *  - Caractéristiques (LDB 05 l.337-341) : tirage gardé = +50 ; réassignation des dix jets = +25 ;
  *    relance (RAW, 0 PX) ou répartition de 100 Points = 0.
  *  - Talents d'espèce aléatoires (LDB 05 l.484, table l.514) : un flux par tirage et par rang de relance
@@ -24,9 +25,11 @@ import { CharKey, CHAR_KEYS, Characteristics, Combatant, type HeroDetails, type 
 import { garanti } from '../../lib/garanti';
 import type { Status } from '../../engine/money';
 import {
-  rollSpecies,
-  rollCareer,
-  rollVariante,
+  rangeesAdmissibles,
+  randomSpeciesTable,
+  type RangeeDeRaces,
+  carriereAuJet,
+  varianteAuJet,
   validatePointBuy,
   POINT_BUY_TOTAL,
   type PointsARepartir,
@@ -99,7 +102,8 @@ import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { generateName } from '../../engine/names';
-import { makeRNG, type RNG } from '../../engine/dice';
+import { makeRNG } from '../../engine/dice';
+import { findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -125,6 +129,9 @@ export interface CreatorDraft
    *  de cette borne, parmi lesquelles le joueur choisit librement (bonus de PX conservé). Absent
    *  tant que le d100 n'a pas été lancé. */
   speciesRoll?: { roll: number; ids: string[] };
+  /** La recrue d'une carrière (`recrueDeLaCarriere`) : son générateur pose la carrière d'abord, et son espèce se tire parmi
+   *  celles qui l'offrent ; absent, le Tableau entier. CRB 006 l.9-17 ; CRB 013 l.7-9 */
+  especeParLaCarriere?: true;
   // 2) Carrière
   /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
   careerId: string;
@@ -326,16 +333,6 @@ export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProc
 };
 
 // ── 1) Espèce ──
-type FiltreDEspece = { especes: readonly string[]; carriere: string };
-type TirageDEspece = NonNullable<CreatorDraft['speciesRoll']>;
-
-function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: undefined, cat: Catalogue): TirageDEspece;
-function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece, cat: Catalogue): TirageDEspece | null;
-function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece | undefined, cat: Catalogue): TirageDEspece | null {
-  const offertes = especesOffertes(d, cat);
-  const admissibles = filtre && new Set(especesQuiOffrent(d, filtre.carriere, cat).map((s) => s.id).filter((id) => filtre.especes.includes(id)));
-  return rollSpecies(rng, offertes, admissibles, cat);
-}
 
 /** Les espèces offertes au brouillon `d` (`especesOffertes`) qui offrent la carrière `carriere` (`carrieresOffertes`).
  *  CRB 006 l.5-17 ; CRB 013 l.7-9 */
@@ -343,17 +340,24 @@ export function especesQuiOffrent(d: CreatorDraft, carriere: string, cat: Catalo
   return especesOffertes(d, cat).filter((s) => carrieresOffertes(withSpecies(d, s.id), cat).some((c) => c.id === carriere));
 }
 
-export function rollDraftSpecies(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  if (d.speciesRoll) return d; // FIGÉ : pas de relance (LDB 04 — aucune n'est offerte)
-  const r = tirageDEspece(d, fluxDeCreation(d.seed, 'espece'), undefined, cat);
-  // La rangée tirée offre `ids`, sa première choisie par défaut. LDB 04 l.91 ; ADE I 02 l.257
-  return withSpecies({ ...d, speciesRoll: r }, r.ids[0]);
+/** `d`, la recrue de la carrière `carriere` : sa carrière posée d'abord, son espèce tirée parmi celles qui l'offrent
+ *  (`rangeesDuTirageDEspece`). Le siège qui crée son héros tire le Tableau entier. LDB 04 l.91 ; CRB 013 l.7-9 */
+export const recrueDeLaCarriere = (d: CreatorDraft, carriere: string): CreatorDraft => ({ ...withCareer(d, carriere), especeParLaCarriere: true });
+
+/** Les rangées que tire l'espèce de `d` : le Tableau des Races aléatoires de ses espèces offertes ; la recrue d'une carrière
+ *  (`especeParLaCarriere`), restreint aux espèces qui l'offrent (`rangeesAdmissibles`), vide si aucune.
+ *  LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
+export function rangeesDuTirageDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RangeeDeRaces[] {
+  const offertes = especesOffertes(d, cat);
+  if (!d.especeParLaCarriere) return randomSpeciesTable(offertes, cat).entries;
+  return rangeesAdmissibles(offertes, new Set(especesQuiOffrent(d, d.careerId, cat).map((s) => s.id)), cat);
 }
 
-/** CRB 006 l.5-17 ; CRB 013 l.7-9 */
-export function tirerUneEspeceOfferte(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece, cat: Catalogue = catalogueDuProcessus()): string | { refus: string } {
-  const tirage = tirageDEspece(d, rng, filtre, cat);
-  return tirage ? tirage.ids[0] : { refus: 'Aucune espèce offerte pour cette carrière.' };
+/** `d` au jet `jet` du tirage de son espèce (`rangeesDuTirageDEspece`) : la rangée atteinte, figée (`speciesRoll`), et
+ *  son espèce nominale choisie, que le joueur peut changer pour une autre de la rangée. LDB 04 l.91 ; ADE I 02 l.257 */
+export function avecLeJetDEspece(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const { ids } = findTableEntry(rangeesDuTirageDEspece(d, cat), jet);
+  return withSpecies({ ...d, speciesRoll: { roll: jet, ids } }, ids[0]);
 }
 
 /** L'espèce choisie est-elle de la rangée tirée ? LDB 04 l.91 ; CRB 006 l.7 */
@@ -423,7 +427,7 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
 };
 
 /** Les carrières offertes au choix du brouillon (`careersForSpecies`) : celles ouvertes à son espèce, toutes celles
- *  qu'ouvre leur règle sans le filtre de race ; aucune sans espèce. Le jet de carrière lit la table (`rollDraftCareer`). */
+ *  qu'ouvre leur règle sans le filtre de race ; aucune sans espèce. Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
 export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
@@ -449,34 +453,29 @@ export function withIgnoreRestrictions(d: CreatorDraft, ignoreRestrictions: bool
 
 /** Nombre de jets de carrière à bonus : le premier, puis les deux de plus. LDB 05 l.210-211 */
 const JETS_DE_CARRIERE_A_BONUS = 3;
-export function rollDraftCareer(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const sp = draftSpecies(d, cat);
-  if (!sp) return d; // pas de tirage de carrière sans race (l'UI empêche d'y arriver)
-  const n = d.careerRolls.length;
-  if (n === 0) {
-    const r = rollCareer(sp, d.coastalSwap, fluxDeCreation(d.seed, 'carriere'), cat);
-    return withCareer({ ...d, careerRolls: [r] }, r.id);
-  }
-  if (n === 1) {
-    // LDB 05 l.211
-    const rng = fluxDeCreation(d.seed, 'carriere:deux-de-plus');
-    const r2 = rollCareer(sp, d.coastalSwap, rng, cat);
-    const r3 = rollCareer(sp, d.coastalSwap, rng, cat);
-    return { ...d, careerRolls: [...d.careerRolls, r2, r3] };
-  }
-  // LDB 05 l.212
-  const r = rollCareer(sp, d.coastalSwap, fluxDeCreation(d.seed, 'carriere:relance', n - JETS_DE_CARRIERE_A_BONUS), cat);
-  return withCareer({ ...d, careerRolls: [...d.careerRolls, r] }, r.id);
+/** Le brouillon `d` et son `jet` de carrière (`carriereAuJet`, sa colonne avec ou sans les Côtiers) : le premier engage
+ *  sa carrière, les deux de plus s'offrent au choix, une relance libre engage la sienne. LDB 05 l.210-212 ; MDG 09 l.9 */
+export function avecLeJetDeCarriere(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const r = carriereAuJet(garanti(draftSpecies(d, cat), d.seed, 'espèce du jet de carrière'), d.coastalSwap, jet, cat);
+  const careerRolls = [...d.careerRolls, r];
+  // LDB 05 l.211
+  if (careerRolls.length > 1 && careerRolls.length <= JETS_DE_CARRIERE_A_BONUS) return { ...d, careerRolls };
+  return withCareer({ ...d, careerRolls }, r.id);
 }
-/** Le second lancer du jet de carrière `i`, au dé de la variante de sa carrière tirée (`varianteDe`) : il engage, sa
- *  carrière devient celle du brouillon. Refusé si ce jet l'a déjà fait, ou si sa carrière n'a pas de variante pour
- *  l'espèce. AA 02 l.109-113 ; VDM 03 l.17-19 */
-export function tirerLaVariante(d: CreatorDraft, i: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+/** La variante de la carrière du jet `i` de `d` que son second lancer tirerait (`varianteDe`) : aucune si ce jet l'a
+ *  déjà fait, ou si sa carrière n'en a pas pour l'espèce. AA 02 l.109-113 ; VDM 03 l.17-19 */
+export function varianteDuJet(d: CreatorDraft, i: number, cat: Catalogue = catalogueDuProcessus()) {
   const sp = draftSpecies(d, cat);
   const jet = d.careerRolls[i];
-  const variante = sp && jet && !jet.second ? varianteDe(jet.id, sp, cat) : undefined;
+  return sp && jet && !jet.second ? varianteDe(jet.id, sp, cat) : undefined;
+}
+/** Le brouillon `d` et le second lancer `jet` de son jet de carrière `i` (`varianteAuJet`) : il engage, sa carrière
+ *  devient celle du brouillon ; aucun sans variante à tirer (`varianteDuJet`). AA 02 l.109-113 ; VDM 03 l.17-19 */
+export function avecLeSecondLancer(d: CreatorDraft, i: number, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const sp = draftSpecies(d, cat);
+  const variante = varianteDuJet(d, i, cat);
   if (!sp || !variante) return d;
-  const tire = { ...jet, second: rollVariante(variante, fluxDeCreation(d.seed, 'carriere:variante', i)) };
+  const tire = { ...d.careerRolls[i], second: varianteAuJet(variante, jet) };
   return withCareer({ ...d, careerRolls: d.careerRolls.map((r, k) => (k === i ? tire : r)) }, offreDuJet(sp, tire, cat)[0]);
 }
 /** Le jet de carrière gardé qui vaut un gain : le premier, ou l'un des trois premiers ; `null` sinon. LDB 05 l.210-212 ;

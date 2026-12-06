@@ -11,7 +11,7 @@ import { fermerLaTable, table, verbe } from './hote.testkit';
 import { brouillonComplet } from '../../src/noyau/creation/engagement.testkit';
 import { engagement } from '../../src/noyau/creation/engagement';
 import { newDraft, stepIds, validateStep, type CreatorDraft } from '../../src/noyau/creation/brouillon';
-import { fillDraftDefaults } from '../../src/noyau/creation/defauts';
+import { brouillonAuxJets } from '../../src/noyau/creation/remplir.testkit';
 import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage, type GesteDuBrouillon } from '../../src/noyau/creation/vueDeLaCreation';
 import { ecrireLeRoster, lireLeRoster } from '../../src/noyau/persistance/roster';
 import { catalogueDuBanc } from '../../src/noyau/banc.testkit';
@@ -121,7 +121,7 @@ describe('la frontière lit le brouillon entier, à la forme du type du verbe', 
     const brouillons: [string, CreatorDraft][] = [];
     for (let graine = 0; graine < 4; graine++) {
       brouillons.push([`neuf ${graine}`, newDraft(graine)]);
-      for (const etape of stepIds(newDraft(100 + graine))) brouillons.push([`défauts ${graine}@${etape}`, fillDraftDefaults(newDraft(100 + graine), etape)]);
+      for (const etape of stepIds(newDraft(100 + graine))) brouillons.push([`défauts ${graine}@${etape}`, brouillonAuxJets(newDraft(100 + graine), etape)]);
       let d = brouillonDeLaPartie(77, graine);
       for (const page of pagesDeCreation(d)) {
         for (let k = 0; k < 3; k++) {
@@ -131,7 +131,7 @@ describe('la frontière lit le brouillon entier, à la forme du type du verbe', 
           brouillons.push([`geste ${graine}@${page}#${k}`, d]);
         }
         const etape = page.split('.')[0] as ReturnType<typeof stepIds>[number];
-        if (validateStep(d, etape) !== null) d = fillDraftDefaults(d, etape);
+        if (validateStep(d, etape) !== null) d = brouillonAuxJets(d, etape);
       }
       brouillons.push([`complété ${graine}`, d]);
       const ids = rosterDeTest('roster');

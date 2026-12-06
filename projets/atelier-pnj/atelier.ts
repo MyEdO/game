@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
 import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
-import { ouvrirLeLancement, type JeuOuvert } from '../../src/hote/partie';
+import { ouvrirAuGroupe, ouvrirLeLancement, type JeuOuvert } from '../../src/hote/partie';
 import { t } from '../../src/i18n';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
@@ -35,7 +35,6 @@ import {
   ficheDuCombattant,
   ficheEditee,
   ficheNommee,
-  fillDraftDefaults,
   levelsForCareer,
   libelleDuStatut,
   libelleDeCouleur,
@@ -78,6 +77,7 @@ import {
   type GesteDuBrouillon,
   type ParcoursDeCarriere,
   type SceneEntity,
+  type StepId,
   type TraitPose,
   BOURSE_TRAPPING_ID,
   type Money,
@@ -193,13 +193,26 @@ const sansCorps = ({ creature: _c, carrieres: _p, heros: _h, statblock: _s, ...r
 export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours): SceneEntity =>
   ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres } : {}) });
 
-/** Le brouillon de création d'un PNJ créé façon PJ, de graine `graine`, à l'espèce `espece` et à la carrière `carriere`,
- *  rempli jusqu'à sa présentation (`fillDraftDefaults`). */
-export const brouillonDuPJ = (espece: string, carriere: string, graine: number): CreatorDraft =>
-  fillDraftDefaults(withCareer(withSpecies(newDraft(graine), espece), carriere), 'presentation');
+/** Le brouillon `depart` levé jusqu'à l'étape `jusqua`, chaque tirage par la porte des jets, dans une partie jetable de
+ *  l'atelier à sa graine, fermée ensuite (`Partie.leverLeBrouillon`). #6118 */
+function leve(depart: CreatorDraft, jusqua: StepId): CreatorDraft {
+  const o = ouvrirAuGroupe({ graine: depart.seed, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }, JEU_DE_L_ATELIER, () => {});
+  try {
+    const leve = o.partie.leverLeBrouillon(depart, jusqua);
+    if ('refus' in leve) throw new Error(leve.refus);
+    return leve;
+  } finally {
+    o.partie.fermer();
+  }
+}
 
-/** Le brouillon `d` après le tirage qu'offre sa page `page` de la création (`rubriquesDeLaPage`). */
-function apresLeTirage(d: CreatorDraft, page: 'species' | 'career'): CreatorDraft {
+/** Le brouillon de création d'un PNJ créé façon PJ, de graine `graine`, à l'espèce `espece` et à la carrière `carriere`,
+ *  levé jusqu'à sa présentation (`leve`). */
+export const brouillonDuPJ = (espece: string, carriere: string, graine: number): CreatorDraft =>
+  leve(withCareer(withSpecies(newDraft(graine), espece), carriere), 'presentation');
+
+/** Le brouillon `d` après le tirage qu'offre sa page des carrières (`rubriquesDeLaPage`). */
+function apresLeTirage(d: CreatorDraft, page: 'career'): CreatorDraft {
   const r = rubriquesDeLaPage(d, page, {}, catalogue()).find((x) => x.genre === 'geste' && x.id === 'tirage');
   return r?.genre === 'geste' ? apresLeGeste(d, r.geste, catalogue()) : d;
 }
@@ -210,13 +223,13 @@ const NIVEAUX_DU_HASARD = [1, 1, 2, 2, 3, 4] as const;
 /** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière. */
 export interface Figes { espece?: string; carriere?: string; classe?: string }
 /** Le PNJ que tire « PNJ au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
- *  carrière comme à la création d'un héros (gestes de tirage des pages `species` et `career`, LDB 04 l.91,
- *  LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`) et
+ *  carrière comme à la création d'un héros (l'espèce levée par la porte, `leve`, puis le geste de tirage de la page
+ *  `career`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`) et
  *  le sexe. MyEdO/game#5817 */
 export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F' } {
   const rng = makeRNG(graine);
   const neuf = newDraft(graine);
-  const d = figes.espece ? withSpecies(neuf, figes.espece) : apresLeTirage(neuf, 'species');
+  const d = figes.espece ? withSpecies(neuf, figes.espece) : leve(neuf, 'species');
   const deLaClasse = figes.classe ? carrieresOuvertes(d.speciesId, false).filter((c) => entreeDe('careers', c.id, catalogue())?.class.id === figes.classe) : [];
   const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : apresLeTirage(d, 'career').careerId);
   return { espece: d.speciesId, carriere, niveau: NIVEAUX_DU_HASARD[rng.int(0, NIVEAUX_DU_HASARD.length - 1)], sexe: rng.int(0, 1) ? 'F' : 'M' };
