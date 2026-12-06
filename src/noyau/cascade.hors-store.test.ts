@@ -360,7 +360,7 @@ describe('Cascade séquentielle influençable', () => {
     const jet = runCascadeImmediate(banc.getState, banc.setState, [opposee])![0].result!;
     expect(banc.getState().journal.filter((e) => e.sorte === 'opposition' || e.sorte === 'jet')).toEqual([{
       sorte: 'opposition',
-      attaquant: { nom: 'Le tricheur', sujet: { libelle: 'Pari' }, roll: 99, cible: 5, dr: -9 },
+      attaquant: { nom: 'Le tricheur', sujet: { libelle: 'Pari' }, roll: 99, cible: 5, dr: -9, stupefiant: 'echec' },
       defenseur: { nom: h.label, sujet: { teste: TESTE_DE_TEST, difficulte: 'intermediaire' }, roll: jet.roll, cible: jet.target, dr: jet.sl },
       vainqueur: 'defenseur',
     }]);
