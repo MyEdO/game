@@ -5,7 +5,7 @@
  * Structure du domaine (`structureDuDomaine`) : le document des maladies seul la compose.
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
+import { nommerChamps, nommerNoeud } from './meta';
 import { diceSpecSchema, enumNomme } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -18,4 +18,7 @@ export const delaiDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObje
 });
 
 /** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
-export const dureeDeMaladieSchema = z.union([delaiDeMaladieSchema, enumNomme({ jusquAuTraitement: 'jusqu’au traitement' })]);
+export const dureeDeMaladieSchema = z.union([
+  delaiDeMaladieSchema,
+  nommerNoeud(enumNomme({ jusquAuTraitement: 'jusqu’au traitement' }), { label: 'jusqu’au traitement' }),
+]);
