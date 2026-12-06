@@ -11,7 +11,9 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { ouvrirLeTourSuivant, deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applierDe } from './cascade';
-import type { CascadeStep } from './pendings';
+import { choiceStep } from './rollSeam';
+import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { MELEE } from './combatDeTest.testkit';
@@ -159,7 +161,11 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
   it('Action cédée au gate d’action (`choixDAgir` « mouvement ») : aucun Test', () => {
     const { H } = auCombat();
     vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
-    const step = { id: `choixDAgir-${H.id}`, kind: 'choixDAgir', chosen: 'mouvement' } as unknown as CascadeStep;
+    const choix = choiceStep({
+      id: `choixDAgir-${H.id}`, kind: 'choixDAgir', actorId: H.id, label: t('turn.choixDAgir'),
+      options: [{ key: 'action', label: t('turn.testDAgirOptionAction') }, { key: 'mouvement', label: t('turn.testDAgirOptionMouvement') }],
+    });
+    const step = { ...garanti(choix, H.id, 'choix d’agir'), chosen: 'mouvement' };
     applierDe('choixDAgir')!(g, banc.setState, step, vivant(H.id), { steps: [step], index: 0 });
     expect(g().battle!.acted).toBe(true);
     finDuTour();
