@@ -74,9 +74,9 @@ export type BattleTestModPool = Extract<BattleOutcomeTarget, 'allyTestMod' | 'fi
 export type BattleMeasure = 'armyMight';
 export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 
-/** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage : `suppressExposure` EDOC 08
- *  l.141, `gatherInfo` l.153, `noSurprise` l.157, `mapMade` l.161, `reverseToken` l.172, `countsAsRest` l.176,
- *  `campCare` l.180. */
+/** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
+ *  `suppressExposure` EDOC 08 l.141, `gatherInfo` l.153, `noSurprise` l.157, `mapMade` l.161,
+ *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180. */
 export type StageOutcome =
   | 'suppressExposure' | 'gatherInfo' | 'noSurprise' | 'mapMade' | 'reverseToken' | 'countsAsRest' | 'campCare';
 
