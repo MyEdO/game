@@ -198,7 +198,7 @@ import {
 } from '../engine/magic';
 import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
-import { resolveOpposed, ligneSansJet, cibleMesuree } from '../engine/tests';
+import { resolveOpposed, ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait, faitsDe } from '../engine/faits';
 import { effectiveChar, bonus } from '../engine/characteristics';
@@ -2125,7 +2125,7 @@ export function createCombatSlice(get: Get, set: Set) {
           mode, intBonus: bonus(effectiveChar(healer, 'intelligence', get().catalogue)),
           // Le siège du soigneur ouvre : il n'engage que les Bandages de son héros (réglage `soins.bandages`).
           test: ouverture.test, bandagesDe: ouverture.bandages ? healer.id : null,
-          skillValue, difficulty, roll: null, success: false, sl: 0,
+          skillValue, difficulty, roll: null, ...ISSUE_AVANT_LE_JET,
           ligne, ...cibleMesuree(ligne),
         },
         battle: { ...battle, action: null },

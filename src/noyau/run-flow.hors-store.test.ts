@@ -8,6 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { createHero } from '../engine/character';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -63,7 +64,7 @@ describe('runFlow — nœud test (suspension + continuation)', () => {
     expect(banc.getState().pendingTest).toBeTruthy();
 
     // Force une réussite et acquitte → branche `reussite` + continuation.
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 5, success: true } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 5, success: verdictFixe(true) } });
     banc.getState().jetValider('test');
     expect(banc.getState().flags.gagne).toBe(true);
     expect(banc.getState().flags.perd).toBeUndefined();
@@ -75,7 +76,7 @@ describe('runFlow — nœud test (suspension + continuation)', () => {
     banc.setState({ party: [hero()] });
     const flow: Flow = { kind: 'test', test: { characteristic: 'force' }, reussite: setFlag('gagne'), echec: setFlag('perd') };
     runFlow(banc.getState, banc.setState, flow);
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: false } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false) } });
     banc.getState().jetValider('test');
     expect(banc.getState().flags.perd).toBe(true);
     expect(banc.getState().flags.gagne).toBeUndefined();

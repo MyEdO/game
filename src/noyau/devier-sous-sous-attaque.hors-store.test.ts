@@ -19,6 +19,7 @@ import { makeRNG } from '../engine/dice';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -60,7 +61,7 @@ const choix = (cle: 'devier' | 'subir') => () => cle;
 
 // ── Bordée (MDG 14 l.128) ────────────────────────────────────────────────────────────────────────
 const canon: Weapon = { label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [] } as unknown as Weapon;
-const jetDeBordee = (roll: number, sl: number): JetDePiece => ({ piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll, success: true, sl });
+const jetDeBordee = (roll: number, sl: number): JetDePiece => ({ piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll, success: verdictFixe(true), sl: drFixe(sl) });
 /** Double réussi : Coup Critique (LDB 13 l.183). */
 const coupCritique = (): JetDePiece => jetDeBordee(55, 4);
 const coupSimple = (): JetDePiece => jetDeBordee(74, 2);
@@ -148,7 +149,7 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
 // ── Marin d'un Critique de coque à l'Équipage (MDG 13 l.584) ────────────────────────────────────
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 /** CC réussi, DR 2, 44 en double : Coup Critique (LDB 13). */
-const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: true, sl: 2, difficulty: 'intermediaire' as const };
+const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
 const marinHeros = (pb = 20): Combatant => mk('heros', 'marin', { pos: { x: 6, y: 5 }, armour: { ...PA3 }, items: [piece()], wounds: blessuresDeBase(20, pb) });
 const contre = (att: Combatant, marin: Combatant): AttackResult => toucheAuJetPose(att, structuredClone(marin), hache, jet, 2, { rng: makeRNG(1595) }, false);
 
@@ -231,7 +232,7 @@ function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLoc
   nav.crewIds = [marin.id];
   poser([mage, nav, marin]);
   const sort = findSpellById('carreau')!;
-  const mres = evaluateMissile(mage, nav, sort, { cast: true, roll: 21, target: 90, sl: 4, isCritical: true, isFumble: false });
+  const mres = evaluateMissile(mage, nav, sort, { cast: true, roll: 21, target: 90, sl: drFixe(4), isCritical: true, isFumble: false });
   seedBattleRng(SEED_JAMBE_DROITE);
   const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0 } };
   applyHullCriticalToTarget(nav, 'voile', [], banc.setState, {

@@ -22,6 +22,7 @@ import { cascadeDeTest } from './cascade.testkit';
 import type { CascadeStep, CascadeTestStep } from './pendings';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,9 +39,9 @@ const mk = (id: string, kind: Combatant['kind'] = 'heros', over: Partial<Combata
 }) as unknown as Combatant);
 
 /** Incantation ENNEMIE figée : Niveau de Compétence 60, cible testée 25 (Difficile + ward), dé 13 → DR 1. */
-const ENEMY_CAST = { cast: true, roll: 13, target: 25, base: 60, sl: 1, isCritical: false, isFumble: false };
+const ENEMY_CAST = { cast: true, roll: 13, target: 25, base: 60, sl: drFixe(1), isCritical: false, isFumble: false };
 /** Jet raté de départ du participant — le dé posé le remplace. */
-const RATE = { roll: 88, target: 30, base: 30, sl: -6, success: false, isDouble: true };
+const RATE = { roll: 88, target: 30, base: 30, sl: drFixe(-6), success: verdictFixe(false), isDouble: true };
 /** Dé posé : 23 sur cible 30 → DR 1, à ÉGALITÉ avec l'incantation figée. */
 const POSE = 23;
 
@@ -107,8 +108,8 @@ describe('LDB 12 l.160 — seam de CASCADE opposée : la nue de l’étape, jama
   const step = (over: Partial<CascadeTestStep> = {}): CascadeStep => ({
     id: 's1', kind: cleDeFixture('test'), actorId: 'A', rollLabel: 'Force Mentale', teste: { characteristic: 'force-mentale' },
     base: 45, target: 25, difficulty: 'difficile',
-    meta: { opposed: { aT: { roll: 13, target: 40, base: 40, sl: 1, success: true, isDouble: false }, attackerId: 'E', attackerName: fixtureText('E'), attackerLabel: 'Force' } },
-    result: { roll: 88, target: 25, sl: -6, success: false },
+    meta: { opposed: { aT: { roll: 13, target: 40, base: 40, sl: drFixe(1), success: verdictFixe(true), isDouble: false }, attackerId: 'E', attackerName: fixtureText('E'), attackerLabel: 'Force' } },
+    result: { roll: 88, target: 25, sl: drFixe(-6), success: verdictFixe(false) },
     ...over,
   });
 

@@ -20,7 +20,7 @@ import { sequenceTableRow } from './sequenceCore';
 import { tavernParams } from './tavernFlow';
 import { testValue } from '../engine/skills';
 import { resetRule, setRule } from '../engine/policy';
-import { evaluateTest, resolveOpposed, type TestResult } from '../engine/tests';
+import { evaluateTest, resolveOpposed, type TestResult, cibleDuTest } from '../engine/tests';
 import { schema } from '../data/schemas/defs/tavernGames';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
@@ -29,6 +29,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,7 +84,7 @@ function validerLancer(resultat: (danseur: boolean, cible: number) => ResultatDu
 
 /** Pose le DR des deux rangées du lancer, puis joue la pinte si elle s'ouvre. */
 function poseLancer(drLanceur: number, drDanseur: number, drAlcool?: number): void {
-  validerLancer((danseur, cible) => ({ roll: 11, target: cible, sl: danseur ? drDanseur : drLanceur, success: true }));
+  validerLancer((danseur, cible) => ({ roll: 11, target: cible, sl: drFixe(danseur ? drDanseur : drLanceur), success: verdictFixe(true) }));
   // Étape de pinte APPENDÉE (lancer raté d'un héros surfacé) : elle se joue dans la MÊME fenêtre.
   const pinte = get().pendingCascade?.participants[get().pendingCascade!.cursor];
   if (pinte?.kind === 'taverneBoisson') {
@@ -91,7 +92,7 @@ function poseLancer(drLanceur: number, drDanseur: number, drAlcool?: number): vo
     const j = pc2.participants.findIndex((s) => s.kind === 'taverneBoisson');
     const parts = [...pc2.participants];
     const ok = (drAlcool ?? 1) >= 0;
-    parts[j] = { ...pinte, result: { roll: ok ? 11 : 99, target: pinte.target!, sl: drAlcool ?? 1, success: ok } };
+    parts[j] = { ...pinte, result: { roll: ok ? 11 : 99, target: pinte.target!, sl: drFixe(drAlcool ?? 1), success: verdictFixe(ok) } };
     banc.setState({ pendingCascade: { ...pc2, participants: parts, cursor: j } });
     get().jetValider('cascade');
   }
@@ -100,8 +101,8 @@ function poseLancer(drLanceur: number, drDanseur: number, drAlcool?: number): vo
 function validerLancerA107DR(): void {
   setRule('test-plus-de-100', true);
   try {
-    const lanceur = evaluateTest(1, 999, 999);
-    const danseur = evaluateTest(100, 20, 20);
+    const lanceur = evaluateTest(1, cibleDuTest(999), 999);
+    const danseur = evaluateTest(100, cibleDuTest(20), 20);
     expect(resolveOpposed(lanceur, danseur)).toMatchObject({ attackerWins: true, netSL: 107 });
     validerLancer((estDanseur) => estDanseur ? danseur : lanceur);
   } finally {
@@ -264,7 +265,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     const participants = [...pc.participants];
     participants[idx] = { ...band, participants: band.participants!.map((row) => ({
       ...row,
-      result: { roll: 11, target: row.target!, sl: row.id.startsWith('danseur-') ? 5 : 0, success: true },
+      result: { roll: 11, target: row.target!, sl: drFixe(row.id.startsWith('danseur-') ? 5 : 0), success: verdictFixe(true) },
     })) };
     banc.setState({ pendingCascade: { ...pc, participants, cursor: idx } });
     get().jetValider('cascade');

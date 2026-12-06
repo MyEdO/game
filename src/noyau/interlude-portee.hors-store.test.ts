@@ -17,6 +17,7 @@ import type { BankDeposit } from './interludeFlow';
 import { jetSansEffet, pratiquer } from './interlude.testkit';
 import { fortuneMax } from '../engine/talentEffects';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 const ALTDORF = { id: 'w', label: 'Monde', places: [{ id: 'altdorf', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: SCENE.id }], routes: [] };
@@ -59,7 +60,7 @@ function revenusDeB(deA: number, carriereB: string, deB = DE.sansEffet): number 
   banc.actions.ensemencerLeTirage(42);
   pratiquer(banc.getState, b, 'revenus');
   banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: true, sl: 1 } }));
+  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
   banc.actions.jetValider('activite');
   return banc.getState().interlude!.perHero[b].revenueBrass;
 }

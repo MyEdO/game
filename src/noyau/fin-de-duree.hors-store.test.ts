@@ -23,6 +23,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -191,7 +192,7 @@ describe('fin de durée — un sort dissipé s’achève et joue sa fin (LDB 46 
     banc.setState({ battle: { ...b, turn: b.order.indexOf(heros.id), acted: false } as BattleState });
     banc.getState().dissiperLeSort(heros.id, sort.spellId, sort.casterId);
     const pd = banc.getState().pendingDispel!;
-    banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: 1, success: true } } });
+    banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: drFixe(1), success: verdictFixe(true) } } });
     banc.getState().jetValider('dissipation');
     expect(ennemi.activeEffects?.some((e) => e.flowAtExpiry)).toBe(false);
     expect(stacks(ennemi, COND.extenue)).toBe(avant + 1);
@@ -206,7 +207,7 @@ describe('fin de durée — un sort réel, lancé, joue sa fin à l’expiration
   it('Danse du désespoir : la cible qui échoue reçoit Exténué au terme des (BFM) Rounds du lanceur, pas avant', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); // le lanceur, resté seul, ne fuit pas
     const { heros, ennemi } = ouvrirLeCombat();
-    banc.setState({ pendingCast: { casterId: ennemi.id, targetId: heros.id, spellId: 'danse-du-desespoir', missile: false, result: { cast: true, roll: 10, target: 60, sl: 1, isCritical: false, isFumble: false } } });
+    banc.setState({ pendingCast: { casterId: ennemi.id, targetId: heros.id, spellId: 'danse-du-desespoir', missile: false, result: { cast: true, roll: 10, target: 60, sl: drFixe(1), isCritical: false, isFumble: false } } });
     banc.getState().jetValider('incantation');
     draineEtapes(banc.getState, 20, () => 100);
     const cible = () => banc.getState().battle!.combatants.find((c) => c.id === heros.id)!;

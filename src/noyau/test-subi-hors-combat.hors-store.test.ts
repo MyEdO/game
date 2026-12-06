@@ -41,6 +41,7 @@ import { findConditionById, findTalentById, spells } from '../data';
 import { SHIP_CRITICAL_TABLES } from '../data/shipCriticals';
 import { desDuTest } from '../engine/dice.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -64,7 +65,7 @@ const lesAutres = (sujetId: string): string => JSON.stringify(get().party.filter
 function acquitter(opts: { success: boolean; sl: number }): void {
   const pt = get().pendingTest;
   expect(pt, 'aucune modale de jet ouverte : la porte n’a pas routé le Test').toBeTruthy();
-  set({ pendingTest: { ...pt!, roll: opts.success ? 1 : 99, success: opts.success, sl: opts.sl } });
+  set({ pendingTest: { ...pt!, roll: opts.success ? 1 : 99, success: verdictFixe(opts.success), sl: drFixe(opts.sl) } });
   get().jetValider('test');
 }
 

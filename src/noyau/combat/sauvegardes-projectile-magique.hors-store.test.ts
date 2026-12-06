@@ -18,6 +18,7 @@ import { emptyScene } from '../monde/scene';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
+import { drFixe } from '../../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,7 +49,7 @@ function setBattle(combatants: Combatant[]): void {
 }
 
 const cr = (sl: number): CastResult =>
-  ({ cast: true, roll: 44, target: 60, sl, isCritical: false, isFumble: false });
+  ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false });
 
 /** Lance le Projectile par le VRAI chemin (`applyCast`) PUIS JOUE LA PORTE : depuis #1508 la sauvegarde
  *  naît en ÉTAPE de dé NON RÉSOLUE (une par cible, poussée avant toute mutation) et c'est la fenêtre qui

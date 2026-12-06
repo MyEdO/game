@@ -22,6 +22,7 @@ import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,7 +58,7 @@ function doneRound(rows: { id: string; sl: number }[]): MancheClose {
     id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
     participants: rows.map((r) => ({
       id: r.id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: 'athletisme' } }, base: 40, target: 40, interactive: true,
-      result: { roll: 40, target: 40, sl: r.sl, success: r.sl >= 0 },
+      result: { roll: 40, target: 40, sl: drFixe(r.sl), success: verdictFixe(r.sl >= 0) },
     })),
   }];
   return { participants };
@@ -105,7 +106,7 @@ describe('Poursuite — l’exemple canonique du Source (LDB 15 l.98-102)', () =
         ],
       }),
     });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: sigrid.id, sl: 3 }, { id: eichengard.id, sl: 2 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: sigrid.id, sl: drFixe(3) }, { id: eichengard.id, sl: drFixe(2) }]));
 
     // Étape 3 : 0 − 3 = −3 → Distance −1, les Personnages rattrapent (l.100).
     expect(deltas().manche).toBe(-3);
@@ -135,7 +136,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
     banc.setState({ sequence: pursuitSeq({ distance: 1, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: -6 }, { id: b.id, sl: 2 }, { id: c.id, sl: 3 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
     const choix = banc.getState().pendingCascade!.participants[0];
     expect(choix.options?.find((o) => o.key === 'sacrifier')?.label).toBe('Abandonner Alix'); // DR le plus bas
     expect(choix.actorId, 'jamais l’abandonné qui décide de son sort').not.toBe(a.id);
@@ -145,7 +146,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
     banc.setState({ sequence: pursuitSeq({ distance: 1, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: -6 }, { id: b.id, sl: 2 }, { id: c.id, sl: 3 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
     const choix = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetRegler('cascade', 'choix', 'sacrifier', choix.id);
     banc.getState().jetValider('cascade');
@@ -168,7 +169,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     });
     // Les deux coureurs restants sont rapides : le recalcul (d) laisse la poursuite OUVERTE, ce qui rend
     // le retrait du poursuivant arrêté observable dans l'état.
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: -6 }, { id: b.id, sl: 12 }, { id: c.id, sl: 13 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(12) }, { id: c.id, sl: drFixe(13) }]));
     banc.getState().jetRegler('cascade', 'choix', 'sacrifier', banc.getState().pendingCascade!.participants[0].id);
     banc.getState().jetValider('cascade');
     const p = pursuitOf(banc.getState())!;
@@ -186,7 +187,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
         policy: { ...PURSUIT_POLICY_DEFAUT, prioritaires: [b.id] }, // la scène ne veut QUE Brun
       }),
     });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: -6 }, { id: b.id, sl: 2 }, { id: c.id, sl: 3 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
     banc.getState().jetRegler('cascade', 'choix', 'sacrifier', banc.getState().pendingCascade!.participants[0].id);
     banc.getState().jetValider('cascade');
     const p = pursuitOf(banc.getState())!;
@@ -206,7 +207,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
         foes: [{ label: fixtureText('Voleur agile'), movement: 5, skill: 90 }, { label: fixtureText('Gros Jean'), movement: 3, skill: 1 }],
       }),
     });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: 3 }, { id: b.id, sl: 3 }, { id: c.id, sl: 3 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(3) }, { id: b.id, sl: drFixe(3) }, { id: c.id, sl: drFixe(3) }]));
     const p = pursuitOf(banc.getState())!;
     expect(p.phase).toBe('choix-poursuivants');
     const choix = banc.getState().pendingCascade!.participants[0];

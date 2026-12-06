@@ -33,6 +33,8 @@ import {
   type OpposedResult,
   type OrigineDuJet,
   type TestResult,
+  cibleBrute,
+  verdictNaturel,
 } from '../engine/tests';
 import type { TestJete } from './bus';
 import { castInfo, castInfoIsPrayer, castTestOf } from '../engine/magic';
@@ -591,7 +593,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: nu
   const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, critique, maladresse, forcee, puissance } = options;
   const teste: TestJete['reference'] | null | undefined = puissance ? { genre: 'puissance' } : reference;
   const c = r?.target ?? cible ?? null;
-  const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, c, undefined, getTestPolicy(cat)).success);
+  const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ target: c }), undefined, getTestPolicy(cat)).success);
   return {
     genre: 'test', id, qui: qui ?? null, test, reference, ...(sort ? { sort } : {}),
     cible: masque ? null : c,
@@ -923,7 +925,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (pa.target2 != null && pa.skill2) lignes.push(ligne(pa.heroId, pa.skill2, pa.roll != null ? { roll: pa.roll, target: pa.target2, sl: pa.sl2 ?? 0, success: pa.success2 } : null, pa.target2, undefined, cat));
     const armee = s.massBattle?.ennemi;
     if (!armee || pa.enemyValue == null || pa.enemyRoll == null) return vue('activite', lignes);
-    lignes.push(ligne(armee.combatant.id, libelleDePuissance(armee.label), evaluateTest(pa.enemyRoll, pa.enemyValue, undefined, getTestPolicy(cat)), null, { masque: r ? undefined : 'roll', puissance: true }, cat));
+    lignes.push(ligne(armee.combatant.id, libelleDePuissance(armee.label), evaluateTest(pa.enemyRoll, cibleDuTest(pa.enemyValue, undefined, undefined, getTestPolicy(cat)), undefined, getTestPolicy(cat)), null, { masque: r ? undefined : 'roll', puissance: true }, cat));
     return vue('activite', lignes, r && { gagnante: pa.success ? 0 : lignes.length - 1, drNet: Math.abs(pa.enemySL ?? 0) }, undefined, 'oppose');
   },
   marchandage: (s, cat) => {
@@ -1004,7 +1006,8 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
     : opp;
   const adversaire = ligne(opp.attackerId, libelleDuJetFige(auteur, cat), opp.aT, undefined, { id: 'adversaire', masque: revele ? undefined : 'roll', reference: referenceDuSujet(opp.test) }, cat);
   const jetDeReponse = reponse.genre === 'test' && reponse.jet;
-  const test = r && jetDeReponse && hydrateTR({ ...r, base, success: jetDeReponse.reussi });
+  const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
+  const test = naturel && hydrateTR({ ...naturel, base });
   const opposition = revele && test && !jetDeReponse.forcee ? oppositionEnVue(resoudreOppositionDeCascade(test, fige, base)) : null;
   const taverne = mancheOpposeeDeTaverneEnVue(s, step, cat);
   const issue = taverne?.issue;
@@ -1014,7 +1017,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
 }
 
 function jetPropre(r: CascadeRoll | null, oppose: boolean, forcee: boolean | undefined, cat: Catalogue): CascadeRoll | null {
-  return r && oppose ? { ...r, success: forcee || evaluateTest(r.roll, r.target, undefined, getTestPolicy(cat)).success } : r;
+  return r && oppose ? { ...r, success: verdictNaturel(forcee ? { ...r, forcee: true } : r, getTestPolicy(cat)) } : r;
 }
 
 /** Étape de cascade non hôte, courante puis au bilan. */

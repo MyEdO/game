@@ -17,6 +17,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { TestResult } from '../engine/tests';
 import type { Jeu } from './etat';
+import { issue } from '../engine/tests.testkit';
 
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
 type Rendu = NonNullable<LivreDeTest['rendus.json']>[number];
@@ -37,7 +38,7 @@ const CATALOGUE = catalogueDeTest({
 });
 const REGARD = collectionDuCatalogue('maneuvers', CATALOGUE).find((m) => m.id === REGARD_DE_TEST.id)!;
 /** Le jet de l'attaquant, réussi de 5 DR. */
-const JET: TestResult = { roll: 6, target: 70, base: 70, success: true, sl: 5, isDouble: false } as TestResult;
+const JET: TestResult = { roll: 6, target: 70, base: 70, ...issue(5, true), isDouble: false };
 
 let banc: Banc;
 let coups: ChargeDAttaque[];

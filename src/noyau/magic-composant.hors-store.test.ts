@@ -28,6 +28,7 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -53,7 +54,7 @@ function mageInBattle(): Combatant {
   return banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
 }
 
-const reussite: CastResult = { cast: true, roll: 20, target: 60, sl: 4, isCritical: false, isFumble: false };
+const reussite: CastResult = { cast: true, roll: 20, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
 
 describe('composant d’incantation au point d’incantation (LDB 46 l.111)', () => {
   it('Imparfaite Majeure → Mineure, le composant est consumé', () => {

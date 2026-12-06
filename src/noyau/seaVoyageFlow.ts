@@ -112,7 +112,7 @@ import { COMPETENCE_DU_MODE, estCompetenceDePropulsion, type PropulsionKind } fr
 import { deMonde, formatDice, roll as rollDice, tirer, type RNG, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { findTableEntry } from '../engine/tables';
-import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleMesuree } from '../engine/tests';
+import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleMesuree, cibleBrute, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { testValue, partyAssisted, partyBest, peutTenter, refusPersonneNePeutTenter, type SupportDetail, type TestDesigne } from '../engine/skills';
@@ -2336,7 +2336,7 @@ function openSteamSave(get: Get, set: Set, failDamage: Tirage, rng: RNG): void {
       actorId: eng.id, skillValue: value, difficulty: 'intermediaire',
       ...cibleMesuree(rollLine({ actor: eng, test: { characteristic: 'initiative' }, difficulty: 'intermediaire', valeur: value }, get().catalogue)),
       scaldOps: [{ op: 'wounds', amount: dmg, ignoreTB: false, ignoreAP: true }], // « qui ignorent l'Armure » (le BE reste déduit)
-      roll: null, success: false, sl: 0,
+      roll: null, ...ISSUE_AVANT_LE_JET,
     } satisfies PendingSteamSave,
   });
 }
@@ -3379,7 +3379,7 @@ export const TABLES = {
       const rng = battleRng();
       if (hull && seaRig(hull, undefined, get().catalogue).mode === 'vapeur') {
         const triggered = (step.participants ?? []).some((x) => estJete(x.result)
-          && steamBreakdownTriggered({ success: evaluateTest(x.result.roll, x.result.target).success, sl: x.result.sl, isDouble: isDoubleRoll(x.result.roll) }));
+          && steamBreakdownTriggered({ success: evaluateTest(x.result.roll, cibleBrute(x.result)).success, sl: x.result.sl, isDouble: isDoubleRoll(x.result.roll) }));
         if (triggered) {
           // Tirage POST-POSE de la table de panne : l'étape `equipage-progression` est déjà posée, ce dé en est la
           // conséquence — au dé de sa table, même position RNG qu'inline (MDG 12 l.313).

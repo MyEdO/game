@@ -28,7 +28,7 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, draineCascade, membresHorsDifficulte, poseSurDeNonTombe } from './cascade.testkit';
-import { JET_DE_TEST } from '../engine/tests.testkit';
+import { JET_DE_TEST, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { acheterAuMarche } from './cargaison.testkit';
 import { applierDe } from './cascade';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
@@ -307,7 +307,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
       const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0])!;
       // Légère brise, vent arrière : aucun pourcentage de vent, le M du jour est le M de base.
       set({ travelPlan: { ...plan, sea: { ...plan.sea!, weather: { ...plan.sea!.weather, vent: 'legere-brise' }, windFrom: 'ouest' } } });
-      applierDe('equipage-progression')!(get, set, { id: 'p', kind: 'equipage-progression', label: fixtureText('Progression'), result: { roll: 0, target: 0, sl: 2, success: true } }, undefined, { steps: [], index: 0 });
+      applierDe('equipage-progression')!(get, set, { id: 'p', kind: 'equipage-progression', label: fixtureText('Progression'), result: { roll: 0, target: 0, sl: drFixe(2), success: verdictFixe(true) } }, undefined, { steps: [], index: 0 });
       return get().travelPlan!.sea!.effMToday;
     };
     const sans = progression([]);
@@ -600,7 +600,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   /** Lance le Test ouvert par le flux, en pose l'issue, puis le valide. */
   const joueLeTest = (reussi: boolean) => {
     get().jetLancer('test');
-    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: reussi, sl: reussi ? 1 : -3 } });
+    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) } });
     get().jetValider('test');
   };
 
@@ -901,7 +901,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
   };
   const joueLeTest = (reussi: boolean) => {
     get().jetLancer('test');
-    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: reussi, sl: reussi ? 1 : -3 } });
+    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) } });
     get().jetValider('test');
   };
   /** Pose, dans l'ordre, les dés des valeurs liées que l'escale a ouverts à la porte (`valeurLieeDe`). */
@@ -1494,7 +1494,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   }
   const joueLeTest = (reussi: boolean) => {
     get().jetLancer('test');
-    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: reussi, sl: reussi ? 1 : -3 } });
+    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) } });
     get().jetValider('test');
   };
   const profil = () => currentPort(get)!.port;

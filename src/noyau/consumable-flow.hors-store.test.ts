@@ -26,6 +26,7 @@ import { resetData } from '../data/overrides';
 import { findTrappingById } from '../data';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,7 +63,7 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
     expect(banc.getState().party.find((c) => c.id === 'h2')!.items!.some((i) => i.uid === 'bel1')).toBe(false); // consommé
 
     // Échec forcé → la branche `fail` programme le sommeil « au bout de 2-3 heures » (150 min).
-    banc.setState({ pendingTest: { ...pt, roll: 99, success: false, sl: -2 } });
+    banc.setState({ pendingTest: { ...pt, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } });
     banc.getState().jetValider('test');
     const sched = banc.getState().scheduledEffects;
     expect(sched).toHaveLength(1);
@@ -87,7 +88,7 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
     giveItem(h2, 'belladone', 'bel1');
     banc.setState({ party: [h2] });
     banc.getState().utiliserLObjet('bel1');
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 1, success: true, sl: 3 } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 1, success: verdictFixe(true), sl: drFixe(3) } });
     banc.getState().jetValider('test');
     expect(banc.getState().scheduledEffects).toHaveLength(0);
   });

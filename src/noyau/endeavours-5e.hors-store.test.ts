@@ -24,6 +24,7 @@ import { draineEtapes } from './cascade.testkit';
 import { confirmerLeTestDuFlow, offreALOp, poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const DIX_CO = { gold: 10, silver: 0, brass: 0 };
 
@@ -63,7 +64,7 @@ const rangeeDe = (tableId: string, forme: (o: ReturnType<typeof evenementDuJet>[
 /** Joue le jet d'Activité en attente, posé à `success`. */
 function jouerLeJet(banc: Banc, success: boolean): void {
   banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success, sl: success ? 1 : -2 } }));
+  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(success ? 1 : -2) } }));
   banc.actions.jetValider('activite');
 }
 
@@ -282,7 +283,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   function planifier(banc: Banc, success: boolean, sl: number): void {
     pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage: RESULTAT });
     banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success, sl } }));
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } }));
     banc.actions.jetValider('activite');
   }
 
@@ -291,7 +292,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage: RESULTAT });
     expect(banc.getState().pendingActivity?.difficulty).toBe(PLAN);
     banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: true, sl: 2 } }));
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(2) } }));
     banc.actions.jetValider('activite');
     const { etape, drDuPlan, difficulty, trappingId } = lui(banc).craft!;
     expect([etape, drDuPlan, difficulty, trappingId, accordees(banc) - restantes(banc)]).toEqual(['pret', 2, CONSTRUCTION, RESULTAT, 1]);

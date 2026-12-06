@@ -9,7 +9,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { rollCrewRole } from './shipManeuver';
 import { endShanty, applyShantyToCrew, quartIndex, QUART_MINUTES } from './shipCrew';
 import { makeRNG } from '../engine/dice';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { propulsionDuNavire } from '../engine/shipBuild';
 
 import { jete } from '../engine/tests.testkit';
@@ -197,7 +197,7 @@ describe('Commandant émérite (MDG 09 l.50-54) — +niveau DR aux Tests d’éq
     const sans = { ...c, talents: [] } as Combatant;
     const without = jete(rollCrewRole(sans, 'capitaine', navigation(), makeRNG(11), false, undefined, undefined, catalogue())!.result);
     expect(withTalent.roll).toBe(without.roll); // même dé (même seed)
-    if (evaluateTest(withTalent.roll, withTalent.target).success) expect(withTalent.sl).toBe(without.sl + 3);
+    if (evaluateTest(withTalent.roll, cibleDuTest(withTalent.target)).success) expect(withTalent.sl).toBe(without.sl + 3);
     else expect(withTalent.sl).toBe(without.sl); // raté → pas de bonus
   });
 });

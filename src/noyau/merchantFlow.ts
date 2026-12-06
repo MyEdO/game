@@ -16,7 +16,7 @@ import { isHeld } from '../engine/weaponLoad';
 import {
   bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
 } from '../engine/bargain';
-import { SL_ASTOUNDING, cibleMesuree, estJete } from '../engine/tests';
+import { SL_ASTOUNDING, cibleMesuree, estJete, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { entreeDeFait, faitDAcquisition, faitDArgent, faitDePrix, objetRecu, type FaitDAcquisition, type FaitDePrix } from '../engine/faits';
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
@@ -1433,7 +1433,7 @@ function openAppraise(
     mode, skillLabel: refLabel('skills', APPRAISE_SKILL[mode].skill, undefined, cat),
     truePriceBrass: fiche ? toBrass(priceToMoney(fiche.price)) : 0,
     availability: fiche?.availability ?? null,
-    ligne, ...cibleMesuree(ligne), roll: null, success: false, sl: 0,
+    ligne, ...cibleMesuree(ligne), roll: null, ...ISSUE_AVANT_LE_JET,
   } });
 }
 

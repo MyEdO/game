@@ -13,7 +13,7 @@ import { entreeDeFait, faitDArgent, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { d10, roll, rollDice } from '../engine/dice';
-import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure } from '../engine/tests';
+import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure, ISSUE_AVANT_LE_JET, type DR, type Verdict } from '../engine/tests';
 import { pushStep, startCascade } from './cascade';
 import { applyEffects, drainPendingLog, entreesDesOpsDuMonde, jouerFlowEntier, runFlow } from './combatEffects';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
@@ -450,8 +450,8 @@ export interface PendingActivityFields extends PendingBase {
   ligne: RollLineParts;
   roll: number | null;
   target: number;
-  sl: number;
-  success: boolean;
+  sl: DR;
+  success: Verdict;
   /** DR que les modificateurs de la période ajoutent au Test (`modificateursDeLActivite`). CRB 046 l.29 */
   dr?: number;
   /** Test étendu (Artisanat/Rituel) : progression (avant ce jet) et cible. */
@@ -496,14 +496,14 @@ export interface PendingActivityFields extends PendingBase {
   teste2?: TestDesigne;
   skillValue2?: number;
   target2?: number;
-  sl2?: number;
-  success2?: boolean;
+  sl2?: DR;
+  success2?: Verdict;
   /** Niveau du Test combiné : `full` = les deux réussies ; `partial` = une seule ; `fail` = aucune. */
   combinedLevel?: 'full' | 'partial' | 'fail';
   // ── Test OPPOSÉ de « Tenez votre position » (l.161) : l'opposition ennemie vit dans `ActivityOpposition` ──
   /** DR net de l'ennemi au Test opposé de tenue (positif = l'ennemi l'emporte). */
   enemySL?: number;
-  forcee?: boolean;
+  forcee?: true;
   /** Coût en sous de cuivre engagé par CETTE Activité (Réputation, LDB 23 l.228-234 : « le maximum de
    *  vos revenus standards », dépensé MÊME sur échec — calculé à l'ouverture, débité à la résolution). */
   costBrass?: number;
@@ -697,7 +697,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     pendingActivity: {
       heroId, kind: 'catalog', activityId, label: def.label,
       skillLabel: testSkillLabel(preJet.test, cat), skillValue: preJet.value, ligne: preJet.ligne,
-      roll: null, target: 0, sl: 0, success: false,
+      roll: null, target: 0, ...ISSUE_AVANT_LE_JET,
       ...ligneDeMod,
       ...(dr ? { dr } : {}),
       teste: structuredClone(preJet.test), // #2097

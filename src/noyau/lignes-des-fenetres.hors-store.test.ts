@@ -7,6 +7,7 @@ import { bilanDuRound, degatsDEnfoncement } from './enfoncerUnePorte';
 import { dureeDeChanson } from './shipCrew';
 import { ligneDAttaquantDeManoeuvre, ligneDeCorpsACorpsBrut, ligneDeDistraire, ligneDuCalmeDistrait, distraireAttackValue } from './combatManeuvers';
 import { ligneDEsquiveDeDesengagement } from './combat/desengagement';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,7 @@ describe('Enfoncer une porte (EDO 11 l.89-95)', () => {
 
   it('la porte cède quand la somme du Round atteint ses Blessures restantes, et tient sinon', () => {
     const coups = (...d: number[]) => ({ label: 'P', doorBE: 4, doorB: 5, doorBmax: 5,
-      participants: d.map((damage, i) => ({ id: `h${i}`, interactive: true, result: { roll: 10, target: 40, sl: 3, damage } })) });
+      participants: d.map((damage, i) => ({ id: `h${i}`, interactive: true, result: { roll: 10, target: 40, sl: drFixe(3), damage } })) });
     expect(bilanDuRound(coups(3, 2))).toEqual({ degats: 5, reste: 0, cede: true, complet: true });
     expect(bilanDuRound(coups(3, 1))).toEqual({ degats: 4, reste: 1, cede: false, complet: true });
   });

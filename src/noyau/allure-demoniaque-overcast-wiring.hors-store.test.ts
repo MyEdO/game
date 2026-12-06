@@ -23,6 +23,7 @@ import { battleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { composerLeJeu } from '../hote/catalogue';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerStep (feuille on:target, non-missile)', () => {
@@ -186,7 +187,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
   it('deux rangées 10 font deux choix distincts sans relancer le Tableau', () => {
     const { banc, jeu, porteur, etape } = lancerAllure(36);
     const pending = jeu().pendingCast!;
-    banc.setState({ pendingCast: { ...pending, result: { ...pending.result!, sl: 10 } } });
+    banc.setState({ pendingCast: { ...pending, result: { ...pending.result!, sl: drFixe(10) } } });
     jeu().jetRegler('incantation', 'surincantationDuree', 1);
     jeu().jetValider('incantation');
     const premier = etape()!;

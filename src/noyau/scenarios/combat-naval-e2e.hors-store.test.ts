@@ -22,6 +22,7 @@ import type { TestResult } from '../../engine/tests';
 import { makeRNG } from '../../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteDe } from '../../engine/journal.testkit';
+import { issue } from '../../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +43,7 @@ const byId = (b: BattleState, id: string) => b.combatants.find((c) => c.id === i
 
 /** Jet de touche RÉUSSI déterministe (le boarder/canonnier place ses coups) — la RÉSOLUTION (Dégâts, coque,
  *  Tailles, BE) reste celle du moteur réel via `rederivePassiveAttack`. */
-const goodHit: TestResult = { roll: 6, target: 70, success: true, sl: 5, isDouble: false } as TestResult;
+const goodHit: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: false };
 
 /** Fait TRAVERSER `mover` jusqu'au contact de `target` : trouve une case adjacente ATTEIGNABLE (chemin réel,
  *  empreintes respectées), l'y place, et noue l'Engagement mutuel. Renvoie le chemin (preuve de traversée). */

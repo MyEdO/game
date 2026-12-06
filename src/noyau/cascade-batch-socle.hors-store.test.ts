@@ -14,6 +14,7 @@ import type { Combatant } from '../engine/types';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -169,7 +170,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
     };
     const step = frozenOpposedBatchStep(
       [d1, d2], ft, { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW }, EMPTY_FLOW, attaquant,
-      { roll: 40, target: 50, sl: 1, success: true, isDouble: false },
+      { roll: 40, target: 50, sl: drFixe(1), success: verdictFixe(true), isDouble: false },
     );
     expect(step).toBeTruthy();
     expect(step!.menace).toBe('maladie');
@@ -195,8 +196,8 @@ function commitRows(results: BatchParticipant['result'][]): void {
   banc.getState().jetValider('cascade');
 }
 
-const LOSE = (target: number) => ({ roll: 99, target, sl: -2, success: false });
-const WIN = (target: number) => ({ roll: 1, target, sl: 2, success: true });
+const LOSE = (target: number) => ({ roll: 99, target, sl: drFixe(-2), success: verdictFixe(false) });
+const WIN = (target: number) => ({ roll: 1, target, sl: drFixe(2), success: verdictFixe(true) });
 
 describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la Psychologie', () => {
   it('bande de VOYAGE (`resistanceALaMeteo`, EDOC 8 l.86/127) : la rangée ratée déclenche les Crampes de SON porteur', () => {

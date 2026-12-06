@@ -450,7 +450,7 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
 
   it('palier « échec normal » (DR ≤ −2) → Sonné seul (ctx.margin lu par slThreshold)', () => {
     const c = withCrampes();
-    fireOwnTestFailed(noBattle(), c, { sl: -2, rng: makeRNG(1) });
+    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-2), rng: makeRNG(1) });
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')).toBeUndefined();
     expect(cond(c, 'inconscient')).toBeUndefined();
@@ -459,21 +459,21 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('palier « Impressionnant » (DR ≤ −4) → Sonné + Test de FM raté → À Terre (résolu INLINE)', () => {
     const c = withCrampes();
     // rng FM raté (jet haut) : le sous-Test se résout inline, sa branche fail pose À Terre.
-    fireOwnTestFailed(noBattle(), c, { sl: -4, rng: deFixe(98) });
+    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-4), rng: deFixe(98) });
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')?.value).toBe(1);
   });
 
   it('palier « Impressionnant » — Test de FM RÉUSSI → pas d’À Terre (branche success vide)', () => {
     const c = withCrampes();
-    fireOwnTestFailed(noBattle(), c, { sl: -4, rng: deFixe(1) }); // jet bas → réussite
+    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-4), rng: deFixe(1) }); // jet bas → réussite
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')).toBeUndefined();
   });
 
   it('palier « Stupéfiant » (DR ≤ −6) : les trois paliers tirent cumulativement (« ou pire »)', () => {
     const c = withCrampes();
-    fireOwnTestFailed(noBattle(), c, { sl: -6, rng: deFixe(98) }); // FM raté
+    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-6), rng: deFixe(98) }); // FM raté
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')?.value).toBe(1);
     expect(cond(c, 'inconscient')?.value).toBe(1);
@@ -483,7 +483,7 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
     const c = withCrampes();
     // Le FM raté a un DR très négatif (cible basse ≈ FM−20) : sans garde, il ré-émettrait onOwnTestFailed
     // et empilerait un 2ᵉ Sonné. La garde de ré-entrance le bloque → Sonné reste à 1 pion.
-    fireOwnTestFailed(noBattle(), c, { sl: -4, rng: deFixe(99) });
+    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-4), rng: deFixe(99) });
     expect(cond(c, 'sonne')?.value).toBe(1);
   });
 });
@@ -513,7 +513,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     seedBattleRng(1);
     const { H } = combat();
     addCrampes(H);
-    fireOwnTestFailed(banc.getState, H, { rng: desDuTest, sl: -4, set: banc.setState });
+    fireOwnTestFailed(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
     expect(hasCondition(H, 'sonne', cat)).toBe(true);   // palier 1 inline
     expect(hasCondition(H, 'a-terre', cat)).toBe(false); // palier 2 DIFFÉRÉ en cascade (pas résolu inline)
     const step = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeclenche');
@@ -526,7 +526,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const { H } = combat();
     H.characteristics['force-mentale'] = 1; // FM minimale → le Test de FM échoue à coup sûr
     addCrampes(H);
-    fireOwnTestFailed(banc.getState, H, { rng: desDuTest, sl: -4, set: banc.setState });
+    fireOwnTestFailed(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
     const before = cond(H, 'sonne')?.value ?? 0;
     banc.getState().jetLancer('cascade'); // résout le FM (échec) → À Terre, PAS un 2ᵉ Sonné
     const H2 = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -539,7 +539,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const { E } = combat();
     E.characteristics['force-mentale'] = 1; // FM minimale → échec inline → À Terre
     addCrampes(E);
-    fireOwnTestFailed(banc.getState, E, { rng: desDuTest, sl: -4, set: banc.setState });
+    fireOwnTestFailed(banc.getState, E, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche')).toBeFalsy();
     expect(hasCondition(E, 'a-terre', cat)).toBe(true); // résolu inline (PNJ)
   });
@@ -566,6 +566,7 @@ import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { jetDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
   function combat() {
@@ -583,7 +584,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     return { H, E: E[0] };
   }
   const wpn = (c: Combatant): Weapon => c.weapons?.[0] ?? ({ label: 'Poing', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as Weapon);
-  const missDetail = (sl: number) => ({ label: 'CC', base: 40, modifier: 0, target: 40, roll: 99, success: false, sl, difficulty: 'intermediaire' as const });
+  const missDetail = (sl: number) => ({ label: 'CC', base: 40, modifier: 0, target: 40, roll: 99, success: verdictFixe(false), sl: drFixe(sl), difficulty: 'intermediaire' as const });
 
   it('ATTAQUANT porteur qui RATE son jet d’attaque (CC) → Crampes (Sonné)', () => {
     seedBattleRng(1);

@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import {
@@ -41,6 +41,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './combatEffects';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe, issue } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -78,7 +79,7 @@ const leftOf = (heroId: string) => banc.getState().interlude?.perHero[heroId]?.l
 /** Injecte un résultat de jet connu dans la modale d'Activité (canal UNIFIÉ) puis l'applique. */
 function resolveBattleTest(over: { roll: number; success: boolean; sl: number } & Record<string, unknown>) {
   const pa = banc.getState().pendingActivity!;
-  banc.setState({ pendingActivity: { ...pa, ...over } });
+  banc.setState({ pendingActivity: { ...pa, ...over, ...issue(over.sl, over.success) } });
   banc.getState().jetValider('activite');
 }
 
@@ -160,7 +161,7 @@ describe('Discours inspirant (l.71)', () => {
     start();
     prep('inspire');
     expect(pending()?.activityId).toBe('inspire');
-    resolveBattleTest({ roll: 20, success: true, sl: 2 });
+    resolveBattleTest({ roll: 20, success: verdictFixe(true), sl: drFixe(2) });
     expect(mbState().firstRoundBonus).toBe(10);
     expect(mbState().activitiesDone).toContain('inspire');
   });
@@ -168,7 +169,7 @@ describe('Discours inspirant (l.71)', () => {
   it('un échec ne donne aucun bonus', () => {
     start();
     prep('inspire');
-    resolveBattleTest({ roll: 95, success: false, sl: -3 });
+    resolveBattleTest({ roll: 95, success: verdictFixe(false), sl: drFixe(-3) });
     expect(mbState().firstRoundBonus).toBe(0);
     expect(mbState().activitiesDone).toContain('inspire');
   });
@@ -191,7 +192,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
     start({}, partyWithWarLore());
     prep('planification');
     expect(pending()?.activityId).toBe('planification');
-    resolveBattleTest({ roll: 10, success: true, sl: 3 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(3) });
     const mb = mbState();
     expect(mb.modificateurAllie).toBe(10); // Succès (DR 3 < 6) → +10 (l.81)
     expect(mb.planned).toBe(true);
@@ -201,7 +202,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
   it('Planification Stupéfiante (DR ≥ 6) : +20 (l.89)', () => {
     start({}, partyWithWarLore());
     prep('planification');
-    resolveBattleTest({ roll: 3, success: true, sl: 6 });
+    resolveBattleTest({ roll: 3, success: verdictFixe(true), sl: drFixe(6) });
     expect(mbState().modificateurAllie).toBe(20);
   });
 
@@ -212,11 +213,11 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
     expect(pending()).toBeNull();
     // Repérage réussi → `scouted` (Test combiné : full).
     prep('reperage');
-    resolveBattleTest({ roll: 10, success: true, sl: 2, success2: true, sl2: 2, combinedLevel: 'full' });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2), success2: true, sl2: 2, combinedLevel: 'full' });
     expect(mbState().scouted).toBe(true);
     // Sabotage maintenant possible : −5 sur la Puissance de DÉPART (wounds.max) ET la courante.
     prep('sabotage');
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     expect(armyStartMight(mbState().ennemi)).toBe(50); // 55 − 5
     expect(armyMight(mbState().ennemi)).toBe(50);
   });
@@ -224,7 +225,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
   it('Rassembler des forces (l.96) : Stupéfiant → +10 de Puissance de DÉPART (le plafond suit)', () => {
     start({ puissanceAlliee: 50 });
     prep('rassembler-des-forces');
-    resolveBattleTest({ roll: 3, success: true, sl: 6 });
+    resolveBattleTest({ roll: 3, success: verdictFixe(true), sl: drFixe(6) });
     expect(armyStartMight(mbState().allie)).toBe(60);
     expect(armyMight(mbState().allie)).toBe(60);
   });
@@ -293,7 +294,7 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
     const pa = pending()!;
     expect(pa.activityId).toBe('reperage');
     expect(pa.target2).toBeGreaterThan(0); // seconde cible = Test combiné
-    resolveBattleTest({ roll: 10, success: true, sl: 3, success2: true, sl2: 2, combinedLevel: 'full' });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(3), success2: true, sl2: 2, combinedLevel: 'full' });
     expect(mbState().scouted).toBe(true);
     expect(mbState().planningBonus).toBe(10);
   });
@@ -314,13 +315,13 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
   it('Infiltration combinée : partial (une seule) NE réussit PAS l\'Activité', () => {
     start({}, partyWithWarLore());
     prep('planification');
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     prep('infiltration');
     const pa = pending()!;
     expect(pa.activityId).toBe('infiltration');
     expect(pa.target2).toBeGreaterThan(0);
     const modBefore = mbState().modificateurAllie;
-    resolveBattleTest({ roll: 40, success: true, sl: 1, success2: false, sl2: -1, combinedLevel: 'partial' });
+    resolveBattleTest({ roll: 40, success: verdictFixe(true), sl: drFixe(1), success2: false, sl2: -1, combinedLevel: 'partial' });
     expect(mbState().modificateurAllie).toBe(modBefore); // aucun gain
     expect(mbState().activitiesDone).toContain('infiltration');
   });
@@ -332,11 +333,11 @@ describe('Scènes cinématiques — MULTI-PJ en Soutien (l.116-118)', () => {
     auRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
     const first = pending()!.heroId;
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'compte-a-rebours');
     const second = pending()!.heroId;
     expect(second).not.toBe(first);
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     const mb = mbState();
     expect(armyMight(mb.ennemi)).toBe(55 - 10 - 10); // cumul (−10 Ligne de mire [succès → général tombe], −10 Compte à rebours)
     expect(mb.actedHeroes).toHaveLength(2);
@@ -347,9 +348,9 @@ describe('Scènes cinématiques — MULTI-PJ en Soutien (l.116-118)', () => {
     start({ situations: [['ligne-de-mire', 'compte-a-rebours', 'motivation']] });
     auRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'compte-a-rebours');
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
     expect(pending()).toBeNull();
   });
@@ -358,7 +359,7 @@ describe('Scènes cinématiques — MULTI-PJ en Soutien (l.116-118)', () => {
     start({ situations: [['ligne-de-mire']] });
     auRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    resolveBattleTest({ roll: 10, success: true, sl: 2 }); // succès simple
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) }); // succès simple
     expect(armyMight(mbState().ennemi)).toBe(55 - 10); // −5 (succès) −5 (général tombé)
   });
 
@@ -366,7 +367,7 @@ describe('Scènes cinématiques — MULTI-PJ en Soutien (l.116-118)', () => {
     start({ situations: [['survol'], ['survol']] });
     auRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'survol');
-    resolveBattleTest({ roll: 5, success: true, sl: 2 }); // succès simple : pas d'approche au Corps à corps
+    resolveBattleTest({ roll: 5, success: verdictFixe(true), sl: drFixe(2) }); // succès simple : pas d'approche au Corps à corps
     expect(armyMight(mbState().ennemi)).toBe(55 - 5); // −5 seulement, général debout
   });
 
@@ -399,7 +400,7 @@ describe('Scènes cinématiques — MULTI-PJ en Soutien (l.116-118)', () => {
     choix.scene(idSurvol);
     const pa = get().pendingActivity!;
     expect(pa.activityId).toBe(idSurvol);
-    banc.setState({ pendingActivity: { ...pa, roll: 3, success: false, sl: -6 } });
+    banc.setState({ pendingActivity: { ...pa, roll: 3, success: verdictFixe(false), sl: drFixe(-6) } });
     cloturesDInterlude(get, banc.setState).activite();
     expect(mbState().imposed).toContain(idCharge);
     expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('mbf.chain', { scene: nomCharge }));
@@ -437,7 +438,7 @@ describe('Enchaînement de Scènes (l.169) : Compte à rebours échoué → Moti
     start({ situations: [['compte-a-rebours'], ['ligne-de-mire']] });
     auRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'compte-a-rebours');
-    resolveBattleTest({ roll: 95, success: false, sl: -2 });
+    resolveBattleTest({ roll: 95, success: verdictFixe(false), sl: drFixe(-2) });
     expect(mbState().imposed).toContain('motivation');
     seedBattleRng(7);
     banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
@@ -603,7 +604,7 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
     const pa = pending()!;
     expect(pa.battle).toBe('round');
     expect(pa.enemyValue).toBeGreaterThan(0); // jet opposé de l'ennemi figé
-    resolveBattleTest({ roll: 10, success: true, sl: 3, enemySL: -2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(3), enemySL: -2 });
     const mb = mbState();
     expect(armyMight(mb.ennemi)).toBe(55 - 2);
     expect(mb.sceneState['tenez-votre-position'].held).toBe(1);
@@ -618,7 +619,7 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
     const mb0 = mbState();
     banc.setState({ massBattle: { ...mb0, sceneState: { 'tenez-votre-position': { breakpoint: 8, held: 2, broken: false } } } });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'tenez-votre-position');
-    resolveBattleTest({ roll: 60, success: false, sl: -1, enemySL: 4 }); // breakpoint 12 ≥ 10 → rupture
+    resolveBattleTest({ roll: 60, success: verdictFixe(false), sl: drFixe(-1), enemySL: 4 }); // breakpoint 12 ≥ 10 → rupture
     const mb = mbState();
     expect(mb.sceneState['tenez-votre-position'].breakpoint).toBe(12);
     expect(mb.sceneState['tenez-votre-position'].broken).toBe(true);
@@ -646,8 +647,8 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
     const SEED = 5;
     seedBattleRng(SEED);
     const pjRoll = d100(battleRng());
-    const pjSL = evaluateTest(pjRoll, pj.target).sl;
-    const enemyRoll = [...Array(100).keys()].map((i) => i + 1).find((r) => evaluateTest(r, enemy.enemyValue).sl === pjSL);
+    const pjSL = evaluateTest(pjRoll, cibleDuTest(pj.target)).sl;
+    const enemyRoll = [...Array(100).keys()].map((i) => i + 1).find((r) => evaluateTest(r, cibleDuTest(enemy.enemyValue)).sl === pjSL);
     expect(enemyRoll, 'un d100 ennemi de MÊME DR existe').toBeDefined();
     banc.setState({
       pendingActivity: {
@@ -756,7 +757,7 @@ describe('Affectation explicite d\'un PJ à une action (poste ≠ auto « meille
     const pa = pending()!;
     expect(pa.heroIds).toEqual(expect.arrayContaining([a, b]));
     expect(pa.heroIds).toHaveLength(2);
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     expect(mbState().actedHeroes).toEqual(expect.arrayContaining([a, b]));
     expect(mbState().actedHeroes).toHaveLength(2);
   });
@@ -777,7 +778,7 @@ describe('Affectation explicite d\'un PJ à une action (poste ≠ auto « meille
     auRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
     const acted = pending()!.heroId;
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'ajouterAuPoste', 'compte-a-rebours', acted)).toBe(t('choix.refus.valeur'));
     poster('compte-a-rebours', acted);
     expect(mbState().assignment).toEqual({});
@@ -871,7 +872,7 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
     const [a, b] = banc.getState().party.map((h) => h.id);
     poster('planification', a, b);
     prep('planification', b);
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     expect(leftOf(a)).toBe(3); // l'assistant : gratuit
     expect(leftOf(b)).toBe(2); // le meneur nommé, lui, a bien payé
   });
@@ -886,7 +887,7 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
     const [a, b] = banc.getState().party.map((h) => h.id);
     poster('planification', a, b);
     prep('planification', a);
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     expect(leftOf(a)).toBe(2);
     expect(leftOf(b)).toBe(2);
   });
@@ -911,14 +912,14 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     const sl = 3;
     expect(be).toBeGreaterThan(0); // le pré-tiré a bien un BE — sinon la somme ne mesurerait que le DR
     expect(1 + sl + be).toBeLessThanOrEqual(hero.wounds.max); // sous le plafond : la somme est lisible telle quelle
-    resolveBattleTest({ roll: 10, success: true, sl });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl });
     expect(banc.getState().party.find((h) => h.id === pa.heroId)!.wounds.current).toBe(1 + sl + be);
     expect(mbState().ralliedHeroes).toContain(pa.heroId);
   });
 
   it('un PJ Inconscient qui regagne des Blessures reprend connaissance, dans l’état comme au journal (LDB 18 l.15)', () => {
     const { pa } = rallyBlesse(0, [{ id: 'inconscient', value: 1 }]);
-    resolveBattleTest({ roll: 10, success: true, sl: 1 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(1) });
     const apres = banc.getState().party.find((h) => h.id === pa.heroId)!;
     expect(apres.conditions.some((c) => c.id === 'inconscient')).toBe(false);
     expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'etat', cible: pa.heroId, camp: campOf(apres), id: 'inconscient', valeur: -1 });
@@ -926,7 +927,7 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
 
   it('Test échoué : aucune Blessure regagnée, et le PJ a consommé son Rassemblement du Round', () => {
     const { pa } = rallyBlesse();
-    resolveBattleTest({ roll: 90, success: false, sl: -2 });
+    resolveBattleTest({ roll: 90, success: verdictFixe(false), sl: drFixe(-2) });
     expect(banc.getState().party.find((h) => h.id === pa.heroId)!.wounds.current).toBe(1);
     expect(mbState().ralliedHeroes).toContain(pa.heroId);
   });
@@ -935,7 +936,7 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     const { pa, hero, be } = rallyBlesse();
     const sl = hero.wounds.max; // DR délibérément énorme : 1 + DR + BE dépasse le plafond
     expect(1 + sl + be).toBeGreaterThan(hero.wounds.max);
-    resolveBattleTest({ roll: 1, success: true, sl });
+    resolveBattleTest({ roll: 1, success: verdictFixe(true), sl });
     expect(banc.getState().party.find((h) => h.id === pa.heroId)!.wounds.current).toBe(hero.wounds.max);
   });
 
@@ -956,7 +957,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     const hero = banc.getState().party[0].id;
     expect(leftOf(hero)).toBe(3);
     prep('planification', hero);
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     expect(leftOf(hero)).toBe(2); // une Activité de préparation = une Activité d'interlude
   });
 
@@ -969,12 +970,12 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
 
     // Activité #1 : préparation de bataille (Planification) → left 3→2.
     prep('planification');
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     expect(leftOf(hero)).toBe(2);
 
     // Activité #2 : préparation de bataille (Repérage) → left 2→1, débloque le Sabotage.
     prep('reperage');
-    resolveBattleTest({ roll: 10, success: true, sl: 2, success2: true, sl2: 2, combinedLevel: 'full' });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2), success2: true, sl2: 2, combinedLevel: 'full' });
     expect(leftOf(hero)).toBe(1);
     expect(mbState().scouted).toBe(true);
 
@@ -982,7 +983,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     pratiquer(banc.getState, hero, 'revenus');
     const pa = pending()!;
     expect(pa.battle).toBeUndefined(); // Activité d'interlude ordinaire (pas de bataille)
-    banc.setState({ pendingActivity: { ...pa, roll: 50, success: true, sl: 1 } });
+    banc.setState({ pendingActivity: { ...pa, roll: 50, success: verdictFixe(true), sl: drFixe(1) } });
     banc.getState().jetValider('activite');
     expect(leftOf(hero)).toBe(0);
 
@@ -1004,7 +1005,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     const pa = pending()!;
     expect(pa.battle).toBe('round');
     const before = leftOf(pa.heroId);
-    resolveBattleTest({ roll: 10, success: true, sl: 2 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
     expect(leftOf(pa.heroId)).toBe(before); // Scène de Round hors budget downtime (illimitée par Round)
   });
 });
@@ -1064,7 +1065,7 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
     start({ puissanceAlliee: 50, situations: [['motivation']] });
     auRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
-    resolveBattleTest({ roll: 10, success: true, sl: 4 }); // +4 tenté, déjà à 50/50
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(4) }); // +4 tenté, déjà à 50/50
     expect(armyMight(mbState().allie)).toBe(50);
   });
 
@@ -1077,7 +1078,7 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
     expect(afterClash).toBeLessThan(50);
     banc.getState().fenetreValider('batailleDeMasse');
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
-    resolveBattleTest({ roll: 10, success: true, sl: 6 });
+    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(6) });
     expect(armyMight(mbState().allie)).toBeLessThanOrEqual(50);
     expect(armyMight(mbState().allie)).toBeGreaterThan(afterClash);
   });
@@ -1130,8 +1131,8 @@ describe('Aléa & fermeture', () => {
     start({ modificateurAllie: 60 }, undefined, { interludeLeft: 0 });
     lesDesA(1, 96, () => banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true));
     expect(mbState().lastClash).toMatchObject({
-      allyTest: { roll: 96, target: 110, success: true },
-      enemyTest: { roll: 96, target: 55, success: false },
+      allyTest: { roll: 96, target: 110, success: verdictFixe(true) },
+      enemyTest: { roll: 96, target: 55, success: verdictFixe(false) },
     });
   });
 
@@ -1212,7 +1213,7 @@ describe('Flux `activity` — défauts RAW corrigés (combiné partiel · Menace
     const pa0 = pending()!;
     expect(pa0.target2).toBeGreaterThan(0); // vrai Test combiné
     // skill-1 réussie, skill-2 ratée → `partial` = ÉCHEC GLOBAL RAW (LDB 12 l.202-206).
-    banc.setState({ pendingActivity: { ...pa0, roll: 40, success: true, sl: 1, success2: false, sl2: -1, combinedLevel: 'partial' } });
+    banc.setState({ pendingActivity: { ...pa0, roll: 40, success: verdictFixe(true), sl: drFixe(1), success2: verdictFixe(false), sl2: drFixe(-1), combinedLevel: 'partial' } });
     grant({ fortune: 1 });
     seedBattleRng(99);
     banc.getState().jetRelancer('activite');
@@ -1223,7 +1224,7 @@ describe('Flux `activity` — défauts RAW corrigés (combiné partiel · Menace
     start();
     prep('reperage');
     const pa0 = pending()!;
-    banc.setState({ pendingActivity: { ...pa0, roll: 40, success: true, sl: 1, success2: false, sl2: -1, combinedLevel: 'partial' } });
+    banc.setState({ pendingActivity: { ...pa0, roll: 40, success: verdictFixe(true), sl: drFixe(1), success2: verdictFixe(false), sl2: drFixe(-1), combinedLevel: 'partial' } });
     grant({ resilience: 1 });
     banc.getState().jetForcerLaReussite('activite');
     const pa = pending()!;
@@ -1235,7 +1236,7 @@ describe('Flux `activity` — défauts RAW corrigés (combiné partiel · Menace
     start();
     prep('reperage');
     const pa0 = pending()!;
-    banc.setState({ pendingActivity: { ...pa0, roll: 10, success: true, sl: 2, success2: true, sl2: 2, combinedLevel: 'full' } });
+    banc.setState({ pendingActivity: { ...pa0, roll: 10, success: verdictFixe(true), sl: drFixe(2), success2: verdictFixe(true), sl2: drFixe(2), combinedLevel: 'full' } });
     grant({ resilience: 1 });
     const id = pending()!.heroId;
     banc.getState().jetForcerLaReussite('activite');
@@ -1263,10 +1264,10 @@ describe('Flux `activity` — défauts RAW corrigés (combiné partiel · Menace
     expect(pa0.enemyValue).toBeGreaterThan(0); // jet ennemi opposé figé
     // DR de l'ennemi RECALCULÉ de son d100 figé : le pending est calé DESSUS (l'ennemi mène de 3 DR
     // avant la Chance). Un `enemySL` forgé sans lien avec `enemyRoll`/`enemyValue` ne serait jamais relu.
-    const enemySL0 = evaluateTest(pa0.enemyRoll!, pa0.enemyValue!).sl;
+    const enemySL0 = evaluateTest(pa0.enemyRoll!, cibleDuTest(pa0.enemyValue!)).sl;
     const pjSL = enemySL0 - 3;
     // PJ « réussi » numériquement (roll ≤ cible) MAIS l'ennemi l'emporte à l'opposition (enemySL 3 > 0).
-    banc.setState({ pendingActivity: { ...pa0, roll: 20, target: 50, sl: pjSL, success: false, enemySL: 3 } });
+    banc.setState({ pendingActivity: { ...pa0, roll: 20, target: 50, sl: drFixe(pjSL), success: verdictFixe(false), enemySL: 3 } });
     grant({ fortune: 1 });
     banc.getState().jetAjouterUnDR('activite');
     const pa = pending()!;

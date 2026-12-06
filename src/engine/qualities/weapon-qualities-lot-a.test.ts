@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { JET_DE_TEST } from '../tests.testkit';
+import { JET_DE_TEST, drFixe, verdictFixe } from '../tests.testkit';
 import {
   resolveQualities, attackDRAdjust, vsDefenseDRAdjust, rapideParryMod, strikesLast, canStrikeFirst,
   dangerousNine, magazineSize, protectriceAP, rangedOpposeWeapon, canPushback,
@@ -64,8 +64,8 @@ describe('Lente — +1 DR à TOUTE défense adverse + frappe en dernier (LDB 62 
     const a = fighter({ id: 'a' });
     const d = fighter({ id: 'd' });
     // Jets figés : attaque DR 3 (cible 40), esquive DR 2 (cible 50).
-    const atk = { roll: 10, target: 40, success: true, sl: 3, isDouble: false };
-    const def = { roll: 30, target: 50, success: true, sl: 2, isDouble: false };
+    const atk = { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
+    const def = { roll: 30, target: 50, success: verdictFixe(true), sl: drFixe(2), isDouble: false };
     const sans = finishMelee(a, d, w([]), atk, def, 'esquive', { rng: makeRNG(1595) });
     expect(sans.hit).toBe(true); // DR 3 vs 2 → l'attaquant gagne
     const avec = finishMelee(a, d, w(['Lente']), atk, def, 'esquive', { rng: makeRNG(1595) });

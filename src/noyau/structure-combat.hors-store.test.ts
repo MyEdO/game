@@ -40,6 +40,7 @@ import { effectiveWeapon } from '../engine/weaponDamage';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { critiquesDeStructureDe, donneeDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, issue } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -90,7 +91,7 @@ function start(structId: string, opts?: { down?: boolean; seed?: number }) {
 }
 
 /** Jet de toucher réussi SANS double (AA 10 l.114 : le double est l'autre déclencheur). */
-const sansDouble: TestResult = { roll: 6, target: 70, success: true, sl: 5, isDouble: false } as TestResult;
+const sansDouble: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: false };
 
 /** La structure `id` telle que l'état du jeu la porte (absente = retirée du combat). */
 const live = (id: string): Combatant | undefined => banc.getState().battle!.combatants.find((c) => c.id === id);
@@ -464,7 +465,7 @@ describe('Structures de siège — retrait à UNE couture, filet compris (AA 10 
 });
 
 describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17 ; AA 07 l.36)', () => {
-  const cr: CastResult = { cast: true, roll: 44, target: 60, sl: 2, isCritical: false, isFumble: false };
+  const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false };
   const critiquesAuJournal = (): number => critiquesDeStructureDe((banc.getState().battle?.log ?? []).map((e) => e.entree)).length;
   const lancer = (H: Combatant, S: Combatant, lost: number): void => {
     const spell = findSpellById('flechette')!;

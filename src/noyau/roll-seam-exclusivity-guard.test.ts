@@ -786,12 +786,11 @@ describe('REGISTRE des chemins de jet (#1066) — familles CANONIQUES énuméré
 
 /**
  * CLIQUET « le calcul de ligne ne se réécrit plus à la main » (#1153 L2bis) — l'arithmétique de cible
- * (`DIFFICULTY_MODIFIERS[…]` ET `DIFFICULTY_MODIFIERS.…`, écrêtage `Math.min(99, …)`) n'a de place que
+ * (`modificateurDeDifficulte(…)`, écrêtage `Math.min(99, …)`) n'a de place que
  * dans `src/engine/**` (les formules), dans le MONTEUR canonique (`ligneDeJet.rollLine`) et chez ses
  * LECTEURS d'affichage (`ui/breakdown.ts`, `ui/RollLine.tsx`, harnais de test) — partout ailleurs,
  * elle signe un monteur local qui refait la ligne et peut donc mentir (base fondue, chip fantôme,
- * cible NaN). Les DEUX notations sont mordues : indexer par crochets ou par point est le même geste,
- * et n'en voir qu'une laissait 6 sites hors du compte (#1153 L1a).
+ * cible NaN).
  *
  * Ce stock est un CLIQUET : il ne peut que DÉCROÎTRE. Toute entrée est un site à router par
  * `rollLine` ; le COMBAT y entre lot par lot (#1153 L1b).
@@ -812,7 +811,7 @@ const LIGNE_A_LA_MAIN_STOCK: Record<string, number> = {
 const TOTAL_DECLARE = Object.values(LIGNE_A_LA_MAIN_STOCK).reduce((s, n) => s + n, 0);
 
 describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans les flux (#1153)', () => {
-  const LIGNE_RX = /DIFFICULTY_MODIFIERS\s*[.[]|Math\.min\(99/g;
+  const LIGNE_RX = /modificateurDeDifficulte\(|Math\.min\(99/g;
   const HORS_CLIQUET = ['src/engine/', 'src/noyau/ligneDeJet.ts', 'src/ui/breakdown.ts', 'src/ui/RollLine.tsx'];
 
   it('aucun NOUVEAU site ne recalcule une cible à la main (le stock ne peut que décroître)', () => {
@@ -890,7 +889,7 @@ const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   // ligne que `rollStep` a montée AU MOMENT DÛ (upkeep.ts:202). Le scanner est TEXTUEL : il ne voit pas
   // cette provenance, il compte le littéral — la raison la dit.
   // MONTAGES à la main — dette RÉELLE restante hors combat, à router par `rollStep`
-  'src/engine/rest.ts': 3, // bilan EAGER de la modale de Repos (`RestRoll` : type + 2 collectes)
+  'src/engine/rest.ts': 2, // bilan EAGER de la modale de Repos (2 collectes)
 };
 const TOTAL_ETAPES = Object.values(ETAPE_A_LA_MAIN_STOCK).reduce((s, n) => s + n, 0);
 

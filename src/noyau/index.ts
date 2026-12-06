@@ -120,7 +120,7 @@ export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
-export { probabiliteDeReussite } from '../engine/tests';
+export { cibleDuTest, probabiliteDeReussite } from '../engine/tests';
 export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';

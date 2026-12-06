@@ -20,14 +20,14 @@ import {
   type ModLine,
   type RollBreakdown,
 } from './combat';
-import { evaluateTest, hydrateTR, bumpSL } from './tests';
+import { evaluateTest, hydrateTR, bumpSL, cibleDuTest } from './tests';
 import { makeRNG } from './dice';
 import { desEnSuite } from './dice.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { tirDOrigine } from './tests.testkit';
-import { Combatant, Weapon, DIFFICULTY_MODIFIERS, type QualityInstance } from './types';
+import { tirDOrigine, drFixe, verdictFixe } from './tests.testkit';
+import { Combatant, Weapon, modificateurDeDifficulte, type QualityInstance } from './types';
 import { attaqueNaturelle } from './creatureAttacks';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
@@ -215,7 +215,7 @@ describe('Atouts Dévastatrice / Percutante (LDB 62 l.244/266)', () => {
 });
 
 describe('Taille — Frappe Mortelle (cleave) + Piétinement (LDB 85 l.362/387)', () => {
-  const hit = evaluateTest(20, 60); // succès
+  const hit = evaluateTest(20, cibleDuTest(60)); // succès
   it('cleave posé sur une touche de mêlée d’un plus grand', () => {
     const r = resolveMeleePassive(mk({ size: 'enorme' }), mk({ size: 'moyenne' }), sword, hit, { catalogue: cat, rng: makeRNG(1595) });
     expect(r.hit).toBe(true);
@@ -240,8 +240,8 @@ describe('Taille — Frappe Mortelle (cleave) + Piétinement (LDB 85 l.362/387)'
 
 describe('Taille — défense −2 DR/catégorie en parade (LDB 85 l.370)', () => {
   const moy = mk({ size: 'moyenne', weapons: [sword] });
-  const atk = evaluateTest(30, 50); // DR 2
-  const def = evaluateTest(30, 60); // DR 3 (le défenseur l'emporterait : 3 > 2)
+  const atk = evaluateTest(30, cibleDuTest(50)); // DR 2
+  const def = evaluateTest(30, cibleDuTest(60)); // DR 3 (le défenseur l'emporterait : 3 > 2)
   it('un Moyen parant un Énorme subit −4 DR → l’attaquant touche', () => {
     expect(finishMelee(mk({ size: 'enorme' }), moy, sword, atk, def, 'parade', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat).hit).toBe(true);
   });
@@ -312,8 +312,8 @@ describe('AttackResult — la RAISON du départage voyage sur le détail de lign
   const defenseur = mk({ label: 'Def', characteristics: { ...mk().characteristics, agilite: 30 } });
 
   it('DR égaux, valeurs nues différentes → la raison va au VAINQUEUR, avec les deux grandeurs comparées', () => {
-    const atk = evaluateTest(32, 45, 45); // DR 1
-    const def = evaluateTest(21, 30, 30); // DR 1
+    const atk = evaluateTest(32, cibleDuTest(45), 45); // DR 1
+    const def = evaluateTest(21, cibleDuTest(30), 30); // DR 1
     expect(atk.sl).toBe(def.sl);
     const res = finishMelee(attaquant, defenseur, sword, atk, def, 'esquive', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
     expect(res.attackerDetail!.decided).toEqual({ by: 'valeur', own: 45, other: 30 });
@@ -321,8 +321,8 @@ describe('AttackResult — la RAISON du départage voyage sur le détail de lign
   });
 
   it('DR ET valeurs nues égaux → les DEUX lignes portent le statu quo', () => {
-    const atk = evaluateTest(32, 45, 45);
-    const def = evaluateTest(32, 45, 45);
+    const atk = evaluateTest(32, cibleDuTest(45), 45);
+    const def = evaluateTest(32, cibleDuTest(45), 45);
     const res = finishMelee(attaquant, defenseur, sword, atk, def, 'esquive', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
     expect(res.hit).toBe(false);
     expect(res.attackerDetail!.decided).toEqual({ by: 'egalite' });
@@ -330,8 +330,8 @@ describe('AttackResult — la RAISON du départage voyage sur le détail de lign
   });
 
   it('DR différents → AUCUNE raison : le cas nominal ne se commente pas', () => {
-    const atk = evaluateTest(13, 45, 45); // DR 3
-    const def = evaluateTest(21, 30, 30); // DR 1
+    const atk = evaluateTest(13, cibleDuTest(45), 45); // DR 3
+    const def = evaluateTest(21, cibleDuTest(30), 30); // DR 1
     const res = finishMelee(attaquant, defenseur, sword, atk, def, 'esquive', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
     expect(res.attackerDetail!.decided).toBeUndefined();
     expect(res.defenderDetail!.decided).toBeUndefined();
@@ -343,8 +343,8 @@ describe('AttackResult — la RAISON du départage voyage sur le détail de lign
     // sur 3 contre 3 et se départage à la valeur nue (55 > 45, le défenseur l'emporte).
     const grand = mk({ label: 'Att', size: 'grande', characteristics: { ...mk().characteristics, 'capacite-de-combat': 45 } });
     const pareur = mk({ label: 'Def', size: 'moyenne', weapons: [sword], characteristics: { ...mk().characteristics, 'capacite-de-combat': 55 } });
-    const atk = evaluateTest(13, 45, 45); // DR 3 naturel
-    const def = evaluateTest(1, 55, 55); // DR 5 naturel → 3 une fois la Taille appliquée
+    const atk = evaluateTest(13, cibleDuTest(45), 45); // DR 3 naturel
+    const def = evaluateTest(1, cibleDuTest(55), 55); // DR 5 naturel → 3 une fois la Taille appliquée
     expect(atk.sl, 'précondition : les DR AFFICHÉS diffèrent').not.toBe(def.sl);
     const res = finishMelee(grand, pareur, sword, atk, def, 'parade', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
     expect(res.hit, 'précondition : le défenseur l’emporte au départage à la valeur nue').toBe(false);
@@ -371,7 +371,7 @@ describe('attackTestLabel — libellé du Test SUIT combatValue, ne ment jamais 
     expect(attackTestLabel(mk(), { ...bow, subType: 'arc' }, 'distance', cat)).toBe('Projectiles (Arc)');
   });
   it('resolveMeleePassive avec un bélier : le breakdown affiche « Force », pas « Corps à corps »', () => {
-    const hit = evaluateTest(20, 60);
+    const hit = evaluateTest(20, cibleDuTest(60));
     const r = resolveMeleePassive(mk({ characteristics: { ...mk().characteristics, force: 60 } }), mk(), belier, hit, { catalogue: cat, rng: makeRNG(1595) });
     expect(r.attackerDetail!.label).toBe('Force');
   });
@@ -450,7 +450,7 @@ describe('Charge montée — dégâts à la Force + Taille de la monture (LDB 14
   it('dmgProxy augmente les dégâts (Force de la monture) et déclenche le balayage (Taille de la monture)', () => {
     const att = mk({ label: 'Cavalier', size: 'moyenne' }); // BF 3, Moyenne
     const def = mk({ label: 'Gobelin', size: 'moyenne' });
-    const okAtk = { roll: 35, target: 50, success: true, sl: 2, isDouble: false }; // touche nette (déterministe)
+    const okAtk = { roll: 35, target: 50, success: verdictFixe(true), sl: drFixe(2), isDouble: false }; // touche nette (déterministe)
     // Seul le proxy de dégâts (monture Grande, BF 6) change : touche identique → DÉGÂTS isolés.
     const normal = resolveMeleePassive(att, def, sword, okAtk, { catalogue: cat, rng: makeRNG(1595) });
     const charge = resolveMeleePassive(att, def, sword, okAtk, { catalogue: cat, rng: makeRNG(1595) }, undefined, [], { sb: 6, size: 'grande' });
@@ -485,7 +485,7 @@ describe('Charge montée — dégâts à la Force + Taille de la monture (LDB 14
 /** L'arithmétique EXACTE de l'écran (`reconciled`) — reste ≠ 0 ⇒ chip « autres ». */
 const inexplique = (d: RollBreakdown): number =>
   d.target - d.base
-  - (d.difficultyCombined ?? (d.difficulty ? DIFFICULTY_MODIFIERS[d.difficulty] : 0))
+  - (d.difficultyCombined ?? (d.difficulty ? modificateurDeDifficulte(d.difficulty, '4e') : 0))
   - (d.mods ?? []).reduce((s, m) => s + m.value, 0);
 
 /** Ce que la ligne ANNONCE de sa Difficulté — la grandeur comparée avant/après re-dérivation. */
@@ -581,7 +581,7 @@ describe('Re-dérivation passive = résolution passive au même dé (LDB 85 l.36
   for (const [nom, de] of [['touche', 22], ['échec', 88]] as const) {
     it(`mêlée, ${nom} : balayage de Taille et ajustements de DR identiques`, () => {
       const w = imprecise('melee');
-      const atk = evaluateTest(de, 60);
+      const atk = evaluateTest(de, cibleDuTest(60));
       const origine = resolveMeleePassive(grand(), cible(), w, atk, { catalogue: cat, rng: makeRNG(1595) });
       if (atk.success) expect(origine.cleave, 'la fixture doit VRAIMENT poser le balayage').toBe(true);
       const compo = frozenDifficulty(origine.attackerDetail);
@@ -605,7 +605,7 @@ describe('Re-dérivation passive au même dé : Charge montée, Pratique/Peu fia
   const cible = () => mk({ id: 'c', size: 'moyenne' });
   it('Charge montée (LDB 14 l.183) : la re-dérivation garde Force et Taille de la monture', () => {
     const epee: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
-    const atk = evaluateTest(22, 60);
+    const atk = evaluateTest(22, cibleDuTest(60));
     const proxy = { sb: 6, size: 'grande' as const };
     const a = mk({ id: 'a', size: 'moyenne' });
     const origine = resolveMeleePassive(a, cible(), epee, atk, { catalogue: cat, rng: makeRNG(1595) }, undefined, [], proxy);

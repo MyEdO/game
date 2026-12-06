@@ -23,6 +23,7 @@ import { findSpellById } from '../../data';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { texteDe } from '../../engine/journal.testkit';
+import { drFixe } from '../../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +50,7 @@ function setBattle(combatants: Combatant[]): void {
 }
 
 const cr = (sl: number): CastResult =>
-  ({ cast: true, roll: 44, target: 60, sl, isCritical: false, isFumble: false });
+  ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false });
 
 /** Le Sort du catalogue (op `chain` authorée) lancé par le VRAI chemin, sur `cible`. */
 function lancerLaChaine(caster: Combatant, cible: Combatant, sl = 4): void {

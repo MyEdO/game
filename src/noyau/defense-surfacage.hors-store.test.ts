@@ -12,7 +12,7 @@ import { mountUp } from './mount';
 import { defenseSurfaced, aiDriven, intentAllowedFor, ownsLocal } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { willAutoResolve } from './combatAuto';
-import { evaluateTest, maxForcedRoll, reverseRoll } from '../engine/tests';
+import { evaluateTest, maxForcedRoll, reverseRoll, cibleDuTest } from '../engine/tests';
 import { hitLocation } from '../engine/combat';
 import { fermerLeSiege } from './sieges';
 import { seedBattleRng } from './battleRng';
@@ -96,7 +96,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     const p = g().pendingDefense!;
     expect(p?.modes).toContain('esquive');
     expect(p.atkCompo?.modsDR).toEqual([expect.objectContaining({ label: 'Brouillard', value: -2 })]);
-    expect(p.atk.sl).toBe(evaluateTest(p.atk.roll, p.atk.target).sl);
+    expect(p.atk.sl).toBe(evaluateTest(p.atk.roll, cibleDuTest(p.atk.target)).sl);
     g().jetLancer('defense');
     const d = g().pendingDefense!.result!.attackerDetail!;
     expect(d).toMatchObject({ roll: p.atk.roll, sl: p.atk.sl - 2, modsDR: p.atkCompo?.modsDR });
@@ -505,7 +505,7 @@ describe('#1000 — les deux camps forcent le MÊME Test opposé : les garanties
       expect(pd.forcee, 'le forçage du défenseur est acquis').toBe(true);
       expect(pd.result!.attackerDetail!.sl, `graine ${seed} : le DR de l’attaquant reste celui de SON dé`).toBe(pd.atk.sl);
       expect(pd.result!.defenderDetail!.sl, `graine ${seed} : le DR du défenseur reste celui de SON dé`).toBe(pd.def!.sl);
-      expect(pd.def!.sl, `graine ${seed} : DR naturel du dé posé`).toBe(evaluateTest(pd.def!.roll, pd.def!.target).sl);
+      expect(pd.def!.sl, `graine ${seed} : DR naturel du dé posé`).toBe(evaluateTest(pd.def!.roll, cibleDuTest(pd.def!.target)).sl);
     }
   });
 
@@ -546,7 +546,7 @@ describe('#1000 — les deux camps forcent le MÊME Test opposé : les garanties
     expect(pd.result!.attackerDetail!.roll, 'et c’est CE dé que l’opposition sert').toBe(11);
     expect(pd.def!.roll, 'le dé CHOISI du défenseur reste posé').toBe(defDie);
     expect(pd.def!.sl, 'aucun plancher : le DR du dé posé s’évalue au naturel, DR 0 compris (LDB 12 l.94)')
-      .toBe(evaluateTest(defDie!, target).sl);
+      .toBe(evaluateTest(defDie!, cibleDuTest(target)).sl);
     expect(pd.result!.hit, 'l’opposition se tranche aux dés posés').toBe(true);
     expect(pd.result!.critical, 'le double du dé posé donne toujours son Coup Critique').toBe(true);
     expect(pd.result!.location, 'la localisation dérive du dé posé (LDB 13 l.142)').toBe(hitLocation(reverseRoll(11)));

@@ -5,7 +5,7 @@ import { seedBattleRng } from './battleRng';
 import { resolveCasting, resolveCounterspell, resolveFocus, castingValue, castTestOf, castTestDRMods, incantationArcane } from '../engine/magic';
 import type { SpellLike } from '../engine/magic';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { findSpellById } from '../data/index';
 import type { Combatant } from '../engine/types';
@@ -13,6 +13,7 @@ import { deFixe } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,7 +42,7 @@ const TALENT = 1;
 const DE = 1;
 /** Incantation ENNEMIE figée — DR 0 : le plancher du Test opposé (`castT.sl + 1` = 1) ne masque pas
  *  le DR mesuré. */
-const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 0, isCritical: false, isFumble: false };
+const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: drFixe(0), isCritical: false, isFumble: false };
 /** Sort du lanceur : NI 0 (`flechette`) — le plancher « le Sort PART » de la Résilience ne masque pas
  *  le DR mesuré non plus. */
 const SPELL_ID = 'flechette';
@@ -82,7 +83,7 @@ const openCast = (roll: number, target: number) => banc.setState({
   pendingCounterspell: null,
   pendingCast: {
     casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false,
-    result: { cast: false, roll, target, sl: evaluateTest(roll, target).sl, isCritical: false, isFumble: false },
+    result: { cast: false, roll, target, sl: evaluateTest(roll, cibleDuTest(target)).sl, isCritical: false, isFumble: false },
   },
 } as never);
 
@@ -94,7 +95,7 @@ beforeEach(() => {
     net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
   } as never);
   VALEUR = castingValue(A, incantationArcane());
-  DR_NU = evaluateTest(DE, VALEUR).sl;
+  DR_NU = evaluateTest(DE, cibleDuTest(VALEUR)).sl;
   DR_DISSIPATION = DR_NU + TALENT;
   DR_INCANTATION = DR_NU + TALENT - PA;
   setDesFixes(true);
@@ -123,12 +124,12 @@ describe('modificateurs d’un Test d’incantation — une source, trois voies 
     openCounterspell();
     st().jetLancer('contreSort', 'A');
     const c = counterOf();
-    const nu = evaluateTest(c.roll, VALEUR).sl;
+    const nu = evaluateTest(c.roll, cibleDuTest(VALEUR)).sl;
     expect(c.sl, 'jet du store : DR autre que le Talent lié seul').toBe(c.roll <= VALEUR ? nu + TALENT : nu);
   });
 
   it('contre-sort — voie 2 : le dé SAISI passe par la source', () => {
-    openCounterspell({ dispelled: false, counter: { roll: 88, target: VALEUR, sl: -4, success: false, isDouble: true }, casterNetSL: 4, log: ligneDeTexte('') });
+    openCounterspell({ dispelled: false, counter: { roll: 88, target: VALEUR, sl: drFixe(-4), success: verdictFixe(false), isDouble: true }, casterNetSL: 4, log: ligneDeTexte('') });
     st().jetImposerLeResultat('contreSort', DE, 'A');
     const c = counterOf();
     expect(c.roll).toBe(DE);
@@ -286,7 +287,7 @@ const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.set
 
 const focusOf = () => P<{ result: { roll: number; dr: number } }>('pendingFocus').result;
 const openFocus = () => banc.setState({
-  pendingFocus: { casterId: 'A', spellId: FOCUS_SPELL, result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: FOCUS_TARGET, sl: -4 } },
+  pendingFocus: { casterId: 'A', spellId: FOCUS_SPELL, result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: FOCUS_TARGET, sl: drFixe(-4) } },
 } as never);
 
 describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
@@ -335,7 +336,7 @@ describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
     const naturel = resolveCounterspell(hero, castT, RNG_DE).counter.sl;
     // Voie 2 — dé saisi.
     poser(hero, { pendingCast: { casterId: 'E', targetId: 'A', spellId: SPELL_ID, missile: false, result: ENEMY_CAST },
-      pendingCounterspell: { participants: [{ id: 'A', interactive: true, declared: 'solo', result: { dispelled: false, counter: { roll: 88, target: castingValue(hero, incantationArcane()), sl: -4, success: false, isDouble: true }, casterNetSL: 4, log: ligneDeTexte('') } }] } });
+      pendingCounterspell: { participants: [{ id: 'A', interactive: true, declared: 'solo', result: { dispelled: false, counter: { roll: 88, target: castingValue(hero, incantationArcane()), sl: drFixe(-4), success: verdictFixe(false), isDouble: true }, casterNetSL: 4, log: ligneDeTexte('') } }] } });
     setDesFixes(true);
     st().jetImposerLeResultat('contreSort', DE, 'A');
     const saisi = counterOf().sl;
@@ -352,7 +353,7 @@ describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
     const cible = castingValue(hero, incantationArcane());
     const naturel = resolveCasting(hero, findSpellById(SPELL_ID)!, RNG_DE).sl;
     const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false,
-      result: { cast: false, roll: 88, target: cible, sl: evaluateTest(88, cible).sl, isCritical: false, isFumble: false } };
+      result: { cast: false, roll: 88, target: cible, sl: evaluateTest(88, cibleDuTest(cible)).sl, isCritical: false, isFumble: false } };
     poser(hero, { pendingCast: pending });
     setDesFixes(true);
     st().jetImposerLeResultat('incantation', DE);

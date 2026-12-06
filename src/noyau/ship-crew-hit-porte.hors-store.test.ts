@@ -26,6 +26,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -97,7 +98,7 @@ function greementEnPeril(): readonly BuiltCascadeStep[] | undefined {
     difficulty: 'accessible', ligne: { test: { skill: { id: 'voile' } } },
     stake: voyageStakeRef('fleuve-preserver-greement', { malusHorsDeControle: -20 }),
   })!;
-  const step = { ...minte, result: { roll: 95, target: minte.target!, success: false, sl: -5, crit: false, fumble: false } };
+  const step = { ...minte, result: { roll: 95, target: minte.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false } };
   return applierDe('fleuveGreement')!(get, set, step, barreur, { steps: [step], index: 0 })?.insert;
 }
 
@@ -134,8 +135,8 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
       participants: bande.participants!.map((p) => ({
         ...p,
         result: p.id === reussi.id
-          ? { roll: 5, target: p.target!, success: true, sl: 3, crit: false, fumble: false }
-          : { roll: 98, target: p.target!, success: false, sl: -5, crit: false, fumble: false },
+          ? { roll: 5, target: p.target!, success: verdictFixe(true), sl: drFixe(3), crit: false, fumble: false }
+          : { roll: 98, target: p.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false },
       })),
     };
     applierDe('testDeclencheEnBande')!(get, set, avecResultats, undefined, { steps: [avecResultats], index: 0 });

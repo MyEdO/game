@@ -16,12 +16,13 @@ import { evaluateCasting } from '../engine/magic';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import type { TestResult } from '../engine/tests';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Jet d'Incantation FIGÉ (aucun dé) : seul le DR pilote le compte. */
-const frozen = (sl: number): TestResult => ({ roll: 11, target: 60, success: true, sl, isDouble: false });
+const frozen = (sl: number): TestResult => ({ roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(sl), isDouble: false });
 
 /** Babrakkos, lanceur de Nécromancie du bestiaire (BFM 6, Middenheim 10 l.87) + N adversaires DANS la zone posée. */
 function setup(foes: number): Combatant {

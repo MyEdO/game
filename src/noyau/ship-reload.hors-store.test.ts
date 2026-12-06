@@ -3,7 +3,7 @@ import type { Combatant, ShipPoste } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import type { TravelPlan } from './travelFlow';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { applyShipPostes } from './monde/shipPostes';
 import { addCondition } from '../engine/conditions';
@@ -75,7 +75,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     const p = banc.getState().pendingReload!;
     expect(p.roll).toEqual(expect.any(Number));
     expect(p.ligne.mods.some((m) => m.label === 'Brouillard')).toBe(false);
-    expect(p.sl).toBe(evaluateTest(p.roll!, p.target).sl);
+    expect(p.sl).toBe(evaluateTest(p.roll!, cibleDuTest(p.target)).sl);
     banc.getState().jetValider('rechargement');
     expect(pieceDe().loaded).toBe(true);
   });

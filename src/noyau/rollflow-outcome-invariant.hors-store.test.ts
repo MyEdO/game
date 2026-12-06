@@ -5,7 +5,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest, clampTarget } from '../engine/tests';
 import type { RollBreakdown } from '../engine/combat';
 import { resetRule, setRule } from '../engine/policy';
 import { seedBattleRng } from './battleRng';
@@ -19,6 +19,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const sort: SpellData = {
   id: idDeFixture('spell', 'sort-fixture-resilience'), type: 'spells', label: 'Sort de test', ecole: 'sort', subType: null,
@@ -77,11 +78,11 @@ const foe = (over: Partial<Combatant> = {}): Combatant => C({ id: 'B', label: 'B
 const arena = (extra: Combatant[] = []) => ({ combatants: [hero(), foe(), ...extra], log: [] });
 
 /** Jets propres PERDANT / GAGNANT réutilisés partout (verdict `evaluateTest`, LDB 12 l.25-28). */
-const LOSE = { roll: 95, target: 40, success: false, sl: -5, isDouble: false };
-const WIN = { roll: 8, target: 40, success: true, sl: 3, isDouble: false };
+const LOSE = { roll: 95, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false };
+const WIN = { roll: 8, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
 
 /** Détail d'attaquant/défenseur (attaque/défense/piétinement). */
-const atkDetail = (win: boolean): RollBreakdown => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: win ? 20 : 88, success: win, sl: win ? 2 : -4 });
+const atkDetail = (win: boolean): RollBreakdown => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: win ? 20 : 88, success: verdictFixe(win), sl: drFixe(win ? 2 : -4) });
 
 const fortuneOfA = (): number | undefined => {
   const s = banc.getState();
@@ -129,9 +130,9 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     battle: { combatants: [hero({ pos: { x: 1, y: 0 } }), foe({ pos: { x: 0, y: 0 } })], log: [] },
     pendingDefense: {
       attackerId: 'B', defenderId: 'A', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-      location: null, atk: { roll: 30, target: 45, success: true, sl: 1, isDouble: false }, mode: 'esquive',
+      location: null, atk: { roll: 30, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, mode: 'esquive',
       def: win ? WIN : LOSE,
-      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 30, success: true, sl: 1 }, defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: win, sl: win ? 3 : -5 } },
+      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 30, success: verdictFixe(true), sl: drFixe(1) }, defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: verdictFixe(win), sl: drFixe(win ? 3 : -5) } },
       suite: { mode: 'machine', coup: {} },
     },
   }) },
@@ -139,26 +140,26 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   incantation: {
     make: (win) => ({
       battle: arena(),
-      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: win, roll: win ? 8 : 88, target: 45, sl: win ? 3 : -4, isCritical: false, isFumble: false } },
+      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: win, roll: win ? 8 : 88, target: 45, sl: drFixe(win ? 3 : -4), isCritical: false, isFumble: false } },
     }),
     // DR sous le NI (`LDB 46 l.22-24`) : le TEST est réussi (8 ≤ 45), le
     // sort n'est pas lancé (`cast: false`). L'issue canonique doit rester celle du TEST.
     composite: () => ({
       battle: arena(),
-      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: 1, isCritical: false, isFumble: false } },
+      pendingCast: { casterId: 'A', targetId: 'A', spellId: sort.id, missile: false, result: { cast: false, roll: 8, target: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
     }),
   },
   // Le lanceur Focalise : il porte la Compétence (LDB 46 l.130).
   focalisation: { make: (win) => ({
     battle: { combatants: [hero({ skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }] }), foe()], log: [] },
-    pendingFocus: { casterId: 'A', spellId: sort.id, result: { dr: win ? 2 : 0, isCritical: false, isFumble: false, roll: win ? 8 : 95, target: 40, sl: win ? 2 : -5 } },
+    pendingFocus: { casterId: 'A', spellId: sort.id, result: { dr: win ? 2 : 0, isCritical: false, isFumble: false, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 2 : -5) } },
   }) },
   dissipation: { make: (win) => ({ battle: arena(), pendingDispel: { casterId: 'A', value: 40, result: win ? WIN : LOSE } }) },
   // ── Opposés BINAIRES (issue = jet de l'ACTEUR, foe figé) ──
-  desengagement: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingDisengage: { moverId: 'A', atk: { roll: 40, target: 45, success: true, sl: 1, isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
-  auContact: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingAuContact: { moverId: 'A', atk: { roll: 40, target: 45, success: true, sl: 1, isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
-  empoignade: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingGrapple: { actorId: 'A', atk: { roll: 40, target: 45, success: true, sl: 1, isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
-  distraire: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingDistraire: { moverId: 'A', defRoll: { roll: 40, target: 45, success: true, sl: 1, isDouble: false }, atk: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
+  desengagement: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingDisengage: { moverId: 'A', atk: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
+  auContact: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingAuContact: { moverId: 'A', atk: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
+  empoignade: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingGrapple: { actorId: 'A', atk: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
+  distraire: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingDistraire: { moverId: 'A', defRoll: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, atk: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
   // ── Fuir (flux MULTI HÉTÉROGÈNE : slot `backstab` du frappeur 'B' — déjà résolu, il fait perdre des
   //    PB donc le Test `fuite` est dû — + slot `touche` du fuyard 'A', celui que la Chance influence) ──
   fuite: { pid: 'A', make: (win) => ({
@@ -172,52 +173,52 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   battement: { make: (win) => ({ battle: arena(), pendingBattement: { attackerId: 'A', result: win ? WIN : LOSE } }) },
   manoeuvre: { make: (win) => ({ battle: arena(), pendingManeuver: { attackerId: 'A', kind: 'souffle', result: win ? WIN : LOSE } }) },
   // ── Course / Frénésie / Approche / Bénédiction (Test binaire) ──
-  course: { make: (win) => ({ battle: arena(), pendingRun: { combatantId: 'A', test: testDeRegle('course', 'courir'), result: { success: win, roll: win ? 8 : 95, target: 40, dr: win ? 3 : 0 } } }) },
-  chute: { pid: 'A', make: (win) => ({ battle: arena(), pendingFall: { test: testDeRegle('chute', 'tenter'), to: { x: 0, y: 0 }, metres: 4, initiateurId: 'A', participants: [{ id: 'A', interactive: true, attempt: true, result: { success: win, roll: win ? 8 : 95, target: 40, dr: win ? 3 : 0, effectiveMetres: win ? 1 : 4 } }] } }) },
+  course: { make: (win) => ({ battle: arena(), pendingRun: { combatantId: 'A', test: testDeRegle('course', 'courir'), result: { success: verdictFixe(win), roll: win ? 8 : 95, target: 40, dr: win ? 3 : 0 } } }) },
+  chute: { pid: 'A', make: (win) => ({ battle: arena(), pendingFall: { test: testDeRegle('chute', 'tenter'), to: { x: 0, y: 0 }, metres: 4, initiateurId: 'A', participants: [{ id: 'A', interactive: true, attempt: true, result: { success: verdictFixe(win), roll: win ? 8 : 95, target: 40, dr: win ? 3 : 0, effectiveMetres: win ? 1 : 4 } }] } }) },
   frenesie: { make: (win) => ({ battle: arena(), pendingFrenzy: { combatantId: 'A', result: win ? WIN : LOSE } }) },
   approche: { make: (win) => ({ battle: arena(), pendingApproach: { combatantId: 'A', test: testDeRegle('calme-d-approche', 'se-rapprocher'), result: win ? WIN : LOSE } }) },
   protection: { make: (win) => ({ battle: arena(), pendingWard: { attackerId: 'A', result: win ? WIN : LOSE } }) },
   // ── Tests numériques « jet propre » (soin/rechargement/évaluation/corruption/activité/test) ──
-  rechargement: { make: (win) => ({ battle: arena(), pendingReload: { actorId: 'A', skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }) },
-  mainEnsanglantee: { make: (win) => ({ battle: arena(), pendingHandGate: { attackerId: 'A', hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: win ? 8 : 95, target: 60, sl: win ? 3 : -5, success: win, pa: { attackerId: 'A', targetId: 'B', location: null, result: null }, title: 'Attaque', icon: 'action/attaquer' } }) },
-  soins: { make: (win) => ({ battle: arena(), pendingHeal: { healerId: 'A', mode: 'first-aid', test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }) },
-  chirurgie: { make: (win) => ({ battle: arena(), pendingSurgery: { healerId: 'A', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }) },
-  evaluation: { make: (win) => ({ battle: arena(), pendingAppraise: { actorId: 'A', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }) },
-  corruption: { make: (win) => ({ battle: arena(), pendingCorruption: { heroId: 'A', nature: 'spirituelle', test: testDeRegle('influences-corruptrices', 'spirituelle'),  roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }) },
+  rechargement: { make: (win) => ({ battle: arena(), pendingReload: { actorId: 'A', skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
+  mainEnsanglantee: { make: (win) => ({ battle: arena(), pendingHandGate: { attackerId: 'A', hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: win ? 8 : 95, target: 60, sl: drFixe(win ? 3 : -5), success: verdictFixe(win), pa: { attackerId: 'A', targetId: 'B', location: null, result: null }, title: 'Attaque', icon: 'action/attaquer' } }) },
+  soins: { make: (win) => ({ battle: arena(), pendingHeal: { healerId: 'A', mode: 'first-aid', test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
+  chirurgie: { make: (win) => ({ battle: arena(), pendingSurgery: { healerId: 'A', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
+  evaluation: { make: (win) => ({ battle: arena(), pendingAppraise: { actorId: 'A', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
+  corruption: { make: (win) => ({ battle: arena(), pendingCorruption: { heroId: 'A', nature: 'spirituelle', test: testDeRegle('influences-corruptrices', 'spirituelle'),  roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   test: {
-    make: (win) => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 0, roll: win ? 8 : 95, sl: win ? 3 : -5, success: win } }),
+    make: (win) => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 0, roll: win ? 8 : 95, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }),
     // Seuil de DR EXIGÉ manqué (`requireSL`, `meetsRequiredSL`) : le d100 est réussi (8 ≤ 40), l'issue
     // métier ne l'est pas. L'issue canonique doit rester celle du d100 (`LDB 12 l.11`).
-    composite: () => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 3, roll: 8, sl: 1, success: false } }),
+    composite: () => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 3, roll: 8, sl: drFixe(1), success: verdictFixe(false) } }),
   },
-  fuiteDeVapeur: { make: (win) => ({ battle: arena(), pendingSteamSave: { actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, scaldOps: [{ op: 'wounds', amount: 1, ignoreAP: true }], roll: win ? 8 : 95, sl: win ? 3 : -5, success: win } }) },
-  activite: { make: (win) => ({ battle: arena(), pendingActivity: { teste: TESTE_DE_TEST, heroId: 'A', kind: 'catalog', label: 'x', skillLabel: 'x', skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, mod: 0, roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }) },
+  fuiteDeVapeur: { make: (win) => ({ battle: arena(), pendingSteamSave: { actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, scaldOps: [{ op: 'wounds', amount: 1, ignoreAP: true }], roll: win ? 8 : 95, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
+  activite: { make: (win) => ({ battle: arena(), pendingActivity: { teste: TESTE_DE_TEST, heroId: 'A', kind: 'catalog', label: 'x', skillLabel: 'x', skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, mod: 0, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   chansonDeMarin: { make: (win) => ({ battle: arena(), pendingShanty: { singerId: 'A', shantyId: 'x', result: win ? WIN : LOSE } }) },
   // ── Opposés « joueur vs figé » avec re-résolution dédiée (récupération / marchandage) ──
-  recuperation: { jetPropre: (etat) => etat.pendingStateRecovery?.roll, make: (win) => ({ battle: arena(), pendingStateRecovery: { teste: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', opposed: false, roll: win ? WIN : LOSE, netSL: win ? 3 : 0, success: win } }) },
-  marchandage: { make: (win) => ({ battle: arena(), pendingBargain: { playerId: 'A', playerSkill: 40, contrepartie: { kind: 'marchand', mode: 'achat', titre: t('out.bargainTitreAchat') }, opposant: { label: 'Marchand', valeur: 40 }, roll: win ? WIN : LOSE, merchantRoll: { roll: 50, target: 40, success: false, sl: -1, isDouble: false }, result: { winner: win ? 'attaquant' : 'defenseur', attackerWins: win, netSL: win ? 2 : -2 } } }) },
+  recuperation: { jetPropre: (etat) => etat.pendingStateRecovery?.roll, make: (win) => ({ battle: arena(), pendingStateRecovery: { teste: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', opposed: false, roll: win ? WIN : LOSE, netSL: win ? 3 : 0, success: verdictFixe(win) } }) },
+  marchandage: { make: (win) => ({ battle: arena(), pendingBargain: { playerId: 'A', playerSkill: 40, contrepartie: { kind: 'marchand', mode: 'achat', titre: t('out.bargainTitreAchat') }, opposant: { label: 'Marchand', valeur: 40 }, roll: win ? WIN : LOSE, merchantRoll: { roll: 50, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false }, result: { winner: win ? 'attaquant' : 'defenseur', attackerWins: win, netSL: win ? 2 : -2 } } }) },
   // ── MULTI (participant/round/étape « A ») ──
   contreSort: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
-    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: 1, isCritical: false, isFumble: false } },
+    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
     pendingCounterspell: { participants: [{ id: 'A', interactive: true, declared: 'solo', result: { counter: win ? WIN : LOSE, dispelled: win, margin: win ? 1 : -1 } }] },
   }) },
   opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
-    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: 1, isCritical: false, isFumble: false } },
+    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
     pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: 'A', interactive: true, result: { oppose: win ? WIN : LOSE, resisted: win, margin: win ? 0 : 2 } }] },
   }) },
   cascade: { pid: 'st1', make: (win) => ({
     battle: arena(),
-    pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }], { purpose: 'combat' }),
+    pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }], { purpose: 'combat' }),
   }) },
   testEtendu: { pid: 'r1', make: (win) => ({
     battle: arena(),
-    pendingExtendedTest: { actorId: 'A', label: 'x', skillLabel: 'x', characteristic: 'force', target: 40, drCible: 5, total: 0, rounds: [{ id: 'r1', result: { roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }] },
+    pendingExtendedTest: { actorId: 'A', label: 'x', skillLabel: 'x', characteristic: 'force', target: 40, drCible: 5, total: 0, rounds: [{ id: 'r1', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }] },
   }) },
   enfoncerLaPorte: { pid: 'A', make: (win) => ({
     battle: arena(),
-    pendingForceDoor: { label: 'Porte', doorBE: 2, doorB: 6, doorBmax: 6, participants: [{ id: 'A', result: { roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, damage: win ? 4 : 0 } }] },
+    pendingForceDoor: { label: 'Porte', doorBE: 2, doorB: 6, doorBmax: 6, participants: [{ id: 'A', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), damage: win ? 4 : 0 } }] },
   }) },
   manoeuvreDuNavire: { pid: 'A', make: (win) => ({
     battle: areneDEquipage(),
@@ -235,8 +236,8 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     battle: arena(),
     pendingCascade: cascadeDeTest([{
       id: 'b1', kind: 'testDeclencheEnBande', aggregate: 'none',
-      meta: { opposed: { aT: { roll: 20, target: 60, success: true, sl: 4, isDouble: false, base: 60 }, attackerName: fixtureText('B') } },
-      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: { roll: 8, target: 40, sl: win ? 9 : 1, success: win } }],
+      meta: { opposed: { aT: { roll: 20, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false, base: 60 }, attackerName: fixtureText('B') } },
+      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: { roll: 8, target: 40, sl: drFixe(win ? 9 : 1), success: verdictFixe(win) } }],
     }], { purpose: 'combat' }),
   }) },
 };
@@ -342,7 +343,7 @@ describe('#1318 V4 — l’issue canonique est COHÉRENTE avec les chiffres qu�
         banc.setState(state as never);
         const o = FLOWS[prefix as keyof typeof FLOWS].outcomeOf(banc.getState, fx.pid);
         expect(o, `${prefix} : l’issue canonique doit être lisible sur un pending ouvert`).not.toBeNull();
-        const propre = evaluateTest(o!.roll, o!.target).success;
+        const propre = evaluateTest(o!.roll, cibleDuTest(o!.target)).success;
         if (o!.won !== propre) divergences.push(`${nom} : won=${o!.won} roll=${o!.roll} cible=${o!.target}`);
       }
       if (ISSUE_COMPOSEE[prefix]) {
@@ -404,21 +405,21 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
         // LDB 12 l.102 : vérifier le DR de toute nouvelle valeur posée avant une éventuelle saisie.
         if (!binaire && proposition.roll !== avant?.roll) {
           expect(lire()?.roll).toBe(proposition.roll);
-          expect(lire()?.sl, 'DR du dé par défaut').toBe(drDuDe(proposition.roll, proposition.target));
+          expect(lire()?.sl, 'DR du dé par défaut').toBe(drDuDe(proposition.roll, clampTarget(proposition.cible).target));
         }
 
-        const palier = dizaines(Math.min(proposition.target, 95)) * 10;
+        const palier = dizaines(Math.min(clampTarget(proposition.cible).target, 95)) * 10;
         const de = proposition.roll === palier ? palier - 1 : palier;
         get().jetImposerLeResultat(flux, de, pid);
 
         const courant = h.slotOf(get, pid);
         const lu = courant && h.picker?.(courant, h.actorOf(get, pid), get());
         expect(lu?.roll, 'dé choisi effectivement posé').toBe(de);
-        expect(lu?.target).toBe(proposition.target);
+        expect(lu && clampTarget(lu.cible).target).toBe(clampTarget(proposition.cible).target);
         const pose = lire();
         expect(pose?.roll).toBe(de);
         if (!pose) throw new Error('DR du dé posé absent');
-        const dr = drDuDe(pose.roll, proposition.target);
+        const dr = drDuDe(pose.roll, clampTarget(proposition.cible).target);
         expect(pose.sl, 'DR issu du dé choisi').toBe(Math.max(dr, fx.plancherOppose ?? 1));
         expect(h.actorOf(get, pid)?.resilience).toBe(0);
       });
@@ -435,7 +436,7 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       banc.getState().jetForcerLaReussite('cascadeEnBande', 'A');
       banc.getState().jetImposerLeResultat('cascadeEnBande', 31, 'A');
       expect(FLOWS.cascadeEnBande.outcomeOf(banc.getState, 'A')).toMatchObject({
-        roll: 31, target: 40, sl: rapide ? 3 : 1, won: true,
+        roll: 31, target: 40, sl: drFixe(rapide ? 3 : 1), won: true,
       });
     });
 
@@ -455,7 +456,7 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       banc.setState(FIXTURES.activite!.make(false) as never);
       banc.getState().jetForcerLaReussite('activite');
       expect(banc.getState().pendingActivity).toMatchObject({
-        forcee: true, success: true, target: 40, roll: rapide ? 40 : 1, sl: 4,
+        forcee: true, success: verdictFixe(true), target: 40, roll: rapide ? 40 : 1, sl: drFixe(4),
       });
     });
 
@@ -479,26 +480,26 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
 
       force();
       expect(resultat()).toMatchObject(rapide
-        ? { roll: 36, sl: 3, sl2: 3, combinedLevel: 'full' }
-        : { roll: 1, sl: 5, sl2: 3, combinedLevel: 'full' });
+        ? { roll: 36, sl: drFixe(3), sl2: 3, combinedLevel: 'full' }
+        : { roll: 1, sl: drFixe(5), sl2: 3, combinedLevel: 'full' });
 
       choisir(45);
       expect(resultat()).toMatchObject({ roll: rapide ? 36 : 1, combinedLevel: 'full' });
 
       choisir(26);
       expect(resultat()).toMatchObject(rapide
-        ? { roll: 26, sl: 2, sl2: 2, combinedLevel: 'full' }
-        : { roll: 26, sl: 3, sl2: 1, combinedLevel: 'full' });
+        ? { roll: 26, sl: drFixe(2), sl2: 2, combinedLevel: 'full' }
+        : { roll: 26, sl: drFixe(3), sl2: 1, combinedLevel: 'full' });
 
       choisir(6);
       expect(resultat()).toMatchObject(rapide
-        ? { roll: 6, sl: 1, sl2: 1, combinedLevel: 'full' }
-        : { roll: 6, sl: 5, sl2: 3, combinedLevel: 'full' });
+        ? { roll: 6, sl: drFixe(1), sl2: 1, combinedLevel: 'full' }
+        : { roll: 6, sl: drFixe(5), sl2: 3, combinedLevel: 'full' });
 
       choisir(36);
       expect(resultat()).toMatchObject(rapide
-        ? { roll: 36, sl: 3, sl2: 3, combinedLevel: 'full' }
-        : { roll: 36, sl: 2, sl2: 1, combinedLevel: 'full' });
+        ? { roll: 36, sl: drFixe(3), sl2: 3, combinedLevel: 'full' }
+        : { roll: 36, sl: drFixe(2), sl2: 1, combinedLevel: 'full' });
 
       setRule('test-bandes-auto', 'inverted');
       onTestFinished(() => resetRule('test-bandes-auto'));

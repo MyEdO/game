@@ -13,6 +13,7 @@ import { creerPartie } from '../../src/noyau/partie';
 import { jouerUnGeste, type PartieRejouee } from './partieTexte';
 import { BORNES, projeter, rendreLaVue, rendreLesChoix } from './vue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
+import { drFixe } from '../../src/engine/tests.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -46,7 +47,7 @@ describe('Colérique à l’hôte texte (#4017)', () => {
       banc.getState().incanterLeSort(lanceur.id, 'colerique', cible.id);
       banc.getState().jetLancer('incantation');
       const pc = banc.getState().pendingCast!;
-      banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: 2, isCritical: false, isFumble: false } } });
+      banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } } });
       banc.getState().jetValider('incantation');
 
       const etat = banc.getState();

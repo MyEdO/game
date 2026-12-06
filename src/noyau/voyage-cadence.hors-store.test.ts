@@ -21,6 +21,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -155,7 +156,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
         ? { ...fiche, label: variante ? 'Timonier B' : 'Timonier A' } : fiche),
       regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': variante },
     }));
-    const result = { roll: 40, target: 40, sl: 0, success: true };
+    const result = { roll: 40, target: 40, sl: drFixe(0), success: verdictFixe(true) };
     const step: CascadeStep = {
       id: 'pv-du-jour', kind: 'equipage-progression', label: fixtureText('Progression'), result,
       participants: [{ id: get().party[0].id, roleId: 'timonier', base: 40, target: 40, teste: { skill: { id: 'voile' } }, difficulty: 'intermediaire', result }],

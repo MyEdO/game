@@ -18,6 +18,7 @@ import { t } from '../i18n';
 import { makeRNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issue } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 const canon: Weapon = { label: 'Canon', type: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [] } as unknown as Weapon;
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [] } as unknown as Weapon;
-const sansDouble: TestResult = { roll: 6, target: 70, success: true, sl: 5, isDouble: false } as TestResult;
+const sansDouble: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: false };
 
 const coque = (vehicule: string, id: string, current: number): Combatant => {
   const c = spawnEnemy({ vehicule }, id, { x: 9, y: 5 });

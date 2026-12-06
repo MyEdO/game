@@ -27,6 +27,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,7 +54,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   function st() { return banc.getState().interlude!.perHero[hero().id]; }
   const forceRoll = (roll: number, success: boolean, sl: number) => {
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll, success, sl } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll, success: verdictFixe(success), sl: drFixe(sl) } });
     banc.getState().jetValider('activite');
   };
 

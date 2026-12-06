@@ -401,7 +401,7 @@ export function travelActivitySpec(
   // Meilleure voie TENTABLE par cible (first-max, `maxBy`) ; aucune → la première et son refus nommé,
   // patron `crewRoleValue` (LDB 09 l.30 ; LDB 16 l.113).
   const tentable = ({ test }: VoieDActivite): boolean => peutTenter(actor, test, cat);
-  const best = maxBy(lues.filter((l) => tentable(l.voie)), (l) => l.brute)?.item;
+  const best = maxBy(lues.filter((l) => tentable(l.voie)), (l) => l.brute.valeur)?.item;
   const retenue = best ?? lues[0];
   const { test } = retenue.voie;
   return {

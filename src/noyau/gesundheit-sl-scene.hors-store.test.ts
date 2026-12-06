@@ -13,6 +13,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { seedBattleRng } from './battleRng';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,7 +55,7 @@ describe('Gesundheit hors combat (#458) — le DR du Test de scène atteint redu
     expect(pt.actorId).toBe('h1');
 
     const before = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
-    banc.setState({ pendingTest: { ...pt, roll: 1, success: true, sl: 3 } });
+    banc.setState({ pendingTest: { ...pt, roll: 1, success: verdictFixe(true), sl: drFixe(3) } });
     banc.getState().jetValider('test');
 
     const after = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
@@ -69,7 +70,7 @@ describe('Gesundheit hors combat (#458) — le DR du Test de scène atteint redu
     banc.getState().utiliserLObjet('g1');
     const pt = banc.getState().pendingTest!;
     const before = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;
-    banc.setState({ pendingTest: { ...pt, roll: 1, success: true, sl: 0 } });
+    banc.setState({ pendingTest: { ...pt, roll: 1, success: verdictFixe(true), sl: drFixe(0) } });
     banc.getState().jetValider('test');
 
     const after = banc.getState().party.find((c) => c.id === 'h1')!.diseases![0].minutesLeft;

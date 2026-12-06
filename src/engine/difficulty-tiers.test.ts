@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST } from './tests.testkit';
 import { rollTest, difficulteDeLArg, easeDifficulty, DIFFICULTY_LADDER } from './tests';
-import { DIFFICULTY_MODIFIERS } from './types';
+import { modificateurDeDifficulte } from './types';
 import { makeRNG } from './dice';
 
 /**
@@ -9,9 +9,9 @@ import { makeRNG } from './dice';
  * Presque Impossible (−40) et Impossible (−50), au-delà de Très Difficile (−30) du Livre de base.
  */
 describe('Difficultés extrêmes EDO — Presque Impossible (−40) / Impossible (−50)', () => {
-  it('DIFFICULTY_MODIFIERS porte les deux paliers', () => {
-    expect(DIFFICULTY_MODIFIERS.presqueImpossible).toBe(-40);
-    expect(DIFFICULTY_MODIFIERS.impossible).toBe(-50);
+  it('modificateurDeDifficulte porte les deux paliers', () => {
+    expect(modificateurDeDifficulte('presqueImpossible', '4e')).toBe(-40);
+    expect(modificateurDeDifficulte('impossible', '4e')).toBe(-50);
   });
 
   it('rollTest applique −50 / −40 sur la valeur cible (hors zone de clamp)', () => {
@@ -33,7 +33,7 @@ describe('Difficultés extrêmes EDO — Presque Impossible (−40) / Impossible
   });
 
   it('DIFFICULTY_LADDER reste trié facile→dur, les deux paliers à l’extrémité dure', () => {
-    const mods = DIFFICULTY_LADDER.map((d) => DIFFICULTY_MODIFIERS[d]);
+    const mods = DIFFICULTY_LADDER.map((d) => modificateurDeDifficulte(d, '4e'));
     // Strictement décroissant : chaque cran est plus dur que le précédent.
     for (let i = 1; i < mods.length; i++) expect(mods[i]).toBeLessThan(mods[i - 1]);
     const n = DIFFICULTY_LADDER.length;

@@ -24,7 +24,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -50,6 +50,7 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -89,7 +90,7 @@ function poseLancer(roll: number, sl: number): void {
   const participants = [...pc.participants];
   participants[idx] = {
     ...band,
-    participants: [{ ...row, result: { roll, target: row.target!, sl, success: evaluateTest(roll, row.target!).success } }],
+    participants: [{ ...row, result: { roll, target: row.target!, sl: drFixe(sl), success: evaluateTest(roll, cibleDuTest(row.target!)).success } }],
   };
   banc.setState({ pendingCascade: { ...pc, participants, cursor: idx } });
   get().jetValider('cascade');
@@ -125,7 +126,7 @@ beforeEach(() => {
 
 describe('Famille (7) — les effets de lancer ENREGISTRÉS', () => {
   const tour = (p: Partial<SequenceThrowTurn>): SequenceThrowTurn => ({
-    roll: 26, sl: 3, success: true, critique: false, maladresse: false, points: 0, rows: [], ...p,
+    roll: 26, sl: drFixe(3), success: verdictFixe(true), critique: false, maladresse: false, points: 0, rows: [], ...p,
   });
 
   /**
@@ -135,7 +136,7 @@ describe('Famille (7) — les effets de lancer ENREGISTRÉS', () => {
    * rendent la même chose.
    */
   it('`dr` et `dr-ecrete` divergent quand le DR DÉPASSE la réserve', () => {
-    const gros = tour({ sl: 20, reserve: 6 });
+    const gros = tour({ sl: drFixe(20), reserve: 6 });
     expect(resolveSequenceThrow({ throws: 3, gain: 'dr' }, gros).gain, 'sans écrêtage : le DR entier').toBe(20);
     expect(resolveSequenceThrow({ throws: 3, gain: 'dr-ecrete' }, gros).gain, 'écrêté à ce qu’il reste').toBe(6);
     // Un DR négatif ne prend rien (on ne relève pas de quilles) — les deux effets s'accordent là.
@@ -431,10 +432,10 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     const step: CascadeStep = {
       id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
       label: fixtureText('L\'Alvatafl'), rollLabel: 'Savoir', difficulty: 'intermediaire', base: 40, target: 40,
-      result: { roll: mien.roll, target: 40, sl: mien.sl, success: true },
+      result: { roll: mien.roll, target: 40, sl: drFixe(mien.sl), success: verdictFixe(true) },
       meta: {
         gameId: 'alvatafl', opponentValue: 40, opponentName: NOM_HABITUE, stakeBrass: 0, round: 2,
-        opposed: { aT: { roll: sien.roll, target: 40, sl: sien.sl, success: true, isDouble: false, base: 40 }, attackerName: NOM_HABITUE },
+        opposed: { aT: { roll: sien.roll, target: 40, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: 40 }, attackerName: NOM_HABITUE },
       },
     };
     return { participants: [step] };
@@ -453,7 +454,7 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     const bonusInt = bonus(effectiveChar(a, 'intelligence'));
     banc.setState({ tavernGames: null, sequence: partie('nain', {}, a.id) });
     // Critique sur 11 : dé des unités 1 ≤ 1 prise, la partie est emportée sur une seule pièce.
-    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 11, sl: 1 - bonusInt }, { roll: 41, sl: 0 }));
+    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 11, sl: drFixe(1 - bonusInt) }, { roll: 41, sl: drFixe(0) }));
     const res = get().tavernGames!.result!;
     expect(res.dr.joueur).toBe(1);
     expect(res.detail.startsWith('1 pièce prise contre'), res.detail).toBe(true);
@@ -468,13 +469,13 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     const assez = 12 - bonusInt; // prises ≥ 3
     expect(prises(assez), 'ce DR donne bien trois prises').toBe(3);
     banc.setState({ tavernGames: null, sequence: partie('nain', {}, a.id) });
-    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: assez }, { roll: 41, sl: 0 }));
+    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: drFixe(assez) }, { roll: 41, sl: drFixe(0) }));
     expect(get().tavernGames?.result?.winner, '3 ≤ 3 prises : la partie est emportée').toBe('joueur');
 
     const trop = 4 - bonusInt; // prises = 1, condition 3 ≤ 1 fausse
     expect(prises(trop)).toBe(1);
     banc.setState({ tavernGames: null, sequence: partie('nain', {}, a.id) });
-    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: trop }, { roll: 41, sl: 0 }));
+    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: drFixe(trop) }, { roll: 41, sl: drFixe(0) }));
     expect(get().tavernGames, '3 > 1 prise : rien n’est emporté, la partie continue').toBeNull();
     expect(get().sequence, 'la séquence tient toujours').not.toBeNull();
   });
@@ -491,12 +492,12 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     const bonusInt = bonus(effectiveChar(a, 'intelligence'));
     // Camp ELFE : ses prises sont son total ENTIER (div 1) ; l'exemple du RAW donne 4 × 3 = 12.
     banc.setState({ tavernGames: null, sequence: partie('elfe', {}, a.id) });
-    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: 12 - bonusInt }, { roll: 41, sl: 0 }));
+    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: drFixe(12 - bonusInt) }, { roll: 41, sl: drFixe(0) }));
     expect(get().tavernGames?.result?.winner, '12 ≤ 12 pièces naines prises : partie emportée').toBe('joueur');
     expect(get().tavernGames?.result?.dr.joueur, 'et ce sont bien 12 pièces').toBe(12);
 
     banc.setState({ tavernGames: null, sequence: partie('elfe', {}, a.id) });
-    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: 11 - bonusInt }, { roll: 41, sl: 0 }));
+    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: drFixe(11 - bonusInt) }, { roll: 41, sl: drFixe(0) }));
     expect(get().tavernGames, '12 > 11 : rien n’est emporté — un ×1 aurait laissé passer').toBeNull();
     expect((get().sequence!.cumuls as Record<string, number>).joueur).toBe(11);
   });
@@ -506,12 +507,12 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     const bonusInt = bonus(effectiveChar(a, 'intelligence'));
     // Camp NAIN à 6 pièces elfes prises (la moitié pile) : il lui en faut UNE de plus.
     banc.setState({ tavernGames: null, sequence: partie('nain', { joueur: 6, adversaire: 0 }, a.id) });
-    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 41, sl: 1 - bonusInt }, { roll: 42, sl: 0 }));
+    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 41, sl: drFixe(1 - bonusInt) }, { roll: 42, sl: drFixe(0) }));
     expect(get().tavernGames?.result?.winner, '7 > 6 : plus de la moitié des 12 pièces elfes').toBe('joueur');
     expect(get().tavernGames?.result?.dr.joueur, 'le score annoncé est le compte de PIÈCES prises').toBe(7);
 
     banc.setState({ tavernGames: null, sequence: partie('nain', { joueur: 4, adversaire: 0 }, a.id) });
-    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 41, sl: 1 - bonusInt }, { roll: 42, sl: 0 }));
+    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 41, sl: drFixe(1 - bonusInt) }, { roll: 42, sl: drFixe(0) }));
     expect(get().tavernGames, '5 ≤ 6 : la partie continue').toBeNull();
   });
 
@@ -520,7 +521,7 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     const bonusInt = bonus(effectiveChar(a, 'intelligence'));
     banc.setState({ tavernGames: null, sequence: partie('nain', { joueur: 6, adversaire: 24 }, a.id) });
     // Le camp elfe prend son total ENTIER (div 1) : +1 pièce naine lui suffit pour passer 24.
-    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 41, sl: 1 - bonusInt }, { roll: 42, sl: 1 - bonusInt }));
+    closeSequenceRound(get, banc.setState, manche(a.id, { roll: 41, sl: drFixe(1 - bonusInt) }, { roll: 42, sl: drFixe(1 - bonusInt) }));
     expect(get().tavernGames?.result?.winner).toBe('egalite');
   });
 });
@@ -534,7 +535,7 @@ describe('Plafond de DR et départage — les deux juges', () => {
    * fixture quand le jeu qui le déclare est passé en volée, il se repose donc sur le juge lui-même.
    */
   it('le juge de manche OPPOSÉE écrête le DR au plafond DÉCLARÉ par l’entrée', () => {
-    const gros = (sl: number) => ({ roll: 11, target: 60, sl, success: true, isDouble: false, base: 60 });
+    const gros = (sl: number) => ({ roll: 11, target: 60, sl: drFixe(sl), success: verdictFixe(true), isDouble: false, base: 60 });
     const avec = resolveTavernRound(BOULES, gros(9), gros(8));
     expect([avec.dr.joueur, avec.dr.adversaire], 'les deux camps sont ramenés à 6').toEqual([6, 6]);
     expect(avec.winner, 'et l’écart disparaît avec l’écrêtage').toBe('egalite');
@@ -597,7 +598,7 @@ describe('Sonde N+1 — un jeu de lancers inconnu ne coûte que sa donnée', () 
 
   it('ses quatre verbes sont DÉJÀ enregistrés : la donnée seule les nomme', () => {
     const tour = (over: Partial<SequenceThrowTurn>): SequenceThrowTurn => ({
-      roll: 24, sl: 3, success: true, critique: false, maladresse: false, points: 0, rows: FICTIF.rows ?? [], ...over,
+      roll: 24, sl: drFixe(3), success: verdictFixe(true), critique: false, maladresse: false, points: 0, rows: FICTIF.rows ?? [], ...over,
     });
     expect(resolveSequenceThrow(FICTIF, tour({ sl: 4, reserve: 10 })).gain).toBe(4);
     expect(resolveSequenceThrow(FICTIF, tour({ sl: 40, reserve: 10 })).gain, 'écrêté à la réserve').toBe(10);
@@ -619,7 +620,7 @@ describe('Sonde N+1 — un jeu de lancers inconnu ne coûte que sa donnée', () 
       for (let jet = 1; jet <= FICTIF.throws && reserve > 0; jet++) {
         joues += 1;
         const turn: SequenceThrowTurn = {
-          roll: 24, sl: 2, success: true, critique: false, maladresse: false,
+          roll: 24, sl: drFixe(2), success: verdictFixe(true), critique: false, maladresse: false,
           points: acquis, reserve, rows: FICTIF.rows ?? [], ...sequenceThrowRow(FICTIF, reserve),
         };
         const brut = resolveSequenceThrow(FICTIF, turn).gain ?? 0;

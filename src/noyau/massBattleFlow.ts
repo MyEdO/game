@@ -45,7 +45,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { jeterLeDe } from '../engine/tests';
+import { jeterLeDe, cibleDuTest, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import {
@@ -389,7 +389,7 @@ function pendingDeBataille(o: OuvertureDeBataille, cat: Catalogue): TestDeBatail
   const pa: PendingActivityFields = {
     heroId: o.actor.id, kind: 'catalog', activityId: o.def.id, battle: o.battle,
     label: o.label ?? o.def.label, skillLabel, skillValue: o.skillValue, difficulty: o.difficulty, ligne,
-    roll: null, target, sl: 0, success: false,
+    roll: null, target, ...ISSUE_AVANT_LE_JET,
     ...(o.mod ? { mod: o.mod, modLabel: o.modLabel } : {}),
     ...(o.support ? { support: o.support } : {}),
     ...(o.heroIds ? { heroIds: o.heroIds } : {}),
@@ -658,7 +658,8 @@ function openHoldScene(get: Get, set: Set, scene: ActivityDef): void {
   // Caractéristique effective sinon.
   const skillBase = 'skill' in picked.test ? skillBaseValue(picked.actor, { skill: picked.test.skill }, cat) : effectiveChar(picked.actor, picked.test.characteristic, cat);
   // Seuil de l'opposition (aucune Difficulté : Puissance + tenue), écrêté par l'évaluation PARTAGÉE.
-  const tenue = jeterLeDe(jetDePuissance(mb.ennemi.combatant.id), d100(battleRng()), armyMight(mb.ennemi) + enemyBonus, armyMight(mb.ennemi), getTestPolicy(cat));
+  const policy = getTestPolicy(cat);
+  const tenue = jeterLeDe(jetDePuissance(mb.ennemi.combatant.id), d100(battleRng()), cibleDuTest(armyMight(mb.ennemi) + enemyBonus, undefined, undefined, policy), armyMight(mb.ennemi), policy);
   const opposition: ActivityOppositionOn = {
     enemyValue: tenue.target,
     enemyRoll: tenue.roll,

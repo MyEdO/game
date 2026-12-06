@@ -11,6 +11,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
+import { drFixe } from './tests.testkit';
 
 const RULE = 'magie-vdm-incantation';
 
@@ -32,7 +33,7 @@ function mk(p: Partial<Combatant> = {}): Combatant {
 const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missile: true, damage: 4, cn: 2, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
 
 /** Jet critique (double 44 réussi), DR 3. Jet inversé 44 → localisation stable. */
-const crit = (cast: boolean, sl: number): CastResult => ({ cast, roll: 44, target: 60, sl, isCritical: true, isFumble: false });
+const crit = (cast: boolean, sl: number): CastResult => ({ cast, roll: 44, target: 60, sl: drFixe(sl), isCritical: true, isFumble: false });
 
 describe('Projectile magique — Dégâts (`VDM 02 l.68`, folio 20)', () => {
   const caster = mk({ id: 'w', label: 'Mage' }); // BFM 4

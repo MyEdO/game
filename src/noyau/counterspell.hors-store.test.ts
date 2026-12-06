@@ -9,6 +9,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -116,7 +117,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
       banc.setState({
         pendingCounterspell: null,
         pendingCast: { casterId: E.id, targetId: H.id, spellId: 'carreau', missile: true,
-          result: { cast, roll: 20, target: 145, sl: 12, isCritical: false, isFumble: false } },
+          result: { cast, roll: 20, target: 145, sl: drFixe(12), isCritical: false, isFumble: false } },
       });
       routeCounterspell(banc.getState, banc.setState); // déterministe (jet figé contrôlé)
       return banc.getState().pendingCounterspell;

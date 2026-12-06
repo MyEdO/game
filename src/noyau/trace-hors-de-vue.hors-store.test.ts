@@ -41,6 +41,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
 import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const INCONNU = t('vision.horsDeVue');
 
@@ -119,7 +120,7 @@ describe('PendingApproach — l’issue d’une Approche nomme sa source par `no
     const s = siege();
     const etat = s.banc.getState() as unknown as Jeu;
     const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
-    s.banc.setState({ pendingApproach: { combatantId: heros.id, test: testDeRegle('calme-d-approche', 'se-rapprocher'), sourceId: s[source].id, intent: { kind: 'tile', pt: { x: 0, y: 0 } }, result: { success: false, roll: 95, target: 30, sl: -6 } } });
+    s.banc.setState({ pendingApproach: { combatantId: heros.id, test: testDeRegle('calme-d-approche', 'se-rapprocher'), sourceId: s[source].id, intent: { kind: 'tile', pt: { x: 0, y: 0 } }, result: { success: verdictFixe(false), roll: 95, target: 30, sl: drFixe(-6) } } });
     s.banc.getState().jetValider('approche');
     const log = (s.banc.getState() as unknown as Jeu).battle!.log;
     return { ligne: texteOuNomDe(log[log.length - 1].entree), nom: s[source].label };
@@ -144,7 +145,7 @@ describe('porteur — le rechargement nomme son porteur par `nomDe`', () => {
     const c = s[qui];
     const arme = [s.cache, s.vu].flatMap((x) => x.weapons)[0]; // l'assaillant en vue peut n'en porter aucune
     const jeu = s.banc.getState() as unknown as Jeu;
-    const pr = { ...jetDeRecharge(findTrappingById, jeu.scene, c, arme, jeu.battle!.combatants), reload: 3, roll: 40, sl: 1, success: true };
+    const pr = { ...jetDeRecharge(findTrappingById, jeu.scene, c, arme, jeu.battle!.combatants), reload: 3, roll: 40, sl: drFixe(1), success: verdictFixe(true) };
     appliquerLaRecharge(s.banc.getState, s.banc.setState, pr, arme, false);
     const log = (s.banc.getState() as unknown as Jeu).battle!.log;
     return { ligne: texteOuNomDe(log[log.length - 1].entree), nom: c.label };
@@ -431,7 +432,7 @@ describe('designerLaPersonne — hors combat, le groupe et les personnages de sc
     banc.getState().incanterLeSort(w.id, 'colerique', s.id);
     if (!banc.getState().pendingCast!.result) banc.getState().jetLancer('incantation');
     const pc = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: 2, isCritical: false, isFumble: false } } });
+    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } } });
     banc.getState().jetValider('incantation');
     const etape = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'personneChoisie');
     expect(etape, 'la fenêtre du choix d’une personne').toBeDefined();

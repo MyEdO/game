@@ -8,6 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { d100, type RNG } from './dice';
 import type { JetDePiece } from './combat';
+import { issueAgregee } from './tests';
 import { attackDRAdjust, crewedTeamIndice } from './qualities/dispatch';
 import { mannedPosteWeapon, loadedAmmo, weaponWithAmmo } from './items';
 import { crewedFireWeapon } from './crewedWeapon';
@@ -59,7 +60,7 @@ export function resolveVolley(
     weapon = crewedFireWeapon(weapon, presents, cat);
     if (sansEquipe(presents)) weapon = armeSansEquipe(weapon); // AA 10 l.148
     const gunDR = dr + attackDRAdjust(weapon, success, cat); // LDB 62 l.288, l.323
-    const jet: JetDePiece = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: d100(rng), success, sl: gunDR };
+    const jet: JetDePiece = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: d100(rng), ...issueAgregee(gunDR, success) };
     shots.push({ tireur, weapon, ammo, jet, posteUid: poste.item.uid, reload: weapon.reload ?? 0 });
   }
   return shots;

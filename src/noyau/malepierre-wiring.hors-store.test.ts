@@ -14,7 +14,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { itemFromTrappingById } from '../engine/items';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { castTestDRMods } from '../engine/magic';
 import { findSpellById } from '../data/index';
 
@@ -156,7 +156,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     expect(before.malepierreConsumed).toBeGreaterThan(0);
     banc.getState().jetImposerLeResultat('incantation', 1);
     const after = banc.getState().pendingCast!.result!;
-    const tr0 = evaluateTest(1, before.target);
+    const tr0 = evaluateTest(1, cibleDuTest(before.target));
     // Attendu calculé par la SOURCE UNIQUE des modificateurs (`castTestDRMods`), jamais par une copie
     // de sa formule : une pile qui divergerait ici ne serait pas vue.
     const sl0 = tr0.sl + castTestDRMods(w, 'incantation', { success: tr0.success, spell: findSpellById(spellId)! });

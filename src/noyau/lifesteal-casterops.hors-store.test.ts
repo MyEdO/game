@@ -11,6 +11,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -20,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * Blessures infligées), `casterOps` (effets sur le LANCEUR — Vol de vie retire son Exténué) et la
  * zone de soin récurrente (`op:'heal'` appliqué par `applyOps` — Sang de la Terre).
  */
-const ok = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false });
+const ok = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl: drFixe(sl), isCritical: false, isFumble: false });
 
 beforeEach(() => {
   banc.getState().ensemencerLeTirage(7);

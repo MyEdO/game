@@ -14,6 +14,7 @@ import { seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,7 @@ const poser = (combatants: Combatant[]): void => {
   } as never);
 };
 /** CC réussi, DR 2 : 43 sans double, 44 en double (Coup Critique, LDB 13). */
-const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: true, sl: 2, difficulty: 'intermediaire' as const });
+const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const });
 /** Graines du dé de Localisation du Critique de navire : 3 → Équipements ; 7 → Équipage. */
 const SEED_COQUE = 3;
 const SEED_EQUIPAGE = 7;

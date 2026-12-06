@@ -35,6 +35,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 const MAINTENANT = 8 * 60;
 const GUERISON = 'benediction-de-guerison';
@@ -58,7 +59,7 @@ function pretreEtAllie(peche: number) {
 /** Pose une Bénédiction de Guérison au résultat FIGÉ (`roll`), puis « Appliquer » ; la cascade se draine, tout dé
  *  de table non tombé posé à `deDeTable` (dé NATUREL de la Colère). */
 function benir(casterId: string, targetId: string, roll: number, deDeTable = 50) {
-  const result: CastResult = { cast: true, roll, target: 60, sl: 1, isCritical: false, isFumble: false };
+  const result: CastResult = { cast: true, roll, target: 60, sl: drFixe(1), isCritical: false, isFumble: false };
   banc.setState({ pendingCast: { casterId, targetId, spellId: GUERISON, missile: false, result } });
   banc.getState().jetValider('incantation');
   draineEtapes(banc.getState, 50, poseSurDeNonTombe(deDeTable));

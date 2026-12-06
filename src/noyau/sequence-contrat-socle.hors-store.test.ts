@@ -43,6 +43,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { hoteOrphelin } from './slotsDeJet';
 import type { Jeu } from './etat';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -904,8 +905,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
       pendingCast: {
         casterId: lanceur.id, targetId: cible.id, spellId: 'flechette', missile: true,
         result: maladresse
-          ? { cast: false, roll: 99, target: 40, sl: -3, isCritical: false, isFumble: true }
-          : { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false },
+          ? { cast: false, roll: 99, target: 40, sl: drFixe(-3), isCritical: false, isFumble: true }
+          : { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false },
       },
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
@@ -917,7 +918,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     banc.setState({
       pendingCast: {
         casterId: lanceur.id, targetId: cible.id, spellId: 'explosion', missile: true, counterspellRouted: true, critChoice,
-        result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: true, isFumble: false },
+        result: { cast: true, roll: 22, target: 60, sl: drFixe(2), isCritical: true, isFumble: false },
         zone: { center: null, radius: 1, r0m: 2, ...(ia ? { autoCenter: { x: 10, y: 10 } } : {}) },
       },
     });
@@ -1020,12 +1021,12 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
       pendingCast: {
         casterId: lanceur.id, targetId: zone ? lanceur.id : cible.id, spellId, missile: true,
         counterspellRouted: true, critChoice: 'puissance',
-        result: { cast: true, roll: 22, target: 60, sl: 4, isCritical: true, isFumble: false },
+        result: { cast: true, roll: 22, target: 60, sl: drFixe(4), isCritical: true, isFumble: false },
         ...(zone ? { zone: { center: null, radius: 1, r0m: 2 } } : {}),
       },
       pendingCounterspell: { participants: [{
         id: cible.id, interactive: true, declared: 'solo',
-        result: { dispelled: true, counter: { roll: 5, target: 60, sl: 6, success: true, isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') },
+        result: { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') },
       }] },
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
@@ -1086,7 +1087,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   it('ZdE qui n’aboutit pas : l’hôte d’incantation est validé, l’étape qui le suit reste au curseur', () => {
     const { heros } = duel();
-    incanteZone(heros, { cast: false, roll: 77, target: 40, sl: -3, isCritical: false, isFumble: false });
+    incanteZone(heros, { cast: false, roll: 77, target: 40, sl: drFixe(-3), isCritical: false, isFumble: false });
     suiteDejaAppendue(heros);
     banc.getState().jetValider('incantation');
     expect(banc.getState().pendingCast).toBeNull();
@@ -1097,7 +1098,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   it('ZdE posée dans le vide : l’hôte d’incantation est validé, l’étape qui le suit reste au curseur', () => {
     const { heros } = duel();
-    incanteZone(heros, { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
+    incanteZone(heros, { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
     banc.getState().jetValider('incantation');
     suiteDejaAppendue(heros);
     commitPlacedZone(banc.getState, banc.setState, { x: 10, y: 14 });
@@ -1124,7 +1125,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
           moverId: heros.id, foeId: ennemi.id, canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null,
           fuir: { participants: [
             { id: ennemi.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: critique ? 11 : 30, netSL: 1, location: 'corps', damage: critique ? 50 : 4, woundsLost: critique ? 50 : 4, critical: critique, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
-            { id: heros.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: false, roll: 70, target: 50, sl: -2 } },
+            { id: heros.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: verdictFixe(false), roll: 70, target: 50, sl: drFixe(-2) } },
           ] },
         },
       });
@@ -1136,7 +1137,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
   }
 
   describe('#4255 lot 2 — toute tentative de ZdE se résout par `applyCast`', () => {
-    const rate: CastResult = { cast: false, roll: 77, target: 40, sl: -3, isCritical: false, isFumble: false };
+    const rate: CastResult = { cast: false, roll: 77, target: 40, sl: drFixe(-3), isCritical: false, isFumble: false };
 
     it('ZdE non posée ratée, focalisée : l’Action et le focus sont consommés, l’Imparfaite Mineure suit l’hôte (LDB 46 l.132)', () => {
       const { heros } = duel();
@@ -1161,7 +1162,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     it('ZdE DISSIPÉE : aucun effet, l’Action est consommée', () => {
       const { heros, ennemi } = duel();
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
-      incanteZone(heros, { cast: false, dispelled: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
+      incanteZone(heros, { cast: false, dispelled: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
       banc.getState().jetValider('incantation');
       expect(banc.getState().pendingCast).toBeNull();
       expect(banc.getState().battle!.acted).toBe(true);
@@ -1172,7 +1173,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const { heros, ennemi } = duel();
       heros.items = [...(heros.items ?? []), objetDeTest('composant-d-incantation', { uid: 'comp-explosion', sortLie: 'explosion' })];
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
-      incanteZone(heros, { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
+      incanteZone(heros, { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
       banc.getState().jetValider('incantation');
       commitPlacedZone(banc.getState, banc.setState, { x: 10, y: 14 });
       expect(banc.getState().battle!.acted).toBe(true);
@@ -1232,7 +1233,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     it('Esquive appliquée : l’hôte de Désengagement est validé, l’étape qui le suit reste au curseur (LDB 15 l.49)', () => {
       const { heros, ennemi } = desengagementSuivi(0);
       banc.setState({ pendingDisengage: { ...banc.getState().pendingDisengage!, phase: 'esquive',
-        atk: { roll: 70, target: 40, success: false, sl: -3, isDouble: false }, def: { roll: 10, target: 40, success: true, sl: 3, isDouble: false }, result: 'reussite' } });
+        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false }, def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, result: 'reussite' } });
       banc.getState().jetValider('desengagement');
       expect(banc.getState().pendingDisengage).toBeNull();
       expect(heros.engagedWith).not.toContain(ennemi.id);

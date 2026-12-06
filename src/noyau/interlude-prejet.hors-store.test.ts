@@ -25,6 +25,7 @@ import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -229,7 +230,7 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
   it('après une tentative ratée : Agilité 37, Difficile, +10 nommé', () => {
     const { b, h } = ouvrir('learn');
     b.actions.jetLancer('activite');
-    b.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 99, success: false, sl: -2 } }));
+    b.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } }));
     b.actions.jetValider('activite');
     const talentId = learnableTalents(h)[0].id;
     expect(b.getState().interlude!.perHero[h.id].learnFails?.[talentId], 'témoin : une tentative ratée').toBe(1);

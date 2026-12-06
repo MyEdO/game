@@ -17,8 +17,8 @@ import type { PendingActivity } from './interludeFlow';
 import { openRitualFocus } from './interludeFlow';
 import { preJetDActivite } from './verdictsDInterlude';
 import { activityById } from '../engine/activities';
-import { evaluateTest } from '../engine/tests';
-import { DIFFICULTY_MODIFIERS } from '../engine/types';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
+import { modificateurDeDifficulte } from '../engine/types';
 import { setDesFixes } from '../engine/fixedDie';
 import { stacks } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
@@ -26,6 +26,7 @@ import { t } from '../i18n';
 import { pratiquer } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,7 +62,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(pa?.difficulty).toBe('accessible'); // « Test Spectaculaire Accessible (+20) » (LDB 08 l.110) — Spectaculaire = Test à DR ordinaire (LDB 12 l.172), PAS étendu
     banc.getState().jetLancer('activite');
     // Force un succès propre (déterminisme du gain testé côté moteur).
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: true, sl: 2 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('activite');
     expect(banc.getState().pendingActivity).toBeNull();
     const after = st();
@@ -108,7 +109,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(banc.getState().pendingActivity?.drTarget).toBeGreaterThan(0); // Test étendu : cible de DR peuplée
     banc.getState().jetLancer('activite');
     const pa = banc.getState().pendingActivity!;
-    banc.setState({ pendingActivity: { ...pa, roll: 1, success: true, sl: Math.max(1, pa.drTarget ?? 1) , drBefore: pa.drTarget } });
+    banc.setState({ pendingActivity: { ...pa, roll: 1, success: verdictFixe(true), sl: drFixe(Math.max(1, pa.drTarget ?? 1)) , drBefore: pa.drTarget } });
     banc.getState().jetValider('activite');
     const after = st();
     expect(hero().craft).toBeUndefined();
@@ -143,7 +144,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     });
     // Seed choisi pour que le PROCHAIN jet (`battleRng()`, consommé une fois par `resolveFocus`) soit
     // un échec net (marge ≥ 15) — preuve indépendante de l'aléa par défaut du fichier (seed 13).
-    const effTarget = focus().value + DIFFICULTY_MODIFIERS.intermediaire;
+    const effTarget = focus().value + modificateurDeDifficulte('intermediaire', '4e');
     let seed = 1;
     while (makeRNG(seed).int(1, 100) - effTarget < 15) seed++;
     seedBattleRng(seed);
@@ -151,14 +152,14 @@ describe('Activités d’interlude (LDB 23)', () => {
     const pa = banc.getState().pendingActivity!;
     expect(pa.success).toBe(false);
     // Un Round raté d'un Test étendu cumule son DR NÉGATIF (LDB 12 l.174) : le Rituel l'emporte au cumul.
-    const generic = evaluateTest(pa.roll!, effTarget);
+    const generic = evaluateTest(pa.roll!, cibleDuTest(effTarget));
     expect(generic.sl).toBeLessThan(0);
     expect(pa.sl).toBe(generic.sl);
     // Round partiel : force 10 DR (déterminisme du cumul testé côté moteur, comme l'Artisanat ci-dessus).
     // ⚠ 10 puis 20 DR forcés ci-dessous EXERCENT le cumul (`extendedTestStep`) — ce ne sont PAS des DR
     // représentatifs d'un Round réel (`resolveFocus` mesure ~1,39 DR de moyenne) : cette trajectoire de
     // 2 Rounds n'est pas jouable en l'état (#879).
-    banc.setState({ pendingActivity: { ...pa, sl: 10, success: true } });
+    banc.setState({ pendingActivity: { ...pa, sl: drFixe(10), success: verdictFixe(true) } });
     banc.getState().jetValider('activite');
     expect(hero().ritual).toEqual({ spellId: 'graver-une-pierre-d-ogham', drDone: 10, drTarget: 25 });
     expect(st().left).toBe(2);
@@ -175,7 +176,7 @@ describe('Activités d’interlude (LDB 23)', () => {
       } as PendingActivity,
     });
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, sl: 20, success: true } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, sl: drFixe(20), success: verdictFixe(true) } });
     banc.getState().jetValider('activite');
     expect(hero().ritual).toBeUndefined();
     expect(st().left).toBe(1);
@@ -264,7 +265,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const moneyBefore = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().jetLancer('activite');
     // Échec forcé : PX/argent dépensés en vain, +10 cumulé.
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: false, sl: -2 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } });
     banc.getState().jetValider('activite');
     expect(hero().xp).toBe(200);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - (pa.tutorBrass ?? 0)); // tuteur payé MÊME sur échec
@@ -275,7 +276,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const reprise = banc.getState().pendingActivity!;
     expect([reprise.skillValue, reprise.mod, reprise.modLabel]).toEqual([pa.skillValue, 10, 'Acharnement']);
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: true, sl: 1 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(1) } });
     banc.getState().jetValider('activite');
     expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(true);
     expect(hero().xp).toBe(100);
@@ -381,7 +382,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   const artefact = () => hero().items!.find((i) => i.uid === 'art1')!;
   const forceRoll = (roll: number, success: boolean, sl: number) => {
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll, success, sl } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll, success: verdictFixe(success), sl: drFixe(sl) } });
     banc.getState().jetValider('activite');
   };
 
@@ -471,7 +472,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     pratiquer(banc.getState, h.id, 'revenus');
     banc.getState().jetLancer('activite');
     // Force un échec « normal ou pire » (DR ≤ −2) → palier 1 des Crampes = Sonné.
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: false, sl: -2 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } });
     banc.getState().jetValider('activite');
     const after = banc.getState().party.find((c) => c.id === h.id)!;
     expect(after.conditions.some((c) => c.id === 'sonne')).toBe(true);
@@ -488,7 +489,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party], pendingTest: null });
     pratiquer(banc.getState, h.id, 'revenus');
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: false, sl: -4 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-4) } });
     banc.getState().jetValider('activite');
     const pt = banc.getState().pendingTest;
     expect(pt).toBeTruthy(); // le FM s'ouvre en MODALE (openSkillTest), pas résolu inline
@@ -578,13 +579,13 @@ describe('#1874 C0 — Crampes abdominales hors combat : À Terre sur le MALADE,
     pratiquer(banc.getState, malade.id, 'revenus');
     banc.getState().jetLancer('activite');
     // Échec « désastreux » (DR ≤ −4) → palier 1 inline (Sonné) + palier 2 en MODALE (Force Mentale).
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: false, sl: -4 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-4) } });
     banc.getState().jetValider('activite');
 
     const pt = banc.getState().pendingTest!;
     expect(pt.actorId, 'le FM de palier 2 se jette chez le malade').toBe('h3');
     const autresAvant = JSON.stringify(banc.getState().party.filter((c) => c.id !== 'h3'));
-    banc.setState({ pendingTest: { ...pt, roll: 99, success: false, sl: -2 } });
+    banc.setState({ pendingTest: { ...pt, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } });
     banc.getState().jetValider('test');
 
     const apres = banc.getState().party;

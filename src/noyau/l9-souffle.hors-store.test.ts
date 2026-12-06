@@ -14,11 +14,12 @@ import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import type { CastResult } from '../engine/magic';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const okRes = (sl: number): CastResult => ({ cast: true, roll: 30, target: 70, sl, isCritical: false, isFumble: false });
+const okRes = (sl: number): CastResult => ({ cast: true, roll: 30, target: 70, sl: drFixe(sl), isCritical: false, isFumble: false });
 
 describe('Souffle — délégation à l’attaque de zone du Trait (LDB 47 l.509)', () => {
   function setup() {

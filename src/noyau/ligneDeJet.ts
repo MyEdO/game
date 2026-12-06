@@ -4,7 +4,6 @@
  * lit que le moteur, sans aucun flux ; `rollSeam` (les étapes et les cascades) et les flux le composent.
  */
 import type { Combatant, Difficulty, Weapon } from '../engine/types';
-import { DIFFICULTY_MODIFIERS } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
@@ -27,7 +26,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { garanti } from '../lib/garanti';
 import type { PlayerText } from '../i18n/playerText';
 import { testStatePenaltyParts } from '../engine/conditions';
-import { clampTarget, cibleDuTest } from '../engine/tests';
+import { clampTarget, cibleDuTest, DIFFICULTY_LADDER } from '../engine/tests';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
@@ -258,7 +257,7 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const t = spec.test ?? {};
   const dansLaValeur = spec.dansLaValeur ?? [];
   const fusedSum = dansLaValeur.reduce((s, m) => s + m.value, 0);
-  if (typeof DIFFICULTY_MODIFIERS[spec.difficulty] !== 'number') throw new Error(`rollLine : Difficulté inconnue « ${String(spec.difficulty)} » — la cible serait NaN.`);
+  if (!DIFFICULTY_LADDER.includes(spec.difficulty)) throw new Error(`rollLine : Difficulté inconnue « ${String(spec.difficulty)} » — la cible serait NaN.`);
   // Un ACTEUR jette forcément QUELQUE CHOSE : sans valeur posée (`valeur`), sans canal de combat et
   // sans ids, `testValue` rendrait 0 et la ligne annoncerait une cible qui n'est la valeur de
   // personne — auto-échec MUET (#1657 B3-3). Le producteur nomme son Test, ou pose sa valeur.

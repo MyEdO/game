@@ -14,6 +14,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { drFixe, verdictFixe } from './tests.testkit';
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -99,7 +100,7 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
     const def = defender(); const atk = attacker();
     const sub = combatSubstitute(def, atk, 'defense', cat)!;
     const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), [], undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' });
-    const aRoll = { roll: 55, target: 40, success: false, sl: -1, isDouble: false };
+    const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
     const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], [], undefined, undefined, false, { base: sub.value, label: 'Intimidation' });
     expect(res.defenderDetail?.mode).toBe('social');
     expect(res.defenderDetail?.label).toBe('Intimidation');

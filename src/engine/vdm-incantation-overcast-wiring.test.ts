@@ -11,6 +11,7 @@ import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
+import { drFixe } from './tests.testkit';
 
 const OFF = catalogueDeTest(LIVRE_D_INCANTATION);
 const ON = catalogueDeTest({
@@ -37,7 +38,7 @@ function mk(p: Partial<Combatant> = {}): Combatant {
 /** Projectile SANS attribut de Domaine : seuls Dégâts du Sort, DR et BFM entrent dans le calcul. */
 const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missile: true, damage: 4, cn: 2, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
 
-const crit = (sl: number): CastResult => ({ cast: true, roll: 44, target: 60, sl, isCritical: true, isFumble: false });
+const crit = (sl: number): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: true, isFumble: false });
 
 describe('missileDamageSL — axe Dégâts (`VDM 02 l.198/207-215`)', () => {
   it('CÂBLAGE : le même appel ne rend pas le même DR ajouté selon l’option', () => {

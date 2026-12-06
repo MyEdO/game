@@ -18,6 +18,7 @@ import { lignesDeLApplier } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { drFixe, verdictFixe, issue } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -76,7 +77,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
 function commitRows(results: { roll: number; target: number; sl: number; success: boolean }[]): void {
   const pc = banc.getState().pendingCascade!;
   const st = pc.participants[pc.cursor];
-  const participants = st.participants!.map((p, k) => ({ ...p, result: results[k] }));
+  const participants = st.participants!.map((p, k) => ({ ...p, result: { ...results[k], ...issue(results[k].sl, results[k].success) } }));
   banc.setState({ pendingCascade: { ...pc, participants: pc.participants.map((x, i) => (i === pc.cursor ? { ...x, participants } : x)) } });
   banc.getState().jetValider('cascade');
 }
@@ -111,7 +112,7 @@ describe('Effet exposureNight (LDB 18 l.326-334) — BANDE influençable par VAG
     expect(band.kind).toBe('exposition-nocturne');
     expect(band.meta?.kind).toBe('chaleur');
     const row = band.participants![0];
-    commitRows([{ roll: 99, target: row.target, sl: -5, success: false }]);
+    commitRows([{ roll: 99, target: row.target, sl: drFixe(-5), success: verdictFixe(false) }]);
     const h = banc.getState().party[0];
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true);
     expect(banc.getState().journal.map((e) => texteDe(e)).some((l) => /chaleur|suffoque|accablé/i.test(l))).toBe(true);
@@ -128,7 +129,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     applyEffects(banc.getState, banc.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 1, target: 'groupe' }]);
     const band = current();
     const row = band.participants![0];
-    commitRows([{ roll: 99, target: row.target, sl: -5, success: false }]);
+    commitRows([{ roll: 99, target: row.target, sl: drFixe(-5), success: verdictFixe(false) }]);
     const h = banc.getState().party[0];
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(false); // choix non encore rendu, rien n'a été tranché
     expect(h.items).toHaveLength(1); // objet toujours en inventaire, rien n'a été jeté
@@ -169,7 +170,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     banc.getState().party[0].items = [heavyItem];
     applyEffects(banc.getState, banc.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
     const wave0 = current();
-    commitRows([{ roll: 99, target: wave0.participants![0].target, sl: -5, success: false }]);
+    commitRows([{ roll: 99, target: wave0.participants![0].target, sl: drFixe(-5), success: verdictFixe(false) }]);
     // Le choix est courant : on JETTE → l'échec de la vague 0 est annulé, et c'est CE choix qui
     // déclenche la construction de la vague 1 (jamais avant : son escalade compterait l'échec annulé).
     expect(current().kind).toBe('exposition-delestage');
@@ -180,7 +181,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     expect(wave1.meta?.wave).toBe(1);
     expect(wave1.participants![0].meta?.priorFails).toBe(0); // l'échec ANNULÉ ne compte pas
     banc.setState({ journal: [] });
-    commitRows([{ roll: 88, target: wave1.participants![0].target, sl: -4, success: false }]);
+    commitRows([{ roll: 88, target: wave1.participants![0].target, sl: drFixe(-4), success: verdictFixe(false) }]);
     // Ce 2ᵉ Test GENUINE est donc le 1ᵉʳ échec RÉEL (l.330 : −10 Int/FM + Exténué), PAS le 2ᵉ.
     const journal = banc.getState().journal.map((e) => texteDe(e)).join(' | ');
     expect(journal).toMatch(/suffoque/);

@@ -11,12 +11,15 @@
  *   du jet (« Calculer Rapidement un DR », LDB 12 l.102).
  */
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rule, type RegleOptionnelleId } from './policy';
+import { catalogueBranche, coeurDeLaPartie, rule, type RegleOptionnelleId } from './policy';
+import type { Coeur } from './modeleDeProgression';
 
 export type BandsMode = 'normal' | 'inverted' | 'off';
 export type SLMode = 'standard' | 'fast';
 
 export interface TestPolicy {
+  /** Le cœur de règles de la partie (#6161). */
+  coeur: Coeur;
   /** 01..autoSuccessMax = bande basse (LDB 12 l.28). */
   autoSuccessMax: number;
   /** autoFailMin..00 = bande haute (LDB 12 l.28). */
@@ -34,6 +37,7 @@ export function getTestPolicy(cat?: Catalogue): TestPolicy {
   // Largeur des bandes auto réglable (LDB 12 l.32) : 01..N réussite, (101−N)..00 échec. Défaut 5 → 01-05 / 96-00.
   const bandWidth = lire('test-largeur-bandes-auto');
   return {
+    coeur: coeurDeLaPartie(cat ?? catalogueBranche()),
     autoSuccessMax: bandWidth,
     autoFailMin: 101 - bandWidth,
     bandsMode: lire('test-bandes-auto'),

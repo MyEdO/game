@@ -18,6 +18,7 @@ import { findTableEntry } from '../engine/tables';
 import { easeDifficulty } from '../engine/tests';
 import { testValue } from '../engine/skills';
 import { pratiquer } from './interlude.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -98,7 +99,7 @@ describe('Entraînement au Combat (LDB 23 l.205-209) — jeton d’inversion SCO
     expect(pa.activityId).toBe('entrainement-au-combat');
     expect(['corps-a-corps', 'projectiles']).toContain(pa.teste.skill?.id);
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: true, sl: 2 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('activite');
     expect(banc.getState().pendingActivity).toBeNull();
     const hero = banc.getState().party[0];
@@ -114,7 +115,7 @@ describe('Réputation (LDB 23 l.228-234) — coût dépensé DANS TOUS LES CAS, 
     const before = toBrass(partyMoneyTotal(banc.getState));
     expect(banc.getState().pendingActivity?.costBrass).toBeGreaterThan(0);
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: true, sl: 2 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('activite');
     const hero = banc.getState().party[0];
     expect(banc.getState().interlude?.perHero[heroId].closeOps).toEqual([{ ops: [{ op: 'statusMod', amount: 1 }], ctx: { auteurId: null, label: 'Réputation', source: { kind: 'activite', id: 'reputation' }, sl: 2 } }]);
@@ -131,7 +132,7 @@ describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ ga
 
     pratiquer(banc.getState, heroId, 'semer-dissension-reperage');
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: true, sl: 2 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('activite');
     const itl = banc.getState().interlude!;
     expect(itl.perHero[heroId].dissensionReady).toBe(true);
@@ -139,7 +140,7 @@ describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ ga
     pratiquer(banc.getState, heroId, 'semer-dissension-emeute');
     expect(banc.getState().pendingActivity?.activityId).toBe('semer-dissension-emeute');
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: true, sl: 2 } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('activite');
     expect(banc.getState().interlude!.perHero[heroId].dissensionReady).toBe(false); // consommé
   });

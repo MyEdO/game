@@ -20,6 +20,7 @@ import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
+import type { Coeur } from './modeleDeProgression';
 
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
 /**
@@ -1806,17 +1807,25 @@ export type CouvertDifficulty = (typeof COUVERT_DIFFICULTES)[number];
 /** La Difficulté d'un Test pour lequel aucune n'est indiquée (`LDB 12 l.166`). */
 export const DIFFICULTE_PAR_DEFAUT: Difficulty = 'intermediaire';
 
-export const DIFFICULTY_MODIFIERS: Record<Difficulty, number> = {
-  tresFacile: 60,
-  facile: 40,
-  accessible: 20,
-  intermediaire: 0,
-  complexe: -10,
-  difficile: -20,
-  tresDifficile: -30,
-  presqueImpossible: -40,
-  impossible: -50,
+/** Les deux colonnes de chaque Difficulté : le modificateur de la valeur au `4e` (`LDB 12 l.92-94`) et le modificateur
+ *  de DR au `5e` (`CRB 024 l.67-75`) ; EDO App.2 l.156-165 sous `5e` : arbitrage #6162 du 2026-12-06. */
+const DIFFICULTES: Record<Difficulty, { readonly seuil: number; readonly dr: number }> = {
+  tresFacile: { seuil: 60, dr: 6 },
+  facile: { seuil: 40, dr: 4 },
+  accessible: { seuil: 20, dr: 2 },
+  intermediaire: { seuil: 0, dr: 0 },
+  complexe: { seuil: -10, dr: -1 },
+  difficile: { seuil: -20, dr: -2 },
+  tresDifficile: { seuil: -30, dr: -3 },
+  presqueImpossible: { seuil: -40, dr: -4 },
+  impossible: { seuil: -50, dr: -5 },
 };
+
+/** Le modificateur de la Difficulté `id` sous le cœur `coeur` : de valeur au `4e`, de DR au `5e`. Seule lecture de la
+ *  table. LDB 12 l.92-94 ; CRB 024 l.67-75 */
+export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
+  return coeur === '5e' ? DIFFICULTES[id].dr : DIFFICULTES[id].seuil;
+}
 
 /** VOCABULAIRE FERMÉ des étapes de la cascade de NUIT (#1117) — les 18 `kind` réellement
  *  émis : 7 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`), 8 construits par le flux de nuit,
@@ -1922,7 +1931,7 @@ export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
 export const avecSigne = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`;
 
 /** Chaque Difficulté telle qu'elle s'affiche : son nom et son modificateur (« Difficile (−20) »). */
-const cran = (d: Difficulty): string => t('difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(DIFFICULTY_MODIFIERS[d]) });
+const cran = (d: Difficulty): string => t('difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(modificateurDeDifficulte(d, '4e')) });
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   tresFacile: cran('tresFacile'),
   facile: cran('facile'),

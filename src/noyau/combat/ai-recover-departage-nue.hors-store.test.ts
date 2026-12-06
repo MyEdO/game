@@ -123,7 +123,7 @@ describe('LDB 12 l.166 — la Difficulté de `recover` s’applique à l’ACTEU
     })();
     expect([nominal.difficulty, nominal.roll!.target, nominal.opponentRoll!.target]).toEqual(['intermediaire', 30, 40]);
 
-    const devie = sousRecuperation({ difficulty: 'difficile' }, () => { // −20 (`DIFFICULTY_MODIFIERS`)
+    const devie = sousRecuperation({ difficulty: 'difficile' }, () => { // −20 (`modificateurDeDifficulte`)
       setBattle('e');
       const foe = banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
       foe.kind = 'heros';

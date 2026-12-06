@@ -22,6 +22,7 @@ import { findCritEntrySuffered } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -89,8 +90,8 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
 
   it('R3 — frappe avec l’arme de PARADE Rapide, jamais `weapons[0]` (LDB 10 l.1037)', () => {
     monte({ pbAttaquant: 30, armes: [HACHE, RAPIERE] });
-    const attendu = resolveMeleePassive(cur('d'), cur('a'), RAPIERE, { roll: 12, target: 60, success: true, sl: 4, isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
-    const hache = resolveMeleePassive(cur('d'), cur('a'), HACHE, { roll: 12, target: 60, success: true, sl: 4, isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
+    const attendu = resolveMeleePassive(cur('d'), cur('a'), RAPIERE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
+    const hache = resolveMeleePassive(cur('d'), cur('a'), HACHE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
     expect(attendu).not.toBe(hache);
     coup(defenseGagnee(RAPIERE)); draine();
     expect(30 - cur('a').wounds.current).toBe(attendu);
@@ -155,7 +156,7 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     monte({ pbAttaquant: 30 });
     seedBattleRng(37);
     const res = defenseGagnee(RAPIERE);
-    coup({ ...res, attackerDetail: { ...res.attackerDetail!, roll: 33, success: true, sl: 2 } }); draine();
+    coup({ ...res, attackerDetail: { ...res.attackerDetail!, roll: 33, success: verdictFixe(true), sl: drFixe(2) } }); draine();
     const [ligne] = cur('d').critEntriesSuffered ?? [];
     expect(findCritEntrySuffered(ligne)?.entry.lethal, `la graine 37 tire une ligne létale (${ligne})`).toBe(true);
     expect(isOutOfAction(cur('d'))).toBe(true);
@@ -178,7 +179,7 @@ const esquiveGagnee = (roll = 12, dr = 4): AttackResult => ({
 } as unknown as AttackResult);
 /** Blessures de la frappe de `d` à l'arme `w`, au jet `roll` et au DR `dr`. */
 const blessures = (w: Weapon, dr = 4, roll = 12): number =>
-  resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: true, sl: dr, isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
+  resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
 
 describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () => {
   it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 08 l.69-77, l.301)', () => {

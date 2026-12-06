@@ -21,7 +21,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -43,6 +43,7 @@ import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -80,11 +81,11 @@ function tour(actorId: string, mien: { roll: number; target: number; sl: number 
   const step: CascadeStep = {
     id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
     label: fixtureText('Le Cerevis'), rollLabel: 'Pari', difficulty: 'accessible', base: mien.target, target: mien.target,
-    result: { roll: mien.roll, target: mien.target, sl: mien.sl, success: evaluateTest(mien.roll, mien.target).success },
+    result: { roll: mien.roll, target: mien.target, sl: drFixe(mien.sl), success: evaluateTest(mien.roll, cibleDuTest(mien.target)).success },
     meta: {
       gameId: 'cerevis', opponentValue: OPPONENT, opponentName: NOM_HABITUE, stakeBrass: 0, round: 2,
       opposed: {
-        aT: { roll: sien.roll, target: OPPONENT + 20, sl: sien.sl, success: true, isDouble: false, base: OPPONENT },
+        aT: { roll: sien.roll, target: OPPONENT + 20, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: OPPONENT },
         attackerName: NOM_HABITUE,
       },
     },

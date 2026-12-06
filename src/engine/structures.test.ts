@@ -23,6 +23,7 @@ import { resolveMeleePassive } from './combat';
 import { createHero } from './character';
 import type { Weapon, Combatant } from './types';
 import { makeRNG } from './dice';
+import { drFixe, verdictFixe } from './tests.testkit';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 const structures = collectionDuCatalogue('structures', CAT);
@@ -154,7 +155,7 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
   it('La touche porte le terme du BE multiplié, que le journal dit', () => {
     const mur = struct('mur-de-chateau');
     const humain = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Humain', seed: 1 }, CAT);
-    const atk = { roll: 5, target: 100, success: true, sl: 5, isDouble: false };
+    const atk = { roll: 5, target: 100, success: verdictFixe(true), sl: drFixe(5), isDouble: false };
     expect(resolveMeleePassive(humain, mur, epee, atk, { rng: makeRNG(1595), catalogue: CAT }).issue)
       .toMatchObject({ structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } });
     // Arme de siège de mêlée (sans Bélier, qui hors-porte redeviendrait improvisée) : le BE se compte une fois.
@@ -166,7 +167,7 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
 
 describe('La touche chiffrée porte ses termes (ADE II 08 l.292 ; AA 10 l.98)', () => {
   const humain = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Humain', seed: 1 }, CAT);
-  const atk = { roll: 5, target: 100, success: true, sl: 5, isDouble: false };
+  const atk = { roll: 5, target: 100, success: verdictFixe(true), sl: drFixe(5), isDouble: false };
   const marteauDeSiege = mkWeapon({ label: 'Marteau de siège', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'siege' }] });
   const coup = (cible: Combatant, arme: Weapon) => resolveMeleePassive(humain, cible, arme, atk, { rng: makeRNG(1595), catalogue: CAT });
 

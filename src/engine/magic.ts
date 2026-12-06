@@ -17,7 +17,20 @@
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
 import type { RNG } from './dice';
-import { rollTest, resolveOpposed, isDoubleRoll, evaluateTest, clampTarget, cibleDuTest, TestResult, reverseRoll } from './tests';
+import {
+  rollTest,
+  resolveOpposed,
+  isDoubleRoll,
+  evaluateTest,
+  clampTarget,
+  cibleDuTest,
+  cibleBrute,
+  bumpSL,
+  TestResult,
+  reverseRoll,
+  type DR,
+  ECHEC_SANS_JET,
+} from './tests';
 import { getTestPolicy } from './testPolicy';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -388,7 +401,7 @@ export function niRestantAFocaliser(c: Combatant, spell: SpellLike, cat: Catalog
 /** Le lancement qu'une réserve de Focalisation a servi échoue-t-il : LDB 46 l.132 ; sous
  *  `magie-vdm-incantation`, DR sous le NI réduit compris, dissipation exclue (VDM 02 l.48, l.135, l.178). */
 export function incantationFocaliseeEchouee(res: CastResult, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return regle('magie-vdm-incantation', cat) === true ? !res.cast && !res.dispelled : !evaluateTest(res.roll, res.target).success;
+  return regle('magie-vdm-incantation', cat) === true ? !res.cast && !res.dispelled : !evaluateTest(res.roll, cibleBrute(res)).success;
 }
 
 /** Compétence Focalisation utilisable pour CE sort (LDB 46 ; `refCouvre`, LDB 09 l.44). Sort sans
@@ -625,7 +638,7 @@ export interface CastResult {
    *  RÉHYDRATÉS d'avant ce champ (save/réseau) : le tout-ou-rien d'`openValues` (`tests.ts`) fait
    *  alors retomber les DEUX camps sur leurs cibles, jamais un mixte. */
   base?: number;
-  sl: number;
+  sl: DR;
   /** DR du Test d'incantation avant la résolution du Contre-sort (LDB 46 l.156). */
   slPropre?: number;
   /** Incantation Critique (double réussi). */
@@ -782,7 +795,7 @@ export function castTestDRMods(caster: Combatant, kind: CastTestKind, ctx: CastT
  *  L'IDENTIQUE quand le delta est nul. */
 export function withCastTestDRMods(caster: Combatant, kind: CastTestKind, t: TestResult, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const adj = castTestDRMods(caster, kind, { ...ctx, success: t.success }, cat);
-  return adj ? { ...t, sl: t.sl + adj } : t;
+  return adj ? bumpSL(t, adj) : t;
 }
 
 /** Test d'Incantation / de Prière. */
@@ -809,7 +822,7 @@ export function resolveCasting(
 ): CastResult {
   const info = castInfo(spell);
   if (!knowsCastingSkill(caster, info.skill)) {
-    return { cast: false, roll: 0, target: 0, sl: 0, isCritical: false, isFumble: false };
+    return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   }
   const value = castingValue(caster, info, cat) + extraMod;
   const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng);
@@ -820,7 +833,7 @@ export function resolveCasting(
   // l'écriture de la réserve (`consumeMalepierre`) vit au site de résolution (state layer), sur
   // `malepierreConsumed` figé sur le résultat.
   const malepierreConsumed = jet.success ? malepierreDR(Math.max(0, jet.sl + delta), malepierreReserveOf(caster, cat)) : 0;
-  const res = evaluateCasting(caster, spell, delta + malepierreConsumed ? { ...jet, sl: jet.sl + delta + malepierreConsumed } : jet, !!sea.atSea, env, niMods, cat);
+  const res = evaluateCasting(caster, spell, delta + malepierreConsumed ? bumpSL(jet, delta + malepierreConsumed) : jet, !!sea.atSea, env, niMods, cat);
   return malepierreConsumed ? { ...res, malepierreConsumed } : res;
 }
 
@@ -859,7 +872,7 @@ export function castLandProbability(caster: Combatant, spell: SpellLike, wind: W
   const ni = castingNumberOf(spell, env, niMods, caster, cat);
   let lands = 0;
   for (let r = 1; r <= 100; r++) {
-    const t = evaluateTest(r, value, value, policy);
+    const t = evaluateTest(r, cibleDuTest(value, undefined, undefined, policy), value, policy);
     if (!t.success) continue;
     const dr = t.sl + delta + malepierreDR(Math.max(0, t.sl + delta), reserve);
     if (!info.requireNI || dr >= ni) lands++;
@@ -889,7 +902,7 @@ export function evaluateCasting(
   // « Pensez à vos actes » (Colère des dieux, LDB 40) : tout Test de PRIÈRE réussi
   // ne peut pas obtenir plus de 0 DR pendant la durée du contrecoup.
   if (castInfoIsPrayer(spell) && jet.success && jet.sl > 0 && prayerMaxZeroDR(caster, cat)) {
-    jet = { ...jet, sl: 0 };
+    jet = bumpSL(jet, -jet.sl);
   }
   const ni = castingNumberOf(spell, env, niMods, caster, cat);
   const cast = jet.success && (!info.requireNI || jet.sl >= ni);
@@ -993,7 +1006,7 @@ const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
  *  Contre-sort (LDB 46 l.156). Source unique. La valeur NUE (`base`) traverse : c'est elle que le
  *  départage à DR égal compare (LDB 12 l.160). */
 export function castTestOf(res: Pick<CastResult, 'roll' | 'target' | 'sl' | 'base'>, cat?: Catalogue): TestResult {
-  const success = evaluateTest(res.roll, res.target, undefined, getTestPolicy(cat)).success;
+  const success = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success;
   return { roll: res.roll, target: res.target, success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
@@ -1130,7 +1143,7 @@ export function applyFullPower(res: CastResult, cat: Catalogue = catalogueDuProc
   if (res.cast && tens === 0) return res;
   // « quels que soient son NI et votre DR obtenu » (LDB 46 l.31) : le NI ne s'oppose plus au lancement
   // — `niRequired` tombe, donc le DR réduit par une Résistance à la Magie ne le re-confronte pas (#1007).
-  return { ...res, cast: true, sl: res.sl + tens, niRequired: undefined };
+  return { ...res, cast: true, sl: bumpSL(castTestOf(res, cat), tens).sl, niRequired: undefined };
 }
 
 /** Le Sort inflige-t-il des Dégâts à sa cible : Projectile magique, ou op de Blessures sur la cible. LDB 46 l.30 ;
@@ -1228,13 +1241,7 @@ export function rederiveCastSL(
 ): CastResult & Partial<MissileResult> {
   // Un refus d'incanter (cible nulle) n'a pas de Test à re-dériver. LDB 09 l.17
   if (current.target <= 0) return current;
-  const t: TestResult = {
-    roll: current.roll,
-    target: current.target,
-    success: evaluateTest(current.roll, current.target, undefined, getTestPolicy(cat)).success,
-    sl: current.sl + bonusSL,
-    isDouble: isDoubleRoll(current.roll),
-  };
+  const t = bumpSL(castTestOf(current, cat), bonusSL);
   const cr = evaluateCasting(caster, spell, t, undefined, undefined, undefined, cat);
   const res = missile ? evaluateMissile(caster, target, spell, cr, undefined, undefined, cat) : cr;
   return current.malepierreConsumed ? { ...res, malepierreConsumed: current.malepierreConsumed } : res;
@@ -1276,7 +1283,7 @@ export function focusDRExpectation(caster: Combatant, spell: SpellLike, cat: Cat
   if (value == null) return null;
   const policy = getTestPolicy();
   let total = 0;
-  for (let r = 1; r <= 100; r++) total += focusDROf(caster, spell, evaluateTest(r, value, value, policy), false, {}, {}, cat).dr;
+  for (let r = 1; r <= 100; r++) total += focusDROf(caster, spell, evaluateTest(r, cibleDuTest(value, undefined, undefined, policy), value, policy), false, {}, {}, cat).dr;
   return total / 100;
 }
 
@@ -1340,7 +1347,7 @@ export function entreeDIncantation(lanceur: Combatant, sort: SortNomme, res: Cas
  *  nulle), l'échec, la réussite sous le NI, le Sort lancé. LDB 46 l.22-24 ; LDB 09 l.17 */
 export function issueDuJetDIncantation(sort: SpellLike, res: CastResult): Exclude<IssueDeLIncantation, { id: 'puissanceTotale' }> {
   if (res.target <= 0) return { id: 'nonMaitrisee', competence: { skill: castInfo(sort).skill } };
-  if (!evaluateTest(res.roll, res.target).success) return { id: 'echec' };
+  if (!evaluateTest(res.roll, cibleBrute(res)).success) return { id: 'echec' };
   return res.cast ? { id: 'lance', dr: res.sl } : { id: 'sousLeNi', dr: res.sl, ni: garanti(res.niRequired, sort.id, 'NI d’un Sort incanté sous son NI') };
 }
 

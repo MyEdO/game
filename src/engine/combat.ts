@@ -18,6 +18,10 @@ import {
   resolveOpposed,
   evaluateTest,
   cibleDuTest,
+  cibleDuJetDeCombat,
+  bumpSL,
+  jeterLeTest,
+  type Cible,
   isDoubleRoll,
   opposedReasons,
   exactDifficultyFromModifier,
@@ -25,6 +29,7 @@ import {
   hydrateTR,
   TestResult,
   type JetDeTest,
+  type JetPose,
   type VerdictReason,
   type VainqueurOppose,
   reverseRoll,
@@ -36,6 +41,7 @@ import { isInanimate, isStructure, structureEnduranceMult, structureTaille, stru
 import { agilityTestPenalty } from './encumbrance';
 import { skillBaseValue, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { coeurDeLaPartie } from './policy';
 import { catalogueDu } from './catalogueDu';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -48,7 +54,7 @@ import {
   Weapon,
   BodyShape,
   RangeBandId,
-  DIFFICULTY_MODIFIERS,
+  modificateurDeDifficulte,
   type CharKey,
   type Difficulty,
   type ModLine,
@@ -538,7 +544,9 @@ export type JetDePiece = Omit<RollBreakdown, 'difficulty'> & { piece: true };
 const detailDuJet = (jet: RollBreakdown | JetDePiece): Pick<AttackResult, 'attackerDetail' | 'jetDePiece'> =>
   ('piece' in jet ? { jetDePiece: jet } : { attackerDetail: jet });
 
-export interface RollBreakdown {
+/** Le détail d'un jet : sa forme rangée (`JetPose` : dé, cible mesurée — dont l'écrêtage, seule source de la chip
+ *  « plafond/plancher » —, verdict, DR) et ce qui l'a composé ; le verdict est `evaluateTest` (LDB 12 l.25-28). */
+export interface RollBreakdown extends JetPose {
   /** Intitulé du jet : 'Corps à corps' / 'Parade' / 'Esquive' / 'Projectiles'. */
   label: string;
   /** SEUIL PUR (#1426) : le jet décrit est un POURCENTAGE (`dé ≤ nombre visé`), pas un Test — présent,
@@ -577,15 +585,6 @@ export interface RollBreakdown {
   mods?: ModLine[];
   /** Modificateurs appliqués au DR du jet. */
   modsDR?: ModLine[];
-  /** Valeur cible effective (= base + modificateurs) ; le verdict est `evaluateTest` (LDB 12 l.25-28). */
-  target: number;
-  /** ÉCRÊTAGE réellement subi par la cible (`TestResult.clamped`) — la seule source qui autorise la
-   *  chip « plafond/plancher » : sans elle, une cible à 99 par coïncidence serait mal nommée. */
-  clamped?: number;
-  roll: number;
-  success: boolean;
-  /** Degrés de Réussite de CE jet (positif = réussite). */
-  sl: number;
   /** Masque d'AFFICHAGE de la ligne (jamais une donnée de règle — les valeurs restent EXACTES) :
    *  `'value'` = base/cible cachées (adversaire opaque, ex. Marchandage du marchand) ; `'roll'` ⊃
    *  `'value'` = ligne entière masquée, « ? » à la place du dé et du ✓/✗ ±DR (#990). */
@@ -685,7 +684,7 @@ export function sommeDesModificateursDR(mods: readonly ModLine[] | undefined): n
 
 /** Reprend le jet d'attaque avant ses modificateurs de DR pour une nouvelle résolution. */
 export function hydrateAttackTR(d: RollBreakdown): TestResult {
-  return hydrateTR({ ...d, sl: d.sl - sommeDesModificateursDR(d.modsDR) });
+  return bumpSL(hydrateTR(d), -sommeDesModificateursDR(d.modsDR));
 }
 
 /** Détail d'AFFICHAGE d'un jet de combat. La valeur nue voyage AVEC lui (`nue`, lue sur le
@@ -694,6 +693,7 @@ export function hydrateAttackTR(d: RollBreakdown): TestResult {
 const bd = (label: string, base: number, t: TestResult, c: AttackComposition, mode?: DefenseMode): RollBreakdown => {
   // La Difficulté n'est PAS recomposée ici : elle est POSÉE par qui a roulé le jet, avec les
   // modificateurs qui ont fait la cible. `bd` la relaie — un détail d'affichage ne redécide rien.
+  const compte = bumpSL(t, sommeDesModificateursDR(c.modsDR));
   return {
     label,
     ...(mode ? { mode } : {}),
@@ -704,10 +704,10 @@ const bd = (label: string, base: number, t: TestResult, c: AttackComposition, mo
     ...(c.difficultyCombined != null ? { difficultyCombined: c.difficultyCombined } : {}),
     ...(c.difficultyParts ? { difficultyParts: c.difficultyParts } : {}),
     ...(c.modsDR ? { modsDR: c.modsDR } : {}),
-    ...cibleMesuree(t),
-    roll: t.roll,
-    success: t.success,
-    sl: t.sl + sommeDesModificateursDR(c.modsDR),
+    ...cibleMesuree(compte),
+    roll: compte.roll,
+    success: compte.success,
+    sl: compte.sl,
   };
 };
 export const DEFENSE_LABEL: Record<'parade' | 'esquive', string> = { parade: t('valeur.parade'), esquive: t('valeur.esquive') };
@@ -781,7 +781,7 @@ export type DifficultyShown = Pick<DifficultyComposition, 'difficulty' | 'diffic
  * COMPOSE la Difficulté d'un jet de combat à partir de ce qui pèse sur sa cible (`LDB 14 l.91-96`,
  * verbatim cité au-dessus de `combineMods`). Quatre conditions, toutes nécessaires :
  *  (a) au moins une circonstance — sinon le palier nommerait un pur artefact de plafond ;
- *  (d) une Difficulté déclarée NEUTRE (`DIFFICULTY_MODIFIERS[declared] === 0`) — un site qui DÉCLARE
+ *  (d) une Difficulté déclarée NEUTRE (modificateur nul sous le cœur de la partie) — un site qui DÉCLARE
  *      sa Difficulté (Test de combat authoré Difficile) la garde, la composition ne peut pas l'avaler ;
  *      en attaque elle est Intermédiaire d'office (`LDB 13 l.118`), donc la composition opère.
  * Le modificateur composé tombe sur un cran de l'échelle → ce cran est la Difficulté affichée ; sinon
@@ -796,7 +796,7 @@ export function composeDifficulty(declared: Difficulty, surLaCible: ModLine[], c
   const ecretage: ModLine[] = circCombined === circBrut
     ? []
     : [{ label: 'plafond Difficultés', value: circCombined - circBrut, famille: 'circonstance', ref: RULE_REF['combiner-les-difficultes'] }];
-  if (!circonstances.length || DIFFICULTY_MODIFIERS[declared] !== 0) {
+  if (!circonstances.length || modificateurDeDifficulte(declared, coeurDeLaPartie(cat)) !== 0) {
     return { difficulty: declared, mods: [...surLaCible, ...ecretage], circCombined };
   }
   const parts = [...circonstances, ...ecretage];
@@ -1195,13 +1195,13 @@ export function rollMeleeAttacker(
 ): TestResult {
   const atkVal = combatValue(attacker, 'melee', weapon, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'melee', { cat }) };
-  const cible = cibleDuTest(atkVal, 'intermediaire', combineMods(attackModifiers(attacker, defender, weapon, { kind: 'melee', location, env, flankRear }, cat), cat));
+  const cible = cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(attackModifiers(attacker, defender, weapon, { kind: 'melee', location, env, flankRear }, cat), cat));
   return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', cat); // LDB 12 l.160
 }
 
-/** Le d100 `roll` de l'attaque `jet` contre `cible` (avant bornage), de valeur nue `base`, observé une fois ; contre
- *  une cible `isHelplessTarget`, par `forcedTR`. LDB 12 l.160, LDB 16 l.113 */
-export function jeterLAttaque(jet: JetDeTest, roll: number, cible: number, base: number, defender: Combatant, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): TestResult {
+/** Le d100 `roll` de l'attaque `jet` contre `cible`, de valeur nue `base`, observé une fois ; contre une cible
+ *  `isHelplessTarget`, par `forcedTR`. LDB 12 l.160, LDB 16 l.113 */
+export function jeterLAttaque(jet: JetDeTest, roll: number, cible: Cible, base: number, defender: Combatant, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): TestResult {
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
   const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (kind === 'distance' ? 6 : 0);
   return { ...forcedTR(jet, roll, cible, sl, base), isDouble: true };
@@ -1222,8 +1222,10 @@ export function rollMeleeDefender(
   const defVal = defenseValue(defender, mode, parryWeapon, sub?.base, cat);
   const teste = mode !== 'social' ? testDeDefenseArmee(defender, mode, parryWeapon, cat) : sub && { skill: { id: sub.skillId } };
   if (!teste) throw new Error('rollMeleeDefender : défense sociale sans Compétence substituée');
-  const t = rollTest({ porteur: defender.id, teste }, defVal, 'intermediaire', rng, combineMods(defenseTargetMods(defender, mode, dodgeMods, parryWeapon, vsWeapon, cat), cat));
-  return { ...t, base: defenseBaseValue(defender, mode, parryWeapon, sub?.base, cat) }; // LDB 12 l.160
+  const mods = combineMods(defenseTargetMods(defender, mode, dodgeMods, parryWeapon, vsWeapon, cat), cat);
+  // La Parade est un Test de Corps à corps fait en combat, l'Esquive non. CRB 036 l.72-74
+  const cible = mode === 'parade' ? cibleDuJetDeCombat(defVal, 'intermediaire', mods) : cibleDuTest(defVal, 'intermediaire', mods);
+  return { ...jeterLeTest({ porteur: defender.id, teste }, cible, rng), base: defenseBaseValue(defender, mode, parryWeapon, sub?.base, cat) }; // LDB 12 l.160
 }
 
 /** Jet de Corps à corps « brut » d'un combattant pour le Test opposé de Désengagement
@@ -1347,7 +1349,7 @@ function combineOpposed(
   const defSL = def.sl - parrySizePenalty + vsDefenseDRAdjust(weapon, cat)
     + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, def.success, cat) : 0)
     + offTerrainTestDR(defender, cat);
-  const opp = resolveOpposed({ ...atk, sl: atkSL }, { ...def, sl: defSL });
+  const opp = resolveOpposed(bumpSL(atk, atkSL - atk.sl), bumpSL(def, defSL - def.sl));
   const defLabel = defenseMode === 'social' ? (opts.sub?.label ?? DEFENSE_LABEL.parade) : DEFENSE_LABEL[defenseMode];
   // Difficulté de la DÉFENSE : mêmes modificateurs que le jet réellement roulé (`defenseTargetMods`,
   // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit.
@@ -1616,7 +1618,7 @@ export function resolveRanged(
     return { hit: false, attackerRoll: 0, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'horsDePortee', attaquant: nomDe(attacker) } };
   const mods = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }) };
-  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuTest(atkVal, 'intermediaire', combineMods(mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, 'distance', cat); // LDB 12 l.160 ; LDB 16 l.113
+  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, 'distance', cat); // LDB 12 l.160 ; LDB 16 l.113
   const atkBd = bd(attackTestLabel(attacker, weapon, 'distance', cat), atkVal, atk, composeAttack(mods, modsDR, cat));
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
@@ -1695,7 +1697,7 @@ export function resolveStrayRangedHit(
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
 ): AttackResult {
   const cat = catalogueDu(tirage);
-  const atk = evaluateTest(roll, effTarget);
+  const atk = evaluateTest(roll, cibleDuJetDeCombat(effTarget));
   const base = combatValue(attacker, 'distance', weapon, cat);
   const src = frozenDifficulty(origine);
   const porte = src.circCombined + src.mods.reduce((s, m) => s + m.value, 0);

@@ -11,6 +11,7 @@ import { spells } from '../data';
 import { walkFlow } from '../engine/flowCore';
 import { runCombatFlow } from './combat/triggeredTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { drFixe } from '../engine/tests.testkit';
 
 /** Les Sorts dont un nœud `choix` imbriqué se rencontre sans passer par la branche d'un Test ; le `choix` racine se
  *  règle à la fenêtre d'incantation (`effetAuChoix`). */
@@ -33,7 +34,7 @@ describe('choix d’un Sort lancé hors combat', () => {
       banc.getState().incanterLeSort(w.id, sort.id, s.id);
       banc.getState().jetLancer('incantation');
       const pc = banc.getState().pendingCast!;
-      banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: 10, isCritical: false, isFumble: false } } });
+      banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(10), isCritical: false, isFumble: false } } });
       banc.getState().jetValider('incantation');
       const vues = draineEtapes(banc.getState, 30);
       expect(banc.getState().pendingCascade, 'la cascade se clôt').toBeNull();

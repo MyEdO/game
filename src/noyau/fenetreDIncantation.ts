@@ -24,7 +24,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
   castAfterCrit, castInfoIsPrayer, castingNumberOf, castOvercastBudget, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
   type CritChoice, type SpellLike,
@@ -262,7 +262,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
       base: apercu.base,
       mods: apercu.mods,
       target: apercu.target,
-      jet: res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, res.target).success } : null,
+      jet: res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null,
     },
     // LDB 40 l.40-42
     ton: montre('discret')

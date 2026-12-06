@@ -27,7 +27,7 @@
  */
 import { Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import { RNG } from './dice';
-import { rollTest } from './tests';
+import { rollTest, type TestResult } from './tests';
 import { effectiveChar, bonus } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import {
@@ -181,13 +181,9 @@ export function blessDiseaseDuration(c: Combatant, dz: Disease, days: number, on
 }
 
 /** Jet d'une nuit (bilan structuré de la modale de Repos) : récupération ou cauchemars. */
-export interface RestRoll {
+export interface RestRoll extends Pick<TestResult, 'target' | 'roll' | 'sl' | 'success'> {
   kind: 'recuperation' | 'cauchemar';
   base: number;
-  target: number;
-  roll: number;
-  sl: number;
-  success: boolean;
 }
 
 /**

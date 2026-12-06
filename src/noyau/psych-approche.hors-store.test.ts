@@ -14,6 +14,7 @@ import { idDEtiquetteDObjet } from '../lib/entityId';
 import { draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -76,7 +77,7 @@ describe('Approche sous Peur (store)', () => {
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
     const pendingApproach = banc.getState().pendingApproach;
     expect(pendingApproach).toMatchObject({ combatantId: H.id, sourceId });
-    banc.setState({ pendingApproach: { ...pendingApproach!, result: { success: true, roll: 5, target: 50, sl: 4 } } });
+    banc.setState({ pendingApproach: { ...pendingApproach!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
     banc.getState().jetValider('approche');
     const battle = banc.getState().battle!;
     expect(battle.combatants.find((c) => c.id === H.id)?.pos).toEqual({ x: 11, y: 10 });
@@ -120,7 +121,7 @@ describe('Approche sous Peur (store)', () => {
   it('Test réussi → l’intention est relancée (déplacé) et les approches du Tour sont libres', () => {
     const { H } = setup();
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
-    banc.setState({ pendingApproach: { ...banc.getState().pendingApproach!, result: { success: true, roll: 5, target: 50, sl: 4 } } });
+    banc.setState({ pendingApproach: { ...banc.getState().pendingApproach!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
     banc.getState().jetValider('approche');
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 11, y: 10 }); // relancé
@@ -135,7 +136,7 @@ describe('Approche sous Peur (store)', () => {
   it('Test raté → pas de déplacement, et plus AUCUNE approche ce Tour (sans nouvelle modale)', () => {
     const { H } = setup();
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
-    banc.setState({ pendingApproach: { ...banc.getState().pendingApproach!, result: { success: false, roll: 96, target: 50, sl: -4 } } });
+    banc.setState({ pendingApproach: { ...banc.getState().pendingApproach!, result: { success: verdictFixe(false), roll: 96, target: 50, sl: drFixe(-4) } } });
     banc.getState().jetValider('approche');
     let st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
@@ -160,7 +161,7 @@ describe('Approche sous Peur (store)', () => {
     // pas l'intention (dissoute par ce clic), sans quoi le geste gagné serait refusé.
     expect(st.pendingApproach).toMatchObject({ combatantId: H.id, sourceId: E.id, intent: { kind: 'entity', id: E.id, intentionId: 'charge' } });
     expect(st.pendingAttack).toBeNull(); // la charge attend le Test
-    banc.setState({ pendingApproach: { ...st.pendingApproach!, result: { success: true, roll: 5, target: 50, sl: 4 } } });
+    banc.setState({ pendingApproach: { ...st.pendingApproach!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
     banc.abandonner();
     banc.getState().jetValider('approche');
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) relancé → ouvre la frappe

@@ -22,6 +22,7 @@ const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocatio
 import { setRule, resetRule } from '../engine/policy';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
@@ -57,7 +58,7 @@ describe('Guérison — flux combat', () => {
     banc.getState().jetLancer('soins');
     expect(banc.getState().pendingHeal!.roll).not.toBeNull();
     // fige un succès reproductible avant Appliquer
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 2 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('soins');
     const al = banc.getState().battle!.combatants.find((c) => c.id === 'al')!;
     expect(al.wounds.current).toBe(3 + 4 + 2); // +BI(4)+DR(2)
@@ -104,7 +105,7 @@ describe('Guérison — flux combat', () => {
     setBattle([doc, ko], 'doc');
     banc.getState().ouvrirLaGuerison('ko');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 1 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(1) } });
     banc.getState().jetValider('soins');
     const k = banc.getState().battle!.combatants.find((c) => c.id === 'ko')!;
     expect(k.wounds.current).toBeGreaterThan(0);
@@ -176,7 +177,7 @@ describe('Guérison — flux combat', () => {
     banc.getState().ouvrirLaGuerison('al');
     banc.getState().jetRegler('soins', 'mode', 'munition');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 0 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(0) } });
     banc.getState().jetValider('soins');
     const al = banc.getState().battle!.combatants.find((c) => c.id === 'al')!;
     expect(al.conditions.find((c) => c.id === 'munition-logee')).toBeUndefined();
@@ -185,7 +186,7 @@ describe('Guérison — flux combat', () => {
     banc.setState({ battle: { ...banc.getState().battle!, acted: false, action: 'soins' } });
     banc.getState().ouvrirLaGuerison('al');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 5 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(5) } });
     banc.getState().jetValider('soins');
     const al2 = banc.getState().battle!.combatants.find((c) => c.id === 'al')!;
     expect(al2.wounds.current).toBe(12); // max atteignable (munition retirée)
@@ -198,7 +199,7 @@ describe('Guérison — flux combat', () => {
     banc.getState().ouvrirLaGuerison('al');
     banc.getState().jetRegler('soins', 'mode', 'munition');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: false, sl: -2 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(false), sl: drFixe(-2) } });
     banc.getState().jetValider('soins');
     const al = banc.getState().battle!.combatants.find((c) => c.id === 'al')!;
     expect(al.conditions.find((c) => c.id === 'munition-logee')?.value).toBe(1);
@@ -210,7 +211,7 @@ describe('Guérison — flux combat', () => {
     setBattle([doc, t], 'doc');
     banc.getState().ouvrirLaGuerison('al');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 1 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(1) } });
     banc.getState().jetValider('soins');
     const al = banc.getState().battle!.combatants.find((c) => c.id === 'al')!;
     expect(al.conditions.find((c) => c.id === 'hemorragique')?.value).toBe(1); // 3 − (1+1)
@@ -230,7 +231,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(banc.getState().battle).toBeNull(); // contexte hors combat (résolution via party)
     expect(ph.healerId).toBe('doc');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 1 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(1) } });
     banc.getState().jetValider('soins');
     expect(banc.getState().party.find((c) => c.id === 'al')!.wounds.current).toBeGreaterThan(4);
     expect(banc.getState().medic).not.toBeNull(); // PERSISTANTE : on enchaîne actes et patients
@@ -249,7 +250,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(banc.getState().battle).toBeNull(); // résolu hors combat, via la party
     expect(ph.mode).toBe('hemorragie');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 1 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(1) } });
     banc.getState().jetValider('soins');
     const patient = banc.getState().party.find((c) => c.id === 'al')!;
     expect(patient.conditions.find((c) => c.id === 'hemorragique')).toBeUndefined(); // 2 pions − (1+1 DR)
@@ -292,7 +293,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.getState().jetRegler('soins', 'mode', 'traumatisme');
     expect(banc.getState().pendingHeal!.mode).toBe('traumatisme');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 2 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('soins');
     const p = banc.getState().party.find((c) => c.id === 'p')!;
     expect(p.traumas![0].recoveryDays).toBe(26 - (1 + 2)); // −1 jour −1/DR
@@ -306,7 +307,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.getState().ouvrirLeMedecin('p');
     banc.getState().jetRegler('soins', 'mode', 'traumatisme');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: false, sl: -2 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(false), sl: drFixe(-2) } });
     banc.getState().jetValider('soins');
     const p = banc.getState().party.find((c) => c.id === 'p')!;
     expect(p.traumas![0].recoveryDays).toBe(26); // aucun bénéfice…
@@ -321,7 +322,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.getState().ouvrirLeMedecin('al');
     banc.getState().jetRegler('soins', 'mode', 'blessures');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: false, sl: -1 } }); // BI+DR ≥ 0 : pas de dégâts
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(false), sl: drFixe(-1) } }); // BI+DR ≥ 0 : pas de dégâts
     banc.getState().jetValider('soins');
     const p = banc.getState().party.find((c) => c.id === 'al')!;
     expect(p.wounds.current).toBe(4); // rien gagné…
@@ -337,7 +338,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.getState().jetRegler('soins', 'mode', 'blessures');
     banc.getState().jetLancer('soins');
     // fige un Échec Stupéfiant reproductible (DR −6) avant Appliquer.
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: false, sl: -6 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(false), sl: drFixe(-6) } });
     banc.getState().jetValider('soins');
     const p = banc.getState().party.find((c) => c.id === 'p')!;
     expect(p.diseases?.some((d) => d.id === 'infection-mineure')).toBe(true);
@@ -566,7 +567,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(ph.mode).toBe('munition');
     expect(ph.difficulty).toBe('intermediaire');
     banc.getState().jetLancer('soins');
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 0 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(0) } });
     banc.getState().jetValider('soins');
     const patient = banc.getState().party.find((c) => c.id === 'al')!;
     expect(patient.conditions.find((c) => c.id === 'munition-logee')).toBeUndefined();
@@ -594,7 +595,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(banc.getState().pendingHeal?.roll).toBeNull();
     banc.getState().jetLancer('soins');
     expect(purse().silver).toBe(5); // débité de la bourse du GROUPE (`payFromGroup`) au lancer de l'acte
-    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: true, sl: 1 } });
+    banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, success: verdictFixe(true), sl: drFixe(1) } });
     banc.getState().jetValider('soins');
     expect(purse().silver).toBe(5);
   });

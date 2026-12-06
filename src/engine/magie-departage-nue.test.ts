@@ -14,7 +14,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
-import { evaluateTest, resolveOpposed } from './tests';
+import { evaluateTest, resolveOpposed, cibleDuTest } from './tests';
 import {
   castingBaseValue, castingValue, castTestOf, counterspellOutcomeFrom, evaluateCasting,
   resolveCasting, type CastResult, type SpellLike,
@@ -22,6 +22,7 @@ import {
 } from './magic';
 import type { Characteristics, Combatant, SkillInstance } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { drFixe } from './tests.testkit';
 
 const ARCANE: SpellLike = { label: 'Sort d’essai', ecole: 'Magie des Arcanes', family: 'arcane', cn: 1, duration: { kind: 'instant' } };
 
@@ -40,7 +41,7 @@ function mage(intelligence: number, advances: number, over: Partial<Combatant> =
 
 /** Jet d'incantation FIGÉ d'un lanceur de Niveau 45, obtenu par la composition réelle (dé 13, cible 25
  *  sous Difficile) — reconstruit ici pour opposer un DR contrôlé. */
-const cast45 = (): CastResult => evaluateCasting(mage(30, 15), ARCANE, evaluateTest(13, 25, 999));
+const cast45 = (): CastResult => evaluateCasting(mage(30, 15), ARCANE, evaluateTest(13, cibleDuTest(25), 999));
 
 describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTENCE (#1150)', () => {
   it('`castingBaseValue` = Caractéristique + Augmentations SEULES ; `castingValue` y ajoute les modificateurs', () => {
@@ -68,8 +69,8 @@ describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTEN
     const counter = mage(35, 15, {}, 'k');             // Langue (Magick) NUE 50
     expect(castingBaseValue(caster, incantationArcane())).toBe(45);
     expect(castingBaseValue(counter, incantationArcane())).toBe(50);
-    const cast = evaluateCasting(caster, ARCANE, evaluateTest(13, 65, 999)); // dé 13 sur cible 65 → DR 5
-    const counterT = evaluateTest(23, 70, 999);                              // Soutien +20 → cible 70, DR 7-2=5
+    const cast = evaluateCasting(caster, ARCANE, evaluateTest(13, cibleDuTest(65), 999)); // dé 13 sur cible 65 → DR 5
+    const counterT = evaluateTest(23, cibleDuTest(70), 999);                              // Soutien +20 → cible 70, DR 7-2=5
     expect(counterT.sl).toBe(cast.sl); // DR égal : le départage joue
     const out = counterspellOutcomeFrom(counter, counterT, castTestOf(cast));
     expect(out.dispelled, 'nue 50 > 45 : le Contre-sort l’emporte et dissipe').toBe(true);
@@ -79,7 +80,7 @@ describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTEN
   it('à DR égal, le lanceur l’emporte quand SA nue est la plus haute (le Sort n’est pas dissipé)', () => {
     const cast = cast45();
     const counter = mage(30, 0, {}, 'k'); // Langue (Magick) NUE 30
-    const counterT = evaluateTest(23, 30, 999);
+    const counterT = evaluateTest(23, cibleDuTest(30), 999);
     expect(counterT.sl).toBe(cast.sl);
     const opp = resolveOpposed(castTestOf(cast), counterspellOutcomeFrom(counter, counterT, castTestOf(cast)).counter);
     expect(opp.decidedBy).toBe('valeur');
@@ -90,7 +91,7 @@ describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTEN
   it('DR ET Niveaux de Compétence égaux → statu quo, aucun vainqueur (aucune dissipation)', () => {
     const cast = cast45();
     const counter = mage(30, 15, {}, 'k'); // NUE 45, comme le lanceur
-    const counterT = evaluateTest(13, 25, 999);
+    const counterT = evaluateTest(13, cibleDuTest(25), 999);
     const opp = resolveOpposed(castTestOf(cast), counterspellOutcomeFrom(counter, counterT, castTestOf(cast)).counter);
     expect(opp.decidedBy).toBe('egalite');
     expect(opp.winner).toBe('egalite');
@@ -98,8 +99,8 @@ describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTEN
   });
 
   it('Compat : une incantation RÉHYDRATÉE sans nue fait retomber les DEUX camps sur leurs cibles', () => {
-    const legacy: CastResult = { cast: true, roll: 13, target: 25, sl: 1, isCritical: false, isFumble: false };
-    const counterT = evaluateTest(23, 30, 30);
+    const legacy: CastResult = { cast: true, roll: 13, target: 25, sl: drFixe(1), isCritical: false, isFumble: false };
+    const counterT = evaluateTest(23, cibleDuTest(30), 30);
     const opp = resolveOpposed(castTestOf(legacy), counterT);
     expect(opp.decidedBy).toBe('valeur');
     expect(opp.winner, 'tout-ou-rien : jamais une nue contre une cible modifiée').toBe('defenseur');

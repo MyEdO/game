@@ -8,6 +8,7 @@ import type { PendingDispel } from './pendings';
 const soutienDe = (pd: PendingDispel) => pd.ligne.mods.find((m) => m.ref === RULE_REF.soutien);
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +53,7 @@ describe('Dissipation permanente — hors combat (couture D, #461)', () => {
     const { cible } = setup();
     banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
     const pd = banc.getState().pendingDispel!;
-    banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: 1, success: true } } });
+    banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: drFixe(1), success: verdictFixe(true) } } });
     banc.getState().jetValider('dissipation');
     const cibleAfter = banc.getState().party.find((c) => c.id === cible.id)!;
     expect((cibleAfter.activeEffects ?? []).some((e) => e.spell?.spellId === 'malefice')).toBe(false);
@@ -74,7 +75,7 @@ describe('Dissipation permanente — hors combat (couture D, #461)', () => {
       if (rule) reglerLaPartie('magie-vdm-incantation', true);
       banc.getState().dissiperLeSort('mage', 'malefice', 'mage');
       const pd = banc.getState().pendingDispel!;
-      banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: 1, success: true } } });
+      banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: drFixe(1), success: verdictFixe(true) } } });
       banc.getState().jetValider('dissipation');
       const total = banc.getState().party.find((c) => c.id === 'mage')!.dispel!.total;
       if (rule) retablirLaPartie('magie-vdm-incantation');

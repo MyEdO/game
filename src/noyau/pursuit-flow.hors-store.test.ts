@@ -32,6 +32,7 @@ import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { setCadence } from '../engine/cadence';
 import { cleDeFixture } from './noyau.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,7 +51,7 @@ function doneRound(party: { id: string }[], sl: number): MancheClose {
     id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
     participants: party.map((h) => ({
       id: h.id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: 'athletisme' } }, base: 40, target: 40, interactive: true,
-      result: { roll: 40, target: 40, sl, success: sl >= 0 },
+      result: { roll: 40, target: 40, sl: drFixe(sl), success: verdictFixe(sl >= 0) },
     })),
   }];
   return { participants };

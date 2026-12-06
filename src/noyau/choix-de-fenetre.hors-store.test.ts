@@ -19,6 +19,7 @@ import { refusDeLaValidationNommee } from './validationDeFenetre';
 import { withBourseMoney } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Coop : l'hôte (siège 0) et un invité (siège 1), un héros chacun. */
 function hoteEtUnInvite(banc: Banc): { a: string; b: string } {
@@ -289,7 +290,7 @@ describe('fenetreChoisir', () => {
       const pa = banc.getState().pendingAppraise!;
       expect(pa.gear).toEqual({ scope: 'butin', uid: 'L1' });
       banc.getState().fenetreChoisir('butin', 'ligne', 'L0', a);
-      banc.setState({ pendingAppraise: { ...pa, roll: 10, success: true, sl: 2 } });
+      banc.setState({ pendingAppraise: { ...pa, roll: 10, success: verdictFixe(true), sl: drFixe(2) } });
       banc.getState().jetValider('evaluation');
       expect(banc.getState().pendingLoot?.gear.map((g) => [g.uid, g.effect!.identified]), 'la dague, révélée').toEqual([['L1', undefined]]);
     });

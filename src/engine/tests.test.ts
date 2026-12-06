@@ -14,6 +14,7 @@ import {
   SL_IMPRESSIVE,
   SL_ASTOUNDING,
   assistBonus,
+  cibleDuTest,
 } from './tests';
 import { getTestPolicy, type TestPolicy } from './testPolicy';
 import type { RNG } from './dice';
@@ -21,37 +22,37 @@ import { setRule, resetRule } from './policy';
 import { deFixe } from './dice.testkit';
 
 const P = (over: Partial<TestPolicy> = {}): TestPolicy => ({
-  autoSuccessMax: 5, autoFailMin: 96, bandsMode: 'normal', slMode: 'standard', targetMin: 1, targetMax: 99, ...over,
+  coeur: '4e', autoSuccessMax: 5, autoFailMin: 96, bandsMode: 'normal', slMode: 'standard', targetMin: 1, targetMax: 99, ...over,
 });
 
 describe('evaluateTest — bandes automatiques (LDB 12 l.28, l.32)', () => {
   it("'normal' : 01-05 = réussite auto même si cible < jet ; DR ≥ +1", () => {
-    const t = evaluateTest(3, 0, undefined, P()); // 3 > 0 → échec « numérique », mais bande basse
+    const t = evaluateTest(3, cibleDuTest(0), undefined, P()); // 3 > 0 → échec « numérique », mais bande basse
     expect(t.success).toBe(true);
     expect(t.sl).toBeGreaterThanOrEqual(1);
   });
   it("'normal' : 96-00 = échec auto même si jet ≤ cible ; DR ≤ -1", () => {
-    const t = evaluateTest(98, 99, undefined, P()); // 98 ≤ 99 → réussite « numérique », mais bande haute
+    const t = evaluateTest(98, cibleDuTest(99), undefined, P()); // 98 ≤ 99 → réussite « numérique », mais bande haute
     expect(t.success).toBe(false);
     expect(t.sl).toBeLessThanOrEqual(-1);
   });
   it("'off' : aucune bande (comportement historique = jet ≤ cible)", () => {
-    expect(evaluateTest(3, 0, undefined, P({ bandsMode: 'off' })).success).toBe(false);
-    expect(evaluateTest(98, 99, undefined, P({ bandsMode: 'off' })).success).toBe(true);
+    expect(evaluateTest(3, cibleDuTest(0), undefined, P({ bandsMode: 'off' })).success).toBe(false);
+    expect(evaluateTest(98, cibleDuTest(99), undefined, P({ bandsMode: 'off' })).success).toBe(true);
   });
   it("'inverted' : 01-05 échec auto / 96-00 réussite auto (règle maison)", () => {
-    expect(evaluateTest(3, 99, undefined, P({ bandsMode: 'inverted' })).success).toBe(false);
-    expect(evaluateTest(98, 0, undefined, P({ bandsMode: 'inverted' })).success).toBe(true);
+    expect(evaluateTest(3, cibleDuTest(99), undefined, P({ bandsMode: 'inverted' })).success).toBe(false);
+    expect(evaluateTest(98, cibleDuTest(0), undefined, P({ bandsMode: 'inverted' })).success).toBe(true);
   });
 });
 
 describe('evaluateTest — DR rapide (« Calculer Rapidement un DR », LDB 12 l.102)', () => {
   it("'fast' : sur une réussite, DR = chiffre des dizaines du JET", () => {
-    expect(evaluateTest(36, 80, undefined, P({ slMode: 'fast' })).sl).toBe(3); // dizaines de 36
-    expect(evaluateTest(36, 80, undefined, P()).sl).toBe(5); // standard : 8 − 3
+    expect(evaluateTest(36, cibleDuTest(80), undefined, P({ slMode: 'fast' })).sl).toBe(3); // dizaines de 36
+    expect(evaluateTest(36, cibleDuTest(80), undefined, P()).sl).toBe(5); // standard : 8 − 3
   });
   it("'fast' : sur un échec, DR calculé normalement", () => {
-    const t = evaluateTest(70, 30, undefined, P({ slMode: 'fast' }));
+    const t = evaluateTest(70, cibleDuTest(30), undefined, P({ slMode: 'fast' }));
     expect(t.success).toBe(false);
     expect(t.sl).toBe(-4); // standard négatif : 3 − 7
   });
@@ -80,42 +81,42 @@ describe('maxForcedRoll — borne du dé forcé DÉRIVÉE de la policy (pas un n
 describe('bestForcedRoll — dé PAR DÉFAUT de la Résilience, DR-MAX selon la policy (LDB 17 l.68)', () => {
   it("standard (DR = différence de dizaines) : le meilleur jet est 01 → dizaines de la cible", () => {
     expect(bestForcedRoll(55, P())).toBe(1);
-    expect(evaluateTest(bestForcedRoll(55, P()), 55, undefined, P()).sl).toBe(5); // tens(55) − tens(01) = 5
+    expect(evaluateTest(bestForcedRoll(55, P()), cibleDuTest(55), undefined, P()).sl).toBe(5); // tens(55) − tens(01) = 5
   });
   it("fast (DR = dizaines du JET) : le meilleur jet est le PLUS HAUT valide (≈ la cible), PAS 01", () => {
     const fp = P({ slMode: 'fast' });
     expect(bestForcedRoll(55, fp)).toBe(55);                       // maxForcedRoll(55) = 55
-    expect(evaluateTest(bestForcedRoll(55, fp), 55, undefined, fp).sl).toBe(5); // dizaines de 55
+    expect(evaluateTest(bestForcedRoll(55, fp), cibleDuTest(55), undefined, fp).sl).toBe(5); // dizaines de 55
     // Le vieux dé 01 codé en dur en Fast DR = DR MINIMAL (dizaines 0, planché à 1 par la bande auto) vs 5.
-    expect(evaluateTest(1, 55, undefined, fp).sl).toBe(1);
-    expect(evaluateTest(10, 55, undefined, fp).sl).toBe(1);                   // tout jet bas → DR bas ; bestForcedRoll les évite
+    expect(evaluateTest(1, cibleDuTest(55), undefined, fp).sl).toBe(1);
+    expect(evaluateTest(10, cibleDuTest(55), undefined, fp).sl).toBe(1);                   // tout jet bas → DR bas ; bestForcedRoll les évite
   });
   it("fast : la bande d'échec auto plafonne le meilleur jet (cible ≥ autoFailMin)", () => {
     const fp = P({ slMode: 'fast' });
     expect(bestForcedRoll(99, fp)).toBe(95);                       // 96-00 échoue toujours → borné à 95
-    expect(evaluateTest(bestForcedRoll(99, fp), 99, undefined, fp).sl).toBe(9);
+    expect(evaluateTest(bestForcedRoll(99, fp), cibleDuTest(99), undefined, fp).sl).toBe(9);
   });
 });
 
 describe('evaluateCombinedTest — Test Combiné (LDB 12 l.202-206) : un jet vs DEUX valeurs', () => {
   it('les deux réussies → succès complet (full) ; DR par compétence', () => {
-    const r = evaluateCombinedTest(35, 60, 40, P());
+    const r = evaluateCombinedTest(35, cibleDuTest(60), cibleDuTest(40), P());
     expect(r.level).toBe('full');
     expect(r.a.success).toBe(true);
     expect(r.b.success).toBe(true);
   });
   it('une seule réussie → réussite partielle (partial)', () => {
-    const r = evaluateCombinedTest(50, 60, 40, P()); // 50 ≤ 60 (a) ; 50 > 40 (b)
+    const r = evaluateCombinedTest(50, cibleDuTest(60), cibleDuTest(40), P()); // 50 ≤ 60 (a) ; 50 > 40 (b)
     expect(r.level).toBe('partial');
     expect(r.a.success).toBe(true);
     expect(r.b.success).toBe(false);
   });
   it('aucune → échec (fail)', () => {
-    const r = evaluateCombinedTest(70, 60, 40, P());
+    const r = evaluateCombinedTest(70, cibleDuTest(60), cibleDuTest(40), P());
     expect(r.level).toBe('fail');
   });
   it('même jet pour les deux (cohérence)', () => {
-    const r = evaluateCombinedTest(42, 80, 30, P());
+    const r = evaluateCombinedTest(42, cibleDuTest(80), cibleDuTest(30), P());
     expect(r.a.roll).toBe(42);
     expect(r.b.roll).toBe(42);
   });
@@ -131,28 +132,28 @@ describe('Largeur des bandes automatiques (LDB 12 l.32) : param réglable, plus 
     setRule('test-largeur-bandes-auto', 10);
     expect(getTestPolicy().autoSuccessMax).toBe(10);
     expect(getTestPolicy().autoFailMin).toBe(91);
-    expect(evaluateTest(8, 0).success).toBe(true); // 8 ≤ 10 → réussite auto (bande basse élargie)
+    expect(evaluateTest(8, cibleDuTest(0)).success).toBe(true); // 8 ≤ 10 → réussite auto (bande basse élargie)
     expect(maxForcedRoll(99)).toBe(90); // 91 − 1
   });
   it('largeur 0 → aucune bande effective (01-00 hors plage)', () => {
     setRule('test-largeur-bandes-auto', 0);
     expect(getTestPolicy().autoSuccessMax).toBe(0);
     expect(getTestPolicy().autoFailMin).toBe(101);
-    expect(evaluateTest(3, 0).success).toBe(false); // pas de bande basse → échec numérique
+    expect(evaluateTest(3, cibleDuTest(0)).success).toBe(false); // pas de bande basse → échec numérique
   });
 });
 
 describe('Bascule in-game : éditer UNE règle change le comportement (preuve « un seul edit »)', () => {
   afterEach(() => { resetRule('test-bandes-auto'); resetRule('test-dr-rapide'); resetRule('test-plus-de-100'); });
   it('test-bandes-auto → inverted : evaluateTest (policy par défaut) suit la surcharge', () => {
-    expect(evaluateTest(3, 99).success).toBe(true); // normal
+    expect(evaluateTest(3, cibleDuTest(99)).success).toBe(true); // normal
     setRule('test-bandes-auto', 'inverted');
-    expect(evaluateTest(3, 99).success).toBe(false); // bande basse = échec auto
+    expect(evaluateTest(3, cibleDuTest(99)).success).toBe(false); // bande basse = échec auto
   });
   it('test-dr-rapide → true : DR rapide sans autre édition', () => {
-    expect(evaluateTest(36, 80).sl).toBe(5); // standard
+    expect(evaluateTest(36, cibleDuTest(80)).sl).toBe(5); // standard
     setRule('test-dr-rapide', true);
-    expect(evaluateTest(36, 80).sl).toBe(3); // dizaines du jet
+    expect(evaluateTest(36, cibleDuTest(80)).sl).toBe(3); // dizaines du jet
   });
   it('test-plus-de-100 → true : rollTest cesse de plafonner la valeur à 99', () => {
     const rng50: RNG = deFixe(50);

@@ -15,7 +15,7 @@ import type { WorldMap } from './worldMap';
 import { jetsEnVue } from './jetsEnVue';
 import { projeter, rendreLaVue } from '../../hotes/texte/vue';
 import type { CascadeStep } from './pendings';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { buildWeatherResistanceSteps } from './travelPostes';
 import { cascadeDeTest } from './cascade.testkit';
@@ -65,7 +65,7 @@ describe('une étape de cascade garde ses faits appliqués', () => {
   it('une étape opposée dont le jet figé n’est pas révélé ne publie aucune conséquence', () => {
     const etape = rumeursRatees();
     const p = get().pendingCascade!;
-    const fige = { ...evaluateTest(40, 50), base: 50 };
+    const fige = { ...evaluateTest(40, cibleDuTest(50)), base: 50 };
     const opposee = (result: CascadeStep['result']): CascadeStep => ({ ...etape, result, meta: { ...etape.meta, opposed: { aT: fige, attackerId: 'adversaire', attackerName: fixtureText('Adversaire') } } });
     const enVue = (step: CascadeStep) => jetsEnVue({ ...get(), pendingCascade: { ...p, participants: [step] } }).flatMap((j) => j.lignes);
     expect(enVue(opposee(etape.result)).find((l) => l.consequences), 'révélé : la conséquence se publie').toBeDefined();

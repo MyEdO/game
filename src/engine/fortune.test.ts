@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { canReroll, fateSaveOptions } from './fortune';
-import { evaluateTest } from './tests';
+import { evaluateTest, cibleDuTest } from './tests';
 import { rederivePassiveAttack } from './combat';
 import { rederiveCastSL, type SortNomme } from './magic';
 import type { Combatant, Weapon } from './types';
 import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { drFixe } from './tests.testkit';
 
 describe('canReroll — Chance : relance 1×/Test sur jet propre raté (LDB 12 l.40 ; jet propre raté : LDB 12 l.13)', () => {
   it('jet raté, pas encore relancé → relance possible', () => {
@@ -51,15 +52,15 @@ describe('rederivePassiveAttack — +1 DR (re-dérive un tir figé sans relancer
   it('+1 DR augmente les Dégâts d’un tir réussi (BE+PA constants)', () => {
     const a = ranger();
     const d = cible(30); // BE(30) = 3, PA = 0
-    const atk = evaluateTest(20, 50); // réussi, DR = 5 - 2 = 3
+    const atk = evaluateTest(20, cibleDuTest(50)); // réussi, DR = 5 - 2 = 3
     const r0 = rederivePassiveAttack(a, d, bow, atk, 'distance', { rng: makeRNG(1595) });
-    const r1 = rederivePassiveAttack(a, d, bow, { ...atk, sl: atk.sl + 1 }, 'distance', { rng: makeRNG(1595) });
+    const r1 = rederivePassiveAttack(a, d, bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { rng: makeRNG(1595) });
     expect(r0.hit).toBe(true);
     expect(r1.woundsLost!).toBe(r0.woundsLost! + 1); // +1 DR = +1 dégât = +1 Blessure
   });
   it('+1 DR ne fabrique pas une touche sur un tir raté (succès = d100, inchangé)', () => {
-    const atk = evaluateTest(80, 50); // d100 raté
-    const r = rederivePassiveAttack(ranger(), cible(), bow, { ...atk, sl: atk.sl + 1 }, 'distance', { rng: makeRNG(1595) });
+    const atk = evaluateTest(80, cibleDuTest(50)); // d100 raté
+    const r = rederivePassiveAttack(ranger(), cible(), bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { rng: makeRNG(1595) });
     expect(r.hit).toBe(false);
   });
 });
@@ -76,13 +77,13 @@ const dart: SortNomme = { id: 'flechette', label: 'Fléchette', ecole: 'Sort des
 describe('rederiveCastSL — +1 DR sur une incantation figée', () => {
   it('+1 DR fait franchir le seuil NI (DR < NI → cast)', () => {
     // d100 = 28 ≤ cible 31 (Int30+1) → succès ; DR brut = 3 - 2 = 1 < NI 3 → pas lancé.
-    const cur = { cast: false, roll: 28, target: 31, sl: 1, isCritical: false, isFumble: false };
+    const cur = { cast: false, roll: 28, target: 31, sl: drFixe(1), isCritical: false, isFumble: false };
     const r2 = rederiveCastSL(mage(30), mage(30), dart, cur, false, 2); // +2 DR → DR 3 ≥ NI 3
     expect(r2.cast).toBe(true);
   });
 
   it('un refus d’incanter (cible nulle, aucun Test) ne se re-dérive pas, quel que soit le bonus (LDB 09 l.17)', () => {
-    const refus = { cast: false, roll: 0, target: 0, sl: 0, isCritical: false, isFumble: false };
+    const refus = { cast: false, roll: 0, target: 0, sl: drFixe(0), isCritical: false, isFumble: false };
     expect(rederiveCastSL(mage(30), mage(30), dart, refus, false, 1)).toBe(refus);
     expect(rederiveCastSL(mage(30), mage(30), dart, refus, true, 5)).toBe(refus);
   });

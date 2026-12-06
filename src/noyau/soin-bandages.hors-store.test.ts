@@ -14,11 +14,12 @@ import { intentAllowedFor } from './netOwnership';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { itemFromTrappingById, unarmedWeapon } from '../engine/items';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { seedBattleRng } from './battleRng';
 import { garanti } from '../lib/garanti';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +52,7 @@ const hemorragie = (id: string) => enCombat(id).conditions.find((c) => c.id === 
 function jete(roll: number, success: boolean, sl: number) {
   banc.getState().jetLancer('soins');
   const ph = garanti(banc.getState().pendingHeal, 'heal', 'soin');
-  banc.setState({ pendingHeal: { ...ph, roll, success, sl } });
+  banc.setState({ pendingHeal: { ...ph, roll, success: verdictFixe(success), sl: drFixe(sl) } });
 }
 
 describe('Hémorragie sous Bandages (LDB 09 l.261 ; LDB 74 l.41)', () => {
@@ -153,7 +154,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
       banc.getState().jetLancer('soins');
       const ph = banc.getState().pendingHeal!;
       if (!ph.success) continue;
-      expect(ph.sl).toBe(evaluateTest(ph.roll!, ph.target).sl + 1);
+      expect(ph.sl).toBe(evaluateTest(ph.roll!, cibleDuTest(ph.target)).sl + 1);
       return;
     }
     throw new Error('aucune graine ne réussit le Test');
@@ -166,7 +167,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
     banc.getState().jetLancer('soins');
     banc.getState().jetImposerLeResultat('soins', 5);
     const ph = garanti(banc.getState().pendingHeal, 'heal', 'soin');
-    expect([ph.roll, ph.success, ph.sl]).toEqual([5, true, evaluateTest(5, ph.target).sl + 1]);
+    expect([ph.roll, ph.success, ph.sl]).toEqual([5, true, evaluateTest(5, cibleDuTest(ph.target)).sl + 1]);
   });
 
   it('jeton « Pratiquer » Guérison : inverse le soin raté (82 → 28), +1 DR de Pansement de fortune en combat', () => {
@@ -175,7 +176,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
     combat([doc, hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } })]);
     banc.getState().ouvrirLaGuerison('al');
     const ph = banc.getState().pendingHeal!;
-    banc.setState({ pendingHeal: { ...ph, roll: 82, target: 40, success: false, sl: -4 } });
+    banc.setState({ pendingHeal: { ...ph, roll: 82, target: 40, success: verdictFixe(false), sl: drFixe(-4) } });
     banc.getState().jetInverser('soins');
     const apres = banc.getState().pendingHeal!;
     expect([apres.roll, apres.success, apres.sl]).toEqual([28, true, 3]);
@@ -188,7 +189,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
       const al = hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3) });
       banc.setState({
         battle: null, party: [doc, al], medic: { patientId: 'al' },
-        pendingHeal: { healerId: 'doc', healerName: fixtureText('Doc'), targetId: 'al', mode: 'blessures', intBonus: 4, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 82, success: false, sl: -4 },
+        pendingHeal: { healerId: 'doc', healerName: fixtureText('Doc'), targetId: 'al', mode: 'blessures', intBonus: 4, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 82, success: verdictFixe(false), sl: drFixe(-4) },
       });
       banc.getState().jetInverser('soins');
       expect([talentId, banc.getState().pendingHeal!.sl]).toEqual([talentId, sl]);
@@ -208,7 +209,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
       banc.getState().jetRegler('soins', 'mode', 'hemorragie');
       if (c.bandages) banc.getState().jetRegler('soins', 'bandages', 'doc');
       expect(banc.getState().pendingHeal!.test).toBe(c.test);
-      banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, roll: 82, target: 40, success: false, sl: -4 } });
+      banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, roll: 82, target: 40, success: verdictFixe(false), sl: drFixe(-4) } });
       expect(FLOWS.soins.reverseAvailable(banc.getState), JSON.stringify(c)).toBe(c.offert);
     }
   });
@@ -216,7 +217,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
 
 describe('Coop : seul le siège du porteur engage ses Bandages (`user-arbitrage-coop-inventaire-par-proprietaire-bg3`)', () => {
   const net = (ownership: Record<string, number>) => ({ ...initialNet(), mode: 'hote' as const, mySeat: 0, ownership, slots: [1, 2, 0, 0], seatNames: { 0: 'Hôte', 1: 'A', 2: 'B' } });
-  const ph = (healerId: string) => ({ healerId, healerName: fixtureText('S'), targetId: 'al', mode: 'hemorragie' as const, intBonus: 4, test: 'guerison' as const, bandagesDe: null, skillValue: 50, difficulty: 'intermediaire' as const, ligne: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' as const }, target: 50, roll: null, success: false, sl: 0 });
+  const ph = (healerId: string) => ({ healerId, healerName: fixtureText('S'), targetId: 'al', mode: 'hemorragie' as const, intBonus: 4, test: 'guerison' as const, bandagesDe: null, skillValue: 50, difficulty: 'intermediaire' as const, ligne: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' as const }, target: 50, roll: null, success: verdictFixe(false), sl: drFixe(0) });
   const paire = () => [intentAllowedFor(banc.getState(), 2, 'jetRegler', ['soins', 'bandages', 'al']), intentAllowedFor(banc.getState(), 1, 'jetRegler', ['soins', 'bandages', 'al'])];
 
   it('combat : les Bandages du patient (siège 2) — siège 2 accepté, siège du soigneur (1) refusé', () => {

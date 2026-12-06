@@ -19,6 +19,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { SpellData } from '../data';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 import type { CascadeStep } from './pendings';
+import { drFixe } from '../engine/tests.testkit';
 
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 const BOMBE = { label: 'Bombe', type: 'distance', damage: { flat: 30 }, qualities: [{ id: 'a-explosion', value: 30 }] } as unknown as Weapon;
@@ -61,7 +62,7 @@ function frolerSansPerte(banc: Banc, id: string): void {
 /** Un sort lancé par un adversaire de `id` sur lui, réussi ou raté selon `lance`. */
 function ensorceler(banc: Banc, id: string, lance = true): void {
   const cible = combattant(banc, id);
-  applyCast(banc.getState, banc.setState, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: lance ? 44 : 87, target: 60, sl: lance ? 0 : -4, isCritical: false, isFumble: false }, false);
+  applyCast(banc.getState, banc.setState, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: lance ? 44 : 87, target: 60, sl: drFixe(lance ? 0 : -4), isCritical: false, isFumble: false }, false);
 }
 
 /** L'étape de déroute qui attend sa validation, ouverte ou suspendue. */

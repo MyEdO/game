@@ -5,6 +5,7 @@ import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { ecranDeLExpedition } from '../ui/lieux';
 import { ACTIONS_A_JET, agirDansLaSalle, herosDuGroupe, refusDAction, refusDuPatient, SOIN_EN_ROUTE, viseeDuSoigneur } from './index';
 import { devant, recit } from './salles.testkit';
+import { cibleDuTest } from '../../../../src/engine/tests';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -31,7 +32,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
       tentables++;
       const issue = jouerLEpreuve([h.c], epreuveTentable(h.c, epreuves)!, 1);
       if ('refus' in issue) throw new Error(issue.refus);
-      const chances = Math.round(100 * probabiliteDeReussite(issue.cible));
+      const chances = Math.round(100 * probabiliteDeReussite(cibleDuTest(issue.cible)));
       expect(c).toContain(`Intimidation ${issue.cible} · <b class="chiffres">${chances}\u00a0%</b>`);
     }
     expect(tentables).toBeGreaterThan(0);

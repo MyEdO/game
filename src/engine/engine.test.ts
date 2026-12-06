@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
 import { addCondition, combatTestPenalty, meleeAttackerBonus, cannotDefend, poserEtatAAuteur } from './conditions';
 import { parseQualityInstance } from '../data/refFormatLivre';
-import { evaluateTest, resolveOpposed, reverseRoll } from './tests';
+import { evaluateTest, resolveOpposed, reverseRoll, cibleDuTest, DIFFICULTY_LADDER } from './tests';
 import { bonus, maxWounds } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { effectiveWeaponDamage } from './weaponDamage';
@@ -136,7 +136,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
   });
   it('Empaleuse : un Test RATÉ sur un multiple de 10, Test opposé gagné, ne génère aucun Critique (LDB 13 l.183)', () => {
     const emp = fighter(30, { qualities: [{ id: 'empaleuse' }] });
-    const r = finishMelee(emp, fighter(30), emp.weapons[0], evaluateTest(40, 30), evaluateTest(96, 30), 'parade', { rng: makeRNG(1595) });
+    const r = finishMelee(emp, fighter(30), emp.weapons[0], evaluateTest(40, cibleDuTest(30)), evaluateTest(96, cibleDuTest(30)), 'parade', { rng: makeRNG(1595) });
     expect(r.hit).toBe(true);
     expect(r.critical).toBe(false);
   });
@@ -199,9 +199,9 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
   it('resolveMeleePassive : un succès touche, un échec rate SANS effet (LDB 15 l.63 ; arbitrage A6 2026-10-13)', () => {
     const a = fighter(80);
     const d = fighter(30);
-    const hit = resolveMeleePassive(a, d, a.weapons[0], { roll: 5, target: 80, success: true, sl: 7, isDouble: false }, { rng: makeRNG(1595) });
+    const hit = resolveMeleePassive(a, d, a.weapons[0], { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, { rng: makeRNG(1595) });
     expect(hit.hit).toBe(true);
-    const miss = resolveMeleePassive(a, d, a.weapons[0], { roll: 95, target: 80, success: false, sl: -2, isDouble: false }, { rng: makeRNG(1595) });
+    const miss = resolveMeleePassive(a, d, a.weapons[0], { roll: 95, target: 80, success: verdictFixe(false), sl: drFixe(-2), isDouble: false }, { rng: makeRNG(1595) });
     expect(miss.hit).toBe(false);
     expect(miss.advantageTo, 'aucun Avantage au défenseur qui ne s’est pas défendu').toBeNull();
     expect(miss.netSL, 'le DR du jet, jamais 0').toBe(-2);
@@ -209,7 +209,7 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
   it('raté NON opposé : UNE issue, en mêlée comme au tir (LDB 13 l.125 ; LDB 15 l.63)', () => {
     const a = fighter(80);
     const d = fighter(30);
-    const rate = { roll: 95, target: 80, success: false, sl: -2, isDouble: false };
+    const rate = { roll: 95, target: 80, success: verdictFixe(false), sl: drFixe(-2), isDouble: false };
     const melee = rederivePassiveAttack(a, d, a.weapons[0], rate, 'melee', { rng: makeRNG(1595) });
     const tir = rederivePassiveAttack(a, d, { ...a.weapons[0], type: 'distance' }, rate, 'distance', { rng: makeRNG(1595) });
     expect({ advantageTo: melee.advantageTo, netSL: melee.netSL, hit: melee.hit }).toEqual({ advantageTo: tir.advantageTo, netSL: tir.netSL, hit: tir.hit });
@@ -326,7 +326,7 @@ describe('Avantage en combat (LDB Déplacement l.37 : +10 par point)', () => {
   });
 });
 import { createHero } from './character';
-import { DIFFICULTY_MODIFIERS } from './types';
+import { modificateurDeDifficulte } from './types';
 import type { ActiveEffect, Characteristics, Combatant, ItemInstance, SkillInstance, Weapon } from './types';
 import { effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';
@@ -352,23 +352,24 @@ import {
 import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { deFixe, desDuTest } from './dice.testkit';
+import { drFixe, verdictFixe } from './tests.testkit';
 
 describe('Tests & DR', () => {
   it('réussite si jet ≤ cible, DR = différence des dizaines', () => {
     // cible 45, jet 23 → succès, DR = 4 - 2 = 2
-    const r = evaluateTest(23, 45);
+    const r = evaluateTest(23, cibleDuTest(45));
     expect(r.success).toBe(true);
     expect(r.sl).toBe(2);
   });
   it('échec donne un DR négatif', () => {
-    const r = evaluateTest(67, 45); // dizaines 4 - 6 = -2
+    const r = evaluateTest(67, cibleDuTest(45)); // dizaines 4 - 6 = -2
     expect(r.success).toBe(false);
     expect(r.sl).toBe(-2);
   });
   it('détecte les doubles', () => {
-    expect(evaluateTest(33, 50).isDouble).toBe(true);
-    expect(evaluateTest(34, 50).isDouble).toBe(false);
-    expect(evaluateTest(100, 50).isDouble).toBe(true);
+    expect(evaluateTest(33, cibleDuTest(50)).isDouble).toBe(true);
+    expect(evaluateTest(34, cibleDuTest(50)).isDouble).toBe(false);
+    expect(evaluateTest(100, cibleDuTest(50)).isDouble).toBe(true);
   });
 });
 
@@ -489,32 +490,32 @@ describe('Résolution de mêlée', () => {
 // --- Corrections issues de l'audit de fidélité ---------------------------
 describe('Difficulté (canon : Accessible/Complexe/Difficile)', () => {
   it('table conforme au Livre de base', () => {
-    expect(DIFFICULTY_MODIFIERS.accessible).toBe(20);
-    expect(DIFFICULTY_MODIFIERS.complexe).toBe(-10);
-    expect(DIFFICULTY_MODIFIERS.difficile).toBe(-20); // pas -10
-    const keys = Object.keys(DIFFICULTY_MODIFIERS);
+    expect(modificateurDeDifficulte('accessible', '4e')).toBe(20);
+    expect(modificateurDeDifficulte('complexe', '4e')).toBe(-10);
+    expect(modificateurDeDifficulte('difficile', '4e')).toBe(-20); // pas -10
+    const keys = [...DIFFICULTY_LADDER];
     expect(keys).not.toContain('moyen');
     expect(keys).not.toContain('epique');
   });
   it('Difficultés extrêmes EDO (App.2 l.156-165) : Presque Impossible −40, Impossible −50', () => {
-    expect(DIFFICULTY_MODIFIERS.presqueImpossible).toBe(-40);
-    expect(DIFFICULTY_MODIFIERS.impossible).toBe(-50);
+    expect(modificateurDeDifficulte('presqueImpossible', '4e')).toBe(-40);
+    expect(modificateurDeDifficulte('impossible', '4e')).toBe(-50);
   });
 });
 
 describe('Test opposé (départage canon, LDB 12 l.160)', () => {
   it('égalité de DR : la Compétence NUE la plus haute l’emporte, pas la cible modifiée', () => {
     // Compétence 45 sous Difficile (−20) → cible 25 ; Compétence 30 sous Facile (+40) → cible 70.
-    const att = evaluateTest(21, 25, 45); // DR 0
-    const def = evaluateTest(70, 70, 30); // DR 0
+    const att = evaluateTest(21, cibleDuTest(25), 45); // DR 0
+    const def = evaluateTest(70, cibleDuTest(70), 30); // DR 0
     const r = resolveOpposed(att, def);
     expect(att.sl).toBe(def.sl);
     expect(r.winner).toBe('attaquant');
     expect(r.decidedBy).toBe('valeur');
   });
   it('égalité de DR : à valeurs nues égales, la cible modifiée ne départage PAS → tie', () => {
-    const att = evaluateTest(21, 25, 45); // Compétence 45, cible 25
-    const def = evaluateTest(41, 45, 45); // Compétence 45, cible 45 — même DR
+    const att = evaluateTest(21, cibleDuTest(25), 45); // Compétence 45, cible 25
+    const def = evaluateTest(41, cibleDuTest(45), 45); // Compétence 45, cible 45 — même DR
     const r = resolveOpposed(att, def);
     expect(att.sl).toBe(def.sl);
     expect(r.winner).toBe('egalite');
@@ -522,32 +523,32 @@ describe('Test opposé (départage canon, LDB 12 l.160)', () => {
     expect(r.attackerWins).toBe(false);
   });
   it('DR ET valeur nue égaux → statu quo (tie), aucun vainqueur', () => {
-    const att = evaluateTest(23, 45, 45); // DR 2
-    const def = evaluateTest(21, 45, 45); // DR 2
+    const att = evaluateTest(23, cibleDuTest(45), 45); // DR 2
+    const def = evaluateTest(21, cibleDuTest(45), 45); // DR 2
     const r = resolveOpposed(att, def);
     expect(r.winner).toBe('egalite');
     expect(r.decidedBy).toBe('egalite');
     expect(r.attackerWins).toBe(false);
   });
   it('DR différents : le DR tranche, le départage par la valeur nue ne s’active jamais', () => {
-    const att = evaluateTest(13, 45, 45); // DR 3
-    const def = evaluateTest(31, 55, 90); // DR 2, Compétence nue 90 (la plus haute)
+    const att = evaluateTest(13, cibleDuTest(45), 45); // DR 3
+    const def = evaluateTest(31, cibleDuTest(55), 90); // DR 2, Compétence nue 90 (la plus haute)
     const r = resolveOpposed(att, def);
     expect(att.sl).toBeGreaterThan(def.sl);
     expect(r.winner).toBe('attaquant');
     expect(r.decidedBy).toBe('dr');
   });
   it('valeur nue ABSENTE des deux côtés (jet réhydraté) : la cible sert de repli', () => {
-    const att = evaluateTest(13, 45);
-    const def = evaluateTest(23, 55);
+    const att = evaluateTest(13, cibleDuTest(45));
+    const def = evaluateTest(23, cibleDuTest(55));
     const r = resolveOpposed(att, def);
     expect(att.sl).toBe(def.sl);
     expect(r.winner).toBe('defenseur');
     expect(r.decidedBy).toBe('valeur');
   });
   it('valeur nue d’UN SEUL côté : tout-ou-rien — on compare les deux CIBLES, jamais nue vs cible', () => {
-    const att = evaluateTest(21, 25, 45); // Compétence nue 45, cible 25
-    const def = evaluateTest(70, 70);     // réhydraté sans valeur nue, cible 70
+    const att = evaluateTest(21, cibleDuTest(25), 45); // Compétence nue 45, cible 25
+    const def = evaluateTest(70, cibleDuTest(70));     // réhydraté sans valeur nue, cible 70
     const r = resolveOpposed(att, def);
     expect(att.sl).toBe(def.sl);
     expect(r.winner).toBe('defenseur'); // cible 70 > cible 25 — la nue 45 n'affronte pas une cible
@@ -652,14 +653,14 @@ describe('Magie — résolution de l’incantation', () => {
     const c = caster({ intelligence: 60 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     for (let seed = 0; seed < 20; seed++) {
       const res = resolveCasting(c, FLECHETTE, makeRNG(seed));
-      const success = evaluateTest(res.roll, res.target).success;
+      const success = evaluateTest(res.roll, cibleDuTest(res.target)).success;
       expect(res.cast).toBe(success && res.sl >= 0);
     }
   });
   it('une Prière réussie est lancée sans seuil de NI', () => {
     const c = caster({ sociabilite: 99 }, [{ id: 'priere', characteristic: 'sociabilite', advances: 1 }]);
     const res = resolveCasting(c, PRIERE, makeRNG(2));
-    expect(res.cast).toBe(evaluateTest(res.roll, res.target).success);
+    expect(res.cast).toBe(evaluateTest(res.roll, cibleDuTest(res.target)).success);
   });
 });
 
@@ -800,7 +801,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     for (let seed = 1; seed <= 6; seed++) {
       const a = resolveCasting(sans, FLECHETTE, makeRNG(seed));
       const b = resolveCasting(avec, FLECHETTE, makeRNG(seed));
-      expect(b.sl).toBe(a.sl + (evaluateTest(a.roll, a.target).success ? 2 : 0));
+      expect(b.sl).toBe(a.sl + (evaluateTest(a.roll, cibleDuTest(a.target)).success ? 2 : 0));
     }
   });
 
@@ -818,7 +819,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     for (let seed = 1; seed <= 6; seed++) {
       const a = resolveFocus(sans, ARCANE, makeRNG(seed));
       const b = resolveFocus(avec, ARCANE, makeRNG(seed));
-      if (evaluateTest(a.roll, a.target ?? 0).success) expect(b.dr).toBe(a.dr + 3);
+      if (evaluateTest(a.roll, cibleDuTest(a.target ?? 0)).success) expect(b.dr).toBe(a.dr + 3);
       else expect(b.dr).toBe(a.dr); // échec : pas de bonus (« utilisation réussie »)
     }
   });
@@ -827,7 +828,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     const langue = (adv: number) => [{ id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: adv }];
     // contre-lanceur écrasant (valeur 99 clampée) vs jet d'incantation médiocre figé (DR 1)
     const fort = caster({ intelligence: 89 }, langue(10));
-    const castT = { roll: 40, target: 50, base: 50, success: true, sl: 1, isDouble: false };
+    const castT = { roll: 40, target: 50, base: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
     let dispelCount = 0;
     for (let seed = 1; seed <= 12; seed++) {
       const out = resolveCounterspell(fort, castT, makeRNG(seed));
@@ -844,7 +845,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     expect(dispelCount).toBeGreaterThan(6); // valeur 99 vs DR 1 : la dissipation domine
     // contre-lanceur nul : jamais dissipé sur un DR adverse élevé
     const nul = caster({ intelligence: 10 }, langue(0));
-    const fortCast = { roll: 11, target: 95, base: 95, success: true, sl: 8, isDouble: false };
+    const fortCast = { roll: 11, target: 95, base: 95, success: verdictFixe(true), sl: drFixe(8), isDouble: false };
     for (let seed = 1; seed <= 8; seed++) expect(resolveCounterspell(nul, fortCast, makeRNG(seed)).dispelled).toBe(false);
   });
 

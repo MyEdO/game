@@ -36,6 +36,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import type { PresetPnj } from '../data/schemas/defs-scenes/narratif';
 import type { SceneEntity } from './monde/scene';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -160,7 +161,7 @@ describe('#1906 — une partie REFUSÉE le dit au journal, jamais un retour muet
   });
 
   it('étape `taverneBoisson` sans lanceur : erreur nommée, jamais un id affiché pour nom', () => {
-    const step: CascadeStep = { id: 'pinte', kind: 'taverneBoisson', label: fixtureText('Pinte'), actorId: get().party[0]!.id, result: { roll: 90, target: 40, sl: -5, success: false } };
+    const step: CascadeStep = { id: 'pinte', kind: 'taverneBoisson', label: fixtureText('Pinte'), actorId: get().party[0]!.id, result: { roll: 90, target: 40, sl: drFixe(-5), success: verdictFixe(false) } };
     expect(() => applierDe('taverneBoisson')!(get, set, step, undefined, { steps: [step], index: 0 })).toThrow(/taverneBoisson.*torchonRate/);
   });
 

@@ -23,11 +23,12 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { initialNet } from './etat';
 import { t } from '../i18n';
 import { testScene } from '../scenes/test-fixture';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: 4, isCritical: false, isFumble: false });
+const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false });
 
 function caster(x: number, y: number, z: number, id = 'caster'): Combatant {
   const h = herosDeScenario(idsDeTest, 'sorcier');

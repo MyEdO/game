@@ -21,6 +21,7 @@ import type { Combatant } from '../engine/types';
 import { cleDeFixture } from './noyau.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Le Test que nomme une rangée de MONDE (Résistance de l'équipage collectif, `shipCrew.porteursABord`). */
 const RESISTANCE_DU_MONDE = { skill: { id: 'resistance' } };
@@ -125,7 +126,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
   it('rangée CLOSE (résultat déjà posé — témoin figé d’un opposé) : elle reste close, jamais re-surfacée', () => {
     const h1 = hero('H1');
     deuxSieges([h1, hero('H2')]);
-    const fige = { roll: 12, target: 40, sl: 2, success: true };
+    const fige = { roll: 12, target: 40, sl: drFixe(2), success: verdictFixe(true) };
     openBand(banc.getState, banc.setState, {
       id: 'oppose', kind: 'testDeclencheEnBande', label: fixtureText('Opposé gelé'), title: 'Opposé', purpose: 'combat',
       rows: [

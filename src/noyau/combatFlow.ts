@@ -348,6 +348,9 @@ import {
   SL_ASTOUNDING,
   type VainqueurOppose,
   type TestResult,
+  avecModificateur,
+  cibleDuJetDeCombat,
+  ISSUE_AVANT_LE_JET,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, forceDuPorteur } from '../engine/characteristics';
@@ -1079,7 +1082,7 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
 /** LDB 14 l.106, l.116. */
 export function strayShotVictim(res: AttackResult, attacker: Combatant, target: Combatant, battle: BattleState, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant | null {
   if (res.hit || !res.attackerDetail) return null;
-  if (!evaluateTest(res.attackerRoll, cibleBrute(res.attackerDetail) - modDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', cat), undefined, getTestPolicy(cat)).success) return null; // n'aurait pas touché même sans la pénalité
+  if (!evaluateTest(res.attackerRoll, avecModificateur(cibleBrute(res.attackerDetail), -modDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', cat)), undefined, getTestPolicy(cat)).success) return null; // n'aurait pas touché même sans la pénalité
   const allies = engagesDe(target, battle.combatants).filter((c) => c.kind === attacker.kind);
   return allies.length ? allies[rng.int(0, allies.length - 1)] : null;
 }
@@ -1454,7 +1457,7 @@ export function resolveAttack(
       if (res.hit && crowd.length) {
         const victim = crowd[battleRng().int(0, crowd.length - 1)]; // « appliqué au hasard parmi les cibles éligibles »
         const ad = res.attackerDetail!;
-        const rescued = !evaluateTest(res.attackerRoll, cibleBrute(ad) - (cm?.value ?? 0), undefined, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
+        const rescued = !evaluateTest(res.attackerRoll, avecModificateur(cibleBrute(ad), -(cm?.value ?? 0)), undefined, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
         const stray = resolveStrayRangedHit(attacker, victim, weapon, res.attackerRoll, rescued ? res.attackerRoll : ad.target, { rng: battleRng(), catalogue: cat }, ad, withhold);
         stray.incidents = [{ id: 'tirDansLeTas', reussiteDueAuBonus: rescued }];
         return { res: stray, weapon, victim };
@@ -1533,7 +1536,7 @@ export function resolveDualSecond(
     actor: attacker, difficulty: 'intermediaire', combat: { kind: 'melee', weapon: arme },
     surLaCible: mods, plafond: 'difficultes',
   }, cat).target;
-  const atk = jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, jet, toHit, valeur, target, 'melee', cat);
+  const atk = jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, jet, cibleDuJetDeCombat(toHit), valeur, target, 'melee', cat);
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(mods, undefined, cat);
@@ -4680,7 +4683,7 @@ export function poserLeTestDeMain(set: SetFn, attacker: Combatant, hand: Main, p
   const ligne = rollLine({ actor: attacker, test: { characteristic: 'dexterite' }, difficulty: 'accessible' }, cat);
   set({ pendingHandGate: {
     attackerId: attacker.id, hand, ligne, ...cibleMesuree(ligne),
-    roll: null, sl: 0, success: false, pa, title, icon,
+    roll: null, ...ISSUE_AVANT_LE_JET, pa, title, icon,
   } });
 }
 
@@ -7269,7 +7272,7 @@ export function applyCast(
   const sorcery = isSort && regle('magie-sorcellerie', get().catalogue) === true && isSorceryDomain(spell, get().catalogue);
   // Sévérité DÉCIDÉE UNE fois (source unique du delta) : quand elle tombe, l'Imparfaite Mineure du
   // fumble est SUBSUMÉE (`malevolentHandled`), sinon on l'appliquerait en double.
-  const jetReussi = evaluateTest(res.roll, res.target, undefined, getTestPolicy(get().catalogue)).success;
+  const jetReussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(get().catalogue)).success;
   const echecApresFocalisation = reserveServie && incantationFocaliseeEchouee(res, get().catalogue);
   const malevolent = malevolentInfluenceSeverity(res.roll, jetReussi, nearCorruption, res.isFumble, get().catalogue);
   const malevolentHandled = malevolent !== null;
@@ -9325,7 +9328,7 @@ export function jetDeRecharge(resolveTrapping: TrappingResolver, scene: Scene | 
     actorId: porteur.id, weaponUid: w.uid ?? '',
     reload: reloadDRTarget(w, cat), progressBefore: reloadProgressOf(porteur, arme),
     skillValue, teste: structuredClone(teste), difficulty: 'intermediaire', // #2097
-    roll: null, ligne, ...cibleMesuree(ligne), sl: 0, success: false, soutien,
+    roll: null, ligne, ...cibleMesuree(ligne), ...ISSUE_AVANT_LE_JET, soutien,
   };
 }
 
@@ -9562,7 +9565,7 @@ function passeDePsy(get: Get, set: SetFn, collect: (get: Get, c: Combatant, roun
 function resoudreEnLigne(get: Get, set: SetFn, c: Combatant, decl: CombatPsychDecl, row: BatchParticipant): void {
   const jet = garanti(row.result, c.id, 'rangée de Psychologie jetée');
   const inv = estJete(jet)
-    ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, jet.target,
+    ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, cibleBrute(jet),
       (tr) => evaluerRangeeBatch(row, hydrateTR({ ...tr, target: row.target, base: row.base })))
     : null;
   const r = inv && estJete(jet) ? { ...jet, ...inv } : jet;

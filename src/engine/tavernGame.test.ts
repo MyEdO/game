@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { JET_DE_TEST } from './tests.testkit';
+import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
 import { makeRNG } from './dice';
 import { rollTest, extendedTestStep, type TestResult } from './tests';
 import {
@@ -63,8 +63,8 @@ describe('Jeux de taverne (NADJ 16)', () => {
   it('mode ÉTENDU : le Bonus de Caractéristique s’ajoute au DR de la manche, par camp (l.34)', () => {
     const bras = findTavernGameById('bras-de-fer', catalogue)!;
     expect(bras.drBonus).toBe('force');
-    const fort: TestResult = { roll: 30, target: 45, sl: 1, success: true, isDouble: false, base: 45 };
-    const faible: TestResult = { roll: 20, target: 35, sl: 2, success: true, isDouble: false, base: 35 };
+    const fort: TestResult = { roll: 30, target: 45, sl: drFixe(1), success: verdictFixe(true), isDouble: false, base: 45 };
+    const faible: TestResult = { roll: 20, target: 35, sl: drFixe(2), success: verdictFixe(true), isDouble: false, base: 35 };
     expect(resolveTavernRound(bras, fort, faible).winner, 'sans Bonus, 1 DR contre 2').toBe('adversaire');
     const avec = resolveTavernRound(bras, fort, faible, { joueur: 4, adversaire: 1 });
     expect(avec.dr.joueur).toBe(5);

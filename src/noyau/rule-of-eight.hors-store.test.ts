@@ -11,13 +11,14 @@ import { texteRedige } from '../hote/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import type { CastResult } from '../engine/magic';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function castFrozen(casterId: string, spellId: string, roll: number, corruption: boolean) {
   const spell = findSpellById(spellId)!;
-  const result: CastResult = { cast: true, roll, target: 60, sl: 2, isCritical: false, isFumble: false };
+  const result: CastResult = { cast: true, roll, target: 60, sl: drFixe(2), isCritical: false, isFumble: false };
   banc.setState({
     ...(corruption ? { flags: { corruption: true } } : { flags: {} }),
     pendingCast: { casterId, targetId: casterId, spellId: spell.id, missile: !!spell.missile, result },

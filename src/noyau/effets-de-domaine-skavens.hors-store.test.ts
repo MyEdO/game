@@ -9,6 +9,7 @@ import { findSpellById } from '../data';
 import { charDRBonusOf } from '../engine/ops';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -16,7 +17,7 @@ beforeEach(() => {
   banc.getState().ensemencerLeTirage(7);
 });
 
-const jet = (cast: boolean): CastResult => ({ cast, roll: cast ? 21 : 95, target: 70, sl: cast ? 2 : -3, isCritical: false, isFumble: false });
+const jet = (cast: boolean): CastResult => ({ cast, roll: cast ? 21 : 95, target: 70, sl: drFixe(cast ? 2 : -3), isCritical: false, isFumble: false });
 
 function lancer(domaine: string, sortId: string, cast: boolean): Combatant {
   const w = { ...herosDeScenario(idsDeTest, 'sorcier'), groups: ['skaven'], talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }] } as Combatant;

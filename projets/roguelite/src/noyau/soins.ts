@@ -18,6 +18,7 @@ import {
   VERBE_DE_SORTIE,
   type Jeu,
   peutTenter,
+  cibleDuTest,
   probabiliteDeReussite,
   maladieDeclaree,
   MINUTES_PER_DAY,
@@ -116,7 +117,7 @@ export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick
   return 'refus' in v ? v : {
     competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
     cible: v.cible,
-    chances: Math.round(100 * probabiliteDeReussite(v.cible)),
+    chances: Math.round(100 * probabiliteDeReussite(cibleDuTest(v.cible))),
   };
 }
 

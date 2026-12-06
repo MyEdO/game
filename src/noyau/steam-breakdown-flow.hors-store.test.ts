@@ -8,8 +8,8 @@ import { STEAM_BREAKDOWNS } from '../data';
 import { seedBattleRng, battleRng } from './battleRng';
 import type { WorldMap } from './worldMap';
 import type { PendingSteamSave } from './pendings';
-import { evaluateTest, extendedTestStep, rollTest, type TestResult } from '../engine/tests';
-import { JET_DE_TEST } from '../engine/tests.testkit';
+import { evaluateTest, extendedTestStep, rollTest, type TestResult, cibleDuTest } from '../engine/tests';
+import { JET_DE_TEST, verdictFixe } from '../engine/tests.testkit';
 import { testValue } from '../engine/skills';
 import { makeRNG } from '../engine/dice';
 import { tableTotale } from '../lib/tableTotale';
@@ -80,7 +80,7 @@ describe('Panne de Vapeur — résolution first-class (MDG 12 l.313-352)', () =>
     const p = get().pendingSteamSave as PendingSteamSave;
     const eng = get().party.find((h) => h.id === p.actorId)!;
     const before = eng.wounds.current;
-    resolveSteamSave(get, set, { ...p, roll: 99, success: false }); // échec → scald
+    resolveSteamSave(get, set, { ...p, roll: 99, success: verdictFixe(false) }); // échec → scald
     const engAfter = get().party.find((h) => h.id === p.actorId)!;
     expect(engAfter.wounds.current).toBeLessThanOrEqual(before); // ébouillanté (0 si BE ≥ Dégâts)
 
@@ -89,7 +89,7 @@ describe('Panne de Vapeur — résolution first-class (MDG 12 l.313-352)', () =>
     const p2 = get().pendingSteamSave as PendingSteamSave;
     const eng2 = get().party.find((h) => h.id === p2.actorId)!;
     const before2 = eng2.wounds.current;
-    resolveSteamSave(get, set, { ...p2, roll: 1, success: true }); // réussite → indemne
+    resolveSteamSave(get, set, { ...p2, roll: 1, success: verdictFixe(true) }); // réussite → indemne
     expect(get().party.find((h) => h.id === p2.actorId)!.wounds.current).toBe(before2);
   });
 
@@ -168,7 +168,7 @@ describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.
     const rows = step.participants!;
     expect(rows.length, 'la Progression a ses contributeurs').toBeGreaterThan(0);
     expect(rows[0].target!, 'la cible du contributeur dépasse la borne haute').toBeGreaterThanOrEqual(99);
-    const jet = evaluateTest(99, rows[0].target!);
+    const jet = evaluateTest(99, cibleDuTest(rows[0].target!));
     const poses = p.participants.map((s, i) => (i !== p.cursor ? s : {
       ...s, participants: s.participants!.map((part, j) => (j ? part : { ...part, result: { roll: 99, target: jet.target, sl: jet.sl, success: jet.success } })),
     }));

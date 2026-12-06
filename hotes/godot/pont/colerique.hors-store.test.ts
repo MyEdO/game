@@ -12,6 +12,7 @@ import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { clicDuCombattant } from '../../../src/hote/projection';
 import { suiteDe, table } from './pont.testkit';
+import { drFixe } from '../../../src/engine/tests.testkit';
 
 const cleDeLaCase = ({ x, y, z }: NonNullable<Combatant['pos']>) => `${x},${y},${z ?? 0}`;
 
@@ -52,7 +53,7 @@ it('le choix Colérique garde le nom déjà vu et le pont tait la case actuelle,
     castSpell(jeu, banc.setState, sorcier, soldat, 'colerique');
     jeu().jetLancer('incantation');
     const pc = jeu().pendingCast!;
-    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: 2, isCritical: false, isFumble: false } } });
+    banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(2), isCritical: false, isFumble: false } } });
     jeu().jetValider('incantation');
     expect(jeu().battle?.preview).toEqual({ kind: 'attaque', targetId: cache.id });
     const pendant = sauvegarde();

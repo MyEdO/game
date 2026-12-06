@@ -7,7 +7,7 @@ import { refusDuChoix } from './choixDeFenetre';
 import type { FenetreDuMarche } from './cargaison';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import type { CascadeStep } from './pendings';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
 import { lesDesA } from './battleRng.testkit';
@@ -86,8 +86,8 @@ export function poserLeDeDuMarchandeur(get: () => Jeu, d100: number): CascadeSte
 export function deDuMarchandeur(etape: CascadeStep, ecart = 0, dr: { marchand?: number; groupe?: number } = {}): number {
   const { aT } = garanti(etape.meta?.opposed, etape.id, 'opposition figée');
   const cible = garanti(etape.target, etape.id, 'cible du marchandeur');
-  const marchand = evaluateTest(aT.roll, aT.target).sl + (dr.marchand ?? 0);
-  const de = Array.from({ length: 100 }, (_, i) => i + 1).find((d) => evaluateTest(d, cible).sl + (dr.groupe ?? 0) - marchand === ecart);
+  const marchand = evaluateTest(aT.roll, cibleDuTest(aT.target)).sl + (dr.marchand ?? 0);
+  const de = Array.from({ length: 100 }, (_, i) => i + 1).find((d) => evaluateTest(d, cibleDuTest(cible)).sl + (dr.groupe ?? 0) - marchand === ecart);
   return garanti(de, etape.id, `dé du marchandeur à ${ecart} DR du marchand`);
 }
 

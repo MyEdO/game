@@ -26,6 +26,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { libelleDeRangee } from './jetsEnVue';
 import { testSkillLabel } from '../data';
 import { texteDe } from '../engine/journal.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,7 +63,7 @@ function poseTour(drHeros: number, drFigurantMien: number, drFigurantSien: numbe
     const sien = r.id.startsWith('figurant-o-');
     const figurant = r.id.startsWith('figurant-');
     const sl = sien ? drFigurantSien : figurant ? drFigurantMien : drHeros;
-    return { ...r, result: { roll: 11, target: r.target!, sl, success: true } };
+    return { ...r, result: { roll: 11, target: r.target!, sl: drFixe(sl), success: verdictFixe(true) } };
   });
   const participants = [...pc.participants];
   participants[idx] = { ...band, participants: rows };

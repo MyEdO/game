@@ -23,7 +23,7 @@ import { rollOups } from '../engine/oups';
 import { makeRNG } from '../engine/dice';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { evaluateTest, type TestResult } from '../engine/tests';
+import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type {
@@ -44,6 +44,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -59,9 +60,9 @@ function leDuel() {
 
 const { H, E, etat: BASE } = leDuel();
 
-const tr = (roll: number, target: number): TestResult => ({ ...evaluateTest(roll, target), base: target });
+const tr = (roll: number, target: number): TestResult => ({ ...evaluateTest(roll, cibleDuTest(target)), base: target });
 const bd = (label: string, roll: number, target: number): RollBreakdown => {
-  const t = evaluateTest(roll, target);
+  const t = evaluateTest(roll, cibleDuTest(target));
   return { label, base: target, modifier: 0, target, roll, sl: t.sl, success: t.success, difficulty: 'intermediaire' };
 };
 const COUP: AttackResult = {
@@ -80,11 +81,11 @@ const defense = (jete: boolean, def = tr(60, 40)): PendingDefense => ({
 });
 const test = (jete: boolean, cancellable = true): PendingTest => ({
   sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, cancellable,
-  ...(jete ? { roll: 25, success: true, sl: 1 } : { roll: null, success: false, sl: 0 }),
+  ...(jete ? { roll: 25, success: verdictFixe(true), sl: drFixe(1) } : { roll: null, success: verdictFixe(false), sl: drFixe(0) }),
 });
 const incantation = (jete: boolean, isCritical = false): PendingCast => ({
   casterId: H.id, targetId: E.id, spellId: 'alerte', missile: false,
-  result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: 2, isCritical, isFumble: false } : null,
+  result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: drFixe(2), isCritical, isFumble: false } : null,
 });
 /** Le héros du duel, sa Résilience à `n`. */
 const resilienceA = (n: number): Partial<Jeu> => reserves({ resilience: n });

@@ -32,6 +32,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { GameOp, OpsCtx } from '../engine/ops';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, walkFlow } from '../engine/flowCore';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Le banc du balayage, ouvert à la collecte du `describe` (`surUnBancHorsTest`) : les tests ne lisent que ses relevés. */
 let banc: Banc;
@@ -91,7 +92,7 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
   let leve: unknown;
   try {
     runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId,
-      opsCtx: { ...opsCtx, sl: slDe(issue) } },
+      opsCtx: { ...opsCtx, sl: drFixe(slDe(issue)) } },
     (issue ? n.node.reussite : n.node.echec) ?? EMPTY_FLOW);
   } catch (e) { leve = e; }
   if (leve !== undefined) throw new Error(`ORACLE — ${String(leve)}`);
@@ -158,7 +159,7 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *  exigent (Test ou op) et les États que ses ops `removeCondition` retirent. */
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat.
-  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, sl: -10, ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}) };
+  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, sl: drFixe(-10), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   const aRetirer = ops.flatMap((o) => (o.op === 'removeCondition' ? [o.id] : []));
@@ -200,7 +201,7 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
       pushCombatStep(set, {
         ...etape,
         participants: etape.participants!.map((p) => ({
-          ...p, result: { roll: issue ? 1 : 99, target: p.target!, success: issue, sl: slDe(issue), crit: false, fumble: false },
+          ...p, result: { roll: issue ? 1 : 99, target: p.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)), crit: false, fumble: false },
         })),
       });
       draineCascade(get);
@@ -218,7 +219,7 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
       const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
       if (!p || !etape) throw new Error(`porte \`expiration\` sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (pendingTest : ${get().pendingTest ? 'ouvert' : 'aucun'})`);
       set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s === etape
-        ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: issue, sl: slDe(issue) } } : s)) } });
+        ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
       draineCascade(get);
       return { jouee: true, poses };
     }
@@ -283,7 +284,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
     set({ pendingTest: {
       ...pt,
       ...(opts?.branchesVides ? { onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW, after: EMPTY_FLOW } : {}),
-      roll: issue ? 1 : 99, success: issue, sl: slDe(issue),
+      roll: issue ? 1 : 99, success: verdictFixe(issue), sl: drFixe(slDe(issue)),
     } });
     get().jetValider('test');
   }

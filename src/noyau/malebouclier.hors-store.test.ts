@@ -22,13 +22,14 @@ import type { AttackResult } from '../engine/combat';
 import type { CastResult } from '../engine/magic';
 import type { Combatant, Main, Weapon } from '../engine/types';
 import type { GameOp } from '../engine/ops';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** PA sans matière connue, distincts par Localisation : la perte dit où les PA ont été lus. */
 const PA_DE_L_ATTAQUANT = { tete: 2, brasG: 1, brasD: 0, corps: 4, jambeG: 4, jambeD: 4 };
-const REUSSITE: CastResult = { cast: true, roll: 21, target: 70, sl: 2, isCritical: false, isFumble: false };
+const REUSSITE: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
 const TOUCHE: AttackResult = {
   hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
