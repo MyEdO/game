@@ -42,10 +42,10 @@ const FEUILLES = {
         ...[['carte({ nom, sous, portrait })', {}], ['{ armee, marque }', { armee: true, marque: 'Action et Mouvement' }], ['{ fermee: true }', { fermee: true }]].map(([a, o]) => piece(a, large(220, Kit.carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', portrait: portraitDuBuste('bjorn', { taille: 'petit' }), ...o })))))),
     page('saisies', 24, 426, 700, 270, 'parchemin', 'bourse(…) · champ(…) — parchemin',
       suite(piece('bourse({ icone, heros, avoir })', large(220, Kit.bourse({ icone: dessin('bourse'), heros: 'Bjorn', avoir: '14/-' }))), piece('bourse({ icone, parts, total })', large(300, Kit.bourse({ icone: dessin('bourse'), parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-', reglage: REGLAGE }, { nom: 'Mira', part: '5/-', avoir: '9/-', reglage: REGLAGE }], total: '15/-' })))),
-      suite(piece('{ parts: [{ …, sans reglage }] }', large(260, Kit.bourse({ icone: dessin('bourse'), parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-' }], total: '10/-' }))), piece("champ('Nom', '', { valeur, enSaisie })", large(160, Kit.champ('Nom', '', { valeur: 'Bjorn', enSaisie: true }))), piece('{ attente }', large(160, Kit.champ('Nom', '', { attente: 'Un nom…' }))))),
+      suite(piece('{ parts: [{ …, sans reglage }] }', large(260, Kit.bourse({ icone: dessin('bourse'), parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-' }], total: '10/-' }))), piece('champ({ valeur, enSaisie })', large(160, Kit.champ('Nom', '', { valeur: 'Bjorn', enSaisie: true }))), piece('{ attente }', large(160, Kit.champ('Nom', '', { attente: 'Un nom…' }))))),
     page('saisies-bois', 748, 426, 508, 270, 'bois', 'bourse(…) · champ(…) — bois',
       suite(piece('bourse({ icone, heros, avoir })', large(220, Kit.bourse({ icone: dessin('bourse'), heros: 'Bjorn', avoir: '14/-' })))),
-      suite(piece("champ('Nom', '', { valeur, enSaisie })", large(160, Kit.champ('Nom', '', { valeur: 'Bjorn', enSaisie: true }))), piece("champ('', '', { attente })", large(160, Kit.champ('', '', { attente: 'Un nom…' }))))),
+      suite(piece('champ({ valeur, enSaisie })', large(160, Kit.champ('Nom', '', { valeur: 'Bjorn', enSaisie: true }))), piece("champ('', '', { attente })", large(160, Kit.champ('', '', { attente: 'Un nom…' }))))),
   ],
   portraits: () => [
     page('portraits', 24, 22, 820, 330, 'bois', "portraitDuBuste(genre, { camp, taille, choisi })",
