@@ -25,6 +25,7 @@ import { stageWeatherRows } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { catalogueDu } from '../engine/catalogueDu';
 import { aucunDe, desEnSuite } from '../engine/dice.testkit';
 import { encounterDie, encounterTable, type RencontreDEtape } from '../engine/travelTables';
@@ -1558,7 +1559,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       });
       return garanti(jeu[kind], kind, 'applier')(g, s, step, h, sctx);
     };
-    avecLesTables({ appliers: { ...jeu, ...Object.fromEntries(GENRES.map((kind) => [kind, espion(kind)])) } });
+    avecLesTables({ appliers: { ...jeu, ...tableTotale(GENRES, (kind) => espion(kind)) } });
   };
   /** Les options offertes au choix de chaque héros, relevées au geste, et son Exténué à cet instant. */
   const offertes: Record<string, { cles: string[]; extenue: number }> = {};
