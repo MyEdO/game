@@ -64,7 +64,7 @@ import {
 } from '../engine/exposure';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { applyForcedMarch } from '../engine/travel';
-import { startCascade, runCascadeImmediate } from './cascade';
+import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
 import { nightBands, bandeDeNuit, nightRowId, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { monoStep, choiceStep, displayStep, pousseSi } from './rollSeam';
@@ -1009,7 +1009,7 @@ export function openRestNight(
   const isLast = remaining <= 0;
   if (steps.length) {
     startCascade(get, set, {
-      title: t(TITRE_DE_LA_NUIT[toitDeLaNuit(p, get().party)]), icon: 'temps/nuit', purpose: isLast && p.travelHalt ? 'travel' : 'night',
+      title: t(TITRE_DE_LA_NUIT[toitDeLaNuit(p, get().party)]), icon: 'temps/nuit', purpose: 'night',
       travelHalt: isLast ? p.travelHalt : undefined, steps, restNights: { p, nightsLeft: remaining },
     });
   } else if (checkPartyWiped(get, set)) {
@@ -1018,7 +1018,7 @@ export function openRestNight(
     // `buildNightCascade` a DÉJÀ journalisé le titre + tout ce qui suit l'entretien (#216) — rien à
     // influencer cette nuit-ci (PB pleins, pas de campement) → enchaîne directement la suivante.
     openRestNight(get, set, p, remaining, []);
-  } else if (p.travelHalt) {
+  } else if (p.travelHalt && !confierLaHalte(get, set)) {
     continueTravelAfterNight(get, set);
   }
 }
