@@ -1057,7 +1057,7 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
 /** Les champs qu'offre le formulaire d'un lieu : chacun de son schéma, hors de son identifiant, de sa position sur la
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
  *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
- *  (`etablissementAjoute`), et, s'il héberge
+ *  (`etablissementAjoute`), son niveau si sa sorte se développe, et, s'il héberge
  *  (`estUnHebergement`), la qualité de son repos et, de chacun de ses couchages déclarés, à son rang, chaque champ hors de
  *  son identifiant, le couchage s'ajoutant et se retirant par ses écrivains (`couchageAjoute`, `couchageRetire`) ; de chacun de
  *  ses points d'intérêt, à son rang, son icône et, s'il mène à une scène, son nom, sa position posée au plan, sa cible
@@ -1069,6 +1069,8 @@ const CHAMPS_DU_COUCHAGE = champsSauf(couchageDAubergeSchema, ['id']);
  *  identifiant (`CHAMPS_DU_COUCHAGE`) : ceux d'un établissement (`champsDuLieu`) et ceux de la scène. #4277 #5149 */
 const champsDesCouchages = (repos: Segment[], couchages: readonly unknown[] | undefined): CheminsOfferts =>
   (couchages ?? []).flatMap((_, j) => CHAMPS_DU_COUCHAGE.map(([cle]) => [...repos, 'couchages', j, cle]));
+/** Les niveaux que la sorte de l'établissement `sv` déclare (`lieux-services.json`). */
+const niveauxDeLaSorte = (sv: PlaceService, catalogue: Catalogue) => entreeDe('lieuxServices', sv.kind.id, catalogue)?.niveaux ?? [];
 const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOfferts => [
   ...CHAMPS_DU_LIEU,
   ...(lieu.amarrage === 'cale-seche' ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
@@ -1080,6 +1082,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'presences'],
     ['services', i, 'scene'],
     ['services', i, 'offres'],
+    ...(niveauxDeLaSorte(sv, catalogue).length ? [['services', i, 'niveau']] : []),
     ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),

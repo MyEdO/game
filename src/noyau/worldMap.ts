@@ -32,6 +32,7 @@ import type {
 } from '../data/schemas/defs-scenes/worldmap';
 import type { Acces } from '../data/schemas/grammaire/acces';
 import type { Offre } from '../data/schemas/grammaire/offre';
+import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
@@ -444,6 +445,8 @@ interface ServiceResolu {
   acces?: Acces;
   /** La scène de l'établissement déclaré (`PlaceService.scene`). */
   scene?: PlaceService['scene'];
+  /** Le niveau atteint de l'établissement déclaré dont la sorte se développe (`PlaceService.niveau`), 0 à son départ. */
+  niveau?: number;
 }
 
 /** Un couchage d'auberge de la nuit : celui d'un établissement, ou celui de son type au catalogue (`couchagesDuType`). */
@@ -510,6 +513,18 @@ function offresDuService(duType: readonly Offre[] = [], siennes: readonly Offre[
   return [...duType.filter((o) => !ids.has(o.id)), ...siennes];
 }
 
+/** L'offre qui développe l'établissement `service` du lieu `place` : son prix est le coût du niveau suivant de sa sorte
+ *  (`niveaux`), payé avant l'Effet `developper` ; aucune au plus haut niveau. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
+function offreQuiDeveloppe(place: MapPlace, service: PlaceService, niveaux: readonly NiveauDEtablissement[] = []): Offre[] {
+  const suivant = niveaux[service.niveau ?? 0];
+  return suivant
+    ? [{ id: OFFRE_QUI_DEVELOPPE, flow: { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: place.id }, etablissement: { id: service.id } } } }, prix: suivant.cout }]
+    : [];
+}
+
+/** L'offre qui développe un établissement (`offreQuiDeveloppe`). */
+export const OFFRE_QUI_DEVELOPPE = 'developper';
+
 /**
  * API UNIQUE des SERVICES d'un lieu (#343) : compose en UNE liste le port (`place.port`), le marché
  * (`marcheDuLieu`) et les services extensibles du catalogue (`place.services`, `lieux-services.json`),
@@ -532,6 +547,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   }
   for (const s of place.services ?? []) {
     const def = entreeDeLaCollection(defs, s.kind.id, cat);
+    const niveau = s.niveau ?? 0;
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,
@@ -542,12 +558,14 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      offres: offresDuService(def?.offres, s.offres),
+      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def?.niveaux)],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
+      ...(def?.niveaux ? { niveau } : {}),
     };
+    const qualite = (def?.niveaux ?? []).slice(0, niveau).reduce<QualiteDeRepos | undefined>((q, n) => n.apporte?.rest.quality ?? q, s.rest?.quality);
     out.push(def?.hebergement
-      ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: s.rest?.quality ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
+      ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : { ...service, category: 'autre' });
   }
   // Auberge DÉRIVÉE de la scène si le lieu ne déclare aucun service d'hébergement mais que la scène offre

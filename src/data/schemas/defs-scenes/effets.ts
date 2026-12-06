@@ -60,7 +60,7 @@ import {
   SCENES_DU_PROJET,
   wallSideSchema,
 } from './communs';
-import { idDEtablissementSchema } from '../grammaire/lieu';
+import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { testeursHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
@@ -279,6 +279,10 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
   etablissement: ref(idDEtablissementSchema).optional(),
   compagnie: compagnieDeLaPartieSchema.optional(),
 }), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" } });
+
+/** Monte d'un niveau l'établissement `cible`, sur le prérequis du niveau suivant de sa sorte, sans rien payer : l'offre qui
+ *  le développe en a payé le coût (`placeServices`). `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 */
+export const developperSchema = nommerChamps(z.strictObject({ type: z.literal('developper'), cible: refDeLieuSchema }), { type: { label: "type"  }, cible: { label: "établissement" } });
 
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
@@ -644,6 +648,7 @@ export type Effect =
   | DelayedEffect
   | z.infer<typeof openMerchantSchema>
   | z.infer<typeof ouvrirLEtablissementSchema>
+  | z.infer<typeof developperSchema>
   | z.infer<typeof openPortSchema>
   | z.infer<typeof medicalAidSchema>
   | z.infer<typeof restoreFortuneSchema>
@@ -712,6 +717,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     delayedEffectSchema,
     openMerchantSchema,
     ouvrirLEtablissementSchema,
+    developperSchema,
     openPortSchema,
     medicalAidSchema,
     restoreFortuneSchema,
@@ -825,6 +831,7 @@ nommerEffet(startPursuitSchema, "Poursuite terrestre");
 nommerEffet(startMassBattleSchema, "Combat de masse");
 nommerEffet(openMerchantSchema, "Ouvrir une boutique");
 nommerEffet(ouvrirLEtablissementSchema, "Ouvrir un établissement du lieu");
+nommerEffet(developperSchema, "Développer un établissement");
 nommerEffet(openPortSchema, "Ouvrir un port");
 nommerEffet(openTavernGamesSchema, "Jeux de taverne");
 nommerEffet(medicalAidSchema, "Acte de soin payant");
