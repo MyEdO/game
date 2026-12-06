@@ -2,7 +2,7 @@ import { nommerChamps } from '../grammaire/meta';
 /** EDOC 8 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { travelTableEntrySchema } from '../grammaire/mecanique';
+import { rangeeDeRencontreSchema } from '../grammaire/tablesDeVoyage';
 import { listeCle } from '../grammaire/collection-cle';
 import { deDeTirageSchema } from '../grammaire/valeurs';
 
@@ -15,9 +15,9 @@ const doc = document(
   {
     die: deDeTirageSchema,
     tables: nommerChamps(z.strictObject({
-      positives: listeCle(travelTableEntrySchema, 'id'),
-      fortuites: listeCle(travelTableEntrySchema, 'id'),
-      dangereuses: listeCle(travelTableEntrySchema, 'id'),
+      positives: listeCle(rangeeDeRencontreSchema, 'id'),
+      fortuites: listeCle(rangeeDeRencontreSchema, 'id'),
+      dangereuses: listeCle(rangeeDeRencontreSchema, 'id'),
     }), {
       positives: { label: 'Positives' },
       fortuites: { label: 'Fortuites' },
