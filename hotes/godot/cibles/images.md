@@ -6,9 +6,9 @@ dans `maquettes/` et `maquettes.json`. Les choix qu'aucune cible écrite ne tran
 Dessinées depuis les cibles écrites (`ecrites/`) et les maquettes validées, jamais depuis un écran existant
 (fiche `user-doctrine-la-cible-prime-sur-l-ancien-ecran`).
 
-## Images cibles validées (2026-11-13 au 2026-11-15)
+## Images cibles (2026-11-13 au 2026-11-15)
 
-Les images de la page « Images cibles des écrans », sous `maquettes/`. Celles d'une planche en PNG, déclarées dans
+Validées à titre provisoire le 2026-11-15, désavouées le 2026-11-19 (#4411) : des propositions, pas des maquettes validées. Les images de la page « Images cibles des écrans », sous `maquettes/`. Celles d'une planche en PNG, déclarées dans
 `maquettes.json` ; les autres en JPEG, référence de leur famille. Légende de chacune :
 
 | Image | Ce qu'elle tranche |
@@ -76,9 +76,9 @@ Aucune cible écrite. Le contenu vient de `src/hote/accueil.ts`, `groupe.ts`, `s
 | État | Intention | Choix à valider |
 |---|---|---|
 | `accueil` | la compagnie face à Altdorf, jeu en plaques, outils en pastilles | « Continuer » en premier, qui charge la dernière sauvegarde ; sur-titre et sous-titre ajoutés |
-| `nouvelle-partie` | l'écran du gabarit `gestion` du kit sur la salle d'une auberge-relais, le groupe attablé : les pré-tirés à leur rang, « Recruter » au bout, les campagnes à leur rang, « Lancer » au bout, le groupe en cartes au socle | cinq pré-tirés |
-| `nouvelle-partie-roster` | état : les héros du roster à leur rang, « Recruter », « Supprimer » et « Exporter » au bout | aucun |
-| `nouvelle-partie-coop` | état : le siège de chaque héros, de la place libre et du pilotage du monde, au socle | noms des sièges |
+| `nouvelle-partie` | la salle d'une auberge-relais, le groupe attablé, les voyageurs à recruter, les campagnes en avis cloués | cinq voyageurs visibles à la fois ; espèce absente de l'étiquette |
+| `nouvelle-partie-roster` | état : « Mes personnages », Exporter et Supprimer sur le personnage pointé, « Modifier » au bandeau | verbe d'ouverture de la création sur un héros à modifier |
+| `nouvelle-partie-coop` | état : le siège de la « Place libre » | noms des sièges |
 | `sauvegardes` | quatre feuillets sur la table, l'automatique d'abord, chacun ce que la sauvegarde porte | état sans partie non dessiné |
 | `sauvegardes-combat` | état : « Sauvegarder » fermé en combat, raison au survol | aucun |
 | `menu-de-la-partie` | le jeu assombri, la colonne de l'accueil | geste « Reprendre » ; colonne à gauche |

@@ -22,7 +22,7 @@ Signature : `ligne({ libelle, valeur, variante, format, dessous, etat, cle })`, 
 |---|---|---|
 | `courante` | la valeur à droite, sur la ligne du libellé ; voyage, poursuite, bord, réglages de la fenêtre du bas (`regle`, `R:194`), inspecteur des éditeurs | C |
 | `empilee` | la valeur dessous, à gauche ; création, fiche, acquis, physique, équipage | C |
-| `mesure` | « x / y » en chiffres 12 à droite, libellé Fell SC 12 interlettré 0,6, sa jauge collée dessous (#5220, § Mesure) ; combat (`S/combat/socle.js:21`), dossier d'un navire, identité (`mesureDe`, `R:1288`) | C |
+| `mesure` | « x / y » en chiffres 14 à droite du libellé en rubrique 13, sa jauge 6 dessous ; combat (`S/combat/socle.js:21`), dossier d'un navire, identité (`mesureDe`, `R:1288`) | C |
 | `tabulaire` | la rangée d'un tableau, 24 de haut : l'entrée en Spectral 13,5 `--encre` (`--ivoire` sur bois), la valeur à droite ; aperçus, enjeu, points, comptes du commerce, tests du verdict | C |
 
 Variantes : **4**, celles du kit. Restent hors de la ligne : la préférence des options et la règle maison (liste « hors des natures »), la case de caractéristique `.carac` et le jeton de la barre de l'actif.
@@ -111,7 +111,7 @@ Variantes : **4**, celles du kit. Le trait de l'inspecteur, des options et de la
 | Primitive, signature | Forme | Portée |
 |---|---|---|
 | `bulle(texte, attrs)` de `hotes/kit/kit.ts`, `.bulle-refus` de `hotes/kit/bulles.css` ; `raison(texte, { survolee })` (`S/gestes.js`) la pose ouverte, mobile `survol` ; au web, `installerLesSurvols` (`hotes/kit/survols.ts`) la pose au survol d'un `data-bulle` | une ligne jusqu'à 320 px, puis à la ligne ; Spectral italique 13 / 17 ; `survolee: false` : cachée, sans `data-dessus`. En ligne (`.raison-de-refus`, `S/gestes.css`), elle garde la taille de la ligne secondaire qu'elle remplace | C |
-| `apercu({ nom, nature, corps, planche, pied }, { vers, attrs })` de `hotes/kit/kit.ts`, `.apercu` de `hotes/kit/bulles.css` ; `apercuSurvole({ nom, nature, corps, vers, style })` (`S/gestes.js`) le pose ouvert, mobile `survol` ; au web, `installerLesSurvols` le pose au survol d'un `data-apercu` (`apercuDe`) ; `corps` est un emplacement | tête : le `nom` moyen ; dessous, la nature en `sousTitre` ; le corps : aux maquettes `tableDApercu` (`S/gestes.js`, `.apercu .defile.table` de `S/gestes.css`), des lignes `tabulaire` à hauteur fixe de 125 qui défile, `p` en italique 13 / 17, `.pied` ; au web, le texte rendu, la `planche` sur bois, le refus au pied | C |
+| `apercu({ nom, nature, corps, planche, pied }, { vers, attrs })` de `hotes/kit/kit.ts`, `.apercu` de `hotes/kit/bulles.css` ; `apercuSurvole({ nom, nature, corps, vers, style })` (`S/gestes.js`) le pose ouvert, mobile `survol` ; au web, `installerLesSurvols` le pose au survol d'un `data-apercu` (`apercuDe`) ; `corps` est un emplacement | tête : le `nom` grand, la nature en `sousTitre` à sa droite ; le corps : aux maquettes `tableDApercu` (`S/gestes.js`, `.apercu .defile.table` de `S/gestes.css`), des lignes `tabulaire` à hauteur fixe de 125 qui défile, `p` en italique 13 / 17, `.pied` ; au web, le texte rendu, la `planche` sur bois, le refus au pied | C |
 
 Variantes : **2**, celles du kit. Toute infobulle native (`title`) est devenue une `raison` cachée tant que son élément n'est pas survolé (le détail d'une carte courte, conséquences, cases du profil…), ou le `data-bulle` que le kit pose au survol (une case de `rangeeDeBourses`) ; les surcharges de famille de la bulle ne gardent que leur position, celles de l'aperçu sont parties.
 
@@ -155,7 +155,7 @@ Les maquettes les lisent sous `Kit` ; `ouiNon(v)` (`S/gestes.js`) appelle `Kit.s
 | `jauge` | `fine` 6, `forte` 8 ; teintes `cire`, `or` ; `ajout` hachuré à la suite | C |
 | `reglette` | `largeur` 118 par défaut, `null` : celle de son hôte | P |
 | `rangDePas` | `losanges` (défaut) : écart 8, `moyen` ou `petit` 11, teinte `cire` ; bois par défaut, parchemin sous `.parchemin` ; `clous` : ronds d'or de 9, écart 3, un écart de plus après le cinquième | C |
-| `segments` | Fell SC 13, marge `3px 11px 4px` ; `egaux` : cases de même largeur, celle du plus long nom, 46 au moins, marge horizontale 6 | C |
+| `segments` | Fell SC 13, marge `3px 11px 4px` ; `egaux` : cases de 46, sans marge horizontale | C |
 
 Variantes : **5**, celles du kit ; les deux `pas-petit` et les `clous` de la création n'ont plus de règle propre.
 
@@ -166,7 +166,7 @@ de `BUSTES`, `hotes/kit/bustes.ts` ; d'une place `libre`, son pictogramme) ; `ra
 corps, fin, ennemi, classe, cle })` de `hotes/kit/figures.ts`. Leurs règles : `.portrait` et `.rang` de
 `hotes/kit/portraits.css`. Les maquettes les lisent sous `Kit` ; `portraitDuBuste(nom, { camp, taille, choisi, classe })`
 (`S/gestes.js`) appelle `Kit.portrait` avec le buste nommé et son camp (`CAMP`, `heros` sinon), la place libre sans nom.
-Le nom du rang tient sur une ligne, tronqué par points de suspension ; `cle` nomme ce nom au relevé.
+Le nom du rang tient sur une ligne ; `cle` nomme ce nom au relevé.
 
 #### Défilé, colonne et issue : `defile`, `colonne`, `issue`
 
@@ -211,7 +211,7 @@ Lues dans `voyage`, la fiche du héros et la création seulement (`docs/plans/20
 | Chemin : `chemin({ etapes, rang })` | étapes de création `R:1478`, stations de carrière `R:1692` | 1 |
 | Tirage : `tirage({ sceau, rubrique, valeur })` | `R:1521`, `R:1576` | 1 |
 | Objet : `objet({ illustration, nom, note, choisi })` | `R:1575` | 1 |
-| Saisie : `saisie({ libelle, texte, enSaisie })` | ligne écrite `R:1586`, `champ(libelle, attrs, { valeur, attente, nature })` de `hotes/kit/saisies.ts` (`.champ` de `hotes/kit/saisies.css`) | 1 |
+| Saisie : `saisie({ libelle, texte, enSaisie })` | ligne écrite `R:1586`, `champ(libelle, attrs, { valeur, attente, nature, enSaisie })` de `hotes/kit/saisies.ts` (`.champ` de `hotes/kit/saisies.css`) ; `enSaisie` : l'état de dessin d'un champ qu'on remplit, sa valeur et un curseur fixe au bout, que seules les maquettes posent | 1 |
 | Prose : `prose({ texte, variante })` | `prose`, `pied`, `nature` (`R:1519`, `R:1562`, `R:1643`) | 1 |
 | Fond : `fond({ matiere })` | le mur, `R:1652` | 1 |
 | Récit : `recit({ rubrique, texte })` | `R:884` | 1 |
@@ -245,7 +245,7 @@ Variantes : **21 aujourd'hui**. **Cible : 11.**
 | **Total des 20 natures** | **141** | **51** | **48** | **63** |
 | Natures ajoutées par les tables d'essai (10) | 21 | non relevé | non relevé | 11 |
 
-**Ce que le catalogue laisse ouvert.** Le relevé `brut` nomme des éléments que cette section ne range sous aucune nature, faute d'avoir lu leur gabarit : `fenetre-du-bas`, le pilote (`p.vieux` ×86, `p.ombre`, `p.borne-j`, `div.camp`, `div.regle`, `div.enjeu`, `div.pv`, `div.bascules`, `div.annonce`, `div.rangees`), `combat` (`div.action`, `div.situation`, `div.rapides`), `recit` (`div.gains`, `div.vaincus`, `div.lignes-b`), le reste de `fiche` (`div.talent`, `div.bourse-px`, `div.exigences`, `div.bloc-t`, `div.arme`, `div.embarquee`, `p.livre`), `consultation` (`div.groupe`, `div.livres`, `div.noms`, `div.familles`, `div.categories`), `gestion` (`div.code`, `div.mj`), `ouverture` (`div.solde`, `div.reprise`, `div.tome`, `div.campagne`), `lieu-et-voyage` hors voyage (`div.couche`, `div.ost`, `div.voies`, `div.patient`, `div.forces`) et `edition` (`div.pinceau`, `div.terrains`). Chacun reçoit sa nature dans le lot de son gabarit ; une nature neuve passe par un « À valider ».
+**Ce que le catalogue laisse ouvert.** Le relevé `brut` nomme des éléments que cette section ne range sous aucune nature, faute d'avoir lu leur gabarit : `fenetre-du-bas`, le pilote (`p.vieux` ×86, `p.ombre`, `p.borne-j`, `div.camp`, `div.regle`, `div.enjeu`, `div.pv`, `div.bascules`, `div.annonce`, `div.rangees`), `combat` (`div.action`, `div.situation`, `div.rapides`), `recit` (`div.gains`, `div.vaincus`, `div.lignes-b`), le reste de `fiche` (`div.talent`, `div.bourse-px`, `div.exigences`, `div.bloc-t`, `div.arme`, `div.embarquee`, `p.livre`), `consultation` (`div.groupe`, `div.livres`, `div.noms`, `div.familles`, `div.categories`), `gestion` (`div.tourne`, `div.affiche`, `div.avis-cloues`, `div.code`, `div.mj`), `ouverture` (`div.solde`, `div.reprise`, `div.tome`, `div.campagne`), `lieu-et-voyage` hors voyage (`div.couche`, `div.ost`, `div.voies`, `div.patient`, `div.forces`) et `edition` (`div.pinceau`, `div.terrains`). Chacun reçoit sa nature dans le lot de son gabarit ; une nature neuve passe par un « À valider ».
 
 Part de design seule : ce document tranche, il ne code rien. Il n'y a pas de troisième kit : la définition unique de
 chaque pièce commune va dans `sources/gestes.js` et `sources/gestes.css`, que `sources/rendu.html` charge
@@ -357,7 +357,7 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 | **Ruban** | gothique **18 px**, marge `1px 34px 4px`, interlettrage .6, `--ivoire`, `--lie` → `--lie-sombre`, liseré `--filet-or`, queues 9 px ; centré sur son cadre (`left:50%`, `top:-9px`, `translateX(-50%)`) ; `ruban(texte)`, une seule forme | marge 22, 14 px, non centré (`combat.css:5`) ; 19 px, `top:-6px` (`jet.css:29`) | centré est le cas de tous les cadres sauf un ; 18 et 19 ne se distinguent pas |
 | **Cartouche** | une pièce, deux tailles : `cartouche({ icone, nom, sous, marque, taille, ferme, cle, attrs })` (`hotes/kit/figures.ts`, `hotes/kit/cadres.css`). `titre` : posé dans un cadre bois h 96 (104 avec la ligne de météo), médaillon `grand` inerte, nom gothique 31/44 `--ivoire`, sous-titre rubrique 12.5 px `--creme-2`, écart 14 ; `ligne` (défaut) : sans cadre, médaillon `moyen`, nom gothique 22/30, sous-titre rubrique 11.5 px, écart 11 ; sur parchemin `--sepia` / `--rouille` | la fonction `titre()` à part (`commun.css:38-46`, `commun.js:119`) ; `#round` (`combat.css:12-15`, 66 de haut, 30 px) reste propre au combat | même dessin (médaillon, nom gothique, sous-titre) à deux échelles : comme le portrait ou le sceau, une pièce et une échelle nommée |
 | **Signets** | `signets(sections, ouverte, { attrs })` (`hotes/kit/kit.ts`) : colonne de fanions, chacun **160 × 38**, écart 4, pointe rentrante de 10 px à droite, `--lie` → `--lie-sombre`, liseré `--filet-or` ; libellé rubrique 13 px `--ivoire`, interlettrage .6 ; compte à droite en `.chiffres` 10.5 px ; marque de section modifiée : point de cire de 8 px après le libellé. Ouvert : **176** de large (il dépasse de 16 px), laiton armé, texte `--encre`, libellé 14.5 px. Quinze signets au plus à l'écran, puis la colonne défile | définition de page (`accueil-et-systeme/options.css:48-55`), montage dans `rendu.js:171` | c'est la forme verticale des onglets (`dispositions.md`, arbitrage 21) : pièce commune aux options et au compendium |
-| **Aperçu au survol** | `apercu({ nom, nature, corps, planche, pied }, { vers, attrs })` du kit (`.apercu` de `hotes/kit/bulles.css`) : parchemin, largeur **300**, la hauteur suit le texte, marge `11px 14px`, rayon 2, ombre portée `0 10px 22px var(--ombre)` ; tête : le `nom` moyen, dessous la nature en `sousTitre` ; corps Spectral 14/19 ; pointe : losange de 16 px `--parchemin` sur le bord tourné vers l'élément survolé (`vers` : `gauche`, `droite`, `haut`, `bas`), à 12 px de lui | trois définitions et trois largeurs : `#apercu` (`combat.css:60-65`, 300), `.apercu` de `commun.css` (236), fiche d'un sort (322) | une largeur pour un rôle (`dispositions.md`, arbitrage 23) |
+| **Aperçu au survol** | `apercu({ nom, nature, corps, planche, pied }, { vers, attrs })` du kit (`.apercu` de `hotes/kit/bulles.css`) : parchemin, largeur **300**, la hauteur suit le texte, marge `11px 14px`, rayon 2, ombre portée `0 10px 22px var(--ombre)` ; tête : le `nom` grand, la nature en `sousTitre` à sa droite ; corps Spectral 14/19 ; pointe : losange de 16 px `--parchemin` sur le bord tourné vers l'élément survolé (`vers` : `gauche`, `droite`, `haut`, `bas`), à 12 px de lui | trois définitions et trois largeurs : `#apercu` (`combat.css:60-65`, 300), `.apercu` de `commun.css` (236), fiche d'un sort (322) | une largeur pour un rôle (`dispositions.md`, arbitrage 23) |
 | **Bannière d'issue** | `issue(texte, { suite, geste })` (`hotes/kit/pages.ts`) : ruban large **560 × 150**, queues en pointe rentrante, `--lie` → `--lie-sombre`, deux liserés `--filet-or` (bord, et un cadre intérieur à 10 px), titre gothique **60 px** `--ivoire` centré ; une plaque `appel` centrée 28 px dessous | carton de 960 pour un simple verdict | « Victoire », « Défaite », « Repli » sont une annonce, pas un texte à lire : la bannière est le ruban à l'échelle de l'écran. Place : `dispositions.md`, gabarit 7 |
 | **Filets : famille** | une classe `.filet` : deux traits de 1 px (`::before`, `::after`) à opacité .5, teinte héritée : `--creme-2` sur bois, `--encre-2` sur parchemin, `--or` avec `.or`. Paramètres : `.fondu` (les traits s'éteignent vers les bords), `<i class="losange">` au milieu (écart 10). Sans marge : son écart est du placement. `filet({ fondu, losange, or })` | trois copies du dégradé crème (`voyage.css:21`, `interlude-en-ville.css:40`, `nuit-a-l-auberge.css:18`) ; `.page .filet` (`commun.css:111`, .42) ; `#feuille .filet` (`recit.css:103-105`, .6) ; `.orne` (`combat.css:219-221`, .45) ; `.filet-l` (`systeme.css:18-20`, .55) | quatre dessins = deux paramètres et une teinte de contexte |
 | **Losange** | `.losange` : plein, **7 px**, teinte du filet | 8 px (`systeme.css:20`) ; 6 px évidé, bord 1.2 px (`heros.css:45`) | plein partout ailleurs ; l'évidé de 6 px ne se lit pas à l'échelle 1 |
@@ -365,7 +365,7 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 | **Oui / Non** | `ouiNon(v)` = `Kit.segments([['non', 'Non'], ['oui', 'Oui']], …, { egaux: true })` (cases égales, 46 px au moins) | règle `.oui-non` recopiée (`commun.css:144-149`), interlettrage 1 | même CSS, seule la largeur diffère (inventaire, doublon 5) |
 | **Curseur** | `.reglette` de `commun.css:150-156` : hauteur 18, piste 3 px, plein `--sang` (sur bois : `--cire-clair` → `--sang`), poignée losange 12 px `--or-eclat` → `--laiton` ; `reglette(part, largeur = 118)` | `curseur(v, min, max, texte, l)` (`rendu.js:308`) reste le gabarit d'options (réglette + valeur) et appelle `reglette` | une seule définition existait |
 | **Moins / plus** | `moinsPlus` de `hotes/kit/kit.ts`, que les maquettes appellent avec `REGLAGE` (`gestes.js`) ; ronds `menu` 20 | 16 px (`jet.css:59`) ; fermé `#7d7668` | 16 px est sous la taille d'un clic ; la colonne des dés gagne 8 px de haut |
-| **Champ** | `gestes.css:405-413` tel quel, en jetons : libellé `--rouille`, valeur `--encre`, fond `--voile-fort` ; sur bois `--lit`, valeur `--ivoire`, vide `--eteint` | vide sur bois `#8d7f66` | une teinte d'éteint |
+| **Champ** | `champ` de `hotes/kit/saisies.ts`, `.champ` de `hotes/kit/saisies.css` : un `<input>` (un `<textarea>` en `lignes`) dans la police de son contexte, hauteur 38, marge `0 12px`, corps 17, ombre intérieure et trait au repos `0 0 0 1px --trait-encre` (`--filet-or` sur bois), aucun halo au focus ; libellé `--rouille`, valeur `--encre`, attente en italique, fond `--voile-fort` ; sur bois `--lit`, valeur `--ivoire`, vide `--eteint` ; `enSaisie` : la valeur suivie d'un curseur fixe de 1 × 20 | vide sur bois `#8d7f66` | une teinte d'éteint |
 | **Bulle de refus** | `bulle(texte, attrs)` du kit, `.bulle-refus` (`hotes/kit/bulles.css`), que `raison(texte, { survolee })` (`S/gestes.js`) pose ouverte ; une ligne jusqu'à 320 px ; pointe `--parchemin` ; mobile `survol`, `data-dessus` (cachée : `survolee: false`, sans `data-dessus`). `poserLesBulles` la pose sans couvrir aucun texte (règle : `dispositions.md`, « Bulle de refus ») ; faute de place, la raison remplace la ligne `data-secondaire` de l'élément refusé, en `.raison-de-refus`. Elle porte aussi les influences d'un jet au survol du seuil d'un camp (`camp`, `combat/jet.js`), une ligne par modificateur | pointe `#cdb88a` | inchangée |
 | **Défilement** | `defile(contenu, { classe, liste, cle })` (`hotes/kit/pages.ts`) : `data-defile`, sans barre aux maquettes, le défilement vertical seul ; `suites` pose le fondu de pied (`.suite`) et de tête (`.avant`), haut de `--fondu` ; `au-pied` : il montre sa fin, sinon sa dernière action principale (plaque armée, `.en-cours`) vient au-dessus du fondu du pied ; `pages` : `paginer` règle sa hauteur sur un nombre entier de lignes et écrit « Page 1 sur N » au `.folio` de son cadre, caché sous deux pages | hauteur de contenu des panneaux | le cadre garde son rect (`dispositions.md`, « Débordement ») |
 | **Mobile** | `mobile(ancre)` : `data-mobile data-ancre="survol \| scene \| ancre"` sur ce qui suit ce qu'il désigne, hors de la table des cadres | liste de noms exemptés | une marque dans le DOM, jamais une liste |
@@ -386,13 +386,16 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 
 ## 3. Correspondance des signatures, pour le migrateur
 
-**`picto`**. Retenue : `Kit.picto(dessin(nom), taille = 22, couleur)`, `picto` de `hotes/kit/kit.ts`. Sans `couleur`, le
+**`picto`**. Retenue : `Kit.picto(dessin(nom), taille = 22, couleur, trait = 1.6)`, `picto` de `hotes/kit/kit.ts`.
+`dessin(nom)` est l'icône du catalogue (`ICONE`, `S/gestes.js`) : un tracé nu, que `picto` peint (`fill="none"`,
+`stroke="currentColor"`, bouts et jointures ronds) à `trait`, ou une pièce peinte, tracée telle quelle. Sans `couleur`, le
 tracé prend la teinte de la pièce qui le porte (`currentColor` : `--or` au repos, `--encre` armé, `--eteint`
-fermé, `--encre-cire` dans un sceau) ; `couleur` ne se passe que hors pièce.
+fermé, `--encre-cire` dans un sceau) ; `couleur` ne se passe que hors pièce, `''` quand seul le trait se passe. Chaque
+primitive peint au sien : rond `menu` 3, plaque 1,7, sceau 1,9, puce 2, place libre d'un portrait 1,4, les autres 1,6.
 
 | Avant (socle combat) | Après |
 |---|---|
-| `picto(PICTOS.x, t, c, tr)` | `Kit.picto(dessin('x'), t, c)` |
+| `picto(PICTOS.x, t, c, tr)` | `Kit.picto(dessin('x'), t, c, tr)` |
 | `picto(PICTOS[id], …)` | `Kit.picto(dessin(id), …)` |
 | `PICTOS.course`, `PICTOS.hemorragique`, `PICTOS.quitter` | `'botte'`, `'goutte'`, `'sortie'` |
 | `PICTOS.coque`, `PICTOS.barre` (ajoutés par `voyage/navale.js`) | `dessin('coque')`, `dessin('barre')` |

@@ -22,6 +22,7 @@ champ = "libelle"
 [node name="Dessin" type="Node" parent="Presser"]
 script = ExtResource("3_dessin")
 champ = "icone"
+epaisseur = 1.7
 
 [node name="presse" type="Node" parent="Presser"]
 script = ExtResource("1_liaison")

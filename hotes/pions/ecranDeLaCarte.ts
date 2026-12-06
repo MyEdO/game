@@ -22,13 +22,13 @@ import {
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
 import { carte, cartouche } from '../kit/figures';
-import { croix, esc, jauge, plaque, rond, type Apercu } from '../kit/kit';
+import { croix, esc, jauge, plaque, rond, type Apercu, type DessinDIcone } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { quandDuMonde } from '../../src/hote/projection';
 
 /** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit). */
-export interface PanneauDeLaCarte { id: string; nom: string; icone: string; contenu: string }
+export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string }
 
 /** Une rencontre à marquer sur la carte (`RencontreAMarquer`) et le libellé du geste qui la revoit. */
 export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
@@ -36,17 +36,17 @@ export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
 /** Ce que le projet montre sur l'écran de la carte : le cartouche (son nom, sa ligne, son étiquette, le dessin de son
  *  médaillon), le
  *  plan et ses dessins, les rencontres à marquer, ses panneaux, son appel du coin et ce qui l'avertit (`null` : rien),
- *  et les dessins des gestes de l'écran (`IconDef.svg` : `interface/fermer`, `interface/zoom-avant`,
+ *  et les dessins des gestes de l'écran (`DessinDIcone` : `interface/fermer`, `interface/zoom-avant`,
  *  `interface/zoom-arriere`, et celui qui centre la vue). */
 export interface EcranDeLaCarte {
-  titre: { nom: string; sous: string; marque: string; icone: string };
+  titre: { nom: string; sous: string; marque: string; icone: DessinDIcone };
   monde: MondeAMontrer;
   motifs: DessinsDeLaCarte;
   rencontres: readonly RencontreDeLaCarte[];
   panneaux: readonly PanneauDeLaCarte[];
-  appel: { libelle: string; attrs: string; icone: string };
+  appel: { libelle: string; attrs: string; icone: DessinDIcone };
   avertissement: string | null;
-  icones: { fermer: string; zoomAvant: string; zoomArriere: string; centrer: string };
+  icones: { fermer: DessinDIcone; zoomAvant: DessinDIcone; zoomArriere: DessinDIcone; centrer: DessinDIcone };
 }
 
 /** Le choix du joueur : une compagnie, un lieu, ou un panneau du projet. */
@@ -246,7 +246,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       choisie: c.id === compagnieChoisie(),
     }));
     hud.innerHTML = ecran({
-      nom: m.titre.nom, classe: 'lieu', fermer: '',
+      nom: m.titre.nom, classe: 'lieu',
       cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}</div>`
         + (m.avertissement ? `<div class="avertissement-de-la-carte" ${place(PLACES.avertissement)}>${glose({ texte: esc(m.avertissement), variante: 'avertissement' })}</div>` : '')
         + `<div class="ronds-de-la-carte" ${place(PLACES.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${p.id === ouvert}"`, 'grand', { arme: p.id === ouvert })).join('')}</div>`

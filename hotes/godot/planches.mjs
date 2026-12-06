@@ -28,6 +28,15 @@ export const VUE_DE_BASE = (() => {
 /** Les maquettes des planches : par nom de planche, `chemin` du PNG depuis `cibles/`, `sha256`, `facteur` (sa taille sur celle de la
  *  capture) et `date` de sa validation. */
 export const MAQUETTES = fileURLToPath(new URL('./cibles/maquettes.json', import.meta.url))
+/** Les maquettes validées par Clément (#6286) : par état rendu (`<écran>-<état>`, le PNG de `rendre.mjs`), la `date` de la
+ *  version validée, l'`empreinte` SHA-256 de son rendu 16:9 sous le navigateur épinglé et l'`accord`, le lien de sa décision
+ *  datée. Seule une validation de Clément l'écrit ; la passe des maquettes refuse tout état qui s'en écarte. */
+export const MAQUETTES_VALIDEES = fileURLToPath(new URL('./cibles/validees.json', import.meta.url))
+/** L'empreinte SHA-256 d'un PNG. PURE. */
+export const empreinte = (png) => createHash('sha256').update(png).digest('hex')
+/** Les états de `validees` dont le rendu manque (`empreinteDe` rend `undefined`) ou diffère de l'empreinte validée. PURE. */
+export const ecartsAuxValidees = (validees, empreinteDe) =>
+  Object.keys(validees).filter((nom) => empreinteDe(nom) !== validees[nom].empreinte)
 /** Dépose chaque planche et déduplique les réponses communes identiques par leur empreinte. */
 export function deposerLesPlanches(sortie, planches) {
   const dossier = join(sortie, 'planches')
