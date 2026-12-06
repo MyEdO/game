@@ -7,12 +7,13 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ecart } from '../../../scripts/recette/ecart.mjs';
-import { CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, surLaPartieFixe } from './commun.mjs';
+import { CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, polices, surLaPartieFixe } from './commun.mjs';
 
 const REFERENCE = fileURLToPath(new URL('./reference', import.meta.url));
 /** L'écart toléré par canal : la composition d'un calque filtré (un portrait hors de combat) varie d'une unité d'une
- *  passe à l'autre sur le même poste, mesuré sur cinq passes à la même tête (#5010). */
-const SEUIL = 1;
+ *  passe à l'autre sur le même poste, mesuré sur cinq passes à la même tête (#5010) ; le dégradé doré d'une étiquette
+ *  (`hameau.png`, « 900 CO »), de deux unités sur quatre pixels, dans quatre courses de file du 30/11 au 06/12 (#5041). */
+const SEUIL = 2;
 const IMAGES = join(CAPTURES, 'images');
 rmSync(IMAGES, { recursive: true, force: true });
 mkdirSync(IMAGES, { recursive: true });
@@ -22,7 +23,7 @@ await p.waitForTimeout(400);
 /** L'image de l'écran, prise quand deux captures de suite sont égales (l'ouverture d'un panneau s'anime) ; un écran
  *  jamais stable est une erreur de la passe. */
 const image = async (nom) => {
-  await p.mouse.move(0, 0); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
+  await p.mouse.move(0, 0); await polices(p); await p.waitForTimeout(300);
   let avant = await p.screenshot({ animations: 'disabled' });
   for (let t = 0; t < 20; t++) {
     await p.waitForTimeout(150);

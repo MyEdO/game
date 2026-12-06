@@ -14,13 +14,14 @@
  */
 import type { RuleValue } from '../../engine/policy';
 import { weeklyCrewWageBrass } from '../../engine/crewMorale';
-import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { bornerLesRegistresDuBord } from '../shipCrew';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
+import { combattantsReecrits } from '../combattantsDeLEtat';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { FORMAT_SAVE } from './formats.generated';
 import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
@@ -29,6 +30,8 @@ import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
+import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
+import { refs } from '../../data/schemas/grammaire/ref';
 import { noeudDe } from '../../engine/factions';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
@@ -254,6 +257,14 @@ const lieuxDuMembreSchema = z.object({
 /** Le travail d'une compagnie (`Compagnie.travail`) à la frontière de la save. MyEdO/game#5906 */
 const travailSchema = z.strictObject({ semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()) }).optional();
 
+/** La tenue d'un établissement de la carte de l'état à la frontière de la save : son tenant d'auteur et les factions
+ *  présentes, jugés sous le catalogue de la partie. MyEdO/game#5587 */
+const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), presences: refs('faction').optional() });
+
+/** La tenue d'un lieu de la carte de l'état à la frontière de la save : celle d'un établissement, et ses compagnies de
+ *  départ. MyEdO/game#5587 */
+const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compagnieDeDepartSchema).optional() });
+
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
 const tourDeCampagneSchema = z.strictObject({
   numero: z.int().positive(),
@@ -315,13 +326,16 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  (`reposDAubergeSchema`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
  *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), sa
  *  défaite (`Compagnie.vaincue`) autre que `true` ou hors de toute position, une faction d'une compagnie, d'un
- *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), le tour de campagne (`tourRefuse`), ou une
- *  entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu ou d'un établissement
+ *  de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), le tour de campagne
+ *  (`tourRefuse`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
   if (paquet?.regions !== undefined && !parserSousCatalogue(regionsDuPaquetSchema, paquet, cat).success) return true;
-  const repos = (data.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest])));
+  const lieux = data.worldMap?.places ?? [];
+  const services = lieux.flatMap((p) => p.services ?? []);
+  const repos = services.flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest]));
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
   const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
   const factions = [
@@ -330,6 +344,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
   if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu)) return true;
+  if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
+    || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success) return true;
     if (compagnie.vaincue !== undefined && (compagnie.vaincue !== true || !compagnie.position)) return true;
@@ -356,41 +372,21 @@ export function exporterLaSauvegarde(save: SaveGame): string {
   return JSON.stringify(save, null, 2);
 }
 
-/** La save prête à charger sous `cat` : ses surcharges de règles, les États et Traits psychologiques portés par son groupe, par
- *  les réserves de ses compagnies (MyEdO/game#5251), par les fiches gardées des PNJ de scène (#2333) et par les PNJ
- *  hébergés (#5350), élagués de ce que `cat` ne connaît pas (`elaguerLePersiste`), et les ids retirés, à nommer au
- *  joueur. */
+/** La save prête à charger sous `cat` : ses surcharges de règles, et chaque combattant de son état
+ *  (`CHEMINS_DES_COMBATTANTS` : groupe, réserves des compagnies, fiches gardées des PNJ de scène, PNJ hébergés, rencontre…),
+ *  élagués de ce que `cat` ne connaît pas (`elaguerLePersiste` : États, Cibles de Traits psychologiques, entrées de
+ *  dataset dont la faction d'un PNJ), et les ids retirés, à nommer au joueur. #2333 ; MyEdO/game#5251 ; MyEdO/game#5350 ;
+ *  MyEdO/game#5587 */
 function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits: RetraitsDElagage } {
-  const party = Array.isArray(save.data.party) ? save.data.party : undefined;
-  const compagnies = Array.isArray(save.data.compagnies) ? save.data.compagnies : undefined;
-  const reserves = (compagnies ?? []).map((c) => c.reserve.map((m) => m.heros));
-  const fichesDesPnj = Array.isArray(save.data.fichesDesPnj) ? save.data.fichesDesPnj : [];
-  const pnjsHeberges = Array.isArray(save.data.pnjsHeberges) ? save.data.pnjsHeberges : [];
-  const { regles, porteurs, retraits } = elaguerLePersiste({
-    regles: save.rules ?? {},
-    porteurs: [...(party ?? []), ...reserves.flat(), ...fichesDesPnj.map((g) => g.fiche), ...pnjsHeberges.map((h) => h.fiche)],
-  }, cat);
-  const restants = porteurs.slice((party ?? []).length);
-  const elaguees = compagnies?.map((c) => {
-    const heros = restants.splice(0, c.reserve.length);
-    return { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: heros[i] })) };
-  });
-  const fichesElaguees = fichesDesPnj.map((g, i) => ({ ...g, fiche: restants[i] }));
-  const hebergesElagues = pnjsHeberges.map((h, i) => ({ ...h, fiche: restants[fichesDesPnj.length + i] }));
-  return {
-    save: {
-      ...save,
-      rules: regles,
-      data: {
-        ...save.data,
-        ...(party ? { party: porteurs.slice(0, party.length) } : {}),
-        ...(elaguees ? { compagnies: elaguees } : {}),
-        fichesDesPnj: fichesElaguees,
-        pnjsHeberges: hebergesElagues,
-      },
-    },
-    retraits,
-  };
+  const portes: Combatant[] = [];
+  combattantsReecrits(save.data, (c) => {
+    portes.push(c);
+    return c;
+  }, () => true);
+  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: portes }, cat);
+  let rang = 0;
+  const elagues = combattantsReecrits(save.data, () => porteurs[rang++], () => true);
+  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues } }, retraits };
 }
 
 /** Une save chargée : l'état de jeu à ouvrir (`creerPartie`), ses règles maison, la graine de la partie qui l'ouvre
