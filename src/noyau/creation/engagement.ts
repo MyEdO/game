@@ -8,7 +8,8 @@ import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/i
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
 import { fromBrass, type Money } from '../../engine/money';
-import type { PorteurDeStatut } from '../../engine/social';
+import { statutTenu, type PorteurDeStatut } from '../../engine/social';
+import { rollInitialWealth } from '../../engine/creation';
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
@@ -192,11 +193,16 @@ export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogue
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
- *  `rng`, aucune pour une fiche de créature, ou celle du brouillon au Statut du niveau où il entre (`niveauDeLEngagement`,
- *  `draftWealth`). LDB 05 l.574 ; ZI 14 l.57-62 ; MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 */
+ *  `rng` ; celle d'une fiche au Statut de la carrière actuelle de son parcours (`carriereDeLEngagement`,
+ *  `rollInitialWealth`), tirée à `rng`, aucune sans parcours ; ou celle du brouillon au Statut du niveau où il entre
+ *  (`niveauDeLEngagement`, `draftWealth`). La fiche à carrière suit le PJ, valeur maison. LDB 05 l.574 ;
+ *  ZI 14 l.57-62 ; MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; MyEdO/game#6083 */
 export function richesseDeLEngagement(h: HerosEngage, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Money {
   if ('pretire' in h) return richesseDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), rng);
-  if ('fiche' in h) return fromBrass(0);
+  if ('fiche' in h) {
+    const porteur = carriereDeLEngagement(h, cat);
+    return porteur.career ? rollInitialWealth(statutTenu(porteur, cat), rng).montant : fromBrass(0);
+  }
   return draftWealth(h.brouillon, niveauDeLEngagement(h, cat), cat).montant;
 }
 

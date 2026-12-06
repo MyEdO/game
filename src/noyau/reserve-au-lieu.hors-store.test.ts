@@ -49,6 +49,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { faitsDe } from '../engine/faits';
 import { runDailyUpkeep } from './upkeep';
+import { coutDUnJour } from '../engine/trainDeVie';
 import type { ContagionSpec } from './contagion';
 
 const SOURCE = { book: 'livre-de-base', page: 302 };
@@ -892,5 +893,43 @@ describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)
     expect(bourseDe(banc, 'fauche')).toBe(5);
     expect(membre(banc, 'fauche')).toMatchObject({ lieu: null });
     expect(membre(banc, 'fauche').sejoursPasses).toBeUndefined();
+  });
+});
+
+/** La ville, lieu habité (`taille` 2) sans établissement. */
+const VILLE = lieuDeTest('ville-de-test');
+/** La carte de la suite, et la ville. */
+const carteALaVille = (): WorldMap => {
+  const carte = carteDeTest();
+  return { ...carte, places: [...carte.places, { ...placeDeTest(VILLE, []), taille: 2 }] };
+};
+
+describe('le gîte et le couvert d’un lieu habité sans établissement (LDB 57 l.36, MyEdO/game#6083)', () => {
+  it('le membre de la réserve du groupe logé à la ville dort sous son toit, paie à minuit un jour de son Statut tenu et y mange sans ration', () => {
+    const loge = aLaBourse('loge', 100, { items: [], wounds: blessuresDeBase(12, 3) });
+    const banc = bancALaReserve([hero('temoin')], [loge], carteALaVille());
+    banc.getState().installerLeMembre('loge', { lieu: VILLE });
+    banc.getState().avancerLeTemps(aubeApresNuits(0, 1));
+    expect(recuperationsDe(banc, 'loge'), 'il dort sous le toit de la ville').toBe(1);
+    draineCascade(banc.getState);
+    banc.getState().avancerLeTemps(aubeApresNuits(0, 2) - aubeApresNuits(0, 1));
+    draineCascade(banc.getState);
+    expect(notesDe(banc), 'le jour payé à la pitance, le toit compris').toEqual([['loge', 'pitance', -coutDUnJour(loge), false]]);
+    expect(bourseDe(banc, 'loge')).toBe(100 - coutDUnJour(loge));
+    expect(membre(banc, 'loge').heros.hunger?.days ?? 0, 'nourri sans ration').toBe(0);
+    expect(membre(banc, 'loge').lieu?.noeud).toEqual({ lieu: VILLE });
+  });
+
+  it('la bourse vide, le membre d’une compagnie de l’IA quitte la ville à minuit et campe à l’aube suivante', () => {
+    const banc = bancAuLieu([hero('temoin')], []);
+    banc.setState({ worldMap: carteALaVille() });
+    compagnieDeLIA(banc, [aLaBourse('fauche', 0, { items: [], skills: [{ id: 'survie-en-exterieur', advances: 40, characteristic: 'intelligence' }] })]);
+    installerLeReserviste(banc.getState, banc.setState, ['fauche'], { lieu: VILLE }, 'toutes');
+    expect(reserveDuHeros(banc.getState(), 'fauche')!.membre.lieu?.noeud).toEqual({ lieu: VILLE });
+    banc.getState().avancerLeTemps(aubeApresNuits(0, 2));
+    draineCascade(banc.getState);
+    expect(notesDe(banc), 'le jour impayé').toEqual([['fauche', 'pitance', 0, true]]);
+    expect(reserveDuHeros(banc.getState(), 'fauche')!.membre.lieu, 'il a quitté la ville').toBeNull();
+    expect(campsDe(banc), 'il campe à l’aube').toHaveLength(1);
   });
 });

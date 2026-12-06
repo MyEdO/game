@@ -2,7 +2,7 @@
  * LE TOUR DE CAMPAGNE (MyEdO/game#5753, #5695 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3) : chaque compagnie de
  * la carte reçoit un ordre (`ordonner`), celles de l'IA le leur à la révélation ; la révélation (`resoudreLeTour`) fait
  * partir les compagnies qui marchent et avance le temps du tour pas à pas (`reprendreLeTour`), chaque fin de tranche de
- * marche y jugeant sa fatigue, puis, à la fin du tour, fait arriver celles dont la marche s'achève, révèle les rencontres
+ * marche y jugeant sa fatigue et chaque arrivée y logeant sa compagnie, puis, à la fin du tour, révèle les rencontres
  * des camps hostiles qui se croisent sur une route ou se réunissent à un même lieu, donne à une faction seule le lieu
  * qu'elle doit conquérir, et clôt le tour quand aucune n'attend. Une partie neuve pose les compagnies de départ de sa
  * carte (`poserLesCompagniesDeDepart`, plan § 3.12) ; la clôture d'un tour lève les compagnies échues de chaque faction
@@ -541,10 +541,12 @@ function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
 }
 
 /** La minute du prochain pas du tour de `s` : la plus proche fin de tranche à pied non jugée strictement après
- *  `gameTime` (`tranchesAJuger`), toutes compagnies confondues, sinon la fin du tour. PUR. plan § 3.17 */
+ *  `gameTime` (`tranchesAJuger`) ou arrivée d'un trajet, toutes compagnies confondues, sinon la fin du tour. PUR.
+ *  plan § 3.17 ; MyEdO/game#6083 */
 function minuteDuProchainPas(s: Jeu): number {
   const fin = finDuTour(s);
-  return Math.min(fin, ...s.compagnies.flatMap(({ id }) => tranchesAJuger(s, id, s.gameTime, fin).map((x) => x.fin)));
+  const arrivees = Object.values(s.tourDeCampagne!.trajets).flatMap((tr) => (tr && tr.arrivee > s.gameTime ? [tr.arrivee] : []));
+  return Math.min(fin, ...arrivees, ...s.compagnies.flatMap(({ id }) => tranchesAJuger(s, id, s.gameTime, fin).map((x) => x.fin)));
 }
 
 /** Les croisements à confronter au tour de `s` entre les compagnies `ids`, hostiles deux à deux (`hostilite`) : leurs
@@ -668,13 +670,15 @@ function revelerEtPartir(get: Get, set: Set): void {
   }
 }
 
-/** Étape 3, le pas du temps du tour : la fatigue de marche de chaque trajet (`jugerLaMarche`), sans lire les rencontres ;
+/** Étape 3, le pas du temps du tour : la fatigue de marche de chaque trajet (`jugerLaMarche`) et les arrivées échues
+ *  (`arriverALaMinute`) ;
  *  avant la fin du tour, le temps avance au prochain pas (`minuteDuProchainPas`), et si cette avance ouvre une suite, le
  *  pas suivant lui est confié (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) ; à la fin du
  *  tour, les morts de son temps depuis `morts` (`journaliserLesMorts`), puis sa clôture (`cloreLeTempsDuTour`). plan § 3.17 */
 function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsDesCompagnies(get())): void {
   for (;;) {
     for (const { id } of get().compagnies) jugerLaMarche(get, set, id);
+    arriverALaMinute(get, set);
     const pas = minuteDuProchainPas(get());
     if (get().gameTime >= pas) {
       journaliserLesMorts(get, morts);
@@ -686,14 +690,11 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
   }
 }
 
-/** Étapes 4 à 6, clôture du temps du tour : les croisements en chemin (`rencontresDesRoutes`), les arrivées échues hors
- *  des compagnies qui se battent en chemin, chacune logée à son lieu (`logerLaCompagnieASonLieu`), les rencontres de
- *  lieu, les rencontres révélées (de route, puis de lieu), la prise sans combat (`prendreLesLieuxSansCombat`), et sans
- *  rencontre, la clôture du tour (`cloreLeTour`). */
-function cloreLeTempsDuTour(get: Get, set: Set): void {
+/** Les arrivées échues à la minute du temps du tour, hors des compagnies qui se battent en chemin
+ *  (`rencontresDesRoutes`) : chacune à son lieu, logée (`logerLaCompagnieASonLieu`) dès cette minute. MyEdO/game#6083 */
+function arriverALaMinute(get: Get, set: Set): void {
   const numero = get().tourDeCampagne!.numero;
-  const enChemin = rencontresDesRoutes(get());
-  const retenues = new Set(enChemin.flatMap(compagniesDe));
+  const retenues = new Set(rencontresDesRoutes(get()).flatMap(compagniesDe));
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];
     if (!trajet || trajet.arrivee > get().gameTime || retenues.has(id)) continue;
@@ -702,6 +703,14 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([c]) => c !== id)) }));
     journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers) });
   }
+}
+
+/** Étapes 4 à 6, clôture du temps du tour, ses arrivées faites (`arriverALaMinute`) : les croisements en chemin
+ *  (`rencontresDesRoutes`), les rencontres de lieu, les rencontres révélées (de route, puis de lieu), la prise sans
+ *  combat (`prendreLesLieuxSansCombat`), et sans rencontre, la clôture du tour (`cloreLeTour`). */
+function cloreLeTempsDuTour(get: Get, set: Set): void {
+  const numero = get().tourDeCampagne!.numero;
+  const enChemin = rencontresDesRoutes(get());
   const s = get();
   const rencontres = [...enChemin, ...rencontresDuMonde(s)];
   for (const r of rencontres) {
