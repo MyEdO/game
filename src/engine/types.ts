@@ -1782,21 +1782,17 @@ export interface Combatant {
   appearanceOverride?: import('./authoringAppearance').EntityAppearance;
 }
 
-/** Niveau de difficulté d'un Test (Livre de base, Tests). */
-// Tableau de Difficulté du Livre de base (12 - Tests.md), vérifié par audit de
-// fidélité : « Accessible +20 », « Complexe −10 », « Difficile −20 » — pas de
-// palier « Moyen » ni « Épique ».
+/** Niveau de difficulté d'un Test. LDB 12 l.143-151 ; EDO App.2 l.156-165 ; CRB 024 l.67-75 */
 export type Difficulty =
-  | 'tresFacile' // +60
-  | 'facile' // +40
-  | 'accessible' // +20
-  | 'intermediaire' // +0
-  | 'complexe' // -10
-  | 'difficile' // -20
-  | 'tresDifficile' // -30
-  // Difficultés extrêmes de L'Ennemi dans l'Ombre (EDO App.2 l.156-165, « MAIS C'EST IMPOSSIBLE ! »).
-  | 'presqueImpossible' // -40
-  | 'impossible'; // -50
+  | 'tresFacile'
+  | 'facile'
+  | 'accessible'
+  | 'intermediaire'
+  | 'complexe'
+  | 'difficile'
+  | 'tresDifficile'
+  | 'presqueImpossible'
+  | 'impossible';
 
 /** Les QUATRE Difficultés que la colonne « Pénalité de Couvert » d'une Structure peut porter
  *  (`AA 10 l.28-51`), dans l'ordre croissant de protection. Canon UNIQUE : `couvertDifficultySchema`
@@ -1930,16 +1926,7 @@ export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
 /** Un nombre signé tel qu'il se lit (« +10 », « −20 », « +0 ») : le signe moins typographique. */
 export const avecSigne = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`;
 
-/** Chaque Difficulté telle qu'elle s'affiche : son nom et son modificateur (« Difficile (−20) »). */
-const cran = (d: Difficulty): string => t('difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(modificateurDeDifficulte(d, '4e')) });
-export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  tresFacile: cran('tresFacile'),
-  facile: cran('facile'),
-  accessible: cran('accessible'),
-  intermediaire: cran('intermediaire'),
-  complexe: cran('complexe'),
-  difficile: cran('difficile'),
-  tresDifficile: cran('tresDifficile'),
-  presqueImpossible: cran('presqueImpossible'),
-  impossible: cran('impossible'),
-};
+/** Une Difficulté telle qu'elle s'affiche sous le cœur `coeur` : son nom et son modificateur, de valeur au `4e`
+ *  (« Difficile (−20) »), de DR au `5e` (« Difficile (−2 DR) »). LDB 12 l.143-151 ; CRB 024 l.67-75 */
+export const libelleDeDifficulte = (d: Difficulty, coeur: Coeur): string =>
+  t(coeur === '5e' ? 'difficulty.cranDR' : 'difficulty.cran', { nom: DIFFICULTY_NAMES[d], mod: avecSigne(modificateurDeDifficulte(d, coeur)) });

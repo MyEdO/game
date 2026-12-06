@@ -27,6 +27,7 @@ import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
+import { cibleMesuree } from '../engine/tests';
 import type { RollBreakdown } from '../engine/combat';
 import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { battleRng } from './battleRng';
@@ -478,7 +479,7 @@ export function deferredUpkeepSteps(
       stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
       // Ligne montée par le wrapper d'entretien (`upkeep.ts`, `rollStep`) AU MOMENT du Test dû : la
       // remonter ici la calculerait sur un héros que l'entretien a changé entre-temps.
-      montee: { base: t.base, ...(t.mods?.length ? { mods: t.mods } : {}), target: t.target, ...(t.clamped ? { clamped: t.clamped } : {}) },
+      montee: { base: t.base, ...(t.mods?.length ? { mods: t.mods } : {}), ...cibleMesuree(t) },
       teste: designeGaranti(t.test ?? {}, t.kind),
       // Le JOUR rejoint le `meta` : il entre dans la CLÉ de bande (`nightBands`) — trois jours
       // franchis font trois bandes de Dessoûlage, pas trois rangées de même id dans une seule.

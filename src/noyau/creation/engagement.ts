@@ -40,13 +40,12 @@ import { spawnEnemy } from '../monde/spawn';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
-import { coeurDeLaPartie } from '../../engine/policy';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */

@@ -93,7 +93,7 @@ export function resolveLadderClimb(
   movement: number,
   rng: RNG,
 ): { success: boolean; roll: number; target: number; dr: number; metres: number } {
-  const t = rollTest(jet, escalade, 'accessible', rng); // Escalade Accessible (+20)
+  const t = rollTest(jet, escalade, 'accessible', rng);
   return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: Math.max(0, movement + t.sl) };
 }
 

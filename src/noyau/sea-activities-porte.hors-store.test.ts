@@ -73,7 +73,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     const ancien = {
       id: `merActiviteCarte-${hero.id}`, kind: 'merActiviteCarte', actorId: hero.id,
       label: composeRollLabel(hero, 'Cartographie', test), difficulty, rollLabel: 'Métier (Cartographe)',
-      base: testValue(hero, { skill: { id: 'metier', spec: 'cartographe' } }), target: effectiveTarget(hero, test, difficulty),
+      base: testValue(hero, { skill: { id: 'metier', spec: 'cartographe' } }), target: effectiveTarget(hero, test, difficulty).target,
       result: null, meta: { stashGold: 7 },
     };
 

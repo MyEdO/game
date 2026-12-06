@@ -190,7 +190,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
     const step = get().pendingCascade!.participants[0];
-    const attendue = effectiveTarget(get().party[0], { characteristic: 'initiative' }, 'accessible');
+    const attendue = effectiveTarget(get().party[0], { characteristic: 'initiative' }, 'accessible').target;
     expect(step.second, 'aucun second Test caché : la rangée le DIT').toEqual({
       label: 'Initiative',
       base: testValue(get().party[0], { characteristic: 'initiative' }),
@@ -212,7 +212,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
       expect(r.second, `la rangée de ${porteur.label} dit sa seconde cible`).toEqual({
         label: 'Initiative',
         base: testValue(porteur, { characteristic: 'initiative' }),
-        target: effectiveTarget(porteur, { characteristic: 'initiative' }, 'accessible'),
+        target: effectiveTarget(porteur, { characteristic: 'initiative' }, 'accessible').target,
         difficulty: 'accessible',
       });
     }
@@ -240,7 +240,7 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
    */
   it('LA SECONDE : le même dé, sous le Pari mais au-dessus de l’Initiative, coûte la gorgée', () => {
     const a = seul();
-    const cibleInit = effectiveTarget(a, { characteristic: 'initiative' }, 'accessible');
+    const cibleInit = effectiveTarget(a, { characteristic: 'initiative' }, 'accessible').target;
     banc.setState({ sequence: partie(a.id) });
     // Dé ENTRE les deux cibles : le Pari passe (cible 95), l'Initiative lâche.
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: cibleInit + 1, target: 95, sl: 5 }, { roll: 10, sl: 1 }));

@@ -11,6 +11,8 @@ import { nomDe } from '../engine/nom';
 import type { BuiltCascadeStep } from './stepBrand';
 import { pousseSi, hostStep, idDansLaSequence, openSequence } from './rollSeam';
 import { extendedTestStep } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isFumble } from '../engine/oups';
 import { t } from '../i18n';
 import { dissipateSpell } from '../engine/dispel';
@@ -38,10 +40,10 @@ import type { CorpsDesReglages } from './reglagesDuJet';
 import { recapDe } from './recapLine';
 
 /** Issue du Round COURANT d'un Test étendu de scène, `null` avant son jet : lue par le geste
- *  (`jetValider('testEtendu')`) et par la fenêtre. LDB 12 l.170-185 */
-export function issueDuRound(p: PendingExtendedTest): ReturnType<typeof extendedTestStep> | null {
+ *  (`jetValider('testEtendu')`) et par la fenêtre. LDB 12 l.170-185 ; CRB 076 l.111-113 */
+export function issueDuRound(p: PendingExtendedTest, cat: Catalogue): ReturnType<typeof extendedTestStep> | null {
   const cur = p.rounds[p.rounds.length - 1];
-  return cur?.result ? extendedTestStep(p.total, cur.result, p.drCible) : null;
+  return cur?.result ? extendedTestStep(p.total, cur.result, p.drCible, getTestPolicy(cat).coeur) : null;
 }
 
 export function creerActionsDesTestsDeScene(get: Get, set: Set) {
@@ -104,7 +106,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
         const pc = get().pendingCascade;
         const etape = pc ? curseurPose(get, { ...pc, participants: pc.participants.map((st, k) => (k === pc.cursor ? { ...st, actorId: cand.id } : st)) }, pc.cursor) : null;
         set({
-          pendingTest: { ...pt, actorId: cand.id, skillValue: cand.value, target: cand.target, clamped: cand.clamped, base: cand.base, mods: cand.mods, psychMod: cand.psychMod, psychDetail: cand.psychDetail, itemUid: cand.itemUid, support: cand.support },
+          pendingTest: { ...pt, actorId: cand.id, skillValue: cand.value, target: cand.target, clamped: cand.clamped, drComptes: cand.drComptes, combat: cand.combat, base: cand.base, mods: cand.mods, psychMod: cand.psychMod, psychDetail: cand.psychDetail, itemUid: cand.itemUid, support: cand.support },
           ...(etape ? { pendingCascade: etape } : {}),
         });
       },
@@ -134,12 +136,13 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
     testEtendu: () => {
       const p = get().pendingExtendedTest;
       if (!p) return;
-      const issue = issueDuRound(p);
+      const issue = issueDuRound(p, get().catalogue);
       if (!issue) return; // le Round courant doit avoir été lancé
       const { total, done } = issue;
       // BORNE d'essais (Commerce d'opportunité, MDG 15 l.274-286 : « ≤ 3 tentatives ») — cible non
-      // atteinte à la DERNIÈRE tentative permise = une ISSUE (résolue par `outcome`), pas une boucle infinie.
-      const exhausted = !done && p.tentativesMax != null && p.rounds.length >= p.tentativesMax;
+      // atteinte à la DERNIÈRE tentative permise = une ISSUE (résolue par `outcome`), pas une boucle infinie. Un Test
+      // qui `echoue` (CRB 076 l.113) se ferme de même.
+      const exhausted = !done && (issue.echoue || (p.tentativesMax != null && p.rounds.length >= p.tentativesMax));
       if (done || exhausted) {
         sortirDeLHote(get, set, { pendingExtendedTest: null }, () => { // ferme la cascade-hôte aussi
           get().ecrireAuJournal(ligneDeTexte(t('store.extendedDone', { label: p.label, issue: t(done ? 'store.extendedOk' : 'store.extendedKo'), total, target: p.drCible })));

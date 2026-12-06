@@ -341,11 +341,12 @@ import {
   easeDifficulty,
   hydrateTR,
   cibleBrute,
+  cibleDe,
   cibleMesuree,
   probabiliteDeReussite,
   estJete,
   reverseRoll,
-  SL_ASTOUNDING,
+  seuilsDesPaliers,
   type VainqueurOppose,
   type TestResult,
   avecModificateur,
@@ -528,6 +529,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import {
+  coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
   regle,
@@ -1635,9 +1637,8 @@ export function previewAttack(
   const modsDR = visibiliteDeLAttaque(get, weapon, dist * mpt, opts?.tirIndirect);
   return {
     weapon, kind, inRange, blocked: false,
-    target: line.target, base: line.base, mods: line.mods,
+    ...cibleMesuree(line), base: line.base, mods: line.mods,
     ...(modsDR.length ? { modsDR } : {}),
-    ...(line.clamped ? { clamped: line.clamped } : {}),
     dmg, difficulty: line.difficulty,
     ...(line.difficultyCombined != null ? { difficultyCombined: line.difficultyCombined } : {}),
     ...(line.difficultyParts ? { difficultyParts: line.difficultyParts } : {}),
@@ -8477,7 +8478,7 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
   const netSL = defenderSL + bt.defSL - bt.attackerSL;
   const a: Applique = [];
   let brisee = false;
-  if (netSL >= SL_ASTOUNDING) {
+  if (netSL >= seuilsDesPaliers(coeurDeLaPartie(catalogue)).stupefiant) {
     const reste = desDeBrisDeLame(attacker, drop, catalogue).filter((d) => !des.has(d.cle));
     if (reste.length) {
       ouvrirDeDeCasse(set, attacker, reste[0], { des: [...des], reprise: { mode: 'piegeALame', defenderId: defender.id, bt, defenderSL } }, catalogue);
@@ -9342,7 +9343,8 @@ export function appliquerLaRecharge(get: Get, set: SetFn, pr: PendingReload, arm
   const porteur = battle && inBattleId(battle, pr.actorId);
   if (!battle || !porteur) return;
   porteur.aiming = false;
-  const { total, done } = progresDeRecharge(pr, porteur);
+  const { total: cumul, done, echoue } = progresDeRecharge(pr, porteur);
+  const total = echoue ? 0 : cumul; // CRB 076 l.113
   if (done) loadWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), porteur, arme, undefined, get().catalogue);
   else setReloadProgress(porteur, arme, total);
   if (pr.success && reloadGrantsAssessAdvantage(porteur, get().catalogue)) campGain(get, porteur, 1);
@@ -9566,7 +9568,7 @@ function resoudreEnLigne(get: Get, set: SetFn, c: Combatant, decl: CombatPsychDe
   const jet = garanti(row.result, c.id, 'rangée de Psychologie jetée');
   const inv = estJete(jet)
     ? inversionDeTalent(c, { skill: row.teste.skill, contexte: 'psych' }, jet.roll, cibleBrute(jet),
-      (tr) => evaluerRangeeBatch(row, hydrateTR({ ...tr, target: row.target, base: row.base })))
+      (tr) => evaluerRangeeBatch(row, hydrateTR({ ...tr, base: row.base })))
     : null;
   const r = inv && estJete(jet) ? { ...jet, ...inv } : jet;
   const trace = traceDeLaRangee(get, { ...row, result: r });
@@ -9831,7 +9833,7 @@ function entreraitEnFrenesie(get: Get, enemy: Combatant, input: EnemyTurnInput, 
   if (!actionGate('frenesie', { active: enemy, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime }).ok) return false;
   const frenetique: Combatant = { ...enemy, psychState: [...(enemy.psychState ?? []), { type: PSY.frenesie }] };
   const sA = frappeDeLaFrenesie(get, input, b, frenetique, true);
-  return sA != null && probabiliteDeReussite(cibleBrute(ligneDeFrenesie(enemy, get().catalogue))) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
+  return sA != null && probabiliteDeReussite(cibleDe(ligneDeFrenesie(enemy, get().catalogue))) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
 }
 
 /** S_A, les Blessures espérées de `frenetique`, entré en Frénésie à la place de l'Action décidée `b` (`frappeDuFrenetique`,

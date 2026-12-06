@@ -41,9 +41,8 @@ import { isInanimate, isStructure, structureEnduranceMult, structureTaille, stru
 import { agilityTestPenalty } from './encumbrance';
 import { skillBaseValue, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie } from './policy';
 import { catalogueDu } from './catalogueDu';
-import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -723,7 +722,8 @@ export const DEFENSE_LABEL: Record<'parade' | 'esquive', string> = { parade: t('
  * elle n'est qu'un échantillon (chapeau l.48), et l'exemple chiffré l.96 plafonne une situation DU
  * JETEUR (« alors qu'on se trouve dans la neige jusqu'à la taille ») avec l'État d'un adversaire.
  * États DU JETEUR hors plafond : LDB 14 l.95-96 ; LDB 16 l.11, l.13 ; Soutien LDB 12 l.189.
- * Les deux plafonds sont des règles optionnelles (`combat-plafond-bonus-difficulte`/`-malus`).
+ * Les deux plafonds sont des règles optionnelles du `4e` (`combat-plafond-bonus-difficulte`/`-malus`) ; le `5e` combine
+ * sans plafond (CRB 024 l.63).
  *
  * Les deux exemples du livre, VERBATIM (l.95-96) :
  *   « Si la situation nécessite l'ajout de deux pénalités ou plus, contentez-vous de faire la somme
@@ -749,6 +749,7 @@ export function combineMods(mods: ModLine[], cat: Catalogue = catalogueDuProcess
     else if (m.value >= 0) pos += m.value;
     else neg += m.value;
   }
+  if (coeurDeLaPartie(cat) === '5e') return free + pos + neg;
   const capBonus = regle('combat-plafond-bonus-difficulte', cat);
   const capMalus = regle('combat-plafond-malus-difficulte', cat);
   return free + Math.min(capBonus, pos) + Math.max(-capMalus, neg);
@@ -777,17 +778,7 @@ export interface DifficultyComposition {
  *  de champs : ce que le moteur transporte est ce que l'affichage met en mots (`noyau/difficultyText`). */
 export type DifficultyShown = Pick<DifficultyComposition, 'difficulty' | 'difficultyCombined'>;
 
-/**
- * COMPOSE la Difficulté d'un jet de combat à partir de ce qui pèse sur sa cible (`LDB 14 l.91-96`,
- * verbatim cité au-dessus de `combineMods`). Quatre conditions, toutes nécessaires :
- *  (a) au moins une circonstance — sinon le palier nommerait un pur artefact de plafond ;
- *  (d) une Difficulté déclarée NEUTRE (modificateur nul sous le cœur de la partie) — un site qui DÉCLARE
- *      sa Difficulté (Test de combat authoré Difficile) la garde, la composition ne peut pas l'avaler ;
- *      en attaque elle est Intermédiaire d'office (`LDB 13 l.118`), donc la composition opère.
- * Le modificateur composé tombe sur un cran de l'échelle → ce cran est la Difficulté affichée ; sinon
- * il voyage tel quel (`difficultyCombined`), et l'affichage le nomme sans jamais le rabattre sur un
- * cran voisin (`difficultyFromModifier` est un plus proche voisin : un −15 y trouverait −10).
- */
+/** La Difficulté d'un jet de combat composée de ce qui pèse sur sa cible. LDB 14 l.48, l.91-96 ; LDB 13 l.118 ; CRB 024 l.58-63 */
 export function composeDifficulty(declared: Difficulty, surLaCible: ModLine[], cat: Catalogue = catalogueDuProcessus()): DifficultyComposition {
   const circonstances = surLaCible.filter((m) => m.famille === 'circonstance');
   const circBrut = circonstances.reduce((s, m) => s + m.value, 0);
@@ -796,7 +787,7 @@ export function composeDifficulty(declared: Difficulty, surLaCible: ModLine[], c
   const ecretage: ModLine[] = circCombined === circBrut
     ? []
     : [{ label: 'plafond Difficultés', value: circCombined - circBrut, famille: 'circonstance', ref: RULE_REF['combiner-les-difficultes'] }];
-  if (!circonstances.length || modificateurDeDifficulte(declared, coeurDeLaPartie(cat)) !== 0) {
+  if (!circonstances.length || coeurDeLaPartie(cat) === '5e' || modificateurDeDifficulte(declared, '4e') !== 0) {
     return { difficulty: declared, mods: [...surLaCible, ...ecretage], circCombined };
   }
   const parts = [...circonstances, ...ecretage];

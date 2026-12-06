@@ -287,14 +287,14 @@ describe('Pré-jet de préparation de bataille — la cible rendue par le volet 
       b.actions.menerLActionDeBataille(a.id, def.id);
       const pa = b.getState().pendingActivity;
       if (!pj || !pa) { if (refus == null) ecarts.push(`${def.id} : ouverte sans refus, pré-jet ${!!pj}, jet posé ${!!pa}`); continue; }
-      const affiche = { cible: pj.pending.ligne.target, cible2: pj.ligne2?.target, difficulte: pj.pending.ligne.difficulty };
-      const jet = { cible: pa.target, cible2: pa.target2, difficulte: pa.difficulty };
+      const affiche = { cible: pj.pending.ligne.target, difficulte: pj.pending.ligne.difficulty };
+      const jet = { cible: pa.target, difficulte: pa.difficulty };
       if (JSON.stringify(affiche) !== JSON.stringify(jet)) ecarts.push(`${def.id} affiché ${JSON.stringify(affiche)} ≠ posé ${JSON.stringify(jet)}`);
       // La ligne rendue NOMME le Soutien que la valeur posée porte (LDB 12 l.187-200).
       const soutien = soutienMod(pa.support);
       if (soutien && !pj.pending.ligne.mods.some((m) => JSON.stringify(m) === JSON.stringify(soutien))) ecarts.push(`${def.id} : Soutien absent de la ligne`);
       if (pa.support) soutenues++;
-      if (pa.target2 != null) combinees++;
+      if (pa.ligne2) combinees++;
     }
     expect(ecarts).toEqual([]);
   });

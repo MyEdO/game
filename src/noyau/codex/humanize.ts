@@ -37,7 +37,7 @@ import { INDICE_TEMPLATE, seuilDeBourse, type ActorRef, type CompareOp, type Com
 import { DIFFICULTE_DE_LA_GARDE_PAR_FM, type GameOp, type Formula, type FormuleSansTirage, type ResolveWindow } from '../../engine/ops';
 import type { OpAppliquee, OpLevable } from '../../engine/faits';
 import type { Camp, Relation } from '../../engine/relations';
-import { CHAR_LABELS, DIFFICULTY_LABELS, HIT_LOCATION_LABELS, type CharKey, type ArmourBypass } from '../../engine/types';
+import { CHAR_LABELS, libelleDeDifficulte, HIT_LOCATION_LABELS, type CharKey, type ArmourBypass } from '../../engine/types';
 import { formatWardSave, traitLisible } from '../../engine/traits/dispatch';
 import { giveTrappingLabel } from '../../engine/items';
 import { cibleDeRef, libelleDePsy } from '../../engine/psych/ciblage';
@@ -48,7 +48,7 @@ import { axesImposes, seaWeatherLabel } from '../../engine/seaWeather';
 import { shipLocationLabel } from '../../engine/shipCritical';
 import { findSeaHazard, findWhirlpool } from '../../engine/seaPerils';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { findFallTable } from '../../data/schemas/catalogue/shipCriticals';
 import { effectTableDie, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
@@ -593,7 +593,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'suffocate': return t('codex.op.asphyxie');
     case 'arrowWard': return t('codex.op.protectionContreLesFleches');
     case 'domeWard': return t('codex.op.domeProtecteur', { trait: formatWardSave({ kind: 'trait', id: o.trait.id }, o.trait.value === undefined ? '?' : humanizeFormula(o.trait.value, cat), cat) });
-    case 'attackWardFM': return t('codex.op.protectionParFM', { difficulte: DIFFICULTY_LABELS[DIFFICULTE_DE_LA_GARDE_PAR_FM] });
+    case 'attackWardFM': return t('codex.op.protectionParFM', { difficulte: libelleDeDifficulte(DIFFICULTE_DE_LA_GARDE_PAR_FM, coeurDeLaPartie(cat)) });
     case 'martyr': return t('codex.op.martyr');
     case 'noBreath': return t('codex.op.sansSouffle');
     case 'noHunger': return t('codex.op.sansFaim');
@@ -646,7 +646,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'rollMutation': return t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id });
     case 'chanceInterdite': return t('codex.op.chanceInterdite', { car: deElide(CHAR_LABELS[o.characteristic]) }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'maladresseIgnoree': return t('codex.op.maladresseIgnoree') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
-    case 'incidentDeBete': return t(o.cible === 'monture' ? 'codex.op.incidentDeMonture' : 'codex.op.incidentDeBete', { test: testSkillLabel({ skill: o.skill }, cat) ?? o.skill.id, difficulte: DIFFICULTY_LABELS[o.difficulty] });
+    case 'incidentDeBete': return t(o.cible === 'monture' ? 'codex.op.incidentDeMonture' : 'codex.op.incidentDeBete', { test: testSkillLabel({ skill: o.skill }, cat) ?? o.skill.id, difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) });
     case 'faveurAcquise': return t('codex.op.faveurAcquise', { level: o.level });
     case 'rabaisDIntermede': return t('codex.op.rabaisDIntermede');
     case 'effetDurable': return t('codex.op.effetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
@@ -764,7 +764,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       + `${o.exigence === 'fouille' ? t('codex.op.navireHostile.fouille') : ''}`;
     case 'infestation': return t('codex.op.infestation', {
       test: testSkillLabel(o.test, cat) ?? o.test.crewTestType,
-      difficulte: DIFFICULTY_LABELS[o.test.difficulty], dr: o.drCible,
+      difficulte: libelleDeDifficulte(o.test.difficulty, coeurDeLaPartie(cat)), dr: o.drCible,
       nuit: humanizeFlow(o.chaqueNuit, [], cat),
     }) + `${o.surDRNegatif ? t('codex.op.infestation.attaques', { assaut: humanizeFlow(o.surDRNegatif, [], cat) }) : ''}`;
     case 'combatEnMer': return t('codex.op.combatEnMer', { nombre: o.adversaire.nombre, adversaire: refLabel('creatures', { id: o.adversaire.id }, undefined, cat) })

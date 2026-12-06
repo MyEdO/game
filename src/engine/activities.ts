@@ -16,7 +16,8 @@ import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestD
 import { maxBy } from './pick';
 import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type EchecSansJet } from './tests';
+import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type CibleMesuree, type EchecSansJet } from './tests';
+import { getTestPolicy } from './testPolicy';
 import {
   skills,
   specPoolOf,
@@ -171,7 +172,7 @@ export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: num
     if (fb.length) return fb;
   }
   const on = res.success ? 'reussite' : 'echec';
-  const palier = palierDuJet(res.sl, res.roll);
+  const palier = palierDuJet(res.sl, res.roll, getTestPolicy().coeur);
   return bands.filter((b) => b.on !== 'maladresse' && (b.on == null || b.on === on)
     && (b.minSL == null || res.sl >= b.minSL) && (b.maxSL == null || res.sl <= b.maxSL)
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === res.roll));
@@ -363,15 +364,13 @@ export type TravelActivitySpec = {
   drTarget?: number;
 } & (
   | { target: null; test?: never; refus?: never }
-  | {
+  | Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & {
     /** Test de la voie retenue : la meilleure tentable de l'acteur, sinon la première voie. */
     test: TestDesigne;
     /** Difficulté effective de la voie (gate de Classe appliqué). */
     difficulty: Difficulty;
     /** Modificateurs NOMMÉS sur la cible, ceux de l'appelant. */
     mods: ModLine[];
-    /** Cible effective (Difficulté + `skillMod` + `mods`, bornée). */
-    target: number;
     /** L'acteur ne peut tenter AUCUNE voie de l'Activité (`peutTenter`, LDB 09 l.30 ; LDB 16 l.113) :
      *  refus NOMMÉ de la première voie — la ligne naît `ECHEC_SANS_JET` (#2588 Q1). */
     refus?: PlayerText;
@@ -406,7 +405,7 @@ export function travelActivitySpec(
   const { test } = retenue.voie;
   return {
     activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods,
-    target: clampTarget(retenue.brute).target, skillMod, drTarget,
+    ...clampTarget(retenue.brute), skillMod, drTarget,
     ...(best ? {} : { refus: refusNePeutTenter(actor, test) }),
   };
 }

@@ -3,7 +3,7 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../../engine/flowCore';
 import type { Pt } from './path';
 import { surfaceClimbImpossible } from '../../engine/movement';
-import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isDoubleRoll } from '../../engine/tests';
 import { fingersLost } from '../../engine/trauma';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';
@@ -66,10 +66,10 @@ function chuteDEscalade(
     : { type: 'fall', target: 'groupe', metres, to: appui.to };
 }
 
-/** #4188 · LDB 12 l.111-127 · LDB 18 l.251 */
+/** #4188 · LDB 12 l.111-127 · LDB 18 l.251 · CRB 024 l.43-46 */
 export function chuteSurEchecDEscalade(escalade: EscaladeEnAttente, sl: number, roll: number, acteur: Combatant | undefined, cat: Catalogue): ChuteDEscalade | undefined {
   if (!escalade.chute) return undefined;
-  if (sl <= SEUIL_CHUTE || (regle('test-critiques-doubles', cat) && isDoubleRoll(roll))) return escalade.chute;
+  if (sl <= SEUIL_CHUTE || (coeurDeLaPartie(cat) === '4e' && regle('test-critiques-doubles', cat) && isDoubleRoll(roll))) return escalade.chute;
   if (!acteur) return undefined;
   const doigtsPerdus = Math.max(fingersLost(acteur, 'brasG'), fingersLost(acteur, 'brasD'));
   const unites = roll % 10;

@@ -47,6 +47,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { extendedTestStep } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { TIME_COST } from '../engine/timeCost';
 import { marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire } from '../engine/shipCritical';
 import { ligneDeTexte } from '../engine/journal';
@@ -219,7 +220,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
   const test: RollRequest['test'] = { skill: opportunite.test.skill };
   ouvrirLeTestEtendu({
     actorId: hero.id, label: dataLabel(def.label), skillLabel: libelleDeRef('skills', opportunite.test.skill, undefined, catalogue), skill: opportunite.test.skill,
-    target: effectiveTarget(hero, test, opportunite.test.difficulty), drCible: opportunite.drCible,
+    ...effectiveTarget(hero, test, opportunite.test.difficulty), drCible: opportunite.drCible,
     tentativesMax: opportunite.tentativesMax,
     outcome: { kind: 'merActiviteOpportunite', meta: { heroId: hero.id, investBrass: invest * PA_PER_CO } },
     stake: stakeRef('activite', def.id, undefined, catalogue),
@@ -604,8 +605,9 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
     return prochain ? { insert: [prochain] } : reprendre(t('sact.entretienVoileSansEquipage'));
   }
   if (!step.result) return;
-  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, voilure.dr);
+  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, voilure.dr, getTestPolicy(get().catalogue).coeur);
   get().avancerLeTemps(TIME_COST.combatRound);
+  if (resultat.echoue) return reprendre(t('sact.entretienEchec')); // CRB 076 l.113
   if (resultat.done) {
     const actuel = get().vessel;
     const cleActuelle = actuel && critiqueVise(step, { vessel: actuel }, index);

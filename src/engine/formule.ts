@@ -3,7 +3,7 @@
  */
 import { bonus, bonusDe, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
@@ -66,7 +66,7 @@ export function evaluer<J>(
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
   if ('valeurCargaison' in f) return ref.valeurCargaison?.() ?? 0;
   if ('bareme' in f) return ref.bareme?.(f) ?? 0;
-  if ('rule' in f) { const v = regle(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
+  if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
   if ('parTranche' in f) return Math.floor(sous(f.of) / f.parTranche);
   if ('sum' in f) return f.sum.reduce<number>((acc, term) => acc + sous(term), 0);

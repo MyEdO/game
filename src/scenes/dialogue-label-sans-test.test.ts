@@ -25,7 +25,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CHAR_LABELS, DIFFICULTY_LABELS } from '../engine/types';
+import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, type Difficulty } from '../engine/types';
 import { formatMoney, spellMoney } from '../engine/money';
 import { mesurerLibellesDeReponse } from '../../scripts/guards/lib/dialogueLabelTest.mjs';
 import { avisLibelleRecopie, validateScene } from '../noyau/validateScene';
@@ -38,7 +38,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const CAT = catalogueDuBanc();
 
 /** Le vocabulaire que la garde ne redéclare pas : il vient de SA source. */
-const VOC = { carac: CHAR_LABELS, difficultes: DIFFICULTY_LABELS, monnaie: { formater: formatMoney, epeler: spellMoney } };
+const VOC = { carac: CHAR_LABELS, difficultes: Object.fromEntries((Object.keys(DIFFICULTY_NAMES) as Difficulty[]).map((d) => [d, libelleDeDifficulte(d, '4e')])), monnaie: { formater: formatMoney, epeler: spellMoney } };
 
 /** Flux à Test d'un choix jouet : Crochetage, Difficile. */
 const fluxDeTest = (over: Record<string, unknown> = {}) => ({
@@ -104,7 +104,7 @@ describe('#1869 — le libellé d’une réponse ne dit pas le Test de son propr
   });
 
   it('la DIFFICULTÉ déclarée : nommée sous sa forme complète comme sous son seul nom', () => {
-    expect(trouvaille(`Ouvrir — ${DIFFICULTY_LABELS.difficile}`)).toBe(DIFFICULTY_LABELS.difficile);
+    expect(trouvaille(`Ouvrir — ${libelleDeDifficulte('difficile', '4e')}`)).toBe(libelleDeDifficulte('difficile', '4e'));
     expect(trouvaille('Ouvrir (Difficile)')).toBe('Difficile');
   });
 

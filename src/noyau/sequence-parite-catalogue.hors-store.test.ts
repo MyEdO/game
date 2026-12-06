@@ -21,7 +21,7 @@ import { stepDetail, stepFraction, stepPrecision } from './rollSeam';
 import { findTrappingById, dataLabel } from '../data';
 import { catalogueDuBanc } from './banc.testkit';
 import { riverForceLabel } from '../engine/riverNavigation';
-import { DIFFICULTY_LABELS, locationLabel } from '../engine/types';
+import { libelleDeDifficulte, locationLabel } from '../engine/types';
 import { shipLocationLabel } from '../engine/shipCritical';
 import { riverLocLabel } from './riverVoyageFlow';
 import { refLabel, findCareerById, trappingRefLabel } from '../data';
@@ -681,7 +681,7 @@ const V8C5: Site[] = [
     avant: `${HEROS5} — Natation (${'Complexe (−10)'}) : ${'emporté par les flots (noyé)'}.`,
     apres: t('wreck.applierLine', {
       name: HEROS5,
-      test: t('step.sujetPrecision', { sujet: refLabel('skills', { id: 'natation' }), precision: DIFFICULTY_LABELS.complexe }),
+      test: t('step.sujetPrecision', { sujet: refLabel('skills', { id: 'natation' }), precision: libelleDeDifficulte('complexe', '4e') }),
       issue: t('wreck.issueDrowns'),
     }),
   },

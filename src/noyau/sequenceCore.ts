@@ -33,6 +33,7 @@ import {
 } from './sequenceContract';
 import { runCascadeImmediate, stepInteraction, stepReady } from './cascade';
 import { estJete, extendedTestStep } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';
 import { bonus, bonusDe } from '../engine/characteristics';
 import { applyOps, type GameOp } from '../engine/ops';
@@ -203,29 +204,31 @@ export function sequenceVolleyRounds(rules: SequenceVolleyRules, lanceurs: numbe
 /* ── FAMILLE (1) : ACCUMULATEUR PAR CAMP ─────────────────────────────────────────────────────────*/
 
 /** Un pas de cumul POUR UN CAMP — délègue au Test étendu canonique (`extendedTestStep`,
- *  LDB 12 l.170-179 : le DR du Round s'ajoute, le total est planché à 0, `done` à la cible). Le socle
+ *  LDB 12 l.170-179 ; CRB 076 l.111-113). Le socle
  *  l'appelle UNE FOIS PAR CAMP sur le MÊME état : plus aucun jeu ne tient deux compteurs jumeaux. */
 export function sequenceCumulDuCamp<P>(
   seq: SequenceState<P>,
   camp: string,
   r: { success: boolean; sl: number },
-): { total: number; done: boolean } {
-  return extendedTestStep(seq.cumuls[camp] ?? 0, r, seq.parametres.target ?? Number.POSITIVE_INFINITY);
+): { total: number; done: boolean; echoue: boolean } {
+  return extendedTestStep(seq.cumuls[camp] ?? 0, r, seq.parametres.target ?? Number.POSITIVE_INFINITY, getTestPolicy().coeur);
 }
 
 /** Les cumuls de TOUS les camps après leur manche — un seul appel, un Record neuf. */
 export function sequenceCumulsDeLaManche<P>(
   seq: SequenceState<P>,
   rounds: Record<string, { success: boolean; sl: number }>,
-): { cumuls: Record<string, number>; atteints: string[] } {
+): { cumuls: Record<string, number>; atteints: string[]; perdants: string[] } {
   const cumuls: Record<string, number> = { ...seq.cumuls };
   const atteints: string[] = [];
+  const perdants: string[] = [];
   for (const [camp, r] of Object.entries(rounds)) {
     const step = sequenceCumulDuCamp(seq, camp, r);
     cumuls[camp] = step.total;
     if (step.done) atteints.push(camp);
+    if (step.echoue) perdants.push(camp); // CRB 076 l.113
   }
-  return { cumuls, atteints };
+  return { cumuls, atteints, perdants };
 }
 
 /* ── FAMILLE (2) : TABLE DE SCORE PAR PLAGE DE DR ────────────────────────────────────────────────

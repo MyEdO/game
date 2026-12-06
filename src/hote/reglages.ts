@@ -7,7 +7,7 @@
 import {
   avecSigne,
   coeurDeLaPartie,
-  DIFFICULTY_LABELS,
+  DIFFICULTY_NAMES,
   initialNet,
   OPTIONAL_RULES,
   PREFERENCES,
@@ -101,7 +101,7 @@ const enPourcent = (f: Forme): boolean => f.kind === 'param' && f.min === 0 && f
 /** Le libellé du choix `o` de l'entrée `f` : celui que sa donnée lui donne (`libelles`), sinon le nom d'une
  *  Difficulté (LDB 12 l.143-151), sinon sa valeur. */
 const libelleDuChoix = (f: Forme, o: string): string =>
-  f.libelles?.[o] ?? (o in DIFFICULTY_LABELS ? t(`difficulty.${o as Difficulty}`) : o);
+  f.libelles?.[o] ?? (o in DIFFICULTY_NAMES ? t(`difficulty.${o as Difficulty}`) : o);
 
 /** La valeur `v` de la règle `r` telle qu'elle se lit : signée pour un modificateur, en négatif pour un malus. */
 const lecture = (r: OptionalRule, v: number): string =>

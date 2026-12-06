@@ -69,7 +69,7 @@ import {
   refusNePeutTenter,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
-import { cibleBrute, probabiliteDeReussite, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { cibleDe, cibleMesuree, probabiliteDeReussite, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { acquisitionPsychoActive, CALME, calmeDAcquisition } from '../engine/psychology';
@@ -1390,7 +1390,7 @@ function preparerLeTestDeScene(
       // La LIGNE MONTÉE voyage avec le candidat : base NUE + lignes nommées telles que le monteur les
       // a émises (famille et fiche comprises). L'affichage n'a plus rien à recomposer.
       base: line.base, ...(line.mods ? { mods: line.mods } : {}),
-      target: line.target, ...(line.clamped != null ? { clamped: line.clamped } : {}),
+      ...cibleMesuree(line),
       psychMod: psychMod || undefined,
       psychDetail: groupes && psychLabel ? t('eff.psychologieSocialeEnvers', { mods: psychLabel, groupes: groupesLabel(groupes, cat) }) : undefined,
       itemUid: tool?.uid,
@@ -1417,9 +1417,9 @@ export function previsualiserLeTest(
   if (!candidats) return undefined;
   const candidat = candidats.candidates.find(({ id }) => id === acteurId);
   if (!candidat) return undefined;
-  const { target, clamped, base, mods } = candidat;
-  const ligne = { target, clamped, base, mods, difficulty: candidats.difficulty };
-  return { ligne, chances: probabiliteDeReussite(cibleBrute(ligne)) };
+  const { base, mods } = candidat;
+  const ligne = { ...cibleMesuree(candidat), base, mods, difficulty: candidats.difficulty };
+  return { ligne, chances: probabiliteDeReussite(cibleDe(ligne)) };
 }
 
 /** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
@@ -1466,7 +1466,7 @@ export function openSkillTest(
     pendingTest: {
       actorId: def.id, label, skill, skillValue: def.value, difficulty,
       sujet: { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }, // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
-      requireSL: spec.requireSL ?? 0, target: def.target, clamped: def.clamped, base: def.base, mods: def.mods, psychMod: def.psychMod, psychDetail: def.psychDetail,
+      requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
       capriciousRoll, capriciousDR: capDR || undefined,
@@ -2994,11 +2994,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cat = env.get().catalogue;
       // Cible montée par le MONTEUR CANONIQUE : la valeur SOUTENUE de `soutenuPar` se déclare avec
       // son Soutien, l'écrêtage est celui de `rollTest` (`clampTarget`), plus une borne recopiée ici.
-      const { target } = rollStep({
+      const ligne = rollStep({
         actor: best.actor, test: { skill: e.skill, characteristic: e.characteristic },
         difficulty, valeur: best.value, soutien: best.support,
       }, cat);
-      env.get().ouvrirLeTestEtendu({ actorId: best.actor.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'), ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}), target, drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat), ...(best.support.count > 0 ? { support: best.support } : {}) });
+      env.get().ouvrirLeTestEtendu({ actorId: best.actor.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'), ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}), ...cibleMesuree(ligne), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat), ...(best.support.count > 0 ? { support: best.support } : {}) });
     },
   },
   forceDoor: {

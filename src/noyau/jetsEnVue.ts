@@ -34,6 +34,8 @@ import {
   type OrigineDuJet,
   type TestResult,
   cibleBrute,
+  cibleMesuree,
+  type CibleMesuree,
   verdictNaturel,
 } from '../engine/tests';
 import type { TestJete } from './bus';
@@ -564,7 +566,7 @@ export function lectureDuTotal(s: CascadeStep, total: number, cat: Catalogue = c
 /** Le nom de la table d'une étape à table, celui que sa définition porte. */
 export const libelleDeTable = (s: CascadeStep, cat: Catalogue = catalogueDuProcessus()): string | undefined => (s.table ? tableStepDef(s.table.tableId, cat)?.label : undefined);
 
-type JetLu = { roll: number; target?: number; sl?: number; success?: boolean } | null | undefined;
+type JetLu = ({ roll: number; sl?: number; success?: boolean } & Partial<CibleMesuree>) | null | undefined;
 type ReglagesDeLigne = {
   id?: string;
   reference?: ReferenceDeJet | null;
@@ -593,7 +595,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: nu
   const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, critique, maladresse, forcee, puissance } = options;
   const teste: TestJete['reference'] | null | undefined = puissance ? { genre: 'puissance' } : reference;
   const c = r?.target ?? cible ?? null;
-  const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ target: c }), undefined, getTestPolicy(cat)).success);
+  const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
   return {
     genre: 'test', id, qui: qui ?? null, test, reference, ...(sort ? { sort } : {}),
     cible: masque ? null : c,
@@ -922,7 +924,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!pa) return null;
     const r = pa.roll != null ? { roll: pa.roll, target: pa.target, sl: pa.sl, success: pa.success } : null;
     const lignes = [ligne(pa.heroId, pa.skillLabel, r, pa.target, undefined, cat)];
-    if (pa.target2 != null && pa.skill2) lignes.push(ligne(pa.heroId, pa.skill2, pa.roll != null ? { roll: pa.roll, target: pa.target2, sl: pa.sl2 ?? 0, success: pa.success2 } : null, pa.target2, undefined, cat));
+    if (pa.ligne2 && pa.skill2) lignes.push(ligne(pa.heroId, pa.skill2, pa.roll != null ? { roll: pa.roll, ...cibleMesuree(pa.ligne2), sl: pa.sl2 ?? 0, success: pa.success2 } : null, pa.ligne2.target, undefined, cat));
     const armee = s.massBattle?.ennemi;
     if (!armee || pa.enemyValue == null || pa.enemyRoll == null) return vue('activite', lignes);
     lignes.push(ligne(armee.combatant.id, libelleDePuissance(armee.label), evaluateTest(pa.enemyRoll, cibleDuTest(pa.enemyValue, undefined, undefined, getTestPolicy(cat)), undefined, getTestPolicy(cat)), null, { masque: r ? undefined : 'roll', puissance: true }, cat));

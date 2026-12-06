@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
-import { DIFFICULTY_LABELS, type Combatant } from '../engine/types';
+import { libelleDeDifficulte, type Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { TavernPayload } from './tavernFlow';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -66,14 +66,14 @@ describe('L’Arène — Tireur d’élite, « un cran plus facile » (NADJ 16 l
     expect((get().sequence!.chargeUtile as TavernPayload).specials, 'figés à l’ouverture, au seul siège qui a le Talent')
       .toEqual({ [a.id]: [expect.objectContaining({ effet: 'cran', hasTalent: 'tireur-d-elite', steps: 1 })] });
 
-    expect(optionCornes(), 'le choix le DIT').toContain(DIFFICULTY_LABELS.facile);
+    expect(optionCornes(), 'le choix le DIT').toContain(libelleDeDifficulte('facile', '4e'));
     vise('2');
     expect(lancer().participants![0].difficulty).toBe('facile');
     rate();
     for (let i = 1; i < 5; i++) { vise('0'); rate(); }
 
     expect(courant()?.actorId, 'le passage du vis-à-vis').toBe(b.id);
-    expect(optionCornes()).toContain(DIFFICULTY_LABELS.accessible);
+    expect(optionCornes()).toContain(libelleDeDifficulte('accessible', '4e'));
     vise('2');
     expect(lancer().participants![0].difficulty).toBe('accessible');
   });

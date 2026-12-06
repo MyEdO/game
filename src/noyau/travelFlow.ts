@@ -57,8 +57,8 @@ import { applyHealWounds } from '../engine/healing';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { rollTest, testDetail, type TestResult } from '../engine/tests';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
 import { partyAssisted, supportSplit, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { addCondition, removeCondition, stacks } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
@@ -1167,7 +1167,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       out.hours += 1 / gallopKmh;
       continue;
     }
-    const stupefiant = roll.sl <= -6; // Échec Stupéfiant (EDOC 07 l.253)
+    const stupefiant = roll.sl <= -seuilsDesPaliers(coeurDeLaPartie(get().catalogue)).stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
     out.entries.push({
       actorId: driver.actor.id, icon: 'voyage/charrette', label: 'Conduite d’attelage (allure forcée)',
       // La rangée du récap NOMME ce qui compose la valeur : le Soutien des passagers (LDB 12, fondu
@@ -1571,7 +1571,7 @@ export const TABLES = {
         }
         return finalizeForcedPace(get, set, { km: Math.min(km, kmLeft), hours, vehicleOut: false, vehicleLame: false }, j);
       }
-      const stupefiant = step.result.sl <= -6; // Échec Stupéfiant (EDOC 07 l.253)
+      const stupefiant = step.result.sl <= -seuilsDesPaliers(coeurDeLaPartie(get().catalogue)).stupefiant; // EDOC 07 l.253 ; CRB 024 l.108
       // Le jet du conducteur est DÉJÀ affiché par la rangée de l'étape — pas de re-print
       // (#295 Lot 5) ; les bêtes de l'attelage n'ont AUCUNE rangée dédiée — le journal les porte seul.
       const j: EntreeDuJournal[] = [ligneDeTexte(t('tf.marcheForceeRatee', { name, stupefiant: stupefiant ? t('tf.fragmentStupefiant') : '' }))];

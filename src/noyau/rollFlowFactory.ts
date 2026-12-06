@@ -24,7 +24,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TestPolicy } from '../engine/testPolicy';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
@@ -50,7 +50,7 @@ import {
   forcedTR,
   reussiteForcee,
   bestForcedRoll,
-  cibleBrute,
+  cibleDe,
   relancer,
   jeterLeDe,
   type CeQueTeste,
@@ -237,7 +237,7 @@ export interface ForcedResolve {
  */
 export interface ForcedPick {
   roll: number;
-  /** Cible du dé (`cibleBrute` d'un jet posé) : le constructeur qui réévalue le dé (`evaluateTest`/`forcedTR`) la borne
+  /** Cible du dé (`cibleDe` du jet posé) : le constructeur qui réévalue le dé (`evaluateTest`/`forcedTR`) la borne
    *  et en mesure l'écrêtage lui-même. */
   cible: Cible;
   /** Valeur NUE testée (avant Difficulté et modificateurs), quand le slot la porte : le `TestResult`
@@ -251,10 +251,10 @@ export interface ForcedPick {
   max?: number;
 }
 
-/** Dé LU sur un jet posé (`TestResult`, `RollBreakdown`, ou sa projection stockée) : sa cible AVANT
- *  bornage (`cibleBrute`) et sa valeur nue. SEULE forme de lecture des accesseurs de dé. */
+/** Dé LU sur un jet posé (`TestResult`, `RollBreakdown`, ou sa projection stockée) : la cible d'un dé qui le remplace
+ *  (`cibleDe`) et sa valeur nue. SEULE forme de lecture des accesseurs de dé. */
 export function deDuJet(t: CibleMesuree & { roll: number; base?: number }, critable = false): ForcedPick {
-  return { roll: t.roll, cible: cibleBrute(t), ...(t.base != null ? { base: t.base } : {}), critable };
+  return { roll: t.roll, cible: cibleDe(t), ...(t.base != null ? { base: t.base } : {}), critable };
 }
 
 /**
@@ -735,7 +735,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   // (LDB 17 l.68) sur un Test qu'il vient de forcer, et le sélecteur disparaîtrait sous ses doigts.
   // Avant le jet, repli sur `dieTarget` (la cible n'existe encore nulle part ailleurs).
   const lensDieTarget = (slot: Slot, actor: Combatant | undefined, s?: Jeu): Cible | null =>
-    (L?.actorTR(slot) ? cibleBrute(L.actorTR(slot)!) : null) ?? (actor && L?.dieTarget ? L.dieTarget(slot, actor, s) : null);
+    (L?.actorTR(slot) ? cibleDe(L.actorTR(slot)!) : null) ?? (actor && L?.dieTarget ? L.dieTarget(slot, actor, s) : null);
   // ACCESSEUR DE DÉ, dérivé UNE fois : déclaré par la spec, sinon obtenu de la lentille (le jet POSÉ fait
   // foi — sa cible reste vraie une fois le Test réussi, là où `dieTarget` encode « reste-t-il à forcer ? »
   // et s'éteint).
@@ -783,11 +783,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     return !spec.multi && spec.jetImpose?.(p as unknown as Slot) ? 'jetImpose' : null;
   };
   /** La voie d'INVERSION du slot (LDB 23 l.209/218 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
-   *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. */
-  const voieDInversion = (s: Jeu, get: Get<Jeu>, p: P, slot: Slot):
+   *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. Le `5e`
+   *  ne l'offre pas : son inversion est l'Avantage du jet (CRB 024 l.50-54). */
+  const voieDInversion = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot):
     { actor: Combatant; cur: { roll: number; cible: Cible }; q: ReverseQuery; evaluer: EvaluationDeRangee; policy: TestPolicy | undefined } | FermetureDuJet => {
     const rev = spec.reverse;
-    if (!rev) return 'nonOffert';
+    if (!rev || coeurDeLaPartie(catalogueDu(s)) === '5e') return 'nonOffert';
     if (spec.jetImpose?.(slot)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!spec.rolled(slot, s)) return 'jetNonLance';

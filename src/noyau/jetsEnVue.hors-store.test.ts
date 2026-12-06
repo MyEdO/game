@@ -162,7 +162,7 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
   testEtendu: {
     patch: {
       pendingCascade: cascade(etapeHote('testEtendu')),
-      pendingExtendedTest: { actorId: H.id, label: 'Porte', skillLabel: 'Force', characteristic: 'force', target: 45, drCible: 4, total: 0, rounds: [{ id: 'r1', result: { roll: 21, sl: drFixe(2), success: verdictFixe(true) } }] },
+      pendingExtendedTest: { actorId: H.id, label: 'Porte', skillLabel: 'Force', characteristic: 'force', target: 45, drCible: 4, total: 0, rounds: [{ id: 'r1', result: { target: 45, roll: 21, sl: drFixe(2), success: verdictFixe(true) } }] },
     },
     flux: ['testEtendu'],
   },

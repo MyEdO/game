@@ -26,6 +26,7 @@ import { inanimateCombatant } from './inanimate';
 import { rollVehicleProblem, type TravelTableEntry } from './travelTables';
 import { rollTest, isImpressiveFailure, isAstoundingFailure, type JetDeTest, type TestResult } from './tests';
 import { COND } from './conditions';
+import { getTestPolicy } from './testPolicy';
 import type { MilieuDeNavigation } from './shipBuild';
 import type { TestDesigne } from './skills';
 
@@ -172,8 +173,9 @@ export function forcedPaceBeastCheck(a: ForcedPaceAnimal, rng: RNG): ForcedPaceA
   const resistance = rollTest(JET_DE_LA_BETE, a.valeurResistance, DIFFICULTE_DE_LA_BETE, rng);
   const etats: string[] = [];
   if (!resistance.success) etats.push(COND.extenue);
-  if (isImpressiveFailure(resistance.success, resistance.sl)) etats.push(COND.extenue);
-  const blessures = isAstoundingFailure(resistance.success, resistance.sl)
+  const { coeur } = getTestPolicy();
+  if (isImpressiveFailure(resistance.success, resistance.sl, coeur)) etats.push(COND.extenue);
+  const blessures = isAstoundingFailure(resistance.success, resistance.sl, coeur)
     ? Math.max(1, d10(rng) - (a.be ?? 0))
     : 0;
   return { resistance, etats, blessures };

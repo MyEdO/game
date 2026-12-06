@@ -45,7 +45,8 @@ export {
   CATEGORY_BY_SOURCE_KIND,
   CHAR_KEYS,
   DIFFICULTE_PAR_DEFAUT,
-  DIFFICULTY_LABELS,
+  DIFFICULTY_NAMES,
+  libelleDeDifficulte,
   LOCALISATIONS_DE_COUP,
   locationLabel,
   type Difficulty,
@@ -241,11 +242,9 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export type { Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
-  coeurDeLaPartie,
   effacerLesSurcharges,
   memesRegles,
   refusDesSurcharges,
-  regleOffertePour,
   surchargerUneSaisie,
   surchargesHorsPartie,
   type OptionalRule,
@@ -791,7 +790,8 @@ export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
-export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+export { coeurDeLaPartie, entreeDe, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
+export { getTestPolicy } from '../engine/testPolicy';
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';

@@ -31,6 +31,7 @@ import { bonusDe } from '../engine/characteristics';
 import { pionsRetirables, removeCondition, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, type EchecSansJet } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite } from './activityIssue';
 import { rollStep, monoStep, displayStep, bandStep, choiceStep, pousseSi, tableStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -329,7 +330,7 @@ function bilanDeLEtape(s: Jeu, stages: number) {
   return {
     fourrages: [...fourrages],
     camps: agg.aRepartir.campCare ?? [],
-    carte: jetsDeCarte.length ? { cible, ...extendedTestSteps(plan.extendedProgress ?? 0, jetsDeCarte, cible) } : null,
+    carte: jetsDeCarte.length ? { cible, ...extendedTestSteps(plan.extendedProgress ?? 0, jetsDeCarte, cible, getTestPolicy().coeur) } : null,
     rencontre: stageEncounterCategory(results),
     pleinAir: agg.gates.includes('suppressExposure'),
   };
@@ -337,7 +338,7 @@ function bilanDeLEtape(s: Jeu, stages: number) {
 
 /** Les lignes du bilan `b` : les cartes. */
 function lignesDuBilan(b: NonNullable<ReturnType<typeof bilanDeLEtape>>): string[] {
-  return b.carte ? [b.carte.done ? t('tp.mapDone', { dr: b.carte.cible }) : t('tp.mapProgress', { total: b.carte.total, target: b.carte.cible })] : [];
+  return b.carte ? [b.carte.done ? t('tp.mapDone', { dr: b.carte.cible }) : b.carte.echoue ? t('tp.mapFailed') : t('tp.mapProgress', { total: b.carte.total, target: b.carte.cible })] : [];
 }
 
 function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {
@@ -455,7 +456,7 @@ export const TABLES = {
       const vivants = get().party.filter((x) => !x.dead && !x.outOfRencontre);
       const rations = bilan.fourrages.flatMap(([id, n]) => donnerLesRations(vivants, n, get().forgerUnId, get().catalogue, { entite: { kind: 'activite', id } }));
       // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
-      if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.total } });
+      if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.echoue ? 0 : bilan.carte.total } }); // CRB 076 l.113
       set({ party: [...get().party] });
       const jours = get().travelPlan?.recap?.days ?? [];
       if (bilan.pleinAir && jours.length) jours[jours.length - 1].pleinAir = true;

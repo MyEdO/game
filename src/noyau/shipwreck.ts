@@ -10,9 +10,9 @@ import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { isOutOfAction } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
+import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { startCascade } from './cascade';
 import { rollSansPilote, rollStep } from './rollSeam';
 import { humanControlled } from './netOwnership';
@@ -30,7 +30,7 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
  *  la policy `mer-naufrage-natation`. UN foyer pour les DEUX chemins (inline sans pilote / applier de cascade) et
  *  pour le document que l'hôte rédige. */
 export const swimTestLabel = (diff: Difficulty, cat: Catalogue = catalogueDuProcessus()): PlayerText =>
-  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, cat), precision: DIFFICULTY_LABELS[diff] });
+  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, cat), precision: libelleDeDifficulte(diff, coeurDeLaPartie(cat)) });
 
 // LDB 09 l.372-376
 const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;

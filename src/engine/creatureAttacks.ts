@@ -10,11 +10,11 @@
  */
 import { traitLisible } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { reecrireFlow } from './flowCore';
 import type { TraitInstance, TraitList } from './statEntry';
-import { DIFFICULTY_LABELS, type Combatant, type Difficulty, type Weapon } from './types';
+import { libelleDeDifficulte, type Combatant, type Difficulty, type Weapon } from './types';
 
 type BreathTypeData = EntreeDuDataset<'breathTypes'>;
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -98,7 +98,7 @@ function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefine
   const suites = regles.flatMap((r) => [
     ...(r.etat ? [t('souffle.enjeu.etat', { etat: entreeDe('etats', r.etat, cat)?.label ?? r.etat })
       + (r.trancheDeBlessures ? t('souffle.enjeu.parTranche', { n: r.trancheDeBlessures }) : '')
-      + (difficulte ? t('souffle.enjeu.difficulte', { difficulte: DIFFICULTY_LABELS[difficulte] }) : '')] : []),
+      + (difficulte ? t('souffle.enjeu.difficulte', { difficulte: libelleDeDifficulte(difficulte, coeurDeLaPartie(cat)) }) : '')] : []),
     ...(r.endommageLEquipement ? [t('souffle.enjeu.equipement')] : []),
     ...(r.fumee ? [t('souffle.enjeu.fumee')] : []),
   ]);

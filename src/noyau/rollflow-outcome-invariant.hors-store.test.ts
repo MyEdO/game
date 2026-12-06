@@ -467,7 +467,8 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
         pendingActivity: {
           ...fixture.pendingActivity as Record<string, unknown>,
           target: 58,
-          target2: 36,
+          ligne: { base: 58, mods: [], target: 58, difficulty: 'intermediaire' },
+          ligne2: { base: 36, mods: [], target: 36, difficulty: 'intermediaire' },
           teste2: TESTE_DE_TEST,
           success2: false,
           sl2: -6,

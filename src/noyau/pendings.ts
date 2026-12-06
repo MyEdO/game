@@ -30,7 +30,7 @@ import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
-import type { TestResult, OpposedResult, EchecSansJet, JetPose, DR, Verdict } from '../engine/tests';
+import type { TestResult, OpposedResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict } from '../engine/tests';
 import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
@@ -58,7 +58,7 @@ import type { IdDActivite, IdDeChoixDeCibles, IdDeLigneDeButin, IdDePlaieDeLOper
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
  *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
  *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
-export type CrewRoleRoll = (Pick<JetPose, 'roll' | 'target' | 'clamped' | 'sl'> & { sansJet?: undefined }) | EchecSansJet;
+export type CrewRoleRoll = (Pick<JetPose, 'roll' | 'sl'> & CibleMesuree & { sansJet?: undefined }) | EchecSansJet;
 
 /** Une ligne de butin d'équipement ATTRIBUABLE par portrait — partagée entre l'écran de victoire et la fenêtre de loot
  *  (fouille/Test/dialogue). `magic` = qualités cachées ou ajoutées, révélables par Évaluation. Elle se désigne par son
@@ -202,7 +202,7 @@ export interface PendingTest {
    *  qui lance via réglage `test.testeur` (au lieu d'une désignation automatique). Chaque entrée porte sa
    *  valeur/cible/malus ET sa LIGNE MONTÉE (`base`/`mods` — le Soutien et les États diffèrent d'un
    *  candidat à l'autre), pour re-cibler le Test sans recalcul. Absent/≤1 → pas de choix. */
-  candidates?: { id: string; label: string; value: number; target: number; clamped?: number; base?: number; mods?: ModLine[]; psychMod?: number; psychDetail?: string; itemUid?: string; support?: SupportDetail }[];
+  candidates?: ({ id: string; label: string; value: number; target: number; base?: number; mods?: ModLine[]; psychMod?: number; psychDetail?: string; itemUid?: string; support?: SupportDetail } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>)[];
   /** ÉCRÊTAGE réellement subi par `target` (bornes de `TestPolicy`, `engine/tests.clampTarget`) —
    *  informatif : la modale NOMME « plafond 99 : −N » au lieu de le déduire de la valeur de la cible. */
   clamped?: number;
@@ -1530,7 +1530,7 @@ export interface PendingCastOpposition extends MultiPending<OppositionParticipan
 
 /** Un Round d'un Test Étendu : le jet de CE Round (slot du flux multi SÉQUENTIEL). */
 export interface ExtendedTestRound extends RollParticipant {
-  result: Pick<JetPose, 'roll' | 'sl' | 'success'> | null;
+  result: JetPose | null;
 }
 /** Un héros qui frappe la porte : participant du flux MULTI PARALLÈLE (son propre jet + dégâts). */
 export interface ForceDoorParticipant extends RollParticipant {
@@ -1591,7 +1591,7 @@ export interface PendingEtalLot extends MultiPending<EtalLotRow> {
  *  Résilience), le DR de chaque Round CUMULÉ — la réussite d'un Round DÉPEND du total des précédents.
  *  Ex. enfoncer une porte renforcée (DR cible 20). Le câblage par Round vit dans `FLOWS.testEtendu`,
  *  la progression (cumul + Round suivant + réussite) dans `jetValider('testEtendu')`. */
-export interface PendingExtendedTest extends PendingBase {
+export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   actorId: string; // qui effectue le Test (solo)
   label: string; // « Enfoncer la porte »
   skillLabel: string; // « Force » / « Athlétisme » (affichage)
@@ -1599,7 +1599,6 @@ export interface PendingExtendedTest extends PendingBase {
    *  Test de la Caractéristique `characteristic`. LDB 12 l.42 */
   skill?: RefDesignee;
   characteristic?: CharKey;
-  target: number; // cible effective d'UN Round (difficulté déjà appliquée)
   drCible: number; // DR CUMULÉ à atteindre (LDB 12 : « une valeur cible »)
   total: number; // DR cumulé courant (dépend des Rounds précédents → c'est ce qui rend le flux SÉQUENTIEL)
   rounds: ExtendedTestRound[];
@@ -1976,11 +1975,9 @@ export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'none';
  * `NADJ 16 l.90`). La CIBLE est EFFECTIVE (Difficulté déjà appliquée, comme `target`) — la
  * Difficulté déclarée n'est là que pour se LIRE sur la ligne.
  */
-export interface CascadeSecondRead {
+export interface CascadeSecondRead extends Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   /** Libellé de la seconde lecture — la Compétence/Caractéristique comparée, jamais la situation. */
   label: string;
-  /** Cible EFFECTIVE de la seconde lecture (Difficulté déjà appliquée). */
-  target: number;
   /** Valeur NUE de la seconde lecture (`skillBaseValue`, `LDB 09 l.17`) — même contrat que `base`. */
   base?: number;
   /** Difficulté du Test combiné, telle qu'elle se lit sur la ligne (elle est déjà dans `target`). */

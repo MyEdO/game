@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
-import { DIFFICULTY_LABELS, type Combatant } from '../engine/types';
+import { libelleDeDifficulte, type Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
@@ -93,7 +93,7 @@ function denouerLesTestsDeNatation() {
 }
 
 function libelle({ version, diff }: Temoin) {
-  return t('step.sujetPrecision', { sujet: `Nage ${version}`, precision: DIFFICULTY_LABELS[diff] });
+  return t('step.sujetPrecision', { sujet: `Nage ${version}`, precision: libelleDeDifficulte(diff, '4e') });
 }
 
 const coque = t('wreck.sinks', { ship: 'Alouette' });

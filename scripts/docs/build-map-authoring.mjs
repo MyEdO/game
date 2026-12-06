@@ -140,7 +140,7 @@ function rendu() {
   }
 
   /** Littéral objet d'un argument : écrit en place, ou constante IMPORTÉE par nom depuis un module
-   *  relatif du fichier de `entree` (`enumNomme(DIFFICULTY_LABELS)`) ; `undefined` au-delà. */
+   *  relatif du fichier de `entree` (`enumNomme(DIFFICULTY_NAMES)`) ; `undefined` au-delà. */
   function litteralObjet(expr, entree) {
     const nu = (e) => (e && (ts.isAsExpression(e) || ts.isSatisfiesExpression(e)) ? nu(e.expression) : e)
     if (ts.isObjectLiteralExpression(expr)) return expr

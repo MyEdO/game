@@ -3479,7 +3479,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       set({ pendingDispel: null });
       if (!caster) return;
       const { step } = progresDeDissipation(pd, caster, get().catalogue);
-      const { total, done } = garanti(step, pd.spellId, 'jet de Dissipation');
+      const { total, done, echoue } = garanti(step, pd.spellId, 'jet de Dissipation');
       const logLines: EntreeDuJournal[] = [];
       if (done) {
         // Réussite (DR cumulé ≥ NI, LDB 46 l.160) : retire les effets du sort de tous ses porteurs.
@@ -3496,6 +3496,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
         logLines.push(ligneDeTexte(t('cs.dispelDone', { spell: pd.label, extra: n > 1 ? t('cs.fragTargetsFreed', { n }) : '' })));
         for (const { porteur, echus } of retraits) logLines.push(...jouerLesFinsDEffet(get, set, porteur, echus));
         set(touchActors(get()));
+      } else if (echoue) {
+        caster.dispel = undefined; // CRB 076 l.113
+        logLines.push(ligneDeTexte(t('cs.dispelFailed', { spell: pd.label })));
       } else {
         caster.dispel = { spellId: pd.spellId, spellCasterId: pd.spellCasterId, total };
         logLines.push(ligneDeTexte(t('cs.dispelProgress', { spell: pd.label, total, ni: pd.ni })));

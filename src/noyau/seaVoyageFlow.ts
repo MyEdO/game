@@ -79,7 +79,7 @@ export const SEA_PERIL_INTERRUPT = 'voyage-mer';
 import { type Scene, type VictoryCondition } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -113,6 +113,7 @@ import { deMonde, formatDice, roll as rollDice, tirer, type RNG, type Tirage } f
 import { chebyshev } from '../engine/grid';
 import { findTableEntry } from '../engine/tables';
 import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleMesuree, cibleBrute, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { testValue, partyAssisted, partyBest, peutTenter, refusPersonneNePeutTenter, type SupportDetail, type TestDesigne } from '../engine/skills';
@@ -210,7 +211,7 @@ import {
 } from '../engine/disease';
 import {
   DIFFICULTE_PAR_DEFAUT,
-  DIFFICULTY_LABELS,
+  libelleDeDifficulte,
   type Combatant,
   type Difficulty,
   type NavalTraitRef,
@@ -2260,15 +2261,15 @@ function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<Ste
     const label = testSkillLabel({ skill, characteristic }, get().catalogue) ?? '';
     const jet = { porteur: eng.id, teste: designeGaranti({ skill, characteristic }, label) };
     if (step.drCible != null) {
-      let etape = { total: 0, done: step.drCible <= 0 };
-      for (let i = 0; !etape.done && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible);
-      tell(get, set, [ligneDeTexte(t('sv.engineStep', { name: nomDe(eng), label, diff: DIFFICULTY_LABELS[difficulty], need: step.drCible, issue: etape.done ? t('sv.engineCleared') : t('sv.engineStruggling') }))]);
+      let etape = { total: 0, done: step.drCible <= 0, echoue: false };
+      for (let i = 0; !etape.done && !etape.echoue && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible, getTestPolicy(get().catalogue).coeur);
+      tell(get, set, [ligneDeTexte(t('sv.engineStep', { name: nomDe(eng), label, diff: libelleDeDifficulte(difficulty, coeurDeLaPartie(get().catalogue)), need: step.drCible, issue: etape.done ? t('sv.engineCleared') : t('sv.engineStruggling') }))]);
     } else {
       let t = rollTest(jet, value, difficulty, rng);
       for (let i = 0; !t.success && i < 20; i++) t = rollTest(jet, value, difficulty, rng);
       lastDR = Math.max(0, t.sl);
       // Aucune rangée nulle part (équipage abstrait, hors modale) — le journal PORTE le jet (#295 Lot 5, gardé nominativement).
-      tell(get, set, [ligneDeTexte(tr('sv.engineRestart', { name: nomDe(eng), label, diff: DIFFICULTY_LABELS[difficulty], roll: t.roll, target: t.target, dr: lastDR }))]);
+      tell(get, set, [ligneDeTexte(tr('sv.engineRestart', { name: nomDe(eng), label, diff: libelleDeDifficulte(difficulty, coeurDeLaPartie(get().catalogue)), roll: t.roll, target: t.target, dr: lastDR }))]);
     }
   }
   return lastDR;
@@ -3361,7 +3362,7 @@ export const TABLES = {
         // Succès sans effet (rien à ajouter) → aucune conséquence.
         if (!hero || !row.result || row.result.success) continue;
         addCondition(hero, 'extenue', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue);
-        lignes.push(ligneDeTexte(t('sv.exhaustionGot', { name: nomDe(hero), diff: DIFFICULTY_LABELS[garanti(row.difficulty, row.id, 'Difficulté de la rangée d’Épuisement')] }), { ton: 'echec' }));
+        lignes.push(ligneDeTexte(t('sv.exhaustionGot', { name: nomDe(hero), diff: libelleDeDifficulte(garanti(row.difficulty, row.id, 'Difficulté de la rangée d’Épuisement'), coeurDeLaPartie(get().catalogue)) }), { ton: 'echec' }));
       }
       set({ party: [...get().party] });
       return { applique: lignes };
@@ -3578,12 +3579,13 @@ export const TABLES = {
       const inf = vessel?.infestation;
       if (!vessel || !inf) return;
       const rng = battleRng();
-      const { total: progres, done, sl } = extendedTestStep(inf.progres, step.result, inf.drCible);
+      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, inf.drCible, getTestPolicy(get().catalogue).coeur);
+      const progres = echoue ? 0 : total; // CRB 076 l.113
       const heures = rollDice(1, 10, rng);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
       set({ vessel: done ? sansInfestation : { ...vessel, infestation: { ...inf, progres, ...(sl < 0 ? { assaillie: true as const } : {}) } } });
       const j = [
-        ligneDeTexte(t(done ? 'sv.verminCleared' : 'sv.verminProgress', { label: inf.label, progress: progres, need: inf.drCible })),
+        ligneDeTexte(t(done ? 'sv.verminCleared' : echoue ? 'sv.verminFailed' : 'sv.verminProgress', { label: inf.label, progress: progres, need: inf.drCible })),
         ligneDeTexte(t('sv.dureeHeures', { n: heures })),
       ];
       noteSeaLine(get, set, j);
@@ -3611,11 +3613,14 @@ export const TABLES = {
       const sea = get().travelPlan?.sea;
       if (!sea?.entangled) return;
       const ent = sea.entangled;
-      const { total: progress, done } = extendedTestStep(ent.progress, step.result, ent.need);
+      const { total: progress, done, echoue } = extendedTestStep(ent.progress, step.result, ent.need, getTestPolicy(get().catalogue).coeur);
       let j: EntreeDuJournal[];
       if (done) {
         patchSea(get, set, { entangled: undefined });
         j = [ligneDeTexte(t('sv.disentangled', { label: ent.label, progress, need: ent.need }))];
+      } else if (echoue) { // CRB 076 l.113
+        patchSea(get, set, { entangled: { ...ent, progress: 0 } });
+        j = [ligneDeTexte(t('sv.disentangleFailed', { label: ent.label }))];
       } else {
         patchSea(get, set, { entangled: { ...ent, progress } });
         j = [ligneDeTexte(t('sv.disentangleProgress', { label: ent.label, progress, need: ent.need }))];

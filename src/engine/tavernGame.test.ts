@@ -53,10 +53,10 @@ describe('Jeux de taverne (NADJ 16)', () => {
     expect(bras.target).toBe(10);
     const manches = [4, 3, -3, 2]; // DR de manche POSÉS : aucun dé, l'arithmétique seule est en cause
     let total = 0;
-    for (const sl of manches) total = extendedTestStep(total, { success: sl >= 0, sl }, bras.target!).total;
+    for (const sl of manches) total = extendedTestStep(total, { success: sl >= 0, sl }, bras.target!, '4e').total;
     expect(total, 'le Test étendu : 4+3−3+2').toBe(6);
     expect(manches.reduce((n, sl) => n + Math.max(0, sl), 0)).toBe(9);
-    expect(extendedTestStep(2, { success: false, sl: -9 }, 10)).toEqual({ total: 0, done: false, repart: true, sl: -9 });
+    expect(extendedTestStep(2, { success: false, sl: -9 }, 10, '4e')).toEqual({ total: 0, done: false, repart: true, echoue: false, sl: -9 });
   });
 
   /** NADJ 16 l.34 */

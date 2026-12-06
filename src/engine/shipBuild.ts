@@ -31,7 +31,8 @@ import { reparationMaritime } from './seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { rollTest, type JetDeTest } from './tests';
+import { rollTest, seuilsDesPaliers, type JetDeTest } from './tests';
+import { getTestPolicy } from './testPolicy';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ProfilDePropulsion } from '../data/schemas/grammaire/valeurs';
@@ -281,8 +282,7 @@ export function rollSteamBreakdown(rng: RNG, cat: Catalogue = catalogueDuProcess
   return steamBreakdownFor(rollDice(deDeLaTableTiree(pannesDeVapeur(cat)), rng), cat);
 }
 
-/** Le Test de Métier (Ingénieur) déclenche-t-il une Panne de Vapeur (ch.12 l.313) ? Double sur un Test
- *  RATÉ, ou Échec Stupéfiant (DR ≤ −6). PUR. */
+/** Le Test de Métier (Ingénieur) déclenche-t-il une Panne de Vapeur (ch.12 l.313) ? Paliers du cœur, CRB 024 l.97-108. */
 export function steamBreakdownTriggered(t: { success: boolean; sl: number; isDouble?: boolean }): boolean {
-  return !t.success && (!!t.isDouble || t.sl <= -6);
+  return !t.success && (!!t.isDouble || t.sl <= -seuilsDesPaliers(getTestPolicy().coeur).stupefiant);
 }

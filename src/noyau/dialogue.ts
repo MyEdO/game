@@ -24,7 +24,8 @@ import { speakerEntity, type Dialogue, type DialogueChoice } from './monde/scene
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { testSkillLabel } from '../data';
-import { DIFFICULTY_LABELS } from '../engine/types';
+import { libelleDeDifficulte } from '../engine/types';
+import { getTestPolicy } from '../engine/testPolicy';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { EtatDialogue } from './pendings';
 import { condCtx, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
@@ -175,12 +176,12 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
 /**
  * Ce que la réponse ANNONCE, en clair : « Compétence — Difficulté », plus le DR CUMULÉ d'un Test ÉTENDU. Les ids
  * STABLES viennent du FLUX (`testAnnonce`) ; ici, et ici seulement, ils se résolvent en libellés au registre
- * (`testSkillLabel`, `DIFFICULTY_LABELS`), pour l'hôte qui l'affiche (`hote/ecran.ts`) — un auteur n'écrit JAMAIS la
+ * (`testSkillLabel`, `libelleDeDifficulte`), pour l'hôte qui l'affiche (`hote/ecran.ts`) — un auteur n'écrit JAMAIS la
  * Compétence dans le libellé de sa réponse (garde `scripts/guards/lib/dialogueLabelTest.mjs`).
  */
 export function libelleDuTestAnnonce(test: TestAnnonce): string {
   const quoi = testSkillLabel(test) ?? '';
-  const diff = DIFFICULTY_LABELS[test.difficulty];
+  const diff = libelleDeDifficulte(test.difficulty, getTestPolicy().coeur);
   return test.drCible != null ? t('dlg.testTagCumul', { quoi, diff, dr: test.drCible }) : t('dlg.testTag', { quoi, diff });
 }
 

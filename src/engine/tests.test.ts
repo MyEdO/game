@@ -11,8 +11,7 @@ import {
   isImpressiveFailure,
   isAstoundingSuccess,
   isAstoundingFailure,
-  SL_IMPRESSIVE,
-  SL_ASTOUNDING,
+  seuilsDesPaliers,
   assistBonus,
   cibleDuTest,
 } from './tests';
@@ -163,25 +162,25 @@ describe('Bascule in-game : éditer UNE règle change le comportement (preuve «
   });
 });
 
-describe('Tableau des Résultats — paliers de DR (LDB 12 l.104-114, primitive partagée)', () => {
+describe('Tableau des Résultats au 4e — paliers de DR (LDB 12 l.104-114, primitive partagée)', () => {
   it('slTier par magnitude (succès comme échec)', () => {
-    expect([0, 1].map(slTier)).toEqual(['minime', 'minime']);
-    expect([2, -3].map(slTier)).toEqual(['normal', 'normal']);
-    expect([4, -5].map(slTier)).toEqual(['impressionnant', 'impressionnant']);
-    expect([6, -9].map(slTier)).toEqual(['stupefiant', 'stupefiant']);
+    expect([0, 1].map((sl) => slTier(sl, '4e'))).toEqual(['minime', 'minime']);
+    expect([2, -3].map((sl) => slTier(sl, '4e'))).toEqual(['normal', 'normal']);
+    expect([4, -5].map((sl) => slTier(sl, '4e'))).toEqual(['impressionnant', 'impressionnant']);
+    expect([6, -9].map((sl) => slTier(sl, '4e'))).toEqual(['stupefiant', 'stupefiant']);
   });
-  it('seuils RAW exposés en constantes', () => {
-    expect([SL_IMPRESSIVE, SL_ASTOUNDING]).toEqual([4, 6]);
+  it('seuils RAW exposés par cœur', () => {
+    expect(seuilsDesPaliers('4e')).toEqual({ normal: 2, impressionnant: 4, stupefiant: 6 });
   });
   it('prédicats Impressionnant/Stupéfiant tiennent compte du succès', () => {
-    expect(isImpressiveSuccess(true, 4)).toBe(true);
-    expect(isImpressiveSuccess(true, 6)).toBe(true); // « ou mieux »
-    expect(isImpressiveSuccess(false, 4)).toBe(false); // un échec n'est jamais un Succès Impressionnant
-    expect(isAstoundingSuccess(true, 5)).toBe(false);
-    expect(isImpressiveFailure(false, -4)).toBe(true);
-    expect(isImpressiveFailure(true, -4)).toBe(false);
-    expect(isAstoundingFailure(false, -6)).toBe(true);
-    expect(isAstoundingFailure(false, -5)).toBe(false);
+    expect(isImpressiveSuccess(true, 4, '4e')).toBe(true);
+    expect(isImpressiveSuccess(true, 6, '4e')).toBe(true); // « ou mieux »
+    expect(isImpressiveSuccess(false, 4, '4e')).toBe(false); // un échec n'est jamais un Succès Impressionnant
+    expect(isAstoundingSuccess(true, 5, '4e')).toBe(false);
+    expect(isImpressiveFailure(false, -4, '4e')).toBe(true);
+    expect(isImpressiveFailure(true, -4, '4e')).toBe(false);
+    expect(isAstoundingFailure(false, -6, '4e')).toBe(true);
+    expect(isAstoundingFailure(false, -5, '4e')).toBe(false);
   });
 });
 

@@ -1,6 +1,6 @@
 /**
- * PROGRÈS d'un Test ÉTENDU après son jet (LDB 12 l.170-185) : UNE fonction par flux, lue par le geste qui
- * l'applique ET par la fenêtre qui l'annonce. Le pas est `extendedTestStep`.
+ * PROGRÈS d'un Test ÉTENDU après son jet (LDB 12 l.170-185 ; CRB 076 l.111-113) : UNE fonction par flux, lue par le
+ * geste qui l'applique ET par la fenêtre qui l'annonce. Le pas est `extendedTestStep`.
  */
 import type { PendingReload, PendingDispel, PendingFocus, BatchParticipant } from './pendings';
 import type { PendingActivity } from './interludeFlow';
@@ -9,7 +9,8 @@ import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import { pasDePeur } from '../engine/psychology';
 import { dispelOwnSpellDR, focalisationPour } from '../engine/magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { getTestPolicy } from '../engine/testPolicy';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, Weapon } from '../engine/types';
 
 /** L'arme que recharge `pr` aux mains de son `tireur` (`weaponUid` vide : l'arme sans objet, LDB 62 l.335). */
@@ -22,7 +23,7 @@ export function armeDuJetDeRecharge(pr: PendingReload, tireur: Combatant): Weapo
  *  LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.462 */
 export function progresDeRecharge(pr: PendingReload, tireur: Combatant | undefined): ReturnType<typeof extendedTestStep> {
   const talent = pr.success && tireur ? reloadDRBonus(tireur, armeDuJetDeRecharge(pr, tireur)) : 0;
-  return extendedTestStep(pr.progressBefore, { success: pr.success, sl: pr.sl + talent }, pr.reload);
+  return extendedTestStep(pr.progressBefore, { success: pr.success, sl: pr.sl + talent }, pr.reload, getTestPolicy().coeur);
 }
 
 /** Progrès d'une Dissipation après son jet, depuis le cumul du lanceur sur CE Sort. Lu par
@@ -31,7 +32,7 @@ export function progresDeDissipation(pd: PendingDispel, lanceur: Combatant, cat:
   const prev = lanceur.dispel?.spellId === pd.spellId && lanceur.dispel.spellCasterId === pd.spellCasterId ? lanceur.dispel.total : 0;
   if (!pd.result) return { prev, sl: 0, step: null };
   const sl = pd.result.sl + dispelOwnSpellDR(pd.spellCasterId === pd.casterId, cat);
-  return { prev, sl, step: extendedTestStep(prev, { success: pd.result.success, sl }, pd.ni) };
+  return { prev, sl, step: extendedTestStep(prev, { success: pd.result.success, sl }, pd.ni, coeurDeLaPartie(cat)) };
 }
 
 /** Barre de DR d'une RANGÉE à Test étendu (Peur de combat, cartographie de voyage) : cumul APRÈS son
@@ -45,7 +46,7 @@ export function cumulEtenduDeRangee(part: BatchParticipant, bande: readonly Batc
   if (part.extendedDrPartage) {
     const rangees = bande.slice(0, bande.indexOf(part) + 1).filter((p) => p.extendedDrPartage);
     const jets = rangees.map((p) => p.result).filter((r) => estJete(r));
-    return { cum: Math.min(extendedTestSteps(avant, jets, target).total, target), target };
+    return { cum: Math.min(extendedTestSteps(avant, jets, target, getTestPolicy().coeur).total, target), target };
   }
   if (!estJete(part.result)) return { cum: avant, target };
   return { cum: Math.min(pasDePeur(avant, part.result, target, !!part.meta?.sansPeur).calmeDR, target), target };
@@ -53,9 +54,9 @@ export function cumulEtenduDeRangee(part: BatchParticipant, bande: readonly Batc
 
 /** Progrès d'une Activité à Test étendu (Artisanat, Rituel) après son jet, `null` sans cible. Lu par le
  *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; VDM 02 l.777 ; LDB 12 l.170-185 */
-export function progresDActivite(pa: PendingActivity): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
+export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
   if (pa.drTarget == null) return null;
-  return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl }, pa.drTarget), cible: pa.drTarget };
+  return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl }, pa.drTarget, coeurDeLaPartie(cat)), cible: pa.drTarget };
 }
 
 /** Progrès d'une Focalisation après son jet, depuis la réserve du lanceur qui sert CE Sort (`focalisationPour`),
@@ -66,5 +67,5 @@ export function progresDeFocalisation(pf: PendingFocus, lanceur: Combatant, ni: 
   const prev = lanceur.focus && sort && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
   const r = pf.result;
   if (!r) return { prev, step: null };
-  return { prev, step: extendedTestStep(prev, { success: r.success, sl: r.success ? r.dr : r.sl ?? 0 }, ni) };
+  return { prev, step: extendedTestStep(prev, { success: r.success, sl: r.success ? r.dr : r.sl ?? 0 }, ni, coeurDeLaPartie(cat)) };
 }

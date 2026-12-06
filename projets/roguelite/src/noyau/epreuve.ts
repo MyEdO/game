@@ -7,7 +7,8 @@ import {
   type FlowDeScene,
   EVT,
   type TestJete,
-  DIFFICULTY_LABELS,
+  libelleDeDifficulte,
+  getTestPolicy,
   peutTenter,
   TIME_COST,
   type Combatant,
@@ -69,10 +70,10 @@ export function conduireLEpreuve(
   throw new Error(`Épreuve « ${epreuve.label} » sans Test résolu ni refus : ${journal.join(' ')}`);
 }
 
-/** Le Test d'une épreuve en clair : la Compétence (`skills.json`) et la Difficulté (`DIFFICULTY_LABELS`). */
+/** Le Test d'une épreuve en clair : la Compétence (`skills.json`) et la Difficulté (`libelleDeDifficulte`). */
 export function partiesDuTest(flux: FluxDEpreuve): { competence: string; difficulte: string } {
   const { skill, difficulty } = flux.test;
-  return { competence: skill ? skills.find((s) => s.id === skill.id)?.label ?? skill.id : '', difficulte: difficulty ? DIFFICULTY_LABELS[difficulty] : '' };
+  return { competence: skill ? skills.find((s) => s.id === skill.id)?.label ?? skill.id : '', difficulte: difficulty ? libelleDeDifficulte(difficulty, getTestPolicy().coeur) : '' };
 }
 
 /** La première des `epreuves` que `heros` peut tenter, ou `undefined`. LDB 09 l.30 */

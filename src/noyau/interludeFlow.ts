@@ -13,7 +13,17 @@ import { entreeDeFait, faitDArgent, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { d10, roll, rollDice } from '../engine/dice';
-import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure, ISSUE_AVANT_LE_JET, type DR, type Verdict } from '../engine/tests';
+import {
+  isImpressiveSuccess,
+  isImpressiveFailure,
+  isAstoundingSuccess,
+  isAstoundingFailure,
+  seuilsDesPaliers,
+  ISSUE_AVANT_LE_JET,
+  type CibleMesuree,
+  type DR,
+  type Verdict,
+} from '../engine/tests';
 import { pushStep, startCascade } from './cascade';
 import { applyEffects, drainPendingLog, entreesDesOpsDuMonde, jouerFlowEntier, runFlow } from './combatEffects';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
@@ -65,7 +75,7 @@ import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
 import { skillCharacteristicById } from '../engine/character';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
-import { collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { qualityRefLabel, refLabel, skillInstanceLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -438,7 +448,7 @@ export type PendingActivity = PendingActivityFields & ActivityOpposition;
 
 /** Champs COMMUNS d'une `PendingActivity`, hors opposition ennemie : ce qu'assemble un producteur
  *  d'Activité d'interlude (jamais opposée). */
-export interface PendingActivityFields extends PendingBase {
+export interface PendingActivityFields extends PendingBase, CibleMesuree {
   heroId: string;
   /** TOUTES les Activités à jet passent par le CATALOGUE data-driven (`activities.json` + `resolver`). */
   kind: 'catalog';
@@ -495,7 +505,8 @@ export interface PendingActivityFields extends PendingBase {
   /** Ce que teste la seconde lecture du dé d'un Test combiné. */
   teste2?: TestDesigne;
   skillValue2?: number;
-  target2?: number;
+  /** Ligne du second Test, montée comme `ligne` (`rollLine`). */
+  ligne2?: RollLineParts;
   sl2?: DR;
   success2?: Verdict;
   /** Niveau du Test combiné : `full` = les deux réussies ; `partial` = une seule ; `fail` = aucune. */
@@ -503,7 +514,6 @@ export interface PendingActivityFields extends PendingBase {
   // ── Test OPPOSÉ de « Tenez votre position » (l.161) : l'opposition ennemie vit dans `ActivityOpposition` ──
   /** DR net de l'ennemi au Test opposé de tenue (positif = l'ennemi l'emporte). */
   enemySL?: number;
-  forcee?: true;
   /** Coût en sous de cuivre engagé par CETTE Activité (Réputation, LDB 23 l.228-234 : « le maximum de
    *  vos revenus standards », dépensé MÊME sur échec — calculé à l'ouverture, débité à la résolution). */
   costBrass?: number;
@@ -824,7 +834,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // Atouts/Défauts choisis. Le travail inachevé est conservé (l.102) via `h.craft` (Combatant —
       // survit à la clôture de l'interlude, #897).
       if (!h.craft) return { lines: [] };
-      const { total: drDone, done } = garanti(progresDActivite(pa), h.id, 'cible d’Artisanat');
+      const { total: drDone, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible d’Artisanat');
       if (done) {
         const it = itemFromTrappingRef({ id: h.craft.trappingId, qualities: [...h.craft.atouts, ...h.craft.defauts].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; }) }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
         if (it) {
@@ -842,6 +852,10 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         };
       }
       const advanceLabel = trappingLabelOf(h.craft.trappingId, cat);
+      if (echoue) { // CRB 076 l.113
+        h.craft = { ...h.craft, drDone: 0 };
+        return { lines: [ligneDeTexte(msg('if.craftFailed', { name: nomDe(h), label: advanceLabel }))] };
+      }
       h.craft = { ...h.craft, drDone };
       return {
         lines: [ligneDeTexte(msg('if.craftProgress', { name: nomDe(h), dr: drDone, target: h.craft.drTarget, label: advanceLabel }))],
@@ -855,13 +869,17 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // ici. `h.ritual` (Combatant) survit à la clôture de l'interlude, #897.
       if (!h.ritual) return { lines: [] };
       if (pa.malepierreConsumed) consumeMalepierre(h, pa.malepierreConsumed, cat);
-      const { total: drDone, done } = garanti(progresDActivite(pa), h.id, 'cible de Rituel');
+      const { total: drDone, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible de Rituel');
       const label = entreeDe('spells', h.ritual.spellId, cat)?.label ?? h.ritual.spellId;
       if (done) {
         h.ritual = undefined;
         return {
           lines: [ligneDeTexte(t('if.rituelDone', { name: nomDe(h), label }))],
         };
+      }
+      if (echoue) { // CRB 076 l.113
+        h.ritual = { ...h.ritual, drDone: 0 };
+        return { lines: [ligneDeTexte(msg('if.ritualFailed', { name: nomDe(h), label }))] };
       }
       h.ritual = { ...h.ritual, drDone };
       return {
@@ -893,38 +911,26 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       };
     }
     case 'identify': {
-      // Identifier un artefact magique (ADE II 4 l.43-52) — table de DR complète, mappée sur le modèle
-      // `identified`/`magicKnown`/`suspectedQualities` :
-      //   +6 ou plus (Stupéfiant) : identifie parfaitement + TOUTES ses Particularités.
-      //   +4 à +5 (Impressionnant) : identifie l'objet et sait s'il a des Particularités.
-      //   +2 à +3 (Succès) : identifie l'objet, voit les Particularités visibles (pas les cachées).
-      //   0 à +1 (Succès Minime) : identifie l'objet ET découvre UNE Particularité cachée.
-      //   0 à -1 (Échec Minime) : incapable d'identifier, conscient de l'échec.
-      //   -2 à -3 (Échec) : confond l'artefact avec un type similaire.
-      //   -4 à -5 (Échec Impressionnant) : soupçonne UNE Particularité qu'il n'a pas.
-      //   -6 ou moins (Échec Stupéfiant) : soupçonne AU MOINS DEUX Particularités qu'il n'a pas.
+      // ADE II 4 l.43-52 ; paliers du cœur, CRB 024 l.97-108
+      const coeur = coeurDeLaPartie(cat);
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
       if (pa.success) {
         it.identified = true; // « le Personnage est capable d'identifier l'objet » (tout succès l'identifie)
-        if (isImpressiveSuccess(pa.success, pa.sl)) {
-          // +4 ou plus : sait s'il a des Particularités — le Stupéfiant (+6) les révèle TOUTES.
+        if (isImpressiveSuccess(pa.success, pa.sl, coeur)) {
           it.magicKnown = true;
           delete it.suspectedQualities;
-          return { lines: [ligneDeTexte(msg(isAstoundingSuccess(pa.success, pa.sl) ? 'if.identifyAstounding' : 'if.identifyImpressive', { name: nomDe(h), item: it.label }))] };
+          return { lines: [ligneDeTexte(msg(isAstoundingSuccess(pa.success, pa.sl, coeur) ? 'if.identifyAstounding' : 'if.identifyImpressive', { name: nomDe(h), item: it.label }))] };
         }
-        if (pa.sl <= 1) {
-          // 0 à +1 (Succès Minime) : identifie l'objet ET découvre UNE Particularité cachée (RAW).
+        if (pa.sl < seuilsDesPaliers(coeur).normal) {
           it.magicKnown = true;
           delete it.suspectedQualities;
           return { lines: [ligneDeTexte(msg('if.identifyMinimal', { name: nomDe(h), item: it.label }))] };
         }
-        // +2 à +3 : identifie l'objet, connaît les Particularités visibles, pas les cachées.
         return { lines: [ligneDeTexte(msg('if.identifySuccess', { name: nomDe(h), item: it.label }))] };
       }
-      // Échec : les rangs Impressionnant/Stupéfiant ancrent 1 / au moins 2 FAUSSES Particularités.
-      if (isImpressiveFailure(pa.success, pa.sl)) {
-        const fakes = falseQualities(it, isAstoundingFailure(pa.success, pa.sl) ? 2 : 1, cat);
+      if (isImpressiveFailure(pa.success, pa.sl, coeur)) {
+        const fakes = falseQualities(it, isAstoundingFailure(pa.success, pa.sl, coeur) ? 2 : 1, cat);
         if (fakes.length) {
           it.suspectedQualities = [...new Set([...(it.suspectedQualities ?? []), ...fakes])];
           return { lines: [ligneDeTexte(msg('if.identifyFakes', { name: nomDe(h), item: it.label, fakes: fakes.join(msg('if.fakesJoin')) }))] };
@@ -948,11 +954,10 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: [ligneDeTexte(msg('if.masterWeapon', { name: nomDe(h), item: it.label }))] };
     }
     case 'identifyByResearch': {
-      // ACE 12 l.33-42 : ≥ +4 DR = étude en profondeur (plein potentiel + dangers) ; succès ≤ +3 =
-      // fonction principale — mappés sur le modèle EXISTANT identified/magicKnown (comme l'ADE II).
+      // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
-      if (pa.sl >= 4) {
+      if (pa.sl >= seuilsDesPaliers(coeurDeLaPartie(cat)).impressionnant) {
         it.identified = true;
         it.magicKnown = true;
         delete it.suspectedQualities;
@@ -995,7 +1000,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     }
     case 'reputation':
       return depenserPourLaReputation(get, set, h, pa.costBrass ?? 0,
-        isAstoundingSuccess(pa.success, pa.sl) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl) ? -1 : 0);
+        isAstoundingSuccess(pa.success, pa.sl, coeurDeLaPartie(cat)) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl, coeurDeLaPartie(cat)) ? -1 : 0);
     case 'dissensionScout': {
       // Semer la dissension (LDB 23 l.236-248), 1ʳᵉ des DEUX Activités requises : Ragot Accessible
       // pour repérer les personnalités influentes du coin — débloque la 2ᵉ Activité (Charme) CETTE

@@ -27,7 +27,7 @@ import {
   type TestedAvailability,
   CHAR_LABELS,
   COUVERT_DIFFICULTES,
-  DIFFICULTY_LABELS,
+  DIFFICULTY_NAMES,
   HIT_LOCATION_LABELS,
   LOCALISATIONS_DE_COUP,
   REACH_LABELS,
@@ -833,7 +833,7 @@ export const detailRecipeSchema = nommerChamps(z.strictObject({
  * type canon (LDB Tests + extrêmes EDO App.2) — pas seulement le sous-ensemble présent aujourd'hui —
  * car c'est le type que les consommateurs attendent, une future entrée peut légitimement en ajouter.
  */
-export const difficultySchema = enumNomme(DIFFICULTY_LABELS);
+export const difficultySchema = enumNomme(DIFFICULTY_NAMES);
 
 /** Acte de soin qui lève le verrou d'un État (`ConditionUnlock`, `engine/types.ts`). LDB 18 */
 export const acteDeDeverrouillageSchema = enumNomme({ medicalAid: 'Aide Médicale', surgery: 'Chirurgie', magic: 'Soin magique' } satisfies Record<ConditionUnlock, string>);
@@ -842,9 +842,9 @@ export const acteDeDeverrouillageSchema = enumNomme({ medicalAid: 'Aide Médical
  * Sous-ensemble de `difficultySchema` que la colonne « Pénalité de Couvert » d'une Structure peut porter
  * (`AA 10 l.28-51`) : les quatre échelons auxquels une classe de couvert répond (`CoverClass`,
  * `engine/cover.ts`). DÉRIVE du tuple canon `COUVERT_DIFFICULTES` (`src/engine/types.ts`) et des
- * libellés canon `DIFFICULTY_LABELS` — il ne re-tape rien, et garde ses libellés (son propre `enumNomme`).
+ * noms canon `DIFFICULTY_NAMES` — il ne re-tape rien, et garde ses libellés (son propre `enumNomme`).
  */
-export const couvertDifficultySchema = enumNomme(tableTotale(COUVERT_DIFFICULTES, (d) => DIFFICULTY_LABELS[d]));
+export const couvertDifficultySchema = enumNomme(tableTotale(COUVERT_DIFFICULTES, (d) => DIFFICULTY_NAMES[d]));
 
 /** `DeckCoverClass` (`src/engine/types.ts`) — couvert gradué d'un poste de pont ou d'un décor : porte UNIQUE
  *  des defs qui le portent (`vehicles`, `naval-traits`, `props`). */

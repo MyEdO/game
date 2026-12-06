@@ -42,7 +42,7 @@ const jetons = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.reverse
 const lu = (banc: Banc, id: string) => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
 
 /** Dé 64 contre 55 : échec DR −1 ; inversé 46 : réussite DR +1. */
-const RATE = { roll: 64, sl: drFixe(-1), success: verdictFixe(false) };
+const RATE = { target: 55, roll: 64, sl: drFixe(-1), success: verdictFixe(false) };
 const INVERSE = { roll: 46, sl: drFixe(1), success: verdictFixe(true) };
 
 describe('Test étendu : le Round s’inverse sur la Compétence du Test', () => {
@@ -56,7 +56,7 @@ describe('Test étendu : le Round s’inverse sur la Compétence du Test', () =>
     banc.setState({ battle: null, party: [heros('H', talent('studieux'))], pendingExtendedTest: etendu({ id: 'recherche' }) });
     expect(FLOWS.testEtendu.reversePreview(banc.getState, 'round-1')).toEqual(INVERSE);
     banc.getState().jetInverser('testEtendu', 'round-1');
-    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual(INVERSE);
+    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual({ ...INVERSE, target: 55 });
   });
 
   it('Studieux sur un Test étendu de Force : non offert', () => {
@@ -77,7 +77,7 @@ describe('Test étendu : le Round s’inverse sur la Compétence du Test', () =>
     expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetInverser', ['testEtendu', 'round-1'])).toBe('refusee');
     expect(banc.getState().pendingExtendedTest!.rounds[0].result!.roll).toBe(64);
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetInverser', ['testEtendu', 'round-1'])).toBe('appliquee');
-    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual(INVERSE);
+    expect(banc.getState().pendingExtendedTest!.rounds[0].result).toEqual({ ...INVERSE, target: 55 });
   });
 });
 
@@ -116,7 +116,7 @@ describe('Activité : Talents partout, jetons d’aventure sur les seules Scène
 
   it('Test combiné : rien à inverser', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ party: [heros('H', talent('studieux'))], pendingActivity: activite('recherche', { target2: 50, skill2: 'B', skillValue2: 50 }) });
+    banc.setState({ party: [heros('H', talent('studieux'))], pendingActivity: activite('recherche', { ligne2: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' }, skill2: 'B', skillValue2: 50 }) });
     expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(false);
   });
 });

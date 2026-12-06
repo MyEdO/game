@@ -92,8 +92,15 @@ import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '.
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
-import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { coeurDeLaPartie } from '../../engine/policy';
+import {
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  entreeDe,
+  ouvertParSaRegle,
+  regle,
+  type Catalogue,
+  type EntreeDuDataset,
+} from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { documentDeRace } from '../../data/schemas/catalogue/creation';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';

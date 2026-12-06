@@ -78,7 +78,17 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
-import { rollTest, clampTarget, cibleDuTest, ligneSansJet, refusSansJet, type CeQueTeste, type EchecSansJet } from '../engine/tests';
+import {
+  rollTest,
+  clampTarget,
+  cibleDuTest,
+  cibleMesuree,
+  ligneSansJet,
+  refusSansJet,
+  type CeQueTeste,
+  type CibleMesuree,
+  type EchecSansJet,
+} from '../engine/tests';
 import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
 import { type RNG, type DiceSpec } from '../engine/dice';
 import type { TestResult } from '../engine/tests';
@@ -127,21 +137,16 @@ export interface RollRequest {
 type Surface = 'M' | 'V' | 'I';
 type StakeRef = NonNullable<CascadeStep['stake']>;
 
-/** Cible EFFECTIVE d'un Test skill/characteristic AVEC l'écrêtage RÉELLEMENT subi — même arithmétique que
+/** Cible EFFECTIVE MESURÉE d'un Test skill/characteristic (écrêtage RÉELLEMENT subi, modificateurs de DR) — même arithmétique que
  *  `rollTest`, par la primitive PARTAGÉE `clampTarget` (`engine/tests.ts`, plus de `clamp` recopié
  *  ici). L'écrêtage est RENDU, pas jeté : une base SOUTENUE peut franchir le plafond, et l'écart
  *  doit se NOMMER sur la ligne (« plafond 99 ») au lieu d'être avoué « autres » (#1117).
  *  `baseOverride` couvre une valeur que l'appelant a DÉJÀ résolue sans acteur à qui la demander (valeur
  *  de table d'un adversaire abstrait, `tavernFlow.combinedSecondTarget`) : un acteur désigné calcule
  *  TOUJOURS `testValue` ICI. */
-export function effectiveTargetClamped(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { target: number; clamped?: number } {
+export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   const value = baseOverride ?? (actor ? testValue(actor, test, test.sense, cat) : 0);
   return clampTarget(cibleDuTest(value, difficulty), getTestPolicy(cat));
-}
-
-/** Cible EFFECTIVE seule — pour les sites dont la base ne peut pas franchir les bornes. */
-export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return effectiveTargetClamped(actor, test, difficulty, baseOverride, cat).target;
 }
 
 /**
@@ -583,7 +588,7 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
-export type LigneMontee = { base: number; mods?: ModLine[]; target: number; clamped?: number; refus?: PlayerText; result?: EchecSansJet };
+export type LigneMontee = { base: number; mods?: ModLine[]; refus?: PlayerText; result?: EchecSansJet } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 /** Étale une ligne montée en CHAMPS d'étape (`CascadeStep`/`BatchParticipant`) : `mods` et `clamped`
  *  ne sont posés que s'ils existent — un monteur local ne réécrit jamais cet étalement à la main.
  *
@@ -597,8 +602,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   return {
     base: line.base,
     ...(line.mods.length ? { mods: line.mods } : {}),
-    target: line.target,
-    ...(line.clamped ? { clamped: line.clamped } : {}),
+    ...cibleMesuree(line),
     ...(spec.refus != null ? ligneSansJet(spec.refus) : {}),
   };
 }
@@ -637,8 +641,7 @@ function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Cas
     teste,
     base: line.base,
     ...(line.mods.length ? { mods: line.mods } : {}),
-    target: line.target,
-    ...(line.clamped ? { clamped: line.clamped } : {}),
+    ...cibleMesuree(line),
     result: null,
     menace: req.test.menace,
     ...(req.stake ? { stake: req.stake } : {}),

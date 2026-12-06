@@ -45,9 +45,9 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { jeterLeDe, cibleDuTest, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { jeterLeDe, cibleDuTest, seuilsDesPaliers, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { rollLine, type RollLineParts } from './ligneDeJet';
+import { rollLine } from './ligneDeJet';
 import {
   activityById, activitiesFor, activityModLines, testsDeLActivite, matchBattleOutcomes, battleOutcomeAmount,
   type ActivityDef, type BattleResolution, type BattleOutcome as BattleOutcomeDelta,
@@ -366,7 +366,7 @@ interface OuvertureDeBataille {
 /** Un Test de bataille monté : sa `PendingActivity` (sa ligne de jet comprise, `pending.ligne`), que le flux
  *  `activity` (RollShell) résout (combiné/opposé compris) et dont `confirmBattleActivity` applique l'issue, et la
  *  ligne de la seconde compétence d'un Test combiné, que le volet rend. */
-export interface TestDeBataille { pending: PendingActivity; ligne2?: RollLineParts }
+export interface TestDeBataille { pending: PendingActivity }
 
 /** Monte le Test de bataille de `o`. PUR. */
 function pendingDeBataille(o: OuvertureDeBataille, cat: Catalogue): TestDeBataille {
@@ -384,7 +384,7 @@ function pendingDeBataille(o: OuvertureDeBataille, cat: Catalogue): TestDeBatail
     : undefined;
   const target = ligne.target;
   const combined = o.combined && ligne2
-    ? { skill2: testSkillLabel(o.combined.test, cat), teste2: structuredClone(o.combined.test), skillValue2: o.combined.value, target2: ligne2.target }
+    ? { skill2: testSkillLabel(o.combined.test, cat), teste2: structuredClone(o.combined.test), skillValue2: o.combined.value, ligne2 }
     : {};
   const pa: PendingActivityFields = {
     heroId: o.actor.id, kind: 'catalog', activityId: o.def.id, battle: o.battle,
@@ -396,7 +396,7 @@ function pendingDeBataille(o: OuvertureDeBataille, cat: Catalogue): TestDeBatail
     teste: structuredClone(o.test), // #2097
     ...combined,
   };
-  return { pending: o.opposition ? { ...pa, ...o.opposition } : pa, ...(ligne2 ? { ligne2 } : {}) };
+  return { pending: o.opposition ? { ...pa, ...o.opposition } : pa };
 }
 
 /** Ouvre la modale d'un Test de bataille (canal UNIQUE : PendingActivity + flux `activite`). */
@@ -736,10 +736,10 @@ function activityTestResult(pa: PendingActivity): { success: boolean; sl: number
 
 /** Construit la `BattleResolution` d'un Test (Scène de Test/Activité de préparation). La chute du
  *  général/capitaine (`generalDown`) suit la condition DÉCLARÉE par la Scène (`def.generalDownOn`,
- *  ADE II 8 l.208/217) : 'success' (Ligne de mire) ou 'stupefying' = DR ≥ 6 (Survol). */
+ *  ADE II 8 l.208/217) : 'success' (Ligne de mire) ou 'stupefying' = Succès Stupéfiant du cœur (Survol). */
 function testResolution(success: boolean, sl: number, roll: number, def?: Pick<ActivityDef, 'generalDownOn'>): BattleResolution {
   const gd = def?.generalDownOn;
-  const generalDown = success && (gd === 'stupefying' ? sl >= 6 : gd === 'success');
+  const generalDown = success && (gd === 'stupefying' ? sl >= seuilsDesPaliers(getTestPolicy().coeur).stupefiant : gd === 'success');
   return { success, sl, roll, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }
 

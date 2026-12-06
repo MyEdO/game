@@ -22,12 +22,14 @@ import {
   resolveOpposed,
   isDoubleRoll,
   evaluateTest,
-  clampTarget,
   cibleDuTest,
   cibleBrute,
+  cibleMesuree,
+  type CibleMesuree,
   bumpSL,
   TestResult,
   reverseRoll,
+  type Cible,
   type DR,
   ECHEC_SANS_JET,
 } from './tests';
@@ -625,7 +627,7 @@ export function sorceryMandatoryMiscast(sorcery: boolean, componentUsed: boolean
 /** Les trois effets supplémentaires d'une Incantation Critique (LDB 46 l.30-32, `VDM 02 l.54-56`). */
 export type CritChoice = 'critique' | 'puissance' | 'ineluctable';
 
-export interface CastResult {
+export interface CastResult extends CibleMesuree {
   /** Le sort est-il effectivement lancé ? */
   cast: boolean;
   roll: number;
@@ -850,10 +852,10 @@ export function castTestTarget(
   difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
   extraMod = 0,
   cat: Catalogue = catalogueDuProcessus(),
-): number {
+): Cible | null {
   const info = castInfo(spell);
-  if (!knowsCastingSkill(caster, info.skill)) return 0;
-  return clampTarget(cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod)).target;
+  if (!knowsCastingSkill(caster, info.skill)) return null;
+  return cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod);
 }
 
 /**
@@ -912,7 +914,7 @@ export function evaluateCasting(
   const isFumble = (jet.isDouble || widenSea) && !jet.success;
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
   // seam de jet a chargé de la valeur TESTÉE (Avantage, contrecoup, ward, Soutien fondus). LDB 12 l.160.
-  return { cast, roll: jet.roll, target: jet.target, sl: jet.sl, base: castingBaseValue(caster, info, cat), isCritical, isFumble, ...(info.requireNI ? { niRequired: ni } : {}) };
+  return { cast, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base: castingBaseValue(caster, info, cat), isCritical, isFumble, ...(info.requireNI ? { niRequired: ni } : {}) };
 }
 
 // ── Résistance à la Magie : le DR du Sort CONTRE une cible ────────────────────────────────────────
@@ -1005,9 +1007,9 @@ const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
 /** Reconstruit le Test d'Incantation FIGÉ d'un résultat d'incantation, pour l'opposition du
  *  Contre-sort (LDB 46 l.156). Source unique. La valeur NUE (`base`) traverse : c'est elle que le
  *  départage à DR égal compare (LDB 12 l.160). */
-export function castTestOf(res: Pick<CastResult, 'roll' | 'target' | 'sl' | 'base'>, cat?: Catalogue): TestResult {
+export function castTestOf(res: Pick<CastResult, 'roll' | 'sl' | 'base'> & CibleMesuree, cat?: Catalogue): TestResult {
   const success = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success;
-  return { roll: res.roll, target: res.target, success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
+  return { roll: res.roll, ...cibleMesuree(res), success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
 /** Issue d'un Contre-sort à partir d'un jet de contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà
@@ -1247,7 +1249,7 @@ export function rederiveCastSL(
   return current.malepierreConsumed ? { ...res, malepierreConsumed: current.malepierreConsumed } : res;
 }
 
-export interface FocusResult {
+export interface FocusResult extends Partial<CibleMesuree> {
   /** DR gagné lors de ce Round (0 si échec). */
   dr: number;
   /** Le Test de Focalisation est-il réussi ? Un échec cumule `sl`, une réussite `dr` (LDB 12 l.174). */
@@ -1315,7 +1317,7 @@ export function resolveFocus(
   const value = focalisationValue(caster, skill, cat) + extraMod;
   const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng);
   const { dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env, cat);
-  return { dr, success: jet.success, ...critiqueEtMaladresseDeFocalisation(jet, spell, atSea, cat), roll: jet.roll, target: jet.target, sl: jet.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
+  return { dr, success: jet.success, ...critiqueEtMaladresseDeFocalisation(jet, spell, atSea, cat), roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }
 
 /** Critique et Maladresse d'un jet de Focalisation : LDB 46 l.136, l.140 ; MDG 02 l.180 ; sous

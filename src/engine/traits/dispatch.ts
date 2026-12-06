@@ -4,7 +4,8 @@
  * son rendu « format livre » (`formatTrait`). Aucune mutation. Même patron que
  * `engine/qualities/dispatch.ts`.
  */
-import { CHAR_KEYS, DIFFICULTY_LABELS, type CharKey, type Combatant } from '../types';
+import { getTestPolicy } from '../testPolicy';
+import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
 import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry } from '../statEntry';
@@ -68,7 +69,7 @@ function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | unde
     return (carac?.nature === 'roll' ? carac.abr : undefined) ?? cle;
   });
   const rel = relatif ? ` (${relatif})` : '';
-  const aspect = [t.arg ? lireArg(t.id, td, t.arg) : '', t.difficulte ? `Difficulté ${DIFFICULTY_LABELS[t.difficulte]}` : ''].filter(Boolean).join(', ');
+  const aspect = [t.arg ? lireArg(t.id, td, t.arg) : '', t.difficulte ? `Difficulté ${libelleDeDifficulte(t.difficulte, getTestPolicy().coeur)}` : ''].filter(Boolean).join(', ');
   const arg = t.parLocalisation ? ` (${formaterParLocalisation(t.parLocalisation)})` : aspect ? ` (${aspect})` : '';
   const range = t.range != null ? ` (${t.range})` : '';
   const conferes = (t.confere ?? []).map((c) => ` (${formaterTrait(c, lireArg, cat)})`).join('');

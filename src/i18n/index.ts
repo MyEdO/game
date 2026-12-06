@@ -28,7 +28,7 @@ export const getLocale = (): Locale => locale;
  * Change la locale COURANTE — et ne rétro-agit PAS sur ce qui est déjà résolu.
  *
  * GEL AU CHARGEMENT (dette nommée, #1318 V8a₁) : plusieurs cartes de libellés appellent `t()` à
- * l'ÉVALUATION DU MODULE et gardent la chaîne obtenue — `CHAR_LABELS`/`DIFFICULTY_LABELS`/
+ * l'ÉVALUATION DU MODULE et gardent la chaîne obtenue — `CHAR_LABELS`/
  * `HIT_LOCATION_LABELS`/`BODY_SHAPE_LOC_LABELS` (`engine/types.ts`).
  * Les cartes de la tranche V8c₄ n'en sont PAS : `SHIP_LOC_KEY`/`ALLURE_KEY`/`ENCOUNTER_KEY`/`SPELL_*` portent
  * des CLÉS (`MsgKey`), résolues à l'appel — c'est la forme à reprendre pour éteindre les précédentes.

@@ -21,9 +21,8 @@ import type * as reglesOptionnellesDef from '../data/schemas/defs/reglesOptionne
 import { valeurConforme } from '../data/schemas/grammaire/formeDeControle';
 import { bumperLesRegles, indexParId } from '../data/versionDataset';
 import type { IdsParEspace, ValeurDeRegle } from '../data/schemas/_ids.generated';
-import { regle as regleDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle as regleDuCatalogue, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
-import type { Coeur } from './modeleDeProgression';
 
 /** Id d'une règle optionnelle : l'espace `reglesOptionnelles.json` de `IdsParEspace` — un id retiré du dataset ne compile plus. */
 export type RegleOptionnelleId = IdsParEspace['reglesOptionnelles.json'];
@@ -46,14 +45,6 @@ export type RuleValue = OptionalRule['default'];
  * place) est vue en direct par le moteur.
  */
 export const OPTIONAL_RULES = datasetDe<typeof reglesOptionnellesDef>(reglesOptionnellesJson);
-
-/** Le cœur de règles de la partie de `cat` : celui de sa composition, `'4e'` sans lui ou sans partie (`null`). #6161 */
-export function coeurDeLaPartie(cat: Catalogue | null): Coeur {
-  return cat?.composition.coeur ?? '4e';
-}
-
-/** La règle optionnelle `regle` est-elle offerte sous le cœur `coeur` : sans cœur, elle l'est sous tous. #6161 */
-export const regleOffertePour = (regle: OptionalRule, coeur: Coeur): boolean => regle.coeur === undefined || regle.coeur === coeur;
 
 const regleParId = indexParId('reglesOptionnelles', OPTIONAL_RULES);
 const overrides = new Map<string, RuleValue>();
@@ -95,12 +86,15 @@ function regleExigee(id: string): OptionalRule {
 
 /** Valeur EFFECTIVE d'une règle, au type de SA règle (`ValeurDeRegle`) : surcharge posée hors partie (tests, démarrage
  *  d'un projet) si présente, sinon sa valeur sous le catalogue branché (`regle`), sinon son défaut. Toute surcharge passe
- *  `valeurConforme` (`setRule`), tout défaut le schéma de la donnée. */
+ *  `valeurConforme` (`setRule`), tout défaut le schéma de la donnée. Une règle non offerte sous le cœur de la partie
+ *  branchée LÈVE, surcharge comprise. #6162 */
 export function rule<I extends RegleOptionnelleId>(id: I): ValeurDeRegle[I];
 export function rule(id: RegleOptionnelleId): RuleValue {
   const regle = regleExigee(id);
-  if (overrides.has(id)) return overrides.get(id)!;
   const cat = catalogueBranche();
+  const coeur = coeurDeLaPartie(cat);
+  if (!regleOffertePour(regle, coeur)) throw new Error(t('houseRules.refus.horsCoeur', { id, coeur }));
+  if (overrides.has(id)) return overrides.get(id)!;
   return cat ? regleDuCatalogue(id, cat) : regle.default;
 }
 

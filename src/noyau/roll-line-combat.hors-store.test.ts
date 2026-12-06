@@ -18,7 +18,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { findCrewRoleById } from '../data';
 import { RULE_REF } from '../engine/ruleRefs';
-import { DIFFICULTE_PAR_DEFAUT, modificateurDeDifficulte, DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, modificateurDeDifficulte, DIFFICULTY_NAMES, type Combatant, type Difficulty } from '../engine/types';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { readCorpus, type CorpusFile } from '../../scripts/guards/lib/sourceCorpus.mjs';
@@ -638,9 +638,9 @@ describe('DIFFICULTÉ COMPOSÉE — contrat balayé sur tout le produit cartési
 describe('DIFFICULTÉ COMBINÉE — étanchéité du vocabulaire et du champ dérivé (#1153)', () => {
   it('l’échelle de Difficulté reste à NEUF crans — « combinee » n’en est pas un', () => {
     expect([...DIFFICULTY_LADDER]).toHaveLength(9);
-    expect(Object.keys(DIFFICULTY_LABELS)).toHaveLength(9);
+    expect(Object.keys(DIFFICULTY_NAMES)).toHaveLength(9);
     expect([...DIFFICULTY_LADDER]).not.toContain('combinee');
-    expect(Object.keys(DIFFICULTY_LABELS)).not.toContain('combinee');
+    expect(Object.keys(DIFFICULTY_NAMES)).not.toContain('combinee');
   });
 
   /** Ce qui est interdit hors de la maison et du catalogue, c'est de MANIPULER le mot : un littéral de

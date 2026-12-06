@@ -7,7 +7,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { Combatant, CharKey } from './types';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t, deElide } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { itemCapability } from './capabilities';
@@ -45,7 +45,7 @@ import { nomDe } from './nom';
 function altCharKey(c: Combatant, skillId: string, ck: CharKey, cat: Catalogue): CharKey {
   const alt = entreeDe('skills', skillId, cat)?.altChar;
   if (!alt || (alt.from && ck !== alt.from)) return ck;
-  const pick = alt.chars[String(regle(alt.gatedByRule.id, cat))];
+  const pick = alt.chars[String(regleActive(alt.gatedByRule.id, cat))];
   if (!pick) return ck;
   // Liste = la MEILLEURE des Caractéristiques citées chez ce porteur (argmax UNIQUE du moteur).
   return Array.isArray(pick) ? (maxBy(pick, (k) => effectiveChar(c, k, cat))?.item ?? ck) : pick;

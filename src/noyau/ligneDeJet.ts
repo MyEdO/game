@@ -26,7 +26,8 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { garanti } from '../lib/garanti';
 import type { PlayerText } from '../i18n/playerText';
 import { testStatePenaltyParts } from '../engine/conditions';
-import { clampTarget, cibleDuTest, DIFFICULTY_LADDER } from '../engine/tests';
+import { clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
@@ -138,11 +139,9 @@ export function withDifficulty<T extends RollLineDecl>(decl: T, difficulty: Diff
 
 /** Ce qu'une étape-jet doit porter pour être lisible : base NUE, lignes NOMMÉES, cible, écrêtage —
  *  et, en mode plafonné, le PALIER de Difficulté que la combinaison des circonstances compose. */
-export interface RollLineParts {
+export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   base: number;
   mods: ModLine[];
-  target: number;
-  clamped?: number;
   /** Difficulté à AFFICHER : le palier COMPOSÉ quand les circonstances tombent sur un cran de
    *  l'échelle (`LDB 14 l.91-96`), la Difficulté déclarée sinon. */
   difficulty: Difficulty;
@@ -291,12 +290,11 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const combine = plafonne ? combineMods(surLaCible, cat) : brut;
   const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible, cat) : undefined;
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
-  const { target, clamped } = clampTarget(cibleDuTest(value, spec.difficulty, combine));
+  const policy = getTestPolicy();
   return {
     base: split.base - fusedSum,
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    target,
-    ...(clamped ? { clamped } : {}),
+    ...cibleMesuree(clampTarget(cibleDuTest(value, spec.difficulty, combine, policy), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

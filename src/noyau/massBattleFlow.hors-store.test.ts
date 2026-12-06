@@ -293,7 +293,7 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
     prep('reperage');
     const pa = pending()!;
     expect(pa.activityId).toBe('reperage');
-    expect(pa.target2).toBeGreaterThan(0); // seconde cible = Test combiné
+    expect(pa.ligne2?.target).toBeGreaterThan(0); // seconde cible = Test combiné
     resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(3), success2: true, sl2: 2, combinedLevel: 'full' });
     expect(mbState().scouted).toBe(true);
     expect(mbState().planningBonus).toBe(10);
@@ -304,8 +304,8 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
     prep('reperage');
     const pa = pending()!;
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: pa.heroId, label: 'Source', ops: [{ op: 'grantReverseToken', sens: 'avantage', entreDeuxAventures: true, illimite: true }] }]);
-    expect(Math.min(pa.target, pa.target2!), 'témoin : 17 réussit les deux Tests, 71 en rate un').toBeGreaterThanOrEqual(17);
-    expect(Math.min(pa.target, pa.target2!)).toBeLessThan(71);
+    expect(Math.min(pa.target, pa.ligne2!.target), 'témoin : 17 réussit les deux Tests, 71 en rate un').toBeGreaterThanOrEqual(17);
+    expect(Math.min(pa.target, pa.ligne2!.target)).toBeLessThan(71);
     imposerLesD100(71);
     banc.getState().jetLancer('activite');
     vi.restoreAllMocks();
@@ -319,7 +319,7 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
     prep('infiltration');
     const pa = pending()!;
     expect(pa.activityId).toBe('infiltration');
-    expect(pa.target2).toBeGreaterThan(0);
+    expect(pa.ligne2?.target).toBeGreaterThan(0);
     const modBefore = mbState().modificateurAllie;
     resolveBattleTest({ roll: 40, success: verdictFixe(true), sl: drFixe(1), success2: false, sl2: -1, combinedLevel: 'partial' });
     expect(mbState().modificateurAllie).toBe(modBefore); // aucun gain
@@ -652,7 +652,7 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
     expect(enemyRoll, 'un d100 ennemi de MÊME DR existe').toBeDefined();
     banc.setState({
       pendingActivity: {
-        ...pa0, skillValue: pj.target, target: pj.target, mod: undefined, support: undefined, roll: null,
+        ...pa0, skillValue: pj.target, target: pj.target, ligne: { ...pa0.ligne, target: pj.target, clamped: undefined }, mod: undefined, support: undefined, roll: null,
         ...enemy, enemyRoll: enemyRoll!, skillBase: pj.skillBase ?? pj.target,
       },
     });
@@ -795,7 +795,7 @@ describe('Affectation explicite d\'un PJ à une action (poste ≠ auto « meille
     prep('reperage', b);
     const pa = pending()!;
     expect(pa.heroId).toBe(b);
-    expect(pa.target2).toBeGreaterThan(0); // Test combiné
+    expect(pa.ligne2?.target).toBeGreaterThan(0); // Test combiné
     expect(pa.support).toBeUndefined();
   });
 
@@ -823,7 +823,7 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
     expect(pa.heroIds).toHaveLength(2);
     expect(pa.support!.count).toBeGreaterThanOrEqual(1);
     expect(pa.support!.bonus).toBeGreaterThanOrEqual(10);
-    expect(pa.target2).toBeUndefined(); // Test simple (pas combiné)
+    expect(pa.ligne2).toBeUndefined(); // Test simple (pas combiné)
   });
 
   it('en préparation, l’interlude tient la main : la fenêtre de la bataille y poste le Soutien, mais ne s’y termine pas', () => {
@@ -1211,7 +1211,7 @@ describe('Flux `activity` — défauts RAW corrigés (combiné partiel · Menace
     start();
     prep('reperage');
     const pa0 = pending()!;
-    expect(pa0.target2).toBeGreaterThan(0); // vrai Test combiné
+    expect(pa0.ligne2?.target).toBeGreaterThan(0); // vrai Test combiné
     // skill-1 réussie, skill-2 ratée → `partial` = ÉCHEC GLOBAL RAW (LDB 12 l.202-206).
     banc.setState({ pendingActivity: { ...pa0, roll: 40, success: verdictFixe(true), sl: drFixe(1), success2: verdictFixe(false), sl2: drFixe(-1), combinedLevel: 'partial' } });
     grant({ fortune: 1 });

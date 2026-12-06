@@ -10,8 +10,8 @@
  * - slMode : 'standard' = DR par différence de dizaines ; 'fast' = sur une réussite, DR = dizaines
  *   du jet (« Calculer Rapidement un DR », LDB 12 l.102).
  */
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueBranche, coeurDeLaPartie, rule, type RegleOptionnelleId } from './policy';
+import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueBranche, rule, type RegleOptionnelleId } from './policy';
 import type { Coeur } from './modeleDeProgression';
 
 export type BandsMode = 'normal' | 'inverted' | 'off';
@@ -31,13 +31,20 @@ export interface TestPolicy {
   targetMax: number;
 }
 
+/** Politique d'un Test au `5e`, sans règle optionnelle : bandes 01-05 et 96-100, valeur sans plafond. CRB 024 l.14, l.39 */
+const POLICY_5E: TestPolicy = Object.freeze({
+  coeur: '5e', autoSuccessMax: 5, autoFailMin: 96, bandsMode: 'normal', slMode: 'standard', targetMin: 1, targetMax: Number.POSITIVE_INFINITY,
+});
+
 /** Politique effective d'un Test sous le catalogue reçu. LDB 12 l.28, l.77, l.102. */
 export function getTestPolicy(cat?: Catalogue): TestPolicy {
+  const coeur = coeurDeLaPartie(cat ?? catalogueBranche());
+  if (coeur === '5e') return POLICY_5E;
   const lire = <I extends RegleOptionnelleId>(id: I) => cat ? regle(id, cat) : rule(id);
   // Largeur des bandes auto réglable (LDB 12 l.32) : 01..N réussite, (101−N)..00 échec. Défaut 5 → 01-05 / 96-00.
   const bandWidth = lire('test-largeur-bandes-auto');
   return {
-    coeur: coeurDeLaPartie(cat ?? catalogueBranche()),
+    coeur,
     autoSuccessMax: bandWidth,
     autoFailMin: 101 - bandWidth,
     bandsMode: lire('test-bandes-auto'),
