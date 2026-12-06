@@ -1,8 +1,7 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
 import { blessuresReconciliees } from '../engine/characteristics';
-import type { Combatant } from '../engine/types';
-import { CHEMINS_DES_COMBATTANTS } from './combattantsDeLEtat.generated';
+import { combattantsReecrits } from './combattantsDeLEtat';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
@@ -67,33 +66,10 @@ function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
  * (réentrance structurelle).
  */
 function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
-  const ecriture: Record<string, unknown> = {};
-  for (const [champ, ...chemin] of CHEMINS_DES_COMBATTANTS) {
-    if (s[champ] === prev[champ]) continue;
-    const courant = champ in ecriture ? ecriture[champ] : s[champ];
-    const suivi = reconcilierAuChemin(courant, chemin);
-    if (suivi !== courant) ecriture[champ] = suivi;
-  }
-  return ecriture as Partial<EtatDeJeu>;
-}
-
-/** `valeur` dont chaque combattant au bout de `chemin` est réconcilié ; la MÊME référence si rien ne bouge. */
-function reconcilierAuChemin(valeur: unknown, chemin: readonly string[]): unknown {
-  if (valeur == null) return valeur;
-  if (!chemin.length) {
-    const c = valeur as Combatant;
+  return combattantsReecrits(s, (c) => {
     const wounds = blessuresReconciliees(c);
     return wounds === c.wounds ? c : { ...c, wounds };
-  }
-  const [pas, ...reste] = chemin;
-  if (pas === '[]') {
-    const elements = valeur as readonly unknown[];
-    const suivis = elements.map((e) => reconcilierAuChemin(e, reste));
-    return suivis.some((e, i) => e !== elements[i]) ? suivis : elements;
-  }
-  const objet = valeur as Record<string, unknown>;
-  const suivi = reconcilierAuChemin(objet[pas], reste);
-  return suivi === objet[pas] ? objet : { ...objet, [pas]: suivi };
+  }, (champ) => s[champ] !== prev[champ]);
 }
 
 /**
