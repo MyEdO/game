@@ -56,11 +56,11 @@ Squigs are large, generally round, fungoid creatures that live deep below ground
 
 | M | WS         | BS | S  | T  | I  | Ag      | Dex | Int | WP | Fel | W  |
 |---|------------|----|----|----|----|---------|-----|-----|----|-----|----|
-| 4 | 45         | –  | 50 | 30 | 10 | 50      | –   | 5   | 15 | –   | 12 |
+| 4 | 40         | –  | 50 | 30 | 10 | 50      | –   | 5   | 15 | –   | 12 |
 
 #### **Attacks**
 
-**Teeth:** (45/+9)
+**Teeth:** (40/+9)
 
 #### **Armour**
 
@@ -76,13 +76,13 @@ Athletics 60, Dodge 60
 
 **Bounce:** When Charging, Leaping, or Sprinting, the creature doubles their Movement Attribute and can ignore all intervening terrain and creatures
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 
 #### **Optional Traits**
 
-*Dark Vision, Frenzy, Horns +8, Size (Tiny–Enormous), Trained (Guard, Mount)*
+*Dark Vision, Frenzy, Horns +8, Size (Small to Enormous), Trained (Guard, Mount)*
 
 # **Demigryph**
 
@@ -98,7 +98,7 @@ With the head of an eagle and body of a lion, demigryphs are powerful creatures 
 
 **Claws:** (50/+14)
 
-**Bite:** (50/+8) Lose Momentum to make this Free Attack, and has the Penetrating
+**Bite:** (50/+8) Lose Momentum to make this Free Attack, Penetrating
 
 #### **Armour**
 
@@ -144,7 +144,7 @@ Dragons ruled the skies long before the elder species walked the Known World. Wh
 
 **Claws:** (70/+16)
 
-**Bite:** (70/+9) Lose Momentum to make this Free Attack, and has the *Penetrating*
+**Bite:** (70/+9) Lose Momentum to make this Free Attack, *Penetrating*
 
 **Tail:** (70/+8) Lose Momentum to make this Free Attack, smaller opponents take a *Prone* Condition if wounded
 
@@ -161,8 +161,6 @@ Dragons ruled the skies long before the elder species walked the Known World. Wh
 Melee (Brawling) 70, Perception 70, Tracking 70
 
 #### **Traits**
-
-**Bestial:** Animal behaviour is simple and predictable, see page 356
 
 **Fly (80):** As the creature's Move, they can fly up to 80 yards, see page 358 for details
 
@@ -202,7 +200,7 @@ Endurance 65, Melee (Brawling) 40
 
 **Dark Vision:** See in the dark as daylight
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Regeneration:** Regain 1d10 Wounds at start of round. A roll of 10 heals a Critical Wound. At 0 Wounds, roll 8+ to regain one Wound. Cannot Regenerate Wounds or Critical Wounds caused by Fire.
 
@@ -412,7 +410,7 @@ Melee (Brawling) 40, Melee (Basic) 45, Endurance 55
 
 #### **Traits**
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+**Infected:** Wounded opponents must make an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
 **Regeneration:** Regain 1d10 Wounds at start of round. A roll of 10 heals a Critical Wound. At 0 Wounds, roll 8+ to regain one Wound. Cannot Regenerate Wounds or Critical Wounds caused by Fire.
 

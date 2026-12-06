@@ -64,10 +64,6 @@
               {
                 "id": "corps-a-corps",
                 "spec": "fleau"
-              },
-              {
-                "id": "corps-a-corps",
-                "spec": "parade"
               }
             ]
           },
@@ -173,10 +169,6 @@
               {
                 "id": "corps-a-corps",
                 "spec": "fleau"
-              },
-              {
-                "id": "corps-a-corps",
-                "spec": "parade"
               }
             ]
           },
@@ -354,10 +346,6 @@
               {
                 "id": "corps-a-corps",
                 "spec": "fleau"
-              },
-              {
-                "id": "corps-a-corps",
-                "spec": "parade"
               }
             ]
           },
