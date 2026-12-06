@@ -1,0 +1,112 @@
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { initialNet } from './etat';
+import { choiceStep, displayStep } from './rollSeam';
+import { runCascadeImmediate, startCascade } from './cascade';
+import { avecLesTables, cleDeFixture } from './noyau.testkit';
+import { tablesDuJeu } from './tablesDuJeu';
+import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { fixtureText } from '../i18n/fixtureText';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import * as travelFlow from './travelFlow';
+import * as seaVoyageFlow from './seaVoyageFlow';
+import * as combatFlow from './combatFlow';
+import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
+import { testScene } from '../scenes/test-fixture';
+import type { PendingCascade } from './pendings';
+import type { GenreDeCascade } from './tablesPosees';
+import type { BuiltCascadeStep } from './stepBrand';
+
+/**
+ * LE DÉNOUEMENT D'UNE SÉQUENCE ATTEND CE QUI TIENT LA MAIN, et ne se perd jamais :
+ *  - #5640 : un geste hors cascade (document) ouvert par sa dernière étape le reçoit, toutes bornes comprises ;
+ *  - #5167 : la halte d'une nuit close sous une autre séquence se dénoue à la clôture de celle-ci ;
+ *  - #5647 : le pilote immédiat repris en combat rend sa séquence allée au bout à son dénouement.
+ */
+let banc: Banc;
+const get = () => banc.getState();
+const set: Banc['setState'] = (e) => banc.setState(e);
+
+const KIND_INERTE = cleDeFixture('sonde-5640-inerte');
+const KIND_DOCUMENT = cleDeFixture('sonde-5640-document');
+const KIND_OUVRE_UN_TEST = cleDeFixture('sonde-5167-ouvre-un-test');
+const KIND_FIN_DE_TOUR = cleDeFixture('sonde-5647-fin-de-tour');
+
+/** Une étape d'affichage portée par le dernier héros du groupe. */
+const etape = (id: string, kind: GenreDeCascade): BuiltCascadeStep =>
+  displayStep({ id, kind, actorId: get().party[get().party.length - 1].id, label: fixtureText(id) })!;
+
+beforeEach(() => {
+  banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
+  avecLesTables({ appliers: {
+    ...tablesDuJeu().appliers,
+    [KIND_INERTE]: () => ({}),
+    [KIND_DOCUMENT]: (g) => { g().remettreLeDocument({ genre: 'auteur', title: fixtureText('Lettre'), text: fixtureText('…') }); return {}; },
+    [KIND_OUVRE_UN_TEST]: (g, s) => { startCascade(g, s, { title: 'Test', purpose: 'test', steps: [etape('t', KIND_INERTE)] }); return {}; },
+    [KIND_FIN_DE_TOUR]: (g, s) => { startCascade(g, s, { title: 'Fin de tour', purpose: 'combat', turnBoundary: true, steps: [etape('f', KIND_INERTE)] }); return {}; },
+  } });
+  const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
+  set({ party: [{ ...a, aiControlled: false }, { ...b, aiControlled: true }], battle: null, pendingCascade: null, suspendedCascades: [], journal: [] } as never);
+  set({ net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } } as never);
+});
+
+/** Valide l'étape courante du slot, `n` fois. */
+const valider = (n: number): void => { for (let i = 0; i < n; i++) get().jetValider('cascade'); };
+
+describe('#5640 — le dénouement d’une séquence dont la dernière étape ouvre un document suit la fermeture du document', () => {
+  it('accostage (`portArrival`) : joué une fois, après la fermeture du document', () => {
+    const accostage = vi.spyOn(seaVoyageFlow, 'finalizePortArrival').mockImplementation(() => {
+      expect(get().document, 'l’accostage se joue document fermé').toBeNull();
+    });
+    startCascade(get, set, { title: 'Escale', purpose: 'test', steps: [etape('a', KIND_INERTE), etape('b', KIND_DOCUMENT)] });
+    const portArrival = { toPlaceId: lieuDeTest('port'), allow: true };
+    set({ pendingCascade: { ...get().pendingCascade!, portArrival } });
+    valider(2);
+    expect(get().pendingCascade, 'prémisse : la séquence est allée au bout').toBeNull();
+    expect(get().document, 'prémisse : la dernière étape a ouvert le document').toBeTruthy();
+    expect(accostage, 'rien ne se dénoue sous le document').not.toHaveBeenCalled();
+    get().fenetreFermer('document');
+    expect(accostage.mock.calls.map(([, , p]) => p)).toEqual([portArrival]);
+  });
+
+  it('halte de voyage (`travelHalt`) : la route reprend une fois, après la fermeture du document', () => {
+    const reprise = vi.spyOn(travelFlow, 'continueTravelAfterNight').mockImplementation(() => {});
+    startCascade(get, set, { title: 'Nuit', purpose: 'night', travelHalt: true, steps: [etape('a', KIND_DOCUMENT)] });
+    valider(1);
+    expect(get().document, 'prémisse : l’étape a ouvert le document').toBeTruthy();
+    expect(reprise, 'la route ne reprend pas sous le document').not.toHaveBeenCalled();
+    get().fenetreFermer('document');
+    expect(reprise).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('#5167 — la halte d’une nuit close sous une autre séquence se dénoue à la clôture de celle-ci', () => {
+  it('la dernière étape de la nuit ouvre un Test : la route reprend une fois, slot libre, après sa validation', () => {
+    const slots: (PendingCascade | null)[] = [];
+    vi.spyOn(travelFlow, 'continueTravelAfterNight').mockImplementation((g) => { slots.push(g().pendingCascade); });
+    startCascade(get, set, { title: 'Nuit', purpose: 'night', travelHalt: true, steps: [etape('n', KIND_OUVRE_UN_TEST)] });
+    valider(1);
+    expect(get().pendingCascade?.purpose, 'prémisse : le Test tient le slot, la nuit est finie').toBe('test');
+    expect(get().suspendedCascades, 'prémisse : la nuit n’est plus en pile').toEqual([]);
+    expect(slots, 'la route ne reprend pas sous le Test').toEqual([]);
+    valider(1);
+    expect(slots, 'la route reprend une fois, slot libre').toEqual([null]);
+  });
+});
+
+describe('#5647 — le pilote immédiat repris en combat rend sa séquence allée au bout à son dénouement', () => {
+  it('en combat, arrêté sur un choix tenu : sa reprise va au bout et la borne de fin de tour collectée se dénoue, une fois', () => {
+    const { H } = heroFaceAUnEnnemi(banc, testScene());
+    const tours = vi.spyOn(combatFlow, 'franchirLeTour').mockImplementation(() => {});
+    const choix = choiceStep({ id: 'c', kind: KIND_INERTE, actorId: H.id, label: fixtureText('Choix'), options: [{ key: 'a', label: fixtureText('A') }] })!;
+    const rendu = runCascadeImmediate(get, set, [etape('a', KIND_INERTE), choix, etape('b', KIND_FIN_DE_TOUR)], { title: 'Manœuvre', purpose: 'combat' });
+    expect(rendu, 'prémisse : le pilote s’arrête sur le choix').toBeUndefined();
+    expect(get().pendingCascade?.piloteImmediat, 'prémisse : la séquence parquée garde son pilote').toBeTruthy();
+    get().jetRegler('cascade', 'choix', 'a', 'c');
+    valider(1);
+    expect(get().battle, 'prémisse : le combat tourne toujours').toBeTruthy();
+    expect(get().pendingCascade, 'la séquence est allée au bout').toBeNull();
+    expect(tours, 'la fin de tour collectée par la reprise se dénoue une fois').toHaveBeenCalledTimes(1);
+  });
+});
