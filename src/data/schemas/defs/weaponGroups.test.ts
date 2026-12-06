@@ -18,7 +18,7 @@ const refus = (doc: unknown): string => {
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
 const SOURCE = { book: 'livre-de-base', page: 300 };
-const ARMURE: Entree = { id: 'armure-de-fixture', type: 'weaponGroups', label: 'Armure de fixture', kind: 'armour', material: 'leather', couche: 90, source: SOURCE };
+const ARMURE: Entree = { id: 'armure-de-fixture', type: 'weaponGroups', label: 'Armure de fixture', kind: 'armour', matiere: 'leather', couche: 90, source: SOURCE };
 const ARME: Entree = { id: 'armes-de-fixture', type: 'weaponGroups', label: 'Armes de fixture', kind: 'weapon', combat: 'melee', maniement: 'lame1m', source: SOURCE };
 
 describe('weaponGroups.json — présentation portée par la donnée (#3076)', () => {
@@ -39,7 +39,7 @@ describe('weaponGroups.json — présentation portée par la donnée (#3076)', (
   });
 
   it.each([
-    ['material', ARMURE, /« armure-de-fixture » \(kind « armour »\) exige « material »/],
+    ['matiere', ARMURE, /« armure-de-fixture » \(kind « armour »\) exige « matiere »/],
     ['couche', ARMURE, /« armure-de-fixture » \(kind « armour »\) exige « couche »/],
     ['maniement', ARME, /« armes-de-fixture » \(kind « weapon »\) exige « maniement »/],
   ])('un Groupe sans `%s` est refusé, nommément', (cle, entree, motif) => {
@@ -50,7 +50,7 @@ describe('weaponGroups.json — présentation portée par la donnée (#3076)', (
   it.each([
     ['couche', { ...ARME, couche: 90 }, 'armour'],
     ['seuil', { ...ARME, seuil: 90 }, 'armour'],
-    ['material', { ...ARME, material: 'metal' }, 'armour'],
+    ['matiere', { ...ARME, matiere: 'metal' }, 'armour'],
     ['teinte', { ...ARME, teinte: { id: 'aethyrique' } }, 'armour'],
     ['maniement', { ...ARMURE, maniement: 'lame1m' }, 'weapon'],
     ['combat', { ...ARMURE, combat: 'melee' }, 'weapon'],

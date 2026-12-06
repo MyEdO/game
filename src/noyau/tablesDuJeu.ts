@@ -29,6 +29,7 @@ import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
+import { TABLES as rollSeam } from './rollSeam';
 import { TABLES as shipwreck } from './shipwreck';
 import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as turnHooks } from './combat/turnHooks';
@@ -87,7 +88,7 @@ function assembler() {
     combatManeuvers.appliers, encounterPsychFlow.appliers, tavernFlow.appliers, pursuitFlow.appliers, combatEffects.appliers,
     corruptionFlow.appliers, shipwreck.appliers, roundHooks.appliers, turnHooks.appliers, combatFlow.appliers,
     seaActivities.appliers, interludeFlow.appliers, portFlow.appliers, landMarketFlow.appliers,
-    innFlow.appliers, trainDeVie.appliers, gages.appliers, travailDesCompagnies.appliers, deroute.appliers, sites.appliers, instructionDeDestinee.appliers, creationEnCours.appliers);
+    innFlow.appliers, trainDeVie.appliers, gages.appliers, travailDesCompagnies.appliers, deroute.appliers, sites.appliers, instructionDeDestinee.appliers, creationEnCours.appliers, rollSeam.appliers);
   const clotures = disjointes('clotures', combatEffects.clotures, combatFlow.clotures, conversation.clotures, horloge.clotures,
     interactionsDExploration.clotures, interludeFlow.clotures, issueDeCombat.clotures, medicFlow.clotures, restFlow.clotures, seaVoyageFlow.clotures, testsDeScene.clotures, tourDeCampagne.clotures) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
   const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
@@ -95,6 +96,7 @@ function assembler() {
     appliers,
     annonces: disjointes('annonces', interludeFlow.annonces, portFlow.annonces, landMarketFlow.annonces),
     plis: disjointes('plis', combatFlow.plis),
+    politiquesDeGarde: disjointes('politiquesDeGarde', corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),

@@ -16,6 +16,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import {
+  armeAdverseSchema,
   attackKindSchema,
   contexteDeTestSchema,
   effetDurableSchema,
@@ -56,6 +57,7 @@ import { deElide, pluriel, t, type MsgKey } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleDEtat } from './libellesNarratifs';
+import { enteteDEffetDeclenche } from './triggerLabels';
 import { attitudeSchema, type Relation as RelationDeFaction } from '../../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
@@ -342,6 +344,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return t(neg ? 'codex.c.activitesDuGroupe.non' : 'codex.c.activitesDuGroupe', { n: c.atLeast });
     case 'location': return t(neg ? 'codex.c.location.non' : 'codex.c.location', { loc: HIT_LOCATION_LABELS[c.is] });
     case 'attackKind': return t(neg ? 'codex.c.attackKind.non' : 'codex.c.attackKind', { type: libelleDeValeur(attackKindSchema, c.is) });
+    case 'armeAdverse': return t(neg ? 'codex.c.armeAdverse.non' : 'codex.c.armeAdverse', { arme: libelleDeValeur(armeAdverseSchema, c.is) });
     case 'startleCause': return t(neg ? 'codex.c.startleCause.non' : 'codex.c.startleCause', { cause: t(c.is === 'noise' ? 'codex.c.startleCause.bruit' : 'codex.c.startleCause.magie') });
     case 'woundsDealt': return t('codex.c.woundsDealt', { op: opWord(c.op, neg), valeur: c.value });
     case 'engagedAdvantageGap': return t('codex.c.engagedAdvantageGap', { op: opWord(c.op, neg), valeur: c.value });
@@ -623,6 +626,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'chain': return t('codex.op.chaine', { n: humanizeFormula(o.maxBounces, cat), m: humanizeFormula(o.hopMeters, cat) });
     case 'perRound': return t('codex.op.parRound', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'atExpiry': return t('codex.op.finDeDuree', { flow: humanizeFlow(o.flow, [], cat) });
+    case 'effetsDeclenches': return t('codex.op.effetsDeclenches', { effets: o.effects.map((e) => `${enteteDEffetDeclenche(e)}, ${humanizeFlowSentence(e.flow, [], cat)}`).join(' ; ') });
     case 'aura': return t(o.affects === 'ennemis' ? 'codex.op.aura.ennemis' : o.affects === 'allies' ? 'codex.op.aura.allies' : 'codex.op.aura', { car: deElide(CHAR_LABELS[o.rangeChar]), ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'changerDeTenant': return o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) });
     case 'presenceDeFaction': return t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) });

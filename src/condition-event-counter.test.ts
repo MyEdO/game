@@ -18,7 +18,7 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
  *  les faits appliqués (`FaitApplique`, #4574) soient relayés jusqu'à eux — tant que les fabricants
  *  rendent des `string[]` nus, l'id ne peut pas les rejoindre. */
 const REMAINING: Record<string, number> = {
-  'src/noyau/combatFlow.ts': 5,
+  'src/noyau/combatFlow.ts': 4,
   'src/noyau/combatPlacement.ts': 1,
   // Tests qui FABRIQUENT un événement `etat` — ils tomberont avec leurs sites de production.
   'src/noyau/combat/aa-bleed-unconscious.hors-store.test.ts': 1,

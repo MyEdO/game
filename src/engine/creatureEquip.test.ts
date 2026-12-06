@@ -143,6 +143,23 @@ describe('PA du Trait Armure identifié par id stable', () => {
   });
 });
 
+describe('matière de l’arme d’un Trait d’arme (LDB 48 l.134 ; LRCC 23 l.245)', () => {
+  it('la matière posée sur le Trait passe à l’arme générique ; l’attaque naturelle n’en porte aucune', () => {
+    expect(weaponFromTrait(t({ id: 'arme', value: 7, matiere: 'metal' }), undefined, cat)?.matiere).toBe('metal');
+    const naturelle = weaponFromTrait(t({ id: 'arme', value: 6, natural: true }), undefined, cat);
+    expect(naturelle?.natural).toBe(true);
+    expect(naturelle?.matiere).toBeUndefined();
+  });
+
+  it('la matière s’admet sur un Trait d’arme ou d’armure, et se refuse sur une attaque naturelle ou un Trait sans arme', () => {
+    const admis = (x: object) => parserSousCatalogue(traitInstanceSchema, x, cat).success;
+    expect(admis({ id: 'arme', value: 7, matiere: 'metal' })).toBe(true);
+    expect(admis({ id: 'armure', value: 2, matiere: 'leather' })).toBe(true);
+    expect(admis({ id: 'arme', value: 6, natural: true, matiere: 'metal' })).toBe(false);
+    expect(admis({ id: 'morsure', value: 6, matiere: 'metal' })).toBe(false);
+  });
+});
+
 describe('profil d’arme dans le Trait posé', () => {
   it('admet références de qualités et Allonge canoniques sur les Traits d’arme', () => {
     const melee = { id: 'arme', profilDArme: { qualites: [{ id: 'defensive' }], retire: ['percutante'], allonge: 'Moyenne' } };

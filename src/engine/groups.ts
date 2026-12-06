@@ -94,11 +94,11 @@ function groupesDuTrait(t: Pick<TraitInstance, 'id' | 'arg'>, cat: Catalogue): s
 /** Les Classes (ids de `ClassData`) d'un porteur : celle de sa carrière courante ; `depuis: 'toujours'`, celles de
  *  toutes les carrières qu'il a eues (`Combatant.careerHistory`, absent : la courante). LDB 23 l.197 ; AA 12 l.5 */
 export function classesDeCarriere(
-  h: { career?: string; careerHistory?: readonly string[] },
+  h: { career?: string; careerHistory?: Readonly<Record<string, number>> },
   depuis?: 'toujours',
   cat: Catalogue = catalogueDuProcessus(),
 ): Set<string> {
-  const carrieres = depuis === 'toujours' && h.careerHistory ? h.careerHistory : h.career ? [h.career] : [];
+  const carrieres = depuis === 'toujours' && h.careerHistory ? Object.keys(h.careerHistory) : h.career ? [h.career] : [];
   return new Set(carrieres.flatMap((id) => entreeDe('careers', id, cat)?.class.id ?? []));
 }
 

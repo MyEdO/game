@@ -225,12 +225,12 @@ it('résout la matière de la pièce et le Trait Armure dans le catalogue reçu'
   const livreCommun = { 'reglesOptionnelles.json': reglesDIncantation };
   const a = catalogueDeTest({
     ...livreCommun,
-    'weaponGroups.json': [{ ...groupe, material: 'metal' }],
+    'weaponGroups.json': [{ ...groupe, matiere: 'metal' }],
     'traits.json': [{ ...trait, parLocalisation: true }],
   });
   const b = catalogueDeTest({
     ...livreCommun,
-    'weaponGroups.json': [{ ...groupe, material: 'leather' }],
+    'weaponGroups.json': [{ ...groupe, matiere: 'leather' }],
     'traits.json': [trait],
   });
   const porteur = combattantDeTest({
@@ -265,11 +265,11 @@ it('résout la matière de la pièce et le Trait Armure dans le catalogue reçu'
 it('calcule la pénalité d’Incantation selon les couches du catalogue reçu', () => {
   const coucheInterieure = {
     id: 'groupe-armure-interieure-prive', type: 'weaponGroups', label: 'Groupe intérieur',
-    kind: 'armour', material: 'metal', couche: 1, source,
+    kind: 'armour', matiere: 'metal', couche: 1, source,
   } as const;
   const coucheExterieure = {
     id: 'groupe-armure-exterieure-prive', type: 'weaponGroups', label: 'Groupe extérieur',
-    kind: 'armour', material: 'metal', couche: 2, source,
+    kind: 'armour', matiere: 'metal', couche: 2, source,
   } as const;
   const catalogueAvecCouche = (interieure: NonNullable<LivreDeTest['weaponGroups.json']>[number]) => catalogueDeTest({
     'reglesOptionnelles.json': reglesDIncantation,

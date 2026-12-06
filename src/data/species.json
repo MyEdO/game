@@ -3747,13 +3747,14 @@
       "book": "peuples-du-bestiaire",
       "note": "dérivé du profil LDB 326"
     },
-    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [
       "peau-verte"
     ],
     "profilStandard": {
       "id": "gobelin"
     },
+    "offreSesVariantes": true,
     "traits": [
       {
         "id": "animosite",
@@ -3823,13 +3824,14 @@
       "book": "peuples-du-bestiaire",
       "note": "dérivé du profil LDB 325"
     },
-    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [
       "peau-verte"
     ],
     "profilStandard": {
       "id": "orc"
     },
+    "offreSesVariantes": true,
     "traits": [
       {
         "id": "animosite",
@@ -3901,11 +3903,12 @@
       "book": "peuples-du-bestiaire",
       "note": "dérivé du profil LDB 328"
     },
-    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [],
     "profilStandard": {
       "id": "goule-de-crypte"
     },
+    "offreSesVariantes": true,
     "traits": [
       {
         "id": "infecte"
@@ -3967,13 +3970,14 @@
       "book": "peuples-du-bestiaire",
       "note": "dérivé du profil LDB 332"
     },
-    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [
       "homme-bete"
     ],
     "profilStandard": {
       "id": "gor"
     },
+    "offreSesVariantes": true,
     "traits": [
       {
         "id": "arboricole"
@@ -4050,13 +4054,14 @@
       "book": "peuples-du-bestiaire",
       "note": "dérivé du profil LDB 332"
     },
-    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [
       "homme-bete"
     ],
     "profilStandard": {
       "id": "ungor"
     },
+    "offreSesVariantes": true,
     "traits": [
       {
         "id": "arboricole"
@@ -4134,13 +4139,14 @@
       "book": "peuples-du-bestiaire",
       "note": "dérivé du profil LDB 337"
     },
-    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.110 : Caractéristiques moins 10, traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
+    "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [
       "skaven"
     ],
     "profilStandard": {
       "id": "guerrier-des-clans"
     },
+    "offreSesVariantes": true,
     "traits": [
       {
         "id": "infecte"

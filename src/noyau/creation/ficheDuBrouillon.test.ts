@@ -11,6 +11,7 @@ import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT } from '../monde/planDuNiveau';
 import { heroDeFiche, refusDeLaFiche } from '../../engine/heroDeFiche';
 import { refKey } from '../../engine/careerSlots';
+import { carrieresAtteintes } from '../../engine/advancement';
 import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
@@ -29,7 +30,7 @@ const mecanique = (c: Combatant) => ({
   skills: c.skills.map((s) => [refKey(s.id, s.spec), s.advances]).sort(),
   talents: c.talents.map((t) => [refKey(t.talentId, t.spec), t.times]).sort(),
   spells: [...(c.spells ?? [])].sort(),
-  career: [c.career, c.careerLevel, c.careerHistory ?? [c.career]],
+  career: [c.career, c.careerLevel, carrieresAtteintes(c)],
 });
 
 const heroDeLaFicheDuBrouillon = (carrieres?: Record<string, number>): Combatant => {
@@ -51,7 +52,7 @@ describe('fiche de héros d’un brouillon de création', () => {
 
   it('au Niveau 2 d’une carrière suivante, la fiche porte le parcours et le Niveau 1 de la suivante validé, et garde ce que le Niveau 2 de la première a acquis', () => {
     const h = heroDeLaFicheDuBrouillon({ [premiere]: 2, [suivante]: 2 });
-    expect(mecanique(h).career).toEqual([suivante, 2, [premiere, suivante]]);
+    expect(mecanique(h).career).toEqual([suivante, 2, { [premiere]: 2, [suivante]: 2 }]);
     expect(buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, { ...h, careerLevel: 1 }).completed).toBe(true);
     const niveau2 = mecanique(porterAuNiveau(buildHero(brouillon, fabriqueLocale('b'), undefined, cat), 2, fabriqueLocale('p'), cat));
     expect(mecanique(h).talents).toEqual(expect.arrayContaining(niveau2.talents));

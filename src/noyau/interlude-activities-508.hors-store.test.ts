@@ -51,13 +51,13 @@ describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin rée
 
   it.each([
     ['Guerrier actuel', 'soldat', undefined, 'complexe'],
-    ['ex-Guerrier reconverti en Érudit', 'erudit', ['soldat', 'erudit'], 'complexe'],
+    ['ex-Guerrier reconverti en Érudit', 'erudit', { soldat: 1, erudit: 1 }, 'complexe'],
     ['Érudit qui n’a jamais été Guerrier', 'erudit', undefined, 'difficile'],
   ] as const)('Tir parfait de Fanmaris (AA 12 l.5, « n’a jamais appartenu ») : %s (carrière %s)', (_cas, carriere, historique, difficulte) => {
     const id = setup(carriere);
     const h = banc.getState().party[0];
     h.skills = [...h.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 5 } as (typeof h.skills)[number]];
-    if (historique) h.careerHistory = [...historique];
+    if (historique) h.careerHistory = { ...historique };
     banc.setState({ party: [h] });
     pratiquer(banc.getState, id, 'fanmaris');
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.difficulty]).toEqual([id, difficulte]);

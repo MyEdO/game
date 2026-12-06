@@ -27,7 +27,7 @@ describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
       const h = pretire(idsDeTest, d.id, cat);
       expect(h.id, d.id).toBe(idDuPretire(d.id));
       expect([h.kind, h.label, h.species], d.id).toEqual(['heros', d.label, d.species.id]);
-      expect(h.careerHistory, d.id).toEqual(Object.keys(d.carrieres));
+      expect(h.careerHistory, d.id).toEqual(d.carrieres);
     }
     expect(pretires(idsDeTest, cat).map((h) => h.id)).toEqual(pregens.map((d) => idDuPretire(d.id)));
   });

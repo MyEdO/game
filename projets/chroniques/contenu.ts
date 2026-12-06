@@ -17,8 +17,8 @@ const RATIONS = Array.from({ length: 3 }, () => ({ id: 'ration' }) as const);
 const SORTS_MINEURS = [{ id: 'flechette' }, { id: 'choc' }, { id: 'eblouissant' }] as const;
 
 /** Le livre du projet : les plans des carrières de recrue sans plan dans la base, chacun ses vivres et la première
- *  Caractéristique de son niveau 1 ; ceux des lanceurs des cultes, le Talent clé de chaque niveau, les sorts qu'il
- *  ouvre, puis les Compétences et Caractéristiques de la carrière (careerLevels.json `magus-du-culte-de-tzeentch-1` à
+ *  Caractéristique de son niveau 1 ; ceux des lanceurs des cultes, les Talents clés de chaque niveau, au niveau 1 dans
+ *  l'ordre où le Talent de carrière les vise (`talentDuPlan`), les sorts qu'ils ouvrent, puis les Compétences et Caractéristiques de la carrière (careerLevels.json `magus-du-culte-de-tzeentch-1` à
  *  `-4`, `guerrier-de-tzeentch-1` à `-4`). Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#6002 */
 const LIVRE = {
   'plans-de-carriere.json': [
@@ -47,7 +47,7 @@ const LIVRE = {
     {
       id: 'guerrier-de-tzeentch', type: 'plans-de-carriere', label: 'Guerrier de Tzeentch',
       maison: 'plan du guerrier de la Couronne rouge des compagnies de Chroniques, MyEdO/game#6002', carriere: { id: 'guerrier-de-tzeentch' },
-      talents: { 1: [{ id: 'coup-puissant' }], 2: [{ id: 'magie-mineure' }], 3: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 4: [{ id: 'tueur' }] },
+      talents: { 1: [{ id: 'corruption-choisie' }, { id: 'coup-puissant' }], 2: [{ id: 'magie-mineure' }], 3: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 4: [{ id: 'tueur' }] },
       sorts: { 2: SORTS_MINEURS, 3: [{ id: 'feu-rose-de-tzeentch' }] },
       competences: {
         1: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'athletisme' }, { id: 'perception' }],

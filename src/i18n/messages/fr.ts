@@ -2925,6 +2925,11 @@ export const fr = {
   // Corruption / mutation
   'step.dissolution': 'Dissolution — corps ou esprit',
   'step.mutation': 'Mutation',
+  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 17 l.307
+  'step.deuxJets': 'deux jets, en garder un',
+  'step.jetDeGarde': '{roll} — {ligne}',
+  'step.jetGarde': 'jet gardé',
+  'step.jetEcarte': 'jet écarté',
   // Nuit, repos, Étape
   'step.exposition': 'Exposition',
   'step.froid': 'froid',
@@ -4111,6 +4116,7 @@ export const fr = {
   'cor.body': 'corps',
   'cor.mind': 'esprit',
   'cor.mutates': '{name} MUTE : {label} — Corruption {kind} ({roll} → {what}).',
+  'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
   'cor.mutationNote': '{label} : {note}',
   'cor.damned': '{name} a BASCULÉ dans le Chaos — damné, perdu pour le groupe.',
   'cor.revealTitle': 'Mutation — {label}',
@@ -5023,6 +5029,8 @@ export const fr = {
   'codex.c.location.non': "la touche n'atteint pas {loc}",
   'codex.c.attackKind': "l'attaque est de type « {type} »",
   'codex.c.attackKind.non': "l'attaque n'est pas de type « {type} »",
+  'codex.c.armeAdverse': "ce qui touche est « {arme} »",
+  'codex.c.armeAdverse.non': "ce qui touche n'est pas « {arme} »",
   'codex.c.startleCause': "l'effarouchement vient {cause}",
   'codex.c.startleCause.non': "l'effarouchement ne vient pas {cause}",
   'codex.c.startleCause.bruit': "d'un bruit fort",
@@ -5217,6 +5225,7 @@ export const fr = {
   'codex.op.chaine': 'rebondit sur {n} ennemi(s) à {m} m',
   'codex.op.parRound': 'déclenche à chaque Round : {ops}',
   'codex.op.finDeDuree': 'à l’expiration de la durée : {flow}',
+  'codex.op.effetsDeclenches': 'pendant la durée : {effets}',
   'codex.op.changerDeTenant': '{lieu} passe aux mains de {tenant}',
   'codex.op.tenantRetire': '{lieu} n’est plus tenu par personne',
   'codex.op.presenceDeFaction': '{faction} s’installe à {lieu}',

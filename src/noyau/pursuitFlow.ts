@@ -35,7 +35,7 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { byId, combatStakeRef } from '../data/index';
 import { battleRng } from './battleRng';
 import { rollBatchParticipant } from './cascade';
-import { actorIn } from './monde/combatants';
+import { porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { testValue } from '../engine/skills';
 import type { LivingRef } from '../engine/possession';
@@ -528,7 +528,7 @@ export const TABLES = {
       const lines: string[] = [];
       for (const row of step.participants) {
         const dr = row.result?.sl ?? 0;
-        const who = nomOuAbsence(actorIn(get(), row.id), 'combattant', row.id);
+        const who = nomOuAbsence(porteurParId(get(), row.id), 'combattant', row.id);
         lines.push(t('pursuit.row', { who, label: row.label ?? t('step.pursuitMouvement'), dr: drSigne(dr) }));
       }
       return { applique: lines.map((x) => ligneDeTexte(x)) };

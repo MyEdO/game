@@ -327,7 +327,7 @@
     "type": "weaponGroups",
     "label": "Cuir souple",
     "kind": "armour",
-    "material": "leather",
+    "matiere": "leather",
     "couche": 0,
     "seuil": 0,
     "source": {
@@ -340,7 +340,7 @@
     "type": "weaponGroups",
     "label": "Cuir bouilli",
     "kind": "armour",
-    "material": "leather",
+    "matiere": "leather",
     "couche": 1,
     "source": {
       "book": "livre-de-base",
@@ -352,7 +352,7 @@
     "type": "weaponGroups",
     "label": "Mailles",
     "kind": "armour",
-    "material": "metal",
+    "matiere": "metal",
     "couche": 2,
     "seuil": 2,
     "source": {
@@ -365,7 +365,7 @@
     "type": "weaponGroups",
     "label": "Plate",
     "kind": "armour",
-    "material": "metal",
+    "matiere": "metal",
     "couche": 3,
     "seuil": 4,
     "source": {
@@ -378,7 +378,7 @@
     "type": "weaponGroups",
     "label": "Armure du Chaos",
     "kind": "armour",
-    "material": "chaos",
+    "matiere": "chaos",
     "couche": 4,
     "source": {
       "book": "vents-de-la-magie",

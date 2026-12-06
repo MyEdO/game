@@ -291,7 +291,7 @@ export function activityModLines(mod: number | undefined, modLabel: string | und
  *  (ou Classe couverte), la Difficulté déclarée (`base`) reste inchangée. PURE. */
 export function classGatedDifficulty(
   def: { difficulty?: Difficulty; classGate?: { classes: string[]; outsidePenalty: number; scope?: 'current' | 'ever' } },
-  hero: Pick<Combatant, 'career' | 'careerHistory'>,
+  hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): Difficulty {
   const base = def.difficulty ?? DIFFICULTE_PAR_DEFAUT;

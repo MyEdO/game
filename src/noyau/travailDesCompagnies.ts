@@ -1,7 +1,7 @@
 /**
- * LE TRAVAIL DES COMPAGNIES PILOTÉES (MyEdO/game#5906), valeur maison du tour de campagne : une compagnie pilotée qui tient
- * dans une agglomération à hébergement, dont les bourses ne couvrent pas une nuit de logement, se met au travail
- * (`seMettreAuTravail`, `Compagnie.travail`) ; une compagnie qui marche n'y entre pas. Chaque semaine complète au travail, chaque membre vivant qui y travaille depuis son début fait ses Revenus (`payerLeTravail`), nets
+ * LE TRAVAIL DES COMPAGNIES PILOTÉES (MyEdO/game#5906, MyEdO/game#6083), valeur maison du tour de campagne : une compagnie
+ * pilotée qui tient dans une agglomération, dont les bourses ne couvrent pas un jour de son logement, se met au travail
+ * dès la semaine courante (`seMettreAuTravail`, `Compagnie.travail`) ; une compagnie qui marche n'y entre pas. Chaque semaine complète au travail, chaque membre vivant qui y travaille depuis son début fait ses Revenus (`payerLeTravail`), nets
  * de sa subsistance : l'entretien ne lui débite ni la nuit ni la pitance d'une semaine où il travaille (`runDailyUpkeep`). Elle ne
  * repart qu'au premier jour d'une semaine (`retenueAuTravail`). LDB 08 l.105-112 ; CRB 048 l.143-153
  */
@@ -12,7 +12,7 @@ import type { IdDeCompagnie } from './designations';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie } from './compagnies';
 import { lieuDuGroupe, tailleDuLieu } from './worldMap';
-import { hebergementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
+import { logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
 import { bourseCouvre, creditBourse } from './bourseFlow';
 import { testDeGain } from './verdictsDInterlude';
 import { openRoll } from './rollSeam';
@@ -25,19 +25,17 @@ import { dayIndex, joursParSemaine } from '../engine/clock';
 import { fromBrass, toBrass } from '../engine/money';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { garanti } from '../lib/garanti';
-import { porteurParId } from './monde/combatants';
 
 const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
 
-/** La compagnie pilotée `id` de `s`, posée à un lieu à `taille` (`tailleDuLieu`) qui a un hébergement ouvert à elle
- *  (`hebergementDuLieu`), est-elle sans le sou : les bourses de ses membres vivants ne couvrent pas une nuit de leur note
- *  à cet hébergement (`noteDuJour`) ? Sans hébergement, jamais. PUR. LDB 08 l.107 */
+/** La compagnie pilotée `id` de `s`, posée à un lieu à `taille` (`tailleDuLieu`), est-elle sans le sou : les bourses de
+ *  ses membres vivants ne couvrent pas un jour de leur note au logement du lieu (`logementDuLieu`, `noteDuJour`) ? Hors
+ *  d'un lieu habité, jamais. PUR. LDB 08 l.107 ; MyEdO/game#6083 */
 export function sansLeSou(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): boolean {
   const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
-  const hebergement = lieu && tailleDuLieu(lieu) !== undefined ? hebergementDuLieu(s, lieu, id) : undefined;
-  if (!lieu || !hebergement) return false;
+  const ref = lieu && tailleDuLieu(lieu) !== undefined ? logementDuLieu(s, lieu, id) : undefined;
+  if (!ref) return false;
   const vivants = effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
-  const ref = { lieu: lieu.id, etablissement: hebergement.id };
   const nuit = vivants.reduce((n, h) => n + noteDuJour(h, ref, s.worldMap, s.catalogue), 0);
   return !bourseCouvre(vivants, fromBrass(nuit));
 }
@@ -52,18 +50,17 @@ export function retenueAuTravail(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie
   return travail !== undefined && !aLaBorne;
 }
 
-/** La compagnie `id` qui tient : sans le sou et sans travail, elle se met au travail à la semaine qui suit
- *  (`semaineCourante`) ; au travail, chaque membre vivant absent de `travail.depuis` y entre à la semaine qui suit
- *  (`Compagnie.travail.depuis`), et chaque membre dont la semaine de travail est venue loge à son lieu
- *  (`logerLaCompagnieASonLieu`). */
+/** La compagnie `id` qui tient : sans le sou et sans travail, elle se met au travail à la semaine courante
+ *  (`semaineCourante`) ; au travail, chaque membre vivant absent de `travail.depuis` y entre à la semaine courante
+ *  (`Compagnie.travail.depuis`), et la compagnie loge à son lieu (`logerLaCompagnieASonLieu`). MyEdO/game#6083 */
 export function seMettreAuTravail(get: Get, set: Set, id: IdDeCompagnie): void {
   const s = get();
   const travail = compagnieParId(s, id)?.travail;
   if (!travail && !sansLeSou(s, id)) return;
   const courante = semaineCourante(s);
-  const depuis = Object.fromEntries(effectifDeLaCompagnie(s, id).filter((h) => !h.dead).map((h) => [h.id, travail?.depuis[h.id] ?? courante + 1]));
-  set({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { semaine: travail?.semaine ?? courante + 1, depuis } })) });
-  logerLaCompagnieASonLieu(get, set, id, Object.keys(depuis).filter((m) => depuis[m] <= courante));
+  const depuis = Object.fromEntries(effectifDeLaCompagnie(s, id).filter((h) => !h.dead).map((h) => [h.id, travail?.depuis[h.id] ?? courante]));
+  set({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { semaine: travail?.semaine ?? courante, depuis } })) });
+  logerLaCompagnieASonLieu(get, set, id);
 }
 
 /** Les Revenus des semaines complètes au travail : pour chaque compagnie pilotée au travail, chaque semaine de
@@ -92,9 +89,8 @@ export const GENRES_D_ETAPE = [REVENUS_DU_TRAVAIL] as const;
 export const TABLES = {
   appliers: {
     /** Le gain du Statut à la part de la bande d'issue de l'Activité (`payoutPct`), crédité à la bourse du membre.
-     *  Le membre se lit par son porteur (`porteurParId`), réserve comprise. LDB 08 l.110-118 ; CRB 048 l.145-153 */
-    [REVENUS_DU_TRAVAIL]: (get, set, step) => {
-      const hero = step.actorId === undefined ? undefined : porteurParId(get(), step.actorId);
+     *  Le membre est le porteur de l'étape, réserve comprise. LDB 08 l.110-118 ; CRB 048 l.145-153 */
+    [REVENUS_DU_TRAVAIL]: (get, set, step, hero) => {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
       const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');

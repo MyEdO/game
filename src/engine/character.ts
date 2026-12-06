@@ -66,7 +66,7 @@ import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances, slotRef, tientUnTalentDuNiveau } from './advancement';
 import type { FabriqueDId } from './fabriqueDId';
 import { blessuresPosees } from './characteristics';
-import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDeProgression';
+import { cleDeProgression, modeleDe, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
 import { variationAleatoire, variationTiree, type VariationDeCaracteristique } from './statblock';
 import { cocherLaDotationDeRang } from './casesDeCarriere';
 
@@ -174,13 +174,13 @@ function offerteALaCreation(pose: TraitPose, cat: Catalogue): boolean {
   return !!trait && !trait.horsDeLaCreation && (trait.specsSource !== 'sizes' || talentDeLaTaille(pose, cat) !== undefined);
 }
 
-/** Les Facultatifs du profil standard de l'espèce `sp` posables sur ses Traits d'espèce (`facultatifsOfferts`) qui
- *  s'offrent à la création (`offerteALaCreation`) ; aucun quand l'espèce n'offre pas ses variantes (`offreSesVariantes`)
- *  ou que la règle `facultatifs-a-la-creation` n'est pas active. LDB 76 l.45 ; LDB 77 l.110 ; #6003 */
-export function variantesDeLEspece(sp: SpeciesData, cat: Catalogue = catalogueDuProcessus()): TraitPose[] {
+/** Les Facultatifs de l'espèce `sp` sous son modèle (`EspeceDuModele.facultatifs`) posables sur ses Traits d'espèce
+ *  (`facultatifsOfferts`) qui s'offrent à la création (`offerteALaCreation`) ; aucun quand l'espèce n'offre pas ses
+ *  variantes (`offreSesVariantes`) ou que la règle `facultatifs-a-la-creation` n'est pas active. LDB 76 l.45 ;
+ *  LDB 77 l.110 ; CRB 102 l.13 ; #6003 */
+export function variantesDeLEspece(sp: EspeceDuModele, cat: Catalogue = catalogueDuProcessus()): TraitPose[] {
   if (!sp.offreSesVariantes || !regle('facultatifs-a-la-creation', cat)) return [];
-  const profil = entreeDe('creatures', sp.profilStandard?.id, cat);
-  return profil ? facultatifsOfferts(profil.optionals ?? [], sp.traits ?? []).filter((p) => offerteALaCreation(p, cat)) : [];
+  return facultatifsOfferts(sp.facultatifs, sp.traits ?? []).filter((p) => offerteALaCreation(p, cat));
 }
 
 /** La variante d'espèce d'un héros, par référence : la clé (`cleDuTrait`) du Facultatif offert, et l'id de la mutation
@@ -193,7 +193,7 @@ export interface ReferenceDeVariante {
 /** La pose de la variante `ref` pour l'espèce `sp` : la variante offerte (`variantesDeLEspece`) de sa clé, sa mutation tirée
  *  en argument ; `undefined` hors offre, pour un Trait de mutation sans mutation, ou pour une mutation sur un Facultatif
  *  qui n'en porte pas. LDB 85 l.245 ; #6003 ; #6048 */
-export function poseDeLaVariante(sp: SpeciesData, ref: ReferenceDeVariante, cat: Catalogue = catalogueDuProcessus()): TraitPose | undefined {
+export function poseDeLaVariante(sp: EspeceDuModele, ref: ReferenceDeVariante, cat: Catalogue = catalogueDuProcessus()): TraitPose | undefined {
   const pose = variantesDeLEspece(sp, cat).find((o) => cleDuTrait(o) === ref.facultatif);
   if (!pose) return undefined;
   if (!entreeDe('traits', pose.id, cat)?.capabilities?.mutationAtSpawn) return ref.mutation === undefined ? pose : undefined;
@@ -401,8 +401,9 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   charAdvancesAlloc?: Partial<Record<CharKey, number>>;
   /** Répartition des points supplémentaires Destin/Résilience. */
   fateSplit?: { fate: number; resilience: number };
-  /** Espèce jouée, en place de celle de `speciesId` (une espèce surchargée par la procédure de création). */
-  espece?: SpeciesData;
+  /** Espèce jouée sous le modèle de la création (`especeDuModele`), en place de celle de `speciesId` ; la variante
+   *  (`variante`) se lit à ses Facultatifs. */
+  espece?: EspeceDuModele;
   /** Réserves de départ, en place de celles de l'espèce et de `fateSplit`. */
   reserves?: ReservesDeDepart;
   /** Modèle de progression du héros (`Combatant.progression`). */
@@ -645,6 +646,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     progression: opts.progression,
     career: opts.careerId,
     careerLevel: niveau,
+    careerHistory: { [opts.careerId]: niveau },
     id,
     label: opts.label,
     characteristics: chars,
@@ -662,7 +664,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     details: opts.details,
     motivation: opts.motivation,
     apparence: opts.apparence,
-    ...(opts.variante ? { variante: { pose: garanti(poseDeLaVariante(sp, opts.variante, cat), opts.variante.facultatif, 'variante offerte'), flux: fluxDeCreation(opts.seed, 'variante', 'mutation', 'pose') } } : {}),
+    ...(opts.variante ? { variante: { pose: garanti(poseDeLaVariante(garanti(opts.espece, opts.speciesId, 'espèce du modèle'), opts.variante, cat), opts.variante.facultatif, 'variante offerte'), flux: fluxDeCreation(opts.seed, 'variante', 'mutation', 'pose') } } : {}),
   }, cat);
   for (const i of opts.dotationsDuNiveauSuivant ?? []) cocherLaDotationDeRang(hero, i, cat);
   return hero;
@@ -678,7 +680,7 @@ export interface HerosResolu {
   /** Carrière actuelle, son Niveau, et le parcours qui la contient (`Combatant.careerHistory`). */
   career: string;
   careerLevel: number;
-  careerHistory?: string[];
+  careerHistory: Record<string, number>;
   id: string;
   label: string;
   /** Valeurs stockées : Augmentations comprises, sans les `charMod` des Talents (passifs). LDB 05 l.463 */
@@ -754,7 +756,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     xp: r.xp,
     charAdvances: r.charAdvances,
     careerLevel: r.careerLevel,
-    ...(r.careerHistory ? { careerHistory: r.careerHistory } : {}),
+    careerHistory: r.careerHistory,
     ...(r.careerSlotChoices ? { careerSlotChoices: r.careerSlotChoices } : {}),
     ...(r.apparence ? { appearance: { ...r.apparence, species: especeDApparence(sp.id) } } : {}),
   };

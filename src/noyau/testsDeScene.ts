@@ -21,7 +21,7 @@ import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
 import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
 import { bus, EVT } from './bus';
-import { actorIn, inBattleId } from './monde/combatants';
+import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { placeCombatant } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -79,7 +79,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
       arme: (armeUid, heroId) => {
         const p = get().pendingForceDoor;
         const part = p?.participants.find((x) => x.id === heroId);
-        const actor = part ? actorIn(get(), part.id) : undefined;
+        const actor = part ? porteurParId(get(), part.id) : undefined;
         if (!p || !part || !actor || (armeUid && !armeDEnfoncement(actor, { armeUid }))) {
           refuserGeste(get, set, t('store.armeDEnfoncementIndisponible'));
           return;

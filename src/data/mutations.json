@@ -1440,7 +1440,45 @@
     "label": "Peau ardente",
     "desc": "Les créatures ou les objets qui vous touchent\nphysiquement doivent réussir un Test\nd'Athlétisme ou gagner un État En flammes",
     "kind": "physique",
-    "note": "Effet déclenché au contact : les créatures ou les objets qui vous touchent physiquement doivent réussir un Test d'Athlétisme ou gagner un État En flammes. Note 3 : ne peut pas être dissimulée.",
+    "note": "Note 3 : ne peut pas être dissimulée.",
+    "effects": [
+      {
+        "trigger": "onHitTaken",
+        "on": "victime",
+        "attackType": "melee",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "intermediaire",
+            "label": "Peau ardente"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "en-flammes"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison : « vous touchent physiquement » = toute touche de corps à corps ; Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 12 l.78), #6026.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66

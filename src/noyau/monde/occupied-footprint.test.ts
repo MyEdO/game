@@ -1,4 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { ouvrirLeBanc } from '../banc.testkit';
+import { LIVRE_DES_EMPREINTES } from './sceneRulesCatalogue.testkit';
 import { occupied } from './combatGeometry';
 import { displaceSmaller } from '../combatPlacement';
 import { occupiesTile, footprintN } from './footprint';
@@ -6,6 +9,10 @@ import type { BattleState } from '../etat';
 import type { Scene } from './scene';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
+
+const CAT = catalogueDeTest(LIVRE_DES_EMPREINTES);
+// Les lecteurs du flux de combat consultent le catalogue tenu par la partie.
+beforeEach(() => { ouvrirLeBanc({ catalogue: CAT, etat: { gameTime: 0 } }); });
 
 const flatScene = (w: number, h: number): Scene =>
   ({ id: 's', label: 's', dimensions: { w, h }, ambiance: 'exterieur', layers: [{ z: 0, tiles: new Array(w * h).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} }) as unknown as Scene;
@@ -53,7 +60,7 @@ describe('displaceSmaller — un grand dégage les plus petits de son empreinte 
     const b = battle([big, small]);
     const get = (() => ({ battle: b, scene: flatScene(12, 12) })) as unknown as () => GameStateLike;
     expect(displaceSmaller(get as never, big)).toBe(true);
-    expect(occupiesTile(big.pos!, footprintN(big), small.pos!.x, small.pos!.y)).toBe(false); // plus sous le grand
+    expect(occupiesTile(big.pos!, footprintN(big, CAT), small.pos!.x, small.pos!.y)).toBe(false); // plus sous le grand
   });
   it('ne touche pas une créature de Taille égale/supérieure', () => {
     const big = mk('big', 5, 5, 'grande');

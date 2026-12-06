@@ -266,6 +266,8 @@ const doc = document(
         if (e.duration != null && e.duration.kind !== 'instant') return;
         // #6043
         if (!opsRetenues(e.effects, (n) => n.op === 'atExpiry').next().done) ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.' });
+        // LRCC 23 l.245
+        if (!opsRetenues(e.effects, (n) => n.op === 'effetsDeclenches').next().done) ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.' });
         // #1695
         for (const op of opsRetenues(e.effects, (n) => n.op === 'condition' && n.carried === true && n.durationRounds == null)) {
           ctx.addIssue({ code: 'custom', path: ['effects'], message: messagePorteSansDuree(String((op.id as { id?: unknown }).id)) });

@@ -119,6 +119,12 @@ describe('propriétés intrinsèques de l’objet (#2967)', () => {
     expect(objets.CLES_INTRINSEQUES_D_OBJET).toHaveProperty('shield', true);
   });
 
+  /** LDB 48 l.134 ; LRCC 23 l.245 */
+  it('la matière d’une arme du catalogue traverse la naissance jusqu’à l’arme', () => {
+    const { item } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine', { matiere: 'metal' }, CAT);
+    expect(objets.weaponFromItem(item).matiere).toBe('metal');
+  });
+
   it('les capacités et profils imbriqués sont détachés de la fiche de naissance', () => {
     const { objet, item } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine', { capabilities: { isRations: true }, niPerGram: 20, niConsumedPerDR: 2 }, CAT);
     expect(itemCapability(item, 'isRations')).toBe(true);

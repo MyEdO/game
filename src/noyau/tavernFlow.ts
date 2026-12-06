@@ -2649,7 +2649,7 @@ export const TABLES = {
   appliers: {
     /** Applier de la manche : MUET côté conséquence (l'issue est GLOBALE — elle se décide à la clôture,
      *  dans le réducteur du socle) ; ne pousse que la ligne de récit de ce qui est tombé. */
-    [TAVERN_ROUND_KIND]: (get, set, step) => {
+    [TAVERN_ROUND_KIND]: (get, set, step, acteur) => {
       const dr = (n: number) => `${n >= 0 ? '+' : ''}${n} DR`;
       if (step.participants) {
         const lines = step.participants.map((row): EntreeDuJournal => {
@@ -2671,7 +2671,6 @@ export const TABLES = {
       // unique). Sans elle, la manche se racontait par un libellé nu (« Force : +4 DR. ») où ni le
       // joueur, ni son vis-à-vis, ni ce que chacun a obtenu n'étaient lisibles.
       const opp = step.meta?.opposed;
-      const acteur = step.actorId ? actorIn(get(), step.actorId) : undefined;
       const mien = acteur && nomDe(acteur);
       const lignes = [`${mien ? `${mien} — ` : ''}${step.rollLabel ?? 'Jeu'} : ${dr(step.result.sl)}.`];
       if (opp?.aT) {

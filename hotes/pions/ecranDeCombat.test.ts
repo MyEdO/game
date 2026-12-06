@@ -320,6 +320,15 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     fermerLeCombat();
     expect([vi.getTimerCount(), combatOuvert()]).toEqual([0, false]);
   });
+
+  it('un combat dont l’écran a quitté le document ne tient plus la main : la page qui le remplace la reprend', () => {
+    vi.useFakeTimers();
+    const ecran = document.body.appendChild(document.createElement('div'));
+    ouvrirLeCombat(ecran, projet);
+    const tenu = combatOuvert();
+    ecran.remove();
+    expect([tenu, combatOuvert()]).toEqual([true, false]);
+  });
 });
 
 describe('l’écran de combat joue les sons de ses effets et de ses marques, au rythme de ses pas (#5792)', () => {

@@ -45,7 +45,7 @@ import { refLabel, combatStakeRef } from '../data';
 import { applyOps } from '../engine/ops';
 import { startCascade, denouerLaRangee } from './cascade';
 import { makeBandFactory, rollStep } from './rollSeam';
-import { actorIn } from './monde/combatants';
+import { porteurParId } from './monde/combatants';
 import { subirLaTerreur } from './cibleAcquise';
 import { touchActors } from './combatOrParty';
 import { dataLabel } from '../data';
@@ -230,7 +230,7 @@ export const TABLES = {
       const ep = step.psychologieDeRencontre;
       if (!ep || !step.participants) return;
       for (const part of step.participants) {
-        const hero = actorIn(get(), part.id);
+        const hero = porteurParId(get(), part.id);
         if (!hero || !part.result) { part.outcome = []; continue; }
         for (const l of denouerLaRangee(part, resolvePsychRow(get, set, hero, ep, part.result, !!part.immune, !!part.meta?.sansPeur))) get().ecrireAuJournal(l.entree);
       }

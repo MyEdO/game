@@ -10,7 +10,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { canStrikeFirst } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
 import { groupeAPoudre, weaponGroup } from '../weaponGroup';
-import type { CombatFeature, CombatFeatureCtx, CastingKind } from './types';
+import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import { effectiveTalents } from '../talentEffects';
 import { featuresOf, levelSum } from './talents';
@@ -232,6 +232,11 @@ export function hasStealAdvantage(c: Combatant, cat: Catalogue = catalogueDuProc
  *  temporaire) — les deux sources s'ORent au point de résolution du Critique (`combatFlow.ts`). */
 export function hasCritRollTwiceTalent(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.critRollTwice);
+}
+
+/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un ? MSRC 17 l.307 */
+export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre));
 }
 
 /** Maîtrise du combat (LDB 10) : compte pour 1+niveau personnes au calcul du surnombre. */

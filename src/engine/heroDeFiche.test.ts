@@ -104,7 +104,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
   it('N1 : Courantes = Initiales + Augmentations, les +N des Talents comptés une fois', () => {
     const h = heroDeFiche(HALFLING_HERBORISTE, idsDeTest, cat);
     expect(courantes(h)).toEqual(COURANTES_HALFLING);
-    expect([h.career, h.careerLevel, h.careerHistory]).toEqual(['herboriste', 1, ['herboriste']]);
+    expect([h.career, h.careerLevel, h.careerHistory]).toEqual(['herboriste', 1, { herboriste: 1 }]);
     expect(h.skills.map((s) => [s.id, s.spec, s.advances])).toEqual(HALFLING_HERBORISTE.skills.map((s) => [s.id, s.spec, s.advances]));
     expect(h.talents.map((t) => [t.talentId, t.spec, t.times])).toEqual(HALFLING_HERBORISTE.talents.map((t) => [t.id, t.spec, t.times]));
     expect(designationsFor(h, 'herboriste', cat)).toEqual({ '1:talent:0:bon-marcheur*': 'bon-marcheur|regions-boisees' });
@@ -115,7 +115,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
     const h = heroDeFiche(PRETRE_PUIS_HORS_LA_LOI, idsDeTest, cat);
     const f = PRETRE_PUIS_HORS_LA_LOI;
     expect(courantes(h)).toEqual(tableTotale(CHAR_KEYS, (k) => f.initiales[k] + (f.charAdvances[k] ?? 0)));
-    expect([h.career, h.careerLevel, h.careerHistory]).toEqual(['hors-la-loi', 3, ['pretre', 'hors-la-loi']]);
+    expect([h.career, h.careerLevel, h.careerHistory]).toEqual(['hors-la-loi', 3, PRETRE_PUIS_HORS_LA_LOI.parcours.carrieres]);
     expect(h.talents.map((t) => [t.talentId, t.spec, t.times])).toEqual(f.talents.map((t) => [t.id, t.spec, t.times]));
     expect(h.skills.map((s) => [s.id, s.spec, s.advances])).toEqual(f.skills.map((s) => [s.id, s.spec, s.advances]));
     expect(designationsFor(h, 'pretre', cat)).toEqual({ '1:talent:1:beni*': 'beni|ulric' });
