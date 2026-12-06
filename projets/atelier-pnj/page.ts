@@ -310,10 +310,6 @@ function suiteDeLaRencontre(issue: IssueDuCombat, libelleDEtat: (id: string, val
   return `${issue.issue === 'victoire' ? 'Le camp allié l’emporte.' : 'Le camp allié est vaincu.'} Survivants alliés : ${liste('allies')}. Survivants ennemis : ${liste('ennemis')}.`;
 }
 
-/** La capacité de téléchargement d'un artefact claude.ai. */
-interface Telechargements { save(f: { filename: string; data: string }): Promise<unknown> }
-declare global { interface Window { claude?: { use?: (capacite: string) => Promise<Telechargements> } } }
-
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
 const parcoursDe = parcoursDuPersonnage;
 /** Le nom que la fiche du noyau donne à `ent`, son identifiant s'il est refusé. */
@@ -368,7 +364,7 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 
 /** La page de l'atelier sous `racine` ; `tirerUneGraine` tire la graine de chaque rencontre lancée. */
 export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = graineDEntropie): void {
-  racine.innerHTML = '<div class="vue atelier"></div><div class="combat" hidden></div><div class="impression"></div><div class="dialogues atelier"></div>';
+  racine.innerHTML = '<div class="vue atelier"></div><div class="combat" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
   installerLesListesAChoisir({ fiche: ficheDeLaListe });
   installerLaPage((texte) => { const d = document.createElement('div'); d.innerHTML = prose(texte); return [...d.childNodes]; });
   const vue = racine.querySelector<HTMLElement>('.vue')!;
@@ -1006,29 +1002,21 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     toast.hidden = !m;
   }
 
-  /** Exporte `pnj` en fichier : par la capacité de téléchargement de l'artefact, sinon un lien de téléchargement, sinon
-   *  le presse-papiers. */
-  async function exporter(pnj: readonly PnjGarde[]): Promise<void> {
-    const data = ecrireLeDocument(pnj);
+  /** Exporte `pnj` en fichier, par un lien de téléchargement. */
+  function exporter(pnj: readonly PnjGarde[]): void {
     const rencontres = [...new Set(pnj.map((p) => p.rencontre ?? ''))];
-    const filename = `${pnj.length === 1 ? nomDe(pnj[0].entite) : rencontres.length === 1 && rencontres[0] ? rencontres[0] : `Mes PNJ (${pnj.length})`}.json`;
-    const dl = await window.claude?.use?.('downloads').catch(() => undefined);
-    if (dl) return void dl.save({ filename, data }).then(() => dire('Fichier enregistré'), () => dire('Enregistrement impossible ici.'));
-    if (typeof URL.createObjectURL === 'function') {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-      a.download = filename;
-      a.click();
-      return dire('Fichier téléchargé');
-    }
-    copier(data, 'Téléchargement indisponible ici : le document est copié, collez-le dans un fichier .json.');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ecrireLeDocument(pnj)], { type: 'application/json' }));
+    a.download = `${pnj.length === 1 ? nomDe(pnj[0].entite) : rencontres.length === 1 && rencontres[0] ? rencontres[0] : `Mes PNJ (${pnj.length})`}.json`;
+    a.click();
+    dire('Fichier téléchargé');
   }
 
   /** Les encadrés de `pnj`, chacun un article. */
   const encadresDe = (pnj: readonly PnjGarde[]): string => fichesDe(pnj).map((f) => `<article class="fiche">${ficheEnHtml(f.fiche, f.habillage, f.complements)}</article>`).join('');
 
   /** Imprime les encadrés de `pnj`, un encadré haut en paysage sur deux colonnes : `print()`, sinon le dialogue qui
-   *  invite à le faire, l'artefact sans `allow-modals` l'ignorant (LISEZMOI de l'atelier d'origine, § Impression).
+   *  invite à le faire, là où le navigateur n'ouvre pas l'impression.
    *  MyEdO/game#5817 */
   function imprimer(pnj: readonly PnjGarde[]): void {
     const impression = racine.querySelector<HTMLElement>(':scope > .impression')!;
@@ -1041,7 +1029,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     let ouverte = false;
     const marque = () => { ouverte = true; };
     addEventListener('beforeprint', marque, { once: true });
-    try { print(); } catch { /* le cadre de l'artefact refuse la fenêtre */ }
+    print();
     setTimeout(() => {
       removeEventListener('beforeprint', marque);
       if (ouverte) return;
@@ -1350,7 +1338,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         e.aSupprimer = undefined;
         garderMesPnj(e.mes);
         break;
-      case 'exporterLaSelection': void exporter(selection()); return;
+      case 'exporterLaSelection': exporter(selection()); return;
       case 'imprimerLaSelection': imprimer(selection()); return;
       case 'copierPourWordLaSelection': copierPourWord(selection()); return;
       case 'copierTexteLaSelection': copier(fichesDe(selection()).map((f) => ficheEnTexte(f.fiche, false, f.habillage, f.complements)).join('\n\n'), 'Copié'); return;
