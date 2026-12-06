@@ -140,6 +140,8 @@ const NOMMES = [
   'mer|terre',
   // `buildingAnchorSchema` (#1715) : où un ornement d'identité s'accroche sur un bâtiment.
   'ridge|facade|front',
+  // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.381).
+  'radius|diameter|ligne-largeur|ligne-longueur',
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
   'roundStart|roundEnd',
   'tete|bras|corps|jambe',
@@ -423,7 +425,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'groupe|ennemis',
   'groupe|heros',
   'pas|trot|galop',
-  'radius|diameter',
   'rafle-le-pot|reprend-mise|cible-ou-passe|remise-ou-abandon|quitte-la-manche',
   'remplace|ajoute',
   'reposant|narratif|ereintant|attaque',

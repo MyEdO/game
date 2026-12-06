@@ -20,6 +20,7 @@
  * coop) ; l'applier `testDeclenche` les rejoue (branche PUIS `after`) — l'`ExecCtx` est RECONSTRUIT
  * depuis `get()`/`hero`, jamais capturé (zéro closure dans le pending).
  */
+import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
 import { rollTest, resolveOpposed, opposedBranchSuccess, type TestResult } from '../../engine/tests';
 import { combatTestPenalty } from '../../engine/conditions';
@@ -55,7 +56,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, OpposedFreeze, PendingTest, Cloture } from '../pendings';
 import { battleRng } from '../battleRng';
 import { openSkillTest, applyLeafOps, drainPendingLog, enfilerAuJournal,
-  confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
+  confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, lierLesValeursDuFlow, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
 import { journaliser } from '../combatLog';
 import { refuserGeste } from '../refusVisible';
 import { ancreDeLaCascade, pushStep } from '../cascade';
@@ -468,7 +469,7 @@ function suiteDEtape(get: Get, set: SetFn, c: Combatant, after: Flow | undefined
 }
 
 /** Le reste d'une pile de combat, en clôture (#2689) : sa cible en id, le contexte de la pile porté. */
-function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow): Cloture {
+function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow): Extract<Cloture, { verbe: 'reprendreFlowDeCombat' }> {
   return { verbe: 'reprendreFlowDeCombat', flow, cibleId: (ctx.target ?? porteur).id, ctx: porterOpsCtx(oc), label: ctx.label };
 }
 
@@ -481,7 +482,9 @@ function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow)
 export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   const etat = ctx.get();
   const oc: OpsCtx = { rng: battleRng(), idNeuf: etat.forgerUnId, caster: ctx.caster, ...ctx.opsCtx, catalogue: catalogueDu(etat), auteurId: auteurDuFlow(ctx.opsCtx, ctx.caster) };
-  executerFlow<Effect, void>(structuredClone(flow), { // #2097
+  const lie = lierLesValeursDuFlow(ctx.get, ctx.set, structuredClone(flow), () => suiteDeCombat(ctx, garanti(ctx.target ?? ctx.caster, ctx.label, 'porteur du Flow'), oc, structuredClone(flow))); // #2097
+  if (lie === MAIN_RENDUE) return;
+  executerFlow<Effect, void>(lie, {
     conditions: () => conditionsDuFlow(ctx),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;

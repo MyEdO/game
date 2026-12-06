@@ -258,7 +258,7 @@ function comparePhrase(c: Extract<Condition, { kind: 'compare' }>, neg: boolean,
       return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { qui: who, etat: stateItal(c.subject.condition, cat) });
     }
   }
-  const rhs = typeof c.value === 'number' ? String(c.value) : subjectNoun(c.value, cat);
+  const rhs = typeof c.value === 'number' ? String(c.value) : 'tire' in c.value ? t('codex.f.tire', { nom: c.value.tire }) : subjectNoun(c.value, cat);
   return `${subjectNoun(c.subject, cat)} ${opWord(c.op, neg)} ${rhs}`;
 }
 
@@ -602,6 +602,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         : t(o.amount >= 0 ? 'codex.op.modificateurDeTest.gagne' : 'codex.op.modificateurDeTest.subit', { mod: signe(o.amount), main });
     }
     case 'weatherWard': return t('codex.op.protectionContreLaMeteo');
+    case 'deathWard': return t('codex.op.mortSuspendue');
     case 'payerEnObjets': return t('codex.op.depenseDObjet', { n: o.count, objet: refLabel('trappings', o.objet, undefined, cat) });
     case 'giveTrapping': return t('codex.op.remiseDObjet', { fois: o.count === undefined || o.count === 1 ? '' : `${humanizeFormula(o.count, cat)}× `, objet: giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat)) });
     case 'grantWeapon': return t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) });

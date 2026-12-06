@@ -8,7 +8,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
+import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
 import { conditionSchema, mecaniqueDe, sujetDuJetSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { messagePorteSansDuree } from '../../../engine/ops';
@@ -44,7 +44,7 @@ const spellTargetSchema = z.discriminatedUnion('kind', [
     /** La dimension que `meters` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
      *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `meters` = largeur et longueur = portée
      *  effective (LRCC 23 l.381) ; `ligne-longueur`, `meters` = longueur et `largeur` requise (LRCC 23 l.191, l.195). */
-    span: z.enum(['radius', 'diameter', 'ligne-largeur', 'ligne-longueur']),
+    span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
     meters: formuleSansTirageSchema,
     /** Largeur en mètres d'une ligne `ligne-longueur`, refusée ailleurs. LRCC 23 l.195 */
     largeur: formuleSansTirageSchema.optional(),

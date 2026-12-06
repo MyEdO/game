@@ -37,7 +37,7 @@ import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
-import { valeurAuxDes } from '../engine/formule';
+import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { entreeDeFait, faitDAcquisition, objetRecu } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -808,26 +808,40 @@ export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMon
   }, groupe);
 }
 
-/** Le Flow à reprendre que lie une étape `valeurLieeDe`. */
-type FlowALier = NonNullable<CascadeStepMeta['flowALier']>[0];
+/** Le Flow à reprendre que lie une étape `valeurLieeDe` : reste de scène (`runFlow`) ou de combat (`runCombatFlow`). */
+export type FlowALier = NonNullable<CascadeStepMeta['flowALier']>[0];
+
+/** Le référent des valeurs liées d'un Flow, lu de sa reprise : le meneur du groupe pour un Flow de scène, le lanceur
+ *  et la cible de la pile pour un Flow de combat (`surLaCible`). */
+function referentDeLaReprise(get: Get, reprise: FlowALier): Combatant | Referent {
+  if (reprise.verbe === 'reprendreFlow') return garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe');
+  const cible = garanti(actorIn(get(), reprise.cibleId), 'valeur liée', 'cible de la pile');
+  const lanceur = reprise.ctx.casterId ? actorIn(get(), reprise.ctx.casterId) : undefined;
+  return referentDuLancer(lanceur ?? cible, cible, get().catalogue);
+}
 
 /**
  * LIE les valeurs d'un Flow (`lierLesTirages`) sur les dés que la porte a posés (#5488) : chaque terme `{dice}` d'une
  * définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule évaluée sur ces dés
- * (`valeurAuxDes`). Tous tombés (`des`) ou aucun demandé : le Flow lié. Sinon le premier manquant s'ouvre
- * (`pousserUnDeDuMonde`), porteur de `reprise`, et `MAIN_RENDUE`. MDG 15 l.245-247
+ * (`valeurAuxDes`) contre le référent de la reprise. Tous tombés (`des`) ou aucun demandé : le Flow lié. Sinon le
+ * premier manquant s'ouvre (`pousserUnDeDuMonde`), porteur de la reprise, et `MAIN_RENDUE`. La reprise n'est formée
+ * que si une valeur est tirée. MDG 15 l.245-247
  */
-function lierLesValeursDuFlow(get: Get, set: SetFn, flow: Flow, reprise: FlowALier, des?: ReadonlyMap<string, number>, groupe?: string): Flow | typeof MAIN_RENDUE {
+export function lierLesValeursDuFlow(get: Get, set: SetFn, flow: Flow, reprise: () => FlowALier, des?: ReadonlyMap<string, number>, groupe?: string): Flow | typeof MAIN_RENDUE {
   let manque: DemandeDe | undefined;
-  const lie = lierLesTirages(flow, (de, nom) => Math.round(valeurAuxDes(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), (spec, rang) => {
-    const cle = cleDeDe(rang, nom);
-    const pose = des?.get(cle);
-    if (pose !== undefined) return pose;
-    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: reprise.label }) };
-    return 0;
-  }, get().catalogue)));
-  if (!manque) return lie;
-  pousserUnDeDuMonde(set, 'valeurLieeDe', manque, { flowALier: [reprise] }, groupe);
+  let suite: FlowALier | undefined;
+  const lie = lierLesTirages(flow, (de, nom) => {
+    suite ??= reprise();
+    return Math.round(valeurAuxDes(de, referentDeLaReprise(get, suite), (spec, rang) => {
+      const cle = cleDeDe(rang, nom);
+      const pose = des?.get(cle);
+      if (pose !== undefined) return pose;
+      manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: suite!.label }) };
+      return 0;
+    }, get().catalogue));
+  });
+  if (!manque || !suite) return lie;
+  pousserUnDeDuMonde(set, 'valeurLieeDe', manque, { flowALier: [suite] }, groupe);
   return MAIN_RENDUE;
 }
 
@@ -1544,7 +1558,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, sl, porteur)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
-  const lie = lierLesValeursDuFlow(get, set, structuredClone(flow), { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuPorteur }); // #2097
+  const lie = lierLesValeursDuFlow(get, set, structuredClone(flow), () => ({ verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuPorteur })); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   return executerFlow<Effect, SignalDeSuite>(lie, {
     // Le DR du Test dont ce Flow est la branche se lit aux Conditions (`slThreshold`).
@@ -3212,7 +3226,7 @@ export const TABLES = {
     valeurLieeDe: (get, set, step, _hero, sctx) => {
       const reprise = step.meta?.flowALier?.[0];
       if (!reprise || !step.de?.result) return;
-      const lie = lierLesValeursDuFlow(get, set, reprise.flow, reprise, desDeLaGrappe(step, sctx), groupeDe(step));
+      const lie = lierLesValeursDuFlow(get, set, reprise.flow, () => reprise, desDeLaGrappe(step, sctx), groupeDe(step));
       if (lie === MAIN_RENDUE) return;
       jouerLesClotures(get, set, [{ ...reprise, flow: lie }]);
       return { applique: [] };

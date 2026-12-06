@@ -86,7 +86,7 @@ function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   const lignes = died ? log : [...log, ...tickDeath(c, catalogue)];
   if (!died && !inDeathCondition(c, catalogue)) return lignes;
   const sortie: EntreeDuJournal[] = [];
-  const nom = fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }, died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie) ? 'upkeep.fateSaved' : 'upkeep.succumb';
+  const nom = ({ suspendue: 'op.mort.suspendue', destin: 'upkeep.fateSaved', mort: 'upkeep.succumb' } as const)[fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }, died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie)];
   return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) })), ...sortie];
 }
 

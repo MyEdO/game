@@ -346,6 +346,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
         return a[sel.field];
       };
       const lhs = read(cond.subject);
+      if (typeof cond.value === 'object' && 'tire' in cond.value) return valeurNonLiee(cond.value);
       const rhsRaw = typeof cond.value === 'number' ? cond.value : read(cond.value);
       const rhs = typeof cond.value === 'number' || rhsRaw == null ? rhsRaw : rhsRaw * (cond.value.factor ?? 1);
       if (lhs == null || rhs == null) return false; // acteur absent → false

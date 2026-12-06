@@ -1194,7 +1194,7 @@ export function nightmareCheck(
   return [t('cond.nightmare', { name: nomDe(c) })];
 }
 
-/** LDB 16 l.105 ; AA 07 l.7. */
+/** LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31. */
 export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { died: boolean; log: EntreeDuJournal[] } {
   const n = pionsPortes(c, COND.hemorragique);
   const eligible = !c.dead && !c.outOfRencontre && n > 0 && porteEtat(c, COND.inconscient); // AA 07 l.7 ; LDB 16 l.105 ; #2915
@@ -1202,7 +1202,7 @@ export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogu
   const r = d100(rng);
   const double = isDoubleRoll(r);
   const threshold = 10 * n;
-  if (r <= threshold && (!double || regle('combat-aa-blessures', cat) === 'aa')) {
+  if (r <= threshold && (!double || regle('combat-aa-blessures', cat) === 'aa') && !hasActiveFlag(c, 'mortSuspendue')) { // ISS 14 l.31
     return { died: true, log: [ligneDeTexte(t('cond.bleedDeath', { name: nomDe(c), roll: r, threshold }))] };
   }
   if (double) {
@@ -1283,7 +1283,7 @@ export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProc
  *  « au bout d'un nombre de Rounds égal à votre BE, vous mourez » — compteur à 0 = mort
  *  (même canal → un héros à Destin est suspendu, pendingFateSave). */
 export function inDeathCondition(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (c.dead || c.outOfRencontre) return false;
+  if (c.dead || c.outOfRencontre || hasActiveFlag(c, 'mortSuspendue')) return false; // ISS 14 l.31
   if (c.suffocationCountdown != null && c.suffocationCountdown <= 0) return true;
   return aaDeathByCriticalCount(porteEtat(c, COND.inconscient), c.wounds.current, c.criticalWounds ?? 0, limiteDeCritiques(c, cat));
 }

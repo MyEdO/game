@@ -1814,10 +1814,10 @@ export interface CascadeStepMeta {
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;
-  /** Le Flow dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLesValeursDuFlow`), NON lié,
+  /** Le Flow de scène ou de combat dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLesValeursDuFlow`), NON lié,
    *  rejoué lié à la chute du dernier dé de sa grappe. Forme de clôture : déjà sérialisable, rejouée par
    *  `jouerLesClotures`. MDG 15 l.245 */
-  flowALier?: [Extract<Cloture, { verbe: 'reprendreFlow' }> & { label: string }];
+  flowALier?: [Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' }> & { label: string }];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];

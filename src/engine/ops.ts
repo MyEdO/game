@@ -100,7 +100,7 @@ import {
   type SequelleNeuve,
 } from './trauma';
 import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
-import { fateSaveOrDie } from './fortune';
+import { fateSaveOrDie, MESSAGE_DE_LA_MORT } from './fortune';
 import { acquerirTalent } from './careerSlots';
 import {
   contexteDeNaissanceDObjet,
@@ -388,11 +388,13 @@ export type PerSL = z.output<typeof perSLSchema>;
  *  l'espérance de `of` — approximation : E[max(n,X)] ≥ max(n,E[X]). `cible` : la cible candidate que lit
  *  `surLaCible` (#5927). PUR, sans RNG. */
 export function formulaExpectation(f: Formula, ref: Combatant, cat: Catalogue = catalogueDuProcessus(), cible: Combatant | undefined = undefined): number {
-  return evaluer<TermeDeJet>(f, cible ? referentDuLancer(ref, cible, cat) : caracDuCombattant(ref, cat), jetEspere, undefined, undefined, undefined, undefined, cat);
+  const referent = cible ? referentDuLancer(ref, cible, cat) : caracDuCombattant(ref, cat);
+  const espere = (t: TermeDeJet): number => ('tire' in t && t.de !== undefined ? evaluer<TermeDeJet>(t.de, referent, espere, undefined, undefined, undefined, undefined, cat) : jetEspere(t));
+  return evaluer<TermeDeJet>(f, referent, espere, undefined, undefined, undefined, undefined, cat);
 }
 
-/** Le terme de jet à son espérance (`formulaExpectation`) : dé moyen, `{rolled}` 5,5, `{sl}`, une valeur liée et
- *  tout objet inconnu (formule malformée) 0. */
+/** Le terme de jet à son espérance (`formulaExpectation`) : dé moyen, `{rolled}` 5,5, `{sl}`, une valeur liée relue
+ *  et tout objet inconnu (formule malformée) 0 ; une définition `{tire, de}` vaut l'espérance de `de`. */
 function jetEspere(t: TermeDeJet): number {
   if ('dice' in t) return totalDuDe(t.dice, t.dice.n * (t.dice.sides + 1) / 2);
   if ('rolled' in t) return 5.5;
@@ -1321,7 +1323,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           if (o.onlyIfCondition && !hasCondition(target, o.onlyIfCondition.id, cat)) break;
           if (o.unlessCondition && hasCondition(target, o.unlessCondition.id, cat)) break;
         }
-        const v = Math.max(1, formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL));
+        const v = formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL);
+        if (v <= 0) break; // LDB 48 l.363
         if (o.carried) {
           // État PORTÉ (#1695, LDB 48 l.495, LDB 16 l.117) : UN effet porteur par op — deux lancers du même
           // sort font deux effets, donc deux pions (LDB 16 l.11). L'effet porteur dure ce que l'op déclare,
@@ -1386,7 +1389,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `all` : retire TOUT l'État (Potion de vitalité « tout État Exténué ») ; sinon `value` pions (défaut 1).
         const v = o.all
           ? (target.conditions.find((x) => x.id === id)?.value ?? 1)
-          : Math.max(1, formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL));
+          : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL);
+        if (v <= 0) break;
         const avant = target.conditions.find((x) => x.id === id)?.value ?? 0;
         const consequences: Applique = [];
         removeCondition(target, id, v, consequences, cat);
@@ -1715,7 +1719,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ? { genre: 'maladie' as const, maladieId: source.id }
           : { genre: 'effet' as const, ...(source?.id ? { source } : {}) };
         const sortie: Applique = [];
-        const message = fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie) ? 'op.mort.sauveParLeDestin' : 'op.mort';
+        const message = MESSAGE_DE_LA_MORT[fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie)];
         lines.push(ligneDeTexte(t(message, { name: nomDe(target) })), ...sortie);
         break;
       }
@@ -1891,6 +1895,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: duree,
           suffocates: true,
         });
+        appliquer(o, duree);
+        break;
+      }
+      case 'deathWard': {
+        const duree = durationFromCtx(ctx);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, mortSuspendue: true }); // ISS 14 l.31
         appliquer(o, duree);
         break;
       }

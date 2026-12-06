@@ -36,7 +36,7 @@ import type { PsychTrait } from './psychology';
 import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import { fateSaveOrDie } from './fortune';
+import { fateSaveOrDie, MESSAGE_DE_LA_MORT } from './fortune';
 import { faitsDesPoses, loseWounds, poserEtatAAuteur } from './conditions';
 import { campOf } from './relations';
 import { suspendSource } from './suspension';
@@ -306,7 +306,7 @@ function applyOnFailInline(
     else if (op.op === 'contractDisease') contractOnce(op.disease.id);
     else if (op.op === 'kill') {
       const sortie: Applique = [];
-      const message = fateSaveOrDie(c, { genre: 'maladie', maladieId }, null, false, sortie) ? 'op.mort.sauveParLeDestin' : 'op.mort';
+      const message = MESSAGE_DE_LA_MORT[fateSaveOrDie(c, { genre: 'maladie', maladieId }, null, false, sortie)];
       log.push(ligneDeTexte(t(message, { name: nomDe(c) })), ...sortie);
     }
     else if (op.op === 'wounds') {

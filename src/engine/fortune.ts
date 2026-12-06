@@ -1,4 +1,5 @@
 import { fortuneMax, varierLaReserve } from './talentEffects';
+import { hasActiveFlag } from './activeFlags';
 import type { CauseDuDeces, Combatant } from './types';
 import { entreeDeFait, type Applique } from './faits';
 import { basculerHorsDeCombat, COND, poserInconscientSiAbsent, purgerEtats, sortirDeLaRencontre } from './conditions';
@@ -68,9 +69,16 @@ export function survivreParLeDestin(c: Combatant, auteur: string | null, enRenco
   return true;
 }
 
-/** LDB 17 l.29-37 */
-export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique): boolean {
-  if (survivreParLeDestin(c, auteur, enRencontre, a)) return true;
+/** L'issue d'une mort annoncée : suspendue (ISS 14 l.31), évitée par le Destin, ou constatée. */
+export type IssueDeLaMort = 'suspendue' | 'destin' | 'mort';
+
+/** Le message du journal de chaque issue d'une mort annoncée par une op (`kill`, maladie). */
+export const MESSAGE_DE_LA_MORT = { suspendue: 'op.mort.suspendue', destin: 'op.mort.sauveParLeDestin', mort: 'op.mort' } as const satisfies Record<IssueDeLaMort, string>;
+
+/** LDB 17 l.29-37 ; ISS 14 l.31 */
+export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique): IssueDeLaMort {
+  if (hasActiveFlag(c, 'mortSuspendue')) return 'suspendue';
+  if (survivreParLeDestin(c, auteur, enRencontre, a)) return 'destin';
   constaterDeces(c, cause, auteur);
-  return false;
+  return 'mort';
 }
