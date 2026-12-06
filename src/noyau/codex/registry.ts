@@ -74,7 +74,7 @@ import * as miscastDef from '../../data/schemas/defs/miscast';
 import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
 import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
 import * as rencontres from '../../data/schemas/defs/rencontres-edoc';
-import type { TravelTableEntry } from '../../engine/travelTables';
+import type { ProblemeDeVehicule, RangeeDeVoyage } from '../../engine/travelTables';
 import { obsessionsDie } from '../../data/schemas/catalogue/obsessions';
 import { isNamed, levelsForCareer, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies, porteurDuDeDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -798,22 +798,26 @@ function fichesDeCritiques(
   return entrees.map((e) => critEntryItem(e, de, cat));
 }
 
-/** Item Codex d'une entrée de table de voyage (`TravelTableEntry` — Incidents de monte EDOC 7,
- *  Problèmes de véhicule EDOC 7, Rencontres EDOC 8, #157 suite) — MÊME projection pour les 3
- *  familles : bande au dé `de` de sa table → texte + Dégâts véhicule éventuels + effet GameOp sur les occupants. */
-function travelEntryItem(e: TravelTableEntry, de: DeDeTable, occupantsTitle: string, cat: Catalogue): CodexItem {
-  return depuisEnveloppe(e, {
-    sub: bandeAuDe(de, e.min, e.max),
+/** Item Codex d'une rangée de table de voyage : sa bande au dé `de` de sa table, et son texte. EDOC 07 l.150-174,
+ *  l.259-264 ; EDOC 08 l.182-233 */
+function travelEntryItem(e: RangeeDeVoyage, de: DeDeTable, cat: Catalogue): CodexItem {
+  return depuisEnveloppe(e, { sub: bandeAuDe(de, e.min, e.max) }, cat);
+}
+
+/** Item Codex d'un Problème de véhicule : la rangée de voyage, ses Dégâts du véhicule et son effet sur les occupants. */
+function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): CodexItem {
+  return {
+    ...travelEntryItem(e, de, cat),
     meta: facts(fact(tr('codex.fiche.degatsVehicule'), e.vehicleWounds ? formatDice(e.vehicleWounds.dice) : null)),
-    sections: sections(passiveSection(e.occupantOps, occupantsTitle, cat)),
-  }, cat);
+    sections: sections(passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
+  };
 }
 
 function fichesDeRencontres(cle: 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses', cat: Catalogue): CodexItem[] {
   const tableau = cat[rencontres.file];
   if (!tableau) return [];
   const de = deDeLaTableTiree(tableau);
-  return collectionDuCatalogue(cle, cat).map((e) => travelEntryItem(e, de, tr('codex.fiche.effetSurLesOccupants'), cat));
+  return collectionDuCatalogue(cle, cat).map((e) => travelEntryItem(e, de, cat));
 }
 
 type CritiqueDeNavire = EntreeDuDataset<'shipCriticalsCoque'>;
@@ -2386,7 +2390,7 @@ const CODEX_SPECS = {
       const tableau = cat[incidentsDeMonte.file];
       if (!tableau) return [];
       const de = deDeTirageDe<typeof incidentsDeMonte>(tableau);
-      return collectionDuCatalogue('incidentsMonture', cat).map((e) => travelEntryItem(e, de, tr('codex.fiche.effetSurLeCavalier'), cat));
+      return collectionDuCatalogue('incidentsMonture', cat).map((e) => travelEntryItem(e, de, cat));
     },
   },
   problemesVehicule: {
@@ -2395,7 +2399,7 @@ const CODEX_SPECS = {
       const tableau = cat[problemesDeVehicule.file];
       if (!tableau) return [];
       const de = deDeTirageDe<typeof problemesDeVehicule>(tableau);
-      return collectionDuCatalogue('problemesVehicule', cat).map((e) => travelEntryItem(e, de, tr('codex.fiche.effetSurLesOccupants'), cat));
+      return collectionDuCatalogue('problemesVehicule', cat).map((e) => problemeDeVehiculeItem(e, de, cat));
     },
   },
   rencontresPositives: {

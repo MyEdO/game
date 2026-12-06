@@ -831,7 +831,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
       worldMap: { routes: [r] } as never, travelPlan: { routeId: 'r1' } as never,
     });
     openSequence(banc.getState, banc.setState, {
-      title: 'Périls', purpose: 'sequence', steps: buildAuthorPerilSteps(r, 'Ubersreik', interruptId),
+      title: 'Périls', purpose: 'sequence', steps: buildAuthorPerilSteps(r, 'Ubersreik', interruptId, banc.getState().scene?.id),
     });
     banc.getState().ensemencerLeTirage(7);
   };
@@ -885,7 +885,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     });
     banc.getState().ensemencerLeTirage(7);
     const joues = runCascadeImmediate(banc.getState, banc.setState,
-      buildAuthorPerilSteps(r, 'Ubersreik', cleDeFixture('terre')) as never, { title: 'Périls', purpose: 'sequence' })!;
+      buildAuthorPerilSteps(r, 'Ubersreik', cleDeFixture('terre'), banc.getState().scene?.id) as never, { title: 'Périls', purpose: 'sequence' })!;
     expect(joues.map((s) => s.kind)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
     const j = banc.getState().journal;
     expect(j.findIndex((l) => texteDe(l).includes('PERIL-2')))
@@ -926,7 +926,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     });
     banc.getState().ensemencerLeTirage(7);
     runCascadeImmediate(banc.getState, banc.setState,
-      buildAuthorPerilSteps(r, 'Ubersreik', cleDeFixture('terre')) as never, { title: 'Périls', purpose: 'sequence' });
+      buildAuthorPerilSteps(r, 'Ubersreik', cleDeFixture('terre'), banc.getState().scene?.id) as never, { title: 'Périls', purpose: 'sequence' });
     const immediat = etatFinal();
 
     expect(interactif.pv, 'les deux chutes ont encaissé').toBeLessThan(190);

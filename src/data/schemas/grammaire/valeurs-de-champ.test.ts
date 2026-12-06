@@ -189,6 +189,8 @@ const NOMMES = [
   'visage_inverse|nez_fort|arcades_marquees|joues_creuses|visage_long',
   // La clé d'indice de Taille de lieu de `disponibilite.json` › `colonneParTaille` (MSRC 13 l.44-50, #4277).
   '1|2|3|4',
+  // Le cœur de `reglesOptionnelles.json` › `coeur` (#6161).
+  '4e|5e',
   'complet|sans-disponibilite|sans-marchandage|simplifie',
   // `natureDInfluenceSchema` (#2779) : la nature d'une Influence corruptrice, portée par `corruptionExposure`.
   'physique|spirituelle',
@@ -439,7 +441,7 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'sort|rituel',
   'source|group|any',
   'success|stupefying',
-  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare|extraActivity|skipStage|fullRecovery|worsenWeather',
+  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare',
   'team|thrower|pot|volley',
   'terrestre|fluvial|maritime',
   'tete|brasG|brasD|corps|jambeG|jambeD',

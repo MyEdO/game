@@ -344,6 +344,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
 import {
   advanceCascade,
+  parqueeHorsDeSaScene,
   maladresseCourante,
   finalizeCascade,
   setCascadeChoice,
@@ -777,6 +778,8 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   if (done?.purpose === 'night' && done.restNights && done.restNights.nightsLeft > 0) { continueRestNights(get, set, done.restNights); handled = true; }
   else if (done?.purpose === 'travelDay') {
     handled = true;
+    // Une journée que l'effet d'un péril a menée hors de sa scène est un voyage interrompu, dans tout milieu. #4115
+    if (parqueeHorsDeSaScene(get(), done)) set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
     if (get().travelPlan?.river) continueRiverDayAfterCascade(get, set, done);
     else if (get().travelPlan?.sea) continueSeaDayAfterCascade(get, set);
     else travelFlow.continueTravelDayAfterCascade(get, set, done);
