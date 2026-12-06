@@ -2,7 +2,7 @@ import { combatStakeRef, dataLabel } from '../data';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { estSpecialisable } from '../data/schemas/catalogue/ids';
 import { refCouvre } from '../data/schemas/grammaire/ref';
-import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { betesQuiPeuventLePorter, mountProfileForCreature } from '../engine/mountTravel';
 import type { OpDeLaBete } from '../engine/ops';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -78,7 +78,7 @@ function poserLaSequelle(get: Get, set: Set, o: SequelleDeMonte, bete: string | 
   const p = get().possessions.find((x): x is Bete => x.uid === bete && x.nature === 'bete');
   if (!p || p.mountInjury || !('id' in p.ref) || !mountProfileForCreature(p.ref.id, cat)) return [];
   set({ possessions: get().possessions.map((x) => (x.uid === bete && x.nature === 'bete' ? { ...x, mountInjury: o.incident.id } : x)) });
-  return [ligneDeTexte(t('mt.incident', { mount: possessionLabel(p, cat), label: refLabel('incidentsMonture', o.incident, undefined, cat) }))];
+  return [entreeDeDonnee({ category: 'incidentsMonture', id: o.incident.id }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, cat)) })];
 }
 
 /** Joue l'op de la bête `o` pour les héros `heroIds`, sur la bête liée `bete` quand la liste en porte une : l'incident
