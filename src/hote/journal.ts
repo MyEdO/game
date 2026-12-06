@@ -369,6 +369,7 @@ function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisatio
     case 'echec': return t('focalisation.echec', nom);
     case 'nonMaitrisee': return t('focalisation.nonMaitrisee', { name: e.lanceur, competence: testSkillLabel(i.competence) });
     case 'perdue': return t('focalisation.perdue', { ...nom, dr: i.dr });
+    case 'evacuee': return t('focalisation.evacuee', { ...nom, dr: i.dr });
   }
 }
 

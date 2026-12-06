@@ -129,6 +129,7 @@ export const fr = {
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.perdue': '{name} perd les {dr} DR focalisés sur {sort}.',
+  'focalisation.evacuee': '{name} évacue les {dr} DR focalisés sur {sort}.',
   // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
   'recharge.complete': '{porteur} a rechargé {arme}.',
   'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
@@ -4717,6 +4718,8 @@ export const fr = {
   // Focalisation est une Compétence AVANCÉE (`LDB 09 l.30`), spécialisée par Vent (`LDB 46`).
   'agate.noFocusSkill': '{name} ne maîtrise pas Focalisation',
   'agate.noFocusSkillWind': '{name} ne maîtrise pas Focalisation ({wind})',
+  'agate.reserveDUnAutreVent': 'réserve de {wind} en cours',
+  'agate.noReserveToVent': 'aucune réserve d’énergie à évacuer',
   // ADE II 8 l.233 (seuil de la moitié de l'Équipe requise, `noyau/siegePush.pushCrewOk`).
   'agate.pushUndercrew': 'équipe trop réduite pour pousser l’engin',
   'agate.nothingToReload': 'aucune arme à recharger',
