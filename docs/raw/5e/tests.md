@@ -77,7 +77,7 @@ Deux conséquences structurelles de cet ordre :
 
 Cette même procédure est **rappelée à l'identique** partout où le livre décrit un engagement du joueur :
 
-- en combat, l'**Action** d'un tour — décrire, la GM décide si un Test est requis, narration du résultat (`CRB 034 l.23-25`, aire `combat`, fiche à extraire) ;
+- en combat, l'**Action** d'un tour — décrire, la GM décide si un Test est requis, narration du résultat (`CRB 034 l.23-25`, aire `combat`, [TAKING YOUR TURN — Move, Action et Free Actions](combat.md#taking-your-turn--move-action-et-free-actions)) ;
 - en interaction sociale, le joueur qui ne joue pas la scène explique tout de même ce qu'il cherche avant que la GM décide du Test (`CRB 029 l.137`, aire `enquete`, fiche à extraire).
 
 **Ce qui suit immédiatement DESCRIBE ACTION, à la source, c'est ROLL DICE** (`CRB 024 l.11`) : le d100 comparé à la valeur testée, puis le Success Level si l'ampleur du résultat importe. Ce jet et ce calcul ne sont pas retranscrits ici (porteur : topic ROLL DICE).
@@ -163,7 +163,7 @@ Un échec ne se relance pas à volonté. Pour qu'un personnage **répète un Tes
 - [EXTENDED TESTS — les Tests étendus](#extended-tests--les-tests-étendus)
 - [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune)
 - aire `competences` (fiche à extraire) — Basic / Advanced / Grouped Skills, Specialisations
-- aire `combat` (fiche à extraire) — **Action** d'un tour de combat, `CRB 034`
+- [TAKING YOUR TURN — Move, Action et Free Actions](combat.md#taking-your-turn--move-action-et-free-actions) — **Action** d'un tour de combat, `CRB 034`
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsrepeating-tests-refaire-un-test-echoue)
 
@@ -488,9 +488,9 @@ donné**, et un relancer produit un nouveau jet, lui-même soumis à la bande.
 
 **Définition RAW du double.** Le livre définit le double au chapitre du GM, dans l'inventaire des composants d'un Test : « **Rolling a Double:** Rolling a double means both the tens and the units die roll the same number (11, 22, 33, 44 and so on). This is most often relevant for triggering a Critical or Fumble in combat. It gives the GM the opportunity to introduce dramatic or amusing events for good or ill — feel free to get creative in describing what happens! » — `CRB 076 l.99`. Le déclencheur est donc l'**égalité du dé des dizaines et du dé des unités**, et non une table de résultats : le RAW énumère « 11, 22, 33, 44 and so on », d'où 55, 66, 77, 88, 99 par la même règle. Cette définition attache aussi au double une **latitude narrative explicite du GM** (« dramatic or amusing events for good or ill »), qui accompagne la bascule mécanique décrite ci-dessous.
 
-### Silence RAW — le cas du 00 (résultat de 100)
+### Le 00 (résultat de 100) : un double
 
-Le livre n'énumère, pour les doubles, que `11, 22, 33, 44 and so on` (`CRB 076 l.99`) et ne tranche jamais si un **00** (les deux dés à 0, c'est-à-dire 100) est un double. Il est par ailleurs toujours un échec — « A roll of 96-100 is always a failure » (`CRB 024 l.35`) —, et le chapitre de combat le nomme aux côtés du 99 pour les Misfires, `roll 99 or 00` (`CRB 036 l.102`), sans dire qu'il s'agit de doubles. **Silence RAW** : la question n'est pas tranchée ici.
+Le livre n'écrit pas en toutes lettres qu'un **00** est un double, mais trois passages le donnent par composition. La définition du double porte sur les deux dés : « Rolling a double means both the tens and the units die roll the same number (11, 22, 33, 44 and so on). » — `CRB 076 l.99` ; or le 100 est le jet où les deux dés font 0 : « If both dice roll 0, the result is 100. » — `CRB 004 l.33`. Le 00 répond donc à la définition. Il est par ailleurs toujours un échec — « A roll of 96-100 is always a failure » (`CRB 024 l.35`) —, donc un **Fumble**. Le chapitre de combat le confirme : la règle **Misfires!** nomme 99 et 00 ensemble et les envoie sur la Misfire Table « instead of the **Oops! Table** » (`CRB 036 l.102`), table réservée aux Fumbles. Lecture par composition, détaillée côté combat : [Le 00 : un double, donc Fumble ou Misfire](combat.md#le-00--un-double-donc-fumble-ou-misfire).
 
 **Ordre de résolution.** Le double ne court-circuite rien : on calcule d'abord le SL final du Test **normalement**, modificateurs de Difficulty et modificateurs du personnage compris (« work out the final SL of the Test as normal »). C'est ce SL **final** — et non le brut du dé — qui décide du sens de la bascule :
 
@@ -503,15 +503,19 @@ Les deux degrés visés sont les lignes **Astounding Success** (« +5 or more »
 
 **Ce qui peut faire basculer le SENS de la bascule — et ce qui ne le peut pas.** Puisque le sens (Critical ou Fumble) se lit sur le **SL final**, tout ce qui modifie ce SL peut le renverser : Difficulty (`CRB 024 l.61-73`), modificateurs du personnage, +1 SL par source d'Advantage surnuméraire / –1 SL par source de Disadvantage surnuméraire (`CRB 024 l.50`), et jusqu'à +1 SL que le GM peut accorder pour une approche astucieuse (`CRB 076 l.91`). En revanche, l'**inversion des chiffres** d'Advantage/Disadvantage ne peut **ni créer ni détruire** un double : l'inversé de XY est YX, qui est un double exactement quand XY en est un. Un **reroll**, lui, fait jouer un nouveau dé, donc un nouveau test de double (« You must use the second result » — `CRB 076 l.97`).
 
-**Exception : les Tests de mêlée en combat.** Le texte du chapitre *Making a Test* isole les **Combat Melee Tests** : le Critical/Fumble **ne modifie pas le SL**. À la place, un **Critical** inflige immédiatement une **Critical Wound** (page 171) à l'adversaire, et un **Fumble** fait lancer sur l'**Oops Table**. On poursuit ensuite la résolution du Test normalement (calcul du SL, désignation du vainqueur d'un Test opposé) — `CRB 024 l.44`.
+**Exception : les Tests de combat.** Le texte du chapitre *Making a Test* isole les **Combat Melee Tests** : le Critical/Fumble **ne modifie pas le SL**. À la place, un **Critical** inflige immédiatement une **Critical Wound** (page 171) à l'adversaire, et un **Fumble** fait lancer sur l'**Oops Table**. On poursuit ensuite la résolution du Test normalement (calcul du SL, désignation du vainqueur d'un Test opposé) — `CRB 024 l.44`.
 
-### Écart RAW — le périmètre de l'exception de combat
+### Melee et Ranged — le périmètre de la voie de combat
 
-Le corps de règle nomme les seuls `Combat Melee Tests` (`CRB 024 l.44`), tandis que l'exemple de fin de chapitre renvoie plus largement — « Criticals and Fumbles work a little differently when making Melee or Ranged Tests in combat — see page 165. » (`CRB 024 l.124`). Le chapitre de combat, lui, écrit **Melee or Ranged** dans les deux sens (`CRB 036 l.72`, `CRB 036 l.78`). Écart RAW, non tranché ici. Le détail de cette voie (Critical Hit, Oops! Table, Misfires, Fumble gagnant un Test opposé) relève de l'aire `combat`.
+Le corps de règle de *Making a Test* ne nomme que les `Combat Melee Tests` (`CRB 024 l.44`), mais le livre étend lui-même cette voie au tir, en trois endroits : le renvoi de fin de chapitre (`CRB 024 l.124`), le chapitre de combat (`CRB 036 l.72`, `CRB 036 l.78`) et le chapitre des blessures (`CRB 038 l.49`) écrivent tous Melee **ou** Ranged. La voie de combat — pas de bascule à ±5 SL, Critical Wound sur Critical Hit, en attaque comme en défense — vaut donc pour les **Melee et Ranged Tests** en combat ; `CRB 024 l.44` en est une formulation partielle, non une règle concurrente. Détail de la voie (Critical Hit, OOPS! TABLE, Misfires, Fumble gagnant un Test opposé) : [Melee et Ranged — le périmètre de la voie de combat](combat.md#melee-et-ranged--le-périmètre-de-la-voie-de-combat) et [Critical Hits and Fumbles — OOPS! TABLE et Misfires](combat.md#critical-hits-and-fumbles--oops-table-et-misfires).
+
+> « Criticals and Fumbles work a little differently when making Melee or Ranged Tests in combat — see page 165. » — `CRB 024 l.124`
+
+> « Any Critical on a Melee or Ranged Test, whether attacking or defending, is a Critical Hit and inflicts a Critical Wound. » — `CRB 038 l.49`
 
 ### Écart RAW — l'effet par défaut d'un Fumble au combat
 
-`CRB 024 l.44` fait de l'**Oops Table** l'effet du Fumble en mêlée ; le chapitre de combat en fait au contraire une **option du GM**, l'effet par défaut étant de lâcher son arme (`CRB 036 l.80`). Écart RAW, non tranché ici ; la résolution d'un Fumble au combat relève de l'aire `combat`.
+`CRB 024 l.44` fait de l'**Oops Table** l'effet du Fumble en mêlée ; le chapitre de combat en fait au contraire une **option du GM**, l'effet par défaut étant de lâcher son arme (`CRB 036 l.80`). Écart RAW, non tranché ici ; la résolution d'un Fumble au combat relève de l'aire `combat` : [Critical Hits and Fumbles — OOPS! TABLE et Misfires](combat.md#critical-hits-and-fumbles--oops-table-et-misfires).
 
 **Exemples donnés par le livre** (`CRB 024 l.118-124`, sous *Test Examples* › *Criticals and Fumbles*) :
 
@@ -530,9 +534,10 @@ Dans ces deux exemples, le GM **narre** la conséquence sans recalculer explicit
 - `CRB 024 l.35` — **Automatic Success and Failure** : 96-100 toujours un échec (au moins Marginal Failure), 01-05 toujours une réussite (au moins Marginal Success)
 - `CRB 024 l.46-50` — **Advantage and Disadvantage** : inversion des chiffres (sans effet sur la présence d'un double), +1/–1 SL par source surnuméraire (peut renverser le sens de la bascule)
 - `CRB 024 l.118-124` — **Test Examples** › *Criticals and Fumbles* : Fumble sur 66 avec Stealth (Urban) 39 ; Critical sur 11 avec Athletics 30 en Difficult (–1 SL) ; renvoi page 165 pour « Melee or Ranged Tests in combat »
-- `CRB 036 l.72`, `CRB 036 l.78` — chapitre de combat : Melee **et** Ranged, y compris en défense d'un Test opposé (aire `combat`, cité ici pour poser l'écart avec `CRB 024 l.44`)
+- `CRB 036 l.72`, `CRB 036 l.78`, `CRB 038 l.49` — chapitres de combat et des blessures : Melee **et** Ranged, y compris en défense d'un Test opposé — avec `CRB 024 l.124`, ils étendent au tir la voie que `CRB 024 l.44` nomme pour la seule mêlée
+- `CRB 004 l.33` — deux dés à 0 = 100 : avec `CRB 076 l.99`, le 00 est un double
 - `CRB 036 l.80` — effet par défaut d'un Fumble au combat : lâcher son arme, **Oops! Table** en option du GM (écart avec `CRB 024 l.44`)
-- `CRB 036 l.102` — **Misfires!** : sur 99 ou 00 avec une arme Blackpowder/Engineering/Explosive, on lance sur la **Misfire Table** au lieu de l'**Oops! Table**
+- `CRB 036 l.102` — **Misfires!** : sur 99 ou 00 avec une arme Blackpowder/Engineering/Explosive, on lance sur la **Misfire Table** au lieu de l'**Oops! Table** (le 00 y est traité en Fumble)
 - `CRB 076 l.91` — **SL Modifiers** : le GM peut accorder jusqu'à +1 SL pour une approche astucieuse, tous les modificateurs de SL s'appliquant après le jet
 - `CRB 076 l.97` — **Reroll** : le second résultat s'impose, donc un nouveau dé, donc un nouveau double possible
 - `CRB 076 l.111` — **Extended Tests** : un Critical ajoute au moins +6 SL, un Fumble retranche au moins –6 SL au total courant
@@ -553,7 +558,7 @@ Dans ces deux exemples, le GM **narre** la conséquence sans recalculer explicit
 
 > « Any failed Melee or Ranged Test that rolls a double is a Fumble. » — `CRB 036 l.78`
 
-> « By default, you drop your weapon and must spend your next Action retrieving it. Alternatively, the GM may roll on the Oops! Table. » — `CRB 036 l.80`
+> « By default, you drop your weapon and must spend your next Action retrieving it. Alternatively, the GM may roll on the **Oops! Table**. » — `CRB 036 l.80`
 
 > « A success always adds at least +1 SL, a failure always subtracts at least -1 SL, a Critical adds at least +6 SL, and a Fumble subtracts at least -6 SL. » — `CRB 076 l.111`
 
@@ -567,8 +572,8 @@ Dans ces deux exemples, le GM **narre** la conséquence sans recalculer explicit
 - [OPPOSED TESTS — les Tests opposés](#opposed-tests--les-tests-opposés) (`CRB 024 l.75-79`)
 - [EXTENDED TESTS — les Tests étendus](#extended-tests--les-tests-étendus) — planchers +6 / –6 SL (`CRB 024 l.106-108`, `CRB 076 l.101-111`)
 - [Cheating Death — How Did That Miss? et Not Today!](#cheating-death--how-did-that-miss-et-not-today) (`CRB 025 l.25`) et [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail) — Critical choisi, avec choix de la Hit Location (`CRB 025 l.32`)
-- aire `combat` (fiche à extraire) — Critical Hits, Fumbles, **Oops! Table**, Misfires, Fumble gagnant un Test opposé (`CRB 036 l.66-102`)
-- aire `traumatisme` (fiche à extraire) — Critical Wounds (page 171)
+- [Critical Hits and Fumbles — OOPS! TABLE et Misfires](combat.md#critical-hits-and-fumbles--oops-table-et-misfires) — Critical Hits, Fumbles, **Oops! Table**, Misfires, Fumble gagnant un Test opposé (`CRB 036 l.66-102`) ; [Melee et Ranged — le périmètre de la voie de combat](combat.md#melee-et-ranged--le-périmètre-de-la-voie-de-combat) ; [Le 00 : un double, donc Fumble ou Misfire](combat.md#le-00--un-double-donc-fumble-ou-misfire)
+- [Critical Wounds — les deux voies et la perte de Wounds additionnelle](traumatisme.md#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle) — Critical Wounds (page 171)
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsecart-raw-l-effet-par-defaut-d-un-fumble-au-combat)
 
@@ -596,7 +601,7 @@ Dans les deux cas la manipulation est la même — on lit le d100 dans l'autre s
 
 Autrement dit : la première source détermine s'il y a inversion (et son sens), les suivantes se convertissent en modificateurs de SL, appliqués comme tous les modificateurs de SL une fois les dés lancés (`CRB 076 l.91`). Le RAW n'énonce pas d'ordre de résolution explicite entre l'annulation et la conversion en SL, ni de plafond au nombre de sources cumulables.
 
-**L'Advantage d'un camp n'est pas le Disadvantage de l'autre** (`CRB 036 l.151`) : une source d'Advantage s'attache au Test qu'elle nomme. Ce passage traite l'outnumbering en Advantage, la table **MELEE ATTACK MODIFIERS** en modificateur de SL (`CRB 036 l.167`) — écart RAW non tranché ici, porté par l'aire `combat` (fiche à extraire).
+**L'Advantage d'un camp n'est pas le Disadvantage de l'autre** (`CRB 036 l.151`) : une source d'Advantage s'attache au Test qu'elle nomme. Ce passage traite l'outnumbering en Advantage, la table **MELEE ATTACK MODIFIERS** en modificateur de SL (`CRB 036 l.167`) — écart RAW non tranché ici, porté par l'aire `combat` : [Écart RAW — l'outnumbering : Advantage ou +1 SL](combat.md#écart-raw--loutnumbering--advantage-ou-1-sl).
 
 **Ce qui accorde Advantage ou Disadvantage.** Le chapitre du GM nomme les familles légitimes et ferme la porte à l'improvisation : « This ability to reverse the numbers in your roll comes from Momentum (page 167), certain Talents, Spells, and Miracles, and from spending Fortune. The GM should almost never grant Advantage or inflict Disadvantage when the rules do not specifically call for it » (`CRB 076 l.95`).
 
@@ -609,10 +614,10 @@ Dans le périmètre des Tests :
 
 Hors du chapitre des Tests, d'autres règles en accordent ; chacune vit à son aire porteuse, et aucune n'est retranscrite ici :
 
-- aire `combat` (fiche à extraire) — **Momentum** (`CRB 037 l.13`), circonstances de tir et de monte (`CRB 036 l.199`, `l.203`, `l.240-244`) ;
+- aire `combat`, [Advantage and Disadvantage in combat — inventaire des sources](combat.md#advantage-and-disadvantage-in-combat--inventaire-des-sources) — **Momentum** (`CRB 037 l.13`), circonstances de tir et de monte (`CRB 036 l.199`, `l.203`, `l.240-244`) ;
 - aire `talents` (fiche à extraire) — Talents accordant Advantage, ainsi *Alley Cat* (`CRB 021 l.21`) ;
-- aire `etats` (fiche à extraire) — Conditions *Besmirched*, *Blinded*, *Prone* (`CRB 042 l.45`, `l.59`, `l.107`) ;
-- aire `psychologie` (fiche à extraire) — *Fear* (`CRB 041 l.25`) ;
+- aire `etats`, [*Besmirched*](etats.md#besmirched--souillé--disadvantage-en-fellowship), [*Blinded*](etats.md#blinded--aveuglé), [*Prone*](etats.md#prone--à-terre) (`CRB 042 l.45`, `l.59`, `l.107`) ;
+- aire `psychologie`, [Fear (Rating) — la Peur](psychologie.md#fear-rating--la-peur) — *Fear* (`CRB 041 l.25`) ;
 - aire `magie` (fiche à extraire) — *Second Sight* en zone saturée et Channelling dans un Vent accumulé (`CRB 070 l.69`, `l.71`) ;
 - aire `bestiaire` (fiche à extraire) — Creature Traits *Afraid (Target)*, *Cold-blooded*, *Fear (Rating)* (`CRB 115 l.7`, `l.62`, `l.104`) ;
 - aires `intrigue`, `social`, `deplacement` (fiches à extraire) — usages de Skills (`CRB 027 l.33`, `CRB 028 l.80`, `CRB 032 l.114`).
@@ -642,7 +647,7 @@ L'**Appendix I** les réécrit toutes trois en Momentum, dans la même phrase qu
 
 > « In this edition, Advantage refers to swapping the results of a die role when doing so would benefit you. When older materials refer to Advantage, it means Momentum. If an ability or effect would cause a creature to gain any amount of Advantage, they gain Momentum instead. If it would cause them to lose any amount of Advantage, they lose Momentum instead. If an expenditure of Advantage is required, that creature loses Momentum instead. » — `CRB 116 l.15`
 
-Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials », et ces trois occurrences sont dans le CRB 5e lui-même. Le **Momentum** relève de l'aire `combat` (fiche à extraire), la conversion 4e→5e de l'aire `conversion` (fiche à extraire).
+Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials », et ces trois occurrences sont dans le CRB 5e lui-même. Le **Momentum** relève de l'aire `combat` ([MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum)), la conversion 4e→5e de l'aire `conversion` (fiche à extraire).
 
 **Silences du RAW** (aucune règle lue ne les couvre — ce sont des lacunes, pas des règles) :
 - l'**ordre de résolution** quand se mêlent annulation mutuelle et conversion en ±1 SL n'est jamais posé, et aucun **plafond** de sources cumulables n'est donné (`CRB 024 l.50`) ;
@@ -690,7 +695,7 @@ Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials »,
 - [Getting Help — se faire aider sur un Test](#getting-help--se-faire-aider-sur-un-test) — exemple Brokk/Salundra
 - [DARKNESS AND TESTS — l'obscurité et les Tests fondés sur la vue](#darkness-and-tests--lobscurité-et-les-tests-fondés-sur-la-vue)
 - [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune) — Fortune dépensée pour gagner Advantage, et définition du **Reroll**
-- aire `combat` (fiche à extraire) — **Momentum**, source d'Advantage en Melee (`CRB 037`)
+- [MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum) — source d'Advantage en Melee (`CRB 037`)
 - aire `conversion` (fiche à extraire) — **Appendix I**, conversion 4e → 5e (`CRB 116`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsles-trois-lose-advantage-residuels-du-livre-et-la-clause-d-appendix-i-qui-les-reecrit)
@@ -745,14 +750,14 @@ Fiches à extraire.
 
 - Le livre **ne définit aucune échelle de pénombre** dans le chapitre des Tests : il n'existe que
   l'état binaire « in darkness » ou non. L'échelle fine (« Fog or poor lighting », « pitch
-  blackness ») n'apparaît que dans la table des modificateurs de tir, à l'aire `combat` (fiche à extraire).
+  blackness ») n'apparaît que dans la table des modificateurs de tir, à l'aire `combat` ([`combat.md`](combat.md)).
 - Le déclencheur est la **cible**, jamais la source de lumière portée par l'acteur. Le cas d'un
   personnage torche en main qui vise une cible restée hors du rayon éclairé n'est pas réglé : le
   texte dit seulement que les sources d'illumination `may mitigate this` (`CRB 024 l.27`).
   **Silence RAW.**
 - La règle **ne prévoit pas** de Disadvantage pour les Tests non listés (Stealth, Climb, Ride,
   Lore…), même exécutés dans le noir ; l'extension de la gêne visuelle à ces Tests n'existe que via
-  la Condition *Blinded*, qui est une autre règle (aire `etats` (fiche à extraire), `CRB 042 l.59-63`).
+  la Condition *Blinded*, qui est une autre règle (aire `etats` ([`etats.md`](etats.md)), `CRB 042 l.59-63`).
 - **Aucune interaction cumulative** n'est écrite entre le Disadvantage d'obscurité et les pénalités
   de SL de lumière du combat : ce sont deux effets de nature différente, et le RAW ne les fusionne
   pas.
@@ -774,8 +779,8 @@ Fiches à extraire.
 
 - [ADVANTAGE AND DISADVANTAGE — inversion des chiffres et cumul](#advantage-and-disadvantage--inversion-des-chiffres-et-cumul) — PORTEUR de la mécanique (inversion des chiffres, annulation mutuelle, ±1 SL par source surnuméraire, `CRB 024 l.46-50`)
 - [MAKING A TEST — déclenchement et procédure du Test](#making-a-test--déclenchement-et-procédure-du-test) — la borne d'Advance et le choix de la valeur testée
-- aire `combat` (fiche à extraire) — table **RANGED ATTACK MODIFIERS**, lumière et temps (`CRB 036 l.153-161`)
-- aire `etats` (fiche à extraire) — Condition **Blinded** (`CRB 042 l.59-63`)
+- [Combat Modifiers — tables de modificateurs, Aimed Shots et Called Shots](combat.md#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots) — table **RANGED ATTACK MODIFIERS**, lumière et temps (`CRB 036 l.153-161`)
+- [Blinded — aveuglé](etats.md#blinded--aveuglé) — Condition **Blinded** (`CRB 042 l.59-63`)
 - aire `talents` (fiche à extraire) — **Night Vision**, **Acute Sense (Sense)** (`CRB 021 l.430-432`, `l.11-13`)
 - aire `bestiaire` (fiche à extraire) — Creature Traits **Dark Vision** / **Night Vision**
 - aire `magie` (fiche à extraire) — Spells **Dark Vision** et **Light**
@@ -1093,7 +1098,7 @@ L'**Outcomes Table** est la grille de lecture du SL final d'un Test : elle conve
 - [DIFFICULTY AND CHARACTER MODIFIERS — DIFFICULTY TABLE](#difficulty-and-character-modifiers--difficulty-table)
 - [ADVANTAGE AND DISADVANTAGE — inversion des chiffres et cumul](#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)
 - [EXTENDED TESTS — les Tests étendus](#extended-tests--les-tests-étendus) — total courant de SL
-- aires `intrigue`, `social`, `enquete`, `deplacement`, `artisanat`, `combat`, `traumatisme`, `maladies`, `psychologie`, `etats`, `corruption` (fiches à extraire) — tables d'outcomes spécifiques annoncées par `CRB 026 l.5-18`
+- aires `intrigue`, `social`, `enquete`, `deplacement`, `artisanat`, `maladies`, `corruption` (fiches à extraire) et [`combat.md`](combat.md), [`traumatisme.md`](traumatisme.md), [`psychologie.md`](psychologie.md), [`etats.md`](etats.md) — tables d'outcomes spécifiques annoncées par `CRB 026 l.5-18`
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsoutcomes-table)
 
@@ -1156,8 +1161,8 @@ Ce que chaque exemple démontre :
 - [Getting Help — se faire aider sur un Test](#getting-help--se-faire-aider-sur-un-test) (`CRB 024 l.138-144`)
 - [Cheating Death — How Did That Miss? et Not Today!](#cheating-death--how-did-that-miss-et-not-today) — dépense avant résolution des issues d'un Test opposé (`CRB 025 l.25`)
 - [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail) — victoire d'au moins `+1 SL` (`CRB 025 l.32`)
-- aire `combat` (fiche à extraire) — Opposed Melee Test et dégâts (`CRB 036 l.9`, `l.15`, `l.40`), Fumble gagnant (`CRB 036 l.94-98`), Critical Hit en défense (`CRB 036 l.72-74`), Momentum (`CRB 037 l.11`, `l.17`), Initiative (`CRB 033 l.29`), embuscade (`CRB 033 l.39`), Grapple (`CRB 036 l.225`)
-- aire `etats` (fiche à extraire) — *Surprised* (`CRB 042 l.123`), *Entangled* (`CRB 042 l.75`)
+- aire `combat` ([`combat.md`](combat.md)) — Opposed Melee Test et dégâts (`CRB 036 l.9`, `l.15`, `l.40`), Fumble gagnant (`CRB 036 l.94-98`), Critical Hit en défense (`CRB 036 l.72-74`), Momentum (`CRB 037 l.11`, `l.17`), Initiative (`CRB 033 l.29`), embuscade (`CRB 033 l.39`), Grapple (`CRB 036 l.225`)
+- aire `etats` ([`etats.md`](etats.md)) — *Surprised* (`CRB 042 l.123`), *Entangled* (`CRB 042 l.75`)
 - aire `deplacement` (fiche à extraire) — poursuites (`CRB 032 l.81-87`)
 - aire `magie` (fiche à extraire) — dissipation (`CRB 070 l.149`), Touch Tests opposés (`CRB 070 l.35`, `CRB 067 l.13`)
 
@@ -1238,8 +1243,8 @@ Le chapitre de magie mobilise l'aide sur un cas précis : plusieurs spellcasters
 ### Ce qui n'est PAS Getting Help
 
 - **Coopération sur un Extended Test** : « Characters can often work together on an Extended Test. Each makes a Test and adds their SL to the shared total. » `CRB 076 l.115` — régime distinct, à plusieurs jets, sans permission préalable formulée, sans que seul le plus haut Skill lance, et sans les exclusions de `CRB 024 l.142`. Porteur unique : topic [EXTENDED TESTS — les Tests étendus](#extended-tests--les-tests-étendus) (`CRB 024 l.106-108`, `CRB 076 l.105-115`), non re-transcrit ici.
-- **Outnumbering et Surrounded en combat** : être plus nombreux ne passe pas par Getting Help mais par un modificateur de SL sur l'Attack Test (`CRB 036 l.167`, `l.191`, `l.195`) — relève de l'aire `combat` (fiche à extraire ; écart RAW, voir [ADVANTAGE AND DISADVANTAGE — inversion des chiffres et cumul](#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)).
-- **Momentum** : Advantage gagné seul, en frappant, sur les seuls Melee Tests `CRB 037 l.11-13` — ce n'est pas une coopération. Porteur : aire `combat` (fiche à extraire).
+- **Outnumbering et Surrounded en combat** : être plus nombreux ne passe pas par Getting Help mais par un modificateur de SL sur l'Attack Test (`CRB 036 l.167`, `l.191`, `l.195`) — relève de l'aire `combat` ([Outnumbering — Outnumbering et Surrounded](combat.md#outnumbering--outnumbering-et-surrounded) ; écart RAW, voir [ADVANTAGE AND DISADVANTAGE — inversion des chiffres et cumul](#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)).
+- **Momentum** : Advantage gagné seul, en gagnant un Opposed Melee Test, sur les seuls Melee Tests `CRB 037 l.11-13` — ce n'est pas une coopération. Porteur : [MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum).
 
 **Sources RAW** :
 - `CRB 024 l.138-144` — section `Getting Help` de `MAKING A TEST` : intégralité du sous-système (permission du GM, qui lance, Advantage, conditions d'aide, exclusions, restriction Advanced Skill, exemple chiffré). Aucun autre livre du périmètre n'amende ce sous-système (le CRB 5e est le seul livre du cœur 5e).
@@ -1286,8 +1291,8 @@ Le chapitre de magie mobilise l'aide sur un cas précis : plusieurs spellcasters
 - [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune) — seconde source d'Advantage sur un Test déjà aidé
 - aire `competences` (fiche à extraire) — Advance sur un Advanced Skill, Grouped Skills et Specialisations
 - aire `magie` (fiche à extraire) — `Assistance` au dispel, même Lore requise
-- aire `combat` (fiche à extraire) — outnumbering, surrounded et Momentum
-- aire `psychologie` (fiche à extraire) — résistance à `Fear`, elle-même un Extended Test
+- [Outnumbering — Outnumbering et Surrounded](combat.md#outnumbering--outnumbering-et-surrounded), [MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum)
+- [Fear (Rating) — la Peur](psychologie.md#fear-rating--la-peur) — résistance à `Fear`, elle-même un Extended Test
 - aire `maladies` (fiche à extraire) — résistance à `disease` et `poison`
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsce-qui-n-est-pas-getting-help)
@@ -1326,7 +1331,7 @@ Le mot « at least » est un **plancher, pas une valeur fixe** : un jet qui rapp
 - **Picking Locks** — aire `intrigue` (fiche à extraire), `CRB 027 l.41`, `l.148` ;
 - Skill **Art** — aire `competences` (fiche à extraire), `CRB 020 l.71` ;
 - **Crafting Endeavour** — [`activites.md`](activites.md#crafting), `CRB 048 l.125-127` ;
-- **Rounds outside combat** — aire `combat` (fiche à extraire), `CRB 033 l.43`.
+- **Rounds outside combat** — aire `combat`, [COMBAT — Timing, Combat Summary et Rounds](combat.md#combat--timing-combat-summary-et-rounds), `CRB 033 l.43`.
 
 **Sources RAW** :
 - `CRB 024 l.106-108` — encadré **EXTENDED TESTS** (p.131) : jets multiples dans le temps (once per round, once each day), total courant de SL, emploi quand le temps et les ressources comptent, réussite au total cible de SL, échec à court de temps ou de ressources, renvoi « See page 266 ».
@@ -1366,7 +1371,7 @@ Le mot « at least » est un **plancher, pas une valeur fixe** : un jet qui rapp
 - aire `intrigue` (fiche à extraire) — crochetage : Difficulty et SL de la serrure
 - [`activites.md`](activites.md#crafting) — Crafting Endeavour, Qualities et Flaws
 - aire `competences` (fiche à extraire) — Skill **Art**
-- aire `combat` (fiche à extraire) — Rounds hors combat
+- [COMBAT — Timing, Combat Summary et Rounds](combat.md#combat--timing-combat-summary-et-rounds) — Rounds hors combat
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsextended-tests-les-tests-etendus)
 
@@ -1390,7 +1395,7 @@ Le livre donne une liste fermée de trois dépenses, sous l'intitulé **Spend a 
 
 **2. Reroll a Test, keeping the new result.** Ce topic est le **porteur unique** de la définition du Reroll, que le chapitre GM pose en toutes lettres : « A reroll is when you disregard the result of a dice roll, and roll it again. You must use the second result. Some Talents allow you to reroll, as does spending a point of Fortune. » (`CRB 076 l.97`). Aucun choix entre les deux résultats : le second s'impose, fût-il pire. La relance est **empilable** : « You may spend another Fortune to reroll again. » (`CRB 025 l.10`) — chaque relance supplémentaire coûte un point de plus, et c'est toujours le dernier résultat qui vaut. Le RAW ne conditionne la relance ni à un échec, ni à une unicité.
 
-**3. Remove one Condition.** Un point retire **une** Condition (`CRB 025 l.11`, renvoi à la page 184). L'empilement des Conditions identiques, leur non-cumul entre elles et la rechute d'*Unconscious* quand la cause demeure sont portés par l'aire `etats` (fiche à extraire) — `CRB 042 l.7-13`, `CRB 042 l.33`, `CRB 042 l.133-137`.
+**3. Remove one Condition.** Un point retire **une** Condition (`CRB 025 l.11`, renvoi à la page 184). L'empilement des Conditions identiques, leur non-cumul entre elles et la rechute d'*Unconscious* quand la cause demeure sont portés par l'aire `etats` ([`etats.md`](etats.md)) — `CRB 042 l.7-13`, `CRB 042 l.33`, `CRB 042 l.133-137`.
 
 **Autres consommateurs et homonymes.** D'autres capacités consomment de la Fortune — Talent *Well-prepared* (`CRB 021 l.742-744`, aire `talents`), Spell *Starcrossed* (`CRB 071 l.261`, aire `magie`) ; deux homonymes ne touchent pas la réserve — **Blessing of Fortune** (`CRB 066 l.95-101`, aire `religion`), Character Event *A Good Day's Work* (`CRB 047 l.25`, [`activites.md`](activites.md#character-events--table-d100)). Fiches à extraire, sauf `activites`.
 
@@ -1454,8 +1459,8 @@ Le chapitre GM n'ajoute aucune restriction mécanique, seulement un cadrage de d
 - [Fate — nature, rareté et Replenishing Fate](#fate--nature-rareté-et-replenishing-fate)
 - [Cheating Death — How Did That Miss? et Not Today!](#cheating-death--how-did-that-miss-et-not-today)
 - [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail)
-- aire `etats` (fiche à extraire) — Conditions : liste complète, empilement, *Unconscious*, Momentum perdu à l'acquisition
-- aire `combat` (fiche à extraire) — **Momentum**, autre source d'Advantage en Melee
+- aire `etats` ([`etats.md`](etats.md)) — Conditions : liste complète, empilement, *Unconscious*, Momentum perdu à l'acquisition
+- [MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum) — autre source d'Advantage en Melee
 - aire `creation` (fiche à extraire) — Fortune de départ par espèce, **Species Table**
 - aire `talents` (fiche à extraire) — *Luck*, *Doomed*, *Well-prepared*
 - [`activites.md`](activites.md#character-events--table-d100) — Character Events modifiant le maximum de Fortune
@@ -1592,9 +1597,9 @@ Le chapitre du GM demande que la **différence de timing** se traduise dans la f
 - [Fate — nature, rareté et Replenishing Fate](#fate--nature-rareté-et-replenishing-fate) — porteur UNIQUE de la nature du Fate, du *Replenishing Fate*, du Fate de départ et de tous les octrois
 - [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail) — l'autre branche de dépense (`CRB 025 l.28-32`)
 - [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune) — la réserve distincte (`CRB 025 l.7-15`)
-- aire `combat` (fiche à extraire) — *Attacking*, Hit Location, Critical Hits (`CRB 036`)
-- aire `traumatisme` (fiche à extraire) — Injury, Healing, and Death, Critical Wounds, *Sudden Death* (`CRB 038`)
-- aire `etats` (fiche à extraire) — Conditions *Bleeding* et *Unconscious* (`CRB 042`)
+- [ATTACKING — les quatre étapes de l'attaque](combat.md#attacking--les-quatre-étapes-de-lattaque), [Critical Hits and Fumbles — OOPS! TABLE et Misfires](combat.md#critical-hits-and-fumbles--oops-table-et-misfires) (`CRB 036`)
+- aire `traumatisme` ([`traumatisme.md`](traumatisme.md)) — Injury, Healing, and Death, Critical Wounds, *Sudden Death* (`CRB 038`)
+- aire `etats` ([`etats.md`](etats.md)) — Conditions *Bleeding* et *Unconscious* (`CRB 042`)
 - aire `talents` (fiche à extraire) — talent *Luck* (`CRB 021 l.388-390`)
 - aire `religion` (fiche à extraire) — *Called to Account* (`CRB 065 l.73`)
 - aire `magie` (fiche à extraire) — Lore of Heavens : *Fate's Fickle Fingers* (`CRB 071 l.247-253`), *Starcrossed* (`CRB 071 l.255-261`), les trois *Portents of Amul* (`CRB 071 l.263-285`)
@@ -1617,7 +1622,7 @@ La porte d'entrée de la branche est posée en une phrase : elle autorise la dé
 1. **Réussite automatique, sans condition de circonstance.** « *You automatically succeed, even in the direst circumstances.* » Aucune Difficulty, aucun SL Modifier, aucun contexte n'est posé comme pouvant l'empêcher — le texte dit explicitement « even in the direst circumstances ». La table des Difficulty (voir [DIFFICULTY AND CHARACTER MODIFIERS — DIFFICULTY TABLE](#difficulty-and-character-modifiers--difficulty-table)), qui module normalement le SL, ne peut donc pas s'y opposer.
 2. **Le résultat est CHOISI, pas tiré.** La dépense se substitue au jet lui-même (« *Instead of rolling a Test* »), donc aux dés : il n'y a ni d100, ni double, ni Critical ni Fumble *subis*, puisque c'est le joueur qui fixe l'issue. Le mécanisme ordinaire — Critical/Fumble déterminés sur un double (voir [CRITICALS AND FUMBLES — le double](#criticals-and-fumbles--le-double)) — n'a pas de support, faute de jet ; de même, Advantage et Disadvantage, qui opèrent par inversion des chiffres du jet (voir [ADVANTAGE AND DISADVANTAGE — inversion des chiffres et cumul](#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)), n'ont rien sur quoi s'appliquer.
 3. **Opposed Test : victoire d'au moins +1 SL.** « *In an Opposed Test, you win by at least +1 SL.* » Le plancher est une victoire de **+1 SL** dans l'opposition, indépendamment du SL de l'adversaire ; le RAW ne plafonne pas ce que le joueur peut choisir au-delà, mais ne **garantit** que ce minimum. Le SL d'un Opposed Test étant la différence des SL des deux camps (voir [OPPOSED TESTS — les Tests opposés](#opposed-tests--les-tests-opposés)), ce plancher se lit sur l'échelle d'issues ordinaire (voir [OUTCOMES TABLE — lecture du SL final](#outcomes-table--lecture-du-sl-final)) : +1 SL y est une **Success**.
-4. **Critical choisi → Hit Location choisie.** « *If you choose to score a Critical, you may pick the Hit Location instead of rolling randomly.* » Marquer un **Critical** est donc un **choix** ouvert au joueur dans le résultat qu'il fixe ; et s'il le fait, la **Hit Location** est **désignée** au lieu d'être tirée au hasard. Les règles de Hit Location sont portées par l'aire `combat` (fiche à extraire).
+4. **Critical choisi → Hit Location choisie.** « *If you choose to score a Critical, you may pick the Hit Location instead of rolling randomly.* » Marquer un **Critical** est donc un **choix** ouvert au joueur dans le résultat qu'il fixe ; et s'il le fait, la **Hit Location** est **désignée** au lieu d'être tirée au hasard. Les règles de Hit Location sont portées par l'aire `combat` ([`combat.md`](combat.md)).
 
 **Moment de la dépense.** Le texte est prescriptif : la dépense **remplace** le jet (« *Instead of rolling a Test* »), elle se décide donc **avant** que les dés soient lancés — c'est ce qui la distingue structurellement des dépenses de Fortune, dont le Reroll intervient **après** le jet (voir [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune)), et de *How Did That Miss?*, qui intervient **après** que les dés sont lancés mais avant résolution (voir [Cheating Death — How Did That Miss? et Not Today!](#cheating-death--how-did-that-miss-et-not-today)).
 
@@ -1646,6 +1651,6 @@ La porte d'entrée de la branche est posée en une phrase : elle autorise la dé
 - [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune) — ressource distincte
 - [Cheating Death — How Did That Miss? et Not Today!](#cheating-death--how-did-that-miss-et-not-today) — l'autre branche des dépenses de Fate
 - [Fate — nature, rareté et Replenishing Fate](#fate--nature-rareté-et-replenishing-fate) — nature, statut et reconstitution du Fate
-- aire `combat` (fiche à extraire) — Hit Location
+- [ATTACKING — les quatre étapes de l'attaque](combat.md#attacking--les-quatre-étapes-de-lattaque) — Hit Location
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsachieving-the-impossible-i-will-not-fail)

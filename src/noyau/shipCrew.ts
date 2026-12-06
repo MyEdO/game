@@ -96,12 +96,13 @@ function trainedForRole(c: Combatant, roleId: string, navigation: RefDesignee, c
  * défaut soit BON : on remplit d'abord le rôle ESSENTIEL puis les autres rôles SPÉCIFIQUES avec le MEILLEUR marin
  * FORMÉ encore libre (un titulaire par poste → on ÉTALE l'équipage au lieu d'entasser 2 PJ sur le même) ; le reste
  * tombe **Mousse** (rôle par défaut, l.15) s'il sait Voile/Ramer. Les rôles ÉPINGLÉS (`shipRole`) sont respectés —
- * et un poste épinglé PEUT avoir plusieurs titulaires (l.9). Renvoie `crewId → roleId`. PUR. */
+ * et un poste épinglé PEUT avoir plusieurs titulaires (l.9). Seul l'équipage APTE (`equipageApte`) tient un rôle, à 0
+ * Blessure compris (LDB 18 l.15). Renvoie `crewId → roleId`. PUR. */
 export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): Map<string, string> {
   const out = new Map<string, string>();
   const testType = entreeDe('crewTestTypes', testTypeId, cat);
   if (!testType) return out;
-  const apte = exposedCrew(crew);
+  const apte = equipageApte(crew);
   const free = new Set<string>();
   for (const c of apte) { if (c.shipRole) out.set(c.id, c.shipRole); else free.add(c.id); } // épinglés respectés (dont 'repos')
   const parDefaut = roleParDefaut(cat)?.id;
@@ -157,7 +158,7 @@ export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], te
   // Filtré aux rôles de CE Test (exclut 'repos' et les rôles d'un autre Test). MULTI possible si épinglé (MDG 14 l.9).
   const roles = shipDefaultRoles(crew, testTypeId, navigation, cat);
   const out: CrewAssignment[] = [];
-  for (const c of exposedCrew(crew)) {
+  for (const c of crew) {
     const roleId = roles.get(c.id);
     if (roleId && roleSet.has(roleId)) out.push({ crew: c, roleId });
   }
