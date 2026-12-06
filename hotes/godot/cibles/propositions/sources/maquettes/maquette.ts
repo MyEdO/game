@@ -6,6 +6,7 @@
  * capture.
  */
 import type { monterLeGabarit } from '../../../../../kit/gabarits.ts';
+import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
@@ -496,28 +497,13 @@ export interface TourDeCombat {
   offres?: OffreDuChamp[];
 }
 
-/** Ce que rend une victoire : ce que le combat a coûté à chaque membre touché (`pertes`, une ligne par membre, ses pertes l'une sous l'autre), l'Expérience de chaque
- *  membre, l'argent réparti entre les bourses, les vaincus (leur nombre ; `depecer`, ceux qu'on peut dépecer), le
- *  butin, chaque objet avec le membre qui le reçoit (`a`), choisi parmi la `compagnie` (sa charge). */
-export interface Butin {
-  pertes: { nom: string; pertes: string[] }[];
-  experience: { px: number; membres: number }[];
-  effectif: number;
-  argent?: { shillings: number; pence: number };
-  vaincus: { nom: string; nombre: number; depecer?: true }[];
-  objets: { nom: string; a: string }[];
-  compagnie: { cle: string; nom: string; charge: string }[];
-}
-
-/** L'issue d'un combat : son titre, sa suite, l'action unique, sur la cour ; le butin d'une victoire. */
+/** L'issue d'un combat, sur la cour : les zones du récit que l'hôte projette (`recitDeLaFenetre`, `src/hote/recit.ts`),
+ *  que le kit monte (`GABARITS.recit`, `hotes/kit/gabarits.ts`). */
 export interface IssueDuCombat {
   nom: string;
   gabarit: 'recit';
   cour: Cour;
-  titre: string;
-  suite: string | null;
-  action: string;
-  butin?: Butin;
+  zones: ZonesDuRecit;
 }
 
 /* ───────── les lieux et la route ───────── */

@@ -18,8 +18,9 @@ export const champ = (libelle: string, attrs: string, { valeur = '', attente = '
     ? `<textarea ${attrs} placeholder="${esc(attente)}">${esc(valeur)}</textarea>`
     : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}</label>`;
 
-/** Une entrée d'une liste à choisir : sa clé (`data-k`), son nom, sa `precision` sous le nom. */
-export interface Entree { cle: string; nom: string; precision?: string }
+/** Une entrée d'une liste à choisir : sa clé (`data-k`), son nom, sa `precision` sous le nom ; `attrs`, les siens sur son
+ *  bouton, après ceux de la liste. */
+export interface Entree { cle: string; nom: string; precision?: string; attrs?: string }
 /** Une branche de l'arbre d'une liste à choisir : ses groupes, chacun une branche nommée, à profondeur libre, puis ses
  *  entrées. Une liste plate est une branche d'un seul niveau. MyEdO/game#5814 */
 export interface Branche { groupes?: Groupe[]; entrees?: Entree[] }
@@ -39,7 +40,7 @@ function chercher(b: Branche, cle: string, chemin: number[] = []): { entree: Ent
 
 /** Choisir une entrée dans un arbre de groupes (MyEdO/game#5805, MyEdO/game#5814), à la place du `<select>` natif : un
  *  `champ` qui porte le nom de la choisie (`la`), le bouton qui le vide et le chevron qui montre la liste, déroulée sous
- *  lui par `installerLesListesAChoisir`. Chaque entrée y est un bouton qui porte `attrs` et sa clé (`data-k`) ; `libre` :
+ *  lui par `installerLesListesAChoisir`. Chaque entrée y est un bouton qui porte `attrs`, les siens et sa clé (`data-k`) ; `libre` :
  *  une saisie hors de la liste se choisit aussi, sa clé étant le texte saisi ; `coche`, le dessin `interface/fait`. */
 export const listeAChoisir = (arbre: Branche, la: string, attrs: string, { libelle = '', attente = 'Choisir ou chercher', coche, libre = false }: { libelle?: string; attente?: string; coche: string; libre?: boolean }) => {
   const nomDeLa = chercher(arbre, la)?.entree.nom ?? (libre ? la : '');
@@ -98,7 +99,7 @@ function dessiner(d: Deroulee, montrer = false): void {
     const tenu = col === d.colonne && rang === d.rang ? ' tenue' : '';
     if ('groupe' in l) return `<div class="ligne-groupe${d.ouverts[col] === rang ? ' ouvert' : ''}${tenu}" role="option" data-col="${col}" data-ligne="${rang}"><span>${esc(l.groupe.nom)}</span><i class="chevron"></i></div>`;
     const choisie = l.entree.cle === liste.dataset.la;
-    return `<button type="button" class="entree${tenu}" ${attrs} data-k="${esc(l.entree.cle)}" role="option" aria-selected="${choisie}" data-col="${col}" data-ligne="${rang}">${ligneDeListe({ marque: puce(choisie ? coche : ''), nom: esc(l.entree.nom), precision: l.entree.precision ? esc(l.entree.precision) : '', choisie })}</button>`;
+    return `<button type="button" class="entree${tenu}" ${attrs}${l.entree.attrs ? ` ${l.entree.attrs}` : ''} data-k="${esc(l.entree.cle)}" role="option" aria-selected="${choisie}" data-col="${col}" data-ligne="${rang}">${ligneDeListe({ marque: puce(choisie ? coche : ''), nom: esc(l.entree.nom), precision: l.entree.precision ? esc(l.entree.precision) : '', choisie })}</button>`;
   };
   let colonnes: string;
   if (d.filtre) {

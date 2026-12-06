@@ -35,10 +35,6 @@
 .plaques{display:flex;gap:8px}
 .pastilles{display:flex;justify-content:space-between;margin-top:10px;padding:0 2px}
 
-/* la fin du tour */
-#fin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
-#fin span{font-size:14.5px;color:#f0e2c2;white-space:nowrap}
-#fin.ferme span{color:var(--eteint)}
 #tour-outils{position:absolute;left:1474px;top:648px;display:flex;flex-direction:column;gap:10px}
 #systeme{position:absolute}
 #fiche-lue .croix{top:76px}
@@ -174,26 +170,3 @@
 /* une suite de frappe : la consigne tient la place du meuble, le champ reste à cliquer */
 .glose.consigne{margin:14px 0 0;height:70px}
 
-/* la fin du combat : la victoire rend dans le bandeau du bas ses pertes, une ligne par membre touché, qui défilent */
-.lignes-b.pertes{padding-left:0;border-left:0;display:flex;flex-direction:column}
-.pertes .defile{flex:1;min-height:0}
-#jet .pertes .ligne-b{height:26px}
-.pertes .ligne-b i{font-size:14px}
-#jet .pertes .ligne-b.plusieurs{height:auto;align-items:flex-start;padding:4px 0;line-height:20px}
-.pertes .ligne-b i{text-align:right}
-.vaincus,.lignes-b{padding-left:22px;border-left:1px solid rgba(60,40,20,.4);height:108px}
-.vaincus .rub,.lignes-b .rub{margin-bottom:3px}
-.butin :is(.vaincus,.lignes-b){height:172px}
-#jet .vaincus .options .plaque{min-width:0}
-.ligne-b{display:flex;align-items:center;gap:9px;height:28px;font-size:14.5px;color:#2a1d12;border-bottom:1px solid rgba(60,40,20,.25)}
-.ligne-b span{flex:1}
-.ligne-b i{font-style:normal;font-size:13px;color:var(--rouille)}
-
-/* le butin : un objet par ligne, son destinataire choisi dans la liste des membres (`listeAChoisir`), d'une hauteur de ligne */
-.objets .defile{flex:1;min-height:0}
-.lignes-b.objets{display:flex;flex-direction:column}
-#jet .objets .ligne-b{height:29px;display:grid;grid-template-columns:minmax(0,1fr) 172px;align-items:center}
-.objets .liste-a-choisir{width:172px}
-.objets .liste-a-choisir>.tete>.champ>input{height:24px;padding-right:34px;font-size:15px}
-.objets .liste-a-choisir>.tete>.vider{display:none}
-.objets .liste-a-choisir>.tete>.voir{height:24px;line-height:24px}

@@ -162,9 +162,6 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* l'aperçu du kit (`Kit.apercu`) de ce que le curseur survole, ouvert : il suit son ancre ; `vers` : le bord dont la
      pointe montre l'élément survolé ; `style` le place ; le reste, ce que l'aperçu montre */
   const apercuSurvole = ({ vers = 'gauche', style = '', ...a }) => Kit.apercu(a, { vers, attrs: `data-piece="apercu"${mobile('survol')}${style ? ` style="${style}"` : ''}` });
-  /* la bannière d'issue du kit (`Kit.issue`) à sa place (`issue`), et sous elle, chacun au rect de sa place
-     (`issue/suite`, `issue/geste`), ce que l'issue laisse (`suite`) et sa sortie (`geste`, une plaque d'appel) */
-  const issueAuxPlaces = (texte, { suite = '', geste = '' } = {}) => Kit.issue(texte, { cle: 'issue', attrs: 'data-piece="issue"', geste: places('issue', { suite: suite && `<p class="ombre" data-texte="suite de l'issue">${suite}</p>`, geste }) });
   /* le choix entre non et oui, en cases égales */
   const ouiNon = (v) => Kit.segments([['non', 'Non'], ['oui', 'Oui']], v ? 'oui' : 'non', '', { egaux: true });
   /* ce qui défile (`Kit.defile`), hors ce qui se pagine : `au-pied`, il montre sa fin ; sinon, sa dernière action
@@ -210,7 +207,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
 
   Object.assign(globalThis, {
     W, H, alea, melange, pose, AU_TITRE,
-    dessin, portraitDuBuste, places, colonneAuxPlaces, ongletsAuxPlaces, apercuSurvole, tableDApercu, issueAuxPlaces,
+    dessin, portraitDuBuste, places, colonneAuxPlaces, ongletsAuxPlaces, apercuSurvole, tableDApercu,
     ouiNon, monter, coinsHorsCombat, REGLAGE, raison, mobile,
   });
 }

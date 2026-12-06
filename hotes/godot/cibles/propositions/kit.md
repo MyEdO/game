@@ -173,10 +173,11 @@ Le nom du rang tient sur une ligne, tronqué par points de suspension ; `cle` no
 Signatures : `defile(contenu, { classe, liste, cle })`, `colonne({ tete, corps, pied, geste, note, liste, place })` et
 `issue(texte, { suite, geste, cle, attrs })` de `hotes/kit/pages.ts` ; `place` (type `Place`) rend les attributs de la
 place d'une part, de son nom (`data-place="<nom>"` sans elle). Leurs règles : `.defile`, `.colonne-de-panneau` et
-`.issue-du-combat` de `hotes/kit/pages.css`. Les maquettes les lisent sous `Kit` ; `colonneAuxPlaces(cadre, parts)` et
-`issueAuxPlaces(texte, { suite, geste })` (`S/gestes.js`) posent chaque part au rect de sa place (`aLaPlace` :
-`cadre/<part>`, `cadre/plein` sans tête ; `issue/suite`, `issue/geste`) ; `suites` et `paginer` (`S/gestes.js`) et le
-fondu sans barre (`.defile` de `S/gestes.css`) restent aux maquettes.
+`.issue-du-combat` de `hotes/kit/pages.css`. Les maquettes les lisent sous `Kit` ; `colonneAuxPlaces(cadre, parts)`
+(`S/gestes.js`) pose chaque part au rect de sa place (`aLaPlace` : `cadre/<part>`, `cadre/plein` sans tête) ;
+`issueAuxPlaces(texte, { suite, geste })` et `fenetreDuBas(ruban, places, plaques, { classe, reserve })` de
+`hotes/kit/ecran.ts` posent chacune ses parts en style relatif à leur rect de `PLACES` (`issue/suite`, `issue/geste` ;
+`fenetre/<place>`) ; `suites` et `paginer` (`S/gestes.js`) restent aux maquettes.
 
 #### Onglets et signets : `onglets`, `signets`
 
@@ -323,7 +324,7 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 | Pièce | Valeur retenue | Valeurs écartées (fichier:ligne) | Raison |
 |---|---|---|---|
 | **Cadre** (`.cadre`, `.fond`, ferrures, clou) | `hotes/kit/cadres.css` ; liseré du fond = `--filet-or`, y compris sur `.fond.bois` | `commun.css:4` (liseré `.3`, ombre intérieure `30px` noire) | une seule règle de fond ; l'écart `.3`/`.35` ne se voit pas |
-| **Cadre : fonction** | `cadre(contenu, { ruban, fond, classe, tete, attrs, ferre })`, `cadre` de `hotes/kit/kit.ts`, sous `Kit` (`ferre: false` : sans ferrures, `#regard`, les parts du carton) ; sa place dans une maquette (`id`, `data-piece`, géométrie en px) : `attrs: pose(id, { piece, left, top, width, height })` de `S/gestes.js` | assemblages à la main de `titre`, `bandeau`, `rail` (`commun.js:120-135`), `meuble` (`socle.js:76`), `bandeauDuJet` (`jet.js:14`) | seule fonction existante, déjà la plus générale |
+| **Cadre : fonction** | `cadre(contenu, { ruban, fond, classe, tete, attrs, ferre })`, `cadre` de `hotes/kit/kit.ts`, sous `Kit` (`ferre: false` : sans ferrures, `#regard`, les parts du carton) ; sa place dans une maquette (`id`, `data-piece`, géométrie en px) : `attrs: pose(id, { piece, left, top, width, height })` de `S/gestes.js` | assemblages à la main de `titre`, `bandeau`, `rail` (`commun.js:120-135`), `meuble` (`socle.js:76`) | seule fonction existante, déjà la plus générale |
 | **Clous d'un meuble** | `clouer(cases)`, `clouer` de `hotes/kit/marques.ts`, sous `Kit` : sans `cases`, le rythme du meuble (haut .0593 .2797 .7203 .9407, bas + .5 ; y = 3) ; avec `cases`, celui d'un bandeau de `cases` héros (.05, chaque séparation, .945, haut et bas : .05 .25 .5 .75 .945 pour quatre) | positions en pixels du bandeau (`commun.js:144`) ; `clouer` logé dans `jet.js:19` | les clous `quarts` tombent sur les séparations des quatre héros : deux rythmes réels, pas un. **Clous et ruban** : le ruban se dessine au-dessus de tout son cadre, clous compris, et aucun clou du haut ne reste à moins de 12 px d'un bord du ruban (queues comprises) : `cadre(…, { ruban })` retire ce clou, il ne le déplace pas. Les clous du bas ne sont jamais touchés |
 | **Grain** | opacité `.2`, posée par `#grain` en CSS ; `monter(pieces)` unique = pose des pièces + grain, sans clou | `.3` en ligne (`socle.js:100`) ; `monter` à clous (`socle.js:97-101`, `commun.js:141-146`) | `.2` sert 97 pages et laisse les petits corps italiques nets ; les clous relèvent du gabarit, qui appelle `clouer` |
 | **Dégradé `vignette`** | `#000` 0 à .5, .4 à .82, **.8** à 1 ; centre .5/.44, rayon .74 | .82 (`commun.js:9`) | écart invisible ; valeur du socle le plus ancien |

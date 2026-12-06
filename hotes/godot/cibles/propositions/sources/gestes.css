@@ -1,4 +1,4 @@
-/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque et son action de coin (`hotes/kit/plaques.css`) ses titres (`hotes/kit/titres.css`) son cadre (`hotes/kit/cadres.css`) ses lignes et listes (`hotes/kit/lignes.css`) ses jauges, pas, réglette et segments (`hotes/kit/jauges.css`) ses portraits et rangs (`hotes/kit/portraits.css`) son défilé, sa colonne et son issue (`hotes/kit/pages.css`) ses onglets et signets (`hotes/kit/onglets.css`) ses bourses (`hotes/kit/bourses.css`) son champ (`hotes/kit/saisies.css`) et ses bulles, l'aperçu et la bulle (`hotes/kit/bulles.css`), le décor de
+/* Le kit des images d'intention (#3935, #4411) : la tête du kit commun (`hotes/kit/jetons.css`, #5236) ses ronds (`hotes/kit/ronds.css`) sa plaque et son action de coin (`hotes/kit/plaques.css`) ses titres (`hotes/kit/titres.css`) son cadre (`hotes/kit/cadres.css`) ses lignes et listes (`hotes/kit/lignes.css`) ses jauges, pas, réglette et segments (`hotes/kit/jauges.css`) ses portraits et rangs (`hotes/kit/portraits.css`) son défilé, sa colonne et son issue (`hotes/kit/pages.css`) ses onglets et signets (`hotes/kit/onglets.css`) ses bourses (`hotes/kit/bourses.css`) son champ (`hotes/kit/saisies.css`) et ses bulles, l'aperçu et la bulle (`hotes/kit/bulles.css`), le récit de la fin d'un combat (`hotes/kit/recit.css`), le décor de
    l'écran, puis chaque pièce de `gestes.js`. Cotes et teintes : `../kit.md`. Chaque feuille de socle l'importe. */
 @import url(../../../../kit/jetons.css);
 @import url(../../../../kit/ronds.css);
@@ -13,6 +13,7 @@
 @import url(../../../../kit/bourses.css);
 @import url(../../../../kit/saisies.css);
 @import url(../../../../kit/bulles.css);
+@import url(../../../../kit/recit.css);
 #ecran{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Spectral",serif;color:var(--creme)}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 #ui{position:absolute;inset:0}

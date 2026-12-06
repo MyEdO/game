@@ -22,7 +22,8 @@ Ce qui n'y figure pas suit ce qu'il désigne et porte `data-mobile` (« Mobiles 
 
 **La grille intérieure.** L'intérieur d'un cadre récurrent a ses places, chacune (`data-place="<rôle>/<place>"`) à
 UN rectangle dans le fond du cadre, le même dans tous les états et sur tous les écrans : la table `PLACES` de
-`sources/rendu.js`, sœur de `CADRES`, seule copie des nombres. Ce qui manque à un état laisse sa place vide, rien ne
+`hotes/kit/ecran.ts` (la fenêtre du bas, l'issue, le carton), sœur de `CADRES`, seule copie des nombres, que celle de
+`sources/rendu.js` étend des autres cadres des maquettes. Ce qui manque à un état laisse sa place vide, rien ne
 glisse ; le fond ne range rien d'autre, aucune règle de feuille propre à un état n'y redéfinit colonnes, marges ou
 écarts. Les grilles de `PLACES` : la fenêtre du bas ; le socle (quatre cases égales du bandeau, `socle/case-*`, qu'il
 y ait quatre héros ou moins ; à la barre de l'actif une place d'onglet par famille dans l'ordre Action, Situation,
