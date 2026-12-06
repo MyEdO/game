@@ -63,6 +63,7 @@ const catalogue = catalogueDeTest({
       incubation: fixe(0, 'hours'), duration: fixe(1, 'hours'), immuneAfterCure: true,
     }),
     maladie('vers-de-carie', [manifestation('vers-de-carie')], { duration: fixe(1, 'weeks') }),
+    maladie('mal-mortel', [manifestation('mort-certaine')]),
     maladie('vers-du-reik', [manifestation('vers-du-reik')], {
       duration: fixe(7, 'days'), infectionPassive: [{ op: 'diseaseTestMod', amount: -5 }],
     }),
@@ -79,6 +80,7 @@ const catalogue = catalogueDeTest({
       test: cycle({ skill: resistance, difficulty: 'tresFacile' }, [{ op: 'kill' }]),
       difficultyBySeverity: { moderee: 'facile', grave: 'accessible' },
     } }),
+    symptome('mort-certaine', { onTick: { ops: [{ op: 'kill' }] } }),
     symptome('crampes-abdominales', { passive: [{ op: 'testMod', amount: -20 }] }),
     symptome('vers-de-carie', {
       capabilities: { persistentActive: true },
@@ -108,7 +110,7 @@ const catalogue = catalogueDeTest({
     personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] } },
     navire: localisation, 'navire-fluvial': localisation,
   },
-  'etats.json': ['extenue', 'sonne', 'a-terre'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
+  'etats.json': ['extenue', 'sonne', 'a-terre', 'inconscient'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
   'reglesOptionnelles.json': REGLES_DES_FLUX,
 });
 
@@ -360,10 +362,23 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     it('Test raté MAIS 1 Point de Destin (LDB 17 l.29-37) → sauvé in extremis, pas mort', () => {
       const { c, tick } = toxine({ fate: 1, wounds: blessuresDeBase(10, 0) });
       const log = consequence(c, tick, { success: false }, desDuTest);
-      expect(faitsDe(log).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: c.id, camp: campOf(c), champ: 'fate', valeur: -1, total: 0 }]);
+      expect(faitsDe(log)).toEqual([
+        { genre: 'reserve', cible: c.id, camp: campOf(c), champ: 'fate', valeur: -1, total: 0 },
+        { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: 1 },
+        { genre: 'etat', cible: c.id, camp: campOf(c), id: COND.inconscient, valeur: 1 },
+      ]);
       expect(c.dead).toBeFalsy();
       expect(c.fate).toBe(0);
-      expect(log.some((l) => /sauvé/.test(texteDe(l)))).toBe(true);
+    });
+
+    it('mort certaine du cycle, sans Test, et 1 Point de Destin (LDB 17 l.31) : la survie dite en faits', () => {
+      const c = sick({ fate: 1, wounds: blessuresDeBase(10, 0), diseases: [contracter('mal-mortel', seq([]), { incubation: 0, duration: 5 })!] });
+      expect(faitsDe(avancer(c, MINUTES_PER_DAY, seq([]), ignore))).toEqual([
+        { genre: 'reserve', cible: c.id, camp: campOf(c), champ: 'fate', valeur: -1, total: 0 },
+        { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: 1 },
+        { genre: 'etat', cible: c.id, camp: campOf(c), id: COND.inconscient, valeur: 1 },
+      ]);
+      expect(c.dead).toBeFalsy();
     });
 
     it('Test RÉUSSI → aucune conséquence, la maladie continue', () => {
@@ -402,7 +417,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 });
 
 // ── Maladies transmises par l'eau (MSRC 16, Mort sur le Reik Compagnon) ──────────────────────────
-import { testStatePenalty, combatTestPenalty } from './conditions';
+import { COND, testStatePenalty, combatTestPenalty } from './conditions';
 import { passiveGlobalTestMod, passiveMods } from './trauma';
 import { applyOps } from './ops';
 

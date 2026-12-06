@@ -85,9 +85,11 @@ function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng(), catalogue);
   const lignes = died ? log : [...log, ...tickDeath(c, catalogue)];
   if (!died && !inDeathCondition(c, catalogue)) return lignes;
-  const sortie: EntreeDuJournal[] = [];
-  const nom = fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }, died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie) ? 'upkeep.fateSaved' : 'upkeep.succumb';
-  return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) })), ...sortie];
+  const sortie: EntreeDuJournal[] = [...lignes];
+  if (!fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }, died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue)) {
+    sortie.push(ligneDeTexte(t('upkeep.succumb', { name: nomDe(c) })));
+  }
+  return sortie;
 }
 
 /** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe, de la réserve soumise à l'entretien

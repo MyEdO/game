@@ -278,9 +278,12 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
     expect(hasCondition(apres, COND.inconscient, s().catalogue)).toBe(true);
     expect(apres.outOfRencontre).toBeFalsy();
-    const sauve = texteDe(ligneDeTexte(t('upkeep.fateSaved', { name: nomDe(apres) })));
-    expect(s().journal.filter((e) => texteDe(e) === sauve)).toHaveLength(1);
-    expect(faitsDe(s().journal).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 4 }]);
+    expect(faitsDe(s().journal)).toEqual([
+      { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 4 },
+      { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.hemorragique, valeur: -3 },
+      { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.extenue, valeur: 1 },
+      { genre: 'blessures', cible: H.id, camp: 'groupe', valeur: 1 },
+    ]);
   });
 
   it('Hémorragie interne (LDB 18 l.152) : le pion verrouillé par la Chirurgie part aussi, un seul Point de Destin, Exténué une fois', () => {

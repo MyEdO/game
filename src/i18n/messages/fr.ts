@@ -1679,7 +1679,6 @@ export const fr = {
   'cond.unconscious': '{name} perd connaissance (0 PB depuis {rounds} Rounds).',
   'cond.hemorragieInconscient': '{name} défaille à cause de la perte de sang (Résistance ratée) — Inconscient.',
   'cond.aaBleedHold': '{name} lutte contre la perte de sang et reste conscient.',
-  'upkeep.fateSaved': '{name} est sauvé in extremis.',
   'upkeep.succumb': '{name} succombe à ses blessures.',
   // ── Phase C : narration moteur (GameOp/applyOps). Patrons byte-identiques. ──
   'op.blessures': '{name} subit {n} Blessure(s){mitig}.',
@@ -1763,7 +1762,6 @@ export const fr = {
   'op.talentAccorde.maximum': '{name} porte déjà le Talent {talent} au Maxi — aucune acquisition de plus ({src}).',
   'op.tirageDeMutation': '{name} MUTE : {mutation} ({durability}).',
   'op.mort': '{name} succombe.',
-  'op.mort.sauveParLeDestin': '{name} est sauvé in extremis — la mort recule.',
   'op.bannissement': '{name} est bannie — son essence retourne aux Royaumes du Chaos !',
   'op.bannissement.dissolution': '{name} se délite — les magies qui la maintenaient s\'effondrent.',
   'op.posteDeNavireRetire': '{name} passe par-dessus bord — perdu !',

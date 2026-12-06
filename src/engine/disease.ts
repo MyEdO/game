@@ -305,9 +305,7 @@ function applyOnFailInline(
     } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op, source));
     else if (op.op === 'contractDisease') contractOnce(op.disease.id);
     else if (op.op === 'kill') {
-      const sortie: Applique = [];
-      const message = fateSaveOrDie(c, { genre: 'maladie', maladieId }, null, false, sortie) ? 'op.mort.sauveParLeDestin' : 'op.mort';
-      log.push(ligneDeTexte(t(message, { name: nomDe(c) })), ...sortie);
+      if (!fateSaveOrDie(c, { genre: 'maladie', maladieId }, null, false, sortie, cat)) log.push(ligneDeTexte(t('op.mort', { name: nomDe(c) })));
     }
     else if (op.op === 'wounds') {
       const n = typeof op.amount === 'number' ? op.amount : 0; // burst = 1 Blessure directe (littéral) ; formules → voie différée
