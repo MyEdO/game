@@ -5132,6 +5132,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     for (const cadence of CADENCES) {
       jourDuMontage(12, cadence);
       expect(get().battle, `prémisse (${cadence}) : le Puissant monstre marin ouvre le combat`).toBeTruthy();
+      for (let i = 0; i < 50 && get().pendingCascade; i++) unPas();
+      expect(get().pendingCascade, `prémisse (${cadence}) : les dés du début de round sont joués`).toBeNull();
       const avant = { meteo: lignesDeMeteo(), jours: get().travelPlan!.sea!.daysAtSea, pile: pile() };
       const b = get().battle!;
       set({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'heros' ? c : { ...c, dead: true })) } } as never);

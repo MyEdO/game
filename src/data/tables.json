@@ -2728,7 +2728,7 @@
   {
     "id": "vdm-catastrophes-de-brassage",
     "type": "tables",
-    "label": "Catastrophes de brassage (VDM)",
+    "label": "Catastrophes de brassage",
     "borneHauteOuverte": true,
     "die": {
       "n": 1,
@@ -2905,7 +2905,7 @@
   {
     "id": "vdm-symboles-augure",
     "type": "tables",
-    "label": "Tableau des Symboles — Augure (VDM)",
+    "label": "Tableau des Symboles — Augure",
     "die": {
       "n": 1,
       "sides": 10

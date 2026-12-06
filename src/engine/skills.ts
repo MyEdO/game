@@ -25,12 +25,12 @@ import {
 } from './conditions';
 import { agilityTestPenalty } from './encumbrance';
 import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
-import type { GameOp, PairedSense } from './ops';
+import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
-import { RULE_REF } from './ruleRefs';
+import { RULE_REF, type CodexTarget } from './ruleRefs';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
 import { nomDe } from './nom';
@@ -121,7 +121,12 @@ function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: 
   const cc: ConditionCtx = { flags: {}, gameTime: 0, target: vue, caster: vue, party: [c] };
   return sujet.modificateurs
     .filter((m) => m.when === undefined || evalCondition(m.when, cc))
-    .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const }));
+    .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
+}
+
+/** La fiche d'une formule qui lit un réglage : la règle optionnelle qu'elle nomme. */
+function regleDuModificateur(mod: FormuleSansTirage): CodexTarget | undefined {
+  return typeof mod === 'object' && 'rule' in mod ? { category: 'reglesOptionnelles', id: mod.rule } : undefined;
 }
 
 /** Ce qu'un Test désigne : sa Compétence (`TestNomme` d'une fiche, `RefDesignee` d'une donnée) ou sa
