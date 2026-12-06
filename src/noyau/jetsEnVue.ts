@@ -62,6 +62,7 @@ import {
   type FaitApplique,
   type IssueDObjet,
   type MitigationDesBlessures,
+  type ObjetTenu,
   type OpAppliquee,
   type PrixDuNegoce,
 } from '../engine/faits';
@@ -226,6 +227,8 @@ export interface DetailDEffet {
   op: OpAppliquee;
   /** Durée de la pose, quand elle est bornée. */
   duree?: DureeDuFait;
+  /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
+  arme?: ObjetTenu;
 }
 
 /**

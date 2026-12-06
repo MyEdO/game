@@ -180,8 +180,9 @@ export interface FaitDePx extends FaitSurUneCible {
   valeur: number;
 }
 
-/** Un champ qui admet un nombre ET une formule devient le nombre résolu. */
-type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | undefined> extends never ? O[K] : number) : O[K] };
+/** Un champ qui admet un nombre ET une formule devient le nombre résolu ; un nombre parmi des littéraux (`ArmourBypass`)
+ *  n'est pas une formule. */
+type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
 type Appliquee<O> = Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
@@ -199,6 +200,8 @@ export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
   /** Durée de la pose, quand elle est bornée. */
   duree?: DureeDuFait;
+  /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
+  arme?: ObjetTenu;
 } & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
 
 /** La Localisation qu'une Blessure critique frappe. */

@@ -655,7 +655,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'effet': {
       const duree = f.duree && !('parRound' in f.duree) ? t('op.frag.pendant', { dureeTxt: texteDeDuree(f.duree) }) : '';
-      return t('journal.effet', { name, effet: f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.op), duree, src: nomDeSource({ label: source }) });
+      const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.op);
+      const src = nomDeSource({ label: source });
+      return f.arme ? t('journal.effet.arme', { name, effet, arme: f.arme.nom, duree, src }) : t('journal.effet', { name, effet, duree, src });
     }
     default: return null;
   }
