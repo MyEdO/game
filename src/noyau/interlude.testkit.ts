@@ -90,10 +90,10 @@ export function tirerSansEffet(get: () => Jeu): void {
   }
 }
 
-/** Lance le Test que pose le Flow d'une entrée d'offre, le pose (`success`, `sl`), puis le confirme. */
-export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number): void {
+/** Lance le Test que pose le Flow d'une entrée d'offre, le pose (`success`, `sl`, d100 `roll`), puis le confirme. */
+export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, roll = success ? 10 : 95): void {
   banc.actions.jetLancer('test');
-  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: success ? 10 : 95, success, sl } }));
+  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll, success, sl } }));
   banc.actions.jetValider('test');
 }
 

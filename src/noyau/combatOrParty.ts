@@ -31,7 +31,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
  *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le
  *  groupe et les réserves des compagnies (#5252) ; hors combat le groupe et les réserves (`ecrireActeur`,
  *  MyEdO/game#5251), la série d'attaques subies, l'hôte de ses combattants, les PNJ de scène hébergés (`pnjsHeberges`),
- *  et les bêtes qui suivent le groupe, dont la projection écrit ses Blessures (`possessionsDesBetesTouchees`, #4804). */
+ *  et les bêtes qui suivent le groupe, dont la projection écrit son état de corps (`possessionsDesBetesTouchees`, #4804, #6143). */
 export function touchActors(state: Jeu): PatchDeFlux {
   if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] } };
   const reserves = state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id));

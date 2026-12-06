@@ -368,7 +368,7 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 
 /** La page de l'atelier sous `racine` ; `tirerUneGraine` tire la graine de chaque rencontre lancée. */
 export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = graineDEntropie): void {
-  racine.innerHTML = '<div class="vue atelier"></div><div class="combat" hidden></div><div class="impression"></div><div class="dialogues atelier"></div>';
+  racine.innerHTML = '<div class="vue atelier"></div><div class="combat" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
   installerLesListesAChoisir({ fiche: ficheDeLaListe });
   installerLaPage((texte) => { const d = document.createElement('div'); d.innerHTML = prose(texte); return [...d.childNodes]; });
   const vue = racine.querySelector<HTMLElement>('.vue')!;
