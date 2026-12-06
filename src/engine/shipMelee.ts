@@ -24,6 +24,8 @@ import { ammoFamily } from './items';
 import { hullShipSize } from './shipBuild';
 import { bonus, effectiveChar } from './characteristics';
 import { SIZE_ORDER, effectiveSize, type SizeCategory } from './size';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 const SHIP_SIZE_ORDER: Record<ShipSize, number> = {
   minuscule: 0, 'tres-petite': 1, petite: 2, moyenne: 3, grande: 4, enorme: 5, monstrueuse: 6,
@@ -49,8 +51,8 @@ export function meleeVsHullBE(shipSize: ShipSize, attackerSize: SizeCategory): {
 
 /** Pièce d'ARTILLERIE (MDG 13 l.605 : ce qui n'en est pas est une « petite arme ») — même famille
  *  canonique que les munitions de siège (`ammoFamily`), donc balistes/canons/mortiers/pierriers. */
-export function isArtilleryWeapon(w: Weapon): boolean {
-  return ammoFamily(w.subType) === 'artillerie';
+export function isArtilleryWeapon(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return ammoFamily(w.subType, cat) === 'artillerie';
 }
 
 /** Ajustement d'un COUP PERSONNEL contre une coque (MDG 13) — consommé par `applyHit` :
@@ -58,14 +60,14 @@ export function isArtilleryWeapon(w: Weapon): boolean {
  *  - `{ blocked }` : AUCUNE Blessure à la coque (petites armes l.605 / case « – » du tableau l.614) ;
  *  - `{ extraTB }` : BE SUPPLÉMENTAIRE soustrait des Dégâts (mult/flat du tableau déjà résolu :
  *    « 3 × BE » ⇔ +2×BE de plus ; « BE−1 » ⇔ −1), avec plancher 0 Blessure (un coup trop faible ricoche). */
-export function hullHitAdjust(attackerSize: SizeCategory | undefined, weapon: Weapon, target: Combatant):
+export function hullHitAdjust(attackerSize: SizeCategory | undefined, weapon: Weapon, target: Combatant, cat: Catalogue = catalogueDuProcessus()):
   | { blocked: 'petites-armes' | 'taille' }
   | { extraTB: number }
   | null {
-  const size = hullShipSize(target);
+  const size = hullShipSize(target, cat);
   if (!size) return null;
-  if (weapon.type === 'distance') return isArtilleryWeapon(weapon) ? { extraTB: 0 } : { blocked: 'petites-armes' };
+  if (weapon.type === 'distance') return isArtilleryWeapon(weapon, cat) ? { extraTB: 0 } : { blocked: 'petites-armes' };
   const f = meleeVsHullBE(size, effectiveSize(attackerSize));
   if (!f) return { blocked: 'taille' };
-  return { extraTB: 'mult' in f ? (f.mult - 1) * bonus(effectiveChar(target, 'endurance')) : f.flat };
+  return { extraTB: 'mult' in f ? (f.mult - 1) * bonus(effectiveChar(target, 'endurance', cat)) : f.flat };
 }
