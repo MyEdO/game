@@ -50,7 +50,27 @@ static func trace(type: String, couches: Array, echelle: float) -> ImageTexture:
 	return _traces[cle]
 
 
-## La famille `type` du catalogue des dessins (`icone`, `fond`, `paysage`, `cadre`, `motif`), lu une fois.
+## L'emblème `id` de la famille `embleme` du catalogue (un document SVG complet, couleurs comprises, à `viewBox`
+## carré), rastérisé `cote` pixels de large (`image_du_document`), une fois par taille ; `null` s'il ne se lit pas.
+static func embleme(id: String, cote: float) -> ImageTexture:
+	var cle := "embleme/%s@%d" % [id, ceili(cote)]
+	if not _traces.has(cle):
+		var image := Image.new()
+		var lu := image_du_document(image, str(famille_du_catalogue("embleme").dessins[id]), float(ceili(cote))) == OK
+		_traces[cle] = ImageTexture.create_from_image(image) if lu else null
+	return _traces[cle]
+
+
+## Le document SVG `svg` rastérisé dans `image`, `largeur` pixels de large : lu une fois à sa largeur intrinsèque, puis
+## à l'échelle qui donne cette largeur (`MiseEnPage.echelle_d_image`) ; le code de la lecture, `OK` si elle réussit.
+static func image_du_document(image: Image, svg: String, largeur: float) -> Error:
+	var code := image.load_svg_from_string(svg)
+	if code == OK:
+		code = image.load_svg_from_string(svg, MiseEnPage.echelle_d_image(largeur, image.get_width()))
+	return code if code != OK or not image.is_empty() else FAILED
+
+
+## La famille `type` du catalogue des dessins (`icone`, `fond`, `paysage`, `cadre`, `motif`, `embleme`), lu une fois.
 static func famille_du_catalogue(type: String) -> Dictionary:
 	if _catalogue.is_empty():
 		_catalogue = JSON.parse_string(FileAccess.get_file_as_string(CATALOGUE))
