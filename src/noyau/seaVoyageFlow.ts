@@ -1610,7 +1610,7 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
   const plan = get().travelPlan;
   const sea = plan?.sea;
   if (sea?.fast && minutes > 0) {
-    if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes) === MAIN_RENDUE) {
+    if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
       suspendreLePasEnMer(get, set, borneDuPas, minutes, true);
       return false;
     }

@@ -60,7 +60,7 @@ function lancer(H: Combatant, E: Combatant, rounds: number): void {
 
 function finDeRound(): void {
   const battle = get().battle!;
-  const sink: CombatHookCtx['sink'] = (entree, c) => battle.log.push(ev('etat', entree, c?.id));
+  const sink: CombatHookCtx['sink'] = (entree, c) => battle.log.push(ev('information', entree, c?.id));
   runCombatHooks('onRoundEnd', { get, set: banc.setState, battle, sink });
   resolveRoundBoundary(get, banc.setState);
 }

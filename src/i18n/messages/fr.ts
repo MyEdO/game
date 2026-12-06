@@ -3978,7 +3978,7 @@ export const fr = {
   'spellFmt.roundsUnit': 'Rounds',
   'spellFmt.rounds': '{n} {unit}{plus}',
   'spellFmt.fragPlus': ' +',
-  'spellFmt.clock': '{n} {unit}',
+  'spellFmt.clock': '{n} {unit}{plus}',
   'spellFmt.untilDawn': "Jusqu'au lever du soleil",
 
   // ── Stats d'AFFICHAGE d'une arme (`engine/weaponStats.ts`, `ws.*`).

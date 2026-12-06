@@ -30057,8 +30057,12 @@
       "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "(Bonus de Force Mentale) minutes+"
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes",
+      "plus": true
     },
     "descRef": {
       "book": "rat-cornu-compagnon",

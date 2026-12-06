@@ -1,6 +1,6 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { endOfRound, pendingPlusExtensions, resolvePlusExtension, spellDurationPlusSource } from './conditions';
+import { echoirLesEffets, echuAHorloge, endOfRound, pendingPlusExtensions, prolongationDue, resolvePlusExtension, spellDurationPlusSource } from './conditions';
 import { applyActiveEffect } from './effetsActifs';
 import type { ActiveEffect, Combatant } from './types';
 import { desDuTest } from './dice.testkit';
@@ -38,7 +38,13 @@ const catalogueDesDurees = catalogueDeTest({
   'spells.json': [
     { ...sortDeTest('arme-aethyrique'), duration: { kind: 'rounds', value: 1, plus: true } },
     { ...sortDeTest('bruits'), id: 'perturbant', duration: { kind: 'rounds', value: 1 } },
+    { ...sortDeTest('bruits'), id: 'souillure-de-test', duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes', plus: true } },
+    { ...sortDeTest('bruits'), id: 'veille-de-test', duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' } },
   ],
+});
+/** Effet d'un sort à Durée d'horloge (`until`, minute de jeu), marqué « + » (LRCC 23 l.311) ou non. */
+const aHorloge = (sourceSpellId: string, until: number): ActiveEffect => ({
+  label: sourceSpellId, bonus: 0, duration: { scale: 'clock', until }, sourceSpellId,
 });
 
 describe('spellDurationPlusSource — LDB 47 l.311, #543', () => {
@@ -50,6 +56,39 @@ describe('spellDurationPlusSource — LDB 47 l.311, #543', () => {
   });
   it('effet sans sort source (non-magique) → false', () => {
     expect(spellDurationPlusSource({ label: 'X', bonus: 0, duration: { scale: 'rounds', left: 1 } }, catalogueDesDurees)).toBe(false);
+  });
+});
+
+describe('Durée d’horloge « + » — LDB 47 l.311 ; LRCC 23 l.107', () => {
+  it('le marqueur « + » d’une Durée d’horloge est lu comme celui d’une Durée en Rounds', () => {
+    expect([aHorloge('souillure-de-test', 5), aHorloge('veille-de-test', 5)].map((e) => spellDurationPlusSource(e, catalogueDesDurees))).toEqual([true, false]);
+  });
+
+  it('à l’échéance d’horloge, l’effet « + » est GELÉ et l’autre retiré', () => {
+    const c = dummy({ activeEffects: [aHorloge('souillure-de-test', 5), aHorloge('veille-de-test', 5), aHorloge('veille-de-test', 9)] });
+    const { echus, geles } = echoirLesEffets(c, echuAHorloge(5), undefined, catalogueDesDurees);
+    expect(echus.map((e) => [e.sourceSpellId, e.duration])).toEqual([['veille-de-test', { scale: 'clock', until: 5 }]]);
+    expect(geles.map((e) => e.sourceSpellId)).toEqual(['souillure-de-test']);
+    expect(c.activeEffects!.map((e) => [e.sourceSpellId, e.awaitingExtension])).toEqual([['souillure-de-test', true], ['veille-de-test', undefined]]);
+  });
+
+  it('l’offre d’horloge n’est due qu’à partir de son échéance ; celle d’un effet en Rounds l’est toujours', () => {
+    const horloge = dummy({ activeEffects: [aHorloge('souillure-de-test', 5)] });
+    echoirLesEffets(horloge, echuAHorloge(10), undefined, catalogueDesDurees);
+    const [offre] = pendingPlusExtensions(horloge);
+    const rounds = dummy({ activeEffects: [plusEffect(1)] });
+    endOfRound(rounds, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    expect([4, 5, 6].map((a) => prolongationDue(offre!, a))).toEqual([false, true, true]);
+    expect(prolongationDue(pendingPlusExtensions(rounds)[0]!, 0)).toBe(true);
+  });
+
+  it('une prolongation réussie donne +1 Round, regelé au Round suivant', () => {
+    const c = dummy({ activeEffects: [aHorloge('souillure-de-test', 5)] });
+    echoirLesEffets(c, echuAHorloge(5), undefined, catalogueDesDurees);
+    resolvePlusExtension(c, pendingPlusExtensions(c)[0]!, true, catalogueDesDurees);
+    expect(c.activeEffects!.map((e) => [e.awaitingExtension, e.duration])).toEqual([[undefined, { scale: 'rounds', left: 1 }]]);
+    endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    expect(pendingPlusExtensions(c).map((o) => o.sourceSpellId)).toEqual(['souillure-de-test']);
   });
 });
 

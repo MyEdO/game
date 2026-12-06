@@ -61,11 +61,14 @@ function clockUnit(unit: 'minutes' | 'hours' | 'days', plural: boolean): string 
   return plural ? t('spellFmt.jours') : t('spellFmt.jour');
 }
 
+/** Le fragment « + » de fin de Durée. LDB 47 l.311 */
+const fragmentPlus = (plus: true | undefined): string => (plus ? t('spellFmt.fragPlus') : '');
+
 export function formatSpellDuration(d: SpellDuration): string {
   switch (d.kind) {
     case 'instant': return t('spellFmt.instant');
-    case 'rounds': return t('spellFmt.rounds', { n: fmtMeasure(d.value), unit: d.value === 1 ? t('spellFmt.round') : t('spellFmt.roundsUnit'), plus: d.plus ? t('spellFmt.fragPlus') : '' });
-    case 'clock': return t('spellFmt.clock', { n: fmtMeasure(d.value), unit: clockUnit(d.unit, d.value !== 1) });
+    case 'rounds': return t('spellFmt.rounds', { n: fmtMeasure(d.value), unit: d.value === 1 ? t('spellFmt.round') : t('spellFmt.roundsUnit'), plus: fragmentPlus(d.plus) });
+    case 'clock': return t('spellFmt.clock', { n: fmtMeasure(d.value), unit: clockUnit(d.unit, d.value !== 1), plus: fragmentPlus(d.plus) });
     case 'untilDawn': return t('spellFmt.untilDawn');
     case 'special': return d.text;
   }

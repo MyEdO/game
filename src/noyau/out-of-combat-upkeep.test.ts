@@ -215,24 +215,19 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(porteur(banc, c).wounds.current).toBe(10);
   });
 
-  it('un effet en attente de prolongation ignore les Rounds (LDB 47 l.311)', () => {
-    const gele = { label: 'Bénédiction', bonus: 10, characteristic: 'capacite-de-combat', duration: { scale: 'rounds', left: 0 }, awaitingExtension: true };
+  it('un effet en attente de prolongation reçoit son offre au premier Round écoulé, qui attend la réponse (LDB 47 l.311)', () => {
+    const gele = { label: 'Bénédiction', bonus: 10, characteristic: 'capacite-de-combat', duration: { scale: 'rounds', left: 0 }, sourceSpellId: 'benediction-de-fixture', awaitingExtension: true } as const;
     const c = mk({ current: 8 });
-    const sonde = espionneEffets(c, [{ ...gele }]);
+    c.activeEffects = [{ ...gele }];
     const banc = decor([c]);
-    sonde.lectures = 0;
-    avancer(banc);
-    const lecturesEnUnRound = sonde.lectures;
-    sonde.lectures = 0;
+    const t0 = banc.getState().gameTime;
     avancer(banc, 480);
-    expect(sonde.lectures).toBe(lecturesEnUnRound);
-    expect(porteur(banc, c).activeEffects).toEqual([gele]);
-
-    const vif = mk({ id: 'Vif', current: 8 });
-    const sondeVive = espionneEffets(vif, [{ ...gele, awaitingExtension: undefined, duration: { scale: 'rounds', left: 6 } }]);
-    banc.setState({ party: [vif] });
-    avancer(banc, 480);
-    expect(sondeVive.lectures).toBeGreaterThan(sonde.lectures);
+    const sequence = banc.getState().pendingCascade!;
+    expect(sequence.participants[sequence.cursor]).toMatchObject({ kind: 'sortProlongeChoix', actorId: c.id });
+    expect(banc.getState().gameTime).toBe(t0 + 480 * TIME_COST.combatRound);
+    avanceEtapeCascade(banc.getState, undefined, () => 'non');
+    expect(porteur(banc, c).activeEffects).toEqual([]);
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('un effet de 6 Rounds expire à l’horloge sans dissiper un Aveuglé sans rapport', () => {

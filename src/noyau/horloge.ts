@@ -44,7 +44,7 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
 }
 
 function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apresLesRounds?: true): void {
-  if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes) === MAIN_RENDUE) {
+  if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes, get().gameTime) === MAIN_RENDUE) {
     confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLesRounds: true }]);
     return;
   }
