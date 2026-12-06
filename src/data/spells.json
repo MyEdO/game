@@ -35768,7 +35768,9 @@
                     "surLaCible": {
                       "corruption": true
                     }
-                  }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true
                 }
               ]
             }
