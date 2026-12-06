@@ -27,7 +27,7 @@ Cette fiche couvre la **création de personnage** en 5e, dans l'ordre des six é
 - [4. Compétences — Augmentations de départ](#4-compétences--augmentations-de-départ)
 - [Types de Compétences](#types-de-compétences)
 - [5. Talent de carrière et dotations](#5-talent-de-carrière-et-dotations)
-- [CLASS TRAPPINGS — table verbatim](#class-trappings--table-verbatim)
+- [BEGINNING TRAPPINGS — table verbatim](#beginning-trappings--table-verbatim)
 - [STARTING WEALTH — table verbatim](#starting-wealth--table-verbatim)
 - [Blessures (Wounds)](#blessures-wounds)
 - [Mouvement (Movement)](#mouvement-movement)
@@ -147,7 +147,7 @@ Le livre ne donne pas de table de dés pour les couleurs d'yeux et de cheveux ; 
 
 > « Take six Advances (+30) in both the Language (Khazalid) and Language (Reikspiel) Skills » — `CRB 009 l.63`
 
-> « Add one Advance (+5) to any five of the following Skills: Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Intimidate, Lore (Dwarfs), Lore (Geology), Lore (Metallurgy), Melee (Basic), Trade (any one) » — `CRB 009 l.67`
+> « Add one Advance (+5) to any five of the following Skills: Consume Alcohol, Cool, Endurance, Entertain (Storytelling), Evaluate, Intimidate, Lore (Dwarfs), Lore (Geology), Lore (Metallurgy), Melee (Basic), Trade (Any One) » — `CRB 009 l.67`
 
 > « *Magic Resistance*, *Night Vision*, *Read/Write* or *Relentless*, *Resolute* or *Strong-minded*, *Sturdy* » — `CRB 009 l.71`
 
@@ -163,7 +163,7 @@ Le livre ne donne pas de table de dés pour les couleurs d'yeux et de cheveux ; 
 
 > « So, you may prefer to ignore this Talent between party members. » — `CRB 009 l.39`
 
-Les Nains doublent leur Encombrement maximal (`CRB 016 l.63`, voir [Encombrement maximal](#encombrement-maximal)).
+Le Talent *Sturdy* de l'Espèce (`CRB 009 l.71`) double le Bonus de Force dans le calcul de l'Encombrement maximal (`CRB 016 l.63`, voir [Encombrement maximal](#encombrement-maximal)).
 
 ## Halflings
 
@@ -176,7 +176,7 @@ Les Nains doublent leur Encombrement maximal (`CRB 016 l.63`, voir [Encombrement
 
 > « Add one Advance (+5) to any five of the following Skills: Charm, Consume Alcohol, Dodge, Gamble, Haggle, Intuition, Lore (Reikland), Perception, Sleight of Hand, Stealth (Any), Trade (Cook) » — `CRB 010 l.59`
 
-> « *Acute Sense (Taste)*, *Night Vision*, *Resistance (Chaos)*, 2 Random Talents (page 23) » — `CRB 010 l.63`
+> « *Acute Sense (Taste)*, *Night Vision*, *Resistant (Chaos)*, 2 Random Talents (page 23) » — `CRB 010 l.63`
 
 > « Halflings care little for destiny. They start with 2 Fate. » — `CRB 010 l.67`
 
@@ -193,7 +193,7 @@ Les Nains doublent leur Encombrement maximal (`CRB 016 l.63`, voir [Encombrement
 
 > « Take six Advances (+30) in both the Language (Elthárin) and Language (Reikspiel) Skills » — `CRB 011 l.57`
 
-> « Add one Advance (+5) to any five of the following Skills: Cool, Entertain (Sing), Evaluate, Leadership, Melee (Basic), Navigation, Perception, Play (any one), Ranged (Bow), Sail, Swim » — `CRB 011 l.61`
+> « Add one Advance (+5) to any five of the following Skills: Cool, Entertain (Sing), Evaluate, Leadership, Melee (Basic), Navigation, Perception, Play (Any One), Ranged (Bow), Sail, Swim » — `CRB 011 l.61`
 
 > « *Acute Sense (Sight)*, *Coolheaded* or *Savvy*, *Night Vision*, *Second Sight* or *Sixth Sense*, *Read/Write* » — `CRB 011 l.65`
 
@@ -236,13 +236,13 @@ Chaque Carrière appartient à une Classe ; la Classe de départ fournit une par
 
 > « **A)** Choose a Class and Career available to your Species *or* » — `CRB 013 l.7`
 
-> « **B)** Roll on your Species' **Class and Career Table**. » — `CRB 013 l.9`
+> « Roll on your Species' **Class and Career Table**. » — `CRB 013 l.9`
 
-**Dotations du niveau 2.** Garder le **premier** résultat donne **deux** *Trappings* du **deuxième** niveau de cette carrière (option C). Sinon, deux tirages de plus et un choix parmi les trois donnent **un** *Trapping* du deuxième niveau ; rejeter aussi ceux-là, puis tirer jusqu'à accepter ou choisir, ne donne **aucun** *Trapping* supplémentaire (option D) (`CRB 013 l.11-13`).
+**Dotations du niveau 2.** Garder le **premier** résultat donne **deux** *Trappings* du **deuxième** niveau de cette carrière (option B). Sinon, deux tirages de plus et un choix parmi les trois donnent **un** *Trapping* du deuxième niveau ; rejeter aussi ceux-là, puis tirer jusqu'à accepter ou choisir, ne donne **aucun** *Trapping* supplémentaire (option C) (`CRB 013 l.11-13`).
 
-> « **C)** If you keep the first result, you may start the game with two Trappings (page 39) from that Career's second Career Level. » — `CRB 013 l.11`
+> « **B)** If you keep the first result, you may start the game with two Trappings (page 39) from that Career's second Career Level. » — `CRB 013 l.11`
 
-> « **D)** If not, roll twice more and choose any of the three options to acquire one Trapping from the second Career Level instead. If you reject those as well, keep rolling until you accept a result, or simply choose one, but you gain no additional Trappings. » — `CRB 013 l.13`
+> « **C)** If not, roll twice more and choose any of the three options to acquire one Trapping from the second Career Level instead. If you reject those as well, keep rolling until you accept a result, or simply choose one, but you gain no additional Trappings. » — `CRB 013 l.13`
 
 **Cases cochées.** Un *Trapping* acquis ainsi coche une case (ou deux) du *Career Advancement Tracker* ; c'est la seule fois où la création en coche (`CRB 013 l.15`).
 
@@ -262,7 +262,7 @@ Chaque Carrière appartient à une Classe ; la Classe de départ fournit une par
 
 ## RANDOM CLASS AND CAREER TABLE — table verbatim
 
-Le livre ne nomme pas le dé de cette table ; ses plages vont de 01 à 100 (`CRB 013 l.25`, `CRB 013 l.101`). Un tiret « – » marque une Carrière que l'Espèce ne tire pas. Première partie (`CRB 013 l.21-56`) :
+Le livre ne nomme pas le dé de cette table ; ses plages vont de 01 à 100 (`CRB 013 l.25`, `CRB 013 l.100`). Un tiret « – » marque une Carrière que l'Espèce ne tire pas. Première partie (`CRB 013 l.21-56`) :
 
 | Class     | Career       | Human | Dwarf | Halfling | High Elf | Wood Elf |
 |-----------|--------------|-------|-------|----------|----------|----------|
@@ -295,46 +295,46 @@ Le livre ne nomme pas le dé de cette table ; ses plages vont de 01 à 100 (`CRB
 |           | Herbalist    | 40    | –     | 48–50    | 46–47    | 36–42    |
 |           | Hunter       | 41–42 | 48–49 | 51–52    | 48–50    | 43–52    |
 | PEASANTS  | Miner        | 43    | 50–54 | 53       | –        | –        |
-|           | Mystic       | 44    | –     | –        | –        | 53–57    |
-|           | Scout        | 45    | 55    | 54       | 51–56    | 58–68    |
+|           | Mystic       | 44    | –     | –        | 51       | 53–57    |
+|           | Scout        | 45    | 55    | 54       | 52–56    | 58–68    |
 |           | Villager     | 46–50 | 56    | 55–57    | –        | –        |
 
-Seconde partie (`CRB 013 l.65-103`) ; la rangée *Bounty Hunter* figure deux fois dans l'extraction, à `CRB 013 l.69` et `CRB 013 l.71`, et n'est reproduite qu'une fois :
+Seconde partie (`CRB 013 l.65-100`) :
 
 | Class     | Career         | Human | Dwarf  | Halfling | High Elf | Wood Elf |
 |-----------|----------------|-------|--------|----------|----------|----------|
-|           | Bounty Hunter  | 51    | 57–60  | 58     | 57–59  | 69–70  |
-| RANGERS   | Coachman       | 52    | 61     | 59-60  | –      | –      |
-|           | Entertainer    | 53–54 | 62–63  | 61–63  | 60–62  | 71–75  |
-|           | Flagellant     | 55–56 | –      | –      | –      | –      |
-|           | Messenger      | 57    | 64–65  | 64–65  | 63     | 76–78  |
-|           | Pedlar         | 58    | 66–67  | 66–67  | –      | –      |
-|           | Roadwarden     | 59    | –      | 68     | –      | –      |
-|           | Witch Hunter   | 60    | –      | –      | –      | –      |
-|           | Boatman        | 61–62 | 68–69  | 69     | 64     | –      |
-|           | Pilot          | 63    | 70     | 70     | –      | –      |
-|           | Riverwarden    | 64–65 | –      | 71     | –      | –      |
-|           | Riverwoman     | 66–68 | 71–72  | 72–74  | –      | –      |
-| RIVERFOLK | Sailor         | 69–70 | 73     | 75     | 65–79  | –      |
-|           | Smuggler       | 71    | 74–75  | 76–79  | 80     | –      |
-|           | Stevedore      | 72–73 | 76–77  | 80–82  | –      | –      |
-|           | Wrecker        | 74    | 78     | –      | –      | 79     |
-|           | Charlatan      | 75    | –      | 83     | 81–83  | –      |
-|           | Fence          | 76    | 79     | 84     | –      | –      |
-|           | Grave Robber   | 77    | –      | 85     | –      | –      |
-|           | Knave          | 78–79 | –      | 86–88  | 84–85  | –      |
-| ROGUES    | Outlaw         | 80–83 | 80–82  | 89     | 86–88  | 80–85  |
-|           | Racketeer      | 84    | 83     | 90     | –      | –      |
-|           | Thief          | 85–87 | 84     | 91–94  | –      | –      |
-|           | Witch          | 88    | –      | –      | –      | –      |
-|           | Cavalryman     | 89–90 | –      | –      | 89–92  | 86–90  |
-|           | Guard          | 91–92 | 85–87  | 95–96  | 93–94  | 91–92  |
-|           | Knight         | 93    | –      | –      | 95     | 93–94  |
-|           | Pit Fighter    | 94    | 88–90  | 97     | 96–97  | 95–96  |
-| WARRIORS  | Protagonist    | 95    | 91–93  | –      | 98     | –      |
-|           | Soldier        | 96–99 | 94–96  | 98–100 | 99–100 | 97–100 |
-|           | Slayer         | –     | 97–100 | –      | –      | –      |
-|           | Warrior Priest | 100   | –      | –      | –      | –      |
+|           | Bounty Hunter  | 51    | 57–60  | 58       | 57–59    | 69–70    |
+| RANGERS   | Coachman       | 52    | 61     | 59-60    | –        | –        |
+|           | Entertainer    | 53–54 | 62–63  | 61–63    | 60–62    | 71–75    |
+|           | Flagellant     | 55–56 | –      | –        | –        | –        |
+|           | Messenger      | 57    | 64–65  | 64–65    | 63       | 76–78    |
+|           | Pedlar         | 58    | 66–67  | 66–67    | –        | –        |
+|           | Roadwarden     | 59    | –      | 68       | –        | –        |
+|           | Witch Hunter   | 60    | –      | –        | –        | –        |
+|           | Boatman        | 61–62 | 68–69  | 69       | 64       | –        |
+|           | Pilot          | 63    | 70     | 70       | –        | –        |
+|           | Riverwarden    | 64–65 | –      | 71       | –        | –        |
+|           | Riverwoman     | 66–68 | 71–72  | 72–74    | –        | –        |
+| RIVERFOLK | Sailor         | 69–70 | 73     | 75       | 65–79    | –        |
+|           | Smuggler       | 71    | 74–75  | 76–79    | 80       | –        |
+|           | Stevedore      | 72–73 | 76–77  | 80–82    | –        | –        |
+|           | Wrecker        | 74    | 78     | –        | –        | 79       |
+|           | Charlatan      | 75    | –      | 83       | 81–83    | –        |
+|           | Fence          | 76    | 79     | 84       | –        | –        |
+|           | Grave Robber   | 77    | –      | 85       | –        | –        |
+|           | Knave          | 78–79 | –      | 86–88    | 84–85    | –        |
+| ROGUES    | Outlaw         | 80–83 | 80–82  | 89       | 86–88    | 80–85    |
+|           | Racketeer      | 84    | 83     | 90       | –        | –        |
+|           | Thief          | 85–87 | 84     | 91–94    | –        | –        |
+|           | Witch          | 88    | –      | –        | –        | –        |
+|           | Cavalryman     | 89–90 | –      | –        | 89–92    | 86–90    |
+|           | Guard          | 91–92 | 85–87  | 95–96    | 93–94    | 91–92    |
+|           | Knight         | 93    | –      | –        | 95       | 93–94    |
+|           | Pit Fighter    | 94    | 88–90  | 97       | 96–97    | 95–96    |
+| WARRIORS  | Protagonist    | 95    | 91–93  | –        | 98       | –        |
+|           | Soldier        | 96–99 | 94–96  | 98–100   | 99–100   | 97–100   |
+|           | Slayer         | –     | 97–100 | –        | –        | –        |
+|           | Warrior Priest | 100   | –      | –        | –        | –        |
 
 ## 3. Caractéristiques — méthodes A, B, C
 
@@ -400,7 +400,7 @@ Une Compétence part de la valeur de sa Caractéristique ; chaque Augmentation a
 
 > « Assign **8 Advances** among the Career Skills you selected in step 2 (page 36). » — `CRB 015 l.12`
 
-**Plafond.** Plusieurs Augmentations peuvent aller à la même Compétence, mais **aucune** n'en reçoit plus de **3 (+15)** pendant la création (`CRB 015 l.29`). Le livre ne dit pas si les six Augmentations de langue d'Espèce (« Take six Advances (+30) », `CRB 008 l.55`) sont soumises à ce plafond.
+**Plafond.** Plusieurs Augmentations peuvent aller à la même Compétence, mais **aucune** n'en reçoit plus de **3 (+15)** pendant la création (`CRB 015 l.29`). Le livre ne dit pas si les six Augmentations de langue d'Espèce (six Advances à +30, `CRB 008 l.55`) sont soumises à ce plafond.
 
 > « You may assign more than one Advance to the same Skill, but no Skill can receive more than **3 Advances (+15)** during Character Creation. » — `CRB 015 l.29`
 
@@ -424,21 +424,25 @@ Trois types (`CRB 015 l.35-41`) ; une Compétence absente de la feuille imprimé
 
 > « **Choose a Talent from the first level of your Career and add it to your Character Sheet.** » — `CRB 016 l.5`
 
-**Trappings** (`CRB 016 l.7-11`) : tout personnage commence avec *Clothing*, *Dagger* et *Pouch* ; plus tous les *Trappings* du premier niveau de sa Carrière ; plus les *Trappings* de sa Classe (table ci-dessous). Un doublon se garde (`CRB 016 l.23`).
+**Trappings** (`CRB 016 l.7-11`) : tout personnage commence avec *Clothing*, *Dagger* et *Pouch* ; plus tous les *Trappings* du premier niveau de sa Carrière ; plus les *Trappings* de sa Classe (table *Beginning Trappings* ci-dessous). Un doublon se garde (`CRB 016 l.23`).
 
 > « All Characters begin with Clothing, a Dagger, and a Pouch. » — `CRB 016 l.9`
 
 > « You also begin play with all of the Trappings from your Career's first level. » — `CRB 016 l.10`
 
-> « Finally, you start with some Trappings common to your Class, as shown in the Class Trappings table. » — `CRB 016 l.11`
+> « Finally, you start with some Trappings common to your Class, as shown in the Beginning Trappings table. » — `CRB 016 l.11`
 
 > « If you end up with two of something, keep the spare! » — `CRB 016 l.23`
 
-## CLASS TRAPPINGS — table verbatim
+## BEGINNING TRAPPINGS — table verbatim
 
-Table (`CRB 015 l.43-54`) ; les quatre colonnes vides de l'extraction sont omises :
+Table (`CRB 015 l.43-58`) :
 
-| Class     | Trappings                                                         |
+**Everyone Gets**
+
+Clothing, Dagger, and Pouch
+
+| Class     | Additional Trappings                                              |
 |-----------|-------------------------------------------------------------------|
 | Academics | Sling Bag containing Writing Kit and 1d10 sheets of Parchment  |
 | Burghers  | Cloak, Hat, Sling Bag containing Lunch                            |
@@ -501,13 +505,13 @@ Table (`CRB 016 l.47-53`) :
 
 > « Maximum Encumbrance = Strength Bonus (SB) + Toughness Bonus (TB) » — `CRB 016 l.61`
 
-> « Dwarfs, and Characters with the Sturdy Talent, double this figure. » — `CRB 016 l.63`
+> « Characters with the Sturdy Talent double their Strength Bonus when calculating Maximum Encumbrance. » — `CRB 016 l.63`
 
 Un objet porté (*worn*) compte 1 de moins ; règles détaillées et surcharge page 299 (`CRB 016 l.65`).
 
 > « You must account for the Encumbrance of any items you routinely carry around with you, reducing the Encumbrance value of any worn items by 1. » — `CRB 016 l.65`
 
-Le livre ne dit pas si un Nain ayant aussi *Sturdy* double deux fois.
+> « When calculating the number of Encumbrance Points you can carry, count your Strength Bonus twice. » — `CRB 021 l.660`
 
 ## Oh Fickle Fate — +1 Fate
 

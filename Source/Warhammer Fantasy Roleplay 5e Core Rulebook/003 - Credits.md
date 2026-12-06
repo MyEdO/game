@@ -6,15 +6,15 @@
 
  **Producer:** Dave Allen
 
- **Writing:** Dave Allen, Declan Aylward, Eoin Burke, Michael Congreve, TS Luikart, Dominic McDowall, Andres Montelongo, Pádraig Murphy, Clive Oldfield, Russell Thurman, Simon Wileman
+ **Writing:** Dave Allen, Declan Aylward, Eoin Burke, Michael Congreve, TS Luikart, Dominic McDowall, Nicolás Andrés Montelongo, Pádraig Murphy, Clive Oldfield, Russell Thurman, Simon Wileman
 
  **Cover Art:** Ralph Horsley
 
- **Art:** Dave Allsop, Benoit Blary, Alessandro Boer, Anthony Boursier, Davide Calabrese, JB Casacop, Frederica Constantini, Andreas von Cotta-Schønberg, Michael Franchina, Diana Grigorescu, Andrew Hepworth, Jon Hodgson, Ralph Horsley, Álvaro Jiménez, Daniel Kovács, Victor Leza, Pat Loboyko, Antonio de Luca, Yugin Maffioli, Sam Manley, JG O'Donoghue, Moreno Paissan, Scott Purdy, Erin H Rea
+ **Art:** Dave Allsop, Benoit Blary, Alessandro Boer, Anthony Boursier, Davide Calabrese, JB Casacop, Federica Constantini, Andreas von Cotta-Schønberg, Michael Franchina, Diana Grigorescu, Andrew Hepworth, Jon Hodgson, Ralph Horsley, Álvaro Jiménez, Daniel Kovács, Victor Leza, Pat Loboyko, Antonio de Luca, Yugin Maffioli, Sam Manley, JG O'Donoghue, Moreno Paissan, Scott Purdy, Erin H Rea
 
- **Proofreading:** Karen Miksza, Nicolás Andrés Montelongo
+ **Proofreading:** Karen Miksza
 
- **Editing:** Declan Aylward
+ **Editing:** Declan Aylward, Nicolás Andrés Montelongo
 
  **Graphic Design & Layout:** Claudio Canellas Dias, Diana Grigorescu, Tom Hutchings, Siobhán Sheehy
 
@@ -34,4 +34,4 @@ No part of this publication may be reproduced, stored in a retrieval system, or 
 
  Warhammer Fantasy Roleplay Edition © Copyright Games Workshop Limited 2026. Warhammer Fantasy Roleplay Edition, the Warhammer Fantasy Roleplay Edition logo, GW, Games Workshop, Warhammer, The Game of Fantasy Battles, the twin-tailed comet logo, and all associated logos, illustrations, images, names, creatures, races, vehicles, locations, weapons, characters, and the distinctive likeness thereof, are either ® or TM, and/or © Games Workshop Limited, variably registered around the world, and used under licence. Cubicle 7 Entertainment and the Cubicle 7 Entertainment logo are trademarks of Cubicle 7 Entertainment Limited. All rights reserved.
 
-**Last Edited**: 31st August 2026
+**Last Edited**: 28th September 2026
