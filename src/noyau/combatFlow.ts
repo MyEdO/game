@@ -3545,7 +3545,6 @@ function appliquerLaTouche(
     bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind: 'melee', defense: 'aucune', weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon) });
     const b = get().battle ? markActed(get, set) : null; // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
     const log = [ev('attaque', ligneDeTexte(tr('cf.achevementSansDefense', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id), ...evLines(mort, 'mort', target.id)];
-    if (isOutOfAction(target, get().catalogue)) log.push(ev('mort', ligneDeTexte(tr('cf.horsDeCombat', { name: nomDe(target) })), target.id));
     journaliserLeCoup(get, set, b, log, true);
     bus.emit(EVT.SCENE_DIRTY);
     checkBattleOver(get, set);
@@ -3754,8 +3753,6 @@ function appliquerLaTouche(
   // Lignes différées par un hook profond déclenché depuis le premier drain → foldées dans le MÊME `log` réécrit,
   // avant que ce `set` ne le clobbere.
   log.push(...drainPendingLog(get, set));
-  // « Hors de combat » clôt le journal du coup, après les conséquences drainées (#4911) ; une structure a sa ligne d'Effondrement (`collapseStructure`).
-  if (isOutOfAction(target, cat) && !isStructure(target)) log.push(ev('mort', ligneDeTexte(tr('cf.horsDeCombat', { name: nomDe(target) })), target.id));
   journaliserLeCoup(get, set, battle, log, !salvoContinues);
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
@@ -7080,7 +7077,6 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   }
   // Interruption de Focalisation : un Projectile magique blesse aussi un focaliseur (LDB 46 l.144).
   checkFocusInterruption(get, set, cible);
-  if (isOutOfAction(cible, get().catalogue)) lignes.push(ligneDeTexte(tr('cf.horsDeCombat', { name: nomDe(cible) })));
   return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: compte.compte.blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: compte.compte.blessures }, infligees);
 }
 
@@ -8635,10 +8631,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       };
       // Le CONTENU du franchissement vit dans les crochets `onRoundEnd` (`roundHooks`, ordonnés par `order`), émis par
       // le bus (#316) ; advanceTurn n'en orchestre que le CADRE (Round, ordre, révélation).
-      const debout = new Set(battle.combatants.filter((c) => !isOutOfAction(c, catalogue)).map((c) => c.id));
       emitCombatEvent('onRoundEnd', { triggerCtx: { rng: battleRng() }, get, set, battle, sink: tickLine });
-      // Tombé pendant l'entretien (saignement à 0 PB, LDB 16 l.105) : même ligne que sur le chemin du coup.
-      for (const c of battle.combatants) if (debout.has(c.id) && !c.dead && isOutOfAction(c, catalogue)) tickLine(ligneDeTexte(tr('cf.horsDeCombat', { name: nomDe(c) })), c);
       if (heroRoundLines.length) pushReveal(set, { kind: 'round', title: tr('cf.titreDeFinDeRound', { n: round - 1 }), lines: heroRoundLines }); // (entretien HÉROS)
       set({ battle: { ...battle, turn: 0, round } });
       resolveRoundBoundary(get, set);

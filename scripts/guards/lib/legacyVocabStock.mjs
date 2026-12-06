@@ -126,13 +126,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/engine/death.test.ts",
-    motif: "désormais",
-    ancre: "// la finalisation est désormais portée par le store",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/engine/effect-rule-anchor.test.ts",
     motif: "désormais",
     ancre: "talents, qualités, symptômes, États, psychologie, via `effectSourcesOf` — sont désormais ancrés). La",

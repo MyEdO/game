@@ -1677,9 +1677,6 @@ export const fr = {
   'cond.bleedSurvive': "{name} survit à l'hémorragie ({roll} > {threshold}).",
   'cond.nightmareNone': "{name} dort d'un sommeil sans rêve.",
   'cond.nightmare': '{name} est en proie à de terribles cauchemars (Calme +40 raté) et gagne Exténué.',
-  'cond.unconscious': '{name} perd connaissance (0 PB depuis {rounds} Rounds).',
-  'cond.hemorragieInconscient': '{name} défaille à cause de la perte de sang (Résistance ratée) — Inconscient.',
-  'cond.aaBleedHold': '{name} lutte contre la perte de sang et reste conscient.',
   // ── Phase C : narration moteur (GameOp/applyOps). Patrons byte-identiques. ──
   'op.blessures': '{name} subit {n} Blessure(s){mitig}.',
   'op.soin': '{name} regagne {n} Blessure(s).',
@@ -2146,13 +2143,11 @@ export const fr = {
   'cf.libelleDuSort': 'Incantation / NI {ni}',
   'cf.libelleDeLaPriere': 'Prière',
   'cf.ecarteLesPlusPetits': '{name} écarte les plus petits et se déplace librement.',
-  'cf.effondrement': "{name} s'effondre, hors de combat.",
   'cf.coqueSansCritique': '{name} est un véhicule, pas un navire : il ne subit pas de Blessure Critique.',
   'cf.critiqueImpenetrable': "L'armure Impénétrable de {name} ({loc}) ignore la Blessure critique du coup impair.",
   'cf.titreDuCritiqueDevie': 'Blessure Critique déviée',
   'cf.achevementSansDefense': '{name} achève {foe}, sans défense.',
   'cf.debutDEmpoignade': '{name} empoigne {foe} : ils sont Empoignés et {foe} gagne l’État Empêtré.',
-  'cf.horsDeCombat': '{name} est mis hors de combat !',
   'cf.critiqueMalgreLaDefaite': "{name} place un Critique malgré l'échange perdu.",
   'cf.critiqueEnDefense': '{name} place un Critique sur sa défense.',
   'cf.piegeLamePortee': '{name} place un Critique en parant avec {parade} — la lame de {foe} ({weapon}) est à portée.',
@@ -3870,8 +3865,6 @@ export const fr = {
   'suff.holding': "{name} retient son souffle ({s} s d'air).",
   'suff.noAir': "{name} n'a plus d'air — la suffocation commence.",
   'suff.lose': '{name} suffoque.',
-  'suff.faints': "{name} s'évanouit, privé d'air — mort dans {n} Round(s).",
-  'suff.unconscious': '{name} suffoque — mort dans {n} Round(s).',
   'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
 
   // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.330/334, MDG 14 l.277). La

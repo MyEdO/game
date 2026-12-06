@@ -159,11 +159,6 @@ const MARQUAGE: Site[] = [
 
 const COMBAT: Site[] = [
   {
-    site: 'combatFlow.ts — mise hors de combat',
-    avant: `Gustav est mis hors de combat !`,
-    apres: t('cf.horsDeCombat', { name: 'Gustav' }),
-  },
-  {
     site: 'combatFlow.ts — sort introuvable',
     avant: `Sort « Dard de feu » introuvable.`,
     apres: t('cf.sortIntrouvable', { spell: 'Dard de feu' }),
@@ -727,13 +722,13 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
   it('le recensement couvre les TROIS lots — un site migré s’y ajoute', () => {
     expect(SEQUENCE.length, 'les 8 positions de séquence migrées (V8b)').toBe(8);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
-    expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(6);
+    expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(14);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(22);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(16);
     expect(V8C4.length, 'échantillons des QUATORZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(18);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(19);
-    expect(TOUS.length).toBe(112);
+    expect(TOUS.length).toBe(111);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {
