@@ -12,6 +12,8 @@ import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
+import { faitsDe, type Applique } from './faits';
+import { campOf } from './relations';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -110,7 +112,7 @@ describe('engine/healing — calculs DR (purs)', () => {
 describe('engine/healing — mutateurs', () => {
   it('applyHealWounds : +PB plafonné max, lève l’Inconscient quand on repasse >0 (LDB 18 l.15)', () => {
     const t = hero({ id: 't', wounds: blessuresDeBase(12, 0), conditions: [{ id: 'inconscient', value: 1 }, { id: 'a-terre', value: 1 }], roundsAtZero: 3 });
-    applyHealWounds(t, 5);
+    applyHealWounds(t, 5, []);
     expect(t.wounds.current).toBe(5);
     expect(t.conditions.find((c) => c.id === 'inconscient')).toBeUndefined(); // reprend connaissance
     expect(t.conditions.find((c) => c.id === 'a-terre')).toBeTruthy();        // mais reste à terre
@@ -119,11 +121,34 @@ describe('engine/healing — mutateurs', () => {
 
   it('applyHealWounds : delta négatif inflige des Blessures (loseWounds : −Avantage + À Terre à 0)', () => {
     const t = hero({ id: 't', wounds: blessuresDeBase(12, 2), advantage: 3 });
-    applyHealWounds(t, -4);
+    applyHealWounds(t, -4, []);
     expect(t.wounds.current).toBe(0);
     expect(t.advantage).toBe(0);
     expect(t.conditions.find((c) => c.id === 'a-terre')).toBeTruthy();
     expect(t.soinRencontreUtilise).toBeUndefined(); // pas de bénéfice → flag non posé
+  });
+
+  it('applyHealWounds : un soin qui n’apporte rien dit son fait à 0 Blessure, sans réveil', () => {
+    const t = hero({ id: 't', wounds: blessuresDeBase(12, 3), conditions: [{ id: 'inconscient', value: 1 }] });
+    const a: Applique = [];
+    expect(applyHealWounds(t, 0, a)).toBe(0);
+    expect(faitsDe(a)).toEqual([{ genre: 'blessures', cible: 't', camp: campOf(t), valeur: 0 }]);
+    expect(t.conditions.map((c) => c.id)).toEqual(['inconscient']);
+  });
+
+  it('applyHealWounds : la source du lot porte le fait du soin et celui du réveil', () => {
+    const t = hero({ id: 't', wounds: blessuresDeBase(12, 0), conditions: [{ id: 'inconscient', value: 1 }] });
+    const source = { entite: { kind: 'trait', id: 'regeneration' } } as const;
+    const a: Applique = [];
+    applyHealWounds(t, 2, a, { source });
+    const sources = a.flatMap((e) => (e.sorte === 'fait' && (e.fait.genre === 'blessures' || (e.fait.genre === 'etat' && e.fait.id === 'inconscient')) ? [e.source] : []));
+    expect(sources).toEqual([source, source]);
+  });
+
+  it('op heal : la ligne du soin porte l’entité qui applique le lot (cartouche de geste)', () => {
+    const t = hero({ id: 't', wounds: blessuresDeBase(12, 5) });
+    const lignes = applyOps(t, [{ op: 'heal', amount: 4 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, source: { kind: 'trait', id: 'regeneration' } });
+    expect(lignes.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [e.source?.entite] : []))).toEqual([{ kind: 'trait', id: 'regeneration' }]);
   });
 
   it('applyStopBleed : retire les pions ; Exténué quand le dernier part (LDB 16 l.109)', () => {
@@ -160,15 +185,23 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
 
   it('applyHealWounds : 1 munition logée bloque 1 Blessure de soin (plafond max−1)', () => {
     const t = hero({ id: 't', wounds: blessuresDeBase(12, 8), conditions: [{ id: 'munition-logee', value: 1 }] });
-    applyHealWounds(t, 5); // sans munition : 8+5 → plafonné à 12 ; avec 1 logée : plafonné à 11
+    applyHealWounds(t, 5, []); // sans munition : 8+5 → plafonné à 12 ; avec 1 logée : plafonné à 11
     expect(t.wounds.current).toBe(11);
   });
 
-  it('applyHealWounds : déjà au plafond (max − munitions logées) → soin bloqué net, message dédié', () => {
+  it('applyHealWounds : déjà au plafond (max − munitions logées) → soin bloqué net, fait à 0 Blessure', () => {
     const t = hero({ id: 't', wounds: blessuresDeBase(12, 11), conditions: [{ id: 'munition-logee', value: 1 }] });
-    const log = applyHealWounds(t, 5);
+    const a: Applique = [];
+    expect(applyHealWounds(t, 5, a)).toBe(0);
     expect(t.wounds.current).toBe(11); // ne dépasse pas 12 − 1
-    expect(texteDe(log[0])).toMatch(/munition logée bloque le soin/);
+    expect(faitsDe(a)).toEqual([{ genre: 'blessures', cible: 't', camp: campOf(t), valeur: 0 }]);
+  });
+
+  it('applyHealWounds : un drain qui ne rend rien ne dit rien', () => {
+    const t = hero({ id: 't', wounds: blessuresDeBase(12, 12) });
+    const a: Applique = [];
+    expect(applyHealWounds(t, 3, a, { vol: true })).toBe(0);
+    expect(faitsDe(a)).toEqual([]);
   });
 
   it('resolveExtractLodgedAmmo : succès retire 1 munition (Test de Guérison Intermédiaire, LDB 62 l.250)', () => {

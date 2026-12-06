@@ -1,6 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from 'vitest';
+import { creatures, type CreatureData } from '../data';
+import { setDataset } from '../data/overrides';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { windForces } from '../engine/seaWeather';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -33,6 +35,8 @@ import type { Combatant } from '../engine/types';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
+import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { formatDice, type RNG } from '../engine/dice';
 import type { CascadeStep } from './pendings';
 import { reprendreLeVoyage, type TravelRecapDay } from './travelFlow';
@@ -5195,6 +5199,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     for (const cadence of CADENCES) {
       jourDuMontage(12, cadence);
       expect(get().battle, `prémisse (${cadence}) : le Puissant monstre marin ouvre le combat`).toBeTruthy();
+      for (let i = 0; i < 50 && get().pendingCascade; i++) unPas();
+      expect(get().pendingCascade, `prémisse (${cadence}) : les dés du début de round sont joués`).toBeNull();
       const avant = { meteo: lignesDeMeteo(), jours: get().travelPlan!.sea!.daysAtSea, pile: pile() };
       const b = get().battle!;
       set({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'heros' ? c : { ...c, dead: true })) } } as never);
@@ -5272,6 +5278,96 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     jusquAuSlotLibre();
     uneJourneeComptee('jourParJour');
     expect(get().travelPlan!.interrupted, 'le voyage reste interrompu').toBe(true);
+  });
+
+  /** Le jour de mer dont le premier péril joue `effects(priant)` (le priant a Prière à 200 avances, sa Petite Prière
+   *  exaucée d'office) et dont le second, qui survient toujours, pose `encore` ; joué jusqu'au slot libre, chaque combat
+   *  gagné sur-le-champ. */
+  const jourAuxPerils = (cadence: (typeof CADENCES)[number], effects: (priant: string) => Effect[]) => {
+    const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
+    const vessel = get().vessel;
+    const priant = get().party[0]!;
+    get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: { ...seaMap, routes: [{ ...seaMap.routes[0], perils: [
+      { label: 'Sanctuaire', chancePct: 100, effects: effects(priant.id) },
+      { label: 'Encore', chancePct: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
+    ] }] }, projet: null });
+    set({ vessel, party: get().party.map((h) => (h.id === priant.id ? { ...h, skills: [...(h.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 200 } as never] } : h)) } as never); // lancerLaScene remet le vessel de campagne — repose-le
+    reglerLaPartie('priere-petites', true);
+    seedBattleRng(1);
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence })!;
+    set({ vessel: { ...get().vessel!, daysToEvent: 5 }, travelPlan: plan });
+    runSeaDay(get, set);
+    let combats = 0;
+    for (let i = 0; i < 5 && (get().battle || get().pendingCascade); i++) {
+      if (get().battle) {
+        combats += 1;
+        const battle = get().battle!;
+        for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
+        set({ battle: { ...battle } });
+        checkBattleOver(get, set);
+        get().fenetreFermer('victoire');
+        banc.reprendreTout();
+      } else jusquAuSlotLibre();
+    }
+    return { combats };
+  };
+  const priere = (priant: string, reward: FlowDeScene): Effect => ({ type: 'petitePriere', heroId: priant, reward });
+
+  /** Les deux branches du nœud quittent la mer pour l'îlot. */
+  const quitteLaMer: FlowDeScene = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'branche' } }, { kind: 'effet', effet: { type: 'transition', scene: { id: 'ilot' } } }] };
+  const NOEUDS_QUI_QUITTENT: { noeud: string; reward: FlowDeScene }[] = [
+    { noeud: 'test', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: quitteLaMer, echec: quitteLaMer } },
+    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', oui: quitteLaMer, non: quitteLaMer } },
+    { noeud: 'si', reward: { kind: 'si', condition: { kind: 'always' }, alors: quitteLaMer } },
+  ];
+  for (const cadence of CADENCES) for (const { noeud, reward } of NOEUDS_QUI_QUITTENT) it(`cadence ${cadence}, péril d’auteur dont le nœud \`${noeud}\` change de scène dans sa branche : comme la transition au premier niveau, le voyage s’interrompt, le péril restant tombe, le jour se dénoue une fois (#4115)`, () => {
+    jourAuxPerils(cadence, (priant) => [priere(priant, reward)]);
+    expect(get().flags.branche, `prémisse (${noeud}) : la branche du nœud est jouée`).toBe(true);
+    expect(get().scene!.id, `la branche a changé de scène (${noeud})`).toBe('ilot');
+    expect(get().travelPlan!.interrupted, `le voyage est interrompu (${noeud})`).toBe(true);
+    expect(get().flags.encore, `le péril restant n’est pas joué (${noeud})`).toBeUndefined();
+    expect(pile(), `rien ne reste en pile (${noeud})`).toEqual([]);
+    uneJourneeComptee(`${cadence}, ${noeud}`);
+  });
+
+  /** Un combat sur le pont (`combatEnMer`) : une créature de fixture, posée au registre le temps du test. */
+  const combatSurLePont: Effect = { type: 'ops', on: 'navire', ops: [{ op: 'combatEnMer', adversaire: { id: 'monstre-de-fixture', nombre: 1 } }] } as never;
+  const monstreDeFixture: CreatureData = {
+    id: 'monstre-de-fixture', type: 'creatures', label: 'Monstre de fixture', title: null, folder: null,
+    char: { 'capacite-de-combat': 30, force: 30, endurance: 30, agilite: 30, initiative: 30 }, traits: [],
+    skills: [], talents: [], optionals: [], trappings: [], spells: [],
+    appearance: { species: 'humain' }, followsCharacterRules: false,
+    source: { book: 'livre-de-base', page: 1 },
+  } as unknown as CreatureData;
+  const COMBATS: { niveau: string; effects: (priant: string) => Effect[] }[] = [
+    { niveau: 'premier niveau', effects: () => [combatSurLePont] },
+    { niveau: 'branche `si`', effects: (priant) => [priere(priant, { kind: 'si', condition: { kind: 'always' }, alors: { kind: 'effet', effet: combatSurLePont } })] },
+    { niveau: 'branche `test`', effects: (priant) => [priere(priant, { kind: 'test', test: { characteristic: 'force' }, reussite: { kind: 'effet', effet: combatSurLePont }, echec: { kind: 'effet', effet: combatSurLePont } })] },
+  ];
+  for (const cadence of CADENCES) for (const { niveau, effects } of COMBATS) it(`cadence ${cadence}, péril d’auteur qui ouvre un combat sur le pont (${niveau}) : après la victoire, le voyage est interrompu, le péril restant tombe, le jour se dénoue une fois (#4115)`, () => {
+    const originales = [...creatures];
+    setDataset('creatures', [...originales, monstreDeFixture]);
+    onTestFinished(() => setDataset('creatures', originales));
+    const { combats } = jourAuxPerils(cadence, effects);
+    expect(combats, `prémisse (${niveau}) : le combat s’est ouvert, une fois`).toBe(1);
+    expect(get().travelPlan!.interrupted, `le voyage est interrompu (${niveau})`).toBe(true);
+    expect(get().flags.encore, `le péril restant n’est pas joué (${niveau})`).toBeUndefined();
+    expect([get().pendingCascade, pile()], `rien ne reste en vol (${niveau})`).toEqual([null, []]);
+    uneJourneeComptee(`${cadence}, ${niveau}`);
+  });
+
+  /** Une transition vers la scène du départ ne la quitte pas : au premier niveau comme dans une branche. */
+  const resteAuPort: Effect = { type: 'transition', scene: { id: 'port-a' } };
+  const RESTENT: { niveau: string; effects: (priant: string) => Effect[] }[] = [
+    { niveau: 'premier niveau', effects: () => [resteAuPort] },
+    { niveau: 'branche `si`', effects: (priant) => [priere(priant, { kind: 'si', condition: { kind: 'always' }, alors: { kind: 'effet', effet: resteAuPort } })] },
+  ];
+  for (const cadence of CADENCES) for (const { niveau, effects } of RESTENT) it(`cadence ${cadence}, transition vers la scène du départ (${niveau}) : le voyage continue, le péril suivant joué, le jour se dénoue une fois (#4115)`, () => {
+    jourAuxPerils(cadence, effects);
+    expect(get().scene!.id, `prémisse (${niveau}) : le groupe est dans la scène du départ`).toBe('port-a');
+    expect(get().travelPlan!.interrupted, `le voyage n’est pas interrompu (${niveau})`).toBe(false);
+    expect(get().flags.encore, `le péril suivant est joué (${niveau})`).toBe(true);
+    uneJourneeComptee(`${cadence}, ${niveau}`);
   });
 
   for (const geste of ['Suivant', 'Tout résoudre'] as const) it(`péril d’auteur suivi d’un combat en tête du jour tenu au slot, par « ${geste} » : le jour attend sous le combat ; après la victoire, il reprend chez son pilote et se dénoue une fois (#4075)`, () => {

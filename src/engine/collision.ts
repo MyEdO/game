@@ -9,10 +9,12 @@
  */
 import type { Combatant } from './types';
 import { bonus, effectiveChar } from './characteristics';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Indice de Collision (MDG 13 l.444) = Bonus d'Endurance + Bonus de Blessures restantes. PUR. */
-export function collisionIndex(hull: Combatant): number {
-  return bonus(effectiveChar(hull, 'endurance')) + bonus(hull.wounds.current);
+export function collisionIndex(hull: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return bonus(effectiveChar(hull, 'endurance', cat)) + bonus(hull.wounds.current);
 }
 
 /** Un navire impliqué dans une collision (vu côté Dégâts : IC, M, facteurs de localisation/manœuvre). */

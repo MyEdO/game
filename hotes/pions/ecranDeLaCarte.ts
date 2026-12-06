@@ -14,10 +14,10 @@
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
 import {
-  bornerLaVue, dessinerLaCarte, dessinerLeSol, teintesDesFactions, viewBoxDeLaVue, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
+  bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
 } from './carte';
 import {
-  dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, piedsDesPions, pointDeLaCompagnie, pointDeLaRencontre,
+  dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, pointDeLaRencontre,
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
@@ -25,7 +25,7 @@ import { carte, cartouche } from '../kit/figures';
 import { croix, esc, jauge, plaque, rond, type Apercu, type DessinDIcone } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
-import { quandDuMonde } from '../../src/hote/projection';
+import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
 
 /** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit). */
 export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string }

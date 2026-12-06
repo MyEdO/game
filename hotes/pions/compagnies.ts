@@ -6,67 +6,22 @@
  * jusqu'au lieu qu'elle vise, fléché ; les rencontres marquées à leur lieu ou au milieu de leur route. Chaque marque
  * garde sa taille à l'écran : sa taille au plan divisée par le zoom du niveau, comme le symbole d'un lieu.
  */
-import { ecu, poseDeLEmbleme, teintesDesFactions, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
-import { horsDesNoms } from '../../src/hote/projection';
+import { ecu, poseDeLEmbleme, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
+import { HERALDIQUE_DE_LA_CARTE, LARGEUR_DU_PION, piedsDesPions, pointDuLieuDuPlan, teintesDesFactions } from '../../src/hote/projection';
+
+const { pion: PION } = HERALDIQUE_DE_LA_CARTE;
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Une compagnie du plan. */
 export type CompagnieAMontrer = MondeAMontrer['compagnies'][number];
-
-/** Le point du lieu `id` du plan `monde`, en fractions du plan. */
-const pointDuLieu = (monde: MondeAMontrer, id: string) => {
-  const l = monde.lieux.find((x) => x.id === id)!;
-  return { x: l.x, y: l.y };
-};
-
-/** Le point de la compagnie `c` du plan `monde`, en fractions du plan : son lieu, ou le point de sa marche, à la part
- *  faite de sa route en ligne droite d'un lieu à l'autre. */
-export function pointDeLaCompagnie(monde: MondeAMontrer, c: CompagnieAMontrer): { x: number; y: number } {
-  if ('lieu' in c.ou) return pointDuLieu(monde, c.ou.lieu);
-  const { de, vers, part } = c.ou.marche;
-  const a = pointDuLieu(monde, de);
-  const b = pointDuLieu(monde, vers);
-  return { x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part };
-}
-
-/** La largeur d'un pion, en symboles de lieu. */
-const LARGEUR_DU_PION = 0.62;
-
-/** Où se plante le pion de chaque compagnie du plan `monde` au niveau d'indice `niveau`, ses noms à l'échelle `echelle`,
- *  au repère du cadre : la pointe de son écu. Les compagnies d'un même lieu côte à côte, au-dessus du milieu de son
- *  symbole, une compagnie en marche à son point ; sinon dessous, à droite puis à gauche de lui : à la première place où
- *  la rangée ne couvre aucun nom montré (`horsDesNoms`), la première quand toutes en couvrent un. */
-export function piedsDesPions(monde: MondeAMontrer, niveau: number, echelle: number): ReadonlyMap<string, { x: number; y: number }> {
-  const { w: L, h: H } = monde.cadre;
-  const cote = (monde.symbole * L) / monde.niveaux[niveau];
-  const largeur = cote * LARGEUR_DU_PION;
-  const pas = largeur * 1.1;
-  const haut = largeur * 1.2;
-  const libre = horsDesNoms(monde, niveau, echelle);
-  const rangees = new Map<string, CompagnieAMontrer[]>();
-  for (const c of monde.compagnies) {
-    const cle = 'lieu' in c.ou ? c.ou.lieu : c.id;
-    rangees.set(cle, [...(rangees.get(cle) ?? []), c]);
-  }
-  return new Map([...rangees.values()].flatMap((rangee) => {
-    const p = pointDeLaCompagnie(monde, rangee[0]);
-    const [x, y] = [p.x * L, p.y * H];
-    const long = largeur + pas * (rangee.length - 1);
-    const places = [
-      [0, 'lieu' in rangee[0].ou ? -cote * 0.15 : 0], [0, cote / 2 + haut], [cote / 2 + long / 2, haut / 2], [-cote / 2 - long / 2, haut / 2],
-    ];
-    const [dx, dy] = places.find(([dx, dy]) => libre({ x: x + dx - long / 2, y: y + dy - haut, l: long, h: haut })) ?? places[0];
-    return rangee.map((c, i) => [c.id, { x: x + dx + (i - (rangee.length - 1) / 2) * pas, y: y + dy }] as const);
-  }));
-}
 
 /** Le contenu d'un écu large de `l`, sa pointe à l'origine : l'écu, et son effectif ; sous l'emblème `embleme` (document
  *  SVG), sur son disque, quand la faction en a un, l'effectif plus petit vers la pointe. */
 const contenuDeLEcu = (l: number, effectif: number, embleme: string | undefined): string =>
   `<path class="ecu" d="${ecu(l)}"/>`
   + (embleme
-    ? `<circle class="fond-d-embleme" cx="0" cy="${-l * 0.78}" r="${l * 0.3}"/>${poseDeLEmbleme(embleme, 0, -l * 0.78, l * 0.46)}<text class="effectif" x="0" y="${-l * 0.32}" style="font-size:${l * 0.34}px">${effectif}</text>`
-    : `<text class="effectif" x="0" y="${-l * 0.68}" style="font-size:${l * 0.62}px">${effectif}</text>`);
+    ? `<circle class="fond-d-embleme" cx="0" cy="${-l * PION.disque.haut}" r="${l * PION.disque.rayon}"/>${poseDeLEmbleme(embleme, 0, -l * PION.disque.haut, l * PION.disque.embleme)}<text class="effectif" x="0" y="${-l * PION.sousLEmbleme.haut}" style="font-size:${l * PION.sousLEmbleme.corps}px">${effectif}</text>`
+    : `<text class="effectif" x="0" y="${-l * PION.effectif.haut}" style="font-size:${l * PION.effectif.corps}px">${effectif}</text>`);
 
 /** L'emblème de la faction de `c`, son document SVG parmi `emblemes`, `undefined` sans lui. */
 export const emblemeDeLaCompagnie = (c: CompagnieAMontrer, emblemes: DessinsDeLaCarte['emblemes']): string | undefined =>
@@ -93,8 +48,8 @@ export interface RencontreAMarquer { ou: { lieu: string } | { entre: readonly [s
 
 /** Le point de la rencontre `r` du plan `monde`, en fractions du plan : son lieu, ou le milieu de sa route. */
 export function pointDeLaRencontre(monde: MondeAMontrer, r: RencontreAMarquer): { x: number; y: number } {
-  if ('lieu' in r.ou) return pointDuLieu(monde, r.ou.lieu);
-  const [a, b] = r.ou.entre.map((id) => pointDuLieu(monde, id));
+  if ('lieu' in r.ou) return pointDuLieuDuPlan(monde, r.ou.lieu);
+  const [a, b] = r.ou.entre.map((id) => pointDuLieuDuPlan(monde, id));
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
@@ -116,7 +71,7 @@ export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, eche
   const trajets = monde.compagnies.flatMap((c) => {
     if (!('marche' in c.ou)) return [];
     const a = pieds.get(c.id)!;
-    const v = pointDuLieu(monde, c.ou.marche.vers);
+    const v = pointDuLieuDuPlan(monde, c.ou.marche.vers);
     const [bx, by] = [v.x * L, v.y * H];
     const long = Math.hypot(bx - a.x, by - a.y) || 1;
     const [ux, uy] = [(bx - a.x) / long, (by - a.y) / long];

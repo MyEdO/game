@@ -13,6 +13,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { lieuDeLaFaction } from '../engine/factions';
 import { isOutOfAction } from '../engine/conditions';
+import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
@@ -59,6 +60,12 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
  *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
+
+/** Les membres à refaire de la compagnie `id` : son effectif vivant (`effectifDeLaCompagnie`) hors de combat
+ *  (`isOutOfAction`) que le repos refuse de soigner pour privation (`refusDeRecuperation`), sous le catalogue de `s`.
+ *  Lu par le repli du tour de campagne. LDB 18 l.338 ; MyEdO/game#6112 */
+export const membresARefaire = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
+  effectifDeLaCompagnie(s, id).filter((h) => !h.dead && isOutOfAction(h, catalogueDu(s)) && refusDeRecuperation(h) === 'prive');
 
 /** La compagnie `id` est-elle vidée par la mort : des membres (`effectifDeLaCompagnie`), tous morts ; une compagnie vide
  *  qui vient de naître ne l'est pas. Lu par le recrutement du pilote et la dissolution du tour. MyEdO/game#5959 */
@@ -176,6 +183,19 @@ export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: Pla
 export function compagnieDeLaPossession(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession): IdDeCompagnie | undefined {
   const place = placeDuHeros(s, p.ownerId);
   return place && compagnieDeLaPlace(s, place);
+}
+
+/** La possession `p`, intacte, est-elle là où est le groupe ? Avec la compagnie du groupe (`compagnieDeLaPossession`), au
+ *  lieu courant (`positionDuGroupe`), ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence d'une
+ *  possession auprès du groupe : gestes de possession (`refusDAcces`) et bêtes hors rencontre (`betesHorsRencontre`).
+ *  #6144 */
+export function possessionLaOuEstLeGroupe(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession, vus: ReadonlySet<string> = new Set()): boolean {
+  if (p.destroyed || vus.has(p.uid)) return false;
+  const l = p.location;
+  if (l.kind === 'avec-son-proprietaire') return compagnieDeLaPossession(s, p) === s.compagnieDuGroupe;
+  if (l.kind === 'au-lieu') return l.ref.lieu === positionDuGroupe(s)?.lieu;
+  const hote = s.possessions.find((h) => h.uid === l.hostUid);
+  return !!hote && possessionLaOuEstLeGroupe(s, hote, new Set([...vus, p.uid]));
 }
 
 /** La faction dont `c` est membre : celle de la compagnie de sa place pour un héros placé (`placeDuHeros`), sinon la

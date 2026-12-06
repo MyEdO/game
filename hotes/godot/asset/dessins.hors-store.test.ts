@@ -13,7 +13,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
-import { CADRE, CADRES, COUCHES_DE_PAYSAGE, DESSINS_DES_MOTIFS, FONDS, ICON_DEFS } from '../../../src/noyau/index';
+import { CADRE, CADRES, COUCHES_DE_PAYSAGE, DESSINS_DES_MOTIFS, FONDS, gardeRobe, ICON_DEFS } from '../../../src/noyau/index';
+import { JETONS_DES_FACTIONS } from '../../../src/hote/projection';
 import { SEMIS_DES_MOTIFS, STYLE_DU_SOL, STYLES_DES_MOTIFS } from '../../../src/data/schemas/motifs';
 import { PEINTURE_DU_PICTO, TRAIT_DU_PICTO } from '../../kit/kit';
 import { figerLesDessins, JETONS_CSS, teintesDuKit } from './dessins';
@@ -38,6 +39,7 @@ describe('le catalogue des dessins de l’hôte Godot', () => {
     expect(Object.keys(catalogue.motif.dessins)).toEqual(Object.keys(DESSINS_DES_MOTIFS));
     expect([catalogue.icone, catalogue.fond, catalogue.paysage, catalogue.cadre, catalogue.motif].map((type) => [type.largeur, type.hauteur])).toEqual([[24, 24], [320, 96], [1600, 900], [128, 128], [100, 100]]);
     expect([catalogue.decor.largeur, catalogue.decor.hauteur], 'le décor au cadre de la carte').toEqual([CADRE.w, CADRE.h]);
+    expect(Object.keys(catalogue.embleme.dessins), 'chaque emblème de la garde-robe (#5638)').toEqual(gardeRobe.filter((e) => e.kind === 'embleme').map((e) => e.id));
   });
 
   it('chaque jeton d’un dessin a sa couleur aux teintes de sa famille ou au thème', () => {
@@ -56,14 +58,14 @@ describe('le catalogue des dessins de l’hôte Godot', () => {
     expect(Object.entries(ICON_DEFS).filter(([id, d]) => (d.trace === undefined) !== (id in catalogue.icone.dessins)).map(([id]) => id)).toEqual([]);
   });
 
-  it('les teintes des motifs sont les jetons `--carte-*` du kit, chacun lu par au moins un motif ou par le décor', () => {
+  it('les teintes des motifs sont les jetons `--carte-*` du kit, chacun lu par au moins un motif, par le décor ou comme teinte d’une faction (`JETONS_DES_FACTIONS`, #5985)', () => {
     const duKit = Object.keys(teintesDuKit(KIT));
     expect(duKit.length).toBeGreaterThan(0);
     expect(catalogue.motif.teintes).toEqual(teintesDuKit(KIT));
     expect(catalogue.decor.teintes).toEqual(teintesDuKit(KIT));
-    const lus = new Set([...Object.values(catalogue.motif.dessins), ...ATTRIBUTS_DU_DECOR].flatMap(jetonsDe));
-    expect([...lus].filter((j) => !duKit.includes(j)), 'un jeton de motif hors des `--carte-*` du kit').toEqual([]);
-    expect(duKit.filter((j) => !lus.has(j)), 'un `--carte-*` du kit qu’aucun motif ni le décor ne lit').toEqual([]);
+    const lus = new Set([...[...Object.values(catalogue.motif.dessins), ...ATTRIBUTS_DU_DECOR].flatMap(jetonsDe), ...JETONS_DES_FACTIONS]);
+    expect([...lus].filter((j) => !duKit.includes(j)), 'un jeton de motif ou de faction hors des `--carte-*` du kit').toEqual([]);
+    expect(duKit.filter((j) => !lus.has(j)), 'un `--carte-*` du kit qu’aucun motif, ni le décor, ni une faction ne lit').toEqual([]);
   });
 
   it('un jeton changé au kit change les teintes figées ; une valeur non hex est refusée', () => {

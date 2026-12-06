@@ -82,8 +82,8 @@ const APRES = {
     opposed: OPPOSITION_GARDEE,
     effects: { kind: 'sequence', etapes: [opsSur('target', [
       { op: 'polymorph', creature: { id: 'griffon' } },
-      narratif('Transformation de Kadon : Vous conservez vos scores d\'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre.'),
-      narratif('Transformation de Kadon : Lors de votre Test d\'Incantation, pour chaque +4 DR ou plus, vous pouvez : - Choisir 1 Trait de créature optionnel ;'),
+      narratif('Transformation de Kadon : Vous conservez vos scores d\'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d\'Incantation, pour chaque +4 DR ou plus, vous pouvez :'),
+      narratif('Transformation de Kadon : Choisir 1 Trait de créature optionnel ;'),
     ])] },
   },
   'ailes-grises': {
