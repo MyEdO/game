@@ -1532,7 +1532,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : son meilleur membre sans logement fait un Test de Survie en extérieur, Soutenu par les autres (LDB 09 l.554). Un succès procure une ration, plus une par DR ; un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : chacun de ses membres sans logement qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure une ration au testeur, plus une par DR à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
   },
   {
     "id": "equipage-zero-dr-succes",

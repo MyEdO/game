@@ -12,7 +12,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { isRation } from '../engine/provisions';
 import { contractDisease } from '../engine/disease';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { deFixe } from '../engine/dice.testkit';
+import { deDeLaPartie, deFixe, deSelonLaPlage, desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { ENTREES_DU_BANC, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -38,7 +38,7 @@ import { DESIGNATIONS } from './designations';
 import type { MapPlace, CouchageDAuberge, PlaceService, ReposDAuberge, WorldMap } from './worldMap';
 import { attachMutation } from '../engine/corruption';
 import { makeRNG } from '../engine/dice';
-import { seedBattleRng } from './battleRng';
+import { poserBattleRng, seedBattleRng } from './battleRng';
 import { findMutationById } from '../data';
 import { datasetArray, setDataset } from '../data/overrides';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -754,17 +754,75 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
   });
 });
 
-describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne § 3.17, LDB 09 l.554)', () => {
-  it('chaque aube, le meilleur membre sans logement d’une compagnie de l’IA fait le Test de Survie en extérieur, et le camp de l’aube nourrit le minuit suivant : aucun jour de Faim', () => {
-    const banc = bancAuLieu([hero('temoin')], []);
-    seedBattleRng(3);
-    compagnieDeLIA(banc, [campeur('a'), campeur('b'), campeur('c')]);
-    banc.getState().laisserPasserLeTemps(3 * MINUTES_PER_DAY);
+/** Un campeur sans ration ni Augmentation, d'Intelligence `intelligence` : sa valeur de Survie en extérieur. */
+const campeurA = (id: string, intelligence: number, p: Partial<Combatant> = {}) =>
+  hero(id, { items: [], characteristics: { ...hero('x').characteristics, intelligence }, ...p });
+/** Les Tests de Survie en extérieur (`camp`) et de Résistance Intermédiaire (`resistance`) du journal du banc, dans leur
+ *  ordre : le genre, le testeur et la cible. */
+const testsDuCamp = (banc: Banc) => banc.getState().journal.flatMap((e): [genre: 'camp' | 'resistance', nom: string | null, cible: number][] => {
+  if (e.sorte !== 'jet' || !('teste' in e.camp.sujet)) return [];
+  const { teste, difficulte } = e.camp.sujet;
+  if (teste.skill?.id === 'survie-en-exterieur') return [['camp', e.camp.nom, e.camp.cible]];
+  return teste.skill?.id === 'resistance' && difficulte === 'intermediaire' ? [['resistance', e.camp.nom, e.camp.cible]] : [];
+});
+/** `testsDuCamp`, sans la cible. */
+const testeursDuCamp = (banc: Banc) => testsDuCamp(banc).map(([genre, nom]) => [genre, nom]);
+/** Le dé de la partie, posé le temps de `corps` : chaque d100 rend la face suivante de `d100`, et lève au-delà ; tout
+ *  autre dé rend sa borne basse. */
+function sousLesDes<T>(d100: readonly number[], corps: () => T): T {
+  const suite = desEnSuite(d100);
+  poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? suite.int(min, max) : min))));
+  try { return corps(); } finally { seedBattleRng(1); }
+}
+/** Joue et draine la première aube et le minuit suivant de la compagnie de l'IA aux membres `membres`, sous les d100 `d100`. */
+function campe(membres: Combatant[], d100: readonly number[]): Banc {
+  const banc = bancAuLieu([hero('temoin')], []);
+  compagnieDeLIA(banc, membres);
+  sousLesDes(d100, () => {
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
     draineCascade(banc.getState);
-    expect(campsDe(banc), 'trois aubes, trois camps réussis').toEqual([true, true, true]);
-    expect(rationsRecues(banc).every(([id, n]) => ['a', 'b', 'c'].includes(id) && n > 0), 'un fait par receveur, avec ses rations').toBe(true);
-    expect(['a', 'b', 'c'].map((id) => herosDe(banc, id).hunger?.days ?? 0), 'jours de Faim').toEqual([0, 0, 0]);
+  });
+  return banc;
+}
+
+describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne § 3.17, LDB 09 l.554, MyEdO/game#6112)', () => {
+  it('chaque campeur debout non pourvu fait son Test, du meilleur au moins bon ; un succès à DR d pourvoit son testeur et d campeurs, qui ne testent pas', () => {
+    const banc = campe([campeurA('c30', 30), campeurA('c40', 40), campeurA('c25', 25), campeurA('c35', 35)], [60, 35]);
+    expect(testeursDuCamp(banc), 'c40 réussit à DR 0, c35 à DR 2').toEqual([['camp', 'c40'], ['camp', 'c35']]);
+    expect(rationsRecues(banc), 'une ration par pourvu').toEqual([['c40', 1], ['c35', 1], ['c25', 1], ['c30', 1]]);
+    expect(['c30', 'c40', 'c25', 'c35'].map((id) => herosDe(banc, id).hunger?.days ?? 0), 'jours de Faim au minuit suivant').toEqual([0, 0, 0, 0]);
     expect(surfaceTientLaMain(banc.getState()), 'le Test se joue d’office').toBe(false);
+  });
+
+  it('un campeur hors de combat ne teste pas, et le DR d’un testeur le pourvoit avant un campeur debout', () => {
+    const banc = campe([campeurA('fort', 40), campeurA('inconscient', 40, { wounds: blessuresDeBase(12, 0), hunger: { days: 1, tests: 0, failures: 0 }, conditions: [{ id: 'inconscient', value: 1 }] }), campeurA('faible', 25)], [50, 45]);
+    expect(testeursDuCamp(banc)).toEqual([['camp', 'fort'], ['camp', 'faible']]);
+    expect(rationsRecues(banc)).toEqual([['fort', 1], ['inconscient', 1], ['faible', 1]]);
+  });
+
+  it('l’échec n’expose que son testeur au Test de Résistance, et le campeur suivant non pourvu teste à son tour', () => {
+    const banc = campe([campeurA('a', 40), campeurA('b', 30)], [99, 10, 50]);
+    expect(testeursDuCamp(banc)).toEqual([['camp', 'a'], ['resistance', 'a'], ['camp', 'b']]);
+    expect(rationsRecues(banc)).toEqual([['b', 1]]);
+  });
+
+  it('un DR de 1 pourvoit le plus faible des campeurs debout non pourvus', () => {
+    const banc = campe([campeurA('c40', 40), campeurA('c35', 35), campeurA('c25', 25)], [50, 55]);
+    expect(testeursDuCamp(banc)).toEqual([['camp', 'c40'], ['camp', 'c35']]);
+    expect(rationsRecues(banc)).toEqual([['c40', 1], ['c25', 1], ['c35', 1]]);
+  });
+
+  it('des campeurs à Augmentation en Survie en extérieur ne se soutiennent pas : le premier Test porte sa seule valeur, et chaque non pourvu fait le sien (LDB 12 l.189)', () => {
+    const survie = (advances: number) => ({ skills: [{ id: 'survie-en-exterieur', advances, characteristic: 'intelligence' as const }] });
+    const banc = campe([campeurA('c50', 30, survie(20)), campeurA('c45', 30, survie(15)), campeurA('c40', 30, survie(10))], [70, 60, 60]);
+    expect(testsDuCamp(banc), 'cible = valeur + 20 (Accessible)').toEqual([['camp', 'c50', 70], ['camp', 'c45', 65], ['camp', 'c40', 60]]);
+    expect(rationsRecues(banc)).toEqual([['c50', 1], ['c45', 1], ['c40', 1]]);
+  });
+
+  it('le surplus de DR se perd', () => {
+    const banc = campe([campeurA('a', 40), campeurA('b', 30)], [30]);
+    expect(testeursDuCamp(banc), 'un seul Test, à DR 3').toEqual([['camp', 'a']]);
+    expect(rationsRecues(banc)).toEqual([['a', 1], ['b', 1]]);
   });
 
   it('le camp manqué impose au testeur le Test de Résistance Intermédiaire, et son échec l’État Exténué', () => {
@@ -816,7 +874,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect(campsDe(banc)).toEqual([true]);
     expect(rationsRecues(banc).map(([id]) => id)).toEqual(['dehors']);
     expect(rations(herosDe(banc, 'loge'))).toBe(0);
-    expect(rations(herosDe(banc, 'dehors'))).toBeGreaterThan(0);
+    expect(herosDe(banc, 'dehors').hunger?.days ?? 0, 'nourri par le camp').toBe(0);
   });
 
   it('les lignes de journal du Test de camp manqué d’un membre hors du groupe et de sa Résistance portent son nom (MyEdO/game#5803)', () => {

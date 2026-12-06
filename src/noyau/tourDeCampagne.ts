@@ -27,10 +27,10 @@ import type { WorldMap } from './worldMap';
 import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membresDebout, videeParLaMort } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membresARefaire, membresDebout, videeParLaMort } from './compagnies';
 import { otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
+import { nourrieAuLieu, retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
 import { condCtx } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue } from '../engine/travel';
@@ -344,12 +344,18 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
 /** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux`, sous les forces hostiles `forces`
  *  (`forcesHostiles`) : `conquerir`, ceux qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux que sa faction tient où
  *  se trouve, ou vers lesquels marche, une compagnie hostile ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
- *  compagnie hostile ; `replier`, les lieux de sa faction (`estUnLieuDeSaFaction`). MyEdO/game#5956, MyEdO/game#5959 */
-const CANDIDATS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>) => IdDeLieu[]> = {
+ *  compagnie hostile ; `replier`, les lieux de sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire
+ *  (`membresARefaire`), ceux où elle sera nourrie (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
+ *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112 */
+const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
   defendre: (s, c, lieux, forces) => lieux.filter((l) => forces.has(l) && tenuParSaFaction(s, c.faction, l)),
   chasser: (_s, _c, lieux, forces) => lieux.filter((l) => forces.has(l)),
-  replier: (s, c, lieux) => lieux.filter((l) => estUnLieuDeSaFaction(s, c, l)),
+  replier: (s, c, lieux) => {
+    const aRefaire = membresARefaire(s, c.id).length > 0;
+    return lieux.filter((l) => estUnLieuDeSaFaction(s, c, l)
+      || (aRefaire && nourrieAuLieu(s, c.id, garanti(placeById(s.worldMap!, l), l, 'lieu candidat')) && !tenuParUnHostile(s, c.faction, l)));
+  },
 };
 
 /** Le rapport de forces de la compagnie `c` au lieu `lieu`, dans [0, 1] : ses membres debout (`membresDebout`) sur la
@@ -382,12 +388,13 @@ function tenuParUnHostile(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'fa
  *  `poids × valeur ÷ (1 + km ÷ portee)`, sa valeur celle du but à ce lieu (`VALEURS`), et la plus grande utilité
  *  positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
  *  route du premier pas vers son lieu, à l'allure du profil (`ordres.heuresParJour`), ou tenir sur ce lieu même ; sans
- *  utilité positive, tenir, sans motif. Ses membres debout
- *  sous `⌈effectif × ordres.seuilDeRepli⌉`, les poids sont `{ replier: 1 }`, et ses buts (`ordres.buts`) seulement sans
+ *  utilité positive, tenir, sans motif. Ses membres debout sous `⌈effectif × ordres.seuilDeRepli⌉`, ou à membres à
+ *  refaire (`aRefaire`, `membresARefaire`), les poids sont `{ replier: 1 }`, et ses buts (`ordres.buts`) seulement sans
  *  refuge atteint. Vaincue à son lieu (`Compagnie.vaincue`), valeur maison du tour, plan § 3.13 étendu au lieu : son lieu
  *  sort de ses candidats, et elle se replie vers un refuge (`replier`), sinon vers l'abri le plus proche que ne tient pas
  *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Un repli n'entre dans aucun lieu
- *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout. Aucun dé. PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081 */
+ *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout. Aucun dé. PUR. MyEdO/game#5956, MyEdO/game#5959,
+ *  MyEdO/game#6081, MyEdO/game#6112 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -418,9 +425,10 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   };
   const debout = membresDebout(s, id).length;
   const sousLeSeuil = ordres.seuilDeRepli !== undefined && debout < Math.ceil(profil!.effectif * ordres.seuilDeRepli);
+  const aRefaire = membresARefaire(s, id).length > 0;
   const aLAbri = chemins(new Set(forces.keys()));
   const partout = chemins();
-  const repli = (sousLeSeuil || c!.vaincue ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (c!.vaincue ? abri(aLAbri) : undefined);
+  const repli = (sousLeSeuil || c!.vaincue || aRefaire ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (c!.vaincue ? abri(aLAbri) : undefined);
   const [meilleur, par] = repli ? [repli, aLAbri] : [choisir(partout, ordres.buts), partout];
   if (!meilleur) return { ordre: TENIR };
   const { motif } = meilleur;
