@@ -93,6 +93,30 @@
     "ticket": "#674"
   },
   {
+    "id": "5e/combat",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Combat",
+    "ticket": "#6138"
+  },
+  {
+    "id": "5e/traumatisme",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Traumatisme & Blessures critiques",
+    "ticket": "#6138"
+  },
+  {
+    "id": "5e/etats",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — États",
+    "ticket": "#6138"
+  },
+  {
+    "id": "5e/psychologie",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Psychologie",
+    "ticket": "#6138"
+  },
+  {
     "id": "5e/tests",
     "type": "raw.manifest",
     "label": "Atlas RAW — Tests & Success Levels (SL)",

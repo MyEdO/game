@@ -2,7 +2,7 @@
 // capture par étape et par taille d'écran (`parcours-<étape>-<largeur>.png`), et les repères qui se vérifient au DOM
 // (pastille, refus et identité au survol, mort et victoire finale).
 // Usage : node projets/roguelite/recette/parcours.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, jouerLeCombat, lancer, page, recharger, surLaPartieFixe, contenu, membres, reserve } from './commun.mjs';
+import { CAPTURES, erreurs, jouerLeCombat, lancer, page, polices, recharger, surLaPartieFixe, contenu, membres, reserve } from './commun.mjs';
 
 const b = await lancer();
 const echecs = [];
@@ -12,7 +12,7 @@ const clic = (p, sel) => p.evaluate((s) => document.querySelector(s).click(), se
 /** Une page sur la sauvegarde fixe que `regler` transforme (un objet JSON en entrée et en sortie, côté Node). */
 async function partie(l, h, regler = (e) => e) {
   const p = await page(b, [l, h], surLaPartieFixe(regler));
-  await p.evaluate(() => document.fonts.ready);
+  await polices(p);
   return p;
 }
 const image = async (p, etape, l) => { await p.waitForTimeout(250); await p.screenshot({ path: `${CAPTURES}/parcours-${etape}-${l}.png` }); };

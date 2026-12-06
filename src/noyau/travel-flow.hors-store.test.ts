@@ -299,7 +299,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     const st = get();
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.party[0].wounds.current).toBe(12); // soin total (non-régression sans munition logée)
-    expect(st.journal.map((e) => texteDe(e)).join('\n')).toContain('Hilda récupère toutes ses Blessures.');
+    expect(faitsDe(st.journal).filter((f) => f.genre === 'blessures')).toEqual([expect.objectContaining({ cible: h.id, valeur: 7 })]);
   });
 
   it('Péripétie seed 3 : « Voyage reposant », munition logée plafonne le soin (LDB 62 l.250)', () => {
@@ -310,7 +310,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     drainCascade();
     const st = get();
     expect(st.party[0].wounds.current).toBe(11); // plafonné à max−1
-    expect(st.journal.map((e) => texteDe(e)).join('\n')).toContain('Hilda récupère des Blessures (munition logée bloque le reste).');
+    expect(faitsDe(st.journal).filter((f) => f.genre === 'blessures')).toEqual([expect.objectContaining({ cible: h.id, valeur: 6 })]);
   });
 
   it('Rencontre seed 7 : Succès Impressionnant → « fullRecovery », soigne toutes les Blessures (routé par applyHealWounds, #473)', () => {

@@ -543,7 +543,7 @@ describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)',
 
   it('les références emboîtées des opérations atteignent les catalogues de leur schéma de porteur', () => {
     expect(slotsDuParse(scan, DEFS)).toEqual(expect.arrayContaining([
-      expect.objectContaining({ dataset: 'activities.json', path: '[].outcomes[].ops[].table.id', type: 'table' }),
+      expect.objectContaining({ dataset: 'activities.json', path: '[].flow.echec.alors.etapes[].effet.ops[].table.id', type: 'table' }),
       expect.objectContaining({ dataset: 'spells.json', path: '[].effects.etapes[].effet.ops[].disease.id', type: 'maladie' }),
     ]));
     expect(slotsDuParse({ brutParNom: new Map([[PAQUET_DE_TEST, paquetDeTest]]) }, DEFS)).toEqual(expect.arrayContaining([

@@ -188,7 +188,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
         participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 30, target: 30,
           meta: { diseaseName: 'pneumonie', symptomId: 'fievre', opsEchec: onFail },
           result: { roll: 99, target: 30, sl: -6, success: false } }] },
-    ], { title: 'Entretien', purpose: 'travel' });
+    ], { title: 'Entretien', purpose: 'night' });
 
     banc.setState({ pendingCascade: bande('bande-dz1') });
     banc.getState().jetValider('cascade');
@@ -208,7 +208,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     banc.setState({ pendingCascade: cascadeDeTest([
       { id: 'bande-m1', kind: 'marche-forcee', label: fixtureText('Marche forcée'), aggregate: 'none',
         participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 99, target: 40, sl: -4, success: false } }] },
-    ], { title: 'Marche', purpose: 'travel' }) });
+    ], { title: 'Marche', purpose: 'night' }) });
     banc.getState().jetValider('cascade'); // verrouille l'échec → +Exténué (applyForcedMarch)
     expect(stacks(banc.getState().party[0], 'extenue')).toBe(exten0 + 1);
     expect(banc.getState().pendingCascade).toBeNull();

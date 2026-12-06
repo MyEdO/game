@@ -39,7 +39,6 @@ import {
   syncDerivedConditions,
   derivedStacks,
   faitsDesPoses,
-  basculerHorsDeCombat,
   COND,
   TEST_DES_CAUCHEMARS,
 } from './conditions';
@@ -47,7 +46,8 @@ import { type Applique, entreeDeFait } from './faits';
 import { tickDisease, diseaseBlesseCount, applyDiseasePersist, entreeDeDureeDeMaladie, maladieDeclaree, type CycleDeFiche, type Disease } from './disease';
 import { MINUTES_PER_DAY } from './clock';
 import { isStarving, isThirsty, isDeprived } from './provisions';
-import { applyHealWounds } from './healing';
+import { applyHealWounds, cappedHealAmount } from './healing';
+import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -197,18 +197,16 @@ export function needsRecoveryRoll(c: Combatant): boolean {
 }
 
 /**
- * Applique UNE journée de récupération à `c` étant donné le JET de Résistance (volet a) — ou `null`
- * si aucun jet n'était requis (PB plein, affamé). Sépare le jet (différable/influençable en cascade)
- * de sa CONSÉQUENCE : dissipation d'Exténué (sommeil, 16 l.91), soin volet a (DR+BE sur réussite) +
- * volet b (+BE inconditionnel, LDB 18 l.296), plafond « blessé » (LDB 20 l.145), réveil (l.28). Mute `c` ; renvoie
- * `{ wokeUp }` (l'appelant journalise — `restRecovery` agrège, la cascade journalise par étape) ; les sorties
- * d'États du jour sont émises dans `a`.
+ * Applique UNE journée de récupération à `c` étant donné le JET de Résistance — ou `null` si aucun jet n'était requis
+ * (PB plein, affamé). Sépare le jet (différable/influençable en cascade) de sa CONSÉQUENCE (LDB 16 l.92 ; LDB 18 l.296,
+ * l.28 ; LDB 20 l.145). Mute `c` et émet dans `a` les faits du jour : Exténué dissipé, Blessures regagnées, réveil, À
+ * Terre relevé.
  * Partagé par `restRecovery` (eager) et l'applicateur de cascade « recuperation » — zéro duplication.
  */
 export function applyRecoveryDay(
   c: Combatant, recoveryRoll: { sl: number; success: boolean } | null, a: Applique, cat: Catalogue = catalogueDuProcessus(),
-): { wokeUp: boolean } {
-  if (c.dead || c.outOfRencontre || unstable(c)) return { wokeUp: false };
+): void {
+  if (c.dead || c.outOfRencontre || unstable(c)) return;
   const be = bonus(effectiveChar(c, 'endurance', cat));
   // Faim & Soif (LDB 18 l.338) : un héros PRIVÉ (affamé OU assoiffé) ne récupère ni PB ni Exténué naturellement.
   const starving = isDeprived(c);
@@ -218,23 +216,14 @@ export function applyRecoveryDay(
   const fat = stacks(c, 'extenue');
   const removable = starving ? 0 : Math.max(0, fat - derives);
   if (removable > 0) removeCondition(c, 'extenue', removable, a, cat);
-  const dayStartPB = c.wounds.current;
-  const soin = refusDeRecuperation(c) === null;
-  // volet a : DR + BE sur réussite (une fois par jour). SOURCE UNIQUE `applyHealWounds` — plafonné
-  // par munition Empaleuse logée (LDB 62 l.250) comme les autres chemins ; ni verrou « soin de
-  // rencontre » (Guérison seulement) ni réveil ici — le réveil du repos (+ À Terre) reste géré
-  // ci-dessous (`applyHealWounds` ne couvre pas À Terre).
-  if (soin && recoveryRoll?.success && c.wounds.current < c.wounds.max)
-    applyHealWounds(c, Math.max(0, recoveryRoll.sl) + be, { wake: false, log: () => [] }, cat);
-  // volet b : +BE INCONDITIONNEL.
-  if (soin && c.wounds.current < c.wounds.max) applyHealWounds(c, be, { wake: false, log: () => [] }, cat);
-  // Symptôme « blessé » : la plaie reste ouverte.
-  if (blesse > 0) basculerHorsDeCombat(c, null, () => { c.wounds.current = Math.max(dayStartPB, c.wounds.current - blesse); });
-  // Réveil : > 0 PB lève l'Inconscient et relève l'À Terre (l.28). PAS applyHealWounds (soin de rencontre).
-  let wokeUp = false;
+  // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28
+  if (refusDeRecuperation(c) === null && c.wounds.current < c.wounds.max) {
+    const gain = cappedHealAmount(c, (recoveryRoll?.success ? Math.max(0, recoveryRoll.sl) + be : 0) + be) - blesse;
+    if (gain > 0) applyHealWounds(c, gain, a, { wake: false }, cat);
+  }
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
-    wokeUp = reprendreConnaissance(c, a, cat);
+    reprendreConnaissance(c, a, undefined, cat);
     const aTerre = stacks(c, COND.aTerre);
     if (aTerre > 0) {
       for (const f of faitsDesPoses(c, [COND.aTerre], () => removeCondition(c, COND.aTerre, aTerre, a, cat))) a.push(entreeDeFait(c, f));
@@ -243,7 +232,6 @@ export function applyRecoveryDay(
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
   // (Grave), LDB 20 l.170 — « vous obligeant à rester alité ») revient par la réconciliation.
   a.push(...syncDerivedConditions(c, cat));
-  return { wokeUp };
 }
 
 /** La nuit d'un dormeur vivant dont les Tests sont des étapes : la récupération (Résistance Accessible, LDB 18 l.296)
@@ -255,36 +243,26 @@ export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, cat: Catalogue
   if (needsRecoveryRoll(c)) {
     jet(testDeRecuperation());
   } else {
-    const avant = c.wounds.current;
     const sans = constatSansRecuperation(c);
-    const sortie: Applique = [];
-    const { wokeUp } = applyRecoveryDay(c, null, sortie, cat);
-    if (c.wounds.current > avant) lignes.push(ligneDeTexte(t('rf.recovered', { name: nomDe(c), n: c.wounds.current - avant })));
-    if (wokeUp) lignes.push(ligneDeTexte(t('heal.awake', { name: nomDe(c) })));
-    lignes.push(...sortie);
+    applyRecoveryDay(c, null, lignes, cat);
     if (sans) lignes.push(ligneDeTexte(t(sans.cle, { ...sans.params, name: nomDe(c) })));
   }
   if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: TEST_DES_CAUCHEMARS, difficulty: 'facile' });
   return lignes;
 }
 
-/**
- * Repos de `days` journée(s) pour UN personnage (défaut 1 = « Dormir jusqu'à l'aube »). Par journée :
- * dissipe l'Exténué (sommeil, LDB 16 l.92/101), soigne les PB (LDB 18 l.296 volet a Résistance +20 → DR+BE,
- * ET volet b +BE inconditionnel), puis les cauchemars (LDB 21 l.95) peuvent en regagner un. Réveille un
- * Inconscient et relève un héros À Terre dès qu'il repasse > 0 PB (LDB 18 l.15). Mute `c`, renvoie un résumé.
- * Le bilan reçoit les jets structurés et les notes de la nuit sans le nom du porteur.
- * (Maladies/convalescence : décomptées par l'entretien quotidien — cf. en-tête #T3.)
- */
+/** Le repos de `c` sur `days` jours : chaque jour, le Test de récupération et sa conséquence (`applyRecoveryDay`), puis
+ *  les cauchemars. Rend le journal, jour par jour ; `bilan` reçoit les jets et les constats du séjour, dont un seul fait
+ *  de Blessures pour tout le gain et le réveil. */
 export function restRecovery(
-  c: Combatant, rng: RNG, days = 1, bilan: { jets: RestRoll[]; notes: string[] } | undefined = undefined,
+  c: Combatant, rng: RNG, days = 1, bilan: { jets: RestRoll[]; constats: EntreeDuJournal[] } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
   if (c.dead || c.outOfRencontre) return []; // un mort / éjecté ne se repose pas
   const journal: EntreeDuJournal[] = [];
   const ajouter = (cle: MsgKey, params?: Parameters<typeof t>[1]) => {
     journal.push(ligneDeTexte(t(cle, { ...params, name: nomDe(c) })));
-    if (bilan) bilan.notes.push(t(cle, { ...params, name: '' }).trimStart());
+    bilan?.constats.push(ligneDeTexte(t(cle, { ...params, name: '' }).trimStart()));
   };
   // LDB 16 l.105 : un dormeur à stabiliser ne se repose pas du tout (ni Exténué, ni cauchemars).
   if (unstable(c)) {
@@ -296,7 +274,7 @@ export function restRecovery(
   const startPB = c.wounds.current;
   const hadFatigue = stacks(c, 'extenue') > 0;
   let nightmareNights = 0;
-  let wokeUp = false;
+  const reveils: EntreeDuJournal[] = [];
 
   for (let d = 0; d < Math.max(1, days); d++) {
     // volet a (LDB 18 l.296) : Test de Résistance Accessible (+20) — lancé seulement si utile (PB < max, non affamé).
@@ -308,9 +286,9 @@ export function restRecovery(
       bilan?.jets.push({ kind: 'recuperation', base, target: res.target, roll: res.roll, sl: res.sl, success: res.success });
       roll = { sl: res.sl, success: res.success };
     }
-    // Conséquence du jour (dissipation + soin volets a/b + plafond blessé + réveil) — logique PARTAGÉE.
     const sortie: Applique = [];
-    if (applyRecoveryDay(c, roll, sortie, cat).wokeUp) wokeUp = true;
+    applyRecoveryDay(c, roll, sortie, cat);
+    reveils.push(...sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === COND.inconscient && e.fait.valeur < 0));
     journal.push(...sortie);
     // Cauchemars (LDB 21 l.95) : une nuit marquée peut regagner un Exténué.
     if (c.nightmares) {
@@ -323,9 +301,8 @@ export function restRecovery(
   }
 
   const healed = c.wounds.current - startPB;
-  const span = days > 1 ? t('rest.spanDays', { n: days }) : t('rest.spanNight');
-  if (healed > 0) ajouter('rest.healed', { n: healed, span });
-  if (wokeUp) ajouter('heal.awake');
+  if (healed > 0) bilan?.constats.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: healed }));
+  bilan?.constats.push(...reveils);
   const sans = constatSansRecuperation(c);
   if (sans) ajouter(sans.cle, sans.params);
   if (hadFatigue && stacks(c, 'extenue') === 0) ajouter('rest.fatigueGone');

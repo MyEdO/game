@@ -765,13 +765,14 @@ export function spawnEnemy(
 }
 
 /** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé, ses Traits
- *  appris, ses Blessures courantes bornées au maximum du profil. Source unique de la rencontre et du repos. #4804 */
+ *  appris, ses Blessures courantes bornées au maximum du profil, son état de corps (`corps`). Source unique de la
+ *  rencontre et du repos. #4804 #6143 */
 export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
   const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, learnedTraits, valeursDesTraitsAppris }, cat);
   c.kind = 'heros';
   if (p.blessures !== undefined) c.wounds.current = Math.min(p.blessures, c.wounds.max);
-  return c;
+  return p.corps ? { ...c, ...structuredClone(p.corps) } : c;
 }
 
 const projectionHorsRencontre = memoParIdentite((cat: Catalogue) =>
