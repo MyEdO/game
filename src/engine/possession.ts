@@ -16,6 +16,8 @@ import { mountIncidentEffects } from './travelTables';
 import type { CrewHire, ShipMoraleState } from './crewMorale';
 import type { LotDeVivres } from './provisions';
 import type { ManannMood, MeteoImposeeDuNavire, ModificateurDuNavire } from './seaVoyage';
+import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { tableTotale } from '../lib/tableTotale';
 import { SIZE_SHIPBOARD_ENC, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -71,6 +73,7 @@ export type Possession = PossessionCommon &
         charsRolled?: Characteristics; // LDB 77 l.108 — tiré UNE fois, seedé sur l'UID, FIGÉ
         appearanceSeed?: string;
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
+        corps?: CorpsDeLaBete; // #6143
         mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
         sansCavalier?: true; // LDB 85 l.112, #4804
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
@@ -154,16 +157,29 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
   };
 }
 
-/** La bête `p` après qu'a fini `c`, sa projection (`projeterLaBete`) : ses Blessures courantes, absentes au maximum
- *  du profil. Rend `p` inchangée quand rien ne bouge. #4804 */
-export function ecrireLesBlessuresDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds'>): Possession & { nature: 'bete' } {
-  const blessures = c.wounds.current;
-  if (blessures >= c.wounds.max) {
-    if (p.blessures === undefined) return p;
-    const { blessures: _pleine, ...reste } = p;
-    return reste;
-  }
-  return blessures === p.blessures ? p : { ...p, blessures };
+/** Les champs de l'état de corps que garde une bête possédée d'une rencontre à l'autre, comme le héros du groupe
+ *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, et les gardes de sa mise hors de
+ *  combat (`slainNotified`, `mortNotifiee`, #5347). Les Blessures courantes vivent à part (`blessures`). LDB 16 ;
+ *  LDB 18 l.25, l.34 ; #6143 */
+const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'traumas', 'handGates', 'diseases', 'slainNotified', 'mortNotifiee'] as const satisfies readonly (keyof Combatant)[];
+type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number]>>;
+
+const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
+
+/** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; sinon ses Blessures
+ *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
+ *  une valeur. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
+export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'dead'> & CorpsDeLaBete): Possession & { nature: 'bete' } {
+  if (c.dead) return p.destroyed ? p : { ...p, destroyed: true };
+  const corps = tableTotale(CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => porteUneValeur(c[k])), (k) => structuredClone(c[k])) as CorpsDeLaBete;
+  const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
+  const { blessures: _b, corps: _c, ...reste } = p;
+  const suivante: Possession & { nature: 'bete' } = {
+    ...reste,
+    ...(blessures !== undefined ? { blessures } : {}),
+    ...(Object.keys(corps).length ? { corps } : {}),
+  };
+  return jsonCanonique(suivante) === jsonCanonique(p) ? p : suivante;
 }
 
 /** Libellé affiché : `label` d'instance (« Marguerite ») sinon le libellé du catalogue de sa nature

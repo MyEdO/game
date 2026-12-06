@@ -1,7 +1,7 @@
 /**
  * Calculs dérivés des Caractéristiques — Livre de base, chapitre Personnage.
  */
-import { CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
+import { CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures, type Weapon } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
 import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { TraitList } from './statEntry';
-import { armourPhysiqueAt } from './armourBypass';
+import { armourPhysiqueAt, effetsDArmureContre } from './armourBypass';
 
 /** Bonus de Caractéristique = chiffre des dizaines (ex. 37 → 3). */
 export function bonus(value: number): number {
@@ -149,12 +149,13 @@ export function charModLines(c: Combatant, key: CharKey, cat: Catalogue = catalo
   return [...passiveCharLines(c, key, cat), ...volatileCharLines(c, key, cat)];
 }
 
-/** LDB 47 ; VDM 05 ; LDB 85 l.39. */
+/** `attaque` : le type de l'attaque mitigée, qui retient les PA d'effet réservés à ce type (`apContre`) ; absent, hors
+ *  attaque d'arme, ils ne comptent pas. LDB 47 ; VDM 05 ; LDB 85 l.39 ; LDB 48 l.134. */
 export function effectiveArmourAt(
-  c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(), attaque?: Weapon['type'],
 ): number {
   let ap = armourPhysiqueAt(c, location, cat);
-  for (const e of c.activeEffects ?? []) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
+  for (const e of effetsDArmureContre(c, attaque)) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
   // Plancher 0 du TOTAL : un `apAll`/`apAt` NÉGATIF (op `ap` de retrait — VDM 05) érode l'armure portée
   // sans jamais la rendre négative.
   return Math.max(0, ap);
