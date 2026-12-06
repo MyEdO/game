@@ -4641,6 +4641,7 @@ export const fr = {
   'adv.tableEpuisee': 'au-delà de la table des coûts d’Augmentation',
   'adv.caracteristiqueInexistante': 'son espèce n’a pas cette Caractéristique',
   'adv.descenteFermee': 'redescendre dans sa carrière n’est pas permis',
+  'adv.offrandeExigee': 'offrande exigée à ce niveau : un membre recruté dans sa compagnie ou un lieu qu’elle prend',
 
   // Refus de la porte du projet (`noyau/persistance/refusDeLaPorte.ts`) : les fautes après la première, COMPTÉES.
   'projet.refus.autresFautes': '(et {n} autre{s} à corriger)',
