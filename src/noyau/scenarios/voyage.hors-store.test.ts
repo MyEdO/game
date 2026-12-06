@@ -36,7 +36,7 @@ describe('16-voyage — Scenes produites par buildScene', () => {
   it('village : 14×9, pluie, auberge, départ (3,4), aubergiste + dialogue', () => {
     const v = byId('test-voyage-village');
     expect(v.dimensions).toEqual({ w: 14, h: 9 });
-    expect(v.weather).toBe('pluie');
+    expect(v.weather).toEqual({ id: 'pluie' });
     expect(v.rest).toEqual({ auberge: true });
     expect(v.entities.find((e) => e.kind === 'heroStart')?.pos).toEqual({ x: 3, y: 4 });
     expect(v.entities.find((e) => e.id === 'aubergiste')?.dialogueId).toEqual({ id: 'dlg-auberge' });
