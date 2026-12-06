@@ -1171,7 +1171,8 @@ export function mtimeMaxDe(fichiers, racine = process.cwd()) {
 const POINT_DES_COMPTES = 'scripts/guards/lib/corpusDesComptes.mts'
 const RACINE_DES_COMPTES = fileURLToPath(new URL('../../', import.meta.url))
 
-/** #2948 ; la borne couvre la mesure sur un conteneur de fil à 4 cœurs : 304 s (#5740), 802 s quand le commit touche le détecteur, mesuré deux fois (#6293). */
+/** #2948 ; la borne couvre la mesure sur un conteneur de fil à 4 cœurs : 304 s (#5740), 802 s quand le commit touche le détecteur,
+ *  sous ses deux détecteurs, mesuré deux fois (#6293, #5245). */
 export function mesurerLesComptesDeLIndex({ dir, base, message }, lancer = execFileResilient) {
   const argv = [join(RACINE_DES_COMPTES, 'node_modules/tsx/dist/cli.mjs'),
     join(RACINE_DES_COMPTES, 'scripts/guards/comptes-plage.mts'), '--index', '--base', base]

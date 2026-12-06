@@ -1409,6 +1409,8 @@ export interface PendingGrapple {
   result: IssueOpposee | null; // 'reussite' = l'acteur l'emporte ; 'egalite' = statu quo
   /** Relance par Chance du jet de l'acteur déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
+  /** La gratuite (`attackKind`) qui paie le Test au lieu de l'Action (`gratuiteDeLaPrise`). LDB 85 l.405 */
+  membre?: string;
 }
 
 /** Incantation en attente : flux par modale (sélection → « Lancer » jet figé → Chance → appliquer),

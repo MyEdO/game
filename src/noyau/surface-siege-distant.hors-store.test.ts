@@ -70,7 +70,7 @@ describe('Le héros d’un siège DISTANT garde ses fenêtres chez l’hôte (#1
     H[0].conditions = [];
     set({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E[0].id), acted: true } });
 
-    aiCreatureFreeAttacks(g, set, E[0]);
+    aiCreatureFreeAttacks(g, E[0]);
 
     const etape = (g().pendingCascade?.participants ?? []).find((s) => s.kind === 'defenseDeManoeuvre' && s.actorId === H[0].id);
     expect(etape, 'la défense de manœuvre du héros distant doit REMONTER').toBeTruthy();
