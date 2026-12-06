@@ -15,9 +15,10 @@ import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
-import { dataLabel, findPsychologyById, psychologyLabel, refLabel, talents } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from './nom';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
@@ -78,8 +79,8 @@ export interface PsychAffliction {
 /** Libellés (icône + nom) des Traits psy ciblés — DÉRIVÉS de `psychology.json` (SOURCE UNIQUE, comme
  *  `etats.json` pour les États — même champ `icon` du registre `<Icon>`, id `famille/nom`). Partagé
  *  par les modales psy (combat + rencontre) et la narration. */
-export const cibleLabel = (type: string): { icon?: IconId; label: string } | undefined => {
-  const p = findPsychologyById(type);
+export const cibleLabel = (type: string, cat: Catalogue = catalogueDuProcessus()): { icon?: IconId; label: string } | undefined => {
+  const p = entreeDe('psychologies', type, cat);
   return p?.cibles ? { ...(p.icon ? { icon: p.icon } : {}), label: p.label } : undefined;
 };
 
@@ -198,7 +199,7 @@ export function agressifEnvers(
  *  NB : « Sans Peur (Ennemi) » (LDB 10 l.1051) ne supprime PLUS la source ici (ce n'était pas RAW : le
  *  talent n'accorde pas l'immunité automatique mais « un seul Test de Calme Accessible (+20) » pour
  *  l'ignorer) — la source est donc détectée, et le porteur la teste à +20 (cf. `sansPeurVs`). */
-export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize?: SizeCategory): { kind: string; indice: number } | null {
+export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
   const cands: { kind: string; indice: number }[] = [];
   // Taille et statbloc n'existent que pour une personne. #3045
   if (s.genre === 'combattant') {
@@ -213,26 +214,26 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize?: S
   }
   // Phobie (LDB 21 l.87) : la TROISIÈME porte, portée par l'OBSERVATEUR — l'objet du Trait est traité comme
   // causant la Peur de son Indice, donc tout le régime de la Peur (Test étendu, −1 DR, approche) s'applique.
-  cands.push(...targetCausedSourcesFor(self, s));
+  cands.push(...targetCausedSourcesFor(self, s, cat));
   if (!cands.length) return null;
   const terr = cands.filter((c) => c.kind === PSY.terreur);
   const best = (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a));
-  if (best.kind === PSY.peur && psychImmuneToFrom(self, s, PSY.peur)) return null; // LDB 21 l.41/l.75
+  if (best.kind === PSY.peur && psychImmuneToFrom(self, s, PSY.peur, cat)) return null; // LDB 21 l.41/l.75
   return best;
 }
 
 /** Mode de RÉSOLUTION d'un état psy + ses conséquences d'échec, lus en DONNÉES (`psychology.json`) — SOURCE
  *  UNIQUE de l'applier `psychologieDeCombat` et du picker de Round : plus de `kind === 'terreur'` codé par-nom. */
-export function psychResolution(kind: string): { mode?: 'etendu' | 'terreur' | 'simple'; failCondition?: string; failAmount?: { base?: 'indice' | number; perDegreeOfFailure?: number }; becomes?: string } {
-  const d = findPsychologyById(kind);
+export function psychResolution(kind: string, cat: Catalogue = catalogueDuProcessus()): { mode?: 'etendu' | 'terreur' | 'simple'; failCondition?: string; failAmount?: { base?: 'indice' | number; perDegreeOfFailure?: number }; becomes?: string } {
+  const d = entreeDe('psychologies', kind, cat);
   return { mode: d?.resolution, failCondition: d?.failCondition?.id, failAmount: d?.failAmount, becomes: d?.becomes?.id };
 }
 
 /** Le Test de Psychologie d'un état, lu en DONNÉES (`psychology.json` `test`) — SOURCE UNIQUE du Test de
  *  combat, de la bande de rencontre, de l'IA et de la puce d'état ; défauts : en-tête de ce module.
  *  `sansPeur` : Accessible. LDB 10 l.1051 */
-export function psychTest(kind: string, sansPeur = false): { skill: RefDesignee; difficulty: Difficulty } {
-  const td = findPsychologyById(kind)?.test;
+export function psychTest(kind: string, sansPeur = false, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; difficulty: Difficulty } {
+  const td = entreeDe('psychologies', kind, cat)?.test;
   return { skill: td?.skill ?? { id: 'calme' }, difficulty: sansPeur ? 'accessible' : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
 }
 
@@ -273,11 +274,11 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
  *  Appelée par les détenteurs du roster (ouverture de Round, purge de mort, ouverture de rencontre) pour
  *  que `active` porte le fait, et que tous les consommateurs purs le lisent sans le recalculer. Mute `c`,
  *  rend `true` si le verdict a changé. Data-driven : aucune entité nommée. */
-export function refreshDefendedPsych(c: Combatant, present: Combatant[]): boolean {
+export function refreshDefendedPsych(c: Combatant, present: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   let changed = false;
   for (const p of c.psychState ?? []) {
-    if (p.active !== true || !p.cible || !findPsychologyById(p.type)?.immuneWhileActive) continue;
-    const defendable = present.some((v) => v.id !== c.id && !v.dead && !isOutOfAction(v) && vise(p.cible!, sourceCombattant(v), 'appartenance', c));
+    if (p.active !== true || !p.cible || !entreeDe('psychologies', p.type, cat)?.immuneWhileActive) continue;
+    const defendable = present.some((v) => v.id !== c.id && !v.dead && !isOutOfAction(v, cat) && vise(p.cible!, sourceCombattant(v), 'appartenance', c, cat));
     if (!defendable) { p.active = false; changed = true; }
   }
   return changed;
@@ -285,23 +286,23 @@ export function refreshDefendedPsych(c: Combatant, present: Combatant[]): boolea
 
 /** Les Cibles des afflictions ACTIVES de `porteur` à pulsion d'attaque (`attackDR.vs: 'group'` : Animosité,
  *  Haine), que son vivier d'attaque vise en priorité. LDB 21 l.21, l.41 ; #3045 */
-export function ciblesAPulsion(porteur: Pick<Combatant, 'psychState'>): CiblePsy[] {
-  return (porteur.psychState ?? []).flatMap((p) => (p.active && p.cible !== undefined && findPsychologyById(p.type)?.attackDR?.vs === 'group' ? [p.cible] : []));
+export function ciblesAPulsion(porteur: Pick<Combatant, 'psychState'>, cat: Catalogue = catalogueDuProcessus()): CiblePsy[] {
+  return (porteur.psychState ?? []).flatMap((p) => (p.active && p.cible !== undefined && entreeDe('psychologies', p.type, cat)?.attackDR?.vs === 'group' ? [p.cible] : []));
 }
 
 /** Les combattants en action, de TOUT `kind`, que vise en appartenance une Cible à pulsion de `porteur`
  *  (`ciblesAPulsion`) : son vivier d'attaque s'étend à eux, alliés compris. LDB 21 l.21, l.41 ; #3045 */
-export function ciblesDePulsion(porteur: Combatant, combattants: readonly Combatant[]): Combatant[] {
-  const cibles = ciblesAPulsion(porteur);
+export function ciblesDePulsion(porteur: Combatant, combattants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const cibles = ciblesAPulsion(porteur, cat);
   if (!cibles.length) return [];
-  return combattants.filter((c) => c.id !== porteur.id && !c.dead && !isOutOfAction(c) && cibles.some((cb) => vise(cb, sourceCombattant(c), 'appartenance', porteur)));
+  return combattants.filter((c) => c.id !== porteur.id && !c.dead && !isOutOfAction(c, cat) && cibles.some((cb) => vise(cb, sourceCombattant(c), 'appartenance', porteur, cat)));
 }
 
 /** `refreshDefendedPsych` pour TOUT un roster (chacun mesuré contre l'ensemble) — forme appelée par les
  *  détenteurs du roster : ouverture de Round, purge de mort/hors-combat, ouverture de rencontre. */
-export function refreshAllDefendedPsych(all: Combatant[]): boolean {
+export function refreshAllDefendedPsych(all: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   let changed = false;
-  for (const c of all) if (refreshDefendedPsych(c, all)) changed = true;
+  for (const c of all) if (refreshDefendedPsych(c, all, cat)) changed = true;
   return changed;
 }
 
@@ -324,10 +325,10 @@ export function endEncounterPsych(c: Combatant): boolean {
 
 /** Les Traits psy CIBLÉS de `self` déclarés `targetCauses`, résolus en Cible + régime + Indice ; l'Indice
  *  de l'instance possédée l'emporte sur le défaut de la donnée. LDB 21 l.87 ; LDB 85 l.122 ; #3045 */
-function targetCausesEntries(self: Combatant): { cible: CiblePsy; kind: string; indice: number }[] {
+function targetCausesEntries(self: Combatant, cat: Catalogue): { cible: CiblePsy; kind: string; indice: number }[] {
   const out: { cible: CiblePsy; kind: string; indice: number }[] = [];
-  for (const tr of effectivePsychTraits(self)) {
-    const tc = findPsychologyById(tr.type)?.targetCauses;
+  for (const tr of effectivePsychTraits(self, cat)) {
+    const tc = entreeDe('psychologies', tr.type, cat)?.targetCauses;
     if (!tc || !tr.cible) continue;
     const indice = tr.indice ?? tc.indice;
     if (indice >= 0) out.push({ cible: tr.cible, kind: tc.kind, indice });
@@ -337,9 +338,9 @@ function targetCausesEntries(self: Combatant): { cible: CiblePsy; kind: string; 
 
 /** Les sources de Peur/Terreur que la source `s` représente pour `self` du seul fait de ses Traits `targetCauses`
  *  (LDB 21 l.87). Consommé par `fearSourceFor` (combat). Data-driven, pur. */
-export function targetCausedSourcesFor(self: Combatant, s: SourcePsy): { kind: string; indice: number }[] {
-  return targetCausesEntries(self)
-    .filter((e) => vise(e.cible, s, 'percu', self))
+export function targetCausedSourcesFor(self: Combatant, s: SourcePsy, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number }[] {
+  return targetCausesEntries(self, cat)
+    .filter((e) => vise(e.cible, s, 'percu', self, cat))
     .map((e) => ({ kind: e.kind, indice: e.indice }));
 }
 
@@ -348,14 +349,14 @@ export function targetCausedSourcesFor(self: Combatant, s: SourcePsy): { kind: s
  *  la Phobie ouvre la bande du régime qu'il CAUSE (Peur), pas un Test propre. Une source déjà affrontée
  *  (affliction portant son `sourceId`) ne se re-déclenche pas, et les immunités du canal s'appliquent
  *  ICI aussi — MÊME verdict que `fearSourceFor` sur la même situation (l.41/l.75). Pur. */
-export function targetCausedTrigger(self: Combatant, visible: readonly SourceEnVue[]): { kind: string; indice: number; sourceId: string; cible: CiblePsy } | null {
-  for (const e of targetCausesEntries(self)) {
+export function targetCausedTrigger(self: Combatant, visible: readonly SourceEnVue[], cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number; sourceId: string; cible: CiblePsy } | null {
+  for (const e of targetCausesEntries(self, cat)) {
     const m = visible.find(
       (v) =>
         !estLePorteur(v, self) &&
         !sourceDejaAffrontee(self, idDeSource(v)) &&
-        (e.kind !== PSY.peur || !psychImmuneToFrom(self, v, PSY.peur)) &&
-        vise(e.cible, v, 'percu', self),
+        (e.kind !== PSY.peur || !psychImmuneToFrom(self, v, PSY.peur, cat)) &&
+        vise(e.cible, v, 'percu', self, cat),
     );
     if (m) return { kind: e.kind, indice: e.indice, sourceId: idDeSource(m), cible: e.cible };
   }
@@ -366,11 +367,11 @@ export function targetCausedTrigger(self: Combatant, visible: readonly SourceEnV
  *  tombe sous un AUTRE effet psychologique DOMINANT actif (Peur/Terreur/Haine — soit toute affliction
  *  active qui n'est PAS elle-même `endedByOtherPsych`). Mute `psychState` (désactive), renvoie les types
  *  désactivés (narration). Data-driven, générique : aucune entité nommée. */
-export function suppressSupersededPsych(c: Combatant): string[] {
-  const dominant = (c.psychState ?? []).filter((o) => isAfflictionActive(o) && !findPsychologyById(o.type)?.endedByOtherPsych);
+export function suppressSupersededPsych(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  const dominant = (c.psychState ?? []).filter((o) => isAfflictionActive(o, cat) && !entreeDe('psychologies', o.type, cat)?.endedByOtherPsych);
   const out: string[] = [];
   for (const p of c.psychState ?? []) {
-    if (p.active !== true || !findPsychologyById(p.type)?.endedByOtherPsych) continue;
+    if (p.active !== true || !entreeDe('psychologies', p.type, cat)?.endedByOtherPsych) continue;
     if (dominant.some((o) => o !== p)) { p.active = false; out.push(p.type); }
   }
   return out;
@@ -379,26 +380,26 @@ export function suppressSupersededPsych(c: Combatant): string[] {
 /** Les afflictions ÉCLIPSÉES par un effet dominant, SUPPRIMÉES puis NOMMÉES (`LDB 21 l.21`) — SOURCE
  *  UNIQUE de la queue partagée par les deux résolutions de Test psy (combat et rencontre) : elles
  *  suppriment et journalisent d'un seul geste au lieu de recomposer la même phrase chacune. */
-export function supersededLines(c: Combatant): string[] {
-  return suppressSupersededPsych(c).map((tp) => t('turn.psychSuperseded', { name: nomDe(c), psych: psychologyLabel(tp) }));
+export function supersededLines(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return suppressSupersededPsych(c, cat).map((tp) => t('turn.psychSuperseded', { name: nomDe(c), psych: refLabel('psychologies', { id: tp }, undefined, cat) }));
 }
 
 /** `self` porte-t-il « Sans Peur » (possédé, ou accordé sans spécialisation) contre la source `s` qu'il
  *  RENCONTRE ? Éligibilité au Test allégé, jamais une immunité. LDB 10 l.1051 ; #3045 */
-export function sansPeurVs(self: Combatant, s: SourcePsy): boolean {
-  return featuresOf(self).some(({ def, ctx }) => {
+export function sansPeurVs(self: Combatant, s: SourcePsy, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(self, cat).some(({ def, ctx }) => {
     if (!def.fearImmune) return false;
     if (ctx.spec == null) return true;
-    const cible = ciblePsyLue(ctx.spec);
-    return cible !== undefined && varianteDe(cible) === 'groupe' && vise(cible, s, 'percu', self);
+    const cible = ciblePsyLue(ctx.spec, cat);
+    return cible !== undefined && varianteDe(cible) === 'groupe' && vise(cible, s, 'percu', self, cat);
   });
 }
 
 /** `sansPeurVs` face à une source NOUVELLE de Peur/Terreur (`kind` non ciblé, aucune Peur déjà posée par
  *  `s`) : le Test allégé de la rencontre, pour les deux portes héros (combat, rencontre). LDB 10 l.1051 */
-export function sansPeurFace(self: Combatant, kind: string, s: SourceEnVue): boolean {
-  if (estCibleType(kind)) return false;
-  return !sourceDejaAffrontee(self, idDeSource(s)) && sansPeurVs(self, s);
+export function sansPeurFace(self: Combatant, kind: string, s: SourceEnVue, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (estCibleType(kind, cat)) return false;
+  return !sourceDejaAffrontee(self, idDeSource(s)) && sansPeurVs(self, s, cat);
 }
 
 /** Psychologie DATA-DRIVEN (Peur/Terreur/Immunité + ciblés Animosité/Haine/Préjugé/Amour/Camaraderie/
@@ -460,24 +461,24 @@ const EFFET_IMMUNITE_PSY = 'determination-psych';
 /** Détermination (LDB 17 l.59) : immunité à la Psychologie jusqu'à la fin du prochain Round. Portée par un
  *  `ActiveEffect` à durée 2 Rounds (système de Durée unifié : décrémenté/expiré au passage de Round). Rend le fait du
  *  point dépensé, `null` sans point à dépenser. */
-export function spendResolveForPsychImmunity(c: Combatant): FaitDeReserve | null {
+export function spendResolveForPsychImmunity(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
   const depense = varierLaReserve(c, 'determination', -1);
   if (!depense) return null;
-  removeActiveEffects(c, (e) => e.effectId === EFFET_IMMUNITE_PSY);
-  applyActiveEffect(c, { label: 'Détermination (immunité psy)', effectId: EFFET_IMMUNITE_PSY, bonus: 0, duration: { scale: 'rounds', left: 2 }, psychImmune: true });
+  removeActiveEffects(c, (e) => e.effectId === EFFET_IMMUNITE_PSY, undefined, cat);
+  applyActiveEffect(c, { label: 'Détermination (immunité psy)', effectId: EFFET_IMMUNITE_PSY, bonus: 0, duration: { scale: 'rounds', left: 2 }, psychImmune: true }, cat);
   return depense;
 }
 
 /** Retire de TOUS les combattants les afflictions générées par la créature `deadId`, hors d'action : Peur, Terreur et
  *  famille défense (`triggerOn: 'threatened'`), hors `immuneWhileActive` que juge `refreshDefendedPsych`. Les États
  *  déjà acquis restent. Une autre affliction ciblée finit par sa donnée (`endPsych`). LDB 21 l.25 ; #3045 */
-export function clearPsychOf(all: Combatant[], deadId: string): void {
+export function clearPsychOf(all: Combatant[], deadId: string, cat: Catalogue = catalogueDuProcessus()): void {
   for (const c of all) {
     if (!c.psychState?.length) continue;
     c.psychState = c.psychState.filter((p) => {
       if (p.sourceId !== deadId) return true;
-      const d = findPsychologyById(p.type);
-      return (estCibleType(p.type) && d?.triggerOn !== 'threatened') || !!d?.immuneWhileActive;
+      const d = entreeDe('psychologies', p.type, cat);
+      return (estCibleType(p.type, cat) && d?.triggerOn !== 'threatened') || !!d?.immuneWhileActive;
     });
   }
 }
@@ -487,25 +488,25 @@ export function clearPsychOf(all: Combatant[], deadId: string): void {
 export interface CibleEnVue { present: boolean; hostile: boolean }
 
 /** Combattant hors d'action, sauf Inconscient resté dans la rencontre ; une étiquette ne disparaît pas. LDB 21 l.39, l.48 ; #3045 */
-const disparu = (s: SourcePsy): boolean => s.genre === 'combattant' && isOutOfAction(s.c) && (s.c.dead === true || s.c.outOfRencontre === true || !hasCondition(s.c, COND.inconscient));
+const disparu = (s: SourcePsy, cat: Catalogue): boolean => s.genre === 'combattant' && isOutOfAction(s.c, cat) && (s.c.dead === true || s.c.outOfRencontre === true || !hasCondition(s.c, COND.inconscient, cat));
 
 /** Combattant en action, pas Brisé, agressif envers le porteur ; une étiquette n'est jamais hostile. LDB 21 l.19 ; Q11 A, #3045 */
-const hostile = (s: SourcePsy, porteur: Combatant): boolean => s.genre === 'combattant' && !isOutOfAction(s.c) && !hasCondition(s.c, COND.brise) && agressifEnvers(s.c, porteur);
+const hostile = (s: SourcePsy, porteur: Combatant, cat: Catalogue): boolean => s.genre === 'combattant' && !isOutOfAction(s.c, cat) && !hasCondition(s.c, COND.brise, cat) && agressifEnvers(s.c, porteur);
 
 /** Le verdict `cibleEnVue` de l'instance `affliction` de `porteur`, parmi les `sources` en Ligne de Vue, lui
  *  exclu. Pur. LDB 21 l.19, l.39, l.48 ; #3045 */
-export function cibleEnVue(porteur: Combatant, affliction: PsychAffliction, sources: readonly SourcePsy[]): CibleEnVue {
+export function cibleEnVue(porteur: Combatant, affliction: PsychAffliction, sources: readonly SourcePsy[], cat: Catalogue = catalogueDuProcessus()): CibleEnVue {
   const cible = affliction.cible;
-  const membres = cible === undefined ? [] : sources.filter((s) => !disparu(s) && vise(cible, s, 'percu', porteur));
-  return { present: membres.length > 0, hostile: membres.some((s) => hostile(s, porteur)) };
+  const membres = cible === undefined ? [] : sources.filter((s) => !disparu(s, cat) && vise(cible, s, 'percu', porteur, cat));
+  return { present: membres.length > 0, hostile: membres.some((s) => hostile(s, porteur, cat)) };
 }
 
 /** Le combattant peut-il entrer en Frénésie : Trait posé ou conféré par un Talent, ou Trait psy effectif ; jamais
  *  sous un effet de suppression des Traits psy. LDB 21 l.31 ; LDB 10 l.506 ; LDB 43 l.70 */
-export function isFrenzyCapable(c: Combatant): boolean {
+export function isFrenzyCapable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (psySuspendue(c)) return false;
-  return traitCapability([...(c.traits ?? []), ...traitsConferes(c)], 'frenzyCapable')
-    || effectivePsychTraits(c).some((p) => p.type === PSY.frenesie);
+  return traitCapability([...(c.traits ?? []), ...traitsConferes(c, cat)], 'frenzyCapable', cat)
+    || effectivePsychTraits(c, cat).some((p) => p.type === PSY.frenesie);
 }
 
 /** Le combattant est-il EN Frénésie (LDB 21 l.33) ? État psychologique porté `frenesie` (`psychState`,
@@ -541,10 +542,10 @@ export function pasDePeur(
 }
 
 /** Libellé du Talent qui porte `fearImmune` (Sans Peur). LDB 10 l.1051 ; fiche `user-doctrine-ids-stables-labels-affichage` */
-export function sansPeurLabel(): PlayerText {
-  const talent = talents.find((x) => x.combat?.fearImmune);
+export function sansPeurLabel(cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  const talent = collectionDuCatalogue('talents', cat).find((x) => x.combat?.fearImmune);
   if (!talent) throw new Error('sansPeurLabel : aucun Talent ne porte `combat.fearImmune`');
-  return refLabel('talents', { id: talent.id });
+  return refLabel('talents', { id: talent.id }, undefined, cat);
 }
 
 /** La Peur héritée d'une Terreur naît-elle surmontée ? LDB 21 l.56 ; LDB 10 l.1051 */
@@ -586,11 +587,11 @@ const menacee = (v: SourceEnVue, visible: readonly SourceEnVue[], self: Combatan
  *  (« un au choix ») est inerte. Pur.
  *  Un Trait déclaré `targetCauses` (Phobie, LDB 21 l.87) n'a PAS de Test propre : son objet est une source
  *  de Peur (`fearSourceFor`), et c'est le régime de la Peur qui l'ouvre — jamais une seconde bande. */
-export function targetedTriggers(self: Combatant, visible: readonly SourceEnVue[]): { type: string; cible: CiblePsy; sourceId: string; indice?: number }[] {
+export function targetedTriggers(self: Combatant, visible: readonly SourceEnVue[], cat: Catalogue = catalogueDuProcessus()): { type: string; cible: CiblePsy; sourceId: string; indice?: number }[] {
   const out: { type: string; cible: CiblePsy; sourceId: string; indice?: number }[] = [];
-  for (const tr of effectivePsychTraits(self)) {
+  for (const tr of effectivePsychTraits(self, cat)) {
     if (!tr.cible) continue; // « un au choix » → inerte
-    const d = findPsychologyById(tr.type);
+    const d = entreeDe('psychologies', tr.type, cat);
     if (d?.targetCauses) continue; // résolu par le régime de la Peur
     const identite = identiteDeCiblage(tr.type, tr.cible);
     if ((self.psychState ?? []).some((p) => identiteDeCiblage(p.type, p.cible) === identite)) continue; // déjà testé/actif
@@ -598,7 +599,7 @@ export function targetedTriggers(self: Combatant, visible: readonly SourceEnVue[
     const m = visible.find(
       (v) =>
         !estLePorteur(v, self) &&
-        vise(tr.cible!, v, 'percu', self) &&
+        vise(tr.cible!, v, 'percu', self, cat) &&
         (!needsThreat || menacee(v, visible, self)),
     );
     if (m && !out.some((o) => identiteDeCiblage(o.type, o.cible) === identite)) out.push({ type: tr.type, cible: tr.cible, sourceId: idDeSource(m), indice: tr.indice });
@@ -607,8 +608,8 @@ export function targetedTriggers(self: Combatant, visible: readonly SourceEnVue[
 }
 
 /** Le premier de `targetedTriggers`, pour la porte hors combat (`psychologieDeRencontre`). */
-export function targetedTrigger(self: Combatant, visible: readonly SourceEnVue[]): { type: string; cible: CiblePsy; sourceId: string; indice?: number } | null {
-  return targetedTriggers(self, visible)[0] ?? null;
+export function targetedTrigger(self: Combatant, visible: readonly SourceEnVue[], cat: Catalogue = catalogueDuProcessus()): { type: string; cible: CiblePsy; sourceId: string; indice?: number } | null {
+  return targetedTriggers(self, visible, cat)[0] ?? null;
 }
 
 /** Les deux termes de `failAmount` résolus pour un Indice donné, quantité d'État infligée par un Test BINAIRE raté
@@ -655,8 +656,9 @@ export interface PsychStake {
 export function psychBranchOps(
   stake: PsychStake,
   outcome: { success: boolean; calmeDR?: number; surmontee?: boolean; sansPeur?: boolean; round?: number },
+  cat: Catalogue = catalogueDuProcessus(),
 ): GameOp[] {
-  const res = psychResolution(stake.kind);
+  const res = psychResolution(stake.kind, cat);
   const anchor = {
     ...(stake.sourceId != null ? { sourceId: stake.sourceId } : {}),
     ...(outcome.round != null ? { lastTestRound: outcome.round } : {}),
@@ -681,7 +683,7 @@ export function psychBranchOps(
     }
     return ops;
   }
-  if (estCibleType(stake.kind)) {
+  if (estCibleType(stake.kind, cat)) {
     return [opPsy.pose(stake.kind, {
       active: !outcome.success, fromTest: true, ...(stake.cible != null ? { cible: stake.cible } : {}), ...anchor,
     })];
@@ -695,8 +697,8 @@ export function psychBranchOps(
 
 /** Les MÊMES conséquences, en branche de Flow — ce que l'étape SÉRIALISE dans son `meta`
  *  (`onSuccess`/`onFail`). */
-export function psychBranchFlow(stake: PsychStake, success: boolean): Flow {
-  return { kind: 'effet', effet: { type: 'ops', on: 'target', ops: psychBranchOps(stake, { success }) } };
+export function psychBranchFlow(stake: PsychStake, success: boolean, cat: Catalogue = catalogueDuProcessus()): Flow {
+  return { kind: 'effet', effet: { type: 'ops', on: 'target', ops: psychBranchOps(stake, { success }, cat) } };
 }
 
 // ---------------------------------------------------------------------------
