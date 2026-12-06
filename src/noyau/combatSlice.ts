@@ -718,13 +718,15 @@ export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCriti
 function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, etat: string | undefined, now: number, cat: Catalogue): EntreeDuJournal[] | null {
   switch (option) {
     case 'immuniserALaPsychologie': {
-      const depense = spendResolveForPsychImmunity(c);
-      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense)];
+      const sortie: Applique = [];
+      const depense = spendResolveForPsychImmunity(c, sortie);
+      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
     }
     case 'ignorerLesCritiques': {
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
-      poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', cat);
-      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense)];
+      const sortie: Applique = [];
+      poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', sortie, cat);
+      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
     }
     case 'retirerUnEtat': {
       const sortie: Applique = [];

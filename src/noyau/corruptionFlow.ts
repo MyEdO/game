@@ -430,12 +430,14 @@ function finishMutation(
   const rng = battleRng();
   const lines: EntreeDuJournal[] = [];
   const { catalogue: cat } = get();
-  attacherLaMutation(hero, m, rng, cat, cibles);
+  const pertes: Applique = [];
+  attacherLaMutation(hero, m, rng, pertes, cat, cibles);
   // Le dé de table (`m.roll`) est DÉJÀ affiché par la rangée `TableRollLine` (dice: m.roll, révélation
   // ci-dessous) — pas de re-print (#295 Lot 4). Le jet du Test `corrompu` est lui aussi
   // déjà affiché par SA propre rangée (Corruption/Renounce) en amont — jamais réimprimé ici (#295 Lot 5).
   lines.push(ligneDeTexte(t('cor.mutates', { name: nomDe(hero), label: m.label, kind: kind === 'physique' ? t('cor.kindPhysique') : t('cor.kindMentale'), roll: kindRoll, what: kind === 'physique' ? t('cor.body') : t('cor.mind') })));
   if (m.note) lines.push(ligneDeTexte(t('cor.mutationNote', { label: m.label, note: m.note })));
+  lines.push(...pertes);
 
   // Limites de Corruption (l.87) : plus de mutations physiques que BE ou mentales que
   // BFM → l'âme appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort).

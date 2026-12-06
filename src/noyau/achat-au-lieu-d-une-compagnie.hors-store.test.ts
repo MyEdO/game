@@ -313,7 +313,7 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le m
       interlude: { ...s.interlude, phase: 'achats' } as never,
       ...ecrireActeur(s, ['a1', 'b1'], (h) => {
         const heros = structuredClone(h);
-        applyActiveEffect(heros, { label: 'Rabais', effectId: EFFET_DU_RABAIS_D_INTERMEDE, bonus: 0, duration: { scale: 'permanent' } });
+        applyActiveEffect(heros, { label: 'Rabais', effectId: EFFET_DU_RABAIS_D_INTERMEDE, bonus: 0, duration: { scale: 'permanent' } }, []);
         return heros;
       }),
     }));
