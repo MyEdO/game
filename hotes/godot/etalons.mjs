@@ -14,13 +14,12 @@
 //   npm run godot:etalons                                                     l'export, puis le banc qui compare
 //   node hotes/godot/etalons.mjs --web <export> [--rapport <dossier>] [--planche <nom>]...
 //   node hotes/godot/etalons.mjs --web <export> --poser [--planche <nom>]...   écrit le rendu comme étalon
-import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { enFileBornee } from '../../scripts/guards/lib/fileBornee.mjs'
 import { VUE_REFERENCE, consoleGuard, launchSession, sleep, waitFor } from '../../scripts/recette/lib.mjs'
-import { DOSSIER_DES_ETALONS, MAQUETTES, VALIDES, coteACote, etalonsSansPlanche } from './planches.mjs'
+import { DOSSIER_DES_ETALONS, MAQUETTES, VALIDES, coteACote, empreinte, etalonsSansPlanche } from './planches.mjs'
 import { ecart } from '../../scripts/recette/ecart.mjs'
 import { refusDuNavigateur } from '../../scripts/recette/navigateur.mjs'
 import { FIL_DE_LA_PAGE_MS, WEBGL_LOGICIEL, servir } from './servir.mjs'
@@ -32,8 +31,6 @@ if (!o.web) throw new Error('usage : node hotes/godot/etalons.mjs --web <dossier
 
 /** Le temps laissé à l'écran, la planche dite montrée, avant sa capture. */
 const POSE_MS = 400
-
-const empreinte = (png) => createHash('sha256').update(png).digest('hex')
 
 /** La page du rapport : chaque planche, son verdict, son étalon, son rendu en surimpression de différence, et sa capture
  *  avec le monde. */
