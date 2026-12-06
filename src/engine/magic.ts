@@ -32,7 +32,7 @@ import { resolveFormula, skillDRBonus, offTerrainTestDR } from './ops';
 import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
-import { type OvercastSource, effectiveRangeMetres, missileOvercastDamageBonus, overcastSourceOf, overcastBudget } from './overcast';
+import { type OvercastSource, effectiveRangeMetres, missileOvercastDamageBonus, multiplicateurDeZone, overcastSourceOf, overcastBudget } from './overcast';
 import { arcaneDomainIdOf, featuresOf, chaosDomainOf } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import {
@@ -491,20 +491,58 @@ export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogu
 
 /**
  * Zone d'Effet (LDB 47 l.28) : « les Sorts marqués ZdE affectent tous les individus à l'intérieur de
- * ce DIAMÈTRE ». Diamètre en mètres depuis la cible STRUCTURÉE (`{kind:'area'}`), résolu contre le
- * lanceur. Null si la cible n'est pas une aire chiffrable. Zéro parsing de chaîne (cf. `spellRange.ts`).
+ * ce DIAMÈTRE ». Diamètre en mètres d'un disque depuis la cible STRUCTURÉE (`{kind:'area'}`), résolu contre le
+ * lanceur. Null si la cible n'est pas un disque chiffrable (une ligne n'a pas de diamètre). Zéro parsing de chaîne.
  */
 export function zdeDiameterMeters(target: SpellTarget | null | undefined, caster: Combatant, cat: Catalogue = catalogueDuProcessus()): number | null {
-  if (!target || target.kind !== 'area') return null;
+  if (target?.kind !== 'area' || (target.span !== 'radius' && target.span !== 'diameter')) return null;
   const m = valeurSansTirage(target.meters, caster, cat);
   return target.span === 'radius' ? m * 2 : m;
 }
 
-/** Rayon de la ZdE en CASES à l'échelle `metresPerTile` (`casesDansLaPorteeSansPlancher` du demi-diamètre : 0 = la
- *  seule case du centre). */
-export function zdeRadiusTiles(target: SpellTarget | null | undefined, caster: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number | null {
-  const diam = zdeDiameterMeters(target, caster, cat);
-  return diam == null ? null : casesDansLaPorteeSansPlancher(diam / 2, metresPerTile);
+/** Forme d'une Zone d'Effet en CASES, à l'échelle de la scène : un disque de Chebyshev de `rayon` cases autour de la
+ *  visée, ou une ligne partie du lanceur vers la visée, bande de `largeur` cases (impaire) bornée à `longueur` cases de
+ *  Chebyshev du lanceur. Sa géométrie : `casesDeLaZdE` (`noyau/monde/zones.ts`). */
+export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number };
+
+/** Une ligne de `largeurM` sur `longueurM` mètres en cases : la demi-largeur suit la règle de pose du disque
+ *  (`casesDansLaPorteeSansPlancher`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
+ *  de la portée (`casesDansLaPortee`), que mesure la visée. LRCC 23 l.191, l.381 */
+export const formeDeLigne = (largeurM: number, longueurM: number, metresPerTile: number): FormeDeZdE =>
+  ({ kind: 'ligne', largeur: 2 * casesDansLaPorteeSansPlancher(largeurM / 2, metresPerTile) + 1, longueur: casesDansLaPortee(longueurM, metresPerTile) });
+
+/** La forme de la ZdE de `spell` lancé par `caster`, après `paliers` pas de Surincantation des axes Zone et Portée, à
+ *  l'échelle `metresPerTile` : SEUL lecteur de la géométrie d'une ZdE. L'axe Zone multiplie toujours `meters`, la
+ *  dimension que nomme la Cible (LDB 47 l.15) ; la longueur d'une `ligne-largeur` est la portée effective du sort.
+ *  Null si la Cible n'est pas une ZdE chiffrable. */
+export function formeDeLaZdE(
+  spell: { target?: SpellTarget | null; range?: SpellRange | null; family?: string }, caster: Combatant, paliers: { zone: number; range: number }, metresPerTile: number,
+  cat: Catalogue = catalogueDuProcessus(),
+): FormeDeZdE | null {
+  const target = spell.target;
+  if (target?.kind !== 'area') return null;
+  const m = valeurSansTirage(target.meters, caster, cat) * multiplicateurDeZone('arcane', paliers.zone, cat);
+  switch (target.span) {
+    case 'radius': return { kind: 'disque', rayon: casesDansLaPorteeSansPlancher(m, metresPerTile) };
+    case 'diameter': return { kind: 'disque', rayon: casesDansLaPorteeSansPlancher(m / 2, metresPerTile) };
+    case 'ligne-longueur': return formeDeLigne(valeurSansTirage(garanti(target.largeur, target.span, 'largeur de la ligne'), caster, cat), m, metresPerTile);
+    case 'ligne-largeur': {
+      const range = spell.range;
+      if (range?.kind !== 'distance') return null;
+      const baseM = valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1);
+      return formeDeLigne(m, effectiveRangeMetres(overcastSourceOf(spell), baseM, paliers.range, cat), metresPerTile);
+    }
+  }
+}
+
+/** Portée de la visée d'une ZdE en cases, en Chebyshev depuis le lanceur, après `pasDePortee` pas de Surincantation de
+ *  Portée : la longueur d'une ligne, dont la visée ne donne que la direction, Portée « Vous » comprise ; sinon la Portée
+ *  effective du sort (`effectiveSpellRangeTiles`). LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
+export function porteeDeLaVisee(
+  forme: FormeDeZdE | null, spell: { range?: SpellRange | null; family?: string }, caster: Combatant, pasDePortee: number, metresPerTile: number,
+  cat: Catalogue = catalogueDuProcessus(),
+): number | null {
+  return forme?.kind === 'ligne' ? forme.longueur : effectiveSpellRangeTiles(spell.range, caster, overcastSourceOf(spell), pasDePortee, metresPerTile, cat);
 }
 
 /**

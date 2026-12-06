@@ -8,13 +8,21 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
-import { zdeDiameterMeters, zdeRadiusTiles, spellRangeTiles } from '../engine/magic';
-import { findSpellById } from '../data';
+import { zdeDiameterMeters, formeDeLaZdE, spellRangeTiles } from '../engine/magic';
+import { formeDuLancer } from './combatFlow';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { currentTargetingMode } from './targetingModes';
 import { jouerLeClicDeCase } from './combatOrParty';
 import { texteDe } from '../engine/journal.testkit';
+
+/** Une ZdE de (Bonus de FM) mètres de diamètre à (FM) mètres de portée, NI 4, qui inflige 5 Blessures. LDB 47 l.28 */
+const BOULE = sortDeTest('boule-de-zone', {
+  cn: 4, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] } },
+});
+poserLesSorts(BOULE);
 
 let banc: Banc;
 
@@ -22,7 +30,7 @@ function wiz() {
   const w = herosDeScenario(idsDeTest, 'sorcier');
   const sk = w.skills.find((s) => s.id === 'langue');
   if (sk) sk.advances = Math.max(sk.advances, 10);
-  w.spells = ['explosion', ...(w.spells ?? [])]; // Explosion : Projectile magique ZdE (LDB 47 l.453)
+  w.spells = [BOULE.id, ...(w.spells ?? [])];
   return w;
 }
 
@@ -30,9 +38,10 @@ describe('parsing ZdE / portée (engine/magic)', () => {
   const caster = blessuresSurLeProfil({ characteristics: { 'force-mentale': 42, initiative: 30, sociabilite: 30, 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, agilite: 0, dexterite: 0, intelligence: 0 }, skills: [], talents: [], conditions: [], wounds: blessuresDeBase(1), advantage: 0, movement: 4, weapons: [], armour: {} }) as never as Combatant;
   it('aire { diamètre (Bonus de FM) } → diamètre BFM, rayon en cases ⌊d/2/2⌋', () => {
     expect(zdeDiameterMeters({ kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } }, caster)).toBe(4);
-    expect(zdeRadiusTiles({ kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } }, caster, 2)).toBe(1);
-    expect(zdeRadiusTiles({ kind: 'special', text: 'ZdE (Spécial)' }, caster, 2)).toBeNull(); // mur/lieu : non chiffrable
-    expect(zdeRadiusTiles({ kind: 'count', n: 1 }, caster, 2)).toBeNull(); // cible dénombrée : pas une ZdE
+    const forme = (target: Parameters<typeof formeDeLaZdE>[0]['target']) => formeDeLaZdE({ target }, caster, { zone: 0, range: 0 }, 2);
+    expect(forme({ kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } })).toEqual({ kind: 'disque', rayon: 1 });
+    expect(forme({ kind: 'special', text: 'ZdE (Spécial)' })).toBeNull(); // mur/lieu : non chiffrable
+    expect(forme({ kind: 'count', n: 1 })).toBeNull(); // cible dénombrée : pas une ZdE
   });
   it('portée : distance littérale / (Caractéristique) / self / touch', () => {
     expect(spellRangeTiles({ kind: 'distance', value: 6, unit: 'm' }, caster, 2)).toBe(3);
@@ -59,7 +68,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     const e3 = spawnEnemy({ ref: 'humain' }, 'e3', { x: 12, y: 12 }); // hors zone
     const battle = {
       combatants: [w, e1, e2, e3], order: [w.id, 'e1', 'e2', 'e3'], baseOrder: [w.id, 'e1', 'e2', 'e3'],
-      turn: 0, round: 1, action: 'incantation', selectedSpellId: 'explosion', reachable: new Map(),
+      turn: 0, round: 1, action: 'incantation', selectedSpellId: BOULE.id, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as never;
     const scene = { id: 's', dimensions: { w: 20, h: 20 }, layers: [{ z: 0, tiles: [] }], entities: [], dialogues: [], triggers: [], encounters: [] } as never;
@@ -74,7 +83,8 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     const { w, e1, e2, e3 } = setupBattle();
     banc.getState().cliquerLaCase({ x: 9, y: 9 }); // n'importe quelle case : la modale s'ouvre
     const pc = banc.getState().pendingCast!;
-    expect(pc.zone).toMatchObject({ center: null, radius: 1 });
+    expect(pc.zone).toMatchObject({ center: null });
+    expect(formeDuLancer(banc.getState(), pc, BOULE, w)).toEqual({ kind: 'disque', rayon: 1 });
     expect(pc.targetId).toBe(w.id); // ancre lanceur — aucun effet ne lui est appliqué
     banc.setState({ pendingCast: { ...pc, result: okCast(4) as never } });
     banc.getState().jetRegler('incantation', 'carte', 'zone');
@@ -90,14 +100,14 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
 
   it('Surincantation « +Zone » (LDB 47 l.15) : le gabarit s’agrandit du Ø initial et la pose ramasse plus loin', () => {
     const { w } = setupBattle();
-    const ni = findSpellById('explosion')!.cn ?? 0;
+    const ni = BOULE.cn ?? 0;
     banc.getState().cliquerLaCase({ x: 9, y: 9 });
     let pc = banc.getState().pendingCast!;
     banc.setState({ pendingCast: { ...pc, result: okCast(ni + 2) as never } }); // surplus 2 → 1 allocation
     banc.getState().jetRegler('incantation', 'surincantationZone', 1);
     pc = banc.getState().pendingCast!;
     expect(pc.overcast?.zone).toBe(1);
-    expect(pc.zone!.radius).toBe(2); // r0m 2 m → ×2 = 4 m → 2 cases
+    expect(formeDuLancer(banc.getState(), pc, BOULE, w)).toEqual({ kind: 'disque', rayon: 2 }); // Ø 4 m ×2 = 8 m → 2 cases
     banc.getState().jetRegler('incantation', 'carte', 'zone');
     banc.getState().cliquerLaCase({ x: 10, y: 10 }); // e3 (12,12) à 2 cases du centre
     const hp = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.wounds;
@@ -121,6 +131,21 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     // La zone vide se résout par `applyCast`, sans cible (LDB 47 l.28).
     expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/la zone ne touche personne/);
     expect(banc.getState().battle!.acted).toBe(true);
+  });
+
+  // LDB 47 l.15
+  it('Surincantation de Portée : la visée s’étend à la portée effective, au-delà elle reste refusée', () => {
+    const { w } = setupBattle();
+    w.characteristics['force-mentale'] = 8; // portée (FM) mètres → 4 cases ; un pas de Portée → 16 m → 8 cases
+    banc.getState().cliquerLaCase({ x: 9, y: 9 });
+    const pc = banc.getState().pendingCast!;
+    banc.setState({ pendingCast: { ...pc, result: okCast((BOULE.cn ?? 0) + 2) as never } });
+    banc.getState().jetRegler('incantation', 'surincantationPortee', 1);
+    banc.getState().jetRegler('incantation', 'carte', 'zone');
+    banc.getState().cliquerLaCase({ x: 11, y: 11 }); // 9 cases > 8 → refus
+    expect(banc.getState().pendingCast?.zone?.placing).toBe(true);
+    banc.getState().cliquerLaCase({ x: 10, y: 10 }); // 8 cases : au-delà de la portée de base, dans la portée effective
+    expect(banc.getState().pendingCast).toBeNull();
   });
 
   // LDB 47 l.27. Le clic passe par la porte du champ (`jouerLeClicDeCase`), celle du clic-sol et du curseur.

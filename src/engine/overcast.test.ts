@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import {
   overcastSourceOf, overcastAxesFor, extraTargetCapacity,
   effectiveRangeMetres, overcastDurationParts, overcastStepCost,
-  zoneDiameterMultiplier, missileOvercastDamageBonus,
+  multiplicateurDeZone, missileOvercastDamageBonus,
 } from './overcast';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -127,10 +127,10 @@ describe('Les colonnes du Tableau sont lues dans le catalogue passé', () => {
     expect(extraTargetCapacity('arcane', 5, 1, VDM)).toBe(2);
     expect(missileOvercastDamageBonus('arcane', 5, VDM)).toBe(4);
     expect(effectiveRangeMetres('arcane', 10, 5, VDM)).toBe(30);
-    expect(zoneDiameterMultiplier('arcane', 5, VDM)).toBe(2);
+    expect(multiplicateurDeZone('arcane', 5, VDM)).toBe(2);
     expect(overcastDurationParts('arcane', 5, VDM)).toEqual({ mult: 4, bonusRounds: 0 });
     expect(extraTargetCapacity('arcane', 99, 1, VDM)).toBe(6);
-    expect(zoneDiameterMultiplier('arcane', 99, VDM)).toBe(3);
+    expect(multiplicateurDeZone('arcane', 99, VDM)).toBe(3);
   });
 
   it('les replis sont les mêmes en dessous du premier palier ou sans tableau', () => {
@@ -139,7 +139,7 @@ describe('Les colonnes du Tableau sont lues dans le catalogue passé', () => {
       expect(extraTargetCapacity('arcane', dr, 1, cat)).toBe(0);
       expect(missileOvercastDamageBonus('arcane', dr, cat)).toBe(0);
       expect(effectiveRangeMetres('arcane', 10, dr, cat)).toBe(10);
-      expect(zoneDiameterMultiplier('arcane', dr, cat)).toBe(1);
+      expect(multiplicateurDeZone('arcane', dr, cat)).toBe(1);
       expect(overcastDurationParts('arcane', dr, cat)).toEqual({ mult: 1, bonusRounds: 0 });
     }
   });
