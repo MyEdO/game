@@ -52,7 +52,7 @@ import {
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
-import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -76,7 +76,7 @@ import { smokeZone } from './monde/lineOfSight';
 import { clampZoneTiles, discTiles } from './monde/zones';
 import { applyTriggeredEffects, maneuverEffects } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
-import { refusActionDepensee, refusCoque, refusHorsDEtatDAgir } from './refusDuTour';
+import { hasFreeWeaponAttack, refusActionDepensee, refusActionIndisponible, refusCoque, refusHorsDEtatDAgir, refusSansFrappeDArme } from './refusDuTour';
 import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
 import { areGrappling } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -248,36 +248,16 @@ export interface AttackOption {
   modeDAvantage?: ManeuverDef['modeDAvantage'];
 }
 
-/** Plafonds /Round des sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`)
- *  sur SON tour : les États PSY (1), seuls passifs que la grammaire ouvre à l'attaque gratuite (`defs/psychology.ts`).
- *  L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME donnée ; le frappeur la
- *  joue par l'offre `arme`. */
-function plafondsDesGratuitesDArme(c: Combatant, cat: Catalogue): number[] {
-  const out: number[] = [];
-  for (const p of c.psychState ?? [])
-    for (const op of entreeDe('psychologies', p.type, cat)?.passive ?? [])
-      if (op.op === 'grantFreeAttack' && op.when === 'available')
-        out.push(1);
-  return out;
-}
-
-/** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? (compteur partagé `freeAttacksThisTurn
- *  ['arme']` < plafond de la source). Lue par `availableAttacks` + CombatConsole/IsoStage/turnEconomy. */
-export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => {
-  const used = c.freeAttacksThisTurn?.['arme'] ?? 0;
-  return plafondsDesGratuitesDArme(c, cat).some((cap) => used < cap);
-};
-
 /** Les attaques d'Arme que le tour donne encore à `c` : celle de l'Action du Tour si elle est disponible et utilisable
  *  (`refusDuTour.ts`), plus une attaque d'Arme gratuite qui reste. LDB 13 l.14 ; LDB 21 l.33 */
 export function frappesDArmeDuTour(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return Number(!(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(c, cat))) + Number(hasFreeWeaponAttack(c, cat));
+  return Number(!refusActionIndisponible(battle, c, cat)) + Number(hasFreeWeaponAttack(c, cat));
 }
 
-/** L'attaque d'Arme de `c` est-elle jouable (`frappesDArmeDuTour`) ? Prédicat de l'offre `arme` et du budget de la
+/** L'attaque d'Arme de `c` est-elle jouable (`refusSansFrappeDArme`) ? Prédicat de l'offre `arme` et du budget de la
  *  frappe de l'IA. */
 export function frappeDArmeJouable(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return frappesDArmeDuTour(battle, c, cat) > 0;
+  return refusSansFrappeDArme(battle, c, cat) === null;
 }
 
 /** Adversaire de mêlée VALIDE pour l'action « Au Contact » d'un héros (LDB 62 l.176, Option « Longueur
