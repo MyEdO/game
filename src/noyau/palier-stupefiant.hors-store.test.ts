@@ -9,7 +9,7 @@ import { campDuJet } from '../engine/journal';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { emptyScene } from './monde/scene';
-import type { Difficulty } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
 import { flowFromEffects } from './monde/flow';
 import { evaluateTest } from '../engine/tests';
 import { composerLeJeu } from '../hote/catalogue';
@@ -23,7 +23,7 @@ const DOUBLES = [11, 22, 33, 44, 55, 66, 77, 88];
 
 /** La partie ouverte sur un Test de Dextérité `difficulty` d'un établi, la règle `test-critiques-doubles` à `doubles`, le
  *  Test lancé. */
-function partieAuTest(doubles: boolean, difficulty: Difficulty = 'intermediaire') {
+function partieAuTest(doubles: boolean, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT) {
   const entrees: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: { 'test-critiques-doubles': doubles } }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
   const scene = { ...emptyScene('atelier', 4, 4), id: 'atelier' };
   scene.entities.push({
