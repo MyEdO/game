@@ -3042,6 +3042,7 @@ export const fr = {
   'dz.unitDays': 'jours',
   'dz.unitHours': 'heures',
   'dz.unitMinutes': 'minutes',
+  'dz.jusquAuTraitement': 'jusqu’au traitement',
   'dz.remainDays': '{n} j',
   'dz.remainHours': '{n} h',
   'dz.remainMinutes': '{n} min',
